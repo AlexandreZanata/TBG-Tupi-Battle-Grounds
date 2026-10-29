@@ -18,6 +18,7 @@ COMMANDS
   search      screen, then the (1+λ) search; writes proposal.md
   confirm     canon vs --apply on confirmation seeds, every reaction time
   arcana      every complete Arcana preset vs the default (policy --a, default bot)
+  strongholds P17-A Stronghold experiments (--baseline: the §1 probe)
 
 FLAGS
   --pairs N         seed pairs per matchup (each pair = 2 seat-swapped games)
@@ -33,9 +34,11 @@ FLAGS
   --top K           knobs searched, best screened first (default 24)
   --search-seed S   search randomness (default 1)
   --strict          gate exits non-zero when a required row fails
+  --baseline        strongholds: run the pre-kind probe only
+  --media DIR       also write the report artifact to DIR
 ";
 
-const FLAGS: [&str; 13] = [
+const FLAGS: [&str; 15] = [
     "pairs",
     "threads",
     "seed-start",
@@ -49,6 +52,8 @@ const FLAGS: [&str; 13] = [
     "top",
     "search-seed",
     "strict",
+    "baseline",
+    "media",
 ];
 
 pub struct Args {
@@ -73,7 +78,7 @@ pub fn parse(args: impl Iterator<Item = String>) -> Result<Args, String> {
         if !FLAGS.contains(&name) {
             return Err(format!("unknown flag `--{name}` (see --help)"));
         }
-        let value = if name == "strict" {
+        let value = if matches!(name, "strict" | "baseline") {
             "true".to_string()
         } else {
             it.next().ok_or(format!("`--{name}` needs a value"))?

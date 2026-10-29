@@ -1,0 +1,96 @@
+# P17-A step 2 baseline (canon `fb47717`, no kinds)
+
+Probe method: bot-vs-bot, neutral Arcanas, paired seat-swapped seeds. Kills are
+conventional deaths; tower shots are `AttackStart` from the Stronghold; tower
+kills are deaths inside the firing tower's range on the tick it fired (near-exact
+without splash); coverage weights each `Hit` by its damage and attributes it to
+the attacker that was winding up on that target at the start of the tick.
+
+matches: 4000  mean duration: 122.3 s
+time-up share: 6.1 %  (245 time-ups, 33 within 10 % HP)
+seat A: conventional kills 11.9  tower shots 30.7  tower kills 1.0
+seat B: conventional kills 12.2  tower shots 29.9  tower kills 1.0
+seat-ticks at the Energy cap: 0.0 %
+own conventional attack output within distance of own Stronghold:
+  ≤ 4 tiles: 0 %
+  ≤ 6 tiles: 3 %
+  ≤ 7 tiles: 9 %
+  ≤ 9 tiles: 28 %
+  ≤ 11 tiles: 40 %
+(same output measured to the enemy Stronghold:
+  ≤ 4 tiles: 58 %
+  ≤ 6 tiles: 64 %
+  ≤ 7 tiles: 72 %
+  ≤ 9 tiles: 91 %
+  ≤ 11 tiles: 99 %
+)
+The scratch probe in the phase plan reported 16/33/42/58/72 % near the **enemy**
+side of the lane, not the owner's own Stronghold; measured against the owner's
+own Stronghold the aura radius 7 covers 9 % of conventional attack output and
+radius 11 covers 40 %. G9 is tracked by the P17-A gate; report the measured value
+rather than the scratch number.
+
+## `gate --pairs 1000` (canon)
+
+```
+seat A score, bot vs bot                         49.9% [49.4% – 50.4%]        target 48.5% – 51.5%      PASS
+median duration (s)                              116 s                        target 150 s – 240 s      FAIL
+ended by Stronghold kill                         89.0% [88.6% – 89.4%]        target 60.0% – 100.0%     PASS
+ended by time                                    11.0% [10.6% – 11.4%]        target 0.0% – 30.0%       PASS
+draws                                             0.1% [0.1% – 0.2%]          target 0.0% – 2.0%        PASS
+faction-majority Humans score                    44.7% [43.9% – 45.4%]        target 45.0% – 55.0%      FAIL
+faction-majority Undead score                    56.7% [55.5% – 57.9%]        target 45.0% – 55.0%      FAIL
+faction-majority Machines score                  70.9% [70.2% – 71.7%]        target 45.0% – 55.0%      FAIL
+faction-majority Plants score                    28.6% [27.8% – 29.4%]        target 45.0% – 55.0%      FAIL
+purchase share Shieldbearer                      12.3% [12.2% – 12.4%]        target 5.0% – 100.0%      PASS
+purchase share Archer                            16.1% [16.0% – 16.3%]        target 5.0% – 100.0%      PASS
+purchase share BoneBrute                         12.3% [12.2% – 12.4%]        target 5.0% – 100.0%      PASS
+purchase share Hexer                              8.1% [8.0% – 8.3%]          target 5.0% – 100.0%      PASS
+purchase share Sawbot                             8.0% [7.9% – 8.1%]          target 5.0% – 100.0%      PASS
+purchase share SiegeWalker                        8.1% [8.0% – 8.2%]          target 5.0% – 100.0%      PASS
+purchase share Bloomkeeper                       15.8% [15.6% – 15.9%]        target 5.0% – 100.0%      PASS
+purchase share Rootcaller                         6.2% [6.1% – 6.3%]          target 5.0% – 100.0%      PASS
+purchase share Nester                             6.2% [6.1% – 6.3%]          target 5.0% – 100.0%      PASS
+purchase share Rampart                            6.9% [6.8% – 7.0%]          target 5.0% – 100.0%      PASS
+comebacks (behind at 2:00, won)                   9.5% [8.8% – 10.1%]         target 20.0% – 100.0%     FAIL
+strongest strategic style (faction-machines)     77.4%                        target 0.0% – 60.0%       FAIL
+heavy vs bot                                     58.5% [55.4% – 61.4%]        target 0.0% – 55.0%       FAIL
+cheap vs bot                                     41.6% [38.6% – 44.7%]        target 0.0% – 55.0%       PASS
+favor-shieldbearer vs bot (median ±10 pp)        39.7% [36.7% – 42.7%]        target 32.8% – 52.8%      PASS
+favor-archer vs bot (median ±10 pp)              57.0% [54.0% – 60.0%]        target 32.8% – 52.8%      FAIL
+favor-bonebrute vs bot (median ±10 pp)           59.4% [56.5% – 62.4%]        target 32.8% – 52.8%      FAIL
+favor-hexer vs bot (median ±10 pp)               36.0% [33.1% – 39.0%]        target 32.8% – 52.8%      PASS
+favor-sawbot vs bot (median ±10 pp)              28.4% [25.8% – 31.2%]        target 32.8% – 52.8%      FAIL
+favor-siegewalker vs bot (median ±10 pp)         60.2% [57.2% – 63.1%]        target 32.8% – 52.8%      FAIL
+favor-bloomkeeper vs bot (median ±10 pp)         42.8% [39.8% – 45.8%]        target 32.8% – 52.8%      PASS
+favor-rootcaller vs bot (median ±10 pp)          33.1% [30.3% – 36.0%]        target 32.8% – 52.8%      PASS
+favor-nester vs bot (median ±10 pp)              40.2% [37.1% – 43.0%]        target 32.8% – 52.8%      PASS
+favor-rampart vs bot (median ±10 pp)             48.8% [45.8% – 51.9%]        target 32.8% – 52.8%      PASS
+duel base forms weak everywhere                      2                        target 0 – 0              FAIL
+duel base forms oppressive everywhere                3                        target 0 – 0              FAIL
+duel forms without a counter                         0                        target 0 – 0              PASS
+duel Evolutions never worth their Energy         47.5%                        target 0.0% – 25.0%       FAIL
+duel Evolution branches without a niche              2                        target 0 – 0              FAIL
+Nash support (policies ≥ 1 %)                        1                        target 3 – ∞              FAIL
+Nash largest weight                             100.0%                        target 0.0% – 50.0%       FAIL
+40 rows, 18 failing
+```
+
+## `arcana --pairs 256` (canon)
+
+```
+141 complete presets vs default [2, 0, 2, 0, 2, 0], policy bot, 256 seed pairs each
+interval above 55 %: 0 · interval below 45 %: 0
+
+named fixtures:
+  melee       [2, 2, 2, 0, 0, 0]   50.6% [44.7 – 56.6]
+  ranged      [2, 0, 2, 2, 0, 0]   51.0% [44.7 – 57.0]
+  defensive   [2, 0, 0, 2, 2, 0]   47.3% [41.4 – 53.1]
+  support     [2, 0, 0, 0, 2, 2]   49.0% [42.8 – 54.7]
+  control     [0, 0, 0, 2, 2, 2]   46.7% [40.4 – 52.7]
+  hybrid      [1, 1, 1, 1, 1, 1]   46.7% [40.6 – 52.6]
+  generalist  [2, 0, 2, 0, 2, 0]   51.6% [45.3 – 57.6]
+  extreme     [0, 2, 2, 0, 0, 2]   45.5% [39.6 – 51.6]
+  neutral     [0, 0, 0, 0, 0, 0]   42.4% [36.3 – 48.6]  (diagnostic, never valid online)
+
+```

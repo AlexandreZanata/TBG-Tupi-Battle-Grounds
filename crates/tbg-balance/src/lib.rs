@@ -3,6 +3,7 @@
 //! them against the gate, and searches for small number changes.
 
 pub mod arcanas;
+pub mod baseline;
 pub mod cli;
 pub mod commands;
 pub mod duels;

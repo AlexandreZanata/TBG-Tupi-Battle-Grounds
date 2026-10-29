@@ -10,6 +10,7 @@ use tbg_core::ArcanaPreset;
 use tbg_core::Ruleset;
 
 use crate::arcanas;
+use crate::baseline;
 use crate::cli::Args;
 use crate::duels;
 use crate::gate::{self, Scope};
@@ -130,6 +131,7 @@ pub fn dispatch(a: &Args) -> Result<(), String> {
         "search" => search_cmd(a),
         "confirm" => confirm(a),
         "arcana" => arcana_cmd(a),
+        "strongholds" => strongholds_cmd(a),
         other => Err(format!("unknown command `{other}` (see --help)")),
     }
 }
@@ -425,6 +427,17 @@ fn confirm(a: &Args) -> Result<(), String> {
         .write("confirm.txt", &text)
         .map_err(|e| e.to_string())?;
     c.finish(0, 0, "")
+}
+
+/// P17-A: the baseline probe (step 2) and, later, the E1–E8 experiments.
+fn strongholds_cmd(a: &Args) -> Result<(), String> {
+    let c = ctx(a, 2_000, DISCOVERY)?;
+    if !a.flag("baseline") {
+        return Err("`strongholds` needs --baseline (P17-A step 2)".into());
+    }
+    let probe = baseline::run(c.rules, c.pairs, c.budget.threads);
+    baseline::write(a, &c.out, &probe)?;
+    c.finish(probe.matches as u64, probe.ticks, "probe: baseline")
 }
 
 /// Every complete Arcana preset and the named fixtures against the default
