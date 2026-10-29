@@ -60,7 +60,7 @@ pub(crate) struct ViewBuffer {
 }
 
 #[derive(Resource, Default)]
-struct UnitEntities(HashMap<UnitId, Entity>);
+pub struct UnitEntities(pub HashMap<UnitId, Entity>);
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<MatchInfo>()
@@ -71,6 +71,7 @@ pub fn plugin(app: &mut App) {
         .init_resource::<RematchInfo>()
         .init_resource::<MatchStats>()
         .init_resource::<ViewGaps>()
+        .init_resource::<crate::art::aim::ImpactRing>()
         .add_systems(Update, poll_link)
         .add_systems(
             Update,
@@ -103,7 +104,12 @@ fn sync_units(
     mut buffer: ResMut<ViewBuffer>,
     mut map: ResMut<UnitEntities>,
     mut visuals: events::Visuals,
-    mut fx_res: (Res<VfxAssets>, ResMut<Sounds>, ResMut<MatchStats>),
+    mut fx_res: (
+        Res<VfxAssets>,
+        ResMut<Sounds>,
+        ResMut<MatchStats>,
+        ResMut<crate::art::aim::ImpactRing>,
+    ),
 ) {
     let Some((last_t, last)) = buffer.last.clone() else {
         return;
@@ -143,13 +149,15 @@ fn sync_units(
             }
         }
     }
-    let (vfx, sounds, stats) = (&fx_res.0, &mut *fx_res.1, &mut *fx_res.2);
+    let (vfx, sounds, stats, ring) = (&fx_res.0, &mut *fx_res.1, &mut *fx_res.2, &mut *fx_res.3);
     let mut fx = events::Fx {
         assets: &assets,
         vfx,
         sounds,
         stats,
         you,
+        time: time.elapsed_secs_f64(),
+        ring,
     };
     for ev in std::mem::take(&mut buffer.events) {
         apply_event(&mut commands, &mut fx, &map, &mut visuals, ev);
