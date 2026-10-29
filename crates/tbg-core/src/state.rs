@@ -145,6 +145,12 @@ pub enum Event {
     PhaseChanged {
         phase: Phase,
     },
+    // P17-A (BR-SK06): appended; the client swaps the tower form on this event.
+    StrongholdEvolved {
+        seat: Seat,
+        tier: u8,
+        branch: u8,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

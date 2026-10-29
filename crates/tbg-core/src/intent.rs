@@ -5,14 +5,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::content::{LANE_LEN, OFFERS, SPAWN_OFFSET};
 use crate::shop;
-use crate::state::{Event, MatchState, Unit};
-use crate::types::{Seat, Status, UnitId, UnitKind};
+use crate::state::{scale_hp, Event, MatchState, Unit};
+use crate::types::{Seat, Status, StrongholdKind, UnitId, UnitKind};
 
 /// A request from a client; never a state change until validated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlayerIntention {
     Purchase { offer: u8 },
     Evolve { unit: UnitId, branch: u8 },
+    // P17-A (BR-SK06): appended; the seat comes from the connection.
+    EvolveStronghold { branch: u8 },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,6 +44,7 @@ impl MatchState {
         match intent {
             PlayerIntention::Purchase { offer } => self.purchase(seat, offer),
             PlayerIntention::Evolve { unit, branch } => self.evolve(seat, unit, branch),
+            PlayerIntention::EvolveStronghold { branch } => self.evolve_stronghold(seat, branch),
         }
     }
 
@@ -99,6 +102,44 @@ impl MatchState {
             kind,
         });
         id
+    }
+
+    /// BR-SK05/BR-SK06: tier 0 picks a branch, tier 1 keeps it. Validation
+    /// order: Classic, tier 2, wrong branch, Energy.
+    fn evolve_stronghold(&mut self, seat: Seat, branch: u8) -> Result<(), Rejection> {
+        let sh = self.player(seat).stronghold;
+        if sh.kind == StrongholdKind::Classic {
+            return Err(Rejection::NotEvolvable);
+        }
+        if sh.tier >= 2 {
+            return Err(Rejection::MaxTier);
+        }
+        let branch_ok = if sh.tier == 0 {
+            branch <= 1
+        } else {
+            branch == sh.branch
+        };
+        if !branch_ok {
+            return Err(Rejection::WrongBranch);
+        }
+        let cost = self.rules.stronghold_evolve_cost[usize::from(sh.tier)];
+        if self.player(seat).energy < cost {
+            return Err(Rejection::NotEnoughEnergy);
+        }
+        self.player_mut(seat).energy -= cost;
+        let tier = sh.tier + 1;
+        let stats = self.rules.stronghold_stats(sh.kind, tier, branch);
+        let p = self.player_mut(seat);
+        p.stronghold_hp = scale_hp(p.stronghold_hp, sh.max_hp, stats.max_hp);
+        p.stronghold = crate::state::StrongholdState {
+            tier,
+            branch,
+            max_hp: stats.max_hp,
+            ..sh
+        };
+        self.pending
+            .push(Event::StrongholdEvolved { seat, tier, branch });
+        Ok(())
     }
 
     fn evolve(&mut self, seat: Seat, id: UnitId, branch: u8) -> Result<(), Rejection> {

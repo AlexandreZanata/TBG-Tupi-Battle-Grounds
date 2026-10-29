@@ -289,3 +289,365 @@ fn br_sk09_evolved_tower_stats_apply_from_the_next_shot() {
     let royal = r.stronghold_stats(StrongholdKind::Bastion, 2, 1);
     assert_eq!((royal.range, royal.damage), (7_000, 53));
 }
+
+use tbg_core::{Event, Rejection};
+
+fn evolve(s: &mut MatchState, seat: Seat, branch: u8) -> Result<(), Rejection> {
+    s.apply_intention(seat, s.tick, PlayerIntention::EvolveStronghold { branch })
+}
+
+#[test]
+fn br_sk06_validation_order_and_branch_lock() {
+    let mut s = kinded(StrongholdKind::Bastion, StrongholdKind::Classic);
+    assert_eq!(
+        evolve(&mut s, Seat::A, 0),
+        Err(Rejection::NotRunning),
+        "not live first"
+    );
+    while s.phase != Phase::Running {
+        s.step();
+    }
+    assert_eq!(
+        evolve(&mut s, Seat::B, 0),
+        Err(Rejection::NotEvolvable),
+        "Classic is never evolvable"
+    );
+    s.players[0].energy = 0;
+    assert_eq!(
+        evolve(&mut s, Seat::A, 2),
+        Err(Rejection::WrongBranch),
+        "branch before Energy"
+    );
+    assert_eq!(evolve(&mut s, Seat::A, 0), Err(Rejection::NotEnoughEnergy));
+    // Success keeps the HP ratio and a running cooldown (BR-SK07/SK09).
+    s.players[0].energy = 6_000;
+    s.players[0].stronghold_cooldown = 7;
+    s.players[0].stronghold_hp = 2_587;
+    evolve(&mut s, Seat::A, 0).unwrap();
+    assert_eq!(s.players[0].energy, 6_000 - 1_800);
+    assert_eq!(s.players[0].stronghold.max_hp, 5_850);
+    assert_eq!(s.players[0].stronghold_hp, 2_924);
+    assert_eq!(s.players[0].stronghold_cooldown, 7);
+    assert_eq!(
+        (s.players[0].stronghold.tier, s.players[0].stronghold.branch),
+        (1, 0)
+    );
+    // Tier 1 is locked to branch A; Energy is checked after the branch.
+    s.players[0].energy = 0;
+    assert_eq!(evolve(&mut s, Seat::A, 1), Err(Rejection::WrongBranch));
+    assert_eq!(evolve(&mut s, Seat::A, 0), Err(Rejection::NotEnoughEnergy));
+    s.players[0].energy = 6_000;
+    evolve(&mut s, Seat::A, 0).unwrap();
+    assert_eq!(s.players[0].stronghold.max_hp, 6_525);
+    assert_eq!(s.players[0].stronghold_hp, 3_261);
+    assert_eq!(s.players[0].energy, 6_000 - 2_400);
+    // Tier 2 wins over everything else (BR-SK06 order).
+    assert_eq!(evolve(&mut s, Seat::A, 1), Err(Rejection::MaxTier));
+    assert_eq!(evolve(&mut s, Seat::A, 0), Err(Rejection::MaxTier));
+}
+
+#[test]
+fn br_sk05_event_after_the_evolution_and_after_the_outcome() {
+    let mut s = kinded(StrongholdKind::Command, StrongholdKind::Command);
+    while s.phase != Phase::Running {
+        s.step();
+    }
+    s.players[0].energy = 6_000;
+    evolve(&mut s, Seat::A, 1).unwrap();
+    let ev = s.step();
+    assert!(ev.contains(&Event::StrongholdEvolved {
+        seat: Seat::A,
+        tier: 1,
+        branch: 1,
+    }));
+    // Once the outcome exists the tower is no longer evolvable.
+    s.forfeit(Seat::B);
+    assert_eq!(evolve(&mut s, Seat::A, 1), Err(Rejection::NotRunning));
+}
+
+#[test]
+fn br_sk08_evolution_on_the_last_tick_does_not_change_the_winner() {
+    let mut s = kinded(StrongholdKind::Bastion, StrongholdKind::Artillery);
+    s.players[0].stronghold_hp = 1_035; // 20 %
+    s.players[1].stronghold_hp = 1_202; // 30 %
+    s.tick = MATCH_END - 1;
+    s.phase = Phase::Running;
+    s.players[0].energy = 6_000;
+    evolve(&mut s, Seat::A, 0).unwrap();
+    s.step();
+    s.step();
+    assert_eq!(s.outcome.map(|o| o.winner), Some(Some(Seat::B)));
+}
+
+#[test]
+fn contract_sixteen_stronghold_forms() {
+    // GAME-DESIGN §10.2 values, hand computed. (kind, tier, branch, hp,
+    // damage, interval, range, splash, tithe, aura bp, aura range)
+    let table = [
+        (
+            StrongholdKind::Treasury,
+            1,
+            0,
+            4_725,
+            48,
+            20,
+            6_000,
+            0,
+            1,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Treasury,
+            2,
+            0,
+            5_265,
+            48,
+            20,
+            6_000,
+            0,
+            1,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Treasury,
+            1,
+            1,
+            4_185,
+            48,
+            20,
+            6_000,
+            0,
+            2,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Treasury,
+            2,
+            1,
+            4_185,
+            48,
+            20,
+            6_000,
+            0,
+            3,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Bastion,
+            1,
+            0,
+            5_850,
+            45,
+            20,
+            6_000,
+            0,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Bastion,
+            2,
+            0,
+            6_525,
+            45,
+            20,
+            6_000,
+            0,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Bastion,
+            1,
+            1,
+            5_175,
+            45,
+            20,
+            7_000,
+            0,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Bastion,
+            2,
+            1,
+            5_175,
+            53,
+            20,
+            7_000,
+            0,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Artillery,
+            1,
+            0,
+            4_005,
+            75,
+            20,
+            6_000,
+            0,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Artillery,
+            2,
+            0,
+            4_005,
+            86,
+            20,
+            6_000,
+            1_000,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Artillery,
+            1,
+            1,
+            4_005,
+            65,
+            17,
+            6_000,
+            0,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Artillery,
+            2,
+            1,
+            4_005,
+            65,
+            14,
+            6_000,
+            0,
+            0,
+            0,
+            0,
+        ),
+        (
+            StrongholdKind::Command,
+            1,
+            0,
+            4_320,
+            48,
+            20,
+            6_000,
+            0,
+            0,
+            900,
+            7_000,
+        ),
+        (
+            StrongholdKind::Command,
+            2,
+            0,
+            4_320,
+            48,
+            20,
+            6_000,
+            0,
+            0,
+            1_200,
+            7_000,
+        ),
+        (
+            StrongholdKind::Command,
+            1,
+            1,
+            4_320,
+            48,
+            20,
+            6_000,
+            0,
+            0,
+            600,
+            9_000,
+        ),
+        (
+            StrongholdKind::Command,
+            2,
+            1,
+            4_320,
+            48,
+            20,
+            6_000,
+            0,
+            0,
+            600,
+            11_000,
+        ),
+    ];
+    let r = tbg_core::Ruleset::canon();
+    for (kind, tier, branch, hp, dmg, interval, range, splash, tithe, aura, aura_range) in table {
+        let s = r.stronghold_stats(kind, tier, branch);
+        assert_eq!(
+            (
+                s.max_hp,
+                s.damage,
+                s.interval,
+                s.range,
+                s.splash,
+                s.tithe,
+                s.aura_bp,
+                s.aura_range
+            ),
+            (hp, dmg, interval, range, splash, tithe, aura, aura_range),
+            "{kind:?} tier {tier} branch {branch}"
+        );
+    }
+}
+
+#[test]
+fn kinds_and_evolutions_are_deterministic() {
+    let play = || {
+        let mut s = kinded(StrongholdKind::Artillery, StrongholdKind::Command);
+        while s.phase != Phase::Running {
+            s.step();
+        }
+        s.players[0].energy = 6_000;
+        evolve(&mut s, Seat::A, 1).unwrap();
+        s.players[1].energy = 6_000;
+        evolve(&mut s, Seat::B, 0).unwrap();
+        for _ in 0..600 {
+            s.step();
+        }
+        s.hash()
+    };
+    assert_eq!(play(), play());
+}
+
+#[test]
+fn bot_evolves_a_selectable_tower_at_army_four() {
+    use tbg_core::bot::Bot;
+    let mut s = kinded(StrongholdKind::Command, StrongholdKind::Classic);
+    while s.phase != Phase::Running {
+        s.step();
+    }
+    buy(&mut s, Seat::A, UnitKind::Shieldbearer);
+    buy(&mut s, Seat::A, UnitKind::Archer);
+    buy(&mut s, Seat::A, UnitKind::Archer);
+    buy(&mut s, Seat::A, UnitKind::Archer);
+    s.players[0].energy = 6_000;
+    let view = s.view_for(Seat::A, &[]);
+    let mut bot = Bot::new(1);
+    assert!(matches!(
+        bot.decide(&view),
+        Some(PlayerIntention::EvolveStronghold { branch: 0 | 1 })
+    ));
+}

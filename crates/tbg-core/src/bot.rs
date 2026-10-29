@@ -46,6 +46,7 @@ impl Bot {
         self.wait = 3 + self.rng.below(6);
         let big_army = army(view) >= EVOLVE_ARMY;
         self.buy_tank(view)
+            .or_else(|| self.evolve_stronghold(view))
             .or_else(|| big_army.then(|| self.evolve(view, 0)).flatten())
             .or_else(|| self.buy_best(view))
             .or_else(|| self.evolve(view, EVOLVE_AT))
@@ -78,6 +79,25 @@ impl Bot {
             .max_by_key(|&i| (self.rules.def(view.offers[i]).cost, std::cmp::Reverse(i)))
             .filter(|&i| view.energy >= self.rules.def(view.offers[i]).cost + reserve)
             .map(|i| PlayerIntention::Purchase { offer: i as u8 })
+    }
+
+    /// P17-A: a non-Classic tower evolves at army 4 with 2 Energy in hand;
+    /// the first branch is random, tier 2 keeps it. `Classic` never evolves.
+    fn evolve_stronghold(&mut self, view: &MatchView) -> Option<PlayerIntention> {
+        let sh = view.strongholds[view.you.index()];
+        if !sh.kind.is_selectable() || sh.tier >= 2 || army(view) < 4 {
+            return None;
+        }
+        let cost = self.rules.stronghold_evolve_cost[usize::from(sh.tier)];
+        if view.energy < cost + 2 * ENERGY_SCALE {
+            return None;
+        }
+        let branch = if sh.tier == 0 {
+            self.rng.below(2) as u8
+        } else {
+            sh.branch
+        };
+        Some(PlayerIntention::EvolveStronghold { branch })
     }
 
     /// Evolve the oldest own unit below tier 2 once Energy reaches `at`.
