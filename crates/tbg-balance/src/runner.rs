@@ -5,9 +5,11 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tbg_core::headless::{self, Moment};
-use tbg_core::{ArcanaPreset, Loadout, MatchState, PlayerIntention, Ruleset, Seat};
+use tbg_core::{
+    ArcanaPreset, Loadout, MatchState, PlayerIntention, Ruleset, Seat, StrongholdKind,
+};
 
-use crate::metrics::{observe_tick, participant, MatchResult, Side};
+use crate::metrics::{observe_tick, participant, MatchResult, Side, Tracker};
 use crate::policy::{Controller, Policy};
 
 /// Two participants on one ruleset. Participant 0 is "the row" in reports.
@@ -19,6 +21,8 @@ pub struct Matchup {
     pub reaction: [u32; 2],
     /// Arcana preset per participant (it follows the participant on a swap).
     pub arcanas: [ArcanaPreset; 2],
+    /// Stronghold kind per participant (it follows the participant on a swap).
+    pub strongholds: [StrongholdKind; 2],
 }
 
 /// Map `f` over `items` on `threads` workers; results in item order.
@@ -59,7 +63,7 @@ pub fn parallel_map<T: Sync, R: Send>(
 pub fn play(m: &Matchup, seed: u64, swapped: bool) -> MatchResult {
     let loadouts = [0, 1].map(|i| Loadout {
         arcanas: m.arcanas[i],
-        stronghold: tbg_core::StrongholdKind::Classic,
+        stronghold: m.strongholds[i],
     });
     let mut state = MatchState::lab(seed, m.rules, loadouts);
     let seat_a = usize::from(swapped);
@@ -76,6 +80,7 @@ pub fn play(m: &Matchup, seed: u64, swapped: bool) -> MatchResult {
     });
     let mut sides: [Side; 2] = Default::default();
     let mut hp = None;
+    let mut tracker = Tracker::new(&state);
     let ended = headless::play(
         &mut state,
         |seat, view| ctl[participant(seat, seat_a)].decide(view),
@@ -89,22 +94,45 @@ pub fn play(m: &Matchup, seed: u64, swapped: bool) -> MatchResult {
                 let side = &mut sides[participant(seat, seat_a)];
                 match intent {
                     PlayerIntention::Purchase { offer } => {
-                        side.purchases[view.offers[usize::from(offer)] as usize] += 1;
+                        let kind = view.offers[usize::from(offer)];
+                        side.purchases[kind as usize] += 1;
+                        let cost = m.rules.def(kind).cost;
+                        side.unit_energy += cost;
+                        tracker.spent[seat.index()] += cost;
                     }
                     PlayerIntention::Evolve { unit, branch } => {
                         if let Some(u) = view.units.iter().find(|u| u.id == unit) {
                             side.evolutions[u.kind as usize][usize::from(branch.min(1))] += 1;
+                            let cost = m.rules.evolve_cost[usize::from(u.tier)];
+                            side.unit_energy += cost;
+                            tracker.spent[seat.index()] += cost;
                         }
                     }
-                    PlayerIntention::EvolveStronghold { .. } => {}
+                    PlayerIntention::EvolveStronghold { .. } => {
+                        let sh = view.strongholds[seat.index()];
+                        let cost = m.rules.stronghold_evolve_cost[usize::from(sh.tier)];
+                        side.tower_energy += cost;
+                        side.first_evo_tick.get_or_insert(view.tick);
+                        tracker.spent[seat.index()] += cost;
+                    }
                 }
             }
             Moment::Intention { .. } => {}
-            Moment::Stepped { state } => observe_tick(state, seat_a, &mut sides, &mut hp),
+            Moment::Stepped { state, events } => {
+                observe_tick(state, events, seat_a, &mut sides, &mut hp, &mut tracker)
+            }
         },
     );
     assert!(ended, "match {seed} did not end: simulation bug");
     let outcome = state.outcome.expect("an ended match has an outcome");
+    for seat in Seat::BOTH {
+        let p = participant(seat, seat_a);
+        let sh = state.player(seat).stronghold;
+        sides[p].end_hp = state.player(seat).stronghold_hp;
+        sides[p].end_max_hp = sh.max_hp;
+        let gain = i64::from(sh.max_hp) - i64::from(state.rules().stronghold_hp);
+        sides[p].hp_preserved = gain * i64::from(sides[p].end_hp.max(0)) / i64::from(sh.max_hp.max(1));
+    }
     MatchResult {
         winner: outcome.winner.map(|w: Seat| participant(w, seat_a)),
         reason: outcome.reason,

@@ -64,6 +64,7 @@ pub fn run(
             policies: [a, b],
             reaction: [reaction; 2],
             arcanas: [ArcanaPreset::NEUTRAL; 2],
+            strongholds: [tbg_core::StrongholdKind::Classic; 2],
         })
         .collect();
     list.into_iter()

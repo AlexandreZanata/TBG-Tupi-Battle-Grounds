@@ -4,7 +4,7 @@
 //! generated from the roster, so new content joins the pool by itself.
 
 use tbg_core::bot::Bot;
-use tbg_core::content::OFFERS;
+use tbg_core::content::{OFFERS, RUNNING_START, TICK_HZ};
 use tbg_core::{
     Archetype, Faction, MatchView, Pcg32, Phase, PlayerIntention, Ruleset, UnitKind, FACTIONS,
     UNIT_KINDS,
@@ -30,6 +30,21 @@ pub enum Policy {
     Favor(UnitKind),
     /// Uniformly random legal action (sanity floor).
     Random,
+    // P17-A Stronghold experiments (E4, E6, E8).
+    /// The bot, plus a Stronghold evolution at these play-time seconds when
+    /// affordable (tier 1 first, then tier 2).
+    Fortify {
+        branch: u8,
+        t1_at_s: u16,
+        t2_at_s: u16,
+    },
+    /// Saves for the Stronghold before any purchase, then the bot.
+    FortifyFirst { branch: u8 },
+    /// Bastion Fortress (branch A) to tier 2, then `saver`.
+    Turtle,
+    /// The shipped bot with Stronghold evolution suppressed: the G4
+    /// "never-evolving" control.
+    BotNoTower,
 }
 
 impl Ord for Policy {
@@ -56,6 +71,19 @@ impl Policy {
             Policy::Faction(f) => (5, f.index()),
             Policy::Favor(k) => (6, k as usize),
             Policy::Random => (7, 0),
+            Policy::Fortify {
+                branch,
+                t1_at_s,
+                t2_at_s,
+            } => (
+                8,
+                (usize::from(branch) << 32)
+                    | (usize::from(t1_at_s) << 16)
+                    | usize::from(t2_at_s),
+            ),
+            Policy::FortifyFirst { branch } => (9, usize::from(branch)),
+            Policy::Turtle => (10, 0),
+            Policy::BotNoTower => (11, 0),
         }
     }
 
@@ -78,14 +106,34 @@ impl Policy {
         match self {
             Policy::Faction(f) => format!("faction-{f:?}").to_lowercase(),
             Policy::Favor(k) => format!("favor-{k:?}").to_lowercase(),
+            Policy::Fortify {
+                branch,
+                t1_at_s,
+                t2_at_s,
+            } => format!("fortify-{}-{t1_at_s}-{t2_at_s}", branch_name(branch)),
+            Policy::FortifyFirst { branch } => {
+                format!("fortify-first-{}", branch_name(branch))
+            }
             other => format!("{other:?}").to_lowercase(),
         }
     }
 
     pub fn parse(s: &str) -> Option<Policy> {
+        let s = s.to_lowercase();
+        if s == "turtle" {
+            return Some(Policy::Turtle);
+        }
+        if s == "bot-no-tower" {
+            return Some(Policy::BotNoTower);
+        }
+        for (name, branch) in [("fortify-first-a", 0), ("fortify-first-b", 1)] {
+            if s == name {
+                return Some(Policy::FortifyFirst { branch });
+            }
+        }
         let mut all = Policy::pool();
         all.push(Policy::Random);
-        all.into_iter().find(|p| p.name() == s.to_lowercase())
+        all.into_iter().find(|p| p.name() == s)
     }
 }
 
@@ -103,11 +151,24 @@ pub struct Controller {
 
 impl Controller {
     pub fn new(policy: Policy, rules: &'static Ruleset, seed: u64, reaction: u32) -> Controller {
+        let bot = Bot::with_rules(seed, rules);
         Controller {
             policy,
             rules,
             rng: Pcg32::new(seed, 11),
-            bot: Bot::with_rules(seed, rules),
+            // Only the shipped `Bot` spends on its own tower; every policy
+            // that controls the timing (or never evolves) keeps that off.
+            bot: if matches!(
+                policy,
+                Policy::BotNoTower
+                    | Policy::Fortify { .. }
+                    | Policy::FortifyFirst { .. }
+                    | Policy::Turtle
+            ) {
+                bot.no_stronghold()
+            } else {
+                bot
+            },
             reaction: reaction.max(1),
             wait: 0,
             spending: false,
@@ -119,7 +180,20 @@ impl Controller {
             return None;
         }
         // The shipped bot keeps its own reaction schedule.
-        if self.policy == Policy::Bot {
+        if matches!(self.policy, Policy::Bot | Policy::BotNoTower) {
+            return self.bot.decide(view);
+        }
+        // Fortify decides every view like the bot, so the controlled tower
+        // timing is not also a slower reaction time.
+        if let Policy::Fortify {
+            branch,
+            t1_at_s,
+            t2_at_s,
+        } = self.policy
+        {
+            if let Some(intent) = self.fortify(view, branch, t1_at_s, t2_at_s) {
+                return Some(intent);
+            }
             return self.bot.decide(view);
         }
         if self.wait > 0 {
@@ -140,6 +214,10 @@ impl Controller {
             Policy::Faction(f) => self.faction(view, f),
             Policy::Favor(k) => self.favor(view, k),
             Policy::Random => self.random(view),
+            Policy::Fortify { .. } => self.bot.decide(view),
+            Policy::FortifyFirst { branch } => self.fortify_first(view, branch),
+            Policy::Turtle => self.turtle(view),
+            Policy::BotNoTower => self.bot.decide(view),
         }
     }
 
@@ -249,6 +327,60 @@ impl Controller {
         }
     }
 
+    /// Evolve the Stronghold at the requested play-time seconds, buying
+    /// normally meanwhile; the branch is locked by the first step.
+    fn fortify(
+        &mut self,
+        view: &MatchView,
+        branch: u8,
+        t1_at_s: u16,
+        t2_at_s: u16,
+    ) -> Option<PlayerIntention> {
+        let sh = view.strongholds[view.you.index()];
+        let now = view.tick.saturating_sub(RUNNING_START) / TICK_HZ;
+        let due = match sh.tier {
+            0 => now >= u32::from(t1_at_s),
+            1 => now >= u32::from(t2_at_s),
+            _ => false,
+        };
+        if due {
+            let cost = self.rules.stronghold_evolve_cost[usize::from(sh.tier)];
+            if view.energy >= cost {
+                let branch = if sh.tier == 0 { branch } else { sh.branch };
+                return Some(PlayerIntention::EvolveStronghold { branch });
+            }
+        }
+        None
+    }
+
+    /// Put every Energy into the Stronghold before buying anything.
+    fn fortify_first(&mut self, view: &MatchView, branch: u8) -> Option<PlayerIntention> {
+        let sh = view.strongholds[view.you.index()];
+        if sh.tier >= 2 {
+            return self.bot.decide(view);
+        }
+        let cost = self.rules.stronghold_evolve_cost[usize::from(sh.tier)];
+        if view.energy < cost {
+            return None;
+        }
+        let branch = if sh.tier == 0 { branch } else { sh.branch };
+        Some(PlayerIntention::EvolveStronghold { branch })
+    }
+
+    /// Fortress (Bastion branch A) to tier 2, then save and spend at the cap.
+    fn turtle(&mut self, view: &MatchView) -> Option<PlayerIntention> {
+        let sh = view.strongholds[view.you.index()];
+        if sh.tier < 2 {
+            let cost = self.rules.stronghold_evolve_cost[usize::from(sh.tier)];
+            if view.energy < cost {
+                return None;
+            }
+            let branch = if sh.tier == 0 { 0 } else { sh.branch };
+            return Some(PlayerIntention::EvolveStronghold { branch });
+        }
+        self.saver(view)
+    }
+
     fn random(&mut self, view: &MatchView) -> Option<PlayerIntention> {
         let offers: Vec<usize> = self.affordable(view).collect();
         let own: Vec<_> = view
@@ -274,4 +406,12 @@ impl Controller {
 
 fn purchase(offer: usize) -> PlayerIntention {
     PlayerIntention::Purchase { offer: offer as u8 }
+}
+
+fn branch_name(branch: u8) -> &'static str {
+    if branch == 0 {
+        "a"
+    } else {
+        "b"
+    }
 }

@@ -52,6 +52,7 @@ pub fn against(
             policies: [policy; 2],
             reaction: [reaction; 2],
             arcanas: [p, opponent],
+            strongholds: [tbg_core::StrongholdKind::Classic; 2],
         })
         .collect();
     run_pairs(&ms, seeds, threads)

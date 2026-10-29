@@ -32,6 +32,7 @@ fn favor_vs_bot(rules: &'static Ruleset, k: UnitKind, pairs: u64) -> f64 {
         policies: [Policy::Favor(k), Policy::Bot],
         reaction: [gate::REACTION; 2],
         arcanas: [ArcanaPreset::NEUTRAL; 2],
+        strongholds: [tbg_core::StrongholdKind::Classic; 2],
     };
     let r = run_pairs(&[m], 0..pairs, 4).remove(0);
     r.iter().map(|p| p[0].score(0) + p[1].score(0)).sum::<f64>() / (2 * pairs) as f64
@@ -55,6 +56,7 @@ fn c3_results_do_not_depend_on_thread_count() {
         policies: [Policy::Heavy, Policy::Bot],
         reaction: [1, 5],
         arcanas: [ArcanaPreset::NEUTRAL; 2],
+        strongholds: [tbg_core::StrongholdKind::Classic; 2],
     };
     let one = run_pairs(&[m], 0..6, 1);
     let many = run_pairs(&[m], 0..6, 4);
@@ -306,6 +308,7 @@ fn c11_every_policy_plays_legal_complete_matches() {
             policies: [p, Policy::Bot],
             reaction: [1, 1],
             arcanas: [ArcanaPreset::NEUTRAL; 2],
+            strongholds: [tbg_core::StrongholdKind::Classic; 2],
         };
         // `play` panics if a match does not end; rejections are fine.
         let r = run_pairs(&[m], 0..2, 4).remove(0);

@@ -21,6 +21,7 @@ use crate::report::{self, Out};
 use crate::runner::{run_pairs, Matchup};
 use crate::search::{self, Budget, Settings, CONFIRMATION, DISCOVERY, SCREENING};
 use crate::stats;
+use crate::strongholds;
 
 struct Ctx {
     rules: &'static Ruleset,
@@ -151,6 +152,7 @@ fn run(a: &Args) -> Result<(), String> {
         policies: [pair.0, pair.1],
         reaction: [c.budget.reaction; 2],
         arcanas: [ArcanaPreset::NEUTRAL; 2],
+        strongholds: [tbg_core::StrongholdKind::Classic; 2],
     };
     let results: gate::Results =
         [(pair, run_pairs(&[m], c.seeds(), c.budget.threads).remove(0))].into();
@@ -275,6 +277,7 @@ fn throughput(a: &Args) -> Result<(), String> {
         policies: [Policy::Bot; 2],
         reaction: [c.budget.reaction; 2],
         arcanas: [ArcanaPreset::NEUTRAL; 2],
+        strongholds: [tbg_core::StrongholdKind::Classic; 2],
     };
     let mut text =
         String::from("threads  games/s  speed-up vs 1x (game-seconds per wall-second)\n");
@@ -429,15 +432,18 @@ fn confirm(a: &Args) -> Result<(), String> {
     c.finish(0, 0, "")
 }
 
-/// P17-A: the baseline probe (step 2) and, later, the E1–E8 experiments.
+/// P17-A: the §1 baseline probe or the E1–E8 experiments with the gate.
 fn strongholds_cmd(a: &Args) -> Result<(), String> {
-    let c = ctx(a, 2_000, DISCOVERY)?;
-    if !a.flag("baseline") {
-        return Err("`strongholds` needs --baseline (P17-A step 2)".into());
+    let c = ctx(a, 2_000, CONFIRMATION)?;
+    if a.flag("baseline") {
+        let probe = baseline::run(c.rules, c.pairs, c.budget.threads);
+        baseline::write(a, &c.out, &probe)?;
+        return c.finish(probe.matches as u64, probe.ticks, "probe: baseline");
     }
-    let probe = baseline::run(c.rules, c.pairs, c.budget.threads);
-    baseline::write(a, &c.out, &probe)?;
-    c.finish(probe.matches as u64, probe.ticks, "probe: baseline")
+    let report = strongholds::experiments(c.rules, c.seeds(), c.budget.threads);
+    strongholds::write(&report, &c.out, a.str("media"))?;
+    let (games, ticks) = (0, 0);
+    c.finish(games, ticks, "experiments: E1–E8")
 }
 
 /// Every complete Arcana preset and the named fixtures against the default

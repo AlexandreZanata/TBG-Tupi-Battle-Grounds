@@ -5,7 +5,7 @@
 
 use crate::content::MATCH_END;
 use crate::intent::{PlayerIntention, Rejection};
-use crate::state::{MatchState, Phase};
+use crate::state::{Event, MatchState, Phase};
 use crate::types::Seat;
 use crate::view::MatchView;
 
@@ -21,8 +21,11 @@ pub enum Moment<'a> {
         intent: PlayerIntention,
         result: Result<(), Rejection>,
     },
-    /// A tick finished.
-    Stepped { state: &'a MatchState },
+    /// A tick finished; `events` is exactly what that `step()` produced.
+    Stepped {
+        state: &'a MatchState,
+        events: &'a [Event],
+    },
 }
 
 /// Play `state` to its end. `decide` sees exactly what a client sees;
@@ -53,8 +56,12 @@ pub fn play(
             }
             events.clear();
         }
-        events.extend(state.step());
-        observe(Moment::Stepped { state });
+        let out = state.step();
+        observe(Moment::Stepped {
+            state,
+            events: &out,
+        });
+        events.extend(out);
     }
     true
 }

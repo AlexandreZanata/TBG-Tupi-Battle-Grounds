@@ -18,6 +18,8 @@ pub struct Bot {
     rng: Pcg32,
     wait: u32,
     rules: &'static Ruleset,
+    /// P17-A: the G4 "never-evolving" control turns this off.
+    evolves_stronghold: bool,
 }
 
 impl Bot {
@@ -31,7 +33,14 @@ impl Bot {
             rng: Pcg32::new(seed, 7),
             wait: 0,
             rules,
+            evolves_stronghold: true,
         }
+    }
+
+    /// A bot that never spends on its Stronghold (balance-lab control only).
+    pub fn no_stronghold(mut self) -> Bot {
+        self.evolves_stronghold = false;
+        self
     }
 
     /// Called once per view (10 per second).
@@ -84,6 +93,9 @@ impl Bot {
     /// P17-A: a non-Classic tower evolves at army 4 with 2 Energy in hand;
     /// the first branch is random, tier 2 keeps it. `Classic` never evolves.
     fn evolve_stronghold(&mut self, view: &MatchView) -> Option<PlayerIntention> {
+        if !self.evolves_stronghold {
+            return None;
+        }
         let sh = view.strongholds[view.you.index()];
         if !sh.kind.is_selectable() || sh.tier >= 2 || army(view) < 4 {
             return None;

@@ -102,7 +102,7 @@ fn play(seed: u64, policy: Policy, t: &mut Totals) -> bool {
             PlayerIntention::EvolveStronghold { .. } => t.evolutions += 1,
         },
         Moment::Intention { .. } => {}
-        Moment::Stepped { state } => {
+        Moment::Stepped { state, .. } => {
             // Whole tick: step, both views, both decisions.
             let ns = last.elapsed().as_nanos();
             last = Instant::now();

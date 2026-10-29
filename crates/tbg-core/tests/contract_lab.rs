@@ -76,7 +76,7 @@ fn trace(seed: u64) -> (u64, u64, u32) {
         &mut s,
         |seat, view| bots[seat.index()].decide(view),
         |m| {
-            if let Moment::Stepped { state } = m {
+            if let Moment::Stepped { state, .. } = m {
                 acc = (acc ^ state.hash()).wrapping_mul(0x0100_0000_01b3);
             }
         },

@@ -426,6 +426,7 @@ pub fn name(r: &Ruleset, k: Knob) -> String {
     let unit = |i: usize| format!("{:?}", r.units[i].kind);
     match k {
         Knob::EvolveCost(i) => format!("evolve_cost.{i}"),
+        Knob::StrongholdEvolveCost(i) => format!("stronghold_evolve_cost.{i}"),
         Knob::Arcana(i) => format!("arcana.{}", ARCANA_NAMES[i]),
         Knob::Synergy(f, l) => format!("synergy.{:?}.{}", FACTIONS[f], l + 1).to_lowercase(),
         Knob::Unit(i, f) => format!("{}.{}", unit(i), snake(&format!("{f:?}"))),
