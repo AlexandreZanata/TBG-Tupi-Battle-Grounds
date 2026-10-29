@@ -8,7 +8,7 @@
 use tbg_core::bot::Bot;
 use tbg_core::content::TICK_HZ;
 use tbg_core::state::{Event, MatchState, Target, Unit};
-use tbg_core::{EndReason, MatchState as State, Phase, Seat, UnitKind};
+use tbg_core::{EndReason, MatchState as State, Phase, Seat};
 
 use crate::report::Out;
 
@@ -32,17 +32,16 @@ pub struct Probe {
     pub ticks: u64,
 }
 
+struct SnapUnit {
+    id: u32,
+    seat: Seat,
+    x: i32,
+    windup: Option<(Target, u16)>,
+    summon: bool,
+}
+
 struct Snapshot {
-    units: Vec<(
-        u32,
-        Seat,
-        UnitKind,
-        i32,
-        Option<(Target, u16)>,
-        i32,
-        i32,
-        bool,
-    )>,
+    units: Vec<SnapUnit>,
 }
 
 fn snapshot(state: &MatchState) -> Snapshot {
@@ -50,18 +49,12 @@ fn snapshot(state: &MatchState) -> Snapshot {
         .units
         .iter()
         .filter(|u| u.hp > 0)
-        .map(|u: &Unit| {
-            let st = state.stats_of(u);
-            (
-                u.id,
-                u.seat,
-                u.kind,
-                u.x,
-                u.windup,
-                st.damage,
-                st.splash,
-                u.kind.is_summon(),
-            )
+        .map(|u: &Unit| SnapUnit {
+            id: u.id,
+            seat: u.seat,
+            x: u.x,
+            windup: u.windup,
+            summon: u.kind.is_summon(),
         })
         .collect();
     Snapshot { units }
@@ -105,13 +98,13 @@ fn observe(pre: &Snapshot, events: &[Event], state: &MatchState, probe: &mut Pro
     let mut queue: Vec<(Target, Seat, i32, bool)> = pre
         .units
         .iter()
-        .filter(|u| matches!(u.4, Some((_, 1))))
+        .filter(|u| matches!(u.windup, Some((_, 1))))
         .map(|u| {
-            let target = match u.4 {
+            let target = match u.windup {
                 Some((t, _)) => t,
                 None => Target::Stronghold(Seat::A),
             };
-            (target, u.1, u.3, u.7)
+            (target, u.seat, u.x, u.summon)
         })
         .collect();
     queue.sort_by_key(|q| match q.0 {
@@ -132,16 +125,16 @@ fn observe(pre: &Snapshot, events: &[Event], state: &MatchState, probe: &mut Pro
             }
             Event::AttackStart { .. } => {}
             Event::Death { unit } => {
-                let Some(u) = pre.units.iter().find(|u| u.0 == unit) else {
+                let Some(u) = pre.units.iter().find(|u| u.id == unit) else {
                     continue;
                 };
-                if u.7 {
+                if u.summon {
                     continue;
                 }
-                let killer = u.1.other();
+                let killer = u.seat.other();
                 probe.kills[killer.index()] += 1;
                 if tower_shot[killer.index()]
-                    && (u.3 - tbg_core::state::stronghold_x(killer)).abs()
+                    && (u.x - tbg_core::state::stronghold_x(killer)).abs()
                         <= state.rules().stronghold_range
                 {
                     probe.tower_kills[killer.index()] += 1;
