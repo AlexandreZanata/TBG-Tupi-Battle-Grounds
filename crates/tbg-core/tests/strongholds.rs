@@ -216,16 +216,16 @@ fn br_sk04_aura_is_own_conventional_damage_only() {
     let mut s = at_running(StrongholdKind::Command, StrongholdKind::Classic);
     let id = buy(&mut s, Seat::A, UnitKind::Shieldbearer);
     unit_at(&mut s, id, 500);
-    let u = s.units[0].clone();
+    let u = s.units[0];
     // Shieldbearer 30 damage × (1 + 600 bp) = 31.8 → 31.
     assert_eq!(s.stats_of(&u).damage, 31);
     // Outside the 7-tile radius: no aura.
     s.units[0].x = 7_500;
-    assert_eq!(s.stats_of(&s.units[0].clone()).damage, 30);
+    assert_eq!(s.stats_of(&s.units[0]).damage, 30);
     // The enemy's unit is never buffed by our tower.
     let e = buy(&mut s, Seat::B, UnitKind::Shieldbearer);
     unit_at(&mut s, e, 15_500);
-    let enemy = s.units.iter().find(|u| u.id == e).unwrap().clone();
+    let enemy = *s.units.iter().find(|u| u.id == e).unwrap();
     assert_eq!(s.stats_of(&enemy).damage, 30);
     // Summons never get the aura.
     let summon = Unit {
@@ -242,7 +242,7 @@ fn br_sk04_aura_is_own_conventional_damage_only() {
     // Healing is not touched (damage only, BR-SK04).
     let healer = buy(&mut s, Seat::A, UnitKind::Bloomkeeper);
     unit_at(&mut s, healer, 500);
-    let h = s.units.iter().find(|u| u.id == healer).unwrap().clone();
+    let h = *s.units.iter().find(|u| u.id == healer).unwrap();
     assert_eq!(s.stats_of(&h).heal, 40);
 }
 
@@ -276,7 +276,7 @@ fn br_sk04_aura_bp_adds_with_form_synergy_and_arcana_then_truncates_once() {
         },
     )
     .unwrap();
-    let u = s.units.iter().find(|u| u.id == id).unwrap().clone();
+    let u = *s.units.iter().find(|u| u.id == id).unwrap();
     assert_eq!(s.stats_of(&u).damage, 61);
 }
 
