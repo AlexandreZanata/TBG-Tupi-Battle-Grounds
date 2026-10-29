@@ -9,7 +9,7 @@
 Every `Archetype` moves in its own way — a Tank marches and bashes, a DPS
 runs and combos, a Ranged unit draws and releases, a Control unit
 channels, a Support unit blooms — on both body plans, with professional
-timing that matches the simulation exactly. Characters in P22–P29 then
+timing that matches the simulation exactly. Characters in P18 then
 only tune and add signature details.
 
 ## Deliverable

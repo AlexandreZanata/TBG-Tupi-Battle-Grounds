@@ -138,7 +138,7 @@ collapse sequence at defeat. Budget ≤ 4 000 triangles per style.
   contrast ≥ 4.5:1; touch targets ≥ 48 px; team read by shape and color;
   settings for reduced motion, sound, and quality tier.
 
-## 8. Character refinement procedure (P22–P29 follow it exactly)
+## 8. Character refinement procedure (P18 follows it for every character)
 
 1. **Brief:** copy the unit's §5 row into the phase report; list the five
    forms and what each adds.

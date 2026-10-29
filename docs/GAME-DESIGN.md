@@ -53,9 +53,9 @@ evolve, and which factions you combine.
 | Rematch | **Proposed (P39):** a new Challenge match between the same two sessions after both request it within the expiry | `RematchTicket` |
 | Rating | **Proposed (P12):** an account's ranked skill number (Elo) | `Rating` |
 | Leaderboard | **Proposed (P13):** global ranking of accounts by `Rating` | `Leaderboard` |
-| StrongholdStyle | **Proposed (P18):** cosmetic look of a `Stronghold`: Stone Keep, Timber Fort, Gatehouse | `StrongholdStyle` |
-| Arcana | **Proposed (P32–P38, extra after P31):** a free pre-match choice that modifies a documented unit attribute | `ArcanaNode` |
-| ArcanaPreset | **Proposed (P32–P38):** six bounded ranks chosen before matchmaking and frozen for a match | `ArcanaPreset` |
+| StrongholdStyle | **Proposed (old P18, archived by D-31):** cosmetic look of a `Stronghold`: Stone Keep, Timber Fort, Gatehouse | `StrongholdStyle` |
+| Arcana | **Active, Proposed values (D-40):** a free pre-match choice that modifies a documented unit attribute | `ArcanaNode` |
+| ArcanaPreset | **Active, Proposed values (D-40):** six bounded ranks chosen before matchmaking and frozen for a match | `ArcanaPreset` |
 | RulesetVersion | **Proposed (P35):** compiled version of competitive rules and balance values, recorded with match results | `RulesetVersion` |
 | StrongholdKind | **Proposed (P16-F3, not active):** a free pre-match choice of `Stronghold` with its own stats and passive; mechanical, unlike `StrongholdStyle` | `StrongholdKind` |
 | Fortification | **Proposed (P16-F3, not active):** in-match branching upgrade of a player's own `Stronghold`, paid with `Energy`; never called `Evolution` | `Fortification` |
@@ -334,7 +334,9 @@ receive no Arcana bonus, like Synergy (BR-U08). Evidence so far: every
 one of the 141 complete presets against the default, bot policy, 512
 paired seeds each, scores 46.5–54.9 % and no 95 % interval leaves
 45–55 % (`docs/media/arcanas/presets-vs-default.txt`); the full
-P34 cross-policy matrix and the P38 human gates remain open.
+cross-policy matrix, the phone editor, and the human gates remain open
+(ROADMAP, "Pending validations"; the P32–P38 phase files were removed
+once D-40 implemented the system).
 
 | ID | Proposed rule |
 |----|---------------|
@@ -388,7 +390,7 @@ counterless advantage blocks release; a 50% aggregate alone proves nothing.
 Human validation needs at least 8 participants and 24 completed matches;
 at least 80% must explain their preset and a relevant reason for defeat.
 
-**Conditional combat proposal, not approved or active.** P32 must first
+**Conditional combat proposal, not approved or active.** The lab must first
 reproduce root lock and resolve the documented durations. If needed, test
 a maximum continuous root episode of 32 ticks (1.6 s), including refreshes,
 followed by 8 root-immune ticks (0.4 s). This changes the existing refresh
@@ -400,7 +402,7 @@ Domination, haste, mobility, and range remain outside this extra. If
 Stronghold max HP ever varies, first propose fixed per-match maxima and
 compare remaining ratios with `i64(hp_a) * i64(max_b)` versus
 `i64(hp_b) * i64(max_a)`, including full-health ties and healing cases.
-Do not implement that unused subsystem in P32–P38. Reopen progression only
+Do not implement that unused subsystem as part of Arcanas. Reopen progression only
 if the small system fails the strategic-choice/playtest gates.
 
 ## 10. Strategic expansion — Proposed, not active (P16-F1–F8)

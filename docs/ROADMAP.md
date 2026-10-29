@@ -28,23 +28,23 @@ branches. Every other phase starts only after the previous one is reviewed.
 **After the MVP — two suites, strictly in this order.** The competitive
 online suite must be validated on a real server (P14 gate) before any of
 the visual suite starts. Inside the visual suite, the style lock (P15)
-gates everything; each character gets its own validated phase.
+gates everything; every character is finished, one at a time, in P18.
 
 ```
 Competitive online                     Medieval visual overhaul (after P14 sign-off)
 P9  Real-time fast path + reconnect    P15 Art direction, rig v2, style lock (Archer)
  └► P10 Server efficiency               └► P16-A Desktop lobby + arena ─► P16-B Open army ─► P16-C Balance lab ─► P16 Class animations
-     └► P11 Accounts (name + key)           └► P22–P29 One phase per character and its Evolutions
-         └► P12 Ranked + Elo rating             └► P30 Fluidity + performance (client)
-             └► P13 Global ranking + stats          └► P31 Consistency, playtest, v0.2.0
-                 └► P14 Real-env validation (GATE)
-                     └► P30-B Server capacity on minimal hardware (tbg-server only;
-                          may run between character phases)
+     └► P11 Accounts (name + key)           └► P17-A Strategic Strongholds (plan on its branch)
+         └► P12 Ranked + Elo rating             └► P18 All characters: final art, animation, effects
+             └► P13 Global ranking + stats          └► P19 Stronghold towers: final art + performance
+                 └► P14 Real-env validation (GATE)      └► P30 Fluidity + performance (client)
+                     └► P30-B Server capacity              └► P31 Consistency, playtest, v0.2.0
 
-Archived 2026-10-28 by the owner (D-31): P17 arena for every ratio, P18
-Stronghold styles, P19 UI kit + cards, P20 lobby restyle, P21 effects kit.
-Their files stay in docs/phases/ for reference only. Final-quality phases
-for Nester and Rampart are written after P16-B is reviewed.
+Archived 2026-10-28 by the owner (D-31): P17 arena for every ratio, and the
+old P18 Stronghold styles, P19 UI kit + cards, P20 lobby restyle, P21
+effects kit. On 2026-10-29 the numbers P18 and P19 were reused for the new
+phases above, and the old P18–P21 files were removed (git history keeps
+them); the P17 file stays as an archived reference.
 ```
 
 **Strategic expansion — after P16-D (Proposed, D-34).** P16-D now has a
@@ -73,31 +73,29 @@ P16-C reviewed ─► P16-D Pre-balance value model (engine implemented; must fi
                              └► P16-F8 Validation, load, playtest, release decision
 ```
 
-Whether the visual track (P16, P22–P31) waits for P16-F8 or interleaves
+Whether the visual track (P16, P17-A, P18, P19, P30, P31) waits for P16-F8 or interleaves
 after P16-F4 is owner decision O-1 (D-34); two agents never work on the
-same files at once. Arcanas (P32–P38) stay after P31 unchanged; P32's
-baseline then includes every switched-on P16-F mechanic, and Arcana
-bonuses join the same additive formula (BR-X01).
+same files at once. Arcanas are live (D-40); their bonuses join the same
+additive formula as every P16-F mechanic (BR-X01).
 
-**Optional gameplay extra — only after every existing phase (P0–P31).**
-Arcanas extend the released game; they are not a prerequisite for P13,
-P14, the visual suite, or `v0.2.0`. P32 starts only after P31 is reviewed
-and its owner checkpoints are satisfied. Each extra phase gates the next.
-Writing these specs did not authorize implementation; **D-40 (owner,
-2026-10-29) did**: Arcanas are integrated and live in every mode with
-Proposed values. P32–P38 stay as the checklist for what is still open
-(full P34 matrix, P36 phone editor, P38 human/security gates).
+**Arcanas — implemented (D-40, 2026-10-29).** They were planned as an
+extra after P31 (P32–P38). The owner moved them forward; they are live in
+every mode with Proposed values, so those seven phase files were removed
+(git history keeps them). What remains is listed under "Pending
+validations" below.
 
-```
-P31 reviewed + owner sign-off
- └► P32 Combat contracts, risk audit, refreshed baseline
-     └► P33 Deterministic Arcanas (offline experiment)
-         └► P34 Simulation, adversarial search, balance gate
-             └► P35 Authoritative match integration and versioned records
-                 └► P36 Arcanas editor, practice, desktop and phone UI
-                     └► P37 Account presets and ranked audit integration
-                         └► P38 Human playtest, performance, release gate
-```
+## From P18 to P39 at a glance (2026-10-29)
+
+| Phase | What it is now | State |
+|-------|----------------|-------|
+| P18 | All ten characters (the eight starters plus Nester with its Beetling and Rampart) brought to final art, animation, effects, and phone performance, one at a time, Archer first | planned (replaces P22–P29) |
+| P19 | The four strategic Stronghold kinds and their sixteen evolution forms brought to final art, effects, damage/collapse, and lower rendering cost, Artillery first | planned (after P17-A) |
+| P20–P29 | Old P20/P21 archived (D-31); P22–P29 merged into P18 | removed |
+| P30 | Client fluidity and performance on every device | **another agent is executing it; untouched here** |
+| P30-B | Server capacity on minimal hardware | planned (P30-A audit plan on its own branch) |
+| P31 | One visual family, playtest, tag `v0.2.0` | planned (after P30) |
+| P32–P38 | Arcanas | done by D-40; files removed |
+| P39 | Quick Challenge by link and rematch | merged (PR #1, protocol v9); owner device check pending |
 
 **Lobby extras — independent (P39).** Quick Challenge by link and rematch
 reuse guest sessions, private-room pairing, the match task, reconnect, and
@@ -137,28 +135,12 @@ lobby/menu files). It gates no existing phase.
 | P16-F8 | [P16F8-strategic-validation.md](phases/P16F8-strategic-validation.md) | Full gate, long matches, capacity, human playtest, release decision | planned | — |
 | P16 | [P16-class-animation-sets.md](phases/P16-class-animation-sets.md) | Professional clip sets per Archetype, simulation-timed | planned | — |
 | P17 | [P17-arena-and-background.md](phases/P17-arena-and-background.md) | Living medieval battlefield filling every screen ratio | **archived** (owner, 2026-10-28; D-31) | — |
-| P18 | [P18-strongholds.md](phases/P18-strongholds.md) | Three selectable cosmetic Stronghold styles | **archived** (owner, 2026-10-28; D-31) | — |
-| P19 | [P19-ui-kit-and-cards.md](phases/P19-ui-kit-and-cards.md) | Medieval UI kit, one standardized card, accessibility | **archived** (owner, 2026-10-28; D-31) | — |
-| P20 | [P20-lobby-and-ranking-page.md](phases/P20-lobby-and-ranking-page.md) | Medieval lobby (casual/ranked sections) and ranking pages | **archived** (owner, 2026-10-28; D-31) | — |
-| P21 | [P21-combat-vfx-and-sound.md](phases/P21-combat-vfx-and-sound.md) | Pooled effects, projectiles, statuses, sound set v2 | **archived** (owner, 2026-10-28; D-31) | — |
-| P22 | [P22-unit-archer.md](phases/P22-unit-archer.md) | Archer final (reference character) | planned | — |
-| P23 | [P23-unit-shieldbearer.md](phases/P23-unit-shieldbearer.md) | Shieldbearer final | planned | — |
-| P24 | [P24-unit-ogre-archer.md](phases/P24-unit-ogre-archer.md) | Ogre Archer (`SiegeWalker`) final | planned | — |
-| P25 | [P25-unit-bone-brute.md](phases/P25-unit-bone-brute.md) | Bone Brute final | planned | — |
-| P26 | [P26-unit-hexer.md](phases/P26-unit-hexer.md) | Hexer final | planned | — |
-| P27 | [P27-unit-sawknight.md](phases/P27-unit-sawknight.md) | Sawknight (`Sawbot`) final | planned | — |
-| P28 | [P28-unit-bloomkeeper.md](phases/P28-unit-bloomkeeper.md) | Bloomkeeper final | planned | — |
-| P29 | [P29-unit-rootcaller.md](phases/P29-unit-rootcaller.md) | Rootcaller final | planned | — |
+| P17-A | plan on branch `phase/p17a-strategic-strongholds` (not merged yet) | Four Stronghold kinds, eight evolution paths, HP-ratio time-up, readable 3D kits, lab-gated values | planned | — |
+| P18 | [P18-all-characters.md](phases/P18-all-characters.md) | All ten characters final in five forms each (replaces P22–P29) | planned | — |
+| P19 | [P19-stronghold-art-and-performance.md](phases/P19-stronghold-art-and-performance.md) | Twenty Stronghold forms at final quality, cheaper to render, readable at a glance | planned (after P17-A) | — |
 | P30 | [P30-fluidity-and-performance.md](phases/P30-fluidity-and-performance.md) | Auto quality, no hitches, device matrix met | planned | — |
 | P30-B | [P30B-server-capacity.md](phases/P30B-server-capacity.md) | Most players per minimal server; measured before/after on 1 vCPU / 1 GB | planned | — |
 | P31 | [P31-consistency-and-release.md](phases/P31-consistency-and-release.md) | One visual family; playtest; tag `v0.2.0` | planned | — |
-| P32 | [P32-arcana-baseline-and-combat-contracts.md](phases/P32-arcana-baseline-and-combat-contracts.md) | Refreshed baseline, reproduced combat risks, explicit rule decisions | planned (extra after P31) | — |
-| P33 | [P33-arcana-deterministic-core.md](phases/P33-arcana-deterministic-core.md) | Six bounded options, deterministic modifiers, offline experiment only | planned | — |
-| P34 | [P34-arcana-simulation-and-balance.md](phases/P34-arcana-simulation-and-balance.md) | Paired-seed matrix, bot-policy checks, adversarial search, reviewed tuning | planned | — |
-| P35 | [P35-arcana-authoritative-integration.md](phases/P35-arcana-authoritative-integration.md) | Validated and frozen match presets, reconnect, versioned match records | planned | — |
-| P36 | [P36-arcana-editor-and-practice.md](phases/P36-arcana-editor-and-practice.md) | Complete editor and accurate previews on desktop and phones | planned | — |
-| P37 | [P37-arcana-presets-and-ranked-records.md](phases/P37-arcana-presets-and-ranked-records.md) | One durable preset per account, guest parity, atomic ranked metadata | planned | — |
-| P38 | [P38-arcana-validation-and-release.md](phases/P38-arcana-validation-and-release.md) | Human, security, performance, and real-server gates; owner release decision | planned | — |
 | P39 | [P39-quick-challenge-and-rematch.md](phases/P39-quick-challenge-and-rematch.md) | One-click link challenge; both-accept rematch; private rooms, queues, and reconnect preserved | implemented; immutable BR-R08/R09 contract and 28 online tests pass; **owner desktop/phone check pending** | — |
 
 ## Pending validations (owner)
@@ -179,6 +161,12 @@ All code for P1–P8 is implemented and validated on the development PC
 - [ ] **Playtest round** (P7): ≥ 4 people, ≥ 10 online matches; confirm or change D-14 values.
 - [ ] **Launch** (P8): add `LICENSE` (MIT intended), uptime checker on `/health`,
       public smoke test, tag `v0.1.0`.
+- [ ] **Arcanas** (D-40, formerly P34/P36/P38): run `tbg-balance arcana` across
+      several policies (not only `bot`); an Arcana editor for phones (today
+      phones use the saved or default preset); a human playtest (≥ 8 people,
+      ≥ 24 matches) confirming no compulsory preset.
+- [ ] **Quick Challenge** (P39): one desktop + phone challenge by link and a
+      rematch on the public test server.
 
 ## How a phase is executed (executor agent)
 
@@ -222,8 +210,8 @@ All code for P1–P8 is implemented and validated on the development PC
 | P8 | Chooses and adds the LICENSE; announces the URL |
 | P11 | Reviews the blocked-name list; creates an account on two devices |
 | P14 | Provides the server; plays ranked with someone on another network; signs off the gate |
-| P15 | [P15-art-direction-and-rig.md](phases/P15-art-direction-and-rig.md) | Medieval style locked; rig v2; Archer style-lock approved | done; merged with P16-A (owner approved Archer v2 and the desktop look); phone FPS pending | yes |
-| P16-A | [P16A-desktop-lobby-and-arena.md](phases/P16A-desktop-lobby-and-arena.md) | Archer v2 default; desktop lobby and arena match the owner's references | done; desktop look owner-approved; physical-phone check pending | yes |
+| P15 | Approves the medieval look, display names, and the pipeline (D-22) |
+| P16-A | Approves Archer v2, desktop lobby and arena against the references |
 | P16-B | Approves the new units' look and the Proposed balance values after the playtest |
 | P16-C | Approves D-33, the balance proposal (or a mechanic change for heavy spam), then playtests the new values |
 | P16-D | Approves the PVE methodology and the balance packet; resolves whether `saver` needs a rule change before P16-F1 |
@@ -236,12 +224,9 @@ All code for P1–P8 is implemented and validated on the development PC
 | P16-F6 | Approves the revised catalog (O-8) |
 | P16-F7 | Approves the War Council on desktop and phones; switches Augments on |
 | P16-F8 | Runs the playtest (≥ 8 people, ≥ 24 matches); balance and release decision |
-| P22–P29 | Approves each character (screenshots + live match) |
+| P18 | Approves each character before the next one starts (screenshots + live match) |
+| P19 | Approves Artillery as the reference tower, then all twenty Stronghold forms; blind legibility test |
 | P31 | Runs the playtest; decides balance changes; pushes the tag |
-| P32 | Resolves reproduced rule/canon conflicts and approves the experiment's scope |
-| P34 | Reviews balance evidence; accepts or rejects the proposed tuning before online integration |
-| P36 | Approves the Arcanas editor's look and touch interaction |
-| P38 | Plays the extra, approves fun/fairness, and explicitly authorizes public release |
 | P39 | Plays a challenge link on desktop and phone, accepts a rematch, and confirms private rooms still work |
 
 ## Ready-to-send brief (use for any phase)

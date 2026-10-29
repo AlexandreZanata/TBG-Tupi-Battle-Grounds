@@ -453,42 +453,25 @@ read-only JSON API + static ranking pages (§5, §8, §9, §11); P15+ the
 medieval visual suite described in [ART-DIRECTION.md](ART-DIRECTION.md)
 (rig v2 and clip sets replace the 12-joint plan in §7; quality tiers).
 
-## 15. Arcanas extra (Proposed, after P31 only)
+## 15. Arcanas (implemented, D-40)
 
-P32–P38 in ROADMAP are an optional gameplay extension after the existing
-release, not requirements for P0–P31. GAME-DESIGN §9 owns proposed values;
-DECISIONS D-25 records the rationale. No runtime feature is implemented
-or enabled by this planning addendum.
+Live in every mode since 2026-10-29; GAME-DESIGN §9 owns the values,
+D-40 the decision. The original P32–P38 split was retired once the system
+shipped.
 
-- **Core (P32–P34):** validate fixed-size presets, calculate additive integer
-  modifiers, preserve Evolution/Synergy HP ratios and deterministic traces.
-  Native examples own clocks, experiments, bot policies and statistics.
-  Experimental tuning is unavailable in default server/WASM release builds.
-  Add no dependency or general modifier/AI framework.
-- **Server (P35):** accept bounded selections only while idle, freeze them
-  at queue/room entry, construct the authoritative MatchState with both
-  presets, and preserve those selections across reconnect/account takeover.
-  Seat/account identity comes from the connection/session. No client bonus
-  values, store reads or I/O participate in simulation ticks.
-- **Wire (P35):** distinguish protocol, preset schema and competitive
-  RulesetVersion. Send static rules/presets at MatchStart and reattach,
-  not in every snapshot. Reuse UnitView max_hp; unchanged Strongholds need
-  no new max-HP field. Retain frame/rate limits and hidden opponent data.
-  Measure packet, heap and tick deltas before approving performance.
-- **Client (P36):** build the editor from the post-P31 Bevy UI kit; previews
-  call the shared formulas with frozen match data where appropriate.
-  Practice uses the same approved rules. Guests get validated local storage
-  and the same complete default and power as accounts.
-- **Store (P35/P37):** additive migrations retain legacy rows. Every match
-  records applied presets/schema/ruleset; ranked metadata is inserted in
-  the rating transaction. One active account preset uses the existing
-  SQLite writer and identity. Acknowledgements distinguish selection from
-  durable save; late replies cannot replace a queued/live match's preset.
-- **Release (P38):** statistical, human, device, security and operating
-  budgets gate activation. Drain before a rules change; preserve outcomes,
-  ratings and historical metadata. Versioned records support audit, not
-  full replay without timed intentions and the old rule implementation.
-  The existing single-VPS/SQLite deployment and Elo/FIFO design remain.
+- **Core:** `arcana.rs` validates complete presets (six nodes, six points,
+  rank ≤ 2); per-rank bp are `Ruleset.arcana_bp` (lab knobs); the bonus
+  adds to Evolution and Synergy bp and truncates once; `PlayerState`
+  carries each seat's frozen preset; summons get none.
+- **Server:** `lobby/arcanas.rs` accepts `SetArcanas` only while idle and
+  freezes the preset in `pair()` for every mode (quick, ranked, rooms,
+  challenge, rematch); `MatchStart` carries both presets; replays record
+  them.
+- **Store:** schema v4 — `accounts.arcanas`, and both applied presets on
+  `matches` and `ranked_matches`.
+- **Client:** the lobby editor stores the preset in `tbg.arcanas`; the
+  client sends it before every mode request; practice uses it; the unit
+  inspector computes stats with both presets.
 
 ## 16. Strategic expansion (Proposed, P16-F1–F8)
 
