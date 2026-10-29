@@ -1,0 +1,14 @@
+mode=canaries pairs=1 seeds=2000000..2000001 threads=16 head=becd566 fingerprint=0d4cedbdadae7651
+same_tick_hit_heal: physical_damage=40 physical_overkill=0 measured_damage=20 measured_overkill=20 healing=20
+expiry_without_hit: physical_damage=0 measured_damage=50
+uncertain_lambda: Ok(0.001)
+wall_s=0.005
+
+mode=root pairs=1 seeds=0..1 threads=16 head=becd566 fingerprint=0d4cedbdadae7651
+root_canary tier=0 branch=0 reversed_ids=false: archer_starts=25 completed_hits=25 rooted_ticks=400/800 longest_root=16
+root_canary tier=0 branch=0 reversed_ids=true: archer_starts=25 completed_hits=25 rooted_ticks=400/800 longest_root=16
+root_canary tier=1 branch=0 reversed_ids=false: archer_starts=0 completed_hits=0 rooted_ticks=800/800 longest_root=800
+root_canary tier=1 branch=0 reversed_ids=true: archer_starts=25 completed_hits=0 rooted_ticks=800/800 longest_root=800
+root_canary tier=2 branch=1 reversed_ids=false: archer_starts=25 completed_hits=0 rooted_ticks=700/800 longest_root=28
+root_canary tier=2 branch=1 reversed_ids=true: archer_starts=25 completed_hits=0 rooted_ticks=700/800 longest_root=28
+wall_s=0.007

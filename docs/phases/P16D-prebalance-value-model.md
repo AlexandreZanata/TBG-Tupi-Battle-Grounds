@@ -977,6 +977,14 @@ findings are **not closed**; the owner balance decision and any mechanic
 change remain open. P16-F1 is still blocked by the `saver`/banked-wave
 finding.
 
+**2026-10-29 continuation:** the audit on refreshed `main` reproduced the
+competitive findings with live-default Arcanas and exposed observation,
+cadence and context gaps. Execute
+[P16-D2](P16D2-competitive-resolution.md) to finish steps 7–9; see the
+[measured audit](../media/p16d-audit/audit.md). This does not mark P16-D
+complete, approve a balance value or unblock P16-F1. D-40 now records
+live Arcanas; the earlier proposal to use that ID for PVE is superseded.
+
 ### Files
 
 | Area | Change |
