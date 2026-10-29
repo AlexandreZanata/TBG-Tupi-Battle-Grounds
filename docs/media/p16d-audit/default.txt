@@ -1,0 +1,42 @@
+mode=default pairs=1000 seeds=1000000..1001000 threads=16 head=becd566 fingerprint=0d4cedbdadae7651
+default: games=44000, checkpoint=18010, eligible=14318, recovered=1307, comeback=0.0913 [0.0847,0.0980] (cluster=seed across matchups)
+default: support=1, best_response_score=0.50000
+default: faction-machines nash=0.99999
+wall_s=202.664
+
+seat A score, bot vs bot                         50.4% [49.9% – 51.0%]        target 48.5% – 51.5%      PASS
+median duration (s)                              115 s                        target 150 s – 240 s      FAIL
+ended by Stronghold kill                         90.8% [90.4% – 91.1%]        target 60.0% – 100.0%     PASS
+ended by time                                     9.2% [8.9% – 9.6%]          target 0.0% – 30.0%       PASS
+draws                                             0.1% [0.1% – 0.2%]          target 0.0% – 2.0%        PASS
+faction-majority Humans score                    44.4% [43.7% – 45.0%]        target 45.0% – 55.0%      FAIL
+faction-majority Undead score                    57.4% [56.3% – 58.6%]        target 45.0% – 55.0%      FAIL
+faction-majority Machines score                  71.3% [70.6% – 72.1%]        target 45.0% – 55.0%      FAIL
+faction-majority Plants score                    28.2% [27.4% – 29.0%]        target 45.0% – 55.0%      FAIL
+purchase share Shieldbearer                      12.2% [12.1% – 12.3%]        target 5.0% – 100.0%      PASS
+purchase share Archer                            16.1% [15.9% – 16.2%]        target 5.0% – 100.0%      PASS
+purchase share BoneBrute                         12.2% [12.1% – 12.3%]        target 5.0% – 100.0%      PASS
+purchase share Hexer                              8.1% [8.0% – 8.2%]          target 5.0% – 100.0%      PASS
+purchase share Sawbot                             7.9% [7.8% – 8.1%]          target 5.0% – 100.0%      PASS
+purchase share SiegeWalker                        8.2% [8.1% – 8.3%]          target 5.0% – 100.0%      PASS
+purchase share Bloomkeeper                       15.9% [15.7% – 16.0%]        target 5.0% – 100.0%      PASS
+purchase share Rootcaller                         6.2% [6.1% – 6.3%]          target 5.0% – 100.0%      PASS
+purchase share Nester                             6.3% [6.2% – 6.4%]          target 5.0% – 100.0%      PASS
+purchase share Rampart                            7.0% [6.9% – 7.1%]          target 5.0% – 100.0%      PASS
+comebacks (behind at 2:00, won)                   9.1% [8.5% – 9.8%]          target 20.0% – 100.0%     FAIL
+strongest strategic style (faction-machines)     77.6%                        target 0.0% – 60.0%       FAIL
+heavy vs bot                                     57.4% [54.3% – 60.6%]        target 0.0% – 55.0%       FAIL
+cheap vs bot                                     40.7% [37.8% – 43.7%]        target 0.0% – 55.0%       PASS
+favor-shieldbearer vs bot (median ±10 pp)        40.4% [37.3% – 43.6%]        target 31.4% – 51.4%      PASS
+favor-archer vs bot (median ±10 pp)              57.1% [54.2% – 60.0%]        target 31.4% – 51.4%      FAIL
+favor-bonebrute vs bot (median ±10 pp)           58.1% [55.0% – 61.0%]        target 31.4% – 51.4%      FAIL
+favor-hexer vs bot (median ±10 pp)               36.6% [33.6% – 39.6%]        target 31.4% – 51.4%      PASS
+favor-sawbot vs bot (median ±10 pp)              27.6% [25.0% – 30.3%]        target 31.4% – 51.4%      FAIL
+favor-siegewalker vs bot (median ±10 pp)         61.2% [58.3% – 64.2%]        target 31.4% – 51.4%      FAIL
+favor-bloomkeeper vs bot (median ±10 pp)         41.4% [38.4% – 44.3%]        target 31.4% – 51.4%      PASS
+favor-rootcaller vs bot (median ±10 pp)          31.8% [29.0% – 34.8%]        target 31.4% – 51.4%      PASS
+favor-nester vs bot (median ±10 pp)              39.5% [36.4% – 42.4%]        target 31.4% – 51.4%      PASS
+favor-rampart vs bot (median ±10 pp)             48.8% [45.9% – 51.9%]        target 31.4% – 51.4%      PASS
+Nash support (policies ≥ 1 %)                        1                        target 3 – ∞              FAIL
+Nash largest weight                             100.0%                        target 0.0% – 50.0%       FAIL
+35 rows, 14 failing

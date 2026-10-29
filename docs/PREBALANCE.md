@@ -176,3 +176,21 @@ must use this contract:
   needed to attack them; P16-F1 remains blocked until the owner decides.
 - Micro-scenarios do not include the Shop, Synergy, or Stronghold
   interactions unless the scenario defines them.
+
+## 8. Competitive-resolution audit (2026-10-29)
+
+The [main audit](media/p16d-audit/audit.md) reproduced the imbalance with
+neutral and live-default Arcanas, tested causal ablations and rejected two
+numeric packages. [P16-D2](phases/P16D2-competitive-resolution.md) continues
+P16-D's unfinished competitive steps; it does not replace this engine.
+
+Interpret the original evidence with these newly verified limitations:
+Favor/Avoid and Faction use different effective decision cadences; the
+duel/scenario arena retains Synergy even when Energy regeneration is off;
+net-HP observation can misattribute healing or expiry to damage/overkill;
+PVE intervals condition on a positive point reference price and do not
+propagate its uncertainty. Favor/Avoid is a contextual effect, not a proven
+upper bound, and the Bot price is not a proven human lower bound. Arcanas
+are already live by D-40 but are absent from the legacy neutral PVE runs.
+Full-match outcome deltas remain separate from diagnostic damage metrics.
+No candidate or production number was activated by this audit.
