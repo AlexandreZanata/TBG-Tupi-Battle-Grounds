@@ -1,5 +1,6 @@
 //! Browser review tools: roster, palette, blockouts, named units, and contact sheets.
 
+pub(crate) mod aim;
 mod blockout;
 mod camera;
 mod figures;
@@ -41,6 +42,7 @@ pub fn plugin(app: &mut App) {
                 camera::frame,
                 layout::place.before(crate::art::anim::animate),
                 turn.after(crate::art::anim::animate),
+                aim::update.before(crate::art::anim::animate),
             )
                 .run_if(in_state(GameState::Gallery)),
         );
@@ -81,6 +83,7 @@ fn spawn(
     match options.mode.as_str() {
         "palette" => palette::spawn(&mut commands, meshes, mats),
         "blockout" => blockout::spawn(&mut commands, &lib, mats, window.height() > window.width()),
+        "aim" => aim::spawn(&mut commands, &lib, &options, mats, &window),
         _ => figures::spawn(&mut commands, &lib, &options, mats, &window),
     }
 }
