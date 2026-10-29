@@ -424,3 +424,32 @@ does not today, `docs/media/arcanas/`); values stay Proposed; the
 RulesetVersion field of P35 is replaced by the protocol version for now.
 **Reopen when** the full P34 matrix, human playtests, or ranked data show
 a dominant preset or a compulsory node.
+
+## D-41 · Strategic Strongholds: four kinds with their own trees — 2026-10-29 (Proposed, owner request, planned P17-A)
+
+**Decision.** Four free `StrongholdKind`s — Treasury, Bastion, Artillery,
+Command — chosen before a match and frozen at commitment in every mode, each
+with its **own** two-branch, two-tier `StrongholdEvolution` tree costing 3
+then 4 Energy (GAME-DESIGN §10, BR-SK01–SK12). Kinds are basis points of
+the canonical tower. Time-up compares remaining HP **ratios** by exact
+integer cross-multiplication, and a max-HP change keeps the HP ratio, so a
+last-second HP evolution cannot change a result. Visuals are four modular
+code-built kits in the existing pipeline (no new asset system).
+**Why.** The owner wants a pre-battle identity and in-battle
+specialization. Measurements on HEAD `fb47717` changed two of the owner's
+first mechanics: a kill bounty pays about 1.8 Energy per match (a Royal
+Mint would never repay its 7 Energy), so Treasury earns a flat **Tithe**
+(regen +1 sub-energy per tick per step) that does not snowball with kills;
+units deal only 16 % of their output within 4 tiles of their own tower, so
+the Command aura uses radius 7/9/11 tiles and +6/9/12 %.
+**Relation to other plans.** Supersedes, for Strongholds, the unmerged
+P16-F3/F4 design (D-37 on `phase/p16f-strategic-expansion`: shared
+Walls/Arms tree, Redoubt/Ballista/Banner) while reusing its technical
+choices. Independent of D-36 (Collapse); if D-35's "no kind touches base
+regen" lands, this decision is the exception for Treasury. P18 stays
+archived; `StrongholdStyle` remains cosmetic.
+**Guard rails.** Values stay Proposed until the P17-A lab gates (§10.4)
+and the owner's O-2; no generic modifier or ability engine; Arcanas and
+Synergy never touch Strongholds.
+**Reopen when** a kind or branch fails G1–G3 after tuning, matches lengthen
+beyond G7, or players cannot tell kind, branch, and tier apart at a glance.

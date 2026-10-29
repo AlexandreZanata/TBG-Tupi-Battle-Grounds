@@ -52,6 +52,8 @@ evolve, and which factions you combine.
 | Rating | **Proposed (P12):** an account's ranked skill number (Elo) | `Rating` |
 | Leaderboard | **Proposed (P13):** global ranking of accounts by `Rating` | `Leaderboard` |
 | StrongholdStyle | **Proposed (P18):** cosmetic look of a `Stronghold`: Stone Keep, Timber Fort, Gatehouse | `StrongholdStyle` |
+| StrongholdKind | **Proposed (P17-A, planned):** the free gameplay type of a `Stronghold` chosen before a match: Treasury, Bastion, Artillery, Command (§10) | `StrongholdKind` |
+| StrongholdEvolution | **Proposed (P17-A, planned):** in-match branching upgrade of a player's own `Stronghold`, paid with `Energy` (§10); not account progression | `StrongholdEvolution` |
 | Arcana | **Proposed (P32–P38, extra after P31):** a free pre-match choice that modifies a documented unit attribute | `ArcanaNode` |
 | ArcanaPreset | **Proposed (P32–P38):** six bounded ranks chosen before matchmaking and frozen for a match | `ArcanaPreset` |
 | RulesetVersion | **Proposed (P35):** compiled version of competitive rules and balance values, recorded with match results | `RulesetVersion` |
@@ -388,3 +390,70 @@ compare remaining ratios with `i64(hp_a) * i64(max_b)` versus
 `i64(hp_b) * i64(max_a)`, including full-health ties and healing cases.
 Do not implement that unused subsystem in P32–P38. Reopen progression only
 if the small system fails the strategic-choice/playtest gates.
+
+## 10. Strategic Strongholds — Proposed, planned (P17-A, D-41)
+
+Not implemented yet. Every value is a balance hypothesis; P17-A step 6
+validates them in the lab and the owner approves them (O-2) before any
+release. Plan, evidence, and rationale: `docs/phases/P17A-strategic-strongholds.md`.
+Canonical tower: 4 500 max HP, 53 damage, every 20 ticks, range 6 tiles;
+kinds and forms are basis points of it plus small absolute additions.
+A kind is gameplay; `StrongholdStyle` (D-23, archived) stays cosmetic.
+
+### 10.1 Kinds (tier 0)
+
+| Kind | HP bp → HP | Damage bp → dmg | Passive |
+|---|---|---|---|
+| Treasury | −700 → 4 185 | −800 → 48 | **Tithe:** +1 sub-energy per tick (17 → 18, +5.9 % income; overtime +2) |
+| Bastion | +1 500 → 5 175 | −1 500 → 45 | — (resistance is the passive) |
+| Artillery | −1 100 → 4 005 | +2 300 → 65 | — (firepower is the passive) |
+| Command | −400 → 4 320 | −800 → 48 | **Command aura:** own conventional units within 7 tiles of their Stronghold deal +6 % damage |
+
+`Classic` (the canonical tower, no tree) exists only for tests and the
+balance lab. **Default kind:** Bastion.
+
+### 10.2 Evolution trees (tier 1 costs 3 Energy, tier 2 costs 4 Energy)
+
+Additive on the kind's base, same convention as unit forms.
+
+| Kind | Branch | Tier 1 | Tier 2 |
+|---|---|---|---|
+| Treasury | A **Armored Vault** | Reinforced Vault: HP +1 200 bp (4 725) | Grand Vault: HP +1 200 bp more (5 265) |
+| Treasury | B **Royal Mint** | Minting: Tithe +1 (19/tick) | Royal Mint: Tithe +1 more (20/tick, +17.6 %) |
+| Bastion | A **Fortress** | Reinforced Walls: HP +1 500 bp (5 850) | Imperial Fortress: HP +1 500 bp more (6 525) |
+| Bastion | B **Sentinel** | Watchtower: range +1 000 (7 tiles) | Royal Sentinel: damage +1 500 bp (53) |
+| Artillery | A **Heavy Cannon** | Heavy Projectiles: damage +2 000 bp (75) | Grand Cannon: damage +2 000 bp more (86) **and splash 1.0 tile** |
+| Artillery | B **Rapid Fire** | Fast Reload: interval 20 → 17 ticks | Advanced Mechanism: interval 17 → 14 ticks |
+| Command | A **War Banner** | War Cry: aura +9 % | Supreme Command: aura +12 % |
+| Command | B **Forward Banner** | Forward Post: aura radius 9 tiles | High Command: aura radius 11 tiles |
+
+### 10.3 Rules (BR-SK01–BR-SK12)
+
+| ID | Rule |
+|---|---|
+| BR-SK01 | Every player owns all four kinds for free. A preference is chosen while idle, validated by the server, and **frozen when the player commits to a match**: quick, ranked, room create/join, quick challenge and rematch (P39), and practice. Reconnects and account takeover keep the frozen kind. |
+| BR-SK02 | A kind is a set of bp and small additions on the canonical tower; `Classic` is never selectable online. |
+| BR-SK03 | Treasury Tithe adds sub-energy per tick to its owner's regen while the match runs (doubled in overtime). Income above the Energy cap is lost. No kill bounty exists. |
+| BR-SK04 | Command aura: an own **conventional** unit (never a summon) whose `|x − stronghold_x(seat)|` ≤ radius adds the aura bp to its damage bp, additive with Evolution, Synergy, and Arcana bp, truncated once. Damage only; never max HP or healing. Evaluated where unit stats are computed, so it applies once per hit by construction. |
+| BR-SK05 | `StrongholdEvolution`: tier 0 → choose branch A or B (tier 1) → the same branch (tier 2). Costs 3 then 4 Energy. Instant, permanent, never sold, undone, or switched; no out-of-match progression. |
+| BR-SK06 | The intention carries only the branch; the seat comes from the connection, so a player can only evolve their own Stronghold. Validation order: not live → `NotRunning`; `Classic` → `NotEvolvable`; tier 2 → `MaxTier`; wrong branch → `WrongBranch`; Energy → `NotEnoughEnergy`. A refusal changes nothing but `last_seq` (as today). |
+| BR-SK07 | When max HP changes, current HP keeps its ratio: `hp' = floor(hp × max' / max)`, at least 1 while alive (the unit rule, GAME-DESIGN §4). |
+| BR-SK08 | When regulation (or overtime) ends, the higher **remaining HP ratio** wins: compare `i64(hp_A) × i64(max_B)` with `i64(hp_B) × i64(max_A)`. Equal ratios → overtime (or draw after overtime). Together with BR-SK07, a last-second HP evolution cannot change the result. |
+| BR-SK09 | An evolution never resets a running cooldown; new damage, interval, range, and splash apply from the next shot. |
+| BR-SK10 | Both kinds, tiers, branches, and max HP are public from `MatchStart` and in every view. |
+| BR-SK11 | Arcanas and Synergy never modify a Stronghold (BR-AR10 unchanged). Guard (BR-U09) binds every kind: Artillery still shoots a Rampart in range first. |
+| BR-SK12 | A kind is gameplay; `StrongholdStyle` (D-23, archived) and any future skin is cosmetic and may never hide or alter the kind- and branch-defining components or the tier markers (§5.1). |
+
+### 10.4 Balance gates (lab, confirmation seeds; `required` rows block the owner's value approval)
+
+| ID | Row | Target | |
+|---|---|---|---|
+| G1 | Each kind vs the field (opponent kinds equally weighted), `bot` | 45–55 % | required |
+| G2 | Any kind vs any single kind | ≤ 60 % | required |
+| G3 | Each branch: T2 vs sibling T2 within 40–60 %, and better in ≥ 1 matchup | both branches of every kind | required |
+| G4 | Never-evolving vs the best `Fortify` timing, same kind | ≥ 40 % | required |
+| G5 | Best T1 timing | not the earliest for every kind and matchup | tracked |
+| G6 | Royal Mint net Energy > 0 | in 30–70 % of matches | required |
+| G7 | Median duration / time-up / draws | ±15 s of the step-2 baseline / ≤ 15 % / ≤ 2 % | required |
+| G8 | Nash over E8 | ≥ 3 kinds in support, largest kind ≤ 50 % | required |
+| G9 | Command aura extra damage at tier 0 | ≥ 2 % of own unit damage | tracked |
