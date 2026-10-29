@@ -5,7 +5,7 @@ use std::time::Instant;
 use tbg_core::protocol::{valid_room_code, MatchMode, RoomCode, ServerMsg, Token, ROOM_ALPHABET};
 use tbg_core::Seat;
 
-use super::{send, Lobby, SessionState};
+use super::{send, Lobby, RematchTicket, SessionState};
 use crate::chan::ConnEvent;
 use crate::match_task::{self, Player};
 use crate::names::random_bytes;
@@ -18,7 +18,7 @@ impl Lobby {
         match self.queue.pop_front() {
             Some(other) => {
                 self.queued_at.remove(&other);
-                self.pair([other, token], MatchMode::Casual);
+                self.pair([other, token], MatchMode::Casual, false);
             }
             None => {
                 self.queue.push_back(token);
@@ -60,7 +60,7 @@ impl Lobby {
                 let (_, owner, _) = self.rooms.remove(i);
                 self.leave_waiting(token);
                 // Private rooms are always casual (BR-R01).
-                self.pair([owner, token], MatchMode::Casual);
+                self.pair([owner, token], MatchMode::Casual, false);
             }
             None => {
                 if let Some(s) = self.session(&token) {
@@ -70,8 +70,21 @@ impl Lobby {
         }
     }
 
-    /// Leave either queue or an open room (no-op when idle).
+    /// Leave queue, owned room, owned challenge, and any open rematch.
     pub(super) fn leave_waiting(&mut self, token: Token) {
+        self.leave_queue_room(token);
+        self.challenges.retain(|(_, owner, _)| *owner != token);
+        if let Some(s) = self.session(&token) {
+            if matches!(s.state, SessionState::InChallenge { .. }) {
+                s.state = SessionState::Idle;
+            }
+        }
+        self.decline_rematch(token);
+    }
+
+    /// Disconnect cleanup: queue and owned room only. A challenge or rematch
+    /// survives so a reload can resume it.
+    pub(super) fn leave_queue_room(&mut self, token: Token) {
         self.queue.retain(|t| *t != token);
         // P12: ranked and casual queues never mix, but one cancel leaves both.
         self.ranked_queue.retain(|t| *t != token);
@@ -84,7 +97,7 @@ impl Lobby {
         }
     }
 
-    pub(super) fn pair(&mut self, tokens: [Token; 2], mode: MatchMode) {
+    pub(super) fn pair(&mut self, tokens: [Token; 2], mode: MatchMode, rematchable: bool) {
         // P9: queue wait per paired session (the joiner waited ~0 ms).
         for t in tokens {
             if let Some(t0) = self.queued_at.remove(&t) {
@@ -104,6 +117,14 @@ impl Lobby {
                 arcanas: s.map_or(tbg_core::ArcanaPreset::DEFAULT, |s| s.arcanas),
             }
         });
+        if rematchable {
+            self.rematches.retain(|r| r.players != tokens);
+            self.rematches.push(RematchTicket {
+                players: tokens,
+                requested: [false; 2],
+                expires: None,
+            });
+        }
         let seed = u64::from_le_bytes(random_bytes::<8>());
         let tx = match_task::spawn(
             seed,

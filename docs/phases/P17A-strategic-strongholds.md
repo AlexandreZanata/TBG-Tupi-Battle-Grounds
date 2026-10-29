@@ -83,10 +83,10 @@ default Arcanas, release; step 2 re-measures with the lab):
 | Stronghold shots / kills per seat | 29.9 shots, 2.0 kills per match | Tower damage tiers move ~30 shots; Artillery identity must survive overkill (tier-2 splash, below) |
 | First enemy unit within 6 tiles | median 37 s | Range (+1 tile) matters from the first push onward |
 
-## 2. Design rationale (the contract is GAME-DESIGN §10)
+## 2. Design rationale (the contract is GAME-DESIGN §11)
 
 Rules BR-SK01–BR-SK12, the kind and tree values, the default kind, and the
-balance gates live **only** in GAME-DESIGN §10 (Proposed, planned). This
+balance gates live **only** in GAME-DESIGN §11 (Proposed, planned). This
 section explains them.
 
 Canonical tower: H = 4 500 max HP, D = 53 damage, interval 20 ticks,
@@ -230,7 +230,7 @@ tuning; paired seat-swapped seeds; bootstrap intervals; reactions 1/5/10):
 | E7 | Adversarial | Turtle; Mint + saver; Artillery + heavy spam; War Banner + Machines/Undead Synergy; Sentinel vs Siege Walker range; Grand Cannon splash vs Nester swarms |
 | E8 | Meta | Nash over (kind × {bot, saver, heavy, evolver, Fortify-A, Fortify-B}) |
 
-**Gates:** GAME-DESIGN §10.4 (G1–G9; `required` rows block O-2).
+**Gates:** GAME-DESIGN §11.4 (G1–G9; `required` rows block O-2).
 
 Tuning uses `tbg-balance search` restricted to Stronghold knobs (≤ 8
 changes, held-out confirmation). Never force 50 %. Simulation verdicts are
@@ -394,7 +394,7 @@ wrong branch, Classic, countdown, after the outcome); branch locked after
 tier 1; max HP update via BR-SK07; cooldown kept (BR-SK09); evolution on
 the tick the tower dies or the clock ends (no effect on the result,
 BR-SK08); duplicate intentions (second one refused by tier/Energy); the
-16 form stats against GAME-DESIGN §10 (a contract like `contract_roster`);
+16 form stats against GAME-DESIGN §11 (a contract like `contract_roster`);
 determinism with kinds and evolutions (two runs, same hash).
 **Done when:** committed (`feat(p17a): Stronghold Evolution (BR-SK05–SK09)`).
 
@@ -403,7 +403,7 @@ Lab changes of §4; contracts: C5 covers new knobs; C7 canaries for each
 kind (×2 HP and ×2 damage caught, Tithe ×3 caught by ROI rows); thread
 invariance. Run E1–E8 on confirmation seeds; tune with `search` if a
 required gate fails; write `docs/media/p17a/{e1..e8,gate,proposal}.txt`;
-update GAME-DESIGN §10 values (still Proposed) only with held-out
+update GAME-DESIGN §11 values (still Proposed) only with held-out
 evidence. **O-2:** owner approves values or a mechanic change.
 **Done when:** required gates pass or the owner records a decision.
 
@@ -480,7 +480,7 @@ cargo run --release -p tbg-balance -- gate --pairs 1000
 
 ## Acceptance checklist
 
-- [ ] GAME-DESIGN §10 status "active"; D-41 approved; O-1 names settled
+- [ ] GAME-DESIGN §11 status "active"; D-41 approved; O-1 names settled
 - [ ] Ratio rule and HP policy implemented and tested (step 3)
 - [ ] Four kinds and sixteen evolution steps implemented with contracts
 - [ ] Required gates G1–G4, G6–G8 pass on confirmation seeds, or an owner
@@ -504,7 +504,7 @@ cargo run --release -p tbg-balance -- gate --pairs 1000
 
 ## Reviewer checklist
 
-- Compare the 20 form stats with GAME-DESIGN §10 and `content.rs`.
+- Compare the 20 form stats with GAME-DESIGN §11 and `content.rs`.
 - Check that every Stronghold read in the simulation goes through the
   seat's state; grep the client for `STRONGHOLD_HP` ratios.
 - Re-run the gate and `strongholds` on confirmation seeds; read E3 and E7.

@@ -17,6 +17,8 @@ COMMANDS
   screen      every knob at -2 and +2 steps (screening seeds)
   search      screen, then the (1+λ) search; writes proposal.md
   confirm     canon vs --apply on confirmation seeds, every reaction time
+  value       P16-D marginal value: reference | shadow | interactions | scenarios
+  validate    P16-D discovery vs confirmation rank check and static baseline
   arcana      every complete Arcana preset vs the default (policy --a, default bot)
   strongholds P17-A Stronghold experiments (--baseline: the §1 probe)
 
@@ -36,9 +38,11 @@ FLAGS
   --strict          gate exits non-zero when a required row fails
   --baseline        strongholds: run the pre-kind probe only
   --media DIR       also write the report artifact to DIR
+  --mode NAME       value mode: reference (default), shadow, interactions,
+                    scenarios
 ";
 
-const FLAGS: [&str; 15] = [
+const FLAGS: [&str; 16] = [
     "pairs",
     "threads",
     "seed-start",
@@ -54,6 +58,7 @@ const FLAGS: [&str; 15] = [
     "strict",
     "baseline",
     "media",
+    "mode",
 ];
 
 pub struct Args {
