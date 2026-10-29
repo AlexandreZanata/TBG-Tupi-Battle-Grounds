@@ -5,7 +5,9 @@ use crate::arcana::ArcanaPreset;
 use crate::content::{self, MATCH_END, OVERTIME_START, RUNNING_START};
 use crate::rng::Pcg32;
 use crate::ruleset::{Ruleset, CANON};
-use crate::state::{EndReason, Event, MatchState, Outcome, Phase, PlayerState};
+use crate::state::{
+    EndReason, Event, Loadout, MatchState, Outcome, Phase, PlayerState, StrongholdState,
+};
 use crate::types::Seat;
 use crate::{combat, shop, summon, synergy};
 
@@ -15,38 +17,48 @@ impl MatchState {
         MatchState::with_rules(seed, &CANON)
     }
 
-    /// The online match: each seat's frozen, validated preset (BR-AR05).
+    /// The online match: each seat's frozen loadout (BR-AR05, BR-SK01).
+    pub fn with_loadouts(seed: u64, loadouts: [Loadout; 2]) -> MatchState {
+        MatchState::lab(seed, &CANON, loadouts)
+    }
+
+    /// The pre-P17-A entry point: Classic towers, one frozen preset per seat.
     pub fn with_arcanas(seed: u64, arcanas: [ArcanaPreset; 2]) -> MatchState {
-        MatchState::lab(seed, &CANON, arcanas)
+        MatchState::lab(seed, &CANON, arcanas.map(Loadout::arcanas_only))
     }
 
     /// A match on another ruleset: the offline balance lab only (D-33).
     pub fn with_rules(seed: u64, rules: &'static Ruleset) -> MatchState {
-        MatchState::lab(seed, rules, [ArcanaPreset::NEUTRAL; 2])
+        MatchState::lab(seed, rules, [Loadout::NEUTRAL; 2])
     }
 
-    /// Any ruleset and presets: the lab's Arcana experiments (D-33, D-40).
-    pub fn lab(seed: u64, rules: &'static Ruleset, arcanas: [ArcanaPreset; 2]) -> MatchState {
-        let player = |stream: u64| {
-            let mut rng = Pcg32::new(seed, stream);
+    /// Any ruleset and loadouts: the lab's experiments (D-33, D-40, D-41).
+    pub fn lab(seed: u64, rules: &'static Ruleset, loadouts: [Loadout; 2]) -> MatchState {
+        let player = |i: usize| {
+            let loadout = loadouts[i];
+            let mut rng = Pcg32::new(seed, i as u64 + 1);
+            let stats = rules.stronghold_stats(loadout.stronghold, 0, 0);
             PlayerState {
                 energy: rules.energy_start,
                 offers: shop::initial_offers(&mut rng),
-                stronghold_hp: rules.stronghold_hp,
+                stronghold_hp: stats.max_hp,
                 stronghold_cooldown: 0,
+                stronghold: StrongholdState {
+                    kind: loadout.stronghold,
+                    tier: 0,
+                    branch: 0,
+                    max_hp: stats.max_hp,
+                },
                 synergy: [0; 4],
                 last_seq: 0,
                 rng,
-                arcanas: ArcanaPreset::NEUTRAL,
+                arcanas: loadout.arcanas,
             }
         };
         MatchState {
             tick: 0,
             phase: Phase::Countdown,
-            players: [0, 1].map(|i| PlayerState {
-                arcanas: arcanas[i],
-                ..player(i as u64 + 1)
-            }),
+            players: [0, 1].map(player),
             units: Vec::new(),
             next_unit_id: 1,
             outcome: None,
@@ -103,9 +115,13 @@ impl MatchState {
                 phase: Phase::Running,
             });
         } else if self.tick == OVERTIME_START || self.tick == MATCH_END {
-            let [a, b] = [0, 1].map(|i| self.players[i].stronghold_hp);
-            if a != b {
-                let winner = if a > b { Seat::A } else { Seat::B };
+            // BR-SK08: compare remaining HP ratios by integer cross-multiply,
+            // so different max HP and a last-tick evolution stay fair.
+            let p = &self.players;
+            let lhs = i64::from(p[0].stronghold_hp) * i64::from(p[1].stronghold.max_hp);
+            let rhs = i64::from(p[1].stronghold_hp) * i64::from(p[0].stronghold.max_hp);
+            if lhs != rhs {
+                let winner = if lhs > rhs { Seat::A } else { Seat::B };
                 self.end(Some(winner), EndReason::TimeUp, ev);
             } else if self.tick == MATCH_END {
                 self.end(None, EndReason::TimeUp, ev);
@@ -119,14 +135,21 @@ impl MatchState {
     }
 
     fn regen_energy(&mut self) {
-        let regen = match self.phase {
-            Phase::Running => self.rules.regen_running,
-            Phase::Overtime => self.rules.regen_overtime,
+        let (regen, overtime) = match self.phase {
+            Phase::Running => (self.rules.regen_running, false),
+            Phase::Overtime => (self.rules.regen_overtime, true),
             _ => return,
         };
         let cap = self.rules.energy_cap;
         for p in &mut self.players {
-            p.energy = (p.energy + regen).min(cap);
+            let sh = p.stronghold;
+            let tithe = self
+                .rules
+                .stronghold_stats(sh.kind, sh.tier, sh.branch)
+                .tithe;
+            // BR-SK03: the Tithe doubles in overtime; the cap discards excess.
+            let tithe = if overtime { tithe * 2 } else { tithe };
+            p.energy = (p.energy + regen + tithe).min(cap);
         }
     }
 

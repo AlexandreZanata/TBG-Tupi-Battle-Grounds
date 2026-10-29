@@ -4,7 +4,7 @@
 //! the simulation reads them through `ruleset::CANON` (D-33).
 
 use crate::ruleset::CANON;
-use crate::types::{Archetype, Faction, OnHit, Tick, UnitKind};
+use crate::types::{Archetype, Faction, OnHit, StrongholdKind, Tick, UnitKind};
 
 pub const TICK_HZ: u32 = 20;
 pub const LANE_LEN: i32 = 16_000;
@@ -40,6 +40,124 @@ pub const STRONGHOLD_HP: i32 = 4_500;
 pub const STRONGHOLD_DAMAGE: i32 = 53;
 pub const STRONGHOLD_INTERVAL: u16 = 20;
 pub const STRONGHOLD_RANGE: i32 = 6_000;
+
+/// Cost of a Stronghold evolution to tier 1 and tier 2 (BR-SK05): 3 then
+/// 4 Energy, separate from the unit `EVOLVE_COST` (D-41).
+pub const STRONGHOLD_EVOLVE_COST: [u32; 2] = [1_800, 2_400];
+
+/// One Stronghold evolution form: additive modifiers on the kind's base,
+/// same convention as `FormDef`. `interval` is an absolute replacement while
+/// non-zero; the latest active form wins (0 keeps the base).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StrongholdForm {
+    pub name: &'static str,
+    pub hp_bp: i32,
+    pub dmg_bp: i32,
+    pub range_add: i32,
+    pub interval: u16,
+    pub splash_add: i32,
+    pub tithe_add: u32,
+    pub aura_bp_add: i32,
+    pub aura_range_add: i32,
+}
+
+const fn sform(name: &'static str) -> StrongholdForm {
+    StrongholdForm {
+        name,
+        hp_bp: 0,
+        dmg_bp: 0,
+        range_add: 0,
+        interval: 0,
+        splash_add: 0,
+        tithe_add: 0,
+        aura_bp_add: 0,
+        aura_range_add: 0,
+    }
+}
+
+/// Base stats of a Stronghold kind plus its forms `[A1, A2, B1, B2]`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct KindDef {
+    pub kind: StrongholdKind,
+    pub name: &'static str,
+    pub hp_bp: i32,
+    pub dmg_bp: i32,
+    /// Sub-energy added per tick (BR-SK03); doubled in overtime.
+    pub tithe: u32,
+    /// Command aura damage bp and radius in milli-tiles (BR-SK04).
+    pub aura_bp: i32,
+    pub aura_range: i32,
+    pub forms: [StrongholdForm; 4],
+}
+
+#[allow(clippy::too_many_arguments)] // one call per kind row reads as a table
+const fn kind(
+    kind: StrongholdKind,
+    name: &'static str,
+    hp_bp: i32,
+    dmg_bp: i32,
+    tithe: u32,
+    aura_bp: i32,
+    aura_range: i32,
+    forms: [StrongholdForm; 4],
+) -> KindDef {
+    KindDef {
+        kind,
+        name,
+        hp_bp,
+        dmg_bp,
+        tithe,
+        aura_bp,
+        aura_range,
+        forms,
+    }
+}
+
+/// Every Stronghold kind, in `StrongholdKind` order (GAME-DESIGN §10).
+/// Values are basis points of the canonical tower plus the small additions.
+#[rustfmt::skip]
+pub const KINDS: [KindDef; 5] = [
+    kind(StrongholdKind::Classic, "Classic", 0, 0, 0, 0, 0,
+        [sform(""), sform(""), sform(""), sform("")]),
+    kind(StrongholdKind::Treasury, "Treasury", -700, -800, 1, 0, 0, [
+        StrongholdForm { hp_bp: 1_200, ..sform("Reinforced Vault") },
+        StrongholdForm { hp_bp: 1_200, ..sform("Grand Vault") },
+        StrongholdForm { tithe_add: 1, ..sform("Minting") },
+        StrongholdForm { tithe_add: 1, ..sform("Royal Mint") },
+    ]),
+    kind(StrongholdKind::Bastion, "Bastion", 1_500, -1_500, 0, 0, 0, [
+        StrongholdForm { hp_bp: 1_500, ..sform("Reinforced Walls") },
+        StrongholdForm { hp_bp: 1_500, ..sform("Imperial Fortress") },
+        StrongholdForm { range_add: 1_000, ..sform("Watchtower") },
+        StrongholdForm { dmg_bp: 1_500, ..sform("Royal Sentinel") },
+    ]),
+    kind(StrongholdKind::Artillery, "Artillery", -1_100, 2_300, 0, 0, 0, [
+        StrongholdForm { dmg_bp: 2_000, ..sform("Heavy Projectiles") },
+        StrongholdForm { dmg_bp: 2_000, splash_add: 1_000, ..sform("Grand Cannon") },
+        StrongholdForm { interval: 17, ..sform("Fast Reload") },
+        StrongholdForm { interval: 14, ..sform("Advanced Mechanism") },
+    ]),
+    kind(StrongholdKind::Command, "Command", -400, -800, 0, 600, 7_000, [
+        StrongholdForm { aura_bp_add: 300, ..sform("War Cry") },
+        StrongholdForm { aura_bp_add: 300, ..sform("Supreme Command") },
+        StrongholdForm { aura_range_add: 2_000, ..sform("Forward Post") },
+        StrongholdForm { aura_range_add: 2_000, ..sform("High Command") },
+    ]),
+];
+
+/// Effective Stronghold stats after the seat's evolution forms.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StrongholdStats {
+    pub max_hp: i32,
+    pub damage: i32,
+    pub interval: u16,
+    pub range: i32,
+    pub splash: i32,
+    /// Sub-energy per tick (overtime doubles it, BR-SK03).
+    pub tithe: u32,
+    pub aura_bp: i32,
+    pub aura_range: i32,
+}
 
 /// Arcanas (GAME-DESIGN §9, Proposed values active by D-40): bp per rank in
 /// node order Guard, Assault, Piercing, Endurance, Resilience, Renewal.
@@ -168,7 +286,7 @@ pub const UNITS: [UnitDef; 11] = [
     unit(UnitKind::Shieldbearer, "Shieldbearer", Humans, Tank, 2_400,
         [650, 30, 24, 800, 40, 0, 0], None, [
         FormDef { hp_bp: 5_000, ..form("Bulwark") },
-        FormDef { hp_bp: 5_000, on_hit: slow(3_000, 30), ..form("Fortress") },
+        FormDef { hp_bp: 5_000, on_hit: slow(3_000, 30), ..form("Aegis") },
         FormDef { dmg_bp: 4_000, speed_bp: 2_000, ..form("Vanguard") },
         FormDef { dmg_bp: 4_000, splash_add: 1_000, ..form("Champion") },
     ]),
@@ -203,7 +321,7 @@ pub const UNITS: [UnitDef; 11] = [
     unit(UnitKind::SiegeWalker, "Siege Walker", Machines, Ranged, 3_000,
         [700, 85, 50, 6_000, 33, 1_500, 0], None, [
         FormDef { range_add: 2_000, ..form("Longshot") },
-        FormDef { dmg_bp: 5_000, ..form("Artillery") },
+        FormDef { dmg_bp: 5_000, ..form("Bombard") },
         FormDef { splash_add: 1_000, ..form("Shrapnel") },
         FormDef { on_hit: root(16), ..form("Concussion") },
     ]),
@@ -228,7 +346,7 @@ pub const UNITS: [UnitDef; 11] = [
     ]),
     unit(UnitKind::Rampart, "Rampart", Machines, Tank, 3_600,
         [1_500, 35, 30, 800, 25, 0, 0], None, [
-        FormDef { hp_bp: 5_000, ..form("Bastion") },
+        FormDef { hp_bp: 5_000, ..form("Barbican") },
         FormDef { hp_bp: 5_000, on_hit: slow(3_000, 30), ..form("Citadel") },
         FormDef { dmg_bp: 6_000, ..form("Spiked") },
         FormDef { dmg_bp: 4_000, splash_add: 1_000, ..form("Siegebreaker") },
@@ -242,6 +360,16 @@ pub const UNITS: [UnitDef; 11] = [
         FormDef { hp_bp: 5_000, dmg_bp: 5_000, ..form("Blight") },
     ]),
 ];
+
+/// Canonical Stronghold kind definition (see `Ruleset::kind_def`).
+pub fn kind_def(kind: StrongholdKind) -> &'static KindDef {
+    CANON.kind_def(kind)
+}
+
+/// Canonical Stronghold stats (see `Ruleset::stronghold_stats`).
+pub fn stronghold_stats(kind: StrongholdKind, tier: u8, branch: u8) -> StrongholdStats {
+    CANON.stronghold_stats(kind, tier, branch)
+}
 
 /// Canonical Hatch rule (see `Ruleset::hatch_rule`).
 pub fn hatch_rule(tier: u8, branch: u8) -> (u16, usize) {

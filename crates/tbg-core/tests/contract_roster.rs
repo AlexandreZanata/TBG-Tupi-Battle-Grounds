@@ -155,7 +155,7 @@ fn form_line(unit: &str, f: &FormDef) -> String {
 #[rustfmt::skip]
 const FORMS: &str = "\
 Shieldbearer/Bulwark: hp=5000 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
-Shieldbearer/Fortress: hp=5000 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=slow 3000bp/30t
+Shieldbearer/Aegis: hp=5000 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=slow 3000bp/30t
 Shieldbearer/Vanguard: hp=0 dmg=4000 atk=0 speed=2000 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Shieldbearer/Champion: hp=0 dmg=4000 atk=0 speed=0 range+=0 splash+=1000 heal=0 dmg+=0 hit=-
 Archer/Longbow: hp=0 dmg=2000 atk=0 speed=0 range+=1500 splash+=0 heal=0 dmg+=0 hit=-
@@ -175,7 +175,7 @@ Sawbot/Shredder: hp=0 dmg=0 atk=4000 speed=3000 range+=0 splash+=0 heal=0 dmg+=0
 Sawbot/Plating: hp=6000 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Sawbot/Juggernaut: hp=6000 dmg=0 atk=0 speed=0 range+=0 splash+=800 heal=0 dmg+=0 hit=-
 Siege Walker/Longshot: hp=0 dmg=0 atk=0 speed=0 range+=2000 splash+=0 heal=0 dmg+=0 hit=-
-Siege Walker/Artillery: hp=0 dmg=5000 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
+Siege Walker/Bombard: hp=0 dmg=5000 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Siege Walker/Shrapnel: hp=0 dmg=0 atk=0 speed=0 range+=0 splash+=1000 heal=0 dmg+=0 hit=-
 Siege Walker/Concussion: hp=0 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=root 16t
 Bloomkeeper/Blossom: hp=0 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=5000 dmg+=0 hit=-
@@ -190,7 +190,7 @@ Nester/Brood: hp=0 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Nester/Hive: hp=0 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Nester/Venom: hp=0 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Nester/Blight: hp=0 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
-Rampart/Bastion: hp=5000 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
+Rampart/Barbican: hp=5000 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Rampart/Citadel: hp=5000 dmg=0 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=slow 3000bp/30t
 Rampart/Spiked: hp=0 dmg=6000 atk=0 speed=0 range+=0 splash+=0 heal=0 dmg+=0 hit=-
 Rampart/Siegebreaker: hp=0 dmg=4000 atk=0 speed=0 range+=0 splash+=1000 heal=0 dmg+=0 hit=-

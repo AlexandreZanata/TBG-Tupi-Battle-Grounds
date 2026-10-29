@@ -7,7 +7,7 @@ use crate::content::OFFERS;
 use crate::shop::next_rotation_in;
 use crate::sim::phase_ticks_left;
 use crate::state::{Event, MatchState, Outcome, Phase};
-use crate::types::{Seat, Status, Tick, UnitId, UnitKind};
+use crate::types::{Seat, Status, StrongholdKind, Tick, UnitId, UnitKind};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UnitView {
@@ -21,6 +21,15 @@ pub struct UnitView {
     pub max_hp: i32,
     /// 0 none, 1 slowed, 2 rooted.
     pub status: u8,
+}
+
+/// A seat's public Stronghold identity (BR-SK10).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StrongholdView {
+    pub kind: StrongholdKind,
+    pub tier: u8,
+    pub branch: u8,
+    pub max_hp: i32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,6 +48,8 @@ pub struct MatchView {
     pub last_seq: u32,
     pub events: Vec<Event>,
     pub outcome: Option<Outcome>,
+    /// Indexed by `Seat::index()`; appended in v9 (BR-SK10).
+    pub strongholds: [StrongholdView; 2],
 }
 
 impl MatchState {
@@ -63,6 +74,15 @@ impl MatchState {
             last_seq: me.last_seq,
             events: events.to_vec(),
             outcome: self.outcome,
+            strongholds: [0, 1].map(|i| {
+                let sh = self.players[i].stronghold;
+                StrongholdView {
+                    kind: sh.kind,
+                    tier: sh.tier,
+                    branch: sh.branch,
+                    max_hp: sh.max_hp,
+                }
+            }),
         }
     }
 }

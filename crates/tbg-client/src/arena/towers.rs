@@ -7,7 +7,6 @@ use crate::{
     sync::LatestView,
 };
 use bevy::prelude::*;
-use tbg_core::content::STRONGHOLD_HP;
 
 #[derive(Component)]
 pub(super) struct TowerPiece {
@@ -77,7 +76,7 @@ pub(super) fn damage_states(
     }
     let hp = view.0.as_ref().map(|v| {
         let me = v.you.index();
-        [v.stronghold_hp[me], v.stronghold_hp[1 - me]].map(|h| h as f32 / STRONGHOLD_HP as f32)
+        [me, 1 - me].map(|i| v.stronghold_hp[i] as f32 / v.strongholds[i].max_hp.max(1) as f32)
     });
     for (piece, mut vis) in &mut pieces {
         let fraction = hp.map_or(1.0, |[own, enemy]| if piece.own { own } else { enemy });

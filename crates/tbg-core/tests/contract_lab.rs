@@ -87,14 +87,14 @@ fn trace(seed: u64) -> (u64, u64, u32) {
 
 #[test]
 fn c2_per_tick_traces_are_frozen() {
-    // (seed, per-tick trace, final hash, end tick): P16-C values, neutral
-    // Arcanas serialized in PlayerState (D-40).
+    // (seed, per-tick trace, final hash, end tick): P17-A values, the
+    // Classic StrongholdState serialized in PlayerState (D-41).
     let goldens = [
-        (1, 0x2640_1254_faeb_b4fe, 0xdb54_4abe_3ad8_cf6b, 2_297),
-        (7, 0xfed4_fdef_5a47_4707, 0xfcf2_7da6_113f_9cce, 1_920),
-        (42, 0x9770_a977_5577_55b6, 0x0d17_5030_56f8_e31c, 3_233),
-        (1000, 0x8e48_e71f_eba6_180d, 0x6b4a_4a53_cb89_a954, 2_160),
-        (65535, 0x28f3_3c90_e5cb_4aad, 0xde84_c083_5d58_2429, 2_637),
+        (1, 0x9911_f3a6_0789_ca44, 0xc51a_2f07_8cf1_7183, 2_297),
+        (7, 0x7db2_a32c_20ae_4435, 0xb306_4a26_1274_ac50, 1_920),
+        (42, 0xf542_76bb_13be_11bc, 0x76bf_9ec2_9f18_0d44, 3_233),
+        (1000, 0xb687_21b4_81e0_fa7b, 0xcf59_c8fe_ee88_d32c, 2_160),
+        (65535, 0xf6ac_1a21_2027_df4d, 0xf2b2_b72c_73f6_bc77, 2_637),
     ];
     for (seed, t, h, tick) in goldens {
         assert_eq!(trace(seed), (t, h, tick), "seed {seed}: simulation changed");

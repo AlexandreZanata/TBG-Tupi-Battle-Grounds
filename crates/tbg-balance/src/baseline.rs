@@ -175,7 +175,7 @@ pub fn run(rules: &'static tbg_core::Ruleset, pairs: u64, threads: usize) -> Pro
         .flat_map(|seed| [(seed, false), (seed, true)])
         .collect();
     let games = crate::runner::parallel_map(&jobs, threads, |&(seed, swapped)| {
-        let mut state = MatchState::lab(seed, rules, [tbg_core::ArcanaPreset::NEUTRAL; 2]);
+        let mut state = MatchState::lab(seed, rules, [tbg_core::Loadout::NEUTRAL; 2]);
         if swapped {
             state.players.swap(0, 1);
         }

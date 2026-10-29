@@ -61,7 +61,7 @@ mod web {
         GameState,
     };
     use tbg_core::{
-        content::{def, ENERGY_CAP, ENERGY_SCALE, OFFERS, ROTATION_TICKS, STRONGHOLD_HP},
+        content::{def, ENERGY_CAP, ENERGY_SCALE, OFFERS, ROTATION_TICKS},
         FACTIONS,
     };
     use wasm_bindgen::JsCast;
@@ -112,7 +112,17 @@ mod web {
         let hp = relative_hp(v);
         attr(&root, "data-hp-own", &hp[0].to_string());
         attr(&root, "data-hp-enemy", &hp[1].to_string());
-        attr(&root, "data-hp-max", &STRONGHOLD_HP.to_string());
+        let me = v.you.index();
+        attr(
+            &root,
+            "data-hp-max-own",
+            &v.strongholds[me].max_hp.to_string(),
+        );
+        attr(
+            &root,
+            "data-hp-max-enemy",
+            &v.strongholds[1 - me].max_hp.to_string(),
+        );
         attr(&root, "data-you", &info.you_name);
         attr(&root, "data-opponent", &info.opponent);
         attr(

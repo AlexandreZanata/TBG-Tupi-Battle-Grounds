@@ -32,6 +32,8 @@ pub use arcana::ArcanaPreset;
 pub use intent::{PlayerIntention, Rejection};
 pub use rng::Pcg32;
 pub use ruleset::Ruleset;
-pub use state::{EndReason, Event, MatchState, Outcome, Phase, Target, Unit};
+pub use state::{
+    scale_hp, EndReason, Event, Loadout, MatchState, Outcome, Phase, StrongholdState, Target, Unit,
+};
 pub use types::*;
-pub use view::{MatchView, UnitView};
+pub use view::{MatchView, StrongholdView, UnitView};

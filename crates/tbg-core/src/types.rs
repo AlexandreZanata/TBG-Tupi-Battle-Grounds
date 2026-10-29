@@ -119,6 +119,38 @@ impl UnitKind {
     }
 }
 
+/// Stronghold gameplay kind (GAME-DESIGN §10, D-41). Order is a
+/// serialization contract; `Classic` is the canonical tower for tests and
+/// the balance lab and is never selectable online.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum StrongholdKind {
+    #[default]
+    Classic,
+    Treasury,
+    Bastion,
+    Artillery,
+    Command,
+}
+
+impl StrongholdKind {
+    pub fn index(self) -> usize {
+        self as usize
+    }
+
+    /// `Classic` exists only for tests and the lab (BR-SK02).
+    pub fn is_selectable(self) -> bool {
+        self != StrongholdKind::Classic
+    }
+}
+
+/// Kinds a player may pick, in glossary order.
+pub const SELECTABLE_KINDS: [StrongholdKind; 4] = [
+    StrongholdKind::Treasury,
+    StrongholdKind::Bastion,
+    StrongholdKind::Artillery,
+    StrongholdKind::Command,
+];
+
 /// All playable archetypes, in glossary order.
 pub const ARCHETYPES: [Archetype; 5] = [
     Archetype::Tank,

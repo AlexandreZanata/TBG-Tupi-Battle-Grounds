@@ -72,8 +72,8 @@
     const [time, mode] = clock(s.clock || '3:00');
     set('[data-battle-clock]', time); set('[data-battle-mode]', mode);
     inspect();
-    health('.vitality.ally', number('hpOwn'), number('hpMax'), s.you || 'Your');
-    health('.vitality.enemy', number('hpEnemy'), number('hpMax'), s.opponent || 'Enemy');
+    health('.vitality.ally', number('hpOwn'), number('hpMaxOwn'), s.you || 'Your');
+    health('.vitality.enemy', number('hpEnemy'), number('hpMaxEnemy'), s.opponent || 'Enemy');
     const energy = number('energy') / Math.max(1,number('energyScale'));
     const cap = number('energyMax') / Math.max(1,number('energyScale'));
     const readable = value => Number.isInteger(value) ? String(value) : value.toFixed(1);
@@ -100,6 +100,6 @@
     set('[data-battle-surrender]',s.surrender === 'sent' ? 'Leaving...' : s.surrender === 'armed' ? 'Confirm?' : 'Surrender');
     surrender.title = s.surrender === 'armed' ? (s.ranked === 'true' ? 'Confirm: this counts as a Ranked loss' : 'Click again to surrender') : 'Click twice to surrender';
   }
-  new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-hp-own','data-hp-enemy','data-hp-max','data-you','data-opponent','data-ranked','data-clock','data-energy','data-energy-max','data-energy-scale','data-army','data-rotation','data-synergy','data-surrender','data-offer-0','data-offer-1','data-offer-2','data-offer-3','data-offer-4','data-inspect']});
+  new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-hp-own','data-hp-enemy','data-hp-max-own','data-hp-max-enemy','data-you','data-opponent','data-ranked','data-clock','data-energy','data-energy-max','data-energy-scale','data-army','data-rotation','data-synergy','data-surrender','data-offer-0','data-offer-1','data-offer-2','data-offer-3','data-offer-4','data-inspect']});
   root.dataset.ready = 'true';
 })();

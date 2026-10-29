@@ -10,7 +10,7 @@ use tokio::time::MissedTickBehavior;
 
 use tbg_core::protocol::{MatchMode, ServerMsg, Token};
 use tbg_core::replay::Replay;
-use tbg_core::{Event, MatchState, Seat};
+use tbg_core::{Event, MatchState, Seat, StrongholdKind};
 
 use crate::chan::{ConnHandle, LobbyCmd, MatchCmd, MATCH_QUEUE};
 use crate::metrics::Metrics;
@@ -71,6 +71,7 @@ pub(crate) fn spawn(
         replay: config.replays.as_ref().map(|_| Replay {
             seed,
             arcanas,
+            strongholds: [StrongholdKind::Classic; 2],
             ..Replay::default()
         }),
     };

@@ -11,12 +11,13 @@
 
 use crate::arcana::{self, ArcanaPreset};
 use crate::content::{
-    FormDef, Stats, SynergyEffect, UnitDef, ARCANA_BP, BEETLES_PER_NESTER, BEETLE_LIFETIME, BP,
-    ENERGY_CAP, ENERGY_START, EVOLVE_COST, HATCH_EVERY, HATCH_EVERY_HIVE, MIN_INTERVAL,
-    REGEN_OVERTIME, REGEN_RUNNING, STRONGHOLD_DAMAGE, STRONGHOLD_HP, STRONGHOLD_INTERVAL,
-    STRONGHOLD_RANGE, SYNERGIES, SYNERGY_THRESHOLDS, UNITS,
+    FormDef, KindDef, Stats, StrongholdForm, StrongholdStats, SynergyEffect, UnitDef, ARCANA_BP,
+    BEETLES_PER_NESTER, BEETLE_LIFETIME, BP, ENERGY_CAP, ENERGY_START, EVOLVE_COST, HATCH_EVERY,
+    HATCH_EVERY_HIVE, KINDS, MIN_INTERVAL, REGEN_OVERTIME, REGEN_RUNNING, STRONGHOLD_DAMAGE,
+    STRONGHOLD_EVOLVE_COST, STRONGHOLD_HP, STRONGHOLD_INTERVAL, STRONGHOLD_RANGE, SYNERGIES,
+    SYNERGY_THRESHOLDS, UNITS,
 };
-use crate::types::{Tick, UnitKind, ALL_KINDS};
+use crate::types::{StrongholdKind, Tick, UnitKind, ALL_KINDS};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ruleset {
@@ -26,6 +27,8 @@ pub struct Ruleset {
     pub regen_overtime: u32,
     /// Cost of evolving to tier 1 and to tier 2.
     pub evolve_cost: [u32; 2],
+    /// Cost of a Stronghold evolution to tier 1 and to tier 2 (BR-SK05).
+    pub stronghold_evolve_cost: [u32; 2],
     pub stronghold_hp: i32,
     pub stronghold_damage: i32,
     pub stronghold_interval: u16,
@@ -38,6 +41,8 @@ pub struct Ruleset {
     pub beetle_lifetime: Tick,
     /// Every kind, in `ALL_KINDS` order.
     pub units: [UnitDef; ALL_KINDS.len()],
+    /// Every Stronghold kind, in `StrongholdKind` order.
+    pub kinds: [KindDef; KINDS.len()],
     /// Arcana bp per rank, in node order (GAME-DESIGN §9).
     pub arcana_bp: [i32; arcana::NODES],
 }
@@ -49,6 +54,7 @@ pub static CANON: Ruleset = Ruleset {
     regen_running: REGEN_RUNNING,
     regen_overtime: REGEN_OVERTIME,
     evolve_cost: EVOLVE_COST,
+    stronghold_evolve_cost: STRONGHOLD_EVOLVE_COST,
     stronghold_hp: STRONGHOLD_HP,
     stronghold_damage: STRONGHOLD_DAMAGE,
     stronghold_interval: STRONGHOLD_INTERVAL,
@@ -60,6 +66,7 @@ pub static CANON: Ruleset = Ruleset {
     beetles_per_nester: BEETLES_PER_NESTER,
     beetle_lifetime: BEETLE_LIFETIME,
     units: UNITS,
+    kinds: KINDS,
     arcana_bp: ARCANA_BP,
 };
 
@@ -70,6 +77,58 @@ impl Ruleset {
 
     pub fn def(&self, kind: UnitKind) -> &UnitDef {
         &self.units[kind as usize]
+    }
+
+    pub fn kind_def(&self, kind: StrongholdKind) -> &KindDef {
+        &self.kinds[kind.index()]
+    }
+
+    /// The Stronghold form at `tier` (1 or 2) on `branch` (0 = A, 1 = B).
+    pub fn stronghold_form(
+        &self,
+        kind: StrongholdKind,
+        tier: u8,
+        branch: u8,
+    ) -> Option<&StrongholdForm> {
+        if tier == 0 || tier > 2 || branch > 1 {
+            return None;
+        }
+        let forms = &self.kind_def(kind).forms;
+        Some(&forms[usize::from(branch) * 2 + usize::from(tier) - 1])
+    }
+
+    /// A kind's stats after its active forms: bp of the canonical tower plus
+    /// the form additions, truncated once (BR-SK02).
+    pub fn stronghold_stats(&self, kind: StrongholdKind, tier: u8, branch: u8) -> StrongholdStats {
+        let k = self.kind_def(kind);
+        let forms = [
+            self.stronghold_form(kind, 1, branch),
+            self.stronghold_form(kind, 2, branch),
+        ];
+        let active = &forms[..usize::from(tier.min(2))];
+        let sum = |f: fn(&StrongholdForm) -> i32| -> i64 {
+            active.iter().flatten().map(|x| i64::from(f(x))).sum()
+        };
+        let hp_bp = i64::from(k.hp_bp) + sum(|f| f.hp_bp);
+        let dmg_bp = i64::from(k.dmg_bp) + sum(|f| f.dmg_bp);
+        let scale = |base: i32, bp: i64| (i64::from(base) * (BP + bp) / BP) as i32;
+        let interval = active
+            .iter()
+            .rev()
+            .flatten()
+            .map(|f| f.interval)
+            .find(|&i| i > 0)
+            .unwrap_or(self.stronghold_interval);
+        StrongholdStats {
+            max_hp: scale(self.stronghold_hp, hp_bp),
+            damage: scale(self.stronghold_damage, dmg_bp),
+            interval,
+            range: self.stronghold_range + sum(|f| f.range_add) as i32,
+            splash: sum(|f| f.splash_add) as i32,
+            tithe: k.tithe + active.iter().flatten().map(|f| f.tithe_add).sum::<u32>(),
+            aura_bp: k.aura_bp + sum(|f| f.aura_bp_add) as i32,
+            aura_range: k.aura_range + sum(|f| f.aura_range_add) as i32,
+        }
     }
 
     /// The form a unit at `tier` (1 or 2) on `branch` (0 = A, 1 = B) has.
@@ -114,6 +173,20 @@ impl Ruleset {
         synergy_level: u8,
         arcanas: &ArcanaPreset,
     ) -> Stats {
+        self.stats_with_aura(kind, tier, branch, synergy_level, arcanas, 0)
+    }
+
+    /// Effective stats with the Command aura bp (BR-SK04): additive with
+    /// Evolution, Synergy, and Arcana bp, truncated once.
+    pub fn stats_with_aura(
+        &self,
+        kind: UnitKind,
+        tier: u8,
+        branch: u8,
+        synergy_level: u8,
+        arcanas: &ArcanaPreset,
+        aura_bp: i32,
+    ) -> Stats {
         let d = self.def(kind);
         // No allocation: this runs for every unit on every tick.
         let forms = [self.form_of(kind, 1, branch), self.form_of(kind, 2, branch)];
@@ -123,6 +196,7 @@ impl Ruleset {
         };
         let (mut hp_bp, mut dmg_bp, mut atk_bp) =
             (sum(|f| f.hp_bp), sum(|f| f.dmg_bp), sum(|f| f.atk_bp));
+        dmg_bp += i64::from(aura_bp);
         let a = arcana::bonus(arcanas, &self.arcana_bp, d.archetype, d.heal > 0);
         hp_bp += a.hp_bp;
         dmg_bp += a.dmg_bp;

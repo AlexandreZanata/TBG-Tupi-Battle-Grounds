@@ -4,7 +4,7 @@
 //! until it is registered here or marked untunable with a reason (C5).
 //! A zero stays zero: the search never adds an ability a unit lacks.
 
-use tbg_core::content::{FormDef, UnitDef, ENERGY_SCALE, MIN_INTERVAL};
+use tbg_core::content::{FormDef, KindDef, StrongholdForm, UnitDef, ENERGY_SCALE, MIN_INTERVAL};
 use tbg_core::{Archetype, Ruleset, FACTIONS, UNIT_KINDS};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -32,6 +32,27 @@ pub enum FormField {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum KindField {
+    HpBp,
+    DmgBp,
+    Tithe,
+    AuraBp,
+    AuraRange,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum StrongholdFormField {
+    HpBp,
+    DmgBp,
+    RangeAdd,
+    Interval,
+    SplashAdd,
+    TitheAdd,
+    AuraBpAdd,
+    AuraRangeAdd,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Knob {
     EnergyStart,
     EnergyCap,
@@ -53,6 +74,12 @@ pub enum Knob {
     Form(usize, usize, FormField),
     /// Arcana node index (bp per rank, GAME-DESIGN §9).
     Arcana(usize),
+    /// Stronghold evolution cost, tier index 0..1.
+    StrongholdEvolveCost(usize),
+    /// Stronghold kind index, field.
+    Kind(usize, KindField),
+    /// Stronghold kind index, form index `[A1, A2, B1, B2]`, field.
+    StrongholdForm(usize, usize, StrongholdFormField),
 }
 
 /// Arcana node names in serialization order (GAME-DESIGN §9).
@@ -73,6 +100,7 @@ pub fn all(r: &Ruleset) -> Vec<Knob> {
         regen_running,
         regen_overtime,
         evolve_cost,
+        stronghold_evolve_cost,
         stronghold_hp,
         stronghold_damage,
         stronghold_interval,
@@ -86,6 +114,7 @@ pub fn all(r: &Ruleset) -> Vec<Knob> {
         beetles_per_nester: _,
         beetle_lifetime,
         units,
+        kinds,
         arcana_bp,
     } = r;
     let mut v = Vec::new();
@@ -101,6 +130,9 @@ pub fn all(r: &Ruleset) -> Vec<Knob> {
     for (i, c) in evolve_cost.iter().enumerate() {
         add(Knob::EvolveCost(i), i64::from(*c));
     }
+    for (i, c) in stronghold_evolve_cost.iter().enumerate() {
+        add(Knob::StrongholdEvolveCost(i), i64::from(*c));
+    }
     add(Knob::StrongholdHp, i64::from(*stronghold_hp));
     add(Knob::StrongholdDamage, i64::from(*stronghold_damage));
     add(Knob::StrongholdInterval, i64::from(*stronghold_interval));
@@ -115,6 +147,56 @@ pub fn all(r: &Ruleset) -> Vec<Knob> {
     add(Knob::BeetleLifetime, i64::from(*beetle_lifetime));
     for (i, bp) in arcana_bp.iter().enumerate() {
         add(Knob::Arcana(i), i64::from(*bp));
+    }
+    for (i, k) in kinds.iter().enumerate() {
+        let KindDef {
+            // Identity, never tuned.
+            kind: _,
+            name: _,
+            hp_bp,
+            dmg_bp,
+            tithe,
+            aura_bp,
+            aura_range,
+            forms,
+        } = k;
+        for (field, value) in [
+            (KindField::HpBp, i64::from(*hp_bp)),
+            (KindField::DmgBp, i64::from(*dmg_bp)),
+            (KindField::Tithe, i64::from(*tithe)),
+            (KindField::AuraBp, i64::from(*aura_bp)),
+            (KindField::AuraRange, i64::from(*aura_range)),
+        ] {
+            add(Knob::Kind(i, field), value);
+        }
+        for (j, f) in forms.iter().enumerate() {
+            let StrongholdForm {
+                name: _,
+                hp_bp,
+                dmg_bp,
+                range_add,
+                interval,
+                splash_add,
+                tithe_add,
+                aura_bp_add,
+                aura_range_add,
+            } = f;
+            for (field, value) in [
+                (StrongholdFormField::HpBp, i64::from(*hp_bp)),
+                (StrongholdFormField::DmgBp, i64::from(*dmg_bp)),
+                (StrongholdFormField::RangeAdd, i64::from(*range_add)),
+                (StrongholdFormField::Interval, i64::from(*interval)),
+                (StrongholdFormField::SplashAdd, i64::from(*splash_add)),
+                (StrongholdFormField::TitheAdd, i64::from(*tithe_add)),
+                (StrongholdFormField::AuraBpAdd, i64::from(*aura_bp_add)),
+                (
+                    StrongholdFormField::AuraRangeAdd,
+                    i64::from(*aura_range_add),
+                ),
+            ] {
+                add(Knob::StrongholdForm(i, j, field), value);
+            }
+        }
     }
     for (k, u) in units.iter().enumerate() {
         let UnitDef {
@@ -194,6 +276,29 @@ fn unit_field(u: &mut UnitDef, f: UnitField) -> &mut dyn Field {
     }
 }
 
+fn kind_field(k: &mut KindDef, f: KindField) -> &mut dyn Field {
+    match f {
+        KindField::HpBp => &mut k.hp_bp,
+        KindField::DmgBp => &mut k.dmg_bp,
+        KindField::Tithe => &mut k.tithe,
+        KindField::AuraBp => &mut k.aura_bp,
+        KindField::AuraRange => &mut k.aura_range,
+    }
+}
+
+fn stronghold_form_field(d: &mut StrongholdForm, f: StrongholdFormField) -> &mut dyn Field {
+    match f {
+        StrongholdFormField::HpBp => &mut d.hp_bp,
+        StrongholdFormField::DmgBp => &mut d.dmg_bp,
+        StrongholdFormField::RangeAdd => &mut d.range_add,
+        StrongholdFormField::Interval => &mut d.interval,
+        StrongholdFormField::SplashAdd => &mut d.splash_add,
+        StrongholdFormField::TitheAdd => &mut d.tithe_add,
+        StrongholdFormField::AuraBpAdd => &mut d.aura_bp_add,
+        StrongholdFormField::AuraRangeAdd => &mut d.aura_range_add,
+    }
+}
+
 fn form_field(d: &mut FormDef, f: FormField) -> &mut dyn Field {
     match f {
         FormField::HpBp => &mut d.hp_bp,
@@ -241,6 +346,9 @@ fn slot(r: &mut Ruleset, k: Knob) -> &mut dyn Field {
         Knob::Unit(k, f) => unit_field(&mut r.units[k], f),
         Knob::Form(k, i, f) => form_field(&mut r.units[k].forms[i], f),
         Knob::Arcana(i) => &mut r.arcana_bp[i],
+        Knob::StrongholdEvolveCost(i) => &mut r.stronghold_evolve_cost[i],
+        Knob::Kind(i, f) => kind_field(&mut r.kinds[i], f),
+        Knob::StrongholdForm(i, j, f) => stronghold_form_field(&mut r.kinds[i].forms[j], f),
     }
 }
 
@@ -265,6 +373,23 @@ pub fn step(k: Knob, canon: i64) -> (i64, i64) {
             let e = i64::from(ENERGY_SCALE);
             (e, (canon / 4 / e).max(1))
         }
+        // P17-A: ±1 Energy per step, one step either way.
+        Knob::StrongholdEvolveCost(_) => (i64::from(ENERGY_SCALE), 1),
+        // P17-A: one percentage point, at most ±10 pp around canon.
+        Knob::Kind(_, KindField::HpBp | KindField::DmgBp | KindField::AuraBp)
+        | Knob::StrongholdForm(_, _, StrongholdFormField::HpBp | StrongholdFormField::DmgBp | StrongholdFormField::AuraBpAdd) => {
+            (100, 10)
+        }
+        // P17-A: Tithe 0–3, at most three steps.
+        Knob::Kind(_, KindField::Tithe)
+        | Knob::StrongholdForm(_, _, StrongholdFormField::TitheAdd) => (1, 3),
+        // P17-A: radius in half tiles.
+        Knob::Kind(_, KindField::AuraRange)
+        | Knob::StrongholdForm(_, _, StrongholdFormField::AuraRangeAdd) => (500, 10),
+        // P17-A: interval in ticks, at most ±3.
+        Knob::StrongholdForm(_, _, StrongholdFormField::Interval) => (1, 3),
+        // P17-A: splash in tenths of a tile.
+        Knob::StrongholdForm(_, _, StrongholdFormField::SplashAdd) => (100, 5),
         Knob::Form(_, _, FormField::RangeAdd | FormField::SplashAdd | FormField::DmgAdd) => {
             (five_percent, 5)
         }
@@ -281,8 +406,11 @@ fn floor(k: Knob) -> i64 {
         Knob::EnergyStart
         | Knob::EnergyCap
         | Knob::EvolveCost(_)
+        | Knob::StrongholdEvolveCost(_)
         | Knob::Unit(_, UnitField::Cost) => i64::from(ENERGY_SCALE),
-        Knob::Unit(_, UnitField::Interval) | Knob::StrongholdInterval => i64::from(MIN_INTERVAL),
+        Knob::Unit(_, UnitField::Interval)
+        | Knob::StrongholdInterval
+        | Knob::StrongholdForm(_, _, StrongholdFormField::Interval) => i64::from(MIN_INTERVAL),
         _ => 1,
     }
 }
@@ -305,6 +433,17 @@ pub fn name(r: &Ruleset, k: Knob) -> String {
             "{}.{}.{}",
             unit(i),
             r.units[i].forms[j].name.replace(' ', ""),
+            snake(&format!("{f:?}"))
+        ),
+        Knob::Kind(i, f) => format!(
+            "{}.{}",
+            r.kinds[i].name.replace(' ', ""),
+            snake(&format!("{f:?}"))
+        ),
+        Knob::StrongholdForm(i, j, f) => format!(
+            "{}.{}.{}",
+            r.kinds[i].name.replace(' ', ""),
+            r.kinds[i].forms[j].name.replace(' ', ""),
             snake(&format!("{f:?}"))
         ),
         other => snake(&format!("{other:?}")),

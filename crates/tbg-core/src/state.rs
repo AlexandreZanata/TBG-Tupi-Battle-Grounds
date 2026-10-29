@@ -6,7 +6,7 @@ use crate::arcana::ArcanaPreset;
 use crate::content::{self, Stats, OFFERS};
 use crate::rng::Pcg32;
 use crate::ruleset::Ruleset;
-use crate::types::{Faction, Seat, Status, Tick, UnitId, UnitKind};
+use crate::types::{Faction, Seat, Status, StrongholdKind, Tick, UnitId, UnitKind};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Phase {
@@ -44,12 +44,46 @@ pub struct Unit {
     pub hatch_cd: u16,
 }
 
+/// One seat's Stronghold: its frozen kind and current evolution (BR-SK05).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StrongholdState {
+    pub kind: StrongholdKind,
+    pub tier: u8,
+    pub branch: u8,
+    pub max_hp: i32,
+}
+
+/// Everything frozen at pairing: the Arcanas and the Stronghold kind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Loadout {
+    pub arcanas: ArcanaPreset,
+    pub stronghold: StrongholdKind,
+}
+
+impl Loadout {
+    /// The neutral practice/lab loadout: Classic tower, no Arcana bonus.
+    pub const NEUTRAL: Loadout = Loadout {
+        arcanas: ArcanaPreset::NEUTRAL,
+        stronghold: StrongholdKind::Classic,
+    };
+
+    /// A pre-P17-A loadout: the given preset on the Classic tower.
+    pub const fn arcanas_only(arcanas: ArcanaPreset) -> Loadout {
+        Loadout {
+            arcanas,
+            stronghold: StrongholdKind::Classic,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerState {
     pub energy: u32,
     pub offers: [UnitKind; OFFERS],
     pub stronghold_hp: i32,
     pub stronghold_cooldown: u16,
+    /// Frozen kind, evolution, and max HP of this seat's Stronghold.
+    pub stronghold: StrongholdState,
     /// Synergy level (0..=2) per `Faction` index.
     pub synergy: [u8; 4],
     pub last_seq: u32,
@@ -169,11 +203,19 @@ impl MatchState {
     }
 
     pub fn stats_of(&self, u: &Unit) -> Stats {
-        // Summons never receive Synergy or Arcanas (BR-U08, D-40).
+        // Summons never receive Synergy, Arcanas, or the Stronghold aura
+        // (BR-U08, BR-SK04, D-40).
         if u.kind.is_summon() {
             return self.rules.effective_stats(u.kind, u.tier, u.branch, 0);
         }
-        self.stats_for(u.seat, u.kind, u.tier, u.branch)
+        let p = self.player(u.seat);
+        let level = p.synergy[self.rules.def(u.kind).faction.index()];
+        let sh = p.stronghold;
+        let aura = self.rules.stronghold_stats(sh.kind, sh.tier, sh.branch);
+        let in_range = aura.aura_bp != 0 && (u.x - stronghold_x(u.seat)).abs() <= aura.aura_range;
+        let aura_bp = if in_range { aura.aura_bp } else { 0 };
+        self.rules
+            .stats_with_aura(u.kind, u.tier, u.branch, level, &p.arcanas, aura_bp)
     }
 
     /// Stats of a seat's conventional unit: its Synergy level and Arcanas.
@@ -188,9 +230,18 @@ impl MatchState {
         let new_max = self.stats_of(&self.units[idx]).max_hp;
         let u = &mut self.units[idx];
         if new_max != u.max_hp && u.hp > 0 {
-            let hp = i64::from(u.hp) * i64::from(new_max) / i64::from(u.max_hp);
-            u.hp = (hp as i32).max(1);
+            u.hp = scale_hp(u.hp, u.max_hp, new_max);
             u.max_hp = new_max;
         }
     }
+}
+
+/// BR-SK07/GAME-DESIGN §4: keep the HP ratio on a max-HP change, at least 1
+/// while alive. i64 so the largest values cannot overflow.
+pub fn scale_hp(hp: i32, old_max: i32, new_max: i32) -> i32 {
+    if hp <= 0 {
+        return 0;
+    }
+    let scaled = i64::from(hp) * i64::from(new_max) / i64::from(old_max.max(1));
+    scaled.clamp(1, i64::from(i32::MAX)) as i32
 }

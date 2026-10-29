@@ -18,27 +18,27 @@ fn bot_match(seed: u64) -> MatchState {
 
 #[test]
 fn bot_matches_are_frozen() {
-    // D-40: every PlayerState now serializes its Arcana preset, so the
-    // hashes moved; outcomes and end ticks are unchanged (neutral presets).
+    // P17-A: every PlayerState now serializes its StrongholdState, so the
+    // hashes moved; outcomes and end ticks are unchanged (Classic towers).
     use EndReason::StrongholdDestroyed;
     let goldens = [
         (
             1,
-            0xdb54_4abe_3ad8_cf6b_u64,
+            0xc51a_2f07_8cf1_7183_u64,
             2_297,
             Seat::A,
             StrongholdDestroyed,
         ),
         (
             7,
-            0xfcf2_7da6_113f_9cce,
+            0xb306_4a26_1274_ac50,
             1_920,
             Seat::B,
             StrongholdDestroyed,
         ),
         (
             42,
-            0x0d17_5030_56f8_e31c,
+            0x76bf_9ec2_9f18_0d44,
             3_233,
             Seat::B,
             StrongholdDestroyed,

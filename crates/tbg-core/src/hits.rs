@@ -36,30 +36,39 @@ pub(crate) fn resolve_hit(
         apply_on_hit(state, id, on_hit, ev);
     }
     if st.splash > 0 {
-        splash(state, attacker.seat.other(), target, tx, st, ev);
+        splash(
+            state,
+            attacker.seat.other(),
+            target,
+            tx,
+            st.splash,
+            st.damage,
+            ev,
+        );
     }
 }
 
 /// Damage every other enemy (units and Stronghold) within the radius.
-fn splash(
+pub(crate) fn splash(
     state: &mut MatchState,
     enemy: Seat,
     primary: Target,
     tx: i32,
-    st: &Stats,
+    radius: i32,
+    damage_amount: i32,
     ev: &mut Vec<Event>,
 ) {
     // Index loop, no clone: dead units are only removed in `remove_dead`.
     for i in 0..state.units.len() {
         let e = state.units[i];
-        let near = (e.x - tx).abs() <= st.splash;
+        let near = (e.x - tx).abs() <= radius;
         if e.seat == enemy && e.hp > 0 && near && primary != Target::Unit(e.id) {
-            damage(state, Target::Unit(e.id), st.damage, ev);
+            damage(state, Target::Unit(e.id), damage_amount, ev);
         }
     }
     let base = Target::Stronghold(enemy);
-    if primary != base && (stronghold_x(enemy) - tx).abs() <= st.splash {
-        damage(state, base, st.damage, ev);
+    if primary != base && (stronghold_x(enemy) - tx).abs() <= radius {
+        damage(state, base, damage_amount, ev);
     }
 }
 

@@ -1,9 +1,7 @@
 //! Per-frame HUD refresh from `LatestView`.
 
 use bevy::prelude::*;
-use tbg_core::content::{
-    def, ENERGY_CAP, ENERGY_SCALE, REGULATION, ROTATION_TICKS, STRONGHOLD_HP, TICK_HZ,
-};
+use tbg_core::content::{def, ENERGY_CAP, ENERGY_SCALE, REGULATION, ROTATION_TICKS, TICK_HZ};
 use tbg_core::{MatchView, Phase, FACTIONS};
 
 use super::hud::Hud;
@@ -25,8 +23,10 @@ pub(super) fn update(
     let me = v.you.index();
     for (hud, mut node) in &mut nodes {
         let fraction = match hud {
-            Hud::Hp(0) => v.stronghold_hp[me] as f32 / STRONGHOLD_HP as f32,
-            Hud::Hp(_) => v.stronghold_hp[1 - me] as f32 / STRONGHOLD_HP as f32,
+            Hud::Hp(0) => v.stronghold_hp[me] as f32 / v.strongholds[me].max_hp.max(1) as f32,
+            Hud::Hp(_) => {
+                v.stronghold_hp[1 - me] as f32 / v.strongholds[1 - me].max_hp.max(1) as f32
+            }
             Hud::EnergyFill => v.energy as f32 / ENERGY_CAP as f32,
             Hud::Rotation => 1.0 - v.next_rotation_in as f32 / ROTATION_TICKS as f32,
             _ => continue,
