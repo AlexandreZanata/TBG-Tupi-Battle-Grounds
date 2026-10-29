@@ -425,7 +425,7 @@ RulesetVersion field of P35 is replaced by the protocol version for now.
 **Reopen when** the full P34 matrix, human playtests, or ranked data show
 a dominant preset or a compulsory node.
 
-## D-41 · Strategic Strongholds: four kinds with their own trees — 2026-10-29 (Proposed, owner request, planned P17-A)
+## D-41 · Strategic Strongholds: four kinds with their own trees — 2026-10-29 (Proposed, owner request, implementing P17-A)
 
 **Decision.** Four free `StrongholdKind`s — Treasury, Bastion, Artillery,
 Command — chosen before a match and frozen at commitment in every mode, each
@@ -451,5 +451,9 @@ archived; `StrongholdStyle` remains cosmetic.
 **Guard rails.** Values stay Proposed until the P17-A lab gates (§10.4)
 and the owner's O-2; no generic modifier or ability engine; Arcanas and
 Synergy never touch Strongholds.
+**O-1 defaults (executor, awaiting owner).** Names as proposed: kinds
+Treasury, Bastion, Artillery, Command; default kind Bastion; unit-form
+renames Rampart A1 Bastion → **Barbican**, Siege Walker A2 Artillery →
+**Bombard**, Shieldbearer A2 Fortress → **Aegis** (display strings only).
 **Reopen when** a kind or branch fails G1–G3 after tuning, matches lengthen
 beyond G7, or players cannot tell kind, branch, and tier apart at a glance.

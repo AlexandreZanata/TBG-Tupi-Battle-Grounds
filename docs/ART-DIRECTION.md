@@ -120,7 +120,7 @@ the Stronghold's attack (crossbow bolt), four damage states (100–75 %,
 75–50 %, 50–25 %, < 25 %) with smoke and debris, a hit shake, and a
 collapse sequence at defeat. Budget ≤ 4 000 triangles per style.
 
-**Strategic kinds (P17-A, D-41, planned).** Gameplay kinds are not styles:
+**Strategic kinds (P17-A, D-41, implementing).** Gameplay kinds are not styles:
 Treasury (gilded dome counting house), Bastion (broad crenellated keep),
 Artillery (low platform with a long cannon), Command (tallest tower with a
 great standard). One shared kit plus kind parts; evolution **branch A

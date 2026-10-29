@@ -52,8 +52,8 @@ evolve, and which factions you combine.
 | Rating | **Proposed (P12):** an account's ranked skill number (Elo) | `Rating` |
 | Leaderboard | **Proposed (P13):** global ranking of accounts by `Rating` | `Leaderboard` |
 | StrongholdStyle | **Proposed (P18):** cosmetic look of a `Stronghold`: Stone Keep, Timber Fort, Gatehouse | `StrongholdStyle` |
-| StrongholdKind | **Proposed (P17-A, planned):** the free gameplay type of a `Stronghold` chosen before a match: Treasury, Bastion, Artillery, Command (§10) | `StrongholdKind` |
-| StrongholdEvolution | **Proposed (P17-A, planned):** in-match branching upgrade of a player's own `Stronghold`, paid with `Energy` (§10); not account progression | `StrongholdEvolution` |
+| StrongholdKind | **Proposed (P17-A, implementing):** the free gameplay type of a `Stronghold` chosen before a match: Treasury, Bastion, Artillery, Command (§10) | `StrongholdKind` |
+| StrongholdEvolution | **Proposed (P17-A, implementing):** in-match branching upgrade of a player's own `Stronghold`, paid with `Energy` (§10); not account progression | `StrongholdEvolution` |
 | Arcana | **Proposed (P32–P38, extra after P31):** a free pre-match choice that modifies a documented unit attribute | `ArcanaNode` |
 | ArcanaPreset | **Proposed (P32–P38):** six bounded ranks chosen before matchmaking and frozen for a match | `ArcanaPreset` |
 | RulesetVersion | **Proposed (P35):** compiled version of competitive rules and balance values, recorded with match results | `RulesetVersion` |
@@ -391,9 +391,9 @@ compare remaining ratios with `i64(hp_a) * i64(max_b)` versus
 Do not implement that unused subsystem in P32–P38. Reopen progression only
 if the small system fails the strategic-choice/playtest gates.
 
-## 10. Strategic Strongholds — Proposed, planned (P17-A, D-41)
+## 10. Strategic Strongholds — Proposed, implementing (P17-A, D-41)
 
-Not implemented yet. Every value is a balance hypothesis; P17-A step 6
+In implementation (P17-A). Every value below is still Proposed. Every value is a balance hypothesis; P17-A step 6
 validates them in the lab and the owner approves them (O-2) before any
 release. Plan, evidence, and rationale: `docs/phases/P17A-strategic-strongholds.md`.
 Canonical tower: 4 500 max HP, 53 damage, every 20 ticks, range 6 tiles;
