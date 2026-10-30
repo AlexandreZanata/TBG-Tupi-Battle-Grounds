@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tbg-p16f-8137",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "TBG_ADDR=127.0.0.1:8137",
+        "TBG_STATIC_DIR=crates/tbg-client/dist",
+        "TBG_DB=/tmp/claude-1000/-home-iiii-PESSOAL-PROJETOS-ALEXANDRE-TBG-Tupi-Battle-Grounds/d7f8e0d7-2641-4817-9c51-d8fa12a42f71/scratchpad/p16f.sqlite3",
+        "target/debug/tbg-server"
+      ],
+      "port": 8137
+    },
+    {
+      "name": "tbg-p16f-static-8138",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8138",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/home/iiii/PESSOAL-PROJETOS-ALEXANDRE/TBG-shop-wt/crates/tbg-client/dist"
+      ],
+      "port": 8138
+    }
+  ]
+}
