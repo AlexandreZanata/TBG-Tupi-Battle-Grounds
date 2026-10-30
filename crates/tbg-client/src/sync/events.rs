@@ -48,7 +48,7 @@ fn pos_of(map: &UnitEntities, visuals: &Visuals, you: Seat, t: Target) -> Option
             .map(|(_, t, _)| t.translation + Vec3::Y * 0.6),
         Target::Stronghold(seat) => Some(Vec3::new(
             world_x(tbg_core::state::stronghold_x(seat), you),
-            1.2,
+            2.15,
             0.0,
         )),
     }
@@ -202,7 +202,11 @@ fn attack(
                 splash,
             )
         }
-        Target::Stronghold(_) => (true, 0.0),
+        Target::Stronghold(_) => {
+            fx.ring.push(from, to, fx.time + 0.150);
+            fx.sounds.play(Sound::Shot);
+            (true, 0.0)
+        }
     };
     let (a, b) = (
         pos_of(map, visuals, you, from),
