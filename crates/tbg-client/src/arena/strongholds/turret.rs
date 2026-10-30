@@ -3,6 +3,7 @@
 use bevy::prelude::*;
 
 #[derive(Component)]
+#[allow(dead_code)]
 pub struct TurretPivot {
     pub seat: tbg_core::Seat,
     pub current_yaw: f32,
@@ -40,6 +41,7 @@ impl TurretPivot {
     }
 
     /// Sets target yaw and pitch to face the target position from origin.
+    #[allow(dead_code)]
     pub fn aim_at(&mut self, origin: Vec3, target: Vec3) {
         let dx = target.x - origin.x;
         let dz = target.z - origin.z;
@@ -50,11 +52,13 @@ impl TurretPivot {
         self.target_pitch = (-dy / dist_xz.max(0.01)).atan().clamp(-0.35, 0.35);
     }
 
+    #[allow(dead_code)]
     pub fn trigger_recoil(&mut self) {
         self.recoil_time = self.recoil_duration;
     }
 
     /// Forward unit direction vector computed from current yaw and pitch.
+    #[allow(dead_code)]
     pub fn forward_vector(&self) -> Vec3 {
         let pitch = self.current_pitch;
         let yaw = self.current_yaw;
@@ -67,10 +71,7 @@ impl TurretPivot {
 pub struct MuzzleSocket;
 
 /// Slews turret pivots smoothly toward target in <= 100ms and applies recoil.
-pub fn update_turrets(
-    time: Res<Time>,
-    mut turrets: Query<(&mut TurretPivot, &mut Transform)>,
-) {
+pub fn update_turrets(time: Res<Time>, mut turrets: Query<(&mut TurretPivot, &mut Transform)>) {
     let dt = time.delta_secs();
     // Fast slew rate: ~900 deg/s = 15.7 rad/s (reaches target within 100 ms)
     let slew_speed = 15.71f32;
@@ -78,7 +79,8 @@ pub fn update_turrets(
     for (mut turret, mut t) in &mut turrets {
         // Yaw tracking (shortest angle)
         let dy = turret.target_yaw - turret.current_yaw;
-        let dy_wrapped = (dy + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI;
+        let dy_wrapped =
+            (dy + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI;
         turret.current_yaw += dy_wrapped.clamp(-slew_speed * dt, slew_speed * dt);
 
         // Pitch tracking
@@ -93,7 +95,8 @@ pub fn update_turrets(
             turret.recoil_time = (turret.recoil_time - dt).max(0.0);
         }
 
-        t.rotation = Quat::from_rotation_y(turret.current_yaw) * Quat::from_rotation_x(turret.current_pitch);
+        t.rotation =
+            Quat::from_rotation_y(turret.current_yaw) * Quat::from_rotation_x(turret.current_pitch);
         t.translation += recoil_offset * dt * 10.0;
     }
 }
@@ -114,7 +117,8 @@ mod tests {
                 let angle_rad = angle_idx as f32 * std::f32::consts::TAU / 8.0;
 
                 for dist in [1.6f32, 5.0f32] {
-                    let target = pivot_pos + Vec3::new(angle_rad.sin() * dist, -0.6, angle_rad.cos() * dist);
+                    let target =
+                        pivot_pos + Vec3::new(angle_rad.sin() * dist, -0.6, angle_rad.cos() * dist);
 
                     let mut turret = TurretPivot::new(tbg_core::Seat::A);
                     turret.aim_at(pivot_pos, target);
@@ -198,7 +202,9 @@ mod tests {
         // Verify root exists and has no GrowthTransition
         let entity_ref = app.world().entity(root);
         assert!(
-            entity_ref.get::<crate::arena::strongholds::GrowthTransition>().is_none(),
+            entity_ref
+                .get::<crate::arena::strongholds::GrowthTransition>()
+                .is_none(),
             "Initial spawn / reconnect must not have GrowthTransition animation"
         );
     }

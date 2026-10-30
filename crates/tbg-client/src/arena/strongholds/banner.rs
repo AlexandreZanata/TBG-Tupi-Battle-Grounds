@@ -1,10 +1,10 @@
 //! Banner stronghold: tall narrow tower, raised platform, large pennons
 //! and fluttering standard.
 
-use bevy::prelude::*;
-use crate::art::{mesh::Shape::*, palette::*};
 use super::super::painted;
 use super::common::{team_banner_piece, StrongholdSockets};
+use crate::art::{mesh::Shape::*, palette::*};
+use bevy::prelude::*;
 
 pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     let at = |y: f32| Transform::from_xyz(0.0, y, 0.0);
@@ -26,7 +26,11 @@ pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     let mut mid_parts = vec![
         (Cyl(0.68, 1.00), STONE, at(1.35)),
         (Cyl(0.74, 0.04), ROCK, at(1.85)),
-        team_banner_piece(own, Vec2::new(0.36, 0.70), Transform::from_xyz(0.0, 1.35, 0.70)),
+        team_banner_piece(
+            own,
+            Vec2::new(0.36, 0.70),
+            Transform::from_xyz(0.0, 1.35, 0.70),
+        ),
     ];
     // Twin outward pennon staffs
     for (s, a) in [(-1.0f32, -0.65f32), (1.0, 0.65)] {

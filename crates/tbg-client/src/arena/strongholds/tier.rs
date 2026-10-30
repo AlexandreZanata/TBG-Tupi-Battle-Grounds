@@ -1,11 +1,12 @@
 //! Stronghold tier and branch add-ons (T1 and T2 Walls/Arms) and growth transitions.
 
-use bevy::prelude::*;
-use crate::art::{mesh::Shape::*, palette::*};
 use super::super::painted;
 use super::common::{StrongholdBranch, StrongholdKind};
+use crate::art::{mesh::Shape::*, palette::*};
+use bevy::prelude::*;
 
 #[derive(Component)]
+#[allow(dead_code)]
 pub struct TierAddon {
     pub min_tier: u8,
     pub branch: StrongholdBranch,
@@ -28,7 +29,11 @@ pub fn addon_mesh(_kind: StrongholdKind, tier: u8, branch: StrongholdBranch) -> 
             // T1 Walls: Reinforced buttress ring and thicker plinth
             let mut parts = vec![
                 (Cyl(1.15, 0.15), STONE, Transform::from_xyz(0.0, 0.075, 0.0)),
-                (Ring(0.03, 1.16, 360.0), ROCK, Transform::from_xyz(0.0, 0.15, 0.0)),
+                (
+                    Ring(0.03, 1.16, 360.0),
+                    ROCK,
+                    Transform::from_xyz(0.0, 0.15, 0.0),
+                ),
             ];
             for a in 0..4 {
                 let angle = a as f32 * std::f32::consts::FRAC_PI_2;
@@ -42,9 +47,7 @@ pub fn addon_mesh(_kind: StrongholdKind, tier: u8, branch: StrongholdBranch) -> 
         }
         (StrongholdBranch::Walls, 2) => {
             // T2 Walls: Outer curtain-wall segments with crenellations
-            let mut parts = vec![
-                (Cyl(1.22, 0.20), ROCK, Transform::from_xyz(0.0, 0.10, 0.0)),
-            ];
+            let mut parts = vec![(Cyl(1.22, 0.20), ROCK, Transform::from_xyz(0.0, 0.10, 0.0))];
             for a in 0..8 {
                 let angle = a as f32 / 8.0 * std::f32::consts::TAU;
                 parts.push((
@@ -59,8 +62,16 @@ pub fn addon_mesh(_kind: StrongholdKind, tier: u8, branch: StrongholdBranch) -> 
         (StrongholdBranch::Arms, 1) => {
             // T1 Arms: Reinforced turret mounting brackets & bolt rack
             let parts = vec![
-                (Box(0.85, 0.10, 0.14), IRON, Transform::from_xyz(0.0, 2.05, 0.0)),
-                (Box(0.14, 0.10, 0.85), IRON, Transform::from_xyz(0.0, 2.05, 0.0)),
+                (
+                    Box(0.85, 0.10, 0.14),
+                    IRON,
+                    Transform::from_xyz(0.0, 2.05, 0.0),
+                ),
+                (
+                    Box(0.14, 0.10, 0.85),
+                    IRON,
+                    Transform::from_xyz(0.0, 2.05, 0.0),
+                ),
                 (Cyl(0.08, 0.15), BRASS, Transform::from_xyz(0.0, 2.15, 0.0)),
             ];
             Some(painted(parts))
@@ -68,9 +79,21 @@ pub fn addon_mesh(_kind: StrongholdKind, tier: u8, branch: StrongholdBranch) -> 
         (StrongholdBranch::Arms, 2) => {
             // T2 Arms: Heavy double-limb siege war-engine mount & oversized muzzle collar
             let parts = vec![
-                (Box(1.10, 0.12, 0.16), IRON, Transform::from_xyz(0.0, 2.15, 0.0)),
-                (Ring(0.035, 0.22, 360.0), BRASS, Transform::from_xyz(0.0, 2.30, 0.45)),
-                (Cyl(0.10, 0.35), BRASS, Transform::from_xyz(0.0, 2.20, -0.20)),
+                (
+                    Box(1.10, 0.12, 0.16),
+                    IRON,
+                    Transform::from_xyz(0.0, 2.15, 0.0),
+                ),
+                (
+                    Ring(0.035, 0.22, 360.0),
+                    BRASS,
+                    Transform::from_xyz(0.0, 2.30, 0.45),
+                ),
+                (
+                    Cyl(0.10, 0.35),
+                    BRASS,
+                    Transform::from_xyz(0.0, 2.20, -0.20),
+                ),
             ];
             Some(painted(parts))
         }

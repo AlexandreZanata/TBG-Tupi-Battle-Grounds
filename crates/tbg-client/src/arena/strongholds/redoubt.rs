@@ -1,10 +1,10 @@
 //! Redoubt stronghold: low, wide, thick sloped walls, corner buttresses,
 //! mantlet shield on turret.
 
-use bevy::prelude::*;
-use crate::art::{mesh::Shape::*, palette::*};
 use super::super::painted;
 use super::common::{team_banner_piece, StrongholdSockets};
+use crate::art::{mesh::Shape::*, palette::*};
+use bevy::prelude::*;
 
 pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     let at = |y: f32| Transform::from_xyz(0.0, y, 0.0);
@@ -12,7 +12,11 @@ pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     // Base: very wide low base with 4 heavy corner buttresses
     let mut base_parts = vec![
         (Frustum(1.14, 0.96, 0.50), ROCK, at(0.25)),
-        (Box(0.35, 0.40, 0.08), WOOD, Transform::from_xyz(0.95, 0.30, 0.0).with_rotation(Quat::from_rotation_y(1.57))),
+        (
+            Box(0.35, 0.40, 0.08),
+            WOOD,
+            Transform::from_xyz(0.95, 0.30, 0.0).with_rotation(Quat::from_rotation_y(1.57)),
+        ),
     ];
     // 4 angular corner buttresses
     for a in 0..4 {
@@ -30,10 +34,18 @@ pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     let mut mid_parts = vec![
         (Frustum(0.96, 0.85, 0.70), STONE, at(0.85)),
         (Cyl(0.86, 0.04), ROCK, at(1.20)),
-        team_banner_piece(own, Vec2::new(0.48, 0.50), Transform::from_xyz(0.0, 0.85, 0.88)),
+        team_banner_piece(
+            own,
+            Vec2::new(0.48, 0.50),
+            Transform::from_xyz(0.0, 0.85, 0.88),
+        ),
     ];
     for x in [-0.35f32, 0.35] {
-        mid_parts.push((Box(0.12, 0.35, 0.08), IRON, Transform::from_xyz(x, 1.05, 0.86)));
+        mid_parts.push((
+            Box(0.12, 0.35, 0.08),
+            IRON,
+            Transform::from_xyz(x, 1.05, 0.86),
+        ));
     }
     let mid = painted(mid_parts);
 
@@ -41,8 +53,16 @@ pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     let mut crown_parts = vec![
         (Cyl(0.78, 0.12), STONE, at(1.26)),
         // Forward curved mantlet shield plate
-        (Box(0.65, 0.36, 0.08), IRON, Transform::from_xyz(0.0, 1.50, 0.48)),
-        (Box(0.55, 0.30, 0.12), WOOD, Transform::from_xyz(0.0, 1.50, 0.46)),
+        (
+            Box(0.65, 0.36, 0.08),
+            IRON,
+            Transform::from_xyz(0.0, 1.50, 0.48),
+        ),
+        (
+            Box(0.55, 0.30, 0.12),
+            WOOD,
+            Transform::from_xyz(0.0, 1.50, 0.46),
+        ),
     ];
     // Side mantlet cheek plates
     for (s, x) in [(-1.0f32, -0.36f32), (1.0, 0.36)] {

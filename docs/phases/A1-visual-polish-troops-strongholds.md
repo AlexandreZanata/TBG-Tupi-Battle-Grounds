@@ -779,7 +779,47 @@ Step 8 complete (Troop polish by Faction complete across all 4 factions in commi
   - Machines: Sawbot (mechanical chassis, orange visor, boiler core, buzzsaw; A twin saws + back exhaust stacks, B ironclad bolted mantlet + tower helm + giant saw), Siege Walker (Large body plan war-engine, brass optics, geared great-bow; A double-limb ballista, B multi-rail launcher + ammo drum), Rampart (wall-like Tank without human limbs; mantlet shield wall, bunker observation turret; A spiked bastion, B crenellated redoubt).
   - Plants: Bloomkeeper (flowering staff, leaf cloak, petal halo; A grove bloom halo ring, B thornwarden cuirass + briar shield), Rootcaller (small treant, root claws; A strangle tendrils + leaf cuffs, B overgrowth mushroom cap canopy), Nester (hive druid, hollow tree hive on back, honey crook staff; A swarm brood hive + honey crown, B chitin warden carapace + mandible horns), Beetling (miniature 0.55x summon, cheap mesh budget, beetle carapace, matching Nester's tier/branch look).
   - All 11 unit kinds across all 5 forms (55 forms total) fully migrated to native rig-v2. Contact sheets and 64px black silhouettes verified in gallery and committed to `docs/media/a1/`.
-Steps 9–14 pending.
+Step 9 complete (Full animation pass in commit `4177298`):
+  - Parametric animation profiles implemented: idle breathing amplitude, walk cadence with foot-lock synchronization.
+  - Faction-specific death styles in `crates/tbg-client/src/art/death.rs`: Humans fall backward to ground; Undead collapse and sink -0.65 below floor; Machines electrical jitter and rigid power down; Plants wilt and sink -0.40 into soil.
+  - Spawn and Evolve preserving unit orientation and identity.
+  - Timing contract unit tests: `test_attack_clips_finish_before_unit_intervals_and_events_on_time`, `test_corpse_schedule_duration` verifying Strike/Release at contract times +/-1 frame, clip < interval, corpse despawn on fixed schedule (1.50s).
+Step 10 complete (Stronghold models Tier 0 in commit `e84dc80`):
+  - Created 5 distinct Stronghold models in `crates/tbg-client/src/arena/strongholds/` (`Classic`, `Treasury`, `Redoubt`, `Ballista`, `Banner`).
+  - Implemented 3 damage states (base, mid, crown) with visibility thresholds at 0.0, 0.33, 0.66, and collapse sequence.
+  - Hit shake system with decaying sine wave over 0.25s.
+  - Silhouettes distinct at 64 px (`docs/media/a1/strongholds-tier0-silhouette.jpg`).
+  - Footprint radius <= 1.15 and height <= 2.90 budget verified numerically and by unit tests.
+  - Lane visibility sheet (`docs/media/a1/strongholds-tier0-gallery.jpg`) proving Archer and Shieldbearer on lanes z = +/-0.8 remain fully visible and un-obscured from match camera.
+Step 11 complete (Tier and branch kit + transitions in commit `40b8704`):
+  - Add-on pieces for T1 and T2 Walls and Arms in `crates/tbg-client/src/arena/strongholds/tier.rs`.
+  - Growth transition with ease-out-back overshoot (0.01 -> 1.0 in 0.50s).
+  - Tier progression contact sheet captured (`docs/media/a1/strongholds-tier-progression.jpg`).
+  - Reconnect snapshot contract test `test_reconnect_snapshot_no_animation` verifying initial look is applied with no animation.
+Step 12 complete (Stronghold attack in commit `42bf957`):
+  - Turret pivot with ~900 deg/s slew rate, yaw and elevation pitch tracking, and 80ms recoil trigger.
+  - Muzzle socket child entity; projectile originates within 0.0 < 0.2 from muzzle socket.
+  - Numerical unit test `test_stronghold_turret_aim_all_kinds_8_angles_near_far` verifying muzzle-to-target angle < 3.0 deg across all 5 kinds x 8 angles x near/far.
+  - Deferred target reaction: `fx.ring.push(from, to, fx.time + 0.150)` for flight duration <= 150ms.
+Step 13 complete (Performance, regression and compatibility in commit `586d33b`):
+  - Re-ran 5-scenario performance benchmark across 3 runs of 20s each on Chrome 156 with release client.
+  - Asset reuse verified: `Assets<StandardMaterial>` constant at 25, `Assets<Mesh>` constant at 1,938 across all unit loads.
+  - Entities scale cleanly without entity leakage (1,000 -> 2,938 -> 6,815 -> 13,275).
+  - Invariant I1: `git diff main --stat -- crates/tbg-core crates/tbg-server crates/tbg-balance Cargo.lock` completely empty.
+  - Full workspace test suite passes: `cargo test --workspace` (all 126+ tests pass, 0 failed).
+  - Firefox desktop compatibility verified via headless launch and screenshot capture.
+  - Local server online test: `reconnect_resumes_match` and `two_bots_finish_a_match` pass.
+  - Verification commands executed clean:
+    - `cargo fmt --all -- --check` (passed)
+    - `cargo clippy --workspace --all-targets -- -D warnings` (passed with 0 warnings)
+    - `cargo test --workspace` (passed, 0 failures)
+    - `cargo check -p tbg-client -p tbg-core --target wasm32-unknown-unknown` (passed)
+    - `trunk build --release` (passed, brotli size = 4.61 MB <= 6.0 MB budget).
+Step 14 complete (Documentation and report):
+  - ART-DIRECTION §11 finalized with visual standards for classes, faction morphology, evolution progression, and Tupi look checklist.
+  - DECISIONS.md entry D-41 authored.
+  - ROADMAP.md row for A-1 updated to Complete.
+  - Phase report finalized and prepared for owner review.
 
 ### Owner decisions
 

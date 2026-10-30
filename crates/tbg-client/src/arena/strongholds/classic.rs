@@ -1,9 +1,9 @@
 //! Classic stone tower (D4 fallback and today's live stronghold).
 
-use bevy::prelude::*;
-use crate::art::{mesh::Shape::*, palette::*};
 use super::super::painted;
 use super::common::{team_banner_piece, StrongholdSockets};
+use crate::art::{mesh::Shape::*, palette::*};
+use bevy::prelude::*;
 
 const BASE: &[[f32; 2]] = &[[1.0, 0.0], [1.0, 0.18], [0.82, 0.24], [0.76, 0.95]];
 const MID: &[[f32; 2]] = &[[0.76, 0.95], [0.7, 1.65], [0.84, 1.75], [0.84, 1.85]];
@@ -31,7 +31,11 @@ pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     let mid = painted(vec![
         (Lathe(MID), STONE, at(0.0)),
         (Cyl(0.84, 0.02), ROCK, at(1.85)),
-        team_banner_piece(own, Vec2::new(0.44, 0.65), Transform::from_xyz(0.0, 1.25, 0.77)),
+        team_banner_piece(
+            own,
+            Vec2::new(0.44, 0.65),
+            Transform::from_xyz(0.0, 1.25, 0.77),
+        ),
     ]);
 
     let mut crown = Vec::new();

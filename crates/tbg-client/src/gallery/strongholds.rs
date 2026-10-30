@@ -4,9 +4,8 @@
 use super::{figures::spawn_one, settings::Gallery};
 use crate::{
     arena::strongholds::{
-        addon_mesh, GrowthTransition, StrongholdBranch, StrongholdKind, StrongholdLook,
-        StrongholdPiece, StrongholdRoot, TierAddon, TurretPivot,
-        MuzzleSocket, STRONGHOLD_KINDS,
+        addon_mesh, GrowthTransition, MuzzleSocket, StrongholdBranch, StrongholdKind,
+        StrongholdLook, StrongholdPiece, StrongholdRoot, TierAddon, TurretPivot, STRONGHOLD_KINDS,
     },
     art::FigureLibrary,
 };
@@ -14,6 +13,7 @@ use bevy::prelude::*;
 use tbg_core::{Seat, UnitKind};
 
 #[derive(Component)]
+#[allow(dead_code)]
 pub struct StrongholdGalleryItem {
     pub kind: StrongholdKind,
     pub seat: Seat,
@@ -63,7 +63,7 @@ pub fn spawn(
     for (k_idx, &kind) in kinds.iter().enumerate() {
         let x = base_x + k_idx as f32 * step_x;
 
-        for (_s_idx, &seat) in [Seat::A, Seat::B].iter().enumerate() {
+        for &seat in &[Seat::A, Seat::B] {
             let own = seat == Seat::A;
             let z = if own { -1.8 } else { 1.8 };
             let pos = Vec3::new(x, 0.0, z);
@@ -182,6 +182,7 @@ pub fn spawn(
 }
 
 /// Cycles tier/branch progression on timer or 'T' key and plays growth transition.
+#[allow(clippy::too_many_arguments)]
 pub fn update(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,

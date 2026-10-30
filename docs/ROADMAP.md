@@ -160,6 +160,7 @@ lobby/menu files). It gates no existing phase.
 | P37 | [P37-arcana-presets-and-ranked-records.md](phases/P37-arcana-presets-and-ranked-records.md) | One durable preset per account, guest parity, atomic ranked metadata | planned | — |
 | P38 | [P38-arcana-validation-and-release.md](phases/P38-arcana-validation-and-release.md) | Human, security, performance, and real-server gates; owner release decision | planned | — |
 | P39 | [P39-quick-challenge-and-rematch.md](phases/P39-quick-challenge-and-rematch.md) | One-click link challenge; both-accept rematch; private rooms, queues, and reconnect preserved | implemented; immutable BR-R08/R09 contract and 28 online tests pass; **owner desktop/phone check pending** | — |
+| A-1 | [A1-visual-polish-troops-strongholds.md](phases/A1-visual-polish-troops-strongholds.md) | Visual polish across all 11 units and 5 Strongholds; directional aim from AttackStart; full animation pass; desktop browser focus (D-41, supersedes P16/P22-P29 if chosen) | complete | ready for owner review |
 
 ## Pending validations (owner)
 

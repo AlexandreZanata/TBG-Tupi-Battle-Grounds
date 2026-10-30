@@ -586,3 +586,22 @@ does not today, `docs/media/arcanas/`); values stay Proposed; the
 RulesetVersion field of P35 is replaced by the protocol version for now.
 **Reopen when** the full P34 matrix, human playtests, or ranked data show
 a dominant preset or a compulsory node.
+
+## D-41 · Visual polish: aim from AttackStart, Stronghold look layer, Phase A-1 — 2026-10-29
+
+**Decision.**
+1. Directional aiming for ranged, control, and support units is driven purely from the client's receipt of the authoritative simulation event `Event::AttackStart { from, to }`. No pre-aiming or visual prediction alters simulation state or tick boundaries (preserving Invariant I1).
+2. Strongholds gain an art-only look layer (`arena/strongholds/*`) supporting 5 kinds (`Classic`, `Treasury`, `Redoubt`, `Ballista`, `Banner`), 3 damage stages (at HP $\le 66\%$, $\le 33\%$, and destruction collapse), T1/T2 add-ons (Walls and Arms), and an independent tracking turret pivot that slews in $\le 100$ ms, triggers recoil, and aligns projectiles from a dedicated muzzle socket. Target visual hit reactions from Stronghold attacks are deferred by projectile flight ($\le 150$ ms) without delaying authoritative HP bars.
+3. Phase A-1 delivers full visual polish across all 11 units and 5 Stronghold models on the desktop browser platform. If the owner chooses, Phase A-1 supersedes P16 and P22–P29 in the visual roadmap.
+
+**Why.**
+Eliminates rigid cardinal facing and disjointed projectile origins without violating server authority or adding network overhead. Gives Strongholds faction-aligned architectural character and clear damage feedback while keeping the asset footprint within the $\le 6$ MB WASM budget and 60 FPS performance envelope.
+
+**Guard rails.**
+- Zero simulation changes: `tbg-core`, `tbg-server`, and `Cargo.lock` remain untouched (Invariant I1).
+- No new dynamic material or mesh allocations during gameplay: mesh assets remain constant (1,938) and materials constant (25).
+- Sockets contract is immutable across all tiers (T1/T2 weapon geometry changes do not shift socket origins).
+
+**Reopen when**
+Owner introduces gameplay differences between Stronghold kinds (e.g. unique abilities or range stats in `tbg-core`), or mobile browser support requires lower geometric complexity.
+

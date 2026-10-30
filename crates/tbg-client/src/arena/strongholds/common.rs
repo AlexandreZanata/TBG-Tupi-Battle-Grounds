@@ -1,8 +1,8 @@
 //! Shared pieces, team banners, and socket points for Strongholds.
 
-use bevy::prelude::*;
-use crate::art::{mesh::Shape::*, palette::*};
 use super::super::painted;
+use crate::art::{mesh::Shape::*, palette::*};
+use bevy::prelude::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default, Reflect)]
 pub enum StrongholdKind {
@@ -51,6 +51,7 @@ impl Default for StrongholdLook {
 pub struct StrongholdSockets {
     pub turret_pivot: Vec3,
     pub muzzle: Vec3,
+    #[allow(dead_code)]
     pub hit_point: Vec3,
 }
 
@@ -60,6 +61,7 @@ pub fn look_for(_view: Option<&tbg_core::MatchView>, _seat: tbg_core::Seat) -> S
 }
 
 /// Returns sockets contract for a given kind.
+#[allow(dead_code)]
 pub fn sockets_for(kind: StrongholdKind) -> StrongholdSockets {
     match kind {
         StrongholdKind::Classic => super::classic::pieces(true).1,
@@ -71,15 +73,28 @@ pub fn sockets_for(kind: StrongholdKind) -> StrongholdSockets {
 }
 
 /// Base stone plinth shared or adapted by strongholds.
+#[allow(dead_code)]
 pub fn stone_plinth_mesh(radius: f32, height: f32) -> Mesh {
     painted(vec![
-        (Cyl(radius, height), STONE, Transform::from_xyz(0.0, height * 0.5, 0.0)),
-        (Ring(0.02, radius + 0.02, 360.0), ROCK, Transform::from_xyz(0.0, height, 0.0)),
+        (
+            Cyl(radius, height),
+            STONE,
+            Transform::from_xyz(0.0, height * 0.5, 0.0),
+        ),
+        (
+            Ring(0.02, radius + 0.02, 360.0),
+            ROCK,
+            Transform::from_xyz(0.0, height, 0.0),
+        ),
     ])
 }
 
 /// Team banner piece for own (ALLY) or enemy (ENEMY).
-pub fn team_banner_piece(own: bool, size: Vec2, transform: Transform) -> (crate::art::mesh::Shape, Color, Transform) {
+pub fn team_banner_piece(
+    own: bool,
+    size: Vec2,
+    transform: Transform,
+) -> (crate::art::mesh::Shape, Color, Transform) {
     let color = if own { ALLY } else { ENEMY };
     (Box(size.x, size.y, 0.035), color, transform)
 }

@@ -7,10 +7,12 @@ use tbg_core::content::STRONGHOLD_HP;
 pub struct StrongholdPiece {
     pub own: bool,
     pub hide_below: f32,
+    #[allow(dead_code)]
     pub original_y: f32,
 }
 
 #[derive(Component, Default)]
+#[allow(dead_code)]
 pub struct StrongholdShake {
     pub elapsed: f32,
     pub duration: f32,
@@ -18,6 +20,7 @@ pub struct StrongholdShake {
 }
 
 impl StrongholdShake {
+    #[allow(dead_code)]
     pub fn new(duration: f32, amplitude: f32) -> Self {
         Self {
             elapsed: 0.0,
@@ -28,6 +31,7 @@ impl StrongholdShake {
 }
 
 #[derive(Component, Default)]
+#[allow(dead_code)]
 pub struct StrongholdCollapse {
     pub elapsed: f32,
     pub duration: f32,

@@ -12,16 +12,17 @@ pub mod tier;
 pub mod treasury;
 pub mod turret;
 
-use bevy::prelude::*;
 use crate::art::mesh;
+use bevy::prelude::*;
 use tbg_core::Seat;
 
-pub use common::{look_for, sockets_for, StrongholdBranch, StrongholdKind, StrongholdLook, StrongholdSockets, STRONGHOLD_KINDS};
-pub use damage::{update_damage, StrongholdPiece, StrongholdShake};
+pub use common::{look_for, StrongholdBranch, StrongholdKind, StrongholdLook, STRONGHOLD_KINDS};
+pub use damage::{update_damage, StrongholdPiece};
 pub use tier::{addon_mesh, update_transitions, GrowthTransition, TierAddon};
 pub use turret::{update_turrets, MuzzleSocket, TurretPivot};
 
 #[derive(Component)]
+#[allow(dead_code)]
 pub struct StrongholdRoot {
     pub seat: Seat,
 }

@@ -1,10 +1,10 @@
 //! Treasury stronghold: squat vault keep, brass-banded gate, coin-chest roof,
 //! gilded crown and ballast sacks.
 
-use bevy::prelude::*;
-use crate::art::{mesh::Shape::*, palette::*};
 use super::super::painted;
 use super::common::{team_banner_piece, StrongholdSockets};
+use crate::art::{mesh::Shape::*, palette::*};
+use bevy::prelude::*;
 
 pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     let at = |y: f32| Transform::from_xyz(0.0, y, 0.0);
@@ -40,12 +40,20 @@ pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
         (Box(0.88, 0.80, 0.88), STONE, at(1.45)),
         (Ring(0.03, 0.92, 360.0), BRASS, at(1.10)),
         (Ring(0.03, 0.90, 360.0), BRASS, at(1.80)),
-        team_banner_piece(own, Vec2::new(0.40, 0.60), Transform::from_xyz(0.0, 1.45, 0.90)),
+        team_banner_piece(
+            own,
+            Vec2::new(0.40, 0.60),
+            Transform::from_xyz(0.0, 1.45, 0.90),
+        ),
     ];
     // Brass vault corner reinforcement blocks
     for x in [-0.44f32, 0.44] {
         for z in [-0.44f32, 0.44] {
-            mid_parts.push((Box(0.12, 0.75, 0.12), BRASS, Transform::from_xyz(x, 1.45, z)));
+            mid_parts.push((
+                Box(0.12, 0.75, 0.12),
+                BRASS,
+                Transform::from_xyz(x, 1.45, z),
+            ));
         }
     }
     let mid = painted(mid_parts);
@@ -53,7 +61,11 @@ pub fn pieces(own: bool) -> ([(Mesh, f32); 3], StrongholdSockets) {
     // Crown: coin-chest roof, gilded gold battlements
     let mut crown_parts = vec![
         (Box(0.78, 0.28, 0.78), WOOD, at(1.99)),
-        (Cyl(0.12, 0.65), GOLD, Transform::from_xyz(0.0, 2.15, 0.0).with_rotation(Quat::from_rotation_z(1.57))),
+        (
+            Cyl(0.12, 0.65),
+            GOLD,
+            Transform::from_xyz(0.0, 2.15, 0.0).with_rotation(Quat::from_rotation_z(1.57)),
+        ),
     ];
     // Gilded crenellations
     for a in 0..4 {

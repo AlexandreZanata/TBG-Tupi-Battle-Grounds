@@ -15,11 +15,14 @@ pub(super) struct TowerPiece {
     pub hide_below: f32,
 }
 
+#[allow(dead_code)]
 const BASE: &[[f32; 2]] = &[[1.0, 0.0], [1.0, 0.18], [0.82, 0.24], [0.76, 0.95]];
+#[allow(dead_code)]
 const MID: &[[f32; 2]] = &[[0.76, 0.95], [0.7, 1.65], [0.84, 1.75], [0.84, 1.85]];
 
 /// Base, middle, and crown of a tower; the middle hides at ≤ 33% HP, the
 /// crown at ≤ 66%.
+#[allow(dead_code)]
 pub(super) fn tower(own: bool) -> [(Mesh, f32); 3] {
     let banner = if own { ALLY } else { ENEMY };
     let at = |y: f32| Transform::from_xyz(0.0, y, 0.0);

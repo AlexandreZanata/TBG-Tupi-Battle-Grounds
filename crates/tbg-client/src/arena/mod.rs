@@ -19,17 +19,16 @@ mod water;
 pub(super) type Part = (Shape, Color, Transform);
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Startup, spawn_arena)
-        .add_systems(
-            Update,
-            (
-                strongholds::update_damage,
-                strongholds::update_transitions,
-                strongholds::update_turrets,
-                towers::damage_states,
-                life::animate,
-            ),
-        );
+    app.add_systems(Startup, spawn_arena).add_systems(
+        Update,
+        (
+            strongholds::update_damage,
+            strongholds::update_transitions,
+            strongholds::update_turrets,
+            towers::damage_states,
+            life::animate,
+        ),
+    );
 }
 
 pub(super) fn painted(parts: Vec<Part>) -> Mesh {
