@@ -57,6 +57,16 @@ fn target(options: &Gallery, portrait: bool) -> (Vec3, f32, f32, Vec3) {
             7.0,
             Vec3::new(0.0, 9.0, 11.0),
         ),
+        "strongholds" => (
+            Vec3::new(8.0, 1.2, 0.0),
+            15.0,
+            8.0,
+            if options.silhouette {
+                Vec3::new(0.0, 0.0, 18.0)
+            } else {
+                Vec3::new(0.0, 10.0, 15.0)
+            },
+        ),
         _ if options.frames => sheet(options, portrait),
         _ if options.silhouette => (Vec3::new(8.0, 0.7, -2.8), 9.0, 3.0, Vec3::Z),
         _ if options.unit.is_some() => unit(portrait),

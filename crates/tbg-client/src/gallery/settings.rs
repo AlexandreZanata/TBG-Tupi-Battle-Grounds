@@ -34,7 +34,11 @@ pub struct Gallery {
 }
 impl Gallery {
     pub fn studio(&self) -> bool {
-        self.unit.is_some() || self.frames || self.mode == "blockout" || self.mode == "aim"
+        self.unit.is_some()
+            || self.frames
+            || self.mode == "blockout"
+            || self.mode == "aim"
+            || self.mode == "strongholds"
     }
     pub fn hide_arena(&self) -> bool {
         self.silhouette || self.studio()

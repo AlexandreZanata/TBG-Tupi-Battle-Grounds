@@ -11,6 +11,7 @@ mod life;
 mod lighting;
 mod props;
 mod rocks;
+pub mod strongholds;
 mod towers;
 mod trees;
 mod water;
@@ -19,7 +20,16 @@ pub(super) type Part = (Shape, Color, Transform);
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Startup, spawn_arena)
-        .add_systems(Update, (towers::damage_states, life::animate));
+        .add_systems(
+            Update,
+            (
+                strongholds::update_damage,
+                strongholds::update_transitions,
+                strongholds::update_turrets,
+                towers::damage_states,
+                life::animate,
+            ),
+        );
 }
 
 pub(super) fn painted(parts: Vec<Part>) -> Mesh {
@@ -84,16 +94,21 @@ fn spawn_arena(
             Transform::default(),
         ));
     }
-    for (own, x) in [(true, -0.9), (false, 16.9)] {
-        for (piece, hide_below) in towers::tower(own) {
-            total += mesh::triangles(&piece);
-            commands.spawn((
-                Mesh3d(meshes.add(piece)),
-                MeshMaterial3d(mat.clone()),
-                Transform::from_xyz(x, 0.0, 0.0),
-                towers::TowerPiece { own, hide_below },
-            ));
-        }
+    for (seat, own, x) in [
+        (tbg_core::Seat::A, true, -0.9),
+        (tbg_core::Seat::B, false, 16.9),
+    ] {
+        let look = strongholds::look_for(None, seat);
+        let (_root, tris) = strongholds::spawn_stronghold(
+            &mut commands,
+            &mut meshes,
+            mat.clone(),
+            seat,
+            own,
+            look,
+            Vec3::new(x, 0.0, 0.0),
+        );
+        total += tris;
     }
     total += life::spawn(&mut commands, &mut meshes, &mut mats, &mat);
     info!("arena total: {total} triangles");

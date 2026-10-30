@@ -8,6 +8,7 @@ mod layout;
 mod lineup;
 mod palette;
 mod settings;
+mod strongholds;
 mod title;
 
 use crate::{
@@ -43,6 +44,7 @@ pub fn plugin(app: &mut App) {
                 layout::place.before(crate::art::anim::animate),
                 turn.after(crate::art::anim::animate),
                 aim::update.before(crate::art::anim::animate),
+                strongholds::update.before(crate::art::anim::animate),
             )
                 .run_if(in_state(GameState::Gallery)),
         );
@@ -84,6 +86,9 @@ fn spawn(
         "palette" => palette::spawn(&mut commands, meshes, mats),
         "blockout" => blockout::spawn(&mut commands, &lib, mats, window.height() > window.width()),
         "aim" => aim::spawn(&mut commands, &lib, &options, mats, &window),
+        "strongholds" => {
+            strongholds::spawn(&mut commands, &lib, &options, &mut meshes, mats, &window)
+        }
         _ => figures::spawn(&mut commands, &lib, &options, mats, &window),
     }
 }
