@@ -107,6 +107,11 @@ the result screen. They add no queue and no second server. P39 may run
 after P14; do not run it concurrently with P16-F4/F7 or P16-A/P16-B (same
 lobby/menu files). It gates no existing phase.
 
+**Roster expansion — planned (P42–P53).** Fifteen new units, their
+shared systems, lab gates and release criteria are planned in
+[ROSTER-EXPANSION.md](ROSTER-EXPANSION.md) (Proposed; nothing active).
+Phase files are written one at a time, starting with P42.
+
 | Phase | File | Milestone at the end | Status | Reviewed |
 |-------|------|----------------------|--------|----------|
 | P0 | — | Lean repository, plan | done | yes |
