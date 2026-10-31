@@ -2503,3 +2503,10 @@ of players require capacity evidence and later multi-host routing/store
 choices, not an immediate orchestration platform. Arbitrary worker crash
 failover/checkpointing and emergency security shutdown are separate policies.
 See [P66](phases/P66-native-updates-and-release-safety.md).
+## D-48 amendment · Normalize roster health by active roster size — 2026-10-31 (owner-approved)
+
+The owner approved a minimum purchase share of 62.5% of the uniform share,
+0.625 / N for each of the N active conventional kinds. This preserves the
+original 2.5% floor at 25 kinds and yields approximately 1.36% at 46 kinds.
+The old fixed floor would require 115% total participation at 46 kinds.
+No other balance target or gameplay number changes in this amendment.
