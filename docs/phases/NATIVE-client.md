@@ -169,3 +169,16 @@ production deployment or real installation has happened in this front.
 - Native keys are plaintext with local permissions; system keyrings deferred.
 - Mobile work, PWA, itch.io setup, Windows packaging/signing and device QA are
   deferred. No Steam or paid infrastructure is introduced.
+
+## Active desktop feedback loop — 2026-10-31
+
+The owner requested a local TBG installation before public-release review,
+then reinstallation and a local commit after each requested app adjustment.
+Active native work continues on `codex/native-desktop-preview`, in the
+persistent linked worktree `.local/native-desktop`. Read the ignored
+`.local/native-preview.json` for the installed commit and build environment.
+The integrated source uses protocol 20 and the current game's content;
+this original checkout's unrelated in-progress policy edits are preserved.
+See that worktree's `docs/phases/NATIVE-desktop-preview.md` for actual
+installation results and deferred consolidation checks. No public release
+or Windows completion is implied by the local preview installation.
