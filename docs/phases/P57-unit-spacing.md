@@ -1,6 +1,7 @@
 # P57 — Units take up space on screen (client display layout)
 
-**Status:** implemented on `phase/p57-unit-spacing` (client only, D-57). Owner look pending.
+**Status:** implemented on `phase/p57-unit-spacing` (client only, D-57).
+Local review fixes verified; owner look and controlled GPU comparison pending.
 **Goal:** large armies stop drawing units inside each other, with no
 server change, no extra bandwidth and no visible FPS cost.
 
@@ -83,13 +84,17 @@ outcomes; the client only decides how they look.
    - if no file is free at this `x`, step one rank back
      (`0.62 × max(r)/0.36` tiles toward its own side) and try again;
      cap at 8 ranks.
-4. Neighbour search uses a uniform grid along `x` (1-tile buckets):
-   each unit checks at most 3 buckets, so the pass is O(n). All buffers
-   live in a `Resource` and are reused: **no allocation per frame**.
+4. Neighbour search uses a uniform grid along `x` (1.1-tile buckets).
+   The search covers twice the seat's largest current footprint, including
+   model readability and Evolution scale; checking only adjacent buckets
+   misses evolved large bodies. All buffers live in a `Resource` and are
+   reused: **no allocation per frame** in steady state.
 5. Smoothing: the entity eases toward its slot with exponential
    smoothing (rate about 10/s) on `back` and `z` only; the true `x`
    component is applied without delay, so movement speed and timing do
-   not lag. On spawn the unit appears directly at its slot.
+   not lag. A unit becoming the frontmost unit immediately clears its
+   previous `back`; only its depth continues easing. On spawn the unit
+   appears directly at its slot.
 6. Replace `lane_z(id % 3)`; `Scene::place` writes
    `(world_x(x) − dir × back, 0, z)`.
 
@@ -318,3 +323,125 @@ Screenshots (960×540 JPG, mid-match, not a comparison of the same frame):
 - Melee impacts on displaced back-rank attackers (*Deviations*).
 - Whether the unit-to-unit overlap that remains between opposing seats is
   acceptable for the first version.
+
+## Reviewer follow-up — 2026-10-30
+
+### Corrections
+
+- `b925f01` fixes a front-line contract violation: after the leading units
+  died, the new front kept easing out of its previous back rank. The
+  regression failed with drawn `x = 7.445181` versus true `x = 7.97`.
+  The first unit in front-first order now clears its previous back offset
+  immediately; depth smoothing remains. The regression covers both seats,
+  both death of the previous front and overtaking it.
+- `b2540bd` fixes missed neighbours for evolved large figures. A tier-2
+  Bone Brute's real figure scale includes readability and Evolution,
+  exceeding the fixed adjacent-bucket search assumption. Two same-seat
+  pairs overlapped in the regression before the fix. The search window
+  now derives from the largest footprint of the current seat, with no new
+  dependency or game-rule value. The regression now reports zero pairs.
+
+Both regressions were run and failed before their respective correction,
+then passed with the complete layout tests. The previously accepted Cargo
+Crab passenger, dying-unit and distant melee-impact deviations remain.
+
+### Local gates on the corrected code
+
+Every command below ran with `CARGO_BUILD_JOBS=6` and `nice -n 10`:
+
+- `cargo fmt --all -- --check`: exit 0.
+- `cargo clippy --workspace --all-targets -- -D warnings`: exit 0,
+  `Finished dev profile`.
+- `cargo test -p tbg-client`: `103 passed; 0 failed; 1 ignored`.
+- `cargo test --release -p tbg-client layout -- --include-ignored --nocapture`:
+  `8 passed; 0 failed; 0 ignored` (the six original checks/probe plus two
+  regression tests).
+- `cargo check -p tbg-client -p tbg-core --target wasm32-unknown-unknown`:
+  exit 0, `Finished dev profile`.
+- `node --test tests/*.test.js` in `crates/tbg-client`: `tests 30`,
+  `pass 30`, `fail 0`.
+- `trunk build --release` in `crates/tbg-client`: exit 0,
+  `Finished release profile` (Rust compilation 1m 17s; full Trunk command
+  106.12 s).
+
+No balance lab was run. Workspace clippy checks the balance crate without
+running it. The explicitly requested ignored layout probe runs offline
+core bot matches, not `tbg-balance`.
+
+### Measurements
+
+- 300 units, release, fastest of 50 frames: **314.037 µs**. This remains
+  above the 200 µs target already disclosed by the executor; the existing
+  2 ms test bound passes. No performance target or assertion was relaxed.
+- The 40-match probe still samples 22,590 frames / 249,321 unit-samples.
+  Corrected layout: 4,660 overlapping pairs, 82 same-seat pairs, 9,281
+  overlapping unit-samples and 36 unit-samples overlapping two or more
+  others. Cross-seat overlap remains a documented limitation.
+- An isolated allocation-counting harness uses the corrected layout source,
+  replacing only the Bevy resource derive/import and the core `Seat`/id
+  imports for standalone compilation. After ten warm-up frames, 300
+  mixed-size units (including scale 2.088) over 1,000 frames report
+  `allocations/reallocations=0`. This measures the layout, not all Bevy,
+  rendering or networking allocations.
+
+Full command logs, the allocation harness and machine-readable gate
+results are retained locally in `/tmp/tbg-p57-validation/`.
+
+### Browser observations
+
+The release build was served only on `127.0.0.1:18757` and opened at
+`?autoplay=practice&army=40&measure` in the in-app browser. Practice was
+sampled from 0:22 through 3:14, including a resize from 1920×1080 to
+390×844 and back. The match continued; sampled console warnings/errors
+were empty. A click on a drawn enemy Siege Walker opened its status panel;
+the selected ring and projected name were visible on that figure.
+
+Screenshots of the corrected build:
+
+- `docs/media/p57/review-desktop-selected.jpg`: desktop selection, panel,
+  ring and name at 1920×1080.
+- `docs/media/p57/review-phone.jpg`: the running Practice match at 390×844.
+- `docs/media/p57/review-gallery-desktop.jpg` and
+  `review-gallery-phone.jpg`: the existing Gallery at 1920×1080 and
+  390×844, as required by AGENTS.md. Gallery does not exercise match layout.
+
+The measurement overlay reported sampled windows at 56.8–60.0 FPS during
+that inspection. No continuous frame-by-frame jitter certification or
+owner aesthetic approval is claimed.
+
+A supplementary baseline build from `237bb01` was made in a temporary
+folder, exporting only AGENTS.md, the Cargo manifests and the two client/core
+crates (never `archive/`). The first packaging attempt ended with signal
+143 after Rust compilation finished; the cached retry exited 0. No
+production checkout or VPS was used. Both versions were then served over
+loopback in the same in-app browser at 1920×1080, one active game at a time,
+with no compilation running. A temporary HTML wrapper reads the existing
+`window.__getTbgMetrics()` into a DOM output; it changes no tracked source.
+
+Exploratory samples (elapsed wall time since wrapper navigation):
+
+- `army=40`, corrected: 54.001 s, 65.5 FPS, p50/p95/p99
+  16.7/16.7/16.8 ms; game clock 0:53.
+- `army=40`, base: 88.006 s, 66.7 FPS, p50/p95/p99
+  16.6/16.8/24.2 ms; game clock 1:27.
+- `army=150`, corrected: 94.004 s, 71.5 FPS, p50/p95/p99
+  16.6/16.8/33.3 ms; game clock 0:40 (the match had ended).
+- `army=150`, base: 56.001 s, 80.5 FPS, p50/p95/p99
+  12.1/18.2/24.2 ms; game clock 0:55.
+
+Raw observations are retained as `browser-{new,base}-{40,150}.json` in
+`/tmp/tbg-p57-validation/`. These samples have different lengths and match
+states; their p95 values are close, but they are not a controlled
+performance acceptance result. In particular, the ended 150-unit match
+cannot certify sustained battle performance. A matched desktop GPU
+baseline comparison remains open, along with owner look approval.
+
+### Publication state
+
+The corrections are local commits on `phase/p57-unit-spacing`. No push,
+merge, deploy or VPS change was performed. The remote PR still points to
+`ab8e72a`, so its CI cannot validate these local commits. At the latest
+check, both original `check` jobs passed (13m43s and 19m20s);
+PR #17 was open and the owner had supplied no visual approval in the PR
+or this conversation. Publication must wait for current-head green CI,
+PR #17 merged into main first, and explicit owner visual approval.
