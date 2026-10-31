@@ -22,12 +22,11 @@ const CLEARANCE: f32 = 0.02;
 /// Easing rate (per second) of the displayed `back` and `z`.
 const EASE: f32 = 10.0;
 /// Neighbour grid: buckets of `BUCKET_TILES` from `GRID_MIN`, `GRID_LEN` of
-/// them. A bucket is wider than the largest pair of discs can reach (two
-/// large bodies touch at 1.06 tiles), so a disc only meets its neighbours.
+/// them. The search radius is derived from this seat's largest footprint,
+/// including model readability and Evolution scale.
 const GRID_MIN: f32 = -8.0;
 const GRID_LEN: usize = 32;
 const BUCKET_TILES: f32 = 1.1;
-const REACH_BUCKETS: usize = 1;
 
 /// What the layout needs of one live unit.
 #[derive(Clone, Copy, Debug)]
@@ -69,6 +68,7 @@ pub struct Layout {
     slots: Vec<Slot>,
     order: Vec<usize>,
     grid: [Vec<Disc>; GRID_LEN],
+    reach_buckets: usize,
     prev: HashMap<UnitId, Slot>,
     next: HashMap<UnitId, Slot>,
 }
@@ -110,7 +110,18 @@ impl Layout {
         let dir = seat.dir() as f32;
         let mut order = std::mem::take(&mut self.order);
         order.clear();
-        order.extend((0..self.bodies.len()).filter(|&i| self.bodies[i].seat == seat));
+        let mut max_radius: f32 = 0.0;
+        for (i, body) in self
+            .bodies
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.seat == seat)
+        {
+            order.push(i);
+            max_radius = max_radius.max(body.radius);
+        }
+        self.reach_buckets =
+            (((2.0 * max_radius - CLEARANCE) / BUCKET_TILES).ceil() as usize).min(GRID_LEN - 1);
         let bodies = &self.bodies;
         // Furthest walked first, ties by id: the result never depends on the
         // order the bodies were pushed in.
@@ -183,19 +194,20 @@ impl Layout {
     }
 
     /// Grid cells that can hold a disc touching lane x `x`.
-    fn cells(x: f32) -> std::ops::RangeInclusive<usize> {
+    fn cells(&self, x: f32) -> std::ops::RangeInclusive<usize> {
         let b = bucket(x);
-        b.saturating_sub(REACH_BUCKETS)..=(b + REACH_BUCKETS).min(GRID_LEN - 1)
+        b.saturating_sub(self.reach_buckets)..=(b + self.reach_buckets).min(GRID_LEN - 1)
     }
 
     /// Whether a candidate at (`x`, `z`) would overlap a placed disc.
     fn blocked(&self, x: f32, z: f32, r: f32) -> bool {
-        Self::cells(x).any(|cell| self.grid[cell].iter().any(|&d| overlaps(d, x, z, r)))
+        self.cells(x)
+            .any(|cell| self.grid[cell].iter().any(|&d| overlaps(d, x, z, r)))
     }
 
     /// Number of placed discs a candidate at (`x`, `z`) would overlap.
     fn crowd(&self, x: f32, z: f32, r: f32) -> usize {
-        Self::cells(x)
+        self.cells(x)
             .map(|cell| {
                 self.grid[cell]
                     .iter()
@@ -315,6 +327,21 @@ mod tests {
             b.radius = BASE_RADIUS * 1.5;
         }
         assert_eq!(overlapping_pairs(&solve(&spread)), 0);
+    }
+
+    #[test]
+    fn evolved_large_units_do_not_overlap_across_grid_buckets() {
+        // D-57/P57: the footprint includes the shipped model and Evolution scale.
+        let scale = crate::art::roster::figure_spec(tbg_core::UnitKind::BoneBrute, 2, 0)
+            .plan
+            .scale;
+        let bodies = [
+            body(0, Seat::A, 7.42, scale),
+            body(1, Seat::A, 6.29, scale),
+            body(2, Seat::B, 7.42, scale),
+            body(3, Seat::B, 6.29, scale),
+        ];
+        assert_eq!(overlapping_pairs(&solve(&bodies)), 0);
     }
 
     #[test]
