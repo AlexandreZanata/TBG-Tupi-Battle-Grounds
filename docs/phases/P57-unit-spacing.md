@@ -441,7 +441,10 @@ baseline comparison remains open, along with owner look approval.
 The corrections are local commits on `phase/p57-unit-spacing`. No push,
 merge, deploy or VPS change was performed. The remote PR still points to
 `ab8e72a`, so its CI cannot validate these local commits. At the latest
-check, both original `check` jobs passed (13m43s and 19m20s);
-PR #17 was open and the owner had supplied no visual approval in the PR
-or this conversation. Publication must wait for current-head green CI,
-PR #17 merged into main first, and explicit owner visual approval.
+check, both original `check` jobs passed (13m43s and 19m20s).
+A subsequent final query confirmed that PR #17 was merged into main at
+2026-10-30 20:22:29 America/Cuiaba, so the consolidation prerequisite is
+satisfied. PR #18 still points to `ab8e72a`, with no owner visual approval
+in its comments/reviews or this conversation. Publication must wait for
+current-head green CI, the controlled GPU comparison and explicit owner
+visual approval.
