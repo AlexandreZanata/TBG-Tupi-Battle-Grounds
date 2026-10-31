@@ -121,14 +121,19 @@ impl Layout {
         for cell in &mut self.grid {
             cell.clear();
         }
-        for &i in &order {
+        for (position, &i) in order.iter().enumerate() {
             let body = self.bodies[i];
             let prev = self.prev.get(&body.id).copied();
             let target = self.place(dir, body, prev.map(|p| p.file));
-            let slot = match prev {
+            let mut slot = match prev {
                 Some(p) => ease(p, target, body.x, dir, dt),
                 None => target,
             };
+            // D-57: a new front must not ease out of its former back rank.
+            if position == 0 {
+                slot.x = body.x;
+                slot.back = 0.0;
+            }
             self.slots[i] = slot;
             self.next.insert(body.id, slot);
         }
@@ -332,6 +337,40 @@ mod tests {
                 "unit {} drawn ahead of its x",
                 b.id
             );
+        }
+    }
+
+    #[test]
+    fn new_front_unit_immediately_returns_to_its_true_x() {
+        // D-57/P57: a new front is truthful on its first frame after death or overtaking.
+        for seat in [Seat::A, Seat::B] {
+            for fronts_die in [true, false] {
+                let dir = seat.dir() as f32;
+                let bodies: Vec<_> = (0..4)
+                    .map(|id| body(id, seat, 8.0 - dir * id as f32 * 0.01, 1.0))
+                    .collect();
+                let mut layout = Layout::default();
+                layout.begin();
+                bodies.iter().for_each(|&b| layout.push(b));
+                layout.solve(1.0 / 60.0);
+                assert!(layout.slot(3).back > 0.0, "the future front starts behind");
+
+                let new_front = Body {
+                    x: if fronts_die { bodies[3].x } else { 8.0 + dir },
+                    ..bodies[3]
+                };
+                layout.begin();
+                if !fronts_die {
+                    bodies[..3].iter().for_each(|&b| layout.push(b));
+                }
+                layout.push(new_front);
+                layout.solve(1.0 / 60.0);
+                let slot = layout.slot(if fronts_die { 0 } else { 3 });
+                assert_eq!(
+                    slot.x, new_front.x,
+                    "new front must use its true x immediately: {seat:?}, fronts_die={fronts_die}"
+                );
+            }
         }
     }
 
