@@ -11,6 +11,10 @@ Read first list and `docs/planning/P73-PLAN-MANIFEST.json` before editing.
 The owner's required history extension is
 `docs/planning/P73-MATCH-HISTORY.md`, with the conceptual schema contract
 in `docs/planning/P73-HISTORY-SCHEMA.sql`. Execute it as part of P73.
+The final owner-requested **S6** stage is
+`docs/planning/P73-S6-FRIENDS-AND-ACTIVITY.md`, with its conceptual schema
+`docs/planning/P73-S6-FRIENDS-SCHEMA.sql`. Execute it after every original
+S0–S5/history H0–H6 step and before the final PR handoff.
 
 Create an isolated `phase/p73-active-players-challenges` branch from the
 latest reviewed `origin/main`, including these P73 planning documents from
@@ -126,6 +130,37 @@ Implement the versioned migration and validate it on isolated disposable
 fixtures. The conceptual SQL is not an already-installed migration; no
 production database migration or production-data mutation is authorized.
 
+Then execute **S6 — activity and friends**. Global player rows show current
+activity such as Playing against a bot, Training laboratory, Playing Casual,
+Playing Ranked, Private match, Queued, Watching or Lobby/Online/Offline.
+Online activity is server-authoritative; bounded expiring local hints are
+accepted only from the attached controller while genuinely Idle. Local
+Practice/Training must retain one existing authenticated social/control
+connection without duplicate login, takeover, double-counting or interference
+with local simulation. Expired hints must not leave false activity or grant
+availability; preserve private room/opponent/spectator data.
+
+Add persistent **mutual friendships** with Send/Accept/Decline/Cancel/Remove,
+canonical account pairs, request expiry, caps, anti-spam and a receive-request
+preference. Guests use Global but require an account for persistent Friends.
+Relationships survive logout/restart; do not auto-add past opponents.
+Implement Global/Friends tabs in both online-player and live-battle panels,
+private accepted-friend badges, online-first/optional-offline friend views
+and localized activity/request states. Keep the graph viewer-private.
+
+For Friends live battles, filter the complete public playing-seat index
+before response caps/paging; do not filter only the first 50 Global games
+or include private matches/spectator identities. Reuse bounded fixed-slot
+aggregation and compatible first-party Watch routing where applicable.
+Friendship never grants private history, private-match Watch, automatic
+challenge acceptance or a bypass of invite preferences/competitive rules.
+
+Use an additive S6 schema after the integrated history migration, preserving
+all prior data/settings. Complete F01–F16 in addition to D/H cases. Reuse
+valid S5/H6 evidence and run only the new S6 and actually affected prior
+checks; do not repeat unrelated/full suites. Finish S6 before the final
+report and implementation PR, keeping normal publication authorization.
+
 Follow the owner's minimal local validation policy. Format affected crates
 and run at most one cheap cached focused check per relevant front. Queue
 targeted tests for one consolidation; no automatic workspace suite, release
@@ -141,6 +176,9 @@ and privacy/race evidence, global coverage, deferred
 checks and pending owner look/fun approval. Fixtures must be labeled and
 must never be represented as production users. Do not call incomplete
 global coverage or unrun tests verified.
+Include S6 activity-source/expiry/link ownership, friendship persistence/
+authorization, Global/Friends player/live filtering, F01–F16 evidence and
+the effects on prior privacy/auth/migration paths in that same report.
 
 **Owner publication authorization (2026-11-01):** after executing P73,
 publish the implementation branch and open a GitHub PR targeting `main`.
@@ -153,7 +191,7 @@ Review the final diff for unrelated changes, secrets and large binaries;
 commit logical changes, normally push the implementation branch and create
 or update its existing PR with base `main`. Use the available GitHub
 connector or authenticated CLI. The title and description are in English.
-Suggested title: `feat(p73): add active players, challenges, rematches and match history`.
+Suggested title: `feat(p73): add friends, player activity, challenges and match history`.
 Describe resulting player behavior, public/private access rules, actual
 checks, screenshots/evidence, migration/rollback and any remaining gates.
 When using `gh`, write a multiline description to a file and use

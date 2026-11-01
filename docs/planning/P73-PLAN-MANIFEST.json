@@ -22,17 +22,20 @@
       "Redis or extra paid infrastructure",
       "match migration",
       "cross-process matchmaking",
-      "chat/friends/forum",
       "mobile layout work",
       "combat or rating-formula changes",
       "replays/playback/export",
       "history-result editing/deletion",
       "automatic retention purge",
       "retroactive rematch from a history row",
-      "guessed damage/kill attribution"
+      "guessed damage/kill attribution",
+      "chat/forum/followers/public social graph",
+      "persistent activity timeline or last-seen tracking"
     ],
     "match_history": "Persistent account-bound completed online results and personal statistics; owner list/detail and permission-checked public projection.",
-    "history_visibility": "Account chooses public or private; private by default; enforce across all entries, legacy profile recent, caches and public-serving slots."
+    "history_visibility": "Account chooses public or private; private by default; enforce across all entries, legacy profile recent, caches and public-serving slots.",
+    "friends": "Additional final S6: private mutual account friendships, persistent requests/acceptance/removal, Global/Friends tabs for online players and public live battles.",
+    "player_activity": "Coarse actual activity labels; server PvP/queue/watch context has precedence; expiring local bot/lab hints from one retained authorized control transport."
   },
   "proposed_defaults": {
     "direct_invite_ttl_seconds": 60,
@@ -205,6 +208,26 @@
       "sha256": "c14360f8eaa018949a8edc51c1df575007f34ff89d4c39fafe3ccf3fbc9fddca"
     },
     {
+      "path": "crates/tbg-client/src/local.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "928c9c7ad12318efb013da116860a5d0936260395de6dd0b5a6641929e433938"
+    },
+    {
+      "path": "crates/tbg-client/src/main.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "5c412f00b50dc26be3239c0f5953214d23c8de44b8c25e125bf697f765462a81"
+    },
+    {
+      "path": "crates/tbg-client/src/net/mod.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "877cf580a3e46e6a05fc980eac4ba5a603fc3c33b822e6351efd3c8e73d4ea0f"
+    },
+    {
+      "path": "crates/tbg-client/src/sync.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "ada90a454a619ef56b05e033cc6883ade0afca36aeb266402e886ccdd37b6092"
+    },
+    {
       "path": "crates/tbg-client/src/sync/events.rs",
       "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
       "sha256": "869adb4a57c1f70d616accb0d81aee2617673072736e85a8865fc2015722ed5c"
@@ -218,6 +241,16 @@
       "path": "crates/tbg-client/src/sync/result.rs",
       "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
       "sha256": "144bb9d0982996da5e4b7f935bf36f35dda9ff571802f6261d49b8063081cf52"
+    },
+    {
+      "path": "crates/tbg-client/src/training/mod.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "4da93c3f040af7960820078ec32c7563897f262e3ab03cd721ca7ee82eba8f4e"
+    },
+    {
+      "path": "crates/tbg-client/src/training/runtime.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "311b0d2e42ceec1809907f5bf60c172230b4ab2a67434ef19cfe4cb21f2e7b99"
     },
     {
       "path": "crates/tbg-client/src/ui/actions.rs",
@@ -345,6 +378,11 @@
       "sha256": "fe65df82ab7c01b6d049558e394d5e403745e22dfcc9ee655bf7a2e684da2114"
     },
     {
+      "path": "crates/tbg-server/src/lobby/live.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "a07b534fd50fbdec68b785585766f11f1433744addbf035f0075d8ddea3fc781"
+    },
+    {
       "path": "crates/tbg-server/src/lobby/matchmaking.rs",
       "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
       "sha256": "48b60803dfec7110d4d6a7b387ef67efe7ef78be7255b3e43d9e2bc9f2b90d5f"
@@ -430,6 +468,11 @@
       "sha256": "c8df2e86cb71c4049ae62a70368046aea3fcfdffdd067d676d8ecaa8465fa5cd"
     },
     {
+      "path": "crates/tbg-server/src/store/accounts.rs",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "55173dc1d40c6f86179e79e6e10ac10a470687ff58037552a6ed06d749a6d8ab"
+    },
+    {
       "path": "crates/tbg-server/src/store/history.rs",
       "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
       "sha256": "a390c837352d8b32a8b9139dcd3f020eea615dc6201fc401af31a8b3972b7ee7"
@@ -510,6 +553,11 @@
       "sha256": "c9c6064e16c6fde1230870ee535d59937ee9361c3d926c1f4102a2da40b3fdf5"
     },
     {
+      "path": "docs/phases/P62-troops-training-lab.md",
+      "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
+      "sha256": "f299fceacf6175d2b3424b4bb3bf01b14295e3a212d45ccef2cee756d834bccc"
+    },
+    {
       "path": "docs/phases/P71-match-continuity-and-launch-readiness.md",
       "revision": "e2a18af02d809b5926b752ff50e8116fe6d9e63d",
       "sha256": "ac35c90b535f0ea795fd1fc227272436a893b120c962cb955634ad84fb2a3ce5"
@@ -530,12 +578,14 @@
       "crates/tbg-server/tests/player_challenges.rs",
       "crates/tbg-server/tests/presence_global.rs",
       "crates/tbg-server/tests/player_match_history.rs",
-      "crates/tbg-server/tests/history_privacy.rs"
+      "crates/tbg-server/tests/history_privacy.rs",
+      "crates/tbg-server/tests/friends.rs",
+      "crates/tbg-server/tests/player_activity.rs"
     ],
     "publication": "Owner explicitly authorizes normal implementation-branch publication and a GitHub PR targeting main after executing P73 (2026-11-01). No force-push, direct main push, merge, auto-merge, VPS mutation or deployment. Use Draft for deferred acceptance; return PR URL and actual validation.",
     "owner_publication_authorized": true,
     "target_base_branch": "main",
-    "implementation_complete_before_publication": "Execute the complete applicable phase, not just planning/scaffolding. Preserve honest deferred acceptance in a Draft PR."
+    "implementation_complete_before_publication": "Complete original P73 plus final S6 activity/friends stage; Draft for honest deferred applicable acceptance; then normally publish the implementation branch and open/update PR to main."
   },
   "history_acceptance_cases": [
     {
@@ -711,12 +761,166 @@
   },
   "planning_validation": {
     "status": "documentation_and_disposable_schema_checks_only",
-    "source_revisions_and_hashes_checked": 68,
-    "acceptance_cases_still_not_run": 34,
+    "source_revisions_and_hashes_checked": 77,
+    "acceptance_cases_still_not_run": 50,
     "conceptual_sql": "Passed in-memory SQLite only: default privacy for existing/new accounts, 65-match keyset with timestamp ties, owner-bound query, public/private guard query, conditional privacy revision, constraints, atomic rollback and intended paging index.",
     "application_api_auth_journal_slot_ui_tests": "not_run",
     "production_database_access": "none",
     "cargo_trunk_release_or_vps_commands": "none",
-    "limitation": "Conceptual SQL validation is not application migration, API access-control, recovery or deployment verification."
+    "limitation": "Conceptual SQL validation is not application migration, API access-control, recovery or deployment verification.",
+    "new_relative_links_checked": 14,
+    "proposed_rules_checked": 24,
+    "social_conceptual_sql": "Passed disposable SQLite only: additive S6 schema preserves history visibility/revision; canonical pair/self/actor/TTL constraints; conditional accept/cancel role predicates; symmetric accepted lookup; expiry refusal; both friend indexes and pending-expiry index; integrity/FKs. Application friend caps/auth/activity/link/UI scenarios remain unrun."
+  },
+  "social_acceptance_cases": [
+    {
+      "id": "F01",
+      "name": "Server activity precedence",
+      "scenario": "Casual/Ranked/private match, queue/room/challenge/watch state wins over any conflicting local hint; private opponent/room/watch target stays hidden and no fake Idle grants a match.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F02",
+      "name": "Actual local execution mapping",
+      "scenario": "Only actual local bot play and running Training runtime report Bot/Lab; menus/setup/catalog/demo/gallery are not training; offline state is honest and local activity does not increment online PvP seats/history.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F03",
+      "name": "Single retained controller",
+      "scenario": "Local Practice/Training retains one existing authenticated probe/control transport, polled once; no duplicate login/takeover/presence and no network dependency for local simulation or cross-feed of gameplay messages.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F04",
+      "name": "Hint freshness and abuse",
+      "scenario": "Typed own-controller hints are throttled/coalesced, renew at bounded intervals and expire by server receipt time; disconnect/takeover/generation clears state; stale/unknown readiness never becomes permission to interrupt local play.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F05",
+      "name": "Canonical mutual request",
+      "scenario": "Send/retry/crossed send uses one canonical account pair; recipient must explicitly accept; normalized self-account requests fail; no automatic friendship from prior matches.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F06",
+      "name": "Actor/state authorization",
+      "scenario": "Only sender cancels Pending and recipient accepts/declines it; third party/guest/copied ID cannot mutate; stale Cancel cannot remove Accepted and old IDs cannot revive a replacement request.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F07",
+      "name": "Atomic concurrent limits",
+      "scenario": "Acceptance, expiry/state/revision and both 200-friend caps are atomic across slot/store workers; concurrent near-cap accepts never exceed the cap or create duplicate directional rows.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F08",
+      "name": "Offline requests and preferences",
+      "scenario": "Offline account can receive/accept after login; pending expires without extending TTL; receive-request disable closes incoming pending only; accepted friends/history/direct-invite preference remain intact.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F09",
+      "name": "Durable relationships and migration",
+      "scenario": "Restart/logout/slot/controller transition preserves accepted relationship and canonical pending state; additive S6 migration preserves history visibility/data; SQL failure is unavailable rather than empty friends.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F10",
+      "name": "History and invite isolation",
+      "scenario": "Accepted friend cannot read Only-me history, watch private game, auto-accept Challenge, bypass invite opt-out or change ranking/competitive targeting.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F11",
+      "name": "Private graph and full badge set",
+      "scenario": "No public friends-of-account or cache-shared is_friend data; badges use all accepted names, not just first friend page; account/revision changes clear stale graph and pending replies.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F12",
+      "name": "Uncapped public friend games",
+      "scenario": "Friend game below the initial 50 public rows is found before cap/paging; a friend in a playing seat qualifies, a spectator does not; private rooms/invites/rematches never appear; two friends in one match yield one row.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F13",
+      "name": "Global public index and watch routing",
+      "scenario": "Configured slots aggregate only public live rows with generation/coverage/body/timeout bounds; partial data is labeled; Watch uses validated compatible first-party routing and never arbitrary URLs/private IDs or match migration.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F14",
+      "name": "Shared UI and localized states",
+      "scenario": "Native/web Global/Friends player/live panels, online-first/offline option, accepted badge, request lifecycle/preferences, activity keys and empty/loading/error/private/guest-sign-in states agree without stealing combat focus.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F15",
+      "name": "Existing flow regressions",
+      "scenario": "S6 preserves direct/link invitation consent, rematch ticket, history privacy, auth refresh/resume and result delivery; fresh Bot/Lab blocks direct invites until explicit ready return and no friend event interrupts combat.",
+      "execution_status": "not_run"
+    },
+    {
+      "id": "F16",
+      "name": "Bounds and scoped completion",
+      "scenario": "Friend/pending/rate/page limits, expiry indexes and store admission stay bounded; presence remains ephemeral and history is untouched by social cleanup; final report/PR includes S6 and honest unrun/partial acceptance.",
+      "execution_status": "not_run"
+    }
+  ],
+  "social_extension": {
+    "status": "planning_only",
+    "stage": "S6",
+    "execution_order": "After all original S0–S5 and history H0–H6 work, before final P73 report/publication/PR.",
+    "spec": "docs/planning/P73-S6-FRIENDS-AND-ACTIVITY.md",
+    "conceptual_schema": "docs/planning/P73-S6-FRIENDS-SCHEMA.sql",
+    "activity_ids": [
+      "lobby",
+      "practice_bot",
+      "training_lab",
+      "casual",
+      "ranked",
+      "private_match",
+      "queued",
+      "watching",
+      "busy",
+      "online",
+      "offline"
+    ],
+    "local_activity_hints": [
+      "Lobby",
+      "PracticeBot",
+      "TrainingLab"
+    ],
+    "authority": "Server online lifecycle always wins; local hints are advisory and may restrict but never grant competitive authority.",
+    "control_transport": "Retain one existing authenticated control link while MatchLink runs local simulation; no second account controller.",
+    "proposed_hint_bounds": {
+      "transition_min_interval_seconds": 1,
+      "heartbeat_seconds": 20,
+      "receipt_ttl_seconds": 60
+    },
+    "friendship": "Canonical unordered account pair, Pending/Accepted, explicit recipient consent, private graph; request IDs are not bearer credentials.",
+    "proposed_friend_bounds": {
+      "accepted_per_account": 200,
+      "incoming_pending": 20,
+      "outgoing_pending": 10,
+      "pending_ttl_days": 7,
+      "pair_cooldown_seconds": 60,
+      "sends_per_account_per_minute": 5,
+      "receive_requests_default": true,
+      "page_default": 20,
+      "page_max": 50
+    },
+    "panels": [
+      "Online players: Global / Friends",
+      "Public live battles: Global / Friends"
+    ],
+    "live_filter": "Filter full public playing-seat index before response caps/paging; never spectators/private matches; two friends in one game count once.",
+    "badge_set": "Complete private accepted-name set, at most 200, per revision; not only the first page and never embedded in public cache.",
+    "privacy": "Friendship does not grant private history, private-match Watch, challenge auto-acceptance or invite-preference bypass.",
+    "schema": "Next coordinated additive S6 migration after integrated history; do not rewrite an applied history migration or purge history/accepted friends.",
+    "validation": "F01–F16 plus actually affected prior checks; reuse valid S5/H6 evidence instead of repeating full suites."
   }
 }

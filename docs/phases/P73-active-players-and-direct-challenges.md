@@ -17,6 +17,8 @@ freeze its reviewed integration SHA before editing common shell files.
 **History extension:** [results, statistics, persistence and public/private
 visibility](../planning/P73-MATCH-HISTORY.md), required by the owner on
 2026-11-01. It is part of P73, not a separate phase.
+**Additional final stage:** [S6 activity and friends](../planning/P73-S6-FRIENDS-AND-ACTIVITY.md)
+follows every original stage and the history work, before the final PR.
 
 ## 1. Player outcome and scope
 
@@ -41,8 +43,9 @@ sub-spec defines authoritative metrics, storage/recovery, API, privacy,
 legacy data and H01–H18 acceptance. Viewing old rows is read-only; it does
 not create a replay or a retroactive rematch invitation.
 
-Global means the service's active presence, not a friends list, historical
-registration database, country filter or the first 50 results. Retain the
+Global means the service's complete active presence; the new Friends tab
+filters accepted relationships without replacing Global. It is not a
+historical registration database, country filter or the first 50 results. Retain the
 existing privacy contract: **all online accounts are browseable; guest
 sessions are counted but never publicly enumerated**. Guests retain their
 existing casual/link-challenge permissions and may invite a listed account.
@@ -59,6 +62,9 @@ Never fill the page with fake players or present a request failure as zero.
 - The required [history sub-spec](../planning/P73-MATCH-HISTORY.md) and
   [conceptual history schema](../planning/P73-HISTORY-SCHEMA.sql); apply
   its privacy/recording contracts alongside the directory work.
+- The final [S6 activity/friends sub-spec](../planning/P73-S6-FRIENDS-AND-ACTIVITY.md)
+  and [friendship schema](../planning/P73-S6-FRIENDS-SCHEMA.sql), implemented
+  after S0–S5/H0–H6 rather than ahead of their requirements.
 - P39 Quick Challenge/rematch and P47 live/presence specs as historical
   context. Follow current code and owner validation policy, not their old
   full-suite command lists.
@@ -422,6 +428,8 @@ work without covering combat or repeatedly stealing focus on refresh.
 
 ### S5 — Targeted consolidation and review evidence
 
+At S5, consolidate the original D/H scope only; F cases belong to the
+subsequent S6 implementation and its new/actually affected checks.
 Run only the deduplicated affected checks/scenarios in section 9, with
 the current shared host lock. Capture actual shared web/native screens:
 populated list, second page/search, empty result, unavailable/partial state,
@@ -434,15 +442,35 @@ large captures/binaries in git.
 Finish `docs/planning/P73-EXECUTION-REPORT.md` with source versions, wire
 indices, files changed, commands/results, screenshots, exact deferred
 checks, global coverage, history persistence/privacy/migration evidence
-and owner look/fun review. After implementation, normally publish its branch
-and open/update a PR targeting main as the owner explicitly requested.
-Use Draft when applicable acceptance remains deferred, documenting the
-remaining gates. No deploy, VPS mutation, force-push, direct main push,
-automatic merge or unsupported production readiness claim is authorized.
+and owner look/fun review. Preserve this baseline evidence and then execute
+S6 below before the final publication/PR handoff. Its targeted validation
+reuses valid earlier evidence rather than repeating unrelated suites.
+
+### S6 — Activity labels, friendships and Global/Friends panels
+
+After all original stages and history H0–H6, execute the required
+[S6 sub-spec](../planning/P73-S6-FRIENDS-AND-ACTIVITY.md). Show what a player
+is doing, including local bot play, the active training laboratory and
+server-authoritative Casual/Ranked/private games. Retain one authorized
+control connection during local play; expire local activity hints and never
+let them change combat or override a server game state.
+
+Add persistent mutual friend requests/acceptance/removal and Global/Friends
+tabs in online-player/live panels. The viewer's graph is private. Filter
+accepted friends' public playing seats before the live-list cap; friendship
+does not expose private matches, spectator identities or private history.
+Use the additive S6 schema after the integrated history schema, preserving
+settings/data. F01–F16 cover this stage; run only new/affected targeted
+checks, then extend the P73 report with actual S6 evidence and limitations.
+
+Only after S6, normally publish the implementation branch and open/update
+the PR targeting main as explicitly authorized. Use Draft for deferred
+applicable acceptance. No deploy, VPS mutation, force-push, direct main
+push, automatic merge or unsupported readiness claim is authorized.
 
 ## 9. Acceptance and validation
 
-The machine-readable manifest defines D01–D16 and H01–H18 scenarios.
+The machine-readable manifest defines D01–D16, H01–H18 and F01–F16 scenarios.
 Required results:
 
 - Every listed online account is reachable through real paging/search;
@@ -465,6 +493,11 @@ Required results:
   leaks through old `recent`, detail/cursor, cache, proxy or old-slot routes.
 - Legacy Ranked backfill is verified and resumable; unavailable stats are
   explicit, no non-ranked ownership is guessed, no automatic purge occurs.
+- S6 reports real activity with correct source precedence and a single
+  retained controller during local play; stale hints cannot claim availability.
+- Persistent friendships require explicit mutual consent; Global/Friends
+  filters, private graph, uncapped public friend-match selection and prior
+  history/invitation privacy remain correct.
 
 **Planning now:** inspect docs/links, validate JSON/source paths and
 `git diff --check`. No game build, online tests or deploy.
@@ -493,6 +526,9 @@ targets and new tests, then run the deduplicated set once under that lock:
 - New Proposed `--test player_match_history` and `--test history_privacy`
   targets for H01–H18, including reconnect, duplicates, migration and
   visibility races. Validate conceptual DDL in disposable SQLite only.
+- Final S6 Proposed `--test friends` and `--test player_activity` plus
+  actual affected client/link/privacy/migration regressions. Reuse valid
+  S5/H6 evidence and do not rerun unaffected tests as a second full campaign.
 - Affected exact core protocol test targets and client parser/state tests,
   named in the executor's report after their actual paths are frozen.
 - Focused two-client create/accept/decline/cancel/reconnect/rematch and
@@ -529,3 +565,10 @@ checks for default privacy, 65-match keyset traversal with time ties,
 owner/public query predicates, conditional privacy revisions, constraints,
 atomic rollback and the intended paging index. This is not a production
 migration, API authorization, journal recovery or browser/native test.
+
+S6 planning validation: 77 baseline source revisions/hashes, 14 relative
+links, BR-AP01–24 and 50 pending D/H/F scenarios checked. The separate
+conceptual social schema passed disposable SQLite structural/guarded-query
+and index checks while preserving the history preference. S6 application
+behavior, presence-link continuity, friendships, UI and runtime acceptance
+remain unimplemented/unrun by this documentation work.

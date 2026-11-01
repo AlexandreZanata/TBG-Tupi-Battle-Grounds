@@ -531,3 +531,14 @@ normally publish its branch and open a GitHub PR targeting `main`, per the
 owner's explicit instruction. This scoped exception does not authorize
 force-push, direct main changes, merge, auto-merge or deployment. Unrun
 acceptance must be listed in a Draft PR rather than claimed complete.
+
+**Additional final P73 stage S6, owner 2026-11-01:** after every existing
+stage/history step, implement [player activity and mutual friends](planning/P73-S6-FRIENDS-AND-ACTIVITY.md).
+Online rows show actual bot/laboratory/Casual/Ranked/private/queue/watch
+activity using authoritative server state and expiring local hints. Keep
+one existing authenticated control link during local play. Add persistent
+friend requests/acceptance/removal and Global/Friends tabs for players and
+public live battles, with private relationship state and no access bypass
+to history/private games. The [additive social schema](planning/P73-S6-FRIENDS-SCHEMA.sql)
+preserves prior history settings. F01–F16 extend the manifest; run focused
+new/affected validation and include S6 in the same final PR targeting main.

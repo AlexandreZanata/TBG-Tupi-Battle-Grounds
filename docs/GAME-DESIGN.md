@@ -1713,3 +1713,60 @@ recording, schema, API, security, failure/recovery, UI and H01–H18 acceptance.
 It authorizes only the described account-history persistence/privacy
 extension. No combat, economy, rating formula, authentication lifetime or
 paid infrastructure change is authorized by P73.
+
+### Proposed P73 final S6 — Activity and mutual friends (2026-11-01)
+
+- **BR-AP17 — Final stage.** After all original S0–S5/history H0–H6 work,
+  execute [S6](planning/P73-S6-FRIENDS-AND-ACTIVITY.md) before the final PR.
+  Global and Friends tabs are available in online-player and live-battle
+  panels; Friends is a viewer-specific filter, not a replacement directory.
+- **BR-AP18 — Activity source.** Presence distinguishes local bot play,
+  the running Training laboratory, server Casual/Ranked/private games,
+  queue/watch/busy and lobby/unknown/offline states. Server lifecycle state
+  wins over a local activity hint. Private opponents/rooms and which game
+  a spectator watches remain private. Activity is not combat authority.
+- **BR-AP19 — Local hint freshness.** Proposed minimum transition interval
+  is 1 s, heartbeat 20 s and server-receipt TTL 60 s. Only the attached
+  authorized controller can report a bounded LocalActivity enum while
+  server-Idle. Expiry cannot grant readiness; bot/lab activity makes direct
+  invitations unavailable until an explicit lobby-ready return. Counts of
+  online match seats do not include reported local exercises. No persistent
+  activity timeline or public last-seen tracking is introduced.
+- **BR-AP20 — Mutual persistent friends.** Friendship requires account-bound
+  request and explicit recipient acceptance. One canonical unordered pair
+  prevents duplicate/crossed requests from auto-accepting. The requester
+  alone cancels Pending, the recipient alone accepts/declines Pending,
+  and either accepted participant may explicitly Remove. A stale Cancel
+  must never remove an Accepted relationship. Offline/restart does not
+  remove friends; no inference from prior opponents or automatic additions.
+- **BR-AP21 — Private graph and public Watch.** Friends lists and request
+  inbox/outbox are private to authorized participants. Public Global rows
+  carry no shared viewer-specific friendship flag. Filter the full public
+  match index by an accepted friend in a playing seat before cap/paging;
+  never include private games or identify spectators. Friendship does not
+  grant private history, auto-accept a challenge or bypass opt-out/rating/
+  spectator eligibility. Guests require an account for persistent Friends.
+- **BR-AP22 — Initial friend bounds.** Proposed limits: 200 accepted friends
+  per account, 20 pending incoming, 10 pending outgoing, 7-day pending TTL,
+  60 s pair cooldown and 5 sends/min/account plus existing IP/API/WS limits.
+  Receive friend requests defaults enabled and is an independent account
+  preference. Disabling it closes pending incoming requests, preserving
+  accepted friends/history. Expiry cleanup affects pending requests only.
+  Reuse default 20/max 50 paging and bound the full private badge set to
+  200 accepted names; tunable limits are not measured capacity guarantees.
+- **BR-AP23 — One controller during local play.** Keep/reuse the existing
+  authorized lobby/control connection while Practice/Training simulation
+  runs locally. Do not create a second controller, automatic takeover,
+  duplicate presence or a dependency on network availability to train.
+  The lobby demo/setup/gallery is not reported as the user's active game.
+- **BR-AP24 — Additive social storage and handoff.** Apply a coordinated
+  additive S6 schema after integrated history storage; preserve history
+  privacy/data and current auth/protocol contracts. Cross-slot requests
+  use the existing authenticated routing/shared store, with no public graph
+  or new broker. Reuse valid earlier test evidence, run new/affected F01–F16
+  checks and extend the same P73 report/PR; S6 missing is incomplete P73.
+
+The [friendship schema](planning/P73-S6-FRIENDS-SCHEMA.sql) is conceptual
+until integrated and validated on disposable fixtures. No application
+implementation, production migration or deployment is performed by this
+planning extension.
