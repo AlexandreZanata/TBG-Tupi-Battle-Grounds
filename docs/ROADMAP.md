@@ -582,3 +582,9 @@ This keeps the owner's PC as the SSH maintenance channel. The timer is not
 installed/enabled; main integration and the first real attested package/verifier
 acceptance remain prerequisites. Native signing and frontend publication remain
 separate. See [the preparation report](phases/MAIN-auto-deploy-preparation.md).
+
+## P74 — War Auxiliaries, 3D Models, Construction Animations, and 8-Arena Visual Reconciliation (planning, 2026-11-02)
+
+| Phase | Spec | Scope | Status | Owner checkpoints |
+|---|---|---|---|---|
+| P74 | [P74-war-auxiliaries.md](phases/P74-war-auxiliaries.md) | Two War Auxiliary slots (`Mineiro` economy/Energy generator and `Mercador` shop/reroll manipulator), authoritative `tbg-core` state/intentions/views (`PROTOCOL_VERSION = 32`, `D-105`), bottom-right `Auxiliares (0/2)` HUD panel, procedural low-poly 3D characters and precincts, 3-stage construction animations (`Stage C1–C3` & `Stage M1–M3`), parametric Merchant Ship curve, and symmetric visual/coordinate reconciliation across all 8 Arenas | **planning only** on `phase/p74-war-auxiliaries-plan`; no gameplay or rendering code changed | O-AX1..O-AX4 balance/rule sign-off, Linux visual review across all 8 arenas, D-33 balance lab check |

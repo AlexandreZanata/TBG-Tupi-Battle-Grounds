@@ -150,3 +150,24 @@ historical captures do not certify every required surface or animation.
 - Local synthetic Windows-autocrlf checkout tests and input guards passed.
   Same-source final packages and the existing pixel/motion matrix remain the
   acceptance evidence; line-ending tests do not certify visual parity.
+
+### 2026-11-02 — P74 War Auxiliaries, Construction Animations, and 8-Arena Precincts (planning)
+
+- Reference: `/data/downloads/Clockwork Bastion Auxiliary Battle UI.png` and
+  [P74-war-auxiliaries.md](../phases/P74-war-auxiliaries.md). Linux remains the
+  canonical reference across all three desktop targets (Linux, Windows, web).
+- Affected scope (planned for P74 execution): bottom-right `Auxiliares (0/2)`
+  HUD panel (`Mineiro`, `Mercador`, 3D portraits, cost/timer/progress states),
+  `Reroll · Free (N)` indicator in `resources.rs`, symmetric Left (`Seat::A`)
+  and Right (`Seat::B`) off-lane 3D precincts (Mineiro outcrop, timber portal,
+  swinging lantern, rails, crystal-ore cart; Mercador striped market stall,
+  balance-scales banner, crates, timber pier, and parametric Merchant Ship),
+  3-stage procedural construction animations (`Stage C1–C3` and `Stage M1–M3`),
+  active work/delivery loops, and per-arena palette/geometry reconciliation
+  across all 8 Arenas (`Forest`, `Tundra`, `Volcanic`, `Ruins`, `Storm`,
+  `Celestial`, `Clockwork`, `Desert`).
+- Propagation & validation: documentation/planning only in this step (`git diff --check`);
+  no runtime code or `desktop-ui-contract.json` baseline was modified yet.
+  Execution of Stages B–F must extend `desktop-ui-contract.json` with static and
+  motion capture frames for both seats and all 8 Arenas; cross-platform parity
+  remains pending until packaged Linux/Windows/web captures are verified.
