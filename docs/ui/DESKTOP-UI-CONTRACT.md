@@ -1683,3 +1683,16 @@ pending. Public download compatibility uses the actual running server.
   on Verdant Forest, seed 62, recorded 256 HP removed by Abyss
   Harpooner B2 at the 4.35-second sample. Windows and desktop web
   visual comparisons remain pending.
+
+### 2026-11-06 — Bone Brute shoulder, mantle and sash attachment
+
+- The shared Blender Bone Brute source now builds a bone clavicle to the
+  arm pivot on all five forms, tucks the burial mantle against the upper
+  back and raises the evolution sash to the belt. Base keeps its existing
+  shoulder bridge; A1, A2, B1 and B2 no longer show detached pauldrons, a
+  floating cape or a skirt gap.
+- Linux Blender 4.5.15 front, side and back lineups checked; the exported
+  `bonebrute.tbgmesh` was regenerated. Installed native preview comparison
+  is pending.
+- Windows and desktop web: pending; the shared asset and Blender renders
+  are not parity evidence.

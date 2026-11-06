@@ -613,6 +613,15 @@
       "windows": "visual pending; CI tests/build/package passed",
       "web": "scoped desktop runtime observed; portrait stays portrait with crowded existing layout",
       "android": "scoped emulator runtime observed; physical ARM64/16KB pending"
+    },
+    {
+      "id": "bonebrute-shoulders-mantle-sash-20261106",
+      "date": "2026-11-06",
+      "report": "docs/art/BLENDER-CHAMPIONS.md",
+      "affected_cases": "Bone Brute Base, A1, A2, B1 and B2 shoulder pauldrons, burial mantle and sash; Laboratory, BattleLine and Evolution swap; both seats and shared champion motion",
+      "linux": "Blender 4.5.15 front, side and back lineups checked and bonebrute.tbgmesh regenerated; installed native preview comparison pending",
+      "windows": "pending",
+      "web": "pending"
     }
   ],
   "blender_champions": {
