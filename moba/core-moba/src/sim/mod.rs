@@ -4,6 +4,7 @@ mod bodies;
 mod combat;
 pub mod decision;
 mod engagement;
+mod lane_flow; // EXPERIMENTAL M-78 (owner trial)
 mod movement;
 pub(crate) mod navigation;
 mod outcome;

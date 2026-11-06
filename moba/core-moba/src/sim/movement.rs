@@ -24,6 +24,7 @@ pub(super) fn advance(m: &mut MobaMatch, engaged: &[bool]) {
         if !u.alive() || !u.mobile() || engaged[i] {
             continue;
         }
+        let marcher = super::lane_flow::is_marcher(u);
         let chase = snapshot
             .binary_search_by_key(&u.target, |v| v.id)
             .ok()
@@ -51,6 +52,20 @@ pub(super) fn advance(m: &mut MobaMatch, engaged: &[bool]) {
             continue;
         }
         let next = super::navigation::step(m, &bodies, i, goal, step, &mut route_budget);
+        // EXPERIMENTAL M-78 (owner trial): keep the M-77 route, but an
+        // unengaged lane mission never steps past the ally ahead of it.
+        let next = if marcher {
+            match super::lane_flow::gate(m, i, from, next) {
+                super::lane_flow::Gate::Allow => next,
+                super::lane_flow::Gate::Queue => {
+                    super::decision::phase(&mut m.units[i], super::decision::Phase::Advance);
+                    m.units[i].decision.reason = super::decision::Reason::Mission;
+                    from
+                }
+            }
+        } else {
+            next
+        };
         // Decisions use the snapshot; settled bodies reserve their swept step
         // in id order so opposing movers cannot walk into each other.
         if Bodies::new(&m.units, &grid).clear(&m.units[i], from, next) {
@@ -184,7 +199,9 @@ pub(super) fn separate(m: &mut MobaMatch) {
         if !a.alive() || !a.mobile() || a.fx.carrier != 0 {
             continue;
         }
-        let anchored = planted(a);
+        // EXPERIMENTAL M-78 (owner trial): the column queue owns lane spacing;
+        // a lane marcher only yields to a deep overlap, as a planted unit does.
+        let anchored = planted(a) || super::lane_flow::is_marcher(a);
         grid.near(a.pos, a.stats.radius + 8 * MM, |j| {
             let b = &m.units[j];
             if i == j || !b.alive() || b.fx.carrier != 0 {
@@ -201,7 +218,7 @@ pub(super) fn separate(m: &mut MobaMatch) {
             if limit - distance < CONTACT_TOLERANCE || anchored && distance * 2 >= limit {
                 return;
             }
-            let yields = b.mobile() && !planted(b);
+            let yields = b.mobile() && !planted(b) && !super::lane_flow::is_marcher(b);
             let share = (limit - distance) / if yields { 2 } else { 1 };
             let (dx, dy) = separation_direction(a, b);
             let len = (dx * dx + dy * dy).isqrt().max(1);
