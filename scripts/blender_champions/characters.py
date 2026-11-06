@@ -155,7 +155,8 @@ def brute(m,tier,branch,*,production=False):
             pts=[(s*w*sin(a),y-.032*sin(a*.8),-.019+.115*cos(a)) for a in [j*pi/8 for j in range(9)]]
             m.tube("Curved rib","Chest","bone",pts,[.014,.017,.019,.021,.021,.020,.018,.016,.012],n=6)
     m.tube("Tapered sternum","Chest","oldbone",[(0,.075,.096),(0,.174,.103),(0,.282,.102),(0,.328,.072)],[.013,.020,.026,.017],n=7)
-    m.loft("Frayed burial mantle","BackSpring",robe,CAPES,n=15,opening=1.3,fold=.13)
+    m.loft("Frayed burial mantle","BackSpring",robe,CAPES,n=15,opening=1.3,fold=.13,
+           transform=lambda p:(p[0],p[1],p[2]+.06))
     if tier == 0:
         # The waist edge sits under the belt and shares its pivot.
         m.loft("Belt-bound burial sash", "Hips", robe,
@@ -163,18 +164,17 @@ def brute(m,tier,branch,*,production=False):
                 (-.15,.139,.087,-.026),(.039,.154,.110,0)],
                n=12, opening=1.33, fold=.08, transform=lambda p:(p[0],p[1],-p[2]))
     else:
-        m.loft("Draped burial sash","Tabard",robe,[(-.294,.149,.079,0),(-.260,.137,.079,0),(-.15,.135,.087,0),(-.03,.104,.066,0)],n=12,opening=1.33,fold=.15,
+        m.loft("Draped burial sash","Tabard",robe,[(-.294,.149,.079,0),(-.260,.137,.079,0),(-.15,.135,.087,0),(.050,.112,.071,0)],n=12,opening=1.33,fold=.15,
                transform=lambda p:(p[0],p[1],-p[2]+.021))
     m.loft("Gravebelt","Hips","leather",[(.024,.175,.121,0),(.059,.163,.112,0)],n=12)
     m.plate("Rune clasp","Hips","patina",[(-.044,.020),(0,.005),(.044,.020),(.041,.060),(0,.079),(-.041,.060)],(.111,.134))
     arm = .32 if production and tier==2 and branch==1 else .25
     for side,s in (("L",1),("R",-1)):
-        if tier == 0:
-            # End under the pauldron at the arm pivot, where arm rotation cannot open a gap.
-            m.tube("Shoulder clavicle", "Chest", "bone",
-                   [(s*.062,.330,.044),(s*.138,.349,.034),
-                    (s*.225,.350,.021),(s*.300,.342,0)],
-                   [.032,.037,.040,.044], n=8)
+        # End under the pauldron at the arm pivot, where arm rotation cannot open a gap.
+        m.tube("Shoulder clavicle", "Chest", "bone",
+               [(s*.062,.330,.044),(s*.138,.349,.034),
+                (s*.225,.350,.021),(s*.300,.342,0)],
+               [.032,.037,.040,.044], n=8)
         for joint,length,r in ((f"UpperArm{side}",arm,.042),(f"Forearm{side}",arm*.9,.034),(f"Thigh{side}",.18,.044),(f"Shin{side}",.18,.038)):
             m.tube("Tapered long bone",joint,"bone",[(0,.028,0),(.006*s,-.024,0),(0,-length*.62,-.009),(-.005*s,-length+.012,0),(0,-length-.017,0)],
                    [r*.87,r*1.29,r*.76,r*1.20,r*.85],n=8,fuse=True)

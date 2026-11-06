@@ -2056,3 +2056,16 @@ board.
 - Blender study: opened and rendered with Blender 4.5.15; 2,244 scene
   objects and 321,922 authored triangles. Runtime batching, fog, water,
   Tower damage and platform correspondence remain pending.
+
+### 2026-11-06 — Bone Brute shoulder, mantle and sash attachment
+
+- The shared Blender Bone Brute source now builds a bone clavicle to the
+  arm pivot on all five forms, tucks the burial mantle against the upper
+  back and raises the evolution sash to the belt. Base keeps its existing
+  shoulder bridge; A1, A2, B1 and B2 no longer show detached pauldrons, a
+  floating cape or a skirt gap.
+- Linux Blender 4.5.15 front, side and back lineups checked; the exported
+  `bonebrute.tbgmesh` was regenerated. Installed native preview comparison
+  is pending.
+- Windows and desktop web: pending; the shared asset and Blender renders
+  are not parity evidence.
