@@ -2069,3 +2069,15 @@ board.
   is pending.
 - Windows and desktop web: pending; the shared asset and Blender renders
   are not parity evidence.
+
+### 2026-11-06 — Bone Brute skirt and mantle drape
+
+- The evolution sash now sits on the waist under the belt and falls
+  forward of the legs; the burial mantle pins only its top edge to the
+  upper back and falls behind the ribs. Both garments stay attached at
+  the waist/top and hang loose below on all five forms.
+- Linux Blender 4.5.15 front, side and back lineups checked; the exported
+  `bonebrute.tbgmesh` was regenerated. Installed native preview comparison
+  is pending.
+- Windows and desktop web: pending; the shared asset and Blender renders
+  are not parity evidence.
