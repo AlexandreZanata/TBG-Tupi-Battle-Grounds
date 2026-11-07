@@ -155,8 +155,10 @@ def brute(m,tier,branch,*,production=False):
             pts=[(s*w*sin(a),y-.032*sin(a*.8),-.019+.115*cos(a)) for a in [j*pi/8 for j in range(9)]]
             m.tube("Curved rib","Chest","bone",pts,[.014,.017,.019,.021,.021,.020,.018,.016,.012],n=6)
     m.tube("Tapered sternum","Chest","oldbone",[(0,.075,.096),(0,.174,.103),(0,.282,.102),(0,.328,.072)],[.013,.020,.026,.017],n=7)
+    # Hang the mantle from the upper back: pin only the top edge to the body and
+    # let the sheet fall behind the ribs.
     m.loft("Frayed burial mantle","BackSpring",robe,CAPES,n=15,opening=1.3,fold=.13,
-           transform=lambda p:(p[0],p[1],p[2]+.06))
+           transform=lambda p:(p[0],p[1],p[2]+.12*min(1.,max(0.,p[1]/.104))))
     if tier == 0:
         # The waist edge sits under the belt and shares its pivot.
         m.loft("Belt-bound burial sash", "Hips", robe,
@@ -164,8 +166,10 @@ def brute(m,tier,branch,*,production=False):
                 (-.15,.139,.087,-.026),(.039,.154,.110,0)],
                n=12, opening=1.33, fold=.08, transform=lambda p:(p[0],p[1],-p[2]))
     else:
+        # Drape the sash from the waist: the top ring sits on the hips under the
+        # belt and the sheet falls forward of the legs.
         m.loft("Draped burial sash","Tabard",robe,[(-.294,.149,.079,0),(-.260,.137,.079,0),(-.15,.135,.087,0),(.050,.112,.071,0)],n=12,opening=1.33,fold=.15,
-               transform=lambda p:(p[0],p[1],-p[2]+.021))
+               transform=lambda p:(p[0],p[1],-p[2]-.154+.10*min(1.,max(0.,(.05-p[1])/.344))))
     m.loft("Gravebelt","Hips","leather",[(.024,.175,.121,0),(.059,.163,.112,0)],n=12)
     m.plate("Rune clasp","Hips","patina",[(-.044,.020),(0,.005),(.044,.020),(.041,.060),(0,.079),(-.041,.060)],(.111,.134))
     arm = .32 if production and tier==2 and branch==1 else .25

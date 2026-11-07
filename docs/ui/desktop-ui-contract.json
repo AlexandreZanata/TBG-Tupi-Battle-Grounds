@@ -622,6 +622,15 @@
       "linux": "Blender 4.5.15 front, side and back lineups checked and bonebrute.tbgmesh regenerated; installed native preview comparison pending",
       "windows": "pending",
       "web": "pending"
+    },
+    {
+      "id": "bonebrute-skirt-mantle-drape-20261106",
+      "date": "2026-11-06",
+      "report": "docs/art/BLENDER-CHAMPIONS.md",
+      "affected_cases": "Bone Brute evolution sash and burial mantle drape; waist and upper-back attachment with loose hang; Laboratory, BattleLine and Evolution swap; both seats and shared champion motion",
+      "linux": "Blender 4.5.15 front, side and back lineups checked and bonebrute.tbgmesh regenerated; installed native preview comparison pending",
+      "windows": "pending",
+      "web": "pending"
     }
   ],
   "blender_champions": {
