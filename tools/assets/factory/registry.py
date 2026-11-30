@@ -102,7 +102,9 @@ def _check_entry(asset_id, entry, out):
         return
     base = f"{TYPE_DIRECTORIES[kind]}/{asset_id}"
     rig = entry.get("rig")
-    if (kind in RIGGED_TYPES and not is_asset_id(rig)) or (rig is not None and not is_asset_id(rig)):
+    # Stand-in art may be static; final characters and creatures always carry a rig.
+    needs_rig = kind in RIGGED_TYPES and entry["placeholder"] is not True
+    if (needs_rig and not is_asset_id(rig)) or (rig is not None and not is_asset_id(rig)):
         out.append(finding("registry.malformed", f"{where}.rig must name a skeleton family for {kind} assets"))
     if rig is not None and kind in ("environment", "equipment"):
         out.append(finding("registry.malformed", f"{where}.rig is not allowed for {kind}; use attach.rigs"))

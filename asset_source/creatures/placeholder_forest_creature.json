@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "placeholder_forest_creature",
+  "template": "blockout_biped_v1",
+  "seed": 0,
+  "placeholder": true,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "forest-creature"
+    }
+  ],
+  "shape": {
+    "scale": 0.8,
+    "rider": 0.0
+  },
+  "color": {
+    "red": 0.7,
+    "green": 0.25,
+    "blue": 0.15
+  }
+}

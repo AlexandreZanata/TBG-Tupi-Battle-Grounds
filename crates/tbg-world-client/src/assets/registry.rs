@@ -333,10 +333,9 @@ fn check_entry(id: &str, raw: RawEntry) -> Result<AssetEntry, RegistryError> {
     let base = format!("{}/{id}", asset_type.directory());
     let rig_ok = raw.rig.as_ref().is_none_or(|rig| is_identifier(rig, 64));
     let rig_allowed = !matches!(asset_type, AssetType::Environment | AssetType::Equipment);
-    if !rig_ok
-        || (asset_type.needs_rig() && raw.rig.is_none())
-        || (raw.rig.is_some() && !rig_allowed)
-    {
+    // Stand-in art may be static; final characters and creatures always carry a rig.
+    let rig_missing = asset_type.needs_rig() && !raw.placeholder && raw.rig.is_none();
+    if !rig_ok || rig_missing || (raw.rig.is_some() && !rig_allowed) {
         return Err(malformed(format!(
             "{id}: rig does not fit a {} asset",
             asset_type.label()

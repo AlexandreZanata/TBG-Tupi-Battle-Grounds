@@ -35,6 +35,21 @@ TEMPLATES = {
         "markers": {},
         "aabb": None,
     },
+    # Stand-in art for gameplay definitions until their families exist (ART-012).
+    "blockout_biped_v1": {
+        "type": "creature",
+        "rig": None,
+        "sections": {
+            "shape": {"scale": (0.4, 2.0, 1.0), "rider": (0.0, 1.0, 0.0)},
+            "color": {"red": (0.0, 1.0, 0.5), "green": (0.0, 1.0, 0.5), "blue": (0.0, 1.0, 0.5)},
+        },
+        "bones": [],
+        "animations": {},
+        "loops": [],
+        "sockets": {},
+        "markers": {},
+        "aabb": None,
+    },
 }
 
 

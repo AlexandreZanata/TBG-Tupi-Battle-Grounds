@@ -31,6 +31,15 @@ def _equipment(with_attach):
     return document
 
 
+def _placeholder_static():
+    document = sample()
+    entry = _entry(document)
+    entry["placeholder"] = True
+    for key in ("rig", "animations", "locomotion_mm_per_s", "sockets"):
+        del entry[key]
+    return document
+
+
 def _mutated(mutate):
     document = sample()
     mutate(document)
@@ -65,6 +74,7 @@ def build():
         ("retired_id_reused", "registry.retired_id", _mutated(lambda d: d.update(retired=["old_probe", "raptor_forest"]))),
         ("definition_bound_twice", "registry.dangling_reference", _mutated(_twin)),
         ("creature_without_rig", "registry.malformed", _mutated(lambda d: _entry(d).pop("rig"))),
+        ("placeholder_creature_without_rig", "ok", _placeholder_static()),
         ("socket_node_mismatch", "registry.malformed", _mutated(lambda d: _entry(d)["sockets"].update(rider="rider_node"))),
         ("clip_name_not_pascal_case", "registry.malformed", _mutated(lambda d: _entry(d)["animations"].update(idle="idle"))),
         ("lods_not_from_zero", "registry.malformed",

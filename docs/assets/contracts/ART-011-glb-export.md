@@ -60,7 +60,7 @@ asset ID) and `retired` (sorted list of IDs that may never be reused).
 | Entry field | Rule |
 | --- | --- |
 | `type` | `character`, `creature`, `environment`, `equipment` or `fixture`. It selects the directory `characters`, `creatures`, `environment`, `equipment` or `fixtures`. |
-| `rig` | Skeleton family ID. Required for `character` and `creature`, optional for `fixture`, forbidden for `environment` and `equipment`. |
+| `rig` | Skeleton family ID. Required for `character` and `creature` unless `placeholder` is true, optional for `fixture`, forbidden for `environment` and `equipment`. |
 | `placeholder` | Boolean. True marks intentional stand-in art. |
 | `visual_review` | `pending` or `approved` under ART-012. |
 | `license` | SPDX or `LicenseRef-` identifier under ART-014. |
