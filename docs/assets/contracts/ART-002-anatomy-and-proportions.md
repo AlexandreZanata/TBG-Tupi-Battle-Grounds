@@ -104,6 +104,6 @@ with one package per family. The parameter table is in
 
 ## Evidence and limitations
 
-The range mechanism is exercised by the rig probe's `segment_length_m`
-parameter. No anatomical family, landmark set or proportion range has been
-implemented or reviewed.
+The three AF03 presets share the first anatomical profile and its export
+signature, with named landmarks for limb roots and joint stations.
+Extreme-range and deformation tests remain pending. [AF03 evidence](../evidence/AF03-THEROPOD.md)

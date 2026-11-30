@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. Closed-shell, winding, attribute and UV-range checks run on the fixtures. Joint loops, UV overlap and topology signatures are pending.
+**Status** — Partially implemented. Closed-shell, winding, attribute and UV-range checks run on fixtures and AF03. The first anatomical family also checks atlas overlap and a pinned topology signature. Rigged deformation awaits AF04.
 
 **Owner** — Origins asset pipeline maintainers.
 
@@ -64,8 +64,8 @@ and `mesh.uv_range` reject the build. Planned codes are `mesh.uv_overlap`,
 ## Acceptance and required tests
 
 Implemented: the published fixtures pass, and a mirrored mesh is rejected
-as inverted. Planned for AF03: loop counts at joints, UV overlap, and equal
-topology signatures across three presets.
+as inverted. AF03 uses fixed flanking loops for the knee, ankle, elbow and wrist. It checks
+UV overlap and equal topology signatures across the three exported presets.
 
 ## Implementation paths
 

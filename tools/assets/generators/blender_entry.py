@@ -14,13 +14,14 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from exporters.gltf import export_glb  # noqa: E402
-from generators import blockout, probes  # noqa: E402
+from generators import blockout, probes, theropod  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
 BUILDERS = {
     "blockout_biped_v1": blockout.build_biped,
     "probe_orientation_v1": probes.build_orientation_probe,
     "probe_rig_v1": probes.build_rig_probe,
+    "theropod_light_v1": theropod.build,
 }
 
 

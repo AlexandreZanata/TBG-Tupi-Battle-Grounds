@@ -51,7 +51,12 @@ def write_report(asset_id, status, generated, metrics, checks, findings):
 
 
 def inspect_lod(recipe, data, lod=0):
-    return glb_validator.inspect(data, expectation(recipe["template"]), CONFIG["budgets"][recipe["type"]], LIMITS, lod)
+    expected = expectation(recipe["template"])
+    topology = TEMPLATES[recipe["template"]].get("topology_sha256")
+    if topology:
+        expected["topology_sha256"] = topology
+        expected["height_m"] = recipe["sections"]["anatomy"]["height_m"]
+    return glb_validator.inspect(data, expected, CONFIG["budgets"][recipe["type"]], LIMITS, lod)
 
 
 def asset_size_findings(recipe, total_bytes):
@@ -106,18 +111,8 @@ def _publish(recipe, out_dir, metrics, generated):
     }
     (out_dir / "provenance.json").write_bytes(registry.render_canonical(provenance))
     (out_dir / "blender_result.json").unlink()
-    target, staging, retired = ASSETS / base, ASSETS / (base + ".staging"), ASSETS / (base + ".old")
-    for leftover in (staging, retired):
-        shutil.rmtree(leftover, ignore_errors=True)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(out_dir, staging)
-    if target.exists():
-        target.rename(retired)
-    staging.rename(target)
-    shutil.rmtree(retired, ignore_errors=True)
-
     document = registry.load()
-    lod_path = target / "lod0.glb"
+    lod_path = out_dir / "lod0.glb"
     lod_record = {
         "path": f"{base}/lod0.glb",
         "media_type": registry.MEDIA_TYPE,
@@ -125,16 +120,40 @@ def _publish(recipe, out_dir, metrics, generated):
         "sha256": registry.file_digest(lod_path),
         "triangles": metrics["triangles"],
     }
-    provenance_record = {"path": f"{base}/provenance.json", "sha256": registry.file_digest(target / "provenance.json")}
-    entry = _registry_entry(recipe, lod_record, provenance_record, document["assets"].get(recipe["id"]))
-    if document["assets"].get(recipe["id"]) != entry:
-        document["assets"][recipe["id"]] = entry
+    provenance_record = {
+        "path": f"{base}/provenance.json",
+        "sha256": registry.file_digest(out_dir / "provenance.json"),
+    }
+    asset_id = recipe["id"]
+    previous = document["assets"].get(asset_id)
+    entry = _registry_entry(recipe, lod_record, provenance_record, previous)
+    update = entry != previous
+    if update:
+        document["assets"][asset_id] = entry
         if registry.REGISTRY.exists():
             document["revision"] += 1
-        findings = registry.validate(document)
+        findings = registry.validate(document) + registry.validate_bindings(document)
         if findings:
-            raise FactoryError(findings[0]["code"], findings[0]["message"], "the registry entry was not written")
-        registry.write_atomic(document)
+            raise FactoryError(findings[0]["code"], findings[0]["message"], "the asset was not published")
+
+    target, staging, retired = ASSETS / base, ASSETS / (base + ".staging"), ASSETS / (base + ".old")
+    for leftover in (staging, retired):
+        shutil.rmtree(leftover, ignore_errors=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(out_dir, staging)
+    if target.exists():
+        target.rename(retired)
+    try:
+        staging.rename(target)
+        if update:
+            registry.write_atomic(document)
+    except OSError:
+        if target.exists():
+            shutil.rmtree(target)
+        if retired.exists():
+            retired.rename(target)
+        raise
+    shutil.rmtree(retired, ignore_errors=True)
     return lod_record
 
 

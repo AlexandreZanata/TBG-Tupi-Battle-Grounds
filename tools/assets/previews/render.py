@@ -2,7 +2,7 @@
 
 The preview imports the exported file, so it shows what ships rather than
 the generator's scene. Run only by the factory CLI:
-blender --background --factory-startup --python render.py -- <lod.glb> <out dir>
+blender --background --factory-startup --python render.py -- <lod.glb> <out dir> [view]
 """
 
 import math
@@ -17,7 +17,9 @@ VIEWS = {"front": (0, -1, 0), "side": (1, 0, 0), "back": (0, 1, 0), "perspective
 
 
 def main():
-    source, out_dir = (Path(value) for value in sys.argv[sys.argv.index("--") + 1 :][:2])
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    source, out_dir = map(Path, args[:2])
+    selected = args[2] if len(args) == 3 else None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(source))
     scene = bpy.context.scene
@@ -54,11 +56,15 @@ def main():
         bpy.ops.render.render(write_still=True)
 
     for name, offset in VIEWS.items():
-        render(name, offset)
-    for obj in meshes:
-        wire = obj.modifiers.new("preview_wire", "WIREFRAME")
-        wire.thickness = radius * 0.012
-    render("wireframe", VIEWS["perspective"])
+        if selected is None or selected == name:
+            render(name, offset)
+    if selected is None or selected == "wireframe":
+        for obj in meshes:
+            wire = obj.modifiers.new("preview_wire", "WIREFRAME")
+            # Acute organic triangles exaggerate an even offset at sharp tips.
+            wire.use_even_offset = False
+            wire.thickness = radius * 0.005
+        render("wireframe", VIEWS["perspective"])
 
 
 main()

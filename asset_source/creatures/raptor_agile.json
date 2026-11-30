@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "raptor_agile",
+  "template": "theropod_light_v1",
+  "seed": 1702,
+  "anatomy": {
+    "height_m": 1.64,
+    "body_width_scale": 0.84,
+    "head_scale": 0.93,
+    "neck_length_scale": 1.08,
+    "tail_length_scale": 1.14,
+    "leg_length_scale": 1.21
+  },
+  "appearance": {
+    "red": 0.3,
+    "green": 0.5,
+    "blue": 0.55
+  },
+  "placeholder": true
+}

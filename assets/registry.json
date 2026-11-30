@@ -125,9 +125,69 @@
       },
       "type": "creature",
       "visual_review": "pending"
+    },
+    "raptor_agile": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 200044,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_agile/lod0.glb",
+          "sha256": "ddf8459a1497f022a581af59022109bdeb1236173ca6d656e5a581f30972542f",
+          "triangles": 2176
+        }
+      },
+      "placeholder": true,
+      "provenance": {
+        "path": "creatures/raptor_agile/provenance.json",
+        "sha256": "974c0b1f99c2b8080f338f55e7aa4141ca4044230be62b5e74751eceb8127a68"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_forest": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 199556,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_forest/lod0.glb",
+          "sha256": "90c5513a2fecad2a5815b717abe3f96beb9c79d5b42702ca7d8ec4ae3a1fceb5",
+          "triangles": 2176
+        }
+      },
+      "placeholder": true,
+      "provenance": {
+        "path": "creatures/raptor_forest/provenance.json",
+        "sha256": "a86d73e48fc98076b2b049d159506b5fa6b7de571ba1233a1ebd14ed2fd75ffb"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_robust": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 199868,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_robust/lod0.glb",
+          "sha256": "532bd0531b36647e63d9f5510026e5afaa6897c9e2fc5499b012c7acac7e0c27",
+          "triangles": 2176
+        }
+      },
+      "placeholder": true,
+      "provenance": {
+        "path": "creatures/raptor_robust/provenance.json",
+        "sha256": "2477b5edc1f0e5194e129648cf0926b079fe49cb8f4d0f8509c9b65408320cff"
+      },
+      "type": "creature",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 10,
+  "revision": 16,
   "schema_version": 1
 }

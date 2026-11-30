@@ -10,7 +10,7 @@ exists. Use [asset status](STATUS.md) for the current handoff and the
 | [AF00](phases/AF00-ASSET-CONTRACTS.md) | Universal asset contracts | P03 contracts | 14 contracts written, indexed and compatible with the domain contracts | Implemented as documentation |
 | [AF01](phases/AF01-ASSET-REGISTRY.md) | Asset registry in the Bevy client | AF00, a client crate, two assets | A compatible asset loads from a registry entry with no Rust change | Implemented on native Linux at fixture scope |
 | [AF02](phases/AF02-CLI-AND-HEADLESS-BLENDER.md) | CLI and headless Blender | AF00, a Blender 4.5 LTS executable | An agent builds and validates a test asset from the terminal | Implemented at fixture scope |
-| [AF03](phases/AF03-THEROPOD-GENERATOR.md) | Parametric theropod generator | AF02 | Three raptor presets from one generator with valid meshes | Ready for owner instruction |
+| [AF03](phases/AF03-THEROPOD-GENERATOR.md) | Parametric theropod generator | AF02 | Three raptor presets from one generator with valid meshes | Implemented, structural checks passed |
 | [AF04](phases/AF04-RIGGING-AND-WEIGHTS.md) | Rigging and automatic weights | AF03 | One generator rigs all three presets and deformation is reviewed | Planned |
 | [AF05](phases/AF05-ANIMATION-LIBRARY.md) | Theropod animation library | AF04, AF01 for playback | The raptor idles, walks, runs, attacks, reacts and dies in the client | Planned |
 | [AF06](phases/AF06-HUMANOID-GENERATOR.md) | Humanoid generator | AF05, so shared rig and clip modules are stable | An animated humanoid with two body variations | Planned |

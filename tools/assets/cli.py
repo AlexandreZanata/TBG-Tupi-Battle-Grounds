@@ -15,6 +15,8 @@ from factory import blender, build, recipes, registry
 from factory.log import EXIT_ENVIRONMENT, EXIT_OK, EXIT_REJECTED, EXIT_USAGE, FactoryError, emit
 from factory.paths import ASSET_SOURCE, ASSETS, CONFIG, REGISTRY, TOOLS_ROOT, WORK
 
+PREVIEW_VIEWS = ("front", "side", "back", "perspective", "wireframe")
+
 
 def _print(result):
     print(json.dumps(result, indent=2, sort_keys=True))
@@ -153,10 +155,15 @@ def cmd_preview(args):
                            f"run: python3 tools/assets/cli.py build {args.id}")
     out_dir = WORK / "previews" / args.id
     out_dir.mkdir(parents=True, exist_ok=True)
-    blender.run(TOOLS_ROOT / "previews" / "render.py", [ASSETS / entry["lods"]["lod0"]["path"], out_dir],
-                out_dir / "blender.log", CONFIG["blender"]["preview_timeout_seconds"])
+    argv = [ASSETS / entry["lods"]["lod0"]["path"], out_dir]
+    views = PREVIEW_VIEWS
+    if args.view:
+        argv.append(args.view)
+        views = (args.view,)
+    blender.run(TOOLS_ROOT / "previews" / "render.py", argv, out_dir / "blender.log",
+                CONFIG["blender"]["preview_timeout_seconds"])
     _print({"asset_id": args.id, "source": entry["lods"]["lod0"]["path"],
-            "images": sorted(str(path) for path in out_dir.glob("*.png"))})
+            "images": [str(out_dir / f"{name}.png") for name in views]})
     return EXIT_OK
 
 
@@ -179,7 +186,9 @@ def main():
     registry_parser.add_argument("--check", action="store_true", help="fail on any finding (the default)")
     registry_parser.add_argument("--refresh", action="store_true", help="rewrite the canonical encoding")
     commands.add_parser("report", help="print the latest validation report").add_argument("id")
-    commands.add_parser("preview", help="render the published GLB from fixed views").add_argument("id")
+    preview_parser = commands.add_parser("preview", help="render the published GLB from fixed views")
+    preview_parser.add_argument("id")
+    preview_parser.add_argument("--view", choices=PREVIEW_VIEWS)
     args = parser.parse_args()
     try:
         return globals()[f"cmd_{args.command}"](args)

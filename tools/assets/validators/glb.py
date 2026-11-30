@@ -8,6 +8,8 @@ import json
 import math
 import struct
 
+from . import topology
+
 _COMPONENTS = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
 _WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 _NORMALIZERS = {5120: 127.0, 5121: 255.0, 5122: 32767.0, 5123: 65535.0}
@@ -324,6 +326,16 @@ def inspect(data, expected, budget, limits, lod=0):
         if not _check_container(glb, limits, out):
             return metrics, out, _summarize(out, expected)
         metrics.update(_check_meshes(glb, limits, out))
+        if expected.get("topology_sha256"):
+            signature, errors = topology.inspect(glb)
+            metrics["topology_sha256"] = signature
+            if signature != expected["topology_sha256"]:
+                out.append(_finding("mesh.topology_signature", "the exported atlas or welds differ from the family"))
+            out.extend(_finding("mesh.uv_overlap", error) for error in errors)
+            box = metrics["aabb"]
+            height = expected["height_m"]
+            if not box or abs(box["min"][1]) > 1e-4 or abs(box["max"][1] - height) > height * .02:
+                out.append(_finding("orientation.bounds", f"the loft must be grounded and stand {height} m tall"))
         joints = _check_rig(glb, expected, out)
         metrics["bones"] = len(joints)
         metrics["nodes"] = len(glb.nodes)

@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. The material profile checks run. No textured asset or bake exists.
+**Status** — Partially implemented. The material profile checks run. AF03 exports a deterministic, embedded base color atlas from the authored palette and seed.
 
 **Owner** — Origins asset pipeline maintainers.
 
@@ -72,9 +72,8 @@ valid.
 ## Acceptance and required tests
 
 Implemented: an injected extension and an external buffer are rejected,
-and the fixtures export one single-sided opaque material each. Planned for
-AF03: a baked pattern at the allowed sizes and a color comparison between
-the authored value and the client capture.
+and the fixtures export one single-sided opaque material each. AF03 bakes the seeded pattern into an embedded 512 × 512 PNG and validates
+the exported file. Color fidelity measurements remain pending.
 
 ## Implementation paths
 

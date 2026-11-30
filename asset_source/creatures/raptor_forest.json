@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "raptor_forest",
+  "template": "theropod_light_v1",
+  "seed": 1701,
+  "anatomy": {
+    "height_m": 1.8
+  },
+  "appearance": {
+    "red": 0.28,
+    "green": 0.48,
+    "blue": 0.24
+  },
+  "placeholder": true
+}

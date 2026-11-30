@@ -35,6 +35,28 @@ TEMPLATES = {
         "markers": {},
         "aabb": None,
     },
+    "theropod_light_v1": {
+        "type": "creature",
+        "rig": None,
+        "topology_sha256": "ac68777bc5925b7d1528a11e421fac750a6d43bb3ab5e242e6bd77bc32630367",
+        "sections": {
+            "anatomy": {
+                "height_m": (0.8, 2.6, 1.8),
+                "body_width_scale": (0.75, 1.35, 1.0),
+                "head_scale": (0.75, 1.35, 1.0),
+                "neck_length_scale": (0.75, 1.35, 1.0),
+                "tail_length_scale": (0.75, 1.35, 1.0),
+                "leg_length_scale": (0.75, 1.35, 1.0),
+            },
+            "appearance": {"red": (0.0, 1.0, 0.45), "green": (0.0, 1.0, 0.50), "blue": (0.0, 1.0, 0.28)},
+        },
+        "bones": [],
+        "animations": {},
+        "loops": [],
+        "sockets": {},
+        "markers": {},
+        "aabb": None,
+    },
     # Stand-in art for gameplay definitions until their families exist (ART-012).
     "blockout_biped_v1": {
         "type": "creature",
