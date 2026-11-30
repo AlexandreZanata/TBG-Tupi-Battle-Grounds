@@ -103,7 +103,8 @@ def _teeth(shells, prims, warp):
     for bone, count, offset, pointing, longest in rows:
         for sign in (1, -1):
             for index in range(count):
-                fraction = 0.08 + 0.84 * index / (count - 1)
+                # Rows stop short of the mouth corner, where the runtime mesh folds.
+                fraction = 0.20 + 0.74 * index / (count - 1)
                 y = mouth_a[1] + (mouth_b[1] - mouth_a[1]) * fraction * 0.74
                 z = mouth_a[2] + (mouth_b[2] - mouth_a[2]) * fraction * 0.74
                 x = _surface_x(head, y, z + offset, sign) - 0.007 * warp.head

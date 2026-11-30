@@ -89,6 +89,10 @@ def skin_material(appearance, landmarks, seed):
     base = n.mix(dorsal, _color(appearance, "flank"), _color(appearance, "dorsal"))
     base = n.mix(n.math("MULTIPLY", n.ramp(blotch.outputs["Fac"], 0.35, 0.75), 0.35), base,
                  _color(appearance, "dorsal"))
+    # The runtime mesh folds into the mouth corner; keep belly tone away from it.
+    corner = n.math("SQRT", n.math("ADD", n.math("POWER", n.math("SUBTRACT", y, landmarks["mouth_corner_y"]), 2.0),
+                                    n.math("POWER", n.math("SUBTRACT", z, landmarks["mouth_z"][1]), 2.0)))
+    belly = n.math("MULTIPLY", belly, n.ramp(corner, 0.035, 0.06))
     base = n.mix(belly, base, _color(appearance, "belly"))
     base = n.mix(marks, base, _color(appearance, "pattern"))
     accent = _accent_mask(n, x, y, z, nz, landmarks)
@@ -108,7 +112,7 @@ def skin_material(appearance, landmarks, seed):
     color = shade.outputs[2]
 
     eye, rim, pupil = _eye_masks(n, coords, landmarks)
-    mouth = _mouth_mask(n, y, z, nz, landmarks)
+    mouth = _mouth_mask(n, y, z, nx, landmarks)
     color = n.mix(mouth, color, (0.36, 0.13, 0.12, 1.0))
     color = n.mix(eye, color, _color(appearance, "eye"))
     color = n.mix(n.math("MULTIPLY", rim, 0.65), color, (0.06, 0.035, 0.01, 1.0))
@@ -199,13 +203,16 @@ def _eye_masks(n, coords, landmarks):
     return eye_mask, rim_mask, pupil_mask
 
 
-def _mouth_mask(n, y, z, nz, landmarks):
+def _mouth_mask(n, y, z, nx, landmarks):
     """Gums and palate: inside the lip cut, facing up or down rather than out."""
     low, high = landmarks["mouth_z"]
     inside = n.math("MULTIPLY", n.ramp(z, low - 0.022, low - 0.010), n.ramp(z, high + 0.022, high + 0.010))
-    inside = n.math("MULTIPLY", inside, n.ramp(y, landmarks["mouth_corner_y"] + 0.012,
-                                                 landmarks["mouth_corner_y"] - 0.004))
-    facing = n.ramp(n.math("ABSOLUTE", nz), 0.45, 0.75)
+    # The lip line continues a little behind the corner so the fold stays dark.
+    inside = n.math("MULTIPLY", inside, n.ramp(y, landmarks["mouth_corner_y"] + 0.045,
+                                                 landmarks["mouth_corner_y"] + 0.020))
+    # Everything in the lip cut that does not face sideways is mouth: palate,
+    # gums and the corner's end walls, which the runtime bake can see into.
+    facing = n.ramp(n.math("ABSOLUTE", nx), 0.80, 0.55)
     return n.math("MULTIPLY", inside, facing)
 
 

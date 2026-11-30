@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "beb4504a1ba8f1211ecb142d12b9f6639b2adab359102fd33f73e8e385968c9c",
+  "generator_sources_sha256": "914dc22dab4a779674a8c33e1aebdf28b2512e09ec539ff3c0b61d02878601d6",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/raptor_forest_c.json",
-    "sha256": "a28fec77134a0be4c61172219ee3f7a99c082e3c0760ea175642322ea0dc88e8"
+    "sha256": "005043c620d010566c2e7fde5c7f220169c077ffab498dccfc20b5401207851f"
   },
   "schema_version": 1,
   "seed": 1703,

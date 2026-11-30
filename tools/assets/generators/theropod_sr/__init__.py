@@ -109,7 +109,12 @@ def _keratin_assignment(body, shells, matrix):
 
 
 def _cage(body, keratin_vertices, bones, matrix):
-    """Inflate by about half the local limb radius; keratin barely moves."""
+    """Inflate by about half the local limb radius; keratin barely moves.
+
+    Around the mouth corners the runtime mesh folds into the lip cut, so the
+    cage stays tight there and cannot reach the teeth or the palate.
+    """
+    corner = matrix @ Vector(MOUTH[0])
     segments = [(matrix @ head, matrix @ tail) for head, tail in bones.values()]
     heads = np.array([tuple(head) for head, _ in segments])
     tails = np.array([tuple(tail) for _, tail in segments])
@@ -117,6 +122,8 @@ def _cage(body, keratin_vertices, bones, matrix):
     lengths = np.maximum((axis ** 2).sum(axis=1), 1e-12)
 
     def extrude(_, point):
+        if abs(point.y - corner.y) < 0.05 and abs(point.z - corner.z) < 0.05:
+            return 0.004
         offset = np.array(tuple(point)) - heads
         t = np.clip((offset * axis).sum(axis=1) / lengths, 0.0, 1.0)
         nearest = np.linalg.norm(offset - t[:, None] * axis, axis=1).min()
