@@ -25,10 +25,23 @@ impl fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
+/// Who may open gameplay sockets (C010, C023, ADR-0023).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Admission {
+    /// Gameplay sockets are closed (the default without a mode flag).
+    Closed,
+    /// Local development: direct loopback peers only; proxied requests are refused.
+    Development,
+    /// Protected preview: the host's TLS proxy forwards public players over
+    /// loopback and reports each client address, which pays its own
+    /// handshake budget. Admission still needs an operator-issued credential.
+    Preview,
+}
+
 pub struct ServerConfig {
     pub(crate) gameplay: SocketAddr,
     pub(crate) operations: SocketAddr,
-    pub(crate) dev_enabled: bool,
+    pub(crate) admission: Admission,
     pub(crate) browser_origin: Option<String>,
 }
 
@@ -54,9 +67,19 @@ impl ServerConfig {
         Ok(Self {
             gameplay,
             operations,
-            dev_enabled,
+            admission: if dev_enabled {
+                Admission::Development
+            } else {
+                Admission::Closed
+            },
             browser_origin,
         })
+    }
+
+    /// Open gameplay to the protected preview behind the local TLS proxy.
+    pub fn with_preview(mut self) -> Self {
+        self.admission = Admission::Preview;
+        self
     }
 }
 

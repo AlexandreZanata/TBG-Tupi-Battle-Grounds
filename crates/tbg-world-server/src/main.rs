@@ -1,4 +1,8 @@
-//! Local command line for migrations, development credentials and gameplay.
+//! Command line for migrations, operator-issued credentials and gameplay.
+//!
+//! `--dev` is the local development mode; `--preview` is the protected
+//! preview behind the host's TLS proxy (ADR-0023). Both admit only holders
+//! of a credential the operator issued on the host.
 
 use std::{
     env,
@@ -18,7 +22,7 @@ use tbg_world_server::{
     start,
 };
 
-const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | serve [--dev] | issue --dev TOKEN_FILE";
+const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | serve [--dev | --preview] | issue --dev|--preview TOKEN_FILE";
 const CREDENTIAL_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 type CommandResult = Result<(), Box<dyn Error>>;
 
@@ -43,9 +47,10 @@ async fn command(args: &[OsString]) -> CommandResult {
     match args {
         [command] if command == "migrate" => migrate().await,
         [command, expected] if command == "rebind-catalog" => rebind_catalog(expected).await,
-        [command] if command == "serve" => serve(false).await,
-        [command, mode] if command == "serve" && mode == "--dev" => serve(true).await,
-        [command, mode, path] if command == "issue" && mode == "--dev" => {
+        [command] if command == "serve" => serve(Mode::Closed).await,
+        [command, mode] if command == "serve" && mode == "--dev" => serve(Mode::Development).await,
+        [command, mode] if command == "serve" && mode == "--preview" => serve(Mode::Preview).await,
+        [command, mode, path] if command == "issue" && (mode == "--dev" || mode == "--preview") => {
             issue(Path::new(path)).await
         }
         [help] if help == "--help" => {
@@ -86,12 +91,24 @@ fn parse_catalog_digest(value: &OsStr) -> Result<CatalogDigest, Box<dyn Error>> 
     Ok(digest)
 }
 
-async fn serve(dev: bool) -> CommandResult {
-    let config = server_config(dev)?;
+#[derive(Clone, Copy, Debug)]
+enum Mode {
+    Closed,
+    Development,
+    Preview,
+}
+
+async fn serve(mode: Mode) -> CommandResult {
+    let config = server_config(!matches!(mode, Mode::Closed))?;
+    let config = if matches!(mode, Mode::Preview) {
+        config.with_preview()
+    } else {
+        config
+    };
     let database = database_config("TBG_ORIGINS_DB_URL", DatabasePurpose::Runtime)?;
     let catalog = load_catalog(&content_root())?;
     let service = start(config, &database, catalog).await?;
-    tracing::info!(development = dev, "Origins local service ready");
+    tracing::info!(mode = ?mode, "Origins service ready");
     let report = service.run_until(shutdown_signal()).await?;
     tracing::info!(
         clean = report.clean,
@@ -137,7 +154,7 @@ async fn issue(path: &Path) -> CommandResult {
         }
         return Err("credential file write failed and the credential was revoked".into());
     }
-    tracing::info!("Development credential written to the requested local file");
+    tracing::info!("Credential written to the requested local file");
     Ok(())
 }
 

@@ -5,10 +5,11 @@ use std::{collections::BTreeMap, env, path::PathBuf, process::ExitCode};
 use tbg_world_loadtest::{Config, Credentials, Distribution, Scenario, run};
 
 const USAGE: &str = "Usage: tbg-world-loadtest --endpoint 127.0.0.1:8787 --token-dir PATH \
---clients N --seconds N [--seed N] [--scenario spread|concentrated|passage|reconnect|slow-reader] \
+--clients N --seconds N [--seed N] [--scenario spread|concentrated|passage|reconnect|slow-reader|companions] \
 [--distribution capital|split]\n\
-Use private files named 1.hex through N.hex from tbg-world-server issue --dev. \
-The harness is restricted to numeric loopback, 25 clients, and 60 seconds.";
+Use private files named 1.hex through N.hex from tbg-world-server issue. \
+Load scenarios are restricted to numeric loopback, 25 clients, and 60 seconds; \
+companions (validation bots) to 8 clients and 6 hours.";
 
 #[tokio::main(flavor = "multi_thread", worker_threads = 2)]
 async fn main() -> ExitCode {

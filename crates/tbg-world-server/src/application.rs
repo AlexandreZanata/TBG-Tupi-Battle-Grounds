@@ -99,7 +99,7 @@ pub async fn start(
     let (operations, operations_addr) = bind(config.operations).await?;
     let (world, owner) = WorldHandle::spawn(world, catalog, database.clone());
     let transport = Transport::new(
-        config.dev_enabled,
+        config.admission,
         config.browser_origin,
         world.clone(),
         database.clone(),
