@@ -42,6 +42,9 @@ web are observed. [SR evidence](../sr/evidence/SR00-SR05.md)
 | Camera | Presets A 38°/10.5 m, B 55°/17 m, C 28°/7 m. Q/E or right drag orbits, pitch 24–64°, zoom 6–20 m, look-ahead 1.1 m, instant cut-in at occluders and 2.5/s ease-out. Far plane 150 m; linear haze 38–125 m. Movement keys follow the camera, snapped to eight facings. | See the SR evidence. | Pending. | Pending. |
 | Forest | Layout version 2 with seed 236117: 24 m smooth ground chunks with painted trail, clearing, litter and slopes; trees, rocks, logs, shrubs, ferns and grass from the registry; one shadow cascade to 46 m; grass hidden beyond 42 m and ferns beyond 60 m. | See the SR evidence. | Pending. | Pending. |
 
+| Launcher (ADR-0023) | A no-argument start shows TBG ORIGINS, "Closed beta - Ancestral Forest", Play online (disabled without a credential), Offline raptor training, Quit, the server address and the credential state. Enter, T and Esc are shortcuts. | Captured under Xvfb. | Not applicable (native start screen). | Pending. |
+| Online scene (ADR-0023) | Same light, haze, shadow cascade and palette as the prototype; 40-degree follow camera; raptor mounts and creatures play Idle and Walk from their rendered speed. No author or repository panel. | Connected to the preview and captured with bots visible. | Pending. | Pending. |
+
 The single shadow cascade is a parity choice: WebGL2 supports one cascade,
 so all three targets use one.
 
