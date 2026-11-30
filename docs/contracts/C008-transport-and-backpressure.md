@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted transport policy. The proposed operational values require measured verification.
+**Status** — Partially implemented. P07 delivers bounded local binary WebSocket transport and reliable control delivery. Kernel stall and load measurements remain pending.
 
 **Owner** — Origins server transport maintainers.
 
@@ -126,16 +126,14 @@ recovers with a fresh epoch and a full snapshot through C007.
 
 ## Acceptance and evidence
 
-P07 must test producer coalescing, a stalled reader and writer, saturation
-and reliable ordering across a region transition, native oversized frame
-and aggregate checks, and bounded lease cleanup. Use a controllable clock
-to demonstrate the configured handshake, idle, heartbeat and write
-deadlines and verify that catch-up does not release a burst of views beyond
-the rate/byte budgets. P08 tests native and browser handling of bounded
-messages and reconnect. P12 measures bytes, high-water memory, coalescing,
-timeouts and per-connection overhead under distributed and concentrated
-workloads. P04 records the proposed design. No transport or load test
-has run in this phase.
+P07 exercised binary handshake and movement over WebSocket and rejected
+malformed, oversized and incompatible messages. The server uses bounded
+reliable queues and one replaceable complete view per session. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
+
+Kernel-buffer stall and saturation tests, transition ordering, and
+verification of all deadlines with a controllable clock remain pending.
+P08 exercises browser handling and reconnect. P12 measures bytes, memory
+high-water marks, coalescing, timeouts and per-connection overhead.
 
 ## Planned implementation and evolution
 

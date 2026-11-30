@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted. Runtime and public-facing security evidence are pending.
+**Status** — Partially implemented. P07 delivers loopback development admission and private operator endpoints. Public ingress and production security evidence remain pending.
 
 **Owner** — Origins server and security maintainers.
 
@@ -76,6 +76,10 @@ dumps, fixtures, notes, errors and public package manifests. Keep logs
 bounded and select retention under the privacy policy before public use.
 
 ## Acceptance and evidence
+
+P07 rejected invalid browser Origins, invalid credentials, incompatible
+handshakes and malformed or oversized frames. The integration fixture
+exercised session takeover and checked private metrics routing. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
 
 Planned checks reject incorrect mode/bind/origin, forged actor selection,
 malformed or oversized input, session replacement races and expired

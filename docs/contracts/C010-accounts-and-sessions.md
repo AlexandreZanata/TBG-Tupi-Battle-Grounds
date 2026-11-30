@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted with proposed initial limits
+**Status** — Partially implemented. P07 delivers durable development credentials and generation-fenced lease takeover. Notification of active sessions after out-of-process revocation remains pending.
 
 **Owner** — Origins identity and session service within the authoritative server.
 
@@ -56,7 +56,13 @@ Credential binding, expiry and revocation must survive if a credential is expect
 
 ## Acceptance and evidence
 
-P07 fixtures cover the disabled default, invalid binds and peers, expired or revoked credentials, and a name-only handshake. Drive simultaneous valid accepts and show only one current lease. Deliver a command and close callback from the old lease after takeover and show they do not affect the replacement. Test reconnect with repeated attempts and unavailable persistence without character duplication. P08/P09 exercise region view resets and transfers. Later combat checks cover a disconnect while committed combat continues, followed by safe deactivation. P04 records design evidence only.
+P07 exercised local credential issuance, rejection of invalid, expired
+and revoked credentials, and session takeover over WebSocket. A late
+disconnect from the previous generation left the replacement in control. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
+
+Verification remains pending for notification of already-connected sessions
+after offline credential revocation, reconnect during storage outages, and
+retention during active combat. P08/P09 exercise view resets and transfers.
 
 ## Planned implementation and evolution
 

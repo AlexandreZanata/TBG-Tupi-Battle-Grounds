@@ -413,3 +413,53 @@ fn c004_rng_and_c013_authored_creature_lifetimes_are_explicit() {
     assert_eq!(life.ordinal.checked_next(), Some(second_life.ordinal));
     assert_ne!(first, second);
 }
+
+#[test]
+fn c015_i03_checkpoint_confirmation_requires_current_character_and_revision() {
+    let mut world = world();
+    let initial = CharacterRevision::FIRST;
+    let next = initial.checked_next().unwrap();
+    let character = CharacterId::FIRST;
+    let other = CharacterId::new(2).unwrap();
+    let start = Position::new(0, 0);
+    let handle = world
+        .spawn_character(CAPITAL, character, initial, start)
+        .unwrap();
+
+    assert_eq!(
+        world.confirm_checkpoint(handle, other, initial, next),
+        Err(WorldError::StaleEntity)
+    );
+    assert_eq!(
+        world.confirm_checkpoint(handle, character, initial, next.checked_next().unwrap()),
+        Err(WorldError::StaleRevision)
+    );
+    world
+        .confirm_checkpoint(handle, character, initial, next)
+        .unwrap();
+    assert_eq!(
+        world.confirm_checkpoint(handle, character, initial, next),
+        Err(WorldError::StaleRevision)
+    );
+    assert_eq!(
+        world.region(CAPITAL).unwrap().character_revision(handle),
+        Ok(next)
+    );
+
+    world.despawn(handle).unwrap();
+    let replacement = world
+        .spawn_character(CAPITAL, other, initial, start)
+        .unwrap();
+    assert_eq!(replacement.id, handle.id);
+    assert_eq!(
+        world.confirm_checkpoint(handle, character, next, next.checked_next().unwrap()),
+        Err(WorldError::StaleEntity)
+    );
+    assert_eq!(
+        world
+            .region(CAPITAL)
+            .unwrap()
+            .character_revision(replacement),
+        Ok(initial)
+    );
+}

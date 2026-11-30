@@ -6,7 +6,8 @@ connects a small capital and a forest, with one creature encounter, durable
 rewards and a shared desktop client presentation.
 
 The Origins workspace contains the deterministic world simulation, gameplay
-catalog and v1.0 wire codec. The server and client enter in later phases.
+catalog, v1.0 wire codec and loopback development server. The server connects
+to its own PostgreSQL instance. The desktop client enters in P08.
 TBG Classic remains the playable game and has its own workspace, releases
 and recovery instructions.
 

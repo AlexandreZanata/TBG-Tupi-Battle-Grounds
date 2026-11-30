@@ -328,6 +328,24 @@ impl RegionState {
         Ok(ingress)
     }
 
+    pub(crate) fn confirm_checkpoint(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        expected: CharacterRevision,
+        committed: CharacterRevision,
+    ) -> Result<(), WorldError> {
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        if actor.id != character {
+            return Err(WorldError::StaleEntity);
+        }
+        if actor.revision != expected || expected.checked_next() != Some(committed) {
+            return Err(WorldError::StaleRevision);
+        }
+        actor.revision = committed;
+        Ok(())
+    }
+
     pub(crate) fn step(&mut self, tick: Tick) -> Result<StepResult, WorldError> {
         if self.tick.checked_next() != Some(tick) {
             return Err(WorldError::UnexpectedTick);

@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted recovery design. Runtime and backup evidence remain pending.
+**Status** — Partially implemented. P07 delivers basic checkpoint recovery and local drain. Complex recovery and backup restoration remain pending.
 
 **Owner** — Origins world, persistence and operations maintainers.
 
@@ -130,6 +130,9 @@ overwriting newer confirmed player data.
 
 ## Acceptance and evidence
 
+P07 exercised a local drain, reloaded a confirmed position after server
+restart, and verified that a denied checkpoint left durable state intact. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
+
 Use an isolated real PostgreSQL instance. Verify admission stays closed
 on schema/catalog incompatibility and unavailable or unresolved storage.
 Reproduce a clean drain with a final checkpoint, a degraded drain during
@@ -142,10 +145,8 @@ with a failure before commit without fabricating recovery of a volatile
 event. Exercise an isolated backup restore and startup before any owner
 considers a recovery cutover.
 
-P05 records these acceptance requirements. No PostgreSQL recovery or
-backup exercise has run for Origins. Later evidence records the exact
-environment, commands, fault points, provenance and observed results
-under [C026](C026-validation-and-agents.md).
+P09 covers complex recovery. Record the environment, commands, fault
+points, provenance and results under [C026](C026-validation-and-agents.md).
 
 ## Planned implementation and evolution
 

@@ -1,7 +1,9 @@
 # ADR-0009 — Origins persistence and settlement
 
-**Status** — Accepted for the P05 design. Migrations and runtime verification
-remain pending.
+**Status** — Accepted. [P07 evidence](../evidence/P07-AUTHORITATIVE-SERVER.md)
+records local migrations, credential and position recovery, and guarded
+checkpoint failure. Transfer and settlement verification remain with P09
+and P10.
 
 ## Context
 
