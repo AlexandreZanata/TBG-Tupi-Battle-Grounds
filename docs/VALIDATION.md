@@ -1,0 +1,32 @@
+# Origins validation
+
+[C026](contracts/C026-validation-and-agents.md) defines the workflow,
+evidence fields and status semantics. The existing
+[Classic validation policy](../legacy/tbg-classic/docs/VALIDATION.md) continues
+within Classic.
+
+## Documentation work
+
+Run `git diff --check` and review the contract index, relative links,
+cross-contract inputs, invariant IDs and state vocabulary. Record the diff
+and checks. For P03–P05, review documents without compiling Rust or Trunk.
+
+## Implementation work
+
+Once the relevant packages and fixtures exist, a local work front runs only
+the appropriate formatting and cached scoped check. The phase spec records
+the exact command, package, target and features before execution. Cargo and
+Trunk compilation use the same nonblocking host lock
+`/tmp/tbg-validation-$(id -u).lock` and at most two Cargo jobs. A busy lock
+(exit 75), unavailable lock or unusable cache is a documented deferral.
+Consolidation deduplicates relevant tests and runs their union once. The
+owner authorizes full suites, packaging, broad load tests or other heavy
+checks separately.
+
+Use real isolated PostgreSQL for claims about durable sessions, transfers,
+checkpoints and rewards. Use actual clients and a real server for
+multiplayer and record Linux, Windows and desktop browser behavior
+separately. A static or headless observation supports only the scope it
+exercised. Record evidence under `docs/evidence/` with source SHA, target,
+fixture or scenario, commands, results and outstanding checks. Exclude
+credentials, personal data and large logs.

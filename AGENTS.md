@@ -1,21 +1,36 @@
-# AGENTS.md — TBG Origins transition
+# AGENTS.md — TBG Origins
 
-Treat TBG Origins as the new project at the repository root. Its planned
-scope is a shared, persistent 3D world with authoritative Rust multiplayer.
-Start with [phase status](docs/phases/STATUS.md) and read only the needed
-phase, contracts and evidence.
+TBG Origins is an original browser-and-desktop multiplayer RPG in one
+logical world. Ship a small, playable Technical Preview with authoritative
+Rust simulation and measured operating costs. Start at the [roadmap](docs/ROADMAP.md)
+and [phase status](docs/phases/STATUS.md), then read the applicable
+[contracts](docs/contracts/INDEX.md) and ADRs.
 
-- Preserve [TBG Classic](legacy/tbg-classic/LEGACY-README.md) as a separate
-  workspace and follow its [scoped rules](legacy/tbg-classic/AGENTS.md) there.
-  Keep the pre-2.0 [historical archive](archive/ARCHIVE-MANIFEST.md) read-only.
-  Keep Classic source, databases, runtime and release identities out of Origins.
-- Work on the local migration branch. Never push, merge, publish releases,
-  or alter production, credentials, live data, installations or branch protections
-  from this migration. Preserve other worktrees and Git history.
-- Keep engineering text and commits in English. Use the [local validation
-  policy](legacy/tbg-classic/docs/VALIDATION.md). All Cargo or Trunk compilation
-  uses the shared nonblocking host lock and at most two Cargo jobs. Run only the
-  scoped validation authorized for the phase.
-- Linux is the desktop visual reference. Windows and desktop web must match the
-  same presentation and visible behavior. Record evidence for each platform.
-  Mobile is outside the Origins foundation.
+- Work on the authorized phase in the existing local migration branch or an
+  isolated derivative. Keep other worktrees, reports and Git history intact.
+  Never push, publish, merge, or modify production, DNS, public services,
+  installations, branch protections, live data or credentials from this
+  migration. Record scope changes as owner decisions and ADRs.
+- Keep TBG Classic and its MOBA workspace under `legacy/tbg-classic/` and
+  obey the [Classic scope](legacy/tbg-classic/AGENTS.md) when working there.
+  Treat the root `archive/` as read-only. Keep Classic code, state, accounts,
+  runtime paths, licenses and release identity separate from Origins according
+  to [C027](docs/contracts/C027-legacy-preservation.md).
+- The Origins server owns identity, position, combat, rewards, and
+  economic changes. Clients send intentions. Keep the core free of SQL,
+  network I/O, rendering and wall-clock access. Validate size, ownership,
+  sequencing and limits at trust boundaries. Keep secrets and player data
+  out of Git and logs. Development credentials are explicit, loopback-only
+  and disabled by default. Never acknowledge an economic effect before
+  durable commit.
+- Use the applicable [contract](docs/contracts/INDEX.md) before changing
+  behavior and cite its invariant IDs in focused tests. Record values as
+  proposed until measured and reviewed. Keep code, comments, docs and
+  commits in English and owner-facing phase reports in Portuguese.
+- Use the [validation policy](docs/VALIDATION.md). Share the nonblocking
+  host compilation lock and use at most two Cargo jobs. Separate design,
+  implementation and verification. Record the exact commands, results
+  and deferrals at handoff. Coordinate file ownership before parallel work.
+- Linux is the visual reference. Windows and desktop web must match the
+  shared functional and visual contract, including motion and timing.
+  Keep separate evidence for each target. Mobile is beyond this preview.

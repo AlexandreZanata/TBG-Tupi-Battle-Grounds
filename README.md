@@ -1,11 +1,16 @@
-# Tupi Battle Grounds — Origins transition
+# Tupi Battle Grounds
 
-TBG Origins is the planned next generation of Tupi Battle Grounds, with
-prehistoric mounts, exploration and a shared persistent world. The repository
-is at the Classic relocation stage. The playable game is TBG Classic.
+TBG Origins is an original multiplayer RPG built around mounted exploration
+and targeted combat in one persistent world. The planned Technical Preview
+connects a small capital and a forest, with one creature encounter, durable
+rewards and a shared desktop client presentation.
 
-- [Run or recover TBG Classic](legacy/tbg-classic/LEGACY-README.md)
-- [Classic player guide](legacy/tbg-classic/README.md)
-- [Origins phase status](docs/phases/STATUS.md)
-- [Classic preservation and inventory](docs/migration/INVENTORY.md)
+This branch contains design and implementation contracts for Origins.
+TBG Classic remains the playable game and has its own workspace, releases
+and recovery instructions.
+
+- [Origins phase status](docs/phases/STATUS.md) and [roadmap](docs/ROADMAP.md)
+- [Game design](docs/GAME-DESIGN.md), [world design](docs/WORLD-DESIGN.md), and [architecture](docs/ARCHITECTURE.md)
+- [Contracts](docs/contracts/INDEX.md) and [development](docs/DEVELOPMENT.md)
+- [Play or recover TBG Classic](legacy/tbg-classic/LEGACY-README.md)
 - [License](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md)

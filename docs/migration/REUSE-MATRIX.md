@@ -13,3 +13,14 @@ These are P00 dispositions. Any reuse is a later change with its own attribution
 | Metrics and load scenarios | `crates/tbg-server/src/`, `scripts/performance*.py` | Reuse after review | Use proven measurement methods and structured logging ideas. | Project terms. Remove Classic assumptions about match throughput, slots and databases. | Origins instrumentation and load client. Verify the real wire flow, and record reproducible local load evidence. |
 | Tooling, tests, and release provenance | `.github/`, `scripts/`, `deploy/`, crate tests | Reuse after review | Retain local resource and CI checks, and learn from exact-source releases. | Project terms plus upstream action/tool licenses. Keep the Classic release namespace and trust paths scoped to Classic. | Origins validation/CI. Audit triggers, adopters and artifact identities before any publication. |
 | Brand, art and audio | `art/`, `crates/tbg-client/assets/`, `web/` | Reuse after review | Origins needs an original style and may carry over compatible project identity only after review. | Visible attribution, asset-specific rights, fonts, and third-party notices. Remove runtime paths, Classic models and incompatible assets. | Origins assets if authorized. Record source, license, transitive dependencies, and desktop visual evidence. |
+
+## P03 implementation boundary
+
+The Origins stack and its dependency graph are specified in
+[ADR-0005](../decisions/ADR-0005-origins-stack.md) and
+[C002](../contracts/C002-architecture-and-dependencies.md). Reuse from
+Classic is limited to separately reviewed material or general practices.
+Rust crate dependencies, direct source inclusions, runtime data and accounts,
+SQLite, release identities and Classic asset paths are outside the Origins
+graph. New visuals and gameplay data follow
+[C014](../contracts/C014-content-and-assets.md).

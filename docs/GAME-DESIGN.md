@@ -1,0 +1,26 @@
+# TBG Origins game design
+
+## Foundation pillars
+
+- **One shared world.** Players enter the same logical world with persistent characters. Regions partition simulation work while concurrent players in the same encounter observe one authoritative outcome.
+- **Mounted exploration.** The first character rides one prehistoric mount through a capital and an exterior forest. The relaxed capital and the more hazardous forest give movement a purpose beyond reaching a target.
+- **Readable target combat.** Select an in-range creature and send an attack intention. The server resolves validity, movement, damage, and defeat. Preserve clear target, feedback, and disengagement states from an elevated camera.
+- **Persistent progress.** A qualifying initial creature defeat produces a small durable reward once for the eligible entitlement. Retry shows the recorded outcome without issuing another grant.
+- **Compact desktop foundation.** Establish a short playable loop, use Linux as the presentation reference, and validate Windows and desktop web separately. Prefer a small art and systems footprint while targeting a polished original presentation.
+
+## First journey
+
+1. Enter the capital on the initial mount. The first safe area teaches movement and makes the forest passage visible.
+2. Cross into the outer forest and locate the initial PvE creature. Select a target before issuing an attack. Motion and attack feedback communicate what the server accepted.
+3. The creature may disengage and return to its home area when combat eligibility ends. A qualifying defeat opens the reward result. Persistence confirms the reward before it is presented as final.
+4. Travel back through the connecting passage or reconnect to the same character. The capital remains the legible point of return.
+
+The minimum content is a connected pair of regions, one mount and one creature species. Final creature behavior, balance values, reward eligibility and storage rules are decisions for later contracts.
+
+## Identity and presentation
+
+Propose original South American fantasy and nature through broad silhouettes, forest canopies, waterways, and a settlement whose materials read clearly from an elevated camera. Establish value and color contrast for the mounted character, target, obstacles and passage. Use original assets and identities. AAA is an ambition for polish. Judge asset approval and platform behavior on observed evidence.
+
+Six regions, three creature species, PvP, trading, clans, events, and a content editor are roadmap scope. Mobile follows the desktop foundation.
+
+[C001](contracts/C001-product-and-scope.md) sets foundation scope, [C003](contracts/C003-identity-and-authority.md) defines authority, and [the contract index](contracts/INDEX.md) tracks the dependent gameplay and economy rules. See [world design](WORLD-DESIGN.md) and the [roadmap](ROADMAP.md).
