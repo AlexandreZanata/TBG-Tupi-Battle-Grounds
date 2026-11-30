@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TBG Origins (beta)
+Comment=TBG Origins closed beta: online preview and offline raptor training
+Exec=tbg-origins
+Icon=tbg-origins
+Terminal=false
+Categories=Game;

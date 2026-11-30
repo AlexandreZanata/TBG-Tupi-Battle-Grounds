@@ -14,8 +14,8 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from exporters.gltf import export_glb  # noqa: E402
-from generators import blockout, probes, theropod  # noqa: E402
-from generators.theropod_family import PILOT_TEMPLATE  # noqa: E402
+from generators import blockout, forest_kit, probes, theropod, theropod_sr  # noqa: E402
+from generators.theropod_family import PILOT_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
 BUILDERS = {
@@ -24,7 +24,11 @@ BUILDERS = {
     "probe_rig_v1": probes.build_rig_probe,
     "theropod_light_v1": theropod.build,
     PILOT_TEMPLATE: theropod.build_pilot,
+    SR_TEMPLATE: theropod_sr.build,
+    **{f"env_{kind}_v1": forest_kit.builder(kind) for kind in ("tree", "rock", "log", "shrub", "fern", "grass")},
 }
+# Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
+EXPORT_OVERRIDES = {SR_TEMPLATE: {"export_tangents": True}}
 
 
 def main():
@@ -37,7 +41,7 @@ def main():
     scene.unit_settings.scale_length = 1.0
     scene.render.fps = 30
     BUILDERS[recipe["template"]](recipe)
-    applied = export_glb(out_dir / "lod0.glb")
+    applied = export_glb(out_dir / "lod0.glb", EXPORT_OVERRIDES.get(recipe["template"]))
     result = {"blender_version": bpy.app.version_string, "export_settings": applied}
     (out_dir / "blender_result.json").write_text(json.dumps(result, sort_keys=True), encoding="ascii")
 

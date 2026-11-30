@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "forest_grass_a",
+  "template": "env_grass_v1",
+  "seed": 5601,
+  "shape": {
+    "height_m": 0.45,
+    "base_r": 0.2,
+    "base_g": 0.3,
+    "base_b": 0.1,
+    "tip_r": 0.62,
+    "tip_g": 0.64,
+    "tip_b": 0.32
+  },
+  "placeholder": false
+}

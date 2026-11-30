@@ -1,4 +1,4 @@
-//! Optional prototype diagnostics, practice feedback and persistent attribution.
+//! Optional prototype diagnostics and practice feedback.
 
 use std::fmt::Write;
 
@@ -9,10 +9,7 @@ use bevy::{
     window::PrimaryWindow,
 };
 
-use crate::{
-    ATTRIBUTION,
-    assets::{AssetCatalog, AssetInstance, InstanceState},
-};
+use crate::assets::{AssetCatalog, AssetInstance, InstanceState};
 
 use super::{
     TITLE,
@@ -94,14 +91,6 @@ pub(super) fn setup(mut commands: Commands) {
         15.0,
     );
     commands.entity(status).insert(Status);
-    let credit = panel(
-        &mut commands,
-        at(px(18), auto(), auto(), px(16)),
-        ATTRIBUTION,
-        12.0,
-    );
-    // The attribution is visible when diagnostics are hidden.
-    commands.entity(credit).remove::<Panel>();
 }
 
 pub(super) fn update(
@@ -144,13 +133,16 @@ pub(super) fn update(
     readout.0.clear();
     let _ = write!(
         readout.0,
-        "DIAGNOSTICS\n{:.0} FPS | {:.1} ms\nState {} | Clip {clip}\nSpeed {:.2} m/s\nCamera {} | {:.1} m\nCooldown {:.2} s\nEntities {} | LOD {}",
+        "DIAGNOSTICS\n{:.0} FPS | {:.1} ms\nModel {}\nState {} | Clip {clip}\nSpeed {:.2} m/s\nCamera {} | {:.1} m\nOrbit {:.0} deg | Pitch {:.0} deg\nCooldown {:.2} s\nEntities {} | LOD {}",
         diagnostic(&diagnostics, FrameTimeDiagnosticsPlugin::FPS),
         diagnostic(&diagnostics, FrameTimeDiagnosticsPlugin::FRAME_TIME),
+        asset.id,
         playback.state(),
         pilot.speed,
         camera.label(),
         camera.distance,
+        camera.yaw_degrees(),
+        camera.pitch_degrees(),
         training.cooldown(),
         entities.iter().count(),
         asset.lod,
@@ -174,7 +166,7 @@ pub(super) fn update(
     status.0.clear();
     let _ = write!(
         status.0,
-        "{selection} | {:.1} m / {:.1} m reach | Hits {}\n{cue}\nWASD move | Click or Tab selects | Space bites\nScroll zoom | F1-F3 view | F4 HUD",
+        "{selection} | {:.1} m / {:.1} m reach | Hits {}\n{cue}\nWASD move | Click or Tab selects | Space bites\nQ/E or right drag orbit | Scroll zoom | F1-F3 view | F4 HUD | F5 model | F11 fullscreen",
         player.distance(target),
         training.range(),
         training.hits,

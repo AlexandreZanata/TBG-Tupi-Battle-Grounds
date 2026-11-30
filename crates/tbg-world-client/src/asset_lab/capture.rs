@@ -127,6 +127,10 @@ fn observe(
         "observed": {
             "fps": state.observed.fps,
             "frame_ms": state.observed.frame_ms,
+            "frame_ms_p50": state.frames.percentile(0.50),
+            "frame_ms_p95": state.frames.percentile(0.95),
+            "frame_ms_p99": state.frames.percentile(0.99),
+            "frame_samples": state.frames.len(),
             "entities": state.observed.entities,
             "triangles": state.observed.triangles,
             "materials": state.observed.materials,

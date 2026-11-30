@@ -4,12 +4,6 @@
   "template": "blockout_biped_v1",
   "seed": 0,
   "placeholder": true,
-  "definitions": [
-    {
-      "kind": "mount",
-      "id": "starter-mount"
-    }
-  ],
   "shape": {
     "scale": 1.0,
     "rider": 1.0

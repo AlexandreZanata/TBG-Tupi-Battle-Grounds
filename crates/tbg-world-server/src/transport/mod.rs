@@ -6,14 +6,17 @@ mod limits;
 mod metrics;
 
 use std::{
-    net::SocketAddr,
+    net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
     sync::{Arc, Mutex, atomic::Ordering::Relaxed},
 };
 
 use axum::{
     Router,
     extract::{ConnectInfo, State, WebSocketUpgrade, ws::rejection::WebSocketUpgradeRejection},
-    http::{HeaderMap, StatusCode, header::ORIGIN},
+    http::{
+        HeaderMap, StatusCode,
+        header::{HeaderName, ORIGIN},
+    },
     response::{IntoResponse, Response},
     routing::get,
 };
@@ -23,7 +26,7 @@ use tokio::{
     time::Instant,
 };
 
-use crate::{persistence::Database, runtime::WorldHandle};
+use crate::{config::Admission, persistence::Database, runtime::WorldHandle};
 use limits::{
     ACTIVE_CONNECTIONS, AttemptTable, HANDSHAKE_TIMEOUT, MAX_WRITE_BUFFER, PENDING_HANDSHAKES,
     READ_BUFFER,
@@ -37,29 +40,32 @@ pub struct Transport {
     state: Arc<Ingress>,
 }
 
+/// The local TLS proxy reports the client address in this header (ADR-0023).
+const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
+
 struct Ingress {
-    dev_enabled: bool,
+    admission: Admission,
     allowed_origin: Option<String>,
     world: WorldHandle,
     database: Database,
     shutdown: watch::Sender<bool>,
     pending: Arc<Semaphore>,
     active: Arc<Semaphore>,
-    ip_attempts: Mutex<AttemptTable<bool>>,
+    ip_attempts: Mutex<AttemptTable<IpAddr>>,
     token_attempts: Mutex<AttemptTable<[u8; 32]>>,
     metrics: Arc<Counters>,
 }
 
 impl Transport {
     pub fn new(
-        dev_enabled: bool,
+        admission: Admission,
         allowed_origin: Option<String>,
         world: WorldHandle,
         database: Database,
     ) -> Self {
         Self {
             state: Arc::new(Ingress {
-                dev_enabled,
+                admission,
                 allowed_origin,
                 world,
                 database,
@@ -102,10 +108,11 @@ async fn upgrade(
 ) -> Response {
     let state = &transport.state;
     let peer = peer.ip().to_canonical();
-    if !state.dev_enabled {
-        return state.reject(StatusCode::NOT_FOUND);
-    }
-    if !peer.is_loopback() || !origin_allowed(state.allowed_origin.as_deref(), &headers) {
+    let client = match admitted_client(state.admission, peer, &headers) {
+        Ok(client) => client,
+        Err(status) => return state.reject(status),
+    };
+    if !origin_allowed(state.allowed_origin.as_deref(), &headers) {
         return state.reject(StatusCode::FORBIDDEN);
     }
     let Ok(ws) = ws else {
@@ -116,11 +123,10 @@ async fn upgrade(
         return state.reject(StatusCode::SERVICE_UNAVAILABLE);
     }
     let now = Instant::now();
-    // Normalize all IPv4 loopback aliases to a single budget separate from ::1.
     let allowed = state
         .ip_attempts
         .lock()
-        .is_ok_and(|mut attempts| attempts.acquire(peer.is_ipv6(), now));
+        .is_ok_and(|mut attempts| attempts.acquire(client, now));
     if !allowed {
         return state.rate_reject_upgrade();
     }
@@ -150,6 +156,44 @@ async fn upgrade(
         })
 }
 
+/// The address that pays the handshake budget, or the status that refuses the request.
+fn admitted_client(
+    admission: Admission,
+    peer: IpAddr,
+    headers: &HeaderMap,
+) -> Result<IpAddr, StatusCode> {
+    if admission == Admission::Closed {
+        return Err(StatusCode::NOT_FOUND);
+    }
+    if !peer.is_loopback() {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    let mut forwarded = headers.get_all(FORWARDED_FOR).iter();
+    let Some(value) = forwarded.next() else {
+        return Ok(loopback_budget(peer));
+    };
+    if admission == Admission::Development {
+        // Development access is never proxied to other machines.
+        return Err(StatusCode::FORBIDDEN);
+    }
+    let client = value
+        .to_str()
+        .ok()
+        .and_then(|text| text.trim().parse::<IpAddr>().ok())
+        .filter(|_| forwarded.next().is_none())
+        .ok_or(StatusCode::BAD_REQUEST)?;
+    Ok(client.to_canonical())
+}
+
+/// All IPv4 loopback aliases share one budget, separate from `::1`.
+fn loopback_budget(peer: IpAddr) -> IpAddr {
+    if peer.is_ipv6() {
+        IpAddr::V6(Ipv6Addr::LOCALHOST)
+    } else {
+        IpAddr::V4(Ipv4Addr::LOCALHOST)
+    }
+}
+
 fn origin_allowed(allowed: Option<&str>, headers: &HeaderMap) -> bool {
     let mut origins = headers.get_all(ORIGIN).iter();
     let Some(value) = origins.next() else {
@@ -176,6 +220,50 @@ impl Ingress {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn c010_c023_preview_budgets_the_forwarded_client_and_development_is_never_proxied() {
+        let loopback: IpAddr = "127.0.0.2".parse().unwrap();
+        let remote: IpAddr = "203.0.113.9".parse().unwrap();
+        let mut proxied = HeaderMap::new();
+        proxied.insert(FORWARDED_FOR, "198.51.100.7".parse().unwrap());
+        let direct = HeaderMap::new();
+
+        assert_eq!(
+            admitted_client(Admission::Closed, loopback, &direct),
+            Err(StatusCode::NOT_FOUND)
+        );
+        for admission in [Admission::Development, Admission::Preview] {
+            assert_eq!(
+                admitted_client(admission, remote, &direct),
+                Err(StatusCode::FORBIDDEN)
+            );
+            assert_eq!(
+                admitted_client(admission, loopback, &direct),
+                Ok(IpAddr::V4(Ipv4Addr::LOCALHOST))
+            );
+        }
+        assert_eq!(
+            admitted_client(Admission::Development, loopback, &proxied),
+            Err(StatusCode::FORBIDDEN)
+        );
+        assert_eq!(
+            admitted_client(Admission::Preview, loopback, &proxied),
+            Ok("198.51.100.7".parse().unwrap())
+        );
+        let mut forged = proxied.clone();
+        forged.append(FORWARDED_FOR, "192.0.2.1".parse().unwrap());
+        assert_eq!(
+            admitted_client(Admission::Preview, loopback, &forged),
+            Err(StatusCode::BAD_REQUEST)
+        );
+        let mut listed = HeaderMap::new();
+        listed.insert(FORWARDED_FOR, "192.0.2.1, 198.51.100.7".parse().unwrap());
+        assert_eq!(
+            admitted_client(Admission::Preview, loopback, &listed),
+            Err(StatusCode::BAD_REQUEST)
+        );
+    }
 
     #[test]
     fn origin_needs_one_exact_non_opaque_value_or_native_omission() {

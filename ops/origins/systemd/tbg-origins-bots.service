@@ -1,0 +1,29 @@
+# Companion validation bots (ADR-0023): a few real-protocol players that walk
+# between the capital and the forest and strike creatures. Not a load test.
+[Unit]
+Description=TBG Origins companion bots
+After=tbg-origins.service
+Requires=tbg-origins.service
+
+[Service]
+User=tbg-origins
+Group=tbg-origins
+WorkingDirectory=/var/lib/tbg-origins
+EnvironmentFile=/etc/tbg-origins/server.env
+Environment=TBG_ORIGINS_BOTS=6
+# Fresh 24-hour credentials for every run; each run lasts at most 6 hours.
+ExecStartPre=/opt/tbg-origins/current/ops/issue-bot-credentials.sh
+ExecStart=/bin/sh -c 'exec /opt/tbg-origins/current/tbg-world-loadtest --endpoint 127.0.0.1:8787 --token-dir /var/lib/tbg-origins/bots --clients "$TBG_ORIGINS_BOTS" --seconds 21600 --scenario companions --distribution split --seed "$(date +%%s)"'
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/tbg-origins
+UMask=0077
+MemoryMax=256M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

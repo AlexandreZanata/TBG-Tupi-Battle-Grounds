@@ -46,8 +46,11 @@ features = ["webgl2"]
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Bounded local transport worker, separate from Bevy render and input.
 tokio = { version = "=1.54.1", default-features = false, features = ["rt", "net", "time", "sync", "macros"] }
-# Binary WebSocket adapter for native desktop.
-tokio-tungstenite = { version = "=0.29.0", default-features = false, features = ["connect"] }
+# Binary WebSocket adapter for native desktop; rustls with bundled web PKI
+# roots reaches the protected preview over wss:// without system TLS libraries.
+tokio-tungstenite = { version = "=0.29.0", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+# The crypto provider rustls needs for those wss:// connections (ring: no CMake toolchain).
+rustls = { version = "=0.23.46", default-features = false, features = ["std", "ring", "tls12"] }
 # Sink and stream for the native WebSocket adapter.
 futures-util = { version = "=0.3.34", default-features = false, features = ["std", "sink"] }
 

@@ -3,6 +3,7 @@
 pub(crate) mod catalog;
 mod hud;
 pub(crate) mod input;
+mod profiling;
 mod scene;
 mod sync;
 mod transport;
@@ -105,56 +106,86 @@ pub fn parse_credential(text: &str) -> Option<[u8; 32]> {
     Some(token)
 }
 
-pub fn run(endpoint: String, credential: [u8; 32], asset_root: String) -> Result<(), &'static str> {
+/// Window and profiling choices of one online session.
+#[derive(Default)]
+pub struct GameOptions {
+    pub fullscreen: bool,
+    pub profile: Option<crate::profile::ProfileOptions>,
+}
+
+pub fn run(
+    endpoint: String,
+    credential: [u8; 32],
+    asset_root: String,
+    options: GameOptions,
+) -> Result<(), &'static str> {
     let catalog = catalog::load().map_err(|_| "Gameplay catalog could not be loaded")?;
     let window = Window {
         title: "TBG Origins".to_owned(),
         resolution: (1280, 720).into(),
+        mode: if options.fullscreen {
+            bevy::window::WindowMode::BorderlessFullscreen(bevy::window::MonitorSelection::Primary)
+        } else {
+            bevy::window::WindowMode::Windowed
+        },
+        // Profiling measures frame cost, not the display's refresh rate.
+        present_mode: if options.profile.is_some() {
+            bevy::window::PresentMode::AutoNoVsync
+        } else {
+            bevy::window::PresentMode::default()
+        },
         #[cfg(target_arch = "wasm32")]
         canvas: Some("#tbg-origins".to_owned()),
         ..default()
     };
-    App::new()
-        .add_plugins(
-            DefaultPlugins
-                .set(AssetPlugin {
-                    file_path: asset_root,
-                    meta_check: AssetMetaCheck::Never,
-                    ..default()
-                })
-                .set(WindowPlugin {
-                    primary_window: Some(window),
-                    ..default()
-                }),
+    let mut app = App::new();
+    app.add_plugins(
+        DefaultPlugins
+            .set(AssetPlugin {
+                file_path: asset_root,
+                meta_check: AssetMetaCheck::Never,
+                ..default()
+            })
+            .set(WindowPlugin {
+                primary_window: Some(window),
+                ..default()
+            }),
+    )
+    .add_plugins(AssetRegistryPlugin)
+    .insert_resource(GameCatalog(Arc::new(catalog)))
+    .insert_resource(Session {
+        endpoint,
+        credential,
+        clock: Instant::now(),
+        sync: ClientSync::new(),
+    })
+    .insert_non_send(Link::default())
+    .init_resource::<GameFrame>()
+    .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
+    .add_systems(Startup, (scene::setup, hud::setup))
+    .add_systems(PreUpdate, poll_network)
+    .add_systems(Update, crate::display::toggle_fullscreen)
+    .add_systems(Last, open_connection)
+    .add_systems(FixedUpdate, send_movement)
+    .add_systems(
+        Update,
+        (
+            pointer_target,
+            combat_input,
+            publish,
+            scene::update,
+            scene::animate,
+            scene::highlight,
+            hud::update,
         )
-        .add_plugins(AssetRegistryPlugin)
-        .insert_resource(GameCatalog(Arc::new(catalog)))
-        .insert_resource(Session {
-            endpoint,
-            credential,
-            clock: Instant::now(),
-            sync: ClientSync::new(),
-        })
-        .insert_non_send(Link::default())
-        .init_resource::<GameFrame>()
-        .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
-        .add_systems(Startup, (scene::setup, hud::setup))
-        .add_systems(PreUpdate, poll_network)
-        .add_systems(Last, open_connection)
-        .add_systems(FixedUpdate, send_movement)
-        .add_systems(
-            Update,
-            (
-                pointer_target,
-                combat_input,
-                publish,
-                scene::update,
-                scene::highlight,
-                hud::update,
-            )
-                .chain(),
-        )
-        .run();
+            .chain(),
+    )
+    .init_resource::<profiling::ScriptedWalk>();
+    if let Some(profile) = options.profile {
+        crate::profile::install(&mut app, "online-preview", profile);
+        app.add_systems(Update, (profiling::mark_ready, profiling::walk));
+    }
+    app.run();
     Ok(())
 }
 
@@ -251,6 +282,7 @@ fn protocol_failure(code: ProtocolErrorCode) -> &'static str {
 
 fn send_movement(
     keys: Res<ButtonInput<KeyCode>>,
+    scripted: Res<profiling::ScriptedWalk>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
     catalog: Res<GameCatalog>,
@@ -260,7 +292,9 @@ fn send_movement(
         return;
     };
     let focused = window.single().is_ok_and(|window| window.focused);
-    let (x, z) = input::direction(&keys, focused);
+    let (x, z) = scripted
+        .0
+        .unwrap_or_else(|| input::direction(&keys, focused));
     let now = session.clock.elapsed();
     if let Some(movement) = session.sync.prepare_movement(x, z, now) {
         send(&mut session.sync, &catalog.0, connection, &movement, now);

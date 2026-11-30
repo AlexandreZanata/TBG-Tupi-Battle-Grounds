@@ -93,16 +93,45 @@ pub(crate) enum SendError {
 
 fn initial_envelope(endpoint: &str, hello: Hello) -> Result<Vec<u8>, TransportError> {
     // C010-I01: validate the destination before constructing the envelope
-    // containing the development credential.
-    let address = endpoint
-        .strip_prefix("ws://")
-        .and_then(|rest| rest.strip_suffix("/ws"))
-        .and_then(|address| address.parse::<SocketAddr>().ok())
-        .filter(|address| address.ip().is_loopback() && address.port() != 0);
-    if address.is_none() {
+    // containing the credential.
+    if !endpoint_allowed(endpoint) {
         return Err(TransportError::InvalidEndpoint);
     }
     encode_client(&ClientMsg::Hello(hello)).map_err(|_| TransportError::Unavailable)
+}
+
+/// A credential travels only to a loopback `ws://` server or over TLS to a
+/// named host's `/ws` (the protected preview, ADR-0023): never plaintext
+/// across the network, never with user info, a query or another path.
+fn endpoint_allowed(endpoint: &str) -> bool {
+    if let Some(address) = endpoint
+        .strip_prefix("ws://")
+        .and_then(|rest| rest.strip_suffix("/ws"))
+    {
+        return address
+            .parse::<SocketAddr>()
+            .is_ok_and(|address| address.ip().is_loopback() && address.port() != 0);
+    }
+    let Some(authority) = endpoint
+        .strip_prefix("wss://")
+        .and_then(|rest| rest.strip_suffix("/ws"))
+    else {
+        return false;
+    };
+    let (host, port) = match authority.rsplit_once(':') {
+        Some((host, port)) => (host, port.parse::<u16>().ok().filter(|port| *port != 0)),
+        None => (authority, Some(443)),
+    };
+    port.is_some()
+        && (1..=253).contains(&host.len())
+        && host.split('.').all(|label| {
+            (1..=63).contains(&label.len())
+                && label
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+        })
 }
 
 fn active_envelope(message: &ClientMsg) -> Result<Vec<u8>, SendError> {
@@ -199,6 +228,31 @@ impl Inbox {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn c010_i01_credentials_go_to_loopback_or_over_tls_to_a_named_host() {
+        for allowed in [
+            "ws://127.0.0.1:8787/ws",
+            "ws://[::1]:8787/ws",
+            "wss://api.tupibg.com/ws",
+            "wss://api.tupibg.com:8443/ws",
+        ] {
+            assert!(endpoint_allowed(allowed), "{allowed}");
+        }
+        for refused in [
+            "ws://203.0.113.4:8787/ws",
+            "ws://api.tupibg.com/ws",
+            "wss://api.tupibg.com/ws?x=1",
+            "wss://user@api.tupibg.com/ws",
+            "wss://API.tupibg.com/ws",
+            "wss://api.tupibg.com/other",
+            "wss://api.tupibg.com:0/ws",
+            "https://api.tupibg.com/ws",
+            "wss://-bad.example/ws",
+        ] {
+            assert!(!endpoint_allowed(refused), "{refused}");
+        }
+    }
     use tbg_world_protocol::RegionBegin;
 
     fn begin(region_epoch: u64) -> ServerMsg {

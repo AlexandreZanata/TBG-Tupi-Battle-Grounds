@@ -30,6 +30,26 @@ Exact decoded colors and matched pose timing at the reference and resized
 viewports remain pending. The prototype records scoped runtime results
 separately for each target. [Raptor prototype evidence](../evidence/RAPTOR-PROTOTYPE-01.md)
 
+## Stylized Realism SR00–SR05
+
+These cases supersede the matching Prototype 01 rows above once Windows and
+web are observed. [SR evidence](../sr/evidence/SR00-SR05.md)
+
+| Case | Shared presentation and motion | Linux reference | Desktop Chrome | Windows |
+| --- | --- | --- | --- | --- |
+| Pilot model and paint | `raptor_forest` uses template v2: one material with 1024 px color and normal maps and a 512 px ORM map, tangents in the GLB. F5 cycles the three proposals A, B and C with the same rig and clips. | See the SR evidence. | Pending. | Pending. |
+| Pilot motion | Idle, Walk and Attack keep 72, 30 and 24 frames at 30 Hz, the 1.40 m/s walk reference, the 150 ms blend and the bite contact at frame 7. | See the SR evidence. | Pending. | Pending. |
+| Camera | Presets A 38°/10.5 m, B 55°/17 m, C 28°/7 m. Q/E or right drag orbits, pitch 24–64°, zoom 6–20 m, look-ahead 1.1 m, instant cut-in at occluders and 2.5/s ease-out. Far plane 150 m; linear haze 38–125 m. Movement keys follow the camera, snapped to eight facings. | See the SR evidence. | Pending. | Pending. |
+| Forest | Layout version 2 with seed 236117: 24 m smooth ground chunks with painted trail, clearing, litter and slopes; trees, rocks, logs, shrubs, ferns and grass from the registry; one shadow cascade to 46 m; grass hidden beyond 42 m and ferns beyond 60 m. | See the SR evidence. | Pending. | Pending. |
+
+| Launcher (ADR-0023) | A no-argument start shows TBG ORIGINS, "Closed beta - Ancestral Forest", Play online (disabled without a credential), Offline raptor training, Quit, the server address and the credential state. Enter, T and Esc are shortcuts. | Captured under Xvfb. | Not applicable (native start screen). | Pending. |
+| Online scene (ADR-0023) | Same light, haze, shadow cascade and palette as the prototype; 40-degree follow camera; raptor mounts and creatures play Idle and Walk from their rendered speed. No author or repository panel. | Connected to the preview and captured with bots visible. | Pending. | Pending. |
+
+| Fullscreen and static props (PERF02) | F11 toggles borderless fullscreen in the prototype and the online client; `--fullscreen` starts either one in it. Forest props draw as shared mesh instances with the same image as before. | Captured; pixel comparison unchanged apart from the HUD and idle phase. | Pending. | Pending. |
+
+The single shadow cascade is a parity choice: WebGL2 supports one cascade,
+so all three targets use one.
+
 The viewport uses the same presentation code on Linux, Windows and web.
 Platform-specific WebSocket bindings and startup adapters are outside
 the viewport. Record matched motion and error cases together with the

@@ -11,6 +11,7 @@ use crate::assets::{
     AnimationRequest, AssetCatalog, AssetId, AssetInstance, CatalogState, InstanceState,
     attach_equipment, request_lod, spawn_asset,
 };
+use crate::diagnostics::FrameWindow;
 
 /// What the renderer-side world actually holds, as opposed to registry estimates.
 #[derive(Default, Clone, Copy, Debug)]
@@ -45,6 +46,8 @@ pub(super) struct LabState {
     pub selection_ready_ms: Option<f64>,
     pub capture_requested: bool,
     pub observed: Observed,
+    /// Real frame times after the subjects settled, for p50/p95/p99.
+    pub frames: FrameWindow,
     synced: bool,
     dirty: bool,
 }
@@ -71,6 +74,7 @@ impl LabState {
             selection_ready_ms: None,
             capture_requested: false,
             observed: Observed::default(),
+            frames: FrameWindow::default(),
             synced: false,
             dirty: false,
         }
@@ -230,8 +234,9 @@ pub(super) fn respawn_subjects(
     let side = (state.instances as f32).sqrt().ceil() as usize;
     state.focus = base.translation;
     for index in 0..state.instances {
-        let offset = Vec3::new((index % side) as f32, 0.0, (index / side) as f32) * 2.5;
-        let centered = offset - Vec3::new(1.0, 0.0, 1.0) * (side as f32 - 1.0) * 1.25;
+        let spacing = options.spacing_m;
+        let offset = Vec3::new((index % side) as f32, 0.0, (index / side) as f32) * spacing;
+        let centered = offset - Vec3::new(1.0, 0.0, 1.0) * (side as f32 - 1.0) * spacing * 0.5;
         let transform = base.with_translation(base.translation + centered);
         let entity = spawn_asset(&mut commands, id.clone(), transform);
         if state.lod != 0 {
@@ -311,6 +316,7 @@ pub(super) fn drive_animation(
 
 pub(super) fn measure(
     mut state: ResMut<LabState>,
+    time: Res<Time<Real>>,
     diagnostics: Res<DiagnosticsStore>,
     children: Query<&Children>,
     meshes: Res<Assets<Mesh>>,
@@ -323,6 +329,11 @@ pub(super) fn measure(
             .and_then(|d| d.smoothed())
             .unwrap_or(0.0)
     };
+    if state.settled_seconds > 0.0 {
+        state.frames.push(time.delta_secs() * 1000.0);
+    } else {
+        state.frames.clear();
+    }
     let mut observed = Observed {
         fps: smoothed(&FrameTimeDiagnosticsPlugin::FPS),
         frame_ms: smoothed(&FrameTimeDiagnosticsPlugin::FRAME_TIME),

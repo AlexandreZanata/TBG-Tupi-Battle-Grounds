@@ -36,7 +36,13 @@ pub fn start_game(endpoint: String, credential_hex: String) -> Result<(), JsValu
     let credential = game::parse_credential(&credential_hex)
         .ok_or_else(|| JsValue::from_str("Invalid credential format"))?;
     claim_window()?;
-    game::run(endpoint, credential, "assets".to_owned()).map_err(JsValue::from_str)
+    game::run(
+        endpoint,
+        credential,
+        "assets".to_owned(),
+        game::GameOptions::default(),
+    )
+    .map_err(JsValue::from_str)
 }
 
 /// Start the same offline practice presentation used by the native executable.
@@ -44,6 +50,6 @@ pub fn start_game(endpoint: String, credential_hex: String) -> Result<(), JsValu
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub fn start_raptor_prototype() -> Result<(), JsValue> {
     claim_window()?;
-    tbg_world_client::prototype::run("assets".to_owned())
+    tbg_world_client::prototype::run("assets".to_owned(), None, (1280, 720), false)
         .map_err(|message| JsValue::from_str(&message))
 }

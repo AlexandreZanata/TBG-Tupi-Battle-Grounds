@@ -48,7 +48,9 @@ impl Route {
     ) -> IntentKind {
         match self.scenario {
             Scenario::Passage => self.passage(catalog, region, position),
-            Scenario::Spread => self.spread(catalog, region, position, snapshot),
+            Scenario::Spread | Scenario::Companions => {
+                self.spread(catalog, region, position, snapshot)
+            }
             Scenario::Concentrated | Scenario::Reconnect | Scenario::SlowReader => {
                 let side = if self.variation % 2 == 0 { 650 } else { -650 };
                 self.patrol(position, [Position::new(side, 0), Position::new(-side, 0)])

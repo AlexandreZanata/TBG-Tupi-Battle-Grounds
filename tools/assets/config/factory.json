@@ -4,7 +4,7 @@
   "blender": {
     "supported_series": ["4.5"],
     "threads": 2,
-    "build_timeout_seconds": 600,
+    "build_timeout_seconds": 1500,
     "preview_timeout_seconds": 900
   },
   "type_directories": {

@@ -11,7 +11,7 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 use tbg_world_client::asset_lab::{AssetLabPlugin, INTERACTIVE_CEILING, LabOptions, SCENARIOS};
 use tbg_world_client::assets::{AssetId, AssetRegistryPlugin, REGISTRY_PATH};
-use tbg_world_client::{game, prototype};
+use tbg_world_client::{game, launcher, prototype};
 
 const USAGE: &str = "\
 usage: tbg-world-client --asset-lab [options]
@@ -19,7 +19,7 @@ usage: tbg-world-client --asset-lab [options]
   --asset-root DIR         directory holding registry.json (default: ./assets)
   --asset ID               asset selected at start
   --animation STATE        animation state selected at start
-  --instances N            1, 10, 50, 100, 200 or 500
+  --instances N            1, 10, 25, 50, 100, 200 or 500
   --allow-large-scenario   permit more than 50 instances (a capacity run)
   --skeleton --sockets     start with the overlays visible
   --wireframe              show the first static subject's wireframe
@@ -31,6 +31,7 @@ usage: tbg-world-client --asset-lab [options]
   --capture-after SECONDS  settle time before capturing (default 1.5)
   --no-panel               hide the text panel
   --camera-distance M      orbit distance in meters (default 5.5)
+  --spacing M              meters between instances, 0.8 to 20 (default 2.5)
 ";
 
 struct Launch {
@@ -57,6 +58,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--sockets" => options.show_sockets = true,
             "--wireframe" => options.show_wireframe = true,
             "--no-panel" => options.hide_panel = true,
+            "--spacing" => options.spacing_m = number(&value()?, "--spacing")?,
             "--camera-distance" => {
                 options.camera_distance = number(&value()?, "--camera-distance")?
             }
@@ -86,6 +88,9 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
     let options = &launch.options;
     if !SCENARIOS.contains(&options.instances) || options.facing > 7 {
         return Err("--instances must be a listed scenario and --facing 0..7".to_owned());
+    }
+    if !(0.8..=20.0).contains(&options.spacing_m) {
+        return Err("--spacing must be between 0.8 and 20 meters".to_owned());
     }
     if options.instances > INTERACTIVE_CEILING && !launch.allow_large {
         return Err(format!(
@@ -173,13 +178,24 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-const GAME_USAGE: &str =
-    "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR]";
+const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-walk]]";
 
-const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR]";
+const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-orbit]]";
 
 pub(crate) fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.is_empty() || args.as_slice() == ["--launcher"] {
+        return match asset_root(None) {
+            Ok(root) => match launcher::run(launcher::LauncherOptions::from_environment(root)) {
+                AppExit::Success => ExitCode::SUCCESS,
+                AppExit::Error(_) => ExitCode::FAILURE,
+            },
+            Err(message) => {
+                eprintln!("{message}");
+                ExitCode::from(3)
+            }
+        };
+    }
     if args.first().is_some_and(|arg| arg == "--raptor-prototype") {
         return match run_prototype(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,
@@ -206,31 +222,117 @@ pub(crate) fn run() -> ExitCode {
 }
 
 fn run_prototype(args: &[String]) -> Result<(), String> {
-    let root = match args {
-        [] => None,
-        [flag, directory] if flag == "--asset-root" => Some(PathBuf::from(directory)),
-        _ => return Err("Unknown prototype option".to_owned()),
+    let mut root = None;
+    let mut seconds = None;
+    let mut report = None;
+    let mut orbit = false;
+    let mut resolution = (1280, 720);
+    let mut fullscreen = false;
+    let mut args = args.iter();
+    while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--profile-orbit" => orbit = true,
+            "--fullscreen" => fullscreen = true,
+            "--asset-root" | "--profile" | "--profile-report" | "--window" => {
+                let value = args.next().ok_or("Missing prototype option value")?;
+                match flag.as_str() {
+                    "--window" => {
+                        resolution = value
+                            .split_once('x')
+                            .and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)))
+                            .filter(|&(w, h): &(u32, u32)| {
+                                (640..=7680).contains(&w) && (360..=4320).contains(&h)
+                            })
+                            .ok_or("--window expects WIDTHxHEIGHT")?
+                    }
+                    "--asset-root" => root = Some(PathBuf::from(value)),
+                    "--profile" => {
+                        seconds = Some(
+                            value
+                                .parse::<f32>()
+                                .ok()
+                                .filter(|seconds| (1.0..=120.0).contains(seconds))
+                                .ok_or("--profile expects 1 to 120 seconds")?,
+                        )
+                    }
+                    _ => report = Some(PathBuf::from(value)),
+                }
+            }
+            _ => return Err("Unknown prototype option".to_owned()),
+        }
+    }
+    let profile = match (seconds, report) {
+        (Some(seconds), Some(report)) => Some(prototype::ProfileOptions {
+            seconds,
+            report,
+            orbit,
+        }),
+        (None, None) if !orbit => None,
+        _ => return Err("--profile and --profile-report go together".to_owned()),
     };
     let root = asset_root(root)?;
-    prototype::run(root.to_string_lossy().into_owned())
+    prototype::run(
+        root.to_string_lossy().into_owned(),
+        profile,
+        resolution,
+        fullscreen,
+    )
 }
 
 fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut endpoint = game::DEFAULT_ENDPOINT.to_owned();
     let mut token_file = None;
     let mut explicit_root = None;
+    let mut options = game::GameOptions::default();
+    let (mut seconds, mut report, mut walk) = (None, None, false);
     while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--fullscreen" => {
+                options.fullscreen = true;
+                continue;
+            }
+            "--profile-walk" => {
+                walk = true;
+                continue;
+            }
+            _ => {}
+        }
         let value = args.next().ok_or("Missing game option value")?;
         match flag.as_str() {
             "--connect" => endpoint = value,
             "--token-file" => token_file = Some(PathBuf::from(value)),
             "--asset-root" => explicit_root = Some(PathBuf::from(value)),
+            "--profile" => {
+                seconds = Some(
+                    value
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|seconds| (1.0..=120.0).contains(seconds))
+                        .ok_or("--profile expects 1 to 120 seconds")?,
+                )
+            }
+            "--profile-report" => report = Some(PathBuf::from(value)),
             _ => return Err("Unknown game option".to_owned()),
         }
     }
+    options.profile = match (seconds, report) {
+        (Some(seconds), Some(report)) => Some(tbg_world_client::profile::ProfileOptions {
+            seconds,
+            report,
+            orbit: walk,
+        }),
+        (None, None) if !walk => None,
+        _ => return Err("--profile and --profile-report go together".to_owned()),
+    };
     let credential = read_credential(&token_file.ok_or("Choose a local credential file")?)?;
     let root = asset_root(explicit_root)?;
-    game::run(endpoint, credential, root.to_string_lossy().into_owned()).map_err(str::to_owned)
+    game::run(
+        endpoint,
+        credential,
+        root.to_string_lossy().into_owned(),
+        options,
+    )
+    .map_err(str::to_owned)
 }
 
 fn read_credential(path: &Path) -> Result<[u8; 32], &'static str> {

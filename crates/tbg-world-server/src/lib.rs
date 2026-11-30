@@ -13,4 +13,4 @@ mod transport;
 
 pub use application::{RunningServer, ServerError, ShutdownReport, start};
 pub use catalog::load_catalog;
-pub use config::{ConfigError, ServerConfig};
+pub use config::{Admission, ConfigError, ServerConfig};
