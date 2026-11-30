@@ -1,14 +1,19 @@
 //! Validate local listener and browser-origin configuration before startup.
 
-use std::{fmt, net::SocketAddr};
+use std::{fmt, net::SocketAddr, ops::RangeInclusive};
 
 use axum::http::Uri;
+
+/// C008 proposed range for the optional kernel send queue of gameplay sockets.
+/// The lower end stays below one 9 KiB view so a fixture can stall a writer quickly.
+const SEND_BUFFER_BYTES: RangeInclusive<u32> = 1024..=1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ConfigError {
     InvalidListener,
     OverlappingListeners,
     InvalidBrowserOrigin,
+    InvalidSendBuffer,
 }
 
 impl fmt::Display for ConfigError {
@@ -18,6 +23,9 @@ impl fmt::Display for ConfigError {
             Self::OverlappingListeners => "gameplay and operations require distinct listeners",
             Self::InvalidBrowserOrigin => {
                 "browser Origin requires an exact HTTP scheme, host and port"
+            }
+            Self::InvalidSendBuffer => {
+                "gameplay send buffer must be between 1024 and 1048576 bytes"
             }
         })
     }
@@ -30,6 +38,7 @@ pub struct ServerConfig {
     pub(crate) operations: SocketAddr,
     pub(crate) dev_enabled: bool,
     pub(crate) browser_origin: Option<String>,
+    pub(crate) gameplay_send_buffer: Option<u32>,
 }
 
 impl ServerConfig {
@@ -56,7 +65,18 @@ impl ServerConfig {
             operations,
             dev_enabled,
             browser_origin,
+            gameplay_send_buffer: None,
         })
+    }
+
+    /// Bound the kernel send queue of every accepted gameplay socket (C008-I01/I02).
+    /// Unset keeps the operating system default and its autotuning.
+    pub fn with_gameplay_send_buffer(mut self, bytes: u32) -> Result<Self, ConfigError> {
+        if !SEND_BUFFER_BYTES.contains(&bytes) {
+            return Err(ConfigError::InvalidSendBuffer);
+        }
+        self.gameplay_send_buffer = Some(bytes);
+        Ok(self)
     }
 }
 

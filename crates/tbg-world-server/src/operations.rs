@@ -38,7 +38,7 @@ async fn health(State(ops): State<Operations>) -> (StatusCode, &'static str) {
 async fn metrics(State(ops): State<Operations>) -> String {
     let world = ops.world.health();
     let transport = ops.transport.metrics();
-    let mut report = String::with_capacity(1024);
+    let mut report = String::with_capacity(4096);
     for (name, value) in [
         ("ticks_total", world.ticks),
         ("delayed_ticks_total", world.delayed_ticks),
@@ -65,8 +65,29 @@ async fn metrics(State(ops): State<Operations>) -> String {
             "oldest_dirty_checkpoint_ms",
             world.oldest_dirty_checkpoint_ms,
         ),
+        // C024-I01/I02 aggregates added for multiplayer and AOI.
+        ("world_steps_total", world.steps),
+        ("world_step_micros_total", world.step_micros_total),
+        ("world_step_micros_max", world.step_micros_max),
+        ("residents", world.residents as u64),
+        ("public_entities", world.public_entities as u64),
+        ("views_projected_total", world.views_projected),
+        ("view_rows_max", world.view_rows_max as u64),
+        ("view_failures_total", world.view_failures),
+        ("reliable_backlog", world.reliable_backlog as u64),
+        ("reliable_backlog_max", world.reliable_backlog_max as u64),
+        ("admitted_connections_total", transport.admitted_connections),
+        ("protocol_errors_total", transport.protocol_errors),
+        ("snapshot_bytes_total", transport.snapshot_bytes),
+        ("snapshot_bytes_max", transport.largest_snapshot_bytes),
+        ("rtt_samples_total", transport.rtt_samples),
+        ("rtt_micros_total", transport.rtt_total_micros),
     ] {
         let _ = writeln!(report, "tbg_origins_{name} {value}");
+    }
+    // C008-I08: one counter per reason from the closed transport label set.
+    for (reason, count) in transport.ends {
+        let _ = writeln!(report, "tbg_origins_closed_{reason}_total {count}");
     }
     report
 }

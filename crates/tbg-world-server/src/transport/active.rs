@@ -25,6 +25,8 @@ use super::{
 pub(super) struct Driver {
     epoch: u64,
     last_view: u64,
+    /// The view sequence a write currently holds and has not flushed.
+    writing: Option<u64>,
     view_deadline: Option<Instant>,
     snapshot_at: Instant,
     idle_deadline: Instant,
@@ -65,6 +67,7 @@ impl Driver {
         Self {
             epoch,
             last_view: 0,
+            writing: None,
             view_deadline: Some(now + WRITE_TIMEOUT),
             snapshot_at: now,
             idle_deadline: now + IDLE_TIMEOUT,
@@ -84,10 +87,25 @@ impl Driver {
         session: &mut Session,
         metrics: &Counters,
     ) -> End {
-        match self.drive(socket, session, metrics).await {
+        let reason = match self.drive(socket, session, metrics).await {
             Err(reason) => reason,
             Ok(()) => End::Peer,
-        }
+        };
+        self.count_unsent(session.snapshots.borrow().as_deref(), metrics);
+        reason
+    }
+
+    /// C024-I02: views produced after the last flush never became sent views.
+    /// All of them were overwritten except the newest and one a failed write held.
+    fn count_unsent(&self, latest: Option<&Snapshot>, metrics: &Counters) {
+        let Some(latest) = latest.filter(|view| self.snapshot_eligible(Some(view))) else {
+            return;
+        };
+        let unsent = latest.view_seq - self.last_view;
+        let held = u64::from(self.writing.is_some_and(|held| held != latest.view_seq));
+        metrics
+            .snapshots_replaced
+            .fetch_add(unsent.saturating_sub(1 + held), Relaxed);
     }
 
     async fn drive(
@@ -265,9 +283,13 @@ impl Driver {
         let view_seq = view.view_seq;
         let bytes =
             encode_server(&ServerMsg::Snapshot((*view).clone())).map_err(|_| End::Unavailable)?;
+        let length = bytes.len();
         let deadline = deadline.min(Instant::now() + WRITE_TIMEOUT);
         drop(view);
+        self.writing = Some(view_seq);
         owned_write(socket, session, metrics, bytes, deadline).await?;
+        self.writing = None;
+        metrics.snapshot_bytes(length);
         self.snapshot_flushed(view_seq, Instant::now(), metrics);
         Ok(())
     }
@@ -482,6 +504,31 @@ mod tests {
             driver.deadline(now + Duration::from_secs(60)),
             (control_deadline, End::ControlTimeout)
         );
+    }
+
+    #[test]
+    fn a_stalled_writer_counts_each_overwritten_view_when_the_connection_ends() {
+        // C008-I02 and C024-I02: views overwritten behind a blocked write were
+        // replaced and never sent. The writer-held view and the newest unsent
+        // view were not overwritten, and another epoch's view is not counted.
+        let now = Instant::now();
+        let mut driver = Driver::new(1, now);
+        let metrics = Counters::default();
+        driver.snapshot_flushed(5, now, &metrics);
+        assert_eq!(metrics.snapshots_replaced.load(Relaxed), 4);
+
+        driver.writing = Some(6);
+        driver.count_unsent(Some(&example_view(1, 26)), &metrics);
+        assert_eq!(metrics.snapshots_replaced.load(Relaxed), 4 + 19);
+        driver.count_unsent(Some(&example_view(1, 6)), &metrics);
+        driver.count_unsent(Some(&example_view(2, 40)), &metrics);
+        driver.count_unsent(None, &metrics);
+        assert_eq!(metrics.snapshots_replaced.load(Relaxed), 4 + 19);
+
+        driver.writing = None;
+        driver.count_unsent(Some(&example_view(1, 8)), &metrics);
+        assert_eq!(metrics.snapshots_replaced.load(Relaxed), 4 + 19 + 2);
+        assert_eq!(metrics.snapshots_sent.load(Relaxed), 1);
     }
 
     #[test]

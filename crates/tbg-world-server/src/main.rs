@@ -127,12 +127,11 @@ fn server_config(dev: bool) -> Result<ServerConfig, Box<dyn Error>> {
     let gameplay = variable("TBG_ORIGINS_GAME_BIND")?.unwrap_or_else(|| "127.0.0.1:8787".into());
     let operations = variable("TBG_ORIGINS_OPS_BIND")?.unwrap_or_else(|| "127.0.0.1:8788".into());
     let origin = variable("TBG_ORIGINS_BROWSER_ORIGIN")?.filter(|value| !value.is_empty());
-    Ok(ServerConfig::new(
-        gameplay.parse()?,
-        operations.parse()?,
-        dev,
-        origin,
-    )?)
+    let config = ServerConfig::new(gameplay.parse()?, operations.parse()?, dev, origin)?;
+    match variable("TBG_ORIGINS_GAME_SEND_BUFFER")?.filter(|value| !value.is_empty()) {
+        Some(bytes) => Ok(config.with_gameplay_send_buffer(bytes.parse()?)?),
+        None => Ok(config),
+    }
 }
 
 fn database_config(

@@ -1,12 +1,13 @@
 //! Compose the local server and coordinate listener and world shutdown.
 
-use std::{fmt, future::Future, net::SocketAddr, time::Duration};
+use std::{fmt, future::Future, io, net::SocketAddr, time::Duration};
 
+use axum::serve::ListenerExt;
 use tbg_world_core::{
     RegionActivation, RegionId, RegionRunId, WorldId, WorldState, content::Catalog,
 };
 use tokio::{
-    net::TcpListener,
+    net::{TcpListener, TcpSocket},
     sync::{oneshot, watch},
     task::{JoinHandle, JoinSet},
     time::timeout,
@@ -21,6 +22,8 @@ use crate::{
 
 const OWNER_STOP_LIMIT: Duration = Duration::from_secs(12);
 const HTTP_STOP_LIMIT: Duration = Duration::from_secs(2);
+// Matches the backlog Tokio uses for a plainly bound listener.
+const LISTEN_BACKLOG: u32 = 1024;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ServerError {
@@ -92,8 +95,8 @@ pub async fn start(
         closed: database.authority_closed().ok_or(ServerError::Database)?,
         lost: database.authority_lost().ok_or(ServerError::Database)?,
     };
-    let (gameplay, gameplay_addr) = bind(config.gameplay).await?;
-    let (operations, operations_addr) = bind(config.operations).await?;
+    let (gameplay, gameplay_addr) = bind(config.gameplay, config.gameplay_send_buffer).await?;
+    let (operations, operations_addr) = bind(config.operations, None).await?;
     let (world, owner) = WorldHandle::spawn(world, catalog, database.clone());
     let transport = Transport::new(
         config.dev_enabled,
@@ -107,6 +110,11 @@ pub async fn start(
     let (http_stop, game_stop) = watch::channel(false);
     let ops_stop = http_stop.subscribe();
     let mut http = JoinSet::new();
+    // The single writer already paces and coalesces whole envelopes, so Nagle
+    // would only hold a small control behind an unacknowledged view (C008).
+    let gameplay = gameplay.tap_io(|stream| {
+        let _ = stream.set_nodelay(true);
+    });
     http.spawn(async move {
         axum::serve(
             gameplay,
@@ -212,12 +220,34 @@ async fn listener_shutdown(mut stop: watch::Receiver<bool>) {
     let _ = stop.wait_for(|stopping| *stopping).await;
 }
 
-async fn bind(addr: SocketAddr) -> Result<(TcpListener, SocketAddr), ServerError> {
-    let listener = TcpListener::bind(addr)
-        .await
-        .map_err(|_| ServerError::Bind)?;
+async fn bind(
+    addr: SocketAddr,
+    send_buffer: Option<u32>,
+) -> Result<(TcpListener, SocketAddr), ServerError> {
+    let listener = match send_buffer {
+        None => TcpListener::bind(addr).await,
+        Some(bytes) => bind_with_send_buffer(addr, bytes),
+    }
+    .map_err(|_| ServerError::Bind)?;
     let addr = listener.local_addr().map_err(|_| ServerError::Bind)?;
     Ok((listener, addr))
+}
+
+/// Accepted sockets inherit the listener's send buffer. An explicit size also
+/// stops kernel autotuning from growing the queue of frames that a newer view
+/// can no longer replace (C008-I02).
+fn bind_with_send_buffer(addr: SocketAddr, bytes: u32) -> io::Result<TcpListener> {
+    let socket = if addr.is_ipv4() {
+        TcpSocket::new_v4()?
+    } else {
+        TcpSocket::new_v6()?
+    };
+    // Keep the address reuse that a plainly bound Tokio listener has on Unix.
+    #[cfg(not(windows))]
+    socket.set_reuseaddr(true)?;
+    socket.set_send_buffer_size(bytes)?;
+    socket.bind(addr)?;
+    socket.listen(LISTEN_BACKLOG)
 }
 
 fn activate_world(catalog: &Catalog) -> Result<WorldState, ServerError> {

@@ -82,6 +82,7 @@ impl Transport {
         self.state.metrics.snapshot(
             PENDING_HANDSHAKES - self.state.pending.available_permits(),
             ACTIVE_CONNECTIONS - self.state.active.available_permits(),
+            connection::End::LABELS,
         )
     }
 }

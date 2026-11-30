@@ -128,6 +128,16 @@ pub(super) struct QueuedInput {
     _pending: OwnedSemaphorePermit,
 }
 
+/// The outcome of one projection opportunity for a recipient.
+pub(super) enum Projection {
+    /// No view was due on this tick.
+    Idle,
+    /// A complete view with this many rows replaced the unsent slot.
+    Published(usize),
+    /// C006-I07: the complete view could not be represented.
+    Failed,
+}
+
 pub(super) enum Operation {
     Move {
         direction: Direction,
@@ -315,16 +325,24 @@ impl SessionState {
             .is_ok()
     }
 
-    pub fn publish(&mut self, region: &RegionState, catalog: &Catalog) -> bool {
+    /// Reliable controls queued for this connection that its writer has not taken.
+    pub fn reliable_backlog(&self) -> usize {
+        RELIABLE_CAPACITY.saturating_sub(self.reliable.capacity())
+    }
+
+    pub fn publish(&mut self, region: &RegionState, catalog: &Catalog) -> Projection {
         let tick = region.tick().get();
         if !self.force_view && !tick.is_multiple_of(2) {
-            return true;
+            return Projection::Idle;
         }
+        // The previous committed membership drives hysteresis (C006-I02). No
+        // preview rule forces relevance yet. C012 threats join through the
+        // last argument once combat exists.
         let Ok(view) = region.project_view(self.lease.entity(), &self.previous, &[]) else {
-            return false;
+            return Projection::Failed;
         };
         let Some(view_seq) = self.view_seq.checked_add(1) else {
-            return false;
+            return Projection::Failed;
         };
         let rows = view
             .iter()
@@ -340,7 +358,7 @@ impl SessionState {
             })
             .collect::<Option<Vec<_>>>();
         let Some(rows) = rows else {
-            return false;
+            return Projection::Failed;
         };
         self.snapshots.send_replace(Some(Arc::new(Snapshot {
             region_epoch: self.epoch.get(),
@@ -353,6 +371,6 @@ impl SessionState {
         self.previous = view.iter().map(|entity| entity.handle).collect();
         self.view_seq = view_seq;
         self.force_view = false;
-        true
+        Projection::Published(self.previous.len())
     }
 }

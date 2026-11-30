@@ -21,7 +21,7 @@ use super::{
     Ingress,
     active::Driver,
     limits::{Budget, WRITE_TIMEOUT},
-    metrics::Counters,
+    metrics::{Counters, END_REASONS},
 };
 
 struct Attached {
@@ -274,30 +274,55 @@ impl End {
         }
     }
 
-    const fn label(self) -> &'static str {
+    /// C008-I08: the closed label set, in the order `index` selects from.
+    pub(super) const LABELS: [&'static str; END_REASONS] = [
+        "peer",
+        "receive_failure",
+        "socket_failure",
+        "write_interrupted",
+        "write_timeout",
+        "control_timeout",
+        "view_timeout",
+        "idle_timeout",
+        "heartbeat_timeout",
+        "handshake_timeout",
+        "shutting_down",
+        "lease_ended",
+        "unavailable",
+        "rate_limited",
+        "queue_pressure",
+        "protocol",
+    ];
+
+    const fn index(self) -> usize {
         match self {
-            Self::Peer => "peer",
-            Self::ReceiveFailure => "receive_failure",
-            Self::SocketFailure => "socket_failure",
-            Self::WriteInterrupted => "write_interrupted",
-            Self::WriteTimeout => "write_timeout",
-            Self::ControlTimeout => "control_timeout",
-            Self::ViewTimeout => "view_timeout",
-            Self::IdleTimeout => "idle_timeout",
-            Self::HeartbeatTimeout => "heartbeat_timeout",
-            Self::HandshakeTimeout => "handshake_timeout",
-            Self::ShuttingDown => "shutting_down",
-            Self::LeaseEnded => "lease_ended",
-            Self::Unavailable => "unavailable",
-            Self::RateLimited => "rate_limited",
-            Self::Pressure => "queue_pressure",
-            Self::Protocol(_) => "protocol",
+            Self::Peer => 0,
+            Self::ReceiveFailure => 1,
+            Self::SocketFailure => 2,
+            Self::WriteInterrupted => 3,
+            Self::WriteTimeout => 4,
+            Self::ControlTimeout => 5,
+            Self::ViewTimeout => 6,
+            Self::IdleTimeout => 7,
+            Self::HeartbeatTimeout => 8,
+            Self::HandshakeTimeout => 9,
+            Self::ShuttingDown => 10,
+            Self::LeaseEnded => 11,
+            Self::Unavailable => 12,
+            Self::RateLimited => 13,
+            Self::Pressure => 14,
+            Self::Protocol(_) => 15,
         }
+    }
+
+    const fn label(self) -> &'static str {
+        Self::LABELS[self.index()]
     }
 }
 
 impl Counters {
     fn finished(&self, reason: End) {
+        self.ends[reason.index()].fetch_add(1, Relaxed);
         match reason {
             End::RateLimited => self.rate_limited.fetch_add(1, Relaxed),
             End::Pressure => self.queue_pressure.fetch_add(1, Relaxed),

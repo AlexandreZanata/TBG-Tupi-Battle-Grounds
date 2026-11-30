@@ -9,11 +9,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
 use checkpoint::{Completion, Location};
-use session::{Operation, QueuedInput, SessionState};
+use session::{Operation, Projection, QueuedInput, SessionState};
 pub use session::{Reliable, Session, SubmitError};
 use tbg_world_core::{
-    CharacterId, ClientSeq, EntityHandle, Position, RegionId, TICK_DURATION_MS, WorldError,
-    WorldId, WorldState, content::Catalog,
+    CharacterId, ClientSeq, EntityHandle, Position, RegionId, RegionState, TICK_DURATION_MS,
+    WorldError, WorldId, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
 use tokio::sync::{mpsc, oneshot, watch};
@@ -45,9 +45,23 @@ pub struct RuntimeHealth {
     pub overloaded: bool,
     pub ticks: u64,
     pub delayed_ticks: u64,
+    /// Completed owner steps and their processing time, apart from scheduling lag.
+    pub steps: u64,
+    pub step_micros_total: u64,
+    pub step_micros_max: u64,
     pub sessions: usize,
+    /// Resident characters, including those retained after a disconnect.
+    pub residents: usize,
+    pub public_entities: usize,
     pub queued_commands: usize,
     pub rejected_commands: u64,
+    /// Complete views produced, the largest row count and fail-closed projections.
+    pub views_projected: u64,
+    pub view_rows_max: usize,
+    pub view_failures: u64,
+    /// Reliable controls awaiting writers now, and the deepest single queue seen.
+    pub reliable_backlog: usize,
+    pub reliable_backlog_max: usize,
     pub checkpoint_failures: u64,
     pub checkpoint_in_flight: usize,
     pub oldest_dirty_checkpoint_ms: u64,
@@ -261,6 +275,7 @@ impl Owner {
                     return self.finish(false, now);
                 };
                 self.dispatch_checkpoints(now, frozen);
+                self.record_step(now);
                 self.publish_health(now);
                 if frozen {
                     if self.unconfirmed_count() == 0 {
@@ -313,6 +328,15 @@ impl Owner {
             self.stop_sessions(now);
         }
         Some(frozen)
+    }
+
+    /// C024-I01: processing time for one completed step, including its outputs.
+    fn record_step(&mut self, started: Instant) {
+        let spent = Instant::now().saturating_duration_since(started);
+        let micros = u64::try_from(spent.as_micros()).unwrap_or(u64::MAX);
+        self.health.steps = self.health.steps.saturating_add(1);
+        self.health.step_micros_total = self.health.step_micros_total.saturating_add(micros);
+        self.health.step_micros_max = self.health.step_micros_max.max(micros);
     }
 
     fn ingress_drained(&self) -> bool {
@@ -540,9 +564,21 @@ impl Owner {
             let Some(session) = resident.session.as_mut() else {
                 continue;
             };
-            let region = self.world.region(resident.handle.region);
-            if !region.is_some_and(|region| session.publish(region, &self.catalog)) {
-                detach(&mut self.world, resident, now);
+            let projection = match self.world.region(resident.handle.region) {
+                Some(region) => session.publish(region, &self.catalog),
+                None => Projection::Failed,
+            };
+            match projection {
+                Projection::Idle => {}
+                Projection::Published(rows) => {
+                    self.health.views_projected = self.health.views_projected.saturating_add(1);
+                    self.health.view_rows_max = self.health.view_rows_max.max(rows);
+                }
+                // C006-I07: never send a partial set. Close and report the fault.
+                Projection::Failed => {
+                    self.health.view_failures = self.health.view_failures.saturating_add(1);
+                    detach(&mut self.world, resident, now);
+                }
             }
         }
     }
@@ -613,7 +649,19 @@ impl Owner {
             .values()
             .filter(|resident| resident.session.is_some())
             .count();
+        self.health.residents = self.residents.len();
+        self.health.public_entities = self.world.regions().map(RegionState::entity_count).sum();
         self.health.queued_commands = self.pending.len() + self.input_rx.len();
+        let backlog = self
+            .residents
+            .values()
+            .filter_map(|resident| resident.session.as_ref())
+            .map(SessionState::reliable_backlog);
+        let (queued, deepest) = backlog.fold((0, 0), |(sum, max), depth: usize| {
+            (sum + depth, max.max(depth))
+        });
+        self.health.reliable_backlog = queued;
+        self.health.reliable_backlog_max = self.health.reliable_backlog_max.max(deepest);
         self.health.checkpoint_in_flight = self
             .residents
             .values()
