@@ -1,0 +1,1 @@
+"""Blender-side preview rendering."""

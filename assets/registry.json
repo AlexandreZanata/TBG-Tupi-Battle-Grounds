@@ -1,0 +1,55 @@
+{
+  "assets": {
+    "fixture_orientation_probe": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 4732,
+          "media_type": "model/gltf-binary",
+          "path": "fixtures/fixture_orientation_probe/lod0.glb",
+          "sha256": "0a507a8f53ed52b216f50224f4b621af8bb8c247390a2e001469340cdb264b7a",
+          "triangles": 48
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "fixtures/fixture_orientation_probe/provenance.json",
+        "sha256": "e35cad6fb62b2999548137121256fb144722dea88f7568a5c3cc86e5100edbf2"
+      },
+      "type": "fixture",
+      "visual_review": "pending"
+    },
+    "fixture_rig_probe": {
+      "animations": {
+        "idle": "Idle",
+        "wave": "Wave"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 16752,
+          "media_type": "model/gltf-binary",
+          "path": "fixtures/fixture_rig_probe/lod0.glb",
+          "sha256": "3e30114d68d4cf67053b7c40e00995d7a1be3e533720c8396e3d8c6738b12c7b",
+          "triangles": 100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "fixtures/fixture_rig_probe/provenance.json",
+        "sha256": "1eb591857f34aab55fa6eb5723fca364040a9f8eb74eb71ebe057fe545e469ba"
+      },
+      "rig": "probe_rig_v1",
+      "sockets": {
+        "tip": "socket_tip"
+      },
+      "type": "fixture",
+      "visual_review": "pending"
+    }
+  },
+  "retired": [],
+  "revision": 4,
+  "schema_version": 1
+}
