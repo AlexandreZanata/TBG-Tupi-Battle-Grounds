@@ -1,0 +1,32 @@
+[package]
+name = "tbg-world-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+
+[dependencies]
+tbg-world-core = { path = "../tbg-world-core" }
+tbg-world-protocol = { path = "../tbg-world-protocol" }
+# HTTP and binary WebSocket entry points for the local authoritative service.
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
+# Async I/O, bounded channels and monotonic scheduling outside the simulation.
+tokio = { version = "=1.54.1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+# Native PostgreSQL for guarded schema, character and checkpoint operations.
+tokio-postgres = "=0.7.18"
+# Domain-separated development credentials and migration integrity digests.
+sha2 = "=0.10.9"
+# OS randomness for development credentials and runtime nonces.
+getrandom = "=0.4.3"
+# Sanitized service lifecycle events.
+tracing = "=0.1.44"
+# Plain local logging with explicit secret-safe events.
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "std"] }
+
+[dev-dependencies]
+# Real binary WebSocket client for the server contract fixture.
+tokio-tungstenite = { version = "=0.29.0", default-features = false, features = ["connect"] }
+# Raw HTTP reads and writes in the server contract fixture.
+tokio = { version = "=1.54.1", features = ["io-util"] }
+# Client sink and stream operations in the real WebSocket fixture.
+futures-util = { version = "=0.3.34", default-features = false, features = ["sink", "std"] }

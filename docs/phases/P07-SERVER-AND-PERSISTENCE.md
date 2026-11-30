@@ -38,7 +38,8 @@ explicitly.
 Make `tests/p07_server_contract.rs` exercise a real server, real
 WebSocket and isolated PostgreSQL. The fixture must reject a missing or
 unsafe database configuration before opening a connection or applying
-migrations. Document its exact setup and test commands with the code.
+migrations. See [P07 evidence](../evidence/P07-AUTHORITATIVE-SERVER.md)
+for the disposable database and guarded test URLs.
 
 ```sh
 cargo tree --locked -p tbg-world-server

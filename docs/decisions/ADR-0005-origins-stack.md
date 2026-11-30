@@ -2,7 +2,9 @@
 
 **Status** — Accepted for the Origins foundation. Core and protocol
 resolution is recorded in [P06 evidence](../evidence/P06-FOUNDATION.md).
-Client target builds and runtime interoperability remain pending.
+[P07 evidence](../evidence/P07-AUTHORITATIVE-SERVER.md) covers the local
+native server, PostgreSQL and real WebSocket. Client interoperability and
+target builds remain pending.
 
 ## Context
 

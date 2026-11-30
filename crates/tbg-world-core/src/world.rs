@@ -25,6 +25,7 @@ pub enum WorldError {
     StaleEntity,
     StaleLease,
     StaleSequence,
+    StaleRevision,
     CounterExhausted,
     CommandCapacity,
     UnexpectedTick,
@@ -204,6 +205,18 @@ impl WorldState {
     ) -> Result<IngressOrder, WorldError> {
         self.owning_region(lease.entity())?
             .enqueue_movement(lease, client_seq, direction)
+    }
+
+    /// C015-I03. Record a confirmed location revision after the storage worker commits it.
+    pub fn confirm_checkpoint(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        expected: CharacterRevision,
+        committed: CharacterRevision,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .confirm_checkpoint(handle, character, expected, committed)
     }
 
     pub fn step(&mut self, region: RegionId, tick: Tick) -> Result<StepResult, WorldError> {

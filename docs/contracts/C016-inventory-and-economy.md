@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted design with proposed reward tuning. Runtime and durability evidence is pending.
+**Status** — Partially implemented. P07 delivers the balance and reward receipt schema. P10 implements and verifies settlement.
 
 **Owner** — Origins gameplay settlement and persistence maintainers.
 
@@ -149,6 +149,9 @@ or eventual compaction must preserve idempotency for any identity still
 replayable, including recovery inputs.
 
 ## Acceptance and evidence
+
+P07 applied the balance and reward receipt schema on isolated PostgreSQL
+and initializes a zero balance for a newly issued development character. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
 
 Future real PostgreSQL fixtures authorize one lethal outcome with
 simultaneous valid hits, exhaust the pre-lethal reservation, and race

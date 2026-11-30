@@ -1,7 +1,7 @@
 # Asset Factory roadmap
 
 The AF track runs beside [P00 to P13](../ROADMAP.md) and never replaces
-them. [ADR-0013](../decisions/ADR-0013-asset-factory.md) records why it
+them. [ADR-0015](../decisions/ADR-0015-asset-factory.md) records why it
 exists. Use [asset status](STATUS.md) for the current handoff and the
 [contract index](CONTRACTS.md) for the rules.
 

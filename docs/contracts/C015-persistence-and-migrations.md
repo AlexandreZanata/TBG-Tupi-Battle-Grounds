@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted design. Migrations and crash tests are pending.
+**Status** — Partially implemented. P07 delivers PostgreSQL migrations, durable credential and character storage, and revision-checked location checkpoints.
 
 **Owner** — Origins server persistence maintainers.
 
@@ -147,14 +147,14 @@ before treating a database commit as durable.
 
 ## Acceptance and evidence
 
-Future P07 evidence uses real isolated PostgreSQL and verifies first
-migration, refusal of a wrong or mismatched schema, one character and
-credential record across restart, expiry, revocation, and bounded worker
-failure paths. P09 races stale checkpoint with transfer or respawn and
-checks ownership, location revision, terminal abort and crash recovery.
-P10 races a checkpoint with a reward and verifies that both independent
-commits remain recoverable. Show DB unavailability, queue saturation and
-ambiguous commit without false success. P05 records design evidence only.
+P07 applied the migrations twice on isolated PostgreSQL 18.7, recovered a
+character and its position after restart, and verified that a denied SQL
+checkpoint left the durable position and revision unchanged. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
+
+Further checks cover incompatible-schema startup, worker saturation and
+ambiguous commit. P09 tests checkpoint races with transfer and respawn,
+terminal abort and crash recovery. P10 tests concurrent checkpoint and
+reward settlement.
 
 ## Planned implementation and evolution
 

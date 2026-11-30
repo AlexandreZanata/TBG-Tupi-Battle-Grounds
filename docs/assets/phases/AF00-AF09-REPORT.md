@@ -14,7 +14,7 @@ segunda instrução, no mesmo dia, pediu as etapas obrigatórias para criar a
 base do laboratório e um CI apenas do Origins. Por isso a ordem executada
 foi AF00, AF02, AF01 e a base da AF09, e o crate do cliente entrou antes da
 P08. As duas decisões estão registradas na
-[ADR-0013](../../decisions/ADR-0013-asset-factory.md) e na
+[ADR-0015](../../decisions/ADR-0015-asset-factory.md) e na
 [ADR-0014](../../decisions/ADR-0014-origins-only-ci.md).
 
 ## Entregas

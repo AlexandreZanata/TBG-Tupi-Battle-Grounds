@@ -1,4 +1,4 @@
-# ADR-0013 — Asset Factory track and GLB delivery
+# ADR-0015 — Asset Factory track and GLB delivery
 
 **Status** — Accepted by owner instruction on 2026-11-30.
 

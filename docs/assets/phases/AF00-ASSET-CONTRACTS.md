@@ -14,7 +14,7 @@ All of [ART-001 to ART-014](../CONTRACTS.md).
 
 ## Affected files
 
-`docs/assets/`, `docs/decisions/ADR-0013-asset-factory.md`, and pointers in `docs/ROADMAP.md`, `docs/contracts/INDEX.md` and `docs/ASSET-PIPELINE.md`.
+`docs/assets/`, `docs/decisions/ADR-0015-asset-factory.md`, and pointers in `docs/ROADMAP.md`, `docs/contracts/INDEX.md` and `docs/ASSET-PIPELINE.md`.
 
 ## Work order
 

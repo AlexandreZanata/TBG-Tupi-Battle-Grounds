@@ -1,0 +1,208 @@
+//! Durable credential and character operations on the reserved identity workers.
+
+use std::time::SystemTime;
+
+use sha2::{Digest, Sha256};
+use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, WorldId};
+use tokio_postgres::{Client, Row, Transaction};
+
+use super::schema::CatalogBinding;
+use super::{StorageError, commit_failure};
+
+pub type CredentialDigest = [u8; 32];
+
+pub fn credential_digest(token: &[u8; 32]) -> CredentialDigest {
+    let mut hash = Sha256::new();
+    hash.update(b"TBG-ORIGINS-DEV-CREDENTIAL\0\x01");
+    hash.update(token);
+    hash.finalize().into()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StoredCharacter {
+    pub world: WorldId,
+    pub character: CharacterId,
+    pub region: RegionId,
+    pub revision: CharacterRevision,
+    pub position: Position,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AuthenticatedCharacter {
+    pub character: StoredCharacter,
+    pub expires_at: SystemTime,
+}
+
+pub(super) async fn authenticate(
+    client: &Client,
+    binding: &CatalogBinding,
+    digest: CredentialDigest,
+) -> Result<AuthenticatedCharacter, StorageError> {
+    let row = client
+        .query_opt(
+            "SELECT d.world_id, d.character_id, location.region_id, location.character_revision,
+                    location.x_cm, location.z_cm, c.mount_content_id, d.expires_at
+             FROM tbg_origins.dev_credentials d
+             JOIN tbg_origins.characters c USING (world_id, character_id)
+             JOIN tbg_origins.character_locations location USING (world_id, character_id)
+             WHERE d.token_digest = $1
+               AND d.revoked_at IS NULL
+               AND d.expires_at > clock_timestamp()",
+            &[&&digest[..]],
+        )
+        .await
+        .map_err(|_| StorageError::Unavailable)?
+        .ok_or(StorageError::RejectedCredential)?;
+    let character = read_character(&row, binding)?;
+    let expires_at: SystemTime = row.try_get(7).map_err(|_| StorageError::Incompatible)?;
+    if expires_at <= SystemTime::now() {
+        return Err(StorageError::RejectedCredential);
+    }
+    Ok(AuthenticatedCharacter {
+        character,
+        expires_at,
+    })
+}
+
+fn read_character(row: &Row, binding: &CatalogBinding) -> Result<StoredCharacter, StorageError> {
+    let world = positive(row, 0)
+        .and_then(WorldId::new)
+        .ok_or(StorageError::Incompatible)?;
+    let character = positive(row, 1)
+        .and_then(CharacterId::new)
+        .ok_or(StorageError::Incompatible)?;
+    let region = positive(row, 2)
+        .and_then(RegionId::new)
+        .ok_or(StorageError::Incompatible)?;
+    let revision = positive(row, 3)
+        .and_then(CharacterRevision::new)
+        .ok_or(StorageError::Incompatible)?;
+    let position = Position::new(
+        row.try_get(4).map_err(|_| StorageError::Incompatible)?,
+        row.try_get(5).map_err(|_| StorageError::Incompatible)?,
+    );
+    if row.try_get::<_, &str>(6).ok() != Some(binding.mount_key.as_str()) {
+        return Err(StorageError::Incompatible);
+    }
+    binding
+        .validate_placement(world, region, position)
+        .map_err(|_| StorageError::Incompatible)?;
+    Ok(StoredCharacter {
+        world,
+        character,
+        region,
+        revision,
+        position,
+    })
+}
+
+fn positive(row: &Row, column: usize) -> Option<u64> {
+    u64::try_from(row.try_get::<_, i64>(column).ok()?).ok()
+}
+
+pub(super) async fn issue(
+    client: &mut Client,
+    binding: &CatalogBinding,
+    digest: CredentialDigest,
+    ttl_micros: i64,
+) -> Result<StoredCharacter, StorageError> {
+    let tx = client
+        .transaction()
+        .await
+        .map_err(|_| StorageError::Unavailable)?;
+    let row = tx
+        .query_one(
+            "INSERT INTO tbg_origins.characters (world_id, mount_content_id)
+         VALUES (1, $1) RETURNING character_id",
+            &[&binding.mount_key],
+        )
+        .await
+        .map_err(|_| StorageError::Unavailable)?;
+    let id: i64 = row.try_get(0).map_err(|_| StorageError::Incompatible)?;
+    let character = positive(&row, 0)
+        .and_then(CharacterId::new)
+        .ok_or(StorageError::Incompatible)?;
+    let position = binding.capital_spawn();
+    initialize_character(&tx, id, position).await?;
+    insert_credential(&tx, id, digest, ttl_micros).await?;
+    tx.commit().await.map_err(commit_failure)?;
+    Ok(StoredCharacter {
+        world: WorldId::FIRST,
+        character,
+        region: RegionId::FIRST,
+        revision: CharacterRevision::FIRST,
+        position,
+    })
+}
+
+async fn initialize_character(
+    tx: &Transaction<'_>,
+    id: i64,
+    position: Position,
+) -> Result<(), StorageError> {
+    tx.execute(
+        "INSERT INTO tbg_origins.character_locations
+             (world_id, character_id, region_id, x_cm, z_cm, character_revision)
+         VALUES (1, $1, 1, $2, $3, 1)",
+        &[&id, &position.x_cm, &position.z_cm],
+    )
+    .await
+    .map_err(|_| StorageError::Unavailable)?;
+    tx.execute(
+        "INSERT INTO tbg_origins.character_balances
+             (world_id, character_id, currency_key, balance, economy_revision)
+         VALUES (1, $1, 'reward_token', 0, 1)",
+        &[&id],
+    )
+    .await
+    .map_err(|_| StorageError::Unavailable)?;
+    Ok(())
+}
+
+async fn insert_credential(
+    tx: &Transaction<'_>,
+    character: i64,
+    digest: CredentialDigest,
+    ttl_micros: i64,
+) -> Result<(), StorageError> {
+    tx.execute(
+        "INSERT INTO tbg_origins.dev_credentials
+             (token_digest, world_id, character_id, issued_at, expires_at)
+         SELECT $1, 1, $2, issued, issued + $3::bigint * interval '1 microsecond'
+         FROM (SELECT clock_timestamp() AS issued) stamp
+         ON CONFLICT (token_digest) DO NOTHING",
+        &[&&digest[..], &character, &ttl_micros],
+    )
+    .await
+    .map_err(|_| StorageError::Unavailable)
+    .and_then(|inserted| {
+        if inserted == 1 {
+            Ok(())
+        } else {
+            Err(StorageError::Conflict)
+        }
+    })
+}
+
+pub(super) async fn revoke(
+    client: &mut Client,
+    digest: CredentialDigest,
+) -> Result<(), StorageError> {
+    let tx = client
+        .transaction()
+        .await
+        .map_err(|_| StorageError::Unavailable)?;
+    let updated = tx
+        .execute(
+            "UPDATE tbg_origins.dev_credentials
+         SET revoked_at = COALESCE(revoked_at, GREATEST(clock_timestamp(), issued_at))
+         WHERE token_digest = $1",
+            &[&&digest[..]],
+        )
+        .await
+        .map_err(|_| StorageError::Unavailable)?;
+    if updated != 1 {
+        return Err(StorageError::RejectedCredential);
+    }
+    tx.commit().await.map_err(commit_failure)
+}

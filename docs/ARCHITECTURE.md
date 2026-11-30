@@ -103,17 +103,19 @@ There is no Classic database connection or feature fallback.
 | --- | --- |
 | [`tbg-world-core`](../crates/tbg-world-core/) | Integer domain values, two-region simulation, spatial grid and checked content registry |
 | [`tbg-world-protocol`](../crates/tbg-world-protocol/) | Independent Serde/Postcard v1.0 DTOs and bounded encoding and decoding |
-| `tbg-world-server` | Axum/Tokio, native networking and Origins PostgreSQL |
+| [`tbg-world-server`](../crates/tbg-world-server/) | Axum/Tokio loopback WebSocket, authoritative region owner and Origins PostgreSQL |
 | `tbg-world-client` | Bevy, native or browser WebSocket, shared views and input |
 | `tbg-world-loadtest` | Headless native client that uses the protocol over real connections |
 
-The arrows indicate dependencies. P06 implements only the core and protocol
-packages. Core reads a validated [gameplay catalog](../content/catalog.json)
+The arrows indicate dependencies. Core validates a [gameplay catalog](../content/catalog.json)
 from supplied bytes, using Serde, serde_json and sha2. Protocol uses Serde
-and Postcard. The packages resolve independently with Rust 1.99.0 and the
+and Postcard. The P07 server uses both through independent crates, with
+bounded transport and database workers outside the fixed-step owner. It
+acquires database write authority before admission and exposes operations
+on its own loopback listener. The packages resolve with Rust 1.99.0 and the
 [root lockfile](../Cargo.lock). See the [catalog decision](decisions/ADR-0012-foundation-catalog-format.md)
-and [P06 evidence](evidence/P06-FOUNDATION.md). The server, client and
-load tool enter in their owning phases.
+and [P07 local operation](decisions/ADR-0013-local-server-and-authority.md).
+The client and load tool enter in their owning phases.
 The next topology, if measurements warrant it, can place region owners in
 separate processes. The boundary keeps the same one-world identity model.
 That change still needs a separately tested distributed ownership and

@@ -157,17 +157,20 @@ pub struct Catalog {
 }
 
 impl Catalog {
+    /// Lets a trusted file adapter read only paths from a checked manifest.
+    pub fn definition_paths(
+        manifest_bytes: &[u8],
+    ) -> Result<[String; PREVIEW_DEFINITION_COUNT], CatalogError> {
+        Ok(parse_manifest(manifest_bytes)?
+            .entries
+            .map(|entry| entry.path))
+    }
+
     pub fn load(manifest_bytes: &[u8], files: &[ContentFile<'_>]) -> Result<Self, CatalogError> {
-        if manifest_bytes.len() > MAX_MANIFEST_BYTES {
-            return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "catalog"));
-        }
         if files.len() > PREVIEW_DEFINITION_COUNT {
             return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "files"));
         }
-        let manifest: Manifest = serde_json::from_slice(manifest_bytes)
-            .map_err(|_| CatalogError::new(CatalogErrorClass::InvalidJson, "catalog"))?;
-
-        validate_manifest(&manifest)?;
+        let manifest = parse_manifest(manifest_bytes)?;
         let verified = verify_files(&manifest, files)?;
 
         let mut regions = Vec::with_capacity(2);
@@ -281,6 +284,16 @@ impl Catalog {
             },
         ]
     }
+}
+
+fn parse_manifest(bytes: &[u8]) -> Result<Manifest, CatalogError> {
+    if bytes.len() > MAX_MANIFEST_BYTES {
+        return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "catalog"));
+    }
+    let manifest = serde_json::from_slice(bytes)
+        .map_err(|_| CatalogError::new(CatalogErrorClass::InvalidJson, "catalog"))?;
+    validate_manifest(&manifest)?;
+    Ok(manifest)
 }
 
 fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {

@@ -27,13 +27,13 @@ examples were fetched before any client code was written.
 | C014 | A required asset that cannot load leaves its scene unavailable, and definitions are never silently substituted | ART-012 shows a placeholder that is never another asset and leaves the *required* decision to P11. |
 | C014-I06 | Presentation edits must not change the gameplay digest | The registry holds no gameplay value and binds definitions by kind and ID only. |
 | C022-I01, I02 | One asset set and exact correspondence on three targets | ART-001-I05 forbids per-target assets and ART-010-I04 makes LOD choice deterministic. |
-| C022 | glTF, LOD, instancing and KTX2 need demonstrated compatibility | ADR-0013 adopts GLB with Linux evidence only. ART-009-I06 and ART-010-I06 gate the rest. |
+| C022 | glTF, LOD, instancing and KTX2 need demonstrated compatibility | ADR-0015 adopts GLB with Linux evidence only. ART-009-I06 and ART-010-I06 gate the rest. |
 | C022 | 150 draw submissions proposed for the reference scene | ART-010 records that mounted crowds cannot fit it and leaves the decision to the owner. |
 | C007, core `Facing` | Facing 0 is +Z and 2 is +X, named north and east, worded as clockwise | ART-011 defines facing by axes and notes the wording for P08. |
 | C011 | The preview character is always mounted and appearance cannot change attributes | ART-007 and ART-008 keep mounting and equipment presentation-only. |
 | C012 | A strike resolves in its tick and public combat feedback awaits a wire decision | ART-006 makes clips feedback only and defers event delivery to P10 and P11. |
 | C013 | A defeated creature is retired before the next projection | ART-006 leaves the presentation-only body for `Death` to P10 and P11. |
-| C026 | States, evidence locations and the Cargo lock | The same states are used. ADR-0013 adds the asset status and evidence locations. Blender uses its own lock. |
+| C026 | States, evidence locations and the Cargo lock | The same states are used. ADR-0015 adds the asset status and evidence locations. Blender uses its own lock. |
 | C002 | Five packages, a headless server, Classic excluded | No package was added for assets. The server loads no visual file. |
 | C027 | Classic material stays separate | ART-014-I06 excludes Classic and archive inputs. |
 

@@ -4,6 +4,7 @@ members = [
     "crates/tbg-world-client",
     "crates/tbg-world-core",
     "crates/tbg-world-protocol",
+    "crates/tbg-world-server",
 ]
 exclude = ["legacy", "legacy/tbg-classic", "legacy/tbg-classic/moba"]
 

@@ -2,7 +2,7 @@
 
 ## Dependencies
 
-AF00. A client crate, created here ahead of P08 under [ADR-0013](../../decisions/ADR-0013-asset-factory.md). At least two published assets from AF02.
+AF00. A client crate, created here ahead of P08 under [ADR-0015](../../decisions/ADR-0015-asset-factory.md). At least two published assets from AF02.
 
 ## Objective
 

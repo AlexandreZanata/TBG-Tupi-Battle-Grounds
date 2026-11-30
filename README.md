@@ -6,9 +6,9 @@ connects a small capital and a forest, with one creature encounter, durable
 rewards and a shared desktop client presentation.
 
 The Origins workspace contains the deterministic world simulation, gameplay
-catalog and v1.0 wire codec, plus a client crate that so far holds the asset
-registry and a local Asset Lab. The server and synchronization enter in
-later phases.
+catalog, v1.0 wire codec and a loopback development server that connects to
+its own PostgreSQL instance. A client crate holds the asset registry and a
+local Asset Lab. Client synchronization enters in P08.
 TBG Classic remains the playable game. It is frozen, with its own
 workspace, releases and recovery instructions.
 

@@ -68,7 +68,7 @@ draw submissions, decoded resource memory and frame timing derive from the
 ## Asset Factory
 
 The [Asset Factory](assets/ROADMAP.md) implements this pipeline under
-[ADR-0013](decisions/ADR-0013-asset-factory.md) and the
+[ADR-0015](decisions/ADR-0015-asset-factory.md) and the
 [asset contracts](assets/CONTRACTS.md). An agent produces an asset in this
 order:
 

@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted
+**Status** — Partially implemented. P07 delivers private aggregate runtime metrics and admission budgets. Timing distributions and capacity measurements remain pending.
 
 **Owner** — Origins server operations and performance maintainers
 
@@ -99,6 +99,10 @@ silently compare against old evidence. Telemetry cannot replace durable
 revisions or economy receipts.
 
 ## Acceptance and evidence
+
+P07 exercised private metrics routing and exports aggregate session,
+tick, queue, checkpoint and rejection counters. The fixture provides
+local operational evidence. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
 
 - Verify two measured distributions for tick processing and lag with a
   controlled delay. Confirm that throughput counts distinguish serialization,
