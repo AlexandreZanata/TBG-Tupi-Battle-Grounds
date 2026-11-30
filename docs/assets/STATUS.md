@@ -1,7 +1,8 @@
 # Asset Factory status
 
-**Execution branch** — `phase/af00-asset-contracts`, created from `main` at
-`393bc5fc`. Not pushed.
+**Execution branch** — `phase/origins-game-base`, which continues
+`phase/af00-asset-contracts` (from `main` at `393bc5fc`) and merges the P07
+server branch.
 
 **Next eligible phase** — AF03, on owner instruction. Read this file and
 the last commit, then continue without restarting earlier phases.
@@ -27,8 +28,10 @@ the last commit, then continue without restarting earlier phases.
 
 ## Known coordination points
 
-- A separate local worktree on `phase/origins-server` holds uncommitted
-  P07 work that also edits the root `Cargo.toml` and `Cargo.lock`. Merging
-  both needs a manual resolution of those two files.
-- The published registry is at revision 5 with three fixtures. No
+- The P07 server branch is merged into the execution branch. The asset ADR
+  became ADR-0015 because P07 had already recorded ADR-0013.
+- The published registry holds three fixtures and two blockout
+  placeholders, `placeholder_starter_mount` and
+  `placeholder_forest_creature`, bound to the `starter-mount` and
+  `forest-creature` definitions and flagged `placeholder: true`. No final
   creature, character, equipment or environment asset exists.

@@ -38,6 +38,13 @@ python3 -m unittest discover -s tools/assets/tests -t tools/assets
 | `fixture_orientation_probe` | 48 | 96 | 0 | — | — | 4,732 |
 | `fixture_rig_probe` | 100 | 200 | 4 | `Idle` 2.0 s, `Wave` 1.0 s | `socket_tip` | 16,752 |
 | `fixture_rig_probe_tall` | 100 | 200 | 4 | `Idle`, `Wave` | `socket_tip` | 16,812 |
+| `placeholder_starter_mount` | 84 | 168 | 0 | — | — | — |
+| `placeholder_forest_creature` | 60 | 120 | 0 | — | — | — |
+
+The two placeholders were added after the first evidence run, with the
+`blockout_biped_v1` template. Their byte sizes are in the registry. An
+agent inspected the mount's perspective render: a tailed box biped with a
+rider block, plainly stand-in art.
 
 The orientation probe's exported bounds are `(-0.1, -0.1, -0.1)` to
 `(0.5, 2.0, 1.0)` in glTF space, which matches its declared axes.
