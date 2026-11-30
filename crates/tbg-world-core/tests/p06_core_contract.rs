@@ -383,6 +383,97 @@ fn c006_admission_does_not_truncate_a_concentrated_view() {
 }
 
 #[test]
+fn c006_i06_reservation_and_live_slot_share_the_same_concentration_budget() {
+    let mut world = world();
+    for ordinal in 1..64 {
+        world
+            .spawn_character(
+                CAPITAL,
+                CharacterId::new(ordinal).unwrap(),
+                CharacterRevision::FIRST,
+                Position::new(0, 0),
+            )
+            .unwrap();
+    }
+    let reserved_character = CharacterId::new(64).unwrap();
+    let other_character = CharacterId::new(65).unwrap();
+    let reservation = world
+        .reserve_character(CAPITAL, reserved_character)
+        .unwrap();
+    let capital = world.region(CAPITAL).unwrap();
+    assert_eq!(capital.reserved_character_count(), 1);
+    assert_eq!(capital.entity_count(), 63);
+    assert_eq!(
+        world.reserve_character(CAPITAL, other_character),
+        Err(WorldError::CharacterCapacity)
+    );
+    assert_eq!(
+        world.spawn_character(
+            CAPITAL,
+            other_character,
+            CharacterRevision::FIRST,
+            Position::new(0, 0)
+        ),
+        Err(WorldError::CharacterCapacity)
+    );
+    world.release_character_reservation(reservation).unwrap();
+
+    let reservation = world.reserve_character(CAPITAL, other_character).unwrap();
+    world
+        .spawn_reserved_character(reservation, CharacterRevision::FIRST, Position::new(0, 0))
+        .unwrap();
+    let capital = world.region(CAPITAL).unwrap();
+    assert_eq!(capital.reserved_character_count(), 0);
+    assert_eq!(capital.entity_count(), 64);
+    assert_eq!(
+        world.reserve_character(CAPITAL, reserved_character),
+        Err(WorldError::CharacterCapacity)
+    );
+}
+
+#[test]
+fn c006_i02_effective_threats_outside_the_band_are_fenced_on_despawn() {
+    let mut world = world();
+    let spawn = |world: &mut WorldState, ordinal, x_cm| {
+        world
+            .spawn_character(
+                CAPITAL,
+                CharacterId::new(ordinal).unwrap(),
+                CharacterRevision::FIRST,
+                Position::new(x_cm, 0),
+            )
+            .unwrap()
+    };
+    let viewer = spawn(&mut world, 1, -3_000);
+    let far_x = -3_000 + EXIT_RADIUS_CM + 50;
+    let threat = spawn(&mut world, 2, far_x);
+    let current_view = |world: &WorldState| {
+        let capital = world.region(CAPITAL).unwrap();
+        capital
+            .project_view(viewer, &[], capital.effective_threats(viewer))
+            .unwrap()
+            .into_iter()
+            .map(|row| row.handle)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(current_view(&world), [viewer]);
+    world
+        .set_effective_threats(viewer, &[threat, threat])
+        .unwrap();
+    assert_eq!(current_view(&world), [viewer, threat]);
+
+    world.despawn(threat).unwrap();
+    let new_lifetime = spawn(&mut world, 2, far_x);
+    assert_eq!(new_lifetime.id, threat.id);
+    assert_ne!(new_lifetime.generation, threat.generation);
+    assert_eq!(
+        world.set_effective_threats(viewer, &[threat]),
+        Err(WorldError::StaleEntity)
+    );
+    assert_eq!(current_view(&world), [viewer]);
+}
+
+#[test]
 fn c004_rng_and_c013_authored_creature_lifetimes_are_explicit() {
     let a = world();
     let mut b = world();

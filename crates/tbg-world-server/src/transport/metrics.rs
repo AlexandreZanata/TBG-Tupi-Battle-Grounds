@@ -2,6 +2,8 @@
 
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
+pub const END_REASONS: usize = 17;
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct TransportMetrics {
     pub pending_handshakes: usize,
@@ -15,12 +17,15 @@ pub struct TransportMetrics {
     pub egress_bytes: u64,
     pub snapshots_sent: u64,
     pub snapshots_replaced: u64,
+    pub snapshot_bytes: u64,
+    pub largest_snapshot_bytes: u64,
     pub queue_pressure: u64,
     pub protocol_errors: u64,
     pub rate_limited: u64,
     pub timeouts: u64,
     pub rtt_samples: u64,
     pub rtt_total_micros: u64,
+    pub ends: [(&'static str, u64); END_REASONS],
 }
 
 #[derive(Default)]
@@ -34,16 +39,24 @@ pub(super) struct Counters {
     pub(super) egress_bytes: AtomicU64,
     pub(super) snapshots_sent: AtomicU64,
     pub(super) snapshots_replaced: AtomicU64,
+    snapshot_bytes: AtomicU64,
+    largest_snapshot_bytes: AtomicU64,
     pub(super) queue_pressure: AtomicU64,
     pub(super) protocol_errors: AtomicU64,
     pub(super) rate_limited: AtomicU64,
     pub(super) timeouts: AtomicU64,
     pub(super) rtt_samples: AtomicU64,
     pub(super) rtt_total_micros: AtomicU64,
+    pub(super) ends: [AtomicU64; END_REASONS],
 }
 
 impl Counters {
-    pub(super) fn snapshot(&self, pending: usize, active: usize) -> TransportMetrics {
+    pub(super) fn snapshot(
+        &self,
+        pending: usize,
+        active: usize,
+        labels: [&'static str; END_REASONS],
+    ) -> TransportMetrics {
         TransportMetrics {
             pending_handshakes: pending,
             active_connections: active,
@@ -56,12 +69,15 @@ impl Counters {
             egress_bytes: self.egress_bytes.load(Relaxed),
             snapshots_sent: self.snapshots_sent.load(Relaxed),
             snapshots_replaced: self.snapshots_replaced.load(Relaxed),
+            snapshot_bytes: self.snapshot_bytes.load(Relaxed),
+            largest_snapshot_bytes: self.largest_snapshot_bytes.load(Relaxed),
             queue_pressure: self.queue_pressure.load(Relaxed),
             protocol_errors: self.protocol_errors.load(Relaxed),
             rate_limited: self.rate_limited.load(Relaxed),
             timeouts: self.timeouts.load(Relaxed),
             rtt_samples: self.rtt_samples.load(Relaxed),
             rtt_total_micros: self.rtt_total_micros.load(Relaxed),
+            ends: std::array::from_fn(|index| (labels[index], self.ends[index].load(Relaxed))),
         }
     }
 
@@ -73,5 +89,11 @@ impl Counters {
     pub(super) fn sent(&self, bytes: usize) {
         self.egress_messages.fetch_add(1, Relaxed);
         self.egress_bytes.fetch_add(bytes as u64, Relaxed);
+    }
+
+    pub(super) fn sent_snapshot(&self, bytes: usize) {
+        self.snapshots_sent.fetch_add(1, Relaxed);
+        self.snapshot_bytes.fetch_add(bytes as u64, Relaxed);
+        self.largest_snapshot_bytes.fetch_max(bytes as u64, Relaxed);
     }
 }

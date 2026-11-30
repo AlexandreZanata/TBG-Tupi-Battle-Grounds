@@ -9,11 +9,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
 use checkpoint::{Completion, Location};
-use session::{Operation, QueuedInput, SessionState};
-pub use session::{Reliable, Session, SubmitError};
+pub use session::{CloseReason, Reliable, Session, SubmitError};
+use session::{Operation, Projection, QueuedInput, SessionState};
 use tbg_world_core::{
-    CharacterId, ClientSeq, EntityHandle, Position, RegionId, TICK_DURATION_MS, WorldError,
-    WorldId, WorldState, content::Catalog,
+    CharacterId, ClientSeq, EntityHandle, Position, RegionId, RegionState, TICK_DURATION_MS,
+    WorldError, WorldId, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
 use tokio::sync::{mpsc, oneshot, watch};
@@ -45,9 +45,29 @@ pub struct RuntimeHealth {
     pub overloaded: bool,
     pub ticks: u64,
     pub delayed_ticks: u64,
+    /// Completed owner steps and their processing time, apart from scheduling lag.
+    pub steps: u64,
+    pub step_micros_total: u64,
+    pub step_micros_max: u64,
+    pub lag_micros_total: u64,
+    pub lag_micros_max: u64,
     pub sessions: usize,
+    /// Resident characters, including those retained after a disconnect.
+    pub residents: usize,
+    pub reserved_characters: usize,
+    pub public_entities: usize,
     pub queued_commands: usize,
+    pub input_backlog_max: usize,
     pub rejected_commands: u64,
+    pub overload_rejections: u64,
+    /// Complete views produced, the largest row count and fail-closed projections.
+    pub views_projected: u64,
+    pub view_rows_total: u64,
+    pub view_rows_max: usize,
+    pub view_failures: u64,
+    /// Reliable controls awaiting writers now, and the deepest single queue seen.
+    pub reliable_backlog: usize,
+    pub reliable_backlog_max: usize,
     pub checkpoint_failures: u64,
     pub checkpoint_in_flight: usize,
     pub oldest_dirty_checkpoint_ms: u64,
@@ -302,10 +322,13 @@ impl Owner {
     ) -> Option<bool> {
         self.confirm_checkpoints(now);
         if !draining || !self.ingress_drained() {
-            if now.duration_since(next_tick) >= STEP {
+            let now = Instant::now();
+            let lag = now.saturating_duration_since(next_tick);
+            if lag >= STEP {
                 self.health.delayed_ticks = self.health.delayed_ticks.saturating_add(1);
             }
             self.advance(now).then_some(())?;
+            self.record_step(now, lag);
         }
         let frozen = draining && self.ingress_drained();
         if frozen {
@@ -313,6 +336,18 @@ impl Owner {
             self.stop_sessions(now);
         }
         Some(frozen)
+    }
+
+    /// C024-I01: processing time for one completed step, including its outputs.
+    fn record_step(&mut self, started: Instant, lag: Duration) {
+        let spent = Instant::now().saturating_duration_since(started);
+        let micros = u64::try_from(spent.as_micros()).unwrap_or(u64::MAX);
+        let lag = u64::try_from(lag.as_micros()).unwrap_or(u64::MAX);
+        self.health.steps = self.health.steps.saturating_add(1);
+        self.health.step_micros_total = self.health.step_micros_total.saturating_add(micros);
+        self.health.step_micros_max = self.health.step_micros_max.max(micros);
+        self.health.lag_micros_total = self.health.lag_micros_total.saturating_add(lag);
+        self.health.lag_micros_max = self.health.lag_micros_max.max(lag);
     }
 
     fn ingress_drained(&self) -> bool {
@@ -373,18 +408,7 @@ impl Owner {
                 }
                 resident.handle
             }
-            None => self
-                .world
-                .spawn_character(
-                    stored.region,
-                    stored.character,
-                    stored.revision,
-                    stored.position,
-                )
-                .map_err(|error| match error {
-                    WorldError::CharacterCapacity | WorldError::EntityCapacity => AdmitError::Busy,
-                    _ => AdmitError::InvalidLocation,
-                })?,
+            None => spawn_admitted(&mut self.world, &stored)?,
         };
         let tick = self
             .world
@@ -417,7 +441,7 @@ impl Owner {
                 retired_at: None,
             });
         if let Some(previous) = resident.session.replace(state) {
-            previous.revoke();
+            previous.revoke(CloseReason::Superseded);
         }
         resident.retired_at = None;
         Ok(session)
@@ -425,19 +449,19 @@ impl Owner {
 
     fn revoke_closed(&mut self, now: Instant) {
         for resident in self.residents.values_mut() {
-            if resident
+            if let Some(reason) = resident
                 .session
                 .as_ref()
-                .is_some_and(|session| session.is_closed(now))
+                .and_then(|session| session.close_reason(now))
             {
-                detach(&mut self.world, resident, now);
+                detach(&mut self.world, resident, now, reason);
             }
         }
     }
 
     fn stop_sessions(&mut self, now: Instant) {
         for resident in self.residents.values_mut() {
-            detach(&mut self.world, resident, now);
+            detach(&mut self.world, resident, now, CloseReason::Draining);
         }
     }
 
@@ -448,6 +472,7 @@ impl Owner {
             };
             self.pending.push_back(input);
         }
+        self.record_input_backlog();
     }
 
     fn stage_inputs(&mut self, now: Instant) -> Vec<Staged> {
@@ -483,7 +508,7 @@ impl Owner {
                 *count += 1;
             } else {
                 self.health.rejected_commands = self.health.rejected_commands.saturating_add(1);
-                detach(&mut self.world, resident, now);
+                detach(&mut self.world, resident, now, CloseReason::Detached);
             }
         }
         staged
@@ -529,8 +554,11 @@ impl Owner {
             if result != Some(ResultCode::Accepted) {
                 self.health.rejected_commands = self.health.rejected_commands.saturating_add(1);
             }
+            if input.overloaded && result == Some(ResultCode::Busy) {
+                self.health.overload_rejections = self.health.overload_rejections.saturating_add(1);
+            }
             if !result.is_some_and(|result| session.resolve(input, operation, result, now)) {
-                detach(&mut self.world, resident, now);
+                detach(&mut self.world, resident, now, CloseReason::Detached);
             }
         }
     }
@@ -540,9 +568,23 @@ impl Owner {
             let Some(session) = resident.session.as_mut() else {
                 continue;
             };
-            let region = self.world.region(resident.handle.region);
-            if !region.is_some_and(|region| session.publish(region, &self.catalog)) {
-                detach(&mut self.world, resident, now);
+            let projection = match self.world.region(resident.handle.region) {
+                Some(region) => session.publish(region, &self.catalog),
+                None => Projection::Failed,
+            };
+            match projection {
+                Projection::Idle => {}
+                Projection::Published(rows) => {
+                    self.health.views_projected = self.health.views_projected.saturating_add(1);
+                    self.health.view_rows_total =
+                        self.health.view_rows_total.saturating_add(rows as u64);
+                    self.health.view_rows_max = self.health.view_rows_max.max(rows);
+                }
+                // C006-I07: never send a partial set. Close and report the fault.
+                Projection::Failed => {
+                    self.health.view_failures = self.health.view_failures.saturating_add(1);
+                    detach(&mut self.world, resident, now, CloseReason::Detached);
+                }
             }
         }
     }
@@ -604,6 +646,14 @@ impl Owner {
             .count()
     }
 
+    fn record_input_backlog(&mut self) {
+        self.health.queued_commands = self.pending.len() + self.input_rx.len();
+        self.health.input_backlog_max = self
+            .health
+            .input_backlog_max
+            .max(self.health.queued_commands);
+    }
+
     fn publish_health(&mut self, now: Instant) {
         self.health.accepting = self.gate.accepting();
         self.health.draining = self.gate.draining.load(Ordering::Acquire);
@@ -613,7 +663,24 @@ impl Owner {
             .values()
             .filter(|resident| resident.session.is_some())
             .count();
-        self.health.queued_commands = self.pending.len() + self.input_rx.len();
+        self.health.residents = self.residents.len();
+        self.health.public_entities = self.world.regions().map(RegionState::entity_count).sum();
+        self.health.reserved_characters = self
+            .world
+            .regions()
+            .map(RegionState::reserved_character_count)
+            .sum();
+        self.record_input_backlog();
+        let backlog = self
+            .residents
+            .values()
+            .filter_map(|resident| resident.session.as_ref())
+            .map(SessionState::reliable_backlog);
+        let (queued, deepest) = backlog.fold((0, 0), |(sum, max), depth: usize| {
+            (sum + depth, max.max(depth))
+        });
+        self.health.reliable_backlog = queued;
+        self.health.reliable_backlog_max = self.health.reliable_backlog_max.max(deepest);
         self.health.checkpoint_in_flight = self
             .residents
             .values()
@@ -633,6 +700,25 @@ impl Owner {
     }
 }
 
+fn spawn_admitted(
+    world: &mut WorldState,
+    stored: &StoredCharacter,
+) -> Result<EntityHandle, AdmitError> {
+    let reservation = world
+        .reserve_character(stored.region, stored.character)
+        .map_err(admit_error)?;
+    world
+        .spawn_reserved_character(reservation, stored.revision, stored.position)
+        .map_err(admit_error)
+}
+
+fn admit_error(error: WorldError) -> AdmitError {
+    match error {
+        WorldError::CharacterCapacity | WorldError::EntityCapacity => AdmitError::Busy,
+        _ => AdmitError::InvalidLocation,
+    }
+}
+
 fn queue_movement(world: &mut WorldState, input: &QueuedInput, operation: Operation) -> Operation {
     if let Operation::Move { direction, .. } = operation {
         match world.enqueue_movement(input.lease, input.seq, direction) {
@@ -644,10 +730,10 @@ fn queue_movement(world: &mut WorldState, input: &QueuedInput, operation: Operat
     operation
 }
 
-fn detach(world: &mut WorldState, resident: &mut Resident, now: Instant) {
+fn detach(world: &mut WorldState, resident: &mut Resident, now: Instant, reason: CloseReason) {
     if let Some(session) = resident.session.take() {
         let _ = world.detach_control(session.lease);
-        session.revoke();
+        session.revoke(reason);
         resident.retired_at = Some(now + DISCONNECT_GRACE);
     }
 }

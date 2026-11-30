@@ -14,14 +14,14 @@ use tokio::{
 
 use crate::{
     persistence::{StorageError, credential_digest},
-    runtime::{AdmitError, Session},
+    runtime::{AdmitError, CloseReason, Session},
 };
 
 use super::{
     Ingress,
     active::Driver,
     limits::{Budget, WRITE_TIMEOUT},
-    metrics::Counters,
+    metrics::{Counters, END_REASONS},
 };
 
 struct Attached {
@@ -145,20 +145,35 @@ async fn bootstrap(
         if now >= deadline {
             return Err(End::HandshakeTimeout);
         }
-        if *session.revoked.borrow() || now >= session.input.expires_at() {
-            return Err(End::LeaseEnded);
+        if let Some(reason) = *session.revoked.borrow() {
+            return Err(End::lease(reason));
+        }
+        let expires_at = session.input.expires_at();
+        if now >= expires_at {
+            return Err(End::lease(CloseReason::CredentialExpired));
         }
         let payload = encode_server(&message).map_err(|_| End::Unavailable)?;
-        let send_deadline = deadline
-            .min(now + WRITE_TIMEOUT)
-            .min(session.input.expires_at());
+        let send_deadline = deadline.min(now + WRITE_TIMEOUT).min(expires_at);
         tokio::select! {
             biased;
-            _ = session.revoked.changed() => return Err(End::WriteInterrupted),
+            _ = session.revoked.changed() => return Err(End::interrupted(observed_close(session))),
+            _ = tokio::time::sleep_until(expires_at) => {
+                return Err(End::interrupted(CloseReason::CredentialExpired));
+            }
             result = write(socket, payload, send_deadline, metrics) => result?,
         }
     }
     Ok(attached)
+}
+
+pub(super) fn observed_close(session: &Session) -> CloseReason {
+    session.revoked.borrow().unwrap_or_else(|| {
+        if Instant::now() >= session.input.expires_at() {
+            CloseReason::CredentialExpired
+        } else {
+            CloseReason::Detached
+        }
+    })
 }
 
 /// Axum's `send` includes the sink flush. A failed or timed-out write may
@@ -205,7 +220,7 @@ async fn close(socket: &mut WebSocket, metrics: &Counters, reason: End) {
         deadline,
         socket.send(Message::Close(Some(CloseFrame {
             code,
-            reason: "".into(),
+            reason: reason.close_text().into(),
         }))),
     )
     .await;
@@ -216,7 +231,6 @@ pub(super) enum End {
     Peer,
     ReceiveFailure,
     SocketFailure,
-    WriteInterrupted,
     WriteTimeout,
     ControlTimeout,
     ViewTimeout,
@@ -224,7 +238,7 @@ pub(super) enum End {
     HeartbeatTimeout,
     HandshakeTimeout,
     ShuttingDown,
-    LeaseEnded,
+    Lease { reason: CloseReason, writable: bool },
     Unavailable,
     RateLimited,
     Pressure,
@@ -232,6 +246,20 @@ pub(super) enum End {
 }
 
 impl End {
+    pub(super) fn lease(reason: CloseReason) -> Self {
+        Self::Lease {
+            reason,
+            writable: true,
+        }
+    }
+
+    pub(super) fn interrupted(reason: CloseReason) -> Self {
+        Self::Lease {
+            reason,
+            writable: false,
+        }
+    }
+
     pub(super) fn wire(error: WireError) -> Self {
         let code = match error {
             WireError::Version => ProtocolErrorCode::UnsupportedVersion,
@@ -254,7 +282,6 @@ impl End {
         match self {
             Self::Protocol(code) => Some(code),
             Self::RateLimited => Some(ProtocolErrorCode::RateLimited),
-            Self::LeaseEnded => Some(ProtocolErrorCode::AdmissionDenied),
             Self::Unavailable => Some(ProtocolErrorCode::Unavailable),
             _ => None,
         }
@@ -265,8 +292,19 @@ impl End {
             Self::Peer
             | Self::ReceiveFailure
             | Self::SocketFailure
-            | Self::WriteInterrupted
+            | Self::Lease {
+                writable: false, ..
+            }
             | Self::WriteTimeout => None,
+            Self::Lease {
+                reason,
+                writable: true,
+            } => Some(match reason {
+                CloseReason::Superseded => 4001,
+                CloseReason::CredentialExpired => 4002,
+                CloseReason::Detached => 4003,
+                CloseReason::Draining => close_code::AWAY,
+            }),
             Self::ShuttingDown => Some(close_code::AWAY),
             Self::Protocol(_) => Some(close_code::PROTOCOL),
             Self::Unavailable | Self::Pressure => Some(close_code::AGAIN),
@@ -274,30 +312,77 @@ impl End {
         }
     }
 
-    const fn label(self) -> &'static str {
+    fn close_text(self) -> &'static str {
         match self {
-            Self::Peer => "peer",
-            Self::ReceiveFailure => "receive_failure",
-            Self::SocketFailure => "socket_failure",
-            Self::WriteInterrupted => "write_interrupted",
-            Self::WriteTimeout => "write_timeout",
-            Self::ControlTimeout => "control_timeout",
-            Self::ViewTimeout => "view_timeout",
-            Self::IdleTimeout => "idle_timeout",
-            Self::HeartbeatTimeout => "heartbeat_timeout",
-            Self::HandshakeTimeout => "handshake_timeout",
-            Self::ShuttingDown => "shutting_down",
-            Self::LeaseEnded => "lease_ended",
-            Self::Unavailable => "unavailable",
-            Self::RateLimited => "rate_limited",
-            Self::Pressure => "queue_pressure",
-            Self::Protocol(_) => "protocol",
+            Self::Lease { .. } | Self::ShuttingDown => self.label(),
+            _ => "",
         }
+    }
+
+    /// C008-I08: labels are a fixed set and never include peer data.
+    pub(super) const LABELS: [&'static str; END_REASONS] = [
+        "peer",
+        "receive_failure",
+        "socket_failure",
+        "write_timeout",
+        "control_timeout",
+        "view_timeout",
+        "idle_timeout",
+        "heartbeat_timeout",
+        "handshake_timeout",
+        "draining",
+        "superseded",
+        "credential_expired",
+        "detached",
+        "unavailable",
+        "rate_limited",
+        "queue_pressure",
+        "protocol",
+    ];
+
+    const fn index(self) -> usize {
+        match self {
+            Self::Peer => 0,
+            Self::ReceiveFailure => 1,
+            Self::SocketFailure => 2,
+            Self::WriteTimeout => 3,
+            Self::ControlTimeout => 4,
+            Self::ViewTimeout => 5,
+            Self::IdleTimeout => 6,
+            Self::HeartbeatTimeout => 7,
+            Self::HandshakeTimeout => 8,
+            Self::ShuttingDown
+            | Self::Lease {
+                reason: CloseReason::Draining,
+                ..
+            } => 9,
+            Self::Lease {
+                reason: CloseReason::Superseded,
+                ..
+            } => 10,
+            Self::Lease {
+                reason: CloseReason::CredentialExpired,
+                ..
+            } => 11,
+            Self::Lease {
+                reason: CloseReason::Detached,
+                ..
+            } => 12,
+            Self::Unavailable => 13,
+            Self::RateLimited => 14,
+            Self::Pressure => 15,
+            Self::Protocol(_) => 16,
+        }
+    }
+
+    const fn label(self) -> &'static str {
+        Self::LABELS[self.index()]
     }
 }
 
 impl Counters {
     fn finished(&self, reason: End) {
+        self.ends[reason.index()].fetch_add(1, Relaxed);
         match reason {
             End::RateLimited => self.rate_limited.fetch_add(1, Relaxed),
             End::Pressure => self.queue_pressure.fetch_add(1, Relaxed),
@@ -318,5 +403,31 @@ impl Counters {
         // A valid RTT is bounded by the current heartbeat deadline.
         self.rtt_total_micros
             .fetch_add(elapsed.as_micros() as u64, Relaxed);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn session_lifecycle_has_distinct_bounded_websocket_closures() {
+        // C008-I07/I08 and C010-I04/I07: a current peer can distinguish a
+        // clean owner close from takeover or expiry when the socket can send.
+        let metrics = Counters::default();
+        for (reason, code, text) in [
+            (CloseReason::Superseded, 4001, "superseded"),
+            (CloseReason::CredentialExpired, 4002, "credential_expired"),
+            (CloseReason::Detached, 4003, "detached"),
+            (CloseReason::Draining, 1001, "draining"),
+        ] {
+            let writable = End::lease(reason);
+            assert_eq!(writable.close_code(), Some(code));
+            assert_eq!(writable.close_text(), text);
+            let interrupted = End::interrupted(reason);
+            assert_eq!(interrupted.close_code(), None);
+            metrics.finished(interrupted);
+            assert_eq!(metrics.ends[writable.index()].load(Relaxed), 1);
+        }
     }
 }

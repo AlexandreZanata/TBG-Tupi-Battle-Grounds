@@ -18,6 +18,16 @@ const MAX_PENDING_PER_LEASE: usize = 8;
 const MAX_PENDING_PER_REGION: usize = MAX_CHARACTERS_PER_REGION * MAX_PENDING_PER_LEASE;
 const MAX_APPLIED_PER_LEASE: usize = 2;
 
+/// A destination slot held by one world and one run of its region.
+#[must_use = "release the slot or consume it by spawning the reserved character"]
+#[derive(Debug, Eq, PartialEq)]
+pub struct CharacterReservation {
+    world: WorldId,
+    pub(crate) region: RegionId,
+    run: RegionRunId,
+    pub(crate) character: CharacterId,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct MovementResult {
     pub lease: ControlLease,
@@ -54,6 +64,8 @@ pub struct RegionState {
     reusable_generations: BTreeMap<EntityId, EntityGeneration>,
     spatial: SpatialIndex,
     characters: BTreeMap<CharacterId, EntityHandle>,
+    reservations: BTreeSet<CharacterId>,
+    threats: BTreeMap<EntityHandle, Vec<EntityHandle>>,
     pending: VecDeque<PendingMove>,
 }
 
@@ -79,6 +91,8 @@ impl RegionState {
             reusable_generations: BTreeMap::new(),
             spatial: SpatialIndex::default(),
             characters: BTreeMap::new(),
+            reservations: BTreeSet::new(),
+            threats: BTreeMap::new(),
             pending: VecDeque::new(),
         }
     }
@@ -101,6 +115,56 @@ impl RegionState {
 
     pub fn entity_count(&self) -> usize {
         self.entities.len()
+    }
+
+    pub fn reserved_character_count(&self) -> usize {
+        self.reservations.len()
+    }
+
+    pub(crate) fn reserve_character(
+        &mut self,
+        character: CharacterId,
+    ) -> Result<CharacterReservation, WorldError> {
+        if self.characters.contains_key(&character) || self.reservations.contains(&character) {
+            return Err(WorldError::DuplicateCharacter);
+        }
+        self.check_character_capacity()?;
+        self.check_entity_capacity()?;
+        self.reservations.insert(character);
+        Ok(CharacterReservation {
+            world: self.world,
+            region: self.id,
+            run: self.run,
+            character,
+        })
+    }
+
+    pub(crate) fn release_reservation(
+        &mut self,
+        reservation: CharacterReservation,
+    ) -> Result<(), WorldError> {
+        if reservation.world != self.world
+            || reservation.region != self.id
+            || reservation.run != self.run
+            || !self.reservations.remove(&reservation.character)
+        {
+            return Err(WorldError::InvalidReservation);
+        }
+        Ok(())
+    }
+
+    fn check_character_capacity(&self) -> Result<(), WorldError> {
+        if self.characters.len() + self.reservations.len() >= MAX_CHARACTERS_PER_REGION {
+            return Err(WorldError::CharacterCapacity);
+        }
+        Ok(())
+    }
+
+    fn check_entity_capacity(&self) -> Result<(), WorldError> {
+        if self.entities.len() + self.reservations.len() >= MAX_ENTITIES_PER_REGION {
+            return Err(WorldError::EntityCapacity);
+        }
+        Ok(())
     }
 
     pub fn creature_handle(&self) -> Option<EntityHandle> {
@@ -130,6 +194,32 @@ impl RegionState {
 
     pub fn entity_view(&self, handle: EntityHandle) -> Result<EntityView<'_>, WorldError> {
         Ok(self.entity(handle)?.view())
+    }
+
+    /// Effective action relationships supplied by the authoritative rules.
+    pub fn effective_threats(&self, recipient: EntityHandle) -> &[EntityHandle] {
+        self.threats.get(&recipient).map_or(&[], Vec::as_slice)
+    }
+
+    pub(crate) fn set_effective_threats(
+        &mut self,
+        recipient: EntityHandle,
+        threats: &[EntityHandle],
+    ) -> Result<(), WorldError> {
+        self.entity(recipient)?.character()?;
+        if threats.len() > MAX_ENTITIES_PER_REGION {
+            return Err(WorldError::ViewCapacity);
+        }
+        let unique = threats.iter().copied().collect::<BTreeSet<_>>();
+        for &threat in &unique {
+            self.entity(threat)?;
+        }
+        if unique.is_empty() {
+            self.threats.remove(&recipient);
+        } else {
+            self.threats.insert(recipient, unique.into_iter().collect());
+        }
+        Ok(())
     }
 
     /// Produces the complete membership of one committed view.
@@ -176,9 +266,10 @@ impl RegionState {
         content_key: &str,
         profile: MoveProfile,
     ) -> Result<EntityHandle, WorldError> {
-        if self.characters.len() >= MAX_CHARACTERS_PER_REGION {
-            return Err(WorldError::CharacterCapacity);
+        if self.characters.contains_key(&character) || self.reservations.contains(&character) {
+            return Err(WorldError::DuplicateCharacter);
         }
+        self.check_character_capacity()?;
         let handle = self.spawn(
             EntityKind::Character(Character::new(character, revision)),
             position,
@@ -220,9 +311,7 @@ impl RegionState {
         content_key: &str,
         profile: MoveProfile,
     ) -> Result<EntityHandle, WorldError> {
-        if self.entities.len() >= MAX_ENTITIES_PER_REGION {
-            return Err(WorldError::EntityCapacity);
-        }
+        self.check_entity_capacity()?;
         if !self
             .definition
             .is_walkable(position, profile.half_extent_cm())
@@ -271,6 +360,11 @@ impl RegionState {
         if let Some(character) = character {
             self.characters.remove(&character);
         }
+        self.threats.remove(&handle);
+        self.threats.retain(|_, threats| {
+            threats.retain(|threat| *threat != handle);
+            !threats.is_empty()
+        });
         if let Some(generation) = handle.generation.checked_next() {
             self.reusable_generations.insert(handle.id, generation);
         }

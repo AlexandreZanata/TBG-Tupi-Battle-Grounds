@@ -24,7 +24,16 @@ const CONTROL_RESERVE: usize = 4;
 pub enum SubmitError {
     Busy,
     Closed,
+    Closing(CloseReason),
     Sequence,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CloseReason {
+    Superseded,
+    CredentialExpired,
+    Detached,
+    Draining,
 }
 
 pub struct Reliable {
@@ -38,7 +47,7 @@ pub struct Session {
     pub begin: RegionBegin,
     pub reliable: mpsc::Receiver<Reliable>,
     pub snapshots: watch::Receiver<Option<Arc<Snapshot>>>,
-    pub revoked: watch::Receiver<bool>,
+    pub revoked: watch::Receiver<Option<CloseReason>>,
     pub input: SessionInput,
 }
 
@@ -71,11 +80,14 @@ impl SessionInput {
 
     pub fn submit(&self, message: ClientMsg) -> Result<(), SubmitError> {
         let inner = &self.inner;
-        if inner.closed.load(Ordering::Acquire) || inner.expires_at.expired(Instant::now()) {
+        if inner.closed.load(Ordering::Acquire) {
             return Err(SubmitError::Closed);
         }
-        if !inner.gate.accepting() {
-            return Err(SubmitError::Busy);
+        if inner.expires_at.expired(Instant::now()) {
+            return Err(SubmitError::Closing(CloseReason::CredentialExpired));
+        }
+        if inner.gate.draining.load(Ordering::Acquire) {
+            return Err(SubmitError::Closing(CloseReason::Draining));
         }
         let mut sequence = inner.sequence.lock().map_err(|_| SubmitError::Closed)?;
         let mut observed = sequence.clone();
@@ -94,6 +106,7 @@ impl SessionInput {
         let input = QueuedInput {
             lease: inner.lease,
             seq: ClientSeq::new(seq).ok_or(SubmitError::Sequence)?,
+            overloaded: inner.gate.overloaded.load(Ordering::Acquire),
             request,
             receipt: reserve(&inner.receipts)?,
             control,
@@ -122,10 +135,21 @@ enum Request {
 pub(super) struct QueuedInput {
     pub lease: ControlLease,
     pub seq: ClientSeq,
+    pub overloaded: bool,
     request: Request,
     receipt: OwnedSemaphorePermit,
     control: Option<OwnedSemaphorePermit>,
     _pending: OwnedSemaphorePermit,
+}
+
+/// The outcome of one projection opportunity for a recipient.
+pub(super) enum Projection {
+    /// No view was due on this tick.
+    Idle,
+    /// A complete view with this many rows replaced the unsent slot.
+    Published(usize),
+    /// C006-I07: the complete view could not be represented.
+    Failed,
 }
 
 pub(super) enum Operation {
@@ -143,7 +167,7 @@ pub(super) struct SessionState {
     closed: Arc<AtomicBool>,
     reliable: mpsc::Sender<Reliable>,
     snapshots: watch::Sender<Option<Arc<Snapshot>>>,
-    revoked: watch::Sender<bool>,
+    revoked: watch::Sender<Option<CloseReason>>,
     next_request: u64,
     epoch: RegionEpoch,
     view_seq: u64,
@@ -164,7 +188,7 @@ impl SessionState {
         let closed = Arc::new(AtomicBool::new(false));
         let (reliable, reliable_rx) = mpsc::channel(RELIABLE_CAPACITY);
         let (snapshots, snapshots_rx) = watch::channel(None);
-        let (revoked, revoked_rx) = watch::channel(false);
+        let (revoked, revoked_rx) = watch::channel(None);
         let state = Self {
             lease,
             expires_at,
@@ -207,15 +231,17 @@ impl SessionState {
         (state, session)
     }
 
-    pub fn is_closed(&self, now: Instant) -> bool {
-        self.closed.load(Ordering::Acquire)
-            || self.reliable.is_closed()
-            || self.expires_at.expired(now)
+    pub fn close_reason(&self, now: Instant) -> Option<CloseReason> {
+        if self.expires_at.expired(now) {
+            return Some(CloseReason::CredentialExpired);
+        }
+        (self.closed.load(Ordering::Acquire) || self.reliable.is_closed())
+            .then_some(CloseReason::Detached)
     }
 
-    pub fn revoke(self) {
+    pub fn revoke(self, reason: CloseReason) {
+        self.revoked.send_replace(Some(reason));
         self.closed.store(true, Ordering::Release);
-        self.revoked.send_replace(true);
     }
 
     pub fn prepare(&mut self, input: &QueuedInput, tick: Tick) -> Option<Operation> {
@@ -223,6 +249,11 @@ impl SessionState {
             return None;
         }
         self.next_request = self.next_request.checked_add(1)?;
+        // C004-I05 and C008-I03. Resolve overload in FIFO order with the
+        // reliable slot held by this request. Earlier admitted work still runs.
+        if input.overloaded {
+            return Some(Operation::Resolve(ResultCode::Busy));
+        }
         match input.request {
             Request::Intent(intent) if intent.region_epoch != self.epoch.get() => {
                 Some(Operation::Resolve(ResultCode::StaleView))
@@ -315,16 +346,26 @@ impl SessionState {
             .is_ok()
     }
 
-    pub fn publish(&mut self, region: &RegionState, catalog: &Catalog) -> bool {
+    /// Reliable controls queued for this connection that its writer has not taken.
+    pub fn reliable_backlog(&self) -> usize {
+        RELIABLE_CAPACITY.saturating_sub(self.reliable.capacity())
+    }
+
+    pub fn publish(&mut self, region: &RegionState, catalog: &Catalog) -> Projection {
         let tick = region.tick().get();
         if !self.force_view && !tick.is_multiple_of(2) {
-            return true;
+            return Projection::Idle;
         }
-        let Ok(view) = region.project_view(self.lease.entity(), &self.previous, &[]) else {
-            return false;
+        let recipient = self.lease.entity();
+        let Ok(view) = region.project_view(
+            recipient,
+            &self.previous,
+            region.effective_threats(recipient),
+        ) else {
+            return Projection::Failed;
         };
         let Some(view_seq) = self.view_seq.checked_add(1) else {
-            return false;
+            return Projection::Failed;
         };
         let rows = view
             .iter()
@@ -340,7 +381,7 @@ impl SessionState {
             })
             .collect::<Option<Vec<_>>>();
         let Some(rows) = rows else {
-            return false;
+            return Projection::Failed;
         };
         self.snapshots.send_replace(Some(Arc::new(Snapshot {
             region_epoch: self.epoch.get(),
@@ -353,6 +394,104 @@ impl SessionState {
         self.previous = view.iter().map(|entity| entity.handle).collect();
         self.view_seq = view_seq;
         self.force_view = false;
-        true
+        Projection::Published(self.previous.len())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+    use std::time::{Duration, SystemTime};
+    use tbg_world_core::{
+        CharacterId, CharacterRevision, Position, RegionActivation, RegionId, RegionRunId, WorldId,
+        WorldState,
+    };
+    use tbg_world_protocol::Intent;
+
+    #[test]
+    fn overload_preserves_admitted_work_and_resolves_new_requests_in_order() {
+        // C004-I05 and C008-I03. The connection keeps its sequence and its
+        // reliable acknowledgements when the scheduler briefly falls behind.
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let catalog = crate::load_catalog(&root).unwrap();
+        let capital = RegionId::FIRST;
+        let forest = RegionId::new(2).unwrap();
+        let mut world = WorldState::new(
+            WorldId::FIRST,
+            &catalog,
+            [
+                RegionActivation {
+                    region: capital,
+                    catalog_key: "capital",
+                    run: RegionRunId::new(1).unwrap(),
+                },
+                RegionActivation {
+                    region: forest,
+                    catalog_key: "outer-forest",
+                    run: RegionRunId::new(2).unwrap(),
+                },
+            ],
+            0,
+        )
+        .unwrap();
+        let entity = world
+            .spawn_character(
+                capital,
+                CharacterId::FIRST,
+                CharacterRevision::FIRST,
+                Position::new(0, 0),
+            )
+            .unwrap();
+        let lease = world.attach_control(entity).unwrap();
+        let gate = Arc::new(AdmissionGate::default());
+        let (sender, mut receiver) = mpsc::channel(MAX_PENDING);
+        let now = Instant::now();
+        let ttl = Duration::from_secs(60);
+        let expiry = CredentialExpiry {
+            wall: SystemTime::now() + ttl,
+            monotonic: now + ttl,
+        };
+        let (mut state, mut session) =
+            SessionState::open(lease, expiry, Tick::ZERO, gate.clone(), sender);
+        let submit = |client_seq| {
+            session.input.submit(ClientMsg::Intent(Intent {
+                client_seq,
+                region_epoch: RegionEpoch::FIRST.get(),
+                kind: IntentKind::Move { dir_x: 1, dir_z: 0 },
+            }))
+        };
+        assert_eq!(submit(1), Ok(()));
+        gate.overloaded.store(true, Ordering::Release);
+        assert_eq!(submit(2), Ok(()));
+        gate.overloaded.store(false, Ordering::Release);
+        assert_eq!(submit(3), Ok(()));
+        gate.draining.store(true, Ordering::Release);
+        assert_eq!(submit(4), Err(SubmitError::Closing(CloseReason::Draining)));
+
+        for (client_seq, result_code) in [
+            (1, ResultCode::Accepted),
+            (2, ResultCode::Busy),
+            (3, ResultCode::Accepted),
+        ] {
+            let input = receiver.try_recv().unwrap();
+            let operation = state.prepare(&input, Tick::new(1)).unwrap();
+            match result_code {
+                ResultCode::Busy => {
+                    assert!(matches!(operation, Operation::Resolve(ResultCode::Busy)))
+                }
+                _ => assert!(matches!(operation, Operation::Move { .. })),
+            }
+            assert!(state.resolve(input, operation, result_code, now));
+            assert_eq!(
+                session.reliable.try_recv().unwrap().message,
+                ServerMsg::IntentResult(IntentResult {
+                    client_seq,
+                    result_code
+                })
+            );
+        }
+        assert_eq!(state.last_applied, 3);
+        assert_eq!(state.last_resolved, 3);
     }
 }

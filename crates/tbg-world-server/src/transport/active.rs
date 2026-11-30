@@ -11,10 +11,10 @@ use tokio::{
     time::{Instant, sleep_until},
 };
 
-use crate::runtime::{Reliable, Session, SubmitError};
+use crate::runtime::{CloseReason, Reliable, Session, SubmitError};
 
 use super::{
-    connection::{End, write},
+    connection::{End, observed_close, write},
     limits::{
         Budget, HEARTBEAT_INTERVAL, HEARTBEAT_TIMEOUT, IDLE_TIMEOUT, RESYNC_INTERVAL,
         SNAPSHOT_INTERVAL, WRITE_TIMEOUT,
@@ -24,7 +24,7 @@ use super::{
 
 pub(super) struct Driver {
     epoch: u64,
-    last_view: u64,
+    selected_view: u64,
     view_deadline: Option<Instant>,
     snapshot_at: Instant,
     idle_deadline: Instant,
@@ -64,7 +64,7 @@ impl Driver {
     pub(super) fn new(epoch: u64, now: Instant) -> Self {
         Self {
             epoch,
-            last_view: 0,
+            selected_view: 0,
             view_deadline: Some(now + WRITE_TIMEOUT),
             snapshot_at: now,
             idle_deadline: now + IDLE_TIMEOUT,
@@ -84,10 +84,12 @@ impl Driver {
         session: &mut Session,
         metrics: &Counters,
     ) -> End {
-        match self.drive(socket, session, metrics).await {
+        let reason = match self.drive(socket, session, metrics).await {
             Err(reason) => reason,
             Ok(()) => End::Peer,
-        }
+        };
+        self.count_pending_replacements(session.snapshots.borrow().as_deref(), metrics);
+        reason
     }
 
     async fn drive(
@@ -100,17 +102,17 @@ impl Driver {
             let now = Instant::now();
             let schedule = self.write_schedule(session.snapshots.borrow().as_deref(), now);
             let (deadline, deadline_reason) = self.deadline(session.input.expires_at());
-            if *session.revoked.borrow() {
-                return Err(End::LeaseEnded);
+            if let Some(reason) = *session.revoked.borrow() {
+                return Err(End::lease(reason));
             }
 
             // Poll nonreplaceable controls before pacing or reading another frame.
             tokio::select! {
                 biased;
-                _ = session.revoked.changed() => return Err(End::LeaseEnded),
+                _ = session.revoked.changed() => return Err(End::lease(observed_close(session))),
                 _ = sleep_until(deadline) => return Err(deadline_reason),
                 control = session.reliable.recv(), if self.control.is_none() => {
-                    self.queue_reliable(control.ok_or(End::LeaseEnded)?)?;
+                    self.queue_reliable(control.ok_or_else(|| End::lease(observed_close(session)))?)?;
                 }
                 _ = sleep_until(schedule.control.unwrap_or(deadline)), if schedule.control.is_some() => {
                     self.send_reliable(socket, session, metrics, deadline).await?;
@@ -118,11 +120,11 @@ impl Driver {
                 _ = sleep_until(self.next_ping), if self.heartbeat.is_none() && self.control.is_none() => {
                     self.queue_ping()?;
                 }
-                _ = sleep_until(schedule.snapshot.unwrap_or(deadline)), if schedule.snapshot.is_some() => {
+                _ = wait_until(schedule.snapshot.unwrap_or(deadline)), if schedule.snapshot.is_some() => {
                     self.send_snapshot(socket, session, metrics, deadline).await?;
                 }
                 changed = session.snapshots.changed() => {
-                    changed.map_err(|_| End::LeaseEnded)?;
+                    changed.map_err(|_| End::lease(observed_close(session)))?;
                 }
                 incoming = socket.recv() => {
                     self.accept(incoming, session, metrics)?;
@@ -147,7 +149,7 @@ impl Driver {
     }
 
     fn deadline(&self, expires_at: Instant) -> (Instant, End) {
-        let mut result = (expires_at, End::LeaseEnded);
+        let mut result = (expires_at, End::lease(CloseReason::CredentialExpired));
         let heartbeat = self
             .heartbeat
             .as_ref()
@@ -169,8 +171,9 @@ impl Driver {
     }
 
     fn snapshot_eligible(&self, snapshot: Option<&Snapshot>) -> bool {
-        snapshot
-            .is_some_and(|view| view.region_epoch == self.epoch && view.view_seq > self.last_view)
+        snapshot.is_some_and(|view| {
+            view.region_epoch == self.epoch && view.view_seq > self.selected_view
+        })
     }
 
     fn take_latest_snapshot(
@@ -246,7 +249,7 @@ impl Driver {
             }
             AfterSend::Begin(begin) => {
                 self.epoch = begin.region_epoch;
-                self.last_view = 0;
+                self.selected_view = 0;
                 self.view_deadline.get_or_insert(now + WRITE_TIMEOUT);
             }
         }
@@ -265,23 +268,42 @@ impl Driver {
         let view_seq = view.view_seq;
         let bytes =
             encode_server(&ServerMsg::Snapshot((*view).clone())).map_err(|_| End::Unavailable)?;
-        let deadline = deadline.min(Instant::now() + WRITE_TIMEOUT);
+        let bytes_len = bytes.len();
         drop(view);
+        let started_at = Instant::now();
+        let deadline = deadline.min(started_at + WRITE_TIMEOUT);
+        self.snapshot_selected(view_seq, started_at, metrics);
         owned_write(socket, session, metrics, bytes, deadline).await?;
-        self.snapshot_flushed(view_seq, Instant::now(), metrics);
+        self.snapshot_flushed(bytes_len, metrics);
         Ok(())
     }
 
-    fn snapshot_flushed(&mut self, view_seq: u64, now: Instant, metrics: &Counters) {
-        // Each encoded view is capped at 9 KiB. With no send less than 100 ms
-        // after the preceding flush, the one-view burst also enforces 90 KiB/s.
-        self.snapshot_at = now + SNAPSHOT_INTERVAL;
+    fn snapshot_selected(&mut self, view_seq: u64, started_at: Instant, metrics: &Counters) {
+        // Anchor on handoff to the writer, before waiting for the flush.
+        // With a 9 KiB cap and at least 100 ms between handoffs, the next
+        // send cannot spend a second burst by catching up simulation steps.
+        self.snapshot_at = started_at + SNAPSHOT_INTERVAL;
+        self.count_replacements_before(view_seq, metrics);
+        self.selected_view = view_seq;
+    }
+
+    fn snapshot_flushed(&mut self, bytes_len: usize, metrics: &Counters) {
         self.view_deadline = None;
-        metrics.snapshots_sent.fetch_add(1, Relaxed);
+        metrics.sent_snapshot(bytes_len);
+    }
+
+    fn count_pending_replacements(&self, latest: Option<&Snapshot>, metrics: &Counters) {
+        if let Some(view) = latest.filter(|view| self.snapshot_eligible(Some(view))) {
+            self.count_replacements_before(view.view_seq, metrics);
+        }
+    }
+
+    fn count_replacements_before(&self, view_seq: u64, metrics: &Counters) {
+        // A newer pending view displaces only unread intermediate sequence
+        // numbers. A selected view belongs to the writer even if its flush fails.
         metrics
             .snapshots_replaced
-            .fetch_add(view_seq - self.last_view - 1, Relaxed);
-        self.last_view = view_seq;
+            .fetch_add(view_seq - self.selected_view - 1, Relaxed);
     }
 
     fn accept(
@@ -338,9 +360,16 @@ impl Driver {
     fn submit(session: &Session, message: ClientMsg) -> Result<(), End> {
         session.input.submit(message).map_err(|error| match error {
             SubmitError::Busy => End::Pressure,
-            SubmitError::Closed => End::LeaseEnded,
+            SubmitError::Closed => End::lease(observed_close(session)),
+            SubmitError::Closing(reason) => End::lease(reason),
             SubmitError::Sequence => End::wire(WireError::Sequence),
         })
+    }
+}
+
+async fn wait_until(at: Instant) {
+    if Instant::now() < at {
+        sleep_until(at).await;
     }
 }
 
@@ -351,9 +380,17 @@ async fn owned_write(
     bytes: Vec<u8>,
     deadline: Instant,
 ) -> Result<(), End> {
+    if let Some(reason) = *session.revoked.borrow() {
+        return Err(End::lease(reason));
+    }
+    let expires_at = session.input.expires_at();
+    if Instant::now() >= expires_at {
+        return Err(End::lease(CloseReason::CredentialExpired));
+    }
     tokio::select! {
         biased;
-        _ = session.revoked.changed() => Err(End::WriteInterrupted),
+        _ = session.revoked.changed() => Err(End::interrupted(observed_close(session))),
+        _ = sleep_until(expires_at) => Err(End::interrupted(CloseReason::CredentialExpired)),
         result = write(socket, bytes, deadline, metrics) => result,
     }
 }
@@ -401,12 +438,60 @@ mod tests {
         assert!(driver.snapshot_eligible(Some(&latest)));
         assert_eq!(driver.view_deadline, Some(now + WRITE_TIMEOUT));
 
-        driver.snapshot_flushed(latest.view_seq, cutover, &metrics);
+        driver.snapshot_selected(latest.view_seq, cutover, &metrics);
+        driver.snapshot_flushed(60, &metrics);
         assert_eq!(driver.snapshot_at, cutover + SNAPSHOT_INTERVAL);
         assert_eq!(driver.view_deadline, None);
         assert!(!driver.snapshot_eligible(Some(&latest)));
         assert_eq!(metrics.snapshots_sent.load(Relaxed), 1);
         assert_eq!(metrics.snapshots_replaced.load(Relaxed), 2);
+    }
+
+    #[test]
+    fn socket_flush_latency_does_not_extend_snapshot_pacing() {
+        // C008-I06: charge a paced view when the writer takes it, and count
+        // only flushed envelopes as sent. The flush can use the same period.
+        let now = Instant::now();
+        let mut driver = Driver::new(1, now);
+        let metrics = Counters::default();
+        let latest = example_view(1, 2);
+        driver.snapshot_selected(1, now, &metrics);
+        assert_eq!(metrics.snapshots_sent.load(Relaxed), 0);
+
+        driver.snapshot_flushed(50, &metrics);
+        let flushed = now + Duration::from_millis(25);
+        let schedule = driver.write_schedule(Some(&latest), flushed);
+        assert_eq!(schedule.snapshot, Some(now + SNAPSHOT_INTERVAL));
+        assert_eq!(metrics.snapshots_sent.load(Relaxed), 1);
+
+        let next_start = now + SNAPSHOT_INTERVAL;
+        driver.snapshot_selected(2, next_start, &metrics);
+        driver.snapshot_flushed(70, &metrics);
+        let next = example_view(1, 3);
+        let delayed_flush = next_start + Duration::from_millis(120);
+        assert_eq!(
+            driver.write_schedule(Some(&next), delayed_flush).snapshot,
+            Some(next_start + SNAPSHOT_INTERVAL)
+        );
+    }
+
+    #[test]
+    fn failing_to_flush_a_selected_view_does_not_count_it_as_replaced() {
+        // C008-I02 and C024-I02: the selected view was never sent and cannot
+        // itself be coalesced. Track later overwritten and newest pending views.
+        let now = Instant::now();
+        let mut driver = Driver::new(1, now);
+        let metrics = Counters::default();
+        driver.snapshot_selected(5, now, &metrics);
+        driver.snapshot_flushed(60, &metrics);
+        driver.snapshot_selected(6, now + SNAPSHOT_INTERVAL, &metrics);
+        driver.count_pending_replacements(Some(&example_view(2, 40)), &metrics);
+        driver.count_pending_replacements(None, &metrics);
+        driver.count_pending_replacements(Some(&example_view(1, 6)), &metrics);
+        assert_eq!(metrics.snapshots_replaced.load(Relaxed), 4);
+        driver.count_pending_replacements(Some(&example_view(1, 26)), &metrics);
+        assert_eq!(metrics.snapshots_replaced.load(Relaxed), 4 + 19);
+        assert_eq!(metrics.snapshots_sent.load(Relaxed), 1);
     }
 
     #[test]
@@ -416,7 +501,8 @@ mod tests {
         let now = Instant::now();
         let mut driver = Driver::new(1, now);
         let metrics = Counters::default();
-        driver.snapshot_flushed(1, now, &metrics);
+        driver.snapshot_selected(1, now, &metrics);
+        driver.snapshot_flushed(60, &metrics);
         let lease_expires = now + Duration::from_secs(60);
         assert_eq!(
             driver.deadline(lease_expires),
@@ -452,7 +538,9 @@ mod tests {
         // ready views, including during its encoded-byte refill wait.
         let now = Instant::now();
         let mut driver = Driver::new(1, now);
-        driver.snapshot_flushed(1, now, &Counters::default());
+        let metrics = Counters::default();
+        driver.snapshot_selected(1, now, &metrics);
+        driver.snapshot_flushed(60, &metrics);
         let queued_at = now + SNAPSHOT_INTERVAL;
         assert!(driver.outbound.spend(16 * 1024, queued_at));
         let control_deadline = queued_at + WRITE_TIMEOUT;
@@ -499,7 +587,8 @@ mod tests {
         assert_eq!(held.view_seq, 1);
         assert_eq!(snapshots.borrow().as_ref().unwrap().view_seq, 3);
 
-        driver.snapshot_flushed(held.view_seq, now, &metrics);
+        driver.snapshot_selected(held.view_seq, now, &metrics);
+        driver.snapshot_flushed(60, &metrics);
         let pace = now + SNAPSHOT_INTERVAL;
         assert_eq!(
             driver
@@ -509,7 +598,8 @@ mod tests {
         );
         let latest = driver.take_latest_snapshot(&mut snapshots).unwrap();
         assert_eq!(latest.view_seq, 3);
-        driver.snapshot_flushed(latest.view_seq, pace, &metrics);
+        driver.snapshot_selected(latest.view_seq, pace, &metrics);
+        driver.snapshot_flushed(65, &metrics);
         assert_eq!(metrics.snapshots_sent.load(Relaxed), 2);
         assert_eq!(metrics.snapshots_replaced.load(Relaxed), 1);
     }

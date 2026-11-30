@@ -4,9 +4,9 @@ use std::collections::BTreeMap;
 
 use crate::content::{Catalog, CatalogDigest};
 use crate::{
-    CharacterId, CharacterRevision, ClientSeq, ControlLease, Direction, EntityHandle, IngressOrder,
-    MoveProfile, Position, RegionId, RegionRunId, RegionState, SessionGeneration, SimulationRng,
-    StepResult, Tick, WorldId,
+    CharacterId, CharacterReservation, CharacterRevision, ClientSeq, ControlLease, Direction,
+    EntityHandle, IngressOrder, MoveProfile, Position, RegionId, RegionRunId, RegionState,
+    SessionGeneration, SimulationRng, StepResult, Tick, WorldId,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -19,6 +19,7 @@ pub enum WorldError {
     DuplicateCharacter,
     CharacterCapacity,
     EntityCapacity,
+    InvalidReservation,
     CreatureOccupied,
     NotCharacter,
     NotCreature,
@@ -37,6 +38,15 @@ pub struct RegionActivation<'a> {
     pub region: RegionId,
     pub catalog_key: &'a str,
     pub run: RegionRunId,
+}
+
+/// The preview regions have the same durable identifiers on server and client.
+pub const fn preview_region_key(region: RegionId) -> Option<&'static str> {
+    match region.get() {
+        1 => Some("capital"),
+        2 => Some("outer-forest"),
+        _ => None,
+    }
 }
 
 struct Profile {
@@ -139,6 +149,50 @@ impl WorldState {
 
     pub fn regions(&self) -> impl Iterator<Item = &RegionState> {
         self.regions.values()
+    }
+
+    /// Charge a destination against both occupancy limits before publishing it.
+    pub fn reserve_character(
+        &mut self,
+        region: RegionId,
+        character: CharacterId,
+    ) -> Result<CharacterReservation, WorldError> {
+        self.regions
+            .get_mut(&region)
+            .ok_or(WorldError::UnknownRegion)?
+            .reserve_character(character)
+    }
+
+    pub fn release_character_reservation(
+        &mut self,
+        reservation: CharacterReservation,
+    ) -> Result<(), WorldError> {
+        self.regions
+            .get_mut(&reservation.region)
+            .ok_or(WorldError::UnknownRegion)?
+            .release_reservation(reservation)
+    }
+
+    /// Consume the reservation and publish the character on the same mutation stream.
+    pub fn spawn_reserved_character(
+        &mut self,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        let region = reservation.region;
+        let character = reservation.character;
+        self.release_character_reservation(reservation)?;
+        self.spawn_character(region, character, revision, position)
+    }
+
+    pub fn set_effective_threats(
+        &mut self,
+        recipient: EntityHandle,
+        threats: &[EntityHandle],
+    ) -> Result<(), WorldError> {
+        self.owning_region(recipient)?
+            .set_effective_threats(recipient, threats)
     }
 
     pub fn spawn_character(

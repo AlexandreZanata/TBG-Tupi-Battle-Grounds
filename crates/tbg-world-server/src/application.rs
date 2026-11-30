@@ -4,6 +4,7 @@ use std::{fmt, future::Future, net::SocketAddr, time::Duration};
 
 use tbg_world_core::{
     RegionActivation, RegionId, RegionRunId, WorldId, WorldState, content::Catalog,
+    preview_region_key,
 };
 use tokio::{
     net::TcpListener,
@@ -227,21 +228,18 @@ fn activate_world(catalog: &Catalog) -> Result<WorldState, ServerError> {
     WorldState::new(
         WorldId::FIRST,
         catalog,
-        [
-            RegionActivation {
-                region: RegionId::FIRST,
-                catalog_key: "capital",
-                run: new_run()?,
-            },
-            RegionActivation {
-                region: forest,
-                catalog_key: "outer-forest",
-                run: new_run()?,
-            },
-        ],
+        [activate_region(RegionId::FIRST)?, activate_region(forest)?],
         u64::from_le_bytes(seed),
     )
     .map_err(|_| ServerError::World)
+}
+
+fn activate_region(region: RegionId) -> Result<RegionActivation<'static>, ServerError> {
+    Ok(RegionActivation {
+        region,
+        catalog_key: preview_region_key(region).ok_or(ServerError::World)?,
+        run: new_run()?,
+    })
 }
 
 fn new_run() -> Result<RegionRunId, ServerError> {
