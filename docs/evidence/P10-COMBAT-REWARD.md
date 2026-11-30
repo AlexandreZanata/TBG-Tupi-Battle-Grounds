@@ -100,3 +100,35 @@ forest encounter. Native graphical passage and combat, Windows and
 browser observations, synthetic AI saturation and workload measurements
 remain pending. The desktop and P12 contracts own those measurements.
 [Desktop matrix](../ui/DESKTOP-UI-CONTRACT.md)
+
+## Integrated regression
+
+The integrated server binary check, two pure combat cases and ten cases in the
+disposable PostgreSQL fixtures passed. The predecessor test used a fresh fixture to
+install the original schema. The other fixture shared one disposable
+PostgreSQL 19 instance across the four ordered test targets. Both fixtures
+removed the database container and volume after the run.
+
+- `p08_predecessor_contract` — 1 passed in 2.58 s.
+- `p07_server_contract` — 3 passed in 10.87 s.
+- `p08_multiplayer_contract` — 1 passed in 11.96 s.
+- `p09_handoff_contract` — 2 passed in 5.06 s.
+- `p10_combat_reward_contract` — 3 passed in 18.75 s.
+
+```sh
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
+  env CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/data/tbg-origins-af-target \
+  bash -ec '
+    cargo check --locked -p tbg-world-server --bin tbg-world-server
+    cargo test --locked -p tbg-world-core --test p10_combat_contract -- --test-threads=1
+    scripts/origins-db-fixture.sh cargo test --locked -p tbg-world-server \
+      --test p08_predecessor_contract -- --test-threads=1
+    scripts/origins-db-fixture.sh cargo test --locked -p tbg-world-server \
+      --test p07_server_contract --test p08_multiplayer_contract \
+      --test p09_handoff_contract --test p10_combat_reward_contract -- --test-threads=1
+  '
+```
+
+Formatting, diff whitespace, catalog, asset registry, Cargo metadata and
+workflow syntax also passed. The Classic paths and license stayed byte
+identical to the integration branch baseline `772b5e73`.
