@@ -143,3 +143,26 @@ TEMPLATES[SR_TEMPLATE] = {
     "markers": {},
     "aabb": None,
 }
+
+
+# Ancestral Forest kit (SR05): static environment models, no rig or clips.
+def _environment(shape):
+    return {"type": "environment", "rig": None, "sections": {"shape": shape}, "bones": [], "animations": {},
+            "loops": [], "sockets": {}, "markers": {}, "aabb": None}
+
+
+TEMPLATES["env_tree_v1"] = _environment({
+    "height_m": (6.0, 14.0, 10.0), "canopy_scale": (0.7, 1.3, 1.0), "lean_deg": (0.0, 12.0, 3.0),
+    **_rgb("bark", 0.36, 0.28, 0.21), **_rgb("leaf", 0.20, 0.36, 0.14), **_rgb("leaf_alt", 0.34, 0.48, 0.18)})
+TEMPLATES["env_rock_v1"] = _environment({
+    "size_m": (0.6, 2.5, 1.5), "moss": (0.0, 1.0, 0.4),
+    **_rgb("stone", 0.52, 0.50, 0.45), **_rgb("moss", 0.30, 0.42, 0.16)})
+TEMPLATES["env_log_v1"] = _environment({
+    "length_m": (1.5, 4.5, 3.2), "moss": (0.0, 1.0, 0.6),
+    **_rgb("bark", 0.33, 0.26, 0.19), **_rgb("moss", 0.30, 0.42, 0.16)})
+TEMPLATES["env_shrub_v1"] = _environment({
+    "size_m": (0.6, 2.0, 1.2), **_rgb("leaf", 0.22, 0.38, 0.16), **_rgb("leaf_alt", 0.36, 0.50, 0.20)})
+TEMPLATES["env_fern_v1"] = _environment({
+    "size_m": (0.4, 1.4, 0.9), **_rgb("base", 0.14, 0.26, 0.09), **_rgb("tip", 0.38, 0.56, 0.20)})
+TEMPLATES["env_grass_v1"] = _environment({
+    "height_m": (0.2, 0.9, 0.45), **_rgb("base", 0.20, 0.30, 0.10), **_rgb("tip", 0.62, 0.64, 0.32)})

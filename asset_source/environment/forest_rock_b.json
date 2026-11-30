@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "forest_rock_b",
+  "template": "env_rock_v1",
+  "seed": 5202,
+  "shape": {
+    "size_m": 1.3,
+    "moss": 0.4,
+    "stone_r": 0.38,
+    "stone_g": 0.36,
+    "stone_b": 0.33,
+    "moss_r": 0.33,
+    "moss_g": 0.44,
+    "moss_b": 0.18
+  },
+  "placeholder": false
+}

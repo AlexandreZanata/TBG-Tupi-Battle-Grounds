@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "forest_shrub_a",
+  "template": "env_shrub_v1",
+  "seed": 5401,
+  "shape": {
+    "size_m": 1.2,
+    "leaf_r": 0.22,
+    "leaf_g": 0.38,
+    "leaf_b": 0.16,
+    "leaf_alt_r": 0.36,
+    "leaf_alt_g": 0.5,
+    "leaf_alt_b": 0.2
+  },
+  "placeholder": false
+}

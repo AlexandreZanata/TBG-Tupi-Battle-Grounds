@@ -14,7 +14,7 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from exporters.gltf import export_glb  # noqa: E402
-from generators import blockout, probes, theropod, theropod_sr  # noqa: E402
+from generators import blockout, forest_kit, probes, theropod, theropod_sr  # noqa: E402
 from generators.theropod_family import PILOT_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
@@ -25,6 +25,7 @@ BUILDERS = {
     "theropod_light_v1": theropod.build,
     PILOT_TEMPLATE: theropod.build_pilot,
     SR_TEMPLATE: theropod_sr.build,
+    **{f"env_{kind}_v1": forest_kit.builder(kind) for kind in ("tree", "rock", "log", "shrub", "fern", "grass")},
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {SR_TEMPLATE: {"export_tangents": True}}

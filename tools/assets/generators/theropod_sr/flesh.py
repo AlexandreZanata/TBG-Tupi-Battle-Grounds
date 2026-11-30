@@ -7,7 +7,7 @@ recipe's `muscle_definition`; the runtime mesh is always generated from the
 template's canonical definition so every variant keeps the same topology.
 """
 
-from .sdf import Prim
+from generators.sculpt.sdf import Prim
 from .skeleton import LEG, TAIL, Warp
 
 CANONICAL_DEFINITION = 0.5

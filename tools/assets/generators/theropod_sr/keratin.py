@@ -10,7 +10,7 @@ from math import cos, radians, sin, tau
 import numpy as np
 from mathutils import Quaternion, Vector
 
-from . import sdf
+from generators.sculpt import sdf
 from .flesh import MOUTH
 
 # (length, curl in degrees, initial pitch in degrees, base radius factor)

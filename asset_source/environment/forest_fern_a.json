@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "forest_fern_a",
+  "template": "env_fern_v1",
+  "seed": 5501,
+  "shape": {
+    "size_m": 0.9,
+    "base_r": 0.14,
+    "base_g": 0.26,
+    "base_b": 0.09,
+    "tip_r": 0.38,
+    "tip_g": 0.56,
+    "tip_b": 0.2
+  },
+  "placeholder": false
+}

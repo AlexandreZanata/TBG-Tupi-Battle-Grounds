@@ -8,7 +8,7 @@ The mouth is split exactly at the lip cut so the jaw opens cleanly.
 
 import numpy as np
 
-from . import sdf
+from generators.sculpt import sdf
 from .flesh import MOUTH
 
 MEMBERSHIP = 0.020  # meters of distance difference per e-fold of membership

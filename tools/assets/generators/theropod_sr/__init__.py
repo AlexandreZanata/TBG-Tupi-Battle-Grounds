@@ -1,6 +1,6 @@
 """Stylized Realism light theropod: sculpt in Blender, ship a baked runtime mesh.
 
-Pipeline (docs/assets/SR-PIPELINE.md):
+Pipeline (docs/sr/PIPELINE.md):
 1. anatomical skeleton -> distance-field masses (skeleton.py, flesh.py)
 2. high-poly sculpt via OpenVDB, kept inside Blender (surface.py)
 3. runtime mesh: symmetric decimation of the canonical sculpt plus keratin
@@ -14,7 +14,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from . import flesh, keratin, motion, rig, shading, surface, uv, weights
+from generators.sculpt import bake as baking, surface
+
+from . import flesh, keratin, motion, rig, shading, uv, weights
 from .flesh import MOUTH
 from .skeleton import Warp, bones as rest_bones, landmarks as rest_landmarks
 
@@ -107,47 +109,27 @@ def _keratin_assignment(body, shells, matrix):
 
 
 def _cage(body, keratin_vertices, bones, matrix):
-    """Inflate the runtime mesh by about half the local limb radius for tracing."""
-    cage = surface.link("bake_cage", body.data.copy())
+    """Inflate by about half the local limb radius; keratin barely moves."""
     segments = [(matrix @ head, matrix @ tail) for head, tail in bones.values()]
     heads = np.array([tuple(head) for head, _ in segments])
     tails = np.array([tuple(tail) for _, tail in segments])
-    points = np.array([tuple(vertex.co) for vertex in cage.data.vertices])
     axis = tails - heads
     lengths = np.maximum((axis ** 2).sum(axis=1), 1e-12)
-    t = np.clip(np.einsum("vbk,bk->vb", points[:, None, :] - heads[None], axis) / lengths, 0.0, 1.0)
-    nearest = np.linalg.norm(points[:, None, :] - (heads[None] + t[..., None] * axis[None]), axis=2).min(axis=1)
-    normals = [vertex.normal.copy() for vertex in cage.data.vertices]
-    for index, vertex in enumerate(cage.data.vertices):
-        extrude = 0.0015 if index in keratin_vertices else float(np.clip(0.55 * nearest[index], 0.004, 0.025))
-        vertex.co = vertex.co + normals[index] * extrude
-    return cage
+
+    def extrude(_, point):
+        offset = np.array(tuple(point)) - heads
+        t = np.clip((offset * axis).sum(axis=1) / lengths, 0.0, 1.0)
+        nearest = np.linalg.norm(offset - t[:, None] * axis, axis=1).min()
+        return float(np.clip(0.55 * nearest, 0.004, 0.025))
+
+    return baking.uniform_cage(body, extrude, rigid=keratin_vertices)
 
 
 def _bake(body, sources, cage, scale):
-    images = {
-        "color": shading.new_image("theropod_color", shading.COLOR_SIZE, "sRGB"),
-        "normal": shading.new_image("theropod_normal", shading.NORMAL_SIZE, "Non-Color"),
-        "orm": shading.new_image("theropod_orm", shading.ORM_SIZE, "Non-Color"),
-    }
-    roughness = shading.new_image("bake_roughness", shading.COLOR_SIZE, "Non-Color")
-    occlusion = shading.new_image("bake_occlusion", AO_SIZE, "Non-Color")
+    maps = baking.images(shading.COLOR_SIZE)
     body.data.materials.clear()
-    body.data.materials.append(shading.runtime_material(images))
-    bpy.context.scene.world = bpy.data.worlds.new("bake")
-    bpy.context.scene.world.light_settings.distance = 0.25 * scale
-    shading.bake(body, sources, cage, [
-        (images["normal"], "NORMAL", None, 4, True),
-        (images["color"], "DIFFUSE", {"COLOR"}, 4, True),
-        (roughness, "ROUGHNESS", None, 4, True),
-        (occlusion, "AO", None, 32, False),
-    ])
-    shading.finish(images, occlusion, roughness)
-    nodes = body.active_material.node_tree.nodes
-    nodes.remove(nodes["bake_target"])
-    for image in (roughness, occlusion):
-        bpy.data.images.remove(image)
-    return shading.pack(images)
+    body.data.materials.append(baking.runtime_material(maps))
+    return baking.bake_maps(body, sources, cage, maps, ao_distance=0.25 * scale, ao_size=AO_SIZE)
 
 
 def build(recipe):

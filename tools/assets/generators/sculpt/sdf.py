@@ -15,7 +15,7 @@ import numpy as np
 class Prim:
     """One anatomical mass. `bones` drive its skin weights (weights.py)."""
 
-    kind: str  # "cone" or "ellipsoid"
+    kind: str  # "cone", "ellipsoid" or "plane" (the solid on the side `axis` points to)
     a: tuple
     b: tuple = (0.0, 0.0, 0.0)
     r1: float = 0.0
@@ -45,6 +45,9 @@ def _frame(axis, up):
 
 def distance(prim, points):
     """Approximate signed distance of `points` (N, 3) to one primitive."""
+    if prim.kind == "plane":
+        normal = np.asarray(prim.axis, float)
+        return -((points - np.asarray(prim.a)) @ (normal / np.linalg.norm(normal)))
     if prim.kind == "ellipsoid":
         u, v, w = _frame(prim.axis, prim.up)
         rel = points - np.asarray(prim.a)
@@ -71,6 +74,8 @@ def distance(prim, points):
 
 
 def bounds(prim):
+    if prim.kind == "plane":
+        return np.full(3, -np.inf), np.full(3, np.inf)
     if prim.kind == "ellipsoid":
         u, v, w = _frame(prim.axis, prim.up)
         axes = np.stack((w * prim.radii[0], u * prim.radii[1], v * prim.radii[2]))
@@ -108,8 +113,10 @@ def evaluate(prims, voxel, outside=0.05):
     for prim in prims:
         box_low, box_high = bounds(prim)
         inflate = prim.k + 3 * voxel
-        start = np.maximum(np.floor((box_low - inflate - low) / voxel).astype(int), 0)
-        stop = np.minimum(np.ceil((box_high + inflate - low) / voxel).astype(int) + 1, shape)
+        box_low = np.maximum(box_low - inflate, low)
+        box_high = np.minimum(box_high + inflate, high)
+        start = np.maximum(np.floor((box_low - low) / voxel).astype(int), 0)
+        stop = np.minimum(np.ceil((box_high - low) / voxel).astype(int) + 1, shape)
         if np.any(stop <= start):
             continue
         axes = [low[i] + np.arange(start[i], stop[i]) * voxel for i in range(3)]

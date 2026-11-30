@@ -7,7 +7,7 @@ generator scales the finished body and rig together to the recipe height.
 Proportions follow a large dromaeosaurid-like build: deep chest, tibia longer
 than the femur, short metatarsus, raised second toe and a stiff tail. The
 mount stylization (head about 15% larger, neck carried higher) is recorded in
-docs/assets/SR-ANATOMY.md and is not a reconstruction claim.
+docs/sr/ANATOMY.md and is not a reconstruction claim.
 """
 
 from mathutils import Vector
