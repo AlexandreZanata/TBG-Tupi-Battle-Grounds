@@ -82,6 +82,7 @@ async fn metrics(State(ops): State<Operations>) -> String {
         ("timeouts_total", transport.timeouts),
         ("db_available", u64::from(ops.database.is_available())),
         ("checkpoint_failures_total", world.checkpoint_failures),
+        ("checkpoint_recoveries_total", world.checkpoint_recoveries),
         ("checkpoints_in_flight", world.checkpoint_in_flight as u64),
         (
             "oldest_dirty_checkpoint_ms",

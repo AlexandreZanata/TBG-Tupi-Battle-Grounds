@@ -273,6 +273,18 @@ impl WorldState {
             .confirm_checkpoint(handle, character, expected, committed)
     }
 
+    /// Replace a detached lifetime using an authoritative, reconciled location.
+    pub fn rehydrate_character(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        self.owning_region(handle)?
+            .rehydrate_character(handle, character, revision, position)
+    }
+
     pub fn step(&mut self, region: RegionId, tick: Tick) -> Result<StepResult, WorldError> {
         self.regions
             .get_mut(&region)

@@ -3,15 +3,29 @@
 use std::time::Duration;
 
 use sha2::{Digest, Sha256};
-use tbg_world_core::content::{Catalog, CatalogDigest, RegionDefinition};
+use tbg_world_core::content::{Catalog, CatalogDigest, RegionDefinition, RewardDefinition};
 use tbg_world_core::{Position, RegionId, WorldId};
 use tokio::time::timeout;
 use tokio_postgres::{Client, GenericClient, Transaction};
 
 use super::{DatabaseConfig, DatabasePurpose, StorageError};
 
-const MIGRATION: &str = include_str!("../../../../migrations/0001-foundation.sql");
-const MIGRATION_VERSION: i32 = 1;
+struct Migration {
+    version: i32,
+    sql: &'static str,
+}
+
+const FOUNDATION: Migration = Migration {
+    version: 1,
+    sql: include_str!("../../../../migrations/0001-foundation.sql"),
+};
+const MIGRATIONS: &[Migration] = &[
+    FOUNDATION,
+    Migration {
+        version: 2,
+        sql: include_str!("../../../../migrations/0002-authoritative-writes.sql"),
+    },
+];
 const MIGRATION_LOCK: i64 = 0x5442_474F_5253_4348;
 const AUTHORITY_LOCK: i64 = 0x5442_474F_5241_5554;
 const MIGRATION_DEADLINE: Duration = Duration::from_secs(8);
@@ -66,7 +80,7 @@ pub(super) async fn migrate(
     catalog: &Catalog,
 ) -> Result<(), StorageError> {
     let binding = CatalogBinding::new(catalog)?;
-    let mut client = config.connect(DatabasePurpose::Migrate, None, None).await?;
+    let mut client = config.connect(DatabasePurpose::Migrate, None).await?;
     timeout(
         MIGRATION_DEADLINE,
         migrate_transaction(&mut client, &binding),
@@ -79,12 +93,78 @@ async fn migrate_transaction(
     client: &mut Client,
     binding: &CatalogBinding,
 ) -> Result<(), StorageError> {
+    let tx = offline_transaction(client).await?;
+    let applied = if has_schema(&tx).await? {
+        let prefix = verify_schema(&tx).await?;
+        verify_catalog_mapping(&tx, binding, binding.digest).await?;
+        prefix
+    } else {
+        check_empty_database(&tx).await?;
+        initialize(&tx, binding).await?;
+        1
+    };
+    for migration in &MIGRATIONS[applied..] {
+        apply_migration(&tx, migration).await?;
+    }
+    verify(&tx, binding).await?;
+    tx.commit().await.map_err(super::commit_failure)
+}
+
+pub(super) async fn rebind_catalog(
+    config: &DatabaseConfig,
+    expected: CatalogDigest,
+    replacement: &Catalog,
+) -> Result<(), StorageError> {
+    let binding = CatalogBinding::new(replacement)?;
+    let mut client = config.connect(DatabasePurpose::Migrate, None).await?;
+    timeout(
+        MIGRATION_DEADLINE,
+        rebind_transaction(&mut client, expected, &binding, replacement.reward()),
+    )
+    .await
+    .map_err(|_| StorageError::UnknownOutcome)?
+}
+
+async fn rebind_transaction(
+    client: &mut Client,
+    expected: CatalogDigest,
+    binding: &CatalogBinding,
+    reward: &RewardDefinition,
+) -> Result<(), StorageError> {
+    let tx = offline_transaction(client).await?;
+    require_current_schema(&tx).await?;
+    verify_catalog_mapping(&tx, binding, expected).await?;
+    verify_stored_references(&tx, binding, reward).await?;
+    verify_stored_placements(&tx, binding).await?;
+    let updated = tx
+        .execute(
+            "UPDATE tbg_origins.worlds SET catalog_digest = $1
+             WHERE world_id = 1 AND catalog_digest = $2",
+            &[&&binding.digest[..], &&expected[..]],
+        )
+        .await
+        .map_err(|_| StorageError::Unavailable)?;
+    if updated != 1 {
+        return Err(StorageError::Conflict);
+    }
+    tx.commit().await.map_err(super::commit_failure)
+}
+
+async fn offline_transaction(client: &mut Client) -> Result<Transaction<'_>, StorageError> {
     let tx = client
         .transaction()
         .await
         .map_err(|_| StorageError::Unavailable)?;
+    // Runtime connections take the shared schema lock before the authority
+    // lock. Take their exclusive equivalents in the same order.
+    take_exclusive(&tx, MIGRATION_LOCK).await?;
+    take_exclusive(&tx, AUTHORITY_LOCK).await?;
+    Ok(tx)
+}
+
+async fn take_exclusive(tx: &Transaction<'_>, lock: i64) -> Result<(), StorageError> {
     let locked: bool = tx
-        .query_one("SELECT pg_try_advisory_xact_lock($1)", &[&MIGRATION_LOCK])
+        .query_one("SELECT pg_try_advisory_xact_lock($1)", &[&lock])
         .await
         .map_err(|_| StorageError::Unavailable)?
         .try_get(0)
@@ -92,13 +172,7 @@ async fn migrate_transaction(
     if !locked {
         return Err(StorageError::Busy);
     }
-
-    if !has_schema(&tx).await? {
-        check_empty_database(&tx).await?;
-        initialize(&tx, binding).await?;
-    }
-    verify(&tx, binding).await?;
-    tx.commit().await.map_err(super::commit_failure)
+    Ok(())
 }
 
 async fn has_schema(tx: &Transaction<'_>) -> Result<bool, StorageError> {
@@ -140,19 +214,10 @@ async fn check_empty_database(tx: &Transaction<'_>) -> Result<(), StorageError> 
 }
 
 async fn initialize(tx: &Transaction<'_>, binding: &CatalogBinding) -> Result<(), StorageError> {
-    tx.batch_execute(MIGRATION)
-        .await
-        .map_err(|_| StorageError::Incompatible)?;
+    apply_migration(tx, &FOUNDATION).await?;
     tx.execute(
         "INSERT INTO tbg_origins.application VALUES (true, 'TBG-ORIGINS')",
         &[],
-    )
-    .await
-    .map_err(|_| StorageError::Incompatible)?;
-    let checksum = Sha256::digest(MIGRATION.as_bytes());
-    tx.execute(
-        "INSERT INTO tbg_origins.schema_migrations VALUES ($1, $2)",
-        &[&MIGRATION_VERSION, &&checksum[..]],
     )
     .await
     .map_err(|_| StorageError::Incompatible)?;
@@ -165,6 +230,20 @@ async fn initialize(tx: &Transaction<'_>, binding: &CatalogBinding) -> Result<()
     tx.execute(
         "INSERT INTO tbg_origins.regions VALUES (1, 1, $1), (1, 2, $2)",
         &[&binding.regions[0].key(), &binding.regions[1].key()],
+    )
+    .await
+    .map_err(|_| StorageError::Incompatible)?;
+    Ok(())
+}
+
+async fn apply_migration(tx: &Transaction<'_>, item: &Migration) -> Result<(), StorageError> {
+    tx.batch_execute(item.sql)
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
+    let checksum = Sha256::digest(item.sql.as_bytes());
+    tx.execute(
+        "INSERT INTO tbg_origins.schema_migrations (version, checksum) VALUES ($1, $2)",
+        &[&item.version, &&checksum[..]],
     )
     .await
     .map_err(|_| StorageError::Incompatible)?;
@@ -222,6 +301,18 @@ async fn verify(
     client: &(impl GenericClient + Sync),
     binding: &CatalogBinding,
 ) -> Result<(), StorageError> {
+    require_current_schema(client).await?;
+    verify_catalog_mapping(client, binding, binding.digest).await
+}
+
+async fn require_current_schema(client: &(impl GenericClient + Sync)) -> Result<(), StorageError> {
+    if verify_schema(client).await? != MIGRATIONS.len() {
+        return Err(StorageError::Incompatible);
+    }
+    Ok(())
+}
+
+async fn verify_schema(client: &(impl GenericClient + Sync)) -> Result<usize, StorageError> {
     let marker: bool = client
         .query_one(
             "SELECT count(*) = 1 AND bool_and(application_id = 'TBG-ORIGINS')
@@ -235,24 +326,30 @@ async fn verify(
     if !marker {
         return Err(StorageError::Incompatible);
     }
-    let checksum = Sha256::digest(MIGRATION.as_bytes());
-    let migrations = client
+    // One extra row detects any unknown trailing migration without collecting
+    // an unbounded history from an incompatible database.
+    let limit = MIGRATIONS.len() as i64 + 1;
+    let history = client
         .query(
-            "SELECT version, checksum FROM tbg_origins.schema_migrations LIMIT 2",
-            &[],
+            "SELECT version, checksum FROM tbg_origins.schema_migrations
+             ORDER BY version LIMIT $1",
+            &[&limit],
         )
         .await
         .map_err(|_| StorageError::Incompatible)?;
-    let [migration] = migrations.as_slice() else {
-        return Err(StorageError::Incompatible);
-    };
-    if migration.try_get::<_, i32>(0).ok() != Some(MIGRATION_VERSION)
-        || migration.try_get::<_, &[u8]>(1).ok() != Some(&checksum[..])
-    {
+    if history.is_empty() || history.len() > MIGRATIONS.len() {
         return Err(StorageError::Incompatible);
     }
+    for (row, item) in history.iter().zip(MIGRATIONS) {
+        let checksum = Sha256::digest(item.sql.as_bytes());
+        if row.try_get::<_, i32>(0).ok() != Some(item.version)
+            || row.try_get::<_, &[u8]>(1).ok() != Some(&checksum[..])
+        {
+            return Err(StorageError::Incompatible);
+        }
+    }
     verify_relations(client).await?;
-    verify_catalog(client, binding).await
+    Ok(history.len())
 }
 
 async fn verify_relations(client: &(impl GenericClient + Sync)) -> Result<(), StorageError> {
@@ -280,9 +377,10 @@ async fn verify_relations(client: &(impl GenericClient + Sync)) -> Result<(), St
     Ok(())
 }
 
-async fn verify_catalog(
+async fn verify_catalog_mapping(
     client: &(impl GenericClient + Sync),
     binding: &CatalogBinding,
+    expected: CatalogDigest,
 ) -> Result<(), StorageError> {
     let worlds = client
         .query(
@@ -295,7 +393,7 @@ async fn verify_catalog(
         return Err(StorageError::Incompatible);
     };
     if world.try_get::<_, i64>(0).ok() != Some(1)
-        || world.try_get::<_, &[u8]>(1).ok() != Some(&binding.digest[..])
+        || world.try_get::<_, &[u8]>(1).ok() != Some(&expected[..])
     {
         return Err(StorageError::Incompatible);
     }
@@ -320,4 +418,73 @@ async fn verify_catalog(
         }
     }
     Ok(())
+}
+
+async fn verify_stored_references(
+    tx: &Transaction<'_>,
+    binding: &CatalogBinding,
+    reward: &RewardDefinition,
+) -> Result<(), StorageError> {
+    let valid: bool = tx
+        .query_one(
+            "SELECT NOT EXISTS (
+                 SELECT 1 FROM tbg_origins.characters AS c
+                 LEFT JOIN tbg_origins.character_locations AS l USING (world_id, character_id)
+                 WHERE c.mount_content_id <> $1 OR l.character_id IS NULL
+             ) AND NOT EXISTS (
+                 SELECT 1 FROM tbg_origins.character_balances WHERE currency_key <> $2
+             ) AND NOT EXISTS (
+                 SELECT 1 FROM tbg_origins.reward_receipts
+                 WHERE currency_key <> $2 OR reward_content_id <> $3
+             )",
+            &[&binding.mount_key, &reward.currency_key(), &reward.key()],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?
+        .try_get(0)
+        .map_err(|_| StorageError::Incompatible)?;
+    if !valid {
+        return Err(StorageError::Incompatible);
+    }
+    Ok(())
+}
+
+async fn verify_stored_placements(
+    tx: &Transaction<'_>,
+    binding: &CatalogBinding,
+) -> Result<(), StorageError> {
+    // Validate current positions in bounded batches. Receipt coordinates
+    // remain historical outcomes and do not create live placements.
+    tx.batch_execute(
+        "DECLARE origins_catalog_placements NO SCROLL CURSOR FOR
+         SELECT world_id, region_id, x_cm, z_cm
+         FROM tbg_origins.character_locations ORDER BY world_id, character_id",
+    )
+    .await
+    .map_err(|_| StorageError::Incompatible)?;
+    loop {
+        let rows = tx
+            .query("FETCH FORWARD 128 FROM origins_catalog_placements", &[])
+            .await
+            .map_err(|_| StorageError::Incompatible)?;
+        if rows.is_empty() {
+            return Ok(());
+        }
+        for row in rows {
+            let world =
+                WorldId::new(durable_positive(&row, 0)?).ok_or(StorageError::Incompatible)?;
+            let region =
+                RegionId::new(durable_positive(&row, 1)?).ok_or(StorageError::Incompatible)?;
+            let x = row.try_get(2).map_err(|_| StorageError::Incompatible)?;
+            let z = row.try_get(3).map_err(|_| StorageError::Incompatible)?;
+            binding.validate_placement(world, region, Position::new(x, z))?;
+        }
+    }
+}
+
+fn durable_positive(row: &tokio_postgres::Row, column: usize) -> Result<u64, StorageError> {
+    let value = row
+        .try_get::<_, i64>(column)
+        .map_err(|_| StorageError::Incompatible)?;
+    u64::try_from(value).map_err(|_| StorageError::Incompatible)
 }

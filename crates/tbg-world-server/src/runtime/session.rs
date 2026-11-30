@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tbg_world_core::{
-    ClientSeq, ControlLease, Direction, EntityHandle, RegionEpoch, RegionState, Tick,
-    content::Catalog,
+    ClientSeq, ControlLease, Direction, EntityHandle, RegionEpoch, RegionState, SessionBinding,
+    Tick, content::Catalog,
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, EntityRow, IntentKind, IntentResult, RegionBegin, ResultCode,
@@ -57,7 +57,7 @@ pub struct SessionInput {
 }
 
 struct InputBinding {
-    lease: ControlLease,
+    session: SessionBinding,
     expires_at: CredentialExpiry,
     closed: Arc<AtomicBool>,
     gate: Arc<AdmissionGate>,
@@ -73,7 +73,7 @@ impl SessionInput {
         self.inner.expires_at.monotonic
     }
 
-    /// Marks only this lease closed. The owner compares its current lease at the tick boundary.
+    /// Closes this connection generation, independent of its current entity.
     pub fn close(&self) {
         self.inner.closed.store(true, Ordering::Release);
     }
@@ -104,7 +104,7 @@ impl SessionInput {
             _ => return Err(SubmitError::Sequence),
         };
         let input = QueuedInput {
-            lease: inner.lease,
+            session: inner.session,
             seq: ClientSeq::new(seq).ok_or(SubmitError::Sequence)?,
             overloaded: inner.gate.overloaded.load(Ordering::Acquire),
             request,
@@ -133,7 +133,7 @@ enum Request {
 }
 
 pub(super) struct QueuedInput {
-    pub lease: ControlLease,
+    pub session: SessionBinding,
     pub seq: ClientSeq,
     pub overloaded: bool,
     request: Request,
@@ -189,6 +189,7 @@ impl SessionState {
         let (reliable, reliable_rx) = mpsc::channel(RELIABLE_CAPACITY);
         let (snapshots, snapshots_rx) = watch::channel(None);
         let (revoked, revoked_rx) = watch::channel(None);
+        let binding = lease.binding();
         let state = Self {
             lease,
             expires_at,
@@ -206,9 +207,9 @@ impl SessionState {
         };
         let session = Session {
             welcome: Welcome {
-                session_generation: lease.generation().get(),
-                world_id: lease.entity().world.get(),
-                character_id: lease.character().get(),
+                session_generation: binding.generation().get(),
+                world_id: binding.world().get(),
+                character_id: binding.character().get(),
             },
             begin: state.begin(tick),
             reliable: reliable_rx,
@@ -216,7 +217,7 @@ impl SessionState {
             revoked: revoked_rx,
             input: SessionInput {
                 inner: Arc::new(InputBinding {
-                    lease,
+                    session: binding,
                     expires_at,
                     closed,
                     gate,
@@ -407,12 +408,12 @@ mod tests {
         CharacterId, CharacterRevision, Position, RegionActivation, RegionId, RegionRunId, WorldId,
         WorldState,
     };
-    use tbg_world_protocol::Intent;
+    use tbg_world_protocol::{Intent, Resync};
 
-    #[test]
-    fn overload_preserves_admitted_work_and_resolves_new_requests_in_order() {
-        // C004-I05 and C008-I03. The connection keeps its sequence and its
-        // reliable acknowledgements when the scheduler briefly falls behind.
+    fn connection(
+        now: Instant,
+        gate: &Arc<AdmissionGate>,
+    ) -> (SessionState, Session, mpsc::Receiver<QueuedInput>) {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let catalog = crate::load_catalog(&root).unwrap();
         let capital = RegionId::FIRST;
@@ -444,16 +445,24 @@ mod tests {
             )
             .unwrap();
         let lease = world.attach_control(entity).unwrap();
-        let gate = Arc::new(AdmissionGate::default());
-        let (sender, mut receiver) = mpsc::channel(MAX_PENDING);
-        let now = Instant::now();
+        let (sender, receiver) = mpsc::channel(MAX_PENDING);
         let ttl = Duration::from_secs(60);
         let expiry = CredentialExpiry {
             wall: SystemTime::now() + ttl,
             monotonic: now + ttl,
         };
-        let (mut state, mut session) =
-            SessionState::open(lease, expiry, Tick::ZERO, gate.clone(), sender);
+        let (state, session) =
+            SessionState::open(lease, expiry, Tick::ZERO, Arc::clone(gate), sender);
+        (state, session, receiver)
+    }
+
+    #[test]
+    fn overload_preserves_admitted_work_and_resolves_new_requests_in_order() {
+        // C004-I05 and C008-I03. The connection keeps its sequence and its
+        // reliable acknowledgements when the scheduler briefly falls behind.
+        let now = Instant::now();
+        let gate = Arc::new(AdmissionGate::default());
+        let (mut state, mut session, mut receiver) = connection(now, &gate);
         let submit = |client_seq| {
             session.input.submit(ClientMsg::Intent(Intent {
                 client_seq,
@@ -493,5 +502,63 @@ mod tests {
         }
         assert_eq!(state.last_applied, 3);
         assert_eq!(state.last_resolved, 3);
+    }
+
+    #[test]
+    fn c003_i04_connection_sequence_survives_epoch_reset_but_old_view_does_not() {
+        let now = Instant::now();
+        let gate = Arc::new(AdmissionGate::default());
+        let (mut state, mut session, mut receiver) = connection(now, &gate);
+        assert_eq!(
+            session.input.submit(ClientMsg::Resync(Resync {
+                client_seq: 1,
+                known_region_epoch: 1,
+                known_view_seq: 0,
+            })),
+            Ok(())
+        );
+        assert_eq!(
+            session.input.submit(ClientMsg::Intent(Intent {
+                client_seq: 2,
+                region_epoch: 1,
+                kind: IntentKind::Move { dir_x: 1, dir_z: 0 },
+            })),
+            Ok(())
+        );
+
+        let request = receiver.try_recv().unwrap();
+        let operation = state.prepare(&request, Tick::new(1)).unwrap();
+        assert!(matches!(operation, Operation::Resync(_)));
+        assert!(state.resolve(request, operation, ResultCode::Accepted, now));
+        let request = receiver.try_recv().unwrap();
+        assert_eq!(request.session, state.lease.binding());
+        let operation = state.prepare(&request, Tick::new(1)).unwrap();
+        assert!(matches!(
+            operation,
+            Operation::Resolve(ResultCode::StaleView)
+        ));
+        assert!(state.resolve(request, operation, ResultCode::StaleView, now));
+
+        assert!(matches!(
+            session.reliable.try_recv().unwrap().message,
+            ServerMsg::IntentResult(IntentResult {
+                client_seq: 1,
+                result_code: ResultCode::Accepted
+            })
+        ));
+        assert!(matches!(
+            session.reliable.try_recv().unwrap().message,
+            ServerMsg::RegionBegin(RegionBegin {
+                region_epoch: 2,
+                ..
+            })
+        ));
+        assert!(matches!(
+            session.reliable.try_recv().unwrap().message,
+            ServerMsg::IntentResult(IntentResult {
+                client_seq: 2,
+                result_code: ResultCode::StaleView
+            })
+        ));
     }
 }

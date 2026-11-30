@@ -11,6 +11,7 @@ functional and visual results separately per target. See
 | Region and camera | Catalog terrain and static obstacles in centimeters converted to meters. Elevated camera tracks the local actor. | Linux capital, local camera and obstacles captured. Windows and web pending. |
 | Local mounted movement | Placeholder supplied by the asset registry. Shared centimeter prediction uses the core collision rule, with authoritative correction and facing. | Linux two-player keyboard movement captured. Matched timing and other targets pending. |
 | Remote players and AOI | The same asset path and yaw. Interpolate verified lifetimes and remove absent entities when the accepted set changes. | Linux nearby remote avatar captured. AOI boundaries passed separately on real wire clients. |
+| Recovery lifetime | Clear the retired avatar and load the recovered pose after the new lease and view. | Real WebSocket recovery verified. Graphical recovery and other targets pending. |
 | Local control | WASD or arrow keys move the mounted character. Focus loss sends neutral. R reconnects after closure. | Linux D and W on two focused windows verified. Arrow keys, reconnect and other targets pending. |
 
 The viewport uses the same presentation code on Linux, Windows and web.

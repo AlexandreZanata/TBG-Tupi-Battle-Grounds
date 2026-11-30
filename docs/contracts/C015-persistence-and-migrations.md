@@ -147,6 +147,8 @@ before treating a database commit as durable.
 
 ## Acceptance and evidence
 
+The prerequisite fixture upgrades an actual v1 database, rejects a migration gap and verifies that a denied statement leaves other storage work available. See [the repair evidence](../evidence/P08-PREDECESSOR-REPAIRS.md).
+
 P07 applied the migrations twice on isolated PostgreSQL 18.7, recovered a
 character and its position after restart, and verified that a denied SQL
 checkpoint left the durable position and revision unchanged. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).

@@ -554,3 +554,51 @@ fn c015_i03_checkpoint_confirmation_requires_current_character_and_revision() {
         Ok(initial)
     );
 }
+
+#[test]
+fn c018_i02_rehydration_replaces_only_the_detached_location_lifetime() {
+    let mut world = world();
+    let character = CharacterId::FIRST;
+    let initial = CharacterRevision::FIRST;
+    let confirmed = initial.checked_next().unwrap();
+    let handle = world
+        .spawn_character(CAPITAL, character, initial, Position::new(0, 0))
+        .unwrap();
+    let old_control = world.attach_control(handle).unwrap();
+    let durable_pose = Position::new(150, 0);
+    assert_eq!(
+        world.rehydrate_character(handle, character, confirmed, durable_pose),
+        Err(WorldError::StaleLease)
+    );
+    world
+        .confirm_checkpoint(handle, character, initial, confirmed)
+        .unwrap();
+    world.detach_control(old_control).unwrap();
+    assert_eq!(
+        world.rehydrate_character(handle, character, initial, durable_pose),
+        Err(WorldError::StaleRevision)
+    );
+
+    let recovered = world
+        .rehydrate_character(handle, character, confirmed, durable_pose)
+        .unwrap();
+    assert_eq!(handle.id, recovered.id);
+    assert_ne!(handle.generation, recovered.generation);
+    let region = world.region(CAPITAL).unwrap();
+    assert_eq!(region.entity_count(), 1);
+    assert_eq!(region.character_revision(recovered), Ok(confirmed));
+    assert_eq!(
+        region.entity_view(recovered).unwrap().pose.position,
+        durable_pose
+    );
+    assert_eq!(
+        world.enqueue_movement(old_control, ClientSeq::FIRST, direction(1, 0)),
+        Err(WorldError::StaleEntity)
+    );
+    let new_control = world.attach_control(recovered).unwrap();
+    assert_eq!(
+        old_control.binding().character(),
+        new_control.binding().character()
+    );
+    assert!(old_control.binding().generation() < new_control.binding().generation());
+}

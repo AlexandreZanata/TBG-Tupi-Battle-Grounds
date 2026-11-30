@@ -130,6 +130,8 @@ overwriting newer confirmed player data.
 
 ## Acceptance and evidence
 
+The ordered writer read supports controlled same-region rehydration after a checkpoint conflict. The real fixture verifies the retired lease, fresh lifetime and confirmed position. See [the repair evidence](../evidence/P08-PREDECESSOR-REPAIRS.md).
+
 P07 exercised a local drain, reloaded a confirmed position after server
 restart, and verified that a denied checkpoint left durable state intact. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
 

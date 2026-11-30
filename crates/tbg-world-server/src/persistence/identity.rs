@@ -64,7 +64,10 @@ pub(super) async fn authenticate(
     })
 }
 
-fn read_character(row: &Row, binding: &CatalogBinding) -> Result<StoredCharacter, StorageError> {
+pub(super) fn read_character(
+    row: &Row,
+    binding: &CatalogBinding,
+) -> Result<StoredCharacter, StorageError> {
     let world = positive(row, 0)
         .and_then(WorldId::new)
         .ok_or(StorageError::Incompatible)?;

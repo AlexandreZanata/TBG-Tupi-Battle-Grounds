@@ -10,15 +10,15 @@ again by the phase that resolved it.
 
 | # | Severity | Finding | Where | Resolution |
 | --- | --- | --- | --- | --- |
-| 1 | High | Database health is a one-way process-wide latch. Any statement error on any connection trips it, after which checkpoints and admissions are refused forever while the process keeps running. | `persistence/mod.rs`, `persistence/config.rs`, `persistence/checkpoint.rs`, `persistence/identity.rs` | Pending |
-| 2 | High | The control lease and the transport binding are tied to a region-scoped entity handle, so a session cannot survive a region transfer or a respawn: later intentions are dropped silently. | `tbg-world-core` `entity.rs`, `region.rs`, `world.rs`; server `runtime/session.rs`, `runtime/mod.rs` | Pending |
-| 3 | High | The migration runner supports exactly one migration, and the runtime role lacks the grants that transfers and rewards need. Editing the first migration would break every existing database. | `persistence/schema.rs`, `migrations/0001-foundation.sql` | Pending |
-| 4 | Medium | A fenced checkpoint location is permanent. After one conflict the character cannot reattach, its entity stays in the world and no drain is clean. | `runtime/checkpoint.rs`, `runtime/mod.rs` | Pending |
+| 1 | High | Database health is a one-way process-wide latch. Any statement error on any connection trips it, after which checkpoints and admissions are refused forever while the process keeps running. | `persistence/mod.rs`, `persistence/config.rs`, `persistence/checkpoint.rs`, `persistence/identity.rs` | Per-connection liveness and operation-specific SQL outcomes. The same writer recovered after a real permission rejection. |
+| 2 | High | The control lease and the transport binding are tied to a region-scoped entity handle, so a session cannot survive a region transfer or a respawn: later intentions are dropped silently. | `tbg-world-core` `entity.rs`, `region.rs`, `world.rs`; server `runtime/session.rs`, `runtime/mod.rs` | Stable connection binding is independent of the current regional lease. Sequencing and stale view tests passed. P09 verifies a real route switch. |
+| 3 | High | The migration runner supports exactly one migration, and the runtime role lacks the grants that transfers and rewards need. Editing the first migration would break every existing database. | `persistence/schema.rs`, `migrations/0001-foundation.sql` | Numbered migration history and limited grants. The PostgreSQL v1 upgrade, gap rejection and grant checks passed. |
+| 4 | Medium | A fenced checkpoint location is permanent. After one conflict the character cannot reattach, its entity stays in the world and no drain is clean. | `runtime/checkpoint.rs`, `runtime/mod.rs` | A fenced resident rehydrates from the ordered writer read. The real WebSocket reconnect used a new lifetime and the durable position. |
 | 5 | Medium | Takeover, credential expiry, owner detach and server drain reach the client as the same close signal, or as a bare TCP close. | `transport/active.rs`, `transport/connection.rs`, `runtime/mod.rs` | P08 server `04ac0994` maps bounded lifecycle close reasons. Unit and real takeover checks passed. |
 | 6 | Medium | Snapshot pacing is anchored on the previous flush with a floor equal to the production period, so delivery drifts and periodically skips a view. Derived from the code, not measured. | `transport/active.rs`, `runtime/session.rs` | P08 server `04ac0994` paces from write start. The focused flush-delay test passed. |
 | 7 | Low to medium | A brief overload flag closes every attached connection that submits during catch-up. | `runtime/mod.rs`, `runtime/session.rs`, `transport/active.rs` | P08 server `04ac0994` retains the connection and sequences `Busy` for new admitted work. The focused queue test passed. |
-| 8 | Low | The pinned catalog digest has no rebind path, so any content change makes an existing database incompatible. | `persistence/schema.rs`, `main.rs` | Pending |
-| 9 | Low | Drain uses one five-second window where ADR-0013 describes two, and waits it out even when no checkpoint can succeed. | `runtime/mod.rs`, ADR-0013 | Pending |
+| 8 | Low | The pinned catalog digest has no rebind path, so any content change makes an existing database incompatible. | `persistence/schema.rs`, `main.rs` | Exclusive catalog compare-and-set command. Real active-owner, expected-digest and invalid-placement rejection checks passed. |
+| 9 | Low | Drain uses one five-second window where ADR-0013 describes two, and waits it out even when no checkpoint can succeed. | `runtime/mod.rs`, ADR-0013 | Separate ingress and storage drain windows. Unit tests exercise the cutoff and degraded result, and real denied storage remains unconfirmed. |
 | 10 | Low | The P08 spec and C006 described as future work what P07 had already implemented. | `docs/phases/P08-MULTIPLAYER-AND-AOI.md`, C006 | P08 spec corrected with this record |
 
 ## What checked out
@@ -48,3 +48,5 @@ again by the phase that resolved it.
 
 This was a source review. It measured nothing and ran no test. The pacing
 finding in particular is an analysis of the code.
+
+[P08 prerequisite evidence](P08-PREDECESSOR-REPAIRS.md) records these repairs.

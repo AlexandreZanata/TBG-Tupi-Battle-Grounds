@@ -1,8 +1,6 @@
 //! Origins-only connection parsing and checks before persistence is admitted.
 
 use std::net::IpAddr;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tokio::sync::watch;
@@ -112,8 +110,7 @@ impl DatabaseConfig {
     pub(super) async fn connect(
         &self,
         purpose: DatabasePurpose,
-        health: Option<Arc<AtomicBool>>,
-        authority_lost: Option<watch::Sender<bool>>,
+        driver_exit: Option<watch::Sender<bool>>,
     ) -> Result<Client, StorageError> {
         if self.purpose != purpose {
             return Err(StorageError::UnsafeConfiguration);
@@ -123,13 +120,8 @@ impl DatabaseConfig {
             .map_err(|_| StorageError::Unavailable)?
             .map_err(|_| StorageError::Unavailable)?;
         tokio::spawn(async move {
-            let failed = connection.await.is_err();
-            if (failed || authority_lost.is_some())
-                && let Some(health) = health
-            {
-                health.store(false, Ordering::Release);
-            }
-            if let Some(lost) = authority_lost {
+            let _ = connection.await;
+            if let Some(lost) = driver_exit {
                 lost.send_replace(true);
             }
         });

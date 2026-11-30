@@ -95,6 +95,8 @@ The presentation manifest follows the client build and asset package revision.
 
 ## Acceptance and evidence
 
+The offline rebind command validates current durable references and geometry under exclusive schema and authority access. See [ADR-0018](../decisions/ADR-0018-offline-catalog-rebind.md).
+
 P06 fixtures load all six definitions and resolve stable IDs, public ordinals and
 the exact catalog digest. Rejection fixtures cover duplicates, unsafe paths,
 missing files, bad hashes, unsupported versions, over-limit inputs, invalid

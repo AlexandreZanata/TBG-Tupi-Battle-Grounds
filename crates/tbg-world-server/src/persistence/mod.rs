@@ -8,14 +8,15 @@ mod schema;
 use std::fmt;
 use std::future::Future;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use tbg_world_core::CharacterRevision;
-use tbg_world_core::content::Catalog;
+use tbg_world_core::{
+    CharacterId, CharacterRevision, WorldId,
+    content::{Catalog, CatalogDigest},
+};
 use tokio::sync::{Mutex, mpsc, oneshot, watch};
 use tokio::time::{Instant, timeout, timeout_at};
-use tokio_postgres::Client;
+use tokio_postgres::{Client, error::SqlState};
 
 pub use checkpoint::Checkpoint;
 pub use config::{DatabaseConfig, DatabasePurpose};
@@ -38,6 +39,7 @@ pub enum StorageError {
     InvalidCredentialLifetime,
     InvalidPlacement,
     Conflict,
+    RejectedOperation,
     Unavailable,
     UnknownOutcome,
 }
@@ -52,6 +54,7 @@ impl fmt::Display for StorageError {
             Self::InvalidCredentialLifetime => "invalid development credential lifetime",
             Self::InvalidPlacement => "invalid checkpoint placement or revision",
             Self::Conflict => "durable operation conflicts with current state",
+            Self::RejectedOperation => "PostgreSQL rejected the durable operation",
             Self::Unavailable => "Origins database unavailable",
             Self::UnknownOutcome => "durable operation outcome is unknown",
         })
@@ -75,9 +78,13 @@ enum IdentityRequest {
     Revoke(CredentialDigest, Completion<()>),
 }
 
-struct CheckpointRequest {
-    checkpoint: PreparedCheckpoint,
-    completion: Completion<CharacterRevision>,
+enum CheckpointRequest {
+    Write(PreparedCheckpoint, Completion<CharacterRevision>),
+    Reconcile {
+        world: i64,
+        character: i64,
+        completion: Completion<StoredCharacter>,
+    },
 }
 
 #[derive(Clone)]
@@ -87,17 +94,31 @@ struct CheckpointWriter {
     lost: watch::Receiver<bool>,
 }
 
+impl CheckpointWriter {
+    fn is_available(&self) -> bool {
+        !self.requests.is_closed() && driver_is_live(&self.lost)
+    }
+}
+
 #[derive(Clone)]
 pub struct Database {
     identity: mpsc::Sender<Job<IdentityRequest>>,
+    identity_drivers: [watch::Receiver<bool>; 2],
     checkpoints: Option<CheckpointWriter>,
     binding: Arc<CatalogBinding>,
-    health: Arc<AtomicBool>,
 }
 
 impl Database {
     pub async fn migrate(config: &DatabaseConfig, catalog: &Catalog) -> Result<(), StorageError> {
         schema::migrate(config, catalog).await
+    }
+
+    pub async fn rebind_catalog(
+        config: &DatabaseConfig,
+        expected: CatalogDigest,
+        replacement: &Catalog,
+    ) -> Result<(), StorageError> {
+        schema::rebind_catalog(config, expected, replacement).await
     }
 
     /// Open the verified database for local credential operations.
@@ -119,21 +140,23 @@ impl Database {
         authority: bool,
     ) -> Result<Self, StorageError> {
         let binding = Arc::new(CatalogBinding::new(catalog)?);
-        let health = Arc::new(AtomicBool::new(true));
+        let (exit_one, lost_one) = watch::channel(false);
+        let (exit_two, lost_two) = watch::channel(false);
         let (auth_one, auth_two) = tokio::try_join!(
-            runtime_client(config, &binding, &health, None),
-            runtime_client(config, &binding, &health, None),
+            runtime_client(config, &binding, exit_one),
+            runtime_client(config, &binding, exit_two),
         )?;
 
         let checkpoints = if authority {
             let (driver_exit, lost) = watch::channel(false);
-            let client = runtime_client(config, &binding, &health, Some(driver_exit)).await?;
+            let client = runtime_client(config, &binding, driver_exit).await?;
             schema::admit_authority(&client).await?;
             let (requests, receiver) = mpsc::channel(CHECKPOINT_QUEUE);
             let (released, closed) = watch::channel(false);
             tokio::spawn(checkpoint_worker(
                 client,
-                Arc::clone(&health),
+                Arc::clone(&binding),
+                lost.clone(),
                 receiver,
                 released,
             ));
@@ -148,19 +171,20 @@ impl Database {
 
         let (identity, identity_receiver) = mpsc::channel(IDENTITY_QUEUE);
         let identity_receiver = Arc::new(Mutex::new(identity_receiver));
-        for client in [auth_one, auth_two] {
+        let identity_drivers = [lost_one, lost_two];
+        for (client, lost) in [auth_one, auth_two].into_iter().zip(&identity_drivers) {
             tokio::spawn(identity_worker(
                 client,
                 Arc::clone(&binding),
-                Arc::clone(&health),
+                lost.clone(),
                 Arc::clone(&identity_receiver),
             ));
         }
         Ok(Self {
             identity,
+            identity_drivers,
             checkpoints,
             binding,
-            health,
         })
     }
 
@@ -177,7 +201,19 @@ impl Database {
     }
 
     pub fn is_available(&self) -> bool {
-        self.health.load(Ordering::Acquire)
+        !self.identity.is_closed()
+            && self.identity_drivers.iter().any(driver_is_live)
+            && self
+                .checkpoints
+                .as_ref()
+                .is_none_or(CheckpointWriter::is_available)
+    }
+
+    /// Independent of authentication lanes and per-operation SQL failures.
+    pub fn checkpoint_authority_available(&self) -> bool {
+        self.checkpoints
+            .as_ref()
+            .is_some_and(CheckpointWriter::is_available)
     }
 
     pub async fn authenticate(
@@ -185,10 +221,10 @@ impl Database {
         token: &[u8; 32],
     ) -> Result<AuthenticatedCharacter, StorageError> {
         let (complete, result) = oneshot::channel();
-        self.submit(
-            &self.identity,
-            IdentityRequest::Authenticate(credential_digest(token), complete),
-        )?;
+        self.submit_identity(IdentityRequest::Authenticate(
+            credential_digest(token),
+            complete,
+        ))?;
         result.await.map_err(|_| StorageError::Unavailable)?
     }
 
@@ -202,19 +238,17 @@ impl Database {
             .filter(|micros| (1..=MAX_CREDENTIAL_LIFETIME_MICROS).contains(micros))
             .ok_or(StorageError::InvalidCredentialLifetime)?;
         let (complete, result) = oneshot::channel();
-        self.submit(
-            &self.identity,
-            IdentityRequest::Issue(credential_digest(token), micros, complete),
-        )?;
+        self.submit_identity(IdentityRequest::Issue(
+            credential_digest(token),
+            micros,
+            complete,
+        ))?;
         result.await.map_err(|_| StorageError::UnknownOutcome)?
     }
 
     pub async fn revoke_credential(&self, token: &[u8; 32]) -> Result<(), StorageError> {
         let (complete, result) = oneshot::channel();
-        self.submit(
-            &self.identity,
-            IdentityRequest::Revoke(credential_digest(token), complete),
-        )?;
+        self.submit_identity(IdentityRequest::Revoke(credential_digest(token), complete))?;
         result.await.map_err(|_| StorageError::UnknownOutcome)?
     }
 
@@ -223,47 +257,68 @@ impl Database {
         &self,
         checkpoint: Checkpoint,
     ) -> Result<Received<CharacterRevision>, StorageError> {
-        let writer = self.checkpoints.as_ref().ok_or(StorageError::Unavailable)?;
         let checkpoint = PreparedCheckpoint::new(checkpoint, &self.binding)?;
         let (completion, result) = oneshot::channel();
-        self.submit(
-            &writer.requests,
-            CheckpointRequest {
-                checkpoint,
-                completion,
-            },
-        )?;
+        self.submit_checkpoint(CheckpointRequest::Write(checkpoint, completion))?;
         Ok(result)
     }
 
-    fn submit<T>(&self, sender: &mpsc::Sender<Job<T>>, request: T) -> Result<(), StorageError> {
+    /// Read current durable placement after the sole writer's older attempts.
+    /// Admission's independent read connection cannot settle an uncertain write.
+    pub fn try_reconcile_location(
+        &self,
+        world: WorldId,
+        character: CharacterId,
+    ) -> Result<Received<StoredCharacter>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Reconcile {
+            world: checkpoint::bigint(world.get())?,
+            character: checkpoint::bigint(character.get())?,
+            completion,
+        })?;
+        Ok(result)
+    }
+
+    fn submit_identity(&self, request: IdentityRequest) -> Result<(), StorageError> {
         if !self.is_available() {
             return Err(StorageError::Unavailable);
         }
-        sender
-            .try_send(Job {
-                deadline: Instant::now() + OPERATION_DEADLINE,
-                request,
-            })
-            .map_err(|error| match error {
-                mpsc::error::TrySendError::Full(_) => StorageError::Busy,
-                mpsc::error::TrySendError::Closed(_) => StorageError::Unavailable,
-            })
+        submit(&self.identity, request)
     }
+
+    fn submit_checkpoint(&self, request: CheckpointRequest) -> Result<(), StorageError> {
+        let writer = self
+            .checkpoints
+            .as_ref()
+            .filter(|writer| writer.is_available())
+            .ok_or(StorageError::Unavailable)?;
+        submit(&writer.requests, request)
+    }
+}
+
+fn driver_is_live(driver_exit: &watch::Receiver<bool>) -> bool {
+    !*driver_exit.borrow() && driver_exit.has_changed().is_ok()
+}
+
+fn submit<T>(sender: &mpsc::Sender<Job<T>>, request: T) -> Result<(), StorageError> {
+    sender
+        .try_send(Job {
+            deadline: Instant::now() + OPERATION_DEADLINE,
+            request,
+        })
+        .map_err(|error| match error {
+            mpsc::error::TrySendError::Full(_) => StorageError::Busy,
+            mpsc::error::TrySendError::Closed(_) => StorageError::Unavailable,
+        })
 }
 
 async fn runtime_client(
     config: &DatabaseConfig,
     binding: &CatalogBinding,
-    health: &Arc<AtomicBool>,
-    authority_lost: Option<watch::Sender<bool>>,
+    driver_exit: watch::Sender<bool>,
 ) -> Result<Client, StorageError> {
     let client = config
-        .connect(
-            DatabasePurpose::Runtime,
-            Some(Arc::clone(health)),
-            authority_lost,
-        )
+        .connect(DatabasePurpose::Runtime, Some(driver_exit))
         .await?;
     schema::admit_runtime(&client, binding).await?;
     Ok(client)
@@ -272,101 +327,151 @@ async fn runtime_client(
 async fn identity_worker(
     mut client: Client,
     binding: Arc<CatalogBinding>,
-    health: Arc<AtomicBool>,
+    mut driver_exit: watch::Receiver<bool>,
     receiver: Arc<Mutex<mpsc::Receiver<Job<IdentityRequest>>>>,
 ) {
     loop {
-        let job = receiver.lock().await.recv().await;
+        let job = tokio::select! {
+            biased;
+            _ = driver_exit.wait_for(|lost| *lost) => break,
+            job = async { receiver.lock().await.recv().await } => job,
+        };
         let Some(Job { deadline, request }) = job else {
             break;
         };
-        match request {
+        let needs_reset = match request {
             IdentityRequest::Authenticate(digest, completion) => {
                 finish(
                     deadline,
-                    &health,
                     completion,
                     StorageError::Unavailable,
                     identity::authenticate(&client, &binding, digest),
                 )
-                .await;
+                .await
             }
             IdentityRequest::Issue(digest, lifetime, completion) => {
                 finish(
                     deadline,
-                    &health,
                     completion,
                     StorageError::UnknownOutcome,
                     identity::issue(&mut client, &binding, digest, lifetime),
                 )
-                .await;
+                .await
             }
             IdentityRequest::Revoke(digest, completion) => {
                 finish(
                     deadline,
-                    &health,
                     completion,
                     StorageError::UnknownOutcome,
                     identity::revoke(&mut client, digest),
                 )
-                .await;
+                .await
             }
+        };
+        if needs_reset && !reset_transaction(&client).await {
+            break;
         }
     }
 }
 
 async fn checkpoint_worker(
     mut client: Client,
-    health: Arc<AtomicBool>,
+    binding: Arc<CatalogBinding>,
+    mut driver_exit: watch::Receiver<bool>,
     mut receiver: mpsc::Receiver<Job<CheckpointRequest>>,
     released: watch::Sender<bool>,
 ) {
-    while let Some(Job { deadline, request }) = receiver.recv().await {
-        finish(
-            deadline,
-            &health,
-            request.completion,
-            StorageError::UnknownOutcome,
-            checkpoint::commit(&mut client, request.checkpoint),
-        )
-        .await;
-    }
-    let unlocked = timeout(OPERATION_DEADLINE, schema::release_authority(&client))
-        .await
-        .unwrap_or(false);
+    let drained = loop {
+        let job = tokio::select! {
+            biased;
+            _ = driver_exit.wait_for(|lost| *lost) => break false,
+            job = receiver.recv() => job,
+        };
+        let Some(Job { deadline, request }) = job else {
+            break true;
+        };
+        let needs_reset = match request {
+            CheckpointRequest::Write(checkpoint, completion) => {
+                finish(
+                    deadline,
+                    completion,
+                    StorageError::UnknownOutcome,
+                    checkpoint::commit(&mut client, checkpoint),
+                )
+                .await
+            }
+            CheckpointRequest::Reconcile {
+                world,
+                character,
+                completion,
+            } => {
+                finish(
+                    deadline,
+                    completion,
+                    StorageError::Unavailable,
+                    checkpoint::load(&client, &binding, world, character),
+                )
+                .await
+            }
+        };
+        if needs_reset && !reset_transaction(&client).await {
+            break false;
+        }
+    };
+    let unlocked = drained
+        && timeout(OPERATION_DEADLINE, schema::release_authority(&client))
+            .await
+            .unwrap_or(false);
     drop(client);
     released.send_replace(unlocked);
 }
 
 async fn finish<T>(
     deadline: Instant,
-    health: &AtomicBool,
     completion: Completion<T>,
     timeout_error: StorageError,
     operation: impl Future<Output = Result<T, StorageError>>,
-) {
-    let result = if !health.load(Ordering::Acquire) {
-        Err(StorageError::Unavailable)
-    } else if deadline <= Instant::now() {
+) -> bool {
+    let result = if deadline <= Instant::now() {
         Err(StorageError::Busy)
     } else {
         timeout_at(deadline, operation)
             .await
             .unwrap_or(Err(timeout_error))
     };
-    if matches!(
-        result,
-        Err(StorageError::Unavailable | StorageError::UnknownOutcome)
-    ) {
-        health.store(false, Ordering::Release);
-    }
+    let needs_reset = matches!(result, Err(StorageError::UnknownOutcome));
     let _ = completion.send(result);
+    needs_reset
+}
+
+async fn reset_transaction(client: &Client) -> bool {
+    // A cancelled BEGIN can leave a transaction without a local guard.
+    // ROLLBACK follows the previously dispatched SQL on this connection;
+    // it clears a still-open transaction and cannot undo a completed COMMIT.
+    matches!(
+        timeout(OPERATION_DEADLINE, client.batch_execute("ROLLBACK")).await,
+        Ok(Ok(()))
+    )
+}
+
+fn statement_failure(error: tokio_postgres::Error) -> StorageError {
+    match error.as_db_error().map(|failure| failure.code()) {
+        Some(code)
+            if *code == SqlState::INSUFFICIENT_PRIVILEGE || code.code().starts_with("23") =>
+        {
+            StorageError::RejectedOperation
+        }
+        _ => StorageError::Unavailable,
+    }
 }
 
 fn commit_failure(error: tokio_postgres::Error) -> StorageError {
-    if error.as_db_error().is_some() {
-        StorageError::Unavailable
-    } else {
+    if error
+        .as_db_error()
+        .is_none_or(|failure| *failure.code() == SqlState::T_R_STATEMENT_COMPLETION_UNKNOWN)
+    {
         StorageError::UnknownOutcome
+    } else {
+        statement_failure(error)
     }
 }

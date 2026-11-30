@@ -1,6 +1,7 @@
 //! The Tokio owner for both authoritative regions and their bounded ingress.
 
 mod checkpoint;
+mod drain;
 mod session;
 
 use std::collections::{BTreeMap, VecDeque};
@@ -8,12 +9,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime};
 
-use checkpoint::{Completion, Location};
+use checkpoint::{Completion, Dispatch, Location};
+use drain::Drain;
 pub use session::{CloseReason, Reliable, Session, SubmitError};
 use session::{Operation, Projection, QueuedInput, SessionState};
 use tbg_world_core::{
-    CharacterId, ClientSeq, EntityHandle, Position, RegionId, RegionState, TICK_DURATION_MS,
-    WorldError, WorldId, WorldState, content::Catalog,
+    CharacterId, ClientSeq, ControlLease, EntityHandle, Position, RegionId, RegionState,
+    TICK_DURATION_MS, WorldError, WorldId, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
 use tokio::sync::{mpsc, oneshot, watch};
@@ -29,7 +31,7 @@ const ADMISSIONS: usize = 16;
 const INPUTS: usize = 128 * 8;
 const APPLICATIONS_PER_SESSION: usize = 2;
 const DISCONNECT_GRACE: Duration = Duration::from_secs(10);
-const DRAIN_LIMIT: Duration = Duration::from_secs(5);
+const OVERLOAD_LIMIT: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AdmitError {
@@ -69,6 +71,7 @@ pub struct RuntimeHealth {
     pub reliable_backlog: usize,
     pub reliable_backlog_max: usize,
     pub checkpoint_failures: u64,
+    pub checkpoint_recoveries: u64,
     pub checkpoint_in_flight: usize,
     pub oldest_dirty_checkpoint_ms: u64,
 }
@@ -216,6 +219,7 @@ struct Resident {
 struct Staged {
     input: QueuedInput,
     operation: Operation,
+    route: ControlLease,
 }
 
 struct Owner {
@@ -236,15 +240,15 @@ struct Owner {
 impl Owner {
     async fn run(mut self, mut shutdown: watch::Receiver<bool>) -> DrainReport {
         let mut next_tick = Instant::now() + STEP;
-        let mut drain_until = None;
+        let mut drain = Drain::Running;
         let mut overloaded_since = None;
         loop {
-            if drain_until.is_none() {
+            if drain.running() {
                 tokio::select! {
                     biased;
                     _ = shutdown.changed() => {
                         self.start_drain();
-                        drain_until = Some(Instant::now() + DRAIN_LIMIT);
+                        drain = Drain::start(Instant::now());
                     }
                     _ = sleep_until(next_tick) => {}
                 }
@@ -257,9 +261,9 @@ impl Owner {
             if debt >= u128::from(OVERLOAD_TICKS) {
                 self.gate.overloaded.store(true, Ordering::Release);
                 let since = *overloaded_since.get_or_insert(now);
-                if drain_until.is_none() && now.duration_since(since) >= DRAIN_LIMIT {
+                if drain.running() && now.duration_since(since) >= OVERLOAD_LIMIT {
                     self.start_drain();
-                    drain_until = Some(now + DRAIN_LIMIT);
+                    drain = Drain::start(now);
                 }
             } else {
                 self.gate.overloaded.store(false, Ordering::Release);
@@ -268,23 +272,26 @@ impl Owner {
 
             for _ in 0..CATCH_UP_STEPS {
                 let now = Instant::now();
-                if drain_until.is_some_and(|deadline| now >= deadline) {
-                    self.confirm_checkpoints(now);
-                    let clean = self.ingress_drained() && self.unconfirmed_count() == 0;
-                    return self.finish(clean, now);
-                }
                 if now < next_tick {
                     break;
                 }
-                let Some(frozen) = self.advance_or_freeze(now, next_tick, drain_until.is_some())
-                else {
+                self.confirm_checkpoints(now);
+                self.freeze_for_checkpoints(&mut drain, now);
+                if !drain.checkpointing() && !self.advance_timed(next_tick) {
                     return self.finish(false, now);
-                };
-                self.dispatch_checkpoints(now, frozen);
+                }
+                let now = Instant::now();
+                self.freeze_for_checkpoints(&mut drain, now);
+                if !drain.checkpoints_expired(now) {
+                    self.dispatch_checkpoints(now, drain.checkpointing());
+                }
                 self.publish_health(now);
-                if frozen {
-                    if self.unconfirmed_count() == 0 {
-                        return self.finish(true, now);
+                if drain.checkpointing() {
+                    let confirmed = self.unconfirmed_count() == 0;
+                    if let Some(clean) =
+                        drain.outcome(now, confirmed, self.checkpoints_can_progress())
+                    {
+                        return self.finish(clean, now);
                     }
                     next_tick = now + STEP;
                     break;
@@ -314,28 +321,24 @@ impl Owner {
         }
     }
 
-    fn advance_or_freeze(
-        &mut self,
-        now: Instant,
-        next_tick: Instant,
-        draining: bool,
-    ) -> Option<bool> {
-        self.confirm_checkpoints(now);
-        if !draining || !self.ingress_drained() {
-            let now = Instant::now();
-            let lag = now.saturating_duration_since(next_tick);
-            if lag >= STEP {
-                self.health.delayed_ticks = self.health.delayed_ticks.saturating_add(1);
-            }
-            self.advance(now).then_some(())?;
-            self.record_step(now, lag);
-        }
-        let frozen = draining && self.ingress_drained();
-        if frozen {
+    fn freeze_for_checkpoints(&mut self, drain: &mut Drain, now: Instant) {
+        if drain.begin_checkpoints(now, self.ingress_drained()) {
             // Held directions cannot advance the world while storage settles the final samples.
             self.stop_sessions(now);
         }
-        Some(frozen)
+    }
+
+    fn advance_timed(&mut self, next_tick: Instant) -> bool {
+        let now = Instant::now();
+        let lag = now.saturating_duration_since(next_tick);
+        if lag >= STEP {
+            self.health.delayed_ticks = self.health.delayed_ticks.saturating_add(1);
+        }
+        let succeeded = self.advance(now);
+        if succeeded {
+            self.record_step(now, lag);
+        }
+        succeeded
     }
 
     /// C024-I01: processing time for one completed step, including its outputs.
@@ -482,14 +485,15 @@ impl Owner {
             let Some(input) = self.pending.pop_front() else {
                 break;
             };
-            let character = input.lease.character();
+            let character = input.session.character();
             let Some(resident) = self.residents.get_mut(&character) else {
                 continue;
             };
             let Some(session) = resident.session.as_mut() else {
                 continue;
             };
-            if session.lease != input.lease {
+            let route = session.lease;
+            if route.binding() != input.session {
                 continue;
             }
             let count = counts.entry(character).or_insert(0);
@@ -503,8 +507,12 @@ impl Owner {
                 .and_then(|region| region.tick().checked_next());
             let operation = tick.and_then(|tick| session.prepare(&input, tick));
             if let Some(operation) = operation {
-                let operation = queue_movement(&mut self.world, &input, operation);
-                staged.push(Staged { input, operation });
+                let operation = queue_movement(&mut self.world, route, input.seq, operation);
+                staged.push(Staged {
+                    input,
+                    operation,
+                    route,
+                });
                 *count += 1;
             } else {
                 self.health.rejected_commands = self.health.rejected_commands.saturating_add(1);
@@ -514,7 +522,7 @@ impl Owner {
         staged
     }
 
-    fn advance_regions(&mut self) -> Option<BTreeMap<(CharacterId, ClientSeq), ResultCode>> {
+    fn advance_regions(&mut self) -> Option<BTreeMap<(ControlLease, ClientSeq), ResultCode>> {
         let mut results = BTreeMap::new();
         for &region in &self.regions {
             let tick = self.world.region(region)?.tick().checked_next()?;
@@ -526,7 +534,7 @@ impl Owner {
                 } else {
                     ResultCode::RuleRejected
                 };
-                results.insert((item.lease.character(), item.client_seq), result);
+                results.insert((item.lease, item.client_seq), result);
             }
         }
         Some(results)
@@ -535,19 +543,27 @@ impl Owner {
     fn resolve(
         &mut self,
         staged: Vec<Staged>,
-        applied: &BTreeMap<(CharacterId, ClientSeq), ResultCode>,
+        applied: &BTreeMap<(ControlLease, ClientSeq), ResultCode>,
         now: Instant,
     ) {
-        for Staged { input, operation } in staged {
-            let character = input.lease.character();
+        for Staged {
+            input,
+            operation,
+            route,
+        } in staged
+        {
+            let character = input.session.character();
             let Some(resident) = self.residents.get_mut(&character) else {
                 continue;
             };
             let Some(session) = resident.session.as_mut() else {
                 continue;
             };
+            if session.lease != route {
+                continue;
+            }
             let result = match operation {
-                Operation::Move { .. } => applied.get(&(character, input.seq)).copied(),
+                Operation::Move { .. } => applied.get(&(route, input.seq)).copied(),
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
@@ -601,10 +617,19 @@ impl Owner {
                         resident.retired_at = Some(now + DISCONNECT_GRACE);
                     }
                 }
+                Completion::Recovered(entity) => {
+                    resident.handle = entity;
+                    resident.retired_at = Some(now + DISCONNECT_GRACE);
+                    self.health.checkpoint_recoveries =
+                        self.health.checkpoint_recoveries.saturating_add(1);
+                }
                 Completion::Failed => {
                     self.health.checkpoint_failures =
                         self.health.checkpoint_failures.saturating_add(1);
                 }
+            }
+            if resident.location.fenced() {
+                detach(&mut self.world, resident, now, CloseReason::Detached);
             }
         }
     }
@@ -618,15 +643,27 @@ impl Owner {
             let expired = resident.retired_at.is_some_and(|deadline| now >= deadline);
             if expired && !resident.location.unconfirmed(position) {
                 retired.push((character, resident.handle));
-            } else if !resident.location.dispatch(
+                continue;
+            }
+            let mode = if final_checkpoint {
+                Dispatch::Drain
+            } else if expired {
+                Dispatch::Departure
+            } else {
+                Dispatch::Periodic
+            };
+            if !resident.location.dispatch(
                 &self.db,
                 character,
                 resident.handle,
                 position,
                 now,
-                expired || final_checkpoint,
+                mode,
             ) {
                 self.health.checkpoint_failures = self.health.checkpoint_failures.saturating_add(1);
+            }
+            if resident.location.fenced() {
+                detach(&mut self.world, resident, now, CloseReason::Detached);
             }
         }
         for (character, handle) in retired {
@@ -634,6 +671,15 @@ impl Owner {
                 self.residents.remove(&character);
             }
         }
+    }
+
+    fn checkpoints_can_progress(&self) -> bool {
+        self.db.checkpoint_authority_available()
+            && self.residents.values().any(|resident| {
+                resident.location.in_flight()
+                    || position(&self.world, resident.handle)
+                        .is_some_and(|position| resident.location.eligible_final_write(position))
+            })
     }
 
     fn unconfirmed_count(&self) -> usize {
@@ -719,9 +765,14 @@ fn admit_error(error: WorldError) -> AdmitError {
     }
 }
 
-fn queue_movement(world: &mut WorldState, input: &QueuedInput, operation: Operation) -> Operation {
+fn queue_movement(
+    world: &mut WorldState,
+    route: ControlLease,
+    seq: ClientSeq,
+    operation: Operation,
+) -> Operation {
     if let Operation::Move { direction, .. } = operation {
-        match world.enqueue_movement(input.lease, input.seq, direction) {
+        match world.enqueue_movement(route, seq, direction) {
             Ok(_) => {}
             Err(WorldError::CommandCapacity) => return Operation::Resolve(ResultCode::Busy),
             Err(_) => return Operation::Resolve(ResultCode::RuleRejected),

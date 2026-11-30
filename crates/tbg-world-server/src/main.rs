@@ -3,7 +3,7 @@
 use std::{
     env,
     error::Error,
-    ffi::OsString,
+    ffi::{OsStr, OsString},
     fs::{self, OpenOptions},
     io::{self, Write},
     path::{Path, PathBuf},
@@ -11,13 +11,14 @@ use std::{
     time::Duration,
 };
 
+use tbg_world_core::content::CatalogDigest;
 use tbg_world_server::{
     ServerConfig, load_catalog,
     persistence::{Database, DatabaseConfig, DatabasePurpose},
     start,
 };
 
-const USAGE: &str = "Usage: tbg-world-server migrate | serve [--dev] | issue --dev TOKEN_FILE";
+const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | serve [--dev] | issue --dev TOKEN_FILE";
 const CREDENTIAL_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 type CommandResult = Result<(), Box<dyn Error>>;
 
@@ -41,6 +42,7 @@ async fn main() -> ExitCode {
 async fn command(args: &[OsString]) -> CommandResult {
     match args {
         [command] if command == "migrate" => migrate().await,
+        [command, expected] if command == "rebind-catalog" => rebind_catalog(expected).await,
         [command] if command == "serve" => serve(false).await,
         [command, mode] if command == "serve" && mode == "--dev" => serve(true).await,
         [command, mode, path] if command == "issue" && mode == "--dev" => {
@@ -60,6 +62,28 @@ async fn migrate() -> CommandResult {
     Database::migrate(&database, &catalog).await?;
     tracing::info!("Origins migrations and catalog mapping confirmed");
     Ok(())
+}
+
+async fn rebind_catalog(expected: &OsStr) -> CommandResult {
+    let expected = parse_catalog_digest(expected)?;
+    let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
+    let replacement = load_catalog(&content_root())?;
+    Database::rebind_catalog(&database, expected, &replacement).await?;
+    tracing::info!("Stored Origins catalog mapping rebind confirmed");
+    Ok(())
+}
+
+fn parse_catalog_digest(value: &OsStr) -> Result<CatalogDigest, Box<dyn Error>> {
+    let text = value
+        .to_str()
+        .filter(|text| text.len() == 64 && text.bytes().all(|byte| byte.is_ascii_hexdigit()))
+        .ok_or("OLD_DIGEST_HEX must contain exactly 64 hexadecimal characters")?;
+    let mut digest = [0; 32];
+    for (index, byte) in digest.iter_mut().enumerate() {
+        let digit = index * 2;
+        *byte = u8::from_str_radix(&text[digit..digit + 2], 16)?;
+    }
+    Ok(digest)
 }
 
 async fn serve(dev: bool) -> CommandResult {

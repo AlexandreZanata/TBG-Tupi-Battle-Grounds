@@ -74,10 +74,13 @@ async fn c007_c008_c010_c015_c018_real_admission_movement_and_checkpoints() {
     Database::migrate(&migration, &catalog).await.unwrap();
     let sql = test_sql(&migrator_url, DatabasePurpose::Migrate).await;
     let history = sql
-        .query_one("SELECT count(*) FROM tbg_origins.schema_migrations", &[])
+        .query_one(
+            "SELECT array_agg(version ORDER BY version) FROM tbg_origins.schema_migrations",
+            &[],
+        )
         .await
         .unwrap();
-    assert_eq!(history.get::<_, i64>(0), 1);
+    assert_eq!(history.get::<_, Vec<i32>>(0), [1, 2]);
 
     let token = issue_with_cli(&runtime_url);
     let repository = Database::open(&runtime, &catalog).await.unwrap();
@@ -245,6 +248,75 @@ async fn c007_c008_c010_c015_c018_real_admission_movement_and_checkpoints() {
         .expect("database authority loss cutoff");
     assert_eq!(outcome, Err(ServerError::AuthorityLost));
     expect_socket_closes(&mut abandoned).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn c015_i03_c018_conflicting_checkpoint_retires_and_recovers_the_resident() {
+    let migrator_url = test_url("TBG_ORIGINS_TEST_MIGRATOR_URL");
+    let runtime_url = test_url("TBG_ORIGINS_TEST_RUNTIME_URL");
+    let migration = test_config(&migrator_url, DatabasePurpose::Migrate);
+    let runtime = test_config(&runtime_url, DatabasePurpose::Runtime);
+    let catalog = fixture_catalog();
+    Database::migrate(&migration, &catalog).await.unwrap();
+    let sql = test_sql(&migrator_url, DatabasePurpose::Migrate).await;
+    let token = issue_with_cli(&runtime_url);
+
+    let server = start(config(true), &runtime, catalog).await.unwrap();
+    let digest = fixture_catalog().digest();
+    let (mut live, first) = enter(server.gameplay_addr, None, digest, token).await;
+    let character = i64::try_from(first.welcome.character_id).unwrap();
+    let changed = sql
+        .execute(
+            "UPDATE tbg_origins.character_locations
+         SET x_cm = -300, character_revision = character_revision + 1
+         WHERE world_id = 1 AND character_id = $1 AND character_revision = 1",
+            &[&character],
+        )
+        .await
+        .unwrap();
+    assert_eq!(changed, 1);
+    assert!(
+        move_and_stop(&mut live, first.begin, first.snapshot)
+            .await
+            .x_cm
+            > 0
+    );
+
+    let code = timeout(Duration::from_secs(10), async {
+        while let Some(result) = live.next().await {
+            if let Ok(Message::Close(frame)) = result {
+                return frame.map(|frame| u16::from(frame.code));
+            }
+        }
+        None
+    })
+    .await
+    .expect("checkpoint conflict must retire the old lease");
+    assert_eq!(code, Some(4003));
+    timeout(DEADLINE, async {
+        loop {
+            let report = get_http(server.operations_addr, "/metrics").await;
+            if report.contains("tbg_origins_checkpoint_recoveries_total 1") {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("same-writer durable read should clear the fence");
+
+    let (_reconnected, next) = enter(server.gameplay_addr, None, digest, token).await;
+    assert_eq!(next.welcome.character_id, first.welcome.character_id);
+    assert!(next.welcome.session_generation > first.welcome.session_generation);
+    assert_ne!(
+        (next.begin.self_entity_id, next.begin.self_entity_generation),
+        (
+            first.begin.self_entity_id,
+            first.begin.self_entity_generation
+        ),
+    );
+    assert_eq!(self_row(&next.snapshot, next.begin).x_cm, -300);
+    assert!(server.shutdown().await.unwrap().clean);
 }
 
 fn test_url(name: &str) -> String {

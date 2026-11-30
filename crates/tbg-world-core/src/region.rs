@@ -360,15 +360,67 @@ impl RegionState {
         if let Some(character) = character {
             self.characters.remove(&character);
         }
+        self.clear_threats(handle);
+        if let Some(generation) = handle.generation.checked_next() {
+            self.reusable_generations.insert(handle.id, generation);
+        }
+        Ok(())
+    }
+
+    fn clear_threats(&mut self, handle: EntityHandle) {
         self.threats.remove(&handle);
         self.threats.retain(|_, threats| {
             threats.retain(|threat| *threat != handle);
             !threats.is_empty()
         });
-        if let Some(generation) = handle.generation.checked_next() {
-            self.reusable_generations.insert(handle.id, generation);
+    }
+
+    pub(crate) fn rehydrate_character(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        let entity = self.entity(handle)?;
+        let actor = entity.character()?;
+        if actor.id != character {
+            return Err(WorldError::StaleEntity);
         }
-        Ok(())
+        if actor.lease.is_some() {
+            return Err(WorldError::StaleLease);
+        }
+        if revision < actor.revision {
+            return Err(WorldError::StaleRevision);
+        }
+        if !self
+            .definition
+            .is_walkable(position, entity.profile.half_extent_cm())
+        {
+            return Err(WorldError::InvalidPosition);
+        }
+        let replacement = EntityHandle {
+            generation: handle
+                .generation
+                .checked_next()
+                .ok_or(WorldError::CounterExhausted)?,
+            ..handle
+        };
+        let from = entity.pose.position;
+        let entity = self.entity_mut(handle)?;
+        // C018-I02/I03. Replace the old public lifetime only once every
+        // rehydration precondition is known to hold.
+        entity.handle = replacement;
+        entity.kind = EntityKind::Character(Character::new(character, revision));
+        entity.pose = MovePose {
+            position,
+            facing: Facing::North,
+        };
+        self.spatial.remove(handle, from);
+        self.spatial.insert(replacement, position);
+        self.characters.insert(character, replacement);
+        self.clear_threats(handle);
+        Ok(replacement)
     }
 
     pub(crate) fn attach(

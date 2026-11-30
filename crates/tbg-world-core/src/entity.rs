@@ -4,15 +4,36 @@ use crate::content::{ContentId, DefinitionKind};
 
 use crate::{
     CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, MovePose, MoveProfile,
-    RegionRunId, SessionGeneration, SpawnOrdinal, WorldError,
+    RegionRunId, SessionGeneration, SpawnOrdinal, WorldError, WorldId,
 };
 
-/// An authority token allocated by the world after the runtime authenticates a connection.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct ControlLease {
-    entity: EntityHandle,
+/// The durable actor and generation authenticated for one connection.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct SessionBinding {
+    world: WorldId,
     character: CharacterId,
     generation: SessionGeneration,
+}
+
+impl SessionBinding {
+    pub const fn world(self) -> WorldId {
+        self.world
+    }
+
+    pub const fn character(self) -> CharacterId {
+        self.character
+    }
+
+    pub const fn generation(self) -> SessionGeneration {
+        self.generation
+    }
+}
+
+/// The currently authorized entity and region run for a connection.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct ControlLease {
+    entity: EntityHandle,
+    binding: SessionBinding,
     run: RegionRunId,
 }
 
@@ -25,10 +46,17 @@ impl ControlLease {
     ) -> Self {
         Self {
             entity,
-            character,
-            generation,
+            binding: SessionBinding {
+                world: entity.world,
+                character,
+                generation,
+            },
             run,
         }
+    }
+
+    pub const fn binding(self) -> SessionBinding {
+        self.binding
     }
 
     pub const fn entity(self) -> EntityHandle {
@@ -36,11 +64,11 @@ impl ControlLease {
     }
 
     pub const fn character(self) -> CharacterId {
-        self.character
+        self.binding.character()
     }
 
     pub const fn generation(self) -> SessionGeneration {
-        self.generation
+        self.binding.generation()
     }
 }
 

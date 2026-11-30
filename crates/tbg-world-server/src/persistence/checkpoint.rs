@@ -4,7 +4,9 @@ use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, WorldId
 use tokio_postgres::Client;
 
 use super::schema::CatalogBinding;
-use super::{StorageError, commit_failure};
+use super::{
+    StorageError, StoredCharacter, commit_failure, identity::read_character, statement_failure,
+};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Checkpoint {
@@ -42,7 +44,7 @@ impl PreparedCheckpoint {
     }
 }
 
-fn bigint(value: u64) -> Result<i64, StorageError> {
+pub(super) fn bigint(value: u64) -> Result<i64, StorageError> {
     i64::try_from(value).map_err(|_| StorageError::InvalidPlacement)
 }
 
@@ -50,10 +52,7 @@ pub(super) async fn commit(
     client: &mut Client,
     value: PreparedCheckpoint,
 ) -> Result<CharacterRevision, StorageError> {
-    let tx = client
-        .transaction()
-        .await
-        .map_err(|_| StorageError::Unavailable)?;
+    let tx = client.transaction().await.map_err(statement_failure)?;
     let updated = tx
         .execute(
             "UPDATE tbg_origins.character_locations
@@ -71,7 +70,7 @@ pub(super) async fn commit(
             ],
         )
         .await
-        .map_err(|_| StorageError::Unavailable)?;
+        .map_err(statement_failure)?;
     if updated != 1 {
         return Err(StorageError::Conflict);
     }
@@ -82,4 +81,27 @@ pub(super) async fn commit(
         .ok_or(StorageError::Incompatible)?;
     tx.commit().await.map_err(commit_failure)?;
     Ok(revision)
+}
+
+/// Runs on the same authority writer, after any prior work on this location.
+pub(super) async fn load(
+    client: &Client,
+    binding: &CatalogBinding,
+    world: i64,
+    character: i64,
+) -> Result<StoredCharacter, StorageError> {
+    let row = client
+        .query_opt(
+            "SELECT l.world_id, l.character_id, l.region_id, l.character_revision,
+                    l.x_cm, l.z_cm, c.mount_content_id
+             FROM tbg_origins.character_locations l
+             JOIN tbg_origins.characters c USING (world_id, character_id)
+             WHERE l.world_id = $1 AND l.character_id = $2
+             FOR UPDATE OF l",
+            &[&world, &character],
+        )
+        .await
+        .map_err(statement_failure)?
+        .ok_or(StorageError::Conflict)?;
+    read_character(&row, binding)
 }

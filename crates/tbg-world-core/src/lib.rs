@@ -11,7 +11,7 @@ mod rng;
 mod spatial;
 mod world;
 
-pub use entity::{ControlLease, CreatureLifetime, EntityView};
+pub use entity::{ControlLease, CreatureLifetime, EntityView, SessionBinding};
 pub use identity::{
     CharacterId, CharacterRevision, ClientSeq, EntityGeneration, EntityHandle, EntityId,
     IngressOrder, RegionEpoch, RegionId, RegionRunId, SessionGeneration, SpawnOrdinal, Tick,
