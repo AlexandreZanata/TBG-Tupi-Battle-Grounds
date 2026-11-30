@@ -91,12 +91,12 @@ pub(super) fn setup(
     ));
     commands.insert_resource(SceneAssets {
         capital_ground: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.52, 0.45, 0.33),
+            base_color: Color::srgb(0.36, 0.33, 0.26),
             perceptual_roughness: 1.0,
             ..default()
         }),
         forest_ground: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.30, 0.42, 0.22),
+            base_color: Color::srgb(0.22, 0.33, 0.17),
             perceptual_roughness: 1.0,
             ..default()
         }),
@@ -106,7 +106,7 @@ pub(super) fn setup(
             ..default()
         }),
         obstacle: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.39, 0.37, 0.32),
+            base_color: Color::srgb(0.33, 0.31, 0.27),
             perceptual_roughness: 1.0,
             ..default()
         }),
