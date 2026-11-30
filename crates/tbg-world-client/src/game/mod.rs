@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use bevy::{asset::AssetMetaCheck, prelude::*, window::PrimaryWindow};
 use tbg_world_core::{RegionId, TICKS_PER_SECOND, content::Catalog};
-use tbg_world_protocol::{ClientMsg, Hello, ProtocolErrorCode, ServerMsg};
+use tbg_world_protocol::{ClientMsg, Hello, ProtocolErrorCode, ServerMsg, TransferNotice};
 use web_time::Instant;
 
 use crate::assets::AssetRegistryPlugin;
@@ -62,6 +62,7 @@ pub(super) struct GameFrame {
     pub entities: Vec<RenderEntity>,
     pub status: ClientStatus,
     pub server_tick: Option<u64>,
+    pub passage: Option<TransferNotice>,
 }
 
 #[derive(Resource)]

@@ -22,6 +22,7 @@ merged P00–P06 at `393bc5fc18875cfb370292b6057b4af13a993ee6`.
 | P06 Rust foundation | Implemented and integrated | P05 entry `1ea000b2`. Two root crates, checked catalog, deterministic region state and bounded v1.0 codec. [Report](P06-REPORT.md) · [Evidence](../evidence/P06-FOUNDATION.md) | The focused Rust check and three contract targets passed. P00–P06 entered `main` via PR #86. |
 | P07 Authoritative server and persistence | Implemented | P06 entry `cc6c1165`. Headless loopback server, isolated PostgreSQL migrations, credential admission, authoritative movement, checkpoints and drain. [Report](P07-REPORT.md) · [Evidence](../evidence/P07-AUTHORITATIVE-SERVER.md) | Scoped checks passed against real WebSocket and PostgreSQL. Complete at the P07 scoped gate. |
 | P08 Multiplayer and client | Implemented | Real WebSocket and PostgreSQL 19 AOI, bounded queues, and the native Bevy reference client. [Report](P08-REPORT.md) · [Evidence](../evidence/P08-MULTIPLAYER.md) | The [review prerequisites](../evidence/P08-PREDECESSOR-REPAIRS.md) passed. P09 is ready. Record target evidence separately. |
+| P09 Regional passage and recovery | Implemented | Both live passage directions, durable receipt replay, abort and restart passed. [Report](P09-REPORT.md) · [Evidence](../evidence/P09-HANDOFF.md) | P10 may implement the mounted PvE loop. |
 
 P01 commits include `37febd995023ca85ef8fbb18bc10e193d1ec07fe` for the
 mechanical move and `20f88ba67942b05e0939dc4aab88ebb00c663c6c` for path

@@ -96,6 +96,7 @@ async fn serve(dev: bool) -> CommandResult {
     tracing::info!(
         clean = report.clean,
         unconfirmed_checkpoints = ?report.unconfirmed_checkpoints,
+        unconfirmed_transfers = ?report.unconfirmed_transfers,
         "Origins shutdown finished"
     );
     if !report.clean {

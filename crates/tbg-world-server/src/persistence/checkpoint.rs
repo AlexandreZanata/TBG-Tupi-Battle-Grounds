@@ -1,7 +1,7 @@
 //! Revision-guarded writes of authoritative locations.
 
 use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, WorldId};
-use tokio_postgres::Client;
+use tokio_postgres::{Client, GenericClient};
 
 use super::schema::CatalogBinding;
 use super::{
@@ -85,7 +85,7 @@ pub(super) async fn commit(
 
 /// Runs on the same authority writer, after any prior work on this location.
 pub(super) async fn load(
-    client: &Client,
+    client: &(impl GenericClient + Sync),
     binding: &CatalogBinding,
     world: i64,
     character: i64,

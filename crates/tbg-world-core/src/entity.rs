@@ -96,6 +96,7 @@ pub(crate) struct Character {
     pub(crate) held_direction: Direction,
     pub(crate) lease: Option<ControlLease>,
     pub(crate) latest_enqueued: Option<ClientSeq>,
+    pub(crate) passage_fenced: bool,
 }
 
 impl Character {
@@ -106,6 +107,7 @@ impl Character {
             held_direction: Direction::NEUTRAL,
             lease: None,
             latest_enqueued: None,
+            passage_fenced: false,
         }
     }
 

@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use crate::content::{Catalog, CatalogDigest};
 use crate::{
     CharacterId, CharacterReservation, CharacterRevision, ClientSeq, ControlLease, Direction,
-    EntityHandle, IngressOrder, MoveProfile, Position, RegionId, RegionRunId, RegionState,
-    SessionGeneration, SimulationRng, StepResult, Tick, WorldId,
+    EntityHandle, IngressOrder, MoveProfile, PassageEntry, Position, RegionId, RegionRunId,
+    RegionState, SessionGeneration, SimulationRng, StepResult, Tick, WorldId,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -20,6 +20,8 @@ pub enum WorldError {
     CharacterCapacity,
     EntityCapacity,
     InvalidReservation,
+    InvalidPassage,
+    TransferPending,
     CreatureOccupied,
     NotCharacter,
     NotCreature,
@@ -38,6 +40,12 @@ pub struct RegionActivation<'a> {
     pub region: RegionId,
     pub catalog_key: &'a str,
     pub run: RegionRunId,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PassageDestination {
+    pub region: RegionId,
+    pub position: Position,
 }
 
 /// The preview regions have the same durable identifiers on server and client.
@@ -171,6 +179,74 @@ impl WorldState {
             .get_mut(&reservation.region)
             .ok_or(WorldError::UnknownRegion)?
             .release_reservation(reservation)
+    }
+
+    /// Recheck a previous completed movement step before assigning destination authority.
+    pub fn passage_destination(
+        &self,
+        entry: PassageEntry,
+    ) -> Result<PassageDestination, WorldError> {
+        let handle = entry.lease.entity();
+        if handle.world != self.id {
+            return Err(WorldError::WrongRegion);
+        }
+        let passage = self
+            .region(handle.region)
+            .ok_or(WorldError::UnknownRegion)?
+            .passage_for(entry)?;
+        let destination = self
+            .regions()
+            .find(|region| region.definition().key() == passage.destination_region())
+            .ok_or(WorldError::InvalidPassage)?;
+        let position = destination
+            .definition()
+            .spawn_pad_position(passage.destination_pad())
+            .filter(|position| {
+                destination
+                    .definition()
+                    .is_walkable(*position, self.mount.movement.half_extent_cm())
+            })
+            .ok_or(WorldError::InvalidPosition)?;
+        Ok(PassageDestination {
+            region: destination.id(),
+            position,
+        })
+    }
+
+    pub fn fence_passage(&mut self, entry: PassageEntry) -> Result<(), WorldError> {
+        self.owning_region(entry.lease.entity())?
+            .fence_passage(entry)
+    }
+
+    pub fn resume_passage(&mut self, source: EntityHandle) -> Result<(), WorldError> {
+        self.owning_region(source)?.resume_passage(source)
+    }
+
+    /// Call after the matching PostgreSQL transfer commits. The destination
+    /// reservation is returned when the authoritative view cannot be materialized.
+    pub fn move_reserved_character(
+        &mut self,
+        source: EntityHandle,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<(EntityHandle, Option<ControlLease>), (WorldError, CharacterReservation)> {
+        if source.world != self.id || source.region == reservation.region {
+            return Err((WorldError::WrongRegion, reservation));
+        }
+        // Hold both region owners exclusively for one synchronous mutation.
+        let Some(mut destination) = self.regions.remove(&reservation.region) else {
+            return Err((WorldError::UnknownRegion, reservation));
+        };
+        let result = self
+            .regions
+            .get_mut(&source.region)
+            .ok_or(WorldError::UnknownRegion)
+            .and_then(|owner| {
+                owner.transfer_to(&mut destination, source, &reservation, revision, position)
+            });
+        self.regions.insert(destination.id(), destination);
+        result.map_err(|error| (error, reservation))
     }
 
     /// Consume the reservation and publish the character on the same mutation stream.

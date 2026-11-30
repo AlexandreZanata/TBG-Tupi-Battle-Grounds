@@ -66,6 +66,18 @@ impl Location {
         self.fenced
     }
 
+    pub fn settled_revision(&self) -> Option<CharacterRevision> {
+        (!self.fenced && !self.in_flight()).then_some(self.revision)
+    }
+
+    pub fn confirm_passage_abort(&mut self, stored: &StoredCharacter, now: Instant) {
+        if self.position != stored.position {
+            self.sample = now;
+        }
+        self.position = stored.position;
+        self.revision = stored.revision;
+    }
+
     pub fn unconfirmed(&self, position: Position) -> bool {
         self.in_flight() || self.fenced || position != self.position
     }

@@ -12,7 +12,8 @@ const REGION_BEGIN: u8 = 0x82;
 pub(crate) const SNAPSHOT: u8 = 0x83;
 const INTENT_RESULT: u8 = 0x84;
 const PING: u8 = 0x85;
-pub(crate) const PROTOCOL_ERROR: u8 = 0x86;
+const PROTOCOL_ERROR: u8 = 0x86;
+pub(crate) const TRANSFER_NOTICE: u8 = 0x87;
 
 // Each of a row's six fixed fields needs at least one encoded byte.
 const MIN_ROW_LEN: usize = 6;
@@ -25,6 +26,7 @@ pub enum ServerMsg {
     IntentResult(IntentResult),
     Ping { nonce: u64 },
     ProtocolError(ProtocolErrorCode),
+    TransferNotice(TransferNotice),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -67,6 +69,34 @@ pub struct EntityRow {
 pub struct IntentResult {
     pub client_seq: u64,
     pub result_code: ResultCode,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TransferNotice {
+    pub source_epoch: u64,
+    pub destination_region_id: u64,
+    pub phase: TransferPhase,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum TransferPhase {
+    Pending = 1,
+    Rejected = 2,
+    Aborted = 3,
+}
+
+impl TryFrom<u8> for TransferPhase {
+    type Error = WireError;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            1 => Ok(Self::Pending),
+            2 => Ok(Self::Rejected),
+            3 => Ok(Self::Aborted),
+            _ => Err(WireError::UnknownOpcode),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -146,6 +176,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::IntentResult(_) => (INTENT_RESULT, MAX_CONTROL_FRAME),
         ServerMsg::Ping { .. } => (PING, MAX_CONTROL_FRAME),
         ServerMsg::ProtocolError(_) => (PROTOCOL_ERROR, MAX_CONTROL_FRAME),
+        ServerMsg::TransferNotice(_) => (TRANSFER_NOTICE, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -157,6 +188,11 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         }
         ServerMsg::Ping { nonce } => writer.append(nonce)?,
         ServerMsg::ProtocolError(code) => writer.append(&(*code as u8))?,
+        ServerMsg::TransferNotice(notice) => writer.append(&(
+            notice.source_epoch,
+            notice.destination_region_id,
+            notice.phase as u8,
+        ))?,
     }
     Ok(writer.finish())
 }
@@ -178,6 +214,14 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
             nonce: reader.take()?,
         },
         PROTOCOL_ERROR => ServerMsg::ProtocolError(reader.take::<u8>()?.try_into()?),
+        TRANSFER_NOTICE => {
+            let (source_epoch, destination_region_id, phase): (u64, u64, u8) = reader.take()?;
+            ServerMsg::TransferNotice(TransferNotice {
+                source_epoch,
+                destination_region_id,
+                phase: phase.try_into()?,
+            })
+        }
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -195,6 +239,9 @@ impl ServerMsg {
             ]),
             Self::RegionBegin(begin) => begin.validate(),
             Self::Snapshot(snapshot) => snapshot.validate(),
+            Self::TransferNotice(notice) => {
+                require_nonzero(&[notice.source_epoch, notice.destination_region_id])
+            }
             Self::IntentResult(result) if result.client_seq == 0 => Err(WireError::Sequence),
             Self::IntentResult(_) | Self::Ping { .. } | Self::ProtocolError(_) => Ok(()),
         }

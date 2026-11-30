@@ -13,7 +13,7 @@ use tbg_world_core::{
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, ClientView, EntityRow, Intent, IntentKind, IntentResult,
-    RegionBegin, ResultCode, Resync, ServerMsg, Snapshot, WireError,
+    RegionBegin, ResultCode, Resync, ServerMsg, Snapshot, TransferNotice, TransferPhase, WireError,
 };
 
 use super::{ClientStatus, GameFrame, RenderEntity};
@@ -71,6 +71,7 @@ pub(super) struct ClientSync {
     last_snapshot_at: Option<Duration>,
     last_resync_at: Option<Duration>,
     outstanding_resync: Option<u64>,
+    passage: Option<TransferNotice>,
 }
 
 impl Default for ClientSync {
@@ -98,6 +99,7 @@ impl ClientSync {
             last_snapshot_at: None,
             last_resync_at: None,
             outstanding_resync: None,
+            passage: None,
         }
     }
 
@@ -150,6 +152,7 @@ impl ClientSync {
             ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result)?,
+            ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice)?,
             // The socket driver owns unsequenced heartbeat replies.
             ServerMsg::Ping { .. } => {}
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
@@ -259,6 +262,7 @@ impl ClientSync {
             entities,
             status: self.status,
             server_tick: self.server_tick,
+            passage: self.passage,
         }
     }
 
@@ -291,8 +295,34 @@ impl ClientSync {
         self.server_tick = None;
         self.last_snapshot_at = None;
         self.outstanding_resync = None;
+        self.passage = None;
         self.not_ready_since.get_or_insert(now);
         self.status = ClientStatus::AwaitingBaseline;
+        Ok(())
+    }
+
+    fn passage_notice(
+        &mut self,
+        catalog: &Catalog,
+        notice: TransferNotice,
+    ) -> Result<(), SyncError> {
+        if self.view.region().map(|region| region.region_epoch) != Some(notice.source_epoch) {
+            return Ok(());
+        }
+        if RegionId::new(notice.destination_region_id)
+            .and_then(preview_region_key)
+            .and_then(|key| catalog.region(key))
+            .is_none()
+        {
+            return Err(SyncError::UnsupportedRegion);
+        }
+        self.passage = Some(notice);
+        if notice.phase == TransferPhase::Pending {
+            self.pending_moves.clear();
+            if let Some(motion) = &mut self.motion {
+                motion.predicted = motion.baseline;
+            }
+        }
         Ok(())
     }
 
@@ -421,6 +451,9 @@ impl ClientSync {
 
     fn can_move(&self, now: Duration) -> bool {
         matches!(self.status, ClientStatus::Active)
+            && self
+                .passage
+                .is_none_or(|notice| notice.phase != TransferPhase::Pending)
             && !self.view_stalled(now)
             && self.outstanding.len() < IN_FLIGHT_LIMIT
             && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
@@ -656,6 +689,36 @@ mod tests {
             .find(|entity| entity.id == id)
             .unwrap()
             .x_cm
+    }
+
+    #[test]
+    fn c017_i07_transfer_notice_keeps_authoritative_source_and_fences_local_prediction() {
+        let catalog = fixture_catalog();
+        let mut sync = start(&catalog, &[row(1, 1, 0), row(2, 1, 50)]);
+        let _ = send_movement(&mut sync, &catalog, ms(50));
+        assert!(x(&sync, 1, ms(50)) > 0.0);
+        let pending = TransferNotice {
+            source_epoch: 1,
+            destination_region_id: 2,
+            phase: TransferPhase::Pending,
+        };
+        sync.receive(&catalog, ServerMsg::TransferNotice(pending), ms(60))
+            .unwrap();
+        assert_eq!(sync.frame(ms(60)).entities.len(), 2);
+        assert_eq!(x(&sync, 1, ms(60)), 0.0);
+        assert!(sync.prepare_movement(1, 0, ms(100)).is_none());
+        let aborted = TransferNotice {
+            phase: TransferPhase::Aborted,
+            ..pending
+        };
+        sync.receive(&catalog, ServerMsg::TransferNotice(aborted), ms(110))
+            .unwrap();
+        assert!(sync.prepare_movement(1, 0, ms(120)).is_some());
+        sync.receive(&catalog, begin(2), ms(130)).unwrap();
+        sync.receive(&catalog, ServerMsg::TransferNotice(pending), ms(140))
+            .unwrap();
+        assert!(sync.frame(ms(140)).passage.is_none());
+        assert!(sync.frame(ms(140)).entities.is_empty());
     }
 
     #[test]

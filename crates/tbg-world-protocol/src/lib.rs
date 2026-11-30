@@ -1,4 +1,4 @@
-//! Transport-independent Origins v1.0 wire messages and bounded codecs.
+//! Transport-independent Origins v1.1 wire messages and bounded codecs.
 
 #![forbid(unsafe_code)]
 
@@ -16,6 +16,6 @@ pub use codec::{
 };
 pub use server::{
     EntityRow, IntentResult, ProtocolErrorCode, RegionBegin, ResultCode, ServerMsg, Snapshot,
-    Welcome, decode_server, encode_server,
+    TransferNotice, TransferPhase, Welcome, decode_server, encode_server,
 };
 pub use view::{ClientSequence, ClientView};

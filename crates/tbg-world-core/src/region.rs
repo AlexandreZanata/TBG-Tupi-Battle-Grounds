@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use crate::content::RegionDefinition;
+use crate::content::{PassageDefinition, RegionDefinition};
 use crate::entity::{Character, Entity, EntityKind};
 use crate::spatial::{ENTER_RADIUS_CM, EXIT_RADIUS_CM, SpatialIndex, in_radius};
 use crate::{
@@ -40,6 +40,13 @@ pub struct MovementResult {
 pub struct StepResult {
     pub tick: Tick,
     pub movement_results: Vec<MovementResult>,
+    pub passage_entries: Vec<PassageEntry>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PassageEntry {
+    pub lease: ControlLease,
+    passage: usize,
 }
 
 #[derive(Clone, Copy)]
@@ -143,14 +150,21 @@ impl RegionState {
         &mut self,
         reservation: CharacterReservation,
     ) -> Result<(), WorldError> {
-        if reservation.world != self.world
-            || reservation.region != self.id
-            || reservation.run != self.run
-            || !self.reservations.remove(&reservation.character)
-        {
-            return Err(WorldError::InvalidReservation);
-        }
+        self.check_reservation(&reservation)?;
+        self.reservations.remove(&reservation.character);
         Ok(())
+    }
+
+    fn check_reservation(&self, reservation: &CharacterReservation) -> Result<(), WorldError> {
+        if reservation.world == self.world
+            && reservation.region == self.id
+            && reservation.run == self.run
+            && self.reservations.contains(&reservation.character)
+        {
+            Ok(())
+        } else {
+            Err(WorldError::InvalidReservation)
+        }
     }
 
     fn check_character_capacity(&self) -> Result<(), WorldError> {
@@ -441,6 +455,98 @@ impl RegionState {
         Ok(())
     }
 
+    pub(crate) fn passage_for(
+        &self,
+        entry: PassageEntry,
+    ) -> Result<&PassageDefinition, WorldError> {
+        let entity = self.entity(entry.lease.entity())?;
+        let actor = entity.character()?;
+        actor.verify(entry.lease)?;
+        if actor.passage_fenced {
+            return Err(WorldError::TransferPending);
+        }
+        self.definition
+            .passages()
+            .get(entry.passage)
+            .filter(|passage| passage.trigger().contains(entity.pose.position))
+            .ok_or(WorldError::InvalidPassage)
+    }
+
+    pub(crate) fn fence_passage(&mut self, entry: PassageEntry) -> Result<(), WorldError> {
+        self.passage_for(entry)?;
+        let actor = self.current_actor(entry.lease)?;
+        actor.passage_fenced = true;
+        actor.held_direction = Direction::NEUTRAL;
+        Ok(())
+    }
+
+    pub(crate) fn resume_passage(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        actor.passage_fenced = false;
+        Ok(())
+    }
+
+    pub(crate) fn transfer_to(
+        &mut self,
+        destination: &mut Self,
+        source: EntityHandle,
+        reservation: &CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
+        destination.check_reservation(reservation)?;
+        let entity = self.entity(source)?;
+        let actor = entity.character()?;
+        if actor.id != reservation.character || !actor.passage_fenced {
+            return Err(WorldError::InvalidPassage);
+        }
+        if actor.revision.checked_next() != Some(revision) {
+            return Err(WorldError::StaleRevision);
+        }
+        if !destination
+            .definition
+            .is_walkable(position, entity.profile.half_extent_cm())
+        {
+            return Err(WorldError::InvalidPosition);
+        }
+        let profile = entity.profile;
+        let content_key = entity.content_key.clone();
+        let character = actor.id;
+        let connection = actor.lease.map(ControlLease::binding);
+        let arrival = destination.allocate_handle()?;
+        let lease = connection.map(|binding| {
+            ControlLease::new(arrival, character, binding.generation(), destination.run)
+        });
+        let mut actor = Character::new(character, revision);
+        actor.replace_control(lease);
+
+        // C017-I07. Validate and allocate before removing the source. Only
+        // insert the destination after its source is absent.
+        if let Err(error) = self.despawn(source) {
+            destination
+                .reusable_generations
+                .insert(arrival.id, arrival.generation);
+            return Err(error);
+        }
+        destination.reservations.remove(&character);
+        destination.characters.insert(character, arrival);
+        destination.spatial.insert(arrival, position);
+        destination.entities.insert(
+            arrival.id,
+            Entity {
+                handle: arrival,
+                kind: EntityKind::Character(actor),
+                pose: MovePose {
+                    position,
+                    facing: Facing::North,
+                },
+                content_key,
+                profile,
+            },
+        );
+        Ok((arrival, lease))
+    }
+
     pub(crate) fn enqueue_movement(
         &mut self,
         lease: ControlLease,
@@ -450,6 +556,9 @@ impl RegionState {
         let ingress = self.next_ingress.ok_or(WorldError::CounterExhausted)?;
         let actor = self.entity(lease.entity())?.character()?;
         actor.verify(lease)?;
+        if actor.passage_fenced {
+            return Err(WorldError::TransferPending);
+        }
         if actor.latest_enqueued.is_some_and(|last| client_seq <= last) {
             return Err(WorldError::StaleSequence);
         }
@@ -497,11 +606,12 @@ impl RegionState {
             return Err(WorldError::UnexpectedTick);
         }
         let movement_results = self.apply_movement_inputs();
-        self.integrate_movement();
+        let passage_entries = self.integrate_movement();
         self.tick = tick;
         Ok(StepResult {
             tick,
             movement_results,
+            passage_entries,
         })
     }
 
@@ -514,6 +624,7 @@ impl RegionState {
             };
             let count = applied.entry(input.lease.entity()).or_insert(0);
             let resolution = match self.current_actor(input.lease) {
+                Ok(actor) if actor.passage_fenced => Err(WorldError::TransferPending),
                 Ok(_) if *count >= MAX_APPLIED_PER_LEASE => {
                     self.pending.push_back(input);
                     continue;
@@ -535,11 +646,15 @@ impl RegionState {
         results
     }
 
-    fn integrate_movement(&mut self) {
+    fn integrate_movement(&mut self) -> Vec<PassageEntry> {
+        let mut entries = Vec::new();
         for entity in self.entities.values_mut() {
             let EntityKind::Character(actor) = &entity.kind else {
                 continue;
             };
+            if actor.passage_fenced {
+                continue;
+            }
             let old_position = entity.pose.position;
             entity.pose = step_movement(
                 &self.definition,
@@ -549,7 +664,19 @@ impl RegionState {
             );
             self.spatial
                 .update(entity.handle, old_position, entity.pose.position);
+            let Some(lease) = actor.lease else {
+                continue;
+            };
+            if old_position != entity.pose.position
+                && let Some(passage) = self.definition.passages().iter().position(|passage| {
+                    let trigger = passage.trigger();
+                    !trigger.contains(old_position) && trigger.contains(entity.pose.position)
+                })
+            {
+                entries.push(PassageEntry { lease, passage });
+            }
         }
+        entries
     }
 
     fn current_actor(&mut self, lease: ControlLease) -> Result<&mut Character, WorldError> {

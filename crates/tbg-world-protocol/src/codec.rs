@@ -1,4 +1,4 @@
-//! Check v1.0 envelopes and encode fixed, canonical Postcard field groups.
+//! Check the current wire envelope and encode canonical Postcard field groups.
 
 use std::fmt;
 
@@ -6,7 +6,7 @@ use serde::{Serialize, de::DeserializeOwned};
 
 pub const MAGIC: [u8; 4] = *b"TBGO";
 pub const VERSION_MAJOR: u8 = 1;
-pub const VERSION_MINOR: u8 = 0;
+pub const VERSION_MINOR: u8 = 1;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -121,9 +121,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::PROTOCOL_ERROR) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::TRANSFER_NOTICE) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::PROTOCOL_ERROR) => {
+        | (_, crate::server::WELCOME..=crate::server::TRANSFER_NOTICE) => {
             Err(WireError::WrongDirection)
         }
         _ => Err(WireError::UnknownOpcode),

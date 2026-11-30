@@ -602,3 +602,95 @@ fn c018_i02_rehydration_replaces_only_the_detached_location_lifetime() {
     );
     assert!(old_control.binding().generation() < new_control.binding().generation());
 }
+
+#[test]
+fn c017_i01_i07_authoritative_passage_keeps_one_owner_and_the_connection_generation() {
+    let mut world = world();
+    let character = CharacterId::FIRST;
+    let revision = CharacterRevision::FIRST;
+    let capital = world.region(CAPITAL).unwrap().definition();
+    let trigger = capital.passages()[0].trigger();
+    let start = Position::new(trigger.min().x_cm - 1, 0);
+    let source = world
+        .spawn_character(CAPITAL, character, revision, start)
+        .unwrap();
+    let lease = world.attach_control(source).unwrap();
+    world
+        .enqueue_movement(lease, ClientSeq::FIRST, direction(1, 0))
+        .unwrap();
+    let step = world.step(CAPITAL, Tick::new(1)).unwrap();
+    assert_eq!(step.passage_entries.len(), 1);
+    let passage = step.passage_entries[0];
+    let destination = world.passage_destination(passage).unwrap();
+    assert_eq!(destination.region, forest());
+    let reserved = world
+        .reserve_character(destination.region, character)
+        .unwrap();
+    world.fence_passage(passage).unwrap();
+    assert_eq!(
+        world.region(CAPITAL).unwrap().character_handle(character),
+        Some(source)
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().character_handle(character),
+        None
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().reserved_character_count(),
+        1
+    );
+
+    assert_eq!(
+        world.enqueue_movement(lease, ClientSeq::new(2).unwrap(), direction(1, 0)),
+        Err(WorldError::TransferPending)
+    );
+    let frozen = world
+        .region(CAPITAL)
+        .unwrap()
+        .entity_view(source)
+        .unwrap()
+        .pose;
+    assert!(
+        world
+            .step(CAPITAL, Tick::new(2))
+            .unwrap()
+            .passage_entries
+            .is_empty()
+    );
+    assert_eq!(
+        world
+            .region(CAPITAL)
+            .unwrap()
+            .entity_view(source)
+            .unwrap()
+            .pose,
+        frozen
+    );
+    let (arrived, rebound) = world
+        .move_reserved_character(
+            source,
+            reserved,
+            revision.checked_next().unwrap(),
+            destination.position,
+        )
+        .unwrap();
+    let rebound = rebound.unwrap();
+    assert_eq!(rebound.binding(), lease.binding());
+    assert_eq!(rebound.entity(), arrived);
+    assert_eq!(
+        world.region(CAPITAL).unwrap().character_handle(character),
+        None
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().character_handle(character),
+        Some(arrived)
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().reserved_character_count(),
+        0
+    );
+    assert_eq!(world.detach_control(lease), Err(WorldError::StaleEntity));
+    world
+        .enqueue_movement(rebound, ClientSeq::new(2).unwrap(), direction(1, 0))
+        .unwrap();
+}

@@ -1,4 +1,4 @@
-//! Golden v1.0 envelopes and transport-independent C007/C009 boundary tests.
+//! Golden inherited bodies under the current envelope and C007/C009 boundaries.
 
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, ClientView, EntityRow, HEADER_LEN, Hello, Intent, IntentKind,
@@ -9,7 +9,7 @@ use tbg_world_protocol::{
 
 const MAX_SEQUENCE: u64 = u64::MAX - 1;
 
-fn fixture(name: &str) -> Vec<u8> {
+fn legacy_fixture(name: &str) -> Vec<u8> {
     let section = format!("[{name}]");
     include_str!("fixtures/v1.hex")
         .lines()
@@ -19,6 +19,15 @@ fn fixture(name: &str) -> Vec<u8> {
         .flat_map(str::split_ascii_whitespace)
         .map(|octet| u8::from_str_radix(octet, 16).expect("each fixture octet must be hexadecimal"))
         .collect()
+}
+
+fn fixture(name: &str) -> Vec<u8> {
+    let mut bytes = legacy_fixture(name);
+    assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
+    // The checked-in v1.0 fixture pins the body. The exact current header
+    // requires 1.1 on all inherited client and server opcodes.
+    bytes[5] = 1;
+    bytes
 }
 
 fn hello() -> Hello {
@@ -252,7 +261,7 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     for (offset, invalid, error) in [
         (0, b'X', WireError::Magic),
         (4, 2, WireError::Version),
-        (5, 1, WireError::Version),
+        (5, 2, WireError::Version),
         (6, 0x7f, WireError::UnknownOpcode),
         (6, 0x85, WireError::WrongDirection),
         (7, 1, WireError::Flags),
@@ -278,6 +287,19 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     let error_code = error.last_mut().expect("fixture includes an error code");
     *error_code = 0;
     assert_eq!(decode_server(&error), Err(WireError::UnknownOpcode));
+}
+
+#[test]
+fn both_wire_directions_require_the_exact_current_profile() {
+    // C007-I01: historical frames are evidence for body compatibility.
+    assert_eq!(
+        decode_client(&legacy_fixture("hello_min")),
+        Err(WireError::Version)
+    );
+    assert_eq!(
+        decode_server(&legacy_fixture("welcome_min")),
+        Err(WireError::Version)
+    );
 }
 
 #[test]

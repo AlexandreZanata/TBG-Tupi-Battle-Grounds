@@ -23,8 +23,8 @@ pub use movement::{
 };
 pub use region::{
     CharacterReservation, MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MovementResult,
-    RegionState, StepResult,
+    PassageEntry, RegionState, StepResult,
 };
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
-pub use world::{RegionActivation, WorldError, WorldState, preview_region_key};
+pub use world::{PassageDestination, RegionActivation, WorldError, WorldState, preview_region_key};

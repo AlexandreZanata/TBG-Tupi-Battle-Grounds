@@ -1,0 +1,9 @@
+# C007-I01/I02: fixed v1.1 header and literal Postcard passage fields.
+# Pending, with the first established source epoch and forest as destination.
+54 42 47 4f 01 01 87 00 01 02 01
+# Rejected, on a later source epoch while trying to return to the capital.
+54 42 47 4f 01 01 87 00 02 01 02
+# Aborted, with the original source epoch still established.
+54 42 47 4f 01 01 87 00 01 02 03
+# Largest legal integer encodings for both fields, then Aborted.
+54 42 47 4f 01 01 87 00 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 03

@@ -2,6 +2,7 @@
 
 mod checkpoint;
 mod drain;
+mod handoff;
 mod session;
 
 use std::collections::{BTreeMap, VecDeque};
@@ -11,11 +12,12 @@ use std::time::{Duration, SystemTime};
 
 use checkpoint::{Completion, Dispatch, Location};
 use drain::Drain;
+use handoff::Handoff;
 pub use session::{CloseReason, Reliable, Session, SubmitError};
 use session::{Operation, Projection, QueuedInput, SessionState};
 use tbg_world_core::{
-    CharacterId, ClientSeq, ControlLease, EntityHandle, Position, RegionId, RegionState,
-    TICK_DURATION_MS, WorldError, WorldId, WorldState, content::Catalog,
+    CharacterId, ClientSeq, ControlLease, EntityHandle, PassageEntry, Position, RegionId,
+    RegionState, TICK_DURATION_MS, WorldError, WorldId, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
 use tokio::sync::{mpsc, oneshot, watch};
@@ -72,6 +74,10 @@ pub struct RuntimeHealth {
     pub reliable_backlog_max: usize,
     pub checkpoint_failures: u64,
     pub checkpoint_recoveries: u64,
+    pub transfers_pending: usize,
+    pub transfers_committed: u64,
+    pub transfers_rejected: u64,
+    pub transfers_aborted: u64,
     pub checkpoint_in_flight: usize,
     pub oldest_dirty_checkpoint_ms: u64,
 }
@@ -80,6 +86,7 @@ pub struct RuntimeHealth {
 pub struct DrainReport {
     pub clean: bool,
     pub unconfirmed_checkpoints: usize,
+    pub unconfirmed_transfers: usize,
 }
 
 #[derive(Default)]
@@ -214,6 +221,8 @@ struct Resident {
     location: Location,
     session: Option<SessionState>,
     retired_at: Option<Instant>,
+    passage: Option<PassageEntry>,
+    transfer: Option<Handoff>,
 }
 
 struct Staged {
@@ -276,6 +285,7 @@ impl Owner {
                     break;
                 }
                 self.confirm_checkpoints(now);
+                self.advance_transfers(now);
                 self.freeze_for_checkpoints(&mut drain, now);
                 if !drain.checkpointing() && !self.advance_timed(next_tick) {
                     return self.finish(false, now);
@@ -287,7 +297,8 @@ impl Owner {
                 }
                 self.publish_health(now);
                 if drain.checkpointing() {
-                    let confirmed = self.unconfirmed_count() == 0;
+                    let confirmed =
+                        self.unconfirmed_count() == 0 && self.unconfirmed_transfers() == 0;
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {
@@ -318,6 +329,7 @@ impl Owner {
         DrainReport {
             clean,
             unconfirmed_checkpoints: self.unconfirmed_count(),
+            unconfirmed_transfers: self.unconfirmed_transfers(),
         }
     }
 
@@ -359,6 +371,7 @@ impl Owner {
 
     fn advance(&mut self, now: Instant) -> bool {
         self.revoke_closed(now);
+        self.start_passages(now);
         self.admit_ready(now);
         self.take_inputs();
         let staged = self.stage_inputs(now);
@@ -401,6 +414,7 @@ impl Owner {
         if stored.world != WorldId::FIRST || !self.db.is_available() {
             return Err(AdmitError::Unavailable);
         }
+        self.rebuild_landing(&stored, now)?;
         let already_resident = self.residents.get(&stored.character);
         let handle = match already_resident {
             Some(resident) => {
@@ -442,6 +456,8 @@ impl Owner {
                 location: Location::new(&stored, now),
                 session: None,
                 retired_at: None,
+                passage: None,
+                transfer: None,
             });
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
@@ -505,7 +521,8 @@ impl Owner {
                 .world
                 .region(resident.handle.region)
                 .and_then(|region| region.tick().checked_next());
-            let operation = tick.and_then(|tick| session.prepare(&input, tick));
+            let operation =
+                tick.and_then(|tick| session.prepare(&input, tick, resident.transfer.is_some()));
             if let Some(operation) = operation {
                 let operation = queue_movement(&mut self.world, route, input.seq, operation);
                 staged.push(Staged {
@@ -524,9 +541,11 @@ impl Owner {
 
     fn advance_regions(&mut self) -> Option<BTreeMap<(ControlLease, ClientSeq), ResultCode>> {
         let mut results = BTreeMap::new();
+        let mut passages = Vec::new();
         for &region in &self.regions {
             let tick = self.world.region(region)?.tick().checked_next()?;
             let step = self.world.step(region, tick).ok()?;
+            passages.extend(step.passage_entries);
             self.health.ticks = self.health.ticks.saturating_add(1);
             for item in step.movement_results {
                 let result = if item.resolution.is_ok() {
@@ -537,6 +556,7 @@ impl Owner {
                 results.insert((item.lease, item.client_seq), result);
             }
         }
+        self.collect_passages(passages);
         Some(results)
     }
 
@@ -637,6 +657,9 @@ impl Owner {
     fn dispatch_checkpoints(&mut self, now: Instant, final_checkpoint: bool) {
         let mut retired = Vec::new();
         for (&character, resident) in &mut self.residents {
+            if resident.transfer.is_some() {
+                continue;
+            }
             let Some(position) = position(&self.world, resident.handle) else {
                 continue;
             };
@@ -676,9 +699,14 @@ impl Owner {
     fn checkpoints_can_progress(&self) -> bool {
         self.db.checkpoint_authority_available()
             && self.residents.values().any(|resident| {
-                resident.location.in_flight()
-                    || position(&self.world, resident.handle)
-                        .is_some_and(|position| resident.location.eligible_final_write(position))
+                if let Some(transfer) = &resident.transfer {
+                    transfer.can_progress()
+                } else {
+                    resident.location.in_flight()
+                        || position(&self.world, resident.handle).is_some_and(|position| {
+                            resident.location.eligible_final_write(position)
+                        })
+                }
             })
     }
 
@@ -686,9 +714,17 @@ impl Owner {
         self.residents
             .values()
             .filter(|resident| {
-                position(&self.world, resident.handle)
-                    .is_none_or(|position| resident.location.unconfirmed(position))
+                resident.transfer.is_none()
+                    && position(&self.world, resident.handle)
+                        .is_none_or(|position| resident.location.unconfirmed(position))
             })
+            .count()
+    }
+
+    fn unconfirmed_transfers(&self) -> usize {
+        self.residents
+            .values()
+            .filter(|resident| resident.transfer.as_ref().is_some_and(Handoff::unconfirmed))
             .count()
     }
 
@@ -710,6 +746,7 @@ impl Owner {
             .filter(|resident| resident.session.is_some())
             .count();
         self.health.residents = self.residents.len();
+        self.health.transfers_pending = self.unconfirmed_transfers();
         self.health.public_entities = self.world.regions().map(RegionState::entity_count).sum();
         self.health.reserved_characters = self
             .world

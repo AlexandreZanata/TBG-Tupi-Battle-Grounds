@@ -9,7 +9,7 @@ use tbg_world_core::{
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, EntityRow, IntentKind, IntentResult, RegionBegin, ResultCode,
-    ServerMsg, Snapshot, Welcome,
+    ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome,
 };
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
 use tokio::time::Instant;
@@ -166,6 +166,7 @@ pub(super) struct SessionState {
     expires_at: CredentialExpiry,
     closed: Arc<AtomicBool>,
     reliable: mpsc::Sender<Reliable>,
+    controls: Arc<Semaphore>,
     snapshots: watch::Sender<Option<Arc<Snapshot>>>,
     revoked: watch::Sender<Option<CloseReason>>,
     next_request: u64,
@@ -190,11 +191,13 @@ impl SessionState {
         let (snapshots, snapshots_rx) = watch::channel(None);
         let (revoked, revoked_rx) = watch::channel(None);
         let binding = lease.binding();
+        let controls = Arc::new(Semaphore::new(CONTROL_RESERVE));
         let state = Self {
             lease,
             expires_at,
             closed: Arc::clone(&closed),
             reliable,
+            controls: Arc::clone(&controls),
             snapshots,
             revoked,
             next_request: 1,
@@ -225,7 +228,7 @@ impl SessionState {
                     sequence: Mutex::new(ClientSequence::new()),
                     pending: Arc::new(Semaphore::new(MAX_PENDING)),
                     receipts: Arc::new(Semaphore::new(RELIABLE_CAPACITY - CONTROL_RESERVE)),
-                    controls: Arc::new(Semaphore::new(CONTROL_RESERVE)),
+                    controls,
                 }),
             },
         };
@@ -245,7 +248,12 @@ impl SessionState {
         self.closed.store(true, Ordering::Release);
     }
 
-    pub fn prepare(&mut self, input: &QueuedInput, tick: Tick) -> Option<Operation> {
+    pub fn prepare(
+        &mut self,
+        input: &QueuedInput,
+        tick: Tick,
+        transfer_fenced: bool,
+    ) -> Option<Operation> {
         if input.seq.get() != self.next_request {
             return None;
         }
@@ -259,6 +267,7 @@ impl SessionState {
             Request::Intent(intent) if intent.region_epoch != self.epoch.get() => {
                 Some(Operation::Resolve(ResultCode::StaleView))
             }
+            _ if transfer_fenced => Some(Operation::Resolve(ResultCode::Busy)),
             Request::Intent(intent) => Some(match intent.kind {
                 IntentKind::Move { dir_x, dir_z } => match Direction::new(dir_x, dir_z) {
                     Some(direction) => Operation::Move {
@@ -278,15 +287,67 @@ impl SessionState {
                 {
                     return Some(Operation::Resolve(ResultCode::StaleView));
                 }
-                self.epoch = self.epoch.checked_next()?;
-                self.view_seq = 0;
-                self.last_applied = 0;
-                self.previous.clear();
-                self.snapshots.send_replace(None);
-                self.force_view = true;
+                self.reset_view()?;
                 Some(Operation::Resync(self.begin(tick)))
             }
         }
+    }
+
+    fn reset_view(&mut self) -> Option<()> {
+        self.epoch = self.epoch.checked_next()?;
+        self.view_seq = 0;
+        self.last_applied = 0;
+        self.previous.clear();
+        self.snapshots.send_replace(None);
+        self.force_view = true;
+        Some(())
+    }
+
+    /// A pending notice and its terminal control have separate credits.
+    pub fn reserve_transfer_controls(
+        &self,
+    ) -> Option<(OwnedSemaphorePermit, OwnedSemaphorePermit)> {
+        let pending = reserve(&self.controls).ok()?;
+        let terminal = reserve(&self.controls).ok()?;
+        Some((pending, terminal))
+    }
+
+    pub fn transfer_notice(
+        &self,
+        destination: tbg_world_core::RegionId,
+        phase: TransferPhase,
+        slot: OwnedSemaphorePermit,
+        now: Instant,
+    ) -> bool {
+        self.send(
+            ServerMsg::TransferNotice(TransferNotice {
+                source_epoch: self.epoch.get(),
+                destination_region_id: destination.get(),
+                phase,
+            }),
+            slot,
+            now,
+        )
+    }
+
+    pub fn reject_transfer(&self, destination: tbg_world_core::RegionId, now: Instant) -> bool {
+        reserve(&self.controls)
+            .is_ok_and(|slot| self.transfer_notice(destination, TransferPhase::Rejected, slot, now))
+    }
+
+    pub fn establish_destination(
+        &mut self,
+        lease: ControlLease,
+        tick: Tick,
+        slot: OwnedSemaphorePermit,
+        now: Instant,
+    ) -> bool {
+        if self.lease.binding() != lease.binding() {
+            return false;
+        }
+        self.lease = lease;
+        self.reset_view().is_some()
+            && self.send(ServerMsg::RegionBegin(self.begin(tick)), slot, now)
     }
 
     fn begin(&self, tick: Tick) -> RegionBegin {
@@ -484,7 +545,7 @@ mod tests {
             (3, ResultCode::Accepted),
         ] {
             let input = receiver.try_recv().unwrap();
-            let operation = state.prepare(&input, Tick::new(1)).unwrap();
+            let operation = state.prepare(&input, Tick::new(1), false).unwrap();
             match result_code {
                 ResultCode::Busy => {
                     assert!(matches!(operation, Operation::Resolve(ResultCode::Busy)))
@@ -527,12 +588,12 @@ mod tests {
         );
 
         let request = receiver.try_recv().unwrap();
-        let operation = state.prepare(&request, Tick::new(1)).unwrap();
+        let operation = state.prepare(&request, Tick::new(1), false).unwrap();
         assert!(matches!(operation, Operation::Resync(_)));
         assert!(state.resolve(request, operation, ResultCode::Accepted, now));
         let request = receiver.try_recv().unwrap();
         assert_eq!(request.session, state.lease.binding());
-        let operation = state.prepare(&request, Tick::new(1)).unwrap();
+        let operation = state.prepare(&request, Tick::new(1), false).unwrap();
         assert!(matches!(
             operation,
             Operation::Resolve(ResultCode::StaleView)

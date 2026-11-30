@@ -4,6 +4,7 @@ mod checkpoint;
 mod config;
 mod identity;
 mod schema;
+mod transfer;
 
 use std::fmt;
 use std::future::Future;
@@ -21,9 +22,11 @@ use tokio_postgres::{Client, error::SqlState};
 pub use checkpoint::Checkpoint;
 pub use config::{DatabaseConfig, DatabasePurpose};
 pub use identity::{AuthenticatedCharacter, CredentialDigest, StoredCharacter, credential_digest};
+pub use transfer::{TransferDecision, TransferReceipt, TransferRequest};
 
 use checkpoint::PreparedCheckpoint;
 use schema::CatalogBinding;
+use transfer::PreparedTransfer;
 
 const IDENTITY_QUEUE: usize = 16;
 const CHECKPOINT_QUEUE: usize = 48;
@@ -85,6 +88,39 @@ enum CheckpointRequest {
         character: i64,
         completion: Completion<StoredCharacter>,
     },
+    Transfer(
+        PreparedTransfer,
+        TransferDecision,
+        Completion<TransferReceipt>,
+    ),
+}
+
+/// Capacity for one location decision and its completion, held before fencing.
+pub struct TransferPermit {
+    queue: mpsc::OwnedPermit<Job<CheckpointRequest>>,
+    driver_exit: watch::Receiver<bool>,
+    completion: Completion<TransferReceipt>,
+    result: Received<TransferReceipt>,
+}
+
+impl TransferPermit {
+    /// An error here leaves the request undispatched. After dispatch, an
+    /// absent completion must be resolved with the same durable request ID.
+    pub fn dispatch(
+        self,
+        request: TransferRequest,
+        decision: TransferDecision,
+    ) -> Result<Received<TransferReceipt>, StorageError> {
+        if !driver_is_live(&self.driver_exit) {
+            return Err(StorageError::Unavailable);
+        }
+        let prepared = PreparedTransfer::new(request)?;
+        self.queue.send(Job {
+            deadline: Instant::now() + OPERATION_DEADLINE,
+            request: CheckpointRequest::Transfer(prepared, decision, self.completion),
+        });
+        Ok(self.result)
+    }
 }
 
 #[derive(Clone)]
@@ -279,6 +315,23 @@ impl Database {
         Ok(result)
     }
 
+    /// Reserve bounded worker and completion capacity without waiting on I/O.
+    pub fn try_reserve_transfer(&self) -> Result<TransferPermit, StorageError> {
+        let writer = self.checkpoint_writer()?;
+        let queue = writer
+            .requests
+            .clone()
+            .try_reserve_owned()
+            .map_err(queue_error)?;
+        let (completion, result) = oneshot::channel();
+        Ok(TransferPermit {
+            queue,
+            driver_exit: writer.lost.clone(),
+            completion,
+            result,
+        })
+    }
+
     fn submit_identity(&self, request: IdentityRequest) -> Result<(), StorageError> {
         if !self.is_available() {
             return Err(StorageError::Unavailable);
@@ -287,12 +340,14 @@ impl Database {
     }
 
     fn submit_checkpoint(&self, request: CheckpointRequest) -> Result<(), StorageError> {
-        let writer = self
-            .checkpoints
+        submit(&self.checkpoint_writer()?.requests, request)
+    }
+
+    fn checkpoint_writer(&self) -> Result<&CheckpointWriter, StorageError> {
+        self.checkpoints
             .as_ref()
             .filter(|writer| writer.is_available())
-            .ok_or(StorageError::Unavailable)?;
-        submit(&writer.requests, request)
+            .ok_or(StorageError::Unavailable)
     }
 }
 
@@ -306,10 +361,14 @@ fn submit<T>(sender: &mpsc::Sender<Job<T>>, request: T) -> Result<(), StorageErr
             deadline: Instant::now() + OPERATION_DEADLINE,
             request,
         })
-        .map_err(|error| match error {
-            mpsc::error::TrySendError::Full(_) => StorageError::Busy,
-            mpsc::error::TrySendError::Closed(_) => StorageError::Unavailable,
-        })
+        .map_err(queue_error)
+}
+
+fn queue_error<T>(error: mpsc::error::TrySendError<T>) -> StorageError {
+    match error {
+        mpsc::error::TrySendError::Full(_) => StorageError::Busy,
+        mpsc::error::TrySendError::Closed(_) => StorageError::Unavailable,
+    }
 }
 
 async fn runtime_client(
@@ -410,6 +469,15 @@ async fn checkpoint_worker(
                     completion,
                     StorageError::Unavailable,
                     checkpoint::load(&client, &binding, world, character),
+                )
+                .await
+            }
+            CheckpointRequest::Transfer(transfer, decision, completion) => {
+                finish(
+                    deadline,
+                    completion,
+                    StorageError::UnknownOutcome,
+                    transfer::settle(&mut client, &binding, transfer, decision),
                 )
                 .await
             }

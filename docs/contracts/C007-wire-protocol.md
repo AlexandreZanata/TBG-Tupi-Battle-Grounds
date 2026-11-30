@@ -23,6 +23,28 @@ are future work.
 
 ## Inputs and outputs
 
+P09 selects exact wire profile **1.1** for the loopback preview. Byte 5
+of its envelope is `1`. Wire 1.0 remains the historical byte fixture.
+The v1.1 client and server require an exact version match. Existing
+opcodes keep their v1.0 body bytes and limits. The new reliable
+`0x87 TransferNotice` control has Postcard fields in this order:
+
+| Field | Type and validation |
+| --- | --- |
+| `sourceEpoch` | Nonzero `u64` matching the currently established source view. |
+| `destinationRegionId` | Nonzero `u64` for the destination selected by the authority. |
+| `phase` | `u8`. `1 Pending`, `2 Rejected`, and `3 Aborted`. Other values are reserved. |
+
+The notice is server-to-client. It has the same envelope limit and
+FIFO policy as other reliable controls. Pending blocks new gameplay
+intentions while the server keeps publishing its complete source view.
+A rejected reservation or a durably aborted transfer restores source
+interaction for the current epoch. On success the authorized destination
+`RegionBegin` is the reliable completion, followed by a complete baseline.
+A notice carries no transfer key, coordinates, revision or client-selected
+authority. See [ADR-0019](../decisions/ADR-0019-passage-wire-profile.md).
+
+The base v1.0 representation below describes the inherited envelopes.
 One binary WebSocket message carries one complete application envelope.
 Offset 0 through 3 is ASCII `TBGO` (hex `54 42 47 4f`). Offsets 4 through 7
 are one byte each for major version, minor version, opcode and reserved

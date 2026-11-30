@@ -3,7 +3,8 @@
 use std::fmt::Write;
 
 use bevy::prelude::*;
-use tbg_world_core::preview_region_key;
+use tbg_world_core::{RegionId, preview_region_key};
+use tbg_world_protocol::TransferPhase;
 
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
 
@@ -55,17 +56,33 @@ pub(super) fn update(
     panel: Single<&mut Text, With<StatusText>>,
 ) {
     let mut text = String::from(frame.status.label());
-    match frame.region_id.and_then(preview_region_key) {
-        Some("capital") => text.push_str("  |  Capital"),
-        Some("outer-forest") => text.push_str("  |  Outer Forest"),
-        _ => {}
+    if let Some(region) = frame.region_id.and_then(region_name) {
+        let _ = write!(text, "  |  {region}");
+    }
+    if let Some(notice) = frame.passage {
+        match notice.phase {
+            TransferPhase::Pending => {
+                let destination = RegionId::new(notice.destination_region_id)
+                    .and_then(region_name)
+                    .unwrap_or("destination");
+                let _ = write!(text, "\nTravelling to {destination}");
+            }
+            TransferPhase::Rejected => text.push_str("\nPassage unavailable"),
+            TransferPhase::Aborted => text.push_str("\nPassage interrupted"),
+        }
     }
     if let Some(tick) = frame.server_tick {
         let nearby = frame.entities.iter().filter(|entity| !entity.local).count();
         let _ = write!(text, "\n{nearby} nearby  |  Server tick {tick}");
     }
     match frame.status {
-        ClientStatus::Active => text.push_str("\nMove with WASD or the arrow keys"),
+        ClientStatus::Active
+            if frame
+                .passage
+                .is_none_or(|notice| notice.phase != TransferPhase::Pending) =>
+        {
+            text.push_str("\nMove with WASD or the arrow keys");
+        }
         ClientStatus::Closed(_) => text.push_str("\nPress R to reconnect"),
         _ => {}
     }
@@ -84,5 +101,13 @@ pub(super) fn update(
     let mut panel = panel.into_inner();
     if panel.0 != text {
         panel.0 = text;
+    }
+}
+
+fn region_name(region: RegionId) -> Option<&'static str> {
+    match preview_region_key(region)? {
+        "capital" => Some("Capital"),
+        "outer-forest" => Some("Outer Forest"),
+        _ => None,
     }
 }
