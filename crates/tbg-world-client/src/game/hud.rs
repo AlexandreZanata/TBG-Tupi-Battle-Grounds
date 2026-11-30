@@ -2,13 +2,13 @@
 
 use std::fmt::Write;
 
-use bevy::prelude::*;
+use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{RegionId, preview_region_key};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
 
-use super::{ClientStatus, GameFrame};
+use super::{ClientStatus, GameCatalog, GameFrame};
 
 const ATTRIBUTION: &str = "Tupi Battle Grounds (TBG) | Alexandre Zanata (@AlexandreZanata)\n\
 Creator: https://github.com/AlexandreZanata\n\
@@ -20,6 +20,7 @@ pub(super) struct StatusText;
 pub(super) fn setup(mut commands: Commands) {
     commands.spawn((
         StatusText,
+        RelativeCursorPosition::default(),
         Text::new("Connecting"),
         TextFont::from_font_size(18.0),
         TextColor(Color::WHITE),
@@ -34,6 +35,7 @@ pub(super) fn setup(mut commands: Commands) {
     ));
     // Full reference URLs remain readable on the persistent native/web HUD.
     commands.spawn((
+        RelativeCursorPosition::default(),
         Text::new(ATTRIBUTION),
         TextFont::from_font_size(13.0),
         TextColor(Color::srgb(0.93, 0.95, 0.91)),
@@ -52,6 +54,7 @@ pub(super) fn setup(mut commands: Commands) {
 pub(super) fn update(
     frame: Res<GameFrame>,
     catalog: Res<AssetCatalog>,
+    gameplay: Res<GameCatalog>,
     instances: Query<&AssetInstance>,
     panel: Single<&mut Text, With<StatusText>>,
 ) {
@@ -82,7 +85,8 @@ pub(super) fn update(
                 .passage
                 .is_none_or(|notice| notice.phase != TransferPhase::Pending) =>
         {
-            text.push_str("\nWASD or arrows move | Tab targets | Space strikes");
+            passage_status(&frame, &gameplay, &mut text);
+            text.push_str("\nWASD or arrows move | Click or Tab targets | Space strikes");
         }
         ClientStatus::Closed(_) => text.push_str("\nPress R to reconnect"),
         _ => {}
@@ -103,6 +107,45 @@ pub(super) fn update(
     if panel.0 != text {
         panel.0 = text;
     }
+}
+
+fn passage_status(frame: &GameFrame, gameplay: &GameCatalog, text: &mut String) {
+    let Some(player) = frame.entities.iter().find(|entity| entity.local) else {
+        return;
+    };
+    let Some(passage) = frame
+        .region_id
+        .and_then(preview_region_key)
+        .and_then(|key| gameplay.0.region(key))
+        .and_then(|region| region.passages().first())
+    else {
+        return;
+    };
+    let Some(destination) = region_label(passage.destination_region()) else {
+        return;
+    };
+    let bounds = passage.trigger();
+    let offset = Vec2::new(
+        (bounds.min().x_cm as f32 + bounds.max().x_cm as f32) * 0.5 - player.x_cm,
+        (bounds.min().z_cm as f32 + bounds.max().z_cm as f32) * 0.5 - player.z_cm,
+    );
+    let heading = [
+        "east",
+        "southeast",
+        "south",
+        "southwest",
+        "west",
+        "northwest",
+        "north",
+        "northeast",
+    ];
+    let direction = (offset.y.atan2(offset.x).to_degrees() / 45.0).round() as i32;
+    let distance = offset.length() / 100.0;
+    let _ = write!(
+        text,
+        "\nPassage to {destination} | {distance:.0} m {}",
+        heading[direction.rem_euclid(8) as usize]
+    );
 }
 
 fn combat_status(frame: &GameFrame, text: &mut String) {
@@ -149,7 +192,11 @@ fn combat_status(frame: &GameFrame, text: &mut String) {
 }
 
 fn region_name(region: RegionId) -> Option<&'static str> {
-    match preview_region_key(region)? {
+    region_label(preview_region_key(region)?)
+}
+
+fn region_label(key: &str) -> Option<&'static str> {
+    match key {
         "capital" => Some("Capital"),
         "outer-forest" => Some("Outer Forest"),
         _ => None,

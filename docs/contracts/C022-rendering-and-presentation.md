@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P08 evidence is scoped to the implemented client and tested targets.
+**Status** — Partially implemented. P11 verifies the scoped live route on native Linux and Chrome WebGL2. Exact visual correspondence and Windows observations remain pending.
 
 **Owner** — Origins client and presentation maintainers. The owner approves changes to the desktop visual correspondence policy.
 
@@ -28,8 +28,7 @@ scope is in [C001](C001-product-and-scope.md).
 - **Outputs** — Shared world and HUD presentation, visible local interaction
   state, accessible feedback and normalized intent handed to client
   synchronization. Server rules remain authoritative for target validation,
-  combat, movement and rewards. Prediction and reconciliation semantics belong
-  to the planned C009 contract.
+  combat, movement and rewards. C009 defines prediction and reconciliation.
 
 ## Invariants
 
@@ -59,10 +58,10 @@ scope is in [C001](C001-product-and-scope.md).
   passage transients separately. Hardware and instrumentation are open
   until P11 identifies them. These figures are proposals, with no measured
   result or supported-platform minimum.
-- Proposed default input uses keyboard movement, pointer target selection,
-  and a keyboard action or focused pointer control to request an attack.
-  P11 pins key bindings and keyboard targeting behavior. Equivalent
-  keyboard interaction must cover the functional route.
+- P11 uses WASD or arrow keys for movement, click or Tab to select a visible
+  creature, Space to request a strike and R to reconnect. A pointer click over
+  the HUD has no world action. The displayed compass and marked passage use
+  authored bounds, with passage activation decided by the server.
 
 ## States and errors
 
@@ -98,7 +97,8 @@ govern visible attribution and packaging.
 ## Acceptance and evidence
 
 P08 implements the shared Bevy scene, camera, input and HUD. Client interoperability and graphical evidence are recorded per target.
-See [P08 evidence](../evidence/P08-MULTIPLAYER.md).
+See [P08 evidence](../evidence/P08-MULTIPLAYER.md) and
+[P11 evidence](../evidence/P11-DESKTOP-PRESENTATION.md).
 
 - In each target, exercise entry, movement and facing, second-player
   visibility and AOI enter/exit, passage, target selection, attack and
@@ -120,8 +120,8 @@ See [P08 evidence](../evidence/P08-MULTIPLAYER.md).
 
 ## Planned implementation and evolution
 
-The planned P11 client owns the camera, input mapping, HUD, shared scene and
-desktop evidence. Use [the asset pipeline](../ASSET-PIPELINE.md) for authoring
+The P11 client shares the camera, input mapping, HUD and scene across
+desktop launch paths. Use [the asset pipeline](../ASSET-PIPELINE.md) for authoring
 and import checks. glTF/GLB, LOD, instancing, culling, streaming and KTX2 are
 future strategies that require demonstrated asset and platform compatibility.
 Their adoption must preserve the approved visible result or obtain a recorded

@@ -9,7 +9,7 @@ mod transport;
 
 use std::sync::Arc;
 
-use bevy::{asset::AssetMetaCheck, prelude::*, window::PrimaryWindow};
+use bevy::{asset::AssetMetaCheck, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use tbg_world_core::{RegionId, TICKS_PER_SECOND, content::Catalog};
 use tbg_world_protocol::{
     ClientMsg, EntityLife, Hello, ProtocolErrorCode, ResultCode, RewardNotice, ServerMsg,
@@ -17,7 +17,7 @@ use tbg_world_protocol::{
 };
 use web_time::Instant;
 
-use crate::assets::AssetRegistryPlugin;
+use crate::assets::{AssetCatalog, AssetRegistryPlugin, CatalogState};
 use sync::ClientSync;
 use transport::{Connection, Event, SendError};
 
@@ -138,12 +138,14 @@ pub fn run(endpoint: String, credential: [u8; 32], asset_root: String) -> Result
         .insert_non_send(Link::default())
         .init_resource::<GameFrame>()
         .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
-        .add_systems(Startup, (open_initial, scene::setup, hud::setup))
-        .add_systems(PreUpdate, (reconnect, poll_network).chain())
+        .add_systems(Startup, (scene::setup, hud::setup))
+        .add_systems(PreUpdate, poll_network)
+        .add_systems(Last, open_connection)
         .add_systems(FixedUpdate, send_movement)
         .add_systems(
             Update,
             (
+                pointer_target,
                 combat_input,
                 publish,
                 scene::update,
@@ -156,21 +158,23 @@ pub fn run(endpoint: String, credential: [u8; 32], asset_root: String) -> Result
     Ok(())
 }
 
-fn open_initial(
-    mut session: ResMut<Session>,
-    catalog: Res<GameCatalog>,
-    mut link: NonSendMut<Link>,
-) {
-    open(&mut session, &catalog.0, &mut link);
-}
-
-fn reconnect(
+fn open_connection(
     keys: Res<ButtonInput<KeyCode>>,
+    assets: Res<AssetCatalog>,
     mut session: ResMut<Session>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
+    mut initial_attempted: Local<bool>,
 ) {
-    if link.0.is_none() && keys.just_pressed(KeyCode::KeyR) {
+    // Let startup and the initial asset request yield to the browser event
+    // loop before opening a socket under the normal handshake deadline.
+    let requested = if *initial_attempted {
+        keys.just_pressed(KeyCode::KeyR)
+    } else {
+        !matches!(assets.state(), CatalogState::Loading)
+    };
+    if requested && link.0.is_none() {
+        *initial_attempted = true;
         open(&mut session, &catalog.0, &mut link);
     }
 }
@@ -263,6 +267,27 @@ fn send_movement(
     }
     if matches!(session.sync.status(), ClientStatus::Closed(_)) {
         link.0 = None;
+    }
+}
+
+fn pointer_target(
+    clicks: Res<ButtonInput<MouseButton>>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    panels: Query<&RelativeCursorPosition>,
+    camera: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    mut session: ResMut<Session>,
+) {
+    if clicks.just_pressed(MouseButton::Left)
+        && window.focused
+        && !panels.iter().any(RelativeCursorPosition::cursor_over)
+        && let Some(cursor) = window.cursor_position()
+    {
+        let (camera, transform) = camera.into_inner();
+        let target = scene::pointer_target(&frame, &catalog, camera, transform, cursor);
+        let now = session.clock.elapsed();
+        session.sync.select_pointer_target(&catalog.0, target, now);
     }
 }
 

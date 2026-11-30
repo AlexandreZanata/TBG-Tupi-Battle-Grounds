@@ -14,13 +14,14 @@ use tbg_world_core::{
 
 use tbg_world_protocol::EntityLife;
 
-use crate::assets::{AssetCatalog, AssetId, Registry, spawn_asset};
+use crate::assets::{AssetCatalog, AssetId, CatalogState, Registry, spawn_asset};
 
 use super::{GameCatalog, GameFrame, RenderEntity};
 
 const CM_TO_METERS: f32 = 0.01;
 const CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 11.0, 13.0);
 const OBSTACLE_HEIGHT: f32 = 2.4;
+const TARGET_PICK_RADIUS_PX: f32 = 42.0;
 
 #[derive(Component)]
 pub(super) struct WorldCamera;
@@ -30,7 +31,9 @@ pub(super) struct TargetMarker;
 
 #[derive(Resource)]
 pub(super) struct SceneAssets {
-    ground: Handle<StandardMaterial>,
+    capital_ground: Handle<StandardMaterial>,
+    forest_ground: Handle<StandardMaterial>,
+    passage: Handle<StandardMaterial>,
     obstacle: Handle<StandardMaterial>,
     local_marker_mesh: Handle<Mesh>,
     local_marker_material: Handle<StandardMaterial>,
@@ -69,9 +72,19 @@ pub(super) fn setup(
         Visibility::Hidden,
     ));
     commands.insert_resource(SceneAssets {
-        ground: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.22, 0.28, 0.22),
+        capital_ground: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.28, 0.28, 0.25),
             perceptual_roughness: 1.0,
+            ..default()
+        }),
+        forest_ground: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.17, 0.26, 0.18),
+            perceptual_roughness: 1.0,
+            ..default()
+        }),
+        passage: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.25, 0.81, 0.90),
+            unlit: true,
             ..default()
         }),
         obstacle: materials.add(StandardMaterial {
@@ -142,9 +155,10 @@ pub(super) fn update(
         .map_or(Vec3::ZERO, position);
     *camera.into_inner() = follow_transform(local);
 
-    let Some(registry) = asset_catalog.registry() else {
+    if matches!(asset_catalog.state(), CatalogState::Loading) {
         return;
-    };
+    }
+    let registry = asset_catalog.registry();
     let visible: BTreeSet<_> = frame.entities.iter().map(lifetime).collect();
     scene.avatars.retain(|key, avatar| {
         let stays = visible.contains(key);
@@ -212,22 +226,53 @@ pub(super) fn highlight(
     }
 }
 
+pub(super) fn pointer_target(
+    frame: &GameFrame,
+    catalog: &GameCatalog,
+    camera: &Camera,
+    transform: &GlobalTransform,
+    cursor: Vec2,
+) -> Option<(u64, u64)> {
+    frame
+        .entities
+        .iter()
+        .filter(|entity| {
+            entity.life == EntityLife::Live
+                && catalog
+                    .0
+                    .definition_id(entity.content_ref)
+                    .is_some_and(|definition| definition.kind == DefinitionKind::Creature)
+        })
+        .filter_map(|entity| {
+            let center = position(entity) + Vec3::Y * 0.65;
+            let screen = camera.world_to_viewport(transform, center).ok()?;
+            let distance = screen.distance_squared(cursor);
+            (distance <= TARGET_PICK_RADIUS_PX.powi(2)).then_some((lifetime(entity), distance))
+        })
+        .min_by(|(_, left), (_, right)| left.total_cmp(right))
+        .map(|(target, _)| target)
+}
+
 fn clear_avatars(commands: &mut Commands, scene: &mut RegionScene) {
     for avatar in std::mem::take(&mut scene.avatars).into_values() {
         commands.entity(avatar.entity).despawn();
     }
 }
 
-fn asset_for(registry: &Registry, catalog: &GameCatalog, content_ref: u16) -> Option<AssetId> {
+fn asset_for(
+    registry: Option<&Registry>,
+    catalog: &GameCatalog,
+    content_ref: u16,
+) -> Option<AssetId> {
     let definition = catalog.0.definition_id(content_ref)?;
     let kind = match definition.kind {
         DefinitionKind::Creature => "creature",
         DefinitionKind::Mount => "mount",
         _ => return None,
     };
-    // An unknown bound asset uses the registry's visible fallback.
+    // Keep each visible authoritative lifetime even if its art is unavailable.
     registry
-        .presenting(kind, definition.key)
+        .and_then(|registry| registry.presenting(kind, definition.key))
         .cloned()
         .or_else(|| AssetId::parse("missing_preview_binding"))
 }
@@ -242,9 +287,14 @@ fn spawn_terrain(
         .spawn((Transform::default(), Visibility::default()))
         .id();
     let (size, center) = rectangle(definition.bounds());
+    let ground = if definition.key() == "outer-forest" {
+        &assets.forest_ground
+    } else {
+        &assets.capital_ground
+    };
     commands.spawn((
         Mesh3d(meshes.add(Plane3d::default().mesh().size(size.x, size.y))),
-        MeshMaterial3d(assets.ground.clone()),
+        MeshMaterial3d(ground.clone()),
         Transform::from_translation(center),
         ChildOf(root),
     ));
@@ -254,6 +304,15 @@ fn spawn_terrain(
             Mesh3d(meshes.add(Cuboid::new(size.x, OBSTACLE_HEIGHT, size.y))),
             MeshMaterial3d(assets.obstacle.clone()),
             Transform::from_translation(center + Vec3::Y * (OBSTACLE_HEIGHT / 2.0)),
+            ChildOf(root),
+        ));
+    }
+    for passage in definition.passages() {
+        let (size, center) = rectangle(passage.trigger());
+        commands.spawn((
+            Mesh3d(meshes.add(Plane3d::default().mesh().size(size.x, size.y))),
+            MeshMaterial3d(assets.passage.clone()),
+            Transform::from_translation(center + Vec3::Y * 0.01),
             ChildOf(root),
         ));
     }

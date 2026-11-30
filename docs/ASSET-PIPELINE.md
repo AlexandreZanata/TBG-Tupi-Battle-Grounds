@@ -83,6 +83,8 @@ order:
 8. Record evidence under `docs/assets/evidence/` and commit on the
    authorized branch.
 
-GLB is the delivery format, with native Linux evidence only. P06 supplies
-the gameplay registry. P11 still owns the Windows and desktop web
-presentation evidence and the choice of which assets a route requires.
+GLB is the delivery format. The initial gameplay route uses the registry
+bindings for the starter mount and forest creature. The desktop web build
+copies the published asset directory and loads the same GLBs through Bevy.
+See the [P11 evidence](evidence/P11-DESKTOP-PRESENTATION.md) for the files
+requested on the route and separate platform observations.

@@ -197,6 +197,24 @@ impl ClientSync {
         });
     }
 
+    pub(super) fn select_pointer_target(
+        &mut self,
+        catalog: &Catalog,
+        target: Option<EntityKey>,
+        now: Duration,
+    ) {
+        if self.can_act(now) {
+            self.target = target.filter(|&key| {
+                self.combat_row(key).is_some_and(|row| {
+                    row.life == EntityLife::Live
+                        && catalog
+                            .definition_id(row.content_ref)
+                            .is_some_and(|definition| definition.kind == DefinitionKind::Creature)
+                })
+            });
+        }
+    }
+
     pub(super) fn prepare_attack(&self, now: Duration) -> Option<ClientMsg> {
         self.can_act(now).then_some(())?;
         let (entity_id, entity_generation) = self.target?;

@@ -94,22 +94,55 @@ flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
 /data/tbg-origins-af-target/debug/tbg-world-client --token-file "$p07_token_dir/credential.hex"
 ```
 
-WASD or arrow keys send movement intentions. Tab selects a visible
-creature, Space sends a targeted strike, and R reconnects after closure.
-The HUD shows the current HP, target, cooldown and confirmed wallet.
-The same executable accepts `--asset-lab`. The desktop browser
-adapter expects a `#tbg-origins` canvas and an explicit in-memory startup
-handoff through `start_game(endpoint, credential_hex)` from the
-wasm-bindgen host. See [P08 evidence](evidence/P08-MULTIPLAYER.md) and
-[desktop correspondence](ui/DESKTOP-UI-CONTRACT.md) for target coverage.
+WASD or arrow keys move. Click a visible creature or press Tab to select
+it. Space requests a strike and R reconnects after closure. The HUD shows
+HP, the current target, cooldown, the confirmed wallet and direction to
+the cyan passage. The same executable accepts `--asset-lab`.
+
+Start the reference native build from the repository root so it can use the
+packaged `assets/` directory. `--asset-root` also accepts an explicit path
+to that directory. A Windows build uses `tbg-world-client.exe` with the same
+arguments and asset directory when an appropriate native runner is available.
+
+## Desktop browser preview
+
+Use the pinned Rust toolchain with `wasm32-unknown-unknown` and Trunk 0.22.1.
+The Trunk configuration selects the wasm-bindgen 0.2.130 CLI for the version
+in Cargo.lock. The build copies the published asset directory and produces a
+static local host under `crates/tbg-world-client/dist/`.
+
+```sh
+(
+  cd crates/tbg-world-client
+  flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
+    env CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/data/tbg-origins-af-target \
+    trunk build --locked
+)
+python3 -m http.server 8786 --bind 127.0.0.1 --directory crates/tbg-world-client/dist
+```
+
+Start the game server with the exact preview origin after issuing development
+credentials as above. Use a separate credential file for each active client.
+
+```sh
+TBG_ORIGINS_BROWSER_ORIGIN=http://127.0.0.1:8786 \
+  target/debug/tbg-world-server serve --dev
+```
+
+Open `http://127.0.0.1:8786` in a desktop browser with WebGL2 and select the
+credential file through the page. Keep the gameplay port at 8787 unless the
+local game listener uses another port. The page reads the credential in
+memory and clears the file input when launching. The Bevy canvas uses a
+1280×720 default viewport and the native controls. See the
+[desktop correspondence](ui/DESKTOP-UI-CONTRACT.md) for target observations.
 
 ## Implementation handoff
 
 - P08 adds synchronization to the Bevy client that AF01 created and
   permits the first connected desktop interaction checks. Use Linux as the
   reference and record Windows and
-  browser evidence individually. A WASM compile does not verify rendering,
-  input, session behavior or local prediction in a browser.
+  browser evidence individually. Browser build, network and graphical
+  observations are recorded at their respective verification levels.
 - P12 adds the real-protocol load generator. Record the workload, host,
   results and deferred acceptance limits. This work is independent of any
   Classic service.
