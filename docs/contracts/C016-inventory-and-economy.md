@@ -150,19 +150,24 @@ replayable, including recovery inputs.
 
 ## Acceptance and evidence
 
-P07 applied the balance and reward receipt schema on isolated PostgreSQL
-and initializes a zero balance for a newly issued development character. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
+P07 applied the balance and reward receipt schema in isolated PostgreSQL
+and initialized a zero balance for a newly issued development character.
+[P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md)
 
-Future real PostgreSQL fixtures authorize one lethal outcome with
-simultaneous valid hits, exhaust the pre-lethal reservation, and race
-duplicate requests to both the same and mismatched beneficiaries. Verify
-atomic one credit, one receipt and one revision increment on a same-payload
-retry. Alter beneficiary, digest, reward key or amount and verify conflict
-without a second credit. Exercise rollback before commit, process/socket
-loss after commit, DB unavailability, balance overflow, reconnect and
-restart with and without a durable receipt. Verify a stale wallet receipt
-or location completion cannot regress the current wallet. Check exact
-canonical bytes in a deterministic fixture. P05 is design evidence only.
+The Linux PostgreSQL 19 fixtures in the P10 integration at `163fd380`
+exercised simultaneous final strikes, one private confirmed reward, and
+recovery of the winner's wallet after restart. The settlement fixture
+dropped a committed completion, reopened the writer, and replayed the
+same request concurrently. Changed beneficiary and amount were rejected.
+A denied balance write rolled back the corresponding receipt insert.
+A stale location write and a historical receipt left the current wallet
+intact. Focused core and server unit tests cover unavailable lethal
+reservation and canonical request bytes. [P10 evidence](../evidence/P10-COMBAT-REWARD.md)
+
+Real database overflow and additional payload variants such as catalog
+digest and reward key remain open, along with an abrupt process stop
+between settlement commit and publication. An unrecovered volatile
+entitlement has the failure behavior defined in I07.
 
 ## Planned implementation and evolution
 

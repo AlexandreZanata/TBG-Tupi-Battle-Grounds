@@ -15,7 +15,7 @@
 3. The creature may disengage and return to its home area when combat eligibility ends. A qualifying defeat opens the reward result. Persistence confirms the reward before it is presented as final.
 4. Travel back through the connecting passage or reconnect to the same character. The capital remains the legible point of return.
 
-The minimum content is a connected pair of regions, one mount and one creature species. The proposed preview behavior and values live in [C011](contracts/C011-characters-and-mounts.md), [C012](contracts/C012-combat-and-life-cycle.md) and [C013](contracts/C013-creatures-and-ai.md). Reward eligibility and durability follow those rules and [C016](contracts/C016-inventory-and-economy.md).
+The current preview has a connected pair of regions, one mount and one creature species. The [observed route](evidence/ORIGINS-FOUNDATION-REPORT.md) records the paired-client movement, passage, mounted encounter and durable wallet. The proposed preview behavior and values live in [C011](contracts/C011-characters-and-mounts.md), [C012](contracts/C012-combat-and-life-cycle.md) and [C013](contracts/C013-creatures-and-ai.md). Reward eligibility and durability follow those rules and [C016](contracts/C016-inventory-and-economy.md).
 
 ## Identity and presentation
 

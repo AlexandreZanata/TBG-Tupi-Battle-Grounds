@@ -31,6 +31,10 @@ Consolidation deduplicates relevant tests and runs their union once. The
 owner authorizes full suites, packaging, broad load tests or other heavy
 checks separately.
 
+The [P13 command and evidence matrix](evidence/ORIGINS-FOUNDATION-REPORT.md)
+identifies the verified input revisions and the remaining gates. Reuse
+unchanged scoped evidence across documentation commits.
+
 Use real isolated PostgreSQL for claims about durable sessions, transfers,
 checkpoints and rewards. Use actual clients and a real server for
 multiplayer and record Linux, Windows and desktop browser behavior

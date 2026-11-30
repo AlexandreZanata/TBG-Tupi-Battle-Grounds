@@ -1,10 +1,13 @@
 # Origins architecture
 
-Origins is planned as one authoritative Rust process for one logical world.
-The initial capital and forest each have an explicit region owner in that
-process. Linux is the presentation reference. The same gameplay-facing
-presentation targets native Windows and desktop browsers. The
-[contract index](contracts/INDEX.md) defines authority, time, wire behavior,
+The Origins Technical Preview runs one authoritative Rust process for one
+logical world. The capital and forest each have a region owner in that
+process. Linux is the presentation reference. P11 observed the same
+gameplay route on native Linux and desktop Chrome WebGL2. Native Windows
+execution and exact desktop presentation correspondence remain pending.
+[P11 desktop evidence](evidence/P11-DESKTOP-PRESENTATION.md)
+
+The [contract index](contracts/INDEX.md) defines authority, time, wire behavior,
 persistence, client synchronization and feature-specific acceptance.
 [C002](contracts/C002-architecture-and-dependencies.md) owns crate
 boundaries. [ADR-0005](decisions/ADR-0005-origins-stack.md) records the
@@ -35,7 +38,7 @@ toolchain, stack and unresolved compatibility checks.
 Each target runs a Bevy client with one presentation path. The native
 client uses a native WebSocket adapter. The web client uses the browser's
 WebSocket API when built for `wasm32-unknown-unknown`. Both carry the same
-versioned Postcard messages. The transport accepts only bounded work,
+preview wire 1.2 Postcard messages. The transport accepts only bounded work,
 while session state supplies identity. Client rendering and remote
 interpolation run independently of simulation time. Region and session
 epochs fence stale work across reconnects and transitions.
@@ -87,7 +90,7 @@ contract. The region loop does not wait on SQL as part of a tick. Reconnect
 and recovery hydrate state through the same Origins repository boundaries.
 There is no Classic database connection or feature fallback.
 
-## Dependencies and delivery sequence
+## Workspace dependencies
 
 ```text
  P07 tbg-world-server   --> P06 tbg-world-core
@@ -96,27 +99,32 @@ There is no Classic database connection or feature fallback.
  P08 tbg-world-client   --> P06 tbg-world-core (pure prediction)
                         +--> P06 tbg-world-protocol
 
- P12 tbg-world-loadtest --> P06 tbg-world-protocol
+ P12 tbg-world-loadtest --> P06 tbg-world-core (catalog and positions)
+                        +--> P06 tbg-world-protocol
 ```
 
 | Package | External boundary |
 | --- | --- |
 | [`tbg-world-core`](../crates/tbg-world-core/) | Integer domain values, two-region simulation, spatial grid and checked content registry |
-| [`tbg-world-protocol`](../crates/tbg-world-protocol/) | Independent Serde/Postcard v1.0 DTOs and bounded encoding and decoding |
+| [`tbg-world-protocol`](../crates/tbg-world-protocol/) | Independent Serde/Postcard wire 1.2 DTOs, bounded encoding and decoding, and historical 1.0–1.1 fixtures |
 | [`tbg-world-server`](../crates/tbg-world-server/) | Axum/Tokio loopback WebSocket, authoritative region owner and Origins PostgreSQL |
-| `tbg-world-client` | Bevy, native or browser WebSocket, shared views and input |
-| `tbg-world-loadtest` | Headless native client that uses the protocol over real connections |
+| [`tbg-world-client`](../crates/tbg-world-client/) | Bevy, native or browser WebSocket, shared views and input |
+| [`tbg-world-loadtest`](../crates/tbg-world-loadtest/) | Headless client using real WebSocket connections with a shared catalog for route inputs |
 
-The arrows indicate dependencies. Core validates a [gameplay catalog](../content/catalog.json)
-from supplied bytes, using Serde, serde_json and sha2. Protocol uses Serde
+The arrows indicate normal dependencies. The load client brings in the
+server only for its disposable integration test. Core validates a gameplay
+catalog from supplied bytes, using Serde, serde_json and sha2. Protocol uses Serde
 and Postcard. The P07 server uses both through independent crates, with
 bounded transport and database workers outside the fixed-step owner. It
 acquires database write authority before admission and exposes operations
 on its own loopback listener. The packages resolve with Rust 1.99.0 and the
 [root lockfile](../Cargo.lock). See the [catalog decision](decisions/ADR-0012-foundation-catalog-format.md)
 and [P07 local operation](decisions/ADR-0013-local-server-and-authority.md).
-The client and load tool enter in their owning phases.
-The next topology, if measurements warrant it, can place region owners in
-separate processes. The boundary keeps the same one-world identity model.
-That change still needs a separately tested distributed ownership and
-recovery design.
+[Gameplay catalog](../content/catalog.json)
+
+P11 demonstrates the desktop route, and P12 records the bounded local
+workload. [P11 desktop evidence](evidence/P11-DESKTOP-PRESENTATION.md) · [P12 load evidence](evidence/P12-LOCAL-LOAD.md)
+
+A future topology can place region owners in separate processes while
+preserving one-world identity. That change needs a separately tested
+distributed ownership and recovery design.

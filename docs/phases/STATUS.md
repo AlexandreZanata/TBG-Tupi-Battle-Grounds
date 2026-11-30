@@ -26,9 +26,10 @@ merged P00–P06 at `393bc5fc18875cfb370292b6057b4af13a993ee6`.
 | P10 Mounted combat and durable reward | Implemented | One mounted strike and creature, durable player respawn, and private reward settlement with PostgreSQL 19. [Report](P10-REPORT.md) · [Evidence](../evidence/P10-COMBAT-REWARD.md) | P11 owns the complete desktop interaction loop. |
 | P11 Desktop and browser client | Implemented | The graphical route passed on native Linux and Chrome, including AOI exit, passage, PvE and wallet recovery. [Report](P11-REPORT.md) · [Evidence](../evidence/P11-DESKTOP-PRESENTATION.md) | Windows, resized cases and exact visual correspondence remain pending. |
 | P12 Load and observability | Implemented | Real-wire harness, bounded private metrics and an eight-bot split run from `9290c3a4`. [Report](P12-REPORT.md) · [Evidence](../evidence/P12-LOCAL-LOAD.md) | Qualify any wider workloads separately. |
+| P13 Technical Preview consolidation | Implemented, preview partial | Custody reconciled, 28 contracts traced, latest WASM build and focused PostgreSQL regression recorded. [Report](P13-REPORT.md) · [Evidence](../evidence/ORIGINS-FOUNDATION-REPORT.md) | Owner review of PR #87. Windows, visual parity, approved assets and scoped runtime gaps remain open. |
 
 P01 commits include `37febd995023ca85ef8fbb18bc10e193d1ec07fe` for the
 mechanical move and `20f88ba67942b05e0939dc4aab88ebb00c663c6c` for path
 repairs. See the [P01 report](P01-REPORT.md) for validation commands and
-deferrals. Origins target verification continues through P11. The evidence
-records the targets and checks observed in each phase.
+deferrals. The P13 report consolidates the separately observed targets and links each
+remaining check to its acceptance boundary.

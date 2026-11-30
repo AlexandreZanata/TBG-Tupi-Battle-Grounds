@@ -9,7 +9,7 @@ later coordination without establishing a new dependency. Use the
 Accepted means a design decision is available. Partially implemented or
 Implemented describes existing behavior. Verified requires scoped
 evidence. Draft identifies an authored contract with design decisions still open.
-See the [roadmap](../ROADMAP.md) for implementation gates.
+See the [roadmap](../ROADMAP.md) for implementation gates and the [P13 evidence matrix](../evidence/ORIGINS-FOUNDATION-REPORT.md#contract-review) for invariant traces and observed scope.
 
 | Contract | Authoring responsibility | Drafting phase | Prerequisites | State |
 | --- | --- | --- | --- | --- |

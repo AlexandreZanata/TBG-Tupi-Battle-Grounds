@@ -7,7 +7,7 @@ again at execution. Start with [C023](contracts/C023-security-and-administration
 [C010](contracts/C010-accounts-and-sessions.md) for ownership, operating
 mode and session replacement.
 
-The development environment starts with credential issuance disabled.
+The server starts with development admission disabled. Credential issuance uses the explicit `issue --dev` command.
 Explicit enablement requires loopback binding and a loopback peer.
 Browser upgrades require the configured exact Origin and any native
 client must still prove possession of a valid development credential.
@@ -25,6 +25,4 @@ view.
 Public access requires TLS, a reviewed public authentication and abuse
 policy, and operator controls separate from client intents. Public account
 creation, moderation and administration are beyond the Technical Preview.
-The [validation policy](VALIDATION.md) and
-[P04 report](phases/P04-REPORT.md) identify planned checks and current
-design-only evidence.
+The [foundation report](evidence/ORIGINS-FOUNDATION-REPORT.md) records local rejection, session replacement and durable-write fixtures. It also tracks the open public security and live revocation gates.

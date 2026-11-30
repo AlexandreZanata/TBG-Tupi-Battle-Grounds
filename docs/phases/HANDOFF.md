@@ -8,16 +8,16 @@ Read [AGENTS.md](../../AGENTS.md), the [phase status](STATUS.md) and the
 | Worktree | `/data/tbg-origins-af00` |
 | Integration branch | `phase/origins-game-base` |
 | Verified base | `163fd380` (P08–P10). |
-| Desktop client | `7dd7d42a` (P11 implementation and evidence). |
+| Desktop client | P11 evidence at `7dd7d42a`; the P13 bundle verifies the integrated client at `66694fd7`. |
 | Measured load code | `9290c3a4` (P12 eight-bot run). |
 | Model laboratory | `8a20715d` (AF03) and `495ec75e` (Asset Lab). |
 | Base | P00–P06 entered `main` at `393bc5fc`. This branch integrates P07 and Asset Factory. |
 | Cargo target | `/data/tbg-origins-af-target`, with the shared nonblocking lock and two build jobs |
 
 The main checkout is on an old Classic branch. Keep work in the Origins
-worktree. The owner authorized the integration branch push and pull request.
-The owner retains the merge decision. P11, P12 and AF03 changes are local.
-Keep the branch history intact.
+worktree. The owner authorized review of the integration branch through
+[PR #87](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/pull/87).
+The owner retains the merge decision.
 
 ## Completed work
 
@@ -48,11 +48,12 @@ Keep the branch history intact.
   `server` and requires all three for `check`. Heavy hosted verification
   resumes after the owner confirms release out of beta.
 
-## Next phases
+## Owner review
 
-[P13](P13-CONSOLIDATION.md) owns Technical Preview consolidation after
-owner authorization. The [desktop contract](../ui/DESKTOP-UI-CONTRACT.md)
-tracks graphical and timing observations for each target. The first
+[P13](P13-REPORT.md) consolidated the preview at partial scope. The
+[foundation report](../evidence/ORIGINS-FOUNDATION-REPORT.md) reconciles
+Classic custody, the 28 contracts and the latest focused checks. The
+[desktop contract](../ui/DESKTOP-UI-CONTRACT.md) tracks per-target graphics. The first
 [local load run](../evidence/P12-LOCAL-LOAD.md) qualifies only its measured
 scenario. AF04 requires owner review of the static prototype silhouette
 before proceeding to rigging. [Asset status](../assets/STATUS.md)

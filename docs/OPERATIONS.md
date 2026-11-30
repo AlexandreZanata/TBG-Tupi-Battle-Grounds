@@ -20,8 +20,9 @@ records the existing independent controls.
    [C018](contracts/C018-world-recovery.md) for the procedures.
 
 Plan a maintenance interruption for this single-process preview.
-Operator action, commands and deadlines will be recorded with the first
-executable setup. P04 carries design evidence.
+The [local startup guide](DEVELOPMENT.md#local-origins-server) gives the
+commands. The [foundation report](evidence/ORIGINS-FOUNDATION-REPORT.md)
+records the local drain and restart outcomes.
 
 ## Private P12 measurements
 
@@ -40,8 +41,12 @@ and aggregate disposable PostgreSQL measurements, shuts down the server
 and destroys the temporary database.
 
 ```sh
-flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2   cargo build --locked -p tbg-world-server --bin tbg-world-server   -p tbg-world-loadtest --bin tbg-world-loadtest
-scripts/origins-db-fixture.sh python3 scripts/origins-load-smoke.py   --bin-dir target/debug --report /tmp/origins-load-report.json   --clients 8 --seconds 45 --seed 12
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
+  cargo build --locked -p tbg-world-server --bin tbg-world-server \
+    -p tbg-world-loadtest --bin tbg-world-loadtest
+scripts/origins-db-fixture.sh python3 scripts/origins-load-smoke.py \
+  --bin-dir "${CARGO_TARGET_DIR:-$PWD/target}/debug" \
+  --report /tmp/origins-load-report.json --clients 8 --seconds 45 --seed 12
 ```
 
 The JSON report contains aggregate observations. The interface totals

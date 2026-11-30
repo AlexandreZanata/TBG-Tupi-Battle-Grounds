@@ -96,4 +96,6 @@ aggregates according to [C023](contracts/C023-security-and-administration.md),
 The [first measured split route](evidence/P12-LOCAL-LOAD.md) admitted eight
 bots for 45 seconds. It observed 913 world steps, a 3 ms p95 and 5 ms p99
 processing upper bound, and 1,010 B/s p95 downstream per client. Those
-observations apply to the declared local workload.
+observations apply to the declared local workload. P13 reused that measurement
+for the same runtime and fixture inputs. The [foundation report](evidence/ORIGINS-FOUNDATION-REPORT.md)
+records transport correctness and the remaining concentration gates.

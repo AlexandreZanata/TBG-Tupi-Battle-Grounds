@@ -21,7 +21,7 @@ responsibilities for each phase.
 | [P10](phases/P10-COMBAT-AND-REWARD.md) | Mounted PvE and durable reward · gameplay and economy | P09 world, real session, transfer and PostgreSQL | Creature encounter, valid targeted attack and idempotent durable reward | Implemented, real scoped checks passed |
 | [P11](phases/P11-CLIENT-AND-DESKTOP-PLATFORMS.md) | 3D client and desktop paths · client and presentation | P07–P10 vertical slice | Complete loop through the UI with separate Linux, Windows and web results | Implemented, Linux and Chrome routes passed |
 | [P12](phases/P12-LOAD-AND-OBSERVABILITY.md) | Bots, budgets and scoped Origins CI · capacity and delivery | Complete slice and critical correctness evidence | Real-wire load tool, scoped CI and one short local run or an exact deferral | Implemented, eight-bot local evidence |
-| [P13](phases/P13-CONSOLIDATION.md) | Integrate and review the Technical Preview · integration and reviewer | P00–P12 reports and evidence | A reviewable executable slice with complete contracts and known gaps, with preservation intact | Planned |
+| [P13](phases/P13-CONSOLIDATION.md) | Integrate and review the Technical Preview · integration and reviewer | P00–P12 reports and evidence | A reviewable executable slice with complete contracts and known gaps, with preservation intact | Consolidated for review, Technical Preview partial |
 
 The minimum slice is specified by [product scope](contracts/C001-product-and-scope.md).
 Six regions, three species, unrestricted PvP, territories, trade, clans, events,

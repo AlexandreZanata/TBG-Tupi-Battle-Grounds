@@ -1,7 +1,6 @@
 # ADR-0014 — Origins-only CI and archived Classic automation
 
-**Status** — Accepted by owner instruction on 2026-11-30. Hosted results
-for the new workflow are pending its first pull request run.
+**Status** — Accepted by owner instruction on 2026-11-30.
 [ADR-0017](ADR-0017-beta-ci.md) updates the Origins lane scope during beta.
 
 ## Context
@@ -43,8 +42,8 @@ runner time on code that cannot change.
   the required check without any Classic validation, so Classic must stay
   frozen. Restoring it is an owner decision that needs a new ADR, the
   files moved back together, and the Classic guard scripts passing again.
-- The live Classic deployment keeps serving its last published release.
-  It receives no new artifacts from this repository.
+- The last published Classic release remained the deployment baseline
+  at adoption. Classic availability requires separate host evidence.
 - [C027](../contracts/C027-legacy-preservation.md) invariant I05 was
   revised in the same change. Earlier evidence, including
   [P02](../phases/P02-REPORT.md), the [release risk audit](../migration/RELEASE-RISK.md)
@@ -56,3 +55,11 @@ runner time on code that cannot change.
 - Not included: a Blender lane for asset generation, a browser (WASM)
   check of the client, and clippy. AF10 and P11 decide those with
   evidence. Blender-dependent factory tests skip on hosted runners.
+
+## Hosted evidence
+
+GitHub Actions reported success for `quality`, `core`, `server` and the
+aggregate `check` on pull request #87 at
+`163fd3801be56bd8d0f256c557e47b5dc49bebef`. That run used the three-lane
+beta scope from ADR-0017. The result applies to that exact head.
+[Pull request #87](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/pull/87) · [Actions run](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/actions/runs/46468503071)
