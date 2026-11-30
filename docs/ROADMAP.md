@@ -19,7 +19,7 @@ responsibilities for each phase.
 | [P08](phases/P08-MULTIPLAYER-AND-AOI.md) | Two-client movement, AOI and synchronization · network and client | P06 grid/movement and P07 real server/session | Two clients see authoritative movement and AOI transitions, with separate headless and visual evidence | Implemented, scoped checks passed |
 | [P09](phases/P09-REGIONS-AND-RECOVERY.md) | Region transfer and recovery · world and persistence | P07–P08 session, movement, replication and persistence evidence | Single-owner transfer, stale checkpoint rejection and restart recovery | Implemented, real scoped checks passed |
 | [P10](phases/P10-COMBAT-AND-REWARD.md) | Mounted PvE and durable reward · gameplay and economy | P09 world, real session, transfer and PostgreSQL | Creature encounter, valid targeted attack and idempotent durable reward | Implemented, real scoped checks passed |
-| [P11](phases/P11-CLIENT-AND-DESKTOP-PLATFORMS.md) | 3D client and desktop paths · client and presentation | P07–P10 vertical slice | Complete loop through the UI with separate Linux, Windows and web results | Ready |
+| [P11](phases/P11-CLIENT-AND-DESKTOP-PLATFORMS.md) | 3D client and desktop paths · client and presentation | P07–P10 vertical slice | Complete loop through the UI with separate Linux, Windows and web results | Implemented, Linux and Chrome routes passed |
 | [P12](phases/P12-LOAD-AND-OBSERVABILITY.md) | Bots, budgets and scoped Origins CI · capacity and delivery | Complete slice and critical correctness evidence | Real-wire load tool, scoped CI and one short local run or an exact deferral | Implemented, eight-bot local evidence |
 | [P13](phases/P13-CONSOLIDATION.md) | Integrate and review the Technical Preview · integration and reviewer | P00–P12 reports and evidence | A reviewable executable slice with complete contracts and known gaps, with preservation intact | Planned |
 
@@ -49,7 +49,7 @@ pending. Details, gates and parallel fronts are in the
 | [AF06](assets/phases/AF06-HUMANOID-GENERATOR.md) | Humanoid generator | AF05 | Planned |
 | [AF07](assets/phases/AF07-SOCKETS-MOUNTS-EQUIPMENT.md) | Sockets, mounts and equipment | AF05, AF06, AF01 | Planned |
 | [AF08](assets/phases/AF08-LODS-AND-OPTIMIZATION.md) | LODs and optimization | AF05, AF01 | Planned |
-| [AF09](assets/phases/AF09-ASSET-LAB.md) | Asset Lab | AF01 | Base implemented on native Linux |
+| [AF09](assets/phases/AF09-ASSET-LAB.md) | Asset Lab | AF01 | Static model inspection verified on Linux |
 | [AF10](assets/phases/AF10-VALIDATION-AND-CI.md) | Automated validation and CI | AF02 | Partially implemented |
 | [AF11](assets/phases/AF11-ANATOMICAL-FAMILIES.md) | More anatomical families | AF03 to AF08 | Planned |
 

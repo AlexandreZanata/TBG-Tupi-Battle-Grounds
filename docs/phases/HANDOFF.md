@@ -7,13 +7,17 @@ Read [AGENTS.md](../../AGENTS.md), the [phase status](STATUS.md) and the
 | --- | --- |
 | Worktree | `/data/tbg-origins-af00` |
 | Integration branch | `phase/origins-game-base` |
-| Verified code | `e3a809d6` (P10 plus the P08–P09 predecessors) |
+| Verified base | `163fd380` (P08–P10). |
+| Desktop client | `7dd7d42a` (P11 implementation and evidence). |
+| Measured load code | `9290c3a4` (P12 eight-bot run). |
+| Model laboratory | `8a20715d` (AF03) and `495ec75e` (Asset Lab). |
 | Base | P00–P06 entered `main` at `393bc5fc`. This branch integrates P07 and Asset Factory. |
 | Cargo target | `/data/tbg-origins-af-target`, with the shared nonblocking lock and two build jobs |
 
 The main checkout is on an old Classic branch. Keep work in the Origins
 worktree. The owner authorized the integration branch push and pull request.
-The owner retains the merge decision. Keep the branch history intact.
+The owner retains the merge decision. P11, P12 and AF03 changes are local.
+Keep the branch history intact.
 
 ## Completed work
 
@@ -26,7 +30,16 @@ The owner retains the merge decision. Keep the branch history intact.
   revisions fence the old owner.
 - [P10](P10-REPORT.md) adds mounted combat, creature behavior, player respawn
   and durable private rewards over the preview wire 1.2 profile.
-- [Asset Factory](../assets/phases/AF00-AF09-REPORT.md) supplies three fixtures
+- [P11](P11-REPORT.md) adds passage guidance, pointer selection and a
+  loopback browser launcher. The Linux and Chrome graphical routes reached a
+  durable reward and recovered the same wallet after restart. Windows and
+  exact cross-target correspondence remain pending.
+- [P12](P12-REPORT.md) adds bounded private metrics and a real WebSocket
+  load client. The eight-bot split route recorded four passages and a
+  reward in one local run.
+- [Asset Factory](../assets/phases/AF03-AF09-ITERATION-REPORT.md) adds three
+  original theropod prototypes and an Asset Lab inspection update. The
+  published registry also includes three fixtures
   and the starter mount and forest creature placeholders. Blender 4.5.17 LTS
   is available as `blender` under the local user and in the application menu.
   The Asset Factory doctor verified the bundled glTF exporter and registry.
@@ -35,13 +48,14 @@ The owner retains the merge decision. Keep the branch history intact.
   `server` and requires all three for `check`. Heavy hosted verification
   resumes after the owner confirms release out of beta.
 
-## Next phase
+## Next phases
 
-[P11](P11-CLIENT-AND-DESKTOP-PLATFORMS.md) owns the desktop start paths and
-complete loop through the UI. Record Linux, Windows and desktop web
-observations separately using the [desktop contract](../ui/DESKTOP-UI-CONTRACT.md).
-Graphical passage and combat remain pending. Keep P12 load and release
-verification in their own scopes.
+[P13](P13-CONSOLIDATION.md) owns Technical Preview consolidation after
+owner authorization. The [desktop contract](../ui/DESKTOP-UI-CONTRACT.md)
+tracks graphical and timing observations for each target. The first
+[local load run](../evidence/P12-LOCAL-LOAD.md) qualifies only its measured
+scenario. AF04 requires owner review of the static prototype silhouette
+before proceeding to rigging. [Asset status](../assets/STATUS.md)
 
 ## Runtime facts
 

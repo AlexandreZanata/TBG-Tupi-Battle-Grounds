@@ -71,11 +71,14 @@ distribution flags select the real-wire routes below.
 | `reconnect` | Use the same issued credential after a controlled disconnect. Count new admissions and resumed snapshots. |
 | `slow-reader` | Pause receipts for a selected peer. Count expected disconnects and check that other clients continue to progress. |
 
-Proposed 50/200 profiles keep the same concentrated and split scenario
-definitions, with separate authorization and explicit admission review.
-Profiles for 1,000, 5,000 and 10,000 would require distributed generators
-and a declared topology before qualified measurements. Each population
-and distribution needs its own capacity evidence.
+Future workloads require separate authorization. Start the 50-client
+profile with 25 clients intended for each region, then use 50 in the
+capital to measure concentration separately. The 200-client offered
+profile exceeds one process's current admission ceiling. Use it to
+measure bounded rejection under those limits when authorized, and
+qualify a topology separately before requesting 200 simultaneous
+admissions. The 1,000, 5,000 and 10,000 profiles require distributed
+generators, an approved topology and individual evidence.
 
 For each run, record UTC interval, commit, toolchain/build profile,
 hardware, process and DB layout, dataset/configuration, exact command,

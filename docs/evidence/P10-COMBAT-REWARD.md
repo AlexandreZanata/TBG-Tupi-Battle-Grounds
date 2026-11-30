@@ -96,9 +96,10 @@ measurements remain with later scoped checks.
 ## Verification deferred
 
 The fixture verifies one process, the mounted profile and the authored
-forest encounter. Native graphical passage and combat, Windows and
-browser observations, synthetic AI saturation and workload measurements
-remain pending. The desktop and P12 contracts own those measurements.
+forest encounter. The subsequent P11 graphical routes on Linux and Chrome covered passage,
+combat and confirmed reward. Windows and synthetic AI saturation need separate proof.
+[P11 graphical evidence](P11-DESKTOP-PRESENTATION.md)
+[P12 scoped workload](P12-LOCAL-LOAD.md) The desktop and P12 contracts own those measurements.
 [Desktop matrix](../ui/DESKTOP-UI-CONTRACT.md)
 
 ## Integrated regression

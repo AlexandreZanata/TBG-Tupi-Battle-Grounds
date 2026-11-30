@@ -12,8 +12,9 @@ functional and visual results separately per target. See
 | Local mounted movement | Placeholder supplied by the asset registry. Shared centimeter prediction uses the core collision rule, with authoritative correction and facing. | Linux two-player keyboard movement captured. Matched timing and other targets pending. |
 | Remote players and AOI | The same asset path and yaw. Interpolate verified lifetimes and remove absent entities when the accepted set changes. | Linux nearby remote avatar captured. AOI boundaries passed separately on real wire clients. |
 | Recovery lifetime | Clear the retired avatar and load the recovered pose after the new lease and view. | Real WebSocket recovery verified. Graphical recovery and other targets pending. |
-| P09 passage | A status line shows pending, rejected or aborted passage. Keep the source view while pending, and clear it on the reliable new epoch before destination rendering. | Linux client synchronization and real WebSocket round trip passed. Graphical passage and other targets pending. |
-| P10 combat and reward | Tab selects a visible creature, Space sends a targeted strike, and the selected lifetime has a shared ground marker. The HUD reads authoritative HP, cooldown and private wallet/receipt state. | Client synchronization tests passed. Graphical and cross-target execution pending. |
+| P09 passage | A status line shows pending, rejected or aborted passage. Keep the source view while pending, and clear it on the reliable new epoch before destination rendering. | Linux client synchronization and real WebSocket round trip passed. P11 observed graphical passage on Linux and Chrome. |
+| P10 combat and reward | Tab selects a visible creature, Space sends a targeted strike, and the selected lifetime has a shared ground marker. The HUD reads authoritative HP, cooldown and private wallet/receipt state. | Client synchronization tests passed. P11 observed combat and settlement on Linux and Chrome. |
+| P11 route and controls | Capital and forest use shared terrain materials, cyan passage footprints and a compass label with distance. Click or Tab selects the creature. HUD panels consume pointer hits. Space strikes and R reconnects. The browser uses a local credential-file launcher. | Linux and Chrome observed movement, AOI removal, passage, combat, settlement and reconnect. Linux rendered placeholders after registry failure. Windows, resized cases and exact cross-target comparison remain pending. |
 | Local control | WASD or arrow keys move the mounted character. Focus loss sends neutral. R reconnects after closure. | Linux D and W on two focused windows verified. Arrow keys, reconnect and other targets pending. |
 
 The viewport uses the same presentation code on Linux, Windows and web.
@@ -24,3 +25,5 @@ viewport, seed or fixture, tick and renderer when validating parity.
 See the [P08 captures](../evidence/P08-MULTIPLAYER.md),
 [P09 passage evidence](../evidence/P09-HANDOFF.md) and
 [P10 combat evidence](../evidence/P10-COMBAT-REWARD.md).
+
+[P11 platform observations](../evidence/P11-DESKTOP-PRESENTATION.md)

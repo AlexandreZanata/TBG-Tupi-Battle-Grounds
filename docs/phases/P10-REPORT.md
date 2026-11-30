@@ -37,7 +37,10 @@ cooldown, linha de visão, desconexão e novo ordinal da criatura. Passaram
 ## Pendências
 
 A prova cobre um único processo, um perfil montado e a criatura atual.
-A apresentação de travessia e combate ainda precisa de observação gráfica
-por alvo, incluindo Windows e desktop web. Os casos sintéticos de
+A comparação visual exata e a execução no Windows permanecem pendentes. Os casos sintéticos de
 saturação da IA e as medições de carga permanecem pendentes. A P11
 cobre a interação de ponta a ponta nos três desktops.
+
+A P11 confirmou esse percurso pela interface gráfica no Linux e no Chrome.
+Os clientes atravessaram para a floresta, atacaram a criatura, exibiram o
+crédito confirmado e recuperaram o saldo após reinício. [Prova gráfica da P11](../evidence/P11-DESKTOP-PRESENTATION.md)

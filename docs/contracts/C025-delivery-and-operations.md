@@ -4,7 +4,7 @@
 
 **Version** — 0.2.0
 
-**Status** — Partially implemented. P02 covers Classic delivery safeguards. P07 covers local Origins startup and drain. Origins CI, release and backup gates remain pending.
+**Status** — Partially implemented. P02 covers Classic delivery safeguards. P07 covers local Origins startup and drain. Origins beta CI preserves the required three-lane gate. Release and backup gates remain pending.
 
 **Owner** — Project owner, release maintainers and operators.
 
@@ -41,7 +41,7 @@ or recovery record.
 
 ## Limits and open decisions
 
-P12 scopes Origins CI when runnable packages exist. Public rollout
+P12 checks the server and load client in the fast beta gate under ADR-0017. Public rollout
 requires owner approval and [C023](C023-security-and-administration.md)
 security gates. Shutdown deadlines, backup cadence, retention, durability
 windows and recovery objectives depend on C015/C018 and operational

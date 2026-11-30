@@ -34,7 +34,8 @@ covers the serial authority slice. Database queue wait, operation time
 and outcomes have separate families.
 
 Build the server and load harness with the shared local validation lock.
-The fixture below issues ordinary mode-0600 credentials, samples loopback
+On Linux with Docker and cgroup v2, the fixture below issues mode-0600
+credentials, samples loopback
 and aggregate disposable PostgreSQL measurements, shuts down the server
 and destroys the temporary database.
 
