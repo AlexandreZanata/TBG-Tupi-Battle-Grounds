@@ -84,8 +84,10 @@ The owner's instructions for each phase are in
 - **Headless client runs**:
   `xvfb-run -a -s "-screen 0 1280x720x24" <binary> …`. About one run in
   twenty died inside the graphics driver. Rerun on a non-zero exit.
-- **Blender** for the asset factory comes from `TBG_BLENDER`. The only copy
-  on the host is temporary. Server and client work does not need it.
+- **Blender** 4.5.17 LTS is installed under the local user's application
+  directory and available as `blender` on PATH. The Asset Factory doctor
+  verified the bundled glTF exporter and registry on 2026-11-30.
+  `TBG_BLENDER` can select a different executable on another host.
 - **`issue --dev`** always creates a new character with a 24-hour
   credential. Never print or commit the credential file.
 - Other containers and processes on the host belong to other projects.
@@ -94,8 +96,7 @@ The owner's instructions for each phase are in
 ## Open owner decisions
 
 1. The license of the Blender-side factory scripts (ART-014).
-2. A permanent Blender 4.5 LTS installation.
-3. Whether a Classic change may pass the required check unvalidated now
+2. Whether a Classic change may pass the required check unvalidated now
    that its automation is archived.
-4. A 6 GB build cache at `/data/tbg-origins-p08-client-target` from an
+3. A 6 GB build cache at `/data/tbg-origins-p08-client-target` from an
    interrupted work front can be deleted.

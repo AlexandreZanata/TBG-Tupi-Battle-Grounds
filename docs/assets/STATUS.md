@@ -11,7 +11,7 @@ the last commit, then continue without restarting earlier phases.
 | --- | --- | --- | --- |
 | AF00 Contracts | Implemented as documentation | [Contract review](evidence/AF00-CONTRACT-REVIEW.md) · [Report](phases/AF00-AF09-REPORT.md) | Owner review of the Draft contracts and the open decisions. |
 | AF01 Asset registry | Implemented on native Linux at fixture scope | [Client evidence](evidence/AF01-AF09-CLIENT.md) | Windows and desktop web evidence, a runtime hash policy, real assets and memory measurements. |
-| AF02 CLI and headless Blender | Implemented at fixture scope | [Factory evidence](evidence/AF02-FACTORY.md) | A permanent Blender 4.5 LTS installation on the authoring host. |
+| AF02 CLI and headless Blender | Implemented at fixture scope | [Factory evidence](evidence/AF02-FACTORY.md) | The authoring host now runs Blender 4.5.17 LTS. AF03 awaits owner instruction. |
 | AF03 Theropod generator | Ready for owner instruction | — | First organic template. |
 | AF04 to AF08 | Planned | — | Follow the roadmap order. |
 | AF09 Asset Lab | Base implemented on native Linux | [Client evidence](evidence/AF01-AF09-CLIENT.md) | Riders, wireframe, renderer counters, memory, load time and authorized large scenarios. |
@@ -21,10 +21,8 @@ the last commit, then continue without restarting earlier phases.
 ## Open owner decisions
 
 1. The license of the Blender-side factory scripts (ART-014).
-2. A permanent Blender 4.5 LTS installation. The evidence host used a
-   temporary copy, and without one `doctor` exits with code 3.
-3. Sign-off of the art direction once AF03 produces a raptor (ART-001).
-4. The scene draw budget of C022 against mounted crowds (ART-010).
+2. Sign-off of the art direction once AF03 produces a raptor (ART-001).
+3. The scene draw budget of C022 against mounted crowds (ART-010).
 
 ## Known coordination points
 
