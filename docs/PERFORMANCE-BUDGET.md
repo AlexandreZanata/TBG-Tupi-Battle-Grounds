@@ -20,6 +20,7 @@ evidence.
 | Per-connection traffic and intake | 30 inbound messages/s, burst 40, at most 2 intentions consumed per tick | [C008](contracts/C008-transport-and-backpressure.md) limits continuous traffic and accumulated command work. |
 | Per-connection egress | Snapshot 90 KiB/s sustained, with at least 100 ms between snapshot sends. Reliable egress 32 KiB/s sustained, burst 16 KiB. | [C008](contracts/C008-transport-and-backpressure.md) paces both paths before WebSocket framing. |
 | Distributed payload target | p95 ≤ 32 KiB/s downstream application payload per authenticated client | [C024](contracts/C024-observability-and-capacity.md) measures complete one-second steady-state windows on the declared distributed route. |
+| Persistence work | Bounded jobs and completions with reserved capacity for nonreplaceable operations | [C015](contracts/C015-persistence-and-migrations.md#limits-and-open-decisions) owns storage caps, reserves and checkpoint timing. |
 | NPC and process memory | At most 32 due noncritical AI decisions per region/tick, with one pending per eligible entity. At most 256 MiB warm server RSS during the declared initial workload. | [C024](contracts/C024-observability-and-capacity.md) bounds work and requests separate DB/host evidence. C013 later specifies eligible deferral. |
 
 The maximum sustained snapshot egress from the proposed encoded envelope

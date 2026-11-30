@@ -17,7 +17,7 @@ Define finite server-owned navigation spaces and their directed passages. The fo
 ## Inputs and outputs
 
 - A versioned region definition supplies its domain key, horizontal bounds, collision volumes, safe spawn pads, and passage trigger/destination pairs.
-- A movement intent supplies a desired direction. A passage request supplies only the intended link or interaction. Server geometry, current position and authority determine whether that link can be used.
+- A movement intent supplies a desired direction. Authoritative entry into an authored trigger produces the preview passage candidate under [C017](C017-region-handoff.md). Server geometry, current position and authority determine whether the link can be used.
 - Outcomes include a valid bounded position, a blocked or invalid movement result, reserved destination admission, or a transfer failure that retains or restores source authority.
 
 ## Invariants

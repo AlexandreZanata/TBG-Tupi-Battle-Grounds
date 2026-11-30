@@ -24,7 +24,7 @@ Identify worlds, regions, characters, simulation entities, and current authority
 | `EntityId` and `EntityGeneration` | Identity and lifetime of a region-resident simulation entity. Resolve handles as `(WorldId, RegionId, EntityId, EntityGeneration)`. Despawn invalidates the handle. |
 | `SessionGeneration` | Monotonic lease generation per character within a server lifetime. Stored with the server-held active connection binding and attached to queued intentions. |
 | `RegionEpoch` | Monotonic generation of one session's client-facing region view. Reset its sequence domain by advancing the epoch on region change or an explicit view reset. |
-| `CharacterRevision` | Monotonic durable write revision within `(WorldId, CharacterId)`. Used for expected-revision checks and independent of ticks and leases. |
+| `CharacterRevision` | Monotonic durable location write revision within `(WorldId, CharacterId)`. Used for expected-location-revision checks and independent of ticks, leases and the wallet revision in [C015](C015-persistence-and-migrations.md). |
 
 Inputs include an authenticated connection binding, an intention, an owning-region route, and applicable generations or revision. Outputs include an authoritative state transition, a route update, or a typed rejection. The client may name a public target by its entity handle.
 

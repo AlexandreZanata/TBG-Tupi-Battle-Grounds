@@ -1,0 +1,111 @@
+# C011 — Characters and mounts
+
+**ID** — `C011`
+
+**Version** — 0.1.0
+
+**Status** — Accepted foundation design. Tuning and implementation evidence are pending.
+
+**Owner** — Origins character and movement maintainers.
+
+**Consumers** — Region simulation, session admission, persistence, replication, client synchronization and presentation.
+
+## Scope
+
+Define a persistent character with one always-mounted preview profile and
+authoritative local movement. The first content set has one prehistoric mount,
+proposed key `starter-mount`, shared by all preview characters. Character
+creation is a server-owned development operation under C010 and C015. Mount
+swapping, dismounting, classes, equipment bonuses and progression trees are
+planned beyond the foundation.
+
+## Inputs and outputs
+
+Durable input includes `(WorldId, CharacterId)`, typed mount `ContentId`,
+validated location and `CharacterRevision` under
+[C003](C003-identity-and-authority.md) and [C015](C015-persistence-and-migrations.md).
+The immutable [C014 catalog](C014-content-and-assets.md) resolves the mount's
+movement step, footprint and base maximum HP. Runtime state adds the regional
+entity handle, integer center on the C004 plane, facing, desired direction and
+the life-cycle state owned by [C012](C012-combat-and-life-cycle.md).
+
+A [C007](C007-wire-protocol.md) `Move` expresses signed axes in `-1..=1`.
+The authenticated connection supplies control and identity. Outputs are the
+new authoritative position or unchanged bounded position, public view and
+checkpoint candidate. Only [C016](C016-inventory-and-economy.md) can confirm
+durable progress.
+
+## Invariants
+
+| Stable ID | Requirement |
+| --- | --- |
+| `C011-I01` | Resolve one mounted runtime character from the durable character identity and catalog. Reattachment to a resident character preserves its current state and cannot create a second entity or mount. |
+| `C011-I02` | At the input phase, process authorized movement settings in C004 order. The final accepted setting for an actor in that tick determines the held direction. There is at most one movement integration per eligible actor per fixed simulation step, regardless of the number of intentions. |
+| `C011-I03` | Derive displacement from checked integer mount parameters. For one nonzero axis use magnitude `s` cm per tick. For two use magnitude `floor(sqrt(floor(s² / 2)))` on each. Apply the requested signs. Two zero axes keep the actor stationary. |
+| `C011-I04` | Sweep the square footprint along X, then Z, from the last accepted center. Reject the full component if it would cross an obstacle or the allowed bounds. Check Z from the resulting X position. Use C005 geometry with closed obstacle contact and allow a footprint fully within the closed region boundary. Other entities do not block movement in the preview. |
+| `C011-I05` | Reset held direction to neutral on attach, detach, lease replacement, death, respawn and region handoff. A client or stale generation cannot supply a transform, mount definition, facing, HP, speed, reward or revision. |
+| `C011-I06` | Derive facing from the last accepted nonzero displacement with C007's eight-direction convention. A wholly blocked or zero step keeps the previous facing. Use the same movement and facing rules for C009 local prediction. |
+| `C011-I07` | Keep gameplay attributes in versioned content. Appearance changes cannot modify collision, speed, base HP or reward eligibility. The preview exposes no paid or cosmetic progression operation. |
+
+## Limits and open decisions
+
+All initial tuning is proposed and can change through validated C014
+content. Units are C004 centimeters, logical ticks and integer HP.
+
+| Field | Proposed default | Proposed validation bound |
+| --- | --- | --- |
+| Mount horizontal step `s` | 15 cm per tick, or 3 m/s on a single axis at 20 Hz | Integer 2–100 cm per tick |
+| Diagonal step at default | 10 cm on each axis | Derived from `s`, with a squared length no greater than the cardinal step's squared length |
+| Square footprint half extent | 40 cm | Integer 1–200 cm |
+| Base maximum character HP | 100 | Integer 1–10,000 |
+
+Use widened checked arithmetic for squares, candidate coordinates and
+expanded obstacle boundaries. A pad must contain the full footprint and
+start its sweep from a valid center. Visible style and display names stay
+with C014/C022. Leveling, alternate mount stats and paid appearance are
+separate future decisions.
+
+## States and errors
+
+Character admission validates its profile, spawn and one owning region
+before publishing a mount. A valid setting may produce no displacement if
+both axes are blocked. An invalid direction, stale lease, defeated actor or
+fenced route cannot change held movement. A malformed catalog or invalid
+recovery location follows the fail-closed C014/C018 path. Do not advance a
+coordinate on overflow.
+
+## Concurrency and security
+
+The current region owner alone updates location and direction. Apply inputs
+under the lease fence at the fixed step. Treat blocked movement as a valid
+setting with an authoritative no-effect position, so C009 reconciliation
+can retire it. Old route or session work cannot modify the new owner.
+
+## Persistence and compatibility
+
+Persist the profile's stable mount ID and confirmed location with its
+character revision under C015. Runtime HP, cooldowns and direction are
+transient. A new inactive hydration follows C018. A live resident reconnect
+keeps its current HP and cooldown, with neutral controls until fresh
+intentions arrive. A C017 operation updates location authority, and a C012
+respawn uses a fenced same-region location update. Catalog upgrades require
+C014 compatibility of saved definitions.
+
+## Acceptance and evidence
+
+P06 fixtures cover cardinal and diagonal speed, neutral controls,
+last-setting-wins with one step, invalid axes and overflow, closed obstacle
+contact, thin obstacle sweep and deterministic X/Z slide. Fixture expected
+values use the proposed default. For example, requested `(+1,+1)` from a
+free `(0,0)` produces `(10,10)` cm after one step. Cover stale lease input
+and reuse of a durable mount ID without duplicating the runtime entity.
+P08 compares prediction and authoritative motion. P05 defines the contract
+without runtime evidence.
+
+## Planned implementation and evolution
+
+P06 implements the movement and catalog types in `tbg-world-core`. P07
+hydrates the stable profile and P08 verifies client reconciliation. P09
+uses the same footprint for destination validation and handoff. P10 wires
+health, combat and respawn as specified by C012. Future mounts, visual slots
+and progression require new policy and evidence.

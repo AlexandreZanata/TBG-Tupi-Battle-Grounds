@@ -36,7 +36,7 @@ The session registry verifies the credential and resolves the durable character 
 
 Credentials contain exactly 32 random bytes. The proposed preview policy permits a maximum 24-hour lifetime from issuance and prohibits silent renewal. A lease cannot outlast its credential. Check expiry against server-controlled service time independent of simulation ticks.
 
-Propose a 10-second disconnect grace for base reconnect tolerance. Grace permits reattachment and does not preserve the old generation's control. C012 specifies the bounded combat retention policy for characters still in an already-committed encounter after basic grace. A disconnected character in retained combat remains an authoritative resident with charged admission. C024 sets connection budgets and C023 sets handshake and abuse limits.
+Propose a 10-second disconnect grace for base reconnect tolerance. Grace permits reattachment and does not preserve the old generation's control. [C012](C012-combat-and-life-cycle.md) specifies bounded combat retention for characters still in an already-committed encounter after basic grace. A disconnected character in retained combat remains an authoritative resident with charged admission. C024 sets connection budgets and C023 sets handshake and abuse limits.
 
 ## States and errors
 

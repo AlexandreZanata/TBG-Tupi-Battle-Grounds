@@ -20,7 +20,7 @@ The region names and layout below are proposed foundation content.
 | `capital` | Entry and return hub | One clear arrival pad, a walkable center, readable boundaries, and one outbound gate. Keep the immediate arrival area clear of combat and intersecting obstacles. |
 | `outer-forest` | Exterior exploration and initial PvE | A safe arrival pad, a clear route past canopy, rocks or waterways, one initial creature home area, and a direct return route to the capital. Obstacles create readable detours. |
 
-A mounted character can move along the authored route in both directions. The first target inhabits the forest and can return to its defined home when it disengages. The initial mount and creature have distinct silhouettes. Encounter rules, reward eligibility, and final visual choices are developed by the gameplay and content owners.
+A mounted character can move along the authored route in both directions. The first target inhabits the forest and can return to its defined home when it disengages. The initial mount and creature have distinct silhouettes. The [creature](contracts/C013-creatures-and-ai.md), [combat](contracts/C012-combat-and-life-cycle.md), and [reward](contracts/C016-inventory-and-economy.md) contracts define the preview rules. Final visual choices remain in the presentation phase.
 
 ## Navigation and content
 

@@ -47,7 +47,7 @@ browser Origin allowlist uses explicitly configured exact scheme, host and
 port. Empty, wildcard or opaque browser origins are ineligible. A native
 client may omit Origin only through the local listener subject to
 C010. Public rate policies, operator roles, moderation and retention rules
-require later review and evidence. C028 will specify privacy retention.
+require later review and evidence under [C028](C028-privacy-and-monetization.md).
 
 ## States and errors
 

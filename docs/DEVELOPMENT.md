@@ -2,7 +2,7 @@
 
 The root is in its architecture and contract stages. Origins does not
 yet have a Cargo workspace, a runnable server, a client or a local database
-setup. See [phase status](phases/STATUS.md), [architecture](ARCHITECTURE.md)
+setup. See the [P06 entry spec](phases/P06-RUST-FOUNDATION.md), [phase status](phases/STATUS.md), [architecture](ARCHITECTURE.md)
 and [the stack decision](decisions/ADR-0005-origins-stack.md). Classic has
 its own [development guide](../legacy/tbg-classic/LEGACY-README.md).
 

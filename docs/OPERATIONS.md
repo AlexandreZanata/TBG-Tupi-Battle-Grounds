@@ -15,8 +15,9 @@ records the existing independent controls.
    and transfers. Process accepted work to an authoritative boundary.
 3. Schedule required checkpoints, drain or explicitly fail pending durable
    operations, and keep unconfirmed results visible in the recovery record.
-   Declare the final stopped or degraded outcome. C015 and C018 will
-   specify the corresponding transaction and recovery procedures.
+   Declare the final stopped or degraded outcome. See
+   [C015](contracts/C015-persistence-and-migrations.md) and
+   [C018](contracts/C018-world-recovery.md) for the procedures.
 
 Plan a maintenance interruption for this single-process preview.
 Operator action, commands and deadlines will be recorded with the first

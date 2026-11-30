@@ -8,36 +8,36 @@ later coordination without establishing a new dependency. Use the
 
 Accepted means a design decision is available. Partially implemented or
 Implemented describes existing behavior. Verified requires scoped
-evidence. Planned contract means the document is still to be drafted.
+evidence. Draft identifies an authored contract with design decisions still open.
 See the [roadmap](../ROADMAP.md) for implementation gates.
 
 | Contract | Authoring responsibility | Drafting phase | Prerequisites | State |
 | --- | --- | --- | --- | --- |
 | [C001 — Product and scope](C001-product-and-scope.md) | Product design | P03 | — | Accepted |
-| [C002 — Architecture and dependencies](C002-architecture-and-dependencies.md) | Architecture | P03 | C001 | Accepted |
-| [C003 — Identity and authority](C003-identity-and-authority.md) | Server and simulation | P03 | C002 | Accepted |
-| [C004 — Simulation and time](C004-simulation-and-time.md) | Simulation | P03 | C002, C003 | Accepted |
-| [C005 — Regions and navigation](C005-regions-and-navigation.md) | World simulation | P03 | C003, C004 | Accepted |
-| [C006 — AOI and replication](C006-aoi-and-replication.md) | Server networking | P04 | C003, C004, C005 | Accepted |
-| [C007 — Wire protocol](C007-wire-protocol.md) | Protocol | P04 | C003, C004, C014 | Accepted |
-| [C008 — Transport and backpressure](C008-transport-and-backpressure.md) | Server networking | P04 | C007 | Accepted |
-| [C009 — Client synchronization](C009-client-synchronization.md) | Client networking | P04 | C006, C007, C008, C022 | Accepted |
-| [C010 — Accounts and sessions](C010-accounts-and-sessions.md) | Identity and sessions | P04 | C003, C007, C008 | Accepted |
-| C011 — Characters and mounts | Gameplay | P05 | C003, C004, C014 | Planned contract |
-| C012 — Combat and life cycle | Gameplay | P05 | C003, C004, C011 | Planned contract |
-| C013 — Creatures and AI | World gameplay | P05 | C004, C005, C012, C014 | Planned contract |
-| [C014 — Content and assets](C014-content-and-assets.md) | Content and art | P03 | C001, C002 | Accepted |
-| C015 — Persistence and migrations | Persistence | P05 | C002, C003, C010 | Planned contract |
-| C016 — Inventory and economy | Economy and persistence | P05 | C003, C012, C015 | Planned contract |
-| C017 — Region handoff | World and persistence | P05 | C003, C005, C009, C010, C015 | Planned contract |
-| C018 — World recovery | World and persistence | P05 | C015, C016, C017, C025 | Planned contract |
-| C019 — Social and clans | Social design | P05 | C001, C010, C023 | Planned contract |
-| C020 — Quests and events | Gameplay design | P05 | C001, C013, C016 | Planned contract |
-| C021 — Territories and PvP | Gameplay design | P05 | C001, C012, C017, C019 | Planned contract |
-| [C022 — Rendering and presentation](C022-rendering-and-presentation.md) | Client presentation | P03 | C001, C014 | Accepted |
-| [C023 — Security and administration](C023-security-and-administration.md) | Security | P04 | C003, C007, C008, C010 | Accepted |
-| [C024 — Observability and capacity](C024-observability-and-capacity.md) | Operations and capacity | P04 | C004, C006, C008, C026 | Accepted |
-| [C025 — Delivery and operations](C025-delivery-and-operations.md) | Delivery and operations | P04 | C002, C023, C024, C026, C027 | Partially implemented (Classic only) |
-| [C026 — Validation and agents](C026-validation-and-agents.md) | Validation and integration | P03 | C002 | Accepted |
-| [C027 — Legacy preservation](C027-legacy-preservation.md) | Migration and delivery | P03 | C026 | Partially implemented |
-| C028 — Privacy and monetization | Product and privacy | P05 | C001, C010, C023 | Planned contract |
+| [C002 — Architecture and dependencies](C002-architecture-and-dependencies.md) | Architecture | P03 | [C001](C001-product-and-scope.md) | Accepted |
+| [C003 — Identity and authority](C003-identity-and-authority.md) | Server and simulation | P03 | [C002](C002-architecture-and-dependencies.md) | Accepted |
+| [C004 — Simulation and time](C004-simulation-and-time.md) | Simulation | P03 | [C002](C002-architecture-and-dependencies.md), [C003](C003-identity-and-authority.md) | Accepted |
+| [C005 — Regions and navigation](C005-regions-and-navigation.md) | World simulation | P03 | [C003](C003-identity-and-authority.md), [C004](C004-simulation-and-time.md) | Accepted |
+| [C006 — AOI and replication](C006-aoi-and-replication.md) | Server networking | P04 | [C003](C003-identity-and-authority.md), [C004](C004-simulation-and-time.md), [C005](C005-regions-and-navigation.md) | Accepted |
+| [C007 — Wire protocol](C007-wire-protocol.md) | Protocol | P04 | [C003](C003-identity-and-authority.md), [C004](C004-simulation-and-time.md), [C014](C014-content-and-assets.md) | Accepted |
+| [C008 — Transport and backpressure](C008-transport-and-backpressure.md) | Server networking | P04 | [C007](C007-wire-protocol.md) | Accepted |
+| [C009 — Client synchronization](C009-client-synchronization.md) | Client networking | P04 | [C006](C006-aoi-and-replication.md), [C007](C007-wire-protocol.md), [C008](C008-transport-and-backpressure.md), [C022](C022-rendering-and-presentation.md) | Accepted |
+| [C010 — Accounts and sessions](C010-accounts-and-sessions.md) | Identity and sessions | P04 | [C003](C003-identity-and-authority.md), [C007](C007-wire-protocol.md), [C008](C008-transport-and-backpressure.md) | Accepted |
+| [C011 — Characters and mounts](C011-characters-and-mounts.md) | Gameplay | P05 | [C003](C003-identity-and-authority.md), [C004](C004-simulation-and-time.md), [C014](C014-content-and-assets.md) | Accepted |
+| [C012 — Combat and life cycle](C012-combat-and-life-cycle.md) | Gameplay | P05 | [C003](C003-identity-and-authority.md), [C004](C004-simulation-and-time.md), [C011](C011-characters-and-mounts.md) | Accepted |
+| [C013 — Creatures and AI](C013-creatures-and-ai.md) | World gameplay | P05 | [C004](C004-simulation-and-time.md), [C005](C005-regions-and-navigation.md), [C012](C012-combat-and-life-cycle.md), [C014](C014-content-and-assets.md) | Accepted |
+| [C014 — Content and assets](C014-content-and-assets.md) | Content and art | P03 | [C001](C001-product-and-scope.md), [C002](C002-architecture-and-dependencies.md) | Accepted |
+| [C015 — Persistence and migrations](C015-persistence-and-migrations.md) | Persistence | P05 | [C002](C002-architecture-and-dependencies.md), [C003](C003-identity-and-authority.md), [C010](C010-accounts-and-sessions.md) | Accepted |
+| [C016 — Inventory and economy](C016-inventory-and-economy.md) | Economy and persistence | P05 | [C003](C003-identity-and-authority.md), [C012](C012-combat-and-life-cycle.md), [C015](C015-persistence-and-migrations.md) | Accepted |
+| [C017 — Region handoff](C017-region-handoff.md) | World and persistence | P05 | [C003](C003-identity-and-authority.md), [C005](C005-regions-and-navigation.md), [C009](C009-client-synchronization.md), [C010](C010-accounts-and-sessions.md), [C015](C015-persistence-and-migrations.md) | Accepted |
+| [C018 — World recovery](C018-world-recovery.md) | World and persistence | P05 | [C015](C015-persistence-and-migrations.md), [C016](C016-inventory-and-economy.md), [C017](C017-region-handoff.md), [C025](C025-delivery-and-operations.md) | Accepted |
+| [C019 — Social and clans](C019-social-and-clans.md) | Social design | P05 | [C001](C001-product-and-scope.md), [C010](C010-accounts-and-sessions.md), [C023](C023-security-and-administration.md) | Draft |
+| [C020 — Quests and events](C020-quests-and-events.md) | Gameplay design | P05 | [C001](C001-product-and-scope.md), [C013](C013-creatures-and-ai.md), [C016](C016-inventory-and-economy.md) | Draft |
+| [C021 — Territories and PvP](C021-territories-and-pvp.md) | Gameplay design | P05 | [C001](C001-product-and-scope.md), [C012](C012-combat-and-life-cycle.md), [C017](C017-region-handoff.md), [C019](C019-social-and-clans.md) | Draft |
+| [C022 — Rendering and presentation](C022-rendering-and-presentation.md) | Client presentation | P03 | [C001](C001-product-and-scope.md), [C014](C014-content-and-assets.md) | Accepted |
+| [C023 — Security and administration](C023-security-and-administration.md) | Security | P04 | [C003](C003-identity-and-authority.md), [C007](C007-wire-protocol.md), [C008](C008-transport-and-backpressure.md), [C010](C010-accounts-and-sessions.md) | Accepted |
+| [C024 — Observability and capacity](C024-observability-and-capacity.md) | Operations and capacity | P04 | [C004](C004-simulation-and-time.md), [C006](C006-aoi-and-replication.md), [C008](C008-transport-and-backpressure.md), [C026](C026-validation-and-agents.md) | Accepted |
+| [C025 — Delivery and operations](C025-delivery-and-operations.md) | Delivery and operations | P04 | [C002](C002-architecture-and-dependencies.md), [C023](C023-security-and-administration.md), [C024](C024-observability-and-capacity.md), [C026](C026-validation-and-agents.md), [C027](C027-legacy-preservation.md) | Partially implemented (Classic only) |
+| [C026 — Validation and agents](C026-validation-and-agents.md) | Validation and integration | P03 | [C002](C002-architecture-and-dependencies.md) | Accepted |
+| [C027 — Legacy preservation](C027-legacy-preservation.md) | Migration and delivery | P03 | [C026](C026-validation-and-agents.md) | Partially implemented |
+| [C028 — Privacy and monetization](C028-privacy-and-monetization.md) | Product and privacy | P05 | [C001](C001-product-and-scope.md), [C010](C010-accounts-and-sessions.md), [C023](C023-security-and-administration.md) | Draft |

@@ -15,7 +15,8 @@
 | P02 Classic isolation and release CI | Implemented | P01 gate met. Existing workflows were adapted and Classic publication is disabled by default. [Report](P02-REPORT.md) | Keep hosted CI and runtime checks pending. Owner review is required for production enablement. |
 | P03 Origins architecture | Implemented | P00–P02 documented. Nine fundamental contracts, 28 catalog entries, architecture, stack and development policy. [Report](P03-REPORT.md) | P04 may specify network and operating constraints. Runtime validation remains pending. |
 | P04 Network and operations contracts | Implemented | P03 committed at `230839340e706649b17d55db182a4af913a2373c`. Eight network, security and operating contracts. [Report](P04-REPORT.md) | Keep numerical limits provisional and carry their acceptance into the implementation phases. |
-| P05 Gameplay and persistence contracts | Ready | P03 and P04 design gates met. See the [contract index](../contracts/INDEX.md). | Await the owner's next instruction and finish the remaining 11 contract documents before P06. |
+| P05 Gameplay and persistence contracts | Implemented | P03 and P04 gates met. All 28 contracts exist, and P06–P13 implementation specs link to them. [Report](P05-REPORT.md) | Document review complete. Runtime and database gates remain with their respective phases. |
+| P06 Rust foundation | Ready | P05 contract catalog is complete and Classic remains isolated. [Execution spec](P06-RUST-FOUNDATION.md) | Await the owner's instruction before creating the root workspace. |
 
 P01 commits include `37febd995023ca85ef8fbb18bc10e193d1ec07fe` for the
 mechanical move and `20f88ba67942b05e0939dc4aab88ebb00c663c6c` for path
