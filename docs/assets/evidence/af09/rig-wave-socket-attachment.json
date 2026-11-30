@@ -1,0 +1,70 @@
+{
+  "animation": {
+    "current": "wave",
+    "states": [
+      "idle",
+      "wave"
+    ]
+  },
+  "asset_id": "fixture_rig_probe",
+  "nodes": {
+    "asset_root": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "probe_front": [
+      0.0,
+      0.9463,
+      1.2406
+    ],
+    "probe_left": [
+      0.5,
+      1.4239,
+      0.362
+    ],
+    "probe_origin": [
+      0.0,
+      1.4239,
+      0.362
+    ],
+    "probe_up": [
+      0.0,
+      3.1811,
+      1.3171
+    ],
+    "socket_tip": [
+      0.0,
+      1.4239,
+      0.362
+    ]
+  },
+  "observed": {
+    "cached_models": 2,
+    "entities": 342,
+    "fps": 31.596165615725536,
+    "frame_ms": 31.649410000000003,
+    "instances": 1,
+    "joints": 4,
+    "triangles": 148
+  },
+  "pose": {
+    "facing": 0,
+    "position_cm": [
+      0,
+      0
+    ]
+  },
+  "registry": {
+    "lod": 0,
+    "revision": 4,
+    "triangles_estimate": 100
+  },
+  "sockets": {
+    "missing": [],
+    "resolved": [
+      "tip"
+    ]
+  },
+  "state": "Ready"
+}

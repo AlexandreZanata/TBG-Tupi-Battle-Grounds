@@ -65,6 +65,24 @@ draw submissions, decoded resource memory and frame timing derive from the
   Validate visually equivalent output, texture bounds and a shared content
   fallback before adoption. [Khronos extension specification](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_texture_basisu)
 
-The P03 work defines the pipeline and its checks. P06 supplies the gameplay
-registry and P11 supplies presentation assets, importer decisions and real
-target evidence when available.
+## Asset Factory
+
+The [Asset Factory](assets/ROADMAP.md) implements this pipeline under
+[ADR-0013](decisions/ADR-0013-asset-factory.md) and the
+[asset contracts](assets/CONTRACTS.md). An agent produces an asset in this
+order:
+
+1. Read the contracts that apply and choose the anatomical family.
+2. Create or edit a recipe under `asset_source/`.
+3. Run `python3 tools/assets/cli.py build <id>` and read the metrics.
+4. Run `preview <id>` and judge the real renders.
+5. Fix the recipe or the template, never the limit.
+6. Run `validate <id>` and `registry --check`.
+7. Inspect the asset in the Asset Lab with
+   `cargo run -p tbg-world-client -- --asset-lab --asset <id>`.
+8. Record evidence under `docs/assets/evidence/` and commit on the
+   authorized branch.
+
+GLB is the delivery format, with native Linux evidence only. P06 supplies
+the gameplay registry. P11 still owns the Windows and desktop web
+presentation evidence and the choice of which assets a route requires.

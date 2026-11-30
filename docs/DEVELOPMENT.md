@@ -2,7 +2,7 @@
 
 The root [workspace](../Cargo.toml) pins Rust in
 [rust-toolchain.toml](../rust-toolchain.toml) and locks the independent
-`tbg-world-core` and `tbg-world-protocol` packages. See the
+`tbg-world-core`, `tbg-world-protocol` and `tbg-world-client` packages. See the
 [P06 evidence](evidence/P06-FOUNDATION.md), [phase status](phases/STATUS.md)
 and [architecture](ARCHITECTURE.md). Classic has its own
 [development guide](../legacy/tbg-classic/LEGACY-README.md).
@@ -21,6 +21,20 @@ flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
   cargo check --locked -p tbg-world-core -p tbg-world-protocol --lib
 ```
 
+Asset and client checks, from the same root:
+
+```sh
+python3 tools/assets/cli.py doctor
+python3 tools/assets/cli.py registry --check
+python3 -m unittest discover -s tools/assets/tests -t tools/assets
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
+  cargo test --locked -p tbg-world-client --test af01_registry_contract
+cargo run -p tbg-world-client -- --asset-lab
+```
+
+`doctor` and `build` need Blender 4.5 LTS through `TBG_BLENDER` or `PATH`.
+The other asset commands do not. See the [asset roadmap](assets/ROADMAP.md).
+
 Use the [validation policy](VALIDATION.md) for check selection and the
 [P06 evidence](evidence/P06-FOUNDATION.md) for the named contract tests.
 After editing a definition listed in `content/catalog.json`, run
@@ -33,8 +47,8 @@ digest changes. See the [catalog decision](decisions/ADR-0012-foundation-catalog
   Preserve independent configuration, credentials and database state.
   Development sessions require the explicit mode defined by the session
   contract and loopback binding. Keep operator endpoints private.
-- P08 adds the Bevy client and permits the first desktop build and
-  interaction checks. Use Linux as the reference and record Windows and
+- P08 adds synchronization to the Bevy client that AF01 created and
+  permits the first connected desktop interaction checks. Use Linux as the reference and record Windows and
   browser evidence individually. A WASM compile does not verify rendering,
   input, session behavior or local prediction in a browser.
 - P12 adds the real-protocol load generator. Record the workload, host,

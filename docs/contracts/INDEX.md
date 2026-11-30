@@ -41,3 +41,7 @@ See the [roadmap](../ROADMAP.md) for implementation gates.
 | [C026 — Validation and agents](C026-validation-and-agents.md) | Validation and integration | P03 | [C002](C002-architecture-and-dependencies.md) | Accepted |
 | [C027 — Legacy preservation](C027-legacy-preservation.md) | Migration and delivery | P03 | [C026](C026-validation-and-agents.md) | Partially implemented |
 | [C028 — Privacy and monetization](C028-privacy-and-monetization.md) | Product and privacy | P05 | [C001](C001-product-and-scope.md), [C010](C010-accounts-and-sessions.md), [C023](C023-security-and-administration.md) | Draft |
+
+Visual asset production has its own contracts, ART-001 to ART-014, in the
+[asset contract index](../assets/CONTRACTS.md). They complement C014, C022
+and C026 and defer to them.

@@ -16,7 +16,8 @@ spatial index and movement rules. Follow C006–C010, C022 and C024 in the
    Preserve reliable control order and epoch barriers, monotonic
    send pacing, bounded queues, deadlines and lease fencing. Add private
    frame/byte, lag, replacement and rejection counters.
-3. Add `crates/tbg-world-client` with shared Bevy scene, input and
+3. Extend `crates/tbg-world-client`, which AF01 created with the asset
+   registry and Asset Lab, with the shared Bevy scene, input and
    synchronization. Enable a Linux reference view with provisional
    mounted visuals and a simple camera. Provide target-specific native
    and WASM adapters for the same protocol.

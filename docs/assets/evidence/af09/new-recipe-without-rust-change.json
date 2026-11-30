@@ -1,0 +1,50 @@
+{
+  "animation": {
+    "current": "wave",
+    "states": [
+      "idle",
+      "wave"
+    ]
+  },
+  "asset_id": "fixture_rig_probe_tall",
+  "nodes": {
+    "asset_root": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "socket_tip": [
+      0.0,
+      2.2777,
+      0.5802
+    ]
+  },
+  "observed": {
+    "cached_models": 1,
+    "entities": 332,
+    "fps": 39.4460216497912,
+    "frame_ms": 25.351098999999998,
+    "instances": 1,
+    "joints": 4,
+    "triangles": 100
+  },
+  "pose": {
+    "facing": 0,
+    "position_cm": [
+      0,
+      0
+    ]
+  },
+  "registry": {
+    "lod": 0,
+    "revision": 5,
+    "triangles_estimate": 100
+  },
+  "sockets": {
+    "missing": [],
+    "resolved": [
+      "tip"
+    ]
+  },
+  "state": "Ready"
+}
