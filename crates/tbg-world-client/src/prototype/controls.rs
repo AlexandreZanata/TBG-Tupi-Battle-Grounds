@@ -17,7 +17,7 @@ use crate::{
 
 use super::{
     animation::{ATTACK_IMPACT_SECONDS, Playback},
-    camera::Viewport,
+    camera::{FollowCamera, Viewport},
     forest::Forest,
     ground,
 };
@@ -25,8 +25,10 @@ use super::{
 const STEP_CM: i32 = 7;
 const HALF_EXTENT_CM: i32 = 40;
 const PILOT_ASSET: &str = "raptor_forest";
+/// SR02 proposals A, B (the current pilot) and C share one rig and clip set.
+const PILOT_VARIANTS: [&str; 3] = ["raptor_forest_a", "raptor_forest", "raptor_forest_c"];
 
-#[derive(Component)]
+#[derive(Component, Clone)]
 pub(super) struct Pilot {
     pose: MovePose,
     previous: Position,
@@ -61,6 +63,33 @@ impl Pilot {
             AnimationRequest::looping("idle"),
         ));
     }
+}
+
+/// F5 swaps the pilot model for the next art proposal, keeping its pose.
+pub(super) fn cycle_variant(
+    mut commands: Commands,
+    window: Single<&Window, With<PrimaryWindow>>,
+    keys: Res<ButtonInput<KeyCode>>,
+    pilot: Single<(Entity, &Pilot, &AssetInstance, &Transform)>,
+) {
+    if !window.focused || !keys.just_pressed(KeyCode::F5) {
+        return;
+    }
+    let (entity, pilot, asset, transform) = *pilot;
+    let next = PILOT_VARIANTS
+        .iter()
+        .position(|id| *id == asset.id.as_str())
+        .map_or(0, |index| (index + 1) % PILOT_VARIANTS.len());
+    let Some(id) = AssetId::parse(PILOT_VARIANTS[next]) else {
+        return;
+    };
+    commands.entity(entity).despawn();
+    let replacement = spawn_asset(&mut commands, id, *transform);
+    commands.entity(replacement).insert((
+        pilot.clone(),
+        Playback::default(),
+        AnimationRequest::looping("idle"),
+    ));
 }
 
 #[derive(Clone, Copy)]
@@ -163,16 +192,35 @@ fn plane(position: Position) -> Vec2 {
     Vec2::new(position.x_cm as f32, position.z_cm as f32) / 100.0
 }
 
+/// Rotate screen-relative keys by the camera heading, snapped to 45 degrees,
+/// so W always walks away from the camera with the same eight facings.
+fn camera_relative((x, z): (i8, i8), yaw: f32) -> (i8, i8) {
+    let (sin, cos) = yaw.sin_cos();
+    let (x, z) = (f32::from(x), f32::from(z));
+    let sector = |value: f32| {
+        if value > 0.38 {
+            1
+        } else if value < -0.38 {
+            -1
+        } else {
+            0
+        }
+    };
+    (sector(x * cos + z * sin), sector(z * cos - x * sin))
+}
+
 pub(super) fn move_pilot(
     window: Single<&Window, With<PrimaryWindow>>,
     keys: Res<ButtonInput<KeyCode>>,
     forest: Res<Forest>,
+    camera: Res<FollowCamera>,
     mut training: ResMut<Training>,
     pilot: Single<(&mut Pilot, &Playback)>,
 ) {
     training.tick = training.tick.saturating_add(1);
     let (mut pilot, playback) = pilot.into_inner();
-    let (x, z) = input::direction(&keys, window.focused && playback.attack_elapsed().is_none());
+    let keys = input::direction(&keys, window.focused && playback.attack_elapsed().is_none());
+    let (x, z) = camera_relative(keys, camera.movement_yaw());
     let direction = Direction::new(x, z).unwrap_or(Direction::NEUTRAL);
     let previous = pilot.pose.position;
 
@@ -313,6 +361,14 @@ pub(super) fn markers(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn forward_key_walks_away_from_the_camera() {
+        assert_eq!(camera_relative((0, -1), 0.0), (0, -1));
+        assert_eq!(camera_relative((0, -1), FRAC_PI_2), (-1, 0));
+        assert_eq!(camera_relative((0, -1), FRAC_PI_4), (-1, -1));
+        assert_eq!(camera_relative((1, 0), FRAC_PI_2), (0, -1));
+    }
 
     #[test]
     fn c012_i01_i03_local_totem_preserves_range_and_tick_cooldown() {

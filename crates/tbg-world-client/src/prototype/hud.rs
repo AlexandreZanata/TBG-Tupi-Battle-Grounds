@@ -144,13 +144,16 @@ pub(super) fn update(
     readout.0.clear();
     let _ = write!(
         readout.0,
-        "DIAGNOSTICS\n{:.0} FPS | {:.1} ms\nState {} | Clip {clip}\nSpeed {:.2} m/s\nCamera {} | {:.1} m\nCooldown {:.2} s\nEntities {} | LOD {}",
+        "DIAGNOSTICS\n{:.0} FPS | {:.1} ms\nModel {}\nState {} | Clip {clip}\nSpeed {:.2} m/s\nCamera {} | {:.1} m\nOrbit {:.0} deg | Pitch {:.0} deg\nCooldown {:.2} s\nEntities {} | LOD {}",
         diagnostic(&diagnostics, FrameTimeDiagnosticsPlugin::FPS),
         diagnostic(&diagnostics, FrameTimeDiagnosticsPlugin::FRAME_TIME),
+        asset.id,
         playback.state(),
         pilot.speed,
         camera.label(),
         camera.distance,
+        camera.yaw_degrees(),
+        camera.pitch_degrees(),
         training.cooldown(),
         entities.iter().count(),
         asset.lod,
@@ -174,7 +177,7 @@ pub(super) fn update(
     status.0.clear();
     let _ = write!(
         status.0,
-        "{selection} | {:.1} m / {:.1} m reach | Hits {}\n{cue}\nWASD move | Click or Tab selects | Space bites\nScroll zoom | F1-F3 view | F4 HUD",
+        "{selection} | {:.1} m / {:.1} m reach | Hits {}\n{cue}\nWASD move | Click or Tab selects | Space bites\nQ/E or right drag orbit | Scroll zoom | F1-F3 view | F4 HUD | F5 model",
         player.distance(target),
         training.range(),
         training.hits,

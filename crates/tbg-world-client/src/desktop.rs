@@ -19,7 +19,7 @@ usage: tbg-world-client --asset-lab [options]
   --asset-root DIR         directory holding registry.json (default: ./assets)
   --asset ID               asset selected at start
   --animation STATE        animation state selected at start
-  --instances N            1, 10, 50, 100, 200 or 500
+  --instances N            1, 10, 25, 50, 100, 200 or 500
   --allow-large-scenario   permit more than 50 instances (a capacity run)
   --skeleton --sockets     start with the overlays visible
   --wireframe              show the first static subject's wireframe
@@ -31,6 +31,7 @@ usage: tbg-world-client --asset-lab [options]
   --capture-after SECONDS  settle time before capturing (default 1.5)
   --no-panel               hide the text panel
   --camera-distance M      orbit distance in meters (default 5.5)
+  --spacing M              meters between instances, 0.8 to 20 (default 2.5)
 ";
 
 struct Launch {
@@ -57,6 +58,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--sockets" => options.show_sockets = true,
             "--wireframe" => options.show_wireframe = true,
             "--no-panel" => options.hide_panel = true,
+            "--spacing" => options.spacing_m = number(&value()?, "--spacing")?,
             "--camera-distance" => {
                 options.camera_distance = number(&value()?, "--camera-distance")?
             }
@@ -86,6 +88,9 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
     let options = &launch.options;
     if !SCENARIOS.contains(&options.instances) || options.facing > 7 {
         return Err("--instances must be a listed scenario and --facing 0..7".to_owned());
+    }
+    if !(0.8..=20.0).contains(&options.spacing_m) {
+        return Err("--spacing must be between 0.8 and 20 meters".to_owned());
     }
     if options.instances > INTERACTIVE_CEILING && !launch.allow_large {
         return Err(format!(

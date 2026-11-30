@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "seed": 236117,
   "half_extent_m": 48.0,
   "start": [-0.9, 4.8],
@@ -55,5 +55,15 @@
     { "center": [20.0, -25.0], "radius_m": 20.0, "trees": 12, "understory": 7 },
     { "center": [-20.0, 30.0], "radius_m": 17.0, "trees": 10, "understory": 6 },
     { "center": [29.0, 30.0], "radius_m": 15.0, "trees": 10, "understory": 6 }
-  ]
+  ],
+  "border_trees": 46,
+  "ground_cover": { "grass": 260, "fern": 110, "pebble": 40, "log": 6 },
+  "assets": {
+    "tree": ["forest_tree_a", "forest_tree_b"],
+    "rock": ["forest_rock_a", "forest_rock_b"],
+    "shrub": ["forest_shrub_a"],
+    "fern": ["forest_fern_a"],
+    "grass": ["forest_grass_a"],
+    "log": ["forest_log_a"]
+  }
 }

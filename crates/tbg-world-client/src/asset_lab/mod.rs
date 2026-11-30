@@ -9,6 +9,7 @@ mod capture;
 mod overlay;
 mod panel;
 mod subject;
+mod timing;
 
 use std::path::PathBuf;
 
@@ -19,7 +20,7 @@ use crate::assets::AssetId;
 
 /// Instance counts offered by the lab. Counts above the interactive ceiling
 /// need `--allow-large-scenario` because they are capacity runs (AF09).
-pub const SCENARIOS: [usize; 6] = [1, 10, 50, 100, 200, 500];
+pub const SCENARIOS: [usize; 7] = [1, 10, 25, 50, 100, 200, 500];
 pub const INTERACTIVE_CEILING: usize = 50;
 
 /// Launch options parsed from the command line.
@@ -42,6 +43,9 @@ pub struct LabOptions {
     /// Hide the text panel so a capture shows the whole model.
     pub hide_panel: bool,
     pub camera_distance: f32,
+    /// Grid spacing between instances: small for a concentrated crowd,
+    /// large for a distributed one (SR09).
+    pub spacing_m: f32,
 }
 
 impl Default for LabOptions {
@@ -61,6 +65,7 @@ impl Default for LabOptions {
             capture_after_seconds: 1.5,
             hide_panel: false,
             camera_distance: 5.5,
+            spacing_m: 2.5,
         }
     }
 }

@@ -52,6 +52,7 @@ pub fn run(asset_root: String) -> Result<(), String> {
         .add_systems(
             Update,
             (
+                controls::cycle_variant,
                 camera::input,
                 controls::interact,
                 controls::pose_and_animation,
@@ -61,6 +62,7 @@ pub fn run(asset_root: String) -> Result<(), String> {
             )
                 .chain(),
         )
+        .add_systems(PostUpdate, forest::apply_presentation)
         .run();
     Ok(())
 }
