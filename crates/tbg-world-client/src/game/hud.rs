@@ -1,4 +1,4 @@
-//! Shared connection, view status and persistent gameplay attribution.
+//! Shared connection and view status for the online preview.
 
 use std::fmt::Write;
 
@@ -6,10 +6,7 @@ use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{RegionId, preview_region_key};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
-use crate::{
-    ATTRIBUTION,
-    assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState},
-};
+use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
 
 use super::{ClientStatus, GameCatalog, GameFrame};
 
@@ -28,22 +25,6 @@ pub(super) fn setup(mut commands: Commands) {
             left: px(16),
             top: px(16),
             padding: UiRect::all(px(12)),
-            ..default()
-        },
-        BackgroundColor(Color::srgba(0.05, 0.08, 0.09, 0.90)),
-    ));
-    // Full reference URLs remain readable on the persistent native/web HUD.
-    commands.spawn((
-        RelativeCursorPosition::default(),
-        Text::new(ATTRIBUTION),
-        TextFont::from_font_size(13.0),
-        TextColor(Color::srgb(0.93, 0.95, 0.91)),
-        Node {
-            position_type: PositionType::Absolute,
-            left: px(16),
-            bottom: px(16),
-            max_width: percent(90),
-            padding: UiRect::all(px(10)),
             ..default()
         },
         BackgroundColor(Color::srgba(0.05, 0.08, 0.09, 0.90)),

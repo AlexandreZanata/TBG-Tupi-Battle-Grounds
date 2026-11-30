@@ -11,7 +11,7 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 use tbg_world_client::asset_lab::{AssetLabPlugin, INTERACTIVE_CEILING, LabOptions, SCENARIOS};
 use tbg_world_client::assets::{AssetId, AssetRegistryPlugin, REGISTRY_PATH};
-use tbg_world_client::{game, prototype};
+use tbg_world_client::{game, launcher, prototype};
 
 const USAGE: &str = "\
 usage: tbg-world-client --asset-lab [options]
@@ -185,6 +185,18 @@ const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--ass
 
 pub(crate) fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.is_empty() || args.as_slice() == ["--launcher"] {
+        return match asset_root(None) {
+            Ok(root) => match launcher::run(launcher::LauncherOptions::from_environment(root)) {
+                AppExit::Success => ExitCode::SUCCESS,
+                AppExit::Error(_) => ExitCode::FAILURE,
+            },
+            Err(message) => {
+                eprintln!("{message}");
+                ExitCode::from(3)
+            }
+        };
+    }
     if args.first().is_some_and(|arg| arg == "--raptor-prototype") {
         return match run_prototype(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,

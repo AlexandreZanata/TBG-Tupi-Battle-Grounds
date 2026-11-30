@@ -5,7 +5,12 @@ use std::{
     f32::consts::FRAC_PI_2,
 };
 
-use bevy::{core_pipeline::tonemapping::Tonemapping, prelude::*};
+use bevy::{
+    core_pipeline::tonemapping::Tonemapping,
+    light::{CascadeShadowConfigBuilder, DirectionalLightShadowMap},
+    pbr::{DistanceFog, FogFalloff},
+    prelude::*,
+};
 use tbg_world_core::{
     RegionId,
     content::{Bounds, DefinitionKind, RegionDefinition},
@@ -14,12 +19,17 @@ use tbg_world_core::{
 
 use tbg_world_protocol::EntityLife;
 
-use crate::assets::{AssetCatalog, AssetId, CatalogState, Registry, spawn_asset};
+use crate::assets::{AnimationRequest, AssetCatalog, AssetId, CatalogState, Registry, spawn_asset};
 
 use super::{GameCatalog, GameFrame, RenderEntity};
 
 const CM_TO_METERS: f32 = 0.01;
-const CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 11.0, 13.0);
+/// About 40 degrees down at 13 m, like the prototype's Trail preset.
+const CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 8.4, 10.0);
+/// The `theropod_light_v1` walk clip's authored ground speed.
+const WALK_REFERENCE: f32 = 1.4;
+const WALKING: f32 = 0.25;
+const HAZE: Color = Color::srgb(0.63, 0.72, 0.70);
 const OBSTACLE_HEIGHT: f32 = 2.4;
 const TARGET_PICK_RADIUS_PX: f32 = 42.0;
 
@@ -28,6 +38,14 @@ pub(super) struct WorldCamera;
 
 #[derive(Component)]
 pub(super) struct TargetMarker;
+
+/// Presentation speed of one avatar, from its rendered (interpolated) motion.
+#[derive(Component)]
+pub(super) struct AvatarMotion {
+    previous: Vec3,
+    speed: f32,
+    defeated: bool,
+}
 
 #[derive(Resource)]
 pub(super) struct SceneAssets {
@@ -73,12 +91,12 @@ pub(super) fn setup(
     ));
     commands.insert_resource(SceneAssets {
         capital_ground: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.28, 0.28, 0.25),
+            base_color: Color::srgb(0.52, 0.45, 0.33),
             perceptual_roughness: 1.0,
             ..default()
         }),
         forest_ground: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.17, 0.26, 0.18),
+            base_color: Color::srgb(0.30, 0.42, 0.22),
             perceptual_roughness: 1.0,
             ..default()
         }),
@@ -99,25 +117,50 @@ pub(super) fn setup(
             ..default()
         }),
     });
-    commands.insert_resource(ClearColor(Color::srgb(0.11, 0.13, 0.16)));
+    // The Ancestral Forest look of the offline prototype (SR04/SR05).
+    commands.insert_resource(ClearColor(HAZE));
     commands.insert_resource(GlobalAmbientLight {
-        color: Color::WHITE,
-        brightness: 300.0,
+        color: Color::srgb(0.76, 0.85, 0.95),
+        brightness: 1_600.0,
         ..default()
     });
     commands.spawn((
         WorldCamera,
         Camera3d::default(),
+        Projection::Perspective(PerspectiveProjection {
+            fov: 45.0_f32.to_radians(),
+            far: 150.0,
+            ..default()
+        }),
+        DistanceFog {
+            color: HAZE,
+            falloff: FogFalloff::Linear {
+                start: 38.0,
+                end: 125.0,
+            },
+            ..default()
+        },
         // Match the Asset Lab's LUT-free tonemapper on all desktop targets.
         Tonemapping::Linear,
         follow_transform(Vec3::ZERO),
     ));
+    commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
     commands.spawn((
         DirectionalLight {
-            illuminance: 2600.0,
+            color: Color::srgb(1.0, 0.92, 0.76),
+            illuminance: 5_200.0,
+            shadow_maps_enabled: true,
             ..default()
         },
-        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.7, -0.9, 0.0)),
+        CascadeShadowConfigBuilder {
+            num_cascades: 1,
+            minimum_distance: 0.1,
+            maximum_distance: 46.0,
+            first_cascade_far_bound: 46.0,
+            overlap_proportion: 0.2,
+        }
+        .build(),
+        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.65, -1.18, 0.0)),
     ));
 }
 
@@ -188,6 +231,14 @@ pub(super) fn update(
             continue;
         };
         let root = spawn_asset(&mut commands, asset, pose);
+        commands.entity(root).insert((
+            AvatarMotion {
+                previous: pose.translation,
+                speed: 0.0,
+                defeated: entity.life == EntityLife::Defeated,
+            },
+            AnimationRequest::looping("idle"),
+        ));
         if entity.local {
             commands.spawn((
                 Mesh3d(assets.local_marker_mesh.clone()),
@@ -205,6 +256,35 @@ pub(super) fn update(
                 local: entity.local,
             },
         );
+    }
+}
+
+/// Idle or Walk from the rendered motion, with the walk cadence following
+/// the speed. Presentation only: the server owns movement (C009, C022-I03).
+pub(super) fn animate(
+    time: Res<Time>,
+    mut avatars: Query<(&Transform, &mut AvatarMotion, &mut AnimationRequest)>,
+) {
+    let delta = time.delta_secs();
+    if delta <= 0.0 {
+        return;
+    }
+    let blend = 1.0 - (-10.0 * delta).exp();
+    for (transform, mut motion, mut request) in &mut avatars {
+        let step = transform.translation.distance(motion.previous) / delta;
+        motion.previous = transform.translation;
+        motion.speed += (step.min(8.0) - motion.speed) * blend;
+        let walking = motion.speed > WALKING && !motion.defeated;
+        let state = if walking { "walk" } else { "idle" };
+        if request.state != state {
+            request.state = state.to_owned();
+        }
+        request.speed = if walking {
+            (motion.speed / WALK_REFERENCE).clamp(0.5, 1.8)
+        } else {
+            1.0
+        };
+        request.paused = motion.defeated;
     }
 }
 

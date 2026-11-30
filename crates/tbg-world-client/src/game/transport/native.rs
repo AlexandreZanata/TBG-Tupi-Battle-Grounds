@@ -166,6 +166,8 @@ async fn drive(
 }
 
 async fn connect(endpoint: &str, deadline: Instant) -> Result<Socket, CloseCause> {
+    // Install once per process; a second call only reports the existing provider.
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let config = WebSocketConfig::default()
         .read_buffer_size(READ_BUFFER)
         .write_buffer_size(0)

@@ -149,6 +149,7 @@ pub fn run(endpoint: String, credential: [u8; 32], asset_root: String) -> Result
                 combat_input,
                 publish,
                 scene::update,
+                scene::animate,
                 scene::highlight,
                 hud::update,
             )

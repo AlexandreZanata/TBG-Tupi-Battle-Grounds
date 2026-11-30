@@ -1,4 +1,4 @@
-//! Optional prototype diagnostics, practice feedback and persistent attribution.
+//! Optional prototype diagnostics and practice feedback.
 
 use std::fmt::Write;
 
@@ -9,10 +9,7 @@ use bevy::{
     window::PrimaryWindow,
 };
 
-use crate::{
-    ATTRIBUTION,
-    assets::{AssetCatalog, AssetInstance, InstanceState},
-};
+use crate::assets::{AssetCatalog, AssetInstance, InstanceState};
 
 use super::{
     TITLE,
@@ -94,14 +91,6 @@ pub(super) fn setup(mut commands: Commands) {
         15.0,
     );
     commands.entity(status).insert(Status);
-    let credit = panel(
-        &mut commands,
-        at(px(18), auto(), auto(), px(16)),
-        ATTRIBUTION,
-        12.0,
-    );
-    // The attribution is visible when diagnostics are hidden.
-    commands.entity(credit).remove::<Panel>();
 }
 
 pub(super) fn update(
