@@ -80,6 +80,26 @@ world work and records whether the final checkpoints and database authority
 release were confirmed. Stop the database with the same Compose project
 and the `stop` command to retain local development data.
 
+## Native game client
+
+With the local server running, issue a separate development credential
+file for each client. The desktop client accepts the file path and reads
+the credential without logging it.
+
+```sh
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
+  env CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/data/tbg-origins-af-target \
+  cargo build --locked -p tbg-world-client --bin tbg-world-client
+/data/tbg-origins-af-target/debug/tbg-world-client --token-file "$p07_token_dir/credential.hex"
+```
+
+WASD or arrow keys send movement intentions. R reconnects after closure.
+The same executable still accepts `--asset-lab`. The desktop browser
+adapter expects a `#tbg-origins` canvas and an explicit in-memory startup
+handoff through `start_game(endpoint, credential_hex)` from the
+wasm-bindgen host. See [P08 evidence](evidence/P08-MULTIPLAYER.md) and
+[desktop correspondence](ui/DESKTOP-UI-CONTRACT.md) for target coverage.
+
 ## Implementation handoff
 
 - P08 adds synchronization to the Bevy client that AF01 created and

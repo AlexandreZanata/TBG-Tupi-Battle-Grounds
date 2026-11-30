@@ -52,3 +52,25 @@ commit boundary. P06 adds bounded codec fixtures, P07 verifies native
 transport, P08 verifies equivalent browser participation and P12 measures
 load. Consider delta snapshots, transport changes or a revised scheduling
 policy only after the current profile's observed bottleneck is recorded.
+
+## P08 delivery details
+
+The writer measures the 100 ms minimum between snapshot write starts on
+the monotonic clock. A completed flush does not restart that interval.
+Both the byte bucket and the two-second starvation deadline still apply.
+
+Session lifecycle uses the bounded WebSocket close codes below when the
+socket remains writable. These are transport close values. Application
+wire v1.0 envelopes and opcode assignments retain their existing bytes.
+
+| Close code | Static reason | Effect |
+| --- | --- | --- |
+| 4001 | `superseded` | A newer authorized connection owns control. |
+| 4002 | `credential_expired` | The current credential's lifetime ended. |
+| 4003 | `detached` | The owner retired this control binding. |
+| 1001 | `draining` | The local server is shutting down. |
+
+A brief simulation catch-up retains admitted connections. The owner
+completes already accepted work and returns sequenced `Busy` outcomes to
+newly sampled work admitted within its bounded queues. View freshness
+and transport deadlines still apply.

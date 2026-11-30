@@ -1,0 +1,293 @@
+//! Bounded v1.0 client transport shared by the native and browser adapters.
+
+use std::{collections::VecDeque, fmt, net::SocketAddr, time::Duration};
+
+use tbg_world_protocol::{ClientMsg, Hello, ServerMsg, Snapshot, decode_server, encode_client};
+
+#[cfg(not(target_arch = "wasm32"))]
+mod native;
+#[cfg(target_arch = "wasm32")]
+mod web;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use native::Connection;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use web::Connection;
+
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
+const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
+const RELIABLE_CAPACITY: usize = 16;
+
+pub(crate) enum Event {
+    Message(ServerMsg),
+    Closed(CloseCause),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum CloseCause {
+    PeerClosed,
+    Superseded,
+    CredentialExpired,
+    Detached,
+    Draining,
+    TimedOut,
+    Protocol,
+    BufferFull,
+    Unavailable,
+}
+
+impl CloseCause {
+    fn from_code(code: u16) -> Self {
+        match code {
+            1000 => Self::PeerClosed,
+            1001 => Self::Draining,
+            1002 | 1003 | 1007 | 1009 => Self::Protocol,
+            1013 => Self::Unavailable,
+            4001 => Self::Superseded,
+            4002 => Self::CredentialExpired,
+            4003 => Self::Detached,
+            _ => Self::Unavailable,
+        }
+    }
+
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            Self::PeerClosed => "Connection closed",
+            Self::Superseded => "Another connection took over this character",
+            Self::CredentialExpired => "Development credential expired",
+            Self::Detached => "Character disconnected",
+            Self::Draining => "Server shutting down",
+            Self::TimedOut => "Connection timed out",
+            Self::Protocol => "Invalid server message",
+            Self::BufferFull => "Connection queue full",
+            Self::Unavailable => "Server unavailable",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum TransportError {
+    InvalidEndpoint,
+    Unavailable,
+}
+
+impl fmt::Display for TransportError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(match self {
+            Self::InvalidEndpoint => {
+                "The development server requires a loopback WebSocket endpoint"
+            }
+            Self::Unavailable => "Could not start the WebSocket connection",
+        })
+    }
+}
+
+impl std::error::Error for TransportError {}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum SendError {
+    Busy,
+    Closed,
+    InvalidMessage,
+}
+
+fn initial_envelope(endpoint: &str, hello: Hello) -> Result<Vec<u8>, TransportError> {
+    // C010-I01: validate the destination before constructing the envelope
+    // containing the development credential.
+    let address = endpoint
+        .strip_prefix("ws://")
+        .and_then(|rest| rest.strip_suffix("/ws"))
+        .and_then(|address| address.parse::<SocketAddr>().ok())
+        .filter(|address| address.ip().is_loopback() && address.port() != 0);
+    if address.is_none() {
+        return Err(TransportError::InvalidEndpoint);
+    }
+    encode_client(&ClientMsg::Hello(hello)).map_err(|_| TransportError::Unavailable)
+}
+
+fn active_envelope(message: &ClientMsg) -> Result<Vec<u8>, SendError> {
+    if matches!(message, ClientMsg::Hello(_)) {
+        return Err(SendError::InvalidMessage);
+    }
+    encode_client(message).map_err(|_| SendError::InvalidMessage)
+}
+
+#[derive(Default)]
+struct Inbox {
+    reliable: VecDeque<ServerMsg>,
+    latest: Option<Snapshot>,
+    region_epoch: Option<u64>,
+    welcomed: bool,
+    ended: Option<CloseCause>,
+    reported_close: bool,
+}
+
+impl Inbox {
+    fn receive(&mut self, bytes: &[u8]) -> Result<(), CloseCause> {
+        let message = decode_server(bytes).map_err(|_| CloseCause::Protocol)?;
+        self.push(message)
+    }
+
+    fn push(&mut self, message: ServerMsg) -> Result<(), CloseCause> {
+        if let Some(reason) = self.ended {
+            return Err(reason);
+        }
+        match message {
+            ServerMsg::Snapshot(snapshot) => {
+                // C008-I02 and C009-I01: keep one complete pending view. A
+                // view without its ordered begin cannot evict the valid one.
+                if self.region_epoch == Some(snapshot.region_epoch)
+                    && self
+                        .latest
+                        .as_ref()
+                        .is_none_or(|view| snapshot.view_seq > view.view_seq)
+                {
+                    self.latest = Some(snapshot);
+                }
+            }
+            message => {
+                if self.reliable.len() >= RELIABLE_CAPACITY {
+                    return Err(CloseCause::BufferFull);
+                }
+                if let ServerMsg::RegionBegin(begin) = &message
+                    && self
+                        .region_epoch
+                        .is_none_or(|epoch| begin.region_epoch > epoch)
+                {
+                    self.region_epoch = Some(begin.region_epoch);
+                    self.latest = None;
+                }
+                self.welcomed |= matches!(message, ServerMsg::Welcome(_));
+                self.reliable.push_back(message);
+            }
+        }
+        Ok(())
+    }
+
+    fn can_send(&self) -> Result<(), SendError> {
+        if self.ended.is_some() {
+            return Err(SendError::Closed);
+        }
+        if !self.welcomed {
+            return Err(SendError::Busy);
+        }
+        Ok(())
+    }
+
+    fn finish(&mut self, reason: CloseCause) {
+        self.ended.get_or_insert(reason);
+        self.latest = None;
+    }
+
+    fn poll(&mut self) -> Option<Event> {
+        if let Some(message) = self.reliable.pop_front() {
+            return Some(Event::Message(message));
+        }
+        if let Some(snapshot) = self.latest.take() {
+            return Some(Event::Message(ServerMsg::Snapshot(snapshot)));
+        }
+        if !self.reported_close
+            && let Some(reason) = self.ended
+        {
+            self.reported_close = true;
+            return Some(Event::Closed(reason));
+        }
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tbg_world_protocol::RegionBegin;
+
+    fn begin(region_epoch: u64) -> ServerMsg {
+        ServerMsg::RegionBegin(RegionBegin {
+            region_epoch,
+            region_id: 1,
+            self_entity_id: 1,
+            self_entity_generation: 1,
+            begin_tick: 0,
+        })
+    }
+
+    fn view(region_epoch: u64, view_seq: u64) -> ServerMsg {
+        ServerMsg::Snapshot(Snapshot {
+            region_epoch,
+            view_seq,
+            server_tick: view_seq,
+            last_applied_move_seq: 0,
+            last_resolved_client_seq: 0,
+            rows: Vec::new(),
+        })
+    }
+
+    #[test]
+    fn complete_views_coalesce_only_after_the_reliable_epoch_barrier() {
+        // C008-I02/I04 and C009-I01.
+        let mut inbox = Inbox::default();
+        inbox.push(begin(1)).unwrap();
+        inbox.push(view(1, 5)).unwrap();
+        inbox.push(view(2, 100)).unwrap();
+        inbox.push(view(1, 6)).unwrap();
+        inbox.push(view(1, 2)).unwrap();
+        assert!(matches!(inbox.poll(), Some(Event::Message(message)) if message == begin(1)));
+        assert!(matches!(inbox.poll(), Some(Event::Message(message)) if message == view(1, 6)));
+
+        inbox.push(view(1, 7)).unwrap();
+        inbox.push(begin(2)).unwrap();
+        inbox.push(view(2, 1)).unwrap();
+        assert!(matches!(inbox.poll(), Some(Event::Message(message)) if message == begin(2)));
+        assert!(matches!(inbox.poll(), Some(Event::Message(message)) if message == view(2, 1)));
+        assert!(inbox.poll().is_none());
+    }
+
+    #[test]
+    fn reliable_transport_pressure_preserves_already_queued_controls() {
+        // C008-I03: a bounded receive queue cannot silently discard controls.
+        let mut inbox = Inbox::default();
+        for nonce in 0..RELIABLE_CAPACITY as u64 {
+            inbox.push(ServerMsg::Ping { nonce }).unwrap();
+        }
+        let rejected = inbox.push(ServerMsg::Ping { nonce: u64::MAX }).unwrap_err();
+        assert_eq!(rejected, CloseCause::BufferFull);
+        inbox.finish(rejected);
+        for expected in 0..RELIABLE_CAPACITY as u64 {
+            assert!(matches!(
+                inbox.poll(),
+                Some(Event::Message(ServerMsg::Ping { nonce })) if nonce == expected
+            ));
+        }
+        assert!(matches!(
+            inbox.poll(),
+            Some(Event::Closed(CloseCause::BufferFull))
+        ));
+        assert_eq!(inbox.can_send(), Err(SendError::Closed));
+        assert!(inbox.poll().is_none());
+    }
+
+    #[test]
+    fn dev_hello_requires_a_literal_loopback_endpoint() {
+        // C010-I01: no DNS resolution, URL credentials, path or query
+        // overrides may redirect the development credential.
+        let hello = Hello {
+            catalog_digest: [0; 32],
+            dev_credential: [0; 32],
+        };
+        assert!(initial_envelope("ws://127.0.0.1:8787/ws", hello.clone()).is_ok());
+        assert!(initial_envelope("ws://[::1]:8787/ws", hello.clone()).is_ok());
+        for invalid in [
+            "ws://localhost:8787/ws",
+            "ws://192.0.2.1:8787/ws",
+            "ws://127.0.0.1:8787/ws?q=local",
+            "ws://127.0.0.1:8787/private",
+            "ws://127.0.0.1:0/ws",
+            "ws://user@127.0.0.1:8787/ws",
+        ] {
+            assert_eq!(
+                initial_envelope(invalid, hello.clone()),
+                Err(TransportError::InvalidEndpoint)
+            );
+        }
+    }
+}

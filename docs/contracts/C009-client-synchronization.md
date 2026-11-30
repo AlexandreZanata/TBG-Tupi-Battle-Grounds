@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted
+**Status** — Partially implemented. P08 evidence is scoped to the implemented client and tested targets.
 
 **Owner** — Origins client synchronization maintainers
 
@@ -110,6 +110,9 @@ and gameplay catalog identities under C007 and
 [C014](C014-content-and-assets.md).
 
 ## Acceptance and evidence
+
+P08 verifies complete view replacement, interpolation, receipt and watermark reconciliation, readiness timeout and lease sequencing through focused client fixtures. Desktop target parity remains pending.
+See [P08 evidence](../evidence/P08-MULTIPLAYER.md).
 
 - Apply a full view with a skipped sequence after coalescing and verify that
   missing handles disappear, while an old epoch, duplicate sequence or partial

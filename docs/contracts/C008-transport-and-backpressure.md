@@ -126,6 +126,9 @@ recovers with a fresh epoch and a full snapshot through C007.
 
 ## Acceptance and evidence
 
+P08 verifies bounded real multiplayer progress during a brief peer read pause, snapshot pacing and coalescing, and lifecycle close reasons. Kernel saturation and capacity remain pending.
+See [P08 evidence](../evidence/P08-MULTIPLAYER.md).
+
 P07 exercised binary handshake and movement over WebSocket and rejected
 malformed, oversized and incompatible messages. The server uses bounded
 reliable queues and one replaceable complete view per session. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).

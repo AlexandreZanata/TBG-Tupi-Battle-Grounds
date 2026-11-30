@@ -1,0 +1,840 @@
+//! Ordered view application, local prediction, and delayed remote projection.
+
+use std::{
+    collections::{BTreeMap, VecDeque},
+    f32::consts::FRAC_PI_4,
+    time::Duration,
+};
+
+use tbg_world_core::{
+    Direction, Facing, MovePose, MoveProfile, Position, RegionId, TICK_DURATION_MS,
+    content::{Catalog, DefinitionKind, RegionDefinition},
+    preview_region_key, step_movement,
+};
+use tbg_world_protocol::{
+    ClientMsg, ClientSequence, ClientView, EntityRow, Intent, IntentKind, IntentResult,
+    RegionBegin, ResultCode, Resync, ServerMsg, Snapshot, WireError,
+};
+
+use super::{ClientStatus, GameFrame, RenderEntity};
+
+// The wire budget is separate from accepted movement waiting for its baseline.
+const IN_FLIGHT_LIMIT: usize = 8;
+const MOVEMENT_HISTORY_LIMIT: usize = 64;
+const REMOTE_SAMPLES: usize = 4;
+const INTERPOLATION_DELAY: Duration = Duration::from_millis(200);
+const VIEW_STALE: Duration = Duration::from_millis(500);
+const VIEW_DEADLINE: Duration = Duration::from_secs(2);
+const RESYNC_INTERVAL: Duration = Duration::from_secs(1);
+
+type EntityKey = (u64, u64);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum SyncError {
+    UnexpectedControl,
+    InvalidSequence,
+    InvalidPrediction,
+    UnsupportedRegion,
+}
+
+impl SyncError {
+    pub(super) const fn label(self) -> &'static str {
+        match self {
+            Self::UnexpectedControl => "Unexpected server control",
+            Self::InvalidSequence => "Connection sequence could not be synchronized",
+            Self::InvalidPrediction => "Local movement could not be synchronized",
+            Self::UnsupportedRegion => "Region is unavailable in this catalog",
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct PendingMove {
+    seq: u64,
+    direction: Direction,
+}
+
+pub(super) struct ClientSync {
+    status: ClientStatus,
+    view: ClientView,
+    sequence: ClientSequence,
+    last_receipt: u64,
+    resolved_by_view: u64,
+    outstanding: VecDeque<u64>,
+    pending_moves: VecDeque<PendingMove>,
+    last_sample_step: Option<u128>,
+    motion: Option<LocalMotion>,
+    tracks: BTreeMap<EntityKey, RemoteTrack>,
+    anchor: Option<ClockAnchor>,
+    server_tick: Option<u64>,
+    not_ready_since: Option<Duration>,
+    last_snapshot_at: Option<Duration>,
+    last_resync_at: Option<Duration>,
+    outstanding_resync: Option<u64>,
+}
+
+impl Default for ClientSync {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ClientSync {
+    pub(super) fn new() -> Self {
+        Self {
+            status: ClientStatus::Connecting,
+            view: ClientView::default(),
+            sequence: ClientSequence::new(),
+            last_receipt: 0,
+            resolved_by_view: 0,
+            outstanding: VecDeque::new(),
+            pending_moves: VecDeque::new(),
+            last_sample_step: None,
+            motion: None,
+            tracks: BTreeMap::new(),
+            anchor: None,
+            server_tick: None,
+            not_ready_since: None,
+            last_snapshot_at: None,
+            last_resync_at: None,
+            outstanding_resync: None,
+        }
+    }
+
+    pub(super) const fn status(&self) -> ClientStatus {
+        self.status
+    }
+
+    pub(super) fn close(&mut self, reason: &'static str) {
+        *self = Self {
+            status: ClientStatus::Closed(reason),
+            ..Self::new()
+        };
+    }
+
+    pub(super) fn advance(&mut self, now: Duration) {
+        self.expire_readiness(now);
+        if self.view_stalled(now) {
+            self.request_recovery(now);
+        }
+    }
+
+    fn expire_readiness(&mut self, now: Duration) {
+        if self
+            .not_ready_since
+            .is_some_and(|since| now.saturating_sub(since) >= VIEW_DEADLINE)
+        {
+            self.close("Server view did not become ready");
+        }
+    }
+
+    pub(super) fn receive(
+        &mut self,
+        catalog: &Catalog,
+        message: ServerMsg,
+        now: Duration,
+    ) -> Result<(), SyncError> {
+        // C009-I07: a fresh complete view may already be queued when a
+        // delayed render frame polls the socket. Check staleness after the
+        // batch, while enforcing the unready deadline on every message.
+        self.expire_readiness(now);
+        if matches!(self.status, ClientStatus::Closed(_)) {
+            return Ok(());
+        }
+        match message {
+            ServerMsg::Welcome(_) if matches!(self.status, ClientStatus::Connecting) => {
+                self.status = ClientStatus::AwaitingRegion;
+                self.not_ready_since = Some(now);
+            }
+            ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
+            ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
+            ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
+            ServerMsg::IntentResult(result) => self.receipt(catalog, result)?,
+            // The socket driver owns unsequenced heartbeat replies.
+            ServerMsg::Ping { .. } => {}
+            ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
+        }
+        Ok(())
+    }
+
+    pub(super) fn prepare_movement(&self, x: i8, z: i8, now: Duration) -> Option<ClientMsg> {
+        self.can_move(now).then_some(())?;
+        Direction::new(x, z)?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Move { dir_x: x, dir_z: z },
+        }))
+    }
+
+    pub(super) fn prepare_resync(&self, now: Duration) -> Option<ClientMsg> {
+        self.can_resync(now).then_some(())?;
+        Some(ClientMsg::Resync(Resync {
+            client_seq: self.sequence.next_expected(),
+            known_region_epoch: self.view.region().map_or(0, |begin| begin.region_epoch),
+            known_view_seq: self.view.last_view_seq(),
+        }))
+    }
+
+    /// Commit the sequence and prediction only after the transport accepted the message.
+    pub(super) fn record_sent(
+        &mut self,
+        catalog: &Catalog,
+        message: &ClientMsg,
+        now: Duration,
+    ) -> Result<(), SyncError> {
+        let seq = self.sequence.next_expected();
+        match message {
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Move { dir_x, dir_z },
+                ..
+            }) if self.prepare_movement(*dir_x, *dir_z, now).as_ref() == Some(message) => {
+                let direction =
+                    Direction::new(*dir_x, *dir_z).ok_or(SyncError::InvalidPrediction)?;
+                let context = self
+                    .movement_context(catalog)
+                    .ok_or(SyncError::UnsupportedRegion)?;
+                let motion = self.motion.as_mut().ok_or(SyncError::InvalidPrediction)?;
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.pending_moves.push_back(PendingMove { seq, direction });
+                self.last_sample_step = Some(prediction_step(now));
+                motion.predicted = step_movement(context.0, motion.predicted, context.1, direction);
+            }
+            ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.outstanding_resync = Some(seq);
+                self.last_resync_at = Some(now);
+            }
+            _ => return Err(SyncError::InvalidSequence),
+        }
+        self.outstanding.push_back(seq);
+        Ok(())
+    }
+
+    pub(super) fn frame(&self, now: Duration) -> GameFrame {
+        let region = self.view.region();
+        let local_key = region.map(|begin| (begin.self_entity_id, begin.self_entity_generation));
+        let sample_time = if matches!(self.status, ClientStatus::ResyncPending) {
+            self.not_ready_since.unwrap_or(now)
+        } else {
+            now
+        };
+        let target_ms = self.anchor.map_or(0, |anchor| {
+            anchor
+                .at(sample_time)
+                .saturating_sub(INTERPOLATION_DELAY.as_millis())
+        });
+        let entities = self
+            .tracks
+            .iter()
+            .filter_map(|(&key, track)| {
+                if Some(key) == local_key {
+                    let motion = self.motion.as_ref()?;
+                    let pose = if matches!(self.status, ClientStatus::Active) {
+                        motion.predicted
+                    } else {
+                        motion.baseline
+                    };
+                    let row = track.samples.back()?.row;
+                    return Some(RenderEntity {
+                        id: key.0,
+                        generation: key.1,
+                        content_ref: row.content_ref,
+                        x_cm: pose.position.x_cm as f32,
+                        z_cm: pose.position.z_cm as f32,
+                        facing_radians: pose.facing as u8 as f32 * FRAC_PI_4,
+                        local: true,
+                    });
+                }
+                track.render_at(target_ms)
+            })
+            .collect();
+        GameFrame {
+            region_id: region.and_then(|begin| RegionId::new(begin.region_id)),
+            epoch: region.map_or(0, |begin| begin.region_epoch),
+            entities,
+            status: self.status,
+            server_tick: self.server_tick,
+        }
+    }
+
+    fn begin(
+        &mut self,
+        catalog: &Catalog,
+        begin: RegionBegin,
+        now: Duration,
+    ) -> Result<(), SyncError> {
+        if matches!(self.status, ClientStatus::Connecting) {
+            return Err(SyncError::UnexpectedControl);
+        }
+        let Some(region) = RegionId::new(begin.region_id).and_then(preview_region_key) else {
+            return Err(SyncError::UnsupportedRegion);
+        };
+        if catalog.region(region).is_none() {
+            return Err(SyncError::UnsupportedRegion);
+        }
+        match self.view.begin(begin) {
+            Ok(()) => {}
+            Err(WireError::StaleView) => return Ok(()),
+            Err(_) => return Err(SyncError::UnexpectedControl),
+        }
+        // C009-I06: changing the epoch resets view history, not the session sequence.
+        self.pending_moves.clear();
+        self.last_sample_step = None;
+        self.motion = None;
+        self.tracks.clear();
+        self.anchor = None;
+        self.server_tick = None;
+        self.last_snapshot_at = None;
+        self.outstanding_resync = None;
+        self.not_ready_since.get_or_insert(now);
+        self.status = ClientStatus::AwaitingBaseline;
+        Ok(())
+    }
+
+    fn snapshot(&mut self, catalog: &Catalog, snapshot: Snapshot, now: Duration) {
+        if !matches!(
+            self.status,
+            ClientStatus::AwaitingBaseline | ClientStatus::Active
+        ) {
+            return;
+        }
+        let mut progress = self.view.clone();
+        match progress.accept(&snapshot, catalog.public_definition_count()) {
+            Ok(()) => {}
+            Err(WireError::UnestablishedEpoch | WireError::StaleView) => return,
+            Err(_) => {
+                self.request_recovery(now);
+                return;
+            }
+        }
+        if snapshot.last_resolved_client_seq >= self.sequence.next_expected() {
+            self.request_recovery(now);
+            return;
+        }
+        let Some(mut motion) = self.next_local_motion(catalog, &snapshot) else {
+            self.request_recovery(now);
+            return;
+        };
+        self.resolved_by_view = snapshot.last_resolved_client_seq;
+        self.outstanding.retain(|seq| *seq > self.resolved_by_view);
+        let covered = snapshot.last_applied_move_seq.max(self.resolved_by_view);
+        self.pending_moves.retain(|movement| movement.seq > covered);
+        if let Some((geometry, profile)) = self.movement_context(catalog) {
+            motion.replay(&self.pending_moves, geometry, profile);
+        }
+        self.view = progress;
+        self.motion = Some(motion);
+        self.replace_tracks(snapshot, now);
+        self.status = ClientStatus::Active;
+        self.not_ready_since = None;
+        self.last_snapshot_at = Some(now);
+    }
+
+    fn next_local_motion(&self, catalog: &Catalog, snapshot: &Snapshot) -> Option<LocalMotion> {
+        let begin = self.view.region()?;
+        let local = snapshot
+            .rows
+            .iter()
+            .find(|row| row.entity_id == begin.self_entity_id)?;
+        if catalog.definition_id(local.content_ref)?.kind != DefinitionKind::Mount {
+            return None;
+        }
+        let (geometry, profile) = self.movement_context(catalog)?;
+        let baseline = MovePose {
+            position: Position::new(local.x_cm, local.z_cm),
+            facing: decode_facing(local.facing)?,
+        };
+        geometry
+            .is_walkable(baseline.position, profile.half_extent_cm())
+            .then_some(LocalMotion {
+                baseline,
+                predicted: baseline,
+            })
+    }
+
+    fn receipt(&mut self, catalog: &Catalog, result: IntentResult) -> Result<(), SyncError> {
+        if result.client_seq <= self.last_receipt {
+            return Ok(());
+        }
+        let covered = self.last_receipt.max(self.resolved_by_view);
+        if result.client_seq >= self.sequence.next_expected()
+            || result.client_seq > covered.saturating_add(1)
+        {
+            return Err(SyncError::InvalidSequence);
+        }
+        self.last_receipt = result.client_seq;
+        self.outstanding.retain(|seq| *seq != result.client_seq);
+        if result.result_code != ResultCode::Accepted {
+            if self.outstanding_resync == Some(result.client_seq) {
+                self.outstanding_resync = None;
+            }
+            self.pending_moves
+                .retain(|movement| movement.seq != result.client_seq);
+            if let (Some((geometry, profile)), Some(motion)) =
+                (self.movement_context(catalog), self.motion.as_mut())
+            {
+                motion.replay(&self.pending_moves, geometry, profile);
+            }
+        }
+        Ok(())
+    }
+
+    fn replace_tracks(&mut self, snapshot: Snapshot, now: Duration) {
+        let server_ms = u128::from(snapshot.server_tick) * u128::from(TICK_DURATION_MS);
+        let estimated = self
+            .anchor
+            .map_or(server_ms, |anchor| anchor.at(now).max(server_ms));
+        self.anchor = Some(ClockAnchor {
+            server_ms: estimated,
+            local_at: now,
+        });
+        self.server_tick = Some(snapshot.server_tick);
+        let mut old = std::mem::take(&mut self.tracks);
+        self.tracks = snapshot
+            .rows
+            .into_iter()
+            .map(|row| {
+                let key = (row.entity_id, row.entity_generation);
+                let mut track = old.remove(&key).unwrap_or_default();
+                track.observe(RemoteSample { server_ms, row });
+                (key, track)
+            })
+            .collect();
+    }
+
+    fn view_stalled(&self, now: Duration) -> bool {
+        matches!(self.status, ClientStatus::Active)
+            && self
+                .last_snapshot_at
+                .is_some_and(|since| now.saturating_sub(since) >= VIEW_STALE)
+    }
+
+    fn request_recovery(&mut self, now: Duration) {
+        self.not_ready_since.get_or_insert(now);
+        self.status = ClientStatus::ResyncPending;
+    }
+
+    fn can_move(&self, now: Duration) -> bool {
+        matches!(self.status, ClientStatus::Active)
+            && !self.view_stalled(now)
+            && self.outstanding.len() < IN_FLIGHT_LIMIT
+            && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
+            && self
+                .last_sample_step
+                .is_none_or(|step| prediction_step(now) > step)
+            && self.sequence.next_expected() < u64::MAX
+    }
+
+    fn can_resync(&self, now: Duration) -> bool {
+        matches!(self.status, ClientStatus::ResyncPending)
+            && self.outstanding_resync.is_none()
+            && self.outstanding.len() < IN_FLIGHT_LIMIT
+            && self
+                .last_resync_at
+                .is_none_or(|at| now.saturating_sub(at) >= RESYNC_INTERVAL)
+            && self
+                .not_ready_since
+                .is_some_and(|since| now.saturating_sub(since) < VIEW_DEADLINE)
+            && self.sequence.next_expected() < u64::MAX
+    }
+
+    fn movement_context<'a>(
+        &self,
+        catalog: &'a Catalog,
+    ) -> Option<(&'a RegionDefinition, MoveProfile)> {
+        let region = RegionId::new(self.view.region()?.region_id)?;
+        let geometry = catalog.region(preview_region_key(region)?)?;
+        let mount = catalog.mount();
+        let profile = MoveProfile::new(mount.step_cm(), mount.footprint_half_extent_cm())?;
+        Some((geometry, profile))
+    }
+}
+
+struct LocalMotion {
+    baseline: MovePose,
+    predicted: MovePose,
+}
+
+impl LocalMotion {
+    fn replay(
+        &mut self,
+        moves: &VecDeque<PendingMove>,
+        geometry: &RegionDefinition,
+        profile: MoveProfile,
+    ) {
+        self.predicted = moves.iter().fold(self.baseline, |pose, movement| {
+            step_movement(geometry, pose, profile, movement.direction)
+        });
+    }
+}
+
+fn prediction_step(now: Duration) -> u128 {
+    now.as_millis() / u128::from(TICK_DURATION_MS)
+}
+
+fn decode_facing(facing: u8) -> Option<Facing> {
+    Some(match facing {
+        0 => Facing::North,
+        1 => Facing::NorthEast,
+        2 => Facing::East,
+        3 => Facing::SouthEast,
+        4 => Facing::South,
+        5 => Facing::SouthWest,
+        6 => Facing::West,
+        7 => Facing::NorthWest,
+        _ => return None,
+    })
+}
+
+#[derive(Clone, Copy)]
+struct ClockAnchor {
+    server_ms: u128,
+    local_at: Duration,
+}
+
+impl ClockAnchor {
+    fn at(self, now: Duration) -> u128 {
+        self.server_ms
+            .saturating_add(now.saturating_sub(self.local_at).as_millis())
+    }
+}
+
+#[derive(Clone, Copy)]
+struct RemoteSample {
+    server_ms: u128,
+    row: EntityRow,
+}
+
+#[derive(Default)]
+struct RemoteTrack {
+    samples: VecDeque<RemoteSample>,
+}
+
+impl RemoteTrack {
+    fn observe(&mut self, sample: RemoteSample) {
+        if self
+            .samples
+            .back()
+            .is_some_and(|old| old.server_ms == sample.server_ms)
+        {
+            self.samples.pop_back();
+        }
+        if self.samples.len() == REMOTE_SAMPLES {
+            self.samples.pop_front();
+        }
+        self.samples.push_back(sample);
+    }
+
+    fn render_at(&self, target_ms: u128) -> Option<RenderEntity> {
+        let mut before = *self.samples.front()?;
+        for &after in self.samples.iter().skip(1) {
+            if target_ms <= after.server_ms {
+                let progress = target_ms.saturating_sub(before.server_ms) as f32
+                    / (after.server_ms - before.server_ms) as f32;
+                return Some(interpolate(before.row, after.row, progress));
+            }
+            before = after;
+        }
+        Some(interpolate(before.row, before.row, 0.0))
+    }
+}
+
+fn interpolate(before: EntityRow, after: EntityRow, progress: f32) -> RenderEntity {
+    let from_facing = f32::from(before.facing);
+    let facing_delta = (f32::from(after.facing) - from_facing + 4.0).rem_euclid(8.0) - 4.0;
+    RenderEntity {
+        id: before.entity_id,
+        generation: before.entity_generation,
+        content_ref: after.content_ref,
+        x_cm: before.x_cm as f32 + (after.x_cm as f32 - before.x_cm as f32) * progress,
+        z_cm: before.z_cm as f32 + (after.z_cm as f32 - before.z_cm as f32) * progress,
+        facing_radians: (from_facing + facing_delta * progress).rem_euclid(8.0) * FRAC_PI_4,
+        local: false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, path::Path};
+    use tbg_world_core::content::ContentFile;
+    use tbg_world_protocol::Welcome;
+
+    fn fixture_catalog() -> Catalog {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let manifest = fs::read(root.join("catalog.json")).unwrap();
+        let paths = Catalog::definition_paths(&manifest).unwrap();
+        let bytes = paths
+            .each_ref()
+            .map(|path| fs::read(root.join(path)).unwrap());
+        let files = paths
+            .iter()
+            .zip(&bytes)
+            .map(|(path, bytes)| ContentFile { path, bytes })
+            .collect::<Vec<_>>();
+        Catalog::load(&manifest, &files).unwrap()
+    }
+
+    fn ms(value: u64) -> Duration {
+        Duration::from_millis(value)
+    }
+
+    fn begin(epoch: u64) -> ServerMsg {
+        ServerMsg::RegionBegin(RegionBegin {
+            region_epoch: epoch,
+            region_id: 1,
+            self_entity_id: 1,
+            self_entity_generation: 1,
+            begin_tick: 0,
+        })
+    }
+
+    fn row(id: u64, generation: u64, x_cm: i32) -> EntityRow {
+        EntityRow {
+            entity_id: id,
+            entity_generation: generation,
+            content_ref: 2,
+            x_cm,
+            z_cm: 0,
+            facing: 0,
+        }
+    }
+
+    fn snapshot(epoch: u64, view_seq: u64, tick: u64, rows: &[EntityRow]) -> Snapshot {
+        Snapshot {
+            region_epoch: epoch,
+            view_seq,
+            server_tick: tick,
+            last_applied_move_seq: 0,
+            last_resolved_client_seq: 0,
+            rows: rows.to_vec(),
+        }
+    }
+
+    fn awaiting_baseline(catalog: &Catalog) -> ClientSync {
+        let mut sync = ClientSync::new();
+        sync.receive(
+            catalog,
+            ServerMsg::Welcome(Welcome {
+                session_generation: 1,
+                world_id: 1,
+                character_id: 1,
+            }),
+            Duration::ZERO,
+        )
+        .unwrap();
+        sync.receive(catalog, begin(1), Duration::ZERO).unwrap();
+        sync
+    }
+
+    fn start(catalog: &Catalog, rows: &[EntityRow]) -> ClientSync {
+        let mut sync = awaiting_baseline(catalog);
+        sync.receive(
+            catalog,
+            ServerMsg::Snapshot(snapshot(1, 1, 0, rows)),
+            Duration::ZERO,
+        )
+        .unwrap();
+        sync
+    }
+
+    fn send_movement(sync: &mut ClientSync, catalog: &Catalog, now: Duration) -> ClientMsg {
+        let message = sync.prepare_movement(1, 0, now).unwrap();
+        sync.record_sent(catalog, &message, now).unwrap();
+        message
+    }
+
+    fn x(sync: &ClientSync, id: u64, time: Duration) -> f32 {
+        sync.frame(time)
+            .entities
+            .iter()
+            .find(|entity| entity.id == id)
+            .unwrap()
+            .x_cm
+    }
+
+    #[test]
+    fn c009_i01_i02_new_complete_views_remove_departed_generations() {
+        let catalog = fixture_catalog();
+        let local = row(1, 1, 0);
+        let remote = row(2, 1, 50);
+        let mut sync = start(&catalog, &[local, remote]);
+        let wrongly_established = ServerMsg::Snapshot(snapshot(2, 2, 1, &[local]));
+        sync.receive(&catalog, wrongly_established, ms(25)).unwrap();
+        assert_eq!(sync.frame(ms(25)).entities.len(), 2);
+
+        sync.receive(
+            &catalog,
+            ServerMsg::Snapshot(snapshot(1, 4, 2, &[local])),
+            ms(100),
+        )
+        .unwrap();
+        assert_eq!(sync.frame(ms(100)).entities.len(), 1);
+        let stale = ServerMsg::Snapshot(snapshot(1, 3, 2, &[local, remote]));
+        sync.receive(&catalog, stale, ms(110)).unwrap();
+        assert_eq!(sync.frame(ms(110)).entities.len(), 1);
+
+        let new_lifetime = row(2, 2, 100);
+        sync.receive(
+            &catalog,
+            ServerMsg::Snapshot(snapshot(1, 5, 4, &[local, new_lifetime])),
+            ms(200),
+        )
+        .unwrap();
+        let visible = &sync.frame(ms(200)).entities[1];
+        assert_eq!(visible.generation, 2);
+        assert_eq!(visible.x_cm, 100.0);
+
+        let incomplete = ServerMsg::Snapshot(snapshot(1, 6, 5, &[new_lifetime]));
+        sync.receive(&catalog, incomplete, ms(250)).unwrap();
+        assert!(matches!(sync.status(), ClientStatus::ResyncPending));
+        assert_eq!(sync.frame(ms(250)).entities.len(), 2);
+    }
+
+    #[test]
+    fn c009_i04_i05_receipts_and_snapshot_watermarks_cover_different_work() {
+        let catalog = fixture_catalog();
+        let stride = catalog.mount().step_cm() as f32;
+        let mut sync = start(&catalog, &[row(1, 1, 0)]);
+        send_movement(&mut sync, &catalog, ms(50));
+        assert!(sync.prepare_movement(0, 1, ms(59)).is_none());
+        let accepted = ServerMsg::IntentResult(IntentResult {
+            client_seq: 1,
+            result_code: ResultCode::Accepted,
+        });
+        sync.receive(&catalog, accepted, ms(70)).unwrap();
+        assert_eq!(x(&sync, 1, ms(70)), stride);
+        assert_eq!(sync.pending_moves.len(), 1);
+
+        send_movement(&mut sync, &catalog, ms(100));
+        let rejected = ServerMsg::IntentResult(IntentResult {
+            client_seq: 2,
+            result_code: ResultCode::Busy,
+        });
+        sync.receive(&catalog, rejected, ms(125)).unwrap();
+        assert_eq!(x(&sync, 1, ms(125)), stride);
+        send_movement(&mut sync, &catalog, ms(150));
+
+        let mut new = snapshot(1, 2, 3, &[row(1, 1, 120)]);
+        new.last_applied_move_seq = 1;
+        new.last_resolved_client_seq = 2;
+        sync.receive(&catalog, ServerMsg::Snapshot(new), ms(175))
+            .unwrap();
+        assert_eq!(x(&sync, 1, ms(175)), 120.0 + stride);
+        assert_eq!(sync.pending_moves.len(), 1);
+
+        sync.receive(&catalog, begin(2), ms(210)).unwrap();
+        assert!(sync.frame(ms(210)).entities.is_empty());
+        let mut new = snapshot(2, 1, 4, &[row(1, 1, 300)]);
+        new.last_resolved_client_seq = 3;
+        sync.receive(&catalog, ServerMsg::Snapshot(new), ms(230))
+            .unwrap();
+        assert_eq!(x(&sync, 1, ms(230)), 300.0);
+        let Some(ClientMsg::Intent(continued)) = sync.prepare_movement(1, 0, ms(235)) else {
+            panic!("newly established view should admit input");
+        };
+        assert_eq!(continued.client_seq, 4);
+        assert_eq!(continued.region_epoch, 2);
+    }
+
+    #[test]
+    fn c009_i03_i07_delayed_remote_view_holds_and_heartbeat_cannot_extend_recovery() {
+        let catalog = fixture_catalog();
+        let local = row(1, 1, 0);
+        let mut sync = start(&catalog, &[local, row(2, 1, 0)]);
+        sync.receive(
+            &catalog,
+            ServerMsg::Snapshot(snapshot(1, 2, 2, &[local, row(2, 1, 100)])),
+            ms(100),
+        )
+        .unwrap();
+        sync.receive(
+            &catalog,
+            ServerMsg::Snapshot(snapshot(1, 3, 4, &[local, row(2, 1, 200)])),
+            ms(200),
+        )
+        .unwrap();
+        assert_eq!(x(&sync, 2, ms(225)), 25.0);
+        assert_eq!(x(&sync, 2, ms(250)), 50.0);
+        assert_eq!(x(&sync, 2, ms(499)), 200.0);
+
+        sync.advance(ms(700));
+        assert!(sync.prepare_movement(1, 0, ms(700)).is_none());
+        let resync = sync.prepare_resync(ms(700)).unwrap();
+        sync.record_sent(&catalog, &resync, ms(700)).unwrap();
+        assert!(sync.prepare_resync(ms(2_000)).is_none());
+        sync.receive(&catalog, begin(2), ms(2_100)).unwrap();
+        sync.receive(&catalog, ServerMsg::Ping { nonce: 99 }, ms(2_600))
+            .unwrap();
+        assert!(matches!(sync.status(), ClientStatus::AwaitingBaseline));
+        sync.advance(ms(2_700));
+        assert!(matches!(sync.status(), ClientStatus::Closed(_)));
+    }
+
+    #[test]
+    fn c009_i07_queued_fresh_view_is_applied_after_a_delayed_render_pump() {
+        let catalog = fixture_catalog();
+        let local = row(1, 1, 0);
+        let mut sync = start(&catalog, &[local]);
+
+        // The renderer stalled, but the transport kept receiving complete
+        // snapshots and presents the newest one to the next frame.
+        sync.receive(
+            &catalog,
+            ServerMsg::Snapshot(snapshot(1, 5, 14, &[local])),
+            ms(750),
+        )
+        .unwrap();
+        sync.advance(ms(750));
+        assert!(matches!(sync.status(), ClientStatus::Active));
+        assert_eq!(sync.frame(ms(750)).server_tick, Some(14));
+        assert!(sync.prepare_resync(ms(750)).is_none());
+
+        sync.advance(ms(1_250));
+        assert!(matches!(sync.status(), ClientStatus::ResyncPending));
+    }
+
+    #[test]
+    fn c009_i07_initial_and_resync_baselines_obey_the_same_readiness_deadline() {
+        let catalog = fixture_catalog();
+        let local = row(1, 1, 0);
+        let mut sync = awaiting_baseline(&catalog);
+        sync.advance(ms(750));
+        assert!(matches!(sync.status(), ClientStatus::AwaitingBaseline));
+        sync.receive(
+            &catalog,
+            ServerMsg::Snapshot(snapshot(1, 1, 10, &[local])),
+            ms(750),
+        )
+        .unwrap();
+        assert!(matches!(sync.status(), ClientStatus::Active));
+
+        sync.advance(ms(1_250));
+        let resync = sync.prepare_resync(ms(1_250)).unwrap();
+        sync.record_sent(&catalog, &resync, ms(1_250)).unwrap();
+        sync.receive(&catalog, begin(2), ms(2_000)).unwrap();
+        let mut baseline = snapshot(2, 1, 40, &[local]);
+        baseline.last_resolved_client_seq = 1;
+        sync.receive(&catalog, ServerMsg::Snapshot(baseline), ms(2_000))
+            .unwrap();
+        sync.advance(ms(2_000));
+        assert!(matches!(sync.status(), ClientStatus::Active));
+        assert_eq!(sync.frame(ms(2_000)).epoch, 2);
+    }
+
+    #[test]
+    fn c008_i05_client_does_not_send_a_ninth_unresolved_message() {
+        let catalog = fixture_catalog();
+        let mut sync = start(&catalog, &[row(1, 1, 0)]);
+        for step in 1..=8 {
+            send_movement(&mut sync, &catalog, ms(step * 50));
+        }
+        assert_eq!(sync.outstanding.len(), 8);
+        assert!(sync.prepare_movement(1, 0, ms(450)).is_none());
+    }
+}

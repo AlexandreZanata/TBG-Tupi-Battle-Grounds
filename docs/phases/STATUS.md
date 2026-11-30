@@ -1,6 +1,6 @@
 # TBG Origins phase status
 
-**Execution branch** — `phase/origins-server`
+**Execution branch** — `phase/origins-game-base`
 
 **Foundation integration** — [PR #86](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/pull/86)
 merged P00–P06 at `393bc5fc18875cfb370292b6057b4af13a993ee6`.
@@ -20,7 +20,8 @@ merged P00–P06 at `393bc5fc18875cfb370292b6057b4af13a993ee6`.
 | P04 Network and operations contracts | Implemented | P03 committed at `230839340e706649b17d55db182a4af913a2373c`. Eight network, security and operating contracts. [Report](P04-REPORT.md) | Keep numerical limits provisional and carry their acceptance into the implementation phases. |
 | P05 Gameplay and persistence contracts | Implemented | P03 and P04 gates met. All 28 contracts exist, and P06–P13 implementation specs link to them. [Report](P05-REPORT.md) | Document review complete. Runtime and database gates remain with their respective phases. |
 | P06 Rust foundation | Implemented and integrated | P05 entry `1ea000b2`. Two root crates, checked catalog, deterministic region state and bounded v1.0 codec. [Report](P06-REPORT.md) · [Evidence](../evidence/P06-FOUNDATION.md) | The focused Rust check and three contract targets passed. P00–P06 entered `main` via PR #86. |
-| P07 Authoritative server and persistence | Implemented | P06 entry `cc6c1165`. Headless loopback server, isolated PostgreSQL migrations, credential admission, authoritative movement, checkpoints and drain. [Report](P07-REPORT.md) · [Evidence](../evidence/P07-AUTHORITATIVE-SERVER.md) | Scoped checks passed against real WebSocket and PostgreSQL. P08 awaits owner instruction. |
+| P07 Authoritative server and persistence | Implemented | P06 entry `cc6c1165`. Headless loopback server, isolated PostgreSQL migrations, credential admission, authoritative movement, checkpoints and drain. [Report](P07-REPORT.md) · [Evidence](../evidence/P07-AUTHORITATIVE-SERVER.md) | Scoped checks passed against real WebSocket and PostgreSQL. Complete at the P07 scoped gate. |
+| P08 Multiplayer and client | Implemented | Real WebSocket and PostgreSQL 19 AOI, bounded queues, and the native Bevy reference client. [Report](P08-REPORT.md) · [Evidence](../evidence/P08-MULTIPLAYER.md) | Complete the review prerequisites before P09. Record target evidence separately. |
 
 P01 commits include `37febd995023ca85ef8fbb18bc10e193d1ec07fe` for the
 mechanical move and `20f88ba67942b05e0939dc4aab88ebb00c663c6c` for path

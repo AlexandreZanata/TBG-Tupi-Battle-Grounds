@@ -100,6 +100,9 @@ revisions or economy receipts.
 
 ## Acceptance and evidence
 
+P08 adds aggregate counters for projected views and rows, backlog, snapshot bytes, movement-step duration and scheduling lag. Timing distributions and load measurements remain pending.
+See [P08 evidence](../evidence/P08-MULTIPLAYER.md).
+
 P07 exercised private metrics routing and exports aggregate session,
 tick, queue, checkpoint and rejection counters. The fixture provides
 local operational evidence. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).

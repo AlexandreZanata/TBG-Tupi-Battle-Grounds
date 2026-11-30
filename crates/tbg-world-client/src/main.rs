@@ -1,168 +1,32 @@
-//! Client entry point. `--asset-lab` opens the offline Asset Lab (AF09); the
-//! networked client arrives with P08.
+//! Launch native clients or accept an explicit browser startup handoff.
 
-use std::path::PathBuf;
-use std::process::ExitCode;
+#[cfg(not(target_arch = "wasm32"))]
+mod desktop;
 
-use bevy::asset::AssetMetaCheck;
-use bevy::prelude::*;
-use tbg_world_client::asset_lab::{AssetLabPlugin, INTERACTIVE_CEILING, LabOptions, SCENARIOS};
-use tbg_world_client::assets::{AssetId, AssetRegistryPlugin, REGISTRY_PATH};
-
-const USAGE: &str = "\
-usage: tbg-world-client --asset-lab [options]
-
-  --asset-root DIR         directory holding registry.json (default: ./assets)
-  --asset ID               asset selected at start
-  --animation STATE        animation state selected at start
-  --instances N            1, 10, 50, 100, 200 or 500
-  --allow-large-scenario   permit more than 50 instances (a capacity run)
-  --skeleton --sockets     start with the overlays visible
-  --position-cm X,Z        simulated position on the authoritative plane
-  --facing 0..7            simulated C007 facing index
-  --attach SOCKET=ID       attach an asset to a socket of the subject
-  --capture FILE.png       save one frame and exit
-  --report FILE.json       save the observation report and exit
-  --capture-after SECONDS  settle time before capturing (default 1.5)
-  --no-panel               hide the text panel
-  --camera-distance M      orbit distance in meters (default 5.5)
-";
-
-struct Launch {
-    asset_lab: bool,
-    asset_root: Option<PathBuf>,
-    allow_large: bool,
-    options: LabOptions,
+#[cfg(not(target_arch = "wasm32"))]
+fn main() -> std::process::ExitCode {
+    desktop::run()
 }
 
-fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
-    let mut launch = Launch {
-        asset_lab: false,
-        asset_root: None,
-        allow_large: false,
-        options: LabOptions::default(),
-    };
-    while let Some(flag) = args.next() {
-        let mut value = || args.next().ok_or_else(|| format!("{flag} needs a value"));
-        let options = &mut launch.options;
-        match flag.as_str() {
-            "--asset-lab" => launch.asset_lab = true,
-            "--allow-large-scenario" => launch.allow_large = true,
-            "--skeleton" => options.show_skeleton = true,
-            "--sockets" => options.show_sockets = true,
-            "--no-panel" => options.hide_panel = true,
-            "--camera-distance" => {
-                options.camera_distance = number(&value()?, "--camera-distance")?
-            }
-            "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
-            "--asset" => options.asset = Some(asset_id(&value()?)?),
-            "--animation" => options.animation = Some(value()?),
-            "--capture" => options.capture = Some(PathBuf::from(value()?)),
-            "--report" => options.report = Some(PathBuf::from(value()?)),
-            "--instances" => options.instances = number(&value()?, "--instances")?,
-            "--facing" => options.facing = number(&value()?, "--facing")?,
-            "--capture-after" => {
-                options.capture_after_seconds = number(&value()?, "--capture-after")?
-            }
-            "--position-cm" => {
-                let text = value()?;
-                let (x, z) = text.split_once(',').ok_or("--position-cm expects X,Z")?;
-                options.position_cm = (number(x, "--position-cm")?, number(z, "--position-cm")?);
-            }
-            "--attach" => {
-                let text = value()?;
-                let (socket, id) = text.split_once('=').ok_or("--attach expects SOCKET=ID")?;
-                options.attach = Some((socket.to_owned(), asset_id(id)?));
-            }
-            other => return Err(format!("unknown argument {other}")),
-        }
+#[cfg(target_arch = "wasm32")]
+fn main() {}
+
+/// The desktop browser host calls this once with a transient local credential.
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn start_game(endpoint: String, credential_hex: String) -> Result<(), wasm_bindgen::JsValue> {
+    use std::cell::Cell;
+    use tbg_world_client::game;
+    use wasm_bindgen::JsValue;
+
+    thread_local! {
+        static STARTED: Cell<bool> = const { Cell::new(false) };
     }
-    let options = &launch.options;
-    if !SCENARIOS.contains(&options.instances) || options.facing > 7 {
-        return Err("--instances must be a listed scenario and --facing 0..7".to_owned());
+
+    let credential = game::parse_credential(&credential_hex)
+        .ok_or_else(|| JsValue::from_str("Invalid credential format"))?;
+    if STARTED.with(|started| started.replace(true)) {
+        return Err(JsValue::from_str("The Origins client is already running"));
     }
-    if options.instances > INTERACTIVE_CEILING && !launch.allow_large {
-        return Err(format!(
-            "{} instances is a capacity run; pass --allow-large-scenario after authorization",
-            options.instances
-        ));
-    }
-    Ok(launch)
-}
-
-fn asset_id(value: &str) -> Result<AssetId, String> {
-    AssetId::parse(value).ok_or_else(|| format!("{value:?} is not a valid asset ID"))
-}
-
-fn number<T: std::str::FromStr>(value: &str, flag: &str) -> Result<T, String> {
-    value
-        .trim()
-        .parse()
-        .map_err(|_| format!("{flag} has an invalid number {value:?}"))
-}
-
-/// The explicit option, then `TBG_ASSET_ROOT`, then `./assets`, then the repository copy.
-fn asset_root(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
-    let candidates = [
-        explicit,
-        std::env::var_os("TBG_ASSET_ROOT").map(PathBuf::from),
-        Some(PathBuf::from("assets")),
-        Some(PathBuf::from(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../assets"
-        ))),
-    ];
-    candidates
-        .into_iter()
-        .flatten()
-        .find(|path| path.join(REGISTRY_PATH).is_file())
-        .and_then(|path| path.canonicalize().ok())
-        .ok_or_else(|| format!("no asset root with {REGISTRY_PATH} was found; pass --asset-root"))
-}
-
-fn main() -> ExitCode {
-    let launch = match parse(std::env::args().skip(1)) {
-        Ok(launch) if launch.asset_lab => launch,
-        Ok(_) => {
-            eprintln!("The networked client arrives with P08.\n{USAGE}");
-            return ExitCode::from(2);
-        }
-        Err(message) => {
-            eprintln!("{message}\n{USAGE}");
-            return ExitCode::from(2);
-        }
-    };
-    let root = match asset_root(launch.asset_root) {
-        Ok(root) => root,
-        Err(message) => {
-            eprintln!("{message}");
-            return ExitCode::from(3);
-        }
-    };
-    App::new()
-        .add_plugins(
-            DefaultPlugins
-                .set(AssetPlugin {
-                    file_path: root.to_string_lossy().into_owned(),
-                    // Assets ship without .meta files; never probe for them.
-                    meta_check: AssetMetaCheck::Never,
-                    ..default()
-                })
-                .set(WindowPlugin {
-                    primary_window: Some(Window {
-                        title: "TBG Origins Asset Lab".to_owned(),
-                        resolution: (1280, 720).into(),
-                        ..default()
-                    }),
-                    ..default()
-                }),
-        )
-        .add_plugins((
-            AssetRegistryPlugin,
-            AssetLabPlugin {
-                options: launch.options,
-            },
-        ))
-        .run();
-    ExitCode::SUCCESS
+    game::run(endpoint, credential, "assets".to_owned()).map_err(JsValue::from_str)
 }

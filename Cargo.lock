@@ -5272,8 +5272,17 @@ name = "tbg-world-client"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "futures-util",
+ "js-sys",
  "serde",
  "serde_json",
+ "tbg-world-core",
+ "tbg-world-protocol",
+ "tokio",
+ "tokio-tungstenite",
+ "wasm-bindgen",
+ "web-sys",
+ "web-time",
 ]
 
 [[package]]

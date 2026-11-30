@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted for foundation design. Platform evidence is pending.
+**Status** — Partially implemented. P08 evidence is scoped to the implemented client and tested targets.
 
 **Owner** — Origins client and presentation maintainers. The owner approves changes to the desktop visual correspondence policy.
 
@@ -96,6 +96,9 @@ error flow. Root [project license](../../LICENSE) and applicable notices
 govern visible attribution and packaging.
 
 ## Acceptance and evidence
+
+P08 implements the shared Bevy scene, camera, input and HUD. Client interoperability and graphical evidence are recorded per target.
+See [P08 evidence](../evidence/P08-MULTIPLAYER.md).
 
 - In each target, exercise entry, movement and facing, second-player
   visibility and AOI enter/exit, passage, target selection, attack and

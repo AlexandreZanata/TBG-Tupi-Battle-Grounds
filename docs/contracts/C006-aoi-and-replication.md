@@ -63,6 +63,9 @@ The grid, hysteresis membership and snapshot counters are process-local. Rebuild
 
 ## Acceptance and evidence
 
+The P08 fixtures verify geographic hysteresis, complete views, threat relevance, and occupancy with charged reservations. P09 and P10 exercise passage and combat reasons.
+See [P08 evidence](../evidence/P08-MULTIPLAYER.md).
+
 P06 core fixtures cover negative cell boundaries, movement and despawn,
 inclusive entry and exit thresholds, forced relevance and the concentrated
 64-character admission limit. Wire fixtures cover a 128-row complete view
