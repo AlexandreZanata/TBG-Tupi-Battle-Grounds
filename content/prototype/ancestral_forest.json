@@ -18,12 +18,12 @@
     { "center": [30.0, 34.0], "radius_m": 25.0, "height_m": 2.9 }
   ],
   "props": [
-    { "kind": "tree", "at": [-6.6, 1.3], "scale": 1.0, "yaw": 0.4 },
-    { "kind": "tree", "at": [-7.1, -5.3], "scale": 0.86, "yaw": 2.6 },
-    { "kind": "tree", "at": [6.4, -4.4], "scale": 0.91, "yaw": -1.5 },
+    { "kind": "tree", "at": [-11.5, 1.5], "scale": 1.0, "yaw": 0.4 },
+    { "kind": "tree", "at": [-8.6, -6.6], "scale": 0.86, "yaw": 2.6 },
+    { "kind": "tree", "at": [8.8, -6.4], "scale": 0.91, "yaw": -1.5 },
     { "kind": "tree", "at": [-3.2, -10.5], "scale": 1.05, "yaw": 3.0 },
     { "kind": "tree", "at": [8.8, 9.9], "scale": 1.02, "yaw": 1.2 },
-    { "kind": "tree", "at": [-6.5, 9.2], "scale": 0.95, "yaw": -0.8 },
+    { "kind": "tree", "at": [-7.1, 10.0], "scale": 0.95, "yaw": -0.8 },
     { "kind": "rock", "at": [-4.0, 3.4], "scale": 1.1, "yaw": -0.2 },
     { "kind": "rock", "at": [-4.8, 2.7], "scale": 0.65, "yaw": 0.4 },
     { "kind": "rock", "at": [4.2, 4.0], "scale": 0.95, "yaw": 2.0 },

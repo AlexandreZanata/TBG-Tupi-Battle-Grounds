@@ -352,7 +352,7 @@ impl Forest {
         commands.insert_resource(ClearColor(super::camera::HAZE));
         commands.insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.76, 0.85, 0.95),
-            brightness: 1_050.0,
+            brightness: 1_600.0,
             ..default()
         });
         commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
@@ -653,7 +653,7 @@ mod tests {
     fn c022_scene_approach_is_clear_but_a_sweep_cannot_tunnel_through_a_tree() {
         let forest = Forest::load().unwrap();
         assert!(forest.clear_line(forest.start(), forest.target()));
-        assert!(!forest.walkable(Vec2::new(-8.0, 1.3), Vec2::new(-5.0, 1.3), 0.36,));
+        assert!(!forest.walkable(Vec2::new(-13.0, 1.5), Vec2::new(-10.0, 1.5), 0.36));
         assert!(!forest.walkable(Vec2::new(47.0, 0.0), Vec2::new(48.0, 0.0), 0.36));
     }
 
