@@ -28,6 +28,7 @@ Never expose operator status, privileged actions or mock credentials as real adm
 
 ## Local work
 
+Enter `legacy/tbg-classic/` from the Git root before running Cargo or Trunk.
 Use the compiler pinned by `rust-toolchain.toml`; install the WASM target through
 rustup. Native development additionally needs the Linux window/audio dependencies
 listed in [native packaging](../deploy/native/README.txt). Keep credentials in the
@@ -40,9 +41,14 @@ cargo fmt -p tbg-client -- --check
 flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
   env CARGO_BUILD_JOBS=2 cargo check --locked -p tbg-server --bin tbg-server
 python3 web/scripts/check.py
-python3 scripts/check-patch-notes.py --base origin/main
+python3 scripts/check-patch-notes.py --base 37febd995023ca85ef8fbb18bc10e193d1ec07fe
 git diff --check
 ```
+
+For patch notes, use a commit that already contains the relocated Classic
+workspace (the mechanical relocation commit is the first). See
+[the P01 report](../../../docs/phases/P01-REPORT.md) for the pending CI/release
+path migration before using automatic release checks.
 
 Do not run all of these by habit. Exit 75 means defer; do not retry, raise jobs,
 clean caches or select a fresh target directory. Targeted tests run once at

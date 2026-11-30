@@ -28,7 +28,7 @@ Use [the inventory](INVENTORY.md) and the per-path manifest to verify contents a
 
 ## Released packages
 
-The following families were confirmed in public GitHub release metadata. Artifact availability is independent of which packages a production host has activated. The Linux/Windows installers, web/static packages and APK were inventoried by metadata. The exact-base backend package was retrieved in memory and checked against its digest and embedded manifest. See the [evidence](../docs/evidence/P00-CLASSIC-PRESERVATION.md).
+The following families were confirmed in public GitHub release metadata. Artifact availability is independent of which packages a production host has activated. The Linux/Windows installers, web/static packages and APK were inventoried by metadata. The exact-base backend package was retrieved in memory and checked against its digest and embedded manifest. See the [evidence](../evidence/P00-CLASSIC-PRESERVATION.md).
 
 | Family | Available public package set | Source |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ The following families were confirmed in public GitHub release metadata. Artifac
 | Browser and static | Separate tarballs and provenance | [Browser](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/web-77e6de34c0d28ba0f25f36e04a1003b551932e9d), [static](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/static-77e6de34c0d28ba0f25f36e04a1003b551932e9d) |
 | Android beta `v0.1.4-colossus.10-android.58` | ARM64 APK, manifest, checksum and inspection/provenance | [GitHub prerelease](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/android-v0.1.4-colossus.10-android.58) |
 
-Verify the selected package's checksum, source and expected GitHub workflow identity before running or distributing it. Keep personal installations and application data outside the recovery drill. For the historical Unity/Nakama/Python source, see the [historical archive manifest](../archive/ARCHIVE-MANIFEST.md) and the existing public `pre-tbg20-20261027` tag.
+Verify the selected package's checksum, source and expected GitHub workflow identity before running or distributing it. Keep personal installations and application data outside the recovery drill. For the historical Unity/Nakama/Python source, see the [historical archive manifest](../../archive/ARCHIVE-MANIFEST.md) and the existing public `pre-tbg20-20261027` tag.
 
 ## Baseline commands and data boundaries
 
@@ -65,4 +65,4 @@ XDG_DATA_HOME="$classic_smoke/client-data" XDG_CONFIG_HOME="$classic_smoke/clien
 
 Wait for startup before probing `/health`. Complete a Practice match, then use two clients with separate disposable preference paths to observe one local online match. Leave remembered credentials disabled. The P00 environment had no usable target cache and the local sandbox denied socket creation, so these gameplay checks remain pending.
 
-The [Classic deploy guide](../deploy/README.md) describes SQLite backup and restore drills and the [release guide](../docs/RELEASES.md) describes code rollback and candidate promotion. Actual private backup availability, retention and restorability are unknown in P00. A future data recovery drill needs operator-provided authorization and an isolated verified copy, plus SQLite integrity and foreign-key checks. Never use a restore to roll back code over newer player progress. Keep credentials, personal data and databases outside Git.
+The [Classic deploy guide](../../legacy/tbg-classic/deploy/README.md) describes SQLite backup and restore drills and the [release guide](../../legacy/tbg-classic/docs/RELEASES.md) describes code rollback and candidate promotion. Actual private backup availability, retention and restorability are unknown in P00. A future data recovery drill needs operator-provided authorization and an isolated verified copy, plus SQLite integrity and foreign-key checks. Never use a restore to roll back code over newer player progress. Keep credentials, personal data and databases outside Git.

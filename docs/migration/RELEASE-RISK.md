@@ -1,6 +1,6 @@
 # Classic release and publication audit
 
-Audited all seven workflow definitions in the selected baseline at `51daeee6b887759e6143a556703deed6939244b7` and compared the old local branch's tag workflow. Sources and remote observations are recorded in the [evidence](../docs/evidence/P00-CLASSIC-PRESERVATION.md).
+Audited all seven workflow definitions in the selected baseline at `51daeee6b887759e6143a556703deed6939244b7` and compared the old local branch's tag workflow. Sources and remote observations are recorded in the [evidence](../evidence/P00-CLASSIC-PRESERVATION.md).
 
 | Pipeline | Observed trigger and publication guard | P01 risk to preserve |
 | --- | --- | --- |

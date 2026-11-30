@@ -1,6 +1,6 @@
 # TBG Classic preservation inventory
 
-**Source** — GitHub `main` at `51daeee6b887759e6143a556703deed6939244b7`. The annotated local tag is `pre-origins-20261130-51daeee6`. The existing GitHub tag `server-51daeee6b887759e6143a556703deed6939244b7` resolves to the same commit. See the [phase report](P00-REPORT.md) and [evidence](../docs/evidence/P00-CLASSIC-PRESERVATION.md).
+**Source** — GitHub `main` at `51daeee6b887759e6143a556703deed6939244b7`. The annotated local tag is `pre-origins-20261130-51daeee6`. The existing GitHub tag `server-51daeee6b887759e6143a556703deed6939244b7` resolves to the same commit. See the [phase report](P00-REPORT.md) and [evidence](../evidence/P00-CLASSIC-PRESERVATION.md).
 
 [PRESERVATION-MANIFEST.tsv](PRESERVATION-MANIFEST.tsv) lists all 4,026 tracked paths in the source tree. Each row includes the source SHA, Git object ID, raw SHA-256, byte size, Git mode, source and planned destination paths, link target or external payload where applicable, licensing scope, and disposition. Content digests cover raw Git blob bytes without checkout transforms. The digest for the TSV itself is `0a0d3818adcffe0a75f572412f5b7176ceb631b83f261fb967d8fff62ba9c488`.
 

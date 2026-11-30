@@ -3,7 +3,7 @@
 Third-party material used by the active project. Add an entry for every
 asset, font, sound, or adapted text you bring in, with its license.
 
-Archived TBG asset notices (MB-Lab, Mixamo): [archive/THIRD_PARTY_NOTICES.md](archive/THIRD_PARTY_NOTICES.md)
+Archived TBG asset notices (MB-Lab, Mixamo): [archive/THIRD_PARTY_NOTICES.md](../../archive/THIRD_PARTY_NOTICES.md)
 
 ## Game assets (active project)
 

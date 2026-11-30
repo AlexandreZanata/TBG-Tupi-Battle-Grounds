@@ -1,7 +1,9 @@
 # AGENTS.md — TBG 2.0 (Tupi Battle Grounds)
 
-The only instruction file for every coding agent (Codex, Claude Code,
-OpenCode, Cursor). Read it, then read only what your task needs.
+These preserved Classic instructions apply within this directory. Read the
+[root migration instructions](../../AGENTS.md) first. The retained historical
+delivery authorizations do not authorize a push or personal installation from
+the Origins migration branch.
 
 ## Mission
 
@@ -41,7 +43,7 @@ per-step demands for broad checks. See *Verification* below and
 | `crates/tbg-balance` | Offline balance lab: millions of headless matches, gate, search (D-33) |
 | `moba/` | TBG Arena 5v5 (MOBA): separate Cargo workspace — `core-moba`, `server-moba`, `client-moba` (D-112) |
 | `docs/moba/` | MOBA canon, architecture, immutable contracts; start at `docs/moba/README.md` |
-| `archive/` | Legacy project, read-only (`archive/ARCHIVE-MANIFEST.md`) |
+| `../../archive/` | Pre-2.0 project, read-only ([archive manifest](../../archive/ARCHIVE-MANIFEST.md)) |
 
 ## Non-negotiables
 
@@ -60,7 +62,7 @@ per-step demands for broad checks. See *Verification* below and
 4. **Security baseline.** No secrets in git. Validate and size-limit every
    inbound message; never panic on client input; rate limits and
    timeouts as specified; TLS for anything public.
-5. **Archive.** Never import from, edit, or delete `archive/`.
+5. **Archive.** Never import from, edit, or delete the root `../../archive/` tree.
 6. **Git.** Never force-push or rewrite history. The owner explicitly
    authorized the P71 delivery workflow on 2026-11-01: commit completed
    changes, push the execution branch to GitHub, then reinstall the native

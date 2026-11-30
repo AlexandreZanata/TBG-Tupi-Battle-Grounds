@@ -6,6 +6,9 @@
 
 # Tupi Battle Grounds
 
+This Classic workspace lives under `legacy/tbg-classic/`. Run local commands
+from this directory. See [Classic preservation and local play](LEGACY-README.md).
+
 **[▶ PLAY IN YOUR BROWSER — app.tupibg.com](https://app.tupibg.com/)**
 
 **[Official website — tupibg.com](https://tupibg.com/)** ·
@@ -175,7 +178,7 @@ executable spec in [docs/phases/](docs/phases/).
 ## History
 
 The previous Unity/Nakama/Python implementation is preserved under
-[`archive/`](archive/ARCHIVE-MANIFEST.md) and in git tags
+[`archive/`](../../archive/ARCHIVE-MANIFEST.md) and in git tags
 `pre-tbg20-20261027` and `pre-simplify-20261027`. Its game rules carry
 over; its technology does not.
 

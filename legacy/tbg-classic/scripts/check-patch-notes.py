@@ -88,10 +88,16 @@ def main():
     fingerprint, watched = source_hash()
     matching = [n for n in notes if n.get('ruleset_version') == current and n.get('ruleset_hash') == fingerprint]
     require(matching, f'No patch note identifies ruleset {current} / {fingerprint}')
-    changed = set(git('diff', '--name-only', args.base).splitlines())
+    prefix = git('rev-parse', '--show-prefix')
+    if prefix:
+        base_workspace = git('ls-tree', '-d', '--full-tree', '--name-only', args.base,
+                             '--', prefix.rstrip('/'))
+        require(base_workspace == prefix.rstrip('/'),
+                'Choose a base commit containing the relocated Classic workspace')
+    changed = set(git('diff', '--relative', '--name-only', args.base, '--', '.').splitlines())
     gameplay = {f'crates/tbg-core/src/{path}' for path in watched}
     if changed & gameplay:
-        previous = subprocess.run(['git', 'show', f'{args.base}:{version_file}'], cwd=ROOT, text=True, capture_output=True)
+        previous = subprocess.run(['git', 'show', f'{args.base}:{prefix}{version_file}'], cwd=ROOT, text=True, capture_output=True)
         found = re.search(r'RULESET_VERSION: u32 = (\d+)', previous.stdout)
         before = int(found[1]) if found else 0
         require(current > before, 'Gameplay changes require a new RulesetVersion and matching patch notes')
