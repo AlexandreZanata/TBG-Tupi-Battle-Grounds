@@ -59,15 +59,25 @@ alternative intentionally drives admission, membership and queue behavior near
 a shared region area. State which scenario was run and which ones remain
 pending.
 
-Prepare the focused passage and return, reconnect churn, and slow reader
-scenarios separately. Record whether an expected rejection or disconnection
-occurred and whether other clients kept progressing. Future profiles of 50
-and 200 connections and plans for 1,000 and 10,000 are scenarios for
-separate review and authorization. Run generated traffic on controlled
-infrastructure only. A distributed result is not evidence for a crowded
-area, and one workload cannot prove behavior at a larger population.
+The harness accepts a literal loopback address, between one and 25 private
+development credentials, a seed and up to 60 seconds. Its scenario and
+distribution flags select the real-wire routes below.
 
-For an executed run, record UTC interval, commit, toolchain/build profile,
+| Scenario | Setup and observation |
+| --- | --- |
+| `spread` | Seeded exploration. The split distribution sends part of the population through the authored passage while other clients stay in the capital. |
+| `concentrated` | Keep the population in the capital. Observe view size, ingress and queue high-water marks. |
+| `passage` | Use the catalog route in an ordinary authenticated session. Count confirmed region changes. |
+| `reconnect` | Use the same issued credential after a controlled disconnect. Count new admissions and resumed snapshots. |
+| `slow-reader` | Pause receipts for a selected peer. Count expected disconnects and check that other clients continue to progress. |
+
+Proposed 50/200 profiles keep the same concentrated and split scenario
+definitions, with separate authorization and explicit admission review.
+Profiles for 1,000, 5,000 and 10,000 would require distributed generators
+and a declared topology before qualified measurements. Each population
+and distribution needs its own capacity evidence.
+
+For each run, record UTC interval, commit, toolchain/build profile,
 hardware, process and DB layout, dataset/configuration, exact command,
 seed, bot movement distribution, offered vs admitted population and
 duration. Report CPU/RSS/interface traffic, application bytes and RTT,
@@ -79,3 +89,8 @@ and intended command in the phase evidence. Retain only non-sensitive
 aggregates according to [C023](contracts/C023-security-and-administration.md),
 [C024](contracts/C024-observability-and-capacity.md) and
 [C026](contracts/C026-validation-and-agents.md).
+
+The [first measured split route](evidence/P12-LOCAL-LOAD.md) admitted eight
+bots for 45 seconds. It observed 913 world steps, a 3 ms p95 and 5 ms p99
+processing upper bound, and 1,010 B/s p95 downstream per client. Those
+observations apply to the declared local workload.

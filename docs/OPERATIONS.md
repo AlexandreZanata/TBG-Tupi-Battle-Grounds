@@ -23,6 +23,31 @@ Plan a maintenance interruption for this single-process preview.
 Operator action, commands and deadlines will be recorded with the first
 executable setup. P04 carries design evidence.
 
+## Private P12 measurements
+
+The private loopback `/metrics` listener exposes fixed counters for world
+and region processing time, scheduling delay, AOI, queues, transport and
+database work. Cumulative timing buckets yield interval distributions
+when the starting counters are subtracted from the ending counters. World
+timing includes routing and complete-view preparation. Region timing
+covers the serial authority slice. Database queue wait, operation time
+and outcomes have separate families.
+
+Build the server and load harness with the shared local validation lock.
+The fixture below issues ordinary mode-0600 credentials, samples loopback
+and aggregate disposable PostgreSQL measurements, shuts down the server
+and destroys the temporary database.
+
+```sh
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2   cargo build --locked -p tbg-world-server --bin tbg-world-server   -p tbg-world-loadtest --bin tbg-world-loadtest
+scripts/origins-db-fixture.sh python3 scripts/origins-load-smoke.py   --bin-dir target/debug --report /tmp/origins-load-report.json   --clients 8 --seconds 45 --seed 12
+```
+
+The JSON report contains aggregate observations. The interface totals
+include all host loopback traffic during the sample. The harness reports
+application envelope bytes separately. The command starts one local
+scenario. Review and authorize any further capacity workload separately.
+
 ## Release and recovery
 
 Keep independently named Origins artifacts, configuration, PostgreSQL

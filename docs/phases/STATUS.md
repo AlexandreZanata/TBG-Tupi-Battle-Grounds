@@ -24,6 +24,7 @@ merged P00–P06 at `393bc5fc18875cfb370292b6057b4af13a993ee6`.
 | P08 Multiplayer and client | Implemented | Real WebSocket and PostgreSQL 19 AOI, bounded queues, and the native Bevy reference client. [Report](P08-REPORT.md) · [Evidence](../evidence/P08-MULTIPLAYER.md) | The [review prerequisites](../evidence/P08-PREDECESSOR-REPAIRS.md) passed. P09 is ready. Record target evidence separately. |
 | P09 Regional passage and recovery | Implemented | Both live passage directions, durable receipt replay, abort and restart passed. [Report](P09-REPORT.md) · [Evidence](../evidence/P09-HANDOFF.md) | Complete at the scoped passage gate. |
 | P10 Mounted combat and durable reward | Implemented | One mounted strike and creature, durable player respawn, and private reward settlement with PostgreSQL 19. [Report](P10-REPORT.md) · [Evidence](../evidence/P10-COMBAT-REWARD.md) | P11 owns the complete desktop interaction loop. |
+| P12 Load and observability | Implemented | Real-wire harness, bounded private metrics and an eight-bot split run from `9290c3a4`. [Report](P12-REPORT.md) · [Evidence](../evidence/P12-LOCAL-LOAD.md) | Qualify any wider workloads separately. |
 
 P01 commits include `37febd995023ca85ef8fbb18bc10e193d1ec07fe` for the
 mechanical move and `20f88ba67942b05e0939dc4aab88ebb00c663c6c` for path

@@ -20,7 +20,7 @@ responsibilities for each phase.
 | [P09](phases/P09-REGIONS-AND-RECOVERY.md) | Region transfer and recovery · world and persistence | P07–P08 session, movement, replication and persistence evidence | Single-owner transfer, stale checkpoint rejection and restart recovery | Implemented, real scoped checks passed |
 | [P10](phases/P10-COMBAT-AND-REWARD.md) | Mounted PvE and durable reward · gameplay and economy | P09 world, real session, transfer and PostgreSQL | Creature encounter, valid targeted attack and idempotent durable reward | Implemented, real scoped checks passed |
 | [P11](phases/P11-CLIENT-AND-DESKTOP-PLATFORMS.md) | 3D client and desktop paths · client and presentation | P07–P10 vertical slice | Complete loop through the UI with separate Linux, Windows and web results | Ready |
-| [P12](phases/P12-LOAD-AND-OBSERVABILITY.md) | Bots, budgets and scoped Origins CI · capacity and delivery | Complete slice and critical correctness evidence | Real-wire load tool, scoped CI and one short local run or an exact deferral | Planned |
+| [P12](phases/P12-LOAD-AND-OBSERVABILITY.md) | Bots, budgets and scoped Origins CI · capacity and delivery | Complete slice and critical correctness evidence | Real-wire load tool, scoped CI and one short local run or an exact deferral | Implemented, eight-bot local evidence |
 | [P13](phases/P13-CONSOLIDATION.md) | Integrate and review the Technical Preview · integration and reviewer | P00–P12 reports and evidence | A reviewable executable slice with complete contracts and known gaps, with preservation intact | Planned |
 
 The minimum slice is specified by [product scope](contracts/C001-product-and-scope.md).
@@ -43,7 +43,7 @@ pending. Details, gates and parallel fronts are in the
 | [AF00](assets/phases/AF00-ASSET-CONTRACTS.md) | Universal asset contracts | P03 contracts | Implemented as documentation |
 | [AF01](assets/phases/AF01-ASSET-REGISTRY.md) | Asset registry in the Bevy client | AF00, client crate, AF02 fixtures | Implemented on native Linux at fixture scope |
 | [AF02](assets/phases/AF02-CLI-AND-HEADLESS-BLENDER.md) | CLI and headless Blender | AF00 | Implemented at fixture scope |
-| [AF03](assets/phases/AF03-THEROPOD-GENERATOR.md) | Parametric theropod generator | AF02 | Ready for owner instruction |
+| [AF03](assets/phases/AF03-THEROPOD-GENERATOR.md) | Parametric theropod generator | AF02 | Implemented, structural checks passed |
 | [AF04](assets/phases/AF04-RIGGING-AND-WEIGHTS.md) | Rigging and automatic weights | AF03 | Planned |
 | [AF05](assets/phases/AF05-ANIMATION-LIBRARY.md) | Theropod animation library | AF04, AF01 | Planned |
 | [AF06](assets/phases/AF06-HUMANOID-GENERATOR.md) | Humanoid generator | AF05 | Planned |

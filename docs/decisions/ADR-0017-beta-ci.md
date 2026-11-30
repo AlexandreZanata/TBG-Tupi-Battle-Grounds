@@ -10,7 +10,7 @@ beta and enters release, run three hosted lanes.
 - `quality` checks formatting, gameplay and asset registries, and
   workspace manifests.
 - `core` runs the named P06 core, content and wire smoke contracts.
-- `server` checks the authoritative binary.
+- `server` checks the authoritative and headless load client binaries.
 
 The required aggregator fails if a lane is missing, skipped, cancelled
 or unsuccessful. Classic's archived automation stays under

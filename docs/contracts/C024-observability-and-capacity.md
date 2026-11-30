@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P07 through P10 expose bounded runtime, transport, passage, encounter and reward metrics on the private operator listener. Timing distributions and capacity measurements remain pending.
+**Status** — Partially implemented. P07 through P10 expose bounded runtime, transport, passage, encounter and reward metrics on the private operator listener. P12 adds bounded private world, region, RTT and storage distributions. Capacity evidence is scenario-specific.
 
 **Owner** — Origins server operations and performance maintainers
 
@@ -128,7 +128,7 @@ local operational evidence. [P07 server evidence](../evidence/P07-AUTHORITATIVE-
 ## Planned implementation and evolution
 
 P07–P10 add bounded observations at actual transport, region and persistence
-boundaries. P12 uses the planned `tbg-world-loadtest` crate, private export,
+boundaries. P12 uses the `tbg-world-loadtest` crate, private export,
 and local process measurements to guide tuning. Revisit any limit through a
 contract and evidence update. Further scaling requires measured headroom,
 representative concentrated tests, and new authority/operational evidence.
