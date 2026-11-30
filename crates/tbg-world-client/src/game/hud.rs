@@ -6,13 +6,12 @@ use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{RegionId, preview_region_key};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
-use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
+use crate::{
+    ATTRIBUTION,
+    assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState},
+};
 
 use super::{ClientStatus, GameCatalog, GameFrame};
-
-const ATTRIBUTION: &str = "Tupi Battle Grounds (TBG) | Alexandre Zanata (@AlexandreZanata)\n\
-Creator: https://github.com/AlexandreZanata\n\
-Original repository: https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds";
 
 #[derive(Component)]
 pub(super) struct StatusText;

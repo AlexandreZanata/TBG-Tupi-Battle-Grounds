@@ -1,8 +1,8 @@
 //! Compose the shared desktop game view and its authoritative connection.
 
-mod catalog;
+pub(crate) mod catalog;
 mod hud;
-mod input;
+pub(crate) mod input;
 mod scene;
 mod sync;
 mod transport;

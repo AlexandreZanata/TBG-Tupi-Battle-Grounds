@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted for design. No creature skeleton is implemented.
+**Status** — Partially implemented on the forest raptor pilot.
 
 **Owner** — Origins asset pipeline maintainers.
 
@@ -14,8 +14,9 @@
 
 Define skeleton families for creatures and the rules every family obeys.
 A family owns one template, one skeleton, one clip library and one socket
-set at one major version. Its ID is the `template` of a recipe and the
-`rig` of a registry entry.
+set at one major version. The registry `rig` records that family ID.
+The forest raptor recipe selects the `theropod_light_pilot_v1`
+export template, which binds the `theropod_light_v1` Game Rig.
 
 ## Inputs and outputs
 
@@ -42,7 +43,7 @@ root
 
 | Family | Body plan | State |
 | --- | --- | --- |
-| `theropod_light_v1` | Light biped with tail, such as a raptor | First family, AF03 to AF05 |
+| `theropod_light_v1` | Light biped with tail, such as a raptor | Forest pilot Game Rig, AF04 partial |
 | `quadruped_v1` | Four-legged, such as a triceratops | Proof of expansion, AF11 |
 | `theropod_heavy_v1`, `sauropod_v1`, `flying_creature_v1` | Heavy biped, long neck, winged | Roadmap only |
 
@@ -86,12 +87,16 @@ change to shared modules.
 
 ## Implementation paths
 
-Planned under `tools/assets/skeletons/` and `tools/assets/rigging/`. The
-family tables live in
+The forest pilot Game Rig is built in
+[`generators/theropod/rig.py`](../../../tools/assets/generators/theropod/rig.py).
+The family table lives in
 [`factory/templates.py`](../../../tools/assets/factory/templates.py).
 
 ## Evidence and limitations
 
 The family mechanism is exercised by the fixture family `probe_rig_v1`,
-with four joints, whose renamed joint is rejected in the tests. No creature
-skeleton exists.
+with four joints, whose renamed joint is rejected in the tests. The
+forest raptor exports its deform joints and normalized regional weights
+through the pilot template. The agile and robust presets remain static
+and the family-wide gate stays open.
+[Prototype report](../../phases/RAPTOR-PROTOTYPE-01-REPORT.md)

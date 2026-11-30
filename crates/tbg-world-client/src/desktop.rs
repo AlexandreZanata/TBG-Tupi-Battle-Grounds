@@ -1,4 +1,4 @@
-//! Native entry points for the game and the offline Asset Lab.
+//! Native entry points for the game, Asset Lab and offline practice.
 
 use std::{
     fs::File,
@@ -11,7 +11,7 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 use tbg_world_client::asset_lab::{AssetLabPlugin, INTERACTIVE_CEILING, LabOptions, SCENARIOS};
 use tbg_world_client::assets::{AssetId, AssetRegistryPlugin, REGISTRY_PATH};
-use tbg_world_client::game;
+use tbg_world_client::{game, prototype};
 
 const USAGE: &str = "\
 usage: tbg-world-client --asset-lab [options]
@@ -176,13 +176,24 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
 const GAME_USAGE: &str =
     "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR]";
 
+const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR]";
+
 pub(crate) fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|arg| arg == "--raptor-prototype") {
+        return match run_prototype(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(message) => {
+                eprintln!("{message}\n{PROTOTYPE_USAGE}");
+                ExitCode::from(2)
+            }
+        };
+    }
     if args.iter().any(|arg| arg == "--asset-lab") {
         return run_asset_lab(args.into_iter());
     }
     if args.as_slice() == ["--help"] {
-        println!("{GAME_USAGE}\n{USAGE}");
+        println!("{GAME_USAGE}\n{PROTOTYPE_USAGE}\n{USAGE}");
         return ExitCode::SUCCESS;
     }
     match run_game(args.into_iter()) {
@@ -192,6 +203,16 @@ pub(crate) fn run() -> ExitCode {
             ExitCode::from(2)
         }
     }
+}
+
+fn run_prototype(args: &[String]) -> Result<(), String> {
+    let root = match args {
+        [] => None,
+        [flag, directory] if flag == "--asset-root" => Some(PathBuf::from(directory)),
+        _ => return Err("Unknown prototype option".to_owned()),
+    };
+    let root = asset_root(root)?;
+    prototype::run(root.to_string_lossy().into_owned())
 }
 
 fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {

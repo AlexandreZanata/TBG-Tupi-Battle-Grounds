@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 
-pub(super) fn direction(keys: &ButtonInput<KeyCode>, focused: bool) -> (i8, i8) {
+pub(crate) fn direction(keys: &ButtonInput<KeyCode>, focused: bool) -> (i8, i8) {
     if !focused {
         return (0, 0);
     }

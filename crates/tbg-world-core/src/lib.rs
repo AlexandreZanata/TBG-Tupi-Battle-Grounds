@@ -21,7 +21,7 @@ pub use identity::{
 };
 pub use movement::{
     Direction, Facing, MovePose, MoveProfile, Position, TICK_DURATION_MS, TICKS_PER_SECOND,
-    step_movement,
+    step_movement, step_movement_with,
 };
 pub use region::{
     CharacterReservation, EncounterEvent, MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION,

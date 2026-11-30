@@ -24,6 +24,7 @@
       <label>Local credential file <input id="credential" type="file" required></label>
       <label>Game server port <input id="port" type="number" value="8787" min="1" max="65535" required></label>
       <button id="launch" type="submit" disabled>Connect</button>
+      <button id="prototype" type="button" disabled>Play the offline raptor prototype</button>
       <p id="status" role="status" aria-live="polite">Loading the local client</p>
       <p>Original game Tupi Battle Grounds (TBG)<br>
         <a href="https://github.com/AlexandreZanata">Creator Alexandre Zanata (@AlexandreZanata) on GitHub</a><br>
@@ -35,6 +36,7 @@
     const form = document.getElementById("connect");
     const status = document.getElementById("status");
     const launch = document.getElementById("launch");
+    const prototype = document.getElementById("prototype");
     const credential = document.getElementById("credential");
     const canvas = document.getElementById("tbg-origins");
     const port = document.getElementById("port");
@@ -45,8 +47,9 @@
         status.textContent = "This preview needs a desktop browser with WebGL2.";
         return;
       }
-      status.textContent = "Choose the file issued by the local game server.";
+      status.textContent = "Connect to the local server or start offline practice.";
       launch.disabled = false;
+      prototype.disabled = typeof window.wasmBindings?.start_raptor_prototype !== "function";
     }
 
     if (!local) {
@@ -56,6 +59,21 @@
     } else {
       window.addEventListener("TrunkApplicationStarted", enableClient, { once: true });
     }
+
+    prototype.addEventListener("click", () => {
+      if (prototype.disabled || !local) return;
+      prototype.disabled = true;
+      try {
+        canvas.hidden = false;
+        window.wasmBindings.start_raptor_prototype();
+        form.hidden = true;
+        canvas.focus();
+      } catch {
+        canvas.hidden = true;
+        prototype.disabled = false;
+        status.textContent = "The offline prototype could not start.";
+      }
+    });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();

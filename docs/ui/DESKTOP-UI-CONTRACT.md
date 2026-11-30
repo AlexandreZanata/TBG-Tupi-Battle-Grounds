@@ -17,6 +17,19 @@ functional and visual results separately per target. See
 | P11 route and controls | Capital and forest use shared terrain materials, cyan passage footprints and a compass label with distance. Click or Tab selects the creature. HUD panels consume pointer hits. Space strikes and R reconnects. The browser uses a local credential-file launcher. | Linux and Chrome observed movement, AOI removal, passage, combat, settlement and reconnect. Linux and Chrome rendered contingency actors after registry failure in separate fixtures. Windows, resized cases and exact cross-target comparison remain pending. |
 | Local control | WASD or arrow keys move the mounted character. Focus loss sends neutral. R reconnects after closure. | Linux D and W on two focused windows verified. Arrow keys, reconnect and other targets pending. |
 
+## Raptor Gameplay Prototype 01
+
+| Case | Shared presentation and motion | Linux reference | Desktop Chrome | Windows |
+| --- | --- | --- | --- | --- |
+| Forest and framing | Checked seed 236117, ochre trail, loam clearing, shared props, teal totem and three elevated perspective presets. The camera follows with frame-independent easing and clips before terrain and prop obstructions. | A, B and C captured at 1280 × 720. Wheel zoom and the Camera B trail route exercised. | A, B and C captured at 1280 × 720. Wheel zoom and the longer trail route pending. | Pending. |
+| Pilot locomotion | The registered forest raptor plays Idle and Walk with a 150 ms blend. Walk follows actual displacement and keeps root motion out of the scene. | Four Walk samples, continuous trail footage and return to Idle. | Three Walk samples at 1.40 m/s and return to Idle. | Pending. |
+| Target and bite | Mouse or Tab selects the totem. Space uses local checked reach and cooldown. The accepted bite plays once and shows a contact ring and textual cue. | Click, range rejection, bite, cooldown rejection and recovery captured. | Same cases exercised with real canvas input. | Pending. |
+| Diagnostics and attribution | The HUD shows current animation, speed, camera, reach, cooldown, entities and LOD. F4 toggles the panels and keeps attribution. | Visible and hidden panels captured. | Hide and restore captured. Chrome draws a native focus outline after keyboard input. Measured ECS entity counts differ by target. | Pending. |
+
+Exact decoded colors and matched pose timing at the reference and resized
+viewports remain pending. The prototype records scoped runtime results
+separately for each target. [Raptor prototype evidence](../evidence/RAPTOR-PROTOTYPE-01.md)
+
 The viewport uses the same presentation code on Linux, Windows and web.
 Platform-specific WebSocket bindings and startup adapters are outside
 the viewport. Record matched motion and error cases together with the

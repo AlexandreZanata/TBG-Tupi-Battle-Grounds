@@ -39,7 +39,9 @@ flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
   --capture /tmp/origins-raptor.png --report /tmp/origins-raptor.json --capture-after 6
 ```
 
-The three raptors are static, structurally valid prototypes for art review.
-The registry identifies them as placeholders and gives them no gameplay
-binding. An owner approval covers exact exported bytes. Rigging, weight
-review and animation have their own gates in the [asset roadmap](ROADMAP.md).
+The registry identifies all three raptors as placeholders. The forest
+pilot exports the Game Rig and Idle, Walk and Attack through the
+\`theropod_light_pilot_v1\` template and is used by the offline prototype.
+The other two presets remain static. The family-wide rigging, weight
+and animation gates remain open.
+[Asset roadmap](ROADMAP.md) · [Prototype report](../phases/RAPTOR-PROTOTYPE-01-REPORT.md)

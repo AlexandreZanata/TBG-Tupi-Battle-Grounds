@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. Clip naming, registry states, clip checks and client playback work for the fixture clips. No family library exists.
+**Status** — Partially implemented. The forest pilot provides Idle, Walk and Attack for the offline prototype.
 
 **Owner** — Origins asset pipeline maintainers.
 
@@ -95,11 +95,15 @@ tail follow-through and transition checks on the raptor.
 [`generators/probes.py`](../../../tools/assets/generators/probes.py) and the
 client binding in
 [`assets/instance.rs`](../../../crates/tbg-world-client/src/assets/instance.rs).
-Family libraries will live under `tools/assets/animations/`.
+The pilot family clips live in
+[`generators/theropod/animation.py`](../../../tools/assets/generators/theropod/animation.py).
 
 ## Evidence and limitations
 
 [AF02](../evidence/AF02-FACTORY.md) and
-[AF01 and AF09](../evidence/AF01-AF09-CLIENT.md) evidence. Only two
-hand-keyed bending clips on a four-joint tube have been exported and
-played. No IK-driven, locomotion or one-shot clip exists.
+[AF01 and AF09](../evidence/AF01-AF09-CLIENT.md) evidence. The forest
+pilot adds a 2.4 s Idle, a 1.0 s in-place Walk with a 1.4 m/s authored
+ground speed and a 0.8 s one-shot Attack. The library is checked for the
+pilot rest pose. Run, Hit, Death and compatibility with the other presets
+remain open.
+[Prototype report](../../phases/RAPTOR-PROTOTYPE-01-REPORT.md)

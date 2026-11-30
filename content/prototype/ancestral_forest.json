@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "seed": 236117,
+  "half_extent_m": 48.0,
+  "start": [-0.9, 4.8],
+  "target": [0.4, 0.0],
+  "clearing": { "center": [0.0, 1.0], "radius_m": 5.1 },
+  "trail_half_width_m": 1.7,
+  "trail": [
+    [7.0, 45.0], [9.0, 31.0], [5.0, 19.0], [2.8, 11.0],
+    [-0.9, 4.8], [0.4, 0.0], [3.1, -8.1], [-0.5, -18.0],
+    [-8.7, -31.0], [-11.0, -45.0]
+  ],
+  "hills": [
+    { "center": [-17.0, 8.0], "radius_m": 23.0, "height_m": 2.8 },
+    { "center": [22.0, -12.0], "radius_m": 26.0, "height_m": 4.1 },
+    { "center": [-23.0, -31.0], "radius_m": 22.0, "height_m": 2.5 },
+    { "center": [30.0, 34.0], "radius_m": 25.0, "height_m": 2.9 }
+  ],
+  "props": [
+    { "kind": "tree", "at": [-6.6, 1.3], "scale": 1.0, "yaw": 0.4 },
+    { "kind": "tree", "at": [-7.1, -5.3], "scale": 0.86, "yaw": 2.6 },
+    { "kind": "tree", "at": [6.4, -4.4], "scale": 0.91, "yaw": -1.5 },
+    { "kind": "tree", "at": [-3.2, -10.5], "scale": 1.05, "yaw": 3.0 },
+    { "kind": "tree", "at": [8.8, 9.9], "scale": 1.02, "yaw": 1.2 },
+    { "kind": "tree", "at": [-6.5, 9.2], "scale": 0.95, "yaw": -0.8 },
+    { "kind": "rock", "at": [-4.0, 3.4], "scale": 1.1, "yaw": -0.2 },
+    { "kind": "rock", "at": [-4.8, 2.7], "scale": 0.65, "yaw": 0.4 },
+    { "kind": "rock", "at": [4.2, 4.0], "scale": 0.95, "yaw": 2.0 },
+    { "kind": "rock", "at": [4.9, 4.1], "scale": 0.57, "yaw": 2.2 },
+    { "kind": "rock", "at": [2.7, -2.8], "scale": 0.72, "yaw": 0.5 },
+    { "kind": "rock", "at": [-5.0, -5.2], "scale": 1.35, "yaw": 0.6 },
+    { "kind": "fern", "at": [-3.5, 4.7], "scale": 0.96, "yaw": 1.2 },
+    { "kind": "fern", "at": [5.2, 5.0], "scale": 1.0, "yaw": 2.8 },
+    { "kind": "fern", "at": [3.1, 5.5], "scale": 0.8, "yaw": 2.2 },
+    { "kind": "fern", "at": [-2.5, -2.1], "scale": 0.96, "yaw": 0.4 },
+    { "kind": "fern", "at": [-3.6, -3.2], "scale": 0.7, "yaw": 2.0 },
+    { "kind": "fern", "at": [5.2, -2.4], "scale": 1.05, "yaw": 2.2 },
+    { "kind": "fern", "at": [1.4, -5.0], "scale": 0.75, "yaw": 1.3 },
+    { "kind": "shrub", "at": [-4.5, 0.5], "scale": 1.08, "yaw": -1.9 },
+    { "kind": "shrub", "at": [4.7, 1.3], "scale": 1.15, "yaw": 0.8 },
+    { "kind": "shrub", "at": [-4.8, 7.0], "scale": 1.02, "yaw": 1.6 },
+    { "kind": "shrub", "at": [6.6, -1.4], "scale": 1.3, "yaw": 1.0 },
+    { "kind": "grass", "at": [-2.9, 6.3], "scale": 0.88, "yaw": 1.2 },
+    { "kind": "grass", "at": [1.4, 7.1], "scale": 0.84, "yaw": -1.2 },
+    { "kind": "grass", "at": [1.8, 4.1], "scale": 0.62, "yaw": 1.5 },
+    { "kind": "grass", "at": [-1.5, -2.7], "scale": 0.9, "yaw": 0.2 },
+    { "kind": "grass", "at": [-2.4, -0.7], "scale": 0.72, "yaw": 0.7 },
+    { "kind": "grass", "at": [3.9, -1.0], "scale": 0.62, "yaw": 2.1 }
+  ],
+  "groves": [
+    { "center": [-23.0, 6.0], "radius_m": 17.0, "trees": 11, "understory": 8 },
+    { "center": [26.0, 1.0], "radius_m": 18.0, "trees": 11, "understory": 8 },
+    { "center": [-21.0, -24.0], "radius_m": 19.0, "trees": 11, "understory": 8 },
+    { "center": [20.0, -25.0], "radius_m": 20.0, "trees": 12, "understory": 7 },
+    { "center": [-20.0, 30.0], "radius_m": 17.0, "trees": 10, "understory": 6 },
+    { "center": [29.0, 30.0], "radius_m": 15.0, "trees": 10, "understory": 6 }
+  ]
+}

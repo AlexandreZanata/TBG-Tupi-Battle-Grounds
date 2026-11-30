@@ -28,6 +28,13 @@ Six regions, three species, unrestricted PvP, territories, trade, clans, events,
 authoring tools, public accounts, broader distribution and mobile have separate
 future gates. Larger load scenarios require explicit authorization and evidence.
 
+## Raptor gameplay prototype
+
+[Raptor Gameplay Prototype 01](phases/RAPTOR-PROTOTYPE-01-REPORT.md) adds
+a local training scene for the existing forest raptor, three camera
+presets and the first three clips from the Asset Factory pilot. Its
+offline practice state is independent of the multiplayer preview.
+
 ## Asset Factory track
 
 The complementary track AF00 to AF11 produces and validates the visual
@@ -44,8 +51,8 @@ pending. Details, gates and parallel fronts are in the
 | [AF01](assets/phases/AF01-ASSET-REGISTRY.md) | Asset registry in the Bevy client | AF00, client crate, AF02 fixtures | Implemented on native Linux at fixture scope |
 | [AF02](assets/phases/AF02-CLI-AND-HEADLESS-BLENDER.md) | CLI and headless Blender | AF00 | Implemented at fixture scope |
 | [AF03](assets/phases/AF03-THEROPOD-GENERATOR.md) | Parametric theropod generator | AF02 | Implemented, structural checks passed |
-| [AF04](assets/phases/AF04-RIGGING-AND-WEIGHTS.md) | Rigging and automatic weights | AF03 | Planned |
-| [AF05](assets/phases/AF05-ANIMATION-LIBRARY.md) | Theropod animation library | AF04, AF01 | Planned |
+| [AF04](assets/phases/AF04-RIGGING-AND-WEIGHTS.md) | Rigging and automatic weights | AF03 | Partial, forest pilot Game Rig |
+| [AF05](assets/phases/AF05-ANIMATION-LIBRARY.md) | Theropod animation library | AF04, AF01 | Partial, forest pilot Idle, Walk and Attack |
 | [AF06](assets/phases/AF06-HUMANOID-GENERATOR.md) | Humanoid generator | AF05 | Planned |
 | [AF07](assets/phases/AF07-SOCKETS-MOUNTS-EQUIPMENT.md) | Sockets, mounts and equipment | AF05, AF06, AF01 | Planned |
 | [AF08](assets/phases/AF08-LODS-AND-OPTIMIZATION.md) | LODs and optimization | AF05, AF01 | Planned |

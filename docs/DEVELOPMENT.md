@@ -143,6 +143,37 @@ memory and clears the file input when launching. The Bevy canvas uses a
 1280×720 default viewport and the native controls. See the
 [desktop correspondence](ui/DESKTOP-UI-CONTRACT.md) for target observations.
 
+## Raptor Gameplay Prototype 01
+
+Start the same native executable from the repository root. The forest,
+pilot and training totem run locally without a credential or a world server.
+
+```sh
+origins_target="${CARGO_TARGET_DIR:-$PWD/target}"
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
+  env CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$origins_target" \
+  cargo build --locked -p tbg-world-client --bin tbg-world-client
+"$origins_target/debug/tbg-world-client" --raptor-prototype
+```
+
+For desktop web, serve the Trunk build as above and choose **Play the
+offline raptor prototype**. Focus the canvas before using the controls.
+
+| Input | Action |
+| --- | --- |
+| WASD or arrow keys | Walk |
+| Left click or Tab | Select the training totem |
+| Space | Bite the selected totem within reach |
+| Scroll | Zoom |
+| F1, F2, F3 | Trail, Overlook and Close cameras |
+| F4 | Toggle diagnostics |
+
+The HUD shows the live clip, speed, camera, reach, cooldown and practice
+hits. Use the [pilot recipe](../asset_source/creatures/raptor_forest.json)
+and [Blender workflow](assets/BLENDER-DEVELOPMENT.md) to rebuild the
+raptor. See the [prototype report](phases/RAPTOR-PROTOTYPE-01-REPORT.md)
+for the checked scope.
+
 ## Reproduce focused evidence
 
 Use the [P13 report](evidence/ORIGINS-FOUNDATION-REPORT.md) to select the

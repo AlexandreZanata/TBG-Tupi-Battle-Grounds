@@ -94,8 +94,20 @@ pub fn step_movement(
     profile: MoveProfile,
     direction: Direction,
 ) -> MovePose {
+    step_movement_with(pose, profile, direction, |from, to, half_extent| {
+        region.sweep_axis(from, to, half_extent)
+    })
+}
+
+/// Apply the fixed integer step against a caller's offline test geometry.
+pub fn step_movement_with(
+    pose: MovePose,
+    profile: MoveProfile,
+    direction: Direction,
+    can_sweep: impl FnMut(Position, Position, i32) -> bool,
+) -> MovePose {
     let (x_step, z_step) = movement_offsets(profile, direction);
-    integrate_offsets(region, pose, profile, x_step, z_step)
+    integrate_offsets(pose, profile, x_step, z_step, can_sweep)
 }
 
 pub(crate) fn steer_to(
@@ -113,7 +125,13 @@ pub(crate) fn steer_to(
     let (x_step, z_step) = movement_offsets(profile, direction);
     let clip =
         |step: i32, remaining: i64| i64::from(step).clamp(-remaining.abs(), remaining.abs()) as i32;
-    integrate_offsets(region, pose, profile, clip(x_step, dx), clip(z_step, dz))
+    integrate_offsets(
+        pose,
+        profile,
+        clip(x_step, dx),
+        clip(z_step, dz),
+        |from, to, half_extent| region.sweep_axis(from, to, half_extent),
+    )
 }
 
 fn movement_offsets(profile: MoveProfile, direction: Direction) -> (i32, i32) {
@@ -129,24 +147,24 @@ fn movement_offsets(profile: MoveProfile, direction: Direction) -> (i32, i32) {
 }
 
 fn integrate_offsets(
-    region: &RegionDefinition,
     pose: MovePose,
     profile: MoveProfile,
     x_step: i32,
     z_step: i32,
+    mut can_sweep: impl FnMut(Position, Position, i32) -> bool,
 ) -> MovePose {
     let original = pose.position;
     let after_x = original
         .x_cm
         .checked_add(x_step)
         .map(|x| Position::new(x, original.z_cm))
-        .filter(|candidate| region.sweep_axis(original, *candidate, profile.half_extent_cm))
+        .filter(|candidate| can_sweep(original, *candidate, profile.half_extent_cm))
         .unwrap_or(original);
     let position = after_x
         .z_cm
         .checked_add(z_step)
         .map(|z| Position::new(after_x.x_cm, z))
-        .filter(|candidate| region.sweep_axis(after_x, *candidate, profile.half_extent_cm))
+        .filter(|candidate| can_sweep(after_x, *candidate, profile.half_extent_cm))
         .unwrap_or(after_x);
     let facing = Facing::from_displacement(
         i64::from(position.x_cm) - i64::from(original.x_cm),

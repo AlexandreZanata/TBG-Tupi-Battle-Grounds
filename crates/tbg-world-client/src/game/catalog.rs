@@ -21,7 +21,7 @@ macro_rules! definition {
     };
 }
 
-pub(super) fn load() -> Result<Catalog, CatalogError> {
+pub(crate) fn load() -> Result<Catalog, CatalogError> {
     Catalog::load(
         source!("catalog.json"),
         &[
