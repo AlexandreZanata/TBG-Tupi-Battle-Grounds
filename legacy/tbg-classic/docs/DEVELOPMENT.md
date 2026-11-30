@@ -45,10 +45,10 @@ python3 scripts/check-patch-notes.py --base 37febd995023ca85ef8fbb18bc10e193d1ec
 git diff --check
 ```
 
-For patch notes, use a commit that already contains the relocated Classic
-workspace (the mechanical relocation commit is the first). See
-[the P01 report](../../../docs/phases/P01-REPORT.md) for the pending CI/release
-path migration before using automatic release checks.
+For patch notes, use the reviewed Git base. The guard compares watched
+Classic source content across both the original root and relocated layouts.
+See the [P02 report](../../../docs/phases/P02-REPORT.md) for the release gate
+and current validation scope.
 
 Do not run all of these by habit. Exit 75 means defer; do not retry, raise jobs,
 clean caches or select a fresh target directory. Targeted tests run once at

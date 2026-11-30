@@ -1,20 +1,54 @@
 # Classic release and publication audit
 
-Audited all seven workflow definitions in the selected baseline at `51daeee6b887759e6143a556703deed6939244b7` and compared the old local branch's tag workflow. Sources and remote observations are recorded in the [evidence](../evidence/P00-CLASSIC-PRESERVATION.md).
+The [P00 audit](../evidence/P00-CLASSIC-PRESERVATION.md) records the seven
+workflows at the preserved source `51daeee6b887759e6143a556703deed6939244b7`.
+P02 updates those same executable workflow files under `.github/workflows/`.
+The existing Classic source tag remains the remote preservation reference.
+See [C025](C025-classic-delivery.md) and [ADR-0003](ADR-0003-CLASSIC-RELEASE-BOUNDARY.md).
 
-| Pipeline | Observed trigger and publication guard | P01 risk to preserve |
-| --- | --- | --- |
-| `ci.yml` | PR, main push, broad tag pushes excluding `v[0-9]*`, dispatch and workflow call. No publication job. Six lanes feed fail-closed `check`. | A new `pre-origins-*` tag triggers full hosted CI. Keep the check identity, local resource rules, and correct workspace scope. |
-| `backend-release.yml` | Completed successful same-repo `ci` main **push** with exact current main SHA. Scope compares against the latest published backend candidate before packaging. | Review new and removed old paths from the compare API. Keep `server-<SHA>` namespace, provenance, schema/contract and admission/slot gates. |
-| `web-release.yml`, `static-release.yml` | Same CI run-event/head/source gates. Each family compares against its last published candidate and packages separately. | Keep browser and static prefixes, manifest/checksum verification, immutable asset paths, pointer rollback and the production landing/admin boundaries. |
-| `native-release.yml` | Filtered main pushes and PR validation plus manual dispatch. Main can create a version tag and dispatch validated release; direct tag publication needs tag-ref dispatch with `publish` and successful evidence. | Keep version and patch policy, toolchain/pinned tools, Linux and Windows checks, artifact promotion, updater trust and live-contract acceptance. The original older checkout has a different matching `v*-native.*` tag-push publication path. |
-| `android-release.yml` | Filtered PR checks, completed same-repo main-push CI with current-source and revision scope checks, then main release and exact-byte promotion. Manual publication needs tag ref, explicit request and a verified promotion run. | Preserve Classic beta inputs, signing/revision lineage, contract, attestation and availability rules. Keep Android outside Origins implementation. |
-| `moba.yml` | Filtered PR/main push and manual dispatch. Runs in `moba/` with read-only permissions and checks dependent Classic source/asset paths. | Adapt filters, directory, and cache scope after moves while keeping the workspace distinct. |
+## Workflow and package scope
 
-The inspected workflow set has no top-level GitHub `release:`, `create:` or scheduled publication trigger. The delivery service uses GitHub release discovery and attestations under `deploy/auto/`. The repository documents pull-based host promotion, current-source gates, minimum source ancestry, contract/schema and artifact hash checks, and protected browser/static pointer updates. Script patterns and timers are evidence of code paths. Active host configuration, applied release receipts, enabled timers, and private backup state were outside the audit.
+| Workflow | Scope and publication boundary |
+| --- | --- |
+| `ci.yml` | The required `ci / check` still aggregates `quality`, `clippy`, `test`, `balance`, `wasm`, and `desktop-ui` fail-closed. Those jobs use Classic paths and caches on PR, main, existing validation-tag, and explicit validation triggers. They provide Classic evidence only. |
+| `moba.yml` | Keeps a separate workspace and cache under `legacy/tbg-classic/moba/`. Filters include its imported Classic sources and assets. This workflow has read-only permissions. |
+| `backend-release.yml` | Requires a successful same-repo CI run from the exact current main push and a relevant Classic backend candidate. Preserves `server-<SHA>`, manifest, provenance, contract/schema and host slot controls. |
+| `web-release.yml`, `static-release.yml` | Use the same reviewed-main gate and compare each eligible event to its last published family candidate. Keep the existing immutable artifact identities, static public admin boundary, and independent web/static promotion paths. |
+| `native-release.yml` | Preserves scoped validation and protected native main package identities. Published desktop inputs require a matching version and notes. Production promotion uses reviewed same-source artifacts instead of rebuilding a production release directly from a tag dispatch. |
+| `android-release.yml` | Preserves Classic-only Android checks, locked SDK/tool/signing inputs and exact-byte reviewed-main promotion. This beta family does not add any Origins mobile work. |
 
-The public GitHub branch rules endpoint returned an empty result for `main`. That endpoint alone cannot establish the repository's required status checks or any external branch protection settings. Preserve documented `check` compatibility and confirm externally configured protections before changing workflow identities. There is no evidence that production settings changed.
+The backend, web and static relevance comparison uses actual Git trees so
+the path-only move does not look like a payload change. Root Origins
+changes are out of Classic scope. Relevant shared settings and Classic
+changes are compared in scope. An Origins-only main update does not act as
+a catch-up launch for an older Classic change. The next qualifying Classic
+or shared event still compares with the last published artifact. A
+fast-forward batch whose final first-parent change is Origins-only can
+defer an earlier Classic change until the next qualifying event. A missing
+or incomparable publication base fails release eligibility.
 
-## Ref disposition
+## Operations and external settings
 
-The local preservation tag points to the unmodified source. Its name matches the broad hosted CI tag filter. The selected Git source workflow contents show main/dispatch guards for publication, but the owner instructions for the original checkout still forbid pushes. Use the existing publicly reachable exact-SHA backend tag for remote preservation. The execution branch and new preservation tag stay local. P01 should re-resolve the existing remote tag before moving source. No PR is needed during P00.
+- Write-capable publication jobs require the opt-in
+  `TBG_CLASSIC_RELEASE_ENABLED=true` as well as the existing origin, ref,
+  provenance, and prerequisite gates. PRs, execution refs and tag pushes
+  do not promote production under these definitions.
+- Exact-source manual promotion remains a reviewed-main path with the
+  original protected names and provenance. Validation artifacts and Origins
+  outputs have no production identity. The previous direct desktop-tag
+  rebuild path cannot publish a package.
+- The variable gates only workflow definitions containing it. Older
+  historical refs and already-created workflow runs retain their
+  definitions. Owners control GitHub reruns, dispatch access, workflow
+  enablement, app permissions, environment settings and required status
+  rules. Verify those settings independently before enabling publication.
+- The unchanged Classic host controllers continue to accept only the
+  existing release families and expected workflow identities, digest,
+  ancestry, contract/schema and attestation gates. The live controller
+  configuration, timers, receipts, endpoints, current packages, secrets,
+  databases and credentials were outside local validation.
+- Local P02 ran no hosted build or production workflow. Keep the migration
+  refs local. Record a hosted CI run and source/candidate/attestation
+  evidence before the owner considers changing production enablement.
+
+See the [phase report](../phases/P02-REPORT.md) for verified cases and deferrals.

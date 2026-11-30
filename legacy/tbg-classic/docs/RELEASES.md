@@ -5,6 +5,15 @@ Official public origins are `tupibg.com` (landing), `www.tupibg.com` (redirect),
 (public preparation page). Connection addresses, SSH pins/keys, databases and
 provider credentials stay outside Git. Never deploy to the retired test VPS.
 
+## Repository layout and enablement
+
+The Classic build, runtime, and packaging inputs are in `legacy/tbg-classic/`.
+Workflow definitions remain at the Git root and production-capable jobs
+require `TBG_CLASSIC_RELEASE_ENABLED` to be explicitly set to `true`. The
+owner reviews hosted evidence, required statuses and the external release
+configuration before enablement. The [migration release audit](../../../docs/migration/RELEASE-RISK.md)
+records the conditions and evidence from P02.
+
 ## One reviewed main, independent payloads
 
 Main CI keeps its existing six required lanes and fail-closed `check` aggregator.
@@ -12,9 +21,9 @@ The owner reviews and merges the PR manually. Publication workflows accept only 
 successful main **push** CI run from this repository and the exact current main SHA;
 PRs, forks, stale runs and failed checks cannot publish. Actions and compiler/tools
 are pinned. A newer main commit supersedes an older pending publication; each
-family measures relevance from its **last published candidate** through the compare
-API (`scripts/release_scope.py`), so a change skipped by a superseded run is still
-published by the next one.
+family measures relevance from its **last published candidate** using Git
+tree comparison of Classic inputs (`scripts/release_scope.py`). This preserves
+pending relevant changes across superseded runs and across the source relocation.
 
 Three source filters avoid redeploying unrelated products:
 

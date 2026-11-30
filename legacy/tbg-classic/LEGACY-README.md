@@ -59,10 +59,11 @@ workspace. Public binary artifacts remain in the releases linked by the
 - Keep licenses and notices with each preserved distribution. The pre-2.0
   project follows the root [historical archive's read-only rule](../../archive/ARCHIVE-MANIFEST.md).
 - Use authorized local builds and disposable data. Follow the
-  [migration release restrictions](../../docs/phases/P01-REPORT.md) for any
-  CI, packaging, or publication work. See the
+  [Classic release boundary](../../docs/migration/RELEASE-RISK.md) for CI,
+  packaging, and publication work. GitHub workflow files live at the repository
+  root, and their build commands enter this Classic directory. See the
   [manifest](../../docs/migration/PRESERVATION-MANIFEST.tsv) for source recovery.
 
 P01 verified the relocated Git contents, workspace discovery and static web
-checks. The build and Practice/online smoke remain pending. The original
-public packages remain independent of this source relocation.
+checks. [P02](../../docs/phases/P02-REPORT.md) records local CI and release-scope
+evidence, the focused check blocker, and the pending Practice/online smoke.

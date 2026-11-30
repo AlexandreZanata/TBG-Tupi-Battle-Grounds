@@ -2,7 +2,7 @@
 
 **Version** — 0.1.0
 
-**State** — Partially implemented. P00 verified source recovery and P01 verified the relocated tree and workspace boundaries. The focused build, runtime smoke, and automated release integration remain pending.
+**State** — Partially implemented. P00 verified source recovery, P01 verified the relocated tree and workspaces, and P02 implemented the [Classic delivery boundary](C025-classic-delivery.md). The focused build, runtime smoke, and hosted release evidence remain pending.
 
 **Scope** — Preserve the Classic 1v1 source and referenced playable generations, including TBG Arena 5v5 and the historical archive. The production database, credentials, host state, and externally licensed or missing assets are outside Git custody.
 
@@ -22,4 +22,4 @@
 
 **Concurrency and compatibility** — Work in isolation from existing checkouts, leave their local edits intact, and use the repository's shared nonblocking compilation lock. Preserve the original MatchContract, SQLite schema, toolchain and terminal working directory when checking Classic. Record any release SHA different from the source.
 
-**Evidence** — [Git ref and artifact observations](../evidence/P00-CLASSIC-PRESERVATION.md), [manifest](PRESERVATION-MANIFEST.tsv), and [recovery](RECOVERY.md). [P01 evidence](../evidence/P01-CLASSIC-RELOCATION.md) records the verified mapping and remaining runtime and automation checks. P02 carries this contract into the Origins index.
+**Evidence** — [Git ref and artifact observations](../evidence/P00-CLASSIC-PRESERVATION.md), [manifest](PRESERVATION-MANIFEST.tsv), and [recovery](RECOVERY.md). [P01 evidence](../evidence/P01-CLASSIC-RELOCATION.md) records the verified mapping. [P02](../phases/P02-REPORT.md) records local isolation and the remaining hosted and runtime checks. Carry this contract into the Origins index when that index is established.
