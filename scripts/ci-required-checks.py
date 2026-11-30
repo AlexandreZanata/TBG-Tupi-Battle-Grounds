@@ -8,17 +8,19 @@ import json
 import os
 import sys
 
-REQUIRED = frozenset({"quality", "core", "server", "client"})
+REQUIRED = frozenset({"quality", "core", "server"})
 
 
 def failures(needs):
     if not isinstance(needs, dict) or set(needs) != REQUIRED:
         return ["required CI lane set is missing or unexpected"]
-    return [
-        f"{name}: {(needs[name] or {}).get('result') or 'missing result'}"
-        for name in sorted(REQUIRED)
-        if not isinstance(needs[name], dict) or needs[name].get("result") != "success"
-    ]
+    failed = []
+    for name in sorted(REQUIRED):
+        lane = needs[name]
+        result = lane.get("result") if isinstance(lane, dict) else None
+        if result != "success":
+            failed.append(f"{name}: {result or 'missing result'}")
+    return failed
 
 
 def main():

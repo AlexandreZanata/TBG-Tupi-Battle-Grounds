@@ -2,6 +2,7 @@
 
 **Status** — Accepted by owner instruction on 2026-11-30. Hosted results
 for the new workflow are pending its first pull request run.
+[ADR-0017](ADR-0017-beta-ci.md) updates the Origins lane scope during beta.
 
 ## Context
 

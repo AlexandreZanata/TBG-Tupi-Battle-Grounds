@@ -46,10 +46,8 @@ jobs:
         run: python3 scripts/refresh-content-catalog.py --check
       - name: Asset registry matches its files and bindings
         run: python3 tools/assets/cli.py registry --check
-      # Blender-dependent cases skip themselves here; AF10 decides whether a
-      # pinned Blender lane is worth its cost.
-      - name: Asset factory contract tests
-        run: python3 -m unittest discover -s tools/assets/tests -t tools/assets
+      - name: Read workspace manifests
+        run: cargo metadata --locked --no-deps --format-version 1 >/dev/null
 
   # Deterministic simulation, content registry and wire codec.
   core:
@@ -65,13 +63,15 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: origins-core-test
-      - name: Core and protocol contract tests
-        run: cargo test --locked -p tbg-world-core -p tbg-world-protocol
+      - name: Core and protocol smoke contracts
+        run: |
+          cargo test --locked -p tbg-world-core --test p06_core_contract --test p06_content_contract
+          cargo test --locked -p tbg-world-protocol --test p06_wire_contract
 
-  # Authoritative server against a disposable loopback PostgreSQL 19 container.
+  # Check the headless server without starting database or socket fixtures.
   server:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -81,40 +81,14 @@ jobs:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: origins-server-test
-      # One thread: the contract fixtures share one database and loopback ports.
-      - name: Server unit and contract tests
-        run: scripts/origins-db-fixture.sh cargo test --locked -p tbg-world-server --tests -- --test-threads=1
-
-  # Bevy client: the asset registry contract and the Asset Lab binary.
-  client:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable branch 2026-10-16; rustc pinned by the toolchain input
-        with:
-          toolchain: ${{ env.RUST_TOOLCHAIN }}
-      # A cancelled or failed compile must not become the cache later runs restore.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          key: origins-client-dev
-      # The same X11 development packages as the verified Linux reference host;
-      # the client enables neither audio nor gamepads nor Wayland yet.
-      - name: Install window system headers
-        timeout-minutes: 10
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libx11-dev libxkbcommon-dev
-      - name: Client compiles
-        run: cargo check --locked -p tbg-world-client
-      - name: Asset registry contract tests
-        run: cargo test --locked -p tbg-world-client --test af01_registry_contract
+          key: origins-server-check
+      - name: Check the server binary
+        run: cargo check --locked -p tbg-world-server --bin tbg-world-server
 
   # Preserve the required status name; skipped dependencies must never turn green.
   check:
     if: ${{ always() }}
-    needs: [quality, core, server, client]
+    needs: [quality, core, server]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

@@ -31,10 +31,10 @@ work there.
 - **Asset Factory** AF00, AF02, AF01 and the Asset Lab base, with three
   fixtures and two blockout placeholders bound to `starter-mount` and
   `forest-creature`. See the [asset report](../assets/phases/AF00-AF09-REPORT.md).
-- **CI** validates Origins only, with lanes `quality`, `core`, `server` and
-  `client` and the required `check` job. Classic automation is archived
-  under [ADR-0014](../decisions/ADR-0014-origins-only-ci.md). The workflow
-  has never run on GitHub.
+- **CI during beta** runs only the `quality`, `core` and `server` lanes and
+  preserves the required `check` job. See
+  [ADR-0017](../decisions/ADR-0017-beta-ci.md). The Origins workflow has
+  never run on GitHub.
 - **Independent review of P05 to P07** with ten findings in
   [the review record](../evidence/P05-P07-REVIEW.md). Only finding 10 is
   resolved.
