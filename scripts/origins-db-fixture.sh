@@ -42,4 +42,5 @@ compose_fixture up -d --wait >/dev/null
 endpoint="$(compose_fixture port postgres 5432)"
 export TBG_ORIGINS_TEST_MIGRATOR_URL="postgresql://tbg_origins_migrator:$migrator@$endpoint/tbg_origins_test"
 export TBG_ORIGINS_TEST_RUNTIME_URL="postgresql://tbg_origins_runtime:$runtime@$endpoint/tbg_origins_test"
+export TBG_ORIGINS_TEST_POSTGRES_CONTAINER="$(compose_fixture ps -q postgres)"
 "$@"

@@ -5,7 +5,12 @@ use std::fmt::Write;
 use axum::{Router, extract::State, http::StatusCode, routing::get};
 use tbg_world_core::EncounterEvent;
 
-use crate::{persistence::Database, runtime::WorldHandle, transport::Transport};
+use crate::{
+    metrics::{Latency, StepTiming},
+    persistence::Database,
+    runtime::{TIMED_REGIONS, WorldHandle},
+    transport::Transport,
+};
 
 #[derive(Clone)]
 struct Operations {
@@ -39,7 +44,8 @@ async fn health(State(ops): State<Operations>) -> (StatusCode, &'static str) {
 async fn metrics(State(ops): State<Operations>) -> String {
     let world = ops.world.health();
     let transport = ops.transport.metrics();
-    let mut report = String::with_capacity(4096);
+    let database = ops.database.metrics();
+    let mut report = String::with_capacity(24 * 1024);
     for (name, value) in [
         ("ticks_total", world.ticks),
         ("delayed_ticks_total", world.delayed_ticks),
@@ -94,6 +100,13 @@ async fn metrics(State(ops): State<Operations>) -> String {
         ("rate_limited_total", transport.rate_limited),
         ("timeouts_total", transport.timeouts),
         ("db_available", u64::from(ops.database.is_available())),
+        (
+            "db_identity_queue_used",
+            database.identity_queue_used as u64,
+        ),
+        ("db_writer_queue_used", database.writer_queue_used as u64),
+        ("db_queue_busy_total", database.busy),
+        ("db_queue_unavailable_total", database.unavailable),
         ("checkpoint_failures_total", world.checkpoint_failures),
         ("checkpoint_recoveries_total", world.checkpoint_recoveries),
         ("checkpoints_in_flight", world.checkpoint_in_flight as u64),
@@ -129,5 +142,68 @@ async fn metrics(State(ops): State<Operations>) -> String {
     for (reason, count) in transport.ends {
         let _ = writeln!(report, "tbg_origins_closed_{reason}_total {count}");
     }
+    write_step_timing(&mut report, "world", &world.owner_timing);
+    for (region, timing) in TIMED_REGIONS.into_iter().zip(&world.region_timings) {
+        write_step_timing(&mut report, region, timing);
+    }
+    write_latency(&mut report, "rtt", &transport.rtt);
+    for (operation, stats) in database.operations() {
+        write_latency(&mut report, &format!("db_{operation}_wait"), &stats.wait);
+        write_latency(&mut report, &format!("db_{operation}_run"), &stats.run);
+        let _ = writeln!(
+            report,
+            "tbg_origins_db_{operation}_wait_micros_total {}",
+            stats.wait.total_micros
+        );
+        let _ = writeln!(
+            report,
+            "tbg_origins_db_{operation}_run_micros_total {}",
+            stats.run.total_micros
+        );
+        let _ = writeln!(
+            report,
+            "tbg_origins_db_{operation}_expired_total {}",
+            stats.expired
+        );
+        let _ = writeln!(
+            report,
+            "tbg_origins_db_{operation}_deadline_total {}",
+            stats.timeouts
+        );
+        for (outcome, count) in stats.outcomes() {
+            let _ = writeln!(report, "tbg_origins_db_{operation}_{outcome}_total {count}");
+        }
+    }
     report
+}
+
+fn write_latency(report: &mut String, family: &str, latency: &Latency) {
+    let _ = writeln!(
+        report,
+        "tbg_origins_{family}_samples_total {}",
+        latency.samples
+    );
+    for (percentile, value) in [50, 95, 99].into_iter().zip(latency.percentiles()) {
+        let _ = writeln!(report, "tbg_origins_{family}_micros_p{percentile} {value}");
+    }
+}
+
+fn write_step_timing(report: &mut String, family: &str, timing: &StepTiming) {
+    for (name, latency) in [("step", &timing.processing), ("lag", &timing.lag)] {
+        let metric = format!("{family}_{name}");
+        write_latency(report, &metric, latency);
+        // With cumulative counters, a workload can subtract an earlier
+        // scrape before estimating percentiles for just that interval.
+        for (bound, count) in latency.buckets() {
+            let _ = writeln!(
+                report,
+                "tbg_origins_{metric}_micros_bucket_le_{bound}_total {count}"
+            );
+        }
+        let _ = writeln!(
+            report,
+            "tbg_origins_{metric}_micros_bucket_inf_total {}",
+            latency.samples
+        );
+    }
 }

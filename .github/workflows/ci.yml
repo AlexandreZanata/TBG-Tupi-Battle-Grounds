@@ -68,7 +68,7 @@ jobs:
           cargo test --locked -p tbg-world-core --test p06_core_contract --test p06_content_contract
           cargo test --locked -p tbg-world-protocol --test p06_wire_contract
 
-  # Check the headless server without starting database or socket fixtures.
+  # Check the headless server and load client without starting either.
   server:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -82,8 +82,10 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: origins-server-check
-      - name: Check the server binary
-        run: cargo check --locked -p tbg-world-server --bin tbg-world-server
+      - name: Check the server and load client binaries
+        run: >-
+          cargo check --locked -p tbg-world-server --bin tbg-world-server
+          -p tbg-world-loadtest --bin tbg-world-loadtest
 
   # Preserve the required status name; skipped dependencies must never turn green.
   check:

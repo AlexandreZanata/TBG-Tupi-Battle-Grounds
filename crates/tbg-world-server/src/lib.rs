@@ -5,6 +5,7 @@
 mod application;
 mod catalog;
 mod config;
+mod metrics;
 mod operations;
 pub mod persistence;
 mod runtime;

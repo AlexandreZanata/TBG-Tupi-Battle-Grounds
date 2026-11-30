@@ -5295,6 +5295,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "tbg-world-loadtest"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "getrandom 0.4.3",
+ "serde",
+ "serde_json",
+ "tbg-world-core",
+ "tbg-world-protocol",
+ "tbg-world-server",
+ "tokio",
+ "tokio-tungstenite",
+]
+
+[[package]]
 name = "tbg-world-protocol"
 version = "0.1.0"
 dependencies = [

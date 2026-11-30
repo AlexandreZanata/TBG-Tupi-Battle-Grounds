@@ -403,6 +403,9 @@ impl Counters {
         // A valid RTT is bounded by the current heartbeat deadline.
         self.rtt_total_micros
             .fetch_add(elapsed.as_micros() as u64, Relaxed);
+        if let Ok(mut latency) = self.rtt.lock() {
+            latency.record(elapsed);
+        }
     }
 }
 

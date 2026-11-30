@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "crates/tbg-world-client",
     "crates/tbg-world-core",
+    "crates/tbg-world-loadtest",
     "crates/tbg-world-protocol",
     "crates/tbg-world-server",
 ]

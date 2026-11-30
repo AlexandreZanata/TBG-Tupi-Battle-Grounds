@@ -1,6 +1,11 @@
 //! Count bounded transport outcomes at application message boundaries.
 
-use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+use std::sync::{
+    Mutex,
+    atomic::{AtomicU64, Ordering::Relaxed},
+};
+
+use crate::metrics::Latency;
 
 pub const END_REASONS: usize = 17;
 
@@ -25,6 +30,7 @@ pub struct TransportMetrics {
     pub timeouts: u64,
     pub rtt_samples: u64,
     pub rtt_total_micros: u64,
+    pub(crate) rtt: Latency,
     pub ends: [(&'static str, u64); END_REASONS],
 }
 
@@ -47,6 +53,7 @@ pub(super) struct Counters {
     pub(super) timeouts: AtomicU64,
     pub(super) rtt_samples: AtomicU64,
     pub(super) rtt_total_micros: AtomicU64,
+    pub(super) rtt: Mutex<Latency>,
     pub(super) ends: [AtomicU64; END_REASONS],
 }
 
@@ -77,6 +84,7 @@ impl Counters {
             timeouts: self.timeouts.load(Relaxed),
             rtt_samples: self.rtt_samples.load(Relaxed),
             rtt_total_micros: self.rtt_total_micros.load(Relaxed),
+            rtt: self.rtt.lock().map(|latency| *latency).unwrap_or_default(),
             ends: std::array::from_fn(|index| (labels[index], self.ends[index].load(Relaxed))),
         }
     }

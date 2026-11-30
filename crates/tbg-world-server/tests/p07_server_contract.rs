@@ -251,6 +251,83 @@ async fn c007_c008_c010_c015_c018_real_admission_movement_and_checkpoints() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn c024_i01_i03_i04_private_metrics_record_timeout_while_world_progresses() {
+    let migration_url = test_url("TBG_ORIGINS_TEST_MIGRATOR_URL");
+    let runtime_url = test_url("TBG_ORIGINS_TEST_RUNTIME_URL");
+    let migration = test_config(&migration_url, DatabasePurpose::Migrate);
+    let runtime = test_config(&runtime_url, DatabasePurpose::Runtime);
+    let catalog = fixture_catalog();
+    Database::migrate(&migration, &catalog).await.unwrap();
+    let token = issue_with_cli(&runtime_url);
+    let digest = catalog.digest();
+    let server = start(config(true), &runtime, catalog).await.unwrap();
+    let sql = test_sql(&migration_url, DatabasePurpose::Migrate).await;
+    let before = get_http(server.operations_addr, "/metrics").await;
+    sql.batch_execute("BEGIN; LOCK tbg_origins.dev_credentials IN ACCESS EXCLUSIVE MODE")
+        .await
+        .unwrap();
+    reject_hello(
+        server.gameplay_addr,
+        &hello(digest, token),
+        ProtocolErrorCode::Unavailable,
+    )
+    .await;
+    sql.batch_execute("ROLLBACK").await.unwrap();
+
+    let after = get_http(server.operations_addr, "/metrics").await;
+    for family in ["world", "capital", "outer_forest"] {
+        let step = format!("tbg_origins_{family}_step_samples_total");
+        let lag = format!("tbg_origins_{family}_lag_samples_total");
+        let samples = metric_value(&after, &step);
+        assert!(samples > metric_value(&before, &step) + 10);
+        assert_eq!(metric_value(&after, &lag), samples);
+        assert_eq!(
+            metric_value(
+                &after,
+                &format!("tbg_origins_{family}_step_micros_bucket_inf_total")
+            ),
+            samples
+        );
+    }
+    for metric in [
+        "tbg_origins_db_authenticate_wait_samples_total",
+        "tbg_origins_db_authenticate_run_samples_total",
+        "tbg_origins_db_authenticate_unavailable_total",
+    ] {
+        assert_eq!(metric_value(&after, metric), 1);
+    }
+    assert_eq!(
+        metric_value(&after, "tbg_origins_db_authenticate_expired_total"),
+        0
+    );
+    // PostgreSQL's 1 s lock timeout expires before the worker deadline.
+    assert!(metric_value(&after, "tbg_origins_db_authenticate_run_micros_total") >= 500_000);
+    assert_eq!(
+        metric_value(&after, "tbg_origins_db_authenticate_deadline_total"),
+        0
+    );
+    let secret = token
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
+    assert!(!after.contains(&secret));
+    let (_client, connected) = enter(server.gameplay_addr, None, digest, token).await;
+    assert_eq!(
+        connected.snapshot.region_epoch,
+        connected.begin.region_epoch
+    );
+    assert!(server.shutdown().await.unwrap().clean);
+}
+
+fn metric_value(response: &str, name: &str) -> u64 {
+    response
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .find_map(|(key, value)| (key == name).then(|| value.parse().unwrap()))
+        .unwrap_or_else(|| panic!("missing metric {name}"))
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn c015_i03_c018_conflicting_checkpoint_retires_and_recovers_the_resident() {
     let migrator_url = test_url("TBG_ORIGINS_TEST_MIGRATOR_URL");
     let runtime_url = test_url("TBG_ORIGINS_TEST_RUNTIME_URL");
@@ -412,7 +489,7 @@ async fn get_http(addr: SocketAddr, path: &str) -> String {
             .unwrap();
         let mut response = String::new();
         socket
-            .take(4096)
+            .take(64 * 1024)
             .read_to_string(&mut response)
             .await
             .unwrap();

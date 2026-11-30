@@ -29,6 +29,7 @@ use tokio::sync::{OwnedSemaphorePermit, mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 
+use crate::metrics::StepTiming;
 use crate::persistence::{AuthenticatedCharacter, Database, StoredCharacter, Wallet};
 
 const STEP: Duration = Duration::from_millis(TICK_DURATION_MS as u64);
@@ -39,6 +40,9 @@ const INPUTS: usize = 128 * 8;
 const APPLICATIONS_PER_SESSION: usize = 2;
 const DISCONNECT_GRACE: Duration = Duration::from_secs(10);
 const OVERLOAD_LIMIT: Duration = Duration::from_secs(5);
+
+// Fixed labels follow the capital/forest activation order of application::activate_world.
+pub(crate) const TIMED_REGIONS: [&str; 2] = ["capital", "outer_forest"];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AdmitError {
@@ -60,6 +64,8 @@ pub struct RuntimeHealth {
     pub step_micros_max: u64,
     pub lag_micros_total: u64,
     pub lag_micros_max: u64,
+    pub(crate) owner_timing: StepTiming,
+    pub(crate) region_timings: [StepTiming; TIMED_REGIONS.len()],
     pub sessions: usize,
     /// Resident characters, including those retained after a disconnect.
     pub residents: usize,
@@ -376,36 +382,35 @@ impl Owner {
         if lag >= STEP {
             self.health.delayed_ticks = self.health.delayed_ticks.saturating_add(1);
         }
-        let succeeded = self.advance(now);
+        let succeeded = self.advance(now, next_tick);
         if succeeded {
-            self.record_step(now, lag);
+            self.record_step(next_tick, now);
         }
         succeeded
     }
 
     /// C024-I01: processing time for one completed step, including its outputs.
-    fn record_step(&mut self, started: Instant, lag: Duration) {
-        let spent = Instant::now().saturating_duration_since(started);
-        let micros = u64::try_from(spent.as_micros()).unwrap_or(u64::MAX);
-        let lag = u64::try_from(lag.as_micros()).unwrap_or(u64::MAX);
-        self.health.steps = self.health.steps.saturating_add(1);
-        self.health.step_micros_total = self.health.step_micros_total.saturating_add(micros);
-        self.health.step_micros_max = self.health.step_micros_max.max(micros);
-        self.health.lag_micros_total = self.health.lag_micros_total.saturating_add(lag);
-        self.health.lag_micros_max = self.health.lag_micros_max.max(lag);
+    fn record_step(&mut self, due: Instant, started: Instant) {
+        let timing = &mut self.health.owner_timing;
+        timing.record(due, started, Instant::now());
+        self.health.steps = timing.processing.samples;
+        self.health.step_micros_total = timing.processing.total_micros;
+        self.health.step_micros_max = timing.processing.max_micros;
+        self.health.lag_micros_total = timing.lag.total_micros;
+        self.health.lag_micros_max = timing.lag.max_micros;
     }
 
     fn ingress_drained(&self) -> bool {
         self.pending.is_empty() && self.input_rx.is_empty()
     }
 
-    fn advance(&mut self, now: Instant) -> bool {
+    fn advance(&mut self, now: Instant, due: Instant) -> bool {
         self.revoke_closed(now);
         self.start_passages(now);
         self.admit_ready(now);
         self.take_inputs();
         let staged = self.stage_inputs(now);
-        let Some((results, defeats)) = self.advance_regions(&staged) else {
+        let Some((results, defeats)) = self.advance_regions(&staged, due) else {
             return false;
         };
         self.resolve(staged, &results, now);
@@ -585,13 +590,18 @@ impl Owner {
         staged
     }
 
-    fn advance_regions(&mut self, staged: &[Staged]) -> Option<(Applied, Vec<ReservedReward>)> {
+    fn advance_regions(
+        &mut self,
+        staged: &[Staged],
+        due: Instant,
+    ) -> Option<(Applied, Vec<ReservedReward>)> {
         let mut results = BTreeMap::new();
         let mut passages = Vec::new();
         let mut reserved = Vec::new();
         let mut defeats = Vec::new();
         let mut oldest_spawn_due_ticks = 0;
-        for &region in &self.regions {
+        for (index, &region) in self.regions.iter().enumerate() {
+            let started = Instant::now();
             let tick = self.world.region(region)?.tick().checked_next()?;
             let attacks = staged
                 .iter()
@@ -650,6 +660,9 @@ impl Owner {
                     AttackOutcome::RuleRejected => ResultCode::RuleRejected,
                 };
                 results.insert((result.candidate.lease, result.candidate.seq), code);
+            }
+            if let Some(timing) = self.health.region_timings.get_mut(index) {
+                timing.record(due, started, Instant::now());
             }
         }
         self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
