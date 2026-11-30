@@ -1,0 +1,80 @@
+# Origins preliminary performance budget
+
+Every value here is a proposal for the two-region Technical Preview until
+its owning contract is verified. The goal is to preserve deterministic
+simulation and bounded work under a representative workload. No benchmark,
+platform certification, or supported player count follows from this design.
+See [C024](contracts/C024-observability-and-capacity.md) for telemetry and
+evidence.
+
+## Runtime targets
+
+| Budget | Proposed foundation value | Why and where it is defined |
+| --- | --- | --- |
+| Simulation | 20 Hz, fixed 50 ms, step processing p95 < 20 ms and p99 < 35 ms | [C004](contracts/C004-simulation-and-time.md) holds logical steps fixed. [C024](contracts/C024-observability-and-capacity.md) defines the separate time and lag distributions. |
+| Process admission | 128 authenticated connections, 16 pending handshakes | [C024](contracts/C024-observability-and-capacity.md) bounds steady and pre-auth runtime work. Per-connection timeout and admission remain separate. |
+| Region admission and public population | 64 admitted or reserved characters and 128 active replicated entities per region | [C006](contracts/C006-aoi-and-replication.md) keeps a full AOI representable and admission explicit when actors concentrate. |
+| Spatial and snapshot inputs | 32 m cells, 48 m enter radius, 56 m exit radius, 10 Hz complete AOI snapshots | [C006](contracts/C006-aoi-and-replication.md) bounds membership and uses hysteresis to reduce boundary churn. Region rules still cover any entity that can affect the viewer. |
+| Message size | Client message ≤ 512 B, reliable server control ≤ 1 KiB, full snapshot ≤ 9 KiB and 128 public rows | [C007](contracts/C007-wire-protocol.md) defines pre-decode bounds and the encoded maximum. |
+| Per-connection queue | 16 reliable outbound entries, 1 replaceable snapshot, 8 pending inbound entries | [C008](contracts/C008-transport-and-backpressure.md) keeps terminal outcomes reliable and supersedes only complete unsent snapshots. |
+| Per-connection traffic and intake | 30 inbound messages/s, burst 40, at most 2 intentions consumed per tick | [C008](contracts/C008-transport-and-backpressure.md) limits continuous traffic and accumulated command work. |
+| Per-connection egress | Snapshot 90 KiB/s sustained, with at least 100 ms between snapshot sends. Reliable egress 32 KiB/s sustained, burst 16 KiB. | [C008](contracts/C008-transport-and-backpressure.md) paces both paths before WebSocket framing. |
+| Distributed payload target | p95 ≤ 32 KiB/s downstream application payload per authenticated client | [C024](contracts/C024-observability-and-capacity.md) measures complete one-second steady-state windows on the declared distributed route. |
+| NPC and process memory | At most 32 due noncritical AI decisions per region/tick, with one pending per eligible entity. At most 256 MiB warm server RSS during the declared initial workload. | [C024](contracts/C024-observability-and-capacity.md) bounds work and requests separate DB/host evidence. C013 later specifies eligible deferral. |
+
+The maximum sustained snapshot egress from the proposed encoded envelope
+and pacing limits is 9 KiB × 10 sends/s = 90 KiB/s per connection. A token
+bucket and at least 100 ms between snapshot sends prevent catch-up bursts.
+Add the reliable egress bucket of 32 KiB/s sustained with a 16 KiB burst.
+The nominal combined sustained ceiling is 122 KiB/s per connection before
+WebSocket framing, or 15.25 MiB/s across 128 connections each sending at that
+ceiling. P12 measures actual throughput. Report completed encoded envelope
+bytes, including application headers, separately from local interface bytes.
+
+The named per-connection queues can hold up to 29 KiB of complete encoded
+envelopes, or 3.625 MiB across 128 connections. [C008](contracts/C008-transport-and-backpressure.md)
+additionally accounts for one frame held by the reader and one by the writer,
+for a proposed 38.5 KiB per-connection frame budget including the queue slots.
+These bounds exclude allocator overhead, OS buffers, the handshake population,
+region state and asynchronous persistence. Measure warm process RSS separately,
+including runtime overhead, and record backpressure, coalescence, admission
+rejection and queue saturation.
+
+For visual payload, resident assets, draw submissions and frame timing use
+[C022](contracts/C022-rendering-and-presentation.md#limits-and-open-decisions).
+Headless bots exercise server and transport behavior. Platform performance
+and parity require tagged graphical-client evidence.
+
+## P12 scenarios and report
+
+After correctness gates, use the same real WebSocket authentication and
+intention paths as a client. Start locally with **at most 25 bots for up to
+60 seconds in one representative attempt** if the required host and
+environment are available. The initial *distributed* reference route spreads
+bots between the capital and forest cells, moves at a declared cadence, and
+includes the normal creature interaction if the implementation is ready.
+Record the route and occupancy so later runs can reproduce it. A concentrated
+alternative intentionally drives admission, membership and queue behavior near
+a shared region area. State which scenario was run and which ones remain
+pending.
+
+Prepare the focused passage and return, reconnect churn, and slow reader
+scenarios separately. Record whether an expected rejection or disconnection
+occurred and whether other clients kept progressing. Future profiles of 50
+and 200 connections and plans for 1,000 and 10,000 are scenarios for
+separate review and authorization. Run generated traffic on controlled
+infrastructure only. A distributed result is not evidence for a crowded
+area, and one workload cannot prove behavior at a larger population.
+
+For an executed run, record UTC interval, commit, toolchain/build profile,
+hardware, process and DB layout, dataset/configuration, exact command,
+seed, bot movement distribution, offered vs admitted population and
+duration. Report CPU/RSS/interface traffic, application bytes and RTT,
+per-region p50/p95/p99 tick processing and lag with sample counts, AOI
+occupancy, queue peaks, coalescence, AI backlog, DB outcomes, disconnections
+and rejection classes. Explain any bottleneck and margin to the declared
+criteria. When a prerequisite is unavailable, record the precise reason
+and intended command in the phase evidence. Retain only non-sensitive
+aggregates according to [C023](contracts/C023-security-and-administration.md),
+[C024](contracts/C024-observability-and-capacity.md) and
+[C026](contracts/C026-validation-and-agents.md).

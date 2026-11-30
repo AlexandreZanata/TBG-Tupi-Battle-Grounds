@@ -12,8 +12,8 @@ responsibilities for each phase.
 | P01 | Relocate Classic · migration | P00 custody gate | Classic and MOBA workspaces reconciled to the manifest | Implemented, runtime check deferred |
 | P02 | Classic isolation, CI and release protection · delivery | P01 tree and workspace checks | Local scope, preserved required checks, protected publishers | Implemented locally, hosted evidence pending |
 | P03 | Game design, architecture and fundamental contracts · design and architecture | P00–P02 documented | Nine contracts, 28 indexed domains and a consistent stack, governance and platform baseline | Implemented as documentation |
-| P04 | Network, security and operational contracts · networking and operations | P03 contracts and architecture | Eight contracts specifying bounded transport, sessions, sync and operations | Ready |
-| P05 | Gameplay, persistence, economy and future domain contracts · world and persistence design | P03–P04 contracts | All 28 contracts traceable, with failure paths and implementable P06–P13 specs | Planned |
+| P04 | Network, security and operational contracts · networking and operations | P03 contracts and architecture | Eight contracts specifying bounded transport, sessions, sync and operations | Implemented as documentation |
+| P05 | Gameplay, persistence, economy and future domain contracts · world and persistence design | P03–P04 contracts | All 28 contracts traceable, with failure paths and implementable P06–P13 specs | Ready |
 | P06 | Pure Rust foundation, protocol and content · simulation and protocol | P05 catalog complete, Classic isolated | Scoped core/protocol checks, contract fixtures and loadable minimum region content | Planned |
 | P07 | Authoritative server, PostgreSQL, credentials and WebSocket · server and persistence | P06 plus isolated PostgreSQL | Real migrations, handshake, durable character and bounded authoritative command/snapshot path | Planned |
 | P08 | Two-client movement, AOI and synchronization · network and client | P06 grid/movement and P07 real server/session | Two clients see authoritative movement and AOI transitions, with separate headless and visual evidence | Planned |

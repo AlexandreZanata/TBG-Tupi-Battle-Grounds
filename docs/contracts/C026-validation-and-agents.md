@@ -30,7 +30,7 @@ unresolved cases and the next gate in `docs/phases/STATUS.md` and
 | --- | --- |
 | `C026-I01` | Tests for authority, durable effects, and interoperability identify the invariant and observable outcome. Mocked databases do not verify durability. Record explicit separate evidence for graphical, headless, native and web scopes. |
 | `C026-I02` | Cargo and Trunk compilation use `/tmp/tbg-validation-$(id -u).lock` via nonblocking `flock -n -E 75` and at most two Cargo jobs. Document exit 75, missing lock or unavailable cache as deferred. |
-| `C026-I03` | Work fronts perform the minimum useful checks. Consolidation runs the deduplicated affected selection once; repeat only after a relevant change or unresolved failure. Require owner authorization for the full suite or other heavy checks. |
+| `C026-I03` | Work fronts perform the minimum useful checks. Consolidation runs the deduplicated affected selection once. Repeat only after a relevant change or unresolved failure. Require owner authorization for the full suite or other heavy checks. |
 | `C026-I04` | A contract may be marked Verified only with scoped evidence for implementation behavior. Design review, source inspection, builds, runtime tests and device observations report their own scopes. |
 | `C026-I05` | Assign one writer for the same files at a time, preserve existing worktrees, and resume from recorded gates. Each phase stops at the owner-authorized boundary. |
 
@@ -45,7 +45,7 @@ load ceiling where the relevant phase defines it.
 Contract states are Draft, Accepted, Partially implemented, Implemented and
 Verified. A design can be Accepted before its runtime exists.
 Phase work records Ready, In progress, Implemented, Verified, Blocked or
-Deferred as applicable. Failed results remain visible; an unresolved
+Deferred as applicable. Failed results remain visible. An unresolved
 predecessor gate blocks dependent work and permits independent work.
 
 ## Concurrency and security
