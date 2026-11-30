@@ -178,8 +178,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-const GAME_USAGE: &str =
-    "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR]";
+const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-walk]]";
 
 const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-orbit]]";
 
@@ -284,18 +283,56 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut endpoint = game::DEFAULT_ENDPOINT.to_owned();
     let mut token_file = None;
     let mut explicit_root = None;
+    let mut options = game::GameOptions::default();
+    let (mut seconds, mut report, mut walk) = (None, None, false);
     while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--fullscreen" => {
+                options.fullscreen = true;
+                continue;
+            }
+            "--profile-walk" => {
+                walk = true;
+                continue;
+            }
+            _ => {}
+        }
         let value = args.next().ok_or("Missing game option value")?;
         match flag.as_str() {
             "--connect" => endpoint = value,
             "--token-file" => token_file = Some(PathBuf::from(value)),
             "--asset-root" => explicit_root = Some(PathBuf::from(value)),
+            "--profile" => {
+                seconds = Some(
+                    value
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|seconds| (1.0..=120.0).contains(seconds))
+                        .ok_or("--profile expects 1 to 120 seconds")?,
+                )
+            }
+            "--profile-report" => report = Some(PathBuf::from(value)),
             _ => return Err("Unknown game option".to_owned()),
         }
     }
+    options.profile = match (seconds, report) {
+        (Some(seconds), Some(report)) => Some(tbg_world_client::profile::ProfileOptions {
+            seconds,
+            report,
+            orbit: walk,
+        }),
+        (None, None) if !walk => None,
+        _ => return Err("--profile and --profile-report go together".to_owned()),
+    };
     let credential = read_credential(&token_file.ok_or("Choose a local credential file")?)?;
     let root = asset_root(explicit_root)?;
-    game::run(endpoint, credential, root.to_string_lossy().into_owned()).map_err(str::to_owned)
+    game::run(
+        endpoint,
+        credential,
+        root.to_string_lossy().into_owned(),
+        options,
+    )
+    .map_err(str::to_owned)
 }
 
 fn read_credential(path: &Path) -> Result<[u8; 32], &'static str> {

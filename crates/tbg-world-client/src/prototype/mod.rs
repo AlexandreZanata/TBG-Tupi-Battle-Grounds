@@ -5,9 +5,9 @@ mod camera;
 mod controls;
 mod forest;
 mod hud;
-mod profile;
+mod readiness;
 
-pub use profile::ProfileOptions;
+pub use crate::profile::ProfileOptions;
 
 use bevy::{asset::AssetMetaCheck, diagnostic::FrameTimeDiagnosticsPlugin, prelude::*};
 use tbg_world_core::TICKS_PER_SECOND;
@@ -87,10 +87,8 @@ pub fn run(
     );
     // Render diagnostics need the render sub-app that DefaultPlugins creates.
     if let Some(options) = profile {
-        app.insert_resource(profile::ProfileRun::new(options))
-            .add_plugins(bevy::render::diagnostic::RenderDiagnosticsPlugin)
-            .add_systems(First, profile::begin_update)
-            .add_systems(Last, profile::record);
+        crate::profile::install(&mut app, "raptor-prototype", options);
+        app.add_systems(Update, (readiness::mark_ready, readiness::orbit));
     }
     app.run();
     Ok(())

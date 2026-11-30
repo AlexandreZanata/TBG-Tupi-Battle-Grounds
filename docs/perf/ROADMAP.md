@@ -13,7 +13,9 @@ Reference machine: the owner's laptop (RTX 4060 Laptop, i7-13620H, 165 Hz
 panel, COSMIC on Wayland via XWayland). Reference scene: the offline
 Ancestral Forest with the pilot, measured with
 `tbg-world-client --raptor-prototype --fullscreen --profile 25 [--profile-orbit] --profile-report FILE`
-on a release build. Xvfb runs measure correctness and GPU timings only:
+on a release build. The online client is measured against the preview
+with `--token-file FILE --connect wss://api.tupibg.com/ws --fullscreen
+--profile 25 [--profile-walk] --profile-report FILE`. Xvfb runs measure correctness and GPU timings only:
 its software presentation adds about 15–20 ms per frame.
 
 ## Phases
@@ -23,7 +25,7 @@ Each phase reuses the owning module named below; none duplicates P, AF or SR wor
 | Phase | Work | Owning module | State |
 | --- | --- | --- | --- |
 | PERF00 | Audit and baseline | P11–P13, SR00 evidence | Done: [evidence](evidence/PERF00-PERF02.md) |
-| PERF01 | Profiling and diagnostics | Client `diagnostics.rs`, prototype `profile.rs`; server C024 metrics | Done for the client scene; online client pending |
+| PERF01 | Profiling and diagnostics | Client `diagnostics.rs` and `profile.rs`; server C024 metrics | Done: offline scene and [online client](evidence/PERF01-ONLINE.md) (431–441 FPS, 1% low ≥ 169) |
 | PERF02 | ECS and memory | Prototype forest | Done: static props as shared mesh instances (4,579 → 992 entities) |
 | PERF03 | Rendering and materials | SR07, C022 | Measured: GPU < 1 ms per frame at 1080p; no change needed for the goal |
 | PERF04 | LOD and crowd animation | SR07, SR08, AF08 | Planned: LOD files and reduced animation rates, measured with the Asset Lab |
@@ -35,7 +37,7 @@ Each phase reuses the owning module named below; none duplicates P, AF or SR wor
 | PERF10 | Integrated multiplayer | P11 | Linux client on the preview with bots verified (ADR-0023) |
 | PERF11 | VPS preparation | ADR-0023 | Done |
 | PERF12 | Classic retirement and Origins publication | ADR-0023 | Done (protected preview) |
-| PERF13 | Consolidation and report | Reviewer | After the online client profile and Windows/web |
+| PERF13 | Consolidation and report | Reviewer | After a crowd profile and Windows/web |
 
 Optimizations land only with before/after measurements of the same scene,
 resolution, build and machine.
