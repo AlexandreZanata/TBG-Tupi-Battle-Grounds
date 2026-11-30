@@ -9,3 +9,4 @@ archive/** -text
 
 # Published models are byte-for-byte runtime assets (ART-011).
 *.glb binary
+*.png binary

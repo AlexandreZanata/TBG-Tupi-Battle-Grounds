@@ -1,0 +1,78 @@
+//! Asset registry plugin: one catalog, shared model handles, per-entity state (ART-011, AF01).
+//!
+//! Callers name assets by stable ID and never by file path:
+//! [`spawn_asset`], [`play_animation`], [`attach_equipment`] and [`request_lod`].
+
+mod catalog;
+mod instance;
+pub mod registry;
+
+use bevy::prelude::*;
+
+pub use catalog::{AssetCatalog, CatalogState};
+pub use instance::{
+    AnimationBinding, AnimationRequest, AssetInstance, AttachedTo, FallbackReason, InstanceState,
+    ResolvedSockets,
+};
+pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
+
+/// The registry file inside the asset root; the client never lists directories.
+pub const REGISTRY_PATH: &str = "registry.json";
+
+pub struct AssetRegistryPlugin;
+
+impl Plugin for AssetRegistryPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_asset::<catalog::RegistryAsset>()
+            .init_asset_loader::<catalog::RegistryLoader>()
+            .add_systems(Startup, catalog::start_loading)
+            .add_systems(
+                Update,
+                (
+                    catalog::track_registry,
+                    instance::apply_lod_requests,
+                    instance::resolve_instances,
+                    instance::bind_attachments,
+                    instance::apply_animation_requests,
+                    catalog::release_unused_models,
+                )
+                    .chain(),
+            );
+    }
+}
+
+/// Spawns an instance of a registered asset. An unknown ID or a failed load
+/// shows the built-in placeholder instead of another asset (ART-012-I06).
+pub fn spawn_asset(commands: &mut Commands, id: AssetId, transform: Transform) -> Entity {
+    commands
+        .spawn((AssetInstance::new(id), transform, Visibility::default()))
+        .id()
+}
+
+/// Requests a looping animation state from the asset's registry entry.
+pub fn play_animation(commands: &mut Commands, entity: Entity, state: &str) {
+    commands
+        .entity(entity)
+        .insert(AnimationRequest::looping(state));
+}
+
+/// Attaches another asset to a named socket of `owner`. The attachment is
+/// re-bound after a LOD change and hidden while the socket is unavailable.
+pub fn attach_equipment(
+    commands: &mut Commands,
+    owner: Entity,
+    socket: &str,
+    equipment: AssetId,
+) -> Entity {
+    let entity = spawn_asset(commands, equipment, Transform::IDENTITY);
+    commands.entity(entity).insert(AttachedTo {
+        owner,
+        socket: socket.to_owned(),
+    });
+    entity
+}
+
+/// Switches the displayed LOD; attachments survive the swap (ART-007-I05).
+pub fn request_lod(commands: &mut Commands, entity: Entity, lod: usize) {
+    commands.entity(entity).insert(instance::RequestedLod(lod));
+}

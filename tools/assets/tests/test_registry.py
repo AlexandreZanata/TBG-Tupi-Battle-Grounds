@@ -114,3 +114,19 @@ class RegistryContract(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SharedVectors(unittest.TestCase):
+    def test_art011_i09_the_factory_classifies_every_shared_vector_as_recorded(self):
+        import json
+
+        from tests import registry_vectors
+
+        self.assertEqual(registry_vectors.VECTORS.read_bytes(), registry_vectors.build(),
+                         "run: python3 -m tests.registry_vectors (from tools/assets)")
+        for vector in json.loads(registry_vectors.VECTORS.read_bytes()):
+            try:
+                found = codes(registry.parse_strict(vector["text"].encode("ascii"))) or {"ok"}
+            except FactoryError as error:
+                found = {error.code}
+            self.assertEqual(found, {vector["expect"]}, vector["name"])
