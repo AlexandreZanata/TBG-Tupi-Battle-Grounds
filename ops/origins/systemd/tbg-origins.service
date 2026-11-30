@@ -1,0 +1,36 @@
+# TBG Origins world server, protected preview behind the host's Caddy (ADR-0023).
+# Gameplay and operations listen on loopback only; Caddy forwards wss://api.tupibg.com/ws.
+[Unit]
+Description=TBG Origins world server (protected preview)
+After=network-online.target postgresql@19-main.service
+Wants=network-online.target postgresql@19-main.service
+
+[Service]
+User=tbg-origins
+Group=tbg-origins
+WorkingDirectory=/var/lib/tbg-origins
+# Runtime database URL, listeners and content directory; no other secrets.
+EnvironmentFile=/etc/tbg-origins/server.env
+ExecStart=/opt/tbg-origins/current/tbg-world-server serve --preview
+Restart=on-failure
+RestartSec=3
+# SIGTERM drains: admissions stop and pending durable work is confirmed (C018).
+KillSignal=SIGTERM
+TimeoutStopSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/tbg-origins
+UMask=0077
+LimitNOFILE=8192
+# Share the host fairly with the other services on it.
+MemoryMax=1G
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target
