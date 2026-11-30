@@ -1,4 +1,4 @@
-//! C007 and C017 byte fixtures for reliable v1.1 passage status.
+//! C007 and C017 fixtures for the inherited reliable passage status.
 
 use tbg_world_protocol::{
     HEADER_LEN, MAX_CONTROL_FRAME, ServerMsg, TransferNotice, TransferPhase, WireError,
@@ -14,6 +14,14 @@ fn fixtures() -> impl Iterator<Item = Vec<u8>> {
                 .map(|byte| u8::from_str_radix(byte, 16).unwrap())
                 .collect()
         })
+}
+
+fn current_fixtures() -> impl Iterator<Item = Vec<u8>> {
+    fixtures().map(|mut frame| {
+        assert_eq!(&frame[..HEADER_LEN], b"TBGO\x01\x01\x87\x00");
+        frame[5] = 2;
+        frame
+    })
 }
 
 fn notice(source_epoch: u64, destination_region_id: u64, phase: TransferPhase) -> ServerMsg {
@@ -33,10 +41,10 @@ fn transfer_notice_keeps_stable_phase_bytes_and_postcard_field_order() {
         notice(1, 2, TransferPhase::Aborted),
         notice(u64::MAX, u64::MAX, TransferPhase::Aborted),
     ];
-    let fixtures: Vec<_> = fixtures().collect();
+    let fixtures: Vec<_> = current_fixtures().collect();
     assert_eq!(fixtures.len(), samples.len());
     for (expected, message) in fixtures.into_iter().zip(samples) {
-        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x01\x87\x00");
+        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x02\x87\x00");
         assert_eq!(encode_server(&message), Ok(expected.clone()));
         assert_eq!(decode_server(&expected), Ok(message));
     }
@@ -44,13 +52,15 @@ fn transfer_notice_keeps_stable_phase_bytes_and_postcard_field_order() {
 
 #[test]
 fn transfer_notice_rejects_wrong_direction_version_invalid_ids_and_reserved_phase() {
-    let frame = fixtures().next().unwrap();
+    let legacy = fixtures().next().unwrap();
+    assert_eq!(decode_server(&legacy), Err(WireError::Version));
+    let frame = current_fixtures().next().unwrap();
     assert_eq!(decode_client(&frame), Err(WireError::WrongDirection));
     for (offset, invalid, error) in [
         (4, 2, WireError::Version),
         (5, 0, WireError::Version),
-        (5, 2, WireError::Version),
-        (6, 0x88, WireError::UnknownOpcode),
+        (5, 1, WireError::Version),
+        (6, 0x89, WireError::UnknownOpcode),
         (7, 1, WireError::Flags),
         (HEADER_LEN, 0, WireError::InvalidIdentity),
         (HEADER_LEN + 1, 0, WireError::InvalidIdentity),
@@ -72,7 +82,7 @@ fn transfer_notice_rejects_wrong_direction_version_invalid_ids_and_reserved_phas
 
 #[test]
 fn transfer_notice_requires_exactly_three_canonical_fields() {
-    let mut frame = fixtures().next().unwrap();
+    let mut frame = current_fixtures().next().unwrap();
     for incomplete in HEADER_LEN..frame.len() {
         assert_eq!(
             decode_server(&frame[..incomplete]),

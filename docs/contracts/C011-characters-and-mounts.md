@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P06 covers movement and authored mount definitions. Tuning remains proposed.
+**Status** — Partially implemented. P10 verifies the starter mount, authoritative combat health and durable safe-pad respawn. Tuning remains proposed.
 
 **Owner** — Origins character and movement maintainers.
 

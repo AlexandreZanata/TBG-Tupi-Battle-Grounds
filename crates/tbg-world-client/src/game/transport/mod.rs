@@ -218,6 +218,7 @@ mod tests {
             server_tick: view_seq,
             last_applied_move_seq: 0,
             last_resolved_client_seq: 0,
+            self_attack_ready_tick: 0,
             rows: Vec::new(),
         })
     }

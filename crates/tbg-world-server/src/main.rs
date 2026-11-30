@@ -97,6 +97,7 @@ async fn serve(dev: bool) -> CommandResult {
         clean = report.clean,
         unconfirmed_checkpoints = ?report.unconfirmed_checkpoints,
         unconfirmed_transfers = ?report.unconfirmed_transfers,
+        unconfirmed_rewards = ?report.unconfirmed_rewards,
         "Origins shutdown finished"
     );
     if !report.clean {

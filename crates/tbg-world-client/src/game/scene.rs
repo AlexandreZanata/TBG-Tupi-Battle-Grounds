@@ -12,6 +12,8 @@ use tbg_world_core::{
     preview_region_key,
 };
 
+use tbg_world_protocol::EntityLife;
+
 use crate::assets::{AssetCatalog, AssetId, Registry, spawn_asset};
 
 use super::{GameCatalog, GameFrame, RenderEntity};
@@ -22,6 +24,9 @@ const OBSTACLE_HEIGHT: f32 = 2.4;
 
 #[derive(Component)]
 pub(super) struct WorldCamera;
+
+#[derive(Component)]
+pub(super) struct TargetMarker;
 
 #[derive(Resource)]
 pub(super) struct SceneAssets {
@@ -52,6 +57,17 @@ pub(super) fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.init_resource::<RegionScene>();
+    commands.spawn((
+        TargetMarker,
+        Mesh3d(meshes.add(Annulus::new(0.66, 0.74))),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            base_color: Color::srgb(0.99, 0.68, 0.28),
+            unlit: true,
+            ..default()
+        })),
+        Transform::from_rotation(Quat::from_rotation_x(-FRAC_PI_2)),
+        Visibility::Hidden,
+    ));
     commands.insert_resource(SceneAssets {
         ground: materials.add(StandardMaterial {
             base_color: Color::srgb(0.22, 0.28, 0.22),
@@ -139,8 +155,11 @@ pub(super) fn update(
     });
     for entity in &frame.entities {
         let key = lifetime(entity);
-        let pose = Transform::from_translation(position(entity))
-            .with_rotation(Quat::from_rotation_y(entity.facing_radians));
+        let mut orientation = Quat::from_rotation_y(entity.facing_radians);
+        if entity.life == EntityLife::Defeated {
+            orientation *= Quat::from_rotation_z(FRAC_PI_2);
+        }
+        let pose = Transform::from_translation(position(entity)).with_rotation(orientation);
         if let Some(avatar) = scene.avatars.get(&key).copied() {
             if avatar.content_ref == entity.content_ref && avatar.local == entity.local {
                 if let Ok(mut current) = poses.get_mut(avatar.entity) {
@@ -172,6 +191,24 @@ pub(super) fn update(
                 local: entity.local,
             },
         );
+    }
+}
+
+pub(super) fn highlight(
+    frame: Res<GameFrame>,
+    marker: Single<(&mut Transform, &mut Visibility), With<TargetMarker>>,
+) {
+    let (mut transform, mut visibility) = marker.into_inner();
+    match frame
+        .entities
+        .iter()
+        .find(|entity| frame.target == Some(lifetime(entity)))
+    {
+        Some(target) => {
+            transform.translation = position(target) + Vec3::Y * 0.02;
+            *visibility = Visibility::Visible;
+        }
+        None => *visibility = Visibility::Hidden,
     }
 }
 

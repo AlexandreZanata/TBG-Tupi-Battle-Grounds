@@ -1,32 +1,33 @@
 //! Golden inherited bodies under the current envelope and C007/C009 boundaries.
 
 use tbg_world_protocol::{
-    ClientMsg, ClientSequence, ClientView, EntityRow, HEADER_LEN, Hello, Intent, IntentKind,
-    IntentResult, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS,
-    ProtocolErrorCode, RegionBegin, ResultCode, Resync, ServerMsg, Snapshot, Welcome, WireError,
-    decode_client, decode_hello, decode_server, encode_client, encode_server,
+    ClientMsg, ClientSequence, ClientView, EntityLife, EntityRow, HEADER_LEN, Hello, Intent,
+    IntentKind, IntentResult, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_SNAPSHOT_FRAME,
+    MAX_SNAPSHOT_ROWS, ProtocolErrorCode, RegionBegin, ResultCode, Resync, ServerMsg, Snapshot,
+    Welcome, WireError, decode_client, decode_hello, decode_server, encode_client, encode_server,
 };
 
+mod fixtures;
+
 const MAX_SEQUENCE: u64 = u64::MAX - 1;
+const MINIMAL_VIEW_COUNT_OFFSET: usize = HEADER_LEN + 6;
 
 fn legacy_fixture(name: &str) -> Vec<u8> {
-    let section = format!("[{name}]");
-    include_str!("fixtures/v1.hex")
-        .lines()
-        .skip_while(|line| *line != section.as_str())
-        .skip(1)
-        .take_while(|line| !line.starts_with('['))
-        .flat_map(str::split_ascii_whitespace)
-        .map(|octet| u8::from_str_radix(octet, 16).expect("each fixture octet must be hexadecimal"))
-        .collect()
+    fixtures::section(include_str!("fixtures/v1.hex"), name)
 }
 
 fn fixture(name: &str) -> Vec<u8> {
+    if matches!(
+        name,
+        "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
+    ) {
+        return fixtures::section(include_str!("fixtures/v1_2.hex"), name);
+    }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
-    // requires 1.1 on all inherited client and server opcodes.
-    bytes[5] = 1;
+    // requires 1.2 on all inherited client and server opcodes.
+    bytes[5] = 2;
     bytes
 }
 
@@ -65,6 +66,7 @@ fn complete_view(region_epoch: u64, view_seq: u64) -> Snapshot {
         server_tick: 0,
         last_applied_move_seq: 0,
         last_resolved_client_seq: 0,
+        self_attack_ready_tick: 0,
         rows: vec![EntityRow {
             entity_id: 1,
             entity_generation: 1,
@@ -72,6 +74,9 @@ fn complete_view(region_epoch: u64, view_seq: u64) -> Snapshot {
             x_cm: 0,
             z_cm: 0,
             facing: 0,
+            hp: 1,
+            max_hp: 1,
+            life: EntityLife::Live,
         }],
     }
 }
@@ -167,6 +172,9 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             x_cm: i32::MIN,
             z_cm: i32::MAX,
             facing: 7,
+            hp: 10_000,
+            max_hp: 10_000,
+            life: EntityLife::Returning,
         })
         .collect();
     let samples = [
@@ -176,8 +184,10 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 session_generation: 1,
                 world_id: 1,
                 character_id: 1,
+                wallet_balance: 0,
+                wallet_revision: 1,
             }),
-            11,
+            13,
         ),
         (
             "welcome_max",
@@ -185,8 +195,10 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 session_generation: u64::MAX,
                 world_id: u64::MAX,
                 character_id: u64::MAX,
+                wallet_balance: i64::MAX as u64,
+                wallet_revision: i64::MAX as u64,
             }),
-            38,
+            56,
         ),
         (
             "region_begin_min",
@@ -204,7 +216,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             }),
             58,
         ),
-        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 20),
+        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 24),
         (
             "snapshot_max",
             ServerMsg::Snapshot(Snapshot {
@@ -213,9 +225,10 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 server_tick: u64::MAX,
                 last_applied_move_seq: MAX_SEQUENCE,
                 last_resolved_client_seq: MAX_SEQUENCE,
+                self_attack_ready_tick: u64::MAX,
                 rows,
             }),
-            HEADER_LEN + 52 + MAX_SNAPSHOT_ROWS * 34,
+            HEADER_LEN + 62 + MAX_SNAPSHOT_ROWS * 39,
         ),
         (
             "intent_result_min",
@@ -261,7 +274,7 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     for (offset, invalid, error) in [
         (0, b'X', WireError::Magic),
         (4, 2, WireError::Version),
-        (5, 2, WireError::Version),
+        (5, 3, WireError::Version),
         (6, 0x7f, WireError::UnknownOpcode),
         (6, 0x85, WireError::WrongDirection),
         (7, 1, WireError::Flags),
@@ -315,7 +328,7 @@ fn codec_rejects_large_envelopes_excessive_counts_and_truncated_rows() {
     assert_eq!(decode_server(&view), Err(WireError::Oversized));
 
     let view = fixture("snapshot_min");
-    let count_offset = HEADER_LEN + 5;
+    let count_offset = MINIMAL_VIEW_COUNT_OFFSET;
     for encoded_count in [[0x81, 0x01], [0xff, 0x7f]] {
         // No row data follows the declared count. It is rejected before
         // allocating space for, or trying to decode, any row.
@@ -356,7 +369,8 @@ fn codec_rejects_noncanonical_values_trailing_bytes_and_invalid_scalars() {
     bytes[HEADER_LEN] = 0;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidIdentity));
     let mut bytes = fixture("snapshot_min");
-    *bytes.last_mut().expect("fixture includes a facing") = 8;
+    let facing = bytes.len() - 4;
+    bytes[facing] = 8;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidFacing));
     let mut bytes = fixture("snapshot_min");
     bytes[HEADER_LEN + 3] = 1;
@@ -367,12 +381,13 @@ fn codec_rejects_noncanonical_values_trailing_bytes_and_invalid_scalars() {
 fn full_views_reject_duplicate_and_out_of_order_entity_ids() {
     // C006-I03 and C007-I06: another generation of the same ID still duplicates an entity.
     let mut bytes = fixture("snapshot_min");
-    let mut second_row = bytes[HEADER_LEN + 6..].to_vec();
+    let first_row = MINIMAL_VIEW_COUNT_OFFSET + 1;
+    let mut second_row = bytes[first_row..].to_vec();
     second_row[1] = 2; // Keep ID 1, change generation.
-    bytes[HEADER_LEN + 5] = 2;
+    bytes[MINIMAL_VIEW_COUNT_OFFSET] = 2;
     bytes.extend_from_slice(&second_row);
     assert_eq!(decode_server(&bytes), Err(WireError::UnorderedEntities));
-    bytes[HEADER_LEN + 6] = 2; // First row ID 2, second row ID 1.
+    bytes[first_row] = 2; // First row ID 2, second row ID 1.
     assert_eq!(decode_server(&bytes), Err(WireError::UnorderedEntities));
 }
 

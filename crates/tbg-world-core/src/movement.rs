@@ -46,7 +46,7 @@ pub enum Facing {
 }
 
 impl Facing {
-    fn from_displacement(x: i64, z: i64) -> Option<Self> {
+    pub(crate) fn from_displacement(x: i64, z: i64) -> Option<Self> {
         match (x.signum(), z.signum()) {
             (0, 1) => Some(Self::North),
             (1, 1) => Some(Self::NorthEast),
@@ -94,13 +94,47 @@ pub fn step_movement(
     profile: MoveProfile,
     direction: Direction,
 ) -> MovePose {
+    let (x_step, z_step) = movement_offsets(profile, direction);
+    integrate_offsets(region, pose, profile, x_step, z_step)
+}
+
+pub(crate) fn steer_to(
+    region: &RegionDefinition,
+    pose: MovePose,
+    profile: MoveProfile,
+    target: Position,
+) -> MovePose {
+    let dx = i64::from(target.x_cm) - i64::from(pose.position.x_cm);
+    let dz = i64::from(target.z_cm) - i64::from(pose.position.z_cm);
+    let direction = Direction {
+        x: dx.signum() as i8,
+        z: dz.signum() as i8,
+    };
+    let (x_step, z_step) = movement_offsets(profile, direction);
+    let clip =
+        |step: i32, remaining: i64| i64::from(step).clamp(-remaining.abs(), remaining.abs()) as i32;
+    integrate_offsets(region, pose, profile, clip(x_step, dx), clip(z_step, dz))
+}
+
+fn movement_offsets(profile: MoveProfile, direction: Direction) -> (i32, i32) {
     let magnitude = if direction.x != 0 && direction.z != 0 {
         (profile.step_cm * profile.step_cm / 2).isqrt()
     } else {
         profile.step_cm
     } as i32;
-    let x_step = magnitude * i32::from(direction.x);
-    let z_step = magnitude * i32::from(direction.z);
+    (
+        magnitude * i32::from(direction.x),
+        magnitude * i32::from(direction.z),
+    )
+}
+
+fn integrate_offsets(
+    region: &RegionDefinition,
+    pose: MovePose,
+    profile: MoveProfile,
+    x_step: i32,
+    z_step: i32,
+) -> MovePose {
     let original = pose.position;
     let after_x = original
         .x_cm

@@ -1,15 +1,21 @@
 //! The single mutation stream for a fixed-step region and its committed AOI.
 
+mod combat;
+mod encounter;
+
+pub use encounter::EncounterEvent;
+
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use crate::content::{PassageDefinition, RegionDefinition};
+use crate::combat::Vitals;
+use crate::content::{AttackTuning, CreatureTuning, PassageDefinition, RegionDefinition};
 use crate::entity::{Character, Entity, EntityKind};
 use crate::spatial::{ENTER_RADIUS_CM, EXIT_RADIUS_CM, SpatialIndex, in_radius};
 use crate::{
-    CharacterId, CharacterRevision, ClientSeq, ControlLease, CreatureLifetime, Direction,
-    EntityGeneration, EntityHandle, EntityId, EntityView, Facing, IngressOrder, MovePose,
-    MoveProfile, Position, RegionId, RegionRunId, SessionGeneration, SimulationRng, SpawnOrdinal,
-    Tick, WorldError, WorldId, step_movement,
+    AttackCandidate, AttackResult, CharacterId, CharacterRevision, ClientSeq, ControlLease,
+    CreatureLifetime, DefeatEvent, Direction, EntityGeneration, EntityHandle, EntityId, EntityView,
+    Facing, IngressOrder, MovePose, MoveProfile, Position, RegionId, RegionRunId,
+    SessionGeneration, SimulationRng, SpawnOrdinal, Tick, WorldError, WorldId, step_movement,
 };
 
 pub const MAX_CHARACTERS_PER_REGION: usize = 64;
@@ -41,6 +47,10 @@ pub struct StepResult {
     pub tick: Tick,
     pub movement_results: Vec<MovementResult>,
     pub passage_entries: Vec<PassageEntry>,
+    pub attack_results: Vec<AttackResult>,
+    pub defeats: Vec<DefeatEvent>,
+    pub encounter_event: Option<EncounterEvent>,
+    pub oldest_spawn_due_ticks: u64,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -74,6 +84,8 @@ pub struct RegionState {
     reservations: BTreeSet<CharacterId>,
     threats: BTreeMap<EntityHandle, Vec<EntityHandle>>,
     pending: VecDeque<PendingMove>,
+    attack: AttackTuning,
+    encounter: Option<encounter::Encounter>,
 }
 
 impl RegionState {
@@ -83,6 +95,7 @@ impl RegionState {
         run: RegionRunId,
         definition: RegionDefinition,
         seed: u64,
+        attack: AttackTuning,
     ) -> Self {
         Self {
             world,
@@ -101,7 +114,13 @@ impl RegionState {
             reservations: BTreeSet::new(),
             threats: BTreeMap::new(),
             pending: VecDeque::new(),
+            attack,
+            encounter: None,
         }
+    }
+
+    pub(crate) fn configure_encounter(&mut self, home: Position, tuning: CreatureTuning) {
+        self.encounter = Some(encounter::Encounter::new(home, tuning, self.tick));
     }
 
     pub const fn id(&self) -> RegionId {
@@ -263,6 +282,9 @@ impl RegionState {
             }
         }
         visible.extend(required.iter().copied());
+        if let Some(threat) = self.creature_threat(recipient) {
+            visible.insert(threat);
+        }
         if visible.len() > MAX_ENTITIES_PER_REGION {
             return Err(WorldError::ViewCapacity);
         }
@@ -279,6 +301,7 @@ impl RegionState {
         position: Position,
         content_key: &str,
         profile: MoveProfile,
+        max_hp: u16,
     ) -> Result<EntityHandle, WorldError> {
         if self.characters.contains_key(&character) || self.reservations.contains(&character) {
             return Err(WorldError::DuplicateCharacter);
@@ -289,6 +312,7 @@ impl RegionState {
             position,
             content_key,
             profile,
+            max_hp,
         )?;
         self.characters.insert(character, handle);
         Ok(handle)
@@ -299,11 +323,13 @@ impl RegionState {
         position: Position,
         content_key: &str,
         profile: MoveProfile,
+        max_hp: u16,
     ) -> Result<EntityHandle, WorldError> {
         if self.creature_handle().is_some() {
             return Err(WorldError::CreatureOccupied);
         }
         let ordinal = self.next_spawn.ok_or(WorldError::CounterExhausted)?;
+        i64::try_from(ordinal.get()).map_err(|_| WorldError::CounterExhausted)?;
         let lifetime = CreatureLifetime {
             region_run: self.run,
             ordinal,
@@ -313,8 +339,12 @@ impl RegionState {
             position,
             content_key,
             profile,
+            max_hp,
         )?;
         self.next_spawn = ordinal.checked_next();
+        if let Some(encounter) = self.encounter.as_mut() {
+            encounter.spawned(handle, self.tick);
+        }
         Ok(handle)
     }
 
@@ -324,6 +354,7 @@ impl RegionState {
         position: Position,
         content_key: &str,
         profile: MoveProfile,
+        max_hp: u16,
     ) -> Result<EntityHandle, WorldError> {
         self.check_entity_capacity()?;
         if !self
@@ -345,6 +376,7 @@ impl RegionState {
                 },
                 content_key: content_key.to_owned(),
                 profile,
+                vitals: Vitals::new(max_hp),
             },
         );
         Ok(handle)
@@ -474,6 +506,13 @@ impl RegionState {
 
     pub(crate) fn fence_passage(&mut self, entry: PassageEntry) -> Result<(), WorldError> {
         self.passage_for(entry)?;
+        if !self
+            .entity(entry.lease.entity())?
+            .vitals
+            .passage_allowed(self.tick)
+        {
+            return Err(WorldError::TransferPending);
+        }
         let actor = self.current_actor(entry.lease)?;
         actor.passage_fenced = true;
         actor.held_direction = Direction::NEUTRAL;
@@ -512,6 +551,9 @@ impl RegionState {
         let profile = entity.profile;
         let content_key = entity.content_key.clone();
         let character = actor.id;
+        let mut vitals = entity.vitals;
+        vitals.next_attack = Tick::ZERO;
+        vitals.locked_until = Tick::ZERO;
         let connection = actor.lease.map(ControlLease::binding);
         let arrival = destination.allocate_handle()?;
         let lease = connection.map(|binding| {
@@ -542,6 +584,7 @@ impl RegionState {
                 },
                 content_key,
                 profile,
+                vitals,
             },
         );
         Ok((arrival, lease))
@@ -554,9 +597,10 @@ impl RegionState {
         direction: Direction,
     ) -> Result<IngressOrder, WorldError> {
         let ingress = self.next_ingress.ok_or(WorldError::CounterExhausted)?;
-        let actor = self.entity(lease.entity())?.character()?;
+        let entity = self.entity(lease.entity())?;
+        let actor = entity.character()?;
         actor.verify(lease)?;
-        if actor.passage_fenced {
+        if actor.passage_fenced || entity.vitals.hp == 0 {
             return Err(WorldError::TransferPending);
         }
         if actor.latest_enqueued.is_some_and(|last| client_seq <= last) {
@@ -601,17 +645,31 @@ impl RegionState {
         Ok(())
     }
 
-    pub(crate) fn step(&mut self, tick: Tick) -> Result<StepResult, WorldError> {
+    pub(crate) fn step(
+        &mut self,
+        tick: Tick,
+        attacks: &[AttackCandidate],
+        reserve: &mut dyn FnMut(DefeatEvent) -> bool,
+    ) -> Result<StepResult, WorldError> {
         if self.tick.checked_next() != Some(tick) {
             return Err(WorldError::UnexpectedTick);
         }
+        if attacks.len() > MAX_PENDING_PER_REGION {
+            return Err(WorldError::CommandCapacity);
+        }
         let movement_results = self.apply_movement_inputs();
         let passage_entries = self.integrate_movement();
+        let encounter_event = self.advance_creature(tick);
+        let (attack_results, defeats) = self.resolve_combat(tick, attacks, reserve);
         self.tick = tick;
         Ok(StepResult {
             tick,
             movement_results,
             passage_entries,
+            attack_results,
+            defeats,
+            encounter_event,
+            oldest_spawn_due_ticks: 0,
         })
     }
 
@@ -623,8 +681,11 @@ impl RegionState {
                 break;
             };
             let count = applied.entry(input.lease.entity()).or_insert(0);
+            let defeated = self
+                .entity(input.lease.entity())
+                .is_ok_and(|entity| entity.vitals.hp == 0);
             let resolution = match self.current_actor(input.lease) {
-                Ok(actor) if actor.passage_fenced => Err(WorldError::TransferPending),
+                Ok(actor) if actor.passage_fenced || defeated => Err(WorldError::TransferPending),
                 Ok(_) if *count >= MAX_APPLIED_PER_LEASE => {
                     self.pending.push_back(input);
                     continue;
@@ -652,7 +713,7 @@ impl RegionState {
             let EntityKind::Character(actor) = &entity.kind else {
                 continue;
             };
-            if actor.passage_fenced {
+            if actor.passage_fenced || entity.vitals.hp == 0 {
                 continue;
             }
             let old_position = entity.pose.position;

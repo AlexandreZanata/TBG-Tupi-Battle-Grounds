@@ -1,10 +1,11 @@
 //! Resident entities, server-owned control leases and read-only public views.
 
+use crate::combat::Vitals;
 use crate::content::{ContentId, DefinitionKind};
 
 use crate::{
-    CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, MovePose, MoveProfile,
-    RegionRunId, SessionGeneration, SpawnOrdinal, WorldError, WorldId,
+    CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, EntityLife, MovePose,
+    MoveProfile, RegionRunId, SessionGeneration, SpawnOrdinal, WorldError, WorldId,
 };
 
 /// The durable actor and generation authenticated for one connection.
@@ -83,6 +84,9 @@ pub struct EntityView<'a> {
     pub handle: EntityHandle,
     pub content: ContentId<'a>,
     pub pose: MovePose,
+    pub hp: u16,
+    pub max_hp: u16,
+    pub life: EntityLife,
 }
 
 pub(crate) enum EntityKind {
@@ -97,6 +101,7 @@ pub(crate) struct Character {
     pub(crate) lease: Option<ControlLease>,
     pub(crate) latest_enqueued: Option<ClientSeq>,
     pub(crate) passage_fenced: bool,
+    pub(crate) retention_expired: bool,
 }
 
 impl Character {
@@ -108,11 +113,13 @@ impl Character {
             lease: None,
             latest_enqueued: None,
             passage_fenced: false,
+            retention_expired: false,
         }
     }
 
     pub(crate) fn replace_control(&mut self, lease: Option<ControlLease>) {
         self.lease = lease;
+        self.retention_expired = false;
         self.held_direction = Direction::NEUTRAL;
         self.latest_enqueued = None;
     }
@@ -132,6 +139,7 @@ pub(crate) struct Entity {
     pub(crate) pose: MovePose,
     pub(crate) content_key: String,
     pub(crate) profile: MoveProfile,
+    pub(crate) vitals: Vitals,
 }
 
 impl Entity {
@@ -160,6 +168,9 @@ impl Entity {
                 key: &self.content_key,
             },
             pose: self.pose,
+            hp: self.vitals.hp,
+            max_hp: self.vitals.max_hp,
+            life: self.vitals.life(),
         }
     }
 }

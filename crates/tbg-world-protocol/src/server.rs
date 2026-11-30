@@ -3,8 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, WireError,
-    codec::{Direction, Reader, Writer, envelope, require_nonzero},
+    MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, RewardNotice,
+    WireError,
+    codec::{Direction, Reader, Writer, envelope, require_bigint, require_nonzero},
 };
 
 pub(crate) const WELCOME: u8 = 0x81;
@@ -13,10 +14,12 @@ pub(crate) const SNAPSHOT: u8 = 0x83;
 const INTENT_RESULT: u8 = 0x84;
 const PING: u8 = 0x85;
 const PROTOCOL_ERROR: u8 = 0x86;
-pub(crate) const TRANSFER_NOTICE: u8 = 0x87;
+const TRANSFER_NOTICE: u8 = 0x87;
+pub(crate) const REWARD_NOTICE: u8 = 0x88;
 
-// Each of a row's six fixed fields needs at least one encoded byte.
-const MIN_ROW_LEN: usize = 6;
+// Each of a row's nine fixed fields needs at least one encoded byte.
+const MIN_ROW_LEN: usize = 9;
+const MAX_HP: u16 = 10_000;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ServerMsg {
@@ -27,6 +30,7 @@ pub enum ServerMsg {
     Ping { nonce: u64 },
     ProtocolError(ProtocolErrorCode),
     TransferNotice(TransferNotice),
+    RewardNotice(RewardNotice),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -34,6 +38,8 @@ pub struct Welcome {
     pub session_generation: u64,
     pub world_id: u64,
     pub character_id: u64,
+    pub wallet_balance: u64,
+    pub wallet_revision: u64,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -52,6 +58,7 @@ pub struct Snapshot {
     pub server_tick: u64,
     pub last_applied_move_seq: u64,
     pub last_resolved_client_seq: u64,
+    pub self_attack_ready_tick: u64,
     pub rows: Vec<EntityRow>,
 }
 
@@ -63,6 +70,37 @@ pub struct EntityRow {
     pub x_cm: i32,
     pub z_cm: i32,
     pub facing: u8,
+    pub hp: u16,
+    pub max_hp: u16,
+    pub life: EntityLife,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(try_from = "u8", into = "u8")]
+#[repr(u8)]
+pub enum EntityLife {
+    Live = 1,
+    Returning = 2,
+    Defeated = 3,
+}
+
+impl From<EntityLife> for u8 {
+    fn from(life: EntityLife) -> Self {
+        life as u8
+    }
+}
+
+impl TryFrom<u8> for EntityLife {
+    type Error = WireError;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            1 => Ok(Self::Live),
+            2 => Ok(Self::Returning),
+            3 => Ok(Self::Defeated),
+            _ => Err(WireError::UnknownOpcode),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -164,6 +202,7 @@ struct SnapshotHeader {
     server_tick: u64,
     last_applied_move_seq: u64,
     last_resolved_client_seq: u64,
+    self_attack_ready_tick: u64,
     row_count: u16,
 }
 
@@ -177,6 +216,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Ping { .. } => (PING, MAX_CONTROL_FRAME),
         ServerMsg::ProtocolError(_) => (PROTOCOL_ERROR, MAX_CONTROL_FRAME),
         ServerMsg::TransferNotice(_) => (TRANSFER_NOTICE, MAX_CONTROL_FRAME),
+        ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -193,6 +233,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
             notice.destination_region_id,
             notice.phase as u8,
         ))?,
+        ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -222,6 +263,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
                 phase: phase.try_into()?,
             })
         }
+        REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -232,19 +274,27 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
 impl ServerMsg {
     fn validate(&self) -> Result<(), WireError> {
         match self {
-            Self::Welcome(welcome) => require_nonzero(&[
-                welcome.session_generation,
-                welcome.world_id,
-                welcome.character_id,
-            ]),
+            Self::Welcome(welcome) => welcome.validate(),
             Self::RegionBegin(begin) => begin.validate(),
             Self::Snapshot(snapshot) => snapshot.validate(),
             Self::TransferNotice(notice) => {
                 require_nonzero(&[notice.source_epoch, notice.destination_region_id])
             }
+            Self::RewardNotice(notice) => notice.validate(),
             Self::IntentResult(result) if result.client_seq == 0 => Err(WireError::Sequence),
             Self::IntentResult(_) | Self::Ping { .. } | Self::ProtocolError(_) => Ok(()),
         }
+    }
+}
+
+impl Welcome {
+    fn validate(&self) -> Result<(), WireError> {
+        require_nonzero(&[self.session_generation, self.world_id, self.character_id])?;
+        require_bigint(&[self.wallet_balance, self.wallet_revision])?;
+        if self.wallet_revision == 0 {
+            return Err(WireError::InvalidEconomy);
+        }
+        Ok(())
     }
 }
 
@@ -298,6 +348,12 @@ impl EntityRow {
         if self.facing > 7 {
             return Err(WireError::InvalidFacing);
         }
+        if !(1..=MAX_HP).contains(&self.max_hp)
+            || self.hp > self.max_hp
+            || (self.hp == 0) != (self.life == EntityLife::Defeated)
+        {
+            return Err(WireError::InvalidHealth);
+        }
         Ok(())
     }
 }
@@ -318,6 +374,7 @@ fn encode_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireE
         server_tick: snapshot.server_tick,
         last_applied_move_seq: snapshot.last_applied_move_seq,
         last_resolved_client_seq: snapshot.last_resolved_client_seq,
+        self_attack_ready_tick: snapshot.self_attack_ready_tick,
         row_count,
     })?;
     for row in &snapshot.rows {
@@ -352,6 +409,7 @@ fn decode_snapshot(reader: &mut Reader<'_>) -> Result<Snapshot, WireError> {
         server_tick: header.server_tick,
         last_applied_move_seq: header.last_applied_move_seq,
         last_resolved_client_seq: header.last_resolved_client_seq,
+        self_attack_ready_tick: header.self_attack_ready_tick,
         rows,
     })
 }

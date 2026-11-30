@@ -12,8 +12,9 @@ use tbg_world_core::{
     preview_region_key, step_movement,
 };
 use tbg_world_protocol::{
-    ClientMsg, ClientSequence, ClientView, EntityRow, Intent, IntentKind, IntentResult,
-    RegionBegin, ResultCode, Resync, ServerMsg, Snapshot, TransferNotice, TransferPhase, WireError,
+    ClientMsg, ClientSequence, ClientView, EntityLife, EntityRow, Intent, IntentKind, IntentResult,
+    RegionBegin, ResultCode, Resync, RewardNotice, RewardPhase, ServerMsg, Snapshot,
+    TransferNotice, TransferPhase, WireError,
 };
 
 use super::{ClientStatus, GameFrame, RenderEntity};
@@ -72,6 +73,12 @@ pub(super) struct ClientSync {
     last_resync_at: Option<Duration>,
     outstanding_resync: Option<u64>,
     passage: Option<TransferNotice>,
+    target: Option<EntityKey>,
+    last_attack: Option<u64>,
+    attack_result: Option<ResultCode>,
+    attack_ready_tick: u64,
+    wallet: Option<(u64, u64)>,
+    reward: Option<RewardNotice>,
 }
 
 impl Default for ClientSync {
@@ -100,6 +107,12 @@ impl ClientSync {
             last_resync_at: None,
             outstanding_resync: None,
             passage: None,
+            target: None,
+            last_attack: None,
+            attack_result: None,
+            attack_ready_tick: 0,
+            wallet: None,
+            reward: None,
         }
     }
 
@@ -144,7 +157,8 @@ impl ClientSync {
             return Ok(());
         }
         match message {
-            ServerMsg::Welcome(_) if matches!(self.status, ClientStatus::Connecting) => {
+            ServerMsg::Welcome(welcome) if matches!(self.status, ClientStatus::Connecting) => {
+                self.wallet = Some((welcome.wallet_balance, welcome.wallet_revision));
                 self.status = ClientStatus::AwaitingRegion;
                 self.not_ready_since = Some(now);
             }
@@ -153,6 +167,7 @@ impl ClientSync {
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice)?,
+            ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             // The socket driver owns unsequenced heartbeat replies.
             ServerMsg::Ping { .. } => {}
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
@@ -167,6 +182,33 @@ impl ClientSync {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
             kind: IntentKind::Move { dir_x: x, dir_z: z },
+        }))
+    }
+
+    pub(super) fn select_target(&mut self, catalog: &Catalog, now: Duration) {
+        if !self.can_act(now) {
+            return;
+        }
+        self.target = self.tracks.iter().find_map(|(&key, track)| {
+            let row = track.samples.back()?.row;
+            (row.life == EntityLife::Live
+                && catalog.definition_id(row.content_ref)?.kind == DefinitionKind::Creature)
+                .then_some(key)
+        });
+    }
+
+    pub(super) fn prepare_attack(&self, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        let (entity_id, entity_generation) = self.target?;
+        let target = self.combat_row((entity_id, entity_generation))?;
+        (target.life == EntityLife::Live).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::AttackTarget {
+                entity_id,
+                entity_generation,
+            },
         }))
     }
 
@@ -204,6 +246,16 @@ impl ClientSync {
                 self.pending_moves.push_back(PendingMove { seq, direction });
                 self.last_sample_step = Some(prediction_step(now));
                 motion.predicted = step_movement(context.0, motion.predicted, context.1, direction);
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::AttackTarget { .. },
+                ..
+            }) if self.prepare_attack(now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_attack = Some(seq);
+                self.attack_result = None;
             }
             ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
                 self.sequence
@@ -251,6 +303,9 @@ impl ClientSync {
                         z_cm: pose.position.z_cm as f32,
                         facing_radians: pose.facing as u8 as f32 * FRAC_PI_4,
                         local: true,
+                        hp: row.hp,
+                        max_hp: row.max_hp,
+                        life: row.life,
                     });
                 }
                 track.render_at(target_ms)
@@ -263,6 +318,11 @@ impl ClientSync {
             status: self.status,
             server_tick: self.server_tick,
             passage: self.passage,
+            target: self.target,
+            attack_result: self.attack_result,
+            attack_ready_tick: self.attack_ready_tick,
+            wallet_balance: self.wallet.map(|wallet| wallet.0),
+            reward: self.reward,
         }
     }
 
@@ -296,6 +356,10 @@ impl ClientSync {
         self.last_snapshot_at = None;
         self.outstanding_resync = None;
         self.passage = None;
+        self.target = None;
+        self.last_attack = None;
+        self.attack_result = None;
+        self.attack_ready_tick = 0;
         self.not_ready_since.get_or_insert(now);
         self.status = ClientStatus::AwaitingBaseline;
         Ok(())
@@ -323,6 +387,22 @@ impl ClientSync {
                 motion.predicted = motion.baseline;
             }
         }
+        Ok(())
+    }
+
+    fn reward_notice(&mut self, notice: RewardNotice) -> Result<(), SyncError> {
+        let Some((balance, revision)) = self.wallet else {
+            return Err(SyncError::UnexpectedControl);
+        };
+        if let RewardPhase::Committed(receipt) = notice.phase {
+            if receipt.revision_after == revision && receipt.balance_after != balance {
+                return Err(SyncError::UnexpectedControl);
+            }
+            if receipt.revision_after > revision {
+                self.wallet = Some((receipt.balance_after, receipt.revision_after));
+            }
+        }
+        self.reward = Some(notice);
         Ok(())
     }
 
@@ -359,7 +439,14 @@ impl ClientSync {
         }
         self.view = progress;
         self.motion = Some(motion);
+        self.attack_ready_tick = snapshot.self_attack_ready_tick;
         self.replace_tracks(snapshot, now);
+        if self.target.is_some_and(|target| {
+            self.combat_row(target)
+                .is_none_or(|row| row.life != EntityLife::Live)
+        }) {
+            self.target = None;
+        }
         self.status = ClientStatus::Active;
         self.not_ready_since = None;
         self.last_snapshot_at = Some(now);
@@ -398,6 +485,9 @@ impl ClientSync {
             return Err(SyncError::InvalidSequence);
         }
         self.last_receipt = result.client_seq;
+        if self.last_attack == Some(result.client_seq) {
+            self.attack_result = Some(result.result_code);
+        }
         self.outstanding.retain(|seq| *seq != result.client_seq);
         if result.result_code != ResultCode::Accepted {
             if self.outstanding_resync == Some(result.client_seq) {
@@ -449,18 +539,34 @@ impl ClientSync {
         self.status = ClientStatus::ResyncPending;
     }
 
-    fn can_move(&self, now: Duration) -> bool {
+    fn combat_row(&self, key: EntityKey) -> Option<EntityRow> {
+        self.tracks
+            .get(&key)?
+            .samples
+            .back()
+            .map(|sample| sample.row)
+    }
+
+    fn can_act(&self, now: Duration) -> bool {
         matches!(self.status, ClientStatus::Active)
             && self
                 .passage
                 .is_none_or(|notice| notice.phase != TransferPhase::Pending)
             && !self.view_stalled(now)
             && self.outstanding.len() < IN_FLIGHT_LIMIT
+            && self.sequence.next_expected() < u64::MAX
+            && self.view.region().is_some_and(|region| {
+                self.combat_row((region.self_entity_id, region.self_entity_generation))
+                    .is_some_and(|row| row.life == EntityLife::Live)
+            })
+    }
+
+    fn can_move(&self, now: Duration) -> bool {
+        self.can_act(now)
             && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
             && self
                 .last_sample_step
                 .is_none_or(|step| prediction_step(now) > step)
-            && self.sequence.next_expected() < u64::MAX
     }
 
     fn can_resync(&self, now: Duration) -> bool {
@@ -564,20 +670,26 @@ impl RemoteTrack {
     }
 
     fn render_at(&self, target_ms: u128) -> Option<RenderEntity> {
+        let latest = self.samples.back()?.row;
         let mut before = *self.samples.front()?;
         for &after in self.samples.iter().skip(1) {
             if target_ms <= after.server_ms {
                 let progress = target_ms.saturating_sub(before.server_ms) as f32
                     / (after.server_ms - before.server_ms) as f32;
-                return Some(interpolate(before.row, after.row, progress));
+                return Some(interpolate(before.row, after.row, latest, progress));
             }
             before = after;
         }
-        Some(interpolate(before.row, before.row, 0.0))
+        Some(interpolate(before.row, before.row, latest, 0.0))
     }
 }
 
-fn interpolate(before: EntityRow, after: EntityRow, progress: f32) -> RenderEntity {
+fn interpolate(
+    before: EntityRow,
+    after: EntityRow,
+    latest: EntityRow,
+    progress: f32,
+) -> RenderEntity {
     let from_facing = f32::from(before.facing);
     let facing_delta = (f32::from(after.facing) - from_facing + 4.0).rem_euclid(8.0) - 4.0;
     RenderEntity {
@@ -588,6 +700,9 @@ fn interpolate(before: EntityRow, after: EntityRow, progress: f32) -> RenderEnti
         z_cm: before.z_cm as f32 + (after.z_cm as f32 - before.z_cm as f32) * progress,
         facing_radians: (from_facing + facing_delta * progress).rem_euclid(8.0) * FRAC_PI_4,
         local: false,
+        hp: latest.hp,
+        max_hp: latest.max_hp,
+        life: latest.life,
     }
 }
 
@@ -635,6 +750,9 @@ mod tests {
             x_cm,
             z_cm: 0,
             facing: 0,
+            hp: 100,
+            max_hp: 100,
+            life: EntityLife::Live,
         }
     }
 
@@ -645,6 +763,7 @@ mod tests {
             server_tick: tick,
             last_applied_move_seq: 0,
             last_resolved_client_seq: 0,
+            self_attack_ready_tick: 0,
             rows: rows.to_vec(),
         }
     }
@@ -657,6 +776,8 @@ mod tests {
                 session_generation: 1,
                 world_id: 1,
                 character_id: 1,
+                wallet_balance: 0,
+                wallet_revision: 1,
             }),
             Duration::ZERO,
         )
@@ -689,6 +810,88 @@ mod tests {
             .find(|entity| entity.id == id)
             .unwrap()
             .x_cm
+    }
+
+    #[test]
+    fn c012_i01_attack_has_no_predicted_damage_and_departed_target_is_removed() {
+        let catalog = fixture_catalog();
+        let local = row(1, 1, 0);
+        let creature = EntityRow {
+            content_ref: 1,
+            hp: 30,
+            max_hp: 30,
+            ..row(2, 1, 50)
+        };
+        let mut sync = start(&catalog, &[local, creature]);
+        sync.select_target(&catalog, ms(50));
+        let attack = sync.prepare_attack(ms(50)).unwrap();
+        assert!(matches!(
+            attack,
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::AttackTarget {
+                    entity_id: 2,
+                    entity_generation: 1
+                },
+                ..
+            })
+        ));
+        sync.record_sent(&catalog, &attack, ms(50)).unwrap();
+        assert_eq!(sync.frame(ms(50)).entities[1].hp, 30);
+        let mut hit = snapshot(1, 2, 2, &[local, EntityRow { hp: 20, ..creature }]);
+        hit.last_resolved_client_seq = 1;
+        hit.self_attack_ready_tick = 22;
+        sync.receive(&catalog, ServerMsg::Snapshot(hit), ms(100))
+            .unwrap();
+        let confirmed = sync.frame(ms(100));
+        assert_eq!(confirmed.entities[1].hp, 20);
+        assert_eq!(confirmed.attack_ready_tick, 22);
+        let mut next = snapshot(1, 3, 4, &[local]);
+        next.last_resolved_client_seq = 1;
+        sync.receive(&catalog, ServerMsg::Snapshot(next), ms(200))
+            .unwrap();
+        assert!(sync.frame(ms(200)).target.is_none());
+        assert!(sync.prepare_attack(ms(200)).is_none());
+    }
+
+    #[test]
+    fn c016_i02_pending_notice_keeps_wallet_until_durable_confirmation() {
+        use tbg_world_protocol::RewardCommit;
+
+        let catalog = fixture_catalog();
+        let mut sync = start(&catalog, &[row(1, 1, 0)]);
+        let notice = RewardNotice {
+            region_run: [1; 16],
+            spawn_ordinal: 1,
+            phase: RewardPhase::Pending,
+        };
+        sync.receive(&catalog, ServerMsg::RewardNotice(notice), ms(20))
+            .unwrap();
+        assert_eq!(sync.frame(ms(20)).wallet_balance, Some(0));
+        sync.receive(
+            &catalog,
+            ServerMsg::RewardNotice(RewardNotice {
+                phase: RewardPhase::Unavailable,
+                ..notice
+            }),
+            ms(30),
+        )
+        .unwrap();
+        assert_eq!(sync.frame(ms(30)).wallet_balance, Some(0));
+        let committed = RewardNotice {
+            phase: RewardPhase::Committed(RewardCommit {
+                delta: 1,
+                balance_before: 0,
+                balance_after: 1,
+                revision_before: 1,
+                revision_after: 2,
+            }),
+            ..notice
+        };
+        for now in [40, 50] {
+            sync.receive(&catalog, ServerMsg::RewardNotice(committed), ms(now))
+                .unwrap();
+            assert_eq!(sync.frame(ms(now)).wallet_balance, Some(1));
+        }
     }
 
     #[test]

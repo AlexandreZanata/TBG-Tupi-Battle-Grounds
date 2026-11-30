@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P07 delivers private aggregate runtime metrics and admission budgets. Timing distributions and capacity measurements remain pending.
+**Status** — Partially implemented. P07 through P10 expose bounded runtime, transport, passage, encounter and reward metrics on the private operator listener. Timing distributions and capacity measurements remain pending.
 
 **Owner** — Origins server operations and performance maintainers
 

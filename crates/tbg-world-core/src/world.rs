@@ -4,9 +4,10 @@ use std::collections::BTreeMap;
 
 use crate::content::{Catalog, CatalogDigest};
 use crate::{
-    CharacterId, CharacterReservation, CharacterRevision, ClientSeq, ControlLease, Direction,
-    EntityHandle, IngressOrder, MoveProfile, PassageEntry, Position, RegionId, RegionRunId,
-    RegionState, SessionGeneration, SimulationRng, StepResult, Tick, WorldId,
+    AttackCandidate, CharacterId, CharacterReservation, CharacterRevision, ClientSeq, ControlLease,
+    DefeatEvent, Direction, EncounterEvent, EntityHandle, IngressOrder, MoveProfile, PassageEntry,
+    Position, RegionId, RegionRunId, RegionState, SessionGeneration, SimulationRng, StepResult,
+    Tick, WorldId,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -60,6 +61,7 @@ pub const fn preview_region_key(region: RegionId) -> Option<&'static str> {
 struct Profile {
     catalog_key: String,
     movement: MoveProfile,
+    max_hp: u16,
 }
 
 pub struct WorldState {
@@ -104,6 +106,7 @@ impl WorldState {
                 activation.run,
                 definition.clone(),
                 region_seed.next_u64(),
+                catalog.attack().tuning(),
             );
             if definition.key() == creature.region_key() {
                 creature_region = Some(activation.region);
@@ -129,16 +132,23 @@ impl WorldState {
                 mount.key(),
                 mount.step_cm(),
                 mount.footprint_half_extent_cm(),
+                mount.max_hp(),
             )?,
             creature: Profile::new(
                 creature.key(),
                 creature.step_cm(),
                 creature.footprint_half_extent_cm(),
+                creature.max_hp(),
             )?,
             creature_region,
             creature_home,
             next_session: Some(SessionGeneration::FIRST),
         };
+        world
+            .regions
+            .get_mut(&creature_region)
+            .ok_or(WorldError::InvalidContent)?
+            .configure_encounter(creature_home, creature.tuning());
         world.spawn_creature()?;
         Ok(world)
     }
@@ -295,6 +305,7 @@ impl WorldState {
             position,
             &self.mount.catalog_key,
             self.mount.movement,
+            self.mount.max_hp,
         )
     }
 
@@ -307,6 +318,7 @@ impl WorldState {
             self.creature_home,
             &self.creature.catalog_key,
             self.creature.movement,
+            self.creature.max_hp,
         )
     }
 
@@ -362,10 +374,67 @@ impl WorldState {
     }
 
     pub fn step(&mut self, region: RegionId, tick: Tick) -> Result<StepResult, WorldError> {
-        self.regions
+        self.step_with_attacks(region, tick, &[], &mut |_| false)
+    }
+
+    pub fn step_with_attacks(
+        &mut self,
+        region: RegionId,
+        tick: Tick,
+        attacks: &[AttackCandidate],
+        reserve: &mut dyn FnMut(DefeatEvent) -> bool,
+    ) -> Result<StepResult, WorldError> {
+        let mut result = self
+            .regions
             .get_mut(&region)
             .ok_or(WorldError::UnknownRegion)?
-            .step(tick)
+            .step(tick, attacks, reserve)?;
+        if region == self.creature_region
+            && let Some(due) = self
+                .region(region)
+                .and_then(RegionState::creature_respawn_due)
+            && let Err(error) = self.spawn_creature()
+        {
+            let (event, pending) = self.creature_spawn_failure(region, error);
+            result.encounter_event = Some(event);
+            if pending {
+                result.oldest_spawn_due_ticks = tick.get().saturating_sub(due.get());
+            }
+        }
+        Ok(result)
+    }
+
+    fn creature_spawn_failure(
+        &mut self,
+        region: RegionId,
+        error: WorldError,
+    ) -> (EncounterEvent, bool) {
+        let event = match error {
+            WorldError::EntityCapacity => return (EncounterEvent::SpawnCapacity, true),
+            WorldError::CreatureOccupied => return (EncounterEvent::SpawnOccupied, true),
+            WorldError::InvalidPosition => EncounterEvent::SpawnInvalidHome,
+            WorldError::CounterExhausted => EncounterEvent::SpawnCounterExhausted,
+            _ => EncounterEvent::SpawnInvariant,
+        };
+        if let Some(owner) = self.regions.get_mut(&region) {
+            owner.disable_creature_respawn();
+        }
+        (event, false)
+    }
+
+    pub fn expire_detached_combat(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        self.owning_region(handle)?.expire_detached_combat(handle)
+    }
+
+    pub fn respawn_character(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
+        self.owning_region(handle)?
+            .respawn_character(handle, character, revision, position)
     }
 
     fn owning_region(&mut self, handle: EntityHandle) -> Result<&mut RegionState, WorldError> {
@@ -379,10 +448,11 @@ impl WorldState {
 }
 
 impl Profile {
-    fn new(key: &str, step: i32, footprint: i32) -> Result<Self, WorldError> {
+    fn new(key: &str, step: i32, footprint: i32, max_hp: u16) -> Result<Self, WorldError> {
         Ok(Self {
             catalog_key: key.to_owned(),
             movement: MoveProfile::new(step, footprint).ok_or(WorldError::InvalidContent)?,
+            max_hp,
         })
     }
 }

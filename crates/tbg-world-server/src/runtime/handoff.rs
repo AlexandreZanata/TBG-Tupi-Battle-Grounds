@@ -56,7 +56,7 @@ impl Handoff {
         now: Instant,
     ) -> Option<Self> {
         let session = resident.session.as_ref()?;
-        let (pending, terminal) = session.reserve_transfer_controls()?;
+        let (pending, terminal) = session.reserve_control_pair()?;
         let mut random = [0; 16];
         getrandom::fill(&mut random).ok()?;
         let id = u128::from_le_bytes(random);

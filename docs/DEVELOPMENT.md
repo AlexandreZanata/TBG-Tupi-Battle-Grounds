@@ -71,8 +71,9 @@ output. The development endpoint is `ws://127.0.0.1:8787/ws`.
 `serve` without `--dev` brings up local operations with development
 admission disabled. Native peers can omit `Origin`. Browser peers must send
 the explicitly configured, byte-exact `TBG_ORIGINS_BROWSER_ORIGIN`.
-Use the isolated [P07 fixture](evidence/P07-AUTHORITATIVE-SERVER.md) for
-a known-good binary v1.0 connection and movement.
+The current preview clients and server use wire 1.2. The isolated
+[P07 fixture](evidence/P07-AUTHORITATIVE-SERVER.md) records the original
+connection and movement scope.
 
 The operator listener defaults to `127.0.0.1:8788`. Query `/health` or
 `/metrics` there. Ctrl+C or SIGTERM closes admission, drains the accepted
@@ -93,8 +94,10 @@ flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
 /data/tbg-origins-af-target/debug/tbg-world-client --token-file "$p07_token_dir/credential.hex"
 ```
 
-WASD or arrow keys send movement intentions. R reconnects after closure.
-The same executable still accepts `--asset-lab`. The desktop browser
+WASD or arrow keys send movement intentions. Tab selects a visible
+creature, Space sends a targeted strike, and R reconnects after closure.
+The HUD shows the current HP, target, cooldown and confirmed wallet.
+The same executable accepts `--asset-lab`. The desktop browser
 adapter expects a `#tbg-origins` canvas and an explicit in-memory startup
 handoff through `start_game(endpoint, credential_hex)` from the
 wasm-bindgen host. See [P08 evidence](evidence/P08-MULTIPLAYER.md) and

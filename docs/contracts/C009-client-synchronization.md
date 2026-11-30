@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P08 evidence is scoped to the implemented client and tested targets.
+**Status** — Partially implemented. P08 verified native two-client movement. P09 and P10 cover passage, targeting and private reward state with scoped synchronization tests.
 
 **Owner** — Origins client synchronization maintainers
 

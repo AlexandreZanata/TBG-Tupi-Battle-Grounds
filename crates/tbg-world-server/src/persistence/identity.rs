@@ -7,7 +7,7 @@ use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, WorldId
 use tokio_postgres::{Client, Row, Transaction};
 
 use super::schema::CatalogBinding;
-use super::{StorageError, commit_failure};
+use super::{StorageError, Wallet, commit_failure, reward::read_wallet};
 
 pub type CredentialDigest = [u8; 32];
 
@@ -31,6 +31,7 @@ pub struct StoredCharacter {
 pub struct AuthenticatedCharacter {
     pub character: StoredCharacter,
     pub expires_at: SystemTime,
+    pub wallet: Wallet,
 }
 
 pub(super) async fn authenticate(
@@ -41,14 +42,17 @@ pub(super) async fn authenticate(
     let row = client
         .query_opt(
             "SELECT d.world_id, d.character_id, location.region_id, location.character_revision,
-                    location.x_cm, location.z_cm, c.mount_content_id, d.expires_at
+                    location.x_cm, location.z_cm, c.mount_content_id, d.expires_at,
+                    w.balance, w.economy_revision
              FROM tbg_origins.dev_credentials d
              JOIN tbg_origins.characters c USING (world_id, character_id)
              JOIN tbg_origins.character_locations location USING (world_id, character_id)
+             JOIN tbg_origins.character_balances w USING (world_id, character_id)
              WHERE d.token_digest = $1
                AND d.revoked_at IS NULL
-               AND d.expires_at > clock_timestamp()",
-            &[&&digest[..]],
+               AND d.expires_at > clock_timestamp()
+               AND w.currency_key = $2",
+            &[&&digest[..], &binding.currency_key()],
         )
         .await
         .map_err(|_| StorageError::Unavailable)?
@@ -61,6 +65,7 @@ pub(super) async fn authenticate(
     Ok(AuthenticatedCharacter {
         character,
         expires_at,
+        wallet: read_wallet(&row)?,
     })
 }
 

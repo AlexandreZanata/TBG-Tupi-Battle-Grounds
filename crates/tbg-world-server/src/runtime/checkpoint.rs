@@ -20,6 +20,7 @@ pub(super) struct Location {
     flight: Option<Flight>,
     fenced: bool,
     final_write_rejected: bool,
+    uncertain_respawn: Option<Position>,
 }
 
 enum Flight {
@@ -35,6 +36,7 @@ struct Sample {
     position: Position,
     time: Instant,
     final_write: bool,
+    respawn: bool,
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -55,6 +57,7 @@ impl Location {
             flight: None,
             fenced: false,
             final_write_rejected: false,
+            uncertain_respawn: None,
         }
     }
 
@@ -121,6 +124,15 @@ impl Location {
                     return Completion::Idle;
                 };
                 self.flight = None;
+                if let Some(pad) = self.uncertain_respawn {
+                    return self.confirm_reconciled_respawn(
+                        result.ok(),
+                        character,
+                        handle,
+                        pad,
+                        now,
+                    );
+                }
                 let recovered = result.ok().and_then(|value| {
                     self.rebuild_confirmed(world, character, handle, &value, now)
                 });
@@ -145,10 +157,20 @@ impl Location {
         now: Instant,
     ) -> Completion {
         match result {
+            Ok(revision) if sample.respawn && self.revision.checked_next() == Some(revision) => {
+                return Completion::Respawned(StoredCharacter {
+                    world: handle.world,
+                    character,
+                    region: handle.region,
+                    revision,
+                    position: sample.position,
+                });
+            }
             Ok(revision)
-                if world
-                    .confirm_checkpoint(handle, character, self.revision, revision)
-                    .is_ok() =>
+                if !sample.respawn
+                    && world
+                        .confirm_checkpoint(handle, character, self.revision, revision)
+                        .is_ok() =>
             {
                 self.revision = revision;
                 self.position = sample.position;
@@ -162,9 +184,83 @@ impl Location {
                 self.final_write_rejected = sample.final_write;
                 self.retry_at = now + RETRY_PERIOD;
             }
-            _ => self.fenced = true,
+            _ => {
+                self.fenced = true;
+                self.uncertain_respawn = sample.respawn.then_some(sample.position);
+            }
         }
         Completion::Failed
+    }
+
+    fn confirm_reconciled_respawn(
+        &mut self,
+        stored: Option<StoredCharacter>,
+        character: CharacterId,
+        handle: EntityHandle,
+        pad: Position,
+        now: Instant,
+    ) -> Completion {
+        self.retry_at = now + RETRY_PERIOD;
+        let Some(stored) = stored.filter(|record| {
+            record.world == handle.world
+                && record.character == character
+                && record.region == handle.region
+        }) else {
+            return Completion::Failed;
+        };
+        if stored.revision == self.revision && stored.position == self.position {
+            // The ordered writer proves the previous attempt did not persist.
+            self.fenced = false;
+            self.uncertain_respawn = None;
+        } else if self.revision.checked_next() == Some(stored.revision) && stored.position == pad {
+            return Completion::Respawned(stored);
+        }
+        Completion::Failed
+    }
+
+    pub fn fence_respawn(&mut self, position: Position, now: Instant) {
+        self.fenced = true;
+        self.uncertain_respawn = Some(position);
+        self.retry_at = now + RETRY_PERIOD;
+    }
+
+    pub fn can_start_respawn(&self, expected: CharacterRevision, now: Instant) -> bool {
+        now >= self.retry_at && self.settled_revision() == Some(expected)
+    }
+
+    pub fn dispatch_respawn(
+        &mut self,
+        db: &Database,
+        character: CharacterId,
+        handle: EntityHandle,
+        position: Position,
+        now: Instant,
+    ) -> bool {
+        let job = Checkpoint {
+            world: handle.world,
+            character,
+            region: handle.region,
+            expected_revision: self.revision,
+            position,
+        };
+        match db.try_checkpoint(job) {
+            Ok(result) => {
+                self.flight = Some(Flight::Write(
+                    Sample {
+                        position,
+                        time: now,
+                        final_write: false,
+                        respawn: true,
+                    },
+                    result,
+                ));
+                true
+            }
+            Err(_) => {
+                self.retry_at = now + RETRY_PERIOD;
+                false
+            }
+        }
     }
 
     fn rebuild_confirmed(
@@ -228,6 +324,7 @@ impl Location {
                         position,
                         time: now,
                         final_write,
+                        respawn: false,
                     },
                     result,
                 ));
@@ -287,5 +384,6 @@ pub(super) enum Completion {
     Idle,
     Committed,
     Recovered(EntityHandle),
+    Respawned(StoredCharacter),
     Failed,
 }

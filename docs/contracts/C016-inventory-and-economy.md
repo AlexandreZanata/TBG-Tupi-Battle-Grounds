@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P07 delivers the balance and reward receipt schema. P10 implements and verifies settlement.
+**Status** — Partially implemented. P10 verifies atomic wallet and receipt settlement, exact replay after a lost result, conflict rejection and rollback in PostgreSQL 19.
 
 **Owner** — Origins gameplay settlement and persistence maintainers.
 

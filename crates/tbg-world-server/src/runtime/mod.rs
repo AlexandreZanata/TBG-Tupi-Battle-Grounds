@@ -3,6 +3,8 @@
 mod checkpoint;
 mod drain;
 mod handoff;
+mod life;
+mod reward;
 mod session;
 
 use std::collections::{BTreeMap, VecDeque};
@@ -13,18 +15,21 @@ use std::time::{Duration, SystemTime};
 use checkpoint::{Completion, Dispatch, Location};
 use drain::Drain;
 use handoff::Handoff;
+use life::{COMBAT_RETENTION, finish_respawn};
+use reward::{MAX_PENDING_REWARDS, PendingReward, ReservedReward};
 pub use session::{CloseReason, Reliable, Session, SubmitError};
 use session::{Operation, Projection, QueuedInput, SessionState};
 use tbg_world_core::{
-    CharacterId, ClientSeq, ControlLease, EntityHandle, PassageEntry, Position, RegionId,
-    RegionState, TICK_DURATION_MS, WorldError, WorldId, WorldState, content::Catalog,
+    AttackCandidate, AttackOutcome, CharacterId, ClientSeq, ControlLease, EncounterEvent,
+    EntityHandle, EntityLife, PassageEntry, Position, RegionId, RegionState, TICK_DURATION_MS,
+    WorldError, WorldId, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
-use tokio::sync::{mpsc, oneshot, watch};
+use tokio::sync::{OwnedSemaphorePermit, mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 
-use crate::persistence::{AuthenticatedCharacter, Database, StoredCharacter};
+use crate::persistence::{AuthenticatedCharacter, Database, StoredCharacter, Wallet};
 
 const STEP: Duration = Duration::from_millis(TICK_DURATION_MS as u64);
 const CATCH_UP_STEPS: usize = 2;
@@ -78,8 +83,20 @@ pub struct RuntimeHealth {
     pub transfers_committed: u64,
     pub transfers_rejected: u64,
     pub transfers_aborted: u64,
+    pub rewards_pending: usize,
+    pub rewards_committed: u64,
+    pub rewards_unavailable: u64,
+    pub player_respawns: u64,
+    pub creature_oldest_spawn_due_ticks: u64,
+    encounter_events: [u64; EncounterEvent::COUNT],
     pub checkpoint_in_flight: usize,
     pub oldest_dirty_checkpoint_ms: u64,
+}
+
+impl RuntimeHealth {
+    pub fn encounter_event_count(&self, event: EncounterEvent) -> u64 {
+        self.encounter_events[event as usize]
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -87,6 +104,7 @@ pub struct DrainReport {
     pub clean: bool,
     pub unconfirmed_checkpoints: usize,
     pub unconfirmed_transfers: usize,
+    pub unconfirmed_rewards: usize,
 }
 
 #[derive(Default)]
@@ -144,6 +162,7 @@ impl WorldHandle {
             catalog,
             regions,
             residents: BTreeMap::new(),
+            rewards: Vec::new(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             ingress,
@@ -199,6 +218,7 @@ impl WorldHandle {
         self.admissions
             .try_send(Admission {
                 stored: authenticated.character,
+                wallet: authenticated.wallet,
                 expires_at,
                 reply,
             })
@@ -212,6 +232,7 @@ impl WorldHandle {
 
 struct Admission {
     stored: StoredCharacter,
+    wallet: Wallet,
     expires_at: CredentialExpiry,
     reply: oneshot::Sender<Result<Session, AdmitError>>,
 }
@@ -223,6 +244,9 @@ struct Resident {
     retired_at: Option<Instant>,
     passage: Option<PassageEntry>,
     transfer: Option<Handoff>,
+    wallet: Wallet,
+    combat_retained_until: Option<Instant>,
+    respawn_control: Option<OwnedSemaphorePermit>,
 }
 
 struct Staged {
@@ -237,6 +261,7 @@ struct Owner {
     regions: Vec<RegionId>,
     db: Database,
     residents: BTreeMap<CharacterId, Resident>,
+    rewards: Vec<PendingReward>,
     gate: Arc<AdmissionGate>,
     admissions: mpsc::Receiver<Admission>,
     ingress: mpsc::Sender<QueuedInput>,
@@ -286,6 +311,9 @@ impl Owner {
                 }
                 self.confirm_checkpoints(now);
                 self.advance_transfers(now);
+                self.advance_rewards(now);
+                self.expire_combat_retention(now);
+                self.dispatch_respawns(now);
                 self.freeze_for_checkpoints(&mut drain, now);
                 if !drain.checkpointing() && !self.advance_timed(next_tick) {
                     return self.finish(false, now);
@@ -297,8 +325,9 @@ impl Owner {
                 }
                 self.publish_health(now);
                 if drain.checkpointing() {
-                    let confirmed =
-                        self.unconfirmed_count() == 0 && self.unconfirmed_transfers() == 0;
+                    let confirmed = self.unconfirmed_count() == 0
+                        && self.unconfirmed_transfers() == 0
+                        && self.rewards.is_empty();
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {
@@ -330,6 +359,7 @@ impl Owner {
             clean,
             unconfirmed_checkpoints: self.unconfirmed_count(),
             unconfirmed_transfers: self.unconfirmed_transfers(),
+            unconfirmed_rewards: self.rewards.len(),
         }
     }
 
@@ -375,10 +405,11 @@ impl Owner {
         self.admit_ready(now);
         self.take_inputs();
         let staged = self.stage_inputs(now);
-        let Some(results) = self.advance_regions() else {
+        let Some((results, defeats)) = self.advance_regions(&staged) else {
             return false;
         };
         self.resolve(staged, &results, now);
+        self.dispatch_defeats(defeats, now);
         self.project(now);
         true
     }
@@ -390,6 +421,7 @@ impl Owner {
             };
             let Admission {
                 stored,
+                wallet,
                 expires_at,
                 reply,
             } = admission;
@@ -397,7 +429,7 @@ impl Owner {
                 continue;
             }
             let result = if self.gate.accepting() && !expires_at.expired(now) {
-                self.admit(stored, expires_at, now)
+                self.admit(stored, wallet, expires_at, now)
             } else {
                 Err(AdmitError::Busy)
             };
@@ -408,6 +440,7 @@ impl Owner {
     fn admit(
         &mut self,
         stored: StoredCharacter,
+        wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
     ) -> Result<Session, AdmitError> {
@@ -416,6 +449,13 @@ impl Owner {
         }
         self.rebuild_landing(&stored, now)?;
         let already_resident = self.residents.get(&stored.character);
+        let wallet = already_resident.map_or(wallet, |resident| {
+            if resident.wallet.revision > wallet.revision {
+                resident.wallet
+            } else {
+                wallet
+            }
+        });
         let handle = match already_resident {
             Some(resident) => {
                 if stored.region != resident.handle.region
@@ -443,6 +483,7 @@ impl Owner {
         };
         let (state, session) = SessionState::open(
             lease,
+            wallet,
             expires_at,
             tick,
             Arc::clone(&self.gate),
@@ -458,11 +499,16 @@ impl Owner {
                 retired_at: None,
                 passage: None,
                 transfer: None,
+                wallet,
+                combat_retained_until: None,
+                respawn_control: None,
             });
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
         }
         resident.retired_at = None;
+        resident.wallet = wallet;
+        resident.combat_retained_until = None;
         Ok(session)
     }
 
@@ -539,13 +585,54 @@ impl Owner {
         staged
     }
 
-    fn advance_regions(&mut self) -> Option<BTreeMap<(ControlLease, ClientSeq), ResultCode>> {
+    fn advance_regions(&mut self, staged: &[Staged]) -> Option<(Applied, Vec<ReservedReward>)> {
         let mut results = BTreeMap::new();
         let mut passages = Vec::new();
+        let mut reserved = Vec::new();
+        let mut defeats = Vec::new();
+        let mut oldest_spawn_due_ticks = 0;
         for &region in &self.regions {
             let tick = self.world.region(region)?.tick().checked_next()?;
-            let step = self.world.step(region, tick).ok()?;
+            let attacks = staged
+                .iter()
+                .filter_map(|item| match item.operation {
+                    Operation::Attack(target) if item.route.entity().region == region => {
+                        Some(AttackCandidate {
+                            lease: item.route,
+                            seq: item.input.seq,
+                            target,
+                        })
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            let step = self
+                .world
+                .step_with_attacks(region, tick, &attacks, &mut |event| {
+                    if self.rewards.len() + reserved.len() >= MAX_PENDING_REWARDS {
+                        return false;
+                    }
+                    let Some(job) = self
+                        .residents
+                        .get(&event.lease.character())
+                        .and_then(|resident| resident.session.as_ref())
+                        .and_then(|session| {
+                            ReservedReward::reserve(&self.db, &self.catalog, session, event)
+                        })
+                    else {
+                        return false;
+                    };
+                    reserved.push(job);
+                    true
+                })
+                .ok()?;
+            if let Some(event) = step.encounter_event {
+                let counter = &mut self.health.encounter_events[event as usize];
+                *counter = counter.saturating_add(1);
+            }
+            oldest_spawn_due_ticks = oldest_spawn_due_ticks.max(step.oldest_spawn_due_ticks);
             passages.extend(step.passage_entries);
+            defeats.extend(step.defeats);
             self.health.ticks = self.health.ticks.saturating_add(1);
             for item in step.movement_results {
                 let result = if item.resolution.is_ok() {
@@ -555,17 +642,23 @@ impl Owner {
                 };
                 results.insert((item.lease, item.client_seq), result);
             }
+            for result in step.attack_results {
+                let code = match result.outcome {
+                    AttackOutcome::Applied => ResultCode::Accepted,
+                    AttackOutcome::Busy => ResultCode::Busy,
+                    AttackOutcome::UnknownTarget => ResultCode::UnknownTarget,
+                    AttackOutcome::RuleRejected => ResultCode::RuleRejected,
+                };
+                results.insert((result.candidate.lease, result.candidate.seq), code);
+            }
         }
+        self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
         self.collect_passages(passages);
-        Some(results)
+        reserved.retain(|job| defeats.contains(&job.event));
+        Some((results, reserved))
     }
 
-    fn resolve(
-        &mut self,
-        staged: Vec<Staged>,
-        applied: &BTreeMap<(ControlLease, ClientSeq), ResultCode>,
-        now: Instant,
-    ) {
+    fn resolve(&mut self, staged: Vec<Staged>, applied: &Applied, now: Instant) {
         for Staged {
             input,
             operation,
@@ -583,7 +676,9 @@ impl Owner {
                 continue;
             }
             let result = match operation {
-                Operation::Move { .. } => applied.get(&(route, input.seq)).copied(),
+                Operation::Move { .. } | Operation::Attack(_) => {
+                    applied.get(&(route, input.seq)).copied()
+                }
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
@@ -643,6 +738,14 @@ impl Owner {
                     self.health.checkpoint_recoveries =
                         self.health.checkpoint_recoveries.saturating_add(1);
                 }
+                Completion::Respawned(stored) => {
+                    if finish_respawn(&mut self.world, resident, stored, now) {
+                        self.health.player_respawns = self.health.player_respawns.saturating_add(1);
+                    } else {
+                        self.health.checkpoint_failures =
+                            self.health.checkpoint_failures.saturating_add(1);
+                    }
+                }
                 Completion::Failed => {
                     self.health.checkpoint_failures =
                         self.health.checkpoint_failures.saturating_add(1);
@@ -660,12 +763,21 @@ impl Owner {
             if resident.transfer.is_some() {
                 continue;
             }
-            let Some(position) = position(&self.world, resident.handle) else {
+            let Some(region) = self.world.region(resident.handle.region) else {
                 continue;
             };
-            let expired = resident.retired_at.is_some_and(|deadline| now >= deadline);
+            let Ok(entity) = region.entity_view(resident.handle) else {
+                continue;
+            };
+            let position = entity.pose.position;
+            let defeated = entity.life == EntityLife::Defeated;
+            let expired = resident.retired_at.is_some_and(|deadline| now >= deadline)
+                && !region.retained_combat(resident.handle);
             if expired && !resident.location.unconfirmed(position) {
                 retired.push((character, resident.handle));
+                continue;
+            }
+            if defeated && !final_checkpoint && !resident.location.fenced() {
                 continue;
             }
             let mode = if final_checkpoint {
@@ -698,16 +810,17 @@ impl Owner {
 
     fn checkpoints_can_progress(&self) -> bool {
         self.db.checkpoint_authority_available()
-            && self.residents.values().any(|resident| {
-                if let Some(transfer) = &resident.transfer {
-                    transfer.can_progress()
-                } else {
-                    resident.location.in_flight()
-                        || position(&self.world, resident.handle).is_some_and(|position| {
-                            resident.location.eligible_final_write(position)
-                        })
-                }
-            })
+            && (self.rewards.iter().any(PendingReward::can_progress)
+                || self.residents.values().any(|resident| {
+                    if let Some(transfer) = &resident.transfer {
+                        transfer.can_progress()
+                    } else {
+                        resident.location.in_flight()
+                            || position(&self.world, resident.handle).is_some_and(|position| {
+                                resident.location.eligible_final_write(position)
+                            })
+                    }
+                }))
     }
 
     fn unconfirmed_count(&self) -> usize {
@@ -747,6 +860,7 @@ impl Owner {
             .count();
         self.health.residents = self.residents.len();
         self.health.transfers_pending = self.unconfirmed_transfers();
+        self.health.rewards_pending = self.rewards.len();
         self.health.public_entities = self.world.regions().map(RegionState::entity_count).sum();
         self.health.reserved_characters = self
             .world
@@ -782,6 +896,8 @@ impl Owner {
         self.reporter.send_replace(self.health);
     }
 }
+
+type Applied = BTreeMap<(ControlLease, ClientSeq), ResultCode>;
 
 fn spawn_admitted(
     world: &mut WorldState,
@@ -823,6 +939,8 @@ fn detach(world: &mut WorldState, resident: &mut Resident, now: Instant, reason:
         let _ = world.detach_control(session.lease);
         session.revoke(reason);
         resident.retired_at = Some(now + DISCONNECT_GRACE);
+        resident.combat_retained_until = Some(now + COMBAT_RETENTION);
+        resident.respawn_control = None;
     }
 }
 

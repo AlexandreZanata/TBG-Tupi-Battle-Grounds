@@ -4,7 +4,7 @@ use std::fmt::Write;
 
 use bevy::prelude::*;
 use tbg_world_core::{RegionId, preview_region_key};
-use tbg_world_protocol::TransferPhase;
+use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
 
@@ -75,13 +75,14 @@ pub(super) fn update(
         let nearby = frame.entities.iter().filter(|entity| !entity.local).count();
         let _ = write!(text, "\n{nearby} nearby  |  Server tick {tick}");
     }
+    combat_status(&frame, &mut text);
     match frame.status {
         ClientStatus::Active
             if frame
                 .passage
                 .is_none_or(|notice| notice.phase != TransferPhase::Pending) =>
         {
-            text.push_str("\nMove with WASD or the arrow keys");
+            text.push_str("\nWASD or arrows move | Tab targets | Space strikes");
         }
         ClientStatus::Closed(_) => text.push_str("\nPress R to reconnect"),
         _ => {}
@@ -101,6 +102,49 @@ pub(super) fn update(
     let mut panel = panel.into_inner();
     if panel.0 != text {
         panel.0 = text;
+    }
+}
+
+fn combat_status(frame: &GameFrame, text: &mut String) {
+    if let Some(player) = frame.entities.iter().find(|entity| entity.local) {
+        let _ = write!(text, "\nHP {}/{}", player.hp, player.max_hp);
+        if player.life == EntityLife::Defeated {
+            text.push_str(" | Awaiting respawn");
+        } else if let Some(tick) = frame.server_tick {
+            let remaining = frame.attack_ready_tick.saturating_sub(tick);
+            if remaining == 0 {
+                text.push_str(" | Strike ready");
+            } else {
+                let _ = write!(text, " | Strike cooldown {remaining} ticks");
+            }
+        }
+    }
+    if let Some(target) = frame
+        .entities
+        .iter()
+        .find(|entity| frame.target == Some((entity.id, entity.generation)))
+    {
+        let _ = write!(text, "\nForest creature HP {}/{}", target.hp, target.max_hp);
+    }
+    if let Some(result) = frame.attack_result {
+        text.push_str(match result {
+            ResultCode::Accepted => "\nStrike landed",
+            ResultCode::StaleView | ResultCode::UnknownTarget => "\nTarget changed",
+            ResultCode::Busy => "\nStrike deferred",
+            _ => "\nStrike unavailable",
+        });
+    }
+    if let Some(balance) = frame.wallet_balance {
+        let _ = write!(text, "\nReward tokens {balance}");
+    }
+    if let Some(reward) = frame.reward {
+        match reward.phase {
+            RewardPhase::Pending => text.push_str(" | Reward pending"),
+            RewardPhase::Unavailable => text.push_str(" | Reward unconfirmed"),
+            RewardPhase::Committed(receipt) => {
+                let _ = write!(text, " | Confirmed +{}", receipt.delta);
+            }
+        }
     }
 }
 

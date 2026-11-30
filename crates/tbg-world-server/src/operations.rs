@@ -3,6 +3,7 @@
 use std::fmt::Write;
 
 use axum::{Router, extract::State, http::StatusCode, routing::get};
+use tbg_world_core::EncounterEvent;
 
 use crate::{persistence::Database, runtime::WorldHandle, transport::Transport};
 
@@ -59,6 +60,14 @@ async fn metrics(State(ops): State<Operations>) -> String {
         ("transfers_committed_total", world.transfers_committed),
         ("transfers_rejected_total", world.transfers_rejected),
         ("transfers_aborted_total", world.transfers_aborted),
+        ("rewards_pending", world.rewards_pending as u64),
+        ("rewards_committed_total", world.rewards_committed),
+        ("rewards_unavailable_total", world.rewards_unavailable),
+        ("player_respawns_total", world.player_respawns),
+        (
+            "creature_oldest_spawn_due_ticks",
+            world.creature_oldest_spawn_due_ticks,
+        ),
         ("queued_commands", world.queued_commands as u64),
         ("input_backlog_max", world.input_backlog_max as u64),
         ("reliable_backlog", world.reliable_backlog as u64),
@@ -94,6 +103,28 @@ async fn metrics(State(ops): State<Operations>) -> String {
         ),
     ] {
         let _ = writeln!(report, "tbg_origins_{name} {value}");
+    }
+    for (name, event) in [
+        (
+            "return_obstructed_reset",
+            EncounterEvent::ReturnObstructedReset,
+        ),
+        ("return_invalid_home", EncounterEvent::ReturnInvalidHome),
+        (
+            "return_counter_exhausted",
+            EncounterEvent::ReturnCounterExhausted,
+        ),
+        ("spawn_capacity", EncounterEvent::SpawnCapacity),
+        ("spawn_occupied", EncounterEvent::SpawnOccupied),
+        ("spawn_invalid_home", EncounterEvent::SpawnInvalidHome),
+        (
+            "spawn_counter_exhausted",
+            EncounterEvent::SpawnCounterExhausted,
+        ),
+        ("spawn_invariant", EncounterEvent::SpawnInvariant),
+    ] {
+        let count = world.encounter_event_count(event);
+        let _ = writeln!(report, "tbg_origins_creature_{name}_total {count}");
     }
     for (reason, count) in transport.ends {
         let _ = writeln!(report, "tbg_origins_closed_{reason}_total {count}");

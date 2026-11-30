@@ -62,6 +62,13 @@ impl RegionDefinition {
         self.sweep_axis(position, position, half_extent_cm)
     }
 
+    /// C012-I01: a closed obstacle blocks even a tangent strike.
+    pub fn clear_attack_line(&self, from: Position, to: Position) -> bool {
+        self.obstacles()
+            .iter()
+            .all(|obstacle| !obstacle.intersects_segment(from, to))
+    }
+
     /// Validate a whole single-axis component from the current center.
     pub fn sweep_axis(&self, from: Position, to: Position, half_extent_cm: i32) -> bool {
         if half_extent_cm < 0 || (from.x_cm != to.x_cm && from.z_cm != to.z_cm) {

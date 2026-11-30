@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use tbg_world_core::content::{Catalog, CatalogDigest, RegionDefinition, RewardDefinition};
-use tbg_world_core::{Position, RegionId, WorldId};
+use tbg_world_core::{Position, RegionId, WorldId, preview_region_key};
 use tokio::time::timeout;
 use tokio_postgres::{Client, GenericClient, Transaction};
 
@@ -35,6 +35,10 @@ pub(super) struct CatalogBinding {
     regions: [RegionDefinition; 2],
     pub(super) mount_key: String,
     footprint: i32,
+    reward_key: String,
+    currency_key: String,
+    reward_delta: i64,
+    reward_origin: String,
 }
 
 impl CatalogBinding {
@@ -50,7 +54,30 @@ impl CatalogBinding {
             regions: [capital.clone(), forest.clone()],
             mount_key: catalog.mount().key().to_owned(),
             footprint: catalog.mount().footprint_half_extent_cm(),
+            reward_key: catalog.reward().key().to_owned(),
+            currency_key: catalog.reward().currency_key().to_owned(),
+            reward_delta: catalog.reward().delta(),
+            reward_origin: catalog.creature().region_key().to_owned(),
         })
+    }
+
+    pub(super) fn currency_key(&self) -> &str {
+        &self.currency_key
+    }
+
+    pub(super) fn matches_reward(
+        &self,
+        digest: CatalogDigest,
+        origin: RegionId,
+        reward: &str,
+        currency: &str,
+        delta: i64,
+    ) -> bool {
+        self.digest == digest
+            && preview_region_key(origin) == Some(self.reward_origin.as_str())
+            && self.reward_key == reward
+            && self.currency_key == currency
+            && self.reward_delta == delta
     }
 
     pub(super) fn capital_spawn(&self) -> Position {

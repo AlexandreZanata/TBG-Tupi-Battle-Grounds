@@ -11,7 +11,7 @@ use super::{
     checkpoint::{bigint, load},
     commit_failure,
     schema::CatalogBinding,
-    statement_failure,
+    statement_failure, uuid_text,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -312,15 +312,4 @@ fn request_digest(request: TransferRequest) -> [u8; 32] {
     digest.update(request.position.x_cm.to_be_bytes());
     digest.update(request.position.z_cm.to_be_bytes());
     digest.finalize().into()
-}
-
-fn uuid_text(id: u128) -> String {
-    format!(
-        "{:08x}-{:04x}-{:04x}-{:04x}-{:012x}",
-        id >> 96,
-        id >> 80 & 0xffff,
-        id >> 64 & 0xffff,
-        id >> 48 & 0xffff,
-        id & 0xffff_ffff_ffff,
-    )
 }

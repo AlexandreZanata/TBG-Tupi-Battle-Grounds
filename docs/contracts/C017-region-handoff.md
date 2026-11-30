@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P09 verifies local passage, terminal receipts and restart. Combat eligibility and distributed authority remain separate.
+**Status** — Partially implemented. P09 verifies local passage, terminal receipts and restart. P10 adds combat eligibility. Distributed authority remains pending.
 
 **Owner** — Origins world authority and persistence maintainers.
 

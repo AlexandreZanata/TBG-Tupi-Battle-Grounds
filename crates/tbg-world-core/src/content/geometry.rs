@@ -27,6 +27,28 @@ impl Bounds {
         self.wide().contains(Area::swept(position, position, 0))
     }
 
+    pub(super) fn intersects_segment(self, from: Position, to: Position) -> bool {
+        if self.contains(from) || self.contains(to) {
+            return true;
+        }
+        let min = self.min();
+        let max = self.max();
+        let northeast = Position::new(max.x_cm, min.z_cm);
+        let southwest = Position::new(min.x_cm, max.z_cm);
+        [
+            (min, northeast),
+            (northeast, max),
+            (max, southwest),
+            (southwest, min),
+        ]
+        .into_iter()
+        .any(|(a, b)| {
+            Area::swept(from, to, 0).intersects(Area::swept(a, b, 0))
+                && orientation(from, to, a) * orientation(from, to, b) <= 0
+                && orientation(a, b, from) * orientation(a, b, to) <= 0
+        })
+    }
+
     pub(super) fn center(self) -> Position {
         fn midpoint(a: i32, b: i32) -> i32 {
             // The midpoint lies between two i32 endpoints.
@@ -45,6 +67,15 @@ impl Bounds {
     pub(super) fn wide(self) -> Area {
         Area::swept(self.min(), self.max(), 0)
     }
+}
+
+/// Orientation sign only. Widen both axis differences before multiplying.
+fn orientation(a: Position, b: Position, c: Position) -> i128 {
+    let ab_x = i128::from(b.x_cm) - i128::from(a.x_cm);
+    let ab_z = i128::from(b.z_cm) - i128::from(a.z_cm);
+    let ac_x = i128::from(c.x_cm) - i128::from(a.x_cm);
+    let ac_z = i128::from(c.z_cm) - i128::from(a.z_cm);
+    (ab_x * ac_z - ab_z * ac_x).signum()
 }
 
 #[derive(Clone, Copy)]

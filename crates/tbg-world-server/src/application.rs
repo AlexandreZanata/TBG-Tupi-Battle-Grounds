@@ -53,6 +53,7 @@ pub struct ShutdownReport {
     pub clean: bool,
     pub unconfirmed_checkpoints: Option<usize>,
     pub unconfirmed_transfers: Option<usize>,
+    pub unconfirmed_rewards: Option<usize>,
 }
 
 pub struct RunningServer {
@@ -176,6 +177,7 @@ async fn supervise(
             tracing::warn!(
                 unconfirmed_checkpoints = ?report.map(|report| report.unconfirmed_checkpoints),
                 unconfirmed_transfers = ?report.map(|report| report.unconfirmed_transfers),
+                unconfirmed_rewards = ?report.map(|report| report.unconfirmed_rewards),
                 "Origins authority connection lost during service"
             );
             return Err(ServerError::AuthorityLost);
@@ -187,6 +189,7 @@ async fn supervise(
         clean: listeners_stopped && database_stopped && report.is_some_and(|report| report.clean),
         unconfirmed_checkpoints: report.map(|report| report.unconfirmed_checkpoints),
         unconfirmed_transfers: report.map(|report| report.unconfirmed_transfers),
+        unconfirmed_rewards: report.map(|report| report.unconfirmed_rewards),
     })
 }
 

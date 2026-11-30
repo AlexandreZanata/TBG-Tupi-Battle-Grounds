@@ -4,17 +4,18 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tbg_world_core::{
-    ClientSeq, ControlLease, Direction, EntityHandle, RegionEpoch, RegionState, SessionBinding,
-    Tick, content::Catalog,
+    ClientSeq, ControlLease, Direction, EntityGeneration, EntityHandle, EntityId, RegionEpoch,
+    RegionState, SessionBinding, Tick, content::Catalog,
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, EntityRow, IntentKind, IntentResult, RegionBegin, ResultCode,
-    ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome,
+    RewardNotice, ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome,
 };
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
 use tokio::time::Instant;
 
 use super::{AdmissionGate, CredentialExpiry};
+use crate::persistence::Wallet;
 
 const MAX_PENDING: usize = 8;
 const RELIABLE_CAPACITY: usize = 16;
@@ -157,6 +158,7 @@ pub(super) enum Operation {
         direction: Direction,
         epoch: RegionEpoch,
     },
+    Attack(EntityHandle),
     Resolve(ResultCode),
     Resync(RegionBegin),
 }
@@ -181,6 +183,7 @@ pub(super) struct SessionState {
 impl SessionState {
     pub fn open(
         lease: ControlLease,
+        wallet: Wallet,
         expires_at: CredentialExpiry,
         tick: Tick,
         gate: Arc<AdmissionGate>,
@@ -213,6 +216,8 @@ impl SessionState {
                 session_generation: binding.generation().get(),
                 world_id: binding.world().get(),
                 character_id: binding.character().get(),
+                wallet_balance: wallet.balance,
+                wallet_revision: wallet.revision,
             },
             begin: state.begin(tick),
             reliable: reliable_rx,
@@ -276,9 +281,13 @@ impl SessionState {
                     },
                     None => Operation::Resolve(ResultCode::InvalidIntent),
                 },
-                IntentKind::AttackTarget { .. } => {
-                    Operation::Resolve(ResultCode::UnsupportedIntent)
-                }
+                IntentKind::AttackTarget {
+                    entity_id,
+                    entity_generation,
+                } => self.target(entity_id, entity_generation).map_or(
+                    Operation::Resolve(ResultCode::UnknownTarget),
+                    Operation::Attack,
+                ),
             }),
             Request::Resync(resync) => {
                 if resync.known_region_epoch > self.epoch.get()
@@ -293,6 +302,16 @@ impl SessionState {
         }
     }
 
+    fn target(&self, id: u64, generation: u64) -> Option<EntityHandle> {
+        let actor = self.lease.entity();
+        let handle = EntityHandle {
+            id: EntityId::new(id)?,
+            generation: EntityGeneration::new(generation)?,
+            ..actor
+        };
+        self.previous.contains(&handle).then_some(handle)
+    }
+
     fn reset_view(&mut self) -> Option<()> {
         self.epoch = self.epoch.checked_next()?;
         self.view_seq = 0;
@@ -304,12 +323,23 @@ impl SessionState {
     }
 
     /// A pending notice and its terminal control have separate credits.
-    pub fn reserve_transfer_controls(
-        &self,
-    ) -> Option<(OwnedSemaphorePermit, OwnedSemaphorePermit)> {
+    pub fn reserve_control_pair(&self) -> Option<(OwnedSemaphorePermit, OwnedSemaphorePermit)> {
         let pending = reserve(&self.controls).ok()?;
         let terminal = reserve(&self.controls).ok()?;
         Some((pending, terminal))
+    }
+
+    pub fn reserve_control(&self) -> Option<OwnedSemaphorePermit> {
+        reserve(&self.controls).ok()
+    }
+
+    pub fn reward_notice(
+        &self,
+        notice: RewardNotice,
+        slot: OwnedSemaphorePermit,
+        now: Instant,
+    ) -> bool {
+        self.send(ServerMsg::RewardNotice(notice), slot, now)
     }
 
     pub fn transfer_notice(
@@ -439,10 +469,24 @@ impl SessionState {
                     x_cm: entity.pose.position.x_cm,
                     z_cm: entity.pose.position.z_cm,
                     facing: entity.pose.facing as u8,
+                    hp: entity.hp,
+                    max_hp: entity.max_hp,
+                    life: match entity.life {
+                        tbg_world_core::EntityLife::Live => tbg_world_protocol::EntityLife::Live,
+                        tbg_world_core::EntityLife::Returning => {
+                            tbg_world_protocol::EntityLife::Returning
+                        }
+                        tbg_world_core::EntityLife::Defeated => {
+                            tbg_world_protocol::EntityLife::Defeated
+                        }
+                    },
                 })
             })
             .collect::<Option<Vec<_>>>();
         let Some(rows) = rows else {
+            return Projection::Failed;
+        };
+        let Ok(attack_ready_tick) = region.attack_ready_tick(recipient) else {
             return Projection::Failed;
         };
         self.snapshots.send_replace(Some(Arc::new(Snapshot {
@@ -451,6 +495,7 @@ impl SessionState {
             server_tick: tick,
             last_applied_move_seq: self.last_applied,
             last_resolved_client_seq: self.last_resolved,
+            self_attack_ready_tick: attack_ready_tick.get(),
             rows,
         })));
         self.previous = view.iter().map(|entity| entity.handle).collect();
@@ -512,8 +557,17 @@ mod tests {
             wall: SystemTime::now() + ttl,
             monotonic: now + ttl,
         };
-        let (state, session) =
-            SessionState::open(lease, expiry, Tick::ZERO, Arc::clone(gate), sender);
+        let (state, session) = SessionState::open(
+            lease,
+            Wallet {
+                balance: 0,
+                revision: 1,
+            },
+            expiry,
+            Tick::ZERO,
+            Arc::clone(gate),
+            sender,
+        );
         (state, session, receiver)
     }
 

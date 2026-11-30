@@ -3,6 +3,7 @@
 mod checkpoint;
 mod config;
 mod identity;
+mod reward;
 mod schema;
 mod transfer;
 
@@ -22,9 +23,11 @@ use tokio_postgres::{Client, error::SqlState};
 pub use checkpoint::Checkpoint;
 pub use config::{DatabaseConfig, DatabasePurpose};
 pub use identity::{AuthenticatedCharacter, CredentialDigest, StoredCharacter, credential_digest};
+pub use reward::{RewardReceipt, RewardRequest, Wallet};
 pub use transfer::{TransferDecision, TransferReceipt, TransferRequest};
 
 use checkpoint::PreparedCheckpoint;
+use reward::PreparedReward;
 use schema::CatalogBinding;
 use transfer::PreparedTransfer;
 
@@ -93,12 +96,30 @@ enum CheckpointRequest {
         TransferDecision,
         Completion<TransferReceipt>,
     ),
+    Reward(PreparedReward, Completion<RewardReceipt>),
+}
+
+struct WriterReservation {
+    queue: mpsc::OwnedPermit<Job<CheckpointRequest>>,
+    driver_exit: watch::Receiver<bool>,
+}
+
+impl WriterReservation {
+    fn dispatch(self, request: CheckpointRequest) -> Result<(), StorageError> {
+        if !driver_is_live(&self.driver_exit) {
+            return Err(StorageError::Unavailable);
+        }
+        self.queue.send(Job {
+            deadline: Instant::now() + OPERATION_DEADLINE,
+            request,
+        });
+        Ok(())
+    }
 }
 
 /// Capacity for one location decision and its completion, held before fencing.
 pub struct TransferPermit {
-    queue: mpsc::OwnedPermit<Job<CheckpointRequest>>,
-    driver_exit: watch::Receiver<bool>,
+    writer: WriterReservation,
     completion: Completion<TransferReceipt>,
     result: Received<TransferReceipt>,
 }
@@ -111,14 +132,30 @@ impl TransferPermit {
         request: TransferRequest,
         decision: TransferDecision,
     ) -> Result<Received<TransferReceipt>, StorageError> {
-        if !driver_is_live(&self.driver_exit) {
-            return Err(StorageError::Unavailable);
-        }
         let prepared = PreparedTransfer::new(request)?;
-        self.queue.send(Job {
-            deadline: Instant::now() + OPERATION_DEADLINE,
-            request: CheckpointRequest::Transfer(prepared, decision, self.completion),
-        });
+        self.writer.dispatch(CheckpointRequest::Transfer(
+            prepared,
+            decision,
+            self.completion,
+        ))?;
+        Ok(self.result)
+    }
+}
+
+/// Bounded writer and completion capacity reserved before a lethal hit.
+pub struct RewardPermit {
+    writer: WriterReservation,
+    completion: Completion<RewardReceipt>,
+    result: Received<RewardReceipt>,
+}
+
+impl RewardPermit {
+    /// After dispatch, a lost completion can only be retried with the same
+    /// original reward request. Dropping an unused permit admits no work.
+    pub fn dispatch(self, request: RewardRequest) -> Result<Received<RewardReceipt>, StorageError> {
+        let prepared = PreparedReward::new(request)?;
+        self.writer
+            .dispatch(CheckpointRequest::Reward(prepared, self.completion))?;
         Ok(self.result)
     }
 }
@@ -317,18 +354,36 @@ impl Database {
 
     /// Reserve bounded worker and completion capacity without waiting on I/O.
     pub fn try_reserve_transfer(&self) -> Result<TransferPermit, StorageError> {
+        let writer = self.reserve_writer()?;
+        let (completion, result) = oneshot::channel();
+        Ok(TransferPermit {
+            writer,
+            completion,
+            result,
+        })
+    }
+
+    /// Reserve receipt settlement before the related combat mutation.
+    pub fn try_reserve_reward(&self) -> Result<RewardPermit, StorageError> {
+        let writer = self.reserve_writer()?;
+        let (completion, result) = oneshot::channel();
+        Ok(RewardPermit {
+            writer,
+            completion,
+            result,
+        })
+    }
+
+    fn reserve_writer(&self) -> Result<WriterReservation, StorageError> {
         let writer = self.checkpoint_writer()?;
         let queue = writer
             .requests
             .clone()
             .try_reserve_owned()
             .map_err(queue_error)?;
-        let (completion, result) = oneshot::channel();
-        Ok(TransferPermit {
+        Ok(WriterReservation {
             queue,
             driver_exit: writer.lost.clone(),
-            completion,
-            result,
         })
     }
 
@@ -481,6 +536,15 @@ async fn checkpoint_worker(
                 )
                 .await
             }
+            CheckpointRequest::Reward(reward, completion) => {
+                finish(
+                    deadline,
+                    completion,
+                    StorageError::UnknownOutcome,
+                    reward::settle(&mut client, &binding, reward),
+                )
+                .await
+            }
         };
         if needs_reset && !reset_transaction(&client).await {
             break false;
@@ -542,4 +606,15 @@ fn commit_failure(error: tokio_postgres::Error) -> StorageError {
     } else {
         statement_failure(error)
     }
+}
+
+fn uuid_text(id: u128) -> String {
+    format!(
+        "{:08x}-{:04x}-{:04x}-{:04x}-{:012x}",
+        id >> 96,
+        id >> 80 & 0xffff,
+        id >> 64 & 0xffff,
+        id >> 48 & 0xffff,
+        id & 0xffff_ffff_ffff,
+    )
 }

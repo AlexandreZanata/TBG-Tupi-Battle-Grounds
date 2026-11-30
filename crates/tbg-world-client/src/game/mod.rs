@@ -11,7 +11,10 @@ use std::sync::Arc;
 
 use bevy::{asset::AssetMetaCheck, prelude::*, window::PrimaryWindow};
 use tbg_world_core::{RegionId, TICKS_PER_SECOND, content::Catalog};
-use tbg_world_protocol::{ClientMsg, Hello, ProtocolErrorCode, ServerMsg, TransferNotice};
+use tbg_world_protocol::{
+    ClientMsg, EntityLife, Hello, ProtocolErrorCode, ResultCode, RewardNotice, ServerMsg,
+    TransferNotice,
+};
 use web_time::Instant;
 
 use crate::assets::AssetRegistryPlugin;
@@ -53,6 +56,9 @@ pub(super) struct RenderEntity {
     pub z_cm: f32,
     pub facing_radians: f32,
     pub local: bool,
+    pub hp: u16,
+    pub max_hp: u16,
+    pub life: EntityLife,
 }
 
 #[derive(Default, Resource)]
@@ -63,6 +69,11 @@ pub(super) struct GameFrame {
     pub status: ClientStatus,
     pub server_tick: Option<u64>,
     pub passage: Option<TransferNotice>,
+    pub target: Option<(u64, u64)>,
+    pub attack_result: Option<ResultCode>,
+    pub attack_ready_tick: u64,
+    pub wallet_balance: Option<u64>,
+    pub reward: Option<RewardNotice>,
 }
 
 #[derive(Resource)]
@@ -130,7 +141,17 @@ pub fn run(endpoint: String, credential: [u8; 32], asset_root: String) -> Result
         .add_systems(Startup, (open_initial, scene::setup, hud::setup))
         .add_systems(PreUpdate, (reconnect, poll_network).chain())
         .add_systems(FixedUpdate, send_movement)
-        .add_systems(Update, (publish, scene::update, hud::update).chain())
+        .add_systems(
+            Update,
+            (
+                combat_input,
+                publish,
+                scene::update,
+                scene::highlight,
+                hud::update,
+            )
+                .chain(),
+        )
         .run();
     Ok(())
 }
@@ -242,6 +263,28 @@ fn send_movement(
     }
     if matches!(session.sync.status(), ClientStatus::Closed(_)) {
         link.0 = None;
+    }
+}
+
+fn combat_input(
+    keys: Res<ButtonInput<KeyCode>>,
+    window: Query<&Window, With<PrimaryWindow>>,
+    mut session: ResMut<Session>,
+    catalog: Res<GameCatalog>,
+    mut link: NonSendMut<Link>,
+) {
+    if !window.single().is_ok_and(|window| window.focused) {
+        return;
+    }
+    let now = session.clock.elapsed();
+    if keys.just_pressed(KeyCode::Tab) {
+        session.sync.select_target(&catalog.0, now);
+    }
+    if keys.just_pressed(KeyCode::Space)
+        && let Some(connection) = link.0.as_mut()
+        && let Some(attack) = session.sync.prepare_attack(now)
+    {
+        send(&mut session.sync, &catalog.0, connection, &attack, now);
     }
 }
 

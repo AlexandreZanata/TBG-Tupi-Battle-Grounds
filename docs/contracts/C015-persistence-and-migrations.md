@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P07 delivers PostgreSQL migrations, durable credential and character storage, and revision-checked location checkpoints.
+**Status** — Partially implemented. P07 through P10 verify PostgreSQL migrations, durable identity and position, local passage receipts and independent reward settlement.
 
 **Owner** — Origins server persistence maintainers.
 
