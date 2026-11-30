@@ -43,29 +43,7 @@ fn c024_i05_c026_i03_preview_rejects_public_endpoints_and_unapproved_profiles() 
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn c006_i03_c008_i05_c024_i02_real_clients_admit_move_and_reconnect() {
-    let catalog =
-        load_catalog(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-    let migrator = fixture_database("TBG_ORIGINS_TEST_MIGRATOR_URL", DatabasePurpose::Migrate);
-    let runtime = fixture_database("TBG_ORIGINS_TEST_RUNTIME_URL", DatabasePurpose::Runtime);
-    Database::migrate(&migrator, &catalog).await.unwrap();
-    let issuer = Database::open(&runtime, &catalog).await.unwrap();
-    let files = TokenDirectory::new();
-    for index in 1..=2 {
-        let mut token = [0; 32];
-        getrandom::fill(&mut token).unwrap();
-        // This is the durable operation used by the real issue --dev CLI.
-        issuer
-            .issue_credential(&token, Duration::from_secs(60))
-            .await
-            .unwrap();
-        files.write(index, &token);
-    }
-    drop(issuer);
-
-    let loopback: SocketAddr = "127.0.0.1:0".parse().unwrap();
-    let config = ServerConfig::new(loopback, loopback, true, None).unwrap();
-    let server = start(config, &runtime, catalog).await.unwrap();
-
+    let (server, files) = preview_server().await;
     let workload = Config::new(
         server.gameplay_addr,
         2,
@@ -90,6 +68,59 @@ async fn c006_i03_c008_i05_c024_i02_real_clients_admit_move_and_reconnect() {
     assert!(measurements.sent_application_bytes > 0 && measurements.received_application_bytes > 0);
     assert!(report.downstream_application_bytes_per_second.samples >= 4);
     assert!(server.shutdown().await.unwrap().clean);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn c008_i05_a_slow_reader_leaves_the_other_capital_peer_moving() {
+    let (server, files) = preview_server().await;
+    // The real harness throttles the first reader to 750 ms between frames
+    // and lets the other authenticated peer continue on its ordinary route.
+    let workload = Config::new(
+        server.gameplay_addr,
+        2,
+        5,
+        7,
+        Scenario::SlowReader,
+        Distribution::Capital,
+    )
+    .unwrap();
+    let credentials = Credentials::from_directory(&workload, &files.0).unwrap();
+    let report = run(workload, credentials).await.unwrap();
+    let observed = report.measurements;
+    assert_eq!(observed.admitted, 2);
+    assert_eq!(observed.view_rows_max, 2);
+    assert_eq!(observed.protocol_failures, 0);
+    assert_eq!(observed.transport_failures, 0);
+    assert_eq!(observed.timeout_failures, 0);
+    assert_eq!(observed.slow_disconnects, 0);
+    // The slow reader sends no movement, so the healthy peer produced these.
+    assert!(observed.intents_accepted >= 4 && observed.moving_snapshots >= 4);
+    assert!(server.shutdown().await.unwrap().clean);
+}
+
+async fn preview_server() -> (tbg_world_server::RunningServer, TokenDirectory) {
+    let catalog =
+        load_catalog(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    let migrator = fixture_database("TBG_ORIGINS_TEST_MIGRATOR_URL", DatabasePurpose::Migrate);
+    let runtime = fixture_database("TBG_ORIGINS_TEST_RUNTIME_URL", DatabasePurpose::Runtime);
+    Database::migrate(&migrator, &catalog).await.unwrap();
+    let issuer = Database::open(&runtime, &catalog).await.unwrap();
+    let files = TokenDirectory::new();
+    for index in 1..=2 {
+        let mut token = [0; 32];
+        getrandom::fill(&mut token).unwrap();
+        // This is the durable operation used by the real issue --dev CLI.
+        issuer
+            .issue_credential(&token, Duration::from_secs(60))
+            .await
+            .unwrap();
+        files.write(index, &token);
+    }
+    drop(issuer);
+
+    let loopback: SocketAddr = "127.0.0.1:0".parse().unwrap();
+    let config = ServerConfig::new(loopback, loopback, true, None).unwrap();
+    (start(config, &runtime, catalog).await.unwrap(), files)
 }
 
 fn fixture_database(name: &str, purpose: DatabasePurpose) -> DatabaseConfig {
