@@ -237,12 +237,7 @@
       "visual_review": "pending"
     },
     "placeholder_forest_creature": {
-      "definitions": [
-        {
-          "id": "forest-creature",
-          "kind": "creature"
-        }
-      ],
+      "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
@@ -256,18 +251,13 @@
       "placeholder": true,
       "provenance": {
         "path": "creatures/placeholder_forest_creature/provenance.json",
-        "sha256": "1c0aed132eaa6e1eb5e48c2b2075150316cd72f5efb2c7e7b87eb2ae9594b340"
+        "sha256": "323f2da0177c72c940ad363c7ebfd6b715c4e22be8f58441d32d9e16ca016995"
       },
       "type": "creature",
       "visual_review": "pending"
     },
     "placeholder_starter_mount": {
-      "definitions": [
-        {
-          "id": "starter-mount",
-          "kind": "mount"
-        }
-      ],
+      "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
@@ -281,7 +271,7 @@
       "placeholder": true,
       "provenance": {
         "path": "creatures/placeholder_starter_mount/provenance.json",
-        "sha256": "ab034031e78cb81f2e58ae9441dc677f2f8ebb5e7960c63e3cee5045a51cd76a"
+        "sha256": "fa4f27f3fef584e5b5f8841d4e094319b1546b34008a2661747a37c21657ee7e"
       },
       "type": "creature",
       "visual_review": "pending"
@@ -312,7 +302,12 @@
         "idle": "Idle",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "starter-mount",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "walk": 1400
@@ -329,7 +324,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "4fc1a7c8cbbbbf4df624db455fd911c2096050eb3f3022986289bb1ff7695583"
+        "sha256": "9849f3bdf0d9cd484b6f8718a1bed3cd0cb600d2cbbf367e71eaaf8c04534c3c"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -370,7 +365,12 @@
         "idle": "Idle",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "forest-creature",
+          "kind": "creature"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "walk": 1400
@@ -387,7 +387,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_c/provenance.json",
-        "sha256": "ac58824318e778b2e7c0908629cf0fae0dba03195855788372317615bf9e613a"
+        "sha256": "fec4bc3f49048224b015f4ccaa8819974af4bbc22160dfb7d095429e166dbabc"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -415,6 +415,6 @@
     }
   },
   "retired": [],
-  "revision": 80,
+  "revision": 84,
   "schema_version": 1
 }

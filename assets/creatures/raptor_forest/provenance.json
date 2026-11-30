@@ -34,7 +34,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/raptor_forest.json",
-    "sha256": "b92e54fd26c78e017caa9d2324584a50d08c38b2b390f8e8b13a09c902e22e26"
+    "sha256": "ce1fcbe82059350e9f7971441b066530517ac89ec081e666062c3d6e77ca7b84"
   },
   "schema_version": 1,
   "seed": 1701,

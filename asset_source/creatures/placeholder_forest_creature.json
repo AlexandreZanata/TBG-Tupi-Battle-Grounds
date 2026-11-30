@@ -4,12 +4,6 @@
   "template": "blockout_biped_v1",
   "seed": 0,
   "placeholder": true,
-  "definitions": [
-    {
-      "kind": "creature",
-      "id": "forest-creature"
-    }
-  ],
   "shape": {
     "scale": 0.8,
     "rider": 0.0

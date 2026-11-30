@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "0b72313c547607ded556cb569fe933177fc8b2b8a5b0e6e1f864aca798403206",
+  "generator_sources_sha256": "914dc22dab4a779674a8c33e1aebdf28b2512e09ec539ff3c0b61d02878601d6",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/placeholder_starter_mount.json",
-    "sha256": "e1b87292dd83bfdb1c2b3fbbfba862ed9bfd7aebb23dbff5dd0e0e5585919b5f"
+    "sha256": "09e481af0d0438489bab02338abb73ea896bed6e633c241d7d684285604388c5"
   },
   "schema_version": 1,
   "seed": 0,
