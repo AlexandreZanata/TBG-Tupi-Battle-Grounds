@@ -45,6 +45,8 @@ web are observed. [SR evidence](../sr/evidence/SR00-SR05.md)
 | Launcher (ADR-0023) | A no-argument start shows TBG ORIGINS, "Closed beta - Ancestral Forest", Play online (disabled without a credential), Offline raptor training, Quit, the server address and the credential state. Enter, T and Esc are shortcuts. | Captured under Xvfb. | Not applicable (native start screen). | Pending. |
 | Online scene (ADR-0023) | Same light, haze, shadow cascade and palette as the prototype; 40-degree follow camera; raptor mounts and creatures play Idle and Walk from their rendered speed. No author or repository panel. | Connected to the preview and captured with bots visible. | Pending. | Pending. |
 
+| Fullscreen and static props (PERF02) | F11 toggles borderless fullscreen in the prototype and the online client. Forest props draw as shared mesh instances with the same image as before. | Captured; pixel comparison unchanged apart from the HUD and idle phase. | Pending. | Pending. |
+
 The single shadow cascade is a parity choice: WebGL2 supports one cascade,
 so all three targets use one.
 
