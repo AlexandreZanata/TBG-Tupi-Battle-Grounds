@@ -20,6 +20,10 @@ exists. Use [asset status](STATUS.md) for the current handoff and the
 | [AF10](phases/AF10-VALIDATION-AND-CI.md) | Automated validation and CI | AF02 | Invalid assets are rejected and single assets regenerate in isolation | Partially implemented |
 | [AF11](phases/AF11-ANATOMICAL-FAMILIES.md) | More anatomical families | AF03 to AF08 proven on raptor and humanoid | A quadruped runs the same pipeline with no shared-module rewrite | Planned |
 
+The [SR track](../sr/ROADMAP.md) refines AF03–AF05 for the pilot
+(template `theropod_light_pilot_v2`), adds the forest kit templates and
+plans SR07 LODs inside AF08.
+
 ## How the tracks meet
 
 - AF00 depends on the P03 contracts and complements C014, C022 and C026.
