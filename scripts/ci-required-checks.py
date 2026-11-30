@@ -8,7 +8,7 @@ import json
 import os
 import sys
 
-REQUIRED = frozenset({"quality", "core", "client"})
+REQUIRED = frozenset({"quality", "core", "server", "client"})
 
 
 def failures(needs):

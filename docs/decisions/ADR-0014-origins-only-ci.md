@@ -21,7 +21,9 @@ runner time on code that cannot change.
   reports success, through `scripts/ci-required-checks.py`.
 - The lanes are `quality` (formatting, canonical gameplay catalog, asset
   registry and asset factory tests, with no Rust compilation), `core`
-  (`tbg-world-core` and `tbg-world-protocol` tests) and `client`
+  (`tbg-world-core` and `tbg-world-protocol` tests), `server`
+  (`tbg-world-server` unit and contract tests against a disposable
+  PostgreSQL 19 container started by `scripts/origins-db-fixture.sh`) and `client`
   (`tbg-world-client` check and its registry contract test). Each command
   was run locally on the integrated tree before this change.
 - The seven Classic workflows and their two Cargo profiles moved, without
