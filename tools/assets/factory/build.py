@@ -54,6 +54,15 @@ def inspect_lod(recipe, data, lod=0):
     return glb_validator.inspect(data, expectation(recipe["template"]), CONFIG["budgets"][recipe["type"]], LIMITS, lod)
 
 
+def asset_size_findings(recipe, total_bytes):
+    """All LOD files of one asset share a byte budget (ART-010)."""
+    limit = CONFIG["budgets"][recipe["type"]]["asset_bytes"]
+    if total_bytes <= limit:
+        return []
+    return [{"code": "budget.exceeded", "severity": "error", "hint": "reduce the asset or revise ART-010 with evidence",
+             "message": f"the asset's files total {total_bytes} bytes, above the limit {limit}"}]
+
+
 def _cache_key(recipe, blender_version):
     material = "|".join((recipe["source"]["sha256"], generator_digest(), blender_version, CONFIG["generator_version"]))
     return hashlib.sha256(material.encode()).hexdigest()
@@ -172,6 +181,7 @@ def build(asset_id, force=False):
             "export_settings": result["export_settings"],
         }
         metrics, findings, checks = inspect_lod(recipe, (out_dir / "lod0.glb").read_bytes())
+        findings += asset_size_findings(recipe, metrics["bytes"])
         checks = {"recipe": "passed", **checks, "registry": "pending", "license": "passed", "visual_review": "pending"}
         if findings:
             report = write_report(asset_id, "failed", generated, {"lod0": metrics}, checks, findings)
@@ -208,6 +218,7 @@ def validate_published(asset_id):
             if metrics[key].get("triangles") != entry["lods"][key]["triangles"]:
                 findings.append({"code": "registry.stale", "severity": "error", "hint": "rebuild the asset",
                                  "message": f"{key} triangle count differs from the registry"})
+    findings += asset_size_findings(recipe, sum(record["bytes"] for record in entry["lods"].values()))
     registry_failed = any(item["code"].split(".")[0] in ("registry", "asset") for item in findings)
     checks.update({"registry": "failed" if registry_failed else "passed", "license": "passed",
                    "visual_review": entry["visual_review"]})

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "fixture_rig_probe_tall",
+  "template": "probe_rig_v1",
+  "seed": 0,
+  "dimensions": {
+    "segment_length_m": 0.8
+  }
+}

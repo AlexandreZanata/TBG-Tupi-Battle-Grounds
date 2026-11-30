@@ -47,9 +47,37 @@
       },
       "type": "fixture",
       "visual_review": "pending"
+    },
+    "fixture_rig_probe_tall": {
+      "animations": {
+        "idle": "Idle",
+        "wave": "Wave"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 16812,
+          "media_type": "model/gltf-binary",
+          "path": "fixtures/fixture_rig_probe_tall/lod0.glb",
+          "sha256": "680d80a01e3985843c8003d467963edc3508455b27e7114f7bf0d66f5c3fa667",
+          "triangles": 100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "fixtures/fixture_rig_probe_tall/provenance.json",
+        "sha256": "f8e1032be3188c2df4217b76116d8681a6559c0cfb160b9b3c82dd2d875eb5f7"
+      },
+      "rig": "probe_rig_v1",
+      "sockets": {
+        "tip": "socket_tip"
+      },
+      "type": "fixture",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1
 }

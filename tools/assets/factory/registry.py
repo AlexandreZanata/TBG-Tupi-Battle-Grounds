@@ -196,7 +196,9 @@ def validate_files(document, assets_root=ASSETS):
                 out.append(finding("asset.file_missing", f"{asset_id}: {record['path']} is missing",
                                    f"run: python3 tools/assets/cli.py build {asset_id}"))
                 continue
-            if record["bytes"] is not None and path.stat().st_size != record["bytes"]:
+            if record["bytes"] is None and path.stat().st_size > LIMITS["provenance_bytes"]:
+                out.append(finding("asset.size_exceeded", f"{asset_id}: {record['path']} exceeds its byte limit"))
+            elif record["bytes"] is not None and path.stat().st_size != record["bytes"]:
                 out.append(finding("asset.hash_mismatch", f"{asset_id}: {record['path']} size differs from the registry"))
             elif file_digest(path) != record["sha256"]:
                 out.append(finding("asset.hash_mismatch", f"{asset_id}: {record['path']} SHA-256 differs from the registry"))
