@@ -1,0 +1,13 @@
+[package]
+name = "tbg-world-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+
+[dependencies]
+serde.workspace = true
+# Parses only bounded Origins catalog bytes supplied by the caller.
+serde_json = "=1.0.154"
+# Verifies the exact manifest and definition bytes from C014.
+sha2 = "=0.10.9"

@@ -1,32 +1,34 @@
 # Origins development
 
-The root is in its architecture and contract stages. Origins does not
-yet have a Cargo workspace, a runnable server, a client or a local database
-setup. See the [P06 entry spec](phases/P06-RUST-FOUNDATION.md), [phase status](phases/STATUS.md), [architecture](ARCHITECTURE.md)
-and [the stack decision](decisions/ADR-0005-origins-stack.md). Classic has
-its own [development guide](../legacy/tbg-classic/LEGACY-README.md).
+The root [workspace](../Cargo.toml) pins Rust in
+[rust-toolchain.toml](../rust-toolchain.toml) and locks the independent
+`tbg-world-core` and `tbg-world-protocol` packages. See the
+[P06 evidence](evidence/P06-FOUNDATION.md), [phase status](phases/STATUS.md)
+and [architecture](ARCHITECTURE.md). Classic has its own
+[development guide](../legacy/tbg-classic/LEGACY-README.md).
 
 ## Current checks
 
-From the isolated Origins worktree, inspect the documentation and its
-contract links. The following commands are available before the workspace
-exists.
+Run these commands from the Origins workspace root.
 
 ```sh
-git status --short
 git diff --check
-rustup toolchain list
-rustc +1.99.0 --version
+cargo fmt --all -- --check
+cargo metadata --locked --no-deps --format-version 1
+cargo tree --locked -p tbg-world-core -p tbg-world-protocol
+python3 scripts/refresh-content-catalog.py --check
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
+  cargo check --locked -p tbg-world-core -p tbg-world-protocol --lib
 ```
 
-Use [validation policy](VALIDATION.md) for check selection and evidence.
-An installed compiler establishes toolchain availability only.
+Use the [validation policy](VALIDATION.md) for check selection and the
+[P06 evidence](evidence/P06-FOUNDATION.md) for the named contract tests.
+After editing a definition listed in `content/catalog.json`, run
+`python3 scripts/refresh-content-catalog.py` and review the revision and
+digest changes. See the [catalog decision](decisions/ADR-0012-foundation-catalog-format.md).
 
 ## Implementation handoff
 
-- P06 creates the root Rust pin, explicit workspace membership and checked
-  lockfile for core and protocol. Add versioned content fixtures with
-  explicit IDs. Reference the owning invariant IDs in focused tests.
 - P07 introduces the server and its isolated Origins PostgreSQL setup.
   Preserve independent configuration, credentials and database state.
   Development sessions require the explicit mode defined by the session

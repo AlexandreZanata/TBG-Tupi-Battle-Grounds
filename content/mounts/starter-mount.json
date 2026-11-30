@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "starter-mount",
+  "step_cm": 15,
+  "footprint_half_extent_cm": 40,
+  "max_hp": 100,
+  "attack": "contact-strike"
+}

@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted design with proposed map content
+**Status** — Partially implemented. P06 covers the authored topology and static navigation.
 
 **Owner** — Origins region and navigation maintainers
 
@@ -49,8 +49,19 @@ Persist the current stable region identity with the character's durable location
 
 ## Acceptance and evidence
 
-Future tests cover movement into obstacles and bounds, invalid or repeated passage, admission failure with source restored, and a successful round trip with one owner. Test both regions with overlapping portal timing and reload valid spawns after persisted recovery. P03 provides a proposed topology and contract evidence, not a running map.
+P06 fixtures load capital and outer forest, reject invalid references and
+blocked pads, and exercise the walkable return route, closed obstacles and
+region bounds (C005-I01, I02 and I06). See [P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P09 exercises passage eligibility, invalid and repeated passage attempts,
+destination admission failure with source restored, and a round trip with
+one owner at a time. Recovery tests reload valid spawns after persistence
+(C005-I03 through I05).
 
 ## Planned implementation and evolution
 
-P06 defines content and coordinate types and P09 implements region and recovery behavior under the handoff contract. Hibernation and distributed ownership require new upgrade evidence. See [world design](../WORLD-DESIGN.md), [identity](C003-identity-and-authority.md), [time and coordinates](C004-simulation-and-time.md), and the [contract index](INDEX.md).
+P09 implements region handoff and recovery. Map dimensions and footprint
+tuning remain proposed. Hibernation and distributed ownership require new
+evidence. Refer to [world design](../WORLD-DESIGN.md),
+[identity](C003-identity-and-authority.md), [time and coordinates](C004-simulation-and-time.md)
+and the [contract index](INDEX.md).

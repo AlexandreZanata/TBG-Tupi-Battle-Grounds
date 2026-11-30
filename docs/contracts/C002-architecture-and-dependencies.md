@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted. Dependency graph and runtime evidence are pending.
+**Status** — Partially implemented. P06 covers the core and protocol packages.
 
 **Owner** — Origins architecture maintainer.
 
@@ -88,19 +88,19 @@ and credentials remain separately scoped from Classic.
 
 ## Acceptance and evidence
 
-In P06, inspect the resolved lockfile, metadata and dependency tree for each
-existing package and relevant target. Confirm `C002-I01` through
-`C002-I04`, including no Classic dependency and no engine in core/protocol.
-In P07 and later phases, check the server graph and test two region owners,
-bounded mailboxes and tick progress under deliberately stalled I/O
-(`C002-I05` through `C002-I07`). P12 checks that only real sessions and
-protocol messages create load (`C002-I08`). Architecture and upstream
-manifest review are P03 evidence. No lockfile, build, runtime or capacity
-test is claimed by P03.
+P06 added the explicitly listed `tbg-world-core` and `tbg-world-protocol`
+workspace members, excluding `legacy/`. The locked host dependency graph
+and focused check cover C002-I01 through I03 for those crates. See
+[P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P07 checks the headless server graph and tests two region owners, bounded
+mailboxes and tick progress with stalled I/O. P08 exercises client
+prediction against server authority. P12 verifies that the load-test client
+uses real sessions and protocol messages (C002-I04 through I08).
 
 ## Planned implementation and evolution
 
-P06 adds core and protocol. P07 adds the server. P08 adds the client.
+P07 adds the server. P08 adds the client.
 P12 adds the load-test client. A future deployment can partition region
 owners across processes while preserving one logical world. A real
 distributed handoff must first prove ownership fencing, failure recovery and

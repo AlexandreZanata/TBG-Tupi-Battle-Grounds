@@ -5,7 +5,8 @@ and targeted combat in one persistent world. The planned Technical Preview
 connects a small capital and a forest, with one creature encounter, durable
 rewards and a shared desktop client presentation.
 
-This branch contains design and implementation contracts for Origins.
+The Origins workspace contains the deterministic world simulation, gameplay
+catalog and v1.0 wire codec. The server and client enter in later phases.
 TBG Classic remains the playable game and has its own workspace, releases
 and recovery instructions.
 

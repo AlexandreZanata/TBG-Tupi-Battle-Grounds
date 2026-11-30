@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted design for wire v1.0. Numerical bounds are proposed until P06 and P07 supply codec and transport evidence.
+**Status** — Partially implemented. Wire v1.0 codec limits have local fixture evidence. Transport budgets remain proposed.
 
 **Owner** — Origins protocol maintainers.
 
@@ -158,20 +158,20 @@ compatibility decision.
 
 ## Acceptance and evidence
 
-P06 must compare exact byte fixtures for every opcode, including nested
-discriminants and minimum/maximum valid body lengths. Cover incorrect
-version, flags, opcode direction, trailing bytes, invalid count before
-allocation, truncated row, overlong integer, duplicate or missing self row,
-wrong digest, and invalid sequence. P07/P08 test authenticated identity,
-epoch fencing, reconnection and a rejected movement that is never replayed
-after its terminal result. P04 records the decision only. Codec execution,
-interop and replay evidence are pending.
+P06 fixtures compare exact bytes for each opcode and nested intention
+at its shortest and longest valid forms. They exercise version, flags,
+direction, digest mismatch, noncanonical integers, trailing bytes, count
+bounds before allocation, truncated rows and stale sequences. See
+[P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P07/P08 exercise authenticated identity, transport limits, epoch fencing,
+reconnection and terminal movement rejection across runtime adapters.
+P09 and P10 exercise handoff and combat messages in their owning
+runtime flows.
 
 ## Planned implementation and evolution
 
-P06 implements independent DTOs and bounded codec in
-`tbg-world-protocol`. P07 maps server connection state to domain
-intentions. P08 uses the same codec in native and browser adapters.
-Region handoff and combat are verified in their implementation phases.
+P07 maps server connection state to domain intentions using the bounded
+`tbg-world-protocol` codec. P08 uses the same codec in native and browser adapters.
 Additions to the registry, typed operation receipts, delta baselines or
 version negotiation require a coherent wire revision.

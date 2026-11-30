@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted with proposed initial limits
+**Status** — Partially implemented. Initial occupancy and view budgets remain proposed.
 
 **Owner** — Origins region replication maintains each recipient's area of interest (AOI).
 
@@ -63,8 +63,21 @@ The grid, hysteresis membership and snapshot counters are process-local. Rebuild
 
 ## Acceptance and evidence
 
-P08 fixtures verify correct indexing around negative cell boundaries, movement, despawn, generation reuse, entry/exit threshold equality, and forced relevance outside the geometric band. Exercise a crowded cell, transfer reservations, full configured occupancy, a rejected excess admission, and serialization at the row and message limit. A client fixture must show absence removal and rejection of stale epochs or views. P12 measures bandwidth, membership size and update cost for distributed and concentrated clients. P04 records design evidence only.
+P06 core fixtures cover negative cell boundaries, movement and despawn,
+inclusive entry and exit thresholds, forced relevance and the concentrated
+64-character admission limit. Wire fixtures cover a 128-row complete view
+and stale view rejection by the pure acceptance helper. See [P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P08 integrates views in server and client and exercises snapshot cadence,
+absence removal and stale views across a live session. P09 exercises
+transfer reservations. P12 measures bandwidth, membership size and update
+cost for distributed and concentrated clients.
 
 ## Planned implementation and evolution
 
-P08 implements the region-owned index and complete views in the world server and protocol crates. P09 exercises transfer fences and P12 validates the proposed budgets. Enable adaptive rates or a delta profile only after measuring the baseline and specifying acknowledgement, resynchronization and bandwidth rules. See [ADR-0007](../decisions/ADR-0007-region-aoi.md), [identity](C003-identity-and-authority.md), [simulation](C004-simulation-and-time.md), and the [contract index](INDEX.md).
+P08 integrates the core spatial index and complete-view codec into the
+runtime. Enable adaptive rates or a delta profile only after measuring the
+baseline and specifying acknowledgement, resynchronization and bandwidth
+rules. Refer to [ADR-0007](../decisions/ADR-0007-region-aoi.md),
+[identity](C003-identity-and-authority.md), [simulation](C004-simulation-and-time.md)
+and the [contract index](INDEX.md).

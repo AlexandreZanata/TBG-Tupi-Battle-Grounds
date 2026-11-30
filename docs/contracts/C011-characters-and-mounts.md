@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted foundation design. Tuning and implementation evidence are pending.
+**Status** — Partially implemented. P06 covers movement and authored mount definitions. Tuning remains proposed.
 
 **Owner** — Origins character and movement maintainers.
 
@@ -93,19 +93,18 @@ C014 compatibility of saved definitions.
 
 ## Acceptance and evidence
 
-P06 fixtures cover cardinal and diagonal speed, neutral controls,
-last-setting-wins with one step, invalid axes and overflow, closed obstacle
-contact, thin obstacle sweep and deterministic X/Z slide. Fixture expected
-values use the proposed default. For example, requested `(+1,+1)` from a
-free `(0,0)` produces `(10,10)` cm after one step. Cover stale lease input
-and reuse of a durable mount ID without duplicating the runtime entity.
-P08 compares prediction and authoritative motion. P05 defines the contract
-without runtime evidence.
+P06 core fixtures cover one move per tick with the latest ordered setting,
+cardinal and diagonal speed, neutral controls, invalid axes, coordinate
+overflow, contact at closed obstacle edges, sweeps across thin obstacles,
+X/Z slide, and stale control after entity reuse. For the proposed default, `(+1,+1)` moves from a free
+`(0,0)` to `(10,10)` cm in one step. See [P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P07 hydrates the durable mount profile. P08 compares client prediction
+and authoritative movement. P09 exercises mount identity and arrival
+footprint across handoff. P10 wires health, combat and respawn.
 
 ## Planned implementation and evolution
 
-P06 implements the movement and catalog types in `tbg-world-core`. P07
-hydrates the stable profile and P08 verifies client reconciliation. P09
-uses the same footprint for destination validation and handoff. P10 wires
-health, combat and respawn as specified by C012. Future mounts, visual slots
-and progression require new policy and evidence.
+The server and client reuse movement and catalog types from
+`tbg-world-core`. Future mounts, visual slots and progression require new
+policy and evidence.

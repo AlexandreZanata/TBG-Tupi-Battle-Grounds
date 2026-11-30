@@ -1,0 +1,263 @@
+# C007-I01/I02: v1.0 exact octets from the documented field order.
+# Encoded with unsigned varints and signed i32 ZigZag independently of the Rust codec.
+# hello_max contains a synthetic public fixture, never a development credential.
+
+[hello_min]
+54 42 47 4f 01 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+[hello_max]
+54 42 47 4f 01 00 01 00 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d 1e 1f 20 21 22 23 24 25 26 27
+28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f
+
+[move_min]
+54 42 47 4f 01 00 02 00 01 01 01 ff 01
+
+[move_max]
+54 42 47 4f 01 00 02 00 fe ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 01 01 ff
+
+[attack_min]
+54 42 47 4f 01 00 02 00 01 01 02 01 01
+
+[attack_max]
+54 42 47 4f 01 00 02 00 fe ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 02 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff
+01
+
+[resync_min]
+54 42 47 4f 01 00 03 00 01 00 00
+
+[resync_max]
+54 42 47 4f 01 00 03 00 fe ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+
+[pong_min]
+54 42 47 4f 01 00 04 00 00
+
+[pong_max]
+54 42 47 4f 01 00 04 00 ff ff ff ff ff ff ff ff ff 01
+
+[welcome_min]
+54 42 47 4f 01 00 81 00 01 01 01
+
+[welcome_max]
+54 42 47 4f 01 00 81 00 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+
+[region_begin_min]
+54 42 47 4f 01 00 82 00 01 01 01 01 00
+
+[region_begin_max]
+54 42 47 4f 01 00 82 00 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01
+
+[snapshot_min]
+54 42 47 4f 01 00 83 00 01 01 00 00 00 01 01 01 01 00 00 00
+
+[snapshot_max]
+54 42 47 4f 01 00 83 00 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 fe ff ff ff ff ff ff ff ff 01
+fe ff ff ff ff ff ff ff ff 01 80 01 80 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 81 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 82 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 83 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 84 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 85 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+86 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 87 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 88 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 89 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 8a ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 8b ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 8c ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 8d ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 8e ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 8f ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 90 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 91 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+92 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 93 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 94 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 95 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 96 ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 97 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 98 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 99 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 9a ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 9b ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 9c ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 9d ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+9e ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 9f ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 a0 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 a1 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 a2 ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 a3 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 a4 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 a5 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 a6 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 a7 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 a8 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 a9 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+aa ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 ab ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 ac ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 ad ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 ae ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 af ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 b0 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 b1 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 b2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 b3 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 b4 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 b5 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+b6 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 b7 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 b8 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 b9 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 ba ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 bb ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 bc ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 bd ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 be ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 bf ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 c0 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 c1 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+c2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 c3 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 c4 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 c5 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 c6 ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 c7 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 c8 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 c9 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 ca ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 cb ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 cc ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 cd ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+ce ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 cf ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 d0 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 d1 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 d2 ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 d3 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 d4 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 d5 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 d6 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 d7 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 d8 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 d9 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+da ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 db ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 dc ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 dd ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 de ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 df ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 e0 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 e1 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 e2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 e3 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 e4 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 e5 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+e6 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 e7 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 e8 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 e9 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 ea ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 eb ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 ec ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 ed ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 ee ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 ef ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 f0 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 f1 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+f2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 f3 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 f4 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 f5 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 f6 ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 f7 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 f8 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 f9 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 fa ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 fb ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 fc ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 fd ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+fe ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+
+[intent_result_min]
+54 42 47 4f 01 00 84 00 01 00
+
+[intent_result_max]
+54 42 47 4f 01 00 84 00 fe ff ff ff ff ff ff ff ff 01 06
+
+[ping_min]
+54 42 47 4f 01 00 85 00 00
+
+[ping_max]
+54 42 47 4f 01 00 85 00 ff ff ff ff ff ff ff ff ff 01
+
+[protocol_error_min]
+54 42 47 4f 01 00 86 00 01
+
+[protocol_error_max]
+54 42 47 4f 01 00 86 00 07

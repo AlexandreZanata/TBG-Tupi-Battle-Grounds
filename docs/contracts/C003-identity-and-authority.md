@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted
+**Status** — Partially implemented. P06 covers domain identity and in-memory control fences.
 
 **Owner** — Origins authoritative world server
 
@@ -57,8 +57,18 @@ Persist stable domain identity and the character revision under C015. Session le
 
 ## Acceptance and evidence
 
-Planned contract tests replace a session with queued inputs, deliver a late disconnect, reuse a simulation slot, and retry a stale revision. A transfer test must show one owner throughout success and failure. P03 specifies the contract. Runtime evidence is pending.
+P06 core fixtures cover separate IDs and revisions, duplicate-character
+rejection across regions, generation changes on entity reuse, and stale
+leases and queued effects (C003-I02 through I05 within core). See
+[P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P07 adds authenticated connection binding and exercises session replacement,
+including a late disconnect. P09 adds recovery and handoff tests for stale
+durable revisions and one owner across success and failure. P10 exercises
+target resolution within the authorized world and region.
 
 ## Planned implementation and evolution
 
-P06 introduces shared identity types, P07–P09 exercise lease and region ownership, and later authoritative multi-host designs must supply a fresh fencing contract. See [architecture](../ARCHITECTURE.md) and the [contract index](INDEX.md).
+P07–P09 exercise lease and region ownership at runtime. Multi-host designs
+require a fencing contract. Refer to [architecture](../ARCHITECTURE.md)
+and the [contract index](INDEX.md).

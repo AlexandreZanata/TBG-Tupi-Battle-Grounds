@@ -1,7 +1,8 @@
 # ADR-0005 — Origins runtime and transport stack
 
-**Status** — Accepted for the Origins foundation. Manifest resolution,
-target builds and runtime interoperability remain pending.
+**Status** — Accepted for the Origins foundation. Core and protocol
+resolution is recorded in [P06 evidence](../evidence/P06-FOUNDATION.md).
+Client target builds and runtime interoperability remain pending.
 
 ## Context
 

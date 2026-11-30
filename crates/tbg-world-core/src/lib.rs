@@ -1,0 +1,29 @@
+//! Pure fixed-tick domain simulation and checked Origins content.
+
+#![forbid(unsafe_code)]
+
+pub mod content;
+mod entity;
+mod identity;
+mod movement;
+mod region;
+mod rng;
+mod spatial;
+mod world;
+
+pub use entity::{ControlLease, CreatureLifetime, EntityView};
+pub use identity::{
+    CharacterId, CharacterRevision, ClientSeq, EntityGeneration, EntityHandle, EntityId,
+    IngressOrder, RegionEpoch, RegionId, RegionRunId, SessionGeneration, SpawnOrdinal, Tick,
+    WorldId,
+};
+pub use movement::{
+    Direction, Facing, MovePose, MoveProfile, Position, TICK_DURATION_MS, TICKS_PER_SECOND,
+    step_movement,
+};
+pub use region::{
+    MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MovementResult, RegionState, StepResult,
+};
+pub use rng::SimulationRng;
+pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
+pub use world::{RegionActivation, WorldError, WorldState};

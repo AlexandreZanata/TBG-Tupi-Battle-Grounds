@@ -1,0 +1,135 @@
+//! Resident entities, server-owned control leases and read-only public views.
+
+use crate::content::{ContentId, DefinitionKind};
+
+use crate::{
+    CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, MovePose, MoveProfile,
+    RegionRunId, SessionGeneration, SpawnOrdinal, WorldError,
+};
+
+/// An authority token allocated by the world after the runtime authenticates a connection.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ControlLease {
+    entity: EntityHandle,
+    character: CharacterId,
+    generation: SessionGeneration,
+    run: RegionRunId,
+}
+
+impl ControlLease {
+    pub(crate) fn new(
+        entity: EntityHandle,
+        character: CharacterId,
+        generation: SessionGeneration,
+        run: RegionRunId,
+    ) -> Self {
+        Self {
+            entity,
+            character,
+            generation,
+            run,
+        }
+    }
+
+    pub const fn entity(self) -> EntityHandle {
+        self.entity
+    }
+
+    pub const fn character(self) -> CharacterId {
+        self.character
+    }
+
+    pub const fn generation(self) -> SessionGeneration {
+        self.generation
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CreatureLifetime {
+    pub region_run: RegionRunId,
+    pub ordinal: SpawnOrdinal,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct EntityView<'a> {
+    pub handle: EntityHandle,
+    pub content: ContentId<'a>,
+    pub pose: MovePose,
+}
+
+pub(crate) enum EntityKind {
+    Character(Character),
+    Creature(CreatureLifetime),
+}
+
+pub(crate) struct Character {
+    pub(crate) id: CharacterId,
+    pub(crate) revision: CharacterRevision,
+    pub(crate) held_direction: Direction,
+    pub(crate) lease: Option<ControlLease>,
+    pub(crate) latest_enqueued: Option<ClientSeq>,
+}
+
+impl Character {
+    pub(crate) fn new(id: CharacterId, revision: CharacterRevision) -> Self {
+        Self {
+            id,
+            revision,
+            held_direction: Direction::NEUTRAL,
+            lease: None,
+            latest_enqueued: None,
+        }
+    }
+
+    pub(crate) fn replace_control(&mut self, lease: Option<ControlLease>) {
+        self.lease = lease;
+        self.held_direction = Direction::NEUTRAL;
+        self.latest_enqueued = None;
+    }
+
+    pub(crate) fn verify(&self, lease: ControlLease) -> Result<(), WorldError> {
+        if self.lease == Some(lease) {
+            Ok(())
+        } else {
+            Err(WorldError::StaleLease)
+        }
+    }
+}
+
+pub(crate) struct Entity {
+    pub(crate) handle: EntityHandle,
+    pub(crate) kind: EntityKind,
+    pub(crate) pose: MovePose,
+    pub(crate) content_key: String,
+    pub(crate) profile: MoveProfile,
+}
+
+impl Entity {
+    pub(crate) fn character(&self) -> Result<&Character, WorldError> {
+        match &self.kind {
+            EntityKind::Character(character) => Ok(character),
+            EntityKind::Creature(_) => Err(WorldError::NotCharacter),
+        }
+    }
+
+    pub(crate) fn character_mut(&mut self) -> Result<&mut Character, WorldError> {
+        match &mut self.kind {
+            EntityKind::Character(character) => Ok(character),
+            EntityKind::Creature(_) => Err(WorldError::NotCharacter),
+        }
+    }
+
+    pub(crate) fn view(&self) -> EntityView<'_> {
+        EntityView {
+            handle: self.handle,
+            content: ContentId {
+                kind: match self.kind {
+                    EntityKind::Character(_) => DefinitionKind::Mount,
+                    EntityKind::Creature(_) => DefinitionKind::Creature,
+                },
+                key: &self.content_key,
+            },
+            pose: self.pose,
+        }
+    }
+}

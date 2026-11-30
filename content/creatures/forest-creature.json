@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "forest-creature",
+  "region": "outer-forest",
+  "home_pad": "creature-home",
+  "attack": "contact-strike",
+  "reward": "forest-encounter-reward",
+  "step_cm": 12,
+  "footprint_half_extent_cm": 30,
+  "max_hp": 30,
+  "tuning": {
+    "habitat_half_extent_cm": 1200,
+    "perception_cm": 600,
+    "idle_period_ticks": 10,
+    "pursuit_period_ticks": 2,
+    "max_steering_age_ticks": 10,
+    "stall_ticks": 40,
+    "respawn_ticks": 200
+  }
+}

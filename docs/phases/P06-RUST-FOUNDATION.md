@@ -46,7 +46,7 @@ cargo tree --locked -p tbg-world-core -p tbg-world-protocol
 flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
   cargo check --locked -p tbg-world-core -p tbg-world-protocol --lib
 flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
-  cargo test --locked -p tbg-world-core --test p06_core_contract -- --test-threads=1
+  cargo test --locked -p tbg-world-core --test p06_core_contract --test p06_content_contract -- --test-threads=1
 flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
   cargo test --locked -p tbg-world-protocol --test p06_wire_contract -- --test-threads=1
 ```

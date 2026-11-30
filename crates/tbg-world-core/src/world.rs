@@ -1,0 +1,233 @@
+//! Assembly and ownership routing for the two-region Origins world.
+
+use std::collections::BTreeMap;
+
+use crate::content::{Catalog, CatalogDigest};
+use crate::{
+    CharacterId, CharacterRevision, ClientSeq, ControlLease, Direction, EntityHandle, IngressOrder,
+    MoveProfile, Position, RegionId, RegionRunId, RegionState, SessionGeneration, SimulationRng,
+    StepResult, Tick, WorldId,
+};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WorldError {
+    InvalidActivation,
+    InvalidContent,
+    InvalidPosition,
+    UnknownRegion,
+    WrongRegion,
+    DuplicateCharacter,
+    CharacterCapacity,
+    EntityCapacity,
+    CreatureOccupied,
+    NotCharacter,
+    NotCreature,
+    StaleEntity,
+    StaleLease,
+    StaleSequence,
+    CounterExhausted,
+    CommandCapacity,
+    UnexpectedTick,
+    ViewCapacity,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RegionActivation<'a> {
+    pub region: RegionId,
+    pub catalog_key: &'a str,
+    pub run: RegionRunId,
+}
+
+struct Profile {
+    catalog_key: String,
+    movement: MoveProfile,
+}
+
+pub struct WorldState {
+    id: WorldId,
+    catalog_digest: CatalogDigest,
+    catalog_revision: u32,
+    regions: BTreeMap<RegionId, RegionState>,
+    mount: Profile,
+    creature: Profile,
+    creature_region: RegionId,
+    creature_home: Position,
+    next_session: Option<SessionGeneration>,
+}
+
+impl WorldState {
+    pub fn new(
+        id: WorldId,
+        catalog: &Catalog,
+        activations: [RegionActivation<'_>; 2],
+        seed: u64,
+    ) -> Result<Self, WorldError> {
+        let [first, second] = activations;
+        if catalog.regions().len() != activations.len()
+            || first.region == second.region
+            || first.catalog_key == second.catalog_key
+            || first.run == second.run
+        {
+            return Err(WorldError::InvalidActivation);
+        }
+
+        let mut regions = BTreeMap::new();
+        let mut creature_region = None;
+        let creature = catalog.creature();
+        for activation in activations {
+            let definition = catalog
+                .region(activation.catalog_key)
+                .ok_or(WorldError::InvalidActivation)?;
+            let mut region_seed = SimulationRng::new(seed ^ activation.region.get());
+            let region = RegionState::new(
+                id,
+                activation.region,
+                activation.run,
+                definition.clone(),
+                region_seed.next_u64(),
+            );
+            if definition.key() == creature.region_key() {
+                creature_region = Some(activation.region);
+            }
+            regions.insert(activation.region, region);
+        }
+        let creature_region = creature_region.ok_or(WorldError::InvalidContent)?;
+        let creature_home = regions
+            .get(&creature_region)
+            .and_then(|region| {
+                region
+                    .definition()
+                    .spawn_pad_position(creature.home_pad_key())
+            })
+            .ok_or(WorldError::InvalidContent)?;
+        let mount = catalog.mount();
+        let mut world = Self {
+            id,
+            catalog_digest: catalog.digest(),
+            catalog_revision: catalog.revision(),
+            regions,
+            mount: Profile::new(
+                mount.key(),
+                mount.step_cm(),
+                mount.footprint_half_extent_cm(),
+            )?,
+            creature: Profile::new(
+                creature.key(),
+                creature.step_cm(),
+                creature.footprint_half_extent_cm(),
+            )?,
+            creature_region,
+            creature_home,
+            next_session: Some(SessionGeneration::FIRST),
+        };
+        world.spawn_creature()?;
+        Ok(world)
+    }
+
+    pub const fn catalog_digest(&self) -> CatalogDigest {
+        self.catalog_digest
+    }
+
+    pub const fn catalog_revision(&self) -> u32 {
+        self.catalog_revision
+    }
+
+    pub fn region(&self, region: RegionId) -> Option<&RegionState> {
+        self.regions.get(&region)
+    }
+
+    pub fn regions(&self) -> impl Iterator<Item = &RegionState> {
+        self.regions.values()
+    }
+
+    pub fn spawn_character(
+        &mut self,
+        region: RegionId,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        if self
+            .regions
+            .values()
+            .any(|other| other.character_handle(character).is_some())
+        {
+            return Err(WorldError::DuplicateCharacter);
+        }
+        let owner = self
+            .regions
+            .get_mut(&region)
+            .ok_or(WorldError::UnknownRegion)?;
+        owner.spawn_character(
+            character,
+            revision,
+            position,
+            &self.mount.catalog_key,
+            self.mount.movement,
+        )
+    }
+
+    pub fn spawn_creature(&mut self) -> Result<EntityHandle, WorldError> {
+        let owner = self
+            .regions
+            .get_mut(&self.creature_region)
+            .ok_or(WorldError::UnknownRegion)?;
+        owner.spawn_creature(
+            self.creature_home,
+            &self.creature.catalog_key,
+            self.creature.movement,
+        )
+    }
+
+    pub fn despawn(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        self.owning_region(handle)?.despawn(handle)
+    }
+
+    /// Call only after the runtime validates the new connection's durable identity.
+    pub fn attach_control(&mut self, handle: EntityHandle) -> Result<ControlLease, WorldError> {
+        let generation = self.next_session.ok_or(WorldError::CounterExhausted)?;
+        let lease = self.owning_region(handle)?.attach(handle, generation)?;
+        self.next_session = generation.checked_next();
+        Ok(lease)
+    }
+
+    /// A stale close fails without detaching the current controller.
+    pub fn detach_control(&mut self, lease: ControlLease) -> Result<(), WorldError> {
+        self.owning_region(lease.entity())?.detach(lease)
+    }
+
+    pub fn enqueue_movement(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        direction: Direction,
+    ) -> Result<IngressOrder, WorldError> {
+        self.owning_region(lease.entity())?
+            .enqueue_movement(lease, client_seq, direction)
+    }
+
+    pub fn step(&mut self, region: RegionId, tick: Tick) -> Result<StepResult, WorldError> {
+        self.regions
+            .get_mut(&region)
+            .ok_or(WorldError::UnknownRegion)?
+            .step(tick)
+    }
+
+    fn owning_region(&mut self, handle: EntityHandle) -> Result<&mut RegionState, WorldError> {
+        if handle.world != self.id {
+            return Err(WorldError::WrongRegion);
+        }
+        self.regions
+            .get_mut(&handle.region)
+            .ok_or(WorldError::UnknownRegion)
+    }
+}
+
+impl Profile {
+    fn new(key: &str, step: i32, footprint: i32) -> Result<Self, WorldError> {
+        Ok(Self {
+            catalog_key: key.to_owned(),
+            movement: MoveProfile::new(step, footprint).ok_or(WorldError::InvalidContent)?,
+        })
+    }
+}

@@ -101,15 +101,19 @@ There is no Classic database connection or feature fallback.
 
 | Package | External boundary |
 | --- | --- |
-| `tbg-world-core` | Integer domain values and explicit simulation inputs |
-| `tbg-world-protocol` | Serde/Postcard versioned DTOs, bounded decoding |
+| [`tbg-world-core`](../crates/tbg-world-core/) | Integer domain values, two-region simulation, spatial grid and checked content registry |
+| [`tbg-world-protocol`](../crates/tbg-world-protocol/) | Independent Serde/Postcard v1.0 DTOs and bounded encoding and decoding |
 | `tbg-world-server` | Axum/Tokio, native networking and Origins PostgreSQL |
 | `tbg-world-client` | Bevy, native or browser WebSocket, shared views and input |
 | `tbg-world-loadtest` | Headless native client that uses the protocol over real connections |
 
-Read the arrows as «depends on». P06 begins with only core and protocol.
-The other packages enter when their owning phase has a real implementation.
-The server uses neither Bevy nor an isolated ECS crate in the foundation.
+The arrows indicate dependencies. P06 implements only the core and protocol
+packages. Core reads a validated [gameplay catalog](../content/catalog.json)
+from supplied bytes, using Serde, serde_json and sha2. Protocol uses Serde
+and Postcard. The packages resolve independently with Rust 1.99.0 and the
+[root lockfile](../Cargo.lock). See the [catalog decision](decisions/ADR-0012-foundation-catalog-format.md)
+and [P06 evidence](evidence/P06-FOUNDATION.md). The server, client and
+load tool enter in their owning phases.
 The next topology, if measurements warrant it, can place region owners in
 separate processes. The boundary keeps the same one-world identity model.
 That change still needs a separately tested distributed ownership and

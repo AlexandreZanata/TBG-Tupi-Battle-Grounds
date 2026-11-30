@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "outer-forest",
+  "bounds": {
+    "min_x_cm": -4200,
+    "min_z_cm": -3800,
+    "max_x_cm": 4200,
+    "max_z_cm": 3800
+  },
+  "default_spawn_pad": "forest-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -2500,
+      "min_z_cm": 800,
+      "max_x_cm": -1950,
+      "max_z_cm": 1550
+    },
+    {
+      "min_x_cm": -1650,
+      "min_z_cm": -1600,
+      "max_x_cm": -900,
+      "max_z_cm": -700
+    },
+    {
+      "min_x_cm": 2200,
+      "min_z_cm": -1700,
+      "max_x_cm": 2800,
+      "max_z_cm": -750
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "forest-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -3125,
+        "min_z_cm": -125,
+        "max_x_cm": -2875,
+        "max_z_cm": 125
+      }
+    },
+    {
+      "id": "creature-home",
+      "role": "creature_home",
+      "bounds": {
+        "min_x_cm": 1700,
+        "min_z_cm": 900,
+        "max_x_cm": 1900,
+        "max_z_cm": 1100
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "capital-gate",
+      "trigger": {
+        "min_x_cm": -3880,
+        "min_z_cm": -180,
+        "max_x_cm": -3500,
+        "max_z_cm": 180
+      },
+      "destination_region": "capital",
+      "destination_pad": "capital-arrival"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted for foundation design. Implementation and asset verification are pending.
+**Status** — Partially implemented. P06 covers the gameplay catalog. Runtime admission and presentation remain pending.
 
 **Owner** — Origins content and asset maintainers, with gameplay maintainers responsible for authoritative definitions.
 
@@ -16,8 +16,9 @@ Defines versioned gameplay definitions and presentation assets for the two
 foundation regions, mount, creature and targeted attack. See
 [C001](C001-product-and-scope.md) for scope and [C005](C005-regions-and-navigation.md)
 for navigation. Runtime authoring, live bundle swaps and player-uploaded content
-are future work. The server reads gameplay definitions through its content
-loader. The core receives a checked registry with no filesystem dependency.
+are future work. The server reads gameplay definition bytes and supplies
+them to the pure catalog loader. The simulation receives the checked
+registry.
 
 ## Inputs and outputs
 
@@ -39,14 +40,23 @@ loader. The core receives a checked registry with no filesystem dependency.
 
 ## Limits and open decisions
 
-A proposed initial key format is `[a-z][a-z0-9_-]{0,63}` in ASCII. A proposed
-manifest ceiling of 256 KiB per bundle keeps the initial catalog and license
-index bounded. Verify these bounds against the P06 fixtures before promoting
-them to tested defaults. P06 must select the authoring format, a deterministic
-manifest writer, file-count and per-definition parser bounds, and compact wire
-representation for references where required. Content keys themselves can
-be shared by server and client through the admitted catalog. No self-describing
-content download is needed during play.
+The schema-1 gameplay bundle uses strict JSON at `content/catalog.json`
+and six definition paths. Stable keys match `[a-z][a-z0-9_-]{0,63}` in
+ASCII. The parser allows up to 256 KiB for the manifest, 16 KiB per
+definition and 128 bytes per relative path. Each region allows up to 64
+obstacles, 16 spawn pads and 8 passages.
+
+Entries are ordered by kind and key. The manifest carries the SHA-256 of
+each definition's exact bytes. The SHA-256 of the exact manifest bytes is
+the catalog digest. `scripts/refresh-content-catalog.py --check` checks the
+canonical manifest. The file format and writer are recorded in
+[ADR-0012](../decisions/ADR-0012-foundation-catalog-format.md).
+
+Wire references are one-based 16-bit ordinals for public creature and
+mount definitions in the admitted catalog. Public definitions are sorted
+by kind and key under [C007](C007-wire-protocol.md). In the initial catalog,
+`forest-creature` uses ordinal 1 and `starter-mount` uses ordinal 2.
+Durable references retain their kind and stable key.
 
 Rendering asset budgets live in
 [C022](C022-rendering-and-presentation.md#limits-and-open-decisions).
@@ -85,23 +95,22 @@ The presentation manifest follows the client build and asset package revision.
 
 ## Acceptance and evidence
 
-- A repeatable fixture opens one approved bundle for the two regions and
-  resolves mount, creature and attack IDs in the planned server and client
-  paths.
-- Negative fixtures for C014-I01 to I03 cover duplicates, invalid references,
-  path escape, malformed or oversized data, and unsupported versions. The
-  registry stays unavailable when validation fails.
-- A rendering-only asset change leaves `CatalogDigest` unchanged. An
-  incompatible gameplay catalog fails admission. Compare data on both sides.
-- Record the manifest hashes, validation commands and package identities.
-  Review the asset ledger and the notices in the planned client artifacts.
-  P03 supplies the specification. Runtime evidence is pending.
+P06 fixtures load all six definitions and resolve stable IDs, public ordinals and
+the exact catalog digest. Rejection fixtures cover duplicates, unsafe paths,
+missing files, bad hashes, unsupported versions, over-limit inputs, invalid
+references, blocked geometry and invalid gameplay parameters. See
+[P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P07 supplies bounded filesystem reads and exercises the catalog digest at
+admission. P08 verifies digest agreement across client and server. P11
+verifies that presentation-only edits preserve the gameplay digest and
+reviews the asset ledger and notices in client artifacts.
 
 ## Planned implementation and evolution
 
-P06 defines and validates the initial versioned registry under the planned
-Origins `content/` root. P11 prepares the client presentation manifest for the
-same definitions and supplies asset and rendering evidence. Live version
+P07 integrates the gameplay registry with server startup and admission.
+P11 prepares the client presentation manifest for the same definitions and
+supplies asset and rendering evidence. Live version
 transitions, external asset delivery and authoring tools require later
 contracts and migration evidence. See [asset pipeline](../ASSET-PIPELINE.md)
 and [C026](C026-validation-and-agents.md) for validation.

@@ -1,0 +1,308 @@
+//! P06 fixtures for content identity, integrity and world geometry.
+
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use tbg_world_core::Position;
+use tbg_world_core::content::{
+    Catalog, CatalogError, CatalogErrorClass, ContentFile, ContentId, DefinitionKind,
+    MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
+};
+
+const MANIFEST: &[u8] = include_bytes!("../../../content/catalog.json");
+const SOURCES: &[(&str, &[u8])] = &[
+    (
+        "attacks/contact-strike.json",
+        include_bytes!("../../../content/attacks/contact-strike.json"),
+    ),
+    (
+        "creatures/forest-creature.json",
+        include_bytes!("../../../content/creatures/forest-creature.json"),
+    ),
+    (
+        "mounts/starter-mount.json",
+        include_bytes!("../../../content/mounts/starter-mount.json"),
+    ),
+    (
+        "regions/capital.json",
+        include_bytes!("../../../content/regions/capital.json"),
+    ),
+    (
+        "regions/outer-forest.json",
+        include_bytes!("../../../content/regions/outer-forest.json"),
+    ),
+    (
+        "rewards/forest-encounter-reward.json",
+        include_bytes!("../../../content/rewards/forest-encounter-reward.json"),
+    ),
+];
+
+fn manifest() -> Value {
+    serde_json::from_slice(MANIFEST).unwrap()
+}
+
+fn files<'a>() -> Vec<ContentFile<'a>> {
+    SOURCES
+        .iter()
+        .map(|&(path, bytes)| ContentFile { path, bytes })
+        .collect()
+}
+
+fn load_changed(path: &str, edit: impl FnOnce(&mut Value)) -> Result<Catalog, CatalogError> {
+    let mut catalog = manifest();
+    let (_, original) = SOURCES.iter().find(|(key, _)| *key == path).unwrap();
+    let mut definition: Value = serde_json::from_slice(original).unwrap();
+    edit(&mut definition);
+    let bytes = serde_json::to_vec(&definition).unwrap();
+    let mut files = files();
+    files
+        .iter_mut()
+        .find(|file| file.path == path)
+        .unwrap()
+        .bytes = &bytes;
+
+    let entry = catalog["entries"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|entry| entry["path"] == path)
+        .unwrap();
+    entry["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
+    let manifest = serde_json::to_vec(&catalog).unwrap();
+    Catalog::load(&manifest, &files)
+}
+
+#[test]
+fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
+    let mut files = files();
+    // The caller's file ordering is irrelevant to the manifest's ordering.
+    files.reverse();
+    let catalog = Catalog::load(MANIFEST, &files).unwrap();
+    let expected_digest: [u8; 32] = Sha256::digest(MANIFEST).into();
+    assert_eq!(catalog.digest(), expected_digest);
+    assert_eq!(catalog.revision(), 1);
+    assert_eq!(
+        catalog
+            .regions()
+            .iter()
+            .map(|region| region.key())
+            .collect::<Vec<_>>(),
+        ["capital", "outer-forest"]
+    );
+
+    // C007 public rows reference creatures and mounts, in that order.
+    assert_eq!(catalog.public_definition_count(), 2);
+    for (kind, key, ordinal) in [
+        (DefinitionKind::Creature, "forest-creature", 1),
+        (DefinitionKind::Mount, "starter-mount", 2),
+    ] {
+        let id = ContentId { kind, key };
+        assert_eq!(catalog.content_ref(id), Some(ordinal));
+        assert_eq!(catalog.definition_id(ordinal), Some(id));
+    }
+    for (kind, key) in [
+        (DefinitionKind::Attack, "contact-strike"),
+        (DefinitionKind::Region, "capital"),
+        (DefinitionKind::Region, "outer-forest"),
+        (DefinitionKind::Reward, "forest-encounter-reward"),
+        (DefinitionKind::Mount, "forest-creature"),
+    ] {
+        assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
+    }
+    assert_eq!(catalog.definition_id(0), None);
+    assert_eq!(catalog.definition_id(3), None);
+    assert_eq!(catalog.definition_id(u16::MAX), None);
+    assert_eq!(catalog.mount().step_cm(), 15);
+    assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);
+    assert_eq!(catalog.creature().reward_key(), catalog.reward().key());
+    assert_eq!(catalog.reward().delta(), 1);
+}
+
+#[test]
+fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
+    let catalog = Catalog::load(MANIFEST, &files()).unwrap();
+    let extent = catalog.mount().footprint_half_extent_cm();
+    for region in catalog.regions() {
+        let passage = &region.passages()[0];
+        let trigger = passage.trigger();
+        let a = trigger.min();
+        let b = trigger.max();
+        let portal = Position::new((a.x_cm + b.x_cm) / 2, (a.z_cm + b.z_cm) / 2);
+        let arrival = region.default_spawn_position();
+        assert_eq!(arrival.z_cm, portal.z_cm);
+        assert!(region.sweep_axis(arrival, portal, extent));
+
+        let destination = catalog.region(passage.destination_region()).unwrap();
+        let spawn = destination
+            .spawn_pad_position(passage.destination_pad())
+            .unwrap();
+        assert!(destination.is_walkable(spawn, extent));
+        assert_eq!(destination.passages()[0].destination_region(), region.key());
+    }
+    let capital = catalog.region("capital").unwrap();
+    assert!(capital.is_walkable(Position::new(3960, 0), extent));
+    assert!(!capital.is_walkable(Position::new(3961, 0), extent));
+    assert!(capital.is_walkable(Position::new(859, 700), extent));
+    assert!(!capital.is_walkable(Position::new(860, 700), extent));
+    assert!(!capital.sweep_axis(Position::new(850, 700), Position::new(1950, 700), extent));
+    assert!(!capital.sweep_axis(Position::new(0, 0), Position::new(15, 15), extent));
+    assert!(!capital.is_walkable(Position::new(i32::MIN, i32::MAX), extent));
+}
+
+#[test]
+fn c011_i04_sweep_rejects_a_thin_obstacle_between_walkable_endpoints() {
+    let catalog = load_changed("regions/capital.json", |region| {
+        region["obstacles"].as_array_mut().unwrap().push(json!({
+            "min_x_cm": 1000, "min_z_cm": 300, "max_x_cm": 1001, "max_z_cm": 500
+        }));
+    })
+    .unwrap();
+    let capital = catalog.region("capital").unwrap();
+    let extent = catalog.mount().footprint_half_extent_cm();
+    let start = Position::new(950, 400);
+    let end = Position::new(1050, 400);
+    assert!(capital.is_walkable(start, extent));
+    assert!(capital.is_walkable(end, extent));
+    assert!(!capital.sweep_axis(start, end, extent));
+}
+
+#[test]
+fn c014_i01_i02_manifest_rejects_duplicate_keys_paths_and_traversal() {
+    for (field, replacement, expected) in [
+        (
+            "id",
+            json!("capital"),
+            CatalogErrorClass::DuplicateDefinition,
+        ),
+        (
+            "path",
+            json!("regions/capital.json"),
+            CatalogErrorClass::DuplicatePath,
+        ),
+        (
+            "path",
+            json!("regions/../outer-forest.json"),
+            CatalogErrorClass::UnsafePath,
+        ),
+        (
+            "path",
+            json!("/outer-forest.json"),
+            CatalogErrorClass::UnsafePath,
+        ),
+    ] {
+        let mut bad = manifest();
+        bad["entries"][4][field] = replacement;
+        let bytes = serde_json::to_vec(&bad).unwrap();
+        assert_eq!(Catalog::load(&bytes, &files()).unwrap_err().class, expected);
+    }
+
+    let mut bad = manifest();
+    bad["entries"].as_array_mut().unwrap().swap(3, 4);
+    let bytes = serde_json::to_vec(&bad).unwrap();
+    assert_eq!(
+        Catalog::load(&bytes, &files()).unwrap_err().class,
+        CatalogErrorClass::InvalidManifestOrder
+    );
+}
+
+#[test]
+fn c014_i02_sizes_versions_and_raw_bytes_are_checked_before_publish() {
+    let mut bad = manifest();
+    bad["schema_version"] = json!(2);
+    let bytes = serde_json::to_vec(&bad).unwrap();
+    assert_eq!(
+        Catalog::load(&bytes, &files()).unwrap_err().class,
+        CatalogErrorClass::UnsupportedSchema
+    );
+    assert_eq!(
+        Catalog::load(&vec![b' '; MAX_MANIFEST_BYTES + 1], &files())
+            .unwrap_err()
+            .class,
+        CatalogErrorClass::SizeLimit
+    );
+
+    let oversized = vec![b' '; MAX_DEFINITION_BYTES + 1];
+    let mut unhashed = files();
+    unhashed[0].bytes = &oversized;
+    assert_eq!(
+        Catalog::load(MANIFEST, &unhashed).unwrap_err().class,
+        CatalogErrorClass::SizeLimit
+    );
+    unhashed[0].bytes = b"not JSON";
+    assert_eq!(
+        Catalog::load(MANIFEST, &unhashed).unwrap_err().class,
+        CatalogErrorClass::HashMismatch
+    );
+    assert_eq!(
+        Catalog::load(MANIFEST, &unhashed[1..]).unwrap_err().class,
+        CatalogErrorClass::MissingFile
+    );
+}
+
+#[test]
+fn c014_i03_c013_i01_reject_invalid_references_blocked_pads_and_habitat() {
+    let invalid_destination = load_changed("regions/capital.json", |region| {
+        region["passages"][0]["destination_pad"] = json!("missing-pad");
+    });
+    assert_eq!(
+        invalid_destination.unwrap_err().class,
+        CatalogErrorClass::InvalidReference
+    );
+
+    let blocked_pad = load_changed("regions/capital.json", |region| {
+        region["obstacles"].as_array_mut().unwrap().push(json!({
+            "min_x_cm": -10, "min_z_cm": -10, "max_x_cm": 10, "max_z_cm": 10,
+        }));
+    });
+    assert_eq!(
+        blocked_pad.unwrap_err().class,
+        CatalogErrorClass::InvalidGeometry
+    );
+
+    let blocked_habitat = load_changed("regions/outer-forest.json", |region| {
+        region["obstacles"].as_array_mut().unwrap().push(json!({
+            "min_x_cm": 1500, "min_z_cm": 500, "max_x_cm": 1540, "max_z_cm": 540,
+        }));
+    });
+    assert_eq!(
+        blocked_habitat.unwrap_err().class,
+        CatalogErrorClass::InvalidGeometry
+    );
+
+    let oversized_collection = load_changed("regions/capital.json", |region| {
+        region["obstacles"] = Value::Array(vec![
+            json!({
+                "min_x_cm": -10, "min_z_cm": 300, "max_x_cm": 10, "max_z_cm": 310,
+            });
+            65
+        ]);
+    });
+    assert_eq!(
+        oversized_collection.unwrap_err().class,
+        CatalogErrorClass::InvalidJson
+    );
+
+    let wrong_attack = load_changed("creatures/forest-creature.json", |creature| {
+        creature["attack"] = json!("starter-mount");
+    });
+    assert_eq!(
+        wrong_attack.unwrap_err().class,
+        CatalogErrorClass::InvalidReference
+    );
+}
+
+#[test]
+fn c011_i07_c012_i03_c016_i04_reject_invalid_tuning() {
+    let mount = load_changed("mounts/starter-mount.json", |def| {
+        def["step_cm"] = json!(101)
+    });
+    let attack = load_changed("attacks/contact-strike.json", |def| {
+        def["tuning"]["combat_lock_ticks"] = json!(19);
+    });
+    let reward = load_changed("rewards/forest-encounter-reward.json", |def| {
+        def["delta"] = json!(0)
+    });
+
+    for bad in [mount, attack, reward] {
+        assert_eq!(bad.unwrap_err().class, CatalogErrorClass::InvalidTuning);
+    }
+}

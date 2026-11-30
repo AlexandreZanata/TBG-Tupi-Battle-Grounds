@@ -1,0 +1,78 @@
+//! Signed region cell indexing for complete area-of-interest candidates.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::{EntityHandle, Position};
+
+pub const CELL_SIDE_CM: i32 = 3_200;
+pub const ENTER_RADIUS_CM: i32 = 4_800;
+pub const EXIT_RADIUS_CM: i32 = 5_600;
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct Cell {
+    pub x: i32,
+    pub z: i32,
+}
+
+impl Cell {
+    pub const fn at(position: Position) -> Self {
+        Self {
+            x: position.x_cm.div_euclid(CELL_SIDE_CM),
+            z: position.z_cm.div_euclid(CELL_SIDE_CM),
+        }
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct SpatialIndex {
+    cells: BTreeMap<Cell, BTreeSet<EntityHandle>>,
+}
+
+impl SpatialIndex {
+    pub(crate) fn insert(&mut self, entity: EntityHandle, position: Position) {
+        self.cells
+            .entry(Cell::at(position))
+            .or_default()
+            .insert(entity);
+    }
+
+    pub(crate) fn remove(&mut self, entity: EntityHandle, position: Position) {
+        let cell = Cell::at(position);
+        if let Some(handles) = self.cells.get_mut(&cell) {
+            handles.remove(&entity);
+            if handles.is_empty() {
+                self.cells.remove(&cell);
+            }
+        }
+    }
+
+    pub(crate) fn update(&mut self, entity: EntityHandle, from: Position, to: Position) {
+        if Cell::at(from) != Cell::at(to) {
+            self.remove(entity, from);
+            self.insert(entity, to);
+        }
+    }
+
+    pub(crate) fn occupants(&self, cell: Cell) -> impl Iterator<Item = EntityHandle> + '_ {
+        self.cells.get(&cell).into_iter().flatten().copied()
+    }
+
+    pub(crate) fn candidates(&self, center: Position) -> impl Iterator<Item = EntityHandle> + '_ {
+        let min = Cell::at(Position::new(
+            center.x_cm.saturating_sub(EXIT_RADIUS_CM),
+            center.z_cm.saturating_sub(EXIT_RADIUS_CM),
+        ));
+        let max = Cell::at(Position::new(
+            center.x_cm.saturating_add(EXIT_RADIUS_CM),
+            center.z_cm.saturating_add(EXIT_RADIUS_CM),
+        ));
+        (min.x..=max.x)
+            .flat_map(move |x| (min.z..=max.z).flat_map(move |z| self.occupants(Cell { x, z })))
+    }
+}
+
+pub(crate) fn in_radius(center: Position, target: Position, radius_cm: i32) -> bool {
+    let dx = i128::from(center.x_cm) - i128::from(target.x_cm);
+    let dz = i128::from(center.z_cm) - i128::from(target.z_cm);
+    dx * dx + dz * dz <= i128::from(radius_cm) * i128::from(radius_cm)
+}

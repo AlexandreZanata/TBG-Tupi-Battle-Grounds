@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted design with proposed initial tuning
+**Status** — Partially implemented. Initial timing and capacity values remain proposed.
 
 **Owner** — Origins simulation maintainers
 
@@ -47,8 +47,18 @@ The persisted and replayable subset identifies logical progress, required conten
 
 ## Acceptance and evidence
 
-Planned checks compare core state and emitted events for the same seeded inputs, exercise overflow and canonical ordering, and use a controllable monotonic runtime clock to show that a delayed wakeup never exceeds the configured catch-up batch or bypasses overload policy. P03 records design evidence only.
+P06 core fixtures cover explicit 20 Hz steps, per-region ingress order,
+generation fences, checked integer movement and reproducible seeded RNG
+state. The implemented step applies accepted movement settings, then
+resolves movement and refreshes the spatial index. See [P06 foundation evidence](../evidence/P06-FOUNDATION.md).
+
+P07 exercises the monotonic scheduler, catch-up batches and overload
+handling with a controllable clock. P09 and P10 exercise ownership changes
+and gameplay systems in tick order. P12 measures timing and overload
+under representative load.
 
 ## Planned implementation and evolution
 
-P06 introduces core time and coordinate types. P07 supplies the regional scheduler and P12 measures delay, runtime costs and overload under representative loads. See [architecture](../ARCHITECTURE.md), [identity](C003-identity-and-authority.md), and the [contract index](INDEX.md).
+P07 supplies the regional scheduler. P09 and P10 extend the step with
+handoff, AI and combat. Refer to [architecture](../ARCHITECTURE.md),
+[identity](C003-identity-and-authority.md) and the [contract index](INDEX.md).
