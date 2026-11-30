@@ -2,7 +2,7 @@
 
 **ID** — `C027`
 
-**Version** — 0.2.0
+**Version** — 0.3.0
 
 **Status** — Partially implemented. Source custody, relocation and local release isolation have evidence. Runtime smoke and hosted release verification remain pending.
 
@@ -32,7 +32,7 @@ record, separate runnable workspace and scoped Classic proof.
 | `C027-I02` | Map each tracked baseline path, mode, link target and blob hash to its destination. Account for every difference and separately record any external assets or releases. |
 | `C027-I03` | Keep mechanical moves separate from necessary path, scoped instruction or release-isolation repairs. Preserve Classic gameplay, licenses, lockfiles and toolchain. Keep the root `archive/` read-only under the owner rule. |
 | `C027-I04` | Verify any claim of an executable reference with the matching Classic server and client, isolated data, and scoped Practice/online evidence. Evidence of a preservable source or released artifact remains separate. |
-| `C027-I05` | Separate workspace dependencies, runtime paths, accounts, databases and release identifiers. Keep the Classic publisher identity, existing contract/schema checks and fail-closed required CI. |
+| `C027-I05` | Separate workspace dependencies, runtime paths, accounts, databases and release identifiers. Keep the Classic publisher identity, guard scripts and archived workflows intact and unmodified. Classic automation runs only after an owner-recorded restore under [ADR-0014](../decisions/ADR-0014-origins-only-ci.md). The repository's required check stays fail-closed. |
 
 ## Limits and open decisions
 
