@@ -1,0 +1,310 @@
+//! Encode and decode bounded server control messages and complete snapshots.
+
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, WireError,
+    codec::{Direction, Reader, Writer, envelope, require_nonzero},
+};
+
+pub(crate) const WELCOME: u8 = 0x81;
+const REGION_BEGIN: u8 = 0x82;
+pub(crate) const SNAPSHOT: u8 = 0x83;
+const INTENT_RESULT: u8 = 0x84;
+const PING: u8 = 0x85;
+pub(crate) const PROTOCOL_ERROR: u8 = 0x86;
+
+// Each of a row's six fixed fields needs at least one encoded byte.
+const MIN_ROW_LEN: usize = 6;
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum ServerMsg {
+    Welcome(Welcome),
+    RegionBegin(RegionBegin),
+    Snapshot(Snapshot),
+    IntentResult(IntentResult),
+    Ping { nonce: u64 },
+    ProtocolError(ProtocolErrorCode),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Welcome {
+    pub session_generation: u64,
+    pub world_id: u64,
+    pub character_id: u64,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct RegionBegin {
+    pub region_epoch: u64,
+    pub region_id: u64,
+    pub self_entity_id: u64,
+    pub self_entity_generation: u64,
+    pub begin_tick: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Snapshot {
+    pub region_epoch: u64,
+    pub view_seq: u64,
+    pub server_tick: u64,
+    pub last_applied_move_seq: u64,
+    pub last_resolved_client_seq: u64,
+    pub rows: Vec<EntityRow>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct EntityRow {
+    pub entity_id: u64,
+    pub entity_generation: u64,
+    pub content_ref: u16,
+    pub x_cm: i32,
+    pub z_cm: i32,
+    pub facing: u8,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct IntentResult {
+    pub client_seq: u64,
+    pub result_code: ResultCode,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum ResultCode {
+    Accepted = 0,
+    InvalidIntent = 1,
+    StaleView = 2,
+    UnknownTarget = 3,
+    UnsupportedIntent = 4,
+    Busy = 5,
+    RuleRejected = 6,
+}
+
+impl TryFrom<u8> for ResultCode {
+    type Error = WireError;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            0 => Ok(Self::Accepted),
+            1 => Ok(Self::InvalidIntent),
+            2 => Ok(Self::StaleView),
+            3 => Ok(Self::UnknownTarget),
+            4 => Ok(Self::UnsupportedIntent),
+            5 => Ok(Self::Busy),
+            6 => Ok(Self::RuleRejected),
+            _ => Err(WireError::UnknownOpcode),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum ProtocolErrorCode {
+    Malformed = 1,
+    UnsupportedVersion = 2,
+    CatalogMismatch = 3,
+    AdmissionDenied = 4,
+    SequenceViolation = 5,
+    RateLimited = 6,
+    Unavailable = 7,
+}
+
+impl TryFrom<u8> for ProtocolErrorCode {
+    type Error = WireError;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            1 => Ok(Self::Malformed),
+            2 => Ok(Self::UnsupportedVersion),
+            3 => Ok(Self::CatalogMismatch),
+            4 => Ok(Self::AdmissionDenied),
+            5 => Ok(Self::SequenceViolation),
+            6 => Ok(Self::RateLimited),
+            7 => Ok(Self::Unavailable),
+            _ => Err(WireError::UnknownOpcode),
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+struct SnapshotHeader {
+    region_epoch: u64,
+    view_seq: u64,
+    server_tick: u64,
+    last_applied_move_seq: u64,
+    last_resolved_client_seq: u64,
+    row_count: u16,
+}
+
+pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
+    message.validate()?;
+    let (opcode, limit) = match message {
+        ServerMsg::Welcome(_) => (WELCOME, MAX_CONTROL_FRAME),
+        ServerMsg::RegionBegin(_) => (REGION_BEGIN, MAX_CONTROL_FRAME),
+        ServerMsg::Snapshot(_) => (SNAPSHOT, MAX_SNAPSHOT_FRAME),
+        ServerMsg::IntentResult(_) => (INTENT_RESULT, MAX_CONTROL_FRAME),
+        ServerMsg::Ping { .. } => (PING, MAX_CONTROL_FRAME),
+        ServerMsg::ProtocolError(_) => (PROTOCOL_ERROR, MAX_CONTROL_FRAME),
+    };
+    let mut writer = Writer::new(opcode, limit);
+    match message {
+        ServerMsg::Welcome(welcome) => writer.append(welcome)?,
+        ServerMsg::RegionBegin(begin) => writer.append(begin)?,
+        ServerMsg::Snapshot(snapshot) => encode_snapshot(&mut writer, snapshot)?,
+        ServerMsg::IntentResult(result) => {
+            writer.append(&(result.client_seq, result.result_code as u8))?;
+        }
+        ServerMsg::Ping { nonce } => writer.append(nonce)?,
+        ServerMsg::ProtocolError(code) => writer.append(&(*code as u8))?,
+    }
+    Ok(writer.finish())
+}
+
+pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
+    let (opcode, mut reader) = envelope(bytes, Direction::Server)?;
+    let message = match opcode {
+        WELCOME => ServerMsg::Welcome(reader.take()?),
+        REGION_BEGIN => ServerMsg::RegionBegin(reader.take()?),
+        SNAPSHOT => ServerMsg::Snapshot(decode_snapshot(&mut reader)?),
+        INTENT_RESULT => {
+            let (client_seq, code): (u64, u8) = reader.take()?;
+            ServerMsg::IntentResult(IntentResult {
+                client_seq,
+                result_code: code.try_into()?,
+            })
+        }
+        PING => ServerMsg::Ping {
+            nonce: reader.take()?,
+        },
+        PROTOCOL_ERROR => ServerMsg::ProtocolError(reader.take::<u8>()?.try_into()?),
+        _ => return Err(WireError::UnknownOpcode),
+    };
+    reader.finish()?;
+    message.validate()?;
+    Ok(message)
+}
+
+impl ServerMsg {
+    fn validate(&self) -> Result<(), WireError> {
+        match self {
+            Self::Welcome(welcome) => require_nonzero(&[
+                welcome.session_generation,
+                welcome.world_id,
+                welcome.character_id,
+            ]),
+            Self::RegionBegin(begin) => begin.validate(),
+            Self::Snapshot(snapshot) => snapshot.validate(),
+            Self::IntentResult(result) if result.client_seq == 0 => Err(WireError::Sequence),
+            Self::IntentResult(_) | Self::Ping { .. } | Self::ProtocolError(_) => Ok(()),
+        }
+    }
+}
+
+impl RegionBegin {
+    pub(crate) fn validate(&self) -> Result<(), WireError> {
+        require_nonzero(&[
+            self.region_epoch,
+            self.region_id,
+            self.self_entity_id,
+            self.self_entity_generation,
+        ])
+    }
+}
+
+impl Snapshot {
+    pub(crate) fn validate(&self) -> Result<(), WireError> {
+        require_nonzero(&[self.region_epoch, self.view_seq])?;
+        validate_row_count(self.rows.len())?;
+        if self.last_applied_move_seq > self.last_resolved_client_seq {
+            return Err(WireError::InvalidWatermark);
+        }
+        let mut previous_id = 0;
+        for row in &self.rows {
+            row.validate()?;
+            if row.entity_id <= previous_id {
+                return Err(WireError::UnorderedEntities);
+            }
+            previous_id = row.entity_id;
+        }
+        Ok(())
+    }
+
+    pub fn check_content_ordinals(&self, public_definition_count: u16) -> Result<(), WireError> {
+        if self
+            .rows
+            .iter()
+            .any(|row| row.content_ref == 0 || row.content_ref > public_definition_count)
+        {
+            return Err(WireError::InvalidOrdinal);
+        }
+        Ok(())
+    }
+}
+
+impl EntityRow {
+    fn validate(&self) -> Result<(), WireError> {
+        require_nonzero(&[self.entity_id, self.entity_generation])?;
+        if self.content_ref == 0 {
+            return Err(WireError::InvalidOrdinal);
+        }
+        if self.facing > 7 {
+            return Err(WireError::InvalidFacing);
+        }
+        Ok(())
+    }
+}
+
+fn validate_row_count(count: usize) -> Result<(), WireError> {
+    if (1..=MAX_SNAPSHOT_ROWS).contains(&count) {
+        Ok(())
+    } else {
+        Err(WireError::InvalidCount)
+    }
+}
+
+fn encode_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireError> {
+    let row_count = u16::try_from(snapshot.rows.len()).map_err(|_| WireError::InvalidCount)?;
+    writer.append(&SnapshotHeader {
+        region_epoch: snapshot.region_epoch,
+        view_seq: snapshot.view_seq,
+        server_tick: snapshot.server_tick,
+        last_applied_move_seq: snapshot.last_applied_move_seq,
+        last_resolved_client_seq: snapshot.last_resolved_client_seq,
+        row_count,
+    })?;
+    for row in &snapshot.rows {
+        writer.append(row)?;
+    }
+    Ok(())
+}
+
+fn decode_snapshot(reader: &mut Reader<'_>) -> Result<Snapshot, WireError> {
+    let header: SnapshotHeader = reader.take()?;
+    require_nonzero(&[header.region_epoch, header.view_seq])?;
+    let count = usize::from(header.row_count);
+    validate_row_count(count)?;
+    if reader.len() < count * MIN_ROW_LEN {
+        return Err(WireError::Truncated);
+    }
+    if reader.len() > count * MAX_ENTITY_ROW {
+        return Err(WireError::Oversized);
+    }
+    let mut rows = Vec::with_capacity(count);
+    for _ in 0..count {
+        let before = reader.len();
+        let row = reader.take()?;
+        if before - reader.len() > MAX_ENTITY_ROW {
+            return Err(WireError::Oversized);
+        }
+        rows.push(row);
+    }
+    Ok(Snapshot {
+        region_epoch: header.region_epoch,
+        view_seq: header.view_seq,
+        server_tick: header.server_tick,
+        last_applied_move_seq: header.last_applied_move_seq,
+        last_resolved_client_seq: header.last_resolved_client_seq,
+        rows,
+    })
+}

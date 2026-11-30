@@ -19,8 +19,9 @@ dist/
 .idea/
 *.swp
 
-# Local server runs started from the repository root
+# Local server databases
 /tbg.sqlite3*
+/legacy/tbg-classic/tbg.sqlite3*
 
 # Python script bytecode
 __pycache__/

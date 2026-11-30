@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "id": "forest-encounter-reward",
+  "currency": "reward_token",
+  "delta": 1
+}

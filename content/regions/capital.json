@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "capital",
+  "bounds": {
+    "min_x_cm": -4000,
+    "min_z_cm": -3000,
+    "max_x_cm": 4000,
+    "max_z_cm": 3000
+  },
+  "default_spawn_pad": "capital-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -1900,
+      "min_z_cm": 750,
+      "max_x_cm": -750,
+      "max_z_cm": 1450
+    },
+    {
+      "min_x_cm": -1500,
+      "min_z_cm": -1500,
+      "max_x_cm": -500,
+      "max_z_cm": -700
+    },
+    {
+      "min_x_cm": 900,
+      "min_z_cm": 620,
+      "max_x_cm": 1900,
+      "max_z_cm": 1320
+    },
+    {
+      "min_x_cm": 800,
+      "min_z_cm": -1220,
+      "max_x_cm": 1620,
+      "max_z_cm": -580
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "capital-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -125,
+        "min_z_cm": -125,
+        "max_x_cm": 125,
+        "max_z_cm": 125
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "forest-gate",
+      "trigger": {
+        "min_x_cm": 3400,
+        "min_z_cm": -180,
+        "max_x_cm": 3700,
+        "max_z_cm": 180
+      },
+      "destination_region": "outer-forest",
+      "destination_pad": "forest-arrival"
+    }
+  ]
+}

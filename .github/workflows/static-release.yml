@@ -26,6 +26,9 @@ jobs:
     timeout-minutes: 5
     outputs:
       deployable: ${{ steps.scope.outputs.deployable }}
+    defaults:
+      run:
+        working-directory: legacy/tbg-classic
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -51,6 +54,9 @@ jobs:
       attestations: write
     env:
       TBG_SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+    defaults:
+      run:
+        working-directory: legacy/tbg-classic
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -84,6 +90,7 @@ jobs:
 
   publish:
     needs: [build]
+    if: vars.TBG_CLASSIC_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

@@ -3,9 +3,10 @@ name: Android beta release
 on:
   pull_request:
     paths:
-      - 'platform/android/**'
-      - 'scripts/*android*'
-      - 'deploy/auto/android*'
+      - 'legacy/tbg-classic/platform/android/**'
+      - 'legacy/tbg-classic/scripts/*android*'
+      - 'legacy/tbg-classic/scripts/classic_changes.py'
+      - 'legacy/tbg-classic/deploy/auto/android*'
       - '.github/workflows/android-release.yml'
   workflow_run:
     workflows: [ci]
@@ -24,6 +25,10 @@ on:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: legacy/tbg-classic
 
 concurrency:
   group: android-beta-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -66,6 +71,9 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
       build: ${{ steps.scope.outputs.build }}
       source: ${{ steps.scope.outputs.source }}
@@ -83,7 +91,7 @@ jobs:
 
   android:
     needs: [scope]
-    if: needs.scope.outputs.build == 'true'
+    if: vars.TBG_CLASSIC_RELEASE_ENABLED == 'true' && needs.scope.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     environment: android-beta
@@ -110,7 +118,8 @@ jobs:
           java-version: ${{ env.ANDROID_JAVA_VERSION }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: android-arm64-ndk28-release
+          workspaces: legacy/tbg-classic -> target
+          key: classic-android-arm64-ndk28-release
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install the pinned Android tools
         run: |
@@ -133,7 +142,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tupi-battle-grounds-android-${{ needs.scope.outputs.source }}
-          path: target/android-release/*
+          path: legacy/tbg-classic/target/android-release/*
           if-no-files-found: error
           retention-days: 14
       - name: Remove the ephemeral key and generated APK outputs
@@ -144,6 +153,9 @@ jobs:
 
   release-main:
     needs: [scope, android]
+    if: >-
+      vars.TBG_CLASSIC_RELEASE_ENABLED == 'true' && github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -161,9 +173,14 @@ jobs:
         run: python3 scripts/android-main-release.py release-main
 
   promotion-source:
-    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish && inputs.promotion_run != ''
+    if: >-
+      vars.TBG_CLASSIC_RELEASE_ENABLED == 'true' && github.event_name == 'workflow_dispatch' &&
+      github.ref_type == 'tag' && inputs.publish && inputs.promotion_run != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -176,6 +193,9 @@ jobs:
 
   publish:
     needs: [promotion-source]
+    if: >-
+      vars.TBG_CLASSIC_RELEASE_ENABLED == 'true' && github.event_name == 'workflow_dispatch' &&
+      github.ref_type == 'tag' && inputs.publish
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -192,21 +212,21 @@ jobs:
           name: tupi-battle-grounds-android-${{ github.sha }}
           run-id: ${{ inputs.promotion_run }}
           github-token: ${{ github.token }}
-          path: release
+          path: legacy/tbg-classic/target/android-promotion
       - name: Recheck the promoted APK bytes and manifest
-        run: python3 scripts/android-release-manifest.py --artifacts release
+        run: python3 scripts/android-release-manifest.py --artifacts target/android-promotion
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         id: provenance
         with:
-          subject-path: release/*
+          subject-path: legacy/tbg-classic/target/android-promotion/*
       - name: Keep hosted-builder provenance beside the inspected APK
         env:
           BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
-        run: cp "$BUNDLE" release/android-provenance.jsonl
+        run: cp "$BUNDLE" target/android-promotion/android-provenance.jsonl
       - name: Publish the complete immutable beta
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          python3 scripts/native-publication.py --artifacts release --tag "$GITHUB_REF_NAME"
+          python3 scripts/native-publication.py --artifacts target/android-promotion --tag "$GITHUB_REF_NAME"
           --title "Tupi Battle Grounds $GITHUB_REF_NAME · Android beta"
           --notes platform/android/RELEASE-NOTES.md

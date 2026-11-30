@@ -1,0 +1,210 @@
+//! Check v1.0 envelopes and encode fixed, canonical Postcard field groups.
+
+use std::fmt;
+
+use serde::{Serialize, de::DeserializeOwned};
+
+pub const MAGIC: [u8; 4] = *b"TBGO";
+pub const VERSION_MAJOR: u8 = 1;
+pub const VERSION_MINOR: u8 = 0;
+pub const HEADER_LEN: usize = 8;
+pub const MAX_CLIENT_FRAME: usize = 512;
+pub const MAX_CONTROL_FRAME: usize = 1024;
+pub const MAX_SNAPSHOT_FRAME: usize = 9 * 1024;
+pub const MAX_SNAPSHOT_ROWS: usize = 128;
+pub const MAX_ENTITY_ROW: usize = 64;
+
+// The largest fixed group is Hello's catalog digest and development credential.
+const FIXED_GROUP_CAPACITY: usize = 64;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WireError {
+    Oversized,
+    Truncated,
+    Magic,
+    Version,
+    Flags,
+    UnknownOpcode,
+    WrongDirection,
+    Malformed,
+    NonCanonical,
+    TrailingBytes,
+    InvalidIdentity,
+    InvalidDirection,
+    InvalidFacing,
+    InvalidOrdinal,
+    InvalidCount,
+    UnorderedEntities,
+    InvalidWatermark,
+    CatalogMismatch,
+    UnexpectedMessage,
+    Sequence,
+    UnestablishedEpoch,
+    StaleView,
+    MissingSelf,
+}
+
+impl fmt::Display for WireError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Oversized => f.write_str("wire envelope exceeds its size limit"),
+            Self::Truncated => f.write_str("incomplete wire envelope"),
+            Self::Magic => f.write_str("unrecognized wire magic"),
+            Self::Version => f.write_str("unsupported wire version"),
+            Self::Flags => f.write_str("reserved wire flags are set"),
+            Self::UnknownOpcode => f.write_str("unrecognized wire opcode or discriminator"),
+            Self::WrongDirection => f.write_str("wire opcode is invalid in this direction"),
+            Self::Malformed => f.write_str("invalid Postcard body"),
+            Self::NonCanonical => f.write_str("noncanonical Postcard body"),
+            Self::TrailingBytes => f.write_str("unexpected bytes after the wire body"),
+            Self::InvalidIdentity => f.write_str("required wire identity is zero"),
+            Self::InvalidDirection => f.write_str("movement direction is outside its range"),
+            Self::InvalidFacing => f.write_str("facing is outside its range"),
+            Self::InvalidOrdinal => f.write_str("invalid public content ordinal"),
+            Self::InvalidCount => f.write_str("snapshot entity count is outside its range"),
+            Self::UnorderedEntities => f.write_str("snapshot entity IDs are not strictly ordered"),
+            Self::InvalidWatermark => f.write_str("invalid snapshot movement watermark"),
+            Self::CatalogMismatch => f.write_str("gameplay catalog mismatch"),
+            Self::UnexpectedMessage => f.write_str("message is invalid in the current wire state"),
+            Self::Sequence => f.write_str("invalid or exhausted client sequence"),
+            Self::UnestablishedEpoch => f.write_str("snapshot is for an unestablished epoch"),
+            Self::StaleView => f.write_str("view is stale or regressed"),
+            Self::MissingSelf => f.write_str("snapshot is missing the local entity"),
+        }
+    }
+}
+
+impl std::error::Error for WireError {}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Direction {
+    Client,
+    Server,
+}
+
+pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader<'_>), WireError> {
+    let max = match direction {
+        Direction::Client => MAX_CLIENT_FRAME,
+        Direction::Server => MAX_SNAPSHOT_FRAME,
+    };
+    if bytes.len() > max {
+        return Err(WireError::Oversized);
+    }
+    let Some(header) = bytes.get(..HEADER_LEN) else {
+        return Err(WireError::Truncated);
+    };
+    if header[..4] != MAGIC {
+        return Err(WireError::Magic);
+    }
+    if header[4] != VERSION_MAJOR || header[5] != VERSION_MINOR {
+        return Err(WireError::Version);
+    }
+    if header[7] != 0 {
+        return Err(WireError::Flags);
+    }
+    let opcode = header[6];
+    validate_opcode(opcode, direction)?;
+    if matches!(direction, Direction::Server)
+        && opcode != crate::server::SNAPSHOT
+        && bytes.len() > MAX_CONTROL_FRAME
+    {
+        return Err(WireError::Oversized);
+    }
+    Ok((
+        opcode,
+        Reader {
+            remaining: &bytes[HEADER_LEN..],
+        },
+    ))
+}
+
+fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
+    match (direction, opcode) {
+        (Direction::Client, crate::client::HELLO..=crate::client::PONG)
+        | (Direction::Server, crate::server::WELCOME..=crate::server::PROTOCOL_ERROR) => Ok(()),
+        (_, crate::client::HELLO..=crate::client::PONG)
+        | (_, crate::server::WELCOME..=crate::server::PROTOCOL_ERROR) => {
+            Err(WireError::WrongDirection)
+        }
+        _ => Err(WireError::UnknownOpcode),
+    }
+}
+
+pub(crate) fn require_nonzero(values: &[u64]) -> Result<(), WireError> {
+    if values.contains(&0) {
+        return Err(WireError::InvalidIdentity);
+    }
+    Ok(())
+}
+
+pub(crate) struct Reader<'a> {
+    remaining: &'a [u8],
+}
+
+impl Reader<'_> {
+    pub(crate) fn len(&self) -> usize {
+        self.remaining.len()
+    }
+
+    pub(crate) fn take<T: DeserializeOwned + Serialize>(&mut self) -> Result<T, WireError> {
+        let (value, remaining) =
+            postcard::take_from_bytes::<T>(self.remaining).map_err(|error| match error {
+                postcard::Error::DeserializeUnexpectedEnd => WireError::Truncated,
+                _ => WireError::Malformed,
+            })?;
+        let used = self.remaining.len() - remaining.len();
+        // Postcard may accept equivalent overlong varints. Keep the wire form
+        // canonical by matching the exact bytes consumed for the fixed group.
+        let mut scratch = [0; FIXED_GROUP_CAPACITY];
+        let canonical =
+            postcard::to_slice(&value, &mut scratch).map_err(|_| WireError::Malformed)?;
+        if &*canonical != &self.remaining[..used] {
+            return Err(WireError::NonCanonical);
+        }
+        self.remaining = remaining;
+        Ok(value)
+    }
+
+    pub(crate) fn finish(self) -> Result<(), WireError> {
+        if self.remaining.is_empty() {
+            Ok(())
+        } else {
+            Err(WireError::TrailingBytes)
+        }
+    }
+}
+
+pub(crate) struct Writer {
+    bytes: Vec<u8>,
+    limit: usize,
+}
+
+impl Writer {
+    pub(crate) fn new(opcode: u8, limit: usize) -> Self {
+        let bytes = vec![
+            MAGIC[0],
+            MAGIC[1],
+            MAGIC[2],
+            MAGIC[3],
+            VERSION_MAJOR,
+            VERSION_MINOR,
+            opcode,
+            0,
+        ];
+        Self { bytes, limit }
+    }
+
+    pub(crate) fn append<T: Serialize>(&mut self, value: &T) -> Result<(), WireError> {
+        let mut scratch = [0; FIXED_GROUP_CAPACITY];
+        let body = postcard::to_slice(value, &mut scratch).map_err(|_| WireError::Malformed)?;
+        if body.len() > self.limit - self.bytes.len() {
+            return Err(WireError::Oversized);
+        }
+        self.bytes.extend_from_slice(body);
+        Ok(())
+    }
+
+    pub(crate) fn finish(self) -> Vec<u8> {
+        self.bytes
+    }
+}

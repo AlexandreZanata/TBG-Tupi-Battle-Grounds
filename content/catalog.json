@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "entries": [
+    {
+      "path": "attacks/contact-strike.json",
+      "kind": "attack",
+      "id": "contact-strike",
+      "sha256": "df971b5cafc4c980e946f1f21d329a922c4b248745c1b9256ecb0e62dcf66f7d"
+    },
+    {
+      "path": "creatures/forest-creature.json",
+      "kind": "creature",
+      "id": "forest-creature",
+      "sha256": "14bd8368e9fcf61d0ea3705d7ec6b6da86f0e3a2273a2a6b6696abcc619b1662"
+    },
+    {
+      "path": "mounts/starter-mount.json",
+      "kind": "mount",
+      "id": "starter-mount",
+      "sha256": "6453be8697c6edb0bf86470ad7a08939d4e03cbdf1d4513cae92187ef8ee1199"
+    },
+    {
+      "path": "regions/capital.json",
+      "kind": "region",
+      "id": "capital",
+      "sha256": "4b99a765757ed03af0aded35e1e678305176428faa7a633c787e0b7eead6d0bb"
+    },
+    {
+      "path": "regions/outer-forest.json",
+      "kind": "region",
+      "id": "outer-forest",
+      "sha256": "a0ecb754a773aa8cdf07700d502ae925b66377d61673f14df6780921d1b7fc43"
+    },
+    {
+      "path": "rewards/forest-encounter-reward.json",
+      "kind": "reward",
+      "id": "forest-encounter-reward",
+      "sha256": "759fb1220cc79d68efe0dea0d0053ee3fd007a493fd4c6a913f565af698bf303"
+    }
+  ]
+}

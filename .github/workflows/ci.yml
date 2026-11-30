@@ -1,5 +1,7 @@
 name: ci
 
+# Keep the required check for all PRs while these lanes validate TBG Classic.
+# Origins jobs belong here only after the Origins workspace exists.
 on:
   pull_request:
   push:
@@ -27,6 +29,11 @@ concurrency:
 # two-job limit in docs/VALIDATION.md protects the owner's shared desktop.
 env:
   RUST_TOOLCHAIN: 1.99.0
+
+defaults:
+  run:
+    shell: bash
+    working-directory: legacy/tbg-classic
 
 jobs:
   quality:
@@ -71,7 +78,7 @@ jobs:
             git fetch --no-tags --depth=1 origin "$PATCH_BASE"
             echo "PATCH_BASE=$PATCH_BASE" >> "$GITHUB_ENV"
           else
-            git fetch --no-tags --depth=1 origin main
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
             echo "PATCH_BASE=origin/main" >> "$GITHUB_ENV"
           fi
       - name: Mandatory gameplay patch notes
@@ -99,7 +106,8 @@ jobs:
       # exact-match entry that later runs would restore and never refresh.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ubuntu-24.04-x86_64-unknown-linux-gnu-dev-check
+          workspaces: legacy/tbg-classic -> target
+          key: classic-ubuntu-24.04-x86_64-unknown-linux-gnu-dev-check
           save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - name: Install Bevy system dependencies
         timeout-minutes: 10
@@ -124,7 +132,8 @@ jobs:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ubuntu-24.04-x86_64-unknown-linux-gnu-test-${{ hashFiles('.github/cargo-ci.toml') }}
+          workspaces: legacy/tbg-classic -> target
+          key: classic-ubuntu-24.04-x86_64-unknown-linux-gnu-test-${{ hashFiles('.github/cargo-ci.toml') }}
           cache-on-failure: true
           save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
       # A cancelled or failed compile must not save a partial cache (measured:
@@ -138,11 +147,15 @@ jobs:
         timeout-minutes: 10
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - name: Compile tests (optimized simulation)
-        run: cargo --config .github/cargo-ci.toml test --locked --no-fail-fast $TEST_SCOPE --no-run
+        run: |
+          read -r -a cargo_test_args <<< "$TEST_SCOPE"
+          cargo --config ../../.github/cargo-ci.toml test --locked --no-fail-fast "${cargo_test_args[@]}" --no-run
       - name: Keep the compiled dependencies even if a test fails
         run: echo "CACHE_ON_FAILURE=true" >> "$GITHUB_ENV"
       - name: Test (workspace without the balance lab)
-        run: cargo --config .github/cargo-ci.toml test --locked --no-fail-fast $TEST_SCOPE
+        run: |
+          read -r -a cargo_test_args <<< "$TEST_SCOPE"
+          cargo --config ../../.github/cargo-ci.toml test --locked --no-fail-fast "${cargo_test_args[@]}"
 
   balance:
     runs-on: ubuntu-24.04
@@ -158,22 +171,29 @@ jobs:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ubuntu-24.04-x86_64-unknown-linux-gnu-test-${{ hashFiles('.github/cargo-ci.toml') }}
+          workspaces: legacy/tbg-classic -> target
+          key: classic-ubuntu-24.04-x86_64-unknown-linux-gnu-test-${{ hashFiles('.github/cargo-ci.toml') }}
           cache-on-failure: true
           save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - name: Save the cache only after the tests compile
         run: echo "CACHE_ON_FAILURE=false" >> "$GITHUB_ENV"
       # Pure Rust (tbg-core + tbg-balance): no system packages needed.
       - name: Compile balance-lab tests (optimized simulation)
-        run: cargo --config .github/cargo-ci.toml test --locked --no-fail-fast $TEST_SCOPE --no-run
+        run: |
+          read -r -a cargo_test_args <<< "$TEST_SCOPE"
+          cargo --config ../../.github/cargo-ci.toml test --locked --no-fail-fast "${cargo_test_args[@]}" --no-run
       - name: Keep the compiled dependencies even if a test fails
         run: echo "CACHE_ON_FAILURE=true" >> "$GITHUB_ENV"
       # Reject a canon/search-space mismatch before the multi-minute C7/C8
       # simulations. The complete lane below still runs every existing test.
       - name: Preflight canonical balance invariants
-        run: cargo --config .github/cargo-ci.toml test --locked $TEST_SCOPE --test contract c5_every_tunable_number_is_registered -- --exact --test-threads=1
+        run: |
+          read -r -a cargo_test_args <<< "$TEST_SCOPE"
+          cargo --config ../../.github/cargo-ci.toml test --locked "${cargo_test_args[@]}" --test contract c5_every_tunable_number_is_registered -- --exact --test-threads=1
       - name: Balance-lab contracts (C3, C5-C9, C11) and lab tests
-        run: cargo --config .github/cargo-ci.toml test --locked --no-fail-fast $TEST_SCOPE
+        run: |
+          read -r -a cargo_test_args <<< "$TEST_SCOPE"
+          cargo --config ../../.github/cargo-ci.toml test --locked --no-fail-fast "${cargo_test_args[@]}"
 
   wasm:
     runs-on: ubuntu-24.04
@@ -188,7 +208,8 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ubuntu-24.04-wasm32-unknown-unknown-dev-check
+          workspaces: legacy/tbg-classic -> target
+          key: classic-ubuntu-24.04-wasm32-unknown-unknown-dev-check
           save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - name: WASM compatibility
         run: cargo check --locked -p tbg-client -p tbg-core --target wasm32-unknown-unknown

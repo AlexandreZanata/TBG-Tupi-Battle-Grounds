@@ -1,0 +1,416 @@
+//! The single mutation stream for a fixed-step region and its committed AOI.
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+use crate::content::RegionDefinition;
+use crate::entity::{Character, Entity, EntityKind};
+use crate::spatial::{ENTER_RADIUS_CM, EXIT_RADIUS_CM, SpatialIndex, in_radius};
+use crate::{
+    CharacterId, CharacterRevision, ClientSeq, ControlLease, CreatureLifetime, Direction,
+    EntityGeneration, EntityHandle, EntityId, EntityView, Facing, IngressOrder, MovePose,
+    MoveProfile, Position, RegionId, RegionRunId, SessionGeneration, SimulationRng, SpawnOrdinal,
+    Tick, WorldError, WorldId, step_movement,
+};
+
+pub const MAX_CHARACTERS_PER_REGION: usize = 64;
+pub const MAX_ENTITIES_PER_REGION: usize = 128;
+const MAX_PENDING_PER_LEASE: usize = 8;
+const MAX_PENDING_PER_REGION: usize = MAX_CHARACTERS_PER_REGION * MAX_PENDING_PER_LEASE;
+const MAX_APPLIED_PER_LEASE: usize = 2;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct MovementResult {
+    pub lease: ControlLease,
+    pub client_seq: ClientSeq,
+    pub ingress: IngressOrder,
+    pub resolution: Result<(), WorldError>,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct StepResult {
+    pub tick: Tick,
+    pub movement_results: Vec<MovementResult>,
+}
+
+#[derive(Clone, Copy)]
+struct PendingMove {
+    lease: ControlLease,
+    client_seq: ClientSeq,
+    ingress: IngressOrder,
+    direction: Direction,
+}
+
+pub struct RegionState {
+    world: WorldId,
+    id: RegionId,
+    run: RegionRunId,
+    definition: RegionDefinition,
+    tick: Tick,
+    rng: SimulationRng,
+    next_entity: Option<EntityId>,
+    next_ingress: Option<IngressOrder>,
+    next_spawn: Option<SpawnOrdinal>,
+    entities: BTreeMap<EntityId, Entity>,
+    reusable_generations: BTreeMap<EntityId, EntityGeneration>,
+    spatial: SpatialIndex,
+    characters: BTreeMap<CharacterId, EntityHandle>,
+    pending: VecDeque<PendingMove>,
+}
+
+impl RegionState {
+    pub(crate) fn new(
+        world: WorldId,
+        id: RegionId,
+        run: RegionRunId,
+        definition: RegionDefinition,
+        seed: u64,
+    ) -> Self {
+        Self {
+            world,
+            id,
+            run,
+            definition,
+            tick: Tick::ZERO,
+            rng: SimulationRng::new(seed),
+            next_entity: Some(EntityId::FIRST),
+            next_ingress: Some(IngressOrder::FIRST),
+            next_spawn: Some(SpawnOrdinal::FIRST),
+            entities: BTreeMap::new(),
+            reusable_generations: BTreeMap::new(),
+            spatial: SpatialIndex::default(),
+            characters: BTreeMap::new(),
+            pending: VecDeque::new(),
+        }
+    }
+
+    pub const fn id(&self) -> RegionId {
+        self.id
+    }
+
+    pub const fn tick(&self) -> Tick {
+        self.tick
+    }
+
+    pub const fn rng_state(&self) -> u64 {
+        self.rng.state()
+    }
+
+    pub fn definition(&self) -> &RegionDefinition {
+        &self.definition
+    }
+
+    pub fn entity_count(&self) -> usize {
+        self.entities.len()
+    }
+
+    pub fn creature_handle(&self) -> Option<EntityHandle> {
+        self.entities.values().find_map(|entity| {
+            matches!(entity.kind, EntityKind::Creature(_)).then_some(entity.handle)
+        })
+    }
+
+    pub fn occupants(&self, cell: crate::Cell) -> impl Iterator<Item = EntityHandle> + '_ {
+        self.spatial.occupants(cell)
+    }
+
+    pub fn character_handle(&self, character: CharacterId) -> Option<EntityHandle> {
+        self.characters.get(&character).copied()
+    }
+
+    pub fn character_revision(&self, actor: EntityHandle) -> Result<CharacterRevision, WorldError> {
+        Ok(self.entity(actor)?.character()?.revision)
+    }
+
+    pub fn creature_lifetime(&self, actor: EntityHandle) -> Result<CreatureLifetime, WorldError> {
+        match self.entity(actor)?.kind {
+            EntityKind::Creature(lifetime) => Ok(lifetime),
+            EntityKind::Character(_) => Err(WorldError::NotCreature),
+        }
+    }
+
+    pub fn entity_view(&self, handle: EntityHandle) -> Result<EntityView<'_>, WorldError> {
+        Ok(self.entity(handle)?.view())
+    }
+
+    /// Produces the complete membership of one committed view.
+    /// The caller supplies previous membership for this epoch and trusted mandatory relevance.
+    pub fn project_view(
+        &self,
+        recipient: EntityHandle,
+        previous: &[EntityHandle],
+        required: &[EntityHandle],
+    ) -> Result<Vec<EntityView<'_>>, WorldError> {
+        if previous.len() > MAX_ENTITIES_PER_REGION || required.len() > MAX_ENTITIES_PER_REGION {
+            return Err(WorldError::ViewCapacity);
+        }
+        let entity = self.entity(recipient)?;
+        entity.character()?;
+        let center = entity.pose.position;
+        let retained: BTreeSet<_> = previous.iter().copied().collect();
+        let mut visible = BTreeSet::from([recipient]);
+        for handle in self.spatial.candidates(center) {
+            let radius = if retained.contains(&handle) {
+                EXIT_RADIUS_CM
+            } else {
+                ENTER_RADIUS_CM
+            };
+            if in_radius(center, self.entity(handle)?.pose.position, radius) {
+                visible.insert(handle);
+            }
+        }
+        visible.extend(required.iter().copied());
+        if visible.len() > MAX_ENTITIES_PER_REGION {
+            return Err(WorldError::ViewCapacity);
+        }
+        visible
+            .into_iter()
+            .map(|handle| self.entity_view(handle))
+            .collect()
+    }
+
+    pub(crate) fn spawn_character(
+        &mut self,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+        content_key: &str,
+        profile: MoveProfile,
+    ) -> Result<EntityHandle, WorldError> {
+        if self.characters.len() >= MAX_CHARACTERS_PER_REGION {
+            return Err(WorldError::CharacterCapacity);
+        }
+        let handle = self.spawn(
+            EntityKind::Character(Character::new(character, revision)),
+            position,
+            content_key,
+            profile,
+        )?;
+        self.characters.insert(character, handle);
+        Ok(handle)
+    }
+
+    pub(crate) fn spawn_creature(
+        &mut self,
+        position: Position,
+        content_key: &str,
+        profile: MoveProfile,
+    ) -> Result<EntityHandle, WorldError> {
+        if self.creature_handle().is_some() {
+            return Err(WorldError::CreatureOccupied);
+        }
+        let ordinal = self.next_spawn.ok_or(WorldError::CounterExhausted)?;
+        let lifetime = CreatureLifetime {
+            region_run: self.run,
+            ordinal,
+        };
+        let handle = self.spawn(
+            EntityKind::Creature(lifetime),
+            position,
+            content_key,
+            profile,
+        )?;
+        self.next_spawn = ordinal.checked_next();
+        Ok(handle)
+    }
+
+    fn spawn(
+        &mut self,
+        kind: EntityKind,
+        position: Position,
+        content_key: &str,
+        profile: MoveProfile,
+    ) -> Result<EntityHandle, WorldError> {
+        if self.entities.len() >= MAX_ENTITIES_PER_REGION {
+            return Err(WorldError::EntityCapacity);
+        }
+        if !self
+            .definition
+            .is_walkable(position, profile.half_extent_cm())
+        {
+            return Err(WorldError::InvalidPosition);
+        }
+        let handle = self.allocate_handle()?;
+        self.spatial.insert(handle, position);
+        self.entities.insert(
+            handle.id,
+            Entity {
+                handle,
+                kind,
+                pose: MovePose {
+                    position,
+                    facing: Facing::North,
+                },
+                content_key: content_key.to_owned(),
+                profile,
+            },
+        );
+        Ok(handle)
+    }
+
+    fn allocate_handle(&mut self) -> Result<EntityHandle, WorldError> {
+        let (id, generation) = if let Some(reusable) = self.reusable_generations.pop_first() {
+            reusable
+        } else {
+            let id = self.next_entity.ok_or(WorldError::CounterExhausted)?;
+            self.next_entity = id.checked_next();
+            (id, EntityGeneration::FIRST)
+        };
+        Ok(EntityHandle {
+            world: self.world,
+            region: self.id,
+            id,
+            generation,
+        })
+    }
+
+    pub(crate) fn despawn(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        let entity = self.entity(handle)?;
+        let character = entity.character().ok().map(|actor| actor.id);
+        self.spatial.remove(handle, entity.pose.position);
+        self.entities.remove(&handle.id);
+        if let Some(character) = character {
+            self.characters.remove(&character);
+        }
+        if let Some(generation) = handle.generation.checked_next() {
+            self.reusable_generations.insert(handle.id, generation);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn attach(
+        &mut self,
+        handle: EntityHandle,
+        generation: SessionGeneration,
+    ) -> Result<ControlLease, WorldError> {
+        let run = self.run;
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        let lease = ControlLease::new(handle, actor.id, generation, run);
+        actor.replace_control(Some(lease));
+        Ok(lease)
+    }
+
+    pub(crate) fn detach(&mut self, lease: ControlLease) -> Result<(), WorldError> {
+        let actor = self.current_actor(lease)?;
+        actor.replace_control(None);
+        Ok(())
+    }
+
+    pub(crate) fn enqueue_movement(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        direction: Direction,
+    ) -> Result<IngressOrder, WorldError> {
+        let ingress = self.next_ingress.ok_or(WorldError::CounterExhausted)?;
+        let actor = self.entity(lease.entity())?.character()?;
+        actor.verify(lease)?;
+        if actor.latest_enqueued.is_some_and(|last| client_seq <= last) {
+            return Err(WorldError::StaleSequence);
+        }
+        if self.pending.len() >= MAX_PENDING_PER_REGION
+            || self
+                .pending
+                .iter()
+                .filter(|item| item.lease == lease)
+                .count()
+                >= MAX_PENDING_PER_LEASE
+        {
+            return Err(WorldError::CommandCapacity);
+        }
+        self.current_actor(lease)?.latest_enqueued = Some(client_seq);
+        self.pending.push_back(PendingMove {
+            lease,
+            client_seq,
+            ingress,
+            direction,
+        });
+        self.next_ingress = ingress.checked_next();
+        Ok(ingress)
+    }
+
+    pub(crate) fn step(&mut self, tick: Tick) -> Result<StepResult, WorldError> {
+        if self.tick.checked_next() != Some(tick) {
+            return Err(WorldError::UnexpectedTick);
+        }
+        let movement_results = self.apply_movement_inputs();
+        self.integrate_movement();
+        self.tick = tick;
+        Ok(StepResult {
+            tick,
+            movement_results,
+        })
+    }
+
+    fn apply_movement_inputs(&mut self) -> Vec<MovementResult> {
+        let mut results = Vec::new();
+        let mut applied = BTreeMap::new();
+        for _ in 0..self.pending.len() {
+            let Some(input) = self.pending.pop_front() else {
+                break;
+            };
+            let count = applied.entry(input.lease.entity()).or_insert(0);
+            let resolution = match self.current_actor(input.lease) {
+                Ok(_) if *count >= MAX_APPLIED_PER_LEASE => {
+                    self.pending.push_back(input);
+                    continue;
+                }
+                Ok(actor) => {
+                    actor.held_direction = input.direction;
+                    *count += 1;
+                    Ok(())
+                }
+                Err(error) => Err(error),
+            };
+            results.push(MovementResult {
+                lease: input.lease,
+                client_seq: input.client_seq,
+                ingress: input.ingress,
+                resolution,
+            });
+        }
+        results
+    }
+
+    fn integrate_movement(&mut self) {
+        for entity in self.entities.values_mut() {
+            let EntityKind::Character(actor) = &entity.kind else {
+                continue;
+            };
+            let old_position = entity.pose.position;
+            entity.pose = step_movement(
+                &self.definition,
+                entity.pose,
+                entity.profile,
+                actor.held_direction,
+            );
+            self.spatial
+                .update(entity.handle, old_position, entity.pose.position);
+        }
+    }
+
+    fn current_actor(&mut self, lease: ControlLease) -> Result<&mut Character, WorldError> {
+        let actor = self.entity_mut(lease.entity())?.character_mut()?;
+        actor.verify(lease)?;
+        Ok(actor)
+    }
+
+    fn entity(&self, handle: EntityHandle) -> Result<&Entity, WorldError> {
+        if handle.world != self.world || handle.region != self.id {
+            return Err(WorldError::WrongRegion);
+        }
+        self.entities
+            .get(&handle.id)
+            .filter(|entity| entity.handle == handle)
+            .ok_or(WorldError::StaleEntity)
+    }
+
+    fn entity_mut(&mut self, handle: EntityHandle) -> Result<&mut Entity, WorldError> {
+        if handle.world != self.world || handle.region != self.id {
+            return Err(WorldError::WrongRegion);
+        }
+        self.entities
+            .get_mut(&handle.id)
+            .filter(|entity| entity.handle == handle)
+            .ok_or(WorldError::StaleEntity)
+    }
+}
