@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = ROOT.parents[1]
 spec = importlib.util.spec_from_file_location("native_inputs", ROOT / "scripts/check-native-inputs.py")
 inputs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(inputs)
@@ -27,7 +28,7 @@ class NativeInputs(unittest.TestCase):
             # A disposable fixture, never the project's read-only archive.
             "archive/historical.txt": b"original\r\nhistorical\r\n",
         }
-        (self.root / ".gitattributes").write_bytes((ROOT / ".gitattributes").read_bytes())
+        (self.root / ".gitattributes").write_bytes((REPOSITORY_ROOT / ".gitattributes").read_bytes())
         for name, data in self.files.items():
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)

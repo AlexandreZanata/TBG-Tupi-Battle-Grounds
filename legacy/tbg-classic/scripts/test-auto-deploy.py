@@ -5,12 +5,13 @@ import io
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'deploy/auto'))
@@ -220,12 +221,14 @@ class DeploymentGuards(unittest.TestCase):
             self.assertTrue(scope.relevant([path]))
 
     def test_workflow_only_builds_successful_current_main_pushes(self):
-        text = (ROOT/'.github/workflows/backend-release.yml').read_text()
+        text = (ROOT.parents[1]/'.github/workflows/backend-release.yml').read_text()
         for guard in ["conclusion == 'success'", "event == 'push'", "head_branch == 'main'",
                       'head_repository.full_name == github.repository', 'head_sha == github.sha']:
             self.assertIn(guard, text)
         self.assertIn('persist-credentials: false', text)
         self.assertIn('attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8', text)
+        self.assertIn("vars.TBG_CLASSIC_RELEASE_ENABLED == 'true'", text)
+        self.assertIn('working-directory: legacy/tbg-classic', text)
         self.assertNotIn('secrets.', text)
         self.assertNotIn('self-hosted', text)
         self.assertNotIn('ssh ', text)
@@ -374,36 +377,120 @@ class ReleaseScope(unittest.TestCase):
     def answers(self, compare):
         releases = [{'tag_name': 'server-' + 'a' * 40, 'draft': False, 'published_at': '2026-11-02T00:00:00Z'},
                     {'tag_name': 'web-' + 'f' * 40, 'draft': False, 'published_at': '2026-11-02T01:00:00Z'}]
-        return lambda path: releases if path.endswith('/releases?per_page=100') else compare
+        return lambda path: releases if '/releases?' in path else compare
 
-    def decide(self, compare, head='d' * 40):
+    def decide(self, paths, head='d' * 40, *, current=None):
+        if current is None:
+            current = ['docs/README.md']
+        ancestor = {'status': 'ahead', 'merge_base_commit': {'sha': 'a' * 40}}
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)/'out'
-            with patch.object(self.scope, 'gh', side_effect=self.answers(compare)), \
+            with patch.object(self.scope, 'gh', side_effect=self.answers(ancestor)) as api, \
                  patch.object(self.scope.subprocess, 'check_output', return_value=head + '\n'), \
+                 patch.object(self.scope.classic_changes, 'fetch_commit'), \
+                 patch.object(self.scope.classic_changes, 'changed_paths', side_effect=[current, paths]) as changes, \
                  patch.dict(os.environ, {'GITHUB_REPOSITORY': 'o/r', 'GITHUB_OUTPUT': str(output)}):
                 self.scope.decide('server', self.backend.relevant, 'Backend source')
+            expected = [call(head + '^1', head, common_paths=('.gitattributes',))]
+            if current and head != 'a' * 40:
+                expected.append(call('a' * 40, head, common_paths=('.gitattributes',)))
+            self.assertEqual(changes.call_args_list, expected)
+            if not current:
+                api.assert_not_called()
             return output.read_text().strip()
 
     def test_server_change_skipped_by_an_outdated_run_is_published_after_a_docs_merge(self):
-        # HEAD^..HEAD is docs-only, but the server change since the last
-        # candidate was never published because its own run saw main advance.
-        compare = {'status': 'ahead', 'files': [{'filename': 'crates/tbg-server/src/lobby.rs'},
-                                                {'filename': 'docs/README.md'}]}
-        self.assertEqual(self.decide(compare), 'deployable=true')
+        # HEAD^..HEAD is docs-only. The last published commit exposes the missed change.
+        self.assertEqual(self.decide(['crates/tbg-server/src/lobby.rs', 'docs/README.md']), 'deployable=true')
 
     def test_only_unrelated_changes_since_the_candidate_publish_nothing(self):
-        compare = {'status': 'ahead', 'files': [{'filename': 'web/landing/index.html'}]}
-        self.assertEqual(self.decide(compare), 'deployable=false')
-        self.assertEqual(self.decide({}, head='a' * 40), 'deployable=false')
+        self.assertEqual(self.decide(['web/landing/index.html', 'scripts/release_scope.py']), 'deployable=false')
+        self.assertEqual(self.decide([], head='a' * 40), 'deployable=false')
 
-    def test_first_publication_diverged_history_and_truncated_lists_publish(self):
-        truncated = {'status': 'ahead', 'files': [{'filename': f'docs/{n}.md'} for n in range(300)]}
-        for compare in [{'status': 'diverged', 'files': []}, truncated]:
-            with self.subTest(status=compare['status']):
-                self.assertEqual(self.decide(compare), 'deployable=true')
-        with patch.object(self.scope, 'gh', return_value=[]):
-            self.assertIsNone(self.scope.changed_paths('o/r', 'server', 'd' * 40))
+    def test_origins_only_main_does_not_publish_an_older_classic_delta(self):
+        self.assertEqual(self.decide(['crates/tbg-server/src/lobby.rs'], current=[]), 'deployable=false')
+
+    def test_origins_releases_do_not_displace_the_classic_candidate(self):
+        origins = [{'tag_name': f'origins-{i}', 'published_at': '2026-11-03T00:00:00Z'} for i in range(100)]
+        prior = [{'tag_name': 'server-' + 'a' * 40, 'published_at': '2026-11-02T00:00:00Z'}]
+        with patch.object(self.scope, 'gh', side_effect=[origins, prior]) as api:
+            self.assertEqual(self.scope.last_candidate('o/r', 'server'), 'a' * 40)
+            self.assertEqual(api.call_args_list, [
+                call('repos/o/r/releases?per_page=100&page=1'),
+                call('repos/o/r/releases?per_page=100&page=2'),
+            ])
+
+    def test_missing_main_first_parent_fails_closed(self):
+        error = subprocess.CalledProcessError(128, ['git', 'rev-parse'])
+        with patch.object(self.scope.subprocess, 'check_output', return_value='d' * 40), \
+             patch.object(self.scope, 'gh') as api, \
+             patch.object(self.scope.classic_changes, 'changed_paths', side_effect=error):
+            with self.assertRaisesRegex(ValueError, 'with its first parent'):
+                self.scope.decide('server', self.backend.relevant, 'Backend source')
+            api.assert_not_called()
+
+    def test_missing_or_nonancestor_candidate_fails_closed(self):
+        cases = [
+            [],
+            {'status': 'diverged', 'merge_base_commit': {'sha': 'a' * 40}},
+            {'status': 'ahead', 'merge_base_commit': {'sha': 'b' * 40}},
+        ]
+        for compare in cases:
+            with self.subTest(compare=compare), patch.object(
+                self.scope, 'gh', return_value=[] if not compare else None,
+                side_effect=self.answers(compare) if compare else None,
+            ), patch.object(self.scope.classic_changes, 'fetch_commit') as fetch:
+                with self.assertRaises(ValueError):
+                    self.scope.changed_paths('o/r', 'server', 'd' * 40)
+                fetch.assert_not_called()
+
+    def test_classic_tree_ignores_exact_moves_and_origins_paths(self):
+        # C027-I05: identical relocated Classic inputs and independent Origins
+        # changes cannot create a Classic release, including above API file caps.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root).decode().strip()
+
+            git('init', '-q')
+            git('config', 'user.name', 'Test Fixture')
+            git('config', 'user.email', 'fixture@example.invalid')
+
+            def commit():
+                git('add', '-A')
+                git('commit', '-qm', 'fixture')
+                return git('rev-parse', 'HEAD')
+
+            for crate in ['tbg-core', 'tbg-client', 'tbg-server']:
+                source = root/'crates'/crate/'lib.rs'
+                source.parent.mkdir(parents=True)
+                source.write_text(crate)
+            attributes = root/'.gitattributes'
+            attributes.write_text('* text=auto\n')
+            (root/'archive').mkdir()
+            (root/'archive/README.md').write_text('historical material held at the Git root')
+            old = commit()
+
+            classic = root/'legacy/tbg-classic'
+            classic.mkdir(parents=True)
+            (root/'crates').rename(classic/'crates')
+            origins = root/'crates/tbg-world-core'
+            origins.mkdir(parents=True)
+            for index in range(301):
+                (origins/f'{index}.txt').write_text('origins')
+            relocated = commit()
+
+            with patch.object(self.scope.classic_changes, 'repository_root', return_value=root):
+                changes = self.scope.classic_changes.changed_paths
+                self.assertEqual(changes(old, relocated, common_paths=('.gitattributes',)), [])
+                attributes.write_text('* text=auto eol=lf\n')
+                (classic/'crates/tbg-server/lib.rs').write_text('server change')
+                changed = commit()
+                self.assertEqual(
+                    changes(old, changed, common_paths=('.gitattributes',)),
+                    ['.gitattributes', 'crates/tbg-server/lib.rs'],
+                )
+                self.assertEqual(changes(relocated, changed), ['crates/tbg-server/lib.rs'])
 
 
 if __name__ == '__main__':

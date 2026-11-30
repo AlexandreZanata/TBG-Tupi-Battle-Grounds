@@ -5,8 +5,10 @@ import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = ROOT.parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 import native_release_policy as policy
 
@@ -40,6 +42,23 @@ class Inputs(unittest.TestCase):
 
     def test_reviewed_sources_name_the_same_version(self):
         self.assertEqual(policy.notes_version(), policy.client_version())
+
+    def test_notice_relocation_only_waives_the_reviewed_pair_of_git_blobs(self):
+        """C025-I01: Only the reviewed link repair is relocation metadata."""
+        for old_tree, old_blob, new_blob, expected in [
+            ('old^{tree}', *policy.RELOCATED_NOTICE, []),
+            ('old^{tree}', policy.RELOCATED_NOTICE[0], b'new contents', [policy.NOTICE]),
+            ('old:legacy/tbg-classic', *policy.RELOCATED_NOTICE, [policy.NOTICE]),
+        ]:
+            with (self.subTest(old_tree=old_tree, new_blob=new_blob),
+                  patch.object(policy, 'changed_paths', return_value=[policy.NOTICE]),
+                  patch.object(policy, 'repository_root', return_value=REPOSITORY_ROOT),
+                  patch.object(policy, 'classic_tree', side_effect=[old_tree, 'new:legacy/tbg-classic']),
+                  patch.object(policy, 'git', side_effect=[
+                      old_blob + b'\tTHIRD_PARTY_NOTICES.md\n',
+                      new_blob + b'\tTHIRD_PARTY_NOTICES.md\n',
+                  ])):
+                self.assertEqual(policy.native_changes('old', 'new'), expected)
 
 
 class PullRequestGate(unittest.TestCase):
@@ -79,6 +98,12 @@ class FakeGitHub:
 
 
 class MainRelease(unittest.TestCase):
+    def test_no_package_build_for_empty_classic_scope(self):
+        """C025-I01: Empty Classic input scope must not package."""
+        self.assertFalse(main_release.scope(FakeGitHub(changed=[]), SHA, OTHER, '0.1.2-rc.2'))
+        self.assertTrue(main_release.scope(FakeGitHub(changed=['Cargo.lock']), SHA, OTHER, '0.1.2-rc.2'))
+        self.assertTrue(main_release.scope(FakeGitHub(changed=['.gitattributes']), SHA, OTHER, '0.1.2-rc.2'))
+
     def test_new_version_on_main_is_tagged_once_and_its_exact_build_dispatched(self):
         github = FakeGitHub()
         main_release.release(github, SHA, '0.1.2-rc.2', '42')
@@ -137,6 +162,15 @@ class Promotion(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertIsNotNone(promotion.problem(run(**changes), REPO, SHA, self.NOW))
 
+    def test_valid_exact_dispatch_cannot_promote_an_off_main_commit(self):
+        """C025-I02: Exact-source artifacts still require reviewed-main ancestry."""
+        values = {'NATIVE_BUILD_RUN': '42', 'GITHUB_REPOSITORY': REPO, 'GITHUB_SHA': SHA}
+        with (patch.dict('os.environ', values),
+              patch.object(promotion, 'problem', return_value=None),
+              patch.object(promotion, 'gh', side_effect=[run(event='workflow_dispatch'), {'status': 'ahead'}]),
+              self.assertRaisesRegex(SystemExit, 'retained on main')):
+            promotion.main()
+
     def test_suite_reuse_needs_the_same_commit_passing_as_a_main_push(self):
         suite = dict(run(path=promotion.SUITE))
         self.assertTrue(promotion.suite_passed([suite], REPO, SHA))
@@ -163,10 +197,12 @@ class Publication(unittest.TestCase):
 
 class Workflow(unittest.TestCase):
     def test_main_release_tags_only_after_both_builds_and_publication_needs_suite_evidence(self):
-        text = (ROOT/'.github/workflows/native-release.yml').read_text()
+        text = (REPOSITORY_ROOT/'.github/workflows/native-release.yml').read_text()
         job = text[text.index('  release-main:'):]
         self.assertIn('needs: [linux, windows]', job)
-        self.assertIn("if: github.event_name == 'push' && github.ref == 'refs/heads/main'", job)
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", job)
+        self.assertIn("vars.TBG_CLASSIC_RELEASE_ENABLED == 'true'", job)
+        self.assertIn("needs.promotion-source.result == 'success'", text)
         self.assertIn('contents: write', job)
         self.assertIn('actions: write', job)
         self.assertIn("needs.promotion-source.outputs.ci_proven == 'true'", text)

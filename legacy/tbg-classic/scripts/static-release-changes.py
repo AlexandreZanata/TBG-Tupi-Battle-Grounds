@@ -19,9 +19,8 @@ def manifest_sources():
 
 
 def relevant(paths):
-    exact = {'docs/patches/catalog.json', '.github/workflows/static-release.yml',
-             'scripts/package-static-sites.py', 'scripts/static-release-changes.py',
-             'scripts/release_scope.py', *MANIFESTS}
+    exact = {'.gitattributes', 'docs/patches/catalog.json',
+             'scripts/package-static-sites.py', *MANIFESTS}
     prefixes = ('web/', 'crates/tbg-client/assets/branding/', 'crates/tbg-client/assets/fonts/',
                 'crates/tbg-client/assets/arenas/', 'crates/tbg-client/assets/battle/portraits/',
                 'crates/tbg-client/assets/i18n/', 'crates/tbg-core/src/content', 'crates/tbg-core/src/types')

@@ -3,9 +3,8 @@
 
 
 def relevant(paths):
-    exact = {'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'docs/patches/catalog.json',
-             '.github/workflows/backend-release.yml', 'scripts/package-backend.py',
-             'scripts/backend-release-changes.py', 'scripts/release_scope.py'}
+    exact = {'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.gitattributes',
+             'docs/patches/catalog.json', 'scripts/package-backend.py'}
     return any(p in exact or p.startswith(('crates/tbg-core/', 'crates/tbg-server/')) for p in paths)
 
 

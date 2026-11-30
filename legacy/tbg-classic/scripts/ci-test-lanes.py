@@ -17,12 +17,14 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ROOT/'.github/workflows/ci.yml'
+WORKFLOW = ROOT.parents[1]/'.github/workflows/ci.yml'
 LAB = 'tbg-balance'
 CORE = 'tbg-core'
 DEP_TABLES = ('dependencies', 'dev-dependencies', 'build-dependencies')
 PLAIN_PATH_DEP = {'path', 'features', 'version'}
 CARGO_TEST = re.compile(r'\bcargo\b.*\btest\b')
+SCOPE_ARGS = '"${cargo_test_args[@]}"'
+SCOPE_SETUP = 'read -r -a cargo_test_args <<< "$TEST_SCOPE"'
 # Required-lane and scope guards must agree on the workflow's job boundaries.
 workflow_jobs = runpy.run_path(str(ROOT/'scripts/ci-required-checks.py'))['workflow_jobs']
 
@@ -108,9 +110,9 @@ def balance_preflight_problems(text):
         if found and '--no-run' not in line:
             commands.append(line[found.start():].strip())
     expected = [
-        'cargo --config .github/cargo-ci.toml test --locked $TEST_SCOPE --test contract '
+        f'cargo --config ../../.github/cargo-ci.toml test --locked {SCOPE_ARGS} --test contract '
         'c5_every_tunable_number_is_registered -- --exact --test-threads=1',
-        'cargo --config .github/cargo-ci.toml test --locked --no-fail-fast $TEST_SCOPE',
+        f'cargo --config ../../.github/cargo-ci.toml test --locked --no-fail-fast {SCOPE_ARGS}',
     ]
     return [] if commands == expected else [
         'balance: run the exact C5 preflight before the complete unfiltered test lane'
@@ -123,10 +125,17 @@ def problems(expected, text):
     issues = [f'{lane}: TEST_SCOPE is {found.get(lane)!r}, expected {scope!r}'
               for lane, scope in sorted(expected.items()) if found.get(lane) != scope]
     issues += [f'{lane}: unexpected TEST_SCOPE lane' for lane in sorted(set(found) - set(expected))]
-    commands = [line.strip() for line in text.splitlines()
-                if CARGO_TEST.search(line) and not line.strip().startswith('#')]
-    issues += [f'cargo test without the checked scope: {line}' for line in commands if '$TEST_SCOPE' not in line]
-    if not commands:
+    found_command = False
+    for body in workflow_jobs(text).values():
+        previous = ''
+        for line in body.splitlines():
+            command = line.strip()
+            if CARGO_TEST.search(command):
+                found_command = True
+                if SCOPE_ARGS not in command or previous != SCOPE_SETUP:
+                    issues.append(f'cargo test without the checked scope: {command}')
+            previous = command
+    if not found_command:
         issues.append('no cargo test invocation found')
     return issues + balance_preflight_problems(text)
 

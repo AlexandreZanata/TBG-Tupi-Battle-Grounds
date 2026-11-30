@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -105,6 +106,63 @@ class AndroidPublication(unittest.TestCase):
                 changed = copy.deepcopy(run)
                 changed[key] = value
                 self.assertFalse(publisher.suite_passed([changed], SOURCE))
+
+    def test_origins_only_main_completion_keeps_the_existing_android_release(self):
+        """C025-I01: Origins-only completion keeps the existing Classic candidate."""
+        before = 'b'*40
+        published_tag = 'android-v'+version()
+
+        def mock_api(path):
+            if path == 'git/ref/heads/main':
+                return {'object': {'sha': SOURCE}}
+            if path == 'commits/'+SOURCE:
+                return {'parents': [{'sha': before}]}
+            if path == 'git/ref/tags/'+published_tag:
+                self.fail('Origins-only scope must not evaluate or replace the existing APK tag')
+            self.fail(f'Unexpected compare/tag/publication lookup: {path}')
+
+        with (patch.dict('os.environ', {'GITHUB_SHA': SOURCE}),
+              patch.object(publisher, 'api', side_effect=mock_api),
+              patch.object(publisher, 'require_suite'),
+              patch.object(publisher, 'android_changes', return_value=[]) as changed,
+              patch.object(publisher, 'output') as report):
+            publisher.scope(SOURCE)
+        changed.assert_called_once_with(before, SOURCE)
+        report.assert_called_once_with({'build': 'false'})
+        self.assertTrue(publisher.android_relevant(['.gitattributes']))
+        self.assertTrue(publisher.android_relevant(['platform/android/release.json']))
+
+    def test_android_release_history_decodes_every_gh_page(self):
+        result = SimpleNamespace(returncode=0, stdout='[{"tag_name":"other"}]\n[{"tag_name":"android"}]')
+        with patch.object(publisher.subprocess, 'run', return_value=result) as call:
+            self.assertEqual(publisher.api('releases?per_page=100', paginate=True),
+                             [[{'tag_name': 'other'}], [{'tag_name': 'android'}]])
+        self.assertIn('--paginate', call.call_args.args[0])
+
+    def test_new_android_tag_without_a_public_classic_base_fails_closed(self):
+        """C025-I03: Missing a published base is not authority to bootstrap."""
+        before = 'b'*40
+
+        def mock_api(path, *, optional=False, paginate=False):
+            if path == 'git/ref/heads/main':
+                return {'object': {'sha': SOURCE}}
+            if path == 'commits/'+SOURCE:
+                return {'parents': [{'sha': before}]}
+            if path == 'git/ref/tags/android-v'+version() and optional:
+                return None
+            self.assertEqual(path, 'releases?per_page=100')
+            self.assertTrue(paginate)
+            return [[{'tag_name': 'server-'+before, 'draft': False}],
+                    [{'tag_name': 'android-v'+version(), 'draft': True}]]
+
+        with (patch.dict('os.environ', {'GITHUB_SHA': SOURCE}),
+              patch.object(publisher, 'require_suite'),
+              patch.object(publisher, 'api', side_effect=mock_api),
+              patch.object(publisher, 'android_changes', return_value=['platform/android/release.json']),
+              patch.object(publisher, 'output') as report,
+              self.assertRaisesRegex(ValueError, 'refusing to bootstrap')):
+            publisher.scope(SOURCE)
+        report.assert_not_called()
 
     def test_manifest_refuses_changed_bytes_or_an_internal_inspection_report(self):
         # Synthetic metadata fixture; this is not an APK or runtime proof.

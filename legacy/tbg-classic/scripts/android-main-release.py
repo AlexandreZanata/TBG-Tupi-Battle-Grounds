@@ -9,15 +9,33 @@ import re
 import subprocess
 
 from android_release import REPOSITORY, WORKFLOW, configuration, relevant, version
+from classic_changes import changed_paths, fetch_commit
+
+ANDROID_COMMON_PATHS = ('.gitattributes',)
 
 
-def api(path, *args, optional=False):
-    result = subprocess.run(['gh', 'api', 'repos/'+REPOSITORY+'/'+path, *args], text=True, capture_output=True)
+def api(path, *args, optional=False, paginate=False):
+    command = ['gh', 'api', 'repos/'+REPOSITORY+'/'+path, *args]
+    if paginate:
+        command.append('--paginate')
+    result = subprocess.run(command, text=True, capture_output=True)
     if result.returncode:
         if optional and 'HTTP 404' in result.stderr:
             return None
         raise RuntimeError(result.stderr.strip())
-    return json.loads(result.stdout) if result.stdout.strip() else {}
+    if not paginate:
+        return json.loads(result.stdout) if result.stdout.strip() else {}
+    # Older runners do not have gh --slurp. Decode each complete REST page
+    # without imposing a release-history cap or splitting on newlines.
+    decoder = json.JSONDecoder()
+    remaining, pages = result.stdout.lstrip(), []
+    while remaining:
+        page, end = decoder.raw_decode(remaining)
+        if not isinstance(page, list):
+            raise ValueError('Expected a list on each Android release history page')
+        pages.append(page)
+        remaining = remaining[end:].lstrip()
+    return pages
 
 
 def suite_passed(runs, source):
@@ -39,6 +57,30 @@ def output(values):
             stream.writelines(f'{key}={value}\n' for key, value in values.items())
 
 
+def tag_target(tag, *, optional=False):
+    ref = api('git/ref/tags/'+tag, optional=optional)
+    if ref is None:
+        return None
+    target = ref['object']
+    if target['type'] == 'tag':
+        target = api('git/tags/'+target['sha'])['object']
+    if target['type'] != 'commit':
+        raise ValueError('Android release tag must resolve to a source commit')
+    return target['sha']
+
+
+def android_relevant(paths):
+    return relevant(paths) or bool(set(paths).intersection(ANDROID_COMMON_PATHS))
+
+
+def android_changes(base, source):
+    if api(f'compare/{base}...{source}')['status'] not in {'ahead', 'identical'}:
+        raise ValueError('Android comparison must start with an ancestor of the exact source')
+    fetch_commit(base)
+    fetch_commit(source)
+    return changed_paths(base, source, common_paths=ANDROID_COMMON_PATHS)
+
+
 def scope(source):
     if not re.fullmatch(r'[0-9a-f]{40}', source):
         raise ValueError('An exact main source SHA is required')
@@ -47,28 +89,34 @@ def scope(source):
         print('Main advanced; its newer CI owns publication.')
         return
     require_suite(source)
+    parents = api('commits/'+source)['parents']
+    if not parents or not android_relevant(android_changes(parents[0]['sha'], source)):
+        output({'build': 'false'})
+        print('The current main commit has no Classic Android input changes.')
+        return
     value, code = version(), configuration()['version_code']
     tag = 'android-v' + value
-    existing = api('git/ref/tags/'+tag, optional=True)
-    if existing:
-        target = existing['object']
-        if target['type'] == 'tag':
-            target = api('git/tags/'+target['sha'])['object']
-        changed = api('compare/'+target['sha']+'...'+source)
-        paths = [p['filename'] for p in changed.get('files', [])]
-        paths += [p['previous_filename'] for p in changed.get('files', []) if p.get('previous_filename')]
-        if changed['status'] not in {'ahead', 'identical'} or len(changed.get('files', [])) >= 300 or relevant(paths):
+    target = tag_target(tag, optional=True)
+    if target:
+        if android_relevant(android_changes(target, source)):
             raise ValueError('Android inputs changed under an existing tag; increase version_code')
         if api('releases/tags/'+tag, optional=True) is None:
             raise ValueError('This Android tag is incomplete; promote its original build run, never rebuild/replace its bytes')
         output({'build': 'false'})
         print('The existing Android release covers these unchanged APK inputs.')
         return
-    published = api('releases?per_page=100')
-    codes = [int(m[1]) for r in published if not r.get('draft')
-             and (m := re.fullmatch(r'android-v.+-android\.([0-9]+)', r.get('tag_name', '')))]
-    if codes and code <= max(codes):
+    pages = api('releases?per_page=100', paginate=True)
+    candidates = [(int(m[1]), r['tag_name']) for page in pages for r in page if not r.get('draft')
+                  and (m := re.fullmatch(r'android-v.+-android\.([0-9]+)', r.get('tag_name', '')))]
+    if not candidates:
+        raise ValueError('No published Classic Android beta found; refusing to bootstrap publication')
+    highest, last_tag = max(candidates)
+    if code <= highest:
         raise ValueError('Android versionCode must increase beyond every public beta')
+    if not android_relevant(android_changes(tag_target(last_tag), source)):
+        output({'build': 'false'})
+        print('The last published Android beta covers these unchanged Classic inputs.')
+        return
     output({'build': 'true', 'source': source, 'tag': tag, 'code': str(code)})
 
 
@@ -82,6 +130,8 @@ def promote(source, run_id):
             and run['repository']['full_name'] == REPOSITORY and run['head_repository']['full_name'] == REPOSITORY
             and datetime.now(timezone.utc) - started <= timedelta(days=13)):
         raise ValueError('Android promotion refuses a stale, foreign, PR or different-source build')
+    if api('compare/main...'+source)['status'] not in {'behind', 'identical'}:
+        raise ValueError('Android promotion source must be retained on main')
     require_suite(source)
     tag = 'android-v'+version()
     ref = api('git/ref/tags/'+tag)

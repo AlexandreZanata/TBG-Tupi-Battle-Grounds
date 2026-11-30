@@ -7,6 +7,9 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+CORE_SOURCES = 'crates/tbg-core/src'
+VERSION_FILE = f'{CORE_SOURCES}/ruleset_version.rs'
+CLASSIC_PREFIX = 'legacy/tbg-classic/'
 
 
 def git(*args):
@@ -33,6 +36,35 @@ def source_hash():
         for byte in data:
             result = ((result ^ byte)*0x100000001b3) & ((1 << 64)-1)
     return f'{result:016x}', paths
+
+
+def base_ruleset(base):
+    revision = git('rev-parse', '--verify', '--end-of-options', f'{base}^{{commit}}')
+    # Read both known layouts from the reviewed base, preferring the relocated
+    # workspace when present. Content IDs let an exact move preserve the gate.
+    records = git('ls-tree', '-r', '-z', '--full-tree', revision, '--',
+                  CLASSIC_PREFIX + CORE_SOURCES, CORE_SOURCES)
+    objects = {}
+    for record in filter(None, records.split('\0')):
+        attributes, path = record.split('\t', 1)
+        _, kind, oid = attributes.split()
+        if kind == 'blob':
+            objects[path] = oid
+    prefix = CLASSIC_PREFIX if CLASSIC_PREFIX + VERSION_FILE in objects else ''
+    version_oid = objects.get(prefix + VERSION_FILE)
+    require(version_oid is not None, 'Classic RulesetVersion missing from the reviewed base')
+    version = re.search(r'RULESET_VERSION: u32 = (\d+)', git('cat-file', 'blob', version_oid))
+    require(version is not None, 'Invalid Classic RulesetVersion in the reviewed base')
+    directory = f'{prefix}{CORE_SOURCES}/'
+    sources = {path.removeprefix(directory): oid for path, oid in objects.items()
+               if path.startswith(directory)}
+    return int(version[1]), sources
+
+
+def watched_sources_changed(paths, base_sources):
+    current_sources = git('hash-object', '--', *(f'{CORE_SOURCES}/{path}' for path in paths))
+    return any(base_sources.get(path) != oid
+               for path, oid in zip(paths, current_sources.splitlines(), strict=True))
 
 
 def validate_changes(note):
@@ -83,24 +115,13 @@ def main():
     ids = set()
     for note in notes:
         validate_note(note, ids)
-    version_file = 'crates/tbg-core/src/ruleset_version.rs'
-    current = int(re.search(r'RULESET_VERSION: u32 = (\d+)', (ROOT/version_file).read_text())[1])
+    current = int(re.search(r'RULESET_VERSION: u32 = (\d+)', (ROOT/VERSION_FILE).read_text())[1])
     fingerprint, watched = source_hash()
     matching = [n for n in notes if n.get('ruleset_version') == current and n.get('ruleset_hash') == fingerprint]
     require(matching, f'No patch note identifies ruleset {current} / {fingerprint}')
-    prefix = git('rev-parse', '--show-prefix')
-    if prefix:
-        base_workspace = git('ls-tree', '-d', '--full-tree', '--name-only', args.base,
-                             '--', prefix.rstrip('/'))
-        require(base_workspace == prefix.rstrip('/'),
-                'Choose a base commit containing the relocated Classic workspace')
-    changed = set(git('diff', '--relative', '--name-only', args.base, '--', '.').splitlines())
-    gameplay = {f'crates/tbg-core/src/{path}' for path in watched}
-    if changed & gameplay:
-        previous = subprocess.run(['git', 'show', f'{args.base}:{prefix}{version_file}'], cwd=ROOT, text=True, capture_output=True)
-        found = re.search(r'RULESET_VERSION: u32 = (\d+)', previous.stdout)
-        before = int(found[1]) if found else 0
-        require(current > before, 'Gameplay changes require a new RulesetVersion and matching patch notes')
+    previous_version, previous_sources = base_ruleset(args.base)
+    if watched_sources_changed(watched, previous_sources):
+        require(current > previous_version, 'Gameplay changes require a new RulesetVersion and matching patch notes')
     print(f'Patch notes OK: {len(notes)} entries; current ruleset {current} / {fingerprint}')
 
 

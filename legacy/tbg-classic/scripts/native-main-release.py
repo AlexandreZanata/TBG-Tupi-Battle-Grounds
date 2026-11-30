@@ -5,11 +5,14 @@ Runs in native-release.yml after the Linux and Windows main builds. The tag is
 created once from a commit still on main; the publication is a tag-ref run that
 promotes this run's artifacts, so the published bytes are the tested bytes.
 """
+import argparse
 import json
 import os
+from pathlib import Path
 import subprocess
 
-from native_release_policy import client_version, release_relevant
+from classic_changes import fetch_commit
+from native_release_policy import client_version, native_changes, release_relevant
 
 WORKFLOW = 'native-release.yml'
 
@@ -44,9 +47,11 @@ class GitHub:
 
     def changed(self, base, head):
         compare = self.api(f'compare/{base}...{head}')
-        if compare is None or compare['status'] not in {'ahead', 'identical'} or len(compare.get('files', [])) >= 300:
+        if compare is None or compare['status'] not in {'ahead', 'identical'}:
             return None
-        return [f['filename'] for f in compare['files']] + [f['previous_filename'] for f in compare['files'] if f.get('previous_filename')]
+        fetch_commit(base)
+        fetch_commit(head)
+        return native_changes(base, head)
 
     def create_tag(self, tag, sha):
         self.api('git/refs', '-X', 'POST', '-f', f'ref=refs/tags/{tag}', '-f', f'sha={sha}')
@@ -62,12 +67,33 @@ class GitHub:
                  '-f', 'inputs[publish]=true', '-f', f'inputs[promotion_run]={run_id}')
 
 
-def release(github, sha, version, run_id):
+def scope(github, sha, before, version):
+    if not github.on_main(sha):
+        raise SystemExit(f'{sha} is no longer on main; refusing to schedule a desktop release build.')
+    changed = github.changed(before, sha)
+    if changed is None:
+        raise SystemExit('Cannot establish the Classic desktop inputs in the main push.')
+    if not release_relevant(changed):
+        return False
     tag = 'v' + version
     target = github.tag_target(tag)
     if target is None:
-        if not github.on_main(sha):
-            raise SystemExit(f'{sha} is no longer on main; refusing to name {tag} after it.')
+        return True
+    if target == sha:
+        return not github.published(tag)
+    changed = github.changed(target, sha)
+    if changed is None or release_relevant(changed):
+        raise SystemExit(f'Version contention: {tag} already names {target} and shipped inputs changed since; '
+                         'bump crates/tbg-client/Cargo.toml in a reviewed pull request.')
+    return False
+
+
+def release(github, sha, version, run_id):
+    tag = 'v' + version
+    if not github.on_main(sha):
+        raise SystemExit(f'{sha} is no longer on main; refusing to dispatch {tag}.')
+    target = github.tag_target(tag)
+    if target is None:
         try:
             github.create_tag(tag, sha)
         except FileExistsError:
@@ -89,8 +115,17 @@ def release(github, sha, version, run_id):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', nargs='?', choices=['scope', 'release'], default='release')
+    args = parser.parse_args()
     github = GitHub(os.environ['GITHUB_REPOSITORY'])
-    print(release(github, os.environ['SOURCE_SHA'], client_version(), os.environ['NATIVE_BUILD_RUN']))
+    source, version = os.environ['SOURCE_SHA'], client_version()
+    if args.command == 'scope':
+        build = scope(github, source, os.environ['SOURCE_BASE'], version)
+        with Path(os.environ['GITHUB_OUTPUT']).open('a') as stream:
+            stream.write(f'build={str(build).lower()}\n')
+    else:
+        print(release(github, source, version, os.environ['NATIVE_BUILD_RUN']))
 
 
 if __name__ == '__main__':

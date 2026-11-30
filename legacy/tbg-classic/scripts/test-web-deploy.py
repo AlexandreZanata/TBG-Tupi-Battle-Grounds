@@ -210,10 +210,12 @@ class BrowserRelease(unittest.TestCase):
         self.assertIn('--deny-self-hosted-runners', args)
 
     def test_pipeline_retains_ci_source_gates_and_no_origin_credential(self):
-        text = (ROOT/'.github/workflows/web-release.yml').read_text()
+        text = (ROOT.parents[1]/'.github/workflows/web-release.yml').read_text()
         for guard in ["conclusion == 'success'", "event == 'push'", "head_branch == 'main'",
                       'head_repository.full_name == github.repository', 'head_sha == github.sha']:
             self.assertIn(guard, text)
+        self.assertIn("vars.TBG_CLASSIC_RELEASE_ENABLED == 'true'", text)
+        self.assertIn('working-directory: legacy/tbg-classic', text)
         self.assertNotIn('secrets.', text)
         self.assertNotIn('ssh ', text)
         self.assertIn('--public-url "/releases/$TBG_SOURCE_COMMIT/"', text)

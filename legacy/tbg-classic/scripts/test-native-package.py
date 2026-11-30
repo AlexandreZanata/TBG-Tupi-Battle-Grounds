@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = ROOT.parents[1]
 spec = importlib.util.spec_from_file_location("package_native", ROOT / "scripts/package-native.py")
 packager = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packager)
@@ -81,16 +82,16 @@ class WindowsWorkflow(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("ci_gate", ROOT / "scripts/ci-required-checks.py")
         gate = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(gate)
-        self.jobs = gate.workflow_jobs((ROOT / ".github/workflows/native-release.yml").read_text(encoding="utf-8"))
+        self.jobs = gate.workflow_jobs((REPOSITORY_ROOT / ".github/workflows/native-release.yml").read_text(encoding="utf-8"))
         self.windows = self.jobs["windows"]
 
     def test_release_and_regressions_share_the_reviewed_optimized_configuration(self):
-        config = tomllib.loads((ROOT / ".github/cargo-windows-release.toml").read_text(encoding="utf-8"))
+        config = tomllib.loads((REPOSITORY_ROOT / ".github/cargo-windows-release.toml").read_text(encoding="utf-8"))
         self.assertEqual(config, {"profile": {"release": {"package": {"tbg-client": {"codegen-units": 16}}}}})
         cargo = [line.strip() for line in self.windows.splitlines() if line.strip().startswith("cargo ")]
         self.assertEqual(len(cargo), 3)
         for line in cargo:
-            for required in ["--config .github/cargo-windows-release.toml", "--locked", "--release",
+            for required in ["--config ../../.github/cargo-windows-release.toml", "--locked", "--release",
                              "-p tbg-client", "--target x86_64-pc-windows-msvc",
                              "--features ui-acceptance"]:
                 self.assertIn(required, line)

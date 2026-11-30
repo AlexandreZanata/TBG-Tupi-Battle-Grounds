@@ -146,10 +146,12 @@ class StaticRelease(unittest.TestCase):
         args = run.call_args.args[0]
         self.assertEqual(args[args.index('--signer-workflow') + 1], policy.WORKFLOW)
         self.assertIn('--deny-self-hosted-runners', args)
-        text = (ROOT/'.github/workflows/static-release.yml').read_text()
+        text = (ROOT.parents[1]/'.github/workflows/static-release.yml').read_text()
         self.assertIn("conclusion == 'success'", text)
         self.assertIn("event == 'push'", text)
         self.assertIn('head_sha == github.sha', text)
+        self.assertIn("vars.TBG_CLASSIC_RELEASE_ENABLED == 'true'", text)
+        self.assertIn('working-directory: legacy/tbg-classic', text)
         self.assertNotIn('secrets.', text)
         self.assertNotIn('ssh ', text)
         self.assertIn('python3 web/scripts/check.py', text)

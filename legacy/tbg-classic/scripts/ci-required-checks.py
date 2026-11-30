@@ -54,7 +54,7 @@ def main():
     if rejected:
         print('\n'.join(rejected), file=sys.stderr)
         return 1
-    print('All required quality, Clippy, test, balance-lab, WASM and desktop UI checks passed.')
+    print('All required Classic quality, Clippy, test, balance-lab, WASM and desktop UI checks passed.')
     return 0
 
 

@@ -18,8 +18,8 @@ def problem(run, repository, sha, now):
     if not (run['head_sha'] == sha and run['conclusion'] == 'success' and run['path'] == BUILD
             and run['repository']['full_name'] == repository and run['head_repository']['full_name'] == repository):
         return 'Native promotion source/run/workflow mismatch'
-    # A verified main push build or an explicit exact-source dispatch; never a
-    # pull request merge ref, another branch's push or a fork.
+    # Accept a main push or exact-source dispatch here. main() then verifies
+    # that the commit is retained on main before any reuse is allowed.
     if not (run['event'] == 'workflow_dispatch' or (run['event'] == 'push' and run['head_branch'] == 'main')):
         return f"Native promotion refuses {run['event']} runs on {run['head_branch']}"
     started = datetime.fromisoformat(run['run_started_at'].replace('Z', '+00:00'))
@@ -47,6 +47,9 @@ def main():
     error = problem(gh(f'repos/{repository}/actions/runs/{run_id}'), repository, sha, datetime.now(timezone.utc))
     if error:
         raise SystemExit(error)
+    ancestry = gh(f'repos/{repository}/compare/main...{sha}')
+    if ancestry['status'] not in {'behind', 'identical'}:
+        raise SystemExit('Native promotion source must be retained on main.')
     runs = gh(f'repos/{repository}/actions/workflows/ci.yml/runs?head_sha={sha}&event=push&branch=main&per_page=20')
     proven = suite_passed(runs.get('workflow_runs', []), repository, sha)
     if output := os.environ.get('GITHUB_OUTPUT'):

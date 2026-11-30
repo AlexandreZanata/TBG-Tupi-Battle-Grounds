@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish validated Linux and Windows artifacts (tag required)
+        description: Publish verified exact-source Linux and Windows artifacts (tag and promotion run required)
         type: boolean
         default: false
       promotion_run:
@@ -18,59 +18,63 @@ on:
     branches: [main]
     # Tags are promoted by explicit dispatch after the downloaded artifacts are tested.
     paths:
-      - 'crates/tbg-client/**'
-      - 'crates/tbg-core/**'
-      - 'crates/tbg-update/**'
-      - 'Cargo.*'
+      - 'legacy/tbg-classic/crates/tbg-client/**'
+      - 'legacy/tbg-classic/crates/tbg-core/**'
+      - 'legacy/tbg-classic/crates/tbg-update/**'
+      - 'legacy/tbg-classic/Cargo.*'
       - '.gitattributes'
-      - 'scripts/check-native-inputs.py'
-      - 'scripts/test-native-inputs.py'
-      - 'docs/patches/**'
-      - 'scripts/check-patch-notes.py'
-      - 'scripts/package-native.py'
-      - 'scripts/test-native-package.py'
+      - 'legacy/tbg-classic/scripts/check-native-inputs.py'
+      - 'legacy/tbg-classic/scripts/test-native-inputs.py'
+      - 'legacy/tbg-classic/docs/patches/**'
+      - 'legacy/tbg-classic/scripts/check-patch-notes.py'
+      - 'legacy/tbg-classic/scripts/package-native.py'
+      - 'legacy/tbg-classic/scripts/test-native-package.py'
       - '.github/cargo-windows-release.toml'
-      - 'scripts/*windows*.ps1'
-      - 'scripts/native-release-manifest.py'
-      - 'deploy/native/**'
-      - 'scripts/install-linux.sh'
-      - 'scripts/package-appimage.sh'
-      - 'scripts/managed-bootstrap.sh'
-      - 'LICENSE'
-      - 'THIRD_PARTY_NOTICES.md'
-      - 'rust-toolchain.toml'
-      - 'scripts/native_release_policy.py'
-      - 'scripts/native-main-release.py'
-      - 'scripts/check-native-promotion.py'
-      - 'scripts/native-publication.py'
+      - 'legacy/tbg-classic/scripts/*windows*.ps1'
+      - 'legacy/tbg-classic/scripts/native-release-manifest.py'
+      - 'legacy/tbg-classic/deploy/native/**'
+      - 'legacy/tbg-classic/scripts/install-linux.sh'
+      - 'legacy/tbg-classic/scripts/package-appimage.sh'
+      - 'legacy/tbg-classic/scripts/managed-bootstrap.sh'
+      - 'legacy/tbg-classic/LICENSE'
+      - 'legacy/tbg-classic/THIRD_PARTY_NOTICES.md'
+      - 'legacy/tbg-classic/rust-toolchain.toml'
+      - 'legacy/tbg-classic/scripts/native_release_policy.py'
+      - 'legacy/tbg-classic/scripts/classic_changes.py'
+      - 'legacy/tbg-classic/scripts/check-native-version.py'
+      - 'legacy/tbg-classic/scripts/native-main-release.py'
+      - 'legacy/tbg-classic/scripts/check-native-promotion.py'
+      - 'legacy/tbg-classic/scripts/native-publication.py'
       - '.github/workflows/native-release.yml'
   pull_request:
     paths:
-      - 'crates/tbg-client/**'
-      - 'crates/tbg-core/**'
-      - 'crates/tbg-update/**'
-      - 'Cargo.*'
+      - 'legacy/tbg-classic/crates/tbg-client/**'
+      - 'legacy/tbg-classic/crates/tbg-core/**'
+      - 'legacy/tbg-classic/crates/tbg-update/**'
+      - 'legacy/tbg-classic/Cargo.*'
       - '.gitattributes'
-      - 'scripts/check-native-inputs.py'
-      - 'scripts/test-native-inputs.py'
-      - 'docs/patches/**'
-      - 'scripts/check-patch-notes.py'
-      - 'scripts/package-native.py'
-      - 'scripts/test-native-package.py'
+      - 'legacy/tbg-classic/scripts/check-native-inputs.py'
+      - 'legacy/tbg-classic/scripts/test-native-inputs.py'
+      - 'legacy/tbg-classic/docs/patches/**'
+      - 'legacy/tbg-classic/scripts/check-patch-notes.py'
+      - 'legacy/tbg-classic/scripts/package-native.py'
+      - 'legacy/tbg-classic/scripts/test-native-package.py'
       - '.github/cargo-windows-release.toml'
-      - 'scripts/*windows*.ps1'
-      - 'scripts/native-release-manifest.py'
-      - 'deploy/native/**'
-      - 'scripts/install-linux.sh'
-      - 'scripts/package-appimage.sh'
-      - 'scripts/managed-bootstrap.sh'
-      - 'LICENSE'
-      - 'THIRD_PARTY_NOTICES.md'
-      - 'rust-toolchain.toml'
-      - 'scripts/native_release_policy.py'
-      - 'scripts/native-main-release.py'
-      - 'scripts/check-native-promotion.py'
-      - 'scripts/native-publication.py'
+      - 'legacy/tbg-classic/scripts/*windows*.ps1'
+      - 'legacy/tbg-classic/scripts/native-release-manifest.py'
+      - 'legacy/tbg-classic/deploy/native/**'
+      - 'legacy/tbg-classic/scripts/install-linux.sh'
+      - 'legacy/tbg-classic/scripts/package-appimage.sh'
+      - 'legacy/tbg-classic/scripts/managed-bootstrap.sh'
+      - 'legacy/tbg-classic/LICENSE'
+      - 'legacy/tbg-classic/THIRD_PARTY_NOTICES.md'
+      - 'legacy/tbg-classic/rust-toolchain.toml'
+      - 'legacy/tbg-classic/scripts/native_release_policy.py'
+      - 'legacy/tbg-classic/scripts/classic_changes.py'
+      - 'legacy/tbg-classic/scripts/check-native-version.py'
+      - 'legacy/tbg-classic/scripts/native-main-release.py'
+      - 'legacy/tbg-classic/scripts/check-native-promotion.py'
+      - 'legacy/tbg-classic/scripts/native-publication.py'
       - '.github/workflows/native-release.yml'
 
 # A newer commit cancels only the same pull request's packaging run; main,
@@ -82,11 +86,34 @@ concurrency:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: legacy/tbg-classic
+
 # Must match ci.yml: the shipped binary is built by the compiler the suite ran on.
 env:
   RUST_TOOLCHAIN: 1.99.0
 
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.scope.outputs.build }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+      - name: Compare the Classic inputs with the version's preserved source
+        if: github.event_name == 'push'
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_BASE: ${{ github.event.before }}
+        run: python3 scripts/native-main-release.py scope
+
   # A release publishes only after the complete required suite (the same lanes
   # and fail-closed aggregator as the `check` status) passed on the exact
   # tagged commit. When a main push run of ci.yml already passed on that exact
@@ -94,13 +121,18 @@ jobs:
   # re-running the whole suite for the same bytes.
   validate:
     needs: [promotion-source]
-    if: always() && github.ref_type == 'tag' && needs.promotion-source.outputs.ci_proven != 'true'
+    if: >-
+      always() && needs.promotion-source.result == 'success' &&
+      needs.promotion-source.outputs.ci_proven != 'true'
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
 
   linux:
-    if: inputs.promotion_run == ''
+    needs: [scope]
+    if: >-
+      (github.event_name != 'push' || needs.scope.outputs.build == 'true') &&
+      !inputs.publish && inputs.promotion_run == ''
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     env:
@@ -122,7 +154,8 @@ jobs:
       # restore main's entry, keeping the repository under its 10 GB budget.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: ubuntu-22.04-x86_64-unknown-linux-gnu-test-release
+          workspaces: legacy/tbg-classic -> target
+          key: classic-ubuntu-22.04-x86_64-unknown-linux-gnu-test-release
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install native build dependencies
         timeout-minutes: 10
@@ -164,9 +197,9 @@ jobs:
         with:
           name: tupi-battle-grounds-linux-${{ github.sha }}
           path: |
-            target/native/*.tar.gz
-            target/native/*.AppImage
-            target/native/*.sha256
+            legacy/tbg-classic/target/native/*.tar.gz
+            legacy/tbg-classic/target/native/*.AppImage
+            legacy/tbg-classic/target/native/*.sha256
           if-no-files-found: error
           retention-days: 14
       # ...and never go into it: rust-cache saves target/ after the last step.
@@ -175,7 +208,10 @@ jobs:
         run: rm -rf target/native target/linuxdeploy.AppImage
 
   windows:
-    if: inputs.promotion_run == ''
+    needs: [scope]
+    if: >-
+      (github.event_name != 'push' || needs.scope.outputs.build == 'true') &&
+      !inputs.publish && inputs.promotion_run == ''
     runs-on: windows-2022
     timeout-minutes: 120
     env:
@@ -213,7 +249,8 @@ jobs:
           ./scripts/test-windows-installer.ps1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: windows-2022-msvc-static-crt-ui-acceptance-${{ hashFiles('.github/cargo-windows-release.toml') }}
+          workspaces: legacy/tbg-classic -> target
+          key: classic-windows-2022-msvc-static-crt-ui-acceptance-${{ hashFiles('.github/cargo-windows-release.toml') }}
           cache-on-failure: true
           # Same-repository PRs reuse their own merge-ref dependency cache;
           # main/tags cannot restore PR caches. No workspace binaries are cached.
@@ -224,7 +261,7 @@ jobs:
           # rust-cache exports its input; disarm it until compilation completes.
           'CACHE_ON_FAILURE=false' >> $env:GITHUB_ENV
           . ./scripts/windows-env.ps1
-          cargo --config .github/cargo-windows-release.toml test --locked --release -p tbg-client --lib --target x86_64-pc-windows-msvc --features ui-acceptance --no-run --timings
+          cargo --config ../../.github/cargo-windows-release.toml test --locked --release -p tbg-client --lib --target x86_64-pc-windows-msvc --features ui-acceptance --no-run --timings
           if ($LASTEXITCODE) { throw 'Windows platform regressions did not compile' }
           # Save completed dependencies even if a later test or packaging step fails.
           'CACHE_ON_FAILURE=true' >> $env:GITHUB_ENV
@@ -232,13 +269,13 @@ jobs:
         shell: pwsh
         run: |
           . ./scripts/windows-env.ps1
-          cargo --config .github/cargo-windows-release.toml test --locked --release -p tbg-client --lib --target x86_64-pc-windows-msvc --features ui-acceptance platform:: -- --test-threads=1
+          cargo --config ../../.github/cargo-windows-release.toml test --locked --release -p tbg-client --lib --target x86_64-pc-windows-msvc --features ui-acceptance platform:: -- --test-threads=1
           if ($LASTEXITCODE) { throw 'Windows platform regressions failed' }
       - name: Build the MSVC release client
         shell: pwsh
         run: |
           . ./scripts/windows-env.ps1
-          cargo --config .github/cargo-windows-release.toml build --locked --release -p tbg-client --bin tbg-client --target x86_64-pc-windows-msvc --features ui-acceptance --timings
+          cargo --config ../../.github/cargo-windows-release.toml build --locked --release -p tbg-client --bin tbg-client --target x86_64-pc-windows-msvc --features ui-acceptance --timings
           if ($LASTEXITCODE) { throw 'MSVC release build failed' }
       - name: Verify the executable and package Windows formats
         shell: pwsh
@@ -255,11 +292,11 @@ jobs:
         with:
           name: tupi-battle-grounds-windows-${{ github.sha }}
           path: |
-            target/native/*.zip
-            target/native/*-setup.exe
-            target/native/*.sha256
-            target/native/windows-build-tools.json
-            target/native/windows-imports.txt
+            legacy/tbg-classic/target/native/*.zip
+            legacy/tbg-classic/target/native/*-setup.exe
+            legacy/tbg-classic/target/native/*.sha256
+            legacy/tbg-classic/target/native/windows-build-tools.json
+            legacy/tbg-classic/target/native/windows-imports.txt
           if-no-files-found: error
           retention-days: 14
       - name: Preserve Windows compiler timing reports
@@ -267,7 +304,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-compiler-timings-${{ github.sha }}
-          path: target/cargo-timings/*.html
+          path: legacy/tbg-classic/target/cargo-timings/*.html
           if-no-files-found: ignore
           retention-days: 7
       - name: Keep packaging outputs out of the dependency cache
@@ -276,7 +313,9 @@ jobs:
         run: if (Test-Path target/native) { Remove-Item -Recurse -Force target/native }
 
   promotion-source:
-    if: github.ref_type == 'tag' && inputs.publish && inputs.promotion_run != ''
+    if: >-
+      vars.TBG_CLASSIC_RELEASE_ENABLED == 'true' && github.event_name == 'workflow_dispatch' &&
+      github.ref_type == 'tag' && inputs.publish && inputs.promotion_run != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -298,11 +337,11 @@ jobs:
   publish:
     needs: [validate, linux, windows, promotion-source]
     if: >-
-      always() && github.ref_type == 'tag' && inputs.publish &&
+      always() && vars.TBG_CLASSIC_RELEASE_ENABLED == 'true' &&
+      github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish &&
+      needs.promotion-source.result == 'success' &&
       (needs.validate.result == 'success' ||
-      (needs.validate.result == 'skipped' && needs.promotion-source.outputs.ci_proven == 'true')) &&
-      ((inputs.promotion_run != '' && needs.promotion-source.result == 'success') ||
-      (inputs.promotion_run == '' && needs.linux.result == 'success' && needs.windows.result == 'success'))
+      (needs.validate.result == 'skipped' && needs.promotion-source.outputs.ci_proven == 'true'))
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
@@ -314,36 +353,35 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      # Reuse tested bytes only after source/run verification; never a PR merge artifact.
-      # Without promotion_run this reads this same workflow run.
+      # Only copy exact-source artifacts from the verified promotion run.
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: tupi-battle-grounds-*-${{ github.sha }}
-          run-id: ${{ inputs.promotion_run || github.run_id }}
+          run-id: ${{ inputs.promotion_run }}
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: release
+          path: legacy/tbg-classic/target/native-promotion
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.11'
       - name: Bind the complete native download set to this source and contract
-        run: python3 scripts/native-release-manifest.py --artifacts release --tag "$GITHUB_REF_NAME"
+        run: python3 scripts/native-release-manifest.py --artifacts target/native-promotion --tag "$GITHUB_REF_NAME"
       - name: Attest the native manifest and packages
         id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: release/*
+          subject-path: legacy/tbg-classic/target/native-promotion/*
       - name: Preserve the native verification bundle
         env:
           BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
-        run: cp "$BUNDLE" release/native-provenance.jsonl
+        run: cp "$BUNDLE" target/native-promotion/native-provenance.jsonl
       # Draft first and public only when complete; a retry uploads only missing
       # files and refuses any foreign or different asset instead of replacing it.
       - name: Publish a versioned prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          python3 scripts/native-publication.py --artifacts release --tag "$GITHUB_REF_NAME"
+          python3 scripts/native-publication.py --artifacts target/native-promotion --tag "$GITHUB_REF_NAME"
           --title "Tupi Battle Grounds $GITHUB_REF_NAME · Linux and Windows beta"
           --notes deploy/native/RELEASE-NOTES.md
 
@@ -352,7 +390,9 @@ jobs:
   # is the event GITHUB_TOKEN may start, so no personal token is involved.
   release-main:
     needs: [linux, windows]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      vars.TBG_CLASSIC_RELEASE_ENABLED == 'true' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

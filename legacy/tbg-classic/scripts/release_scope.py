@@ -1,17 +1,13 @@
-"""Decide family relevance against the last published candidate, not only against HEAD^.
-
-An outdated release run exits when main has advanced, trusting the newer run;
-comparing only HEAD^..HEAD would then lose a relevant change followed by an
-unrelated merge. The compare API avoids fetching the large history.
-"""
+"""Select real Classic changes since the last published candidate."""
 import json
 import os
 import re
 import subprocess
 from pathlib import Path
 
-# The compare API stops listing files here; a longer change is treated as relevant.
-MAX_FILES = 300
+import classic_changes
+
+COMMON_PATHS = ('.gitattributes',)
 
 
 def gh(path):
@@ -19,32 +15,50 @@ def gh(path):
 
 
 def last_candidate(repository, prefix):
-    releases = gh(f'repos/{repository}/releases?per_page=100')
-    tags = [r for r in releases if not r.get('draft') and re.fullmatch(prefix + r'-[0-9a-f]{40}', r.get('tag_name', ''))]
-    newest = max(tags, key=lambda r: r['published_at'], default=None)
+    tag_pattern = re.compile(re.escape(prefix) + r'-[0-9a-f]{40}')
+    tags = []
+    page = 1
+    while True:
+        releases = gh(f'repos/{repository}/releases?per_page=100&page={page}')
+        tags.extend(
+            release for release in releases
+            if not release.get('draft') and tag_pattern.fullmatch(release.get('tag_name', ''))
+        )
+        if len(releases) < 100:
+            break
+        page += 1
+    newest = max(tags, key=lambda release: release['published_at'], default=None)
     return newest['tag_name'].split('-', 1)[1] if newest else None
 
 
 def changed_paths(repository, prefix, head):
-    """Paths changed since the last published candidate, or None for 'treat as changed'."""
     base = last_candidate(repository, prefix)
     if base is None:
-        return None
+        raise ValueError(f"No published Classic {prefix} candidate to compare")
     if base == head:
         return []
     compare = gh(f'repos/{repository}/compare/{base}...{head}')
-    files = compare.get('files', [])
-    if compare.get('status') not in {'ahead', 'identical'} or len(files) >= MAX_FILES:
-        return None
-    return [f['filename'] for f in files] + [f['previous_filename'] for f in files if f.get('previous_filename')]
+    if compare.get('status') != 'ahead' or compare.get('merge_base_commit', {}).get('sha') != base:
+        raise ValueError(f"Published Classic {prefix} candidate is not an ancestor of {head}")
+    # GitHub caps compare file lists. Fetch the checked commit and compare the
+    # precise scoped trees, even across the large Classic relocation.
+    classic_changes.fetch_commit(base)
+    return classic_changes.changed_paths(base, head, common_paths=COMMON_PATHS)
 
 
 def decide(prefix, relevant, label):
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-    paths = changed_paths(os.environ['GITHUB_REPOSITORY'], prefix, head)
-    value = 'true' if paths is None or relevant(paths) else 'false'
+    # workflow_run does not carry the originating push's before SHA. Requiring
+    # a Classic delta against main's first parent keeps Origins-only events
+    # out of release selection, including when older Classic work is pending.
+    try:
+        current = classic_changes.changed_paths(head + '^1', head, common_paths=COMMON_PATHS)
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"Cannot compare main commit {head} with its first parent") from error
+    paths = changed_paths(os.environ['GITHUB_REPOSITORY'], prefix, head) if current else []
+    value = 'true' if relevant(paths) else 'false'
     if output := os.environ.get('GITHUB_OUTPUT'):
         with Path(output).open('a') as stream:
             stream.write('deployable=' + value + '\n')
-    basis = 'no comparable published candidate' if paths is None else f'{len(paths)} paths since the last candidate'
+    basis = f'{len(paths)} paths since the published Classic candidate' if current else 'no Classic or shared input in this main commit'
     print(f'{label} changed: {value} ({basis})')

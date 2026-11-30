@@ -3,7 +3,7 @@
 import argparse
 import subprocess
 
-from native_release_policy import client_version, notes_version, release_relevant
+from native_release_policy import client_version, native_changes, notes_version, release_relevant
 
 
 def problem(paths, version, notes, published):
@@ -26,7 +26,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', required=True)
     args = parser.parse_args()
-    paths = subprocess.check_output(['git', 'diff', '--name-only', args.base, 'HEAD'], text=True).splitlines()
+    paths = native_changes(args.base)
+    if not release_relevant(paths):
+        print('No shipped Classic desktop inputs changed.')
+        return
     version = client_version()
     error = problem(paths, version, notes_version(), published('v' + version))
     if error:

@@ -12,7 +12,7 @@ SPEC = importlib.util.spec_from_file_location('ci_gate', Path(__file__).with_nam
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOWS = ROOT/'.github/workflows'
+WORKFLOWS = ROOT.parents[1]/'.github/workflows'
 PINNED = re.compile(r'^\s*(?:-\s+)?uses:\s+(?:\./\.github/workflows/[\w.-]+\.ya?ml|[\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40}\s+#\s*\S.*)$')
 
 
@@ -81,6 +81,30 @@ class WorkflowPolicy(unittest.TestCase):
                 if re.match(r'^\s*(?:-\s+)?uses:', line):
                     with self.subTest(workflow=name, line=line.strip()):
                         self.assertRegex(line, PINNED)
+
+    def test_classic_production_writers_require_explicit_enablement(self):
+        # C025-I03: Every job with a release/dispatch write token is gated.
+        expected_writers = {
+            'android-release.yml': {'release-main', 'publish'},
+            'backend-release.yml': {'publish'},
+            'native-release.yml': {'release-main', 'publish'},
+            'static-release.yml': {'publish'},
+            'web-release.yml': {'publish'},
+        }
+        for name, text in workflow_texts().items():
+            with self.subTest(workflow=name):
+                workflow_header = text.split('\njobs:', 1)[0]
+                self.assertNotRegex(workflow_header, r'(?m)^permissions: write-all\s*$')
+                self.assertNotRegex(workflow_header, r'(?m)^  (?:contents|actions): write\s*$')
+                writers = {job: body for job, body in GATE.workflow_jobs(text).items()
+                           if re.search(r'(?m)^ {6}(?:contents|actions): write\s*$', body)}
+                self.assertEqual(set(writers), expected_writers.get(name, set()))
+                for job, body in writers.items():
+                    with self.subTest(job=job):
+                        condition = re.search(r'(?m)^    if:.*(?:\n {6,}\S.*)*', body)
+                        self.assertIsNotNone(condition)
+                        self.assertIn("vars.TBG_CLASSIC_RELEASE_ENABLED == 'true'",
+                                      condition.group())
 
     def test_ubuntu_22_jobs_set_up_the_python_they_run(self):
         # 22.04's system Python 3.10 lacks APIs the scripts use; backend

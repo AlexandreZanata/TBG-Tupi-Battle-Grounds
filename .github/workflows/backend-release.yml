@@ -29,6 +29,9 @@ jobs:
     timeout-minutes: 5
     outputs:
       deployable: ${{ steps.scope.outputs.deployable }}
+    defaults:
+      run:
+        working-directory: legacy/tbg-classic
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -54,6 +57,9 @@ jobs:
       attestations: write
     env:
       TBG_SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+    defaults:
+      run:
+        working-directory: legacy/tbg-classic
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -65,6 +71,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: backend-ubuntu22-release
+          workspaces: legacy/tbg-classic -> target
       - name: Build immutable backend (glibc 2.35 baseline)
         run: cargo build --locked --release -p tbg-server --bin tbg-server --bin tbg-release-admin
       # The glibc baseline needs 22.04, but its system Python 3.10 lacks
@@ -92,6 +99,7 @@ jobs:
 
   publish:
     needs: [build]
+    if: vars.TBG_CLASSIC_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions:
