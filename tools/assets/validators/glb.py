@@ -228,7 +228,7 @@ def _check_meshes(glb, limits, out):
             for point in positions:
                 low = [min(a, b) for a, b in zip(low, point)]
                 high = [max(a, b) for a, b in zip(high, point)]
-            if any(0.0 > c or c > 1.0 for uv in glb.accessor(attributes["TEXCOORD_0"]) for c in uv):
+            if any(not 0.0 <= c <= 1.0 for uv in glb.accessor(attributes["TEXCOORD_0"]) for c in uv):
                 out.append(_finding("mesh.uv_range", f"{name} has UV coordinates outside [0, 1]"))
             _check_shell(positions, triangles, name, out)
             if "skin" in node:
@@ -326,7 +326,8 @@ def inspect(data, expected, budget, limits, lod=0):
         if not _check_container(glb, limits, out):
             return metrics, out, _summarize(out, expected)
         metrics.update(_check_meshes(glb, limits, out))
-        if expected.get("topology_sha256"):
+        mesh_ok = not any(item["code"].startswith("mesh.") for item in out)
+        if expected.get("topology_sha256") and mesh_ok:
             signature, errors = topology.inspect(glb)
             metrics["topology_sha256"] = signature
             if signature != expected["topology_sha256"]:

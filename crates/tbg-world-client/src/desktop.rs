@@ -22,6 +22,7 @@ usage: tbg-world-client --asset-lab [options]
   --instances N            1, 10, 50, 100, 200 or 500
   --allow-large-scenario   permit more than 50 instances (a capacity run)
   --skeleton --sockets     start with the overlays visible
+  --wireframe              show the first static subject's wireframe
   --position-cm X,Z        simulated position on the authoritative plane
   --facing 0..7            simulated C007 facing index
   --attach SOCKET=ID       attach an asset to a socket of the subject
@@ -54,6 +55,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--allow-large-scenario" => launch.allow_large = true,
             "--skeleton" => options.show_skeleton = true,
             "--sockets" => options.show_sockets = true,
+            "--wireframe" => options.show_wireframe = true,
             "--no-panel" => options.hide_panel = true,
             "--camera-distance" => {
                 options.camera_distance = number(&value()?, "--camera-distance")?

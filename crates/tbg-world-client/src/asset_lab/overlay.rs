@@ -72,3 +72,54 @@ pub(super) fn draw(
         }
     }
 }
+
+/// Show the loaded topology of the first unskinned subject without requiring
+/// a backend polygon mode. Skinned geometry needs post-deformation vertices.
+pub(super) fn draw_wireframe(
+    mut gizmos: Gizmos<OnTop>,
+    state: Res<LabState>,
+    children: Query<&Children>,
+    surfaces: Query<(&Mesh3d, &GlobalTransform), Without<SkinnedMesh>>,
+    meshes: Res<Assets<Mesh>>,
+) {
+    if !state.show_wireframe {
+        return;
+    }
+    let Some(&subject) = state.subjects.first() else {
+        return;
+    };
+    let color = Color::srgb(0.33, 0.79, 0.90);
+    for entity in children.iter_descendants(subject) {
+        let Ok((handle, transform)) = surfaces.get(entity) else {
+            continue;
+        };
+        let Some(mesh) = meshes.get(&handle.0) else {
+            continue;
+        };
+        for triangle in static_triangles(mesh) {
+            let [a, b, c] = triangle.map(|point| transform.transform_point(Vec3::from(point)));
+            gizmos.linestrip([a, b, c, a], color);
+        }
+    }
+}
+
+fn static_triangles(mesh: &Mesh) -> impl Iterator<Item = [[f32; 3]; 3]> + '_ {
+    use bevy::mesh::VertexAttributeValues;
+
+    let positions = match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
+        Some(VertexAttributeValues::Float32x3(points)) => points.as_slice(),
+        _ => &[],
+    };
+    let mut indices = mesh
+        .indices()
+        .into_iter()
+        .flat_map(|indices| indices.iter());
+    // The ART-010 creature ceiling bounds this explicit inspection overlay.
+    std::iter::from_fn(move || {
+        let a = indices.next()?;
+        let b = indices.next()?;
+        let c = indices.next()?;
+        Some([*positions.get(a)?, *positions.get(b)?, *positions.get(c)?])
+    })
+    .take(10_000)
+}

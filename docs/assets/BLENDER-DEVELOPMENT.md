@@ -30,12 +30,13 @@ corresponding ART-002 contract decision.
 
 Use the Asset Lab from the repository root. It reads the published registry
 at startup. Up/Down selects a model and mouse drag and wheel control the
-camera. For a repeatable reference capture, supply both output paths.
+camera. V shows the first static subject's wireframe. For a repeatable
+reference capture, supply both output paths and allow the renderer to settle.
 
 ```sh
 flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
   cargo run --locked -p tbg-world-client -- --asset-lab --asset raptor_forest \
-  --capture /tmp/origins-raptor.png --report /tmp/origins-raptor.json
+  --capture /tmp/origins-raptor.png --report /tmp/origins-raptor.json --capture-after 6
 ```
 
 The three raptors are static, structurally valid prototypes for art review.

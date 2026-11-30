@@ -16,7 +16,7 @@ exists. Use [asset status](STATUS.md) for the current handoff and the
 | [AF06](phases/AF06-HUMANOID-GENERATOR.md) | Humanoid generator | AF05, so shared rig and clip modules are stable | An animated humanoid with two body variations | Planned |
 | [AF07](phases/AF07-SOCKETS-MOUNTS-EQUIPMENT.md) | Sockets, mounts and equipment | AF05, AF06, AF01 | A rider on the raptor with saddle and weapon through movement and attack | Planned |
 | [AF08](phases/AF08-LODS-AND-OPTIMIZATION.md) | LODs and optimization | AF05, AF01 | LOD 0 to 2 pass structurally and visually with clips and sockets | Planned |
-| [AF09](phases/AF09-ASSET-LAB.md) | Asset Lab | AF01 | Generated assets appear in the lab with no per-asset screen | Base implemented on native Linux |
+| [AF09](phases/AF09-ASSET-LAB.md) | Asset Lab | AF01 | Generated assets appear in the lab with no per-asset screen | Static model inspection verified on Linux |
 | [AF10](phases/AF10-VALIDATION-AND-CI.md) | Automated validation and CI | AF02 | Invalid assets are rejected and single assets regenerate in isolation | Partially implemented |
 | [AF11](phases/AF11-ANATOMICAL-FAMILIES.md) | More anatomical families | AF03 to AF08 proven on raptor and humanoid | A quadruped runs the same pipeline with no shared-module rewrite | Planned |
 

@@ -2,7 +2,7 @@
 //!
 //! It never connects to a server and owns no gameplay state. Keys:
 //! Up/Down asset, Left/Right animation, Space pause, R restart, +/- speed,
-//! K skeleton, O sockets, L LOD, I instances, E attach probe, F12 capture.
+//! K skeleton, O sockets, V wireframe, L LOD, I instances, E attach probe, F12 capture.
 
 mod camera;
 mod capture;
@@ -30,6 +30,7 @@ pub struct LabOptions {
     pub instances: usize,
     pub show_skeleton: bool,
     pub show_sockets: bool,
+    pub show_wireframe: bool,
     /// Simulated authoritative pose: centimeters on the C004 plane and a C007 facing index.
     pub position_cm: (i32, i32),
     pub facing: u8,
@@ -51,6 +52,7 @@ impl Default for LabOptions {
             instances: 1,
             show_skeleton: false,
             show_sockets: false,
+            show_wireframe: false,
             position_cm: (0, 0),
             facing: 0,
             attach: None,
@@ -84,6 +86,7 @@ impl Plugin for AssetLabPlugin {
                     subject::measure,
                     camera::orbit,
                     overlay::draw,
+                    overlay::draw_wireframe,
                     panel::refresh,
                     capture::run,
                 )

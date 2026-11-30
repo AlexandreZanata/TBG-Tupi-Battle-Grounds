@@ -17,15 +17,20 @@ pub(super) fn setup(mut commands: Commands, options: Res<super::LabOptions>) {
     commands.spawn((
         PanelText,
         Text::new("TBG Origins Asset Lab"),
+        TextFont::from_font_size(14.0),
         Node {
             position_type: PositionType::Absolute,
             top: px(8),
             left: px(8),
-            padding: UiRect::all(px(8)),
+            width: px(330),
+            max_width: percent(35),
+            max_height: percent(96),
+            overflow: Overflow::clip(),
+            padding: UiRect::all(px(12)),
             ..default()
         },
         // Keeps the panel legible over any model or background.
-        BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.7)),
+        BackgroundColor(Color::srgba(0.037, 0.052, 0.075, 0.95)),
     ));
 }
 
@@ -39,14 +44,19 @@ pub(super) fn refresh(
     let _ = match (catalog.state(), catalog.registry()) {
         (CatalogState::Ready, Some(registry)) => writeln!(
             text,
-            "TBG Origins Asset Lab | registry revision {} | {} asset(s)",
+            "TBG Origins Asset Lab\nRegistry {} | {} models\n",
             registry.revision,
             registry.len()
         ),
         (CatalogState::Loading, _) => writeln!(text, "TBG Origins Asset Lab | loading registry"),
         _ => writeln!(text, "TBG Origins Asset Lab | REGISTRY REJECTED OR MISSING"),
     };
-    for (index, id) in state.ids.iter().enumerate() {
+    let visible = 9;
+    let first = state
+        .selected
+        .saturating_sub(visible / 2)
+        .min(state.ids.len().saturating_sub(visible));
+    for (index, id) in state.ids.iter().enumerate().skip(first).take(visible) {
         let _ = writeln!(
             text,
             "{} {id}",
@@ -57,8 +67,10 @@ pub(super) fn refresh(
         describe_selection(&mut text, &catalog, &state, id);
     }
     if let Some((instance, sockets)) = state.subjects.first().and_then(|e| instances.get(*e).ok()) {
-        let _ = writeln!(text, "state: {:?}", instance.state);
-        if let Some(sockets) = sockets {
+        let _ = writeln!(text, "{:?}", instance.state);
+        if let Some(sockets) = sockets
+            && !(sockets.entities.is_empty() && sockets.missing.is_empty())
+        {
             let resolved: Vec<&str> = sockets.entities.keys().map(String::as_str).collect();
             let _ = writeln!(text, "sockets: {resolved:?} missing {:?}", sockets.missing);
         }
@@ -66,18 +78,29 @@ pub(super) fn refresh(
     let observed = state.observed;
     let _ = writeln!(
         text,
-        "observed: {:.0} fps | {:.2} ms | {} entities | {} triangles | {} joints | {} cached model(s)",
+        "\nFrame {:.0} fps | {:.2} ms\n{} entities | {} triangles\n{} materials | {} joints | {} cached",
         observed.fps,
         observed.frame_ms,
         observed.entities,
         observed.triangles,
+        observed.materials,
         observed.joints,
         catalog.cached_models()
     );
+    if let Some(ms) = state.selection_ready_ms {
+        let _ = writeln!(text, "Ready in {ms:.0} ms (cache may apply)");
+    }
+    if state.show_wireframe {
+        let _ = writeln!(text, "Wireframe | first static subject");
+    }
     let _ = write!(
         text,
-        "Up/Down asset  Left/Right animation  Space pause  R restart  +/- speed\n\
-         K skeleton  O sockets  L LOD  I instances  E attach probe  F12 capture  drag/wheel camera"
+        "\nUp/Down model | Drag/Wheel camera\n\
+         Left/Right clip | Space pause\n\
+         R restart | +/- clip speed\n\
+         K bones | O sockets | E attach probe\n\
+         V wireframe | L LOD | I instances\n\
+         F12 capture"
     );
     for mut panel in &mut panels {
         if panel.0 != text {
@@ -98,7 +121,7 @@ fn describe_selection(
     };
     let _ = writeln!(
         text,
-        "type {} | rig {} | placeholder {} | visual review {} | {}",
+        "\n{} | Rig {}\nStand-in {} | Review {}\n{}",
         entry.asset_type.label(),
         entry.rig.as_deref().unwrap_or("none"),
         entry.placeholder,
@@ -112,7 +135,7 @@ fn describe_selection(
     for (index, lod) in entry.lods.iter().enumerate() {
         let _ = writeln!(
             text,
-            "{} lod{index}: {} triangles (registry estimate), {} bytes",
+            "{} LOD {index} | {} tris estimated\n  {} bytes",
             if index == state.lod { ">" } else { " " },
             lod.triangles,
             lod.bytes

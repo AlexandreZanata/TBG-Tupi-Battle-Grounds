@@ -58,8 +58,9 @@ keep the same skeleton and sockets (ART-010).
 ## Errors
 
 `mesh.attributes`, `mesh.degenerate`, `mesh.non_manifold`, `mesh.inverted`
-and `mesh.uv_range` reject the build. Planned codes are `mesh.uv_overlap`,
-`mesh.topology_signature` and `mesh.joint_loops`.
+and `mesh.uv_range` reject the build. The AF03 atlas also has `mesh.uv_overlap` and
+`mesh.topology_signature`. Automated deformation and joint-loop checks
+remain pending.
 
 ## Acceptance and required tests
 

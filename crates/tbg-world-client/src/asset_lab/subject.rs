@@ -1,6 +1,6 @@
 //! Lab selection state, keyboard control and the displayed subject instances.
 
-use std::f32::consts::FRAC_PI_4;
+use std::{collections::HashSet, f32::consts::FRAC_PI_4};
 
 use bevy::diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin};
 use bevy::mesh::skinning::SkinnedMesh;
@@ -19,6 +19,7 @@ pub(super) struct Observed {
     pub frame_ms: f64,
     pub entities: usize,
     pub triangles: usize,
+    pub materials: usize,
     pub joints: usize,
 }
 
@@ -32,6 +33,7 @@ pub(super) struct LabState {
     pub restart: bool,
     pub show_skeleton: bool,
     pub show_sockets: bool,
+    pub show_wireframe: bool,
     pub lod: usize,
     pub instances: usize,
     pub attach_probe: bool,
@@ -39,6 +41,8 @@ pub(super) struct LabState {
     pub focus: Vec3,
     /// Seconds since every subject finished loading; captures wait on it.
     pub settled_seconds: f32,
+    selection_started: f64,
+    pub selection_ready_ms: Option<f64>,
     pub capture_requested: bool,
     pub observed: Observed,
     synced: bool,
@@ -56,12 +60,15 @@ impl LabState {
             restart: false,
             show_skeleton: options.show_skeleton,
             show_sockets: options.show_sockets,
+            show_wireframe: options.show_wireframe,
             lod: 0,
             instances: options.instances,
             attach_probe: options.attach.is_some(),
             subjects: Vec::new(),
             focus: Vec3::ZERO,
             settled_seconds: 0.0,
+            selection_started: 0.0,
+            selection_ready_ms: None,
             capture_requested: false,
             observed: Observed::default(),
             synced: false,
@@ -155,6 +162,9 @@ pub(super) fn keyboard(
     if keys.just_pressed(KeyCode::KeyO) {
         state.show_sockets = !state.show_sockets;
     }
+    if keys.just_pressed(KeyCode::KeyV) {
+        state.show_wireframe = !state.show_wireframe;
+    }
     if keys.just_pressed(KeyCode::KeyE) {
         state.attach_probe = !state.attach_probe;
         state.dirty = true;
@@ -200,6 +210,7 @@ pub(super) fn respawn_subjects(
     mut commands: Commands,
     options: Res<LabOptions>,
     catalog: Res<AssetCatalog>,
+    time: Res<Time<Real>>,
     mut state: ResMut<LabState>,
 ) {
     if !state.dirty {
@@ -207,6 +218,8 @@ pub(super) fn respawn_subjects(
     }
     state.dirty = false;
     state.settled_seconds = 0.0;
+    state.selection_started = time.elapsed_secs_f64();
+    state.selection_ready_ms = None;
     for entity in std::mem::take(&mut state.subjects) {
         commands.entity(entity).despawn();
     }
@@ -248,7 +261,7 @@ fn attachment(
 
 pub(super) fn drive_animation(
     mut commands: Commands,
-    time: Res<Time>,
+    time: Res<Time<Real>>,
     catalog: Res<AssetCatalog>,
     mut state: ResMut<LabState>,
     instances: Query<&AssetInstance>,
@@ -263,6 +276,10 @@ pub(super) fn drive_animation(
                 )
             })
         });
+    if settled && state.selection_ready_ms.is_none() {
+        state.selection_ready_ms =
+            Some((time.elapsed_secs_f64() - state.selection_started) * 1000.0);
+    }
     state.settled_seconds = if settled {
         state.settled_seconds + time.delta_secs()
     } else {
@@ -295,9 +312,9 @@ pub(super) fn drive_animation(
 pub(super) fn measure(
     mut state: ResMut<LabState>,
     diagnostics: Res<DiagnosticsStore>,
-    entities: Query<Entity>,
+    children: Query<&Children>,
     meshes: Res<Assets<Mesh>>,
-    rendered: Query<&Mesh3d>,
+    rendered: Query<(&Mesh3d, Option<&MeshMaterial3d<StandardMaterial>>)>,
     skinned: Query<&SkinnedMesh>,
 ) {
     let smoothed = |path| {
@@ -306,19 +323,31 @@ pub(super) fn measure(
             .and_then(|d| d.smoothed())
             .unwrap_or(0.0)
     };
-    state.observed = Observed {
+    let mut observed = Observed {
         fps: smoothed(&FrameTimeDiagnosticsPlugin::FPS),
         frame_ms: smoothed(&FrameTimeDiagnosticsPlugin::FRAME_TIME),
-        entities: entities.iter().count(),
-        triangles: rendered
-            .iter()
-            .filter_map(|mesh| {
-                meshes
-                    .get(&mesh.0)?
-                    .indices()
-                    .map(|indices| indices.len() / 3)
-            })
-            .sum(),
-        joints: skinned.iter().map(|skin| skin.joints.len()).sum(),
+        ..default()
     };
+    let mut materials = HashSet::new();
+    let mut joints = HashSet::new();
+    for root in &state.subjects {
+        for entity in std::iter::once(*root).chain(children.iter_descendants(*root)) {
+            observed.entities += 1;
+            if let Ok(skin) = skinned.get(entity) {
+                joints.extend(skin.joints.iter().copied());
+            }
+            if let Ok((mesh, material)) = rendered.get(entity) {
+                if let Some(material) = material {
+                    materials.insert(material.0.id());
+                }
+                if let Some(mesh) = meshes.get(&mesh.0) {
+                    observed.triangles +=
+                        mesh.indices().map_or(mesh.count_vertices(), |i| i.len()) / 3;
+                }
+            }
+        }
+    }
+    observed.materials = materials.len();
+    observed.joints = joints.len();
+    state.observed = observed;
 }

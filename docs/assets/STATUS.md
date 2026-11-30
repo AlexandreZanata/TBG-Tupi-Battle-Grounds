@@ -14,14 +14,14 @@ server branch.
 | AF02 CLI and headless Blender | Implemented at fixture scope | [Factory evidence](evidence/AF02-FACTORY.md) | The authoring host runs Blender 4.5.17 LTS. |
 | AF03 Theropod generator | Implemented, structural checks passed | [Evidence](evidence/AF03-THEROPOD.md) · [Catalog](ASSET-CATALOG.md) | Owner review of the three prototypes before rigging. |
 | AF04 to AF08 | Planned | — | Follow the roadmap order. |
-| AF09 Asset Lab | Base implemented on native Linux | [Client evidence](evidence/AF01-AF09-CLIENT.md) | Riders, wireframe, renderer counters, memory, load time and authorized large scenarios. |
+| AF09 Asset Lab | Static model inspection verified on native Linux | [Iteration report](phases/AF03-AF09-ITERATION-REPORT.md) · [Captures and metrics](evidence/AF03-THEROPOD.md) | Skinned wireframe, riders, GPU measurements and authorized large scenarios. |
 | AF10 Validation and CI | Partially implemented | [Factory evidence](evidence/AF02-FACTORY.md) · [ADR-0014](../decisions/ADR-0014-origins-only-ci.md) | The beta quality lane checks the registry. Hosted Blender verification remains a release decision. |
 | AF11 Families | Planned | — | After AF03 to AF08. |
 
 ## Open owner decisions
 
 1. The license of the Blender-side factory scripts (ART-014).
-2. Sign-off of the art direction once AF03 produces a raptor (ART-001).
+2. Sign-off of the visual direction for the AF03 raptor (ART-001).
 3. The scene draw budget of C022 against mounted crowds (ART-010).
 
 ## Known coordination points
