@@ -27,6 +27,8 @@ and [phase status](docs/phases/STATUS.md), then read the applicable
   behavior and cite its invariant IDs in focused tests. Record values as
   proposed until measured and reviewed. Keep code, comments, docs and
   commits in English and owner-facing phase reports in Portuguese.
+- The [foundation evidence](docs/evidence/ORIGINS-FOUNDATION-REPORT.md)
+  records the verified preview scope and outstanding checks.
 - Use the [validation policy](docs/VALIDATION.md). Share the nonblocking
   host compilation lock and use at most two Cargo jobs. Separate design,
   implementation and verification. Record the exact commands, results
@@ -34,3 +36,11 @@ and [phase status](docs/phases/STATUS.md), then read the applicable
 - Linux is the visual reference. Windows and desktop web must match the
   shared functional and visual contract, including motion and timing.
   Keep separate evidence for each target. Mobile is beyond this preview.
+- Produce visual assets through the Asset Factory. Follow the
+  [asset contracts](docs/assets/CONTRACTS.md) and
+  [asset status](docs/assets/STATUS.md), change recipes and templates
+  instead of limits, and inspect real Blender renders and Asset Lab
+  captures before claiming a visual result.
+- TBG Classic is frozen and its automation is archived under
+  [ADR-0014](docs/decisions/ADR-0014-origins-only-ci.md). Leave
+  `legacy/tbg-classic/` unchanged.

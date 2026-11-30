@@ -1,18 +1,40 @@
 //! Resident entities, server-owned control leases and read-only public views.
 
+use crate::combat::Vitals;
 use crate::content::{ContentId, DefinitionKind};
 
 use crate::{
-    CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, MovePose, MoveProfile,
-    RegionRunId, SessionGeneration, SpawnOrdinal, WorldError,
+    CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, EntityLife, MovePose,
+    MoveProfile, RegionRunId, SessionGeneration, SpawnOrdinal, WorldError, WorldId,
 };
 
-/// An authority token allocated by the world after the runtime authenticates a connection.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct ControlLease {
-    entity: EntityHandle,
+/// The durable actor and generation authenticated for one connection.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct SessionBinding {
+    world: WorldId,
     character: CharacterId,
     generation: SessionGeneration,
+}
+
+impl SessionBinding {
+    pub const fn world(self) -> WorldId {
+        self.world
+    }
+
+    pub const fn character(self) -> CharacterId {
+        self.character
+    }
+
+    pub const fn generation(self) -> SessionGeneration {
+        self.generation
+    }
+}
+
+/// The currently authorized entity and region run for a connection.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct ControlLease {
+    entity: EntityHandle,
+    binding: SessionBinding,
     run: RegionRunId,
 }
 
@@ -25,10 +47,17 @@ impl ControlLease {
     ) -> Self {
         Self {
             entity,
-            character,
-            generation,
+            binding: SessionBinding {
+                world: entity.world,
+                character,
+                generation,
+            },
             run,
         }
+    }
+
+    pub const fn binding(self) -> SessionBinding {
+        self.binding
     }
 
     pub const fn entity(self) -> EntityHandle {
@@ -36,11 +65,11 @@ impl ControlLease {
     }
 
     pub const fn character(self) -> CharacterId {
-        self.character
+        self.binding.character()
     }
 
     pub const fn generation(self) -> SessionGeneration {
-        self.generation
+        self.binding.generation()
     }
 }
 
@@ -55,6 +84,9 @@ pub struct EntityView<'a> {
     pub handle: EntityHandle,
     pub content: ContentId<'a>,
     pub pose: MovePose,
+    pub hp: u16,
+    pub max_hp: u16,
+    pub life: EntityLife,
 }
 
 pub(crate) enum EntityKind {
@@ -68,6 +100,8 @@ pub(crate) struct Character {
     pub(crate) held_direction: Direction,
     pub(crate) lease: Option<ControlLease>,
     pub(crate) latest_enqueued: Option<ClientSeq>,
+    pub(crate) passage_fenced: bool,
+    pub(crate) retention_expired: bool,
 }
 
 impl Character {
@@ -78,11 +112,14 @@ impl Character {
             held_direction: Direction::NEUTRAL,
             lease: None,
             latest_enqueued: None,
+            passage_fenced: false,
+            retention_expired: false,
         }
     }
 
     pub(crate) fn replace_control(&mut self, lease: Option<ControlLease>) {
         self.lease = lease;
+        self.retention_expired = false;
         self.held_direction = Direction::NEUTRAL;
         self.latest_enqueued = None;
     }
@@ -102,6 +139,7 @@ pub(crate) struct Entity {
     pub(crate) pose: MovePose,
     pub(crate) content_key: String,
     pub(crate) profile: MoveProfile,
+    pub(crate) vitals: Vitals,
 }
 
 impl Entity {
@@ -130,6 +168,9 @@ impl Entity {
                 key: &self.content_key,
             },
             pose: self.pose,
+            hp: self.vitals.hp,
+            max_hp: self.vitals.max_hp,
+            life: self.vitals.life(),
         }
     }
 }

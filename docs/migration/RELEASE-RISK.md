@@ -1,5 +1,22 @@
 # Classic release and publication audit
 
+## P13 review state
+
+The P13 integration tree contains one executable workflow at
+`.github/workflows/ci.yml`. Its `quality`, `core`, and `server` lanes
+validate Origins and feed the required fail-closed `check` job. The former
+Classic workflows and Cargo profiles are preserved under
+`legacy/tbg-classic/ci/archived-github/`.
+[Classic archive decision](../decisions/ADR-0014-origins-only-ci.md) ·
+[Beta CI policy](../decisions/ADR-0017-beta-ci.md)
+
+The inspected GitHub `main` revision `393bc5fc` retains the P02 workflow
+paths. Their publication routes require eligible same-repository `main`
+pushes or explicitly dispatched promotion of reviewed artifacts, with
+Classic publication enabled by the owner. The sections below record the
+historical P00 and P02 controls.
+[P13 custody and review evidence](../evidence/ORIGINS-FOUNDATION-REPORT.md)
+
 The [P00 audit](../evidence/P00-CLASSIC-PRESERVATION.md) records the seven
 workflows at the preserved source `51daeee6b887759e6143a556703deed6939244b7`.
 P02 updates those same executable workflow files under `.github/workflows/`.

@@ -13,7 +13,7 @@ Outer forest arrival pad -> creature home area
      +-- return passage -> Capital
 ```
 
-The region names and layout below are proposed foundation content.
+The checked [gameplay catalog](../content/catalog.json) defines the two region keys and the verified passage pair. The table describes their intended reading during play.
 
 | Region key | Role | Minimum landmarks and interactions |
 | --- | --- | --- |
@@ -26,6 +26,6 @@ A mounted character can move along the authored route in both directions. The fi
 
 Treat visible geography and authored navigation as related layers with separate responsibilities. Landmarks and silhouettes communicate passable approaches and boundaries. Server bounds, obstacle volumes, passage triggers and spawn pads determine valid movement and transfer. The authoritative region plane uses the coordinate conventions in [C004](contracts/C004-simulation-and-time.md). Rendering depicts elevation and vegetation above the simulation plane.
 
-Proposed content keys are stable for this design revision. Region definitions need validated bounds, obstacles and spawn pads at both ends of each passage. Keep a return route even when destination admission temporarily fails. The first playable map can use greybox shapes. World scale, content density, final art, navmesh choice and future region hibernation require later evidence.
+The authored content keys are stable within the pinned catalog revision. Region definitions need validated bounds, obstacles and spawn pads at both ends of each passage. Keep a return route even when destination admission temporarily fails. The first playable map can use greybox shapes. World scale, content density, final art, navmesh choice and future region hibernation require later evidence.
 
 See [C005](contracts/C005-regions-and-navigation.md) for spatial and transfer eligibility, [C014](contracts/C014-content-and-assets.md) for content format and provenance, and [C022](contracts/C022-rendering-and-presentation.md) for presentation and desktop parity.

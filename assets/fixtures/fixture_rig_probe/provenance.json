@@ -1,0 +1,43 @@
+{
+  "asset_id": "fixture_rig_probe",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": false,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "0b72313c547607ded556cb569fe933177fc8b2b8a5b0e6e1f864aca798403206",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/fixtures/fixture_rig_probe.json",
+    "sha256": "1b8d7a45eeddf8b085e047d57c4005501124c876a3de32e7f91c6baae03a98b4"
+  },
+  "schema_version": 1,
+  "seed": 0,
+  "template": "probe_rig_v1",
+  "third_party_inputs": []
+}

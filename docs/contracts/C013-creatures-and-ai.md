@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted foundation design. Behavior, tuning and load evidence are pending.
+**Status** — Partially implemented. P10 exercises the authored forest encounter and distinct creature lifetimes. Comprehensive behavior and load measurements remain pending.
 
 **Owner** — Origins world simulation and creature maintainers.
 

@@ -1,0 +1,46 @@
+//! Load bounded, manifest-selected files from the local gameplay bundle.
+
+use std::{fs::File, io::Read, path::Path};
+
+use tbg_world_core::content::{
+    Catalog, ContentFile, MANIFEST_PATH, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
+};
+
+use crate::ServerError;
+
+pub fn load_catalog(root: &Path) -> Result<Catalog, ServerError> {
+    let root = root.canonicalize().map_err(|_| ServerError::Catalog)?;
+    let manifest = read_file(&root, MANIFEST_PATH, MAX_MANIFEST_BYTES)?;
+    let paths = Catalog::definition_paths(&manifest).map_err(|_| ServerError::Catalog)?;
+    let mut definitions = Vec::with_capacity(paths.len());
+    for path in &paths {
+        definitions.push(read_file(&root, path, MAX_DEFINITION_BYTES)?);
+    }
+    let files: Vec<_> = paths
+        .iter()
+        .zip(&definitions)
+        .map(|(path, bytes)| ContentFile { path, bytes })
+        .collect();
+    Catalog::load(&manifest, &files).map_err(|_| ServerError::Catalog)
+}
+
+fn read_file(root: &Path, path: &str, limit: usize) -> Result<Vec<u8>, ServerError> {
+    let path = root
+        .join(path)
+        .canonicalize()
+        .map_err(|_| ServerError::Catalog)?;
+    // C014-I02. Resolve the candidate before opening to reject a symlink escape.
+    if !path.starts_with(root) || !path.is_file() {
+        return Err(ServerError::Catalog);
+    }
+    let mut bytes = Vec::new();
+    File::open(path)
+        .map_err(|_| ServerError::Catalog)?
+        .take((limit + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| ServerError::Catalog)?;
+    if bytes.len() > limit {
+        return Err(ServerError::Catalog);
+    }
+    Ok(bytes)
+}

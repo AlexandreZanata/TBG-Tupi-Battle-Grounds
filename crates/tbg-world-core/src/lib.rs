@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+mod combat;
 pub mod content;
 mod entity;
 mod identity;
@@ -11,7 +12,8 @@ mod rng;
 mod spatial;
 mod world;
 
-pub use entity::{ControlLease, CreatureLifetime, EntityView};
+pub use combat::{AttackCandidate, AttackOutcome, AttackResult, DefeatEvent, EntityLife};
+pub use entity::{ControlLease, CreatureLifetime, EntityView, SessionBinding};
 pub use identity::{
     CharacterId, CharacterRevision, ClientSeq, EntityGeneration, EntityHandle, EntityId,
     IngressOrder, RegionEpoch, RegionId, RegionRunId, SessionGeneration, SpawnOrdinal, Tick,
@@ -19,11 +21,12 @@ pub use identity::{
 };
 pub use movement::{
     Direction, Facing, MovePose, MoveProfile, Position, TICK_DURATION_MS, TICKS_PER_SECOND,
-    step_movement,
+    step_movement, step_movement_with,
 };
 pub use region::{
-    MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MovementResult, RegionState, StepResult,
+    CharacterReservation, EncounterEvent, MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION,
+    MovementResult, PassageEntry, RegionState, StepResult,
 };
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
-pub use world::{RegionActivation, WorldError, WorldState};
+pub use world::{PassageDestination, RegionActivation, WorldError, WorldState, preview_region_key};

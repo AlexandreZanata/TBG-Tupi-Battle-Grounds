@@ -23,11 +23,13 @@ loopback and isolated test data.
    lag, AOI, queue depths, replacement, traffic, RTT, rejected work, DB
    timing and failures, CPU and RSS. Document the actual hardware,
    config, seed, command and budget context.
-4. Add scoped Origins CI with real package paths, toolchain and cache,
-   cheap documentation checks and isolated integration credentials.
-   Preserve existing Classic required checks and release namespaces.
-   Verify that representative Origins, Classic and shared changes map
-   to the intended checks without triggering experimental deployment.
+4. Extend the Origins workflow introduced by
+   [ADR-0014](../decisions/ADR-0014-origins-only-ci.md) with the real
+   package paths this phase adds, cheap documentation checks and isolated
+   integration credentials. Keep the required `check` status fail-closed
+   and leave the archived Classic automation untouched. Verify that
+   representative Origins changes map to the intended lanes without
+   triggering experimental deployment.
 
 ## Scoped verification and exit gate
 

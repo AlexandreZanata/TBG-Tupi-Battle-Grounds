@@ -1,9 +1,10 @@
-//! Transport-independent Origins v1.0 wire messages and bounded codecs.
+//! Transport-independent Origins v1.2 wire messages and bounded codecs.
 
 #![forbid(unsafe_code)]
 
 mod client;
 mod codec;
+mod reward;
 mod server;
 mod view;
 
@@ -14,8 +15,9 @@ pub use codec::{
     HEADER_LEN, MAGIC, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME,
     MAX_SNAPSHOT_ROWS, VERSION_MAJOR, VERSION_MINOR, WireError,
 };
+pub use reward::{RewardCommit, RewardNotice, RewardPhase};
 pub use server::{
-    EntityRow, IntentResult, ProtocolErrorCode, RegionBegin, ResultCode, ServerMsg, Snapshot,
-    Welcome, decode_server, encode_server,
+    EntityLife, EntityRow, IntentResult, ProtocolErrorCode, RegionBegin, ResultCode, ServerMsg,
+    Snapshot, TransferNotice, TransferPhase, Welcome, decode_server, encode_server,
 };
 pub use view::{ClientSequence, ClientView};

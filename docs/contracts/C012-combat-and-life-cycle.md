@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted PvE foundation design. Balance and runtime evidence are pending.
+**Status** — Partially implemented. P10 verifies one mounted strike, creature defeat and durable player respawn. Balance measurement remains pending.
 
 **Owner** — Origins authoritative combat maintainers.
 

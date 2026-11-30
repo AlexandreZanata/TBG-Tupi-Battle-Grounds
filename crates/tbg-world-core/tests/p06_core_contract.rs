@@ -383,6 +383,97 @@ fn c006_admission_does_not_truncate_a_concentrated_view() {
 }
 
 #[test]
+fn c006_i06_reservation_and_live_slot_share_the_same_concentration_budget() {
+    let mut world = world();
+    for ordinal in 1..64 {
+        world
+            .spawn_character(
+                CAPITAL,
+                CharacterId::new(ordinal).unwrap(),
+                CharacterRevision::FIRST,
+                Position::new(0, 0),
+            )
+            .unwrap();
+    }
+    let reserved_character = CharacterId::new(64).unwrap();
+    let other_character = CharacterId::new(65).unwrap();
+    let reservation = world
+        .reserve_character(CAPITAL, reserved_character)
+        .unwrap();
+    let capital = world.region(CAPITAL).unwrap();
+    assert_eq!(capital.reserved_character_count(), 1);
+    assert_eq!(capital.entity_count(), 63);
+    assert_eq!(
+        world.reserve_character(CAPITAL, other_character),
+        Err(WorldError::CharacterCapacity)
+    );
+    assert_eq!(
+        world.spawn_character(
+            CAPITAL,
+            other_character,
+            CharacterRevision::FIRST,
+            Position::new(0, 0)
+        ),
+        Err(WorldError::CharacterCapacity)
+    );
+    world.release_character_reservation(reservation).unwrap();
+
+    let reservation = world.reserve_character(CAPITAL, other_character).unwrap();
+    world
+        .spawn_reserved_character(reservation, CharacterRevision::FIRST, Position::new(0, 0))
+        .unwrap();
+    let capital = world.region(CAPITAL).unwrap();
+    assert_eq!(capital.reserved_character_count(), 0);
+    assert_eq!(capital.entity_count(), 64);
+    assert_eq!(
+        world.reserve_character(CAPITAL, reserved_character),
+        Err(WorldError::CharacterCapacity)
+    );
+}
+
+#[test]
+fn c006_i02_effective_threats_outside_the_band_are_fenced_on_despawn() {
+    let mut world = world();
+    let spawn = |world: &mut WorldState, ordinal, x_cm| {
+        world
+            .spawn_character(
+                CAPITAL,
+                CharacterId::new(ordinal).unwrap(),
+                CharacterRevision::FIRST,
+                Position::new(x_cm, 0),
+            )
+            .unwrap()
+    };
+    let viewer = spawn(&mut world, 1, -3_000);
+    let far_x = -3_000 + EXIT_RADIUS_CM + 50;
+    let threat = spawn(&mut world, 2, far_x);
+    let current_view = |world: &WorldState| {
+        let capital = world.region(CAPITAL).unwrap();
+        capital
+            .project_view(viewer, &[], capital.effective_threats(viewer))
+            .unwrap()
+            .into_iter()
+            .map(|row| row.handle)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(current_view(&world), [viewer]);
+    world
+        .set_effective_threats(viewer, &[threat, threat])
+        .unwrap();
+    assert_eq!(current_view(&world), [viewer, threat]);
+
+    world.despawn(threat).unwrap();
+    let new_lifetime = spawn(&mut world, 2, far_x);
+    assert_eq!(new_lifetime.id, threat.id);
+    assert_ne!(new_lifetime.generation, threat.generation);
+    assert_eq!(
+        world.set_effective_threats(viewer, &[threat]),
+        Err(WorldError::StaleEntity)
+    );
+    assert_eq!(current_view(&world), [viewer]);
+}
+
+#[test]
 fn c004_rng_and_c013_authored_creature_lifetimes_are_explicit() {
     let a = world();
     let mut b = world();
@@ -412,4 +503,194 @@ fn c004_rng_and_c013_authored_creature_lifetimes_are_explicit() {
     assert_eq!(life.region_run, second_life.region_run);
     assert_eq!(life.ordinal.checked_next(), Some(second_life.ordinal));
     assert_ne!(first, second);
+}
+
+#[test]
+fn c015_i03_checkpoint_confirmation_requires_current_character_and_revision() {
+    let mut world = world();
+    let initial = CharacterRevision::FIRST;
+    let next = initial.checked_next().unwrap();
+    let character = CharacterId::FIRST;
+    let other = CharacterId::new(2).unwrap();
+    let start = Position::new(0, 0);
+    let handle = world
+        .spawn_character(CAPITAL, character, initial, start)
+        .unwrap();
+
+    assert_eq!(
+        world.confirm_checkpoint(handle, other, initial, next),
+        Err(WorldError::StaleEntity)
+    );
+    assert_eq!(
+        world.confirm_checkpoint(handle, character, initial, next.checked_next().unwrap()),
+        Err(WorldError::StaleRevision)
+    );
+    world
+        .confirm_checkpoint(handle, character, initial, next)
+        .unwrap();
+    assert_eq!(
+        world.confirm_checkpoint(handle, character, initial, next),
+        Err(WorldError::StaleRevision)
+    );
+    assert_eq!(
+        world.region(CAPITAL).unwrap().character_revision(handle),
+        Ok(next)
+    );
+
+    world.despawn(handle).unwrap();
+    let replacement = world
+        .spawn_character(CAPITAL, other, initial, start)
+        .unwrap();
+    assert_eq!(replacement.id, handle.id);
+    assert_eq!(
+        world.confirm_checkpoint(handle, character, next, next.checked_next().unwrap()),
+        Err(WorldError::StaleEntity)
+    );
+    assert_eq!(
+        world
+            .region(CAPITAL)
+            .unwrap()
+            .character_revision(replacement),
+        Ok(initial)
+    );
+}
+
+#[test]
+fn c018_i02_rehydration_replaces_only_the_detached_location_lifetime() {
+    let mut world = world();
+    let character = CharacterId::FIRST;
+    let initial = CharacterRevision::FIRST;
+    let confirmed = initial.checked_next().unwrap();
+    let handle = world
+        .spawn_character(CAPITAL, character, initial, Position::new(0, 0))
+        .unwrap();
+    let old_control = world.attach_control(handle).unwrap();
+    let durable_pose = Position::new(150, 0);
+    assert_eq!(
+        world.rehydrate_character(handle, character, confirmed, durable_pose),
+        Err(WorldError::StaleLease)
+    );
+    world
+        .confirm_checkpoint(handle, character, initial, confirmed)
+        .unwrap();
+    world.detach_control(old_control).unwrap();
+    assert_eq!(
+        world.rehydrate_character(handle, character, initial, durable_pose),
+        Err(WorldError::StaleRevision)
+    );
+
+    let recovered = world
+        .rehydrate_character(handle, character, confirmed, durable_pose)
+        .unwrap();
+    assert_eq!(handle.id, recovered.id);
+    assert_ne!(handle.generation, recovered.generation);
+    let region = world.region(CAPITAL).unwrap();
+    assert_eq!(region.entity_count(), 1);
+    assert_eq!(region.character_revision(recovered), Ok(confirmed));
+    assert_eq!(
+        region.entity_view(recovered).unwrap().pose.position,
+        durable_pose
+    );
+    assert_eq!(
+        world.enqueue_movement(old_control, ClientSeq::FIRST, direction(1, 0)),
+        Err(WorldError::StaleEntity)
+    );
+    let new_control = world.attach_control(recovered).unwrap();
+    assert_eq!(
+        old_control.binding().character(),
+        new_control.binding().character()
+    );
+    assert!(old_control.binding().generation() < new_control.binding().generation());
+}
+
+#[test]
+fn c017_i01_i07_authoritative_passage_keeps_one_owner_and_the_connection_generation() {
+    let mut world = world();
+    let character = CharacterId::FIRST;
+    let revision = CharacterRevision::FIRST;
+    let capital = world.region(CAPITAL).unwrap().definition();
+    let trigger = capital.passages()[0].trigger();
+    let start = Position::new(trigger.min().x_cm - 1, 0);
+    let source = world
+        .spawn_character(CAPITAL, character, revision, start)
+        .unwrap();
+    let lease = world.attach_control(source).unwrap();
+    world
+        .enqueue_movement(lease, ClientSeq::FIRST, direction(1, 0))
+        .unwrap();
+    let step = world.step(CAPITAL, Tick::new(1)).unwrap();
+    assert_eq!(step.passage_entries.len(), 1);
+    let passage = step.passage_entries[0];
+    let destination = world.passage_destination(passage).unwrap();
+    assert_eq!(destination.region, forest());
+    let reserved = world
+        .reserve_character(destination.region, character)
+        .unwrap();
+    world.fence_passage(passage).unwrap();
+    assert_eq!(
+        world.region(CAPITAL).unwrap().character_handle(character),
+        Some(source)
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().character_handle(character),
+        None
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().reserved_character_count(),
+        1
+    );
+
+    assert_eq!(
+        world.enqueue_movement(lease, ClientSeq::new(2).unwrap(), direction(1, 0)),
+        Err(WorldError::TransferPending)
+    );
+    let frozen = world
+        .region(CAPITAL)
+        .unwrap()
+        .entity_view(source)
+        .unwrap()
+        .pose;
+    assert!(
+        world
+            .step(CAPITAL, Tick::new(2))
+            .unwrap()
+            .passage_entries
+            .is_empty()
+    );
+    assert_eq!(
+        world
+            .region(CAPITAL)
+            .unwrap()
+            .entity_view(source)
+            .unwrap()
+            .pose,
+        frozen
+    );
+    let (arrived, rebound) = world
+        .move_reserved_character(
+            source,
+            reserved,
+            revision.checked_next().unwrap(),
+            destination.position,
+        )
+        .unwrap();
+    let rebound = rebound.unwrap();
+    assert_eq!(rebound.binding(), lease.binding());
+    assert_eq!(rebound.entity(), arrived);
+    assert_eq!(
+        world.region(CAPITAL).unwrap().character_handle(character),
+        None
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().character_handle(character),
+        Some(arrived)
+    );
+    assert_eq!(
+        world.region(forest()).unwrap().reserved_character_count(),
+        0
+    );
+    assert_eq!(world.detach_control(lease), Err(WorldError::StaleEntity));
+    world
+        .enqueue_movement(rebound, ClientSeq::new(2).unwrap(), direction(1, 0))
+        .unwrap();
 }

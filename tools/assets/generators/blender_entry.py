@@ -1,0 +1,45 @@
+"""Blender-side entry: build one resolved recipe and export its GLB (ART-013).
+
+Run only by the factory CLI:
+blender --background --factory-startup --python blender_entry.py -- <resolved.json> <out dir>
+"""
+
+import json
+import random
+import sys
+from pathlib import Path
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from exporters.gltf import export_glb  # noqa: E402
+from generators import blockout, probes, theropod  # noqa: E402
+from generators.theropod_family import PILOT_TEMPLATE  # noqa: E402
+
+# Fixed dispatch: a recipe selects a template by name and can never name code.
+BUILDERS = {
+    "blockout_biped_v1": blockout.build_biped,
+    "probe_orientation_v1": probes.build_orientation_probe,
+    "probe_rig_v1": probes.build_rig_probe,
+    "theropod_light_v1": theropod.build,
+    PILOT_TEMPLATE: theropod.build_pilot,
+}
+
+
+def main():
+    resolved_path, out_dir = (Path(value) for value in sys.argv[sys.argv.index("--") + 1 :][:2])
+    recipe = json.loads(resolved_path.read_text(encoding="ascii"))
+    random.seed(recipe["seed"])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
+    scene.render.fps = 30
+    BUILDERS[recipe["template"]](recipe)
+    applied = export_glb(out_dir / "lod0.glb")
+    result = {"blender_version": bpy.app.version_string, "export_settings": applied}
+    (out_dir / "blender_result.json").write_text(json.dumps(result, sort_keys=True), encoding="ascii")
+
+
+main()

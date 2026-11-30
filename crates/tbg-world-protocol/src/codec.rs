@@ -1,4 +1,4 @@
-//! Check v1.0 envelopes and encode fixed, canonical Postcard field groups.
+//! Check the current wire envelope and encode canonical Postcard field groups.
 
 use std::fmt;
 
@@ -6,7 +6,7 @@ use serde::{Serialize, de::DeserializeOwned};
 
 pub const MAGIC: [u8; 4] = *b"TBGO";
 pub const VERSION_MAJOR: u8 = 1;
-pub const VERSION_MINOR: u8 = 0;
+pub const VERSION_MINOR: u8 = 2;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -32,6 +32,8 @@ pub enum WireError {
     InvalidIdentity,
     InvalidDirection,
     InvalidFacing,
+    InvalidHealth,
+    InvalidEconomy,
     InvalidOrdinal,
     InvalidCount,
     UnorderedEntities,
@@ -60,6 +62,8 @@ impl fmt::Display for WireError {
             Self::InvalidIdentity => f.write_str("required wire identity is zero"),
             Self::InvalidDirection => f.write_str("movement direction is outside its range"),
             Self::InvalidFacing => f.write_str("facing is outside its range"),
+            Self::InvalidHealth => f.write_str("HP does not match entity health and life bounds"),
+            Self::InvalidEconomy => f.write_str("wallet or receipt is outside its durable bounds"),
             Self::InvalidOrdinal => f.write_str("invalid public content ordinal"),
             Self::InvalidCount => f.write_str("snapshot entity count is outside its range"),
             Self::UnorderedEntities => f.write_str("snapshot entity IDs are not strictly ordered"),
@@ -121,9 +125,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::PROTOCOL_ERROR) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::REWARD_NOTICE) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::PROTOCOL_ERROR) => {
+        | (_, crate::server::WELCOME..=crate::server::REWARD_NOTICE) => {
             Err(WireError::WrongDirection)
         }
         _ => Err(WireError::UnknownOpcode),
@@ -133,6 +137,13 @@ fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
 pub(crate) fn require_nonzero(values: &[u64]) -> Result<(), WireError> {
     if values.contains(&0) {
         return Err(WireError::InvalidIdentity);
+    }
+    Ok(())
+}
+
+pub(crate) fn require_bigint(values: &[u64]) -> Result<(), WireError> {
+    if values.iter().any(|&value| value > i64::MAX as u64) {
+        return Err(WireError::InvalidEconomy);
     }
     Ok(())
 }

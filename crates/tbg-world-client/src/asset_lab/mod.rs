@@ -1,0 +1,96 @@
+//! Asset Lab: a local, offline viewer for every registry asset (AF09).
+//!
+//! It never connects to a server and owns no gameplay state. Keys:
+//! Up/Down asset, Left/Right animation, Space pause, R restart, +/- speed,
+//! K skeleton, O sockets, V wireframe, L LOD, I instances, E attach probe, F12 capture.
+
+mod camera;
+mod capture;
+mod overlay;
+mod panel;
+mod subject;
+
+use std::path::PathBuf;
+
+use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
+use bevy::prelude::*;
+
+use crate::assets::AssetId;
+
+/// Instance counts offered by the lab. Counts above the interactive ceiling
+/// need `--allow-large-scenario` because they are capacity runs (AF09).
+pub const SCENARIOS: [usize; 6] = [1, 10, 50, 100, 200, 500];
+pub const INTERACTIVE_CEILING: usize = 50;
+
+/// Launch options parsed from the command line.
+#[derive(Resource, Clone, Debug)]
+pub struct LabOptions {
+    pub asset: Option<AssetId>,
+    pub animation: Option<String>,
+    pub instances: usize,
+    pub show_skeleton: bool,
+    pub show_sockets: bool,
+    pub show_wireframe: bool,
+    /// Simulated authoritative pose: centimeters on the C004 plane and a C007 facing index.
+    pub position_cm: (i32, i32),
+    pub facing: u8,
+    /// `(socket key, asset)` attached to the subject after it is ready.
+    pub attach: Option<(String, AssetId)>,
+    pub capture: Option<PathBuf>,
+    pub report: Option<PathBuf>,
+    pub capture_after_seconds: f32,
+    /// Hide the text panel so a capture shows the whole model.
+    pub hide_panel: bool,
+    pub camera_distance: f32,
+}
+
+impl Default for LabOptions {
+    fn default() -> Self {
+        Self {
+            asset: None,
+            animation: None,
+            instances: 1,
+            show_skeleton: false,
+            show_sockets: false,
+            show_wireframe: false,
+            position_cm: (0, 0),
+            facing: 0,
+            attach: None,
+            capture: None,
+            report: None,
+            capture_after_seconds: 1.5,
+            hide_panel: false,
+            camera_distance: 5.5,
+        }
+    }
+}
+
+pub struct AssetLabPlugin {
+    pub options: LabOptions,
+}
+
+impl Plugin for AssetLabPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(self.options.clone())
+            .insert_resource(subject::LabState::from_options(&self.options))
+            .add_plugins(FrameTimeDiagnosticsPlugin::default())
+            .init_gizmo_group::<overlay::OnTop>()
+            .add_systems(Startup, (camera::setup, panel::setup, overlay::setup))
+            .add_systems(
+                Update,
+                (
+                    subject::sync_selection,
+                    subject::keyboard,
+                    subject::respawn_subjects,
+                    subject::drive_animation,
+                    subject::measure,
+                    camera::orbit,
+                    overlay::draw,
+                    overlay::draw_wireframe,
+                    panel::refresh,
+                    capture::run,
+                )
+                    .chain(),
+            );
+    }
+}

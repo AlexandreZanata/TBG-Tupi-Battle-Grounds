@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    environment:
+      POSTGRES_USER: tbg_origins_bootstrap
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${TBG_ORIGINS_PG_ADMIN_PASSWORD:?Set a local bootstrap password}
+      TBG_ORIGINS_DB_NAME: ${TBG_ORIGINS_DB_NAME:-tbg_origins}
+      TBG_ORIGINS_PG_MIGRATOR_PASSWORD: ${TBG_ORIGINS_PG_MIGRATOR_PASSWORD:?Set a local migration password}
+      TBG_ORIGINS_PG_RUNTIME_PASSWORD: ${TBG_ORIGINS_PG_RUNTIME_PASSWORD:?Set a local runtime password}
+    ports:
+      - "127.0.0.1:${TBG_ORIGINS_PG_PORT:-55437}:5432"
+    volumes:
+      - origins-postgres:/var/lib/postgresql
+      - ./scripts/origins-postgres-init.sh:/docker-entrypoint-initdb.d/10-origins.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tbg_origins_bootstrap", "-d", "postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+volumes:
+  origins-postgres:

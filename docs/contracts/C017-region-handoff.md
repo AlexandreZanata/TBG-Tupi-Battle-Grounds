@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted for local handoff design. Physical distribution is planned.
+**Status** — Partially implemented. P09 verifies local passage, terminal receipts and restart. P10 adds combat eligibility. Distributed authority remains pending.
 
 **Owner** — Origins world authority and persistence maintainers.
 
@@ -70,11 +70,11 @@ availability. Keep at most one outstanding resolution operation for that
 character. An unresolved reservation stays charged. Deadline tuning and
 recovery load need P09 and P12 evidence.
 
-C007 v1.0 movement can enter a trigger. Passage completion follows
-`RegionBegin` after durable commit. Exposing pending or rejected passage
-as distinct client-visible wire events requires a reviewed C007 revision
-and updated fixtures before P09 adds them. An already resolved movement
-intention retains its original result.
+An authoritative movement step can enter a trigger. C007 v1.1 carries
+a reliable source-epoch notice for a pending transfer, a rejected
+reservation or a confirmed abort. Passage completion follows a new
+`RegionBegin` after durable commit. An already resolved movement intention
+retains its original result. See [ADR-0019](../decisions/ADR-0019-passage-wire-profile.md).
 
 ## States and errors
 
@@ -160,17 +160,21 @@ intermediate durable owner record.
 
 ## Acceptance and evidence
 
-P09 must use isolated real PostgreSQL to exercise a capital/forest round
-trip, invalid and saturated destinations, duplicate retries and ID/payload
-conflicts, stale source checkpoint after commit or abort, a reconnect and
-old session command during handoff, and a restart after commit before
-runtime publication. Pause each contender in the commit-versus-abort race
-to demonstrate both outcomes. Assert one receipt, one revision increment,
-and at most one active route. Verify that an unresolved timeout keeps the
-fence and reservation. Verify the old entity disappears, a fresh baseline
-uses the admitted destination, and late old-epoch frames cannot restore it.
-P05 records design only. Runtime evidence is pending under
-[C026](C026-validation-and-agents.md).
+The isolated Linux PostgreSQL 19 and WebSocket fixtures at `805e6ee1`
+and `163fd380` exercise a capital/forest round trip with one connection.
+A locked location row kept the source visible and a competing handshake
+received temporary unavailability. After the commit the observer dropped
+the old generation and the client rejected a stale source intent. The
+return created a new baseline and a replacement session controlled the
+same durable character. [P09 evidence](../evidence/P09-HANDOFF.md)
+
+The storage fixture checks invalid placement, unchanged replay, request
+conflict, a terminal abort followed by a late commit request, stale
+checkpoints and recovery after discarding the first committed completion.
+A restarted server loads the latest confirmed placement. Live saturation
+at the destination, fencing after an unresolved timeout, a concurrent
+commit/abort race with both orderings, and abrupt interruption before
+runtime publication remain open.
 
 ## Planned implementation and evolution
 

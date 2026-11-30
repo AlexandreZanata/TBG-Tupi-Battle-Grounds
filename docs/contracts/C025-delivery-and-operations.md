@@ -4,9 +4,7 @@
 
 **Version** — 0.2.0
 
-**Status** — Partially implemented. Classic's local delivery safeguards have
-P02 evidence. Origins procedures are specified and await implementation and
-operational evidence.
+**Status** — Partially implemented. P02 covers Classic delivery safeguards. P07 covers local Origins startup and drain. Origins beta CI preserves the required three-lane gate. Release and backup gates remain pending.
 
 **Owner** — Project owner, release maintainers and operators.
 
@@ -43,7 +41,7 @@ or recovery record.
 
 ## Limits and open decisions
 
-P12 scopes Origins CI when runnable packages exist. Public rollout
+P12 checks the server and load client in the fast beta gate under ADR-0017. Public rollout
 requires owner approval and [C023](C023-security-and-administration.md)
 security gates. Shutdown deadlines, backup cadence, retention, durability
 windows and recovery objectives depend on C015/C018 and operational
@@ -80,13 +78,14 @@ with retention, access and verification recorded.
 
 ## Acceptance and evidence
 
+P07 exercised local Origins startup, bounded drain and restart against
+isolated PostgreSQL. The local evidence covers confirmed location state. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
+
 [P02 evidence](../evidence/P02-CLASSIC-ISOLATION.md) covers Classic paths,
-local scope and release interlocks. Planned Origins acceptance includes
-schema/catalog startup rejection, local drain with pending durable work,
-restart without losing confirmed effects, isolated backup recovery and
-independent CI artifact identity. [Operations](../OPERATIONS.md) and
-[release risks](../migration/RELEASE-RISK.md) describe operator-facing
-checks. The Origins workflow and runtime checks are pending.
+local scope and release interlocks. Origins acceptance still includes
+wrong-schema startup, isolated backup restoration and independent CI
+artifact identity. Additional checks are documented in
+[Operations](../OPERATIONS.md) and [release risks](../migration/RELEASE-RISK.md).
 
 ## Planned implementation and evolution
 

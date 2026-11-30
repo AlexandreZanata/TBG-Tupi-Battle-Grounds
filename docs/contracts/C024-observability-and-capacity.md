@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted
+**Status** — Partially implemented. P07 through P10 expose bounded runtime, transport, passage, encounter and reward metrics on the private operator listener. P12 adds bounded private world, region, RTT and storage distributions. Capacity evidence is scenario-specific.
 
 **Owner** — Origins server operations and performance maintainers
 
@@ -100,28 +100,34 @@ revisions or economy receipts.
 
 ## Acceptance and evidence
 
-- Verify two measured distributions for tick processing and lag with a
-  controlled delay. Confirm that throughput counts distinguish serialization,
-  send and coalescence. Exercise pending handshakes, regional/admission
-  rejection, a saturated queue and DB timeout while authoritative steps
-  continue.
-- Inspect the metrics surface for denied access on the public route,
-  bounded cardinality, token hygiene and restart-safe interpretation.
-  Capture an explicit failed observation when an exporter or prerequisite
-  is unavailable.
-- P12 may run at most one authorized representative local attempt, up to
-  25 bots for 60 seconds, after correctness and hardware checks. Record
-  scenario and seed, active/reserved/accepted counts, command, commit, build
-  profile, hardware, CPU/RSS/traffic, tick and lag distributions, queues,
-  rejection and error counts, plus the reason for an abandoned run.
-- Prepare distributions for 50/200 connections, with future plans for
-  1,000/10,000. Treat these as test scenarios requiring separate approval,
-  not supported player counts. P04 supplies design evidence only.
+P07 verified private metrics routing. P08 added aggregate views, AOI rows,
+backlog, snapshot bytes and step and scheduling timing. The P12 Linux
+PostgreSQL 19 fixture at `9290c3a4` forced an authentication lock timeout
+while the world kept stepping, then admitted the credential after recovery.
+It checked the aggregate result and absence of the test token in metrics.
+Focused tests separate processing from scheduling delay and exercise the
+bounded histogram and workload configuration. [P07 evidence](../evidence/P07-AUTHORITATIVE-SERVER.md) · [P08 evidence](../evidence/P08-MULTIPLAYER.md) · [P12 evidence](../evidence/P12-LOCAL-LOAD.md)
+
+P12 recorded one split route with eight bots for 45 seconds on Linux.
+The world step p95 and p99 upper bounds were 3 ms and 5 ms. The report
+records sample counts, scheduling lag, CPU, RSS, payload, host traffic,
+queue high-water marks and clean drain for that exact source and workload.
+Those observations establish the measured scenario's scope.
+[P12 measurements](../evidence/P12-LOCAL-LOAD.md#one-local-workload)
+
+Live concentrated admission, sustained socket backpressure with slow
+readers, and handshake and work queue saturation require separate
+evidence. Record exporter failures and the process boundary for counters
+observed across restart. Any separately authorized preview repeat keeps
+the P12 ceiling of 25 bots for 60 seconds and records its source,
+configuration, workload, resource use and outcome. Profiles with 50,
+200 or more connections require their own authorization and measured
+evidence.
 
 ## Planned implementation and evolution
 
 P07–P10 add bounded observations at actual transport, region and persistence
-boundaries. P12 uses the planned `tbg-world-loadtest` crate, private export,
+boundaries. P12 uses the `tbg-world-loadtest` crate, private export,
 and local process measurements to guide tuning. Revisit any limit through a
 contract and evidence update. Further scaling requires measured headroom,
 representative concentrated tests, and new authority/operational evidence.

@@ -1,0 +1,112 @@
+[
+  {
+    "name": "valid_creature",
+    "expect": "ok",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "valid_equipment",
+    "expect": "ok",
+    "text": "{\"assets\": {\"raptor_forest\": {\"attach\": {\"mode\": \"socket\", \"rigs\": [\"theropod_light_v1\"], \"socket\": \"saddle\"}, \"definitions\": [], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"equipment/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"equipment/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"type\": \"equipment\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "unsupported_version",
+    "expect": "registry.unsupported_version",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 2}"
+  },
+  {
+    "name": "unknown_top_level_field",
+    "expect": "registry.unknown_field",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"generated_by\": \"x\", \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "unknown_entry_field",
+    "expect": "registry.unknown_field",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"script\": \"run.py\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "missing_entry_field",
+    "expect": "registry.unknown_field",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "path_traversal",
+    "expect": "registry.unsafe_path",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"../creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "path_absolute",
+    "expect": "registry.unsafe_path",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"/creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "path_other_asset",
+    "expect": "registry.unsafe_path",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/other/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "invalid_id",
+    "expect": "registry.invalid_id",
+    "text": "{\"assets\": {\"Raptor-Forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "retired_id_reused",
+    "expect": "registry.retired_id",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\", \"raptor_forest\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "definition_bound_twice",
+    "expect": "registry.dangling_reference",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}, \"raptor_twin\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_twin/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_twin/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "creature_without_rig",
+    "expect": "registry.malformed",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "placeholder_creature_without_rig",
+    "expect": "ok",
+    "text": "{\"assets\": {\"raptor_forest\": {\"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": true, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "socket_node_mismatch",
+    "expect": "registry.malformed",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"rider_node\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "clip_name_not_pascal_case",
+    "expect": "registry.malformed",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "lods_not_from_zero",
+    "expect": "registry.malformed",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod1\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod1.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "empty_file",
+    "expect": "asset.size_exceeded",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 0, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "missing_license",
+    "expect": "license.missing",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "equipment_without_attach",
+    "expect": "registry.malformed",
+    "text": "{\"assets\": {\"raptor_forest\": {\"definitions\": [], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"equipment/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"equipment/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"type\": \"equipment\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "duplicate_asset_key",
+    "expect": "json.malformed",
+    "text": "{\"assets\": {\"raptor_forest\": {}, \"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  },
+  {
+    "name": "duplicate_nested_key",
+    "expect": "json.malformed",
+    "text": "{\"assets\": {\"raptor_forest\": {\"animations\": {\"idle\": \"Idle\", \"walk\": \"Walk\"}, \"definitions\": [{\"id\": \"forest-creature\", \"kind\": \"creature\"}], \"license\": \"LicenseRef-TBG-Visible-Attribution-1.0\", \"locomotion_mm_per_s\": {\"walk\": 1400}, \"lods\": {\"lod0\": {\"bytes\": 1024, \"bytes\": 2048, \"media_type\": \"model/gltf-binary\", \"path\": \"creatures/raptor_forest/lod0.glb\", \"sha256\": \"abababababababababababababababababababababababababababababababab\", \"triangles\": 12}}, \"placeholder\": false, \"provenance\": {\"path\": \"creatures/raptor_forest/provenance.json\", \"sha256\": \"abababababababababababababababababababababababababababababababab\"}, \"rig\": \"theropod_light_v1\", \"sockets\": {\"rider\": \"socket_rider\"}, \"type\": \"creature\", \"visual_review\": \"pending\"}}, \"retired\": [\"old_probe\"], \"revision\": 3, \"schema_version\": 1}"
+  }
+]

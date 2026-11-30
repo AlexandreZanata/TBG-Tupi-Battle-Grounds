@@ -8,15 +8,18 @@ spatial index and movement rules. Follow C006–C010, C022 and C024 in the
 
 ## Work order
 
-1. Wire the signed spatial grid to authoritative movement, spawn and
-   despawn. Apply hysteresis and effective-threat relevance. Account for
-   retained and reserved occupants before admitting more. Generate
-   complete sorted AOI sets with removal semantics and bounded size.
-2. Give snapshots their own replaceable unsent mailbox under C008.
-   Preserve reliable control order and epoch barriers, monotonic
-   send pacing, bounded queues, deadlines and lease fencing. Add private
-   frame/byte, lag, replacement and rejection counters.
-3. Add `crates/tbg-world-client` with shared Bevy scene, input and
+1. P07 already maintains the spatial grid on movement, spawn and
+   despawn, applies hysteresis and produces complete sorted AOI sets.
+   Add what is missing: effective-threat relevance, accounting for
+   retained and reserved occupants before admitting more, and bounded
+   size checks. See the [review](../evidence/P05-P07-REVIEW.md).
+2. P07 already gives snapshots a replaceable unsent mailbox under C008
+   with reliable control order, the epoch barrier, pacing and bounded
+   queues. Correct the pacing drift, distinguish close reasons, keep an
+   overload from closing attached connections, and add private
+   frame/byte, lag, replacement, row-count and rejection counters.
+3. Extend `crates/tbg-world-client`, which AF01 created with the asset
+   registry and Asset Lab, with the shared Bevy scene, input and
    synchronization. Enable a Linux reference view with provisional
    mounted visuals and a simple camera. Provide target-specific native
    and WASM adapters for the same protocol.

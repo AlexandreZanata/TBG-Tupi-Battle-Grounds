@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "id": "fixture_orientation_probe",
+  "template": "probe_orientation_v1",
+  "seed": 0
+}

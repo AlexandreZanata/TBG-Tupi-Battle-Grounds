@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. P06 covers the gameplay catalog. Runtime admission and presentation remain pending.
+**Status** — Partially implemented. The preview exercises validated gameplay admission and separately versioned presentation on Linux and Chrome. Historical key retirement and presentation across all targets remain open.
 
 **Owner** — Origins content and asset maintainers, with gameplay maintainers responsible for authoritative definitions.
 
@@ -69,9 +69,11 @@ and platform review before adoption.
 `Unloaded → Validating → Ready` makes the registry available to admission and
 the simulation. A validation error produces `Rejected` and prevents world
 startup with that catalog. A client with an unsupported gameplay identity
-receives a compatibility error and returns to the connection view. A required
-client asset that cannot load leaves the affected scene unavailable until a
-supported bundle can be loaded and the client can synchronize again.
+receives a compatibility error and returns to the connection view. A
+required asset that fails to load keeps the affected scene unavailable
+until a supported bundle is loaded. The authored preview uses ART-012 fallback
+for optional visual meshes. The native Linux fixture verified visible
+stand-ins when the presentation registry was rejected. [C022](C022-rendering-and-presentation.md) · [ART-012](../assets/contracts/ART-012-asset-validation.md)
 
 ## Concurrency and security
 
@@ -95,22 +97,24 @@ The presentation manifest follows the client build and asset package revision.
 
 ## Acceptance and evidence
 
+The offline rebind command validates current durable references and geometry under exclusive schema and authority access. See [ADR-0018](../decisions/ADR-0018-offline-catalog-rebind.md).
+
 P06 fixtures load all six definitions and resolve stable IDs, public ordinals and
 the exact catalog digest. Rejection fixtures cover duplicates, unsafe paths,
 missing files, bad hashes, unsupported versions, over-limit inputs, invalid
 references, blocked geometry and invalid gameplay parameters. See
 [P06 foundation evidence](../evidence/P06-FOUNDATION.md).
 
-P07 supplies bounded filesystem reads and exercises the catalog digest at
-admission. P08 verifies digest agreement across client and server. P11
-verifies that presentation-only edits preserve the gameplay digest and
-reviews the asset ledger and notices in client artifacts.
+P07 exercises bounded filesystem reads and catalog digest rejection at
+admission. Native Linux and Chrome WebGL2 completed the P11 route with
+the shared gameplay catalog and its independent asset registry. The P11
+native fallback fixture rejected the presentation registry while
+retaining the gameplay session. The AF03 ledger and factory evidence
+record original model provenance and their verification scope. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md) · [P11 desktop evidence](../evidence/P11-DESKTOP-PRESENTATION.md) · [AF03 model evidence](../assets/evidence/AF03-THEROPOD.md)
 
 ## Planned implementation and evolution
 
-P07 integrates the gameplay registry with server startup and admission.
-P11 prepares the client presentation manifest for the same definitions and
-supplies asset and rendering evidence. Live version
-transitions, external asset delivery and authoring tools require later
-contracts and migration evidence. See [asset pipeline](../ASSET-PIPELINE.md)
+Historical key retirement across gameplay revisions, live version
+transitions, external asset delivery and in-world authoring require
+compatibility and migration evidence. See [asset pipeline](../ASSET-PIPELINE.md)
 and [C026](C026-validation-and-agents.md) for validation.

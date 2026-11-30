@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. Wire v1.0 codec limits have local fixture evidence. Transport budgets remain proposed.
+**Status** — Partially implemented. Exact fixtures cover preview profiles 1.0 to 1.2. Local passage, combat and reward controls passed real WebSocket checks. Capacity evidence remains pending.
 
 **Owner** — Origins protocol maintainers.
 
@@ -23,6 +23,57 @@ are future work.
 
 ## Inputs and outputs
 
+P10 selects the exact preview profile **1.2**. Byte 5 of its
+envelope is `2`. Existing 1.0 and 1.1 fixtures remain historical
+bytes. The following fields extend only their listed bodies.
+
+| Body | P10 fields and position |
+| --- | --- |
+| `Welcome` | Append private `walletBalance: u64` and `walletRevision: u64` after the character ID. A balance is nonnegative and a revision is positive. Both fit a signed PostgreSQL `BIGINT`. |
+| `Snapshot` | Insert recipient `selfAttackReadyTick: u64` before row count. The snapshot's authoritative tick and this readiness value drive the technical cooldown display. |
+| `EntityRow` | Append `hp: u16`, `maxHp: u16` and `life: u8` after facing. Maximum HP is 1–10,000; HP is at most the maximum and zero exactly for life `3 Defeated`. Other life values are `1 Live` and `2 Returning`. Only the current authoritative view supplies public HP. |
+
+Reliable server control `0x88 RewardNotice` is private to the
+authorized beneficiary. Encode the 16 raw nonzero region-run UUID bytes,
+positive `spawnOrdinal: u64`, and explicit `phase: u8` in that order.
+Phases `1 Pending` and `3 Unavailable` have no suffix and convey no
+committed effect. Phase `2 Committed` appends `delta: u64`,
+`balanceBefore: u64`, `balanceAfter: u64`,
+`revisionBefore: u64`, and `revisionAfter: u64` in that order.
+All ordinal and receipt integers fit PostgreSQL signed `BIGINT`.
+Delta and revisions are positive. Validate the exact balance addition
+and one-step revision advance before accepting a committed notice.
+Only an acknowledged database commit emits that phase.
+
+An unavailable notice may be followed by an actual committed notice for
+the same identity after reconciliation. The joining wallet belongs to
+the current authenticated character. Never expose wallet or receipt
+identity in public AOI rows. The existing frame, reliable queue, row
+and count ceilings apply. See [ADR-0020](../decisions/ADR-0020-combat-wire-profile.md).
+
+
+P09 selected exact wire profile **1.1** for the loopback preview. Byte 5
+of its envelope is `1`. Wire 1.0 remains the historical byte fixture.
+The v1.1 client and server require an exact version match. Existing
+opcodes keep their v1.0 body bytes and limits. The new reliable
+`0x87 TransferNotice` control has Postcard fields in this order:
+
+| Field | Type and validation |
+| --- | --- |
+| `sourceEpoch` | Nonzero `u64` matching the currently established source view. |
+| `destinationRegionId` | Nonzero `u64` for the destination selected by the authority. |
+| `phase` | `u8`. `1 Pending`, `2 Rejected`, and `3 Aborted`. Other values are reserved. |
+
+The notice is server-to-client. It has the same envelope limit and
+FIFO policy as other reliable controls. Pending blocks new gameplay
+intentions while the server keeps publishing its complete source view.
+A rejected reservation or a durably aborted transfer restores source
+interaction for the current epoch. On success the authorized destination
+`RegionBegin` is the reliable completion, followed by a complete baseline.
+A notice carries no transfer key, coordinates, revision or client-selected
+authority. See [ADR-0019](../decisions/ADR-0019-passage-wire-profile.md).
+
+The base v1.0 representation below describes the inherited envelopes.
 One binary WebSocket message carries one complete application envelope.
 Offset 0 through 3 is ASCII `TBGO` (hex `54 42 47 4f`). Offsets 4 through 7
 are one byte each for major version, minor version, opcode and reserved

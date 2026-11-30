@@ -1,0 +1,8 @@
+trunk-version = "=0.22.1"
+
+[build]
+target = "index.html"
+locked = true
+
+[tools]
+wasm_bindgen = "0.2.130"

@@ -5,6 +5,14 @@ evidence fields and status semantics. The existing
 [Classic validation policy](../legacy/tbg-classic/docs/VALIDATION.md) continues
 within Classic.
 
+## Hosted CI during beta
+
+The required `ci / check` gate runs the three fast lanes defined in
+[ADR-0017](decisions/ADR-0017-beta-ci.md). Record phase-specific client,
+database and runtime acceptance with the local fixture commands below.
+The owner will authorize heavy hosted verification when the game leaves
+beta and enters release.
+
 ## Documentation work
 
 Run `git diff --check` and review the contract index, relative links,
@@ -22,6 +30,10 @@ Trunk compilation use the same nonblocking host lock
 Consolidation deduplicates relevant tests and runs their union once. The
 owner authorizes full suites, packaging, broad load tests or other heavy
 checks separately.
+
+The [P13 command and evidence matrix](evidence/ORIGINS-FOUNDATION-REPORT.md)
+identifies the verified input revisions and the remaining gates. Reuse
+unchanged scoped evidence across documentation commits.
 
 Use real isolated PostgreSQL for claims about durable sessions, transfers,
 checkpoints and rewards. Use actual clients and a real server for

@@ -1,0 +1,34 @@
+{
+  "animation": {
+    "current": null,
+    "states": []
+  },
+  "asset_id": "not_registered",
+  "nodes": {},
+  "observed": {
+    "cached_models": 0,
+    "entities": 321,
+    "fps": 41.521772979706235,
+    "frame_ms": 24.083750000000002,
+    "instances": 1,
+    "joints": 0,
+    "triangles": 12
+  },
+  "pose": {
+    "facing": 0,
+    "position_cm": [
+      0,
+      0
+    ]
+  },
+  "registry": {
+    "lod": 0,
+    "revision": 4,
+    "triangles_estimate": null
+  },
+  "sockets": {
+    "missing": null,
+    "resolved": null
+  },
+  "state": "Fallback(UnknownAsset)"
+}

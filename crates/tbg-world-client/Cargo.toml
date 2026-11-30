@@ -1,0 +1,60 @@
+[package]
+name = "tbg-world-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+
+[dependencies]
+tbg-world-core = { path = "../tbg-world-core" }
+tbg-world-protocol = { path = "../tbg-world-protocol" }
+# Monotonic presentation and timeout clock on desktop and browser.
+web-time = "=1.1.0"
+serde.workspace = true
+# Parses the bounded presentation registry defined by ART-011.
+serde_json = "=1.0.154"
+# Shared Bevy presentation. Explicit features keep audio, gamepads, KTX2 and
+# the embedded tonemapping LUTs out until a contract needs them (C022, ART-009).
+bevy = { version = "=0.20.1", default-features = false, features = [
+    # app core
+    "std", "async_executor", "bevy_asset", "bevy_log", "reflect_auto_register", "multi_threaded",
+    # window and input
+    "bevy_winit", "bevy_window",
+    # 3D rendering
+    "bevy_render", "bevy_core_pipeline", "bevy_pbr", "bevy_light", "bevy_camera",
+    "bevy_color", "bevy_mesh", "bevy_image", "bevy_shader", "bevy_material",
+    # GLB scenes, skins and clips (ART-011, ART-006)
+    "bevy_gltf", "gltf_animation", "bevy_animation", "bevy_scene", "bevy_world_serialization",
+    # embedded base-color textures and reference captures (ART-009, AF09)
+    "png",
+    # Asset Lab overlays: skeleton and socket gizmos, text panel
+    "bevy_gizmos", "bevy_gizmos_render", "bevy_ui", "bevy_ui_render", "bevy_text", "default_font",
+] }
+
+[target.'cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))'.dependencies.bevy]
+version = "=0.20.1"
+default-features = false
+# X11 needs no development packages on the Linux reference host.
+features = ["x11"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies.bevy]
+version = "=0.20.1"
+default-features = false
+# Desktop browsers use WebGL2 under ADR-0005.
+features = ["webgl2"]
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Bounded local transport worker, separate from Bevy render and input.
+tokio = { version = "=1.54.1", default-features = false, features = ["rt", "net", "time", "sync", "macros"] }
+# Binary WebSocket adapter for native desktop.
+tokio-tungstenite = { version = "=0.29.0", default-features = false, features = ["connect"] }
+# Sink and stream for the native WebSocket adapter.
+futures-util = { version = "=0.3.34", default-features = false, features = ["std", "sink"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Browser socket API, linked against the same bindings already selected by Bevy.
+web-sys = { version = "=0.3.107", features = ["BinaryType", "CloseEvent", "Event", "MessageEvent", "WebSocket"] }
+# Inspect ArrayBuffer bounds before transferring browser bytes into client memory.
+js-sys = "=0.3.107"
+# Browser bootstrap and callback ownership.
+wasm-bindgen = "=0.2.130"

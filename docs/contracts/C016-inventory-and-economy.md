@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Accepted design with proposed reward tuning. Runtime and durability evidence is pending.
+**Status** — Partially implemented. P10 verifies atomic wallet and receipt settlement, exact replay after a lost result, conflict rejection and rollback in PostgreSQL 19.
 
 **Owner** — Origins gameplay settlement and persistence maintainers.
 
@@ -113,7 +113,7 @@ The loser rolls back the transaction, including any in-flight writes,
 then re-reads the committed receipt in a new transaction and applies the
 same tuple comparison. A wallet conflict, capacity error or stale socket
 never grants authority to invent a new key.
-[PostgreSQL 18 Read Committed](https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED)
+[PostgreSQL 19 Read Committed](https://www.postgresql.org/docs/19/transaction-iso.html#XACT-READ-COMMITTED)
 
 Canonical request v1 uses the following ordered bytes before SHA-256:
 
@@ -150,16 +150,24 @@ replayable, including recovery inputs.
 
 ## Acceptance and evidence
 
-Future real PostgreSQL fixtures authorize one lethal outcome with
-simultaneous valid hits, exhaust the pre-lethal reservation, and race
-duplicate requests to both the same and mismatched beneficiaries. Verify
-atomic one credit, one receipt and one revision increment on a same-payload
-retry. Alter beneficiary, digest, reward key or amount and verify conflict
-without a second credit. Exercise rollback before commit, process/socket
-loss after commit, DB unavailability, balance overflow, reconnect and
-restart with and without a durable receipt. Verify a stale wallet receipt
-or location completion cannot regress the current wallet. Check exact
-canonical bytes in a deterministic fixture. P05 is design evidence only.
+P07 applied the balance and reward receipt schema in isolated PostgreSQL
+and initialized a zero balance for a newly issued development character.
+[P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md)
+
+The Linux PostgreSQL 19 fixtures in the P10 integration at `163fd380`
+exercised simultaneous final strikes, one private confirmed reward, and
+recovery of the winner's wallet after restart. The settlement fixture
+dropped a committed completion, reopened the writer, and replayed the
+same request concurrently. Changed beneficiary and amount were rejected.
+A denied balance write rolled back the corresponding receipt insert.
+A stale location write and a historical receipt left the current wallet
+intact. Focused core and server unit tests cover unavailable lethal
+reservation and canonical request bytes. [P10 evidence](../evidence/P10-COMBAT-REWARD.md)
+
+Real database overflow and additional payload variants such as catalog
+digest and reward key remain open, along with an abrupt process stop
+between settlement commit and publication. An unrecovered volatile
+entitlement has the failure behavior defined in I07.
 
 ## Planned implementation and evolution
 

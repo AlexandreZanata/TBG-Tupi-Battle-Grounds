@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "generator_version": "0.1.0",
+  "blender": {
+    "supported_series": ["4.5"],
+    "threads": 2,
+    "build_timeout_seconds": 600,
+    "preview_timeout_seconds": 900
+  },
+  "type_directories": {
+    "character": "characters",
+    "creature": "creatures",
+    "environment": "environment",
+    "equipment": "equipment",
+    "fixture": "fixtures"
+  },
+  "limits": {
+    "registry_bytes": 262144,
+    "registry_assets": 1024,
+    "recipe_bytes": 16384,
+    "provenance_bytes": 16384,
+    "path_bytes": 128,
+    "glb_bytes": 8388608,
+    "texture_edge_px": 1024,
+    "influences_per_vertex": 4,
+    "clip_seconds": 10.0
+  },
+  "budgets": {
+    "character": {"triangles": [5000, 2500, 1000, 300], "bones": 50, "materials": 2, "primitives": 2, "asset_bytes": 4194304},
+    "creature": {"triangles": [10000, 5000, 2000, 600], "bones": 40, "materials": 2, "primitives": 2, "asset_bytes": 4194304},
+    "environment": {"triangles": [10000, 5000, 2000, 600], "bones": 0, "materials": 2, "primitives": 2, "asset_bytes": 4194304},
+    "equipment": {"triangles": [800, 400, 150, 50], "bones": 50, "materials": 1, "primitives": 1, "asset_bytes": 393216},
+    "fixture": {"triangles": [2000, 1000, 500, 250], "bones": 8, "materials": 1, "primitives": 1, "asset_bytes": 65536}
+  }
+}

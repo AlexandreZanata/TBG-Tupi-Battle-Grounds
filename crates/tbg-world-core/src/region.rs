@@ -1,15 +1,21 @@
 //! The single mutation stream for a fixed-step region and its committed AOI.
 
+mod combat;
+mod encounter;
+
+pub use encounter::EncounterEvent;
+
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use crate::content::RegionDefinition;
+use crate::combat::Vitals;
+use crate::content::{AttackTuning, CreatureTuning, PassageDefinition, RegionDefinition};
 use crate::entity::{Character, Entity, EntityKind};
 use crate::spatial::{ENTER_RADIUS_CM, EXIT_RADIUS_CM, SpatialIndex, in_radius};
 use crate::{
-    CharacterId, CharacterRevision, ClientSeq, ControlLease, CreatureLifetime, Direction,
-    EntityGeneration, EntityHandle, EntityId, EntityView, Facing, IngressOrder, MovePose,
-    MoveProfile, Position, RegionId, RegionRunId, SessionGeneration, SimulationRng, SpawnOrdinal,
-    Tick, WorldError, WorldId, step_movement,
+    AttackCandidate, AttackResult, CharacterId, CharacterRevision, ClientSeq, ControlLease,
+    CreatureLifetime, DefeatEvent, Direction, EntityGeneration, EntityHandle, EntityId, EntityView,
+    Facing, IngressOrder, MovePose, MoveProfile, Position, RegionId, RegionRunId,
+    SessionGeneration, SimulationRng, SpawnOrdinal, Tick, WorldError, WorldId, step_movement,
 };
 
 pub const MAX_CHARACTERS_PER_REGION: usize = 64;
@@ -17,6 +23,16 @@ pub const MAX_ENTITIES_PER_REGION: usize = 128;
 const MAX_PENDING_PER_LEASE: usize = 8;
 const MAX_PENDING_PER_REGION: usize = MAX_CHARACTERS_PER_REGION * MAX_PENDING_PER_LEASE;
 const MAX_APPLIED_PER_LEASE: usize = 2;
+
+/// A destination slot held by one world and one run of its region.
+#[must_use = "release the slot or consume it by spawning the reserved character"]
+#[derive(Debug, Eq, PartialEq)]
+pub struct CharacterReservation {
+    world: WorldId,
+    pub(crate) region: RegionId,
+    run: RegionRunId,
+    pub(crate) character: CharacterId,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct MovementResult {
@@ -30,6 +46,17 @@ pub struct MovementResult {
 pub struct StepResult {
     pub tick: Tick,
     pub movement_results: Vec<MovementResult>,
+    pub passage_entries: Vec<PassageEntry>,
+    pub attack_results: Vec<AttackResult>,
+    pub defeats: Vec<DefeatEvent>,
+    pub encounter_event: Option<EncounterEvent>,
+    pub oldest_spawn_due_ticks: u64,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PassageEntry {
+    pub lease: ControlLease,
+    passage: usize,
 }
 
 #[derive(Clone, Copy)]
@@ -54,7 +81,11 @@ pub struct RegionState {
     reusable_generations: BTreeMap<EntityId, EntityGeneration>,
     spatial: SpatialIndex,
     characters: BTreeMap<CharacterId, EntityHandle>,
+    reservations: BTreeSet<CharacterId>,
+    threats: BTreeMap<EntityHandle, Vec<EntityHandle>>,
     pending: VecDeque<PendingMove>,
+    attack: AttackTuning,
+    encounter: Option<encounter::Encounter>,
 }
 
 impl RegionState {
@@ -64,6 +95,7 @@ impl RegionState {
         run: RegionRunId,
         definition: RegionDefinition,
         seed: u64,
+        attack: AttackTuning,
     ) -> Self {
         Self {
             world,
@@ -79,8 +111,16 @@ impl RegionState {
             reusable_generations: BTreeMap::new(),
             spatial: SpatialIndex::default(),
             characters: BTreeMap::new(),
+            reservations: BTreeSet::new(),
+            threats: BTreeMap::new(),
             pending: VecDeque::new(),
+            attack,
+            encounter: None,
         }
+    }
+
+    pub(crate) fn configure_encounter(&mut self, home: Position, tuning: CreatureTuning) {
+        self.encounter = Some(encounter::Encounter::new(home, tuning, self.tick));
     }
 
     pub const fn id(&self) -> RegionId {
@@ -101,6 +141,63 @@ impl RegionState {
 
     pub fn entity_count(&self) -> usize {
         self.entities.len()
+    }
+
+    pub fn reserved_character_count(&self) -> usize {
+        self.reservations.len()
+    }
+
+    pub(crate) fn reserve_character(
+        &mut self,
+        character: CharacterId,
+    ) -> Result<CharacterReservation, WorldError> {
+        if self.characters.contains_key(&character) || self.reservations.contains(&character) {
+            return Err(WorldError::DuplicateCharacter);
+        }
+        self.check_character_capacity()?;
+        self.check_entity_capacity()?;
+        self.reservations.insert(character);
+        Ok(CharacterReservation {
+            world: self.world,
+            region: self.id,
+            run: self.run,
+            character,
+        })
+    }
+
+    pub(crate) fn release_reservation(
+        &mut self,
+        reservation: CharacterReservation,
+    ) -> Result<(), WorldError> {
+        self.check_reservation(&reservation)?;
+        self.reservations.remove(&reservation.character);
+        Ok(())
+    }
+
+    fn check_reservation(&self, reservation: &CharacterReservation) -> Result<(), WorldError> {
+        if reservation.world == self.world
+            && reservation.region == self.id
+            && reservation.run == self.run
+            && self.reservations.contains(&reservation.character)
+        {
+            Ok(())
+        } else {
+            Err(WorldError::InvalidReservation)
+        }
+    }
+
+    fn check_character_capacity(&self) -> Result<(), WorldError> {
+        if self.characters.len() + self.reservations.len() >= MAX_CHARACTERS_PER_REGION {
+            return Err(WorldError::CharacterCapacity);
+        }
+        Ok(())
+    }
+
+    fn check_entity_capacity(&self) -> Result<(), WorldError> {
+        if self.entities.len() + self.reservations.len() >= MAX_ENTITIES_PER_REGION {
+            return Err(WorldError::EntityCapacity);
+        }
+        Ok(())
     }
 
     pub fn creature_handle(&self) -> Option<EntityHandle> {
@@ -132,6 +229,32 @@ impl RegionState {
         Ok(self.entity(handle)?.view())
     }
 
+    /// Effective action relationships supplied by the authoritative rules.
+    pub fn effective_threats(&self, recipient: EntityHandle) -> &[EntityHandle] {
+        self.threats.get(&recipient).map_or(&[], Vec::as_slice)
+    }
+
+    pub(crate) fn set_effective_threats(
+        &mut self,
+        recipient: EntityHandle,
+        threats: &[EntityHandle],
+    ) -> Result<(), WorldError> {
+        self.entity(recipient)?.character()?;
+        if threats.len() > MAX_ENTITIES_PER_REGION {
+            return Err(WorldError::ViewCapacity);
+        }
+        let unique = threats.iter().copied().collect::<BTreeSet<_>>();
+        for &threat in &unique {
+            self.entity(threat)?;
+        }
+        if unique.is_empty() {
+            self.threats.remove(&recipient);
+        } else {
+            self.threats.insert(recipient, unique.into_iter().collect());
+        }
+        Ok(())
+    }
+
     /// Produces the complete membership of one committed view.
     /// The caller supplies previous membership for this epoch and trusted mandatory relevance.
     pub fn project_view(
@@ -159,6 +282,9 @@ impl RegionState {
             }
         }
         visible.extend(required.iter().copied());
+        if let Some(threat) = self.creature_threat(recipient) {
+            visible.insert(threat);
+        }
         if visible.len() > MAX_ENTITIES_PER_REGION {
             return Err(WorldError::ViewCapacity);
         }
@@ -175,15 +301,18 @@ impl RegionState {
         position: Position,
         content_key: &str,
         profile: MoveProfile,
+        max_hp: u16,
     ) -> Result<EntityHandle, WorldError> {
-        if self.characters.len() >= MAX_CHARACTERS_PER_REGION {
-            return Err(WorldError::CharacterCapacity);
+        if self.characters.contains_key(&character) || self.reservations.contains(&character) {
+            return Err(WorldError::DuplicateCharacter);
         }
+        self.check_character_capacity()?;
         let handle = self.spawn(
             EntityKind::Character(Character::new(character, revision)),
             position,
             content_key,
             profile,
+            max_hp,
         )?;
         self.characters.insert(character, handle);
         Ok(handle)
@@ -194,11 +323,13 @@ impl RegionState {
         position: Position,
         content_key: &str,
         profile: MoveProfile,
+        max_hp: u16,
     ) -> Result<EntityHandle, WorldError> {
         if self.creature_handle().is_some() {
             return Err(WorldError::CreatureOccupied);
         }
         let ordinal = self.next_spawn.ok_or(WorldError::CounterExhausted)?;
+        i64::try_from(ordinal.get()).map_err(|_| WorldError::CounterExhausted)?;
         let lifetime = CreatureLifetime {
             region_run: self.run,
             ordinal,
@@ -208,8 +339,12 @@ impl RegionState {
             position,
             content_key,
             profile,
+            max_hp,
         )?;
         self.next_spawn = ordinal.checked_next();
+        if let Some(encounter) = self.encounter.as_mut() {
+            encounter.spawned(handle, self.tick);
+        }
         Ok(handle)
     }
 
@@ -219,10 +354,9 @@ impl RegionState {
         position: Position,
         content_key: &str,
         profile: MoveProfile,
+        max_hp: u16,
     ) -> Result<EntityHandle, WorldError> {
-        if self.entities.len() >= MAX_ENTITIES_PER_REGION {
-            return Err(WorldError::EntityCapacity);
-        }
+        self.check_entity_capacity()?;
         if !self
             .definition
             .is_walkable(position, profile.half_extent_cm())
@@ -242,6 +376,7 @@ impl RegionState {
                 },
                 content_key: content_key.to_owned(),
                 profile,
+                vitals: Vitals::new(max_hp),
             },
         );
         Ok(handle)
@@ -271,10 +406,67 @@ impl RegionState {
         if let Some(character) = character {
             self.characters.remove(&character);
         }
+        self.clear_threats(handle);
         if let Some(generation) = handle.generation.checked_next() {
             self.reusable_generations.insert(handle.id, generation);
         }
         Ok(())
+    }
+
+    fn clear_threats(&mut self, handle: EntityHandle) {
+        self.threats.remove(&handle);
+        self.threats.retain(|_, threats| {
+            threats.retain(|threat| *threat != handle);
+            !threats.is_empty()
+        });
+    }
+
+    pub(crate) fn rehydrate_character(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        let entity = self.entity(handle)?;
+        let actor = entity.character()?;
+        if actor.id != character {
+            return Err(WorldError::StaleEntity);
+        }
+        if actor.lease.is_some() {
+            return Err(WorldError::StaleLease);
+        }
+        if revision < actor.revision {
+            return Err(WorldError::StaleRevision);
+        }
+        if !self
+            .definition
+            .is_walkable(position, entity.profile.half_extent_cm())
+        {
+            return Err(WorldError::InvalidPosition);
+        }
+        let replacement = EntityHandle {
+            generation: handle
+                .generation
+                .checked_next()
+                .ok_or(WorldError::CounterExhausted)?,
+            ..handle
+        };
+        let from = entity.pose.position;
+        let entity = self.entity_mut(handle)?;
+        // C018-I02/I03. Replace the old public lifetime only once every
+        // rehydration precondition is known to hold.
+        entity.handle = replacement;
+        entity.kind = EntityKind::Character(Character::new(character, revision));
+        entity.pose = MovePose {
+            position,
+            facing: Facing::North,
+        };
+        self.spatial.remove(handle, from);
+        self.spatial.insert(replacement, position);
+        self.characters.insert(character, replacement);
+        self.clear_threats(handle);
+        Ok(replacement)
     }
 
     pub(crate) fn attach(
@@ -295,6 +487,109 @@ impl RegionState {
         Ok(())
     }
 
+    pub(crate) fn passage_for(
+        &self,
+        entry: PassageEntry,
+    ) -> Result<&PassageDefinition, WorldError> {
+        let entity = self.entity(entry.lease.entity())?;
+        let actor = entity.character()?;
+        actor.verify(entry.lease)?;
+        if actor.passage_fenced {
+            return Err(WorldError::TransferPending);
+        }
+        self.definition
+            .passages()
+            .get(entry.passage)
+            .filter(|passage| passage.trigger().contains(entity.pose.position))
+            .ok_or(WorldError::InvalidPassage)
+    }
+
+    pub(crate) fn fence_passage(&mut self, entry: PassageEntry) -> Result<(), WorldError> {
+        self.passage_for(entry)?;
+        if !self
+            .entity(entry.lease.entity())?
+            .vitals
+            .passage_allowed(self.tick)
+        {
+            return Err(WorldError::TransferPending);
+        }
+        let actor = self.current_actor(entry.lease)?;
+        actor.passage_fenced = true;
+        actor.held_direction = Direction::NEUTRAL;
+        Ok(())
+    }
+
+    pub(crate) fn resume_passage(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        actor.passage_fenced = false;
+        Ok(())
+    }
+
+    pub(crate) fn transfer_to(
+        &mut self,
+        destination: &mut Self,
+        source: EntityHandle,
+        reservation: &CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
+        destination.check_reservation(reservation)?;
+        let entity = self.entity(source)?;
+        let actor = entity.character()?;
+        if actor.id != reservation.character || !actor.passage_fenced {
+            return Err(WorldError::InvalidPassage);
+        }
+        if actor.revision.checked_next() != Some(revision) {
+            return Err(WorldError::StaleRevision);
+        }
+        if !destination
+            .definition
+            .is_walkable(position, entity.profile.half_extent_cm())
+        {
+            return Err(WorldError::InvalidPosition);
+        }
+        let profile = entity.profile;
+        let content_key = entity.content_key.clone();
+        let character = actor.id;
+        let mut vitals = entity.vitals;
+        vitals.next_attack = Tick::ZERO;
+        vitals.locked_until = Tick::ZERO;
+        let connection = actor.lease.map(ControlLease::binding);
+        let arrival = destination.allocate_handle()?;
+        let lease = connection.map(|binding| {
+            ControlLease::new(arrival, character, binding.generation(), destination.run)
+        });
+        let mut actor = Character::new(character, revision);
+        actor.replace_control(lease);
+
+        // C017-I07. Validate and allocate before removing the source. Only
+        // insert the destination after its source is absent.
+        if let Err(error) = self.despawn(source) {
+            destination
+                .reusable_generations
+                .insert(arrival.id, arrival.generation);
+            return Err(error);
+        }
+        destination.reservations.remove(&character);
+        destination.characters.insert(character, arrival);
+        destination.spatial.insert(arrival, position);
+        destination.entities.insert(
+            arrival.id,
+            Entity {
+                handle: arrival,
+                kind: EntityKind::Character(actor),
+                pose: MovePose {
+                    position,
+                    facing: Facing::North,
+                },
+                content_key,
+                profile,
+                vitals,
+            },
+        );
+        Ok((arrival, lease))
+    }
+
     pub(crate) fn enqueue_movement(
         &mut self,
         lease: ControlLease,
@@ -302,8 +597,12 @@ impl RegionState {
         direction: Direction,
     ) -> Result<IngressOrder, WorldError> {
         let ingress = self.next_ingress.ok_or(WorldError::CounterExhausted)?;
-        let actor = self.entity(lease.entity())?.character()?;
+        let entity = self.entity(lease.entity())?;
+        let actor = entity.character()?;
         actor.verify(lease)?;
+        if actor.passage_fenced || entity.vitals.hp == 0 {
+            return Err(WorldError::TransferPending);
+        }
         if actor.latest_enqueued.is_some_and(|last| client_seq <= last) {
             return Err(WorldError::StaleSequence);
         }
@@ -328,16 +627,49 @@ impl RegionState {
         Ok(ingress)
     }
 
-    pub(crate) fn step(&mut self, tick: Tick) -> Result<StepResult, WorldError> {
+    pub(crate) fn confirm_checkpoint(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        expected: CharacterRevision,
+        committed: CharacterRevision,
+    ) -> Result<(), WorldError> {
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        if actor.id != character {
+            return Err(WorldError::StaleEntity);
+        }
+        if actor.revision != expected || expected.checked_next() != Some(committed) {
+            return Err(WorldError::StaleRevision);
+        }
+        actor.revision = committed;
+        Ok(())
+    }
+
+    pub(crate) fn step(
+        &mut self,
+        tick: Tick,
+        attacks: &[AttackCandidate],
+        reserve: &mut dyn FnMut(DefeatEvent) -> bool,
+    ) -> Result<StepResult, WorldError> {
         if self.tick.checked_next() != Some(tick) {
             return Err(WorldError::UnexpectedTick);
         }
+        if attacks.len() > MAX_PENDING_PER_REGION {
+            return Err(WorldError::CommandCapacity);
+        }
         let movement_results = self.apply_movement_inputs();
-        self.integrate_movement();
+        let passage_entries = self.integrate_movement();
+        let encounter_event = self.advance_creature(tick);
+        let (attack_results, defeats) = self.resolve_combat(tick, attacks, reserve);
         self.tick = tick;
         Ok(StepResult {
             tick,
             movement_results,
+            passage_entries,
+            attack_results,
+            defeats,
+            encounter_event,
+            oldest_spawn_due_ticks: 0,
         })
     }
 
@@ -349,7 +681,11 @@ impl RegionState {
                 break;
             };
             let count = applied.entry(input.lease.entity()).or_insert(0);
+            let defeated = self
+                .entity(input.lease.entity())
+                .is_ok_and(|entity| entity.vitals.hp == 0);
             let resolution = match self.current_actor(input.lease) {
+                Ok(actor) if actor.passage_fenced || defeated => Err(WorldError::TransferPending),
                 Ok(_) if *count >= MAX_APPLIED_PER_LEASE => {
                     self.pending.push_back(input);
                     continue;
@@ -371,11 +707,15 @@ impl RegionState {
         results
     }
 
-    fn integrate_movement(&mut self) {
+    fn integrate_movement(&mut self) -> Vec<PassageEntry> {
+        let mut entries = Vec::new();
         for entity in self.entities.values_mut() {
             let EntityKind::Character(actor) = &entity.kind else {
                 continue;
             };
+            if actor.passage_fenced || entity.vitals.hp == 0 {
+                continue;
+            }
             let old_position = entity.pose.position;
             entity.pose = step_movement(
                 &self.definition,
@@ -385,7 +725,19 @@ impl RegionState {
             );
             self.spatial
                 .update(entity.handle, old_position, entity.pose.position);
+            let Some(lease) = actor.lease else {
+                continue;
+            };
+            if old_position != entity.pose.position
+                && let Some(passage) = self.definition.passages().iter().position(|passage| {
+                    let trigger = passage.trigger();
+                    !trigger.contains(old_position) && trigger.contains(entity.pose.position)
+                })
+            {
+                entries.push(PassageEntry { lease, passage });
+            }
         }
+        entries
     }
 
     fn current_actor(&mut self, lease: ControlLease) -> Result<&mut Character, WorldError> {

@@ -1,0 +1,32 @@
+"""The shared light theropod Game Rig and first published clip set."""
+
+FAMILY = "theropod_light_v1"
+PILOT_TEMPLATE = "theropod_light_pilot_v1"
+CLIPS = {"idle": "Idle", "walk": "Walk", "attack": "Attack"}
+LOOPS = ("Idle", "Walk")
+WALK_SPEED_MM_PER_S = 1400
+CLIP_FRAMES = {"Idle": 72, "Walk": 30, "Attack": 24}
+BITE_CONTACT_FRAME = 7
+
+PARENTS = {
+    "root": None,
+    "pelvis": "root",
+    "spine_01": "pelvis",
+    "spine_02": "spine_01",
+    "neck_01": "spine_02",
+    "neck_02": "neck_01",
+    "head": "neck_02",
+    "jaw": "head",
+}
+for side in ("l", "r"):
+    PARENTS.update({
+        f"arm_{side}": "spine_02",
+        f"forearm_{side}": f"arm_{side}",
+        f"hand_{side}": f"forearm_{side}",
+        f"thigh_{side}": "pelvis",
+        f"shin_{side}": f"thigh_{side}",
+        f"foot_{side}": f"shin_{side}",
+        f"toe_{side}": f"foot_{side}",
+    })
+for index in range(1, 7):
+    PARENTS[f"tail_{index:02}"] = "pelvis" if index == 1 else f"tail_{index - 1:02}"

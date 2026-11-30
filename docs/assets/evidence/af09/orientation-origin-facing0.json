@@ -1,0 +1,60 @@
+{
+  "animation": {
+    "current": null,
+    "states": []
+  },
+  "asset_id": "fixture_orientation_probe",
+  "nodes": {
+    "asset_root": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "probe_front": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "probe_left": [
+      0.5,
+      0.0,
+      0.0
+    ],
+    "probe_origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "probe_up": [
+      0.0,
+      2.0,
+      0.0
+    ]
+  },
+  "observed": {
+    "cached_models": 1,
+    "entities": 330,
+    "fps": 37.84298182412936,
+    "frame_ms": 26.424979,
+    "instances": 1,
+    "joints": 0,
+    "triangles": 48
+  },
+  "pose": {
+    "facing": 0,
+    "position_cm": [
+      0,
+      0
+    ]
+  },
+  "registry": {
+    "lod": 0,
+    "revision": 4,
+    "triangles_estimate": 48
+  },
+  "sockets": {
+    "missing": [],
+    "resolved": []
+  },
+  "state": "Ready"
+}

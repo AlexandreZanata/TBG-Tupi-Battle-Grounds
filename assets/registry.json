@@ -1,0 +1,202 @@
+{
+  "assets": {
+    "fixture_orientation_probe": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 4732,
+          "media_type": "model/gltf-binary",
+          "path": "fixtures/fixture_orientation_probe/lod0.glb",
+          "sha256": "0a507a8f53ed52b216f50224f4b621af8bb8c247390a2e001469340cdb264b7a",
+          "triangles": 48
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "fixtures/fixture_orientation_probe/provenance.json",
+        "sha256": "d8a4ec104f93bdd14b17580243e7c0514a477ec451e97e3e76ae6dfb87ea3d0e"
+      },
+      "type": "fixture",
+      "visual_review": "pending"
+    },
+    "fixture_rig_probe": {
+      "animations": {
+        "idle": "Idle",
+        "wave": "Wave"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 16752,
+          "media_type": "model/gltf-binary",
+          "path": "fixtures/fixture_rig_probe/lod0.glb",
+          "sha256": "3e30114d68d4cf67053b7c40e00995d7a1be3e533720c8396e3d8c6738b12c7b",
+          "triangles": 100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "fixtures/fixture_rig_probe/provenance.json",
+        "sha256": "49ae814072e1d2f6ddf217a997b605992874a28841ee64fbb002e572bb66ec86"
+      },
+      "rig": "probe_rig_v1",
+      "sockets": {
+        "tip": "socket_tip"
+      },
+      "type": "fixture",
+      "visual_review": "pending"
+    },
+    "fixture_rig_probe_tall": {
+      "animations": {
+        "idle": "Idle",
+        "wave": "Wave"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 16812,
+          "media_type": "model/gltf-binary",
+          "path": "fixtures/fixture_rig_probe_tall/lod0.glb",
+          "sha256": "680d80a01e3985843c8003d467963edc3508455b27e7114f7bf0d66f5c3fa667",
+          "triangles": 100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "fixtures/fixture_rig_probe_tall/provenance.json",
+        "sha256": "044b32b3eff78c11696f4367056925efda86d1a1db72d26ed7ee75f284843218"
+      },
+      "rig": "probe_rig_v1",
+      "sockets": {
+        "tip": "socket_tip"
+      },
+      "type": "fixture",
+      "visual_review": "pending"
+    },
+    "placeholder_forest_creature": {
+      "definitions": [
+        {
+          "id": "forest-creature",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 5412,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/placeholder_forest_creature/lod0.glb",
+          "sha256": "eff5c6d0bd412c0f1551b012b8e7f1a2f290499a93863d56fa3ff34a5aee7583",
+          "triangles": 60
+        }
+      },
+      "placeholder": true,
+      "provenance": {
+        "path": "creatures/placeholder_forest_creature/provenance.json",
+        "sha256": "1c0aed132eaa6e1eb5e48c2b2075150316cd72f5efb2c7e7b87eb2ae9594b340"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "placeholder_starter_mount": {
+      "definitions": [
+        {
+          "id": "starter-mount",
+          "kind": "mount"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 7080,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/placeholder_starter_mount/lod0.glb",
+          "sha256": "6023d391f69e78fe1155eb2fe56a2ab7b17691422fbb8a412dd21afea5a64e35",
+          "triangles": 84
+        }
+      },
+      "placeholder": true,
+      "provenance": {
+        "path": "creatures/placeholder_starter_mount/provenance.json",
+        "sha256": "ab034031e78cb81f2e58ae9441dc677f2f8ebb5e7960c63e3cee5045a51cd76a"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_agile": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 200044,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_agile/lod0.glb",
+          "sha256": "ddf8459a1497f022a581af59022109bdeb1236173ca6d656e5a581f30972542f",
+          "triangles": 2176
+        }
+      },
+      "placeholder": true,
+      "provenance": {
+        "path": "creatures/raptor_agile/provenance.json",
+        "sha256": "974c0b1f99c2b8080f338f55e7aa4141ca4044230be62b5e74751eceb8127a68"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_forest": {
+      "animations": {
+        "attack": "Attack",
+        "idle": "Idle",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 371540,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_forest/lod0.glb",
+          "sha256": "eb49bb490c23c2cbad3529787e707f93a157b9753ecd2eeec2753b603ed169d0",
+          "triangles": 2176
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/raptor_forest/provenance.json",
+        "sha256": "e34772ecc8eb0d672f81896df02c0192450d6e535dbb500917ca60a89a82036a"
+      },
+      "rig": "theropod_light_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_robust": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 199868,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_robust/lod0.glb",
+          "sha256": "532bd0531b36647e63d9f5510026e5afaa6897c9e2fc5499b012c7acac7e0c27",
+          "triangles": 2176
+        }
+      },
+      "placeholder": true,
+      "provenance": {
+        "path": "creatures/raptor_robust/provenance.json",
+        "sha256": "2477b5edc1f0e5194e129648cf0926b079fe49cb8f4d0f8509c9b65408320cff"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    }
+  },
+  "retired": [],
+  "revision": 18,
+  "schema_version": 1
+}
