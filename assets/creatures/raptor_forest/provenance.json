@@ -24,20 +24,20 @@
     "export_optimize_animation_keep_anim_armature": false,
     "export_optimize_animation_size": true,
     "export_skins": true,
-    "export_tangents": false,
+    "export_tangents": true,
     "export_texcoords": true,
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "ddf35eed5f936d7f0fcf54d083d1d40419e6523f8717691d6057429b3251eca8",
+  "generator_sources_sha256": "beb4504a1ba8f1211ecb142d12b9f6639b2adab359102fd33f73e8e385968c9c",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/raptor_forest.json",
-    "sha256": "04c56e1a383b2fc390f6e7bc5ec2cb29775da2c06b32688d21e4b010038b50b0"
+    "sha256": "b92e54fd26c78e017caa9d2324584a50d08c38b2b390f8e8b13a09c902e22e26"
   },
   "schema_version": 1,
   "seed": 1701,
-  "template": "theropod_light_pilot_v1",
+  "template": "theropod_light_pilot_v2",
   "third_party_inputs": []
 }

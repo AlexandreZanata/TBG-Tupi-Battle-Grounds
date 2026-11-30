@@ -2,6 +2,8 @@
 
 FAMILY = "theropod_light_v1"
 PILOT_TEMPLATE = "theropod_light_pilot_v1"
+# Stylized Realism sculpt-and-bake template; same joints, clips and timing (docs/assets/SR-PIPELINE.md).
+SR_TEMPLATE = "theropod_light_pilot_v2"
 CLIPS = {"idle": "Idle", "walk": "Walk", "attack": "Attack"}
 LOOPS = ("Idle", "Walk")
 WALK_SPEED_MM_PER_S = 1400

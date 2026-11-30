@@ -33,9 +33,13 @@ PROFILE = {
 }
 
 
-def export_glb(path):
-    """Export the whole scene and return the settings actually applied."""
+def export_glb(path, overrides=None):
+    """Export the whole scene and return the settings actually applied.
+
+    A template may override profile keys (for example tangents for normal maps).
+    """
     known = {prop.identifier for prop in bpy.ops.export_scene.gltf.get_rna_type().properties}
-    applied = {key: value for key, value in PROFILE.items() if key in known}
+    requested = {**PROFILE, **(overrides or {})}
+    applied = {key: value for key, value in requested.items() if key in known}
     bpy.ops.export_scene.gltf(filepath=str(path), **applied)
     return applied

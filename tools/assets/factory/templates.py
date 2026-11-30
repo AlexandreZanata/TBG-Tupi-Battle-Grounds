@@ -4,7 +4,7 @@ A recipe can only select a template named here. Parameters are plain numbers
 checked against the listed range, so a recipe never carries code or paths.
 """
 
-from generators.theropod_family import CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, WALK_SPEED_MM_PER_S
+from generators.theropod_family import CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, SR_TEMPLATE, WALK_SPEED_MM_PER_S
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -98,3 +98,48 @@ def expectation(template_name):
         "markers": dict(template["markers"]),
         "aabb": template["aabb"],
     }
+
+
+def _rgb(prefix, red, green, blue):
+    return {f"{prefix}_r": (0.0, 1.0, red), f"{prefix}_g": (0.0, 1.0, green), f"{prefix}_b": (0.0, 1.0, blue)}
+
+
+# Stylized Realism pilot: sculpted, baked and versioned beside v1 (ADR-0022).
+# Anatomy ranges are narrower than v1 because the masses are tuned around 1.0.
+TEMPLATES[SR_TEMPLATE] = {
+    "type": "creature",
+    "rig": FAMILY,
+    "sections": {
+        "anatomy": {
+            "height_m": (1.2, 2.4, 1.8),
+            "body_width_scale": (0.85, 1.15, 1.0),
+            "head_scale": (0.85, 1.15, 1.0),
+            "neck_length_scale": (0.85, 1.15, 1.0),
+            "tail_length_scale": (0.85, 1.15, 1.0),
+            "leg_length_scale": (0.9, 1.1, 1.0),
+        },
+        "appearance": {
+            # Display (sRGB) colors.
+            **_rgb("dorsal", 0.26, 0.33, 0.17),
+            **_rgb("flank", 0.42, 0.48, 0.27),
+            **_rgb("belly", 0.78, 0.74, 0.58),
+            **_rgb("pattern", 0.15, 0.19, 0.10),
+            **_rgb("accent", 0.62, 0.45, 0.22),
+            **_rgb("eye", 0.86, 0.64, 0.16),
+            **_rgb("claw", 0.42, 0.37, 0.30),
+            "pattern_style": (0.0, 2.0, 0.0),
+            "pattern_strength": (0.0, 1.0, 0.6),
+            "accent_strength": (0.0, 1.0, 0.0),
+            "scale_size_mm": (5.0, 16.0, 9.0),
+            "scale_relief": (0.1, 1.5, 0.6),
+            "muscle_definition": (0.0, 1.0, 0.5),
+        },
+    },
+    "bones": list(PARENTS),
+    "animations": CLIPS,
+    "loops": LOOPS,
+    "locomotion_mm_per_s": {"walk": WALK_SPEED_MM_PER_S},
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+}
