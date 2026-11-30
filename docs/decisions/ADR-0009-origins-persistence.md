@@ -9,7 +9,7 @@ and P10.
 
 An Origins character must survive reconnect and controlled restart, preserve
 the last valid stored location, and receive one qualifying defeat reward.
-The established boundary is an isolated PostgreSQL 18 database and an
+The established boundary is an isolated PostgreSQL 19 database and an
 authoritative fixed-step Rust server. Classic has its own SQLite data and
 release procedures. Region ticks need bounded storage work with an explicit
 unavailable outcome when the database cannot commit.
@@ -44,9 +44,9 @@ post-lock receipt queries and uniqueness constraints for the scoped
 transactions. Require local WAL flush for durable success and keep SQL
 workers outside the simulation tick. Preserve nonreplaceable request and
 completion capacity and leave oversubscribed new work unaccepted.
-[PostgreSQL 18 transaction isolation](https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED) ·
-[Row locking](https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS) ·
-[WAL settings](https://www.postgresql.org/docs/18/runtime-config-wal.html)
+[PostgreSQL 19 transaction isolation](https://www.postgresql.org/docs/19/transaction-iso.html#XACT-READ-COMMITTED) ·
+[Row locking](https://www.postgresql.org/docs/19/explicit-locking.html#LOCKING-ROWS) ·
+[WAL settings](https://www.postgresql.org/docs/19/runtime-config-wal.html)
 
 ## Alternatives and consequences
 

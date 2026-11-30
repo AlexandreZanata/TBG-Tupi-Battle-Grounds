@@ -144,7 +144,7 @@ impl DatabaseConfig {
         let row = client
             .query_one(
                 "SELECT current_database()::text, current_user::text,
-                        current_setting('server_version_num')::integer / 10000 = 18
+                        current_setting('server_version_num')::integer / 10000 = 19
                             AND NOT pg_is_in_recovery()
                             AND current_setting('transaction_read_only') = 'off'
                             AND current_setting('fsync') = 'on'

@@ -113,7 +113,7 @@ The loser rolls back the transaction, including any in-flight writes,
 then re-reads the committed receipt in a new transaction and applies the
 same tuple comparison. A wallet conflict, capacity error or stale socket
 never grants authority to invent a new key.
-[PostgreSQL 18 Read Committed](https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED)
+[PostgreSQL 19 Read Committed](https://www.postgresql.org/docs/19/transaction-iso.html#XACT-READ-COMMITTED)
 
 Canonical request v1 uses the following ordered bytes before SHA-256:
 

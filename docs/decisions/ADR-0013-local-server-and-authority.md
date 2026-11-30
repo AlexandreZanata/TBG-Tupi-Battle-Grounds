@@ -12,10 +12,11 @@ Use the C024 pending limit of 16 as the initial burst for the five-second
 handshake window per loopback address family and per credential digest.
 This local policy is provisional pending P12 measurements.
 
-Provision a dedicated PostgreSQL 18.7 database and separate migration and
+Provision a dedicated PostgreSQL database, pinned to 19.0 by
+[ADR-0016](ADR-0016-postgresql-19.md), and separate migration and
 runtime logins through the local Compose fixture. Require a literal loopback
 database address, a fixed Origins database name and the intended role
-before connecting. Verify a writable PostgreSQL 18 instance, WAL settings,
+before connecting. Verify a writable instance of the pinned major, WAL settings,
 the application marker, migration checksum and authored catalog binding
 before starting the owner. Store credential SHA-256 digests with explicit
 domain separation and database-timed expiry.

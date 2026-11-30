@@ -54,7 +54,7 @@ Use UTC instants for audit and credential expiry, separate from simulation
 ticks. Keep operational time labels distinct from the time a DB commit was
 confirmed. The PostgreSQL constraint definitions support independent
 validation of keys, references, bounds and required fields.
-[PostgreSQL 18 constraints](https://www.postgresql.org/docs/18/ddl-constraints.html)
+[PostgreSQL 19 constraints](https://www.postgresql.org/docs/19/ddl-constraints.html)
 
 ## Invariants
 
@@ -120,8 +120,8 @@ abort under that same lock can advance the unchanged source revision
 and record the abort, preventing a delayed write of that transfer from
 moving the character. If there is neither a terminal receipt nor proof
 of safe cancellation, remain fenced under C017.
-[PostgreSQL 18 Read Committed](https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED)
-and [row locks](https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS)
+[PostgreSQL 19 Read Committed](https://www.postgresql.org/docs/19/transaction-iso.html#XACT-READ-COMMITTED)
+and [row locks](https://www.postgresql.org/docs/19/explicit-locking.html#LOCKING-ROWS)
 
 The wallet transaction serializes affecting writes on its wallet row and
 arbitrates duplicate events by the global reward receipt key under C016.
@@ -143,13 +143,15 @@ exclusive admission and compatible code, using transactional migrations
 where supported and explicit verification before reopening. Preserve
 C025's rollback and backup boundaries. Check local WAL durability settings
 before treating a database commit as durable.
-[PostgreSQL 18 WAL settings](https://www.postgresql.org/docs/18/runtime-config-wal.html)
+[PostgreSQL 19 WAL settings](https://www.postgresql.org/docs/19/runtime-config-wal.html)
 
 ## Acceptance and evidence
 
 P07 applied the migrations twice on isolated PostgreSQL 18.7, recovered a
 character and its position after restart, and verified that a denied SQL
 checkpoint left the durable position and revision unchanged. [P07 server evidence](../evidence/P07-AUTHORITATIVE-SERVER.md).
+The same fixture passed again on PostgreSQL 19.0 after
+[ADR-0016](../decisions/ADR-0016-postgresql-19.md).
 
 Further checks cover incompatible-schema startup, worker saturation and
 ambiguous commit. P09 tests checkpoint races with transfer and respawn,
