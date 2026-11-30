@@ -181,7 +181,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
 const GAME_USAGE: &str =
     "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR]";
 
-const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR]";
+const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-orbit]]";
 
 pub(crate) fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -223,13 +223,61 @@ pub(crate) fn run() -> ExitCode {
 }
 
 fn run_prototype(args: &[String]) -> Result<(), String> {
-    let root = match args {
-        [] => None,
-        [flag, directory] if flag == "--asset-root" => Some(PathBuf::from(directory)),
-        _ => return Err("Unknown prototype option".to_owned()),
+    let mut root = None;
+    let mut seconds = None;
+    let mut report = None;
+    let mut orbit = false;
+    let mut resolution = (1280, 720);
+    let mut fullscreen = false;
+    let mut args = args.iter();
+    while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--profile-orbit" => orbit = true,
+            "--fullscreen" => fullscreen = true,
+            "--asset-root" | "--profile" | "--profile-report" | "--window" => {
+                let value = args.next().ok_or("Missing prototype option value")?;
+                match flag.as_str() {
+                    "--window" => {
+                        resolution = value
+                            .split_once('x')
+                            .and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)))
+                            .filter(|&(w, h): &(u32, u32)| {
+                                (640..=7680).contains(&w) && (360..=4320).contains(&h)
+                            })
+                            .ok_or("--window expects WIDTHxHEIGHT")?
+                    }
+                    "--asset-root" => root = Some(PathBuf::from(value)),
+                    "--profile" => {
+                        seconds = Some(
+                            value
+                                .parse::<f32>()
+                                .ok()
+                                .filter(|seconds| (1.0..=120.0).contains(seconds))
+                                .ok_or("--profile expects 1 to 120 seconds")?,
+                        )
+                    }
+                    _ => report = Some(PathBuf::from(value)),
+                }
+            }
+            _ => return Err("Unknown prototype option".to_owned()),
+        }
+    }
+    let profile = match (seconds, report) {
+        (Some(seconds), Some(report)) => Some(prototype::ProfileOptions {
+            seconds,
+            report,
+            orbit,
+        }),
+        (None, None) if !orbit => None,
+        _ => return Err("--profile and --profile-report go together".to_owned()),
     };
     let root = asset_root(root)?;
-    prototype::run(root.to_string_lossy().into_owned())
+    prototype::run(
+        root.to_string_lossy().into_owned(),
+        profile,
+        resolution,
+        fullscreen,
+    )
 }
 
 fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {

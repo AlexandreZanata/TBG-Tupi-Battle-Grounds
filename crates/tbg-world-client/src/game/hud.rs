@@ -66,7 +66,9 @@ pub(super) fn update(
                 .is_none_or(|notice| notice.phase != TransferPhase::Pending) =>
         {
             passage_status(&frame, &gameplay, &mut text);
-            text.push_str("\nWASD or arrows move | Click or Tab targets | Space strikes");
+            text.push_str(
+                "\nWASD or arrows move | Click or Tab targets | Space strikes | F11 fullscreen",
+            );
         }
         ClientStatus::Closed(_) => text.push_str("\nPress R to reconnect"),
         _ => {}

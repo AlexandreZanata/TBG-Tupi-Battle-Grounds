@@ -140,6 +140,7 @@ pub fn run(endpoint: String, credential: [u8; 32], asset_root: String) -> Result
         .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
         .add_systems(Startup, (scene::setup, hud::setup))
         .add_systems(PreUpdate, poll_network)
+        .add_systems(Update, crate::display::toggle_fullscreen)
         .add_systems(Last, open_connection)
         .add_systems(FixedUpdate, send_movement)
         .add_systems(

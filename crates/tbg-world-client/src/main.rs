@@ -44,6 +44,6 @@ pub fn start_game(endpoint: String, credential_hex: String) -> Result<(), JsValu
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub fn start_raptor_prototype() -> Result<(), JsValue> {
     claim_window()?;
-    tbg_world_client::prototype::run("assets".to_owned())
+    tbg_world_client::prototype::run("assets".to_owned(), None, (1280, 720), false)
         .map_err(|message| JsValue::from_str(&message))
 }

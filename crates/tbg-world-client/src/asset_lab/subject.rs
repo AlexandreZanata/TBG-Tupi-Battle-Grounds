@@ -6,11 +6,12 @@ use bevy::diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin};
 use bevy::mesh::skinning::SkinnedMesh;
 use bevy::prelude::*;
 
-use super::{INTERACTIVE_CEILING, LabOptions, SCENARIOS, timing::FrameWindow};
+use super::{INTERACTIVE_CEILING, LabOptions, SCENARIOS};
 use crate::assets::{
     AnimationRequest, AssetCatalog, AssetId, AssetInstance, CatalogState, InstanceState,
     attach_equipment, request_lod, spawn_asset,
 };
+use crate::diagnostics::FrameWindow;
 
 /// What the renderer-side world actually holds, as opposed to registry estimates.
 #[derive(Default, Clone, Copy, Debug)]

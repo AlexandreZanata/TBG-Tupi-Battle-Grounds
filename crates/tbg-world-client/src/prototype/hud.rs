@@ -166,7 +166,7 @@ pub(super) fn update(
     status.0.clear();
     let _ = write!(
         status.0,
-        "{selection} | {:.1} m / {:.1} m reach | Hits {}\n{cue}\nWASD move | Click or Tab selects | Space bites\nQ/E or right drag orbit | Scroll zoom | F1-F3 view | F4 HUD | F5 model",
+        "{selection} | {:.1} m / {:.1} m reach | Hits {}\n{cue}\nWASD move | Click or Tab selects | Space bites\nQ/E or right drag orbit | Scroll zoom | F1-F3 view | F4 HUD | F5 model | F11 fullscreen",
         player.distance(target),
         training.range(),
         training.hits,

@@ -111,6 +111,11 @@ impl FollowCamera {
         (self.yaw.to_radians() / FRAC_PI_4).round() * FRAC_PI_4
     }
 
+    /// Turn the camera heading by `degrees` (scripted profiling orbit).
+    pub fn orbit(&mut self, degrees: f32) {
+        self.target_yaw += degrees;
+    }
+
     pub fn yaw_degrees(&self) -> f32 {
         self.yaw.rem_euclid(360.0)
     }

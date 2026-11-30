@@ -9,7 +9,6 @@ mod capture;
 mod overlay;
 mod panel;
 mod subject;
-mod timing;
 
 use std::path::PathBuf;
 

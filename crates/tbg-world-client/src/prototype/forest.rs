@@ -6,19 +6,19 @@
 //! in this layout, separate from the visual models.
 
 mod geometry;
+pub(super) mod statics;
 mod terrain;
 
 use std::f32::consts::TAU;
 
 use bevy::{
-    camera::visibility::VisibilityRange,
-    light::{CascadeShadowConfigBuilder, DirectionalLightShadowMap, NotShadowCaster},
+    light::{CascadeShadowConfigBuilder, DirectionalLightShadowMap},
     prelude::*,
 };
 use serde::Deserialize;
 
 use self::geometry::training_target;
-use crate::assets::{AssetId, spawn_asset};
+use crate::assets::AssetId;
 
 const SOURCE: &str = include_str!("../../../../content/prototype/ancestral_forest.json");
 const TARGET_RADIUS: f32 = 0.48;
@@ -31,7 +31,7 @@ pub(super) struct Forest {
 }
 
 /// Presentation policy for one prop: shadows and the distance it stays drawn.
-#[derive(Component, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub(super) struct PropPresentation {
     shadows: bool,
     visible_until: Option<f32>,
@@ -337,18 +337,22 @@ impl Forest {
             MeshMaterial3d(ground.clone()),
             Transform::from_xyz(target.x, self.height(target.x, target.y), target.y),
         ));
+        let mut placements = Vec::with_capacity(self.props.len());
         for (index, prop) in self.props.iter().enumerate() {
             let choices = self.layout.assets.of(prop.kind);
             let Some(id) = AssetId::parse(&choices[index % choices.len()]) else {
                 continue;
             };
             let [x, z] = prop.at;
-            let transform = Transform::from_xyz(x, self.height(x, z) - 0.04, z)
-                .with_rotation(Quat::from_rotation_y(prop.yaw))
-                .with_scale(Vec3::splat(prop.scale));
-            let entity = spawn_asset(commands, id, transform);
-            commands.entity(entity).insert(prop.kind.presentation());
+            placements.push(statics::Placement {
+                id,
+                transform: Transform::from_xyz(x, self.height(x, z) - 0.04, z)
+                    .with_rotation(Quat::from_rotation_y(prop.yaw))
+                    .with_scale(Vec3::splat(prop.scale)),
+                presentation: prop.kind.presentation(),
+            });
         }
+        commands.insert_resource(statics::StaticProps::new(placements));
         commands.insert_resource(ClearColor(super::camera::HAZE));
         commands.insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.76, 0.85, 0.95),
@@ -490,34 +494,6 @@ impl Forest {
             };
             at.distance_squared(prop.at.into()) >= separation * separation
         })
-    }
-}
-
-/// Apply each prop's shadow and draw-distance policy to its model meshes as they spawn.
-pub(super) fn apply_presentation(
-    mut commands: Commands,
-    added: Query<Entity, Added<Mesh3d>>,
-    parents: Query<&ChildOf>,
-    policies: Query<&PropPresentation>,
-) {
-    for entity in &added {
-        let Some(policy) = parents
-            .iter_ancestors(entity)
-            .find_map(|ancestor| policies.get(ancestor).ok())
-        else {
-            continue;
-        };
-        let mut mesh = commands.entity(entity);
-        if !policy.shadows {
-            mesh.insert(NotShadowCaster);
-        }
-        if let Some(end) = policy.visible_until {
-            mesh.insert(VisibilityRange {
-                start_margin: 0.0..0.0,
-                end_margin: (end - 6.0)..end,
-                use_aabb: false,
-            });
-        }
     }
 }
 
