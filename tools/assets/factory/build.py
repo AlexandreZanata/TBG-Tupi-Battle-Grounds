@@ -90,6 +90,8 @@ def _registry_entry(recipe, lod_record, provenance_record, previous):
         entry["rig"] = template["rig"]
     if template["animations"]:
         entry["animations"] = dict(template["animations"])
+    if speed := template.get("locomotion_mm_per_s"):
+        entry["locomotion_mm_per_s"] = dict(speed)
     if template["sockets"]:
         entry["sockets"] = {key: f"socket_{key}" for key in template["sockets"]}
     return entry

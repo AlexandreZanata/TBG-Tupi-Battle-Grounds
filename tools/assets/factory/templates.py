@@ -4,6 +4,8 @@ A recipe can only select a template named here. Parameters are plain numbers
 checked against the listed range, so a recipe never carries code or paths.
 """
 
+from generators.theropod_family import CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, WALK_SPEED_MM_PER_S
+
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
     "probe_orientation_v1": {
@@ -72,6 +74,16 @@ TEMPLATES = {
         "markers": {},
         "aabb": None,
     },
+}
+
+
+TEMPLATES[PILOT_TEMPLATE] = {
+    **TEMPLATES[FAMILY],
+    "rig": FAMILY,
+    "bones": list(PARENTS),
+    "animations": CLIPS,
+    "loops": LOOPS,
+    "locomotion_mm_per_s": {"walk": WALK_SPEED_MM_PER_S},
 }
 
 

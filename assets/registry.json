@@ -147,22 +147,31 @@
       "visual_review": "pending"
     },
     "raptor_forest": {
+      "animations": {
+        "attack": "Attack",
+        "idle": "Idle",
+        "walk": "Walk"
+      },
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "walk": 1400
+      },
       "lods": {
         "lod0": {
-          "bytes": 199556,
+          "bytes": 371540,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest/lod0.glb",
-          "sha256": "90c5513a2fecad2a5815b717abe3f96beb9c79d5b42702ca7d8ec4ae3a1fceb5",
+          "sha256": "eb49bb490c23c2cbad3529787e707f93a157b9753ecd2eeec2753b603ed169d0",
           "triangles": 2176
         }
       },
-      "placeholder": true,
+      "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "a86d73e48fc98076b2b049d159506b5fa6b7de571ba1233a1ebd14ed2fd75ffb"
+        "sha256": "e34772ecc8eb0d672f81896df02c0192450d6e535dbb500917ca60a89a82036a"
       },
+      "rig": "theropod_light_v1",
       "type": "creature",
       "visual_review": "pending"
     },
@@ -188,6 +197,6 @@
     }
   },
   "retired": [],
-  "revision": 16,
+  "revision": 18,
   "schema_version": 1
 }

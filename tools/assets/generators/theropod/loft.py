@@ -39,3 +39,4 @@ def cap(mesh, vertices, point=None):
                             sum((vertex.co for vertex in vertices), Vector()) / len(vertices))
     for index, vertex in enumerate(vertices):
         mesh.faces.new((vertex, vertices[(index + 1) % len(vertices)], center))
+    return center
