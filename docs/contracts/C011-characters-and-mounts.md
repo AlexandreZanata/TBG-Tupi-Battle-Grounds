@@ -35,6 +35,16 @@ new authoritative position or unchanged bounded position, public view and
 checkpoint candidate. Only [C016](C016-inventory-and-economy.md) can confirm
 durable progress.
 
+### Experience and Evolution forms (ADR-0024)
+
+A character carries durable, non-decreasing experience. A mount definition
+may list up to four Evolution forms with increasing experience thresholds
+and non-decreasing footprints; each form is a public mount definition with
+its own footprint and maximum HP and shares the base step and attack. The
+current form is the last whose threshold the experience reached, applied
+only where its footprint is walkable. Pads and passages are validated for
+the largest form.
+
 ## Invariants
 
 | Stable ID | Requirement |

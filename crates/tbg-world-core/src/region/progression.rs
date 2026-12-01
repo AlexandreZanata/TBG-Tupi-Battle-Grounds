@@ -1,0 +1,79 @@
+//! Character experience and Evolution forms (ADR-0024).
+//!
+//! A character's form is a pure function of its experience: the last form
+//! whose threshold it has reached. A form change waits until the larger
+//! footprint fits where the character stands.
+
+use crate::{EntityHandle, MoveProfile, WorldError};
+
+use super::RegionState;
+
+#[derive(Clone, Debug)]
+pub(crate) struct Form {
+    pub(crate) key: String,
+    pub(crate) experience: u32,
+    pub(crate) profile: MoveProfile,
+    pub(crate) max_hp: u16,
+}
+
+impl RegionState {
+    /// Forms in increasing threshold order; the first one is the base mount.
+    pub(crate) fn configure_forms(&mut self, forms: Vec<Form>) {
+        self.forms = forms;
+    }
+
+    pub fn character_experience(&self, handle: EntityHandle) -> Result<u32, WorldError> {
+        Ok(self.entity(handle)?.character()?.experience)
+    }
+
+    pub(super) fn grant_experience(&mut self, handle: EntityHandle, amount: u32) {
+        if let Ok(character) = self
+            .entity_mut(handle)
+            .and_then(|entity| entity.character_mut())
+        {
+            character.experience = character.experience.saturating_add(amount);
+        }
+        self.evolve(handle);
+    }
+
+    pub(super) fn evolve_characters(&mut self) {
+        let handles: Vec<_> = self.characters.values().copied().collect();
+        for handle in handles {
+            self.evolve(handle);
+        }
+    }
+
+    fn evolve(&mut self, handle: EntityHandle) {
+        let Ok(entity) = self.entity(handle) else {
+            return;
+        };
+        let Ok(character) = entity.character() else {
+            return;
+        };
+        let Some(form) = self
+            .forms
+            .iter()
+            .rev()
+            .find(|form| form.experience <= character.experience)
+        else {
+            return;
+        };
+        if entity.content_key == form.key
+            || !self
+                .definition
+                .is_walkable(entity.pose.position, form.profile.half_extent_cm())
+        {
+            return;
+        }
+        let form = form.clone();
+        if let Ok(entity) = self.entity_mut(handle) {
+            let growth = form.max_hp.saturating_sub(entity.vitals.max_hp);
+            entity.content_key = form.key;
+            entity.profile = form.profile;
+            entity.vitals.max_hp = form.max_hp;
+            if entity.vitals.hp > 0 {
+                entity.vitals.hp = entity.vitals.hp.saturating_add(growth).min(form.max_hp);
+            }
+        }
+    }
+}

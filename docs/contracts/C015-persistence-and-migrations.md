@@ -145,6 +145,14 @@ C025's rollback and backup boundaries. Check local WAL durability settings
 before treating a database commit as durable.
 [PostgreSQL 19 WAL settings](https://www.postgresql.org/docs/19/runtime-config-wal.html)
 
+## Migration 3 (ADR-0024)
+
+`character_locations.experience` (`bigint`, 0..=4294967295, default 0) holds
+durable experience. The runtime writes it with
+`SET experience = GREATEST(experience, $value)` on the location writer,
+outside the revision fence, because experience never decreases. Location
+checkpoints, transfers and their receipts are unchanged.
+
 ## Acceptance and evidence
 
 The prerequisite fixture upgrades an actual v1 database, rejects a migration gap and verifies that a denied statement leaves other storage work available. See [the repair evidence](../evidence/P08-PREDECESSOR-REPAIRS.md).

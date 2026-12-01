@@ -3,8 +3,8 @@
 use std::collections::BTreeSet;
 
 use super::definition::{
-    AttackDefinition, CreatureDefinition, MountDefinition, PadRole, PassageDefinition,
-    RegionDefinition, RegionSource, RewardDefinition,
+    AttackDefinition, CreatureDefinition, HerdDefinition, MountDefinition, PadRole,
+    PassageDefinition, RegionDefinition, RegionSource, RewardDefinition,
 };
 use super::geometry::Area;
 use super::{CatalogError, CatalogErrorClass as Error, valid_key};
@@ -20,16 +20,159 @@ pub(super) fn validate_definitions(
     validate_attack(attack)?;
     validate_reward(reward)?;
     validate_creature_tuning(creature, attack, reward)?;
+    validate_evolution(mount)?;
+    // Pads and passages must admit the largest Evolution form.
+    let largest_extent = mount
+        .evolution
+        .iter()
+        .map(|stage| stage.footprint_half_extent_cm)
+        .fold(mount.footprint_half_extent_cm, i32::max);
 
     let regions: Vec<_> = regions
         .into_iter()
-        .map(|region| validate_region(region, mount.footprint_half_extent_cm))
+        .map(|region| validate_region(region, largest_extent))
         .collect::<Result<_, _>>()?;
     for region in &regions {
         validate_passage_destinations(region, &regions)?;
     }
     validate_creature_habitat(creature, attack, &regions)?;
+    let mut keys = BTreeSet::from([creature.key(), mount.key()]);
+    for stage in &mount.evolution {
+        if !keys.insert(stage.key()) {
+            return Err(invalid(
+                Error::DuplicateDefinition,
+                stage.key(),
+                "evolution.id",
+            ));
+        }
+    }
+    for region in &regions {
+        for herd in region.herds() {
+            if !keys.insert(herd.key()) {
+                return Err(invalid(Error::DuplicateDefinition, herd.key(), "herds.id"));
+            }
+            validate_herd(region, herd, attack)?;
+        }
+    }
     Ok(regions)
+}
+
+/// ADR-0024: each form is reached later and is at least as large as the one before.
+fn validate_evolution(mount: &MountDefinition) -> Result<(), CatalogError> {
+    let (mut experience, mut extent) = (0, mount.footprint_half_extent_cm);
+    for stage in &mount.evolution {
+        let key = stage.key();
+        if !valid_key(key) {
+            return Err(invalid(Error::InvalidKey, mount.key(), "evolution.id"));
+        }
+        validate_movement(
+            key,
+            mount.step_cm,
+            stage.footprint_half_extent_cm,
+            stage.max_hp,
+        )?;
+        tuning(
+            key,
+            "evolution.experience",
+            stage.experience > experience && stage.experience <= 1_000_000,
+        )?;
+        tuning(
+            key,
+            "evolution.footprint_half_extent_cm",
+            stage.footprint_half_extent_cm >= extent,
+        )?;
+        experience = stage.experience;
+        extent = stage.footprint_half_extent_cm;
+    }
+    Ok(())
+}
+
+fn validate_herd(
+    region: &RegionDefinition,
+    herd: &HerdDefinition,
+    attack: &AttackDefinition,
+) -> Result<(), CatalogError> {
+    let key = herd.key();
+    if !valid_key(key) {
+        return Err(invalid(Error::InvalidKey, region.key(), "herds.id"));
+    }
+    validate_movement(
+        key,
+        herd.step_cm,
+        herd.footprint_half_extent_cm,
+        herd.max_hp,
+    )?;
+    tuning(
+        key,
+        "run_step_cm",
+        (herd.step_cm..=100).contains(&herd.run_step_cm),
+    )?;
+    tuning(key, "count", (1..=12).contains(&herd.count))?;
+    tuning(key, "experience", (1..=10_000).contains(&herd.experience))?;
+    let params = herd.tuning;
+    let habitat_cm = params.habitat_half_extent_cm;
+    tuning(
+        key,
+        "tuning.habitat_half_extent_cm",
+        (100..=5_000).contains(&habitat_cm),
+    )?;
+    tuning(
+        key,
+        "tuning.spread_cm",
+        (1..=habitat_cm).contains(&params.spread_cm),
+    )?;
+    tuning(
+        key,
+        "tuning.alarm_cm",
+        (1..=2 * habitat_cm).contains(&params.alarm_cm),
+    )?;
+    let ticks = [
+        ("tuning.graze_ticks", params.graze_ticks),
+        ("tuning.wander_ticks", params.wander_ticks),
+        ("tuning.flee_ticks", params.flee_ticks),
+        ("tuning.bite_cooldown_ticks", params.bite_cooldown_ticks),
+        ("tuning.corpse_ticks", params.corpse_ticks),
+    ];
+    for (field, value) in ticks {
+        tuning(key, field, (1..=1_200).contains(&value))?;
+    }
+    tuning(
+        key,
+        "tuning.respawn_ticks",
+        (1..=12_000).contains(&params.respawn_ticks),
+    )?;
+    tuning(key, "tuning.bite_damage_hp", params.bite_damage_hp <= 1_000)?;
+
+    let home = region
+        .source
+        .spawn_pad(herd.home_pad_key())
+        .filter(|pad| pad.role == PadRole::HerdHome)
+        .ok_or_else(|| invalid(Error::InvalidReference, key, "home_pad"))?;
+    let center = home.bounds.center();
+    let habitat = Area::swept(center, center, habitat_cm);
+    let movement_area = habitat.expanded(herd.footprint_half_extent_cm);
+    let threat_area = habitat.expanded(attack.tuning.range_cm);
+    // A herd keeps clear of arrivals and passages, like the forest creature.
+    let valid =
+        home.bounds
+            .wide()
+            .contains(Area::swept(center, center, herd.footprint_half_extent_cm))
+            && region.bounds().wide().contains(movement_area)
+            && region.source.clear_of_obstacles(movement_area)
+            && region
+                .source
+                .spawn_pads
+                .iter()
+                .filter(|pad| pad.role == PadRole::Arrival)
+                .all(|pad| !pad.bounds.wide().intersects(threat_area))
+            && region
+                .passages()
+                .iter()
+                .all(|passage| !passage.trigger().wide().intersects(threat_area));
+    if !valid {
+        return Err(invalid(Error::InvalidGeometry, key, "habitat"));
+    }
+    Ok(())
 }
 
 fn invalid(class: Error, key: &str, field: &'static str) -> CatalogError {

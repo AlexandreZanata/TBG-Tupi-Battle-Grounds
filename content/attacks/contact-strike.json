@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "contact-strike",
   "tuning": {
-    "range_cm": 250,
+    "range_cm": 180,
     "damage_hp": 10,
     "cooldown_ticks": 20,
     "combat_lock_ticks": 60,

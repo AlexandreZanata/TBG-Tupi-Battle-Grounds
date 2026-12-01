@@ -25,6 +25,8 @@ pub struct StoredCharacter {
     pub region: RegionId,
     pub revision: CharacterRevision,
     pub position: Position,
+    /// ADR-0024; the stored value can trail the region by unsaved gains.
+    pub experience: u32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,7 +45,7 @@ pub(super) async fn authenticate(
         .query_opt(
             "SELECT d.world_id, d.character_id, location.region_id, location.character_revision,
                     location.x_cm, location.z_cm, c.mount_content_id, d.expires_at,
-                    w.balance, w.economy_revision
+                    w.balance, w.economy_revision, location.experience
              FROM tbg_origins.dev_credentials d
              JOIN tbg_origins.characters c USING (world_id, character_id)
              JOIN tbg_origins.character_locations location USING (world_id, character_id)
@@ -95,12 +97,18 @@ pub(super) fn read_character(
     binding
         .validate_placement(world, region, position)
         .map_err(|_| StorageError::Incompatible)?;
+    let experience = row
+        .try_get::<_, i64>("experience")
+        .ok()
+        .and_then(|value| u32::try_from(value).ok())
+        .ok_or(StorageError::Incompatible)?;
     Ok(StoredCharacter {
         world,
         character,
         region,
         revision,
         position,
+        experience,
     })
 }
 
@@ -140,6 +148,7 @@ pub(super) async fn issue(
         region: RegionId::FIRST,
         revision: CharacterRevision::FIRST,
         position,
+        experience: 0,
     })
 }
 

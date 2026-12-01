@@ -118,12 +118,18 @@ enum CheckpointRequest {
         Completion<TransferReceipt>,
     ),
     Reward(PreparedReward, Completion<RewardReceipt>),
+    Experience {
+        world: i64,
+        character: i64,
+        experience: i64,
+        completion: Completion<()>,
+    },
 }
 
 impl CheckpointRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Write(..) => Operation::Checkpoint,
+            Self::Write(..) | Self::Experience { .. } => Operation::Checkpoint,
             Self::Reconcile { .. } => Operation::Reconcile,
             Self::Transfer(..) => Operation::Transfer,
             Self::Reward(..) => Operation::Reward,
@@ -384,6 +390,23 @@ impl Database {
         Ok(result)
     }
 
+    /// Submit a monotonic experience write on the location writer (ADR-0024).
+    pub fn try_record_experience(
+        &self,
+        world: WorldId,
+        character: CharacterId,
+        experience: u32,
+    ) -> Result<Received<()>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Experience {
+            world: checkpoint::bigint(world.get())?,
+            character: checkpoint::bigint(character.get())?,
+            experience: i64::from(experience),
+            completion,
+        })?;
+        Ok(result)
+    }
+
     /// Read current durable placement after the sole writer's older attempts.
     /// Admission's independent read connection cannot settle an uncertain write.
     pub fn try_reconcile_location(
@@ -602,6 +625,20 @@ async fn checkpoint_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         reward::settle(&mut client, &binding, reward),
+                    )
+                    .await
+            }
+            CheckpointRequest::Experience {
+                world,
+                character,
+                experience,
+                completion,
+            } => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        checkpoint::record_experience(&client, world, character, experience),
                     )
                     .await
             }

@@ -107,6 +107,15 @@ combat feedback and reward DTOs require an explicit compatible wire
 revision decision under C007 before P10/P11 exposes them. Use indexed
 content to identify the action. Local prediction cannot commit combat.
 
+## ADR-0024 amendment
+
+C012-I01 contact is measured between body edges: the attack's `range_cm`
+plus both entities' footprint half extents, between centers, with the same
+clear-line rule. The preview range is 180 cm, so the starter mount and the
+forest creature keep a 250 cm reach. Strikes on herd members follow the same
+eligibility, apply damage and cooldown, and grant the herd's experience on
+defeat instead of the C016 reward.
+
 ## Acceptance and evidence
 
 P10 fixtures cover exact reach, blocked line, same-region and generation

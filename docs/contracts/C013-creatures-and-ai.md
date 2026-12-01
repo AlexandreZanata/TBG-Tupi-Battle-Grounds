@@ -113,6 +113,17 @@ PostgreSQL `BIGINT` so increasing it cannot wrap into a previously
 settled identity. A retained unsettled event preserves its admitted ID
 and operation across retries. An actual later spawn is a distinct life.
 
+## Herds (ADR-0024)
+
+A region may define up to four herds. Each member runs a fixed-step plan:
+graze, wander to a seeded spot within `spread_cm` of home, or flee from a
+striker at the run step for `flee_ticks`. A strike alarms every live member
+within `alarm_cm`. A struck member bites its striker once if it is in
+contact and its bite is ready. Members never leave the habitat square and
+never pursue players. A defeated member stays visible as `Defeated` for
+`corpse_ticks`, is removed, and respawns near home after `respawn_ticks`.
+Herd habitats are clear of obstacles, arrivals and passages.
+
 ## Acceptance and evidence
 
 P10 fixtures exercise equal-distance target ordering, boundary and

@@ -87,11 +87,21 @@ pub struct EntityView<'a> {
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
+    /// A character's experience (ADR-0024); zero for creatures.
+    pub experience: u32,
 }
 
 pub(crate) enum EntityKind {
     Character(Character),
     Creature(CreatureLifetime),
+    Herd(HerdMember),
+}
+
+/// A farm creature: its herd and its slot in that herd (ADR-0024).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct HerdMember {
+    pub(crate) herd: usize,
+    pub(crate) slot: usize,
 }
 
 pub(crate) struct Character {
@@ -102,6 +112,7 @@ pub(crate) struct Character {
     pub(crate) latest_enqueued: Option<ClientSeq>,
     pub(crate) passage_fenced: bool,
     pub(crate) retention_expired: bool,
+    pub(crate) experience: u32,
 }
 
 impl Character {
@@ -114,6 +125,7 @@ impl Character {
             latest_enqueued: None,
             passage_fenced: false,
             retention_expired: false,
+            experience: 0,
         }
     }
 
@@ -146,14 +158,21 @@ impl Entity {
     pub(crate) fn character(&self) -> Result<&Character, WorldError> {
         match &self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) => Err(WorldError::NotCharacter),
+            EntityKind::Creature(_) | EntityKind::Herd(_) => Err(WorldError::NotCharacter),
         }
     }
 
     pub(crate) fn character_mut(&mut self) -> Result<&mut Character, WorldError> {
         match &mut self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) => Err(WorldError::NotCharacter),
+            EntityKind::Creature(_) | EntityKind::Herd(_) => Err(WorldError::NotCharacter),
+        }
+    }
+
+    pub(crate) fn herd_member(&self) -> Option<HerdMember> {
+        match self.kind {
+            EntityKind::Herd(member) => Some(member),
+            _ => None,
         }
     }
 
@@ -163,7 +182,7 @@ impl Entity {
             content: ContentId {
                 kind: match self.kind {
                     EntityKind::Character(_) => DefinitionKind::Mount,
-                    EntityKind::Creature(_) => DefinitionKind::Creature,
+                    EntityKind::Creature(_) | EntityKind::Herd(_) => DefinitionKind::Creature,
                 },
                 key: &self.content_key,
             },
@@ -171,6 +190,7 @@ impl Entity {
             hp: self.vitals.hp,
             max_hp: self.vitals.max_hp,
             life: self.vitals.life(),
+            experience: self.character().map_or(0, |character| character.experience),
         }
     }
 }

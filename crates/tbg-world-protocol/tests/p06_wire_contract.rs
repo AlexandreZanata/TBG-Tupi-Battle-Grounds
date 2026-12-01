@@ -10,7 +10,8 @@ use tbg_world_protocol::{
 mod fixtures;
 
 const MAX_SEQUENCE: u64 = u64::MAX - 1;
-const MINIMAL_VIEW_COUNT_OFFSET: usize = HEADER_LEN + 6;
+const MINIMAL_VIEW_COUNT_OFFSET: usize = HEADER_LEN + 6 + 1;
+// ADR-0024: the one-byte zero experience precedes the row count.
 
 fn legacy_fixture(name: &str) -> Vec<u8> {
     fixtures::section(include_str!("fixtures/v1.hex"), name)
@@ -21,13 +22,13 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_2.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_3.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
-    // requires 1.2 on all inherited client and server opcodes.
-    bytes[5] = 2;
+    // requires 1.3 (ADR-0024) on all inherited client and server opcodes.
+    bytes[5] = 3;
     bytes
 }
 
@@ -67,6 +68,7 @@ fn complete_view(region_epoch: u64, view_seq: u64) -> Snapshot {
         last_applied_move_seq: 0,
         last_resolved_client_seq: 0,
         self_attack_ready_tick: 0,
+        self_experience: 0,
         rows: vec![EntityRow {
             entity_id: 1,
             entity_generation: 1,
@@ -216,7 +218,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             }),
             58,
         ),
-        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 24),
+        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 25),
         (
             "snapshot_max",
             ServerMsg::Snapshot(Snapshot {
@@ -226,9 +228,10 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 last_applied_move_seq: MAX_SEQUENCE,
                 last_resolved_client_seq: MAX_SEQUENCE,
                 self_attack_ready_tick: u64::MAX,
+                self_experience: u32::MAX,
                 rows,
             }),
-            HEADER_LEN + 62 + MAX_SNAPSHOT_ROWS * 39,
+            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 39,
         ),
         (
             "intent_result_min",
@@ -274,7 +277,7 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     for (offset, invalid, error) in [
         (0, b'X', WireError::Magic),
         (4, 2, WireError::Version),
-        (5, 3, WireError::Version),
+        (5, 4, WireError::Version),
         (6, 0x7f, WireError::UnknownOpcode),
         (6, 0x85, WireError::WrongDirection),
         (7, 1, WireError::Flags),
@@ -290,7 +293,8 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     );
 
     let mut intent = fixture("move_min");
-    intent[HEADER_LEN + 2] = 3;
+    // 3 is the ADR-0024 Steer intention; 4 is the next unassigned kind.
+    intent[HEADER_LEN + 2] = 4;
     assert_eq!(decode_client(&intent), Err(WireError::UnknownOpcode));
     let mut outcome = fixture("intent_result_min");
     let outcome_code = outcome.last_mut().expect("fixture includes a result code");

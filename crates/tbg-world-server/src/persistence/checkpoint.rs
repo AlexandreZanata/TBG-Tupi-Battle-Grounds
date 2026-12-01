@@ -93,7 +93,7 @@ pub(super) async fn load(
     let row = client
         .query_opt(
             "SELECT l.world_id, l.character_id, l.region_id, l.character_revision,
-                    l.x_cm, l.z_cm, c.mount_content_id
+                    l.x_cm, l.z_cm, c.mount_content_id, l.experience
              FROM tbg_origins.character_locations l
              JOIN tbg_origins.characters c USING (world_id, character_id)
              WHERE l.world_id = $1 AND l.character_id = $2
@@ -104,4 +104,26 @@ pub(super) async fn load(
         .map_err(statement_failure)?
         .ok_or(StorageError::Conflict)?;
     read_character(&row, binding)
+}
+
+/// ADR-0024: experience only grows, so the newest value wins without a fence.
+pub(super) async fn record_experience(
+    client: &Client,
+    world: i64,
+    character: i64,
+    experience: i64,
+) -> Result<(), StorageError> {
+    let updated = client
+        .execute(
+            "UPDATE tbg_origins.character_locations
+             SET experience = GREATEST(experience, $3)
+             WHERE world_id = $1 AND character_id = $2",
+            &[&world, &character, &experience],
+        )
+        .await
+        .map_err(statement_failure)?;
+    if updated != 1 {
+        return Err(StorageError::Conflict);
+    }
+    Ok(())
 }

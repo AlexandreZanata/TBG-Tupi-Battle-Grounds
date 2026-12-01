@@ -59,6 +59,8 @@ pub struct Snapshot {
     pub last_applied_move_seq: u64,
     pub last_resolved_client_seq: u64,
     pub self_attack_ready_tick: u64,
+    /// The recipient's experience (ADR-0024).
+    pub self_experience: u32,
     pub rows: Vec<EntityRow>,
 }
 
@@ -203,6 +205,7 @@ struct SnapshotHeader {
     last_applied_move_seq: u64,
     last_resolved_client_seq: u64,
     self_attack_ready_tick: u64,
+    self_experience: u32,
     row_count: u16,
 }
 
@@ -375,6 +378,7 @@ fn encode_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireE
         last_applied_move_seq: snapshot.last_applied_move_seq,
         last_resolved_client_seq: snapshot.last_resolved_client_seq,
         self_attack_ready_tick: snapshot.self_attack_ready_tick,
+        self_experience: snapshot.self_experience,
         row_count,
     })?;
     for row in &snapshot.rows {
@@ -410,6 +414,7 @@ fn decode_snapshot(reader: &mut Reader<'_>) -> Result<Snapshot, WireError> {
         last_applied_move_seq: header.last_applied_move_seq,
         last_resolved_client_seq: header.last_resolved_client_seq,
         self_attack_ready_tick: header.self_attack_ready_tick,
+        self_experience: header.self_experience,
         rows,
     })
 }

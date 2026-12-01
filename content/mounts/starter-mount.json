@@ -4,5 +4,19 @@
   "step_cm": 15,
   "footprint_half_extent_cm": 40,
   "max_hp": 100,
-  "attack": "contact-strike"
+  "attack": "contact-strike",
+  "evolution": [
+    {
+      "id": "starter-mount-adult",
+      "experience": 100,
+      "footprint_half_extent_cm": 46,
+      "max_hp": 130
+    },
+    {
+      "id": "starter-mount-alpha",
+      "experience": 300,
+      "footprint_half_extent_cm": 52,
+      "max_hp": 160
+    }
+  ]
 }

@@ -24,3 +24,12 @@ Propose original South American fantasy and nature through broad silhouettes, fo
 Six regions, three creature species, PvP, trading, clans, events, and a content editor are roadmap scope. Mobile follows the desktop foundation.
 
 [C001](contracts/C001-product-and-scope.md) sets foundation scope, [C003](contracts/C003-identity-and-authority.md) defines authority, and [the contract index](contracts/INDEX.md) tracks the dependent gameplay and economy rules. See [world design](WORLD-DESIGN.md) and the [roadmap](ROADMAP.md).
+
+## Farm, experience and Evolution (Proposed, ADR-0024)
+
+- **Movement.** Right click walks to the clicked ground point along a planned route; left click on a creature targets it, closes to striking reach and strikes whenever the cooldown allows; left click on another player follows them. WASD or arrows move at any time and cancel the order; Esc stops.
+- **Capybara Meadow.** The first farm lies beside a pond in the Outer Forest. A herd of six capybaras grazes and wanders near home. A struck capybara bites back once if its attacker is in contact, and the herd runs together from the attacker, slower than a mount. A defeated capybara stays down for 3 s, then the herd regrows one 15 s later.
+- **Experience.** Each defeated capybara grants **20** experience to the character that defeated it. Experience is durable and never decreases.
+- **Evolution.** The mount grows through forms: **Juvenile** (start), **Adult** at **100** experience (larger, 130 HP) and **Alpha** at **300** (largest, 160 HP). A larger body also reaches further, because strike reach is measured between body edges.
+
+Values are proposals for the preview; balance evidence comes later.

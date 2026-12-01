@@ -137,6 +137,15 @@ DTO field order in the codec. Declaration order of Rust enums is not the
 opcode registry. Economic receipts and future nonreplaceable events use
 separately specified control DTOs subject to the same reliability rules.
 
+### Version 1.3 (ADR-0024)
+
+Client intent kind `0x03` is `Steer { dir_x: i8, dir_z: i8 }` with each
+component in −127..=127; `Move` (kind `0x01`) is unchanged. The snapshot
+header adds `self_experience: u32` after `self_attack_ready_tick`. Public
+content ordinals 1 and 2 keep their meaning; Evolution forms and herd
+species follow in catalog order. Every other layout matches 1.2 with the
+minor version byte set to 3.
+
 ## Invariants
 
 | Stable ID | Requirement |

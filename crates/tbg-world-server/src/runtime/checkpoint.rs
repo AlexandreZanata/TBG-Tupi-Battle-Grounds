@@ -158,12 +158,17 @@ impl Location {
     ) -> Completion {
         match result {
             Ok(revision) if sample.respawn && self.revision.checked_next() == Some(revision) => {
+                let experience = world
+                    .region(handle.region)
+                    .and_then(|region| region.character_experience(handle).ok())
+                    .unwrap_or_default();
                 return Completion::Respawned(StoredCharacter {
                     world: handle.world,
                     character,
                     region: handle.region,
                     revision,
                     position: sample.position,
+                    experience,
                 });
             }
             Ok(revision)

@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use crate::content::{Catalog, CatalogDigest};
+use crate::region::Form;
 use crate::{
     AttackCandidate, CharacterId, CharacterReservation, CharacterRevision, ClientSeq, ControlLease,
     DefeatEvent, Direction, EncounterEvent, EntityHandle, IngressOrder, MoveProfile, PassageEntry,
@@ -150,6 +151,14 @@ impl WorldState {
             .ok_or(WorldError::InvalidContent)?
             .configure_encounter(creature_home, creature.tuning());
         world.spawn_creature()?;
+        let forms = forms(catalog)?;
+        for region in world.regions.values_mut() {
+            region.configure_forms(forms.clone());
+            let herds = region.definition().herds().to_vec();
+            for herd in &herds {
+                region.configure_herd(herd)?;
+            }
+        }
         Ok(world)
     }
 
@@ -266,10 +275,21 @@ impl WorldState {
         revision: CharacterRevision,
         position: Position,
     ) -> Result<EntityHandle, WorldError> {
+        self.spawn_reserved_experienced(reservation, revision, position, 0)
+    }
+
+    /// As `spawn_reserved_character`, with stored experience (ADR-0024).
+    pub fn spawn_reserved_experienced(
+        &mut self,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
+    ) -> Result<EntityHandle, WorldError> {
         let region = reservation.region;
         let character = reservation.character;
         self.release_character_reservation(reservation)?;
-        self.spawn_character(region, character, revision, position)
+        self.spawn_experienced_character(region, character, revision, position, experience)
     }
 
     pub fn set_effective_threats(
@@ -287,6 +307,18 @@ impl WorldState {
         character: CharacterId,
         revision: CharacterRevision,
         position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        self.spawn_experienced_character(region, character, revision, position, 0)
+    }
+
+    /// Spawn with stored experience; the matching Evolution form applies at once.
+    pub fn spawn_experienced_character(
+        &mut self,
+        region: RegionId,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
     ) -> Result<EntityHandle, WorldError> {
         if self
             .regions
@@ -306,6 +338,7 @@ impl WorldState {
             &self.mount.catalog_key,
             self.mount.movement,
             self.mount.max_hp,
+            experience,
         )
     }
 
@@ -445,6 +478,29 @@ impl WorldState {
             .get_mut(&handle.region)
             .ok_or(WorldError::UnknownRegion)
     }
+}
+
+/// The base mount followed by its Evolution forms (ADR-0024).
+fn forms(catalog: &Catalog) -> Result<Vec<Form>, WorldError> {
+    let mount = catalog.mount();
+    let base = Form {
+        key: mount.key().to_owned(),
+        experience: 0,
+        profile: MoveProfile::new(mount.step_cm(), mount.footprint_half_extent_cm())
+            .ok_or(WorldError::InvalidContent)?,
+        max_hp: mount.max_hp(),
+    };
+    let mut forms = vec![base];
+    for stage in mount.evolution() {
+        forms.push(Form {
+            key: stage.key().to_owned(),
+            experience: stage.experience(),
+            profile: MoveProfile::new(mount.step_cm(), stage.footprint_half_extent_cm())
+                .ok_or(WorldError::InvalidContent)?,
+            max_hp: stage.max_hp(),
+        });
+    }
+    Ok(forms)
 }
 
 impl Profile {

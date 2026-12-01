@@ -6,7 +6,8 @@ use serde::{Serialize, de::DeserializeOwned};
 
 pub const MAGIC: [u8; 4] = *b"TBGO";
 pub const VERSION_MAJOR: u8 = 1;
-pub const VERSION_MINOR: u8 = 2;
+/// 1.3 adds the Steer intention and the snapshot's experience (ADR-0024).
+pub const VERSION_MINOR: u8 = 3;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -14,8 +15,9 @@ pub const MAX_SNAPSHOT_FRAME: usize = 9 * 1024;
 pub const MAX_SNAPSHOT_ROWS: usize = 128;
 pub const MAX_ENTITY_ROW: usize = 64;
 
-// The largest fixed group is Hello's catalog digest and development credential.
-const FIXED_GROUP_CAPACITY: usize = 64;
+// The largest fixed group is the 1.3 snapshot header: six u64 varints, one
+// u32 varint and the row count reach 68 bytes (ADR-0024).
+const FIXED_GROUP_CAPACITY: usize = 72;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum WireError {

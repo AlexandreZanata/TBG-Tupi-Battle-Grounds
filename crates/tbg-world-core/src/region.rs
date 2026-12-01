@@ -2,8 +2,11 @@
 
 mod combat;
 mod encounter;
+mod herd;
+mod progression;
 
 pub use encounter::EncounterEvent;
+pub(crate) use progression::Form;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -86,6 +89,8 @@ pub struct RegionState {
     pending: VecDeque<PendingMove>,
     attack: AttackTuning,
     encounter: Option<encounter::Encounter>,
+    herds: Vec<herd::Herd>,
+    forms: Vec<Form>,
 }
 
 impl RegionState {
@@ -116,6 +121,8 @@ impl RegionState {
             pending: VecDeque::new(),
             attack,
             encounter: None,
+            herds: Vec::new(),
+            forms: Vec::new(),
         }
     }
 
@@ -221,7 +228,7 @@ impl RegionState {
     pub fn creature_lifetime(&self, actor: EntityHandle) -> Result<CreatureLifetime, WorldError> {
         match self.entity(actor)?.kind {
             EntityKind::Creature(lifetime) => Ok(lifetime),
-            EntityKind::Character(_) => Err(WorldError::NotCreature),
+            EntityKind::Character(_) | EntityKind::Herd(_) => Err(WorldError::NotCreature),
         }
     }
 
@@ -294,6 +301,7 @@ impl RegionState {
             .collect()
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn spawn_character(
         &mut self,
         character: CharacterId,
@@ -302,19 +310,23 @@ impl RegionState {
         content_key: &str,
         profile: MoveProfile,
         max_hp: u16,
+        experience: u32,
     ) -> Result<EntityHandle, WorldError> {
         if self.characters.contains_key(&character) || self.reservations.contains(&character) {
             return Err(WorldError::DuplicateCharacter);
         }
         self.check_character_capacity()?;
+        let mut actor = Character::new(character, revision);
+        actor.experience = experience;
         let handle = self.spawn(
-            EntityKind::Character(Character::new(character, revision)),
+            EntityKind::Character(actor),
             position,
             content_key,
             profile,
             max_hp,
         )?;
         self.characters.insert(character, handle);
+        self.evolve_characters();
         Ok(handle)
     }
 
@@ -453,11 +465,14 @@ impl RegionState {
             ..handle
         };
         let from = entity.pose.position;
+        let experience = actor.experience;
         let entity = self.entity_mut(handle)?;
         // C018-I02/I03. Replace the old public lifetime only once every
         // rehydration precondition is known to hold.
         entity.handle = replacement;
-        entity.kind = EntityKind::Character(Character::new(character, revision));
+        let mut actor = Character::new(character, revision);
+        actor.experience = experience;
+        entity.kind = EntityKind::Character(actor);
         entity.pose = MovePose {
             position,
             facing: Facing::North,
@@ -559,8 +574,10 @@ impl RegionState {
         let lease = connection.map(|binding| {
             ControlLease::new(arrival, character, binding.generation(), destination.run)
         });
+        let experience = self.entity(source)?.character()?.experience;
         let mut actor = Character::new(character, revision);
         actor.replace_control(lease);
+        actor.experience = experience;
 
         // C017-I07. Validate and allocate before removing the source. Only
         // insert the destination after its source is absent.
@@ -660,7 +677,9 @@ impl RegionState {
         let movement_results = self.apply_movement_inputs();
         let passage_entries = self.integrate_movement();
         let encounter_event = self.advance_creature(tick);
+        self.advance_herds(tick);
         let (attack_results, defeats) = self.resolve_combat(tick, attacks, reserve);
+        self.evolve_characters();
         self.tick = tick;
         Ok(StepResult {
             tick,

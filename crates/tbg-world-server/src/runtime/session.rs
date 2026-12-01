@@ -281,6 +281,14 @@ impl SessionState {
                     },
                     None => Operation::Resolve(ResultCode::InvalidIntent),
                 },
+                // ADR-0024: the same held-direction path at any heading.
+                IntentKind::Steer { dir_x, dir_z } => match Direction::steer(dir_x, dir_z) {
+                    Some(direction) => Operation::Move {
+                        direction,
+                        epoch: self.epoch,
+                    },
+                    None => Operation::Resolve(ResultCode::InvalidIntent),
+                },
                 IntentKind::AttackTarget {
                     entity_id,
                     entity_generation,
@@ -489,6 +497,9 @@ impl SessionState {
         let Ok(attack_ready_tick) = region.attack_ready_tick(recipient) else {
             return Projection::Failed;
         };
+        let Ok(experience) = region.character_experience(recipient) else {
+            return Projection::Failed;
+        };
         self.snapshots.send_replace(Some(Arc::new(Snapshot {
             region_epoch: self.epoch.get(),
             view_seq,
@@ -496,6 +507,7 @@ impl SessionState {
             last_applied_move_seq: self.last_applied,
             last_resolved_client_seq: self.last_resolved,
             self_attack_ready_tick: attack_ready_tick.get(),
+            self_experience: experience,
             rows,
         })));
         self.previous = view.iter().map(|entity| entity.handle).collect();

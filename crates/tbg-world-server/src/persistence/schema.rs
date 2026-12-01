@@ -25,6 +25,10 @@ const MIGRATIONS: &[Migration] = &[
         version: 2,
         sql: include_str!("../../../../migrations/0002-authoritative-writes.sql"),
     },
+    Migration {
+        version: 3,
+        sql: include_str!("../../../../migrations/0003-character-experience.sql"),
+    },
 ];
 const MIGRATION_LOCK: i64 = 0x5442_474F_5253_4348;
 const AUTHORITY_LOCK: i64 = 0x5442_474F_5241_5554;

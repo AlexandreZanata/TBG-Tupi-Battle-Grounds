@@ -29,3 +29,13 @@ Treat visible geography and authored navigation as related layers with separate 
 The authored content keys are stable within the pinned catalog revision. Region definitions need validated bounds, obstacles and spawn pads at both ends of each passage. Keep a return route even when destination admission temporarily fails. The first playable map can use greybox shapes. World scale, content density, final art, navmesh choice and future region hibernation require later evidence.
 
 See [C005](contracts/C005-regions-and-navigation.md) for spatial and transfer eligibility, [C014](contracts/C014-content-and-assets.md) for content format and provenance, and [C022](contracts/C022-rendering-and-presentation.md) for presentation and desktop parity.
+
+## Capybara Meadow (ADR-0024)
+
+The Outer Forest's southeast holds the first farm: a 16 m meadow around the
+`capybara-meadow` herd pad and a pond to its south. The pond is an authored
+obstacle, drawn as water. A worn trail links the arrival pad to the passage,
+the creature's home and the meadow. Online regions are dressed with the
+Ancestral Forest kit: rocks, trees and logs only stand on obstacles or in the
+forest wall outside the walkable bounds, and low grass and ferns grow where
+characters walk.

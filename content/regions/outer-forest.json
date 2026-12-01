@@ -26,6 +26,12 @@
       "min_z_cm": -1700,
       "max_x_cm": 2800,
       "max_z_cm": -750
+    },
+    {
+      "min_x_cm": 600,
+      "min_z_cm": -3700,
+      "max_x_cm": 1900,
+      "max_z_cm": -3360
     }
   ],
   "spawn_pads": [
@@ -48,6 +54,16 @@
         "max_x_cm": 1900,
         "max_z_cm": 1100
       }
+    },
+    {
+      "id": "capybara-meadow",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1050,
+        "min_z_cm": -2550,
+        "max_x_cm": 1350,
+        "max_z_cm": -2250
+      }
     }
   ],
   "passages": [
@@ -61,6 +77,30 @@
       },
       "destination_region": "capital",
       "destination_pad": "capital-arrival"
+    }
+  ],
+  "herds": [
+    {
+      "id": "capybara",
+      "home_pad": "capybara-meadow",
+      "count": 6,
+      "step_cm": 6,
+      "run_step_cm": 14,
+      "footprint_half_extent_cm": 35,
+      "max_hp": 20,
+      "experience": 20,
+      "tuning": {
+        "habitat_half_extent_cm": 800,
+        "spread_cm": 450,
+        "alarm_cm": 900,
+        "graze_ticks": 80,
+        "wander_ticks": 40,
+        "flee_ticks": 80,
+        "bite_damage_hp": 4,
+        "bite_cooldown_ticks": 30,
+        "corpse_ticks": 60,
+        "respawn_ticks": 300
+      }
     }
   ]
 }
