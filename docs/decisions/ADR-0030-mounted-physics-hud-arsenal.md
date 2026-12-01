@@ -1,0 +1,48 @@
+# ADR-0030: Mounted Character Physics, Two-Bone IK, Dino Storm HUD, Hunter's Bags & Casa da Montaria
+
+- **Status:** Accepted (Linux reference verified; Windows and desktop web pending consolidation)
+- **Date:** 2026-12-01
+- **Supersedes / Extends:** ADR-0027 (riding/dismount), ADR-0028 (Besta Tupi ranged combat), ADR-0029 (Explorer Outpost), wire v1.6 -> v1.7, content catalog rev 6 -> rev 7
+
+## Context
+
+Explorer Outpost (ADR-0029) shipped a playable lobby, but visual and gameplay inspection highlighted six foundational gaps blocking commercial-grade presentation and feel:
+
+1. **Mount-rider coupling & clipping (MOTION00–MOTION06):** Saddles had no standardized stirrup sockets, the Raptor rear blanket clipped the flexing thigh crest at `Run@6`, mounted riders lacked real-time foot-to-stirrup IK, off-hand foregrip IK, stride-synced `RideWalk`, or spring-damped torso inertia, and weapon layering lacked pelvis/leg masking.
+2. **Shooting polish & duplicate projectiles (MOTION07):** Crossbow shots triggered on repeated `ACTION_SHOOT` ticks could spawn duplicate bolts and launched from an approximated offset instead of the live weapon barrel socket after bone propagation.
+3. **Authoritative body pass-through (MOTION08–MOTION10):** Characters could walk straight through other live players, parked mounts, and farm creatures, and dismount landing checked only static obstacles rather than occupied live bodies.
+4. **Obstructive debug HUD:** The 7-line top-left debug block obscured gameplay instead of presenting a compact Dino Storm-inspired frontier HUD.
+5. **No Hunter's Bag inventory or multi-weapon switching:** Players could not inspect 3D-pictured bags or swap between `Besta Tupi`, `Bacamarte de Silex`, and `Carabina de Explorador`.
+6. **No Mount Stable ("Casa da Montaria"):** The three Carnotaurus and three Ankylosaurus variants existed in the Asset Factory without an interactive Outpost stable building or authoritative mount-swapping flow.
+
+## Decision
+
+### 1. Standardized Sockets, Clip-Free Saddles & 3D Asset Additions (MOTION01–02)
+- Every saddle (`raptor_saddle`, `carnotaurus_saddle`, `ankylosaurus_saddle`) exports canonical unit-scale sockets `socket_seat`, `socket_stirrup_left`, and `socket_stirrup_right`, with contoured rear blanket tapering (`BLANKET_LIFT = 0.011`) eliminating `Run@6` hip clipping.
+- Every weapon (`besta_tupi`, `bacamarte_silex`, `carabina_explorador`) exports `socket_grip_left`, `socket_grip_right`, and `socket_projectile_origin`.
+- Added 2 3D Hunter's Bags (`bag_hunter_satchel`, 404 tris; `bag_explorer_pack`, 656 tris), the NE Outpost Mount Stable (`outpost_stable_a`, 3,324 tris), looping `RideWalk` + refined 6-keyframe recoil/recovery `Shoot`/`RideShoot` clips on `human_base`, and 12 Cycles GPU studio 256×256 RGBA portrait PNGs (`assets/ui/icons/*.png`).
+- Declarative `MountProfile` table maps Raptor, Carnotaurus, and Ankylosaurus saddles, torso exclusion capsules, knee pole hints, and secondary motion gains with zero hardcoded species assumptions.
+
+### 2. Real-Time Procedural Animation, Two-Bone IK & Shooting VFX (MOTION03–07, MOTION11–12)
+- Explicit `PostUpdate` execution chain after `AnimationSystems` and before `TransformSystems::Propagate`:
+  1. `secondary_motion::apply_secondary_motion`: frame-rate-independent critically damped spring-damper (`omega = 14 rad/s`) driven by stride phase, acceleration, turn rate, gait blend, mount scale, and firearm recoil kick, counter-stabilizing neck/head.
+  2. `riders::aim_upper_body`: multi-bone smoothed yaw/pitch aim offset across `spine_01..03`, `neck`, and `head`.
+  3. `ik::solve_rider_ik`: analytical Two-Bone Leg IK planting both boots flush onto live rendered `socket_stirrup_left/right` (with ankle-to-sole lift, `<= 98.5%` reach clamping, and mount torso exclusion capsule pushout) plus Off-Hand Weapon IK reaching `socket_grip_left` during Aim/Shoot (zero dependency cycle; released during Reload).
+- `effects::spawn_from_muzzle_sockets` runs strictly `.after(TransformSystems::Propagate)` so bolts, 4-pellet blunderbuss blasts, carbine slugs, muzzle flashes, and gun smoke originate from the exact rendered barrel tip with zero 1-frame lag, deduplicated permanently by monotonic server `EntityRow::action_seq`.
+- 4-tier Animation LOD (`Local`, `Near <= 18 m`, `Mid <= 36 m` half-rate, `Far > 36 m` clip-only) plus `F8` Physical Diagnostic Lab overlay docked beneath the minimap.
+
+### 3. Authoritative Space Blocking, Loadout Switching & Wire v1.7 (MOTION08–10)
+- `tbg-world-core::collision` introduces explicit `CollisionCategory` Space Blocking (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature` block each other and `StaticObstacle`; `DecorativeEntity` never blocks) with deterministic integer `sweep_and_slide` (`BODY_MARGIN_CM = 4`, tangential circular shoulder-slide at 82% speed) over `SpatialIndex::nearby`.
+- Chokepoint anti-blocking keeps passage triggers, arrival spawn pads, Casa da Montaria yard, and disconnected grace characters deadlock-free.
+- Multi-ring dismount landing tests 8 directions across 2 rings for both static walkability and live body clearance.
+- Wire protocol advances from **v1.6 to v1.7**: adds `IntentKind::SelectWeapon { weapon_id }` (`0x07`), `IntentKind::SelectMount { mount_ordinal }` (`0x08`), and per-row `EntityRow::{weapon_id: u8, action_seq: u16}`.
+- Content catalog advances from **rev 6 to rev 7**: preserves public ordinals `1..=10` unchanged and appends stable mounts `carnotaurus-*` and `ankylosaurus-*` at `11..=16`.
+
+### 4. Dino Storm HUD, Hunter's Bags & Casa da Montaria UI
+- Top-left compact brass-framed frontier crest (`296 px`), collapsible `[H]` controls card (hidden by default), top-center target bar (only when targeting), bottom-center Evolution/XP ribbon, bottom-left 3D Hunter's Bag icon (`[B]`) with 4-column inventory drawer (`1`/`2`/`3` or click swaps weapons authoritatively), and NE Casa da Montaria proximity prompt (`[G]`) + 7-dinosaur portrait modal (mutually exclusive with the bag drawer).
+
+## Consequences
+
+- **Contract test updates:** `adr0027_riding_contract.rs` (`r3` and `r6`) increases on-foot walk ticks (`40 -> 52`, `38 -> 48`) because Space Blocking now smoothly slides the rider around their solid parked mount rather than ghosting through it. Wire contract fixtures advance to `v1_7.hex` and `p06_content_contract.rs` checks `revision == 7` and `public_definition_count == 16` while pinning `1..=10` unchanged.
+- **Production deployment gate:** Wire v1.7 is intentionally incompatible with v1.6 clients; production VPS (`tupibg-vps`) remains on Explorer Outpost v1.6 until owner visual sign-off on the Linux reference captures.
+- **Measured Linux Reference Telemetry (RTX 4060 Vulkan, 1280×720, release build):** `236.6 FPS` average (`4.23 ms` avg frame), Two-Bone Leg + Hand IK `24.6 µs`, Aim Offset `0.3 µs`, Secondary Motion `1.3 µs`, `0` delayed server ticks.
