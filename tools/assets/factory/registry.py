@@ -209,7 +209,8 @@ def validate_files(document, assets_root=ASSETS):
 
 def public_definitions(content_root=CONTENT):
     """Catalog entries plus the nested public definitions of ADR-0024:
-    a mount's Evolution forms and each region's herd species."""
+    a mount's Evolution forms and each region's farm species with their
+    elite (mini-boss) forms."""
     catalog = json.loads((content_root / "catalog.json").read_text(encoding="ascii"))
     known = {(item["kind"], item["id"]) for item in catalog["entries"]}
     for item in catalog["entries"]:
@@ -217,7 +218,10 @@ def public_definitions(content_root=CONTENT):
             continue
         definition = json.loads((content_root / item["path"]).read_text(encoding="ascii"))
         known.update(("mount", stage["id"]) for stage in definition.get("evolution", []))
-        known.update(("creature", herd["id"]) for herd in definition.get("herds", []))
+        for species in definition.get("herds", []) + definition.get("species", []):
+            known.add(("creature", species["id"]))
+            if "elite" in species:
+                known.add(("creature", species["elite"]["id"]))
     return known
 
 

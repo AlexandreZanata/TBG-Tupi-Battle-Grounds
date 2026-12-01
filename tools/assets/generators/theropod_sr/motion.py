@@ -18,7 +18,8 @@ import bpy
 from mathutils import Quaternion, Vector
 
 from generators import gait
-from generators.theropod_family import BITE_CONTACT_FRAME, CLIP_FRAMES, RUN_SPEED_MM_PER_S, WALK_SPEED_MM_PER_S
+from generators.theropod_family import (ATTACK_LOW_CONTACT_FRAME, ATTACK_LOW_FRAMES, BITE_CONTACT_FRAME, CLIP_FRAMES,
+                                        RUN_SPEED_MM_PER_S, UPPER_BODY, WALK_SPEED_MM_PER_S)
 
 FPS = 30
 ACROSS = Vector((1.0, 0.0, 0.0))  # +rotation pitches a forward-pointing bone down
@@ -38,20 +39,38 @@ DEATH_ROLL_DEG = 80.0
 TAIL = tuple(f"tail_{index:02}" for index in range(1, 7))
 DEATH_TAIL_YAW = (16.0, -14.0, 1.0, 1.0, 1.0, 1.0)
 
-# Attack key poses: frame -> (drive, drop, thorax, neck, head, jaw, yaw, tail, reach).
-# Distances are meters at 1.8 m; angles are degrees. Contact closes the jaw.
+# Bites key only the upper body (UPPER_BODY): the legs, pelvis and tail keep
+# whatever locomotion plays under them. Key poses: frame -> (lean, neck,
+# arch, head, jaw, yaw, reach). `lean` pitches the two spine joints, `neck`
+# the neck base and `arch` the upper neck; angles are degrees, positive
+# pitches a forward-pointing bone down.
+# Mid-height bite: the jaw closes about 1.6 m ahead of the hips, 0.95 m up.
 BITE = (
-    (0, (0.00, 0.000, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)),
-    (3, (-0.07, -0.050, -6.0, -14.0, -8.0, 26.0, 0.0, -5.0, -6.0)),
-    (5, (-0.04, -0.060, -4.0, -12.0, -10.0, 40.0, 0.0, -6.0, 4.0)),
-    (6, (0.12, -0.065, 4.0, 10.0, 2.0, 38.0, 0.0, 3.0, 16.0)),
-    (BITE_CONTACT_FRAME, (0.21, -0.060, 8.0, 18.0, 6.0, 1.0, 0.0, 6.0, 20.0)),
-    (9, (0.19, -0.058, 7.0, 15.0, 4.0, 0.0, 5.0, 5.0, 16.0)),
-    (11, (0.16, -0.052, 6.0, 12.0, 2.0, 0.0, -4.0, 3.0, 12.0)),
-    (15, (0.08, -0.030, 2.5, 4.0, -1.0, 2.0, 1.0, -1.0, 4.0)),
-    (19, (0.01, -0.006, -0.5, -1.0, 0.5, 1.5, 0.0, 0.5, -1.0)),
-    (CLIP_FRAMES["Attack"], (0.00, 0.000, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)),
+    (0, (0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0)),
+    (3, (-4.0, -14.0, -6.0, -8.0, 26.0, 0.0, -6.0)),
+    (5, (-2.0, -10.0, -4.0, -10.0, 40.0, 0.0, 4.0)),
+    (6, (3.0, 14.0, -1.0, -8.0, 38.0, 0.0, 16.0)),
+    (BITE_CONTACT_FRAME, (6.0, 32.0, -2.0, -16.0, 1.0, 0.0, 20.0)),
+    (9, (5.5, 29.0, -2.0, -14.0, 0.0, 5.0, 16.0)),
+    (11, (4.5, 23.0, -1.5, -11.0, 0.0, -4.0, 12.0)),
+    (15, (2.0, 9.0, -0.5, -4.0, 2.0, 1.0, 4.0)),
+    (19, (0.3, 1.0, 0.0, -0.5, 1.5, 0.0, -1.0)),
+    (CLIP_FRAMES["Attack"], (0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0)),
 )
+# Low bite for small prey: the jaw closes about 1.41 m ahead of the hips and
+# 0.5 m above the ground, the neck reaching forward and down (a short lunge).
+BITE_LOW = (
+    (0, (0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0)),
+    (4, (-3.0, -10.0, -6.0, -6.0, 22.0, 0.0, -6.0)),
+    (7, (6.0, 28.0, 3.0, -2.0, 44.0, 0.0, 10.0)),
+    (ATTACK_LOW_CONTACT_FRAME, (10.0, 46.0, 6.0, -6.0, 1.0, 0.0, 18.0)),
+    (11, (9.5, 43.0, 5.5, -5.0, 0.0, 4.0, 16.0)),
+    (14, (6.0, 28.0, 3.5, -3.0, 2.0, -3.0, 9.0)),
+    (18, (1.5, 6.0, 1.0, -0.5, 1.5, 0.0, 1.0)),
+    (ATTACK_LOW_FRAMES, (0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0)),
+)
+# Clips that key only UPPER_BODY.
+LAYERED = {"Attack": UPPER_BODY, "AttackLow": UPPER_BODY}
 
 
 def clip_frames(hip_height):
@@ -61,6 +80,7 @@ def clip_frames(hip_height):
         "Walk": gait.cycle_frames(WALK_SPEED_MM_PER_S / 1000, hip_height, FPS),
         "Run": gait.cycle_frames(RUN_SPEED_MM_PER_S / 1000, hip_height, FPS),
         "Attack": CLIP_FRAMES["Attack"],
+        "AttackLow": ATTACK_LOW_FRAMES,
         "Hit": HIT_FRAMES,
         "Death": DEATH_FRAMES,
     }
@@ -253,13 +273,13 @@ def _run(pose, phase, frames):
             "r": _foot((phase + 0.5) % 1.0, travel, RUN_DUTY, clearance, 40.0, 46.0)}
 
 
-def _attack(pose, frame):
-    drive, drop, thorax, neck, head, jaw, yaw, tail, reach = _sample(BITE, frame)
-    pose.move("pelvis", FORWARD * drive + UP * drop)
-    pose.turn("spine_01", ACROSS, thorax * 0.35)
-    pose.turn("spine_02", ACROSS, thorax * 0.65)
-    pose.turn("neck_01", ACROSS, neck * 0.55)
-    pose.turn("neck_02", ACROSS, neck * 0.45)
+def _bite(pose, keys, frame):
+    """Upper-body bite: spine lean, neck reach, head aim and jaw; legs untouched."""
+    lean, neck, arch, head, jaw, yaw, reach = _sample(keys, frame)
+    pose.turn("spine_01", ACROSS, lean * 0.40)
+    pose.turn("spine_02", ACROSS, lean * 0.60)
+    pose.turn("neck_01", ACROSS, neck)
+    pose.turn("neck_02", ACROSS, arch)
     pose.turn("head", ACROSS, head)
     pose.turn("head", UP, yaw)
     pose.turn("neck_02", UP, yaw * 0.5)
@@ -267,12 +287,7 @@ def _attack(pose, frame):
     for side in ("l", "r"):
         pose.turn(f"arm_{side}", ACROSS, -reach)
         pose.turn(f"forearm_{side}", ACROSS, -reach * 0.5)
-    for index, name in enumerate(TAIL):
-        pose.turn(name, ACROSS, -tail * (1.0 - index * 0.12))
-        pose.turn(name, UP, -yaw * 0.6 * (index + 1) / 6)
-    # Feet stay planted; the trailing foot rolls onto its ball under the lunge.
-    roll = 14.0 * max(0.0, drive) / 0.21
-    return {"l": (Vector(), roll, -roll * 0.6), "r": (Vector(), roll * 0.6, -roll * 0.4)}
+    return _planted()
 
 
 def _hit(pose, frame):
@@ -363,8 +378,10 @@ def _pose(pose, clip, index, frames):
     elif clip == "Death":
         roll = _death_body(pose, min(index, DEATH_SETTLED))
         feet = None
+    elif clip == "AttackLow":
+        feet = _bite(pose, BITE_LOW, index)
     else:
-        feet = _attack(pose, index)
+        feet = _bite(pose, BITE, index)
     bpy.context.view_layer.update()
     if feet is None:
         feet = _death_feet(pose, roll)
@@ -385,12 +402,14 @@ def bake(armature, rest, scale):
         action = bpy.data.actions.new(clip)
         state.action = action
         state.use_nla = False
+        only = LAYERED.get(clip)
         for index in range(frame_count + 1):
             _pose(pose, clip, index, frames)
             for bone in pose.bones:
-                if bone.name != "root":
+                if bone.name != "root" and (only is None or bone.name in only):
                     bone.keyframe_insert("rotation_quaternion", frame=index + 1, group=bone.name)
-            pose.bones["pelvis"].keyframe_insert("location", frame=index + 1, group="pelvis")
+            if only is None:
+                pose.bones["pelvis"].keyframe_insert("location", frame=index + 1, group="pelvis")
         track = state.nla_tracks.new()
         track.name = clip
         strip = track.strips.new(clip, 1, action)

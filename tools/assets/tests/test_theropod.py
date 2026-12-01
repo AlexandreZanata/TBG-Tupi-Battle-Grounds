@@ -51,7 +51,8 @@ class TheropodExports(unittest.TestCase):
             with self.subTest(asset=asset_id):
                 entry = document["assets"][asset_id]
                 self.assertEqual(entry["animations"], {"idle": "Idle", "walk": "Walk", "attack": "Attack",
-                                                       "run": "Run", "hit": "Hit", "death": "Death"})
+                                                       "run": "Run", "hit": "Hit", "death": "Death",
+                                                       "attack_low": "AttackLow"})
                 self.assertEqual(entry["locomotion_mm_per_s"], {"walk": 1400, "run": 3000})
                 data = (ASSETS / "creatures" / asset_id / "lod0.glb").read_bytes()
                 _, findings, _ = build.inspect_lod(recipes.load(asset_id), data)
@@ -61,6 +62,7 @@ class TheropodExports(unittest.TestCase):
                 # Idle, Walk and Attack keep the family timing gameplay already uses.
                 self.assertEqual((seconds["Idle"], seconds["Walk"], seconds["Attack"]), (2.4, 1.0, 0.8))
                 self.assertEqual(seconds["Run"], 0.7333)
+                self.assertEqual(seconds["AttackLow"], 0.7)
 
     def test_art003_i05_uv_overlap_rejects_shared_interior_and_accepts_a_diagonal_seam(self):
         def triangle(*corners):

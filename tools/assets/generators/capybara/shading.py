@@ -8,6 +8,7 @@ lighter grizzled tips over a darker undercoat.
 
 import bpy
 
+from generators.quadruped.shading import scars as _scars
 from generators.sculpt.bake import Nodes, color as _color, linear as _linear
 
 COLOR_SIZE = 1024
@@ -107,7 +108,14 @@ def coat_material(appearance, landmarks, seed):
     under = tuple(value * 0.45 for value in _color(appearance, "back")[:3]) + (1.0,)
     base = n.mix(n.math("MULTIPLY", n.math("SUBTRACT", 1.0, strands), 0.55), base, under)
     tips = tuple(min(1.0, value * 1.35 + 0.02) for value in _color(appearance, "flank")[:3]) + (1.0,)
-    base = n.mix(n.math("MULTIPLY", n.math("MULTIPLY", strands, clumps), 0.32), base, tips)
+    base = n.mix(n.math("MULTIPLY", n.math("MULTIPLY", strands, clumps), appearance["grizzle"]), base, tips)
+    scar = None
+    if appearance["scar"] > 0.0:
+        # Elders (SR13): old scars on the face and flanks.
+        flanks = n.ramp(n.math("ABSOLUTE", nx), 0.45, 0.85)
+        scar = _scars(n, lambda scale, stretch: _stretched(n, coords, scale, stretch, offset),
+                      n.math("MAXIMUM", face, flanks), appearance["scar"], 0.22)
+        base = n.mix(scar, base, _color(appearance, "scar"))
     base = n.mix(nose, base, _color(appearance, "nose"))
     eye, glint = _eyes(n, coords, landmarks)
     base = n.mix(eye, base, _color(appearance, "eye"))
@@ -121,6 +129,8 @@ def coat_material(appearance, landmarks, seed):
     shader.inputs["Metallic"].default_value = 0.0
 
     height = n.math("ADD", n.math("MULTIPLY", strands, 1.0), n.math("MULTIPLY", clumps, 0.7))
+    if scar is not None:
+        height = n.math("SUBTRACT", height, n.math("MULTIPLY", scar, 1.2))
     height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1.0, n.math("MAXIMUM", nose, eye)))
     bump = n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = appearance["fur_relief"]

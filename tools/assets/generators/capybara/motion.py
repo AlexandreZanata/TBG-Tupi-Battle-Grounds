@@ -8,18 +8,18 @@ through `generators.gait`, so stance feet never slide at the registry
 locomotion speeds. The Attack bite closes at `BITE_CONTACT_FRAME`.
 """
 
-from math import cos, pi, radians, sin, sqrt, tau
+from math import cos, radians, sin, tau
 
 import bpy
+
 from mathutils import Quaternion, Vector
 
 from generators import gait
 from generators.capybara_family import RUN_SPEED_MM_PER_S, SEGMENTS as NAMES, WALK_SPEED_MM_PER_S
+from generators.quadruped import motion as shared
+from generators.quadruped.motion import ACROSS, FORWARD, FPS, LIMBS, UP
+from generators.quadruped.motion import ease as _ease, planted as _planted, sample as _sample
 
-FPS = 30
-ACROSS = Vector((1.0, 0.0, 0.0))  # +rotation pitches a forward-pointing bone down
-UP = Vector((0.0, 0.0, 1.0))
-FORWARD = Vector((0.0, -1.0, 0.0))
 WALK_DUTY = 0.68
 RUN_DUTY = 0.38
 # Footfall phase of each limb: lateral-sequence walk and bounding gallop.
@@ -52,97 +52,9 @@ def clip_frames(hip_height):
     return frames
 
 
-def _ease(value):
-    value = min(1.0, max(0.0, value))
-    return value * value * (3.0 - 2.0 * value)
-
-
-def _sample(keys, frame):
-    for (first, a), (last, b) in zip(keys, keys[1:]):
-        if frame <= last:
-            blend = _ease((frame - first) / (last - first))
-            return tuple(x + (y - x) * blend for x, y in zip(a, b))
-    return keys[-1][1]
-
-
-class Pose:
-    """Pose-bone helpers in armature space at one sampled frame."""
-
-    def __init__(self, armature, rest, scale, hip_height):
-        self.bones = armature.pose.bones
-        self.rest = rest
-        self.scale = scale
-        self.size = hip_height / REFERENCE_HIP_M
-
-    def turn(self, name, axis, degrees):
-        bone = self.bones[name]
-        local = bone.bone.matrix_local.to_quaternion().inverted() @ axis
-        bone.rotation_quaternion = bone.rotation_quaternion @ Quaternion(local, radians(degrees))
-
-    def move(self, name, vector):
-        bone = self.bones[name]
-        bone.location = bone.bone.matrix_local.to_quaternion().inverted() @ (vector * self.scale)
-
-    def _set_world(self, bone, parent_rotation, wanted):
-        rest = bone.parent.bone.matrix_local.to_quaternion().inverted() @ bone.bone.matrix_local.to_quaternion()
-        bone.rotation_quaternion = (parent_rotation @ rest).inverted() @ wanted
-
-    def ball_rest(self, limb, side):
-        return Vector(self.rest[f"{NAMES[limb][2]}_{side}"][1])
-
-    def hip(self, limb, side):
-        return self.bones[f"{NAMES[limb][0]}_{side}"].head.copy()
-
-    def leg(self, limb, side, ball_offset, sole, toes):
-        """Plant the ball at rest + offset; pitch the sole and toes in degrees."""
-        upper, lower, foot, toe = (self.bones[f"{name}_{side}"] for name in NAMES[limb])
-        hip_rest, knee_rest = (Vector(point) for point in self.rest[upper.name])
-        ankle_rest, ball_rest = (Vector(point) for point in self.rest[foot.name])
-        ball = ball_rest + ball_offset
-        ankle = ball + Quaternion(ACROSS, radians(sole)) @ (ankle_rest - ball_rest)
-        hip = upper.head.copy()
-        first, second = (knee_rest - hip_rest).length, (ankle_rest - knee_rest).length
-        reach = ankle - hip
-        direction = reach.normalized()
-        distance = min(first + second - 1e-4, max(abs(first - second) + 1e-4, reach.length))
-        pole = knee_rest - hip_rest
-        bend = (pole - direction * pole.dot(direction)).normalized()
-        along = (first * first - second * second + distance * distance) / (2 * distance)
-        knee = hip + direction * along + bend * sqrt(max(0.0, first * first - along * along))
-        ankle = hip + direction * distance
-        ball = ankle - Quaternion(ACROSS, radians(sole)) @ (ankle_rest - ball_rest)
-
-        def aim(bone, old, new):
-            return old.rotation_difference(new) @ bone.bone.matrix_local.to_quaternion()
-
-        upper_rotation = aim(upper, knee_rest - hip_rest, knee - hip)
-        lower_rotation = aim(lower, ankle_rest - knee_rest, ankle - knee)
-        foot_rotation = aim(foot, ball_rest - ankle_rest, ball - ankle)
-        toe_rotation = Quaternion(ACROSS, radians(toes)) @ toe.bone.matrix_local.to_quaternion()
-        self._set_world(upper, upper.parent.matrix.to_quaternion(), upper_rotation)
-        self._set_world(lower, upper_rotation, lower_rotation)
-        self._set_world(foot, lower_rotation, foot_rotation)
-        self._set_world(toe, foot_rotation, toe_rotation)
-
-
-LIMBS = tuple((limb, side) for limb in ("hind", "fore") for side in ("l", "r"))
-
-
-def _planted(sole=0.0, toes=0.0):
-    return {key: (Vector(), sole, toes) for key in LIMBS}
-
-
 def _foot(phase, travel, duty, clearance, limb):
     """Ball offset, sole and toe pitch for one foot; contact at phase 0."""
-    back, up, stance, swing = gait.foot_track(phase, travel, duty, clearance)
-    push = 18.0 if limb == "hind" else 16.0
-    if stance is not None:
-        heel = _ease(max(0.0, stance - 0.70) / 0.30)
-        return Vector((0.0, back, 0.0)), push * heel, -14.0 * heel
-    lift = sin(pi * swing)
-    fold = (push + 12.0) * sin(pi * min(1.0, swing * 1.15)) + push * (1.0 - swing) ** 3
-    toes = 30.0 * lift - 14.0 * max(0.0, 1.0 - swing * 4.0)
-    return Vector((0.0, back, up)), fold * (1.0 - _ease((swing - 0.8) / 0.2)), toes
+    return shared.foot(phase, travel, duty, clearance, 18.0 if limb == "hind" else 16.0)
 
 
 def _ears(pose, back, flick_l=0.0, flick_r=0.0):
@@ -185,9 +97,8 @@ def _graze(pose, phase):
 
 
 def _gait(pose, phase, frames, speed_mm, duty, offsets, clearance):
-    travel = gait.stance_travel(speed_mm / 1000, frames, FPS, duty)
-    return {(limb, side): _foot((phase - offsets[f"{limb}_{side}"]) % 1.0, travel, duty, clearance, limb)
-            for limb, side in LIMBS}
+    return shared.gait_feet(phase, frames, speed_mm, duty, offsets, clearance,
+                            lambda at, travel, limb: _foot(at, travel, duty, clearance, limb))
 
 
 def _walk(pose, phase, frames):
@@ -311,31 +222,4 @@ def _pose(pose, clip, index, frames):
 
 def bake(armature, rest, scale):
     """Sample every clip at 30 Hz into its own action and NLA strip."""
-    hip_height = (Vector(rest["thigh_l"][0]).z + Vector(rest["thigh_r"][0]).z) / 2
-    frames = clip_frames(hip_height)
-    state = armature.animation_data_create()
-    pose = Pose(armature, rest, scale, hip_height)
-    for bone in pose.bones:
-        bone.rotation_mode = "QUATERNION"
-    for clip, frame_count in frames.items():
-        action = bpy.data.actions.new(clip)
-        state.action = action
-        state.use_nla = False
-        for index in range(frame_count + 1):
-            _pose(pose, clip, index, frames)
-            for bone in pose.bones:
-                if bone.name != "root":
-                    bone.keyframe_insert("rotation_quaternion", frame=index + 1, group=bone.name)
-            pose.bones["pelvis"].keyframe_insert("location", frame=index + 1, group="pelvis")
-        track = state.nla_tracks.new()
-        track.name = clip
-        strip = track.strips.new(clip, 1, action)
-        strip.name = clip
-        if strip.action_slot is None and strip.action_suitable_slots:
-            strip.action_slot = strip.action_suitable_slots[0]
-        state.action = None
-    for bone in pose.bones:
-        bone.rotation_quaternion = Quaternion()
-        bone.location = Vector()
-    state.use_nla = True
-    bpy.context.view_layer.update()
+    shared.bake(armature, rest, scale, clip_frames, _pose, REFERENCE_HIP_M, NAMES)

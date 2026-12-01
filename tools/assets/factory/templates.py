@@ -6,7 +6,7 @@ checked against the listed range, so a recipe never carries code or paths.
 
 from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
-from generators import capybara_family
+from generators import capybara_family, toxodon_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -175,7 +175,8 @@ TEMPLATES[capybara_family.TEMPLATE] = {
     "type": "creature",
     "rig": capybara_family.RIG,
     "sections": {
-        "anatomy": {"length_m": (1.0, 1.5, 1.25)},
+        # Elders (SR13) are recipe variants: larger, an ear notch, grizzled and scarred.
+        "anatomy": {"length_m": (1.0, 1.7, 1.25), "ear_notch": (0.0, 1.0, 0.0)},
         "appearance": {
             # Display (sRGB) colors.
             **_rgb("back", 0.36, 0.23, 0.14),
@@ -184,14 +185,51 @@ TEMPLATES[capybara_family.TEMPLATE] = {
             **_rgb("face", 0.40, 0.29, 0.20),
             **_rgb("nose", 0.10, 0.08, 0.07),
             **_rgb("eye", 0.10, 0.06, 0.04),
+            **_rgb("scar", 0.70, 0.58, 0.48),
             "fur_strand_mm": (1.0, 6.0, 2.5),
             "fur_relief": (0.1, 1.5, 0.6),
+            "grizzle": (0.0, 1.0, 0.32),
+            "scar": (0.0, 1.0, 0.0),
         },
     },
     "bones": list(capybara_family.PARENTS),
     "animations": capybara_family.CLIPS,
     "loops": list(capybara_family.LOOPS),
     "locomotion_mm_per_s": {"walk": capybara_family.WALK_SPEED_MM_PER_S, "run": capybara_family.RUN_SPEED_MM_PER_S},
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+}
+
+
+# Toxodon, the second farm animal (SR13): the capybara pipeline on a heavy
+# ungulate; the ancestral mini-boss is a recipe variant (larger, darker, scars).
+TEMPLATES[toxodon_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": toxodon_family.RIG,
+    "sections": {
+        "anatomy": {"length_m": (2.2, 4.0, 2.9)},
+        "appearance": {
+            # Display (sRGB) colors.
+            **_rgb("back", 0.30, 0.27, 0.23),
+            **_rgb("flank", 0.45, 0.40, 0.34),
+            **_rgb("belly", 0.58, 0.52, 0.44),
+            **_rgb("face", 0.46, 0.42, 0.37),
+            **_rgb("nose", 0.17, 0.15, 0.14),
+            **_rgb("hoof", 0.20, 0.18, 0.16),
+            **_rgb("eye", 0.16, 0.09, 0.05),
+            **_rgb("scar", 0.72, 0.64, 0.55),
+            "mottle": (0.0, 1.0, 0.45),
+            "folds": (0.0, 1.5, 0.7),
+            "scar": (0.0, 1.0, 0.0),
+            "skin_relief": (0.1, 1.5, 0.7),
+        },
+    },
+    "bones": list(toxodon_family.PARENTS),
+    "animations": toxodon_family.CLIPS,
+    "loops": list(toxodon_family.LOOPS),
+    "locomotion_mm_per_s": {"walk": toxodon_family.WALK_SPEED_MM_PER_S, "run": toxodon_family.RUN_SPEED_MM_PER_S,
+                            "charge": toxodon_family.CHARGE_SPEED_MM_PER_S},
     "sockets": {},
     "markers": {},
     "aabb": None,

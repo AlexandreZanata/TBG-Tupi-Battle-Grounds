@@ -33,7 +33,46 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/capybara/provenance.json",
-        "sha256": "a2d116aa840a58beacea0e8bb57aad26b941a129dd18819355379d574be2ca42"
+        "sha256": "505a59f05e2a3710c62b812584406c3858b9cd718876974a7828b64e2b234b91"
+      },
+      "rig": "rodent_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "capybara_elder": {
+      "animations": {
+        "attack": "Attack",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "capybara-elder",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2800,
+        "walk": 1200
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3980408,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/capybara_elder/lod0.glb",
+          "sha256": "e7289f6532562bf9b4301f11df81f91c6eba48e57ee2c73c8e12a3eba37414e3",
+          "triangles": 7422
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/capybara_elder/provenance.json",
+        "sha256": "2b767664e25333f1b3bea0bf7bc6baa907304da7f792cacdd623198ca278b4e6"
       },
       "rig": "rodent_quadruped_v1",
       "type": "creature",
@@ -338,6 +377,7 @@
     "raptor_forest": {
       "animations": {
         "attack": "Attack",
+        "attack_low": "AttackLow",
         "death": "Death",
         "hit": "Hit",
         "idle": "Idle",
@@ -365,17 +405,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3742636,
+          "bytes": 3739588,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest/lod0.glb",
-          "sha256": "d7d8050cea186f96c8e971c56b42f2b0073e136ccf1b6ec0acadacb2c4a322a6",
+          "sha256": "91431d9cca80ad69e599acfb3dad60bc0983616358eda833ddd250c4a127b46e",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "8547a721566f27706eb5acc63cd2855bf525b57e28ff474de0e3572f94db3e2b"
+        "sha256": "00191f9756e1d7d5524dbd221ed1c623f3bcd0a17c85dc4f7a9d6405c1b45814"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -384,6 +424,7 @@
     "raptor_forest_a": {
       "animations": {
         "attack": "Attack",
+        "attack_low": "AttackLow",
         "death": "Death",
         "hit": "Hit",
         "idle": "Idle",
@@ -398,17 +439,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3599656,
+          "bytes": 3596604,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_a/lod0.glb",
-          "sha256": "c5fd0b0ece01333389e95794987ba038d378f1a79cc259e51b25564bd828de2f",
+          "sha256": "0971e3f500f56fbc863bb9204db045759b7b8fc38e12a74678de964340f1eee7",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_a/provenance.json",
-        "sha256": "fecf208c63d263c85f3c2f31b68fdc7facbcf7f3674cc3efa970005bc67cd143"
+        "sha256": "15773d350b4ec88930843eed4528e712fa8adf0b57a6bafe347a43509b5f2a23"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -417,6 +458,7 @@
     "raptor_forest_c": {
       "animations": {
         "attack": "Attack",
+        "attack_low": "AttackLow",
         "death": "Death",
         "hit": "Hit",
         "idle": "Idle",
@@ -436,17 +478,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3935220,
+          "bytes": 3932168,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_c/lod0.glb",
-          "sha256": "58fb58e9ccb9a63a3b433d2e2bc7a6af3ce5271d81380cd3f3b6798d01b41175",
+          "sha256": "2fee11b6b6910089d69809acf82ec4a8e9e9523d3ff9bc2a561722f5dd3c3976",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_c/provenance.json",
-        "sha256": "8171d8db065eff797efe35ae2ad18572965e3d8d84d2919a484c779a9cb9785c"
+        "sha256": "e8f50214341fa1b354adeec2f93a0017ac43eb4eda8f5270eccf4b56146be1a2"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -471,9 +513,93 @@
       },
       "type": "creature",
       "visual_review": "pending"
+    },
+    "toxodon": {
+      "animations": {
+        "attack": "Attack",
+        "charge": "Charge",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "toxodon",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 4200,
+        "run": 2600,
+        "walk": 900
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3717700,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/toxodon/lod0.glb",
+          "sha256": "296badb3a0afc163b60f644f2aaba22c1aafbeda778c1bbf864759bf2fa10f4b",
+          "triangles": 5600
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/toxodon/provenance.json",
+        "sha256": "93fab6d58f0f2d2c725ba379c142dad320478687045c64374949ebc095e3d2dd"
+      },
+      "rig": "ungulate_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "toxodon_ancestral": {
+      "animations": {
+        "attack": "Attack",
+        "charge": "Charge",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "toxodon-ancestral",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 4200,
+        "run": 2600,
+        "walk": 900
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3546880,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/toxodon_ancestral/lod0.glb",
+          "sha256": "fa15a5a826f8382e6a70d7a7f14d9826e114df13f54c4e0250664963f8aba4b5",
+          "triangles": 5600
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/toxodon_ancestral/provenance.json",
+        "sha256": "403ec01c11f5dd72d52475468f5ced7330f915d6ec5fdb6198b7e173073c6e1e"
+      },
+      "rig": "ungulate_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 103,
+  "revision": 117,
   "schema_version": 1
 }

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "capybara_elder",
+  "template": "rodent_capybara_v1",
+  "seed": 2207,
+  "anatomy": {
+    "length_m": 1.5625,
+    "ear_notch": 1.0
+  },
+  "appearance": {
+    "back_r": 0.26,
+    "back_g": 0.17,
+    "back_b": 0.11,
+    "flank_r": 0.4,
+    "flank_g": 0.29,
+    "flank_b": 0.19,
+    "belly_r": 0.52,
+    "belly_g": 0.41,
+    "belly_b": 0.29,
+    "face_r": 0.5,
+    "face_g": 0.47,
+    "face_b": 0.43,
+    "nose_r": 0.09,
+    "nose_g": 0.08,
+    "nose_b": 0.07,
+    "eye_r": 0.1,
+    "eye_g": 0.06,
+    "eye_b": 0.04,
+    "scar_r": 0.72,
+    "scar_g": 0.62,
+    "scar_b": 0.52,
+    "fur_strand_mm": 2.8,
+    "fur_relief": 0.75,
+    "grizzle": 0.62,
+    "scar": 0.6
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "capybara-elder"
+    }
+  ]
+}

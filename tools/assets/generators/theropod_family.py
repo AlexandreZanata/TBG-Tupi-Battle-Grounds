@@ -13,6 +13,13 @@ BITE_CONTACT_FRAME = 7
 # Stylized Realism clip set (SR12): the v1 clips plus a run and two reactions.
 # Walk and Run cycle lengths come from the skeleton (generators/gait.py).
 SR_CLIPS = {**CLIPS, "run": "Run", "hit": "Hit", "death": "Death"}
+# SR13: a low bite for small prey; both bites key only the upper body
+# (spine, neck, head, jaw, arms) so a client can layer them over Walk or Run.
+SR_CLIPS["attack_low"] = "AttackLow"
+ATTACK_LOW_FRAMES = 21
+ATTACK_LOW_CONTACT_FRAME = 9
+UPPER_BODY = ("spine_01", "spine_02", "neck_01", "neck_02", "head", "jaw",
+              "arm_l", "forearm_l", "hand_l", "arm_r", "forearm_r", "hand_r")
 SR_LOOPS = LOOPS + ("Run",)
 RUN_SPEED_MM_PER_S = 3000
 

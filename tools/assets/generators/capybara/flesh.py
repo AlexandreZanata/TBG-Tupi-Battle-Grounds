@@ -119,9 +119,20 @@ def _limb(limb, sign, side):
     return prims
 
 
-def primitives():
-    """Union masses first, then the mouth and nostril cuts."""
+def _ear_notch(depth):
+    """A torn V notch in the left ear's rim (elders, SR13)."""
+    base, tip = EAR
+    rim = (base[0] + 0.003, (base[1] + tip[1]) / 2 - 0.006, tip[2] + 0.010)
+    return [_blob(rim, (0.020, 0.008 + 0.010 * depth, 0.012 + 0.016 * depth), (), axis=(0, -1, 0.6), k=0.002,
+                  subtract=True)]
+
+
+def primitives(ear_notch=0.0):
+    """Union masses first, then the mouth and nostril cuts (and an elder's ear notch)."""
     prims = _trunk() + _head()
     for sign, side in ((1, "l"), (-1, "r")):
         prims += _limb("hind", sign, side) + _limb("fore", sign, side)
-    return prims + _cuts()
+    prims += _cuts()
+    if ear_notch > 0.0:
+        prims += _ear_notch(ear_notch)
+    return prims
