@@ -1,0 +1,43 @@
+{
+  "asset_id": "forest_reed_a",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": false,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "280e670a5fa32c22cb57ba7783cfe8a1d36d9585b88a05e1f37993300cc0580c",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/environment/forest_reed_a.json",
+    "sha256": "37e0eedb378df2d6384807f33b16d03fb73c0c3b5b0d1edfffa68de275ad8655"
+  },
+  "schema_version": 1,
+  "seed": 5801,
+  "template": "env_reed_v1",
+  "third_party_inputs": []
+}

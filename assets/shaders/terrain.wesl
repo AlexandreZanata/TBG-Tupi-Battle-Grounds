@@ -1,8 +1,8 @@
-// Splat-mapped terrain (ADR-0025): four tiled layers (grass, forest soil,
-// dirt path, wet soil) from three texture arrays, blended per pixel by the
-// vertex weights sharpened with each layer's height, so grass overgrows
-// path edges naturally instead of fading into them. A world-space macro
-// tint breaks up repetition. Lighting is Bevy's standard PBR.
+// Splat-mapped terrain (ADR-0025 + AAA Visual Polish): four tiled layers
+// (grass, forest soil, dirt path, wet soil) from three texture arrays,
+// height-blended per pixel so grass naturally overgrows path edges. Multi-scale
+// world-space macro tonal variation, subtle canopy-edge dappled shade and wet
+// shoreline roughness keep performance identical with rich organic realism.
 
 import bevy_pbr::render::{
     pbr_fragment::pbr_input_from_standard_material,
@@ -51,6 +51,12 @@ fn value_noise(at: vec2<f32>) -> f32 {
     return mix(mix(a, b, s.x), mix(c, d, s.x), s.y);
 }
 
+fn fbm3(at: vec2<f32>) -> f32 {
+    return value_noise(at) * 0.55
+        + value_noise(at * 2.13 + vec2<f32>(17.3, 9.1)) * 0.30
+        + value_noise(at * 4.41 + vec2<f32>(5.7, 23.8)) * 0.15;
+}
+
 @fragment
 fn fragment(
     in: VertexOutput,
@@ -73,11 +79,10 @@ fn fragment(
         albedo[layer] = textureSample(albedo_array, terrain_sampler, uv, layer);
         normal[layer] = textureSample(normal_array, normal_sampler, uv, layer).xyz * 2.0 - 1.0;
         orm[layer] = textureSample(orm_array, orm_sampler, uv, layer).xyz;
-        // Score = height * factor + weight, for layers present at this point
-        // (docs/assets/TERRAIN-TEXTURES.md).
         height[layer] = select(-1.0, albedo[layer].a * terrain.settings.w + weights[layer], weights[layer] > 0.0);
     }
-    // Height blending: only layers near the highest score show.
+
+    // Height blending: crisp organic grass-over-path and pebble-over-mud edges.
     let peak = max(max(height.x, height.y), max(height.z, height.w)) - terrain.settings.x;
     var blend = max(height - vec4<f32>(peak), vec4<f32>(0.0));
     blend = blend / max(blend.x + blend.y + blend.z + blend.w, 1e-4);
@@ -85,27 +90,43 @@ fn fragment(
     var color = vec3<f32>(0.0);
     var tangent_normal = vec3<f32>(0.0);
     var surface = vec3<f32>(0.0);
+    var pixel_height = 0.0;
     for (var layer = 0u; layer < 4u; layer = layer + 1u) {
         color = color + albedo[layer].rgb * blend[layer];
         tangent_normal = tangent_normal + normal[layer] * blend[layer];
         surface = surface + orm[layer] * blend[layer];
+        pixel_height = pixel_height + albedo[layer].a * blend[layer];
     }
-    // Macro variation: a slow world-space tint so repeats do not line up.
-    let macro_tint = value_noise(world * 0.045) * 0.65 + value_noise(world * 0.17) * 0.35;
-    color = color * mix(1.0, 0.82 + 0.36 * macro_tint, terrain.settings.z);
+
+    // Multi-scale world-space color variation (warm sunlit meadow patches vs cool mossy patches).
+    let macro_warm = fbm3(world * 0.042);
+    let macro_patch = fbm3(world * 0.14 + vec2<f32>(41.2, 13.6));
+    let sunlit_tint = mix(vec3<f32>(0.80, 0.89, 0.80), vec3<f32>(1.14, 1.08, 0.90), macro_warm);
+    let patch_value = 0.86 + 0.28 * macro_patch;
+    color = color * mix(vec3<f32>(1.0), sunlit_tint * patch_value, terrain.settings.z);
+
+    // Subtle dappled canopy shadow near forest soil and grove borders (zero extra lights).
+    let canopy_zone = smoothstep(0.15, 0.80, weights.y + smoothstep(0.62, 0.85, macro_warm) * 0.18);
+    let leaf_dapple = smoothstep(0.32, 0.68, fbm3(world * 0.55 + vec2<f32>(7.1, 3.4)));
+    let dapple_shade = mix(1.0, 0.72 + 0.28 * leaf_dapple, canopy_zone * 0.65);
+    color = color * dapple_shade;
+
+    // Damp shoreline darkening and sheen along wet soil banks.
+    let wetness = blend.w;
+    color = color * mix(1.0, 0.82, wetness * 0.65);
+    let micro_rough = clamp(surface.g - (pixel_height - 0.5) * 0.06 - wetness * 0.26, 0.18, 0.98);
 
     pbr_input.material.base_color = vec4<f32>(color, 1.0);
-    pbr_input.material.perceptual_roughness = clamp(surface.g, 0.04, 1.0);
+    pbr_input.material.perceptual_roughness = micro_rough;
     pbr_input.material.metallic = 0.0;
-    pbr_input.diffuse_occlusion = pbr_input.diffuse_occlusion * surface.r;
+    pbr_input.diffuse_occlusion = pbr_input.diffuse_occlusion * mix(0.32, 1.0, surface.r);
 
-    // World-aligned tangent frame. u follows +X; the maps' +Y is the image
-    // top, which is -Z because v grows with +Z (OpenGL convention).
+    // World-aligned tangent frame (OpenGL normal convention).
     let n = normalize(pbr_input.world_normal);
     let t = normalize(vec3<f32>(1.0, 0.0, 0.0) - n * n.x);
     let b = cross(n, t);
     let strength = terrain.settings.y;
-    pbr_input.N = normalize(t * tangent_normal.x * strength + b * tangent_normal.y * strength + n * max(tangent_normal.z, 0.1));
+    pbr_input.N = normalize(t * tangent_normal.x * strength + b * tangent_normal.y * strength + n * max(tangent_normal.z, 0.12));
 
     pbr_input.material.base_color = alpha_discard(
         pbr_input.material.flags,

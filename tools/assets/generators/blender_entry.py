@@ -29,13 +29,16 @@ BUILDERS = {
     capybara_family.TEMPLATE: capybara.build,
     toxodon_family.TEMPLATE: toxodon.build,
     "equipment_saddle_v1": equipment.build_saddle,
+    "equipment_crossbow_v1": equipment.build_crossbow,
     humanoid_family.TEMPLATE: humanoid.build,
-    **{f"env_{kind}_v1": forest_kit.builder(kind) for kind in ("tree", "rock", "log", "shrub", "fern", "grass")},
+    **{f"env_{kind}_v1": forest_kit.builder(kind)
+       for kind in ("tree", "rock", "log", "shrub", "fern", "grass", "flower", "reed", "lilypad")},
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {template: {"export_tangents": True}
                     for template in (SR_TEMPLATE, capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
-                                     "equipment_saddle_v1", humanoid_family.TEMPLATE)}
+                                     "equipment_saddle_v1", "equipment_crossbow_v1", humanoid_family.TEMPLATE,
+                                     "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1")}
 
 
 def main():

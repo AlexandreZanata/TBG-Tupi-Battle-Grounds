@@ -168,7 +168,15 @@ TEMPLATES["env_shrub_v1"] = _environment({
 TEMPLATES["env_fern_v1"] = _environment({
     "size_m": (0.4, 1.4, 0.9), **_rgb("base", 0.14, 0.26, 0.09), **_rgb("tip", 0.38, 0.56, 0.20)})
 TEMPLATES["env_grass_v1"] = _environment({
-    "height_m": (0.2, 0.9, 0.45), **_rgb("base", 0.20, 0.30, 0.10), **_rgb("tip", 0.62, 0.64, 0.32)})
+    "height_m": (0.2, 0.9, 0.45), **_rgb("base", 0.16, 0.28, 0.08), **_rgb("tip", 0.56, 0.66, 0.24)})
+TEMPLATES["env_flower_v1"] = _environment({
+    "height_m": (0.2, 0.6, 0.34), **_rgb("base", 0.16, 0.28, 0.08), **_rgb("tip", 0.44, 0.56, 0.20),
+    **_rgb("petal_a", 0.94, 0.92, 0.84), **_rgb("petal_b", 0.96, 0.82, 0.28)})
+TEMPLATES["env_reed_v1"] = _environment({
+    "height_m": (0.5, 1.5, 1.05), **_rgb("base", 0.14, 0.24, 0.08), **_rgb("tip", 0.48, 0.56, 0.22),
+    **_rgb("head", 0.30, 0.19, 0.10)})
+TEMPLATES["env_lilypad_v1"] = _environment({
+    "radius_m": (0.14, 0.45, 0.24), **_rgb("inner", 0.18, 0.34, 0.12), **_rgb("outer", 0.34, 0.52, 0.18)})
 
 
 # AF07: the raptor saddle, a rigid item attached at the mount's `socket_saddle`.
@@ -191,6 +199,27 @@ TEMPLATES["equipment_saddle_v1"] = {
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": ["theropod_light_v1"], "socket": "saddle"},
+}
+
+# ADR-0028: Besta Tupi starter ranged weapon, attached at the human's `socket_weapon_right`.
+TEMPLATES["equipment_crossbow_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        # Display (sRGB) colors matching the Besta Tupi reference board.
+        **_rgb("wood", 0.36, 0.23, 0.12),
+        **_rgb("leather", 0.34, 0.16, 0.08),
+        **_rgb("bone", 0.80, 0.74, 0.60),
+        **_rgb("metal", 0.28, 0.30, 0.32),
+        **_rgb("fiber", 0.72, 0.61, 0.42),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
 }
 
 

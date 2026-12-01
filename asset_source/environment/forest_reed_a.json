@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "forest_reed_a",
+  "template": "env_reed_v1",
+  "seed": 5801,
+  "shape": {
+    "height_m": 1.05,
+    "base_r": 0.14,
+    "base_g": 0.24,
+    "base_b": 0.08,
+    "tip_r": 0.48,
+    "tip_g": 0.56,
+    "tip_b": 0.22,
+    "head_r": 0.30,
+    "head_g": 0.19,
+    "head_b": 0.10
+  },
+  "placeholder": false
+}

@@ -156,16 +156,91 @@ def fern(params, seed):
 
 
 def grass(params, seed):
+    """Lush 14-blade 2-segment arching meadow grass clump (closed shells)."""
     rng = _rng(seed)
     height = params["height_m"]
     blades = []
-    for index in range(9):
-        angle = rng.uniform(0, tau)
-        offset = rng.uniform(0.0, 0.09)
-        lean = rng.uniform(0.15, 0.55)
+    for index in range(14):
+        angle = index * tau / 14 + rng.uniform(-0.22, 0.22)
+        offset = rng.uniform(0.01, 0.14)
+        lean = rng.uniform(0.22, 0.68)
+        direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
+        side = (-sin(angle), cos(angle), 0.0)
+        base = (offset * cos(angle), offset * sin(angle), -0.025)
+        blades.append(_blade(base, direction, side, height * rng.uniform(0.62, 1.08),
+                             rng.uniform(0.018, 0.026), 2, rng.uniform(0.45, 1.05),
+                             sides=3, thickness=0.45))
+    return blades
+
+
+def flower(params, seed):
+    """Compact grass tuft topped with 5 tiny meadow wildflowers (white & buttercup)."""
+    rng = _rng(seed)
+    height = params["height_m"]
+    blades = []
+    for index in range(8):
+        angle = index * tau / 8 + rng.uniform(-0.25, 0.25)
+        offset = rng.uniform(0.01, 0.10)
+        lean = rng.uniform(0.28, 0.65)
         direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
         side = (-sin(angle), cos(angle), 0.0)
         base = (offset * cos(angle), offset * sin(angle), -0.02)
-        blades.append(_blade(base, direction, side, height * rng.uniform(0.7, 1.05), 0.022, 1,
-                             rng.uniform(0.2, 0.7), sides=3, thickness=0.5))
-    return blades
+        blades.append(_blade(base, direction, side, height * rng.uniform(0.55, 0.85),
+                             0.018, 2, rng.uniform(0.5, 0.95), sides=3, thickness=0.45))
+    blossoms = []
+    for index in range(5):
+        angle = index * tau / 5 + rng.uniform(-0.35, 0.35)
+        offset = rng.uniform(0.02, 0.11)
+        lean = rng.uniform(0.18, 0.45)
+        direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
+        side = (-sin(angle), cos(angle), 0.0)
+        base = (offset * cos(angle), offset * sin(angle), -0.02)
+        stem = _blade(base, direction, side, height * rng.uniform(0.75, 1.12),
+                      0.010, 2, rng.uniform(0.25, 0.55), sides=3, thickness=0.8)
+        blades.append(stem)
+        tip = stem[1]
+        blossoms.append((tuple(tip), rng.uniform(0.022, 0.032), index % 2 == 0))
+    return blades, blossoms
+
+
+def reed(params, seed):
+    """Shoreline pond reeds: tall slender sedge blades + 2 dark-brown cattail spikes."""
+    rng = _rng(seed)
+    height = params["height_m"]
+    blades = []
+    for index in range(11):
+        angle = index * tau / 11 + rng.uniform(-0.2, 0.2)
+        offset = rng.uniform(0.01, 0.12)
+        lean = rng.uniform(0.08, 0.38)
+        direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
+        side = (-sin(angle), cos(angle), 0.0)
+        base = (offset * cos(angle), offset * sin(angle), -0.03)
+        blades.append(_blade(base, direction, side, height * rng.uniform(0.65, 1.05),
+                             0.020, 2, rng.uniform(0.25, 0.85), sides=3, thickness=0.45))
+    cattails = []
+    for index in range(2):
+        angle = rng.uniform(0, tau)
+        offset = rng.uniform(0.02, 0.06)
+        lean = rng.uniform(0.04, 0.14)
+        direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
+        side = (-sin(angle), cos(angle), 0.0)
+        base = (offset * cos(angle), offset * sin(angle), -0.03)
+        stalk_h = height * rng.uniform(0.92, 1.15)
+        stalk = _blade(base, direction, side, stalk_h, 0.011, 2, rng.uniform(0.08, 0.22),
+                       sides=4, thickness=1.0)
+        blades.append(stalk)
+        top = stalk[1]
+        cattails.append((tuple(top), (cos(angle) * lean, sin(angle) * lean, 1.0), 0.024, 0.14))
+    return blades, cattails
+
+
+def lilypad(params, seed):
+    """Cluster of 3 floating notched lily pads (closed beveled thin discs)."""
+    rng = _rng(seed)
+    radius = params["radius_m"]
+    pads = []
+    offsets = ((0.0, 0.0, 1.0), (radius * 1.45, radius * 0.55, 0.78), (-radius * 1.15, radius * 0.95, 0.66))
+    for ox, oy, scale in offsets:
+        pads.append((ox + rng.uniform(-0.03, 0.03), oy + rng.uniform(-0.03, 0.03),
+                     radius * scale, rng.uniform(0.0, tau)))
+    return pads

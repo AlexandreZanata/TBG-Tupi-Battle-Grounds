@@ -2,91 +2,91 @@
   "description": "A - Tropical Natural: natural green grass, brown soil, dry leaves and organic transitions.",
   "layers": {
     "dirt_path": {
-      "amplitude_m": 0.014,
+      "amplitude_m": 0.018,
       "colors": {
-        "damp": "#4f3b28",
-        "earth": "#6e5539",
-        "light": "#86694a",
-        "pebble_a": "#7d766b",
-        "pebble_b": "#5f5a52"
+        "damp": "#473320",
+        "earth": "#6d5135",
+        "light": "#8d6d49",
+        "pebble_a": "#8b8375",
+        "pebble_b": "#625c53"
       },
-      "gravel_density": 0.55,
-      "gravel_scale": 55.0,
+      "gravel_density": 0.62,
+      "gravel_scale": 58.0,
       "height": [
         0.24,
-        0.82
+        0.84
       ],
-      "pebble_density": 0.4,
-      "pebble_scale": 20.0,
+      "pebble_density": 0.48,
+      "pebble_scale": 18.0,
       "roughness": [
-        0.78,
-        0.94
+        0.76,
+        0.93
       ],
       "tiling_m": 2.5
     },
     "forest_soil": {
-      "amplitude_m": 0.022,
+      "amplitude_m": 0.024,
       "colors": {
-        "dark": "#2a2016",
-        "leaf_a": "#5f4630",
-        "leaf_b": "#7a6243",
-        "leaf_c": "#4a3f2b",
-        "mid": "#43321f",
-        "twig": "#8a7860"
+        "dark": "#231a10",
+        "leaf_a": "#5e432a",
+        "leaf_b": "#7d613e",
+        "leaf_c": "#443d25",
+        "mid": "#3f2e1c",
+        "twig": "#8c765a"
       },
       "height": [
         0.3,
         0.66
       ],
-      "leaf_density": 0.5,
+      "leaf_density": 0.55,
       "leaf_scale": 22.0,
       "roughness": [
-        0.84,
-        0.97
+        0.82,
+        0.96
       ],
       "tiling_m": 3.5,
-      "twig_density": 0.18
+      "twig_density": 0.20
     },
     "grass": {
-      "amplitude_m": 0.035,
-      "blade_scale": 46.0,
+      "amplitude_m": 0.042,
+      "blade_scale": 50.0,
       "clump_scale": 14.0,
       "colors": {
-        "deep": "#28331a",
-        "dry": "#958b58",
-        "light": "#768047",
-        "mid": "#4b5a2b",
-        "soil": "#56432e"
+        "deep": "#1e3010",
+        "dry": "#9a8f4c",
+        "light": "#799235",
+        "mid": "#3e591f",
+        "soil": "#4d3a24"
       },
-      "dry_amount": 0.28,
+      "dry_amount": 0.24,
       "height": [
         0.45,
         1.0
       ],
       "roughness": [
-        0.8,
-        0.95
+        0.74,
+        0.92
       ],
-      "soil_amount": 0.12,
+      "soil_amount": 0.09,
       "tiling_m": 3.0
     },
     "wet_soil": {
-      "amplitude_m": 0.012,
+      "amplitude_m": 0.015,
       "colors": {
-        "dark": "#241b13",
-        "mud": "#33281d",
-        "pebble": "#433e37",
-        "silt": "#463829"
+        "dark": "#1f170f",
+        "mud": "#33261a",
+        "pebble": "#4f4a42",
+        "silt": "#4b3b29"
       },
       "height": [
         0.04,
         0.36
       ],
-      "pebble_density": 0.25,
-      "puddle_amount": 0.3,
+      "pebble_density": 0.34,
+      "puddle_amount": 0.36,
       "roughness": [
-        0.5,
-        0.68
+        0.38,
+        0.62
       ],
       "tiling_m": 3.0
     }

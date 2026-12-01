@@ -18,10 +18,10 @@ from . import materials, shapes
 
 # Runtime triangle targets per kind, at or below the SR proposal ceilings.
 SCULPTED = {
-    "tree": (shapes.tree, materials.tree, 0.05, 1950, 512),
-    "rock": (shapes.rock, materials.rock, 0.02, 280, 256),
-    "log": (shapes.log, materials.log, 0.015, 290, 256),
-    "shrub": (shapes.shrub, materials.shrub, 0.02, 280, 256),
+    "tree": (shapes.tree, materials.tree, 0.05, 2200, 512),
+    "rock": (shapes.rock, materials.rock, 0.018, 480, 512),
+    "log": (shapes.log, materials.log, 0.015, 360, 512),
+    "shrub": (shapes.shrub, materials.shrub, 0.02, 340, 512),
 }
 
 
@@ -96,16 +96,17 @@ def build_sculpted(kind, recipe):
     body.parent = root
 
 
-def _blade_mesh(blades, base_color, tip_color):
-    vertices, faces, colors = [], [], []
+def _append_blades(vertices, faces, colors, blades, base_color, tip_color):
     for rings, tip in blades:
         start = len(vertices)
         sides = len(rings[0])
         for row, ring in enumerate(rings):
+            fraction = row / len(rings)
+            col = tuple(a + (b - a) * fraction for a, b in zip(base_color, tip_color))
             vertices.extend(tuple(point) for point in ring)
-            colors.extend([row / len(rings)] * sides)
+            colors.extend([col] * sides)
         vertices.append(tuple(tip))
-        colors.append(1.0)
+        colors.append(tip_color)
         faces.append(tuple(start + index for index in reversed(range(sides))))
         for row in range(len(rings) - 1):
             for index in range(sides):
@@ -115,22 +116,139 @@ def _blade_mesh(blades, base_color, tip_color):
         last = start + (len(rings) - 1) * sides
         for index in range(sides):
             faces.append((last + index, last + (index + 1) % sides, len(vertices) - 1))
-    mesh = bpy.data.meshes.new("blades")
+
+
+def _append_octahedron(vertices, faces, colors, center, radius, col_top, col_base):
+    cx, cy, cz = center
+    start = len(vertices)
+    pts = [
+        (cx, cy, cz + radius * 0.55),
+        (cx + radius, cy, cz),
+        (cx, cy + radius, cz),
+        (cx - radius, cy, cz),
+        (cx, cy - radius, cz),
+        (cx, cy, cz - radius * 0.45),
+    ]
+    vertices.extend(pts)
+    colors.extend([col_top, col_top, col_top, col_top, col_top, col_base])
+    for i in range(4):
+        j = (i + 1) % 4
+        faces.append((start, start + 1 + i, start + 1 + j))
+        faces.append((start + 5, start + 1 + j, start + 1 + i))
+
+
+def _append_capsule(vertices, faces, colors, top, direction, radius, length, col):
+    from math import cos, sin, tau
+    from mathutils import Vector
+    axis = Vector(direction).normalized()
+    side = axis.orthogonal().normalized()
+    other = axis.cross(side).normalized()
+    top_v = Vector(top)
+    bot_v = top_v - axis * length
+    sides = 6
+    rings = [
+        (bot_v - axis * radius * 0.4, radius * 0.45),
+        (bot_v + axis * length * 0.15, radius),
+        (top_v - axis * length * 0.15, radius),
+        (top_v + axis * radius * 0.35, radius * 0.45),
+    ]
+    start = len(vertices)
+    for center, rad in rings:
+        for k in range(sides):
+            ang = tau * k / sides
+            p = center + side * cos(ang) * rad + other * sin(ang) * rad
+            vertices.append(tuple(p))
+            colors.append(col)
+    faces.append(tuple(start + k for k in reversed(range(sides))))
+    for row in range(len(rings) - 1):
+        for k in range(sides):
+            nk = (k + 1) % sides
+            faces.append((start + row * sides + k, start + row * sides + nk,
+                          start + (row + 1) * sides + nk, start + (row + 1) * sides + k))
+    last = start + (len(rings) - 1) * sides
+    faces.append(tuple(last + k for k in range(sides)))
+
+
+def _append_lilypad(vertices, faces, colors, ox, oy, radius, rot, inner_col, outer_col):
+    """Closed flat notched lily pad disc with soft bevel thickness."""
+    from math import cos, sin, tau
+    steps = 12
+    # Leave a small 28-degree radial V-notch like a real water lily leaf.
+    notch = 0.48
+    half_h = 0.008
+    start = len(vertices)
+    # Center top (0) and center bottom (1), pulled slightly toward notch mouth.
+    vertices.append((ox, oy, half_h))
+    colors.append(inner_col)
+    vertices.append((ox, oy, -half_h))
+    colors.append(inner_col)
+    rim_top = []
+    rim_bot = []
+    for i in range(steps):
+        frac = i / (steps - 1)
+        ang = rot + notch * 0.5 + (tau - notch) * frac
+        r = radius * (0.94 + 0.06 * sin(frac * tau * 2.0))
+        x, y = ox + cos(ang) * r, oy + sin(ang) * r
+        rim_top.append(len(vertices))
+        vertices.append((x, y, half_h))
+        colors.append(outer_col)
+        rim_bot.append(len(vertices))
+        vertices.append((x, y, -half_h))
+        colors.append(inner_col)
+    # Top and bottom fans.
+    for i in range(steps - 1):
+        faces.append((start, rim_top[i], rim_top[i + 1]))
+        faces.append((start + 1, rim_bot[i + 1], rim_bot[i]))
+        faces.append((rim_top[i], rim_bot[i], rim_bot[i + 1], rim_top[i + 1]))
+    # Close both radial walls of the V-notch so the shell is strictly closed two-manifold.
+    faces.append((start, start + 1, rim_bot[0], rim_top[0]))
+    faces.append((start, rim_top[-1], rim_bot[-1], start + 1))
+
+
+def _vertex_colored_mesh(vertices, faces, colors):
+    mesh = bpy.data.meshes.new("foliage")
     mesh.from_pydata(vertices, [], faces)
     attribute = mesh.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-    for index, fraction in enumerate(colors):
-        attribute.data[index].color = tuple(a + (b - a) * fraction for a, b in zip(base_color, tip_color))
+    for index, col in enumerate(colors):
+        attribute.data[index].color = col
     return mesh
 
 
 def build_blades(kind, recipe):
     params = recipe["sections"]["shape"]
-    blades = (shapes.fern if kind == "fern" else shapes.grass)(params, recipe["seed"])
-    base, tip = bake.color(params, "base"), bake.color(params, "tip")
+    vertices, faces, colors = [], [], []
+    roughness = 0.78
+    if kind in ("fern", "grass"):
+        blades = (shapes.fern if kind == "fern" else shapes.grass)(params, recipe["seed"])
+        _append_blades(vertices, faces, colors, blades, bake.color(params, "base"), bake.color(params, "tip"))
+    elif kind == "flower":
+        blades, blossoms = shapes.flower(params, recipe["seed"])
+        _append_blades(vertices, faces, colors, blades, bake.color(params, "base"), bake.color(params, "tip"))
+        white = bake.color(params, "petal_a")
+        gold = bake.color(params, "petal_b")
+        base_col = bake.color(params, "tip")
+        for center, rad, is_a in blossoms:
+            _append_octahedron(vertices, faces, colors, center, rad, white if is_a else gold, base_col)
+        roughness = 0.72
+    elif kind == "reed":
+        blades, cattails = shapes.reed(params, recipe["seed"])
+        _append_blades(vertices, faces, colors, blades, bake.color(params, "base"), bake.color(params, "tip"))
+        head_col = bake.color(params, "head")
+        for top, direction, rad, length in cattails:
+            _append_capsule(vertices, faces, colors, top, direction, rad, length, head_col)
+        roughness = 0.80
+    elif kind == "lilypad":
+        pads = shapes.lilypad(params, recipe["seed"])
+        inner = bake.color(params, "inner")
+        outer = bake.color(params, "outer")
+        for ox, oy, rad, rot in pads:
+            _append_lilypad(vertices, faces, colors, ox, oy, rad, rot, inner, outer)
+        roughness = 0.42
     root = bpy.data.objects.new("asset_root", None)
     bpy.context.collection.objects.link(root)
-    body = surface.link(kind, _blade_mesh(blades, base, tip))
+    body = surface.link(kind, _vertex_colored_mesh(vertices, faces, colors))
     _triangulate(body)
+    _check_closed(body, kind)
     _smart_uv(body)
     material = bpy.data.materials.new(f"Forest kit {kind}")
     material.use_nodes = True
@@ -140,7 +258,7 @@ def build_blades(kind, recipe):
     attribute.layer_name = "Col"
     shader = n.nodes["Principled BSDF"]
     n.link(attribute.outputs["Color"], shader.inputs["Base Color"])
-    shader.inputs["Roughness"].default_value = 0.8
+    shader.inputs["Roughness"].default_value = roughness
     shader.inputs["Metallic"].default_value = 0.0
     body.data.materials.append(material)
     body.parent = root

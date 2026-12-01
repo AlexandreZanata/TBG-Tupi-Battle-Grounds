@@ -64,29 +64,38 @@ def _leaves(n, coords, nz, params):
 
 def _stone(n, coords, nz, params):
     strata = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Z")
-    strata.inputs["Scale"].default_value = 3.5
-    strata.inputs["Distortion"].default_value = 6.0
+    strata.inputs["Scale"].default_value = 4.2
+    strata.inputs["Distortion"].default_value = 6.5
     strata.inputs["Detail"].default_value = 4.0
     n.link(coords, strata.inputs["Vector"])
     cracks = n.new("ShaderNodeTexVoronoi", _feature="DISTANCE_TO_EDGE", _voronoi_dimensions="3D")
-    cracks.inputs["Scale"].default_value = 2.2
+    cracks.inputs["Scale"].default_value = 2.6
     n.link(coords, cracks.inputs["Vector"])
-    crack = n.math("MULTIPLY", n.ramp(cracks.outputs["Distance"], 0.0, 0.03), 0.55)
-    grain = _noise(n, coords, 14.0, 6.0)
+    crack = n.math("MULTIPLY", n.ramp(cracks.outputs["Distance"], 0.0, 0.045), 0.65)
+    grain = _noise(n, coords, 18.0, 6.0)
+    speck = _noise(n, coords, 55.0, 3.0)
     base = color(params, "stone")
-    tone = n.mix(n.ramp(strata.outputs["Fac"], 0.3, 0.8), tuple(v * 0.78 for v in base[:3]) + (1.0,), base)
-    tone = n.mix(n.ramp(grain, 0.4, 0.8), tone, tuple(min(1.0, v * 1.15) for v in base[:3]) + (1.0,))
-    tone = n.mix(n.math("SUBTRACT", 0.55, crack), tone, (0.05, 0.05, 0.045, 1.0))
-    height = n.math("ADD", n.math("MULTIPLY", crack, 0.8), n.math("MULTIPLY", grain, 0.4))
-    return tone, height, n.math("MULTIPLY_ADD", grain, 0.08, 0.86)
+    tone = n.mix(n.ramp(strata.outputs["Fac"], 0.25, 0.8), tuple(v * 0.72 for v in base[:3]) + (1.0,), base)
+    tone = n.mix(n.ramp(grain, 0.35, 0.8), tone, tuple(min(1.0, v * 1.22) for v in base[:3]) + (1.0,))
+    tone = n.mix(n.math("MULTIPLY", n.ramp(speck, 0.55, 0.85), 0.30), tone,
+                 tuple(min(1.0, v * 1.35) for v in base[:3]) + (1.0,))
+    tone = n.mix(n.math("SUBTRACT", 0.65, crack), tone, (0.04, 0.04, 0.038, 1.0))
+    height = n.math("ADD", n.math("MULTIPLY", crack, 0.95), n.math("MULTIPLY", grain, 0.45))
+    return tone, height, n.math("MULTIPLY_ADD", grain, 0.10, 0.84)
 
 
 def _moss(n, coords, nz, tone, rough, params):
-    patches = _noise(n, coords, 2.4, 5.0, 0.6)
-    cover = n.math("MULTIPLY", n.ramp(nz, 0.35, 0.8), n.ramp(patches, 0.62 - 0.3 * params["moss"], 0.75))
-    cover = n.math("MULTIPLY", cover, min(1.0, params["moss"] * 1.6))
-    tone = n.mix(cover, tone, color(params, "moss"))
-    return tone, n.math("MULTIPLY_ADD", cover, 0.05, rough), cover
+    patches = _noise(n, coords, 2.8, 5.0, 0.7)
+    fine = _noise(n, coords, 28.0, 3.0)
+    # Lush velvety moss clinging to upper slopes and rock crevices (matches visual guide).
+    cover = n.math("MULTIPLY", n.ramp(nz, 0.22, 0.72), n.ramp(patches, 0.56 - 0.32 * params["moss"], 0.72))
+    cover = n.math("MULTIPLY", cover, min(1.0, params["moss"] * 1.85))
+    moss_base = color(params, "moss")
+    moss_tone = n.mix(n.ramp(fine, 0.35, 0.75),
+                      tuple(v * 0.62 for v in moss_base[:3]) + (1.0,),
+                      tuple(min(1.0, v * 1.28) for v in moss_base[:3]) + (1.0,))
+    tone = n.mix(cover, tone, moss_tone)
+    return tone, n.math("MULTIPLY_ADD", cover, 0.08, rough), cover
 
 
 def _finish(n, material, tone, height, rough, strength):
