@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use tbg_world_backend::content::BackendCatalog;
+use tbg_world_backend::content::{BackendCatalog, QuestObjectiveDef, QuestObjectiveKind};
 use tbg_world_backend::error::BackendError;
 use tbg_world_backend::gateway::GatewayRouter;
 use tbg_world_backend::ids::{Uuid128, sha256_bytes};
@@ -705,4 +705,98 @@ fn snapshot_unseal_rejects_tamper_schema_header_and_trailing_bytes() {
     trailing.sha256 = sha256_bytes(&trailing.payload_bytes);
     let err = RegionSnapshot::unseal(&trailing).expect_err("trailing bytes rejected");
     assert!(matches!(err, BackendError::Protocol(m) if m.contains("trailing")));
+}
+
+// ---------------------------------------------------------------- content validation
+
+#[test]
+fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_targets() {
+    let base = load_catalog();
+    base.validate_internal().unwrap();
+
+    // Unknown recipe upgrade_target_item_id -> rejected (BE001-I03).
+    let mut bad_upgrade = revision(&base, 2);
+    bad_upgrade
+        .recipes
+        .get_mut("upgrade_frontier_weapon")
+        .unwrap()
+        .upgrade_target_item_id = Some("nonexistent_weapon".into());
+    assert!(matches!(
+        bad_upgrade.validate_internal(),
+        Err(BackendError::ContentValidation(m)) if m.contains("upgrade_target_item_id")
+    ));
+
+    // Stackable upgrade_target_item_id -> rejected.
+    let mut stack_upgrade = revision(&base, 2);
+    stack_upgrade
+        .recipes
+        .get_mut("upgrade_frontier_weapon")
+        .unwrap()
+        .upgrade_target_item_id = Some("wood".into());
+    assert!(matches!(
+        stack_upgrade.validate_internal(),
+        Err(BackendError::ContentValidation(m)) if m.contains("non-stackable")
+    ));
+
+    // Unknown recipe station_id -> rejected.
+    let mut bad_station = revision(&base, 2);
+    bad_station
+        .recipes
+        .get_mut("frontier_weapon_recipe")
+        .unwrap()
+        .station_id = Some("missing_anvil".into());
+    assert!(matches!(
+        bad_station.validate_internal(),
+        Err(BackendError::ContentValidation(m)) if m.contains("unknown station")
+    ));
+
+    // Unknown targets for every QuestObjectiveKind -> rejected (BE001-I03).
+    let bad_objectives = [
+        (QuestObjectiveKind::KillCreature, "ghost_dragon"),
+        (QuestObjectiveKind::CollectItem, "ghost_item"),
+        (QuestObjectiveKind::DeliverItem, "ghost_item"),
+        (QuestObjectiveKind::VisitRegion, "ghost_region"),
+        (QuestObjectiveKind::InteractWithNpc, "ghost_npc"),
+        (QuestObjectiveKind::CraftItem, "wood"), // exists as item, but no recipe crafts wood
+        (QuestObjectiveKind::CraftItem, "ghost_craft"),
+    ];
+    for (kind, target) in bad_objectives {
+        let mut bad_quest = revision(&base, 2);
+        bad_quest
+            .quests
+            .get_mut("quest_first_hunt")
+            .unwrap()
+            .objectives = vec![QuestObjectiveDef {
+            kind,
+            target_id: target.into(),
+            required_count: 1,
+        }];
+        assert!(
+            matches!(
+                bad_quest.validate_internal(),
+                Err(BackendError::ContentValidation(m)) if m.contains("unknown target")
+            ),
+            "expected ContentValidation for {kind:?} -> {target}"
+        );
+    }
+
+    // Zero required_count on a quest objective -> rejected.
+    let mut zero_count = revision(&base, 2);
+    zero_count
+        .quests
+        .get_mut("quest_first_hunt")
+        .unwrap()
+        .objectives[0]
+        .required_count = 0;
+    assert!(matches!(
+        zero_count.validate_internal(),
+        Err(BackendError::ContentValidation(_))
+    ));
+
+    // LiveContentManager also refuses staging a candidate with an invalid upgrade target.
+    let mut live = LiveContentManager::new(base, 0);
+    assert!(matches!(
+        live.stage_candidate(bad_upgrade, &BTreeSet::new(), "ops"),
+        Err(BackendError::ContentValidation(_))
+    ));
 }

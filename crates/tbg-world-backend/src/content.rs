@@ -552,6 +552,14 @@ impl BackendCatalog {
     }
 
     fn validate_shops_recipes_quests(&self) -> BackendResult<()> {
+        self.validate_shops()?;
+        self.validate_stations_and_recipes()?;
+        self.validate_quests()?;
+        self.validate_events()?;
+        Ok(())
+    }
+
+    fn validate_shops(&self) -> BackendResult<()> {
         for shop in self.shops.values() {
             if shop.price_revision == 0 || shop.sell_multiplier_bps > 10_000 {
                 return Err(BackendError::ContentValidation(format!(
@@ -568,6 +576,10 @@ impl BackendCatalog {
                 }
             }
         }
+        Ok(())
+    }
+
+    fn validate_stations_and_recipes(&self) -> BackendResult<()> {
         for station in self.stations.values() {
             if station.region_id.trim().is_empty() || station.interaction_radius_cm == 0 {
                 return Err(BackendError::ContentValidation(format!(
@@ -595,8 +607,28 @@ impl BackendCatalog {
                     recipe.id, station_id
                 )));
             }
+            if let Some(ref target_item_id) = recipe.upgrade_target_item_id {
+                let target = self.items.get(target_item_id).ok_or_else(|| {
+                    BackendError::ContentValidation(format!(
+                        "recipe {} references unknown upgrade_target_item_id {target_item_id}",
+                        recipe.id
+                    ))
+                })?;
+                if target.stackable {
+                    return Err(BackendError::ContentValidation(format!(
+                        "recipe {} upgrade_target_item_id {target_item_id} must be non-stackable",
+                        recipe.id
+                    )));
+                }
+            }
             for input in &recipe.inputs {
-                if !self.items.contains_key(&input.item_id) || input.qty == 0 {
+                let Some(def) = self.items.get(&input.item_id) else {
+                    return Err(BackendError::ContentValidation(format!(
+                        "invalid input {} in recipe {}",
+                        input.item_id, recipe.id
+                    )));
+                };
+                if !def.stackable || input.qty == 0 {
                     return Err(BackendError::ContentValidation(format!(
                         "invalid input {} in recipe {}",
                         input.item_id, recipe.id
@@ -604,12 +636,37 @@ impl BackendCatalog {
                 }
             }
         }
+        Ok(())
+    }
+
+    fn known_regions(&self) -> BTreeSet<&str> {
+        self.shops
+            .values()
+            .map(|s| s.region_id.as_str())
+            .chain(self.stations.values().map(|s| s.region_id.as_str()))
+            .chain(self.creatures.values().map(|c| c.region_id.as_str()))
+            .chain(self.events.values().map(|e| e.region_id.as_str()))
+            .chain(self.territories.values().map(|t| t.region_id.as_str()))
+            .collect()
+    }
+
+    fn validate_quests(&self) -> BackendResult<()> {
+        let known_regions = self.known_regions();
+        let craftable_items: BTreeSet<&str> = self
+            .recipes
+            .values()
+            .map(|r| r.output_item_id.as_str())
+            .collect();
+
         for quest in self.quests.values() {
-            if quest.objectives.is_empty() || quest.reward_tokens < 0 {
+            if quest.objectives.is_empty() || quest.reward_tokens < 0 || quest.min_level == 0 {
                 return Err(BackendError::ContentValidation(format!(
                     "invalid quest {}",
                     quest.id
                 )));
+            }
+            for obj in &quest.objectives {
+                self.validate_quest_objective(&quest.id, obj, &known_regions, &craftable_items)?;
             }
             for item in &quest.reward_items {
                 if !self.items.contains_key(&item.item_id) || item.qty == 0 {
@@ -620,6 +677,44 @@ impl BackendCatalog {
                 }
             }
         }
+        Ok(())
+    }
+
+    fn validate_quest_objective(
+        &self,
+        quest_id: &str,
+        obj: &QuestObjectiveDef,
+        known_regions: &BTreeSet<&str>,
+        craftable_items: &BTreeSet<&str>,
+    ) -> BackendResult<()> {
+        if obj.required_count == 0 {
+            return Err(BackendError::ContentValidation(format!(
+                "quest {quest_id} objective {:?} has required_count 0",
+                obj.kind
+            )));
+        }
+        let target_exists = match obj.kind {
+            QuestObjectiveKind::KillCreature => self.creatures.contains_key(&obj.target_id),
+            QuestObjectiveKind::CollectItem | QuestObjectiveKind::DeliverItem => {
+                self.items.contains_key(&obj.target_id)
+            }
+            QuestObjectiveKind::VisitRegion => known_regions.contains(obj.target_id.as_str()),
+            QuestObjectiveKind::InteractWithNpc => self.shops.contains_key(&obj.target_id),
+            QuestObjectiveKind::CraftItem => {
+                self.items.contains_key(&obj.target_id)
+                    && craftable_items.contains(obj.target_id.as_str())
+            }
+        };
+        if !target_exists {
+            return Err(BackendError::ContentValidation(format!(
+                "quest {quest_id} objective {:?} references unknown target {}",
+                obj.kind, obj.target_id
+            )));
+        }
+        Ok(())
+    }
+
+    fn validate_events(&self) -> BackendResult<()> {
         for event in self.events.values() {
             if event.duration_seconds == 0 || event.reward_tokens < 0 {
                 return Err(BackendError::ContentValidation(format!(
