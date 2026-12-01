@@ -122,3 +122,17 @@ and `CARGO_TARGET_DIR=/data/tbg-origins-be-pending-target`:
    - `scripts/origins-db-fixture.sh cargo test -p tbg-world-backend --test backend_migrations_pg`: deferred because `migrations/backend/1004–1005` and `src/persistence.rs` were untouched (`--all-targets` verified compile; prior PostgreSQL 19 pass recorded in §3 above).
    - Full workspace test suite / release capacity benchmark / networked `10 -> 1000` load ladder: deferred per `docs/VALIDATION.md` (requires explicit owner request).
    - `besta_tupi` alignment with ADR-0028: deferred until branch `phase/origins-aaa-visual-and-crossbow` is merged into `main`.
+
+## 5. AI-First Modular Refactoring & Carnotaurus/ADR-0028 Integration (`phase/origins-be-pending`, 2026-12-01)
+
+After absorbing `phase/origins-carnotaurus-mount` (including `phase/origins-aaa-visual-and-crossbow` / ADR-0028), aligning `besta_tupi` and adding all new mounts, fauna, saddles and firearms to `content/backend/`, and decomposing all 9 multi-concern backend files (`engine.rs`, `accounts.rs`, `content.rs`, `inventory.rs`, `ledger.rs`, `reconciliation.rs`, `rolling_deploy.rs`, `social.rs`, `capacity.rs`) into 74 single-responsibility files (max 383 lines, every file starting with `//!`):
+
+- `git diff origin/main..HEAD --check` & `cargo fmt --all -- --check` -> **PASS (`exit 0`)**
+- `python3 scripts/refresh-content-catalog.py --check` & `python3 tools/assets/cli.py registry --check` -> **PASS (rev `172`, `0` findings)**
+- `cargo metadata --locked --no-deps --format-version 1` -> **PASS**
+- `cargo test -p tbg-world-backend --lib --test account_security --test economy_fixes --test security_fixes --test distributed_fixes --test integrity_and_concurrency --test capacity_benchmark` -> **PASS (`3 + 12 + 15 + 8 + 23 + 14 + 1 = 76 passed; 0 failed`)**
+- `tbg-backend-admin validate-content --content content/backend --assets assets/registry.json` -> **PASS (`23` items, `6` creatures, `6` loot tables, `8` recipes, `39` visual references verified)**
+- `cargo test --locked -p tbg-world-core --test p06_core_contract --test p06_content_contract --test adr0026_navigation_contract --test adr0028_ranged_contract` -> **PASS (`12 + 7 + 9 + 2 = 30 passed; 0 failed`)**
+- `cargo test --locked -p tbg-world-protocol --test p06_wire_contract --test adr0028_wire_contract` -> **PASS (`10 + 2 = 12 passed; 0 failed`)**
+- `cargo check --locked -p tbg-world-server --bin tbg-world-server -p tbg-world-loadtest --bin tbg-world-loadtest` -> **PASS (`0` warnings)**
+- Deferred: `backend_migrations_pg` (migrations `1004–1005` and `persistence.rs` untouched), cold native/WASM `tbg-world-client` Bevy build (`riders.rs` conflict resolved manually preserving both calibration and ADR-0028), full workspace suite (`docs/VALIDATION.md`).
