@@ -182,4 +182,27 @@ impl ItemStore {
     pub fn transactions(&self) -> &[ItemTransaction] {
         &self.transactions
     }
+
+    /// Computes expected surviving stackable item supply (`item_id -> qty`) from recorded
+    /// item transactions (entries with `instance_id == None`).
+    pub fn expected_stack_supply(&self) -> BackendResult<BTreeMap<String, u64>> {
+        let mut net: BTreeMap<String, i64> = BTreeMap::new();
+        for tx in &self.transactions {
+            if tx.instance_id.is_none() {
+                *net.entry(tx.item_id.clone()).or_insert(0) += i64::from(tx.delta_qty);
+            }
+        }
+        let mut supply = BTreeMap::new();
+        for (item_id, qty) in net {
+            if qty < 0 {
+                return Err(BackendError::EconomyInvariantViolation(format!(
+                    "negative stackable item ledger supply for {item_id}: {qty}"
+                )));
+            }
+            if qty > 0 {
+                supply.insert(item_id, qty as u64);
+            }
+        }
+        Ok(supply)
+    }
 }

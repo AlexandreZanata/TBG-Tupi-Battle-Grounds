@@ -117,7 +117,15 @@ fn an_expired_listing_is_reclaimed_exactly_once() {
         .inventories
         .get_mut(&seller)
         .unwrap()
-        .add_stack(&cat, "wood", 10)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            10,
+            Uuid128::from_u128(1_5),
+            "test_seed",
+            1_000,
+        )
         .unwrap();
     let listing = engine
         .market_list_stack(seller, "wood", 10, 50, 5_000, Uuid128::from_u128(2), 10_000)
@@ -221,7 +229,15 @@ fn a_stack_cannot_be_added_to_a_trade_that_is_not_open() {
         .inventories
         .get_mut(&a)
         .unwrap()
-        .add_stack(&cat, "wood", 5)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            5,
+            Uuid128::from_u128(2_5),
+            "test_seed",
+            1_000,
+        )
         .unwrap();
     let trade = engine
         .trade_request(a, b, Uuid128::from_u128(3), 2_000)
@@ -732,7 +748,15 @@ fn trade_sub_operations_and_market_cancel_have_idempotent_receipts() {
         .inventories
         .get_mut(&alice)
         .unwrap()
-        .add_stack(&cat, "wood", 10)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            10,
+            Uuid128::from_u128(11),
+            "test_seed",
+            1_000,
+        )
         .unwrap();
 
     // trade_request replay returns the exact same TradeId and conflicts on a different target.
@@ -876,4 +900,143 @@ fn trade_sub_operations_and_market_cancel_have_idempotent_receipts() {
     ));
     assert_eq!(engine.inventories[&alice].count_available("wood"), 10);
     engine.reconcile_economy().unwrap();
+}
+
+#[test]
+fn reconciliation_detects_stack_drift_reserve_mismatch_container_bounds_and_location_drift() {
+    // 1. Stackable conservation catches unrecorded phantom stack mints.
+    let mut e_stack = engine();
+    let (_, a) = player(&mut e_stack, "rec_a", 0, 1);
+    let cat = e_stack.catalog().clone();
+    e_stack
+        .inventories
+        .get_mut(&a)
+        .unwrap()
+        .add_stack(&cat, "wood", 5)
+        .unwrap();
+    assert!(matches!(
+        e_stack.reconcile_economy(),
+        Err(BackendError::EconomyInvariantViolation(m)) if m.contains("stackable item conservation")
+    ));
+
+    // 2. reserved_qty must match open trade stack offers in both directions.
+    let mut e_res = engine();
+    let (_, a) = player(&mut e_res, "res_a", 0, 1);
+    let (_, b) = player(&mut e_res, "res_b", 0, 2);
+    let cat = e_res.catalog().clone();
+    e_res
+        .inventories
+        .get_mut(&a)
+        .unwrap()
+        .deliver_reward_item(
+            &cat,
+            &mut e_res.items,
+            "wood",
+            10,
+            Uuid128::from_u128(10),
+            "seed",
+            1_000,
+        )
+        .unwrap();
+    let tid = e_res
+        .trade_request(a, b, Uuid128::from_u128(11), 2_000)
+        .unwrap();
+    e_res
+        .trade_accept(tid, b, Uuid128::from_u128(12), 2_001)
+        .unwrap();
+    e_res
+        .trade_add_stack(tid, a, "wood", 4, Uuid128::from_u128(13), 2_002)
+        .unwrap();
+    let ok = e_res.reconcile_economy().unwrap();
+    assert_eq!(ok.total_trade_reserved_stacks, 4);
+    // Corrupt reserved_qty on inventory without updating trade -> detected.
+    e_res
+        .inventories
+        .get_mut(&a)
+        .unwrap()
+        .slots
+        .values_mut()
+        .next()
+        .unwrap()
+        .reserved_qty = 5;
+    assert!(matches!(
+        e_res.reconcile_economy(),
+        Err(BackendError::EconomyInvariantViolation(m)) if m.contains("reserved stack mismatch")
+    ));
+
+    // 3. Storage stack bounds and pending reward box validation.
+    let mut e_store = engine();
+    let (_, a) = player(&mut e_store, "st_a", 0, 1);
+    let cat = e_store.catalog().clone();
+    e_store
+        .inventories
+        .get_mut(&a)
+        .unwrap()
+        .deliver_reward_item(
+            &cat,
+            &mut e_store.items,
+            "wood",
+            10,
+            Uuid128::from_u128(20),
+            "seed",
+            1_000,
+        )
+        .unwrap();
+    let inv = e_store.inventories.get_mut(&a).unwrap();
+    e_store
+        .storages
+        .get_mut(&a)
+        .unwrap()
+        .deposit_stack(&cat, inv, "wood", 10)
+        .unwrap();
+    e_store.reconcile_economy().unwrap();
+    // Exceed max_stack in storage -> caught.
+    e_store
+        .storages
+        .get_mut(&a)
+        .unwrap()
+        .slots
+        .values_mut()
+        .next()
+        .unwrap()
+        .quantity = 999;
+    assert!(matches!(
+        e_store.reconcile_economy(),
+        Err(BackendError::EconomyInvariantViolation(m)) if m.contains("invalid storage stack")
+    ));
+
+    // Pending reward box invalid stack entry (quantity == 0) -> caught.
+    let mut e_pend = engine();
+    let (_, a) = player(&mut e_pend, "pd_a", 0, 1);
+    e_pend
+        .inventories
+        .get_mut(&a)
+        .unwrap()
+        .pending_rewards
+        .push(tbg_world_backend::inventory::PendingRewardEntry {
+            reward_id: Uuid128::from_u128(30),
+            source_operation_id: Uuid128::from_u128(31),
+            item_id: "wood".into(),
+            quantity: 0,
+            instance_id: None,
+            created_at_ms: 1_000,
+        });
+    assert!(matches!(
+        e_pend.reconcile_economy(),
+        Err(BackendError::EconomyInvariantViolation(m)) if m.contains("invalid stack pending reward")
+    ));
+
+    // 4. Unique instance location drift (same occurrence count = 1, wrong slot index) -> caught!
+    let mut e_loc = engine();
+    let (_, a) = player(&mut e_loc, "loc_a", 0, 1);
+    let bow = grant(&mut e_loc, a, "besta_tupi", 40);
+    e_loc.reconcile_economy().unwrap();
+    e_loc.items.get_mut(bow).unwrap().location = ItemLocation::Inventory {
+        character_id: a,
+        slot: 29,
+    };
+    assert!(matches!(
+        e_loc.reconcile_economy(),
+        Err(BackendError::EconomyInvariantViolation(m)) if m.contains("location drift")
+    ));
 }

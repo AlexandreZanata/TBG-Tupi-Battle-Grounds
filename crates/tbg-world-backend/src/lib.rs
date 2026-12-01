@@ -25,6 +25,7 @@ pub mod persistence;
 pub mod progression;
 pub mod protocol;
 pub mod quests;
+pub mod reconciliation;
 pub mod rolling_deploy;
 pub mod snapshots;
 pub mod social;

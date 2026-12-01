@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::accounts::{AccountRole, AccountService, AuthConfig, IssuedSession};
 use crate::admin::AdminAuditLogEntry;
@@ -18,7 +18,7 @@ use crate::ids::{
 };
 use crate::inventory::CharacterInventory;
 use crate::items::{ItemLocation, ItemStore};
-use crate::ledger::{LedgerAuditReport, WalletLedger};
+use crate::ledger::WalletLedger;
 use crate::live_content::LiveContentManager;
 use crate::loot::{
     KillPosition, KillRewardKey, KillRewardLedger, KillRewardOutcome, MAX_KILL_REWARD_DISTANCE_CM,
@@ -46,13 +46,7 @@ use crate::transactions::{
 };
 use crate::world_events::WorldEventStore;
 
-/// Full reconciliation report asserting zero ledger drift, zero negative balances, and zero duplicate items.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct EconomyReconciliation {
-    pub ledger: LedgerAuditReport,
-    pub unique_instances_checked: usize,
-    pub total_trade_reserved_tokens: i64,
-}
+pub use crate::reconciliation::EconomyReconciliation;
 
 /// Complete authoritative backend engine coordinating every domain across a single transaction boundary.
 #[derive(Debug, Clone)]
@@ -2904,120 +2898,9 @@ impl BackendEngine {
         m
     }
 
-    /// Runs complete end-to-end economic & single-occupancy reconciliation across ALL domains (`BE007`, `BE008`).
+    /// Runs complete end-to-end economic & single-occupancy reconciliation across ALL domains (`BE005`, `BE002`, `BE003`).
     pub fn reconcile_economy(&self) -> BackendResult<EconomyReconciliation> {
-        let mail_escrow = self.social.total_unclaimed_mail_tokens();
-        let ledger = self.ledger.reconcile(mail_escrow)?;
-
-        // Verify per-character trade reserved tokens match wallet.reserved exactly.
-        let mut expected_reserved: BTreeMap<CharacterId, i64> = BTreeMap::new();
-        for trade in self.trades.values() {
-            if !trade.is_terminal() {
-                *expected_reserved.entry(trade.char_a).or_insert(0) += trade.offer_a.tokens;
-                *expected_reserved.entry(trade.char_b).or_insert(0) += trade.offer_b.tokens;
-            }
-        }
-        let mut total_trade_reserved = 0i64;
-        for &cid in self.characters.keys() {
-            let expected = expected_reserved.get(&cid).copied().unwrap_or(0);
-            let actual = self.ledger.balance(cid).reserved;
-            if actual != expected {
-                return Err(BackendError::EconomyInvariantViolation(format!(
-                    "character {cid} reserved mismatch: wallet={actual}, active_trades={expected}"
-                )));
-            }
-            total_trade_reserved += actual;
-        }
-
-        // Verify stack bounds AND count exact physical occurrences of every unique ItemInstanceId!
-        let mut seen_instances: BTreeMap<ItemInstanceId, usize> = BTreeMap::new();
-        let catalog = self.catalog();
-        for inv in self.inventories.values() {
-            for slot in inv.slots.values() {
-                let def = catalog.items.get(&slot.item_id).ok_or_else(|| {
-                    BackendError::EconomyInvariantViolation(format!("orphan item {}", slot.item_id))
-                })?;
-                if slot.quantity == 0
-                    || slot.quantity > def.max_stack
-                    || slot.reserved_qty > slot.quantity
-                {
-                    return Err(BackendError::EconomyInvariantViolation(format!(
-                        "invalid stack slot on char {}: {:?}",
-                        inv.character_id, slot
-                    )));
-                }
-                if let Some(id) = slot.instance_id {
-                    *seen_instances.entry(id).or_insert(0) += 1;
-                }
-            }
-            for pr in &inv.pending_rewards {
-                if let Some(id) = pr.instance_id {
-                    *seen_instances.entry(id).or_insert(0) += 1;
-                }
-            }
-        }
-        for equip in self.equipment.values() {
-            for &id in equip.slots.values() {
-                *seen_instances.entry(id).or_insert(0) += 1;
-            }
-        }
-        for st in self.storages.values() {
-            for slot in st.slots.values() {
-                if let Some(id) = slot.instance_id {
-                    *seen_instances.entry(id).or_insert(0) += 1;
-                }
-            }
-        }
-        for trade in self.trades.values() {
-            if !trade.is_terminal() {
-                for &id in trade
-                    .offer_a
-                    .unique_instances
-                    .iter()
-                    .chain(trade.offer_b.unique_instances.iter())
-                {
-                    *seen_instances.entry(id).or_insert(0) += 1;
-                }
-            }
-        }
-        // An expired listing keeps its instance in escrow until reclaimed.
-        for listing in self.marketplace.listings.values() {
-            if matches!(
-                listing.status,
-                ListingStatus::Active | ListingStatus::Expired
-            ) && let Some(id) = listing.instance_id
-            {
-                *seen_instances.entry(id).or_insert(0) += 1;
-            }
-        }
-        for mail in self.social.mails.values() {
-            if mail.claimed_at_ms.is_none()
-                && mail.refunded_at_ms.is_none()
-                && let Some(id) = mail.attached_instance_id
-            {
-                *seen_instances.entry(id).or_insert(0) += 1;
-            }
-        }
-
-        let mut checked = 0usize;
-        for inst in self.items.all_instances() {
-            checked += 1;
-            let count = seen_instances.get(&inst.instance_id).copied().unwrap_or(0);
-            let expected_count = usize::from(inst.location != ItemLocation::Destroyed);
-            if count != expected_count {
-                return Err(BackendError::EconomyInvariantViolation(format!(
-                    "unique instance {} location={:?} expected occurrences={expected_count}, found={count}",
-                    inst.instance_id.to_hyphenated(),
-                    inst.location
-                )));
-            }
-        }
-
-        Ok(EconomyReconciliation {
-            ledger,
-            unique_instances_checked: checked,
-            total_trade_reserved_tokens: total_trade_reserved,
-        })
+        crate::reconciliation::reconcile_engine(self)
     }
 
     fn record_committed_receipt<T: Serialize>(

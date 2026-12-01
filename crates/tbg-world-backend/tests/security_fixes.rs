@@ -119,7 +119,15 @@ fn open_trades_and_listing_lifetimes_are_capped() {
         .inventories
         .get_mut(&a)
         .unwrap()
-        .add_stack(&cat, "wood", 5)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            5,
+            Uuid128::from_u128(6),
+            "test_seed",
+            1_000,
+        )
         .unwrap();
     let forever = engine.market_list_stack(
         a,
@@ -214,11 +222,27 @@ fn crafting_station_is_derived_from_region_and_proximity() {
     let cat = engine.catalog().clone();
     {
         let inv = engine.inventories.get_mut(&crafter).unwrap();
-        inv.add_stack(&cat, "wood", 4).unwrap();
-        inv.add_stack(&cat, "animal_bone", 3).unwrap();
-        inv.add_stack(&cat, "toxodon_hide", 2).unwrap();
-        inv.add_stack(&cat, "healing_herb", 2).unwrap();
-        inv.add_stack(&cat, "plant_fiber", 2).unwrap();
+        for (idx, (item_id, qty)) in [
+            ("wood", 4),
+            ("animal_bone", 3),
+            ("toxodon_hide", 2),
+            ("healing_herb", 2),
+            ("plant_fiber", 2),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            inv.deliver_reward_item(
+                &cat,
+                &mut engine.items,
+                item_id,
+                qty,
+                Uuid128::from_u128(59_000 + idx as u128),
+                "test_seed",
+                1_000,
+            )
+            .unwrap();
+        }
     }
 
     // Move just outside capital_workbench radius (1200 + 601 > 600 cm).

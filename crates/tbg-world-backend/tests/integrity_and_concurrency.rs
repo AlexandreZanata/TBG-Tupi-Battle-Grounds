@@ -440,9 +440,21 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
     let cat = engine.catalog().clone();
     {
         let inv = engine.inventories.get_mut(&crafter).unwrap();
-        inv.add_stack(&cat, "wood", 4).unwrap();
-        inv.add_stack(&cat, "animal_bone", 3).unwrap();
-        inv.add_stack(&cat, "toxodon_hide", 2).unwrap();
+        for (idx, (item_id, qty)) in [("wood", 4), ("animal_bone", 3), ("toxodon_hide", 2)]
+            .into_iter()
+            .enumerate()
+        {
+            inv.deliver_reward_item(
+                &cat,
+                &mut engine.items,
+                item_id,
+                qty,
+                Uuid128::from_u128(390 + idx as u128),
+                "test_seed",
+                1_000,
+            )
+            .unwrap();
+        }
     }
 
     // Fee is 20 tokens, player only has 10 -> must fail atomically keeping ALL inputs & coins untouched!
@@ -506,8 +518,26 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
     // Upgrade weapon (+1) and confirm attack rises further.
     {
         let inv = engine.inventories.get_mut(&crafter).unwrap();
-        inv.add_stack(&cat, "animal_bone", 2).unwrap();
-        inv.add_stack(&cat, "rare_fossil", 1).unwrap();
+        inv.deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "animal_bone",
+            2,
+            Uuid128::from_u128(394),
+            "test_seed",
+            2_025,
+        )
+        .unwrap();
+        inv.deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "rare_fossil",
+            1,
+            Uuid128::from_u128(395),
+            "test_seed",
+            2_026,
+        )
+        .unwrap();
     }
     let up = engine
         .craft_recipe(
@@ -592,7 +622,15 @@ fn scenario_09_expired_marketplace_listing_purchase_rejected_and_reclaimable() {
         .inventories
         .get_mut(&seller)
         .unwrap()
-        .add_stack(&cat, "wood", 10)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            10,
+            Uuid128::from_u128(600),
+            "test_seed",
+            1_000,
+        )
         .unwrap();
 
     let lid = engine
@@ -946,7 +984,15 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         .inventories
         .get_mut(&char_a)
         .unwrap()
-        .add_stack(&cat, "healing_herb", 1)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "healing_herb",
+            1,
+            Uuid128::from_u128(901_5),
+            "test_seed",
+            2_000,
+        )
         .unwrap();
     let act = engine
         .activate_ability(
@@ -1134,7 +1180,15 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         .inventories
         .get_mut(&char_b)
         .unwrap()
-        .add_stack(&cat, "wood", 12)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            12,
+            Uuid128::from_u128(911_5),
+            "test_seed",
+            3_550,
+        )
         .unwrap();
     engine
         .storages

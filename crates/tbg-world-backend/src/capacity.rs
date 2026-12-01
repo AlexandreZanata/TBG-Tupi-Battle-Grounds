@@ -157,11 +157,24 @@ pub fn run_local_capacity_benchmark(
                 profile.z_cm = z_cm;
             }
             if let Some(inv) = engine.inventories.get_mut(&cid) {
-                inv.add_stack(&catalog_clone, "wood", 20)?;
-                inv.add_stack(&catalog_clone, "animal_bone", 15)?;
-                inv.add_stack(&catalog_clone, "toxodon_hide", 10)?;
-                inv.add_stack(&catalog_clone, "healing_herb", 10)?;
-                inv.add_stack(&catalog_clone, "plant_fiber", 10)?;
+                for (item_id, qty) in [
+                    ("wood", 20),
+                    ("animal_bone", 15),
+                    ("toxodon_hide", 10),
+                    ("healing_herb", 10),
+                    ("plant_fiber", 10),
+                ] {
+                    op_seq += 1;
+                    inv.deliver_reward_item(
+                        &catalog_clone,
+                        &mut engine.items,
+                        item_id,
+                        qty,
+                        Uuid128::from_u128(op_seq),
+                        "bench_seed",
+                        1_000,
+                    )?;
+                }
             }
             op_seq += 1;
             engine.ledger.credit_from_mint(
