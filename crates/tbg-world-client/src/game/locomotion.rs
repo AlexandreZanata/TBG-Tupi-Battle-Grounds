@@ -67,14 +67,22 @@ pub(super) fn drive(
         &mut Locomotion,
         &AnimationBinding,
         &AssetInstance,
+        Has<super::scene::Pooled>,
     )>,
     mut players: Query<(&mut AnimationPlayer, &AnimationGraphHandle)>,
 ) {
     let dt = time.delta_secs();
-    for (target, mut state, mut locomotion, binding, instance) in &mut avatars {
+    for (target, mut state, mut locomotion, binding, instance, pooled) in &mut avatars {
         let Ok((mut player, graph)) = players.get_mut(binding.player()) else {
             continue;
         };
+        // Hidden pool members evaluate no animation at all.
+        if pooled {
+            if player.playing_animations().next().is_some() {
+                player.stop_all();
+            }
+            continue;
+        }
         let Some(graph) = graphs.get(graph) else {
             continue;
         };

@@ -47,10 +47,19 @@ struct Avatar {
     local: bool,
 }
 
+/// A model kept hidden for reuse: respawning creatures skip scene
+/// instancing, which otherwise stalls a frame during farming (PERF).
+#[derive(Component)]
+pub(super) struct Pooled;
+
+/// Hidden models kept per asset.
+const POOL_PER_ASSET: usize = 6;
+
 #[derive(Resource, Default)]
 pub(super) struct RegionScene {
     region: Option<RegionId>,
     epoch: u64,
+    pool: BTreeMap<AssetId, Vec<Entity>>,
     avatars: BTreeMap<(u64, u64), Avatar>,
 }
 
@@ -150,10 +159,19 @@ pub(super) fn update(
     }
     let registry = asset_catalog.registry();
     let visible: BTreeSet<_> = frame.entities.iter().map(lifetime).collect();
-    scene.avatars.retain(|key, avatar| {
+    let RegionScene { avatars, pool, .. } = &mut *scene;
+    avatars.retain(|key, avatar| {
         let stays = visible.contains(key);
         if !stays {
-            commands.entity(avatar.entity).despawn();
+            let parked = pool.entry(avatar.asset.clone()).or_default();
+            if avatar.local || parked.len() >= POOL_PER_ASSET {
+                commands.entity(avatar.entity).despawn();
+            } else {
+                commands
+                    .entity(avatar.entity)
+                    .insert((Pooled, Visibility::Hidden));
+                parked.push(avatar.entity);
+            }
         }
         stays
     });
@@ -192,7 +210,19 @@ pub(super) fn update(
         }
         let pose = Transform::from_translation(target.position)
             .with_rotation(Quat::from_rotation_y(target.server_yaw));
-        let root = spawn_asset(&mut commands, asset.clone(), pose);
+        let reused = (!entity.local)
+            .then(|| scene.pool.get_mut(&asset).and_then(Vec::pop))
+            .flatten();
+        let root = match reused {
+            Some(root) => {
+                commands
+                    .entity(root)
+                    .remove::<Pooled>()
+                    .insert((pose, Visibility::Inherited));
+                root
+            }
+            None => spawn_asset(&mut commands, asset.clone(), pose),
+        };
         commands
             .entity(root)
             .insert((target, AvatarState::new(&target), Locomotion::default()));
@@ -264,6 +294,9 @@ pub(super) fn pointer_target(
 fn clear_avatars(commands: &mut Commands, scene: &mut RegionScene) {
     for avatar in std::mem::take(&mut scene.avatars).into_values() {
         commands.entity(avatar.entity).despawn();
+    }
+    for entity in std::mem::take(&mut scene.pool).into_values().flatten() {
+        commands.entity(entity).despawn();
     }
 }
 

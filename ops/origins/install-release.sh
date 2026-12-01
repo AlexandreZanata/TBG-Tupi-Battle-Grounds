@@ -5,16 +5,33 @@ set -eu
 release="$1"
 test -x "$release/tbg-world-server" && test -x "$release/tbg-world-loadtest" && test -f "$release/content/catalog.json"
 (cd "$release" && sha256sum -c SHA256SUMS >/dev/null)
+previous="$(readlink /opt/tbg-origins/current || true)"
+migrator() {
+	env $(grep -v '^#' /etc/tbg-origins/migrator.env | xargs) \
+		TBG_ORIGINS_CONTENT_DIR="$1/content" "$1/tbg-world-server" "$2" ${3:+"$3"}
+}
+# A changed gameplay catalog is rebound from the old digest (ADR-0024).
+old_digest=""
+if [ -n "$previous" ] && ! cmp -s "$previous/content/catalog.json" "$release/content/catalog.json"; then
+	old_digest="$(sha256sum "$previous/content/catalog.json" | cut -d' ' -f1)"
+fi
 install -m 0644 "$release/ops/systemd/tbg-origins.service" /etc/systemd/system/tbg-origins.service
 install -m 0644 "$release/ops/systemd/tbg-origins-bots.service" /etc/systemd/system/tbg-origins-bots.service
 systemctl daemon-reload
 systemctl stop tbg-origins-bots.service 2>/dev/null || true
 systemctl stop tbg-origins.service 2>/dev/null || true
+# A consistent dump before any schema or catalog change.
+install -d -m 0700 /var/backups/tbg-origins
+sudo -u postgres pg_dump -Fc tbg_origins >"/var/backups/tbg-origins/$(basename "$release")-$(date -u +%Y%m%dT%H%M%SZ).dump"
+if [ -n "$old_digest" ] && ! migrator "$release" rebind-catalog "$old_digest"; then
+	# The database is unchanged: the previous release keeps serving.
+	systemctl start tbg-origins.service tbg-origins-bots.service
+	echo "catalog rebind failed; the previous release keeps serving" >&2
+	exit 1
+fi
 ln -sfn "$release" /opt/tbg-origins/current
 # Migrations run with the separate migrator role, never the runtime role.
-env $(grep -v '^#' /etc/tbg-origins/migrator.env | xargs) \
-	TBG_ORIGINS_CONTENT_DIR=/opt/tbg-origins/current/content \
-	/opt/tbg-origins/current/tbg-world-server migrate
+migrator /opt/tbg-origins/current migrate
 systemctl enable --now tbg-origins.service
 systemctl enable --now tbg-origins-bots.service
 systemctl --no-pager --lines=0 status tbg-origins.service tbg-origins-bots.service | grep -E "Active|Loaded"

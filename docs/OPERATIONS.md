@@ -75,7 +75,10 @@ flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
   cargo build --release --locked -p tbg-world-server --bin tbg-world-server \
     -p tbg-world-loadtest --bin tbg-world-loadtest
 # Copy both binaries, content/ and ops/origins/* into origins-server-<commit>/
-# with a SHA256SUMS file, upload it to /opt/tbg-origins/releases/ and run:
+# with a SHA256SUMS file, upload it to /opt/tbg-origins/releases/ and run it.
+# The script dumps the database to /var/backups/tbg-origins/, rebinds a changed
+# catalog from the previous release's digest (ADR-0024), then migrates; a
+# failed rebind leaves the previous release serving.
 sudo /opt/tbg-origins/releases/origins-server-<commit>/ops/install-release.sh \
   /opt/tbg-origins/releases/origins-server-<commit>
 ```

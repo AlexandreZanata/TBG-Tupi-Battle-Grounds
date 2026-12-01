@@ -10,8 +10,12 @@ use std::{cmp::Reverse, collections::BinaryHeap};
 use tbg_world_core::{Position, content::RegionDefinition};
 
 const CELL_CM: i32 = 25;
-/// Bounded search: a region has about 100,000 cells.
-const MAX_EXPANDED: usize = 120_000;
+/// Bounded search: a region has about 100,000 cells; routes in the preview
+/// regions need far fewer, and a failed search must not stall a frame.
+const MAX_EXPANDED: usize = 30_000;
+/// A slightly greedy heuristic (weight 5/4) expands far fewer cells.
+const HEURISTIC_WEIGHT: u32 = 5;
+const HEURISTIC_DIVISOR: u32 = 4;
 /// A click on an obstacle walks to the nearest free cell within this ring.
 const SNAP_CELLS: i32 = 48;
 const LINE_SAMPLE_CM: i64 = 10;
@@ -67,6 +71,11 @@ impl NavGrid {
             Some(cell) => (cell, true),
             None => (self.nearest_open(self.clamped_cell(to))?, false),
         };
+        // A goal the body cannot occupy (a target against water or rock)
+        // usually still has a straight approach to its nearest free cell.
+        if !exact && line_clear(region, self.extent, from, self.center(goal)) {
+            return Some(vec![self.center(goal)]);
+        }
         let cells = self.search(start, goal)?;
         let mut points: Vec<Position> = cells.into_iter().map(|cell| self.center(cell)).collect();
         if exact {
@@ -84,7 +93,7 @@ impl NavGrid {
         let mut frontier = BinaryHeap::new();
         let start_index = self.index(start);
         cost[start_index] = 0;
-        frontier.push(Reverse((octile(start, goal), start_index as u32)));
+        frontier.push(Reverse((heuristic(start, goal), start_index as u32)));
         let mut expanded = 0;
         while let Some(Reverse((_, index))) = frontier.pop() {
             let index = index as usize;
@@ -111,7 +120,10 @@ impl NavGrid {
                 if next_cost < cost[next_index] {
                     cost[next_index] = next_cost;
                     parent[next_index] = index as u32;
-                    frontier.push(Reverse((next_cost + octile(next, goal), next_index as u32)));
+                    frontier.push(Reverse((
+                        next_cost + heuristic(next, goal),
+                        next_index as u32,
+                    )));
                 }
             }
         }
@@ -186,6 +198,10 @@ const NEIGHBORS: [(i32, i32, u32); 8] = [
     (-1, 1, 14),
     (-1, -1, 14),
 ];
+
+fn heuristic(from: (i32, i32), to: (i32, i32)) -> u32 {
+    octile(from, to) * HEURISTIC_WEIGHT / HEURISTIC_DIVISOR
+}
 
 fn octile(from: (i32, i32), to: (i32, i32)) -> u32 {
     let dx = from.0.abs_diff(to.0);

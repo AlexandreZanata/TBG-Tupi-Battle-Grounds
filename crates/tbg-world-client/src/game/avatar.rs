@@ -136,7 +136,7 @@ pub(super) fn present(
             &mut Transform,
             Option<&Locomotion>,
         ),
-        Without<WorldCamera>,
+        (Without<WorldCamera>, Without<super::scene::Pooled>),
     >,
     camera: Single<&mut Transform, With<WorldCamera>>,
     mut focus: Local<Option<Vec3>>,
