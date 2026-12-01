@@ -30,10 +30,11 @@ systemctl stop tbg-origins.service 2>/dev/null || true
 install -d -m 0700 /var/backups/tbg-origins
 dump="/var/backups/tbg-origins/$(basename "$release")-$(date -u +%Y%m%dT%H%M%SZ).dump"
 sudo -u postgres pg_dump -Fc tbg_origins >"$dump"
-if [ -n "$old_digest" ]; then
-	# Migrations verify the stored catalog and a rebind needs the current
-	# schema, so migrate under the previous catalog first, then rebind.
-	migrator "$previous/content" migrate || resume_previous "migration failed"
+if [ -n "$old_digest" ] && ! migrator "$release/content" rebind-catalog "$old_digest"; then
+	# A rebind needs the current schema and a migration verifies the stored
+	# catalog: when the schema is behind, migrate under the previous catalog
+	# first (the new server must still read it), then rebind.
+	migrator "$previous/content" migrate || resume_previous "catalog rebind and migration failed"
 	if ! migrator "$release/content" rebind-catalog "$old_digest"; then
 		sudo -u postgres pg_restore --clean --if-exists -d tbg_origins "$dump"
 		resume_previous "catalog rebind failed and the database was restored"

@@ -73,8 +73,10 @@ ground texture; and the work merged into `main`.
 ## Consequences
 
 - Wire 1.3 clients cannot join a 1.4 server; client, bots and server ship
-  together. The catalog change needs the operator rebind (the install
-  script migrates under the previous catalog, then rebinds).
+  together. The catalog change needs the operator rebind: the install
+  script rebinds first and, only when the schema is behind, migrates under
+  the previous catalog and rebinds again. A new server may no longer parse
+  an old catalog (revision 2 `herds`), so the rebind must not depend on it.
 - Contract tests changed with this decision: `p06_content_contract`
   (revision 3, eight public ordinals), `adr0024_farm_contract` (species
   and territory API), and the 1.4 wire fixtures and offsets in
