@@ -61,14 +61,15 @@ def _head():
 
 def _cuts():
     cuts = [
-        # A capybara's muzzle ends in a broad, nearly flat face.
-        Prim("plane", (0.0, -0.776, 0.0), axis=(0.0, -1.0, 0.0), k=0.018, subtract=True),
-        _cone(MOUTH[0], MOUTH[1], MOUTH_HALF_GAP, MOUTH_HALF_GAP, (), aspect=(1.0, 10.0), k=0.004,
+        # A capybara's muzzle ends in a broad, softly rounded blunt face.
+        Prim("plane", (0.0, -0.776, 0.0), axis=(0.0, -1.0, 0.0), k=0.026, subtract=True),
+        # Soft anatomical lip crease that stays cleanly above runtime voxel resolution.
+        _cone((0.0, -0.635, 0.398), MOUTH[1], MOUTH_HALF_GAP, MOUTH_HALF_GAP, (), aspect=(1.0, 8.5), k=0.010,
               subtract=True, tags={"mouth": True}),
     ]
     for sign in (1, -1):
-        cuts.append(_blob((sign * 0.027, -0.776, 0.512), (0.0075, 0.012, 0.009), (), axis=(sign * 0.4, -1, 0.3),
-                          k=0.005, subtract=True))
+        cuts.append(_blob((sign * 0.027, -0.776, 0.512), (0.0075, 0.011, 0.0085), (), axis=(sign * 0.4, -1, 0.3),
+                          k=0.008, subtract=True))
     return cuts
 
 
