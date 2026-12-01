@@ -534,7 +534,9 @@ fn scenario_08_disconnect_during_trade_releases_escrow_safely() {
     assert_eq!(engine.ledger.balance(a).reserved, 75);
 
     // Disconnect cancels trade and returns all escrowed tokens and unique items cleanly.
-    let st = engine.trade_cancel_or_disconnect(tid, false).unwrap();
+    let st = engine
+        .trade_cancel_or_disconnect(tid, false, 16_000)
+        .unwrap();
     assert_eq!(st, TradeState::Cancelled);
     assert_eq!(engine.ledger.balance(a).reserved, 0);
     assert_eq!(engine.ledger.balance(a).available, 200);

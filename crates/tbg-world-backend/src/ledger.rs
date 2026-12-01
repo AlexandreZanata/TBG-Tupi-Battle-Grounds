@@ -192,8 +192,12 @@ impl WalletLedger {
                 w.reserved
             )));
         }
+        let available = w
+            .available
+            .checked_add(amount)
+            .ok_or_else(|| BackendError::InvalidState("wallet overflow".into()))?;
         w.reserved -= amount;
-        w.available += amount;
+        w.available = available;
         w.economy_revision += 1;
         Ok(())
     }
@@ -227,14 +231,25 @@ impl WalletLedger {
                 required: amount,
             });
         }
-        src.reserved -= amount;
-        src.economy_revision += 1;
-
-        let dst = self.wallets.get_mut(&to).unwrap();
-        dst.available = dst
+        // The credit is computed before the debit, so an overflow changes nothing.
+        let credited = self
+            .wallets
+            .get(&to)
+            .ok_or_else(|| BackendError::NotFound(format!("wallet {to}")))?
             .available
             .checked_add(amount)
             .ok_or_else(|| BackendError::InvalidState("wallet overflow".into()))?;
+        let src = self
+            .wallets
+            .get_mut(&from)
+            .ok_or_else(|| BackendError::NotFound(format!("wallet {from}")))?;
+        src.reserved -= amount;
+        src.economy_revision += 1;
+        let dst = self
+            .wallets
+            .get_mut(&to)
+            .ok_or_else(|| BackendError::NotFound(format!("wallet {to}")))?;
+        dst.available = credited;
         dst.economy_revision += 1;
 
         self.post_balanced(
@@ -281,14 +296,25 @@ impl WalletLedger {
             });
         }
         let net_seller = gross_price - fee_amount;
-        buyer_wallet.available -= gross_price;
-        buyer_wallet.economy_revision += 1;
-
-        let seller_wallet = self.wallets.get_mut(&seller).unwrap();
-        seller_wallet.available = seller_wallet
+        // The seller's credit is computed before the buyer is debited.
+        let credited = self
+            .wallets
+            .get(&seller)
+            .ok_or_else(|| BackendError::NotFound(format!("wallet {seller}")))?
             .available
             .checked_add(net_seller)
             .ok_or_else(|| BackendError::InvalidState("seller wallet overflow".into()))?;
+        let buyer_wallet = self
+            .wallets
+            .get_mut(&buyer)
+            .ok_or_else(|| BackendError::NotFound(format!("wallet {buyer}")))?;
+        buyer_wallet.available -= gross_price;
+        buyer_wallet.economy_revision += 1;
+        let seller_wallet = self
+            .wallets
+            .get_mut(&seller)
+            .ok_or_else(|| BackendError::NotFound(format!("wallet {seller}")))?;
+        seller_wallet.available = credited;
         seller_wallet.economy_revision += 1;
 
         let mut entries = vec![WalletEntry {
@@ -373,13 +399,16 @@ impl WalletLedger {
             return Err(BackendError::InvalidState("escrow pool underflow".into()));
         }
         self.ensure_wallet(recipient);
-        self.external_escrow_total -= amount;
-        let w = self.wallets.get_mut(&recipient).unwrap();
+        let w = self
+            .wallets
+            .get_mut(&recipient)
+            .ok_or_else(|| BackendError::NotFound(format!("wallet {recipient}")))?;
         w.available = w
             .available
             .checked_add(amount)
             .ok_or_else(|| BackendError::InvalidState("recipient wallet overflow".into()))?;
         w.economy_revision += 1;
+        self.external_escrow_total -= amount;
 
         self.post_balanced(
             operation_id,

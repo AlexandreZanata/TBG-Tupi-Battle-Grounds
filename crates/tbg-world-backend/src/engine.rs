@@ -30,13 +30,16 @@ use crate::observability::BackendMetrics;
 use crate::progression::CharacterProfile;
 use crate::quests::QuestStore;
 use crate::rolling_deploy::{RollingDeployController, WorkerSlot};
-use crate::social::{MAX_MAIL_BODY_BYTES, MAX_MAIL_SUBJECT_BYTES, MailMessage, SocialStore};
+use crate::social::{
+    MAX_INBOX_MAILS, MAX_MAIL_BODY_BYTES, MAX_MAIL_SUBJECT_BYTES, MAX_MAIL_TTL_MS, MailMessage,
+    SocialStore,
+};
 use crate::storage::PersonalStorage;
 use crate::territories::TerritoryStore;
 use crate::trade::{TradeSession, TradeState};
 use crate::transactions::{
     DomainEvent, OperationReceipt, OperationStatus, OutboxQueue, ReceiptCheck, ReceiptStore,
-    fingerprint_payload, ordered_pair,
+    fingerprint_payload,
 };
 use crate::world_events::WorldEventStore;
 
@@ -276,6 +279,9 @@ impl BackendEngine {
         if inst.owner_character_id != Some(character_id) {
             return Err(BackendError::PermissionDenied("not item owner".into()));
         }
+        if !held_by(&inst.location, character_id) {
+            return Err(BackendError::ItemUnavailable("item is in escrow".into()));
+        }
         let cost = repair_cost_tokens(inst.durability, inst.max_durability);
         if cost > 0 {
             self.ledger
@@ -306,13 +312,15 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<KillRewardOutcome> {
         self.ensure_db_available()?;
-        if let Some(existing) = self.kill_rewards.get(&key) {
-            return Ok(existing.clone());
-        }
+        // The receipt is checked first so a reused operation id with another
+        // payload is a conflict, never someone else's settled outcome.
         let fp = fingerprint_payload("kill_reward", &(character_id, creature_id, key))?;
         if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
+        }
+        if let Some(existing) = self.kill_rewards.get(&key) {
+            return Ok(existing.clone());
         }
 
         let catalog = self.content.active().clone();
@@ -322,27 +330,20 @@ impl BackendEngine {
             .ok_or_else(|| BackendError::NotFound(format!("creature {creature_id}")))?;
         let drops = roll_loot_table(&catalog, &creature.loot_table_id, rng)?;
 
-        // Pre-validate pending capacity before mutating ANY wallet/inventory state!
-        {
-            let inv = self
-                .inventories
-                .get(&character_id)
-                .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
-            let mut needed_pending = 0usize;
-            for drop in &drops {
-                if !inv.can_fit_stack(&catalog, &drop.item_id, drop.qty)? {
-                    let def = &catalog.items[&drop.item_id];
-                    needed_pending += if def.stackable { 1 } else { drop.qty as usize };
-                }
-            }
-            if !inv.can_fit_pending(needed_pending) {
-                return Err(BackendError::PendingRewardsFull);
-            }
-        }
+        // Every drop together is rehearsed before any state changes, so a
+        // later drop cannot fail after an earlier one landed.
+        let rewards: Vec<(String, u32)> = drops
+            .iter()
+            .map(|drop| (drop.item_id.clone(), drop.qty))
+            .collect();
+        self.rehearse_rewards(character_id, &catalog, &rewards)?;
 
         // All preconditions verified -> commit XP, tokens, drops, quest events, and receipt.
         let mut spilled_any = false;
-        let inv = self.inventories.get_mut(&character_id).unwrap();
+        let inv = self
+            .inventories
+            .get_mut(&character_id)
+            .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
         for drop in &drops {
             if inv.deliver_reward_item(
                 &catalog,
@@ -675,12 +676,20 @@ impl BackendEngine {
         let shop =
             self.npc_shops
                 .validate_access(&catalog, &profile, shop_id, expected_price_revision)?;
-        let item = catalog
-            .items
-            .get(item_id)
-            .ok_or_else(|| BackendError::NotFound(format!("item {item_id}")))?;
-        let unit_sell = (item.base_value * i64::from(shop.sell_multiplier_bps) / 10_000).max(1);
-        let payout = unit_sell * i64::from(qty);
+        let item = stackable_item(&catalog, item_id)?;
+        if item.category == crate::content::ItemCategory::QuestItem {
+            return Err(BackendError::InvalidInput(
+                "quest items cannot be sold".into(),
+            ));
+        }
+        let overflow = || BackendError::InvalidInput("sale value overflows".into());
+        let unit_sell = (item
+            .base_value
+            .checked_mul(i64::from(shop.sell_multiplier_bps))
+            .ok_or_else(overflow)?
+            / 10_000)
+            .max(1);
+        let payout = unit_sell.checked_mul(i64::from(qty)).ok_or_else(overflow)?;
 
         self.inventories
             .get_mut(&character_id)
@@ -769,14 +778,21 @@ impl BackendEngine {
         acceptor: CharacterId,
         now_ms: TimestampMs,
     ) -> BackendResult<()> {
+        let expired = now_ms
+            >= self
+                .trades
+                .get(&trade_id)
+                .ok_or_else(|| BackendError::NotFound("trade not found".into()))?
+                .expires_at_ms;
+        if expired {
+            // Expiry always runs the rollback, so nothing stays reserved.
+            self.trade_cancel_or_disconnect(trade_id, true, now_ms)?;
+            return Err(BackendError::Expired("trade expired".into()));
+        }
         let trade = self
             .trades
             .get_mut(&trade_id)
             .ok_or_else(|| BackendError::NotFound("trade not found".into()))?;
-        if now_ms >= trade.expires_at_ms {
-            trade.state = TradeState::Expired;
-            return Err(BackendError::Expired("trade expired".into()));
-        }
         if trade.char_b != acceptor || trade.state != TradeState::Requested {
             return Err(BackendError::InvalidState("cannot accept trade".into()));
         }
@@ -918,7 +934,18 @@ impl BackendEngine {
                     "trade invalid or expired".into(),
                 ));
             }
+            // The same editable states as instances: a closed trade never reserves.
+            if !matches!(
+                trade.state,
+                TradeState::Active
+                    | TradeState::LockedA
+                    | TradeState::LockedB
+                    | TradeState::BothLocked
+            ) {
+                return Err(BackendError::InvalidState("trade not editable".into()));
+            }
         }
+        stackable_item(self.content.active(), item_id)?;
         self.inventories
             .get_mut(&character_id)
             .ok_or_else(|| BackendError::NotFound("inventory".into()))?
@@ -992,23 +1019,39 @@ impl BackendEngine {
         };
 
         if !both_confirmed {
+            // The first confirmation is applied too: a retry replays it.
+            self.record_committed_receipt(
+                operation_id,
+                format!("char:{character_id}"),
+                "trade_confirm",
+                fp,
+                &TradeState::BothLocked,
+                now_ms,
+            )?;
             return Ok(TradeState::BothLocked);
         }
 
+        // Settlement is rehearsed on copies first, so no step below can fail
+        // halfway; a trade that cannot settle is cancelled untouched.
+        let catalog = self.content.active().clone();
+        let candidate = self
+            .trades
+            .get(&trade_id)
+            .ok_or_else(|| BackendError::NotFound("trade missing".into()))?
+            .clone();
+        if let Err(e) = self.rehearse_trade_settlement(&catalog, &candidate) {
+            self.rollback_trade_escrow(trade_id, TradeState::Cancelled, now_ms)?;
+            return Err(e);
+        }
         // Transition explicitly through Committing -> Completed (serialized against cancel/disconnect!).
         let trade_snapshot = {
-            let trade = self.trades.get_mut(&trade_id).unwrap();
+            let trade = self
+                .trades
+                .get_mut(&trade_id)
+                .ok_or_else(|| BackendError::NotFound("trade missing".into()))?;
             trade.state = TradeState::Committing;
             trade.clone()
         };
-
-        // Acquire canonical lock ordering (min_id, max_id) conceptually & verify destination capacities!
-        let (_first, _second) = ordered_pair(trade_snapshot.char_a, trade_snapshot.char_b);
-        let catalog = self.content.active().clone();
-        if let Err(e) = self.verify_trade_capacities(&catalog, &trade_snapshot) {
-            self.rollback_trade_escrow(trade_id, TradeState::Cancelled)?;
-            return Err(e);
-        }
 
         // Settle reserved tokens atomically in ledger.
         if trade_snapshot.offer_a.tokens > 0 {
@@ -1097,6 +1140,7 @@ impl BackendEngine {
         &mut self,
         trade_id: TradeId,
         expired: bool,
+        now_ms: TimestampMs,
     ) -> BackendResult<TradeState> {
         let state = self
             .trades
@@ -1116,48 +1160,101 @@ impl BackendEngine {
         } else {
             TradeState::Cancelled
         };
-        self.rollback_trade_escrow(trade_id, target)?;
+        self.rollback_trade_escrow(trade_id, target, now_ms)?;
         self.metrics.trades_cancelled_total += 1;
         Ok(target)
     }
 
-    fn verify_trade_capacities(
+    /// Deliver `rewards` to a copy of the character's inventory (with a
+    /// scratch item store): the real delivery then cannot fail halfway.
+    fn rehearse_rewards(
         &self,
+        character_id: CharacterId,
         catalog: &BackendCatalog,
-        trade: &TradeSession,
+        rewards: &[(String, u32)],
     ) -> BackendResult<()> {
-        let inv_a = &self.inventories[&trade.char_a];
-        let inv_b = &self.inventories[&trade.char_b];
-        let free_a = inv_a.capacity.saturating_sub(inv_a.slots.len());
-        let free_b = inv_b.capacity.saturating_sub(inv_b.slots.len());
-        if free_a < trade.offer_b.unique_instances.len()
-            || free_b < trade.offer_a.unique_instances.len()
-        {
-            return Err(BackendError::InventoryFull);
-        }
-        for (item_id, &qty) in &trade.offer_a.stack_items {
-            if !inv_b.can_fit_stack(catalog, item_id, qty)? {
-                return Err(BackendError::InventoryFull);
-            }
-        }
-        for (item_id, &qty) in &trade.offer_b.stack_items {
-            if !inv_a.can_fit_stack(catalog, item_id, qty)? {
-                return Err(BackendError::InventoryFull);
-            }
+        let mut inventory = self
+            .inventories
+            .get(&character_id)
+            .cloned()
+            .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
+        let mut scratch = ItemStore::default();
+        for (item_id, qty) in rewards {
+            inventory.deliver_reward_item(
+                catalog,
+                &mut scratch,
+                item_id,
+                *qty,
+                Uuid128::from_u128(0),
+                "rehearsal",
+                0,
+            )?;
         }
         Ok(())
     }
 
+    /// Run the whole settlement on copies of both inventories and the item
+    /// store: the real settlement then cannot fail on space (BE010-I03).
+    fn rehearse_trade_settlement(
+        &self,
+        catalog: &BackendCatalog,
+        trade: &TradeSession,
+    ) -> BackendResult<()> {
+        let inventory = |id: CharacterId| {
+            self.inventories
+                .get(&id)
+                .cloned()
+                .ok_or_else(|| BackendError::NotFound(format!("inventory {id}")))
+        };
+        let mut inv_a = inventory(trade.char_a)?;
+        let mut inv_b = inventory(trade.char_b)?;
+        let mut items = self.items.clone();
+        for (item_id, &qty) in &trade.offer_a.stack_items {
+            inv_a.consume_reserved_stack(item_id, qty)?;
+        }
+        for (item_id, &qty) in &trade.offer_b.stack_items {
+            inv_b.consume_reserved_stack(item_id, qty)?;
+        }
+        let full = |_| BackendError::InventoryFull;
+        for (item_id, &qty) in &trade.offer_a.stack_items {
+            inv_b.add_stack(catalog, item_id, qty).map_err(full)?;
+        }
+        for (item_id, &qty) in &trade.offer_b.stack_items {
+            inv_a.add_stack(catalog, item_id, qty).map_err(full)?;
+        }
+        for &inst_id in &trade.offer_a.unique_instances {
+            inv_b.add_instance(&mut items, inst_id).map_err(full)?;
+        }
+        for &inst_id in &trade.offer_b.unique_instances {
+            inv_a.add_instance(&mut items, inst_id).map_err(full)?;
+        }
+        Ok(())
+    }
+
+    /// Return every escrowed token, stack and instance and set the terminal
+    /// state. Room for the returning instances is checked before anything
+    /// moves; an instance whose slot was taken meanwhile goes to the pending box.
     fn rollback_trade_escrow(
         &mut self,
         trade_id: TradeId,
         terminal_state: TradeState,
+        now_ms: TimestampMs,
     ) -> BackendResult<()> {
         let snap = self
             .trades
             .get(&trade_id)
             .ok_or_else(|| BackendError::NotFound("trade missing".into()))?
             .clone();
+        for (owner, offer) in [(snap.char_a, &snap.offer_a), (snap.char_b, &snap.offer_b)] {
+            let room = self
+                .inventories
+                .get(&owner)
+                .ok_or_else(|| BackendError::NotFound(format!("inventory {owner}")))?
+                .instance_room();
+            if room < offer.unique_instances.len() {
+                return Err(BackendError::PendingRewardsFull);
+            }
+        }
         self.ledger
             .release_reserved(snap.char_a, snap.offer_a.tokens)?;
         self.ledger
@@ -1174,17 +1271,13 @@ impl BackendEngine {
                 .unwrap()
                 .release_stack(item_id, qty);
         }
-        for &inst_id in &snap.offer_a.unique_instances {
-            self.inventories
-                .get_mut(&snap.char_a)
-                .unwrap()
-                .add_instance(&mut self.items, inst_id)?;
-        }
-        for &inst_id in &snap.offer_b.unique_instances {
-            self.inventories
-                .get_mut(&snap.char_b)
-                .unwrap()
-                .add_instance(&mut self.items, inst_id)?;
+        for (owner, offer) in [(snap.char_a, &snap.offer_a), (snap.char_b, &snap.offer_b)] {
+            for &inst_id in &offer.unique_instances {
+                self.inventories
+                    .get_mut(&owner)
+                    .ok_or_else(|| BackendError::NotFound(format!("inventory {owner}")))?
+                    .return_instance(&mut self.items, inst_id, trade_id, now_ms)?;
+            }
         }
         if let Some(trade) = self.trades.get_mut(&trade_id) {
             trade.state = terminal_state;
@@ -1216,6 +1309,7 @@ impl BackendEngine {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
+        stackable_item(self.content.active(), item_id)?;
         self.inventories
             .get_mut(&seller_id)
             .ok_or_else(|| BackendError::NotFound("inventory".into()))?
@@ -1474,27 +1568,23 @@ impl BackendEngine {
             ));
         }
         let catalog = self.content.active().clone();
+        let inventory = self
+            .inventories
+            .get_mut(&seller_id)
+            .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
         if let Some(inst_id) = listing.instance_id {
-            self.inventories
-                .get_mut(&seller_id)
-                .unwrap()
-                .add_instance(&mut self.items, inst_id)?;
+            inventory.return_instance(&mut self.items, inst_id, listing_id, now_ms)?;
         } else {
-            self.inventories.get_mut(&seller_id).unwrap().add_stack(
-                &catalog,
-                &listing.item_id,
-                listing.quantity,
-            )?;
+            inventory.add_stack(&catalog, &listing.item_id, listing.quantity)?;
         }
-        self.marketplace
-            .listings
-            .get_mut(&listing_id)
-            .unwrap()
-            .status = if now_ms >= listing.expires_at_ms {
-            ListingStatus::Expired
-        } else {
-            ListingStatus::Cancelled
-        };
+        // Both outcomes are terminal: a listing gives its goods back once.
+        if let Some(listing) = self.marketplace.listings.get_mut(&listing_id) {
+            listing.status = if now_ms >= listing.expires_at_ms {
+                ListingStatus::Reclaimed
+            } else {
+                ListingStatus::Cancelled
+            };
+        }
         Ok(())
     }
 
@@ -1554,13 +1644,23 @@ impl BackendEngine {
             .inventories
             .get(&character_id)
             .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
+        // Inputs are summed per item, so a recipe listing one item twice is
+        // checked against what the removal loop will actually take.
+        let mut required: BTreeMap<&str, u32> = BTreeMap::new();
         for input in &recipe.inputs {
-            let have = inv.count_available(&input.item_id);
-            if have < input.qty {
+            let total = required.entry(input.item_id.as_str()).or_insert(0);
+            *total = total
+                .checked_add(input.qty)
+                .ok_or_else(|| BackendError::InvalidInput("recipe input overflows".into()))?;
+        }
+        for (item_id, qty) in required {
+            stackable_item(&catalog, item_id)?;
+            let have = inv.count_available(item_id);
+            if have < qty {
                 return Err(BackendError::InsufficientItems {
-                    item_id: input.item_id.clone(),
+                    item_id: item_id.to_owned(),
                     available: have,
-                    required: input.qty,
+                    required: qty,
                 });
             }
         }
@@ -1575,6 +1675,18 @@ impl BackendEngine {
             if inst.owner_character_id != Some(character_id) || &inst.item_id != target_item {
                 return Err(BackendError::InvalidInput(
                     "invalid upgrade target instance".into(),
+                ));
+            }
+            // Only an item the character holds (not one in escrow) can change,
+            // and a capped item would burn its inputs for nothing.
+            if !held_by(&inst.location, character_id) {
+                return Err(BackendError::ItemUnavailable(
+                    "upgrade target is in escrow".into(),
+                ));
+            }
+            if inst.upgrade_level >= MAX_UPGRADE_LEVEL {
+                return Err(BackendError::InvalidState(
+                    "item is already at the upgrade cap".into(),
                 ));
             }
         } else if !inv.can_fit_stack(&catalog, &recipe.output_item_id, recipe.output_qty)? {
@@ -1608,7 +1720,10 @@ impl BackendEngine {
         let (output_instance_id, upgraded_level) = if recipe.upgrade_target_item_id.is_some() {
             let inst_id = upgrade_instance_id.unwrap();
             let inst_mut = self.items.get_mut(inst_id).unwrap();
-            inst_mut.upgrade_level = inst_mut.upgrade_level.saturating_add(1).min(15);
+            inst_mut.upgrade_level = inst_mut
+                .upgrade_level
+                .saturating_add(1)
+                .min(MAX_UPGRADE_LEVEL);
             (Some(inst_id), Some(inst_mut.upgrade_level))
         } else {
             let out_def = &catalog.items[&recipe.output_item_id];
@@ -1707,6 +1822,12 @@ impl BackendEngine {
             .quests
             .get(quest_id)
             .ok_or_else(|| BackendError::NotFound(format!("quest {quest_id}")))?;
+        let rewards: Vec<(String, u32)> = def
+            .reward_items
+            .iter()
+            .map(|reward| (reward.item_id.clone(), reward.qty))
+            .collect();
+        self.rehearse_rewards(character_id, &catalog, &rewards)?;
         self.quests.mark_claimed(character_id, quest_id, now_ms)?;
         if def.reward_tokens > 0 {
             self.ledger.credit_from_mint(
@@ -1720,7 +1841,10 @@ impl BackendEngine {
         if let Some(profile) = self.characters.get_mut(&character_id) {
             profile.grant_xp(def.reward_xp, &catalog);
         }
-        let inv = self.inventories.get_mut(&character_id).unwrap();
+        let inv = self
+            .inventories
+            .get_mut(&character_id)
+            .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
         for reward in &def.reward_items {
             inv.deliver_reward_item(
                 &catalog,
@@ -1764,6 +1888,12 @@ impl BackendEngine {
             .events
             .get(event_id)
             .ok_or_else(|| BackendError::NotFound(format!("world event {event_id}")))?;
+        let rewards: Vec<(String, u32)> = def
+            .reward_items
+            .iter()
+            .map(|reward| (reward.item_id.clone(), reward.qty))
+            .collect();
+        self.rehearse_rewards(character_id, &catalog, &rewards)?;
         self.world_events.validate_and_mark_claim(
             &catalog,
             event_id,
@@ -1783,7 +1913,10 @@ impl BackendEngine {
         if let Some(profile) = self.characters.get_mut(&character_id) {
             profile.grant_xp(def.reward_xp, &catalog);
         }
-        let inv = self.inventories.get_mut(&character_id).unwrap();
+        let inv = self
+            .inventories
+            .get_mut(&character_id)
+            .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
         for reward in &def.reward_items {
             inv.deliver_reward_item(
                 &catalog,
@@ -1829,51 +1962,88 @@ impl BackendEngine {
         {
             return Err(BackendError::InvalidInput("invalid mail parameters".into()));
         }
-        if !self.characters.contains_key(&recipient_id) {
-            return Err(BackendError::NotFound(
-                "recipient character not found".into(),
-            ));
+        if ttl_ms > MAX_MAIL_TTL_MS {
+            return Err(BackendError::InvalidInput("mail lifetime too long".into()));
         }
-        let sender_acc = self.characters[&sender_id].account_id;
-        let recipient_acc = self.characters[&recipient_id].account_id;
-        if self.social.is_blocked(recipient_acc, sender_acc) {
-            return Err(BackendError::PermissionDenied(
-                "blocked by recipient".into(),
-            ));
-        }
-
+        // The whole request is fingerprinted and replayed before any check
+        // that could change between attempts (a later block, a full inbox).
         let fp = fingerprint_payload(
             "send_mail",
             &(
                 sender_id,
                 recipient_id,
                 subject,
+                body,
                 attached_tokens,
                 attached_instance_id,
+                ttl_ms,
             ),
         )?;
         if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
+        let account_of = |id: CharacterId| {
+            self.characters
+                .get(&id)
+                .map(|profile| profile.account_id)
+                .ok_or_else(|| BackendError::NotFound(format!("character {id}")))
+        };
+        let sender_acc = account_of(sender_id)?;
+        let recipient_acc = account_of(recipient_id)?;
+        if self.social.is_blocked(recipient_acc, sender_acc) {
+            return Err(BackendError::PermissionDenied(
+                "blocked by recipient".into(),
+            ));
+        }
+        let unsettled = self
+            .social
+            .mails
+            .values()
+            .filter(|mail| {
+                mail.recipient_id == recipient_id
+                    && mail.claimed_at_ms.is_none()
+                    && mail.refunded_at_ms.is_none()
+            })
+            .count();
+        if unsettled >= MAX_INBOX_MAILS {
+            return Err(BackendError::InvalidState("recipient inbox is full".into()));
+        }
+        // Everything that could fail is checked before tokens or the item move.
+        if let Some(inst_id) = attached_instance_id {
+            let held = self
+                .inventories
+                .get(&sender_id)
+                .ok_or_else(|| BackendError::NotFound("inventory".into()))?
+                .slots
+                .values()
+                .any(|slot| slot.instance_id == Some(inst_id) && slot.reserved_qty == 0);
+            if !held {
+                return Err(BackendError::ItemUnavailable(
+                    "attachment is not a free item in the sender's inventory".into(),
+                ));
+            }
+            if self.items.get(inst_id).is_some_and(|inst| inst.bound) {
+                return Err(BackendError::ItemUnavailable(
+                    "bound item cannot be mailed".into(),
+                ));
+            }
+        }
+        if attached_tokens > self.ledger.balance(sender_id).available {
+            return Err(BackendError::InsufficientFunds {
+                required: attached_tokens,
+                available: self.ledger.balance(sender_id).available,
+            });
+        }
 
         let mail_id = Uuid128::random_v4()?;
-        if attached_tokens > 0 {
-            self.ledger.deposit_to_escrow_pool(
-                sender_id,
-                attached_tokens,
-                operation_id,
-                "mail_escrow_deposit",
-                now_ms,
-            )?;
-        }
         let mut attached_item_id = None;
         let mut attached_qty = 0;
         if let Some(inst_id) = attached_instance_id {
             let slot = self
                 .inventories
                 .get_mut(&sender_id)
-                .unwrap()
+                .ok_or_else(|| BackendError::NotFound("inventory".into()))?
                 .remove_instance(inst_id)?;
             self.items.move_instance(
                 inst_id,
@@ -1882,6 +2052,15 @@ impl BackendEngine {
             )?;
             attached_item_id = Some(slot.item_id);
             attached_qty = 1;
+        }
+        if attached_tokens > 0 {
+            self.ledger.deposit_to_escrow_pool(
+                sender_id,
+                attached_tokens,
+                operation_id,
+                "mail_escrow_deposit",
+                now_ms,
+            )?;
         }
 
         self.social.mails.insert(
@@ -1969,6 +2148,85 @@ impl BackendEngine {
         Ok(())
     }
 
+    /// Mail past its expiry whose attachments were never claimed: what a
+    /// sweeper passes to `refund_expired_mail`.
+    pub fn expired_unsettled_mail(&self, now_ms: TimestampMs) -> Vec<MailId> {
+        self.social
+            .mails
+            .values()
+            .filter(|mail| {
+                now_ms >= mail.expires_at_ms
+                    && mail.claimed_at_ms.is_none()
+                    && mail.refunded_at_ms.is_none()
+                    && (mail.attached_tokens > 0 || mail.attached_instance_id.is_some())
+            })
+            .map(|mail| mail.mail_id)
+            .collect()
+    }
+
+    /// Return an expired mail's escrowed tokens and item to its sender (the
+    /// item goes to the pending box when the inventory is full). Idempotent.
+    pub fn refund_expired_mail(
+        &mut self,
+        mail_id: MailId,
+        operation_id: OperationId,
+        now_ms: TimestampMs,
+    ) -> BackendResult<()> {
+        self.ensure_db_available()?;
+        let fp = fingerprint_payload("refund_mail", &mail_id)?;
+        if let ReceiptCheck::Replay(_) = self.receipts.check(operation_id, fp)? {
+            return Ok(());
+        }
+        let mail = self
+            .social
+            .mails
+            .get(&mail_id)
+            .ok_or_else(|| BackendError::NotFound("mail not found".into()))?
+            .clone();
+        if mail.claimed_at_ms.is_some() || mail.refunded_at_ms.is_some() {
+            return Err(BackendError::InvalidState(
+                "mail attachments already settled".into(),
+            ));
+        }
+        if now_ms < mail.expires_at_ms {
+            return Err(BackendError::InvalidState("mail has not expired".into()));
+        }
+        let inventory = self
+            .inventories
+            .get(&mail.sender_id)
+            .ok_or_else(|| BackendError::NotFound("sender inventory".into()))?;
+        if mail.attached_instance_id.is_some() && inventory.instance_room() == 0 {
+            return Err(BackendError::PendingRewardsFull);
+        }
+        if let Some(inst_id) = mail.attached_instance_id {
+            self.inventories
+                .get_mut(&mail.sender_id)
+                .ok_or_else(|| BackendError::NotFound("sender inventory".into()))?
+                .return_instance(&mut self.items, inst_id, operation_id, now_ms)?;
+        }
+        if mail.attached_tokens > 0 {
+            self.ledger.release_from_escrow_pool(
+                mail.sender_id,
+                mail.attached_tokens,
+                operation_id,
+                "mail_refund_tokens",
+                now_ms,
+            )?;
+        }
+        if let Some(mail) = self.social.mails.get_mut(&mail_id) {
+            mail.refunded_at_ms = Some(now_ms);
+        }
+        self.record_committed_receipt(
+            operation_id,
+            format!("mail:{}", mail_id.to_hyphenated()),
+            "refund_mail",
+            fp,
+            &true,
+            now_ms,
+        )?;
+        Ok(())
+    }
+
     // ---- Audited Administrative Operations (BE019) ----
 
     pub fn admin_set_account_suspension(
@@ -1983,6 +2241,16 @@ impl BackendEngine {
     ) -> BackendResult<AdminAuditLogEntry> {
         self.ensure_db_available()?;
         ensure_admin_role_and_reason(actor_role, reason)?;
+        // Replaying the same request returns its audit entry instead of
+        // bumping the session generation and logging it twice.
+        let fp = fingerprint_payload(
+            "admin_suspension",
+            &(actor_id, account_id, suspended, reason),
+        )?;
+        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+            return serde_json::from_str(&r.response_json)
+                .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
+        }
         let before = self
             .accounts
             .get_account(account_id)
@@ -1990,8 +2258,12 @@ impl BackendEngine {
             .status;
         self.accounts
             .set_suspension(account_id, suspended, Some(reason.to_string()), now_ms)?;
-        let after = self.accounts.get_account(account_id).unwrap().status;
-        Ok(self.append_audit(
+        let after = self
+            .accounts
+            .get_account(account_id)
+            .ok_or_else(|| BackendError::NotFound(format!("account {account_id}")))?
+            .status;
+        let entry = self.append_audit(
             actor_id,
             actor_role,
             if suspended {
@@ -2005,7 +2277,16 @@ impl BackendEngine {
             format!("{{\"status\":\"{before:?}\"}}"),
             format!("{{\"status\":\"{after:?}\"}}"),
             now_ms,
-        ))
+        );
+        self.record_committed_receipt(
+            operation_id,
+            actor_id.to_owned(),
+            "admin_suspension",
+            fp,
+            &entry,
+            now_ms,
+        )?;
+        Ok(entry)
     }
 
     pub fn admin_grant_tokens(
@@ -2031,6 +2312,9 @@ impl BackendEngine {
         )?;
         if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
             return Ok(r);
+        }
+        if !self.characters.contains_key(&character_id) {
+            return Err(BackendError::NotFound(format!("character {character_id}")));
         }
         let before = self.ledger.balance(character_id).available;
         self.ledger
@@ -2078,8 +2362,9 @@ impl BackendEngine {
                 ids.insert(inst.item_id.clone());
             }
         }
+        // Expired listings still hold goods until reclaimed: keep their items.
         for l in self.marketplace.listings.values() {
-            if l.status == ListingStatus::Active {
+            if matches!(l.status, ListingStatus::Active | ListingStatus::Expired) {
                 ids.insert(l.item_id.clone());
             }
         }
@@ -2096,7 +2381,16 @@ impl BackendEngine {
         operation_id: OperationId,
         now_ms: TimestampMs,
     ) -> BackendResult<u32> {
-        ensure_admin_role_and_reason(actor_role, reason)?;
+        self.ensure_db_available()?;
+        ensure_content_admin(actor_role, reason)?;
+        let fp = fingerprint_payload(
+            "admin_publish_content",
+            &(actor_id, &candidate.bundle_sha256, reason),
+        )?;
+        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+            return serde_json::from_str(&r.response_json)
+                .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
+        }
         let prev_rev = self.content.active_revision();
         let referenced = self.referenced_item_ids();
         let rev = self
@@ -2116,6 +2410,14 @@ impl BackendEngine {
             format!("{{\"revision\":{rev}}}"),
             now_ms,
         );
+        self.record_committed_receipt(
+            operation_id,
+            actor_id.to_owned(),
+            "admin_publish_content",
+            fp,
+            &rev,
+            now_ms,
+        )?;
         Ok(rev)
     }
 
@@ -2128,7 +2430,16 @@ impl BackendEngine {
         operation_id: OperationId,
         now_ms: TimestampMs,
     ) -> BackendResult<u32> {
-        ensure_admin_role_and_reason(actor_role, reason)?;
+        self.ensure_db_available()?;
+        ensure_content_admin(actor_role, reason)?;
+        let fp = fingerprint_payload(
+            "admin_rollback_content",
+            &(actor_id, target_revision, reason),
+        )?;
+        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+            return serde_json::from_str(&r.response_json)
+                .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
+        }
         let prev_rev = self.content.active_revision();
         let referenced = self.referenced_item_ids();
         let active = self
@@ -2148,6 +2459,14 @@ impl BackendEngine {
             format!("{{\"revision\":{target_revision}}}"),
             now_ms,
         );
+        self.record_committed_receipt(
+            operation_id,
+            actor_id.to_owned(),
+            "admin_rollback_content",
+            fp,
+            &target_revision,
+            now_ms,
+        )?;
         Ok(target_revision)
     }
 
@@ -2259,11 +2578,14 @@ impl BackendEngine {
                 }
             }
         }
+        // An expired listing keeps its instance in escrow until reclaimed.
         for listing in self.marketplace.listings.values() {
-            if listing.status == ListingStatus::Active {
-                if let Some(id) = listing.instance_id {
-                    *seen_instances.entry(id).or_insert(0) += 1;
-                }
+            if matches!(
+                listing.status,
+                ListingStatus::Active | ListingStatus::Expired
+            ) && let Some(id) = listing.instance_id
+            {
+                *seen_instances.entry(id).or_insert(0) += 1;
             }
         }
         for mail in self.social.mails.values() {
@@ -2394,10 +2716,55 @@ fn ensure_admin_role_and_reason(role: AccountRole, reason: &str) -> BackendResul
             "requires Moderator or Admin role".into(),
         ));
     }
-    if reason.trim().len() < 3 {
+    let reason = reason.trim();
+    if reason.len() < 3 || reason.len() > MAX_ADMIN_REASON_BYTES {
         return Err(BackendError::InvalidInput(
-            "administrative action requires a non-empty reason (>= 3 chars)".into(),
+            "administrative action requires a reason of 3..=500 bytes".into(),
         ));
     }
     Ok(())
+}
+
+/// BE014-I03: live content changes are Admin-only, never Moderator.
+fn ensure_content_admin(role: AccountRole, reason: &str) -> BackendResult<()> {
+    ensure_admin_role_and_reason(role, reason)?;
+    if role != AccountRole::Admin {
+        return Err(BackendError::PermissionDenied(
+            "only Admin may publish or roll back content".into(),
+        ));
+    }
+    Ok(())
+}
+
+const MAX_ADMIN_REASON_BYTES: usize = 500;
+
+/// Stack paths (sell, list, trade a quantity) take only stackable items;
+/// unique instances move by instance id (audit: stack paths minted value).
+fn stackable_item<'a>(
+    catalog: &'a BackendCatalog,
+    item_id: &str,
+) -> BackendResult<&'a crate::content::ItemDef> {
+    let item = catalog
+        .items
+        .get(item_id)
+        .ok_or_else(|| BackendError::NotFound(format!("item {item_id}")))?;
+    if !item.stackable {
+        return Err(BackendError::InvalidInput(format!(
+            "item {item_id} is unique; use its instance"
+        )));
+    }
+    Ok(item)
+}
+
+/// The highest item upgrade level (BE013).
+const MAX_UPGRADE_LEVEL: u8 = 15;
+
+/// Whether an instance sits in its owner's inventory or equipment, not in
+/// trade, market or mail escrow.
+fn held_by(location: &ItemLocation, character_id: CharacterId) -> bool {
+    matches!(
+        location,
+        ItemLocation::Inventory { character_id: owner, .. }
+            | ItemLocation::Equipment { character_id: owner, .. } if *owner == character_id
+    )
 }

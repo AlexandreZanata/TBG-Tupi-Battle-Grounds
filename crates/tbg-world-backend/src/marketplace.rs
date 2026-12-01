@@ -15,7 +15,10 @@ pub enum ListingStatus {
     Active,
     Sold,
     Cancelled,
+    /// Past its expiry and not yet reclaimed: the goods are still in escrow.
     Expired,
+    /// Expired and given back to the seller; terminal.
+    Reclaimed,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

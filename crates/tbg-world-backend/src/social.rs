@@ -12,6 +12,10 @@ use crate::ids::{
 pub const MAX_CHAT_BYTES: usize = 280;
 pub const MAX_MAIL_SUBJECT_BYTES: usize = 80;
 pub const MAX_MAIL_BODY_BYTES: usize = 1_024;
+/// Unsettled mail a character can hold; more is refused, not dropped.
+pub const MAX_INBOX_MAILS: usize = 100;
+/// The longest a mail may wait before its attachments return to the sender.
+pub const MAX_MAIL_TTL_MS: u64 = 30 * 24 * 60 * 60 * 1_000;
 pub const MAX_PARTY_SIZE: usize = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -59,6 +59,11 @@ impl WorldEventStore {
             EventOccurrenceState::Scheduled
         };
         let key = (event_id.to_string(), occurrence_id);
+        // A known occurrence keeps its claims and points: scheduling it again
+        // (a restart, a scheduler retry) must never reopen its rewards.
+        if self.occurrences.contains_key(&key) {
+            return Ok(&self.occurrences[&key]);
+        }
         self.occurrences.insert(
             key.clone(),
             WorldEventOccurrence {

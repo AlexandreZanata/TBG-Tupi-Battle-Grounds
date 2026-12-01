@@ -190,11 +190,63 @@ impl CharacterInventory {
         Ok(idx)
     }
 
-    /// Counts unreserved available quantity of `item_id`.
+    /// Free inventory slots plus free pending-box entries: how many unique
+    /// instances could come back here.
+    pub fn instance_room(&self) -> usize {
+        self.capacity.saturating_sub(self.slots.len())
+            + self
+                .max_pending_rewards
+                .saturating_sub(self.pending_rewards.len())
+    }
+
+    /// Return an owned instance from escrow: into a free slot, else into the
+    /// pending box, so a slot taken meanwhile never strands it. Check
+    /// `instance_room` first; this fails only when both are full.
+    pub fn return_instance(
+        &mut self,
+        items: &mut ItemStore,
+        instance_id: ItemInstanceId,
+        source_operation_id: OperationId,
+        now_ms: TimestampMs,
+    ) -> BackendResult<()> {
+        if self.free_slot_index().is_some() {
+            self.add_instance(items, instance_id)?;
+            return Ok(());
+        }
+        if !self.can_fit_pending(1) {
+            return Err(BackendError::PendingRewardsFull);
+        }
+        let item_id = items
+            .get(instance_id)
+            .ok_or_else(|| BackendError::NotFound("instance missing".into()))?
+            .item_id
+            .clone();
+        let reward_id = Uuid128::random_v4()?;
+        items.move_instance(
+            instance_id,
+            Some(self.character_id),
+            ItemLocation::PendingReward {
+                character_id: self.character_id,
+                reward_id,
+            },
+        )?;
+        self.pending_rewards.push(PendingRewardEntry {
+            reward_id,
+            source_operation_id,
+            item_id,
+            quantity: 1,
+            instance_id: Some(instance_id),
+            created_at_ms: now_ms,
+        });
+        Ok(())
+    }
+
+    /// Counts unreserved available quantity of stackable `item_id`. Unique
+    /// instances are never part of a stack: they move only by instance id.
     pub fn count_available(&self, item_id: &str) -> u32 {
         self.slots
             .values()
-            .filter(|s| s.item_id == item_id)
+            .filter(|s| s.item_id == item_id && s.instance_id.is_none())
             .map(InventorySlot::available_qty)
             .sum()
     }
@@ -230,7 +282,7 @@ impl CharacterInventory {
         for idx in empty_slots {
             self.slots.remove(&idx);
         }
-        Ok(())
+        stack_moved(item_id, remaining)
     }
 
     /// Removes a specific unique item instance from inventory (only if unreserved).
@@ -279,14 +331,15 @@ impl CharacterInventory {
                 }
             }
         }
-        Ok(())
+        stack_moved(item_id, remaining)
     }
 
     /// Releases previously reserved stackable units.
     pub fn release_stack(&mut self, item_id: &str, qty: u32) {
         let mut remaining = qty;
         for slot in self.slots.values_mut() {
-            if slot.item_id == item_id && slot.reserved_qty > 0 {
+            // Instance reservations are released by instance, never by item id.
+            if slot.item_id == item_id && slot.instance_id.is_none() && slot.reserved_qty > 0 {
                 let release = remaining.min(slot.reserved_qty);
                 slot.reserved_qty -= release;
                 remaining -= release;
@@ -628,5 +681,17 @@ impl CharacterInventory {
         }
         self.pending_rewards.remove(pos);
         Ok(())
+    }
+}
+
+/// Every stack operation moves exactly what was checked; anything left over
+/// means the check and the move disagreed and the caller must not continue.
+fn stack_moved(item_id: &str, remaining: u32) -> BackendResult<()> {
+    if remaining == 0 {
+        Ok(())
+    } else {
+        Err(BackendError::EconomyInvariantViolation(format!(
+            "{remaining} units of {item_id} left unmoved"
+        )))
     }
 }
