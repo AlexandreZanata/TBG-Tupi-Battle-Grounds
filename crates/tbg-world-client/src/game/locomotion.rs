@@ -26,7 +26,13 @@ struct OneShot {
     node: AnimationNodeIndex,
     duration: f32,
     elapsed: f32,
+    /// Strikes play on the upper body over the gait (assets::layers).
+    layered: bool,
 }
+
+/// A layered strike outweighs the gait on the upper body; the legs keep
+/// their gait because the strike clip is masked there.
+const LAYERED_WEIGHT: f32 = 8.0;
 
 #[derive(Component, Default)]
 pub(super) struct Locomotion {
@@ -98,31 +104,43 @@ pub(super) fn drive(
         let mut weights = Vec::with_capacity(6);
         if target.life == EntityLife::Defeated {
             dead(&mut locomotion, binding, &clips, dt, &mut weights);
+        } else if target.action == WINDUP && binding.node("windup").is_some() {
+            locomotion.one_shot = None;
+            windup(&mut locomotion, binding, &clips, dt, &mut weights);
         } else {
             locomotion.dead_time = None;
             locomotion.fallback_death = false;
             start_one_shots(&mut locomotion, &mut state, binding, &clips);
-            let one = advance_one_shot(&mut locomotion, dt, &mut weights);
+            let (one, layered) = advance_one_shot(&mut locomotion, dt, &mut weights);
+            // A charge replaces the run with the head-down charge clip.
+            let charging = target.action == CHARGE && binding.node("charge").is_some();
+            let run_state = if charging { "charge" } else { "run" };
             let gait = Gait {
                 rest: state.still_for,
                 speed: state.speed,
                 scale: state.scale.max(0.1),
                 walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
-                run_mps: speed_of("run"),
+                run_mps: speed_of(run_state),
+                run_state,
             };
+            let share = if layered { 1.0 } else { 1.0 - one };
             move_cycle(
                 &mut locomotion,
                 binding,
                 &clips,
                 gait,
                 dt,
-                1.0 - one,
+                share,
                 &mut weights,
             );
         }
         apply(&mut player, binding, &weights);
     }
 }
+
+/// Wire action codes (ADR-0025).
+const WINDUP: u8 = 2;
+const CHARGE: u8 = 3;
 
 #[derive(Clone, Copy)]
 struct Gait {
@@ -131,6 +149,7 @@ struct Gait {
     scale: f32,
     walk_mps: f32,
     run_mps: Option<f32>,
+    run_state: &'static str,
 }
 
 fn start_one_shots(
@@ -147,16 +166,20 @@ fn start_one_shots(
                 node,
                 duration,
                 elapsed: 0.0,
+                layered: crate::assets::layers::LAYERED_STATES.contains(&name),
             });
         }
     };
-    if std::mem::take(&mut state.attack_pending) {
-        start("attack", locomotion);
+    if let Some(strike) = state.attack_pending.take() {
+        let strike = if binding.node(strike).is_some() {
+            strike
+        } else {
+            "attack"
+        };
+        start(strike, locomotion);
     } else if std::mem::take(&mut state.hit_pending) {
         // A hit never interrupts the avatar's own strike.
-        let striking = locomotion
-            .one_shot
-            .is_some_and(|shot| Some(shot.node) == binding.node("attack"));
+        let striking = locomotion.one_shot.is_some_and(|shot| shot.layered);
         if !striking {
             start("hit", locomotion);
         }
@@ -168,21 +191,38 @@ fn advance_one_shot(
     locomotion: &mut Locomotion,
     dt: f32,
     weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
-) -> f32 {
+) -> (f32, bool) {
     let Some(mut shot) = locomotion.one_shot else {
-        return 0.0;
+        return (0.0, false);
     };
     shot.elapsed += dt;
     if shot.elapsed >= shot.duration {
         locomotion.one_shot = None;
-        return 0.0;
+        return (0.0, false);
     }
     let weight = (shot.elapsed / ONE_SHOT_IN)
         .min((shot.duration - shot.elapsed) / ONE_SHOT_OUT)
         .clamp(0.0, 1.0);
-    weights.push((shot.node, weight, shot.elapsed));
+    let scale = if shot.layered { LAYERED_WEIGHT } else { 1.0 };
+    weights.push((shot.node, weight * scale, shot.elapsed));
     locomotion.one_shot = Some(shot);
-    weight
+    (weight, shot.layered)
+}
+
+/// The charge windup: a full-body loop held while the server telegraphs.
+fn windup(
+    locomotion: &mut Locomotion,
+    binding: &AnimationBinding,
+    clips: &Clips<'_>,
+    dt: f32,
+    weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
+) {
+    if let Some(node) = binding.node("windup")
+        && let Some(duration) = clips.duration(node)
+    {
+        locomotion.idle_time += dt;
+        weights.push((node, 1.0, locomotion.idle_time % duration));
+    }
 }
 
 fn move_cycle(
@@ -199,7 +239,7 @@ fn move_cycle(
         .zip(binding.node("walk").and_then(|n| clips.duration(n)));
     let run = binding
         .node("run")
-        .zip(binding.node("run").and_then(|n| clips.duration(n)));
+        .zip(binding.node(gait.run_state).and_then(|n| clips.duration(n)));
     let moving = smoothstep(0.12, 0.55, gait.speed);
     let walk_mps = gait.walk_mps * gait.scale;
     let (run_share, run_mps) = match (run, gait.run_mps) {
@@ -288,7 +328,18 @@ fn apply(
     binding: &AnimationBinding,
     weights: &[(AnimationNodeIndex, f32, f32)],
 ) {
-    let states = ["idle", "graze", "walk", "run", "attack", "hit", "death"];
+    let states = [
+        "idle",
+        "graze",
+        "walk",
+        "run",
+        "charge",
+        "windup",
+        "attack",
+        "attack_low",
+        "hit",
+        "death",
+    ];
     for node in states.iter().filter_map(|state| binding.node(state)) {
         match weights.iter().find(|(listed, _, _)| *listed == node) {
             Some(&(_, weight, seek)) if weight > 0.001 => {

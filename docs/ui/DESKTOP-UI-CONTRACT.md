@@ -53,6 +53,11 @@ web are observed. [SR evidence](../sr/evidence/SR00-SR05.md)
 | Feedback and HUD (ADR-0024) | Warm impact puff on every authoritative hp drop; a golden ring when a form grows; bottom-center panel with the form name, experience and the bar to the next form; target names from the definition key. | Captured locally. | Pending. | Pending. |
 | Online world dressing (ADR-0024) | 24 m painted ground chunks with rising banks outside the bounds, worn trails, the meadow and the capital plaza; obstacles filled with rocks, trees, shrubs and a log; reeds, ferns and stones around the pond's water; a forest wall outside the bounds with gaps at passages; grass and ferns where characters walk. | Captured locally. | Pending. | Pending. |
 
+| Chase and layered strikes (ADR-0025) | The chase leads moving prey, keeps pace beside fleeing prey and stops where the mouth meets the target's skin (read from the bones). Strike clips are masked off the leg bones and play over Walk/Run; the pair table picks `attack_low` for low prey. Strikes start on the 1.4 row action. | Captured locally with the farm script. | Pending. | Pending. |
+| Charge telegraph (ADR-0025) | During a windup a red outline as long as the charge and as wide as the body lies in front of the animal; a brighter fill grows to its end over 0.8 s. | Covered by core tests; visual pending the toxodon model. | Pending. | Pending. |
+| Minimap (ADR-0025) | 208 px panel at the top right: the region sketch (ground, trails, meadow, groves, water, passages) as a 64 m window around the player, north toward the camera's far side; dots white (you), blue (players), green (farm), orange (mini-boss), red (forest creature). | Captured locally. | Pending. | Pending. |
+| Terrain layers (ADR-0025) | Four 512 px PBR layers per proposal in texture arrays with CPU mipmaps and 8x anisotropy, height-blended by per-vertex weights in one shared material; macro tint in world space; F6 / `--terrain` select A, B or C. | Captured locally (proposal A). | Pending (WebGL2 array textures to confirm). | Pending. |
+
 The single shadow cascade is a parity choice: WebGL2 supports one cascade,
 so all three targets use one.
 

@@ -186,6 +186,7 @@ pub(super) fn update(
     for entity in &frame.entities {
         let key = lifetime(entity);
         let target = AvatarTarget {
+            key,
             position: position(entity),
             server_yaw: entity.facing_radians,
             scale: super::catalog::presentation_scale(&game_catalog.0, entity.content_ref),
@@ -193,6 +194,8 @@ pub(super) fn update(
             hp: entity.hp,
             local: entity.local,
             face: engaged.filter(|_| entity.local),
+            action: entity.action,
+            charge: charge_shape(&game_catalog, entity.content_ref),
         };
         let Some(asset) = asset_for(registry, &game_catalog, entity.content_ref) else {
             continue;
@@ -316,6 +319,18 @@ fn asset_for(
         .and_then(|registry| registry.presenting(kind, definition.key))
         .cloned()
         .or_else(|| AssetId::parse("missing_preview_binding"))
+}
+
+/// A charging species' run length and body width, in meters.
+fn charge_shape(catalog: &GameCatalog, content_ref: u16) -> Option<(f32, f32)> {
+    let id = catalog.0.definition_id(content_ref)?;
+    let (_, species) = catalog.0.species(id.key)?;
+    let charge = species.charge()?;
+    let length = (charge.step_cm * i32::from(charge.charge_ticks)) as f32 * CM_TO_METERS;
+    Some((
+        length,
+        2.0 * species.footprint_half_extent_cm() as f32 * CM_TO_METERS,
+    ))
 }
 
 fn lifetime(entity: &RenderEntity) -> (u64, u64) {

@@ -4,8 +4,8 @@
 //! where movement is already blocked: obstacles become clusters of rocks,
 //! trees, shrubs and a log over their exact footprint, and a forest wall
 //! stands outside the walkable bounds with gaps where passages leave. Where
-//! characters walk, only low grass and ferns grow. Obstacles that touch a
-//! herd's habitat are drawn as water (herds graze by the water).
+//! characters walk, only low grass and ferns grow. Authored water areas are
+//! drawn as ponds with banks.
 
 use std::f32::consts::TAU;
 
@@ -28,8 +28,6 @@ const WALL_FAR_M: f32 = 11.0;
 /// Walls leave a gap this wide where a passage leaves the region.
 const GATE_GAP_M: f32 = 7.0;
 const PATH_HALF_WIDTH_M: f32 = 1.5;
-/// An obstacle closer than this to a herd habitat is water.
-const SHORE_M: f32 = 4.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -140,23 +138,16 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
     });
     let bounds = rect(region.bounds());
     let meadows: Vec<Rect> = region
-        .herds()
+        .territories()
         .iter()
-        .filter_map(|herd| {
-            let home = region.spawn_pad_position(herd.home_pad_key())?;
-            let half = herd.tuning().habitat_half_extent_cm as f32 * CM;
+        .filter_map(|territory| {
+            let home = region.spawn_pad_position(territory.home_pad_key())?;
+            let half = territory.habitat_half_extent_cm() as f32 * CM;
             Some(Rect::from_center_half_size(meters(home), Vec2::splat(half)))
         })
         .collect();
-    let (water, solids): (Vec<Rect>, Vec<Rect>) = region
-        .obstacles()
-        .iter()
-        .map(|obstacle| rect(*obstacle))
-        .partition(|obstacle| {
-            meadows
-                .iter()
-                .any(|meadow| rect_gap(*meadow, *obstacle) <= SHORE_M)
-        });
+    let water: Vec<Rect> = region.water().iter().map(|area| rect(*area)).collect();
+    let solids: Vec<Rect> = region.obstacles().iter().map(|area| rect(*area)).collect();
     let mut builder = Builder {
         layout: Layout {
             placements: Vec::new(),
@@ -325,11 +316,11 @@ impl Builder<'_> {
         let bounds = self.layout.bounds;
         let area = bounds.width() * bounds.height();
         let mut plants = vec![
-            (Kind::Grass, (area / 6.0) as usize, (0.6, 0.6)),
-            (Kind::Fern, (area / 24.0) as usize, (0.6, 0.5)),
+            (Kind::Grass, (area / 11.0) as usize, (0.6, 0.6)),
+            (Kind::Fern, (area / 30.0) as usize, (0.6, 0.5)),
         ];
         for meadow in self.layout.meadows.clone() {
-            let count = (meadow.width() * meadow.height() / 2.2) as usize;
+            let count = (meadow.width() * meadow.height() / 3.2) as usize;
             for _ in 0..count {
                 let at = self.random.within(meadow);
                 self.cover_at(Kind::Grass, at, (0.85, 0.6));
@@ -386,9 +377,9 @@ fn paths(region: &RegionDefinition, catalog: &Catalog) -> Vec<Vec<Vec2>> {
     }
     goals.extend(
         region
-            .herds()
+            .territories()
             .iter()
-            .filter_map(|herd| region.spawn_pad_position(herd.home_pad_key())),
+            .filter_map(|territory| region.spawn_pad_position(territory.home_pad_key())),
     );
     // Paths are planned for a wide body so they keep clear of rocks and water.
     let grid = NavGrid::build(region, 150);
@@ -453,12 +444,6 @@ fn inset(area: Rect, by: f32) -> Rect {
 pub(super) fn rect_distance(area: Rect, at: Vec2) -> f32 {
     let dx = (area.min.x - at.x).max(at.x - area.max.x).max(0.0);
     let dz = (area.min.y - at.y).max(at.y - area.max.y).max(0.0);
-    Vec2::new(dx, dz).length()
-}
-
-fn rect_gap(a: Rect, b: Rect) -> f32 {
-    let dx = (b.min.x - a.max.x).max(a.min.x - b.max.x).max(0.0);
-    let dz = (b.min.y - a.max.y).max(a.min.y - b.max.y).max(0.0);
     Vec2::new(dx, dz).length()
 }
 

@@ -51,8 +51,8 @@ pub(crate) fn footprint(catalog: &Catalog, content_ref: u16) -> Option<i32> {
             Some(catalog.creature().footprint_half_extent_cm())
         }
         DefinitionKind::Creature => catalog
-            .herd(id.key)
-            .map(|(_, herd)| herd.footprint_half_extent_cm()),
+            .species(id.key)
+            .map(|(_, species)| species.footprint_half_extent_cm()),
         _ => None,
     }
 }

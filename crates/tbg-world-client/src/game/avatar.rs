@@ -26,6 +26,8 @@ const CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 8.4, 10.0);
 /// What the authoritative frame says about one avatar this frame.
 #[derive(Component, Clone, Copy)]
 pub(super) struct AvatarTarget {
+    /// The authoritative lifetime this avatar presents.
+    pub key: (u64, u64),
     pub position: Vec3,
     pub server_yaw: f32,
     pub scale: f32,
@@ -34,6 +36,10 @@ pub(super) struct AvatarTarget {
     pub local: bool,
     /// A point the body should face while it is not travelling.
     pub face: Option<Vec3>,
+    /// The authoritative visible action (ADR-0025).
+    pub action: u8,
+    /// Length and width in meters of this species' charge, for its telegraph.
+    pub charge: Option<(f32, f32)>,
 }
 
 /// The presented motion of one avatar.
@@ -53,7 +59,10 @@ pub(super) struct AvatarState {
     pub hits: u32,
     /// Set when the authoritative hp dropped; consumed by the animation driver.
     pub hit_pending: bool,
-    pub attack_pending: bool,
+    /// The strike clip to start, chosen per target (attack_style).
+    pub attack_pending: Option<&'static str>,
+    /// The last authoritative action seen, to start strikes on its edge.
+    pub last_action: u8,
 }
 
 impl AvatarState {
@@ -70,7 +79,8 @@ impl AvatarState {
             last_hp: target.hp,
             hits: 0,
             hit_pending: false,
-            attack_pending: false,
+            attack_pending: None,
+            last_action: target.action,
         }
     }
 

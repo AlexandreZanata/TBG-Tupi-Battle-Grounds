@@ -99,7 +99,7 @@ pub(super) fn farm(
                 && catalog
                     .0
                     .definition_id(entity.content_ref)
-                    .is_some_and(|id| catalog.0.herd(id.key).is_some())
+                    .is_some_and(|id| catalog.0.species(id.key).is_some())
         })
         .min_by(|a, b| {
             let distance =
@@ -129,8 +129,8 @@ fn farm_destination(frame: &GameFrame, catalog: &GameCatalog) -> Option<tbg_worl
         .region_id
         .and_then(tbg_world_core::preview_region_key)?;
     let region = catalog.0.region(key)?;
-    if let Some(herd) = region.herds().first() {
-        return region.spawn_pad_position(herd.home_pad_key());
+    if let Some(territory) = region.territories().first() {
+        return region.spawn_pad_position(territory.home_pad_key());
     }
     let trigger = region.passages().first()?.trigger();
     let (min, max) = (trigger.min(), trigger.max());

@@ -211,6 +211,25 @@ impl ClientSync {
         self.combat_row(key)
     }
 
+    /// The latest authoritative velocity of an entity in cm per second.
+    pub(super) fn velocity(&self, key: EntityKey) -> Option<(f32, f32)> {
+        let samples = &self.tracks.get(&key)?.samples;
+        let last = samples.back()?;
+        let previous = samples.iter().rev().nth(1)?;
+        let elapsed = last.server_ms.checked_sub(previous.server_ms)? as f32 / 1000.0;
+        (elapsed > 0.0).then(|| {
+            (
+                (last.row.x_cm - previous.row.x_cm) as f32 / elapsed,
+                (last.row.z_cm - previous.row.z_cm) as f32 / elapsed,
+            )
+        })
+    }
+
+    pub(super) fn local_key(&self) -> Option<EntityKey> {
+        let region = self.view.region()?;
+        Some((region.self_entity_id, region.self_entity_generation))
+    }
+
     pub(super) fn local_row(&self) -> Option<EntityRow> {
         let region = self.view.region()?;
         self.combat_row((region.self_entity_id, region.self_entity_generation))
@@ -370,6 +389,7 @@ impl ClientSync {
                         hp: row.hp,
                         max_hp: row.max_hp,
                         life: row.life,
+                        action: row.action,
                     });
                 }
                 track.render_at(target_ms)
@@ -807,6 +827,7 @@ fn interpolate(
         hp: latest.hp,
         max_hp: latest.max_hp,
         life: latest.life,
+        action: latest.action,
     }
 }
 
@@ -857,6 +878,7 @@ mod tests {
             hp: 100,
             max_hp: 100,
             life: EntityLife::Live,
+            action: 0,
         }
     }
 

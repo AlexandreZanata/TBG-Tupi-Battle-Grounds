@@ -7,6 +7,7 @@ use tbg_world_core::preview_region_key;
 
 use super::{
     GameCatalog, GameFrame,
+    terrain::{Terrain, TerrainMaterial},
     world_layout::{self, Layout, rect, rect_distance, smoothstep},
 };
 use crate::scenery::{
@@ -23,12 +24,19 @@ const MARGIN_M: f32 = 14.0;
 pub(super) struct Dressing {
     region: Option<&'static str>,
     root: Option<Entity>,
+    /// The layout of the dressed region, kept to rebuild the ground.
+    layout: Option<Layout>,
+    ground: Vec<Entity>,
+    /// The terrain material generation the ground was built with.
+    ground_generation: Option<u32>,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn update(
     mut commands: Commands,
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
+    terrain: Res<Terrain>,
     mut dressing: ResMut<Dressing>,
     mut props: ResMut<StaticProps>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -36,6 +44,18 @@ pub(super) fn update(
 ) {
     let key = frame.region_id.and_then(preview_region_key);
     if key == dressing.region {
+        let wanted = terrain.material.as_ref().map(|_| terrain.generation);
+        if wanted != dressing.ground_generation
+            && let (Some(root), Some(layout)) = (dressing.root, dressing.layout.take())
+        {
+            for chunk in std::mem::take(&mut dressing.ground) {
+                commands.entity(chunk).despawn();
+            }
+            let ground = Ground::new(&terrain, &mut materials);
+            dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
+            dressing.ground_generation = wanted;
+            dressing.layout = Some(layout);
+        }
         return;
     }
     if let Some(root) = dressing.root.take() {
@@ -54,7 +74,9 @@ pub(super) fn update(
             Visibility::default(),
         ))
         .id();
-    spawn_ground(&mut commands, &mut meshes, &mut materials, &layout, root);
+    let ground = Ground::new(&terrain, &mut materials);
+    dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
+    dressing.ground_generation = terrain.material.as_ref().map(|_| terrain.generation);
     spawn_water(&mut commands, &mut meshes, &mut materials, &layout, root);
     let passage = materials.add(StandardMaterial {
         base_color: Color::srgba(0.25, 0.81, 0.90, 0.55),
@@ -82,40 +104,98 @@ pub(super) fn update(
         ));
     }
     props.replace(std::mem::take(&mut layout.placements), Some(root));
+    commands.insert_resource(super::minimap::MapSketch::new(&layout, region));
+    dressing.layout = Some(layout);
     dressing.root = Some(root);
+}
+
+/// The ground's material: splat-mapped layers when a terrain proposal is
+/// ready, otherwise one vertex-colored material with the painted palette.
+enum Ground {
+    Painted(Handle<StandardMaterial>),
+    Layered(Handle<TerrainMaterial>),
+}
+
+impl Ground {
+    fn new(terrain: &Terrain, materials: &mut Assets<StandardMaterial>) -> Self {
+        match &terrain.material {
+            Some(material) => Self::Layered(material.clone()),
+            None => Self::Painted(materials.add(StandardMaterial {
+                base_color: Color::WHITE,
+                perceptual_roughness: 0.94,
+                reflectance: 0.18,
+                ..default()
+            })),
+        }
+    }
 }
 
 fn spawn_ground(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
+    ground: &Ground,
     layout: &Layout,
     root: Entity,
-) {
-    // Vertex colors carry the palette, so every chunk shares one material.
-    let ground = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        perceptual_roughness: 0.94,
-        reflectance: 0.18,
-        ..default()
-    });
+) -> Vec<Entity> {
     let palette = Palette::new();
     let min = layout.bounds.min - MARGIN_M;
     let max = layout.bounds.max + MARGIN_M;
     let first = (min / CHUNK_M).floor().as_ivec2();
     let last = (max / CHUNK_M).ceil().as_ivec2();
+    let layered = matches!(ground, Ground::Layered(_));
+    let mut chunks = Vec::new();
     for z in first.y..last.y {
         for x in first.x..last.x {
             let origin = Vec2::new(x as f32, z as f32) * CHUNK_M;
-            commands.spawn((
+            let mesh = meshes.add(chunk_mesh(layout, &palette, origin, layered));
+            let mut chunk = commands.spawn((
                 Name::new(format!("Ground chunk {x} {z}")),
-                Mesh3d(meshes.add(chunk_mesh(layout, &palette, origin))),
-                MeshMaterial3d(ground.clone()),
+                Mesh3d(mesh),
                 Transform::IDENTITY,
                 ChildOf(root),
             ));
+            match ground {
+                Ground::Painted(material) => chunk.insert(MeshMaterial3d(material.clone())),
+                Ground::Layered(material) => chunk.insert(MeshMaterial3d(material.clone())),
+            };
+            chunks.push(chunk.id());
         }
     }
+    chunks
+}
+
+/// Layer weights (grass, forest soil, dirt path, wet soil) at a point; the
+/// shader sharpens them with each layer's height.
+fn splat(layout: &Layout, at: Vec2) -> [f32; 4] {
+    let ease = |value: f32| smoothstep(0.0, 1.0, value);
+    let patches = fractal(at * 0.11);
+    let ragged = (fractal(at * 0.7) - 0.5) * 0.8;
+    let path = ease((1.55 - layout.path_distance(at) - ragged) / 0.7);
+    let wet = layout
+        .water
+        .iter()
+        .map(|water| 1.0 - smoothstep(0.0, 2.2, rect_distance(*water, at) + ragged * 0.5))
+        .fold(0.0, f32::max);
+    let under = layout
+        .solids
+        .iter()
+        .map(|solid| 1.0 - smoothstep(0.0, 1.6, rect_distance(*solid, at)))
+        .fold(0.0, f32::max);
+    let outside = smoothstep(0.0, 3.0, rect_distance(layout.bounds, at));
+    let plaza = layout.plaza.map_or(0.0, |(center, radius)| {
+        ease((radius - at.distance(center) - ragged) / 2.0)
+    });
+    let meadow = layout
+        .meadows
+        .iter()
+        .map(|meadow| 1.0 - smoothstep(-1.0, 1.5, rect_distance(*meadow, at)))
+        .fold(0.0, f32::max);
+    let patch = ease((patches - 0.6) / 0.25) * 0.55 * (1.0 - meadow);
+    let soil = outside.max(under * 0.9).max(patch).max(plaza * 0.7);
+    let path = path.max(plaza * 0.6);
+    let grass = (1.0 - soil.max(path).max(wet)).max(0.0) + 0.05;
+    let total = grass + soil + path + wet;
+    [grass / total, soil / total, path / total, wet / total]
 }
 
 fn spawn_water(
@@ -224,7 +304,7 @@ fn normal_at(layout: &Layout, at: Vec2) -> Vec3 {
     Vec3::new(-dx, 2.0 * e, -dz).normalize()
 }
 
-fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2) -> Mesh {
+fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -> Mesh {
     let cells = (CHUNK_M / STEP_M).round() as u32;
     let side = cells + 1;
     let count = (side * side) as usize;
@@ -238,7 +318,11 @@ fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2) -> Mesh {
             let at = origin + Vec2::new(column as f32, row as f32) * STEP_M;
             positions.push([at.x, layout.height(at), at.y]);
             normals.push(normal_at(layout, at).to_array());
-            colors.push(paint(layout, palette, at));
+            colors.push(if layered {
+                splat(layout, at)
+            } else {
+                paint(layout, palette, at)
+            });
         }
     }
     let mut indices = Vec::with_capacity((cells * cells * 6) as usize);

@@ -12,7 +12,7 @@ use bevy::prelude::*;
 use tbg_world_core::{Direction, MoveProfile, Position, content::RegionDefinition};
 use tbg_world_protocol::EntityLife;
 
-use super::{GameCatalog, catalog::footprint, pathing::NavGrid, sync::ClientSync};
+use super::{GameCatalog, bodies::Bodies, catalog::footprint, pathing::NavGrid, sync::ClientSync};
 
 type EntityKey = (u64, u64);
 
@@ -27,6 +27,15 @@ const ENGAGE_MARGIN_CM: i32 = 45;
 const STRIKE_MARGIN_CM: i32 = 25;
 /// Following keeps this much space between the two bodies.
 const FOLLOW_GAP_CM: i32 = 120;
+/// Stop just short of the mouth touching the target's skin.
+const TOUCH_SLACK_CM: i32 = 10;
+/// Strikes lunge this far, so they may start just beyond touching distance.
+const LUNGE_CM: i32 = 30;
+/// Beside fleeing prey, keep pace until this much closer than the stop distance.
+const PACE_SLACK_CM: i32 = 25;
+/// A target faster than this is fleeing (cm per second).
+const FLEEING_CM_S: f32 = 120.0;
+const MAX_LEAD_S: f32 = 0.5;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Order {
@@ -64,6 +73,7 @@ impl Orders {
         &mut self,
         sync: &ClientSync,
         catalog: &GameCatalog,
+        bodies: &Bodies,
         now: Duration,
     ) -> (i8, i8) {
         let (Some(from), Some((region, profile))) =
@@ -71,19 +81,26 @@ impl Orders {
         else {
             return (0, 0);
         };
-        let Some((goal, stop_cm)) = self.goal(sync, catalog, profile) else {
+        let Some(goal) = self.goal(sync, catalog, bodies, profile) else {
             self.cancel();
             return (0, 0);
         };
-        let remaining = distance(from, goal);
-        if remaining <= i64::from(stop_cm) {
+        let remaining = distance(from, goal.at);
+        if remaining <= i64::from(goal.stop) {
             if matches!(self.order, Order::MoveTo(_)) {
                 self.cancel();
             }
             self.route.clear();
-            return (0, 0);
+            // ADR-0025: run alongside fleeing prey instead of stopping and
+            // starting again; the strike plays on the upper body meanwhile.
+            return match goal.fleeing {
+                Some((x, z)) if remaining > i64::from(goal.stop - PACE_SLACK_CM) => {
+                    Direction::toward(Position::new(0, 0), Position::new(x, z)).components()
+                }
+                _ => (0, 0),
+            };
         }
-        self.plan(region, profile, from, goal, now);
+        self.plan(region, profile, from, goal.lead, now);
         let step = i64::from(profile_step(catalog));
         while self.route.len() > 1 && distance(from, self.route[0]) <= step {
             self.route.remove(0);
@@ -95,30 +112,61 @@ impl Orders {
         Direction::toward(from, waypoint).components()
     }
 
-    /// Where to go and how close is close enough.
+    /// Where to go, where to aim and how close is close enough.
     fn goal(
         &self,
         sync: &ClientSync,
         catalog: &GameCatalog,
+        bodies: &Bodies,
         profile: MoveProfile,
-    ) -> Option<(Position, i32)> {
+    ) -> Option<Goal> {
         let own = profile.half_extent_cm();
-        match self.order {
-            Order::Idle => None,
-            Order::MoveTo(point) => Some((point, profile_step(catalog) / 2 + 1)),
-            Order::Engage(key) | Order::Follow(key) => {
-                let row = sync
-                    .row(key)
-                    .filter(|row| row.life != EntityLife::Defeated)?;
-                let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
-                let stop = if matches!(self.order, Order::Engage(_)) {
-                    reach(catalog, own, other) - ENGAGE_MARGIN_CM
-                } else {
-                    own + other + FOLLOW_GAP_CM
-                };
-                Some((Position::new(row.x_cm, row.z_cm), stop.max(1)))
+        let (key, engage) = match self.order {
+            Order::Idle => return None,
+            Order::MoveTo(point) => {
+                return Some(Goal {
+                    at: point,
+                    lead: point,
+                    stop: profile_step(catalog) / 2 + 1,
+                    fleeing: None,
+                });
             }
-        }
+            Order::Engage(key) => (key, true),
+            Order::Follow(key) => (key, false),
+        };
+        let row = sync
+            .row(key)
+            .filter(|row| row.life != EntityLife::Defeated)?;
+        let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
+        let at = Position::new(row.x_cm, row.z_cm);
+        let stop = if engage {
+            let server = reach(catalog, own, other) - ENGAGE_MARGIN_CM;
+            let touch = sync
+                .local_key()
+                .and_then(|local| bodies.touch_distance(local, key))
+                .map(|meters| (meters * 100.0) as i32 - TOUCH_SLACK_CM);
+            touch
+                .map_or(server, |touch| touch.min(server))
+                .max(own + other)
+        } else {
+            own + other + FOLLOW_GAP_CM
+        };
+        // Aim where a moving target will be when we arrive, within half a second.
+        let velocity = sync.velocity(key).unwrap_or_default();
+        let speed = velocity.0.hypot(velocity.1);
+        let own_speed = (profile_step(catalog) * 20) as f32;
+        let lead_s = (distance(sync.local_position()?, at) as f32 / own_speed).min(MAX_LEAD_S);
+        let lead = Position::new(
+            at.x_cm + (velocity.0 * lead_s) as i32,
+            at.z_cm + (velocity.1 * lead_s) as i32,
+        );
+        let fleeing = (speed > FLEEING_CM_S).then_some((velocity.0 as i32, velocity.1 as i32));
+        Some(Goal {
+            at,
+            lead,
+            stop: stop.max(1),
+            fleeing,
+        })
     }
 
     fn plan(
@@ -153,8 +201,14 @@ impl Orders {
         debug!("Route to {goal:?}: {} legs", self.route.len());
     }
 
-    /// The engaged target, when it is alive and within striking reach.
-    pub fn strike_target(&self, sync: &ClientSync, catalog: &GameCatalog) -> Option<EntityKey> {
+    /// The engaged target, when the mouth can reach it (with the strike's
+    /// lunge) and the server will accept the strike.
+    pub fn strike_target(
+        &self,
+        sync: &ClientSync,
+        catalog: &GameCatalog,
+        bodies: &Bodies,
+    ) -> Option<EntityKey> {
         let Order::Engage(key) = self.order else {
             return None;
         };
@@ -163,10 +217,25 @@ impl Orders {
         let (region, profile) = sync.movement_context(&catalog.0)?;
         let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
         let to = Position::new(row.x_cm, row.z_cm);
-        let reach = reach(catalog, profile.half_extent_cm(), other) - STRIKE_MARGIN_CM;
+        let server = reach(catalog, profile.half_extent_cm(), other) - STRIKE_MARGIN_CM;
+        let lunge = sync
+            .local_key()
+            .and_then(|local| bodies.touch_distance(local, key))
+            .map(|meters| (meters * 100.0) as i32 + LUNGE_CM);
+        let reach = lunge.map_or(server, |lunge| lunge.min(server));
         (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))
             .then_some(key)
     }
+}
+
+struct Goal {
+    /// Where the target is now.
+    at: Position,
+    /// Where to steer: ahead of a moving target.
+    lead: Position,
+    stop: i32,
+    /// A fleeing target's velocity in cm per second.
+    fleeing: Option<(i32, i32)>,
 }
 
 /// C012-I01 with ADR-0024: range plus both half extents.

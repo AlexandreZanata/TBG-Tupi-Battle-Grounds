@@ -1,0 +1,306 @@
+//! The splat-mapped terrain material (ADR-0025, docs/assets/TERRAIN-TEXTURES.md).
+//!
+//! Each proposal ships three images with four 512 px layers stacked
+//! vertically (grass, forest soil, dirt path, wet soil): color with height
+//! in alpha, a tangent-space normal map, and AO/roughness. They become 2D
+//! array textures with CPU-built mipmaps and an anisotropic repeat sampler,
+//! shared by every ground chunk through one material. Without the files
+//! the ground keeps its painted vertex colors.
+
+use bevy::{
+    asset::RenderAssetUsages,
+    image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor},
+    pbr::{ExtendedMaterial, MaterialExtension},
+    prelude::*,
+    render::render_resource::{
+        AsBindGroup, Extent3d, ShaderType, TextureDataOrder, TextureDimension, TextureFormat,
+        TextureViewDescriptor, TextureViewDimension,
+    },
+    shader::ShaderRef,
+};
+
+pub(super) type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainLayers>;
+
+const SHADER: &str = "shaders/terrain.wesl";
+pub(super) const LAYERS: u32 = 4;
+/// Meters per repeat: grass, forest soil, dirt path, wet soil.
+const TILING_M: Vec4 = Vec4::new(3.0, 3.5, 2.5, 3.0);
+/// Height-blend depth, normal strength and macro tint strength.
+const SETTINGS: Vec4 = Vec4::new(0.18, 0.85, 0.55, 0.0);
+pub(super) const PROPOSALS: [&str; 3] = ["A", "B", "C"];
+
+#[derive(Clone, Copy, Debug, ShaderType, Reflect)]
+pub(super) struct TerrainParams {
+    tiling: Vec4,
+    settings: Vec4,
+}
+
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+pub(super) struct TerrainLayers {
+    #[texture(100, dimension = "2d_array")]
+    #[sampler(101)]
+    albedo: Handle<Image>,
+    #[texture(102, dimension = "2d_array")]
+    #[sampler(103)]
+    normal: Handle<Image>,
+    #[texture(104, dimension = "2d_array")]
+    #[sampler(105)]
+    orm: Handle<Image>,
+    #[uniform(106)]
+    params: TerrainParams,
+}
+
+impl MaterialExtension for TerrainLayers {
+    fn fragment_shader() -> ShaderRef {
+        SHADER.into()
+    }
+}
+
+/// The selected proposal and its material once its images are ready.
+#[derive(Resource)]
+pub(super) struct Terrain {
+    pub proposal: usize,
+    sources: Option<[Handle<Image>; 3]>,
+    pub material: Option<Handle<TerrainMaterial>>,
+    /// Bumped when the material changes, so the ground can follow.
+    pub generation: u32,
+}
+
+impl Terrain {
+    pub fn new(proposal: usize) -> Self {
+        Self {
+            proposal: proposal.min(PROPOSALS.len() - 1),
+            sources: None,
+            material: None,
+            generation: 0,
+        }
+    }
+}
+
+/// Load the selected proposal; F6 cycles A, B and C for comparison.
+pub(super) fn select(
+    keys: Res<ButtonInput<KeyCode>>,
+    server: Res<AssetServer>,
+    mut terrain: ResMut<Terrain>,
+) {
+    if keys.just_pressed(KeyCode::F6) {
+        terrain.proposal = (terrain.proposal + 1) % PROPOSALS.len();
+        terrain.sources = None;
+    }
+    if terrain.sources.is_none() {
+        let folder = PROPOSALS[terrain.proposal];
+        terrain.sources = Some(
+            ["albedo_height", "normal", "orm"]
+                .map(|name| server.load(format!("terrain/{folder}/{name}.png"))),
+        );
+    }
+}
+
+/// Build the arrays and the material when the three images have loaded.
+pub(super) fn prepare(
+    mut terrain: ResMut<Terrain>,
+    mut images: ResMut<Assets<Image>>,
+    mut materials: ResMut<Assets<TerrainMaterial>>,
+    mut built: Local<Option<usize>>,
+) {
+    let Some(sources) = terrain.sources.clone() else {
+        return;
+    };
+    if *built == Some(terrain.proposal) && terrain.material.is_some() {
+        return;
+    }
+    let loaded: Option<Vec<Image>> = sources
+        .iter()
+        .map(|handle| images.get(handle).cloned())
+        .collect();
+    let Some([albedo, normal, orm]) = loaded.and_then(|list| <[Image; 3]>::try_from(list).ok())
+    else {
+        return;
+    };
+    let arrays = [
+        layered(&albedo, Channel::Srgb),
+        layered(&normal, Channel::Normal),
+        layered(&orm, Channel::Linear),
+    ];
+    let [Some(albedo), Some(normal), Some(orm)] = arrays else {
+        warn!("terrain textures do not hold {LAYERS} square layers; keeping painted ground");
+        *built = Some(terrain.proposal);
+        return;
+    };
+    let extension = TerrainLayers {
+        albedo: images.add(albedo),
+        normal: images.add(normal),
+        orm: images.add(orm),
+        params: TerrainParams {
+            tiling: TILING_M,
+            settings: SETTINGS,
+        },
+    };
+    terrain.material = Some(materials.add(ExtendedMaterial {
+        base: StandardMaterial {
+            base_color: Color::WHITE,
+            perceptual_roughness: 0.9,
+            reflectance: 0.2,
+            ..default()
+        },
+        extension,
+    }));
+    terrain.generation = terrain.generation.wrapping_add(1);
+    *built = Some(terrain.proposal);
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Channel {
+    Srgb,
+    Normal,
+    Linear,
+}
+
+/// Reinterpret vertically stacked layers as a 2D array with a full mip chain.
+fn layered(source: &Image, channel: Channel) -> Option<Image> {
+    let width = source.width();
+    let height = source.height();
+    if height != width * LAYERS || !width.is_power_of_two() {
+        return None;
+    }
+    let rgba = to_rgba8(source)?;
+    let levels = width.trailing_zeros() + 1;
+    let layer_bytes = (width * width * 4) as usize;
+    let mut data = Vec::with_capacity(rgba.len() * 4 / 3 + 64);
+    for layer in 0..LAYERS as usize {
+        let mut level = rgba[layer * layer_bytes..(layer + 1) * layer_bytes].to_vec();
+        let mut size = width;
+        data.extend_from_slice(&level);
+        while size > 1 {
+            level = downsample(&level, size, channel);
+            size /= 2;
+            data.extend_from_slice(&level);
+        }
+    }
+    let format = if channel == Channel::Srgb {
+        TextureFormat::Rgba8UnormSrgb
+    } else {
+        TextureFormat::Rgba8Unorm
+    };
+    // Image::new checks the base level only; the mip chain is attached after.
+    let mut image = Image::new(
+        Extent3d {
+            width,
+            height: width,
+            depth_or_array_layers: LAYERS,
+        },
+        TextureDimension::D2,
+        vec![0; layer_bytes * LAYERS as usize],
+        format,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.data = Some(data);
+    image.texture_descriptor.mip_level_count = levels;
+    image.data_order = TextureDataOrder::LayerMajor;
+    image.texture_view_descriptor = Some(TextureViewDescriptor {
+        dimension: Some(TextureViewDimension::D2Array),
+        ..default()
+    });
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
+        anisotropy_clamp: 8,
+        ..default()
+    });
+    Some(image)
+}
+
+fn to_rgba8(image: &Image) -> Option<Vec<u8>> {
+    let data = image.data.as_ref()?;
+    match image.texture_descriptor.format {
+        TextureFormat::Rgba8Unorm | TextureFormat::Rgba8UnormSrgb => Some(data.clone()),
+        _ => {
+            let converted = image.convert(TextureFormat::Rgba8Unorm)?;
+            converted.data
+        }
+    }
+}
+
+/// A 2x2 box filter; color averages in linear light, normals renormalize.
+fn downsample(level: &[u8], size: u32, channel: Channel) -> Vec<u8> {
+    let half = (size / 2) as usize;
+    let size = size as usize;
+    let mut out = Vec::with_capacity(half * half * 4);
+    for y in 0..half {
+        for x in 0..half {
+            let mut sum = [0.0_f32; 4];
+            for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                let at = ((y * 2 + dy) * size + x * 2 + dx) * 4;
+                for c in 0..4 {
+                    let value = f32::from(level[at + c]) / 255.0;
+                    sum[c] += if channel == Channel::Srgb && c < 3 {
+                        srgb_to_linear(value)
+                    } else {
+                        value
+                    };
+                }
+            }
+            let mut texel = sum.map(|value| value / 4.0);
+            if channel == Channel::Normal {
+                let n = Vec3::new(texel[0], texel[1], texel[2]) * 2.0 - 1.0;
+                let n = n.normalize_or(Vec3::Z) * 0.5 + 0.5;
+                texel = [n.x, n.y, n.z, texel[3]];
+            }
+            for (c, value) in texel.iter().enumerate() {
+                let value = if channel == Channel::Srgb && c < 3 {
+                    linear_to_srgb(*value)
+                } else {
+                    *value
+                };
+                out.push((value.clamp(0.0, 1.0) * 255.0).round() as u8);
+            }
+        }
+    }
+    out
+}
+
+fn srgb_to_linear(value: f32) -> f32 {
+    if value <= 0.04045 {
+        value / 12.92
+    } else {
+        ((value + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn linear_to_srgb(value: f32) -> f32 {
+    if value <= 0.003_130_8 {
+        value * 12.92
+    } else {
+        1.055 * value.powf(1.0 / 2.4) - 0.055
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stacked_layers_become_an_array_with_a_full_mip_chain() {
+        let width = 8;
+        let source = Image::new(
+            Extent3d {
+                width,
+                height: width * LAYERS,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            vec![128; (width * width * LAYERS * 4) as usize],
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::RENDER_WORLD,
+        );
+        let array = layered(&source, Channel::Srgb).unwrap();
+        assert_eq!(array.texture_descriptor.size.depth_or_array_layers, LAYERS);
+        assert_eq!(array.texture_descriptor.mip_level_count, 4);
+        // 8x8 + 4x4 + 2x2 + 1x1 texels per layer.
+        let per_layer = (64 + 16 + 4 + 1) * 4;
+        assert_eq!(array.data.unwrap().len(), per_layer * LAYERS as usize);
+    }
+}

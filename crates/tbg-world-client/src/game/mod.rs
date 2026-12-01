@@ -1,16 +1,20 @@
 //! Compose the shared desktop game view and its authoritative connection.
 
+mod attack_style;
 mod avatar;
+mod bodies;
 pub(crate) mod catalog;
 mod effects;
 mod hud;
 pub(crate) mod input;
 mod locomotion;
+mod minimap;
 mod orders;
 mod pathing;
 mod profiling;
 mod scene;
 mod sync;
+mod terrain;
 mod transport;
 mod world_dressing;
 mod world_layout;
@@ -72,6 +76,8 @@ pub(super) struct RenderEntity {
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
+    /// The authoritative visible action: 0 none, 1 strike, 2 windup, 3 charge.
+    pub action: u8,
 }
 
 #[derive(Default, Resource)]
@@ -127,6 +133,8 @@ pub struct GameOptions {
     pub profile: Option<crate::profile::ProfileOptions>,
     /// Engage the nearest farm creature whenever idle (ADR-0024 checks).
     pub farm: bool,
+    /// Terrain proposal index: 0 A, 1 B, 2 C (ADR-0025).
+    pub terrain: usize,
 }
 
 pub fn run(
@@ -183,6 +191,10 @@ pub fn run(
     .add_systems(Update, crate::display::toggle_fullscreen)
     .add_systems(Last, open_connection)
     .init_resource::<orders::Orders>()
+    .init_resource::<bodies::Bodies>()
+    .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
+    .insert_resource(terrain::Terrain::new(options.terrain))
+    .add_systems(Update, (terrain::select, terrain::prepare).chain())
     .init_resource::<world_dressing::Dressing>()
     .init_resource::<crate::scenery::statics::StaticProps>()
     .add_systems(
@@ -204,15 +216,17 @@ pub fn run(
             scene::update,
             world_dressing::update,
             avatar::present,
-            locomotion::drive,
+            bodies::update,
             effects::update,
+            locomotion::drive,
             scene::highlight,
             hud::update,
             hud::progress,
+            minimap::update,
         )
             .chain(),
     )
-    .add_systems(Startup, effects::setup)
+    .add_systems(Startup, (effects::setup, minimap::setup))
     .init_resource::<profiling::ScriptedWalk>()
     .insert_resource(profiling::ScriptedFarm(options.farm))
     .add_systems(Update, profiling::farm.before(mouse_orders));
@@ -322,6 +336,7 @@ fn send_movement(
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
+    bodies: Res<bodies::Bodies>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
@@ -337,7 +352,7 @@ fn send_movement(
     let (x, z) = match scripted.0 {
         Some(walk) => walk,
         None if keyed != (0, 0) => keyed,
-        None => orders.steering(&session.sync, &catalog, now),
+        None => orders.steering(&session.sync, &catalog, &bodies, now),
     };
     if let Some(movement) = session.sync.prepare_movement(x, z, now) {
         send(&mut session.sync, &catalog.0, connection, &movement, now);
@@ -396,6 +411,7 @@ fn mouse_orders(
 fn auto_strike(
     mut session: ResMut<Session>,
     orders: Res<orders::Orders>,
+    bodies: Res<bodies::Bodies>,
     catalog: Res<GameCatalog>,
     mut strikes: ResMut<effects::Strikes>,
     mut link: NonSendMut<Link>,
@@ -403,7 +419,11 @@ fn auto_strike(
     let Some(connection) = link.0.as_mut() else {
         return;
     };
-    if orders.strike_target(&session.sync, &catalog).is_none() || !session.sync.attack_ready() {
+    if orders
+        .strike_target(&session.sync, &catalog, &bodies)
+        .is_none()
+        || !session.sync.attack_ready()
+    {
         return;
     }
     let now = session.clock.elapsed();

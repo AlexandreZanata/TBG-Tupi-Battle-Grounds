@@ -177,6 +177,7 @@ pub(super) fn resolve_instances(
 }
 
 /// Runs once the scene exists: binds the animation graph and resolves sockets by name.
+#[allow(clippy::too_many_arguments)]
 fn bind_scene(
     ready: On<WorldInstanceReady>,
     mut commands: Commands,
@@ -184,6 +185,8 @@ fn bind_scene(
     parents: Query<&ChildOf>,
     children: Query<&Children>,
     names: Query<&Name>,
+    targets: Query<(&Name, &bevy::animation::AnimationTargetId)>,
+    mut graphs: ResMut<Assets<AnimationGraph>>,
     players: Query<(), With<AnimationPlayer>>,
     mut instances: Query<&mut AssetInstance>,
 ) {
@@ -215,6 +218,15 @@ fn bind_scene(
     if let (Some(player), Some((graph, nodes))) =
         (player, catalog.graph(&instance.id, instance.lod))
     {
+        if let Some(graph) = graphs.get_mut(graph) {
+            let bones = children.iter_descendants(scene).filter_map(|entity| {
+                targets
+                    .get(entity)
+                    .ok()
+                    .map(|(name, target)| (name.as_str().to_owned(), *target))
+            });
+            super::layers::mask_strikes(graph.into_inner(), nodes, bones);
+        }
         commands.entity(player).insert((
             AnimationGraphHandle(graph.clone()),
             AnimationTransitions::new(),
