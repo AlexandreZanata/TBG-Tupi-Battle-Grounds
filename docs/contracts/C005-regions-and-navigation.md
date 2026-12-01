@@ -47,6 +47,11 @@ The source owner checks eligibility from authoritative state. The destination ow
 
 Persist the current stable region identity with the character's durable location and revision under C015/C017. A compatible content change preserves identity or supplies a migration and a valid spawn before loading. Do not use render-space position or a client epoch as a durable position key.
 
+## Water (ADR-0025)
+
+A region may list `water` areas. They block movement and placement like
+obstacles but do not block a strike line.
+
 ## Acceptance and evidence
 
 P06 fixtures load capital and outer forest, reject invalid references and

@@ -79,8 +79,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     let catalog = Catalog::load(MANIFEST, &files).unwrap();
     let expected_digest: [u8; 32] = Sha256::digest(MANIFEST).into();
     assert_eq!(catalog.digest(), expected_digest);
-    // ADR-0024 (revision 2) adds Evolution forms and the capybara herd.
-    assert_eq!(catalog.revision(), 2);
+    // ADR-0024 adds Evolution forms and the capybara herd; ADR-0025
+    // (revision 3) adds the toxodon and both species' elite forms.
+    assert_eq!(catalog.revision(), 3);
     assert_eq!(
         catalog
             .regions()
@@ -92,13 +93,16 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
 
     // C007 public rows reference the creature and the mount first, then
     // (ADR-0024) the Evolution forms and herd species in catalog order.
-    assert_eq!(catalog.public_definition_count(), 5);
+    assert_eq!(catalog.public_definition_count(), 8);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
         (DefinitionKind::Mount, "starter-mount-adult", 3),
         (DefinitionKind::Mount, "starter-mount-alpha", 4),
         (DefinitionKind::Creature, "capybara", 5),
+        (DefinitionKind::Creature, "capybara-elder", 6),
+        (DefinitionKind::Creature, "toxodon", 7),
+        (DefinitionKind::Creature, "toxodon-ancestral", 8),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -114,7 +118,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(6), None);
+    assert_eq!(catalog.definition_id(9), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

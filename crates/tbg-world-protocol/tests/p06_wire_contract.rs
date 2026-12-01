@@ -22,13 +22,13 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_3.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_4.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
-    // requires 1.3 (ADR-0024) on all inherited client and server opcodes.
-    bytes[5] = 3;
+    // requires 1.4 (ADR-0025) on all inherited client and server opcodes.
+    bytes[5] = 4;
     bytes
 }
 
@@ -79,6 +79,7 @@ fn complete_view(region_epoch: u64, view_seq: u64) -> Snapshot {
             hp: 1,
             max_hp: 1,
             life: EntityLife::Live,
+            action: 0,
         }],
     }
 }
@@ -177,6 +178,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             hp: 10_000,
             max_hp: 10_000,
             life: EntityLife::Returning,
+            action: 3,
         })
         .collect();
     let samples = [
@@ -218,7 +220,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             }),
             58,
         ),
-        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 25),
+        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 26),
         (
             "snapshot_max",
             ServerMsg::Snapshot(Snapshot {
@@ -231,7 +233,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 self_experience: u32::MAX,
                 rows,
             }),
-            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 39,
+            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 40,
         ),
         (
             "intent_result_min",
@@ -277,7 +279,7 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     for (offset, invalid, error) in [
         (0, b'X', WireError::Magic),
         (4, 2, WireError::Version),
-        (5, 4, WireError::Version),
+        (5, 5, WireError::Version),
         (6, 0x7f, WireError::UnknownOpcode),
         (6, 0x85, WireError::WrongDirection),
         (7, 1, WireError::Flags),
@@ -373,7 +375,8 @@ fn codec_rejects_noncanonical_values_trailing_bytes_and_invalid_scalars() {
     bytes[HEADER_LEN] = 0;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidIdentity));
     let mut bytes = fixture("snapshot_min");
-    let facing = bytes.len() - 4;
+    // hp, max_hp, life and the 1.4 action follow the facing byte.
+    let facing = bytes.len() - 5;
     bytes[facing] = 8;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidFacing));
     let mut bytes = fixture("snapshot_min");

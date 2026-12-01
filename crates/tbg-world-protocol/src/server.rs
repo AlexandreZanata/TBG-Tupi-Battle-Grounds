@@ -75,6 +75,8 @@ pub struct EntityRow {
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
+    /// 0 none, 1 strike, 2 charge windup, 3 charge (ADR-0025).
+    pub action: u8,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -342,6 +344,9 @@ impl Snapshot {
     }
 }
 
+/// The largest action code: 0 none, 1 strike, 2 windup, 3 charge.
+pub const MAX_ACTION: u8 = 3;
+
 impl EntityRow {
     fn validate(&self) -> Result<(), WireError> {
         require_nonzero(&[self.entity_id, self.entity_generation])?;
@@ -350,6 +355,9 @@ impl EntityRow {
         }
         if self.facing > 7 {
             return Err(WireError::InvalidFacing);
+        }
+        if self.action > MAX_ACTION {
+            return Err(WireError::InvalidAction);
         }
         if !(1..=MAX_HP).contains(&self.max_hp)
             || self.hp > self.max_hp

@@ -8,7 +8,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_3.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_4.hex"), name)
 }
 
 fn reward(region_run: [u8; 16], spawn_ordinal: u64, phase: RewardPhase) -> ServerMsg {
@@ -41,6 +41,7 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 hp: 30,
                 max_hp: 80,
                 life: EntityLife::Live,
+                action: 1,
             },
             EntityRow {
                 entity_id: 2,
@@ -52,6 +53,7 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 hp: 7,
                 max_hp: 30,
                 life: EntityLife::Returning,
+                action: 1,
             },
             EntityRow {
                 entity_id: 3,
@@ -63,11 +65,12 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 hp: 0,
                 max_hp: 80,
                 life: EntityLife::Defeated,
+                action: 1,
             },
         ],
     });
     let exact = fixture("combat_view");
-    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x03\x83\x00");
+    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x04\x83\x00");
     assert_eq!(encode_server(&snapshot), Ok(exact.clone()));
     assert_eq!(decode_server(&exact), Ok(snapshot));
 }
@@ -77,12 +80,13 @@ fn welcome_and_snapshot_reject_impossible_wallet_and_public_health() {
     let bytes = fixture("snapshot_min");
     let size = bytes.len();
     for (offset, invalid, error) in [
-        (size - 1, 0, WireError::Malformed),
-        (size - 1, 4, WireError::Malformed),
-        (size - 1, 3, WireError::InvalidHealth),
-        (size - 2, 0, WireError::InvalidHealth),
+        // ADR-0025: the action byte now ends the row, after life.
+        (size - 2, 0, WireError::Malformed),
+        (size - 2, 4, WireError::Malformed),
+        (size - 2, 3, WireError::InvalidHealth),
         (size - 3, 0, WireError::InvalidHealth),
-        (size - 3, 2, WireError::InvalidHealth),
+        (size - 4, 0, WireError::InvalidHealth),
+        (size - 4, 2, WireError::InvalidHealth),
     ] {
         let mut corrupt = bytes.clone();
         corrupt[offset] = invalid;
@@ -157,7 +161,7 @@ fn reward_phases_use_exact_identity_and_commit_fields() {
     ];
     for (name, notice) in samples {
         let exact = fixture(name);
-        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x03\x88\x00");
+        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x04\x88\x00");
         assert_eq!(encode_server(&notice), Ok(exact.clone()));
         assert_eq!(decode_server(&exact), Ok(notice));
     }

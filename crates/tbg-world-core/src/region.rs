@@ -2,7 +2,7 @@
 
 mod combat;
 mod encounter;
-mod herd;
+mod fauna;
 mod progression;
 
 pub use encounter::EncounterEvent;
@@ -89,7 +89,7 @@ pub struct RegionState {
     pending: VecDeque<PendingMove>,
     attack: AttackTuning,
     encounter: Option<encounter::Encounter>,
-    herds: Vec<herd::Herd>,
+    territories: Vec<fauna::Territory>,
     forms: Vec<Form>,
 }
 
@@ -121,7 +121,7 @@ impl RegionState {
             pending: VecDeque::new(),
             attack,
             encounter: None,
-            herds: Vec::new(),
+            territories: Vec::new(),
             forms: Vec::new(),
         }
     }
@@ -228,12 +228,12 @@ impl RegionState {
     pub fn creature_lifetime(&self, actor: EntityHandle) -> Result<CreatureLifetime, WorldError> {
         match self.entity(actor)?.kind {
             EntityKind::Creature(lifetime) => Ok(lifetime),
-            EntityKind::Character(_) | EntityKind::Herd(_) => Err(WorldError::NotCreature),
+            EntityKind::Character(_) | EntityKind::Fauna(_) => Err(WorldError::NotCreature),
         }
     }
 
     pub fn entity_view(&self, handle: EntityHandle) -> Result<EntityView<'_>, WorldError> {
-        Ok(self.entity(handle)?.view())
+        Ok(self.entity(handle)?.view(self.tick))
     }
 
     /// Effective action relationships supplied by the authoritative rules.
@@ -389,6 +389,8 @@ impl RegionState {
                 content_key: content_key.to_owned(),
                 profile,
                 vitals: Vitals::new(max_hp),
+                action: crate::EntityAction::None,
+                action_until: Tick::ZERO,
             },
         );
         Ok(handle)
@@ -602,6 +604,8 @@ impl RegionState {
                 content_key,
                 profile,
                 vitals,
+                action: crate::EntityAction::None,
+                action_until: Tick::ZERO,
             },
         );
         Ok((arrival, lease))
@@ -677,7 +681,7 @@ impl RegionState {
         let movement_results = self.apply_movement_inputs();
         let passage_entries = self.integrate_movement();
         let encounter_event = self.advance_creature(tick);
-        self.advance_herds(tick);
+        self.advance_fauna(tick);
         let (attack_results, defeats) = self.resolve_combat(tick, attacks, reserve);
         self.evolve_characters();
         self.tick = tick;

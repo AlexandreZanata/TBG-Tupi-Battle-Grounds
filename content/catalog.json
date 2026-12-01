@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 2,
+  "revision": 3,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -30,7 +30,7 @@
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "100b1c563b0affc1dc5b8a847952226abc7673d3e70aa2ca2e894969cba30e5e"
+      "sha256": "2e79a722ec19843296bbe042119903eea1bf26ec72964107eb757796ddc23e85"
     },
     {
       "path": "rewards/forest-encounter-reward.json",

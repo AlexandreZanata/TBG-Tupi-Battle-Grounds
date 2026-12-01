@@ -488,6 +488,12 @@ impl SessionState {
                             tbg_world_protocol::EntityLife::Defeated
                         }
                     },
+                    action: match entity.action {
+                        tbg_world_core::EntityAction::None => 0,
+                        tbg_world_core::EntityAction::Strike => 1,
+                        tbg_world_core::EntityAction::Windup => 2,
+                        tbg_world_core::EntityAction::Charge => 3,
+                    },
                 })
             })
             .collect::<Option<Vec<_>>>();

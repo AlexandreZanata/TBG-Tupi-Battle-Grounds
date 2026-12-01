@@ -3,10 +3,11 @@
 use std::collections::BTreeSet;
 
 use super::definition::{
-    AttackDefinition, CreatureDefinition, HerdDefinition, MountDefinition, PadRole,
-    PassageDefinition, RegionDefinition, RegionSource, RewardDefinition,
+    AttackDefinition, CreatureDefinition, MountDefinition, PadRole, PassageDefinition,
+    RegionDefinition, RegionSource, RewardDefinition,
 };
 use super::geometry::Area;
+use super::validate_fauna::validate_fauna;
 use super::{CatalogError, CatalogErrorClass as Error, valid_key};
 
 pub(super) fn validate_definitions(
@@ -47,12 +48,13 @@ pub(super) fn validate_definitions(
         }
     }
     for region in &regions {
-        for herd in region.herds() {
-            if !keys.insert(herd.key()) {
-                return Err(invalid(Error::DuplicateDefinition, herd.key(), "herds.id"));
+        let occupied: Vec<Area> = creature_area(creature, region).into_iter().collect();
+        for key in validate_fauna(region, attack.tuning.range_cm, &occupied)? {
+            if !keys.insert(key) {
+                return Err(invalid(Error::DuplicateDefinition, key, "species.id"));
             }
-            validate_herd(region, herd, attack)?;
         }
+        validate_water(region)?;
     }
     Ok(regions)
 }
@@ -87,92 +89,24 @@ fn validate_evolution(mount: &MountDefinition) -> Result<(), CatalogError> {
     Ok(())
 }
 
-fn validate_herd(
-    region: &RegionDefinition,
-    herd: &HerdDefinition,
-    attack: &AttackDefinition,
-) -> Result<(), CatalogError> {
-    let key = herd.key();
-    if !valid_key(key) {
-        return Err(invalid(Error::InvalidKey, region.key(), "herds.id"));
-    }
-    validate_movement(
-        key,
-        herd.step_cm,
-        herd.footprint_half_extent_cm,
-        herd.max_hp,
-    )?;
-    tuning(
-        key,
-        "run_step_cm",
-        (herd.step_cm..=100).contains(&herd.run_step_cm),
-    )?;
-    tuning(key, "count", (1..=12).contains(&herd.count))?;
-    tuning(key, "experience", (1..=10_000).contains(&herd.experience))?;
-    let params = herd.tuning;
-    let habitat_cm = params.habitat_half_extent_cm;
-    tuning(
-        key,
-        "tuning.habitat_half_extent_cm",
-        (100..=5_000).contains(&habitat_cm),
-    )?;
-    tuning(
-        key,
-        "tuning.spread_cm",
-        (1..=habitat_cm).contains(&params.spread_cm),
-    )?;
-    tuning(
-        key,
-        "tuning.alarm_cm",
-        (1..=2 * habitat_cm).contains(&params.alarm_cm),
-    )?;
-    let ticks = [
-        ("tuning.graze_ticks", params.graze_ticks),
-        ("tuning.wander_ticks", params.wander_ticks),
-        ("tuning.flee_ticks", params.flee_ticks),
-        ("tuning.bite_cooldown_ticks", params.bite_cooldown_ticks),
-        ("tuning.corpse_ticks", params.corpse_ticks),
-    ];
-    for (field, value) in ticks {
-        tuning(key, field, (1..=1_200).contains(&value))?;
-    }
-    tuning(
-        key,
-        "tuning.respawn_ticks",
-        (1..=12_000).contains(&params.respawn_ticks),
-    )?;
-    tuning(key, "tuning.bite_damage_hp", params.bite_damage_hp <= 1_000)?;
+/// The forest creature's movement area when it lives in this region.
+fn creature_area(creature: &CreatureDefinition, region: &RegionDefinition) -> Option<Area> {
+    (region.key() == creature.region_key()).then_some(())?;
+    let center = region.spawn_pad_position(creature.home_pad_key())?;
+    let habitat = Area::swept(center, center, creature.tuning.habitat_half_extent_cm);
+    Some(habitat.expanded(creature.footprint_half_extent_cm()))
+}
 
-    let home = region
-        .source
-        .spawn_pad(herd.home_pad_key())
-        .filter(|pad| pad.role == PadRole::HerdHome)
-        .ok_or_else(|| invalid(Error::InvalidReference, key, "home_pad"))?;
-    let center = home.bounds.center();
-    let habitat = Area::swept(center, center, habitat_cm);
-    let movement_area = habitat.expanded(herd.footprint_half_extent_cm);
-    let threat_area = habitat.expanded(attack.tuning.range_cm);
-    // A herd keeps clear of arrivals and passages, like the forest creature.
-    let valid =
-        home.bounds
-            .wide()
-            .contains(Area::swept(center, center, herd.footprint_half_extent_cm))
-            && region.bounds().wide().contains(movement_area)
-            && region.source.clear_of_obstacles(movement_area)
-            && region
-                .source
-                .spawn_pads
-                .iter()
-                .filter(|pad| pad.role == PadRole::Arrival)
-                .all(|pad| !pad.bounds.wide().intersects(threat_area))
-            && region
-                .passages()
-                .iter()
-                .all(|passage| !passage.trigger().wide().intersects(threat_area));
-    if !valid {
-        return Err(invalid(Error::InvalidGeometry, key, "habitat"));
+fn validate_water(region: &RegionDefinition) -> Result<(), CatalogError> {
+    let valid = region
+        .water()
+        .iter()
+        .all(|water| water.is_ordered() && region.bounds().wide().contains(water.wide()));
+    if valid {
+        Ok(())
+    } else {
+        Err(invalid(Error::InvalidGeometry, region.key(), "water"))
     }
-    Ok(())
 }
 
 fn invalid(class: Error, key: &str, field: &'static str) -> CatalogError {

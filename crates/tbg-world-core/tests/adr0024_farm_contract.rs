@@ -153,8 +153,11 @@ fn adr0024_herd_strikes_grant_experience_and_corpses_respawn() {
         "the corpse stays visible"
     );
 
-    let tuning = catalog.herd("capybara").unwrap().1.tuning();
-    for _ in 0..tuning.corpse_ticks {
+    // ADR-0025: species tuning and per-territory respawns.
+    let (forest_definition, species) = catalog.species("capybara").unwrap();
+    let corpse_ticks = species.tuning().corpse_ticks;
+    let respawn_ticks = forest_definition.territories()[0].residents()[0].respawn_ticks();
+    for _ in 0..corpse_ticks {
         world.step(forest, Tick::new(tick)).unwrap();
         tick += 1;
     }
@@ -162,7 +165,7 @@ fn adr0024_herd_strikes_grant_experience_and_corpses_respawn() {
         world.region(forest).unwrap().entity_view(target).is_err(),
         "the corpse is removed"
     );
-    for _ in 0..=tuning.respawn_ticks {
+    for _ in 0..=respawn_ticks {
         world.step(forest, Tick::new(tick)).unwrap();
         tick += 1;
     }

@@ -33,3 +33,12 @@ Six regions, three creature species, PvP, trading, clans, events, and a content 
 - **Evolution.** The mount grows through forms: **Juvenile** (start), **Adult** at **100** experience (larger, 130 HP) and **Alpha** at **300** (largest, 160 HP). A larger body also reaches further, because strike reach is measured between body edges.
 
 Values are proposals for the preview; balance evidence comes later.
+
+## Territories, mini-bosses and the Toxodon (Proposed, ADR-0025)
+
+- **Territories.** Farm animals live in territories. Friendly species share one (capybaras and toxodons in the Capybara Meadow); an exclusive territory holds one species (the Toxodon Wallow). Animals never stand inside each other.
+- **Spawning.** A territory fills at once, then respawns one animal at a time on its interval. After every **12** regular spawns of a species, the next one is its mini-boss, at most one alive per territory.
+- **Capybara** — passive, 20 HP, 20 XP; flees with its group. **Capybara Elder** (mini-boss) — 60 HP, bites back for 6, 100 XP.
+- **Toxodon** — defensive, 60 HP, headbutt 8, 60 XP; chases and strikes back at whoever struck it or its group, for up to 6 s inside its territory.
+- **Ancestral Toxodon** (mini-boss) — territorial, 180 HP, headbutt 18, 200 XP; attacks characters within 9 m and, from 3–7 m, winds up for 0.8 s and charges 6 m for 26. A red strip on the ground shows the charge; stepping out of it avoids it.
+- **Map.** The Outer Forest is 132 × 140 m. A minimap shows the area around the player and the creatures in view.

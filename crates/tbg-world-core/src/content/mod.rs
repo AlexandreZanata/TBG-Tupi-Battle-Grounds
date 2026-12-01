@@ -1,8 +1,10 @@
 //! Pure loading and validation of the versioned Origins gameplay catalog.
 
 mod definition;
+mod fauna;
 mod geometry;
 mod validate;
+mod validate_fauna;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -14,8 +16,11 @@ use sha2::{Digest, Sha256};
 
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
-    HerdDefinition, HerdTuning, MountDefinition, PassageDefinition, RegionDefinition,
-    RewardDefinition,
+    MountDefinition, PassageDefinition, RegionDefinition, RewardDefinition,
+};
+pub use fauna::{
+    FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,
+    TerritoryDefinition,
 };
 pub use geometry::Bounds;
 
@@ -276,15 +281,11 @@ impl Catalog {
         u16::try_from(index + 1).ok()
     }
 
-    /// The herd that owns a public creature key, with its region.
-    pub fn herd(&self, key: &str) -> Option<(&RegionDefinition, &HerdDefinition)> {
-        self.regions.iter().find_map(|region| {
-            region
-                .herds()
-                .iter()
-                .find(|herd| herd.key() == key)
-                .map(|herd| (region, herd))
-        })
+    /// A farm species (regular or elite) by its public key, with its region.
+    pub fn species(&self, key: &str) -> Option<(&RegionDefinition, &SpeciesDefinition)> {
+        self.regions
+            .iter()
+            .find_map(|region| region.species_named(key).map(|species| (region, species)))
     }
 }
 
@@ -305,12 +306,12 @@ fn public_definitions(
             .iter()
             .map(|stage| (DefinitionKind::Mount, stage.key().to_owned())),
     );
-    public.extend(regions.iter().flat_map(|region| {
-        region
-            .herds()
-            .iter()
-            .map(|herd| (DefinitionKind::Creature, herd.key().to_owned()))
-    }));
+    for species in regions.iter().flat_map(|region| region.species()) {
+        public.push((DefinitionKind::Creature, species.key().to_owned()));
+        if let Some(elite) = species.elite() {
+            public.push((DefinitionKind::Creature, elite.key().to_owned()));
+        }
+    }
     public
 }
 

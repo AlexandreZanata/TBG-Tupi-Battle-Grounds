@@ -6,7 +6,8 @@ use crate::{
     combat::{Vitals, after},
 };
 
-use super::{EntityKind, RegionState};
+use super::{EntityKind, RegionState, fauna::STRIKE_SHOWN_TICKS};
+use crate::EntityAction;
 
 #[derive(Clone, Copy)]
 pub(super) struct StrikeTimes {
@@ -41,9 +42,9 @@ impl RegionState {
     ) -> (AttackOutcome, Option<DefeatEvent>) {
         if self
             .entity(candidate.target)
-            .is_ok_and(|target| target.herd_member().is_some())
+            .is_ok_and(|target| target.fauna_member().is_some())
         {
-            return (self.strike_herd(tick, candidate), None);
+            return (self.strike_fauna(tick, candidate), None);
         }
         let prepared = self.prepare_player_strike(tick, candidate);
         let (times, defeat, hitter_position) = match prepared {
@@ -56,6 +57,7 @@ impl RegionState {
 
         let hitter = candidate.lease.entity();
         self.apply_strike(hitter, candidate.target, times);
+        self.act(hitter, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
         if defeat.is_some() {
             // Remove the defeated entity before another candidate can resolve.
             let _ = self.despawn(candidate.target);
@@ -132,6 +134,7 @@ impl RegionState {
         }
         if let Some(times) = self.strike_times(tick) {
             self.apply_strike(attacker, target, times);
+            self.act(attacker, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
         }
         if self
             .entity(target)
@@ -155,7 +158,7 @@ impl RegionState {
     }
 
     /// A farm strike: the C012 checks without the single-encounter reward path.
-    fn strike_herd(&mut self, tick: Tick, candidate: AttackCandidate) -> AttackOutcome {
+    fn strike_fauna(&mut self, tick: Tick, candidate: AttackCandidate) -> AttackOutcome {
         let hitter = candidate.lease.entity();
         let (Ok(actor), Ok(target)) = (self.entity(hitter), self.entity(candidate.target)) else {
             return AttackOutcome::UnknownTarget;
@@ -170,7 +173,8 @@ impl RegionState {
             return AttackOutcome::RuleRejected;
         };
         self.apply_strike(hitter, candidate.target, times);
-        self.herd_struck(candidate.target, hitter, tick);
+        self.act(hitter, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
+        self.fauna_struck(candidate.target, hitter, tick);
         AttackOutcome::Applied
     }
 

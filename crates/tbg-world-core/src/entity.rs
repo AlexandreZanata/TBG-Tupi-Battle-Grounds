@@ -1,11 +1,11 @@
 //! Resident entities, server-owned control leases and read-only public views.
 
-use crate::combat::Vitals;
+use crate::combat::{EntityAction, Vitals};
 use crate::content::{ContentId, DefinitionKind};
 
 use crate::{
     CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, EntityLife, MovePose,
-    MoveProfile, RegionRunId, SessionGeneration, SpawnOrdinal, WorldError, WorldId,
+    MoveProfile, RegionRunId, SessionGeneration, SpawnOrdinal, Tick, WorldError, WorldId,
 };
 
 /// The durable actor and generation authenticated for one connection.
@@ -89,18 +89,20 @@ pub struct EntityView<'a> {
     pub life: EntityLife,
     /// A character's experience (ADR-0024); zero for creatures.
     pub experience: u32,
+    /// The visible action at the projected tick (ADR-0025).
+    pub action: EntityAction,
 }
 
 pub(crate) enum EntityKind {
     Character(Character),
     Creature(CreatureLifetime),
-    Herd(HerdMember),
+    Fauna(FaunaMember),
 }
 
-/// A farm creature: its herd and its slot in that herd (ADR-0024).
+/// A farm creature: its territory and its slot there (ADR-0024, ADR-0025).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) struct HerdMember {
-    pub(crate) herd: usize,
+pub(crate) struct FaunaMember {
+    pub(crate) territory: usize,
     pub(crate) slot: usize,
 }
 
@@ -152,37 +154,44 @@ pub(crate) struct Entity {
     pub(crate) content_key: String,
     pub(crate) profile: MoveProfile,
     pub(crate) vitals: Vitals,
+    pub(crate) action: EntityAction,
+    pub(crate) action_until: Tick,
 }
 
 impl Entity {
     pub(crate) fn character(&self) -> Result<&Character, WorldError> {
         match &self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) | EntityKind::Herd(_) => Err(WorldError::NotCharacter),
+            EntityKind::Creature(_) | EntityKind::Fauna(_) => Err(WorldError::NotCharacter),
         }
     }
 
     pub(crate) fn character_mut(&mut self) -> Result<&mut Character, WorldError> {
         match &mut self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) | EntityKind::Herd(_) => Err(WorldError::NotCharacter),
+            EntityKind::Creature(_) | EntityKind::Fauna(_) => Err(WorldError::NotCharacter),
         }
     }
 
-    pub(crate) fn herd_member(&self) -> Option<HerdMember> {
+    pub(crate) fn fauna_member(&self) -> Option<FaunaMember> {
         match self.kind {
-            EntityKind::Herd(member) => Some(member),
+            EntityKind::Fauna(member) => Some(member),
             _ => None,
         }
     }
 
-    pub(crate) fn view(&self) -> EntityView<'_> {
+    /// Creatures, farm or not, keep their bodies apart (ADR-0025).
+    pub(crate) fn is_animal(&self) -> bool {
+        matches!(self.kind, EntityKind::Creature(_) | EntityKind::Fauna(_))
+    }
+
+    pub(crate) fn view(&self, tick: Tick) -> EntityView<'_> {
         EntityView {
             handle: self.handle,
             content: ContentId {
                 kind: match self.kind {
                     EntityKind::Character(_) => DefinitionKind::Mount,
-                    EntityKind::Creature(_) | EntityKind::Herd(_) => DefinitionKind::Creature,
+                    EntityKind::Creature(_) | EntityKind::Fauna(_) => DefinitionKind::Creature,
                 },
                 key: &self.content_key,
             },
@@ -191,6 +200,11 @@ impl Entity {
             max_hp: self.vitals.max_hp,
             life: self.vitals.life(),
             experience: self.character().map_or(0, |character| character.experience),
+            action: if tick < self.action_until {
+                self.action
+            } else {
+                EntityAction::None
+            },
         }
     }
 }

@@ -154,9 +154,9 @@ impl WorldState {
         let forms = forms(catalog)?;
         for region in world.regions.values_mut() {
             region.configure_forms(forms.clone());
-            let herds = region.definition().herds().to_vec();
-            for herd in &herds {
-                region.configure_herd(herd)?;
+            let territories = region.definition().territories().to_vec();
+            for territory in &territories {
+                region.configure_territory(territory)?;
             }
         }
         Ok(world)

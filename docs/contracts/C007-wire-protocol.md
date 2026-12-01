@@ -146,6 +146,12 @@ content ordinals 1 and 2 keep their meaning; Evolution forms and herd
 species follow in catalog order. Every other layout matches 1.2 with the
 minor version byte set to 3.
 
+### Version 1.4 (ADR-0025)
+
+Each snapshot `EntityRow` ends with `action: u8` (0 none, 1 strike,
+2 charge windup, 3 charge); larger values are `InvalidAction`. Every other
+layout matches 1.3 with the minor version byte set to 4.
+
 ## Invariants
 
 | Stable ID | Requirement |

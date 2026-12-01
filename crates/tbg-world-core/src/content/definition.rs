@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 
+use super::fauna::{MAX_SPECIES, MAX_TERRITORIES, SpeciesDefinition, TerritoryDefinition};
 use super::geometry::{Area, Bounds};
 use super::limited_vec;
 use crate::Position;
@@ -9,7 +10,7 @@ use crate::Position;
 pub(super) const MAX_OBSTACLES: usize = 64;
 pub(super) const MAX_SPAWN_PADS: usize = 16;
 pub(super) const MAX_PASSAGES: usize = 8;
-pub(super) const MAX_HERDS: usize = 4;
+pub(super) const MAX_WATER: usize = 16;
 pub(super) const MAX_EVOLUTION_STAGES: usize = 4;
 
 #[derive(Clone, Debug, Deserialize)]
@@ -25,9 +26,14 @@ pub(super) struct RegionSource {
     pub(super) spawn_pads: Vec<SpawnPad>,
     #[serde(deserialize_with = "limited_vec::<_, _, MAX_PASSAGES>")]
     pub(super) passages: Vec<PassageDefinition>,
-    /// Farm creatures that live in the region (ADR-0024).
-    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_HERDS>")]
-    pub(super) herds: Vec<HerdDefinition>,
+    /// Impassable water; like obstacles, but it does not block a strike line.
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_WATER>")]
+    pub(super) water: Vec<Bounds>,
+    /// Farm species living in the region (ADR-0024, ADR-0025).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_SPECIES>")]
+    pub(super) species: Vec<SpeciesDefinition>,
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_TERRITORIES>")]
+    pub(super) territories: Vec<TerritoryDefinition>,
 }
 
 /// Region geometry whose references and required spawns passed catalog validation.
@@ -54,8 +60,27 @@ impl RegionDefinition {
         &self.source.passages
     }
 
-    pub fn herds(&self) -> &[HerdDefinition] {
-        &self.source.herds
+    pub fn water(&self) -> &[Bounds] {
+        &self.source.water
+    }
+
+    pub fn species(&self) -> &[SpeciesDefinition] {
+        &self.source.species
+    }
+
+    pub fn territories(&self) -> &[TerritoryDefinition] {
+        &self.source.territories
+    }
+
+    /// A regular or elite species by its public key.
+    pub fn species_named(&self, key: &str) -> Option<&SpeciesDefinition> {
+        self.source.species.iter().find_map(|species| {
+            if species.key() == key {
+                Some(species)
+            } else {
+                species.elite().filter(|elite| elite.key() == key)
+            }
+        })
     }
 
     pub fn default_spawn_position(&self) -> Position {
@@ -97,6 +122,7 @@ impl RegionSource {
         !self
             .obstacles
             .iter()
+            .chain(&self.water)
             .any(|obstacle| obstacle.wide().intersects(area))
     }
 }
@@ -188,80 +214,6 @@ impl EvolutionStage {
     pub fn max_hp(&self) -> u16 {
         self.max_hp
     }
-}
-
-/// A group of farm creatures sharing one home and behavior (ADR-0024).
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct HerdDefinition {
-    pub(super) id: String,
-    pub(super) home_pad: String,
-    pub(super) count: u8,
-    pub(super) step_cm: i32,
-    pub(super) run_step_cm: i32,
-    pub(super) footprint_half_extent_cm: i32,
-    pub(super) max_hp: u16,
-    pub(super) experience: u32,
-    pub(super) tuning: HerdTuning,
-}
-
-impl HerdDefinition {
-    /// The species key: a public creature definition.
-    pub fn key(&self) -> &str {
-        &self.id
-    }
-
-    pub fn home_pad_key(&self) -> &str {
-        &self.home_pad
-    }
-
-    pub fn count(&self) -> u8 {
-        self.count
-    }
-
-    pub fn step_cm(&self) -> i32 {
-        self.step_cm
-    }
-
-    pub fn run_step_cm(&self) -> i32 {
-        self.run_step_cm
-    }
-
-    pub fn footprint_half_extent_cm(&self) -> i32 {
-        self.footprint_half_extent_cm
-    }
-
-    pub fn max_hp(&self) -> u16 {
-        self.max_hp
-    }
-
-    /// Experience granted to the character that defeats one member.
-    pub fn experience(&self) -> u32 {
-        self.experience
-    }
-
-    pub fn tuning(&self) -> HerdTuning {
-        self.tuning
-    }
-}
-
-#[derive(Clone, Copy, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct HerdTuning {
-    /// Members never leave this square around home.
-    pub habitat_half_extent_cm: i32,
-    /// Grazing spots are picked within this distance of home.
-    pub spread_cm: i32,
-    /// Members this close to a struck member flee with it.
-    pub alarm_cm: i32,
-    pub graze_ticks: u16,
-    pub wander_ticks: u16,
-    pub flee_ticks: u16,
-    pub bite_damage_hp: u16,
-    pub bite_cooldown_ticks: u16,
-    /// A defeated member stays visible this long before it is removed.
-    pub corpse_ticks: u16,
-    pub respawn_ticks: u16,
 }
 
 impl MountDefinition {

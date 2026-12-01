@@ -2,6 +2,17 @@
 
 use crate::{ClientSeq, ControlLease, CreatureLifetime, EntityHandle, Tick};
 
+/// What an entity is visibly doing (ADR-0025), so every viewer animates the
+/// same strike, windup or charge at the same tick.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum EntityAction {
+    #[default]
+    None,
+    Strike,
+    Windup,
+    Charge,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EntityLife {
     Live,
