@@ -252,8 +252,8 @@ fn mount_side(sync: &ClientSync, catalog: &GameCatalog, key: EntityKey) -> Optio
     let row = sync.row(key).filter(|row| row.life == EntityLife::Parked)?;
     let offset = catalog.0.mount().rider().dismount_offset_cm() as f32;
     let yaw = f32::from(row.facing) * std::f32::consts::FRAC_PI_4;
-    // Facing turns clockwise from +Z; the left hand is a quarter turn back.
-    let (x, z) = (-yaw.cos(), yaw.sin());
+    // Facing +Z with +Y up, the left hand is at +X (ART-007 asset axes).
+    let (x, z) = (yaw.cos(), -yaw.sin());
     Some(Position::new(
         row.x_cm + (x * offset).round() as i32,
         row.z_cm + (z * offset).round() as i32,

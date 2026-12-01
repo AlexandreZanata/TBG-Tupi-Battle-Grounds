@@ -175,10 +175,10 @@ fn r1_dismounting_parks_the_mount_and_puts_the_rider_on_foot() {
     assert_eq!(me.content.kind, DefinitionKind::Rider);
     assert_eq!(me.content.key, rider.key());
     assert_eq!(me.action, EntityAction::None);
-    // Facing north, the rider lands to the mount's left (west).
+    // Facing north (+Z), the mount's left is +X (east, ART-007 axes).
     assert_eq!(
         me.pose.position,
-        Position::new(start.x_cm - rider.dismount_offset_cm(), start.z_cm)
+        Position::new(start.x_cm + rider.dismount_offset_cm(), start.z_cm)
     );
     let parked = rig.parked();
     assert_eq!(parked.len(), 1);
@@ -308,7 +308,8 @@ fn r6_a_rider_on_foot_does_not_use_a_passage() {
     let rider = catalog.mount().rider();
     let forest = catalog.region("outer-forest").unwrap();
     let gate = forest.passages()[0].trigger();
-    // East of the capital gate, facing north: the rider lands west, toward it.
+    // East of the capital gate, facing north: the rider lands east, then walks
+    // west into the trigger.
     let start = Position::new(
         gate.max().x_cm + 300,
         (gate.min().z_cm + gate.max().z_cm) / 2,

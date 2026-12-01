@@ -93,8 +93,9 @@ pub(crate) fn facing_axes(facing: Facing) -> ((i64, i64), (i64, i64)) {
     };
     let scale = if x != 0 && z != 0 { 707 } else { 1_000 };
     let forward = (x * scale, z * scale);
-    // Facing turns clockwise from +Z, so the left hand is a counterclockwise turn.
-    (forward, (-forward.1, forward.0))
+    // With +Y up in a right-handed frame, a body facing +Z has its left hand
+    // at +X (the asset convention of ART-007): left is (z, -x).
+    (forward, (forward.1, -forward.0))
 }
 
 impl Facing {

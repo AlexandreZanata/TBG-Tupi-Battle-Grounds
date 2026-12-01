@@ -23,10 +23,10 @@ use crate::assets::{AnimationBinding, AssetId, ResolvedSockets, spawn_asset};
 
 const SADDLE: &str = "raptor_saddle";
 const RIDER: &str = "human_base";
-/// The human's rest `socket_seat` above its feet (AF06 report).
-const SEAT_ABOVE_FEET_M: f32 = 0.92;
-/// The base form's `socket_rider` above the ground (AF07 report, H_ref).
-const BASE_SEAT_M: f32 = 1.30;
+/// The human's rest `socket_seat` relative to its feet (AF06 evidence).
+const SEAT: Vec3 = Vec3::new(-0.006, 0.835, -0.014);
+/// The base form's `socket_rider` above the ground (AF07 evidence, H_ref).
+const BASE_SEAT_M: f32 = 1.48;
 /// The mount runs above this speed; the rider switches to its run pose.
 const RIDE_RUN_MPS: f32 = 0.6;
 /// A climbing rider looks for its parked mount this close (m).
@@ -156,9 +156,9 @@ pub(super) fn pose(
         } else {
             0.0
         };
-        let drop = SEAT_ABOVE_FEET_M + BASE_SEAT_M * (scale - 1.0) * lower;
-        *transform = Transform::from_translation(Vec3::new(0.0, -drop / scale, 0.0))
-            .with_scale(Vec3::splat(1.0 / scale));
+        let lowered = SEAT + Vec3::Y * BASE_SEAT_M * (scale - 1.0) * lower;
+        *transform =
+            Transform::from_translation(-lowered / scale).with_scale(Vec3::splat(1.0 / scale));
     }
     for (target, state, locomotion, mut transform) in &mut climbers {
         if target.action != ACTION_MOUNTING {
@@ -170,10 +170,10 @@ pub(super) fn pose(
         let (seat, scale) = seat;
         // Feet start on the ground of a grown mount and rise to the seat.
         let progress = locomotion.climb_progress().unwrap_or(0.0);
-        let drop = SEAT_ABOVE_FEET_M + BASE_SEAT_M * (scale - 1.0) * (1.0 - progress);
+        let lowered = SEAT + Vec3::Y * BASE_SEAT_M * (scale - 1.0) * (1.0 - progress);
         let (_, rotation, translation) = seat.to_scale_rotation_translation();
         *transform =
-            Transform::from_translation(translation - Vec3::Y * drop).with_rotation(rotation);
+            Transform::from_translation(translation - rotation * lowered).with_rotation(rotation);
     }
 }
 
