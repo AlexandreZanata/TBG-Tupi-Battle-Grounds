@@ -1,0 +1,249 @@
+//! Outbound player intention builders, rate gating, and in-flight tracking.
+
+use std::time::Duration;
+
+use tbg_world_core::{Direction, content::Catalog, step_movement};
+use tbg_world_protocol::{
+    ClientMsg, EntityLife, EntityRow, Intent, IntentKind, Resync, TransferPhase,
+};
+
+use super::types::{
+    ACTION_DISMOUNTING, ACTION_MOUNTING, EntityKey, IN_FLIGHT_LIMIT, MOVEMENT_HISTORY_LIMIT,
+    PendingMove, RESYNC_INTERVAL, SyncError, VIEW_DEADLINE, prediction_step,
+};
+use super::{ClientStatus, ClientSync};
+
+impl ClientSync {
+    pub(in crate::game) fn prepare_movement(
+        &self,
+        x: i8,
+        z: i8,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_move(now).then_some(())?;
+        Direction::steer(x, z)?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Steer { dir_x: x, dir_z: z },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_ride(&self, mount: bool, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: if mount {
+                IntentKind::Mount
+            } else {
+                IntentKind::Dismount
+            },
+        }))
+    }
+
+    pub(in crate::game) fn local_climbing(&self) -> bool {
+        self.local_row()
+            .is_some_and(|row| row.action == ACTION_MOUNTING || row.action == ACTION_DISMOUNTING)
+    }
+
+    pub(in crate::game) fn prepare_attack(&self, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        let (entity_id, entity_generation) = self.target?;
+        let target = self.combat_row((entity_id, entity_generation))?;
+        (target.life == EntityLife::Live).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::AttackTarget {
+                entity_id,
+                entity_generation,
+            },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_shoot(&self, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        let (entity_id, entity_generation) = self.target?;
+        let target = self.combat_row((entity_id, entity_generation))?;
+        (target.life == EntityLife::Live).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::ShootTarget {
+                entity_id,
+                entity_generation,
+            },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_select_weapon(
+        &self,
+        weapon_id: u8,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::SelectWeapon { weapon_id },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_select_mount(
+        &self,
+        mount_ordinal: u16,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::SelectMount { mount_ordinal },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_resync(&self, now: Duration) -> Option<ClientMsg> {
+        self.can_resync(now).then_some(())?;
+        Some(ClientMsg::Resync(Resync {
+            client_seq: self.sequence.next_expected(),
+            known_region_epoch: self.view.region().map_or(0, |begin| begin.region_epoch),
+            known_view_seq: self.view.last_view_seq(),
+        }))
+    }
+
+    pub(in crate::game) fn record_sent(
+        &mut self,
+        catalog: &Catalog,
+        message: &ClientMsg,
+        now: Duration,
+    ) -> Result<(), SyncError> {
+        let seq = self.sequence.next_expected();
+        match message {
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Steer { dir_x, dir_z },
+                ..
+            }) if self.prepare_movement(*dir_x, *dir_z, now).as_ref() == Some(message) => {
+                let direction =
+                    Direction::steer(*dir_x, *dir_z).ok_or(SyncError::InvalidPrediction)?;
+                let context = self
+                    .movement_context(catalog)
+                    .ok_or(SyncError::UnsupportedRegion)?;
+                let motion = self.motion.as_mut().ok_or(SyncError::InvalidPrediction)?;
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.pending_moves.push_back(PendingMove { seq, direction });
+                self.last_sample_step = Some(prediction_step(now));
+                motion.shown_from = motion.shown(now);
+                motion.stepped_at = now;
+                motion.predicted = step_movement(context.0, motion.predicted, context.1, direction);
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::AttackTarget { .. },
+                ..
+            }) if self.prepare_attack(now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_attack = Some(seq);
+                self.attack_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::ShootTarget { .. },
+                ..
+            }) if self.prepare_shoot(now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_attack = Some(seq);
+                self.attack_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: kind @ (IntentKind::Dismount | IntentKind::Mount),
+                ..
+            }) if self.prepare_ride(*kind == IntentKind::Mount, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::SelectWeapon { weapon_id },
+                ..
+            }) if self.prepare_select_weapon(*weapon_id, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::SelectMount { mount_ordinal },
+                ..
+            }) if self.prepare_select_mount(*mount_ordinal, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.outstanding_resync = Some(seq);
+                self.last_resync_at = Some(now);
+            }
+            _ => return Err(SyncError::InvalidSequence),
+        }
+        self.outstanding.push_back(seq);
+        Ok(())
+    }
+
+    pub(super) fn combat_row(&self, key: EntityKey) -> Option<EntityRow> {
+        self.tracks
+            .get(&key)?
+            .samples
+            .back()
+            .map(|sample| sample.row)
+    }
+
+    pub(super) fn can_act(&self, now: Duration) -> bool {
+        matches!(self.status, ClientStatus::Active)
+            && self
+                .passage
+                .is_none_or(|notice| notice.phase != TransferPhase::Pending)
+            && !self.view_stalled(now)
+            && self.outstanding.len() < IN_FLIGHT_LIMIT
+            && self.sequence.next_expected() < u64::MAX
+            && self.view.region().is_some_and(|region| {
+                self.combat_row((region.self_entity_id, region.self_entity_generation))
+                    .is_some_and(|row| row.life == EntityLife::Live)
+            })
+    }
+
+    pub(in crate::game) fn can_act_now(&self, now: Duration) -> bool {
+        self.can_act(now)
+    }
+
+    pub(in crate::game) fn movement_due(&self, now: Duration) -> bool {
+        self.can_move(now)
+    }
+
+    fn can_move(&self, now: Duration) -> bool {
+        self.can_act(now)
+            && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
+            && self
+                .last_sample_step
+                .is_none_or(|step| prediction_step(now) > step)
+    }
+
+    pub(super) fn can_resync(&self, now: Duration) -> bool {
+        matches!(self.status, ClientStatus::ResyncPending)
+            && self.outstanding_resync.is_none()
+            && self.outstanding.len() < IN_FLIGHT_LIMIT
+            && self
+                .last_resync_at
+                .is_none_or(|at| now.saturating_sub(at) >= RESYNC_INTERVAL)
+            && self
+                .not_ready_since
+                .is_some_and(|since| now.saturating_sub(since) < VIEW_DEADLINE)
+            && self.sequence.next_expected() < u64::MAX
+    }
+}

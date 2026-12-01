@@ -1,0 +1,194 @@
+//! Region perimeter forest wall, meadow wildflower/grass ground cover, and prop selection.
+
+use std::f32::consts::TAU;
+
+use bevy::prelude::*;
+
+use super::Builder;
+use super::geometry::{PATH_HALF_WIDTH_M, gates, inset, rect_distance};
+use crate::{
+    assets::AssetId,
+    scenery::statics::{Placement, PropPresentation},
+};
+
+const WALL_NEAR_M: f32 = 1.2;
+const WALL_FAR_M: f32 = 11.0;
+const GATE_GAP_M: f32 = 7.0;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Kind {
+    Tree,
+    Rock,
+    Shrub,
+    Fern,
+    Grass,
+    Flower,
+    Reed,
+    LilyPad,
+    Log,
+}
+
+impl Kind {
+    fn asset(self, pick: u64) -> &'static str {
+        let choices: &[&str] = match self {
+            Self::Tree => &["forest_tree_a", "forest_tree_b"],
+            Self::Rock => &["forest_rock_a", "forest_rock_b"],
+            Self::Shrub => &["forest_shrub_a"],
+            Self::Fern => &["forest_fern_a"],
+            Self::Grass => &["forest_grass_a"],
+            Self::Flower => &["forest_flower_a"],
+            Self::Reed => &["forest_reed_a"],
+            Self::LilyPad => &["forest_lilypad_a"],
+            Self::Log => &["forest_log_a"],
+        };
+        choices[(pick % choices.len() as u64) as usize]
+    }
+
+    fn presentation(self) -> PropPresentation {
+        match self {
+            Self::Grass | Self::Flower => PropPresentation {
+                shadows: false,
+                visible_until: Some(42.0),
+            },
+            Self::Fern | Self::Reed | Self::LilyPad => PropPresentation {
+                shadows: false,
+                visible_until: Some(58.0),
+            },
+            _ => PropPresentation {
+                shadows: true,
+                visible_until: None,
+            },
+        }
+    }
+}
+
+pub(super) fn place(b: &mut Builder<'_>, kind: Kind, at: Vec2, scale: f32) {
+    let Some(id) = AssetId::parse(kind.asset(b.random.pick())) else {
+        return;
+    };
+    let height = if kind == Kind::LilyPad {
+        0.044
+    } else {
+        b.layout.height(at) - 0.04
+    };
+    b.layout.placements.push(Placement {
+        id,
+        transform: Transform::from_xyz(at.x, height, at.y)
+            .with_rotation(Quat::from_rotation_y(b.random.unit() * TAU))
+            .with_scale(Vec3::splat(scale)),
+        presentation: kind.presentation(),
+    });
+}
+
+pub(super) fn cover_and_wall(b: &mut Builder<'_>) {
+    wall(b);
+    cover(b);
+}
+
+fn wall(b: &mut Builder<'_>) {
+    let gates = gates(b.region, b.layout.bounds);
+    let outer = Rect::from_corners(
+        b.layout.bounds.min - WALL_FAR_M,
+        b.layout.bounds.max + WALL_FAR_M,
+    );
+    let perimeter = 2.0 * (b.layout.bounds.width() + b.layout.bounds.height());
+    let attempts = (perimeter * (WALL_FAR_M - WALL_NEAR_M) / 4.0) as usize;
+    for _ in 0..attempts {
+        let at = b.random.within(outer);
+        let outside = rect_distance(b.layout.bounds, at);
+        if !(WALL_NEAR_M..=WALL_FAR_M).contains(&outside)
+            || gates
+                .iter()
+                .any(|gate| gate.distance(at) < GATE_GAP_M + outside * 0.5)
+        {
+            continue;
+        }
+        let roll = b.random.unit();
+        let (kind, radius, scale) = if roll < 0.62 {
+            (Kind::Tree, 1.6, 0.9 + b.random.unit() * 0.55)
+        } else if roll < 0.88 {
+            (Kind::Shrub, 0.8, 0.9 + b.random.unit() * 0.5)
+        } else {
+            (Kind::Rock, 0.9, 0.8 + b.random.unit() * 0.8)
+        };
+        if b.solid_points
+            .iter()
+            .all(|(point, other)| point.distance(at) >= radius + other)
+        {
+            b.solid_points.push((at, radius));
+            place(b, kind, at, scale);
+        }
+    }
+}
+
+fn cover(b: &mut Builder<'_>) {
+    let bounds = b.layout.bounds;
+    let area = bounds.width() * bounds.height();
+    let mut plants = vec![
+        (Kind::Grass, (area / 5.5) as usize, (0.62, 0.65)),
+        (Kind::Flower, (area / 22.0) as usize, (0.70, 0.45)),
+        (Kind::Fern, (area / 26.0) as usize, (0.60, 0.50)),
+    ];
+    for solid in b.layout.solids.clone() {
+        let expanded = inset(solid, -0.55);
+        for _ in 0..14 {
+            let side = (b.random.pick() % 4) as usize;
+            let t = b.random.unit();
+            let at = match side {
+                0 => Vec2::new(expanded.min.x + t * expanded.width(), expanded.min.y),
+                1 => Vec2::new(expanded.min.x + t * expanded.width(), expanded.max.y),
+                2 => Vec2::new(expanded.min.x, expanded.min.y + t * expanded.height()),
+                _ => Vec2::new(expanded.max.x, expanded.min.y + t * expanded.height()),
+            };
+            cover_at(b, Kind::Grass, at, (0.80, 0.55));
+        }
+    }
+    for meadow in b.layout.meadows.clone() {
+        let count = (meadow.width() * meadow.height() / 1.9) as usize;
+        for _ in 0..count {
+            let at = b.random.within(meadow);
+            let kind = if b.random.unit() < 0.16 {
+                Kind::Flower
+            } else {
+                Kind::Grass
+            };
+            cover_at(b, kind, at, (0.75, 0.62));
+        }
+    }
+    for (kind, count, size) in plants.drain(..) {
+        for _ in 0..count {
+            let at = b.random.within(bounds);
+            cover_at(b, kind, at, size);
+        }
+    }
+}
+
+fn cover_at(b: &mut Builder<'_>, kind: Kind, at: Vec2, (base, spread): (f32, f32)) {
+    let blocked = b
+        .layout
+        .solids
+        .iter()
+        .chain(&b.layout.water)
+        .chain(&b.layout.pads);
+    if blocked
+        .into_iter()
+        .any(|area| inset(*area, -0.3).contains(at))
+        || b.layout.path_distance(at) < PATH_HALF_WIDTH_M * 0.9
+        || b.layout
+            .plaza
+            .is_some_and(|(center, radius)| center.distance(at) < radius)
+        || (kind == Kind::Fern
+            && b.layout
+                .expansion_plots
+                .iter()
+                .any(|plot| plot.contains(at)))
+        || b.cover_points
+            .iter()
+            .any(|other| other.distance_squared(at) < 0.12)
+    {
+        return;
+    }
+    b.cover_points.push(at);
+    let scale = base + b.random.unit() * spread;
+    place(b, kind, at, scale);
+}

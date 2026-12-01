@@ -1,0 +1,165 @@
+//! Scene binding, bone-socket extraction, and placeholder fallback helpers (AF01).
+
+use bevy::prelude::*;
+use bevy::world_serialization::WorldInstanceReady;
+
+use super::super::catalog::AssetCatalog;
+use super::super::layers;
+use super::{
+    AimBones, AnimationBinding, AssetInstance, InstanceState, Presentation, ResolvedSockets,
+};
+
+pub(super) fn spawn_placeholder(
+    commands: &mut Commands,
+    parent: Entity,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    commands.spawn((
+        Presentation,
+        ChildOf(parent),
+        Mesh3d(meshes.add(Cuboid::new(0.6, 1.2, 0.6))),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            base_color: Color::srgb(1.0, 0.0, 1.0),
+            unlit: true,
+            ..default()
+        })),
+        Transform::from_xyz(0.0, 0.6, 0.0),
+    ));
+}
+
+/// Runs once the scene exists: binds the animation graph and resolves sockets by name.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn bind_scene(
+    ready: On<WorldInstanceReady>,
+    mut commands: Commands,
+    catalog: Res<AssetCatalog>,
+    parents: Query<&ChildOf>,
+    children: Query<&Children>,
+    names: Query<&Name>,
+    targets: Query<(&Name, &bevy::animation::AnimationTargetId)>,
+    mut graphs: ResMut<Assets<AnimationGraph>>,
+    players: Query<(), With<AnimationPlayer>>,
+    transforms: Query<&Transform>,
+    mut instances: Query<&mut AssetInstance>,
+) {
+    let scene = ready.entity;
+    let Ok(root) = parents.get(scene).map(ChildOf::parent) else {
+        return;
+    };
+    let Ok(mut instance) = instances.get_mut(root) else {
+        return;
+    };
+    let Some(entry) = catalog.entry(&instance.id) else {
+        return;
+    };
+    let mut sockets = ResolvedSockets::default();
+    for (key, node) in &entry.sockets {
+        let found = children
+            .iter_descendants(scene)
+            .find(|entity| names.get(*entity).is_ok_and(|name| name.as_str() == node));
+        match found {
+            Some(entity) => {
+                sockets.entities.insert(key.clone(), entity);
+            }
+            None => sockets.missing.push(key.clone()),
+        }
+    }
+    let player = children
+        .iter_descendants(scene)
+        .find(|entity| players.contains(*entity));
+    if let (Some(player), Some((graph, nodes))) =
+        (player, catalog.graph(&instance.id, instance.lod))
+    {
+        if let Some(graph) = graphs.get_mut(graph) {
+            let bones = children.iter_descendants(scene).filter_map(|entity| {
+                targets
+                    .get(entity)
+                    .ok()
+                    .map(|(name, target)| (name.as_str().to_owned(), *target))
+            });
+            layers::mask_strikes(graph.into_inner(), nodes, bones);
+        }
+        commands.entity(player).insert((
+            AnimationGraphHandle(graph.clone()),
+            AnimationTransitions::new(),
+        ));
+        commands.entity(root).insert(AnimationBinding {
+            player,
+            nodes: nodes.clone(),
+            current: None,
+        });
+    }
+    let find_bone = |target_name: &str| {
+        children.iter_descendants(scene).find(|entity| {
+            names
+                .get(*entity)
+                .is_ok_and(|name| name.as_str() == target_name)
+        })
+    };
+    if let (
+        Some(pelvis),
+        Some(spine_01),
+        Some(spine_02),
+        Some(spine_03),
+        Some(neck),
+        Some(head),
+        Some(thigh_l),
+        Some(shin_l),
+        Some(foot_l),
+        Some(thigh_r),
+        Some(shin_r),
+        Some(foot_r),
+        Some(upperarm_l),
+        Some(forearm_l),
+        Some(hand_l),
+    ) = (
+        find_bone("pelvis"),
+        find_bone("spine_01"),
+        find_bone("spine_02"),
+        find_bone("spine_03"),
+        find_bone("neck"),
+        find_bone("head"),
+        find_bone("thigh_l"),
+        find_bone("shin_l"),
+        find_bone("foot_l"),
+        find_bone("thigh_r"),
+        find_bone("shin_r"),
+        find_bone("foot_r"),
+        find_bone("upperarm_l"),
+        find_bone("forearm_l"),
+        find_bone("hand_l"),
+    ) {
+        let len_of = |child: Entity, fallback: f32| {
+            transforms
+                .get(child)
+                .ok()
+                .map(|tf| tf.translation.length())
+                .filter(|len| *len > 0.05)
+                .unwrap_or(fallback)
+        };
+        commands.entity(root).insert(AimBones {
+            pelvis,
+            spine_01,
+            spine_02,
+            spine_03,
+            neck,
+            head,
+            thigh_l,
+            shin_l,
+            foot_l,
+            thigh_r,
+            shin_r,
+            foot_r,
+            upperarm_l,
+            forearm_l,
+            hand_l,
+            thigh_len: len_of(shin_l, 0.425),
+            shin_len: len_of(foot_l, 0.415),
+            upperarm_len: len_of(forearm_l, 0.290),
+            forearm_len: len_of(hand_l, 0.255),
+        });
+    }
+    commands.entity(root).insert(sockets);
+    instance.state = InstanceState::Ready;
+}

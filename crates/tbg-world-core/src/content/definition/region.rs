@@ -1,0 +1,283 @@
+//! Validated region layout, structures, spawn pads, water, and passages (`ADR-0029`).
+
+use serde::Deserialize;
+
+use super::super::fauna::{MAX_SPECIES, MAX_TERRITORIES, SpeciesDefinition, TerritoryDefinition};
+use super::super::geometry::{Area, Bounds};
+use super::super::limited_vec;
+use crate::{CharacterId, Position};
+
+pub(in crate::content) const MAX_OBSTACLES: usize = 64;
+pub(in crate::content) const MAX_SPAWN_PADS: usize = 16;
+pub(in crate::content) const MAX_PASSAGES: usize = 8;
+pub(in crate::content) const MAX_WATER: usize = 16;
+pub(in crate::content) const MAX_STRUCTURES: usize = 64;
+pub(in crate::content) const MAX_EXPANSION_PLOTS: usize = 8;
+
+fn default_scale_pct() -> u16 {
+    100
+}
+
+/// Declarative settlement structure role (ADR-0029): lets regions place
+/// buildings, fences, gateways and props through content JSON alone.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum StructureKind {
+    Building,
+    Fence,
+    Gate,
+    Prop,
+}
+
+/// One declarative static structure anchored to an authoritative obstacle or
+/// outer backdrop (ADR-0029). Coordinates stay integer centimeters/degrees so
+/// `tbg-world-core` remains strictly float-free.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StructureDefinition {
+    pub(in crate::content) id: String,
+    pub(in crate::content) asset_id: String,
+    pub(in crate::content) kind: StructureKind,
+    pub(in crate::content) x_cm: i32,
+    pub(in crate::content) z_cm: i32,
+    #[serde(default)]
+    pub(in crate::content) yaw_deg: i16,
+    #[serde(default = "default_scale_pct")]
+    pub(in crate::content) scale_pct: u16,
+    #[serde(default)]
+    pub(in crate::content) footprint: Option<Bounds>,
+}
+
+impl StructureDefinition {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+    pub fn asset_id(&self) -> &str {
+        &self.asset_id
+    }
+    pub fn kind(&self) -> StructureKind {
+        self.kind
+    }
+    pub fn position(&self) -> Position {
+        Position::new(self.x_cm, self.z_cm)
+    }
+    pub fn yaw_deg(&self) -> i16 {
+        self.yaw_deg
+    }
+    pub fn scale_pct(&self) -> u16 {
+        self.scale_pct
+    }
+    pub fn footprint(&self) -> Option<Bounds> {
+        self.footprint
+    }
+}
+
+/// Central settlement plaza surface definition (ADR-0029).
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlazaDefinition {
+    pub(in crate::content) x_cm: i32,
+    pub(in crate::content) z_cm: i32,
+    pub(in crate::content) radius_cm: i32,
+}
+
+impl PlazaDefinition {
+    pub fn center(&self) -> Position {
+        Position::new(self.x_cm, self.z_cm)
+    }
+    pub fn radius_cm(&self) -> i32 {
+        self.radius_cm
+    }
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RegionSource {
+    pub(in crate::content) schema_version: u16,
+    pub(in crate::content) id: String,
+    pub(in crate::content) bounds: Bounds,
+    pub(in crate::content) default_spawn_pad: String,
+    #[serde(deserialize_with = "limited_vec::<_, _, MAX_OBSTACLES>")]
+    pub(in crate::content) obstacles: Vec<Bounds>,
+    #[serde(deserialize_with = "limited_vec::<_, _, MAX_SPAWN_PADS>")]
+    pub(in crate::content) spawn_pads: Vec<SpawnPad>,
+    #[serde(deserialize_with = "limited_vec::<_, _, MAX_PASSAGES>")]
+    pub(in crate::content) passages: Vec<PassageDefinition>,
+    /// Impassable water; like obstacles, but it does not block a strike line.
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_WATER>")]
+    pub(in crate::content) water: Vec<Bounds>,
+    /// Farm species living in the region (ADR-0024, ADR-0025).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_SPECIES>")]
+    pub(in crate::content) species: Vec<SpeciesDefinition>,
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_TERRITORIES>")]
+    pub(in crate::content) territories: Vec<TerritoryDefinition>,
+    /// Optional central plaza for settlement regions (ADR-0029).
+    #[serde(default)]
+    pub(in crate::content) plaza: Option<PlazaDefinition>,
+    /// Optional Mount Stable (`Casa da Montaria`) interaction yard (ADR-0030).
+    #[serde(default)]
+    pub(in crate::content) stable: Option<Bounds>,
+    /// Optional declarative settlement structures (ADR-0029).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_STRUCTURES>")]
+    pub(in crate::content) structures: Vec<StructureDefinition>,
+    /// Optional open plots reserved for future buildings (ADR-0029).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_EXPANSION_PLOTS>")]
+    pub(in crate::content) expansion_plots: Vec<Bounds>,
+}
+
+/// Region geometry whose references and required spawns passed catalog validation.
+#[derive(Clone, Debug)]
+pub struct RegionDefinition {
+    pub(in crate::content) source: RegionSource,
+    pub(in crate::content) default_spawn_position: Position,
+}
+
+impl RegionDefinition {
+    pub fn key(&self) -> &str {
+        &self.source.id
+    }
+    pub fn bounds(&self) -> Bounds {
+        self.source.bounds
+    }
+    pub fn obstacles(&self) -> &[Bounds] {
+        &self.source.obstacles
+    }
+    pub fn passages(&self) -> &[PassageDefinition] {
+        &self.source.passages
+    }
+    pub fn water(&self) -> &[Bounds] {
+        &self.source.water
+    }
+    pub fn species(&self) -> &[SpeciesDefinition] {
+        &self.source.species
+    }
+    pub fn territories(&self) -> &[TerritoryDefinition] {
+        &self.source.territories
+    }
+    pub fn plaza(&self) -> Option<PlazaDefinition> {
+        self.source.plaza
+    }
+    pub fn stable(&self) -> Option<Bounds> {
+        self.source.stable
+    }
+    pub fn structures(&self) -> &[StructureDefinition] {
+        &self.source.structures
+    }
+    pub fn expansion_plots(&self) -> &[Bounds] {
+        &self.source.expansion_plots
+    }
+
+    /// Every validated arrival pad center in deterministic order, beginning
+    /// with `default_spawn_position` so single-player tests stay stable while
+    /// newly created characters distribute across safe plaza points (ADR-0029).
+    pub fn arrival_positions(&self) -> Vec<Position> {
+        let mut points = vec![self.default_spawn_position];
+        for pad in &self.source.spawn_pads {
+            if pad.role == PadRole::Arrival && pad.id != self.source.default_spawn_pad {
+                points.push(pad.bounds.center());
+            }
+        }
+        points
+    }
+
+    /// Deterministic server-validated safe arrival point for a new character.
+    pub fn spawn_position_for(&self, character: CharacterId) -> Position {
+        let points = self.arrival_positions();
+        let index = usize::try_from(character.get().saturating_sub(1)).unwrap_or(0) % points.len();
+        points[index]
+    }
+
+    /// A regular or elite species by its public key.
+    pub fn species_named(&self, key: &str) -> Option<&SpeciesDefinition> {
+        self.source.species.iter().find_map(|species| {
+            if species.key() == key {
+                Some(species)
+            } else {
+                species.elite().filter(|elite| elite.key() == key)
+            }
+        })
+    }
+
+    pub fn default_spawn_position(&self) -> Position {
+        self.default_spawn_position
+    }
+
+    pub fn spawn_pad_position(&self, key: &str) -> Option<Position> {
+        self.source.spawn_pad(key).map(|pad| pad.bounds.center())
+    }
+
+    /// Check the fully occupied square, including contact at closed obstacle edges.
+    pub fn is_walkable(&self, position: Position, half_extent_cm: i32) -> bool {
+        self.sweep_axis(position, position, half_extent_cm)
+    }
+
+    /// C012-I01: a closed obstacle blocks even a tangent strike.
+    pub fn clear_attack_line(&self, from: Position, to: Position) -> bool {
+        self.obstacles()
+            .iter()
+            .all(|obstacle| !obstacle.intersects_segment(from, to))
+    }
+
+    /// Validate a whole single-axis component from the current center.
+    pub fn sweep_axis(&self, from: Position, to: Position, half_extent_cm: i32) -> bool {
+        if half_extent_cm < 0 || (from.x_cm != to.x_cm && from.z_cm != to.z_cm) {
+            return false;
+        }
+        let swept = Area::swept(from, to, half_extent_cm);
+        self.source.bounds.wide().contains(swept) && self.source.clear_of_obstacles(swept)
+    }
+}
+
+impl RegionSource {
+    pub(in crate::content) fn spawn_pad(&self, key: &str) -> Option<&SpawnPad> {
+        self.spawn_pads.iter().find(|pad| pad.id == key)
+    }
+
+    pub(in crate::content) fn clear_of_obstacles(&self, area: Area) -> bool {
+        !self
+            .obstacles
+            .iter()
+            .chain(&self.water)
+            .any(|obstacle| obstacle.wide().intersects(area))
+    }
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpawnPad {
+    pub(in crate::content) id: String,
+    pub(in crate::content) role: PadRole,
+    pub(in crate::content) bounds: Bounds,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PadRole {
+    Arrival,
+    CreatureHome,
+    HerdHome,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PassageDefinition {
+    pub(in crate::content) id: String,
+    pub(in crate::content) trigger: Bounds,
+    pub(in crate::content) destination_region: String,
+    pub(in crate::content) destination_pad: String,
+}
+
+impl PassageDefinition {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+    pub fn trigger(&self) -> Bounds {
+        self.trigger
+    }
+    pub fn destination_region(&self) -> &str {
+        &self.destination_region
+    }
+    pub fn destination_pad(&self) -> &str {
+        &self.destination_pad
+    }
+}

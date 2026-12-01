@@ -1,0 +1,265 @@
+//! Region movement input queue, dynamic body collision slide, and passage detection (`MOTION08`).
+
+use std::collections::BTreeMap;
+
+use crate::collision::{BodyCollider, CollisionCategory, sweep_and_slide};
+use crate::entity::{EntityKind, Riding};
+use crate::{ClientSeq, ControlLease, Direction, EntityHandle, IngressOrder, Position, WorldError};
+
+use super::{
+    LoadoutCommand, MAX_APPLIED_PER_LEASE, MAX_PENDING_PER_LEASE, MAX_PENDING_PER_REGION,
+    MovementResult, PassageEntry, PendingMove, RegionState, RideCommand,
+};
+
+impl RegionState {
+    pub(crate) fn enqueue_movement(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        direction: Direction,
+    ) -> Result<IngressOrder, WorldError> {
+        self.enqueue_input(lease, client_seq, direction, None, None)
+    }
+
+    /// ADR-0027: mount and dismount requests share the movement order.
+    pub(crate) fn enqueue_ride(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        command: RideCommand,
+    ) -> Result<IngressOrder, WorldError> {
+        self.enqueue_input(lease, client_seq, Direction::NEUTRAL, Some(command), None)
+    }
+
+    /// ADR-0030: weapon & stable-mount switches share the ordered input queue.
+    pub(crate) fn enqueue_loadout(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        command: LoadoutCommand,
+    ) -> Result<IngressOrder, WorldError> {
+        self.enqueue_input(lease, client_seq, Direction::NEUTRAL, None, Some(command))
+    }
+
+    fn enqueue_input(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        direction: Direction,
+        ride: Option<RideCommand>,
+        loadout: Option<LoadoutCommand>,
+    ) -> Result<IngressOrder, WorldError> {
+        let ingress = self.next_ingress.ok_or(WorldError::CounterExhausted)?;
+        let entity = self.entity(lease.entity())?;
+        let actor = entity.character()?;
+        actor.verify(lease)?;
+        if actor.passage_fenced || entity.vitals.hp == 0 {
+            return Err(WorldError::TransferPending);
+        }
+        if actor.latest_enqueued.is_some_and(|last| client_seq <= last) {
+            return Err(WorldError::StaleSequence);
+        }
+        if self.pending.len() >= MAX_PENDING_PER_REGION
+            || self
+                .pending
+                .iter()
+                .filter(|item| item.lease == lease)
+                .count()
+                >= MAX_PENDING_PER_LEASE
+        {
+            return Err(WorldError::CommandCapacity);
+        }
+        self.current_actor(lease)?.latest_enqueued = Some(client_seq);
+        self.pending.push_back(PendingMove {
+            lease,
+            client_seq,
+            ingress,
+            direction,
+            ride,
+            loadout,
+        });
+        self.next_ingress = ingress.checked_next();
+        Ok(ingress)
+    }
+
+    pub(super) fn apply_movement_inputs(&mut self) -> Vec<MovementResult> {
+        let mut results = Vec::new();
+        let mut applied = BTreeMap::new();
+        for _ in 0..self.pending.len() {
+            let Some(input) = self.pending.pop_front() else {
+                break;
+            };
+            let count = applied.entry(input.lease.entity()).or_insert(0);
+            let defeated = self
+                .entity(input.lease.entity())
+                .is_ok_and(|entity| entity.vitals.hp == 0);
+            let resolution = match self.current_actor(input.lease) {
+                Ok(actor) if actor.passage_fenced || defeated => Err(WorldError::TransferPending),
+                Ok(_) if *count >= MAX_APPLIED_PER_LEASE => {
+                    self.pending.push_back(input);
+                    continue;
+                }
+                Ok(actor) => {
+                    *count += 1;
+                    if input.ride.is_none() && input.loadout.is_none() {
+                        actor.held_direction = input.direction;
+                    }
+                    Ok(())
+                }
+                Err(error) => Err(error),
+            };
+            let resolution = match (resolution, input.ride, input.loadout) {
+                (Ok(()), Some(command), _) => self.begin_ride(input.lease.entity(), command),
+                (Ok(()), None, Some(command)) => self.apply_loadout(input.lease.entity(), command),
+                (resolution, _, _) => resolution,
+            };
+            results.push(MovementResult {
+                lease: input.lease,
+                client_seq: input.client_seq,
+                ingress: input.ingress,
+                resolution,
+            });
+        }
+        results
+    }
+
+    pub(super) fn integrate_movement(&mut self) -> Vec<PassageEntry> {
+        let mut entries = Vec::new();
+        // Collect character handles in deterministic entity_id order so each mover
+        // queries the live SpatialIndex for nearby blocking bodies (MOTION08-09).
+        let movers: Vec<EntityHandle> = self
+            .entities
+            .values()
+            .filter_map(|entity| {
+                let EntityKind::Character(actor) = &entity.kind else {
+                    return None;
+                };
+                (!actor.passage_fenced && entity.vitals.hp > 0 && actor.riding.moving())
+                    .then_some(entity.handle)
+            })
+            .collect();
+
+        for handle in movers {
+            let Ok((old_pose, profile, direction, category, lease_if_mounted)) =
+                self.entity(handle).and_then(|entity| {
+                    let actor = entity.character()?;
+                    let cat = if actor.riding == Riding::Mounted {
+                        CollisionCategory::MountedPlayer
+                    } else {
+                        CollisionCategory::OnFootPlayer
+                    };
+                    Ok((
+                        entity.pose,
+                        entity.profile,
+                        actor.held_direction,
+                        cat,
+                        actor.lease.filter(|_| actor.riding == Riding::Mounted),
+                    ))
+                })
+            else {
+                continue;
+            };
+            let old_position = old_pose.position;
+            let neighbors = self.blocking_neighbors(handle, old_position, 260);
+            let allow_escape = self.in_anti_blocking_zone(old_position);
+            let next_pose = sweep_and_slide(
+                &self.definition,
+                old_pose,
+                profile,
+                direction,
+                category,
+                &neighbors,
+                allow_escape,
+            );
+            if let Ok(entity) = self.entity_mut(handle) {
+                entity.pose = next_pose;
+            }
+            self.spatial
+                .update(handle, old_position, next_pose.position);
+            // ADR-0027: only a mounted character uses a passage.
+            let Some(lease) = lease_if_mounted else {
+                continue;
+            };
+            if old_position != next_pose.position
+                && let Some(passage) = self.definition.passages().iter().position(|passage| {
+                    let trigger = passage.trigger();
+                    !trigger.contains(old_position) && trigger.contains(next_pose.position)
+                })
+            {
+                entries.push(PassageEntry { lease, passage });
+            }
+        }
+        entries
+    }
+
+    /// Nearby live blocking entity colliders from the spatial broad-phase (MOTION08).
+    pub(super) fn blocking_neighbors(
+        &self,
+        exclude: EntityHandle,
+        center: Position,
+        radius_cm: i32,
+    ) -> Vec<BodyCollider> {
+        let mut out = Vec::with_capacity(8);
+        for candidate in self.spatial.nearby(center, radius_cm) {
+            if candidate == exclude {
+                continue;
+            }
+            let Ok(entity) = self.entity(candidate) else {
+                continue;
+            };
+            if entity.vitals.hp == 0 {
+                continue;
+            }
+            let category = match &entity.kind {
+                EntityKind::Character(actor) => {
+                    // Disconnected characters waiting in disconnect grace do not
+                    // hard-block live players, preventing disconnect grief-blocking.
+                    if actor.lease.is_none() {
+                        continue;
+                    }
+                    match actor.riding {
+                        Riding::Mounted | Riding::Dismounting { .. } => {
+                            CollisionCategory::MountedPlayer
+                        }
+                        Riding::OnFoot { .. } | Riding::Mounting { .. } => {
+                            CollisionCategory::OnFootPlayer
+                        }
+                    }
+                }
+                EntityKind::ParkedMount => CollisionCategory::ParkedMount,
+                EntityKind::Fauna(_) => CollisionCategory::FarmCreature,
+                EntityKind::Creature(_) => CollisionCategory::HostileCreature,
+            };
+            out.push(BodyCollider {
+                center: entity.pose.position,
+                radius_cm: entity.profile.half_extent_cm(),
+                category,
+            });
+        }
+        out
+    }
+
+    /// Chokepoint safeguard: passages, arrival pads, and Casa da Montaria yard
+    /// allow overlap separation so crowds never deadlock key settlement areas.
+    fn in_anti_blocking_zone(&self, at: Position) -> bool {
+        if self
+            .definition
+            .passages()
+            .iter()
+            .any(|passage| passage.trigger().contains(at))
+        {
+            return true;
+        }
+        if self
+            .definition
+            .stable()
+            .is_some_and(|stable| stable.contains(at))
+        {
+            return true;
+        }
+        self.definition.arrival_positions().iter().any(|pad| {
+            (i64::from(at.x_cm) - i64::from(pad.x_cm)).abs() <= 140
+                && (i64::from(at.z_cm) - i64::from(pad.z_cm)).abs() <= 140
+        })
+    }
+}

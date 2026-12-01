@@ -1,0 +1,280 @@
+//! Assembly and ownership routing for the two-region Origins world.
+
+mod lifecycle;
+mod simulation;
+
+use std::collections::BTreeMap;
+
+use crate::content::{Catalog, CatalogDigest};
+use crate::region::{Form, RiderRules, StableMountRule, WeaponRules};
+use crate::{
+    EntityHandle, MoveProfile, Position, RegionId, RegionRunId, RegionState, SessionGeneration,
+    SimulationRng, WorldId,
+};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WorldError {
+    InvalidActivation,
+    InvalidContent,
+    InvalidPosition,
+    UnknownRegion,
+    WrongRegion,
+    DuplicateCharacter,
+    CharacterCapacity,
+    EntityCapacity,
+    InvalidReservation,
+    InvalidPassage,
+    TransferPending,
+    CreatureOccupied,
+    NotCharacter,
+    NotCreature,
+    StaleEntity,
+    StaleLease,
+    StaleSequence,
+    StaleRevision,
+    CounterExhausted,
+    CommandCapacity,
+    UnexpectedTick,
+    ViewCapacity,
+    /// A mount or dismount request the rules refuse (ADR-0027).
+    InvalidRide,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RegionActivation<'a> {
+    pub region: RegionId,
+    pub catalog_key: &'a str,
+    pub run: RegionRunId,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PassageDestination {
+    pub region: RegionId,
+    pub position: Position,
+}
+
+/// The preview regions have the same durable identifiers on server and client.
+pub const fn preview_region_key(region: RegionId) -> Option<&'static str> {
+    match region.get() {
+        1 => Some("capital"),
+        2 => Some("outer-forest"),
+        _ => None,
+    }
+}
+
+pub(super) struct Profile {
+    pub(super) catalog_key: String,
+    pub(super) movement: MoveProfile,
+    pub(super) max_hp: u16,
+}
+
+impl Profile {
+    fn new(key: &str, step: i32, footprint: i32, max_hp: u16) -> Result<Self, WorldError> {
+        Ok(Self {
+            catalog_key: key.to_owned(),
+            movement: MoveProfile::new(step, footprint).ok_or(WorldError::InvalidContent)?,
+            max_hp,
+        })
+    }
+}
+
+pub struct WorldState {
+    pub(super) id: WorldId,
+    catalog_digest: CatalogDigest,
+    catalog_revision: u32,
+    pub(super) regions: BTreeMap<RegionId, RegionState>,
+    pub(super) mount: Profile,
+    pub(super) creature: Profile,
+    pub(super) creature_region: RegionId,
+    pub(super) creature_home: Position,
+    pub(super) next_session: Option<SessionGeneration>,
+}
+
+impl WorldState {
+    pub fn new(
+        id: WorldId,
+        catalog: &Catalog,
+        activations: [RegionActivation<'_>; 2],
+        seed: u64,
+    ) -> Result<Self, WorldError> {
+        let [first, second] = activations;
+        if catalog.regions().len() != activations.len()
+            || first.region == second.region
+            || first.catalog_key == second.catalog_key
+            || first.run == second.run
+        {
+            return Err(WorldError::InvalidActivation);
+        }
+
+        let mut regions = BTreeMap::new();
+        let mut creature_region = None;
+        let creature = catalog.creature();
+        for activation in activations {
+            let definition = catalog
+                .region(activation.catalog_key)
+                .ok_or(WorldError::InvalidActivation)?;
+            let mut region_seed = SimulationRng::new(seed ^ activation.region.get());
+            let region = RegionState::new(
+                id,
+                activation.region,
+                activation.run,
+                definition.clone(),
+                region_seed.next_u64(),
+                catalog.attack().tuning(),
+            );
+            if definition.key() == creature.region_key() {
+                creature_region = Some(activation.region);
+            }
+            regions.insert(activation.region, region);
+        }
+        let creature_region = creature_region.ok_or(WorldError::InvalidContent)?;
+        let creature_home = regions
+            .get(&creature_region)
+            .and_then(|region| {
+                region
+                    .definition()
+                    .spawn_pad_position(creature.home_pad_key())
+            })
+            .ok_or(WorldError::InvalidContent)?;
+        let mount = catalog.mount();
+        let mut world = Self {
+            id,
+            catalog_digest: catalog.digest(),
+            catalog_revision: catalog.revision(),
+            regions,
+            mount: Profile::new(
+                mount.key(),
+                mount.step_cm(),
+                mount.footprint_half_extent_cm(),
+                mount.max_hp(),
+            )?,
+            creature: Profile::new(
+                creature.key(),
+                creature.step_cm(),
+                creature.footprint_half_extent_cm(),
+                creature.max_hp(),
+            )?,
+            creature_region,
+            creature_home,
+            next_session: Some(SessionGeneration::FIRST),
+        };
+        world
+            .regions
+            .get_mut(&creature_region)
+            .ok_or(WorldError::InvalidContent)?
+            .configure_encounter(creature_home, creature.tuning());
+        world.spawn_creature()?;
+        let forms = forms(catalog)?;
+        let rider = rider_rules(catalog)?;
+        let weapons = weapon_rules(catalog);
+        let stable_mounts = stable_mount_rules(catalog)?;
+        for region in world.regions.values_mut() {
+            region.configure_forms(forms.clone());
+            region.configure_rider(rider.clone());
+            region.configure_weapons(weapons.clone());
+            region.configure_stable_mounts(stable_mounts.clone());
+            let territories = region.definition().territories().to_vec();
+            for territory in &territories {
+                region.configure_territory(territory)?;
+            }
+        }
+        Ok(world)
+    }
+
+    pub const fn catalog_digest(&self) -> CatalogDigest {
+        self.catalog_digest
+    }
+
+    pub const fn catalog_revision(&self) -> u32 {
+        self.catalog_revision
+    }
+
+    pub fn region(&self, region: RegionId) -> Option<&RegionState> {
+        self.regions.get(&region)
+    }
+
+    pub fn regions(&self) -> impl Iterator<Item = &RegionState> {
+        self.regions.values()
+    }
+
+    pub(super) fn owning_region(
+        &mut self,
+        handle: EntityHandle,
+    ) -> Result<&mut RegionState, WorldError> {
+        if handle.world != self.id {
+            return Err(WorldError::WrongRegion);
+        }
+        self.regions
+            .get_mut(&handle.region)
+            .ok_or(WorldError::UnknownRegion)
+    }
+}
+
+/// Starter ranged weapon + Hunter's Bag arsenal rules (ADR-0028, ADR-0030).
+fn weapon_rules(catalog: &Catalog) -> Vec<WeaponRules> {
+    catalog
+        .mount()
+        .weapons()
+        .into_iter()
+        .map(|weapon| WeaponRules {
+            range_cm: weapon.range_cm(),
+            damage_hp: weapon.damage_hp(),
+            cooldown_ticks: weapon.cooldown_ticks(),
+            reload_ticks: weapon.reload_ticks(),
+        })
+        .collect()
+}
+
+/// Unlocked dinosaur mounts selectable at Casa da Montaria (ADR-0030).
+fn stable_mount_rules(catalog: &Catalog) -> Result<Vec<StableMountRule>, WorldError> {
+    catalog
+        .mount()
+        .stable_mounts()
+        .iter()
+        .map(|entry| {
+            Ok(StableMountRule {
+                key: entry.key().to_owned(),
+                profile: MoveProfile::new(entry.step_cm(), entry.footprint_half_extent_cm())
+                    .ok_or(WorldError::InvalidContent)?,
+                max_hp: entry.max_hp(),
+            })
+        })
+        .collect()
+}
+
+/// The rider on foot (ADR-0027).
+fn rider_rules(catalog: &Catalog) -> Result<RiderRules, WorldError> {
+    let rider = catalog.mount().rider();
+    Ok(RiderRules {
+        key: rider.key().to_owned(),
+        profile: MoveProfile::new(rider.step_cm(), rider.footprint_half_extent_cm())
+            .ok_or(WorldError::InvalidContent)?,
+        range_cm: rider.mount_range_cm(),
+        mount_ticks: rider.mount_ticks(),
+        dismount_ticks: rider.dismount_ticks(),
+        offset_cm: rider.dismount_offset_cm(),
+    })
+}
+
+/// The base mount followed by its Evolution forms (ADR-0024).
+fn forms(catalog: &Catalog) -> Result<Vec<Form>, WorldError> {
+    let mount = catalog.mount();
+    let base = Form {
+        key: mount.key().to_owned(),
+        experience: 0,
+        profile: MoveProfile::new(mount.step_cm(), mount.footprint_half_extent_cm())
+            .ok_or(WorldError::InvalidContent)?,
+        max_hp: mount.max_hp(),
+    };
+    let mut forms = vec![base];
+    for stage in mount.evolution() {
+        forms.push(Form {
+            key: stage.key().to_owned(),
+            experience: stage.experience(),
+            profile: MoveProfile::new(mount.step_cm(), stage.footprint_half_extent_cm())
+                .ok_or(WorldError::InvalidContent)?,
+            max_hp: stage.max_hp(),
+        });
+    }
+    Ok(forms)
+}

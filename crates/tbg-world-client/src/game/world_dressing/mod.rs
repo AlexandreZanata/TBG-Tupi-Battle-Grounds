@@ -1,0 +1,114 @@
+//! Builds and replaces the dressed online region (ADR-0024).
+//! Rebuilds ground chunks, water planes, passage pads, and shared static props.
+
+mod ground_mesh;
+mod water_mesh;
+
+use bevy::prelude::*;
+use tbg_world_core::preview_region_key;
+
+use super::{
+    GameCatalog, GameFrame,
+    terrain::Terrain,
+    water::WaterMaterial,
+    world_layout::{self, Layout},
+};
+use crate::scenery::statics::StaticProps;
+use ground_mesh::{Ground, spawn_ground};
+use water_mesh::spawn_water;
+
+#[derive(Resource, Default)]
+pub(super) struct Dressing {
+    region: Option<&'static str>,
+    root: Option<Entity>,
+    /// The layout of the dressed region, kept to rebuild the ground.
+    layout: Option<Layout>,
+    ground: Vec<Entity>,
+    /// The terrain material generation the ground was built with.
+    ground_generation: Option<u32>,
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn update(
+    mut commands: Commands,
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    terrain: Res<Terrain>,
+    mut dressing: ResMut<Dressing>,
+    mut props: ResMut<StaticProps>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut water_materials: ResMut<Assets<WaterMaterial>>,
+) {
+    let key = frame.region_id.and_then(preview_region_key);
+    if key == dressing.region {
+        let wanted = terrain.material.as_ref().map(|_| terrain.generation);
+        if wanted != dressing.ground_generation
+            && let (Some(root), Some(layout)) = (dressing.root, dressing.layout.take())
+        {
+            for chunk in std::mem::take(&mut dressing.ground) {
+                commands.entity(chunk).despawn();
+            }
+            let ground = Ground::new(&terrain, &mut materials);
+            dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
+            dressing.ground_generation = wanted;
+            dressing.layout = Some(layout);
+        }
+        return;
+    }
+    if let Some(root) = dressing.root.take() {
+        commands.entity(root).despawn();
+    }
+    dressing.region = key;
+    let Some(region) = key.and_then(|key| catalog.0.region(key)) else {
+        props.replace(Vec::new(), None);
+        return;
+    };
+    let mut layout = world_layout::build(region, &catalog.0);
+    let root = commands
+        .spawn((
+            Name::new("Dressed region"),
+            Transform::default(),
+            Visibility::default(),
+        ))
+        .id();
+    let ground = Ground::new(&terrain, &mut materials);
+    dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
+    dressing.ground_generation = terrain.material.as_ref().map(|_| terrain.generation);
+    spawn_water(
+        &mut commands,
+        &mut meshes,
+        &mut water_materials,
+        &layout,
+        root,
+    );
+    let passage = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.25, 0.81, 0.90, 0.55),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    for passage_area in region
+        .passages()
+        .iter()
+        .map(|passage| world_layout::rect(passage.trigger()))
+    {
+        let center = passage_area.center();
+        commands.spawn((
+            Mesh3d(
+                meshes.add(
+                    Plane3d::default()
+                        .mesh()
+                        .size(passage_area.width(), passage_area.height()),
+                ),
+            ),
+            MeshMaterial3d(passage.clone()),
+            Transform::from_xyz(center.x, 0.02, center.y),
+            ChildOf(root),
+        ));
+    }
+    props.replace(std::mem::take(&mut layout.placements), Some(root));
+    commands.insert_resource(super::minimap::MapSketch::new(&layout, region));
+    dressing.layout = Some(layout);
+    dressing.root = Some(root);
+}

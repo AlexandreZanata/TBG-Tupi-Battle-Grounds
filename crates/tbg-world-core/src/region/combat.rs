@@ -7,7 +7,8 @@ use crate::{
     combat::{Vitals, after},
 };
 
-use super::{EntityKind, RegionState, Riding, fauna::STRIKE_SHOWN_TICKS};
+use super::{EntityKind, RegionState, fauna::STRIKE_SHOWN_TICKS};
+use crate::entity::Riding;
 
 /// Authoritative tuning for the starter ranged weapon (ADR-0028).
 #[derive(Clone, Copy)]

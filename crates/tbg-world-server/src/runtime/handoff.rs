@@ -20,7 +20,7 @@ use super::{AdmitError, CloseReason, DISCONNECT_GRACE, Owner, Resident, detach, 
 const SETTLEMENT_DEADLINE: Duration = Duration::from_secs(2);
 type TransferReply = oneshot::Receiver<Result<TransferReceipt, StorageError>>;
 
-pub(super) struct Handoff {
+pub(crate) struct Handoff {
     destination: PassageDestination,
     reservation: Option<CharacterReservation>,
     terminal: Option<OwnedSemaphorePermit>,

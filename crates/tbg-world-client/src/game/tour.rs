@@ -31,10 +31,10 @@ use super::{
     ClientStatus, GameCatalog, GameFrame, Session,
     avatar::CameraOverride,
     diagnostics_overlay::DiagnosticLab,
-    hunter_bag_ui::HunterBagState,
+    hunter_bag::HunterBagState,
     ik::MotionPerfStats,
     orders::{Order, Orders},
-    stable_ui::StableUiState,
+    stable::StableUiState,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

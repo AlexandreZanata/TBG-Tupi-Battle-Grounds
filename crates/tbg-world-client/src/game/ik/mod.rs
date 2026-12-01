@@ -1,0 +1,98 @@
+//! Analytical Two-Bone Leg IK (stirrups) & Off-Hand Weapon IK (foregrip)
+//! (`MOTION03`, `MOTION06`, `MOTION12`).
+
+mod hand_ik;
+mod leg_ik;
+mod math;
+
+#[cfg(test)]
+mod tests;
+
+use bevy::prelude::*;
+
+use super::{mount_profile::MountProfile, secondary_motion::AnimLodTier};
+use crate::assets::{AimBones, ResolvedSockets};
+
+/// Live animation & IK microsecond timings + LOD counts exposed to F8 Diagnostic Lab.
+#[derive(Resource, Default, Clone, Copy, Debug)]
+pub(super) struct MotionPerfStats {
+    pub secondary_us: u32,
+    pub aim_us: u32,
+    pub ik_us: u32,
+    pub lod_local: u16,
+    pub lod_near: u16,
+    pub lod_mid: u16,
+    pub lod_far: u16,
+    pub active_leg_ik: u16,
+    pub active_hand_ik: u16,
+}
+
+/// Per-rider IK inputs updated each frame by `riders::pose`.
+#[derive(Component, Default, Clone, Copy, Debug)]
+pub(super) struct RiderIkState {
+    pub lod: AnimLodTier,
+    /// Rendered saddle entity whose `ResolvedSockets` provide live stirrup coordinates.
+    pub saddle_entity: Option<Entity>,
+    /// Rendered active weapon entity whose `ResolvedSockets` provide live `grip_left`.
+    pub weapon_entity: Option<Entity>,
+    /// Target leg IK weight (1.0 when seated, 0.0 when dismounting/on foot).
+    pub leg_target_weight: f32,
+    pub leg_weight: f32,
+    /// Target off-hand weapon IK weight (1.0 when aiming/shooting, 0.0 when reloading/relaxed).
+    pub offhand_target_weight: f32,
+    pub offhand_weight: f32,
+    /// Mount family profile supplying torso exclusion capsule and knee pole hints.
+    pub profile: Option<MountProfile>,
+    /// Last resolved world positions for F8 diagnostic gizmos.
+    pub debug_stirrup_l: Option<Vec3>,
+    pub debug_stirrup_r: Option<Vec3>,
+    pub debug_grip_l: Option<Vec3>,
+}
+
+/// Runs in `PostUpdate` after `aim_upper_body` and before `TransformSystems::Propagate`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn solve_rider_ik(
+    time: Res<Time>,
+    mut frame_counter: Local<u64>,
+    mut perf: ResMut<MotionPerfStats>,
+    mut riders: Query<(Entity, &AimBones, &mut RiderIkState)>,
+    sockets_q: Query<&ResolvedSockets>,
+    parents: Query<&ChildOf>,
+    mut transforms: Query<&mut Transform>,
+) {
+    let start = web_time::Instant::now();
+    *frame_counter = frame_counter.wrapping_add(1);
+    let dt = time.delta_secs().min(1.0 / 30.0);
+    let blend = 1.0 - (-dt * 14.0).exp();
+
+    perf.lod_local = 0;
+    perf.lod_near = 0;
+    perf.lod_mid = 0;
+    perf.lod_far = 0;
+    perf.active_leg_ik = 0;
+    perf.active_hand_ik = 0;
+
+    for (_rider_entity, bones, mut ik) in &mut riders {
+        match ik.lod {
+            AnimLodTier::Local => perf.lod_local += 1,
+            AnimLodTier::Near => perf.lod_near += 1,
+            AnimLodTier::Mid => perf.lod_mid += 1,
+            AnimLodTier::Far => perf.lod_far += 1,
+        }
+        ik.leg_weight += (ik.leg_target_weight - ik.leg_weight) * blend;
+        ik.offhand_weight += (ik.offhand_target_weight - ik.offhand_weight) * blend;
+        ik.debug_stirrup_l = None;
+        ik.debug_stirrup_r = None;
+        ik.debug_grip_l = None;
+
+        if !ik.lod.run_procedural(*frame_counter) {
+            continue;
+        }
+        perf.active_leg_ik +=
+            leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+        perf.active_hand_ik +=
+            hand_ik::solve_offhand(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+    }
+
+    perf.ik_us = start.elapsed().as_micros() as u32;
+}
