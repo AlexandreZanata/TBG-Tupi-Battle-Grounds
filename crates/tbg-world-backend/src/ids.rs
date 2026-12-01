@@ -9,7 +9,9 @@ use crate::error::{BackendError, BackendResult};
 pub type TimestampMs = u64;
 
 /// 128-bit UUID value serialized compactly in binary and canonically in text.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 pub struct Uuid128(pub [u8; 16]);
 
 impl Uuid128 {

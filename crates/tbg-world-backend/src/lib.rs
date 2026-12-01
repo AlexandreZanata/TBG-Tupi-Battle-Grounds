@@ -30,6 +30,7 @@ pub mod protocol;
 pub mod quests;
 pub mod reconciliation;
 pub mod rolling_deploy;
+pub mod runtime_wire;
 pub mod snapshots;
 pub mod social;
 pub mod storage;
