@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "besta_tupi",
+  "template": "equipment_crossbow_v1",
+  "seed": 3201,
+  "appearance": {
+    "wood_r": 0.46,
+    "wood_g": 0.30,
+    "wood_b": 0.16,
+    "leather_r": 0.44,
+    "leather_g": 0.21,
+    "leather_b": 0.10,
+    "bone_r": 0.84,
+    "bone_g": 0.78,
+    "bone_b": 0.64,
+    "metal_r": 0.38,
+    "metal_g": 0.40,
+    "metal_b": 0.43,
+    "fiber_r": 0.78,
+    "fiber_g": 0.66,
+    "fiber_b": 0.45
+  },
+  "placeholder": false
+}

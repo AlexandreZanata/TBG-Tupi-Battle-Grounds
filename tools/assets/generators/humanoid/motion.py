@@ -33,8 +33,12 @@ UP = Vector((0.0, 0.0, 1.0))
 FORWARD = Vector((0.0, -1.0, 0.0))
 SIDES = ("l", "r")
 SIGN = {"l": 1.0, "r": -1.0}
-FRAMES = {"Idle": 72, "Walk": 32, "Run": 22, "Hit": 12, "Death": 48, "Mount": 42, "Dismount": 33,
-          "RideIdle": 60, "RideRun": 22}
+FRAMES = {
+    "Idle": 72, "Walk": 32, "Run": 22, "Hit": 12, "Death": 48,
+    "Mount": 42, "Dismount": 33, "RideIdle": 60, "RideRun": 22,
+    "Aim": 48, "Shoot": 18, "Reload": 30,
+    "RideAim": 60, "RideShoot": 18, "RideReload": 30,
+}
 WALK_DUTY, RUN_DUTY = 0.62, 0.36
 
 
@@ -59,6 +63,8 @@ class Limb:
     pole: Vector
     pitch: float = 0.0  # foot pitch (+ toes up) or wrist flex (+ toward the palm)
     curl: float = 0.0  # toes, or fingers closing (0 open, 1 fist)
+    # Optional world-space (pitch, roll, yaw) degrees for `socket_weapon_right`.
+    weapon_rot: tuple = None
 
 
 @dataclass
@@ -78,10 +84,19 @@ def _mix(a, b, t):
     return a + (b - a) * t
 
 
+def _mix_rot(a, b, t):
+    if a is None and b is None:
+        return None
+    ra = a if a is not None else b
+    rb = b if b is not None else a
+    return (_mix(ra[0], rb[0], t), _mix(ra[1], rb[1], t), _mix(ra[2], rb[2], t))
+
+
 def blend(a, b, t):
     def limbs(x, y):
         return {side: Limb(x[side].target.lerp(y[side].target, t), x[side].pole.lerp(y[side].pole, t).normalized(),
-                           _mix(x[side].pitch, y[side].pitch, t), _mix(x[side].curl, y[side].curl, t))
+                           _mix(x[side].pitch, y[side].pitch, t), _mix(x[side].curl, y[side].curl, t),
+                           _mix_rot(x[side].weapon_rot, y[side].weapon_rot, t))
                 for side in SIDES}
     return Body(a.shift.lerp(b.shift, t), _mix(a.yaw, b.yaw, t), _mix(a.tilt, b.tilt, t), _mix(a.lean, b.lean, t),
                 _mix(a.roll, b.roll, t), _mix(a.twist, b.twist, t),
@@ -160,10 +175,17 @@ class Rig:
         self._set_world(f"toe_{side}", foot, toe)
 
     def arm(self, side, limb):
-        self._solve(f"upperarm_{side}", f"forearm_{side}", limb.target, limb.pole, Vector((0.0, 1.0, 0.0)))
-        # Fingers and wrist close toward the palm about the hand's rest width axis.
+        forearm = self._solve(f"upperarm_{side}", f"forearm_{side}", limb.target, limb.pole, Vector((0.0, 1.0, 0.0)))
         axis = Vector((0.0, SIGN[side], 0.0))
-        self.turn(f"hand_{side}", axis, limb.pitch)
+        if limb.weapon_rot is not None:
+            pitch_deg, roll_deg, yaw_deg = limb.weapon_rot
+            world_rot = (Quaternion(UP, radians(yaw_deg))
+                         @ Quaternion(ACROSS, radians(pitch_deg))
+                         @ Quaternion(FORWARD, radians(roll_deg)))
+            self._set_world(f"hand_{side}", forearm, world_rot @ self._rest_rotation(f"hand_{side}"))
+        else:
+            self.turn(f"hand_{side}", axis, limb.pitch)
+        # Fingers and thumb close around the grip about the hand's rest width axis.
         self.turn(f"fingers_{side}", axis, 78.0 * limb.curl)
         self.turn(f"thumb_{side}", axis, 40.0 * limb.curl)
 
@@ -194,10 +216,13 @@ class Rig:
 
 def _rest_arms(rig, sway=0.0, lift=0.0):
     hands = {}
-    for side in SIDES:
-        s = SIGN[side]
-        target = Vector((s * 0.232, 0.028 - sway * s, 0.880 + lift)) * rig.scale_body
-        hands[side] = Limb(target, Vector((s * 0.5, 1.0, 0.0)).normalized(), 8.0, 0.25)
+    s = rig.scale_body
+    # Left arm hangs relaxed; right hand carries Besta Tupi cleanly at low-ready.
+    hands["l"] = Limb(Vector((0.232, 0.028 - sway, 0.880 + lift)) * s,
+                      Vector((0.5, 1.0, 0.0)).normalized(), 8.0, 0.25)
+    hands["r"] = Limb(Vector((-0.235, -0.060 + sway * 0.5, 0.945 + lift)) * s,
+                      Vector((-0.55, 0.85, -0.25)).normalized(), 0.0, 0.88,
+                      weapon_rot=(32.0, -8.0, -16.0))
     return hands
 
 
@@ -243,14 +268,15 @@ def walk(rig, phase):
                 yaw=-5.0 * sin(beat), tilt=2.0, lean=3.0, roll=2.5 * sin(beat + 0.4), twist=9.0 * sin(beat),
                 head=(-1.0, 4.0 * sin(beat)),
                 feet=_gait(rig, phase, FRAMES["Walk"], WALK_SPEED_MM_PER_S, WALK_DUTY, 0.10))
-    hands = {}
-    for side in SIDES:
-        s = SIGN[side]
-        # Arms swing opposite the legs: the left hand leads when the right foot does.
-        swing = cos(beat) * s
-        target = Vector((s * 0.238, 0.03 + 0.17 * swing, 0.905 + 0.035 * max(0.0, -swing)))
-        hands[side] = Limb(target, Vector((s * 0.4, 1.0, 0.1)).normalized(), 10.0, 0.3)
-    body.hands = hands
+    swing_l = cos(beat)
+    swing_r = -cos(beat)
+    body.hands = {
+        "l": Limb(Vector((0.238, 0.03 + 0.17 * swing_l, 0.905 + 0.035 * max(0.0, -swing_l))),
+                  Vector((0.4, 1.0, 0.1)).normalized(), 10.0, 0.3),
+        "r": Limb(Vector((-0.235, -0.075 + 0.065 * swing_r, 0.960 + 0.020 * max(0.0, -swing_r))),
+                  Vector((-0.55, 0.85, -0.2)).normalized(), 0.0, 0.90,
+                  weapon_rot=(28.0 + 4.0 * swing_r, -8.0, -14.0)),
+    }
     return body
 
 
@@ -260,14 +286,15 @@ def run(rig, phase):
                 yaw=-7.0 * sin(beat), tilt=6.0, lean=12.0, roll=2.0 * sin(beat + 0.4), twist=14.0 * sin(beat),
                 head=(-9.0, 3.0 * sin(beat)),
                 feet=_gait(rig, phase, FRAMES["Run"], RUN_SPEED_MM_PER_S, RUN_DUTY, 0.26))
-    hands = {}
-    for side in SIDES:
-        s = SIGN[side]
-        swing = cos(beat) * s
-        # Elbows near 90 degrees, hands pumping from the hip to the chest.
-        target = Vector((s * 0.20, -0.02 + 0.20 * swing, 1.08 + 0.10 * max(0.0, -swing)))
-        hands[side] = Limb(target, Vector((s * 0.2, 1.0, -0.4)).normalized(), 18.0, 0.65)
-    body.hands = hands
+    swing_l = cos(beat)
+    swing_r = -cos(beat)
+    body.hands = {
+        "l": Limb(Vector((0.20, -0.02 + 0.20 * swing_l, 1.08 + 0.10 * max(0.0, -swing_l))),
+                  Vector((0.2, 1.0, -0.4)).normalized(), 18.0, 0.65),
+        "r": Limb(Vector((-0.21, -0.10 + 0.08 * swing_r, 1.06 + 0.04 * max(0.0, -swing_r))),
+                  Vector((-0.45, 0.85, -0.35)).normalized(), 0.0, 0.92,
+                  weapon_rot=(22.0 + 5.0 * swing_r, -12.0, -12.0)),
+    }
     return body
 
 
@@ -337,11 +364,194 @@ def ride(rig, phase, running=False):
         lean, head = 6.0 + 1.2 * sin(beat), (-4.0 - 1.0 * sin(beat), 7.0 * sin(beat + 0.5))
     feet = {side: Limb(stirrups[side].copy(), Vector((SIGN[side] * 0.75, -0.66, 0.0)).normalized(), 4.0, 0.0)
             for side in SIDES}
-    left_thigh = rig.seat + Vector((0.21, -0.12, 0.10))
-    hands = {"r": Limb(horn + Vector((-0.025, 0.055, 0.030)), Vector((-0.6, 0.6, -0.5)).normalized(), 18.0, 1.0),
-             "l": Limb(left_thigh + Vector((0.0, 0.0, 0.03 + 0.01 * sin(beat))), Vector((0.8, 0.5, -0.2)).normalized(),
-                       -6.0, 0.35)}
+    # Left hand grips the saddle horn/reins; right hand carries Besta Tupi cleanly at low-ready
+    # on the rider's right side so the bow prod clears the raptor's neck.
+    right_hip = rig.seat + Vector((-0.24, -0.15, 0.17 + (0.015 * sin(2 * beat) if running else 0.008 * sin(beat))))
+    hands = {
+        "l": Limb(horn + Vector((0.025, 0.055, 0.030)), Vector((0.6, 0.6, -0.5)).normalized(), 18.0, 1.0),
+        "r": Limb(right_hip, Vector((-0.75, 0.60, -0.30)).normalized(), 0.0, 0.92,
+                  weapon_rot=(26.0 + (4.0 * sin(2 * beat) if running else 0.0), -10.0, -18.0)),
+    }
     return Body(shift=shift, tilt=8.0, lean=lean, roll=0.0, head=head, feet=feet, hands=hands)
+
+
+# ---- Besta Tupi ranged combat clips (ADR-0028: on-foot and mounted) --------
+
+def _weapon_forend(grip, rot_deg, along_y=-0.245, lift_z=0.008):
+    """World point along the Besta Tupi tiller/rail for left-hand support or bowstring."""
+    pitch_deg, roll_deg, yaw_deg = rot_deg
+    rot = (Quaternion(UP, radians(yaw_deg))
+           @ Quaternion(ACROSS, radians(pitch_deg))
+           @ Quaternion(FORWARD, radians(roll_deg)))
+    return grip + rot @ Vector((0.0, along_y, lift_z))
+
+
+def _aim_feet(rig):
+    """Braced shooting stance: left foot forward, right foot anchored slightly back."""
+    s = rig.scale_body
+    return {
+        "l": Limb(rig.ankle("l") + Vector((0.035, -0.11, 0.0)) * s, FORWARD.copy(), 0.0, 0.0),
+        "r": Limb(rig.ankle("r") + Vector((-0.045, 0.12, 0.0)) * s, Vector((-0.2, -0.98, 0.0)).normalized(), 0.0, 0.0),
+    }
+
+
+def _ride_feet(rig):
+    _, stirrups, _, _ = _seat_points(rig)
+    return {side: Limb(stirrups[side].copy(), Vector((SIGN[side] * 0.75, -0.66, 0.0)).normalized(), 4.0, 0.0)
+            for side in SIDES}
+
+
+def aim(rig, phase):
+    """On-foot braced carbine-crossbow aim loop: stock shouldered, left hand cradling forend."""
+    s = rig.scale_body
+    breath = sin(tau * phase)
+    w_rot = (-0.5 * breath, 0.0, 0.0)
+    grip = Vector((-0.140, -0.220, 1.355 + 0.004 * breath)) * s
+    forend = _weapon_forend(grip, w_rot, along_y=-0.255 * s, lift_z=-0.048 * s)
+    return Body(
+        shift=Vector((0.0, 0.010, -0.032 + 0.003 * breath)) * s,
+        yaw=-14.0, tilt=3.0, lean=7.0 - 0.6 * breath, roll=0.0, twist=-14.0,
+        head=(-4.0, 26.0),
+        feet=_aim_feet(rig),
+        hands={
+            "r": Limb(grip, Vector((-0.78, 0.55, -0.30)).normalized(), 0.0, 0.94, weapon_rot=w_rot),
+            "l": Limb(forend, Vector((0.45, 0.35, -0.82)).normalized(), 12.0, 0.72),
+        },
+    )
+
+
+def shoot(rig, frame):
+    """On-foot Besta Tupi shot: crisp trigger pull, shoulder recoil, muzzle kick and settle."""
+    s = rig.scale_body
+    ready = aim(rig, 0.0)
+    kick_rot = (-9.5, 0.0, -2.0)
+    kick_grip = Vector((-0.142, -0.168, 1.374)) * s
+    kick_forend = _weapon_forend(kick_grip, kick_rot, along_y=-0.255 * s, lift_z=-0.048 * s)
+    recoil = Body(
+        shift=Vector((0.0, 0.038, -0.036)) * s,
+        yaw=-16.0, tilt=-1.0, lean=1.0, roll=0.0, twist=-22.0,
+        head=(-6.0, 32.0),
+        feet=_aim_feet(rig),
+        hands={
+            "r": Limb(kick_grip, Vector((-0.80, 0.52, -0.28)).normalized(), 0.0, 1.0, weapon_rot=kick_rot),
+            "l": Limb(kick_forend, Vector((0.45, 0.35, -0.82)).normalized(), 14.0, 0.80),
+        },
+    )
+    settle_rot = (2.0, 0.0, 0.5)
+    settle_grip = Vector((-0.140, -0.228, 1.348)) * s
+    settle_forend = _weapon_forend(settle_grip, settle_rot, along_y=-0.255 * s, lift_z=-0.048 * s)
+    settle = Body(
+        shift=Vector((0.0, 0.006, -0.033)) * s,
+        yaw=-13.0, tilt=3.5, lean=8.5, roll=0.0, twist=-12.0,
+        head=(-3.5, 24.0),
+        feet=_aim_feet(rig),
+        hands={
+            "r": Limb(settle_grip, Vector((-0.78, 0.55, -0.30)).normalized(), 0.0, 0.94, weapon_rot=settle_rot),
+            "l": Limb(settle_forend, Vector((0.45, 0.35, -0.82)).normalized(), 12.0, 0.72),
+        },
+    )
+    return keyed(((0, ready), (3, recoil), (10, settle), (FRAMES["Shoot"], ready)), frame)
+
+
+def _reload_sequence(rig, ready, feet, base_z, seat_mode=False):
+    """Shared reload choreography: tilt weapon across chest -> hook bowstring ->
+    pull string to lock -> draw fresh bolt from hip quiver -> seat bolt on rail -> aim.
+    """
+    s = rig.scale_body
+    tilt_rot = (22.0, -26.0, 32.0)
+    tilt_grip = Vector((-0.095, -0.245, base_z)) * s
+    r_hold = Limb(tilt_grip, Vector((-0.75, 0.58, -0.32)).normalized(), 0.0, 0.95, weapon_rot=tilt_rot)
+    l_pole = Vector((0.60, 0.45, -0.66)).normalized()
+    yaw_base = 0.0 if seat_mode else -8.0
+
+    def pose(shift, lean, twist, head, l_target, l_curl, w_rot=tilt_rot, grip=tilt_grip):
+        return Body(
+            shift=shift, yaw=yaw_base, tilt=8.0 if seat_mode else 4.0, lean=lean, roll=0.0, twist=twist,
+            head=head, feet=feet,
+            hands={
+                "r": Limb(grip, r_hold.pole, 0.0, 0.95, weapon_rot=w_rot),
+                "l": Limb(l_target, l_pole, 14.0, l_curl),
+            },
+        )
+
+    shift0 = Vector((0.0, 0.0, 0.0)) if seat_mode else Vector((0.0, 0.015, -0.025)) * s
+    lower = pose(shift0, 12.0, -4.0, (12.0, 8.0),
+                 _weapon_forend(tilt_grip, tilt_rot, along_y=-0.24 * s, lift_z=0.01 * s), 0.75)
+    grab_string = pose(shift0 + Vector((0.0, -0.010, -0.008)) * s, 16.0, -2.0, (15.0, 10.0),
+                       _weapon_forend(tilt_grip, tilt_rot, along_y=-0.27 * s, lift_z=0.055 * s), 0.95)
+    pull_rot = (18.0, -24.0, 28.0)
+    pull_grip = tilt_grip + Vector((0.010, -0.015, 0.015)) * s
+    cocked = pose(shift0 + Vector((0.0, 0.018, 0.006)) * s, 9.0, -12.0, (10.0, 14.0),
+                  _weapon_forend(pull_grip, pull_rot, along_y=-0.055 * s, lift_z=0.068 * s), 1.0,
+                  w_rot=pull_rot, grip=pull_grip)
+    quiver = pose(shift0, 10.0, 6.0, (8.0, -6.0),
+                  Vector((0.23, 0.06, base_z - 0.12)) * s, 0.85)
+    load_bolt = pose(shift0, 13.0, -6.0, (14.0, 10.0),
+                     _weapon_forend(tilt_grip, tilt_rot, along_y=-0.20 * s, lift_z=0.075 * s), 0.65)
+    return ((0, ready), (6, lower), (11, grab_string), (18, cocked), (22, quiver), (26, load_bolt),
+            (FRAMES["Reload"], ready))
+
+
+def reload(rig, frame):
+    ready = aim(rig, 0.0)
+    keys = _reload_sequence(rig, ready, _aim_feet(rig), base_z=1.18, seat_mode=False)
+    return keyed(keys, frame)
+
+
+def ride_aim(rig, phase):
+    """Mounted Besta Tupi aim loop (matches reference sheet mounted shooter pose)."""
+    breath = sin(tau * phase)
+    w_rot = (-0.5 * breath, 0.0, 0.0)
+    grip = rig.seat + Vector((-0.140, -0.235, 0.425 + 0.004 * breath))
+    forend = _weapon_forend(grip, w_rot, along_y=-0.255, lift_z=-0.048)
+    return Body(
+        shift=Vector((0.0, 0.0, 0.004 * sin(2 * tau * phase))),
+        yaw=0.0, tilt=8.0, lean=10.0 - 0.8 * breath, roll=0.0, twist=-14.0,
+        head=(-6.0, 14.0),
+        feet=_ride_feet(rig),
+        hands={
+            "r": Limb(grip, Vector((-0.78, 0.55, -0.30)).normalized(), 0.0, 0.94, weapon_rot=w_rot),
+            "l": Limb(forend, Vector((0.45, 0.35, -0.82)).normalized(), 12.0, 0.72),
+        },
+    )
+
+
+def ride_shoot(rig, frame):
+    """Mounted Besta Tupi shot: crisp recoil into shoulder while staying firmly seated."""
+    ready = ride_aim(rig, 0.0)
+    kick_rot = (-9.5, 0.0, -2.0)
+    kick_grip = rig.seat + Vector((-0.142, -0.182, 0.445))
+    kick_forend = _weapon_forend(kick_grip, kick_rot, along_y=-0.255, lift_z=-0.048)
+    recoil = Body(
+        shift=Vector((0.0, 0.022, 0.002)),
+        yaw=0.0, tilt=6.0, lean=4.0, roll=0.0, twist=-22.0,
+        head=(-8.0, 20.0),
+        feet=_ride_feet(rig),
+        hands={
+            "r": Limb(kick_grip, Vector((-0.80, 0.52, -0.28)).normalized(), 0.0, 1.0, weapon_rot=kick_rot),
+            "l": Limb(kick_forend, Vector((0.45, 0.35, -0.82)).normalized(), 14.0, 0.80),
+        },
+    )
+    settle_rot = (2.0, 0.0, 0.5)
+    settle_grip = rig.seat + Vector((-0.140, -0.242, 0.418))
+    settle_forend = _weapon_forend(settle_grip, settle_rot, along_y=-0.255, lift_z=-0.048)
+    settle = Body(
+        shift=Vector((0.0, -0.004, 0.0)),
+        yaw=0.0, tilt=8.0, lean=11.5, roll=0.0, twist=-12.0,
+        head=(-5.0, 12.0),
+        feet=_ride_feet(rig),
+        hands={
+            "r": Limb(settle_grip, Vector((-0.78, 0.55, -0.30)).normalized(), 0.0, 0.94, weapon_rot=settle_rot),
+            "l": Limb(settle_forend, Vector((0.45, 0.35, -0.82)).normalized(), 12.0, 0.72),
+        },
+    )
+    return keyed(((0, ready), (3, recoil), (10, settle), (FRAMES["RideShoot"], ready)), frame)
+
+
+def ride_reload(rig, frame):
+    ready = ride_aim(rig, 0.0)
+    keys = _reload_sequence(rig, ready, _ride_feet(rig), base_z=(rig.seat.z + 0.27) / rig.scale_body, seat_mode=True)
+    return keyed(keys, frame)
 
 
 def _mount_keys(rig):
@@ -411,6 +621,12 @@ CLIP_POSES = {
     "Dismount": lambda rig, index, count: dismount(rig, index),
     "RideIdle": lambda rig, index, count: ride(rig, index / count),
     "RideRun": lambda rig, index, count: ride(rig, index / count, running=True),
+    "Aim": lambda rig, index, count: aim(rig, index / count),
+    "Shoot": lambda rig, index, count: shoot(rig, index),
+    "Reload": lambda rig, index, count: reload(rig, index),
+    "RideAim": lambda rig, index, count: ride_aim(rig, index / count),
+    "RideShoot": lambda rig, index, count: ride_shoot(rig, index),
+    "RideReload": lambda rig, index, count: ride_reload(rig, index),
 }
 
 
@@ -418,12 +634,13 @@ def bake(armature, rest, seat, scale):
     """Sample every clip at 30 Hz into its own action and NLA strip."""
     rig = Rig(armature, rest, seat, scale)
     state = armature.animation_data_create()
+    loop_clips = ("Idle", "Walk", "Run", "RideIdle", "RideRun", "Aim", "RideAim")
     for clip, count in FRAMES.items():
         action = bpy.data.actions.new(clip)
         state.action = action
         state.use_nla = False
         for index in range(count + 1):
-            rig.apply(CLIP_POSES[clip](rig, index % count if clip in ("Idle", "Walk", "Run", "RideIdle", "RideRun")
+            rig.apply(CLIP_POSES[clip](rig, index % count if clip in loop_clips
                                        else index, count))
             for bone in rig.bones:
                 if bone.name != "root":
