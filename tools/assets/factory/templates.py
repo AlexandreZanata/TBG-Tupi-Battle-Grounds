@@ -180,7 +180,12 @@ TEMPLATES["env_lilypad_v1"] = _environment({
     "radius_m": (0.14, 0.45, 0.24), **_rgb("inner", 0.18, 0.34, 0.12), **_rgb("outer", 0.34, 0.52, 0.18)})
 
 
-_SADDLE_SOCKETS = {"seat": "asset_root", "stirrup_left": "asset_root", "stirrup_right": "asset_root"}
+_SADDLE_SOCKETS = {
+    "seat": "asset_root",
+    "stirrup_left": "asset_root",
+    "stirrup_right": "asset_root",
+    "saddle_horn": "asset_root",
+}
 _WEAPON_SOCKETS = {"grip_left": "asset_root", "grip_right": "asset_root", "projectile_origin": "asset_root"}
 
 # AF07: the raptor saddle, a rigid item attached at the mount's `socket_saddle`.

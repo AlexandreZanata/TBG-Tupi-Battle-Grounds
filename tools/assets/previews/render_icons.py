@@ -30,6 +30,13 @@ ICONS = [
     ("ankylosaurus_moss", "creatures/ankylosaurus_moss/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
     ("ankylosaurus_iron", "creatures/ankylosaurus_iron/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
     ("ankylosaurus_ember", "creatures/ankylosaurus_ember/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
+    # 6 Auto-Farm Species 3D Portraits
+    ("species_capybara_juvenile", "creatures/capybara/lod0.glb", (0.78, -0.92, 0.24), 1.65, 0.04),
+    ("species_capybara", "creatures/capybara/lod0.glb", (0.84, -0.88, 0.26), 1.85, 0.03),
+    ("species_capybara_elder", "creatures/capybara_elder/lod0.glb", (0.84, -0.88, 0.28), 1.88, 0.03),
+    ("species_toxodon", "creatures/toxodon/lod0.glb", (0.86, -0.86, 0.28), 1.92, 0.04),
+    ("species_toxodon_ancestral", "creatures/toxodon_ancestral/lod0.glb", (0.86, -0.86, 0.30), 1.92, 0.04),
+    ("species_forest_creature", "creatures/placeholder_forest_creature/lod0.glb", (0.85, -0.85, 0.30), 1.90, 0.03),
 ]
 
 

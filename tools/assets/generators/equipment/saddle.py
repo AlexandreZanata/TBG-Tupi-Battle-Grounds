@@ -37,17 +37,18 @@ LEATHER = {"top": (0.240, 0.0, -0.17), "width": 0.032, "thickness": 0.006}
 STIRRUP = {"x": 0.335, "y": 0.02, "tread_z": -0.665, "width": 0.12, "height": 0.115, "bar": 0.012}
 
 
-def stirrup_x_for(width=WIDTH):
+def stirrup_x_for(width=WIDTH, min_x=STIRRUP["x"]):
     """Keep stirrups clear of wider mounts (Carnotaurus, Ankylosaurus) while matching Raptor."""
-    return max(STIRRUP["x"], width + 0.048)
+    return max(min_x, width + 0.048)
 
 
-def sockets(width=WIDTH):
-    """Canonical unit-scale sockets in Blender space for seat and live two-bone leg IK."""
-    sx = stirrup_x_for(width)
-    tread_rest_z = STIRRUP["tread_z"] + 0.016
+def sockets(width=WIDTH, stirrup_x=None, tread_z=STIRRUP["tread_z"], seat_lift=0.0):
+    """Canonical unit-scale sockets in Blender space for seat, horn grip, and live two-bone leg IK."""
+    sx = stirrup_x_for(width, STIRRUP["x"] if stirrup_x is None else stirrup_x)
+    tread_rest_z = tread_z + 0.016
     return {
-        "socket_seat": (0.0, 0.0, mounting.SADDLE_SEAT_M),
+        "socket_seat": (0.0, 0.0, mounting.SADDLE_SEAT_M + seat_lift),
+        "socket_saddle_horn": (0.0, HORN["y"] + 0.015, HORN["top"] + seat_lift + 0.022),
         "socket_stirrup_left": (sx, STIRRUP["y"], tread_rest_z),
         "socket_stirrup_right": (-sx, STIRRUP["y"], tread_rest_z),
     }
@@ -159,16 +160,16 @@ def _blanket(build, profile):
     build.slab(top, bottom, "blanket")
 
 
-def _seat_height(theta, y):
+def _seat_height(theta, y, seat_lift=0.0):
     """Seat surface above the blanket: a dip behind the pommel, rising to the cantle."""
     front = max(0.0, (SEAT_ALONG[0] + 0.09 - y) / 0.09)
     rear = max(0.0, (y - (SEAT_ALONG[1] - 0.10)) / 0.10)
     across = 1.0 - (theta / radians(SEAT_SPAN_DEG)) ** 2
-    dip = mounting.SADDLE_SEAT_M - (BLANKET_LIFT + BLANKET_THICKNESS)
+    dip = (mounting.SADDLE_SEAT_M + seat_lift) - (BLANKET_LIFT + BLANKET_THICKNESS)
     return dip * (0.35 + 0.65 * across) + POMMEL_RISE * front ** 1.6 + CANTLE_RISE * rear ** 1.4 * (0.4 + 0.6 * across)
 
 
-def _seat(build, profile):
+def _seat(build, profile, seat_lift=0.0):
     span = radians(SEAT_SPAN_DEG)
     thetas = [span * (2 * j / 6 - 1) for j in range(7)]
     ys = [SEAT_ALONG[0] + (SEAT_ALONG[1] - SEAT_ALONG[0]) * i / 6 for i in range(7)]
@@ -180,16 +181,18 @@ def _seat(build, profile):
             point, normal = back(theta, base, *profile)
             point = point + Vector((0.0, y, 0.0))
             bottom_row.append(point)
-            top_row.append(point + normal * max(0.012, _seat_height(theta, y)))
+            top_row.append(point + normal * max(0.012, _seat_height(theta, y, seat_lift)))
         top.append(top_row)
         bottom.append(bottom_row)
     build.slab(top, bottom, "seat")
 
 
-def _horn(build):
+def _horn(build, seat_lift=0.0):
     sides = 6
-    profile = ((HORN["base"], HORN["radius"] * 1.3), (HORN["top"] - 0.02, HORN["radius"]),
-               (HORN["top"] - 0.008, HORN["knob"]), (HORN["top"], HORN["knob"] * 0.7))
+    profile = ((HORN["base"] + seat_lift * 0.5, HORN["radius"] * 1.3),
+               (HORN["top"] + seat_lift - 0.02, HORN["radius"]),
+               (HORN["top"] + seat_lift - 0.008, HORN["knob"]),
+               (HORN["top"] + seat_lift, HORN["knob"] * 0.7))
     rings = [[Vector((radius * cos(tau * k / sides), HORN["y"] + radius * sin(tau * k / sides), z))
               for k in range(sides)] for z, radius in profile]
     build.tube(rings, "seat")
@@ -210,11 +213,11 @@ def _girth(build, profile, girth_y=GIRTH["y"]):
     build.tube(rings, "strap")
 
 
-def _leather_and_stirrup(build, side, width=WIDTH):
+def _leather_and_stirrup(build, side, width=WIDTH, stirrup_x=None, tread_z=STIRRUP["tread_z"]):
     x = max(LEATHER["top"][0], width - 0.028)
     _, y, z = LEATHER["top"]
-    sx = stirrup_x_for(width)
-    tread = Vector((side * sx, STIRRUP["y"], STIRRUP["tread_z"]))
+    sx = stirrup_x_for(width, STIRRUP["x"] if stirrup_x is None else stirrup_x)
+    tread = Vector((side * sx, STIRRUP["y"], tread_z))
     bottom = tread + Vector((0.0, 0.0, STIRRUP["height"]))
     top = Vector((side * x, y, z))
     half_w, half_t = LEATHER["width"] / 2, LEATHER["thickness"] / 2
@@ -237,14 +240,14 @@ def _leather_and_stirrup(build, side, width=WIDTH):
     build.tube(rings, "stirrup", closed_loop=True)
 
 
-def mesh(width=WIDTH, upper=UPPER, lower=LOWER, girth_y=GIRTH["y"]):
+def mesh(width=WIDTH, upper=UPPER, lower=LOWER, girth_y=GIRTH["y"], stirrup_x=None, tread_z=STIRRUP["tread_z"], seat_lift=0.0):
     """The whole saddle as one triangulated bmesh with one UV layer."""
     profile = (width, upper, lower)
     build = Builder()
     _blanket(build, profile)
-    _seat(build, profile)
-    _horn(build)
+    _seat(build, profile, seat_lift)
+    _horn(build, seat_lift)
     _girth(build, profile, girth_y)
     for side in (1, -1):
-        _leather_and_stirrup(build, side, width)
+        _leather_and_stirrup(build, side, width, stirrup_x=stirrup_x, tread_z=tread_z)
     return build.finish()

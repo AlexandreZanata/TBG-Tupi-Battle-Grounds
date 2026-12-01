@@ -339,9 +339,9 @@ def _seat_points(rig):
     stirrups = {}
     for side in SIDES:
         s = SIGN[side]
-        tread = seat + Vector((s * STIRRUP["x"], STIRRUP["y"], STIRRUP["tread_z"] - rise))
+        tread = seat + Vector((s * 0.365, STIRRUP["y"], -0.640 - rise))
         stirrups[side] = tread + Vector((-s * 0.008, 0.13, 0.072))
-    horn = seat + Vector((0.0, HORN["y"], HORN["top"] - rise))
+    horn = seat + Vector((0.0, HORN["y"], HORN["top"] + 0.015 - rise))
     cantle = seat + Vector((0.0, SEAT_ALONG[1] - 0.03, 0.03))
     return ground, stirrups, horn, cantle
 
@@ -385,7 +385,7 @@ def ride(rig, phase, gait_mode="idle"):
     # Left hand grips saddle horn/reins; right hand holds weapon at low-ready clear of neck.
     right_hip = rig.seat + Vector((-0.24, -0.15, 0.17 + arm_bob))
     hands = {
-        "l": Limb(horn + Vector((0.025, 0.055, 0.030)), Vector((0.6, 0.6, -0.5)).normalized(), 18.0, 1.0),
+        "l": Limb(horn + Vector((0.018, 0.015, 0.022)), Vector((0.62, 0.58, -0.52)).normalized(), 18.0, 1.0),
         "r": Limb(right_hip, Vector((-0.75, 0.60, -0.30)).normalized(), 0.0, 0.92,
                   weapon_rot=(w_pitch, -10.0, -18.0)),
     }
@@ -394,13 +394,13 @@ def ride(rig, phase, gait_mode="idle"):
 
 # ---- Besta Tupi ranged combat clips (ADR-0028: on-foot and mounted) --------
 
-def _weapon_forend(grip, rot_deg, along_y=-0.245, lift_z=0.008):
-    """World point along the Besta Tupi tiller/rail for left-hand support or bowstring."""
+def _weapon_forend(grip, rot_deg, along_y=-0.245, lift_z=-0.034):
+    """World point beneath the weapon forend so the left palm cradles without piercing wood."""
     pitch_deg, roll_deg, yaw_deg = rot_deg
     rot = (Quaternion(UP, radians(yaw_deg))
            @ Quaternion(ACROSS, radians(pitch_deg))
            @ Quaternion(FORWARD, radians(roll_deg)))
-    return grip + rot @ Vector((0.0, along_y, lift_z))
+    return grip + rot @ Vector((0.022, along_y, lift_z))
 
 
 def _aim_feet(rig):

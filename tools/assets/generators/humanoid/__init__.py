@@ -139,8 +139,8 @@ def _sockets(armature, rest, seat):
 
     points = {
         "socket_seat": ("pelvis", seat),
-        "socket_weapon_left": ("hand_l", mid(*rest["hand_l"], 0.55)),
-        "socket_weapon_right": ("hand_r", mid(*rest["hand_r"], 0.55)),
+        "socket_weapon_left": ("hand_l", mid(*rest["hand_l"], 0.60) + Vector((-0.014, -0.012, 0.004))),
+        "socket_weapon_right": ("hand_r", mid(*rest["hand_r"], 0.62) + Vector((0.014, -0.016, 0.004))),
         "socket_head": ("head", rest["head"][1].copy()),
         "socket_back": ("spine_03", rest["spine_03"][0] + Vector((0.0, 0.11, 0.06))),
         "socket_hip": ("pelvis", rest["thigh_l"][0] + Vector((0.08, 0.0, 0.07))),

@@ -17,17 +17,17 @@ SHARP_DEG = 40.0
 # (`socket_grip_left`) and exact projectile muzzle (`socket_projectile_origin`).
 CROSSBOW_SOCKETS = {
     "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.0, -0.255, 0.008),
+    "socket_grip_left": (0.022, -0.245, -0.032),
     "socket_projectile_origin": (0.0, -0.525, 0.056),
 }
 BLUNDERBUSS_SOCKETS = {
     "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.0, -0.205, 0.014),
+    "socket_grip_left": (0.024, -0.195, -0.038),
     "socket_projectile_origin": (0.0, -0.502, 0.062),
 }
 CARBINE_SOCKETS = {
     "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.0, -0.305, 0.014),
+    "socket_grip_left": (0.022, -0.295, -0.032),
     "socket_projectile_origin": (0.0, -0.842, 0.056),
 }
 
@@ -74,9 +74,11 @@ def _build_rigid(mesh_fn, paint_fn, tex_size, obj_name, mesh_name, mat_name, rec
 
 def build_saddle(recipe):
     """The raptor saddle: one rigid mesh, one material, origin at `socket_saddle`."""
-    _build_rigid(saddle.mesh, texture.paint, texture.SIZE,
+    def raptor_mesh():
+        return saddle.mesh(width=saddle.WIDTH, stirrup_x=0.365, tread_z=-0.640, seat_lift=0.015)
+    _build_rigid(raptor_mesh, texture.paint, texture.SIZE,
                  "raptor_saddle", "Raptor saddle", "Raptor saddle", recipe,
-                 sockets=saddle.sockets(saddle.WIDTH))
+                 sockets=saddle.sockets(saddle.WIDTH, stirrup_x=0.365, tread_z=-0.640, seat_lift=0.015))
 
 
 def build_carnotaurus_saddle(recipe):
@@ -89,10 +91,13 @@ def build_carnotaurus_saddle(recipe):
             upper=carnotaurus_family.SADDLE_BARREL_UPPER_M + 0.022,
             lower=carnotaurus_family.SADDLE_BARREL_LOWER_M,
             girth_y=carnotaurus_family.SADDLE_GIRTH_Y,
+            stirrup_x=0.435,
+            tread_z=-0.620,
+            seat_lift=0.035,
         )
     _build_rigid(carno_mesh, texture.paint, texture.SIZE,
                  "carnotaurus_saddle", "Carnotaurus saddle", "Carnotaurus saddle", recipe,
-                 sockets=saddle.sockets(width))
+                 sockets=saddle.sockets(width, stirrup_x=0.435, tread_z=-0.620, seat_lift=0.035))
 
 
 def build_ankylosaurus_saddle(recipe):
@@ -105,10 +110,13 @@ def build_ankylosaurus_saddle(recipe):
             upper=ankylosaurus_family.SADDLE_BARREL_UPPER_M + 0.022,
             lower=ankylosaurus_family.SADDLE_BARREL_LOWER_M,
             girth_y=ankylosaurus_family.SADDLE_GIRTH_Y,
+            stirrup_x=0.515,
+            tread_z=-0.520,
+            seat_lift=0.060,
         )
     _build_rigid(anky_mesh, texture.paint, texture.SIZE,
                  "ankylosaurus_saddle", "Ankylosaurus saddle", "Ankylosaurus saddle", recipe,
-                 sockets=saddle.sockets(width))
+                 sockets=saddle.sockets(width, stirrup_x=0.515, tread_z=-0.520, seat_lift=0.060))
 
 
 def build_crossbow(recipe):

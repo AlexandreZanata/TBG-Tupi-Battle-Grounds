@@ -144,19 +144,20 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 93204,
+          "bytes": 93292,
           "media_type": "model/gltf-binary",
           "path": "equipment/ankylosaurus_saddle/lod0.glb",
-          "sha256": "b4d69164b0ef71ce35748fa034fcdf5753ebf43053f00ada828f09db5cf42dee",
+          "sha256": "077e56a4c7ad1fee524f309c94cb6a6038e2d7b15474127b070e2fc9d15f0c9e",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/ankylosaurus_saddle/provenance.json",
-        "sha256": "782b7b6942234320634c6cd1ecf98e2e3454abc124383576840e785f692b4ecf"
+        "sha256": "e9f5391ce7c26948fc030cc2a91b6018f96f859ff97f14dc3adfa8441d88584b"
       },
       "sockets": {
+        "saddle_horn": "socket_saddle_horn",
         "seat": "socket_seat",
         "stirrup_left": "socket_stirrup_left",
         "stirrup_right": "socket_stirrup_right"
@@ -176,17 +177,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 374460,
+          "bytes": 374476,
           "media_type": "model/gltf-binary",
           "path": "equipment/bacamarte_silex/lod0.glb",
-          "sha256": "bb66be6427fec84623e4e402989ecdcf91590a8a431b14304280c00043f52c3f",
+          "sha256": "0b6aa355d940016eae9672726aba8d4fb35ab026f3c7c0885d7b0649aa05f790",
           "triangles": 732
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/bacamarte_silex/provenance.json",
-        "sha256": "c2e00ccc2a0a503e631908ba2ce5fba264731e588bf0994b552f0fc55da18f50"
+        "sha256": "d71a230fe49a3d4a35b01db5aecc5184b71ca3d483510fd0f098266d3ff112e4"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
@@ -262,17 +263,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 379136,
+          "bytes": 379156,
           "media_type": "model/gltf-binary",
           "path": "equipment/besta_tupi/lod0.glb",
-          "sha256": "6b20ebdc2db9aea51e93c6943f6ae19bb8ac418b0e0a348116476193e1fd6e5c",
+          "sha256": "28079e09dddd48e13e068b62fe5d563599ff245b385646d54da8ed9c57a79061",
           "triangles": 512
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/besta_tupi/provenance.json",
-        "sha256": "96e69c08fee4c7b075053b874a774d440c69770aeee4fd8af49b36748f9eb3d1"
+        "sha256": "082d8448fc790988c69d342f23a05161b474afd46679219abe37ee85dbd5b2d2"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
@@ -376,17 +377,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 387460,
+          "bytes": 387476,
           "media_type": "model/gltf-binary",
           "path": "equipment/carabina_explorador/lod0.glb",
-          "sha256": "62bdcc6ea84e3cfab9d803caf6dbc31c4eebcda02ba9a149e130b6f98eb896d5",
+          "sha256": "9dbd073942bed9550ebcea68bc8015e092b2960b185668af95ce7aa6ef0071e9",
           "triangles": 740
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/carabina_explorador/provenance.json",
-        "sha256": "4d4c543a287182847acae998c0dc7c36329b81def9f1ac30a16508ceed70e7fb"
+        "sha256": "ead3e06527284732f27fc4bec5cf2047de33ea98d4659cfe308ebd8f2944daf9"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
@@ -537,19 +538,20 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 93260,
+          "bytes": 93348,
           "media_type": "model/gltf-binary",
           "path": "equipment/carnotaurus_saddle/lod0.glb",
-          "sha256": "a8d046db897975b638c88e3d18d429515ff2037d9e529428ddc7592bf3bf847f",
+          "sha256": "e7a9f138a30f31c3bc8ae52cdd1f46ae35b743accf90def956cd6cbe15786d9a",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/carnotaurus_saddle/provenance.json",
-        "sha256": "682be5b71ea647517ff9050778bf2a68e98e301105eb8a2d01da1316711218d9"
+        "sha256": "077e7742b1beda77a92c324457e1c3dfd01c746b2c48a7c787c8fa605becf7fb"
       },
       "sockets": {
+        "saddle_horn": "socket_saddle_horn",
         "seat": "socket_seat",
         "stirrup_left": "socket_stirrup_left",
         "stirrup_right": "socket_stirrup_right"
@@ -885,17 +887,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 2624044,
+          "bytes": 2624040,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "1c588a704d505f73283bad49044da1fb24827a5b75297d59f29d1caf092d1ab3",
+          "sha256": "c49bc79c6b83f5a53e794a1864ff3fa7afc104e1489b64665710ba68b16869a5",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "63f623de323723c377801c39e9c5eb6bab5532c60c879c271ec245ffeb0b9ffb"
+        "sha256": "4507f9781c2e33cff426160de346575f69786c60744d8d70b4067646deaba4a4"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -1253,19 +1255,20 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 96248,
+          "bytes": 96336,
           "media_type": "model/gltf-binary",
           "path": "equipment/raptor_saddle/lod0.glb",
-          "sha256": "e926c1e95df3db0623d1856419c268ea298289b6ba95f58662a44f731acc9b3f",
+          "sha256": "d8d842d0fb2a3b231337213d4ae83b99734e6fcfaff921cef191faf29285967f",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/raptor_saddle/provenance.json",
-        "sha256": "b058f20834f15d3ec93bf540a06deb23421d1da0de448a517b98dba922cda872"
+        "sha256": "cf4b1d1b3ce653b7a2a4d97beeb617a78724aaaae5da258750d8ddf6a5d26187"
       },
       "sockets": {
+        "saddle_horn": "socket_saddle_horn",
         "seat": "socket_seat",
         "stirrup_left": "socket_stirrup_left",
         "stirrup_right": "socket_stirrup_right"
@@ -1429,6 +1432,6 @@
     }
   },
   "retired": [],
-  "revision": 200,
+  "revision": 207,
   "schema_version": 1
 }
