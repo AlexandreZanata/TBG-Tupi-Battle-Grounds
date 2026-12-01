@@ -22,6 +22,18 @@ pub enum ItemCategory {
     RareCollectible,
 }
 
+/// When a unique item instance becomes soulbound to its owner (`BE001`, `BE002`, Proposed).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BindPolicy {
+    /// Never binds; freely tradable, listable, and mailable.
+    #[default]
+    None,
+    /// Binds immediately when minted or granted to a character.
+    BindOnPickup,
+    /// Binds permanently the first time a character equips the instance.
+    BindOnEquip,
+}
+
 /// Ten canonical character and mount equipment slots (`BE006`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum EquipSlot {
@@ -79,6 +91,8 @@ pub struct ItemDef {
     pub max_stack: u32,
     pub base_value: i64,
     pub required_level: u32,
+    #[serde(default)]
+    pub bind_policy: BindPolicy,
     #[serde(default)]
     pub equip_slot: Option<EquipSlot>,
     #[serde(default)]
@@ -458,6 +472,18 @@ impl BackendCatalog {
             if item.stackable && item.max_stack == 0 {
                 return Err(BackendError::ContentValidation(format!(
                     "stackable item {} must have max_stack >= 1",
+                    item.id
+                )));
+            }
+            if item.stackable && item.bind_policy != BindPolicy::None {
+                return Err(BackendError::ContentValidation(format!(
+                    "stackable item {} cannot have bind_policy {:?}",
+                    item.id, item.bind_policy
+                )));
+            }
+            if item.bind_policy == BindPolicy::BindOnEquip && item.equip_slot.is_none() {
+                return Err(BackendError::ContentValidation(format!(
+                    "BindOnEquip item {} must define an equip_slot",
                     item.id
                 )));
             }

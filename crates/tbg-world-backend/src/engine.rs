@@ -270,6 +270,24 @@ impl BackendEngine {
         equip.equip(&catalog, &profile, &mut self.items, inv, instance_id, slot)
     }
 
+    /// Unequips an item instance from `slot` back into character inventory.
+    pub fn unequip_item(
+        &mut self,
+        character_id: CharacterId,
+        slot: EquipSlot,
+    ) -> BackendResult<ItemInstanceId> {
+        self.ensure_db_available()?;
+        let inv = self
+            .inventories
+            .get_mut(&character_id)
+            .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
+        let equip = self
+            .equipment
+            .get_mut(&character_id)
+            .ok_or_else(|| BackendError::NotFound("equipment".into()))?;
+        equip.unequip(&mut self.items, inv, slot)
+    }
+
     /// Repairs a damaged unique item instance atomically by burning `reward_token`.
     pub fn repair_item(
         &mut self,

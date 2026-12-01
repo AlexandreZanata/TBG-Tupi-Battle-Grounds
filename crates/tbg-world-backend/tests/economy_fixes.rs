@@ -5,7 +5,7 @@
 use std::path::PathBuf;
 
 use tbg_world_backend::accounts::{AccountRole, AuthConfig};
-use tbg_world_backend::content::BackendCatalog;
+use tbg_world_backend::content::{BackendCatalog, BindPolicy, EquipSlot};
 use tbg_world_backend::engine::BackendEngine;
 use tbg_world_backend::error::BackendError;
 use tbg_world_backend::ids::{SeededRng, Uuid128};
@@ -479,4 +479,105 @@ fn admin_replays_and_content_rights() {
         2_002,
     );
     assert!(matches!(publish, Err(BackendError::PermissionDenied(_))));
+}
+
+#[test]
+fn bound_items_are_refused_in_trade_market_and_mail() {
+    let mut engine = engine();
+    let (_, alice) = player(&mut engine, "bound_a", 100, 1);
+    let (_, bob) = player(&mut engine, "bound_b", 100, 2);
+    let cat = engine.catalog().clone();
+
+    // 1. BindOnPickup binds immediately on mint (reinforced_saddle).
+    let saddle = grant(&mut engine, alice, "reinforced_saddle", 10);
+    assert!(
+        engine.items.get(saddle).unwrap().bound,
+        "BindOnPickup must set ItemInstance::bound on mint"
+    );
+
+    let trade = engine.trade_request(alice, bob, 2_000).unwrap();
+    engine.trade_accept(trade, bob, 2_001).unwrap();
+    assert!(matches!(
+        engine.trade_add_instance(trade, alice, saddle, 2_002),
+        Err(BackendError::ItemUnavailable(_))
+    ));
+    assert!(matches!(
+        engine.market_list_instance(alice, saddle, 200, 60_000, Uuid128::from_u128(11), 2_003),
+        Err(BackendError::ItemUnavailable(_))
+    ));
+    assert!(matches!(
+        engine.send_mail(
+            alice,
+            bob,
+            "saddle",
+            "cannot mail bound",
+            10,
+            Some(saddle),
+            60_000,
+            Uuid128::from_u128(12),
+            2_004,
+        ),
+        Err(BackendError::ItemUnavailable(_))
+    ));
+    // Refused mail must leave sender tokens untouched.
+    assert_eq!(engine.ledger.balance(alice).available, 100);
+
+    // 2. BindOnEquip starts unbound (listable), then binds permanently once equipped.
+    let weapon = grant(&mut engine, alice, "frontier_weapon", 13);
+    assert!(!engine.items.get(weapon).unwrap().bound);
+    let listing = engine
+        .market_list_instance(alice, weapon, 250, 60_000, Uuid128::from_u128(14), 2_005)
+        .expect("unbound BindOnEquip item may be listed before equipping");
+    engine
+        .market_cancel_or_reclaim(alice, listing, 2_006)
+        .unwrap();
+
+    engine
+        .characters
+        .get_mut(&alice)
+        .unwrap()
+        .grant_xp(150, &cat);
+    engine
+        .equip_item(alice, weapon, EquipSlot::Weapon)
+        .expect("equip BindOnEquip weapon");
+    assert!(engine.items.get(weapon).unwrap().bound);
+    engine
+        .unequip_item(alice, EquipSlot::Weapon)
+        .expect("unequip weapon");
+    assert!(
+        engine.items.get(weapon).unwrap().bound,
+        "binding persists after unequip"
+    );
+
+    assert!(matches!(
+        engine.trade_add_instance(trade, alice, weapon, 2_007),
+        Err(BackendError::ItemUnavailable(_))
+    ));
+    assert!(matches!(
+        engine.market_list_instance(alice, weapon, 250, 60_000, Uuid128::from_u128(15), 2_008),
+        Err(BackendError::ItemUnavailable(_))
+    ));
+    assert!(matches!(
+        engine.send_mail(
+            alice,
+            bob,
+            "weapon",
+            "bound after equip",
+            0,
+            Some(weapon),
+            60_000,
+            Uuid128::from_u128(16),
+            2_009,
+        ),
+        Err(BackendError::ItemUnavailable(_))
+    ));
+    engine.reconcile_economy().unwrap();
+
+    // 3. Catalog validation rejects bind_policy on stackable items and BindOnEquip without slot.
+    let mut bad_stack = catalog();
+    bad_stack.items.get_mut("wood").unwrap().bind_policy = BindPolicy::BindOnPickup;
+    assert!(matches!(
+        bad_stack.validate_internal(),
+        Err(BackendError::ContentValidation(_))
+    ));
 }

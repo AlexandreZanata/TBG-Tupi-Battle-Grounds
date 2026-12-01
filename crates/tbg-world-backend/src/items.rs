@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::content::{BackendCatalog, EquipSlot};
+use crate::content::{BackendCatalog, BindPolicy, EquipSlot};
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{
     CharacterId, ItemInstanceId, ListingId, MailId, OperationId, TimestampMs, TradeId, Uuid128,
@@ -109,7 +109,7 @@ impl ItemStore {
                 durability: def.max_durability,
                 max_durability: def.max_durability,
                 upgrade_level: 0,
-                bound: false,
+                bound: def.bind_policy == BindPolicy::BindOnPickup,
                 created_at_ms: now_ms,
             },
         );
