@@ -29,7 +29,7 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "30e4077a27a35163251db86d9bdeb89b588d089f496ae06b6fdb0e56f7d6d879",
+  "generator_sources_sha256": "ebd67e7952db4c15455baa206f22561601d56df22f5d0cc918d518c4c489a5a0",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {

@@ -14,6 +14,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+from generators import mounting
 from generators.sculpt import bake as baking, surface
 
 from . import flesh, keratin, motion, rig, shading, uv, weights
@@ -139,6 +140,34 @@ def _bake(body, sources, cage, scale):
     return baking.bake_maps(body, sources, cage, maps, ao_distance=0.25 * scale, ao_size=AO_SIZE)
 
 
+def _sockets(armature, body, bones):
+    """`socket_saddle` on top of the back at the seat station along spine_01,
+    `socket_rider` on the saddle's seat above it (ART-007, AF07). Both keep the
+    asset axes (+Z up, front -Y), so a saddle or a rider attaches without a
+    per-pair offset."""
+    hip, chest = bones["spine_01"]
+    station = hip + (chest - hip) * mounting.SEAT_ALONG
+    scale = (chest - hip).length / 0.40
+    top = None
+    for reach in (0.02, 0.04, 0.08):
+        near = [vertex.co.z for vertex in body.data.vertices
+                if abs(vertex.co.x) < reach * scale and abs(vertex.co.y - station.y) < 0.025 * scale]
+        if near:
+            top = max(near)
+            break
+    bpy.context.view_layer.update()
+    points = {"socket_saddle": Vector((0.0, station.y, top)),
+              "socket_rider": Vector((0.0, station.y, top + mounting.SADDLE_SEAT_M))}
+    for name, point in points.items():
+        socket = bpy.data.objects.new(name, None)
+        bpy.context.collection.objects.link(socket)
+        socket.parent = armature
+        socket.parent_type, socket.parent_bone = "BONE", "spine_01"
+        bpy.context.view_layer.update()
+        socket.matrix_world = Matrix.Translation(point)
+    return points
+
+
 def build(recipe):
     anatomy = recipe["sections"]["anatomy"]
     appearance = recipe["sections"]["appearance"]
@@ -180,4 +209,5 @@ def build(recipe):
     final_bones["root"] = (Vector((0, 0, 0)), Vector((0, 0.10, 0)))
     armature = rig.create(root, final_bones)
     rig.bind(body, armature, skin)
+    _sockets(armature, body, final_bones)
     motion.bake(armature, final_bones, scale)

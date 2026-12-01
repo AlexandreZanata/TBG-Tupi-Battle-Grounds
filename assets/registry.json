@@ -405,19 +405,23 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3739588,
+          "bytes": 3740084,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest/lod0.glb",
-          "sha256": "91431d9cca80ad69e599acfb3dad60bc0983616358eda833ddd250c4a127b46e",
+          "sha256": "02c94b0e37f5fee6c2bf9acdbd894aded3485b850812a0d17016af57437c732c",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "00191f9756e1d7d5524dbd221ed1c623f3bcd0a17c85dc4f7a9d6405c1b45814"
+        "sha256": "cf793cebb1a9351005e1927d27591023d91323978b031d38d04ac3de2af05aae"
       },
       "rig": "theropod_light_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
       "type": "creature",
       "visual_review": "pending"
     },
@@ -439,19 +443,23 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3596604,
+          "bytes": 3597104,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_a/lod0.glb",
-          "sha256": "0971e3f500f56fbc863bb9204db045759b7b8fc38e12a74678de964340f1eee7",
+          "sha256": "601ddc49be252139c94ca0dba387b8c8e2fb21eb2d93b742d84b0e6509e76e9f",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_a/provenance.json",
-        "sha256": "15773d350b4ec88930843eed4528e712fa8adf0b57a6bafe347a43509b5f2a23"
+        "sha256": "f986ca8d7a166806ac6070413924dddc88e166c9a77f2d356550c9188dcec295"
       },
       "rig": "theropod_light_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
       "type": "creature",
       "visual_review": "pending"
     },
@@ -478,19 +486,23 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3932168,
+          "bytes": 3932668,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_c/lod0.glb",
-          "sha256": "2fee11b6b6910089d69809acf82ec4a8e9e9523d3ff9bc2a561722f5dd3c3976",
+          "sha256": "c8c8eb29ae220441cc142ce7a02303ab711954149447784c9a1b548ba9fe19d9",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_c/provenance.json",
-        "sha256": "e8f50214341fa1b354adeec2f93a0017ac43eb4eda8f5270eccf4b56146be1a2"
+        "sha256": "97e51efe1da3102bc126a4f530cac5663931edeacc00331c57cbbe7b81079dbe"
       },
       "rig": "theropod_light_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
       "type": "creature",
       "visual_review": "pending"
     },
@@ -512,6 +524,33 @@
         "sha256": "2477b5edc1f0e5194e129648cf0926b079fe49cb8f4d0f8509c9b65408320cff"
       },
       "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_saddle": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "theropod_light_v1"
+        ],
+        "socket": "saddle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 95956,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/raptor_saddle/lod0.glb",
+          "sha256": "1cfacffbf85dfe0bd494bce22820c5076a7fdcbcacd30e00bd24e7a1f7d7ec97",
+          "triangles": 648
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/raptor_saddle/provenance.json",
+        "sha256": "74ca17d1b7157b5cc2fbd9d54e0c17eb264f9e5419b73f385f9adc5d785de47d"
+      },
+      "type": "equipment",
       "visual_review": "pending"
     },
     "toxodon": {
@@ -600,6 +639,6 @@
     }
   },
   "retired": [],
-  "revision": 122,
+  "revision": 126,
   "schema_version": 1
 }

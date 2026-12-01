@@ -141,7 +141,8 @@ TEMPLATES[SR_TEMPLATE] = {
     "animations": SR_CLIPS,
     "loops": SR_LOOPS,
     "locomotion_mm_per_s": {"walk": WALK_SPEED_MM_PER_S, "run": RUN_SPEED_MM_PER_S},
-    "sockets": {},
+    # AF07: the saddle and the rider's seat on the back (ART-007).
+    "sockets": {"rider": "spine_01", "saddle": "spine_01"},
     "markers": {},
     "aabb": None,
 }
@@ -168,6 +169,29 @@ TEMPLATES["env_fern_v1"] = _environment({
     "size_m": (0.4, 1.4, 0.9), **_rgb("base", 0.14, 0.26, 0.09), **_rgb("tip", 0.38, 0.56, 0.20)})
 TEMPLATES["env_grass_v1"] = _environment({
     "height_m": (0.2, 0.9, 0.45), **_rgb("base", 0.20, 0.30, 0.10), **_rgb("tip", 0.62, 0.64, 0.32)})
+
+
+# AF07: the raptor saddle, a rigid item attached at the mount's `socket_saddle`.
+TEMPLATES["equipment_saddle_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        # Display (sRGB) colors.
+        **_rgb("leather", 0.42, 0.26, 0.14),
+        **_rgb("strap", 0.27, 0.16, 0.09),
+        **_rgb("blanket", 0.80, 0.71, 0.54),
+        **_rgb("pattern", 0.62, 0.22, 0.12),
+        **_rgb("pattern_dark", 0.13, 0.10, 0.08),
+        **_rgb("bone", 0.78, 0.72, 0.60),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["theropod_light_v1"], "socket": "saddle"},
+}
 
 
 # Capybara, the first farm animal (SR12): sculpt-and-bake like the SR theropod.

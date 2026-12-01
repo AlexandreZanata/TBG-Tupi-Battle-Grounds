@@ -94,6 +94,8 @@ def _registry_entry(recipe, lod_record, provenance_record, previous):
         entry["locomotion_mm_per_s"] = dict(speed)
     if template["sockets"]:
         entry["sockets"] = {key: f"socket_{key}" for key in template["sockets"]}
+    if attach := template.get("attach"):
+        entry["attach"] = dict(attach)
     return entry
 
 
