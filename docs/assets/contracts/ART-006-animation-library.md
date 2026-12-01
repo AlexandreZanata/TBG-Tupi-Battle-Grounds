@@ -37,7 +37,13 @@ channels where a joint needs them.
 | `hit` | `Hit` | No | Required | Up to 0.5 s |
 | `death` | `Death` | No, holds its last pose | Required | Up to 2 s |
 | `roar`, `turn_left`, `turn_right`, `attack_special` | `Roar`, `TurnLeft`, `TurnRight`, `AttackSpecial` | Per clip | Complementary for `theropod_light_v1` | Open |
-| `mounted_idle`, `mounted_walk`, `mounted_run`, `mounted_attack` | `MountedIdle`, `MountedWalk`, `MountedRun`, `MountedAttack` | Per clip | Required for `humanoid_v1` | Open |
+| `ride_idle`, `ride_run`, `mount`, `dismount` | `RideIdle`, `RideRun`, `Mount`, `Dismount` | Ride loops; Mount and Dismount one-shot | Required for `humanoid_v1` (AF06, ADR-0027) | RideIdle 2 s; RideRun the mount's Run cycle; Mount 1.4 s; Dismount 1.1 s |
+
+`humanoid_v1` v1 ships Idle, Walk, Run, Hit, Death and the four mounted
+clips; it has no `attack` yet because a rider on foot does not strike
+(ADR-0027). Mounted clips are authored in seat space (ART-007-I07): RideIdle
+and RideRun keep the pelvis on the seat; Mount starts, and Dismount ends,
+standing on the mount's ground to its left in the first Idle pose.
 
 ## Invariants
 

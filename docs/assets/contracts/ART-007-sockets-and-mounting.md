@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Partially implemented. Socket export, checks, client resolution and attachment work for the rig probe. The LOD swap path is written but unexercised, and no mount or rider exists.
+**Status** — Partially implemented. Socket export, checks, client resolution and attachment work for the rig probe. The Stylized Realism raptors export `socket_rider` and `socket_saddle`, `raptor_saddle` attaches at `socket_saddle`, and `human_base` exports the humanoid sockets with `socket_seat` (AF07). The LOD swap path is written but unexercised.
 
 **Owner** — Origins asset pipeline maintainers.
 
@@ -39,7 +39,7 @@ front or the item's facing, +X to complete a right-handed frame.
 | `theropod_light_v1` | `socket_fx` | `pelvis` | Center of mass for effects |
 | `humanoid_v1` | `socket_weapon_right`, `socket_weapon_left` | `hand_r`, `hand_l` | Held items |
 | `humanoid_v1` | `socket_head`, `socket_back`, `socket_hip` | `head`, `spine_03`, `pelvis` | Worn items |
-| `humanoid_v1` | `socket_seat` (proposed) | `pelvis` | Alignment point when mounted |
+| `humanoid_v1` | `socket_seat` | `pelvis` | Alignment point when mounted: the saddle contact between the thighs |
 
 ## Invariants
 
@@ -58,10 +58,12 @@ front or the item's facing, +X to complete a right-handed frame.
 
 - `socket_seat` is an addition to the owner brief's humanoid list. It lets
   the client mount any rider on any mount without a per-pair table.
-- [C011](../../contracts/C011-characters-and-mounts.md) keeps the preview
-  character always mounted, with mount swapping and dismounting beyond the
-  foundation. Mount and dismount clips are therefore presentation
-  capabilities with no gameplay effect until a later contract adds one.
+- ADR-0027 makes dismounting and mounting gameplay; the `mount` and
+  `dismount` clips show those server states and decide nothing (ART-006-I01).
+  They are authored in seat space against `raptor_forest` at scale 1: the
+  ground lies `mounting.SEAT_HEIGHT_M` (1.48 m) below `socket_rider` and the
+  rider stands `mounting.MOUNT_SIDE_M` (0.85 m) to the mount's left, +X in the
+  asset frame (glTF +X is the asset's left: +Y up, +Z front).
 - Fit scaling per socket is not allowed in v1.
 
 ## Compatibility

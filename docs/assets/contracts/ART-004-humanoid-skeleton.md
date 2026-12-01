@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Draft. The bone list is proposed and AF06 fixes it against deformation tests.
+**Status** — Implemented for `humanoid_v1` by AF06 (`human_base`): the 27 joints below, an A-pose rest, ownership skin weights. Deformation of extreme poses is reviewed in renders only.
 
 **Owner** — Origins asset pipeline maintainers.
 
