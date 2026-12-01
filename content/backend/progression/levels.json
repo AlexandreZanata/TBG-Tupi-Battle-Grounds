@@ -1,0 +1,53 @@
+{
+  "max_characters_per_account": 4,
+  "default_inventory_slots": 30,
+  "max_inventory_slots": 60,
+  "default_storage_slots": 60,
+  "max_pending_rewards": 20,
+  "market_fee_bps": 500,
+  "mounts": [
+    {
+      "species_id": "raptor_forest",
+      "name": "Forest Raptor",
+      "unlock_level": 1,
+      "evolution_xp_thresholds": [0, 250, 900],
+      "visual_asset_id": "raptor_forest"
+    },
+    {
+      "species_id": "raptor_agile",
+      "name": "Agile Raptor",
+      "unlock_level": 3,
+      "evolution_xp_thresholds": [0, 350, 1200],
+      "visual_asset_id": "raptor_agile"
+    },
+    {
+      "species_id": "raptor_robust",
+      "name": "Robust Raptor",
+      "unlock_level": 5,
+      "evolution_xp_thresholds": [0, 500, 1600],
+      "visual_asset_id": "raptor_robust"
+    }
+  ],
+  "levels": [
+    { "level": 1,  "min_xp": 0,     "base_hp": 120, "base_attack": 12, "base_defense": 5 },
+    { "level": 2,  "min_xp": 100,   "base_hp": 140, "base_attack": 15, "base_defense": 7 },
+    { "level": 3,  "min_xp": 260,   "base_hp": 165, "base_attack": 19, "base_defense": 9 },
+    { "level": 4,  "min_xp": 480,   "base_hp": 190, "base_attack": 23, "base_defense": 11 },
+    { "level": 5,  "min_xp": 780,   "base_hp": 220, "base_attack": 28, "base_defense": 14 },
+    { "level": 6,  "min_xp": 1160,  "base_hp": 250, "base_attack": 33, "base_defense": 17 },
+    { "level": 7,  "min_xp": 1640,  "base_hp": 285, "base_attack": 38, "base_defense": 20 },
+    { "level": 8,  "min_xp": 2220,  "base_hp": 320, "base_attack": 44, "base_defense": 23 },
+    { "level": 9,  "min_xp": 2920,  "base_hp": 360, "base_attack": 50, "base_defense": 27 },
+    { "level": 10, "min_xp": 3740,  "base_hp": 405, "base_attack": 57, "base_defense": 31 },
+    { "level": 11, "min_xp": 4700,  "base_hp": 450, "base_attack": 64, "base_defense": 35 },
+    { "level": 12, "min_xp": 5800,  "base_hp": 500, "base_attack": 72, "base_defense": 40 },
+    { "level": 13, "min_xp": 7060,  "base_hp": 555, "base_attack": 80, "base_defense": 45 },
+    { "level": 14, "min_xp": 8480,  "base_hp": 610, "base_attack": 89, "base_defense": 50 },
+    { "level": 15, "min_xp": 10080, "base_hp": 670, "base_attack": 98, "base_defense": 56 },
+    { "level": 16, "min_xp": 11860, "base_hp": 735, "base_attack": 108, "base_defense": 62 },
+    { "level": 17, "min_xp": 13840, "base_hp": 805, "base_attack": 118, "base_defense": 68 },
+    { "level": 18, "min_xp": 16020, "base_hp": 880, "base_attack": 129, "base_defense": 75 },
+    { "level": 19, "min_xp": 18420, "base_hp": 960, "base_attack": 141, "base_defense": 82 },
+    { "level": 20, "min_xp": 21060, "base_hp": 1050, "base_attack": 154, "base_defense": 90 }
+  ]
+}

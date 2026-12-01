@@ -45,3 +45,10 @@ See the [roadmap](../ROADMAP.md) for implementation gates and the [P13 evidence 
 Visual asset production has its own contracts, ART-001 to ART-014, in the
 [asset contract index](../assets/CONTRACTS.md). They complement C014, C022
 and C026 and defer to them.
+
+Persistent MMORPG backend foundation contracts, BE001 to BE026, live in
+[docs/backend/contracts/BE001-BE026.md](../backend/contracts/BE001-BE026.md)
+and extend C007, C010–C025 without breaking existing preview contracts. They
+are Draft: each invariant is marked in-memory, partial or planned, because
+`crates/tbg-world-backend` runs in memory and no binary wires it to the
+network or to PostgreSQL yet ([backend status](../backend/STATUS.md)).

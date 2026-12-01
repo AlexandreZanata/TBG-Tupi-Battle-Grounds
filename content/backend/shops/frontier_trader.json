@@ -1,0 +1,21 @@
+{
+  "shops": [
+    {
+      "id": "frontier_trader",
+      "name": "Capital Frontier Quartermaster",
+      "region_id": "capital",
+      "x_cm": 1200,
+      "z_cm": 800,
+      "interaction_radius_cm": 600,
+      "price_revision": 1,
+      "sell_multiplier_bps": 5000,
+      "offers": [
+        { "item_id": "healing_herb", "buy_price": 15, "initial_stock": null },
+        { "item_id": "stamina_tonic", "buy_price": 32, "initial_stock": 25 },
+        { "item_id": "besta_tupi", "buy_price": 80, "initial_stock": 10 },
+        { "item_id": "raptor_saddle", "buy_price": 130, "initial_stock": 5 },
+        { "item_id": "hunter_cloak", "buy_price": 90, "initial_stock": 8 }
+      ]
+    }
+  ]
+}

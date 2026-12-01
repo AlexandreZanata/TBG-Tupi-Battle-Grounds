@@ -1,0 +1,64 @@
+{
+  "creatures": [
+    {
+      "id": "capybara",
+      "name": "Forest Capybara",
+      "region_id": "outer_forest",
+      "spawn_group": "forest_graze_pack",
+      "max_hp": 70,
+      "attack": 6,
+      "defense": 2,
+      "xp_reward": 20,
+      "token_reward": 3,
+      "loot_table_id": "capybara_common",
+      "is_mini_boss": false,
+      "respawn_seconds": 18,
+      "visual_asset_id": "capybara"
+    },
+    {
+      "id": "capybara_elder",
+      "name": "Elder Capybara",
+      "region_id": "outer_forest",
+      "spawn_group": "forest_graze_pack",
+      "max_hp": 110,
+      "attack": 10,
+      "defense": 4,
+      "xp_reward": 35,
+      "token_reward": 6,
+      "loot_table_id": "capybara_common",
+      "is_mini_boss": false,
+      "respawn_seconds": 30,
+      "visual_asset_id": "capybara_elder"
+    },
+    {
+      "id": "toxodon",
+      "name": "Frontier Toxodon",
+      "region_id": "outer_forest",
+      "spawn_group": "forest_heavy_herd",
+      "max_hp": 190,
+      "attack": 18,
+      "defense": 9,
+      "xp_reward": 65,
+      "token_reward": 12,
+      "loot_table_id": "toxodon_common",
+      "is_mini_boss": false,
+      "respawn_seconds": 40,
+      "visual_asset_id": "toxodon"
+    },
+    {
+      "id": "toxodon_ancestral",
+      "name": "Ancestral Toxodon Matriarch",
+      "region_id": "outer_forest",
+      "spawn_group": "forest_mini_boss",
+      "max_hp": 520,
+      "attack": 34,
+      "defense": 18,
+      "xp_reward": 220,
+      "token_reward": 45,
+      "loot_table_id": "toxodon_ancestral_boss",
+      "is_mini_boss": true,
+      "respawn_seconds": 300,
+      "visual_asset_id": "toxodon_ancestral"
+    }
+  ]
+}

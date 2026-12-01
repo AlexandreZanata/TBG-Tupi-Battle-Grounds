@@ -19,6 +19,8 @@ serde.workspace = true
 serde_json = "=1.0.154"
 
 [dev-dependencies]
+# One server at a time owns the fixture database shared by the contract tests.
+tokio = { version = "=1.54.1", features = ["sync"] }
 # Real authoritative service and persistence in the disposable contract fixture.
 tbg-world-server = { path = "../tbg-world-server" }
 # Unique short-lived credentials in the disposable fixture.

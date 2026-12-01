@@ -5,6 +5,7 @@
 mod catalog;
 mod config;
 mod measure;
+pub mod profiles;
 mod route;
 mod wire;
 

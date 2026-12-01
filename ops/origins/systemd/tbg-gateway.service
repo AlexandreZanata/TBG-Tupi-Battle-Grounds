@@ -1,0 +1,41 @@
+# NOT DEPLOYABLE: planned template for the dual-slot gateway (docs/backend/ROLLING-DEPLOY.md).
+#
+# tbg-world-server implements only `migrate | rebind-catalog | serve --dev|--preview | issue`.
+# The flags below (`--role gateway --listen --metrics-listen --uds-dir`) are NOT implemented
+# yet; started as-is the binary would print its usage and crash-loop. The AssertPathExists=
+# guard therefore makes `systemctl start` fail at once, without running any process, if this
+# file is ever installed by mistake. Remove the guard only in the change that implements the
+# gateway role and verifies this unit on a test host.
+#
+# Ports: the live tbg-origins.service owns 127.0.0.1:8787 (game, Caddy upstream) and
+# 127.0.0.1:8788 (operations), so this template uses 8797 and 8789. Repointing Caddy is a
+# separate, planned cutover step. The planned flags must take precedence over
+# TBG_ORIGINS_GAME_BIND/TBG_ORIGINS_OPS_BIND in server.env, which belong to the live service.
+[Unit]
+Description=TBG Origins gateway (planned template, not deployable)
+After=network-online.target
+Wants=network-online.target
+# Fail-safe guard: this marker must never exist while the gateway role is unimplemented.
+AssertPathExists=/etc/tbg-origins/NOT-DEPLOYABLE-gateway-role-not-implemented
+
+[Service]
+Type=simple
+User=tbg-origins
+Group=tbg-origins
+EnvironmentFile=/etc/tbg-origins/server.env
+# Shared with both worker slots; preserved so stopping one unit never deletes the other
+# units' sockets. The planned worker must unlink its own stale socket before bind.
+RuntimeDirectory=tbg-origins
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/opt/tbg-origins/current/tbg-world-server --role gateway --listen 127.0.0.1:8797 --metrics-listen 127.0.0.1:8789 --uds-dir /run/tbg-origins
+Restart=on-failure
+RestartSec=2
+LimitNOFILE=65536
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

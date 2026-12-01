@@ -1,0 +1,13 @@
+{
+  "territories": [
+    {
+      "id": "outer_forest_outpost",
+      "name": "Outer Forest Watchpoint",
+      "region_id": "outer_forest",
+      "control_points_required": 100,
+      "min_guild_members": 2,
+      "pvp_enabled_by_default": false,
+      "visual_asset_id": "forest_tree_a"
+    }
+  ]
+}
