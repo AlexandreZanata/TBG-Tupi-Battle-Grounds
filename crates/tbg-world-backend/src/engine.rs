@@ -106,7 +106,7 @@ impl BackendEngine {
             world_id,
             db_available: true,
             content: LiveContentManager::new(catalog, now_ms),
-            accounts: AccountService::new(auth_config, 4),
+            accounts: AccountService::new(auth_config),
             next_character_id: 1,
             characters: BTreeMap::new(),
             inventories: BTreeMap::new(),

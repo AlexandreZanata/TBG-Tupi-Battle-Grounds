@@ -1,7 +1,7 @@
 //! Public accounts, Argon2id authentication, session lifecycle, roles, suspension, and session takeover.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::fmt;
 
 use argon2::{
     Algorithm, Argon2, Params, Version,
@@ -9,7 +9,6 @@ use argon2::{
 };
 use serde::{Deserialize, Serialize};
 use subtle::ConstantTimeEq;
-use tokio::sync::Semaphore;
 
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{
@@ -31,7 +30,7 @@ pub enum AccountStatus {
 }
 
 /// Public account record (`tbg_origins.accounts`). Never exposes plaintext passwords.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Account {
     pub account_id: AccountId,
     pub username: String,
@@ -46,6 +45,19 @@ pub struct Account {
     pub created_at_ms: TimestampMs,
 }
 
+/// Debug output never carries the password hash, email or moderator note (BE024).
+impl fmt::Debug for Account {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Account")
+            .field("account_id", &self.account_id)
+            .field("role", &self.role)
+            .field("status", &self.status)
+            .field("session_generation", &self.session_generation)
+            .field("characters", &self.character_ids.len())
+            .finish_non_exhaustive()
+    }
+}
+
 /// Active authenticated session (`tbg_origins.account_sessions`). Stores token hashes only.
 #[derive(Debug, Clone)]
 pub struct SessionRecord {
@@ -57,10 +69,13 @@ pub struct SessionRecord {
     pub issued_at_ms: TimestampMs,
     pub expires_at_ms: TimestampMs,
     pub revoked_at_ms: Option<TimestampMs>,
+    /// When the first login of this refresh chain happened; rotation keeps it,
+    /// so a refresh token never extends a chain past `refresh_ttl_ms`.
+    pub chain_started_at_ms: TimestampMs,
 }
 
 /// Returned once to the caller upon login or refresh; never persisted in plaintext.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IssuedSession {
     pub session_id: SessionId,
     pub account_id: AccountId,
@@ -69,6 +84,19 @@ pub struct IssuedSession {
     pub access_token: String,
     pub refresh_token: String,
     pub expires_at_ms: TimestampMs,
+}
+
+impl fmt::Debug for IssuedSession {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("IssuedSession")
+            .field("account_id", &self.account_id)
+            .field("role", &self.role)
+            .field("session_generation", &self.session_generation)
+            .field("access_token", &"<redacted>")
+            .field("refresh_token", &"<redacted>")
+            .field("expires_at_ms", &self.expires_at_ms)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Verified caller identity attached to every authenticated domain command.
@@ -95,9 +123,19 @@ pub struct AuthConfig {
     pub argon2_t_cost: u32,
     pub argon2_p_cost: u32,
     pub session_ttl_ms: u64,
+    /// A refresh chain ends this long after its login, however often it rotates.
+    pub refresh_ttl_ms: u64,
     pub recovery_ttl_ms: u64,
     pub max_characters_per_account: usize,
+    /// Per client key (IP or connection) and window.
     pub max_login_attempts_per_window: u32,
+    /// Failed logins per account and window, whatever the client (credential stuffing).
+    pub max_failed_logins_per_account: u32,
+    /// Registrations and recovery requests per client key or account and window.
+    pub max_registrations_per_window: u32,
+    pub max_recoveries_per_window: u32,
+    /// Session records kept per account, revoked ones included.
+    pub max_sessions_per_account: usize,
     pub login_window_ms: u64,
 }
 
@@ -109,9 +147,14 @@ impl AuthConfig {
             argon2_t_cost: 2,
             argon2_p_cost: 1,
             session_ttl_ms: 8 * 60 * 60 * 1_000,
+            refresh_ttl_ms: 30 * 24 * 60 * 60 * 1_000,
             recovery_ttl_ms: 15 * 60 * 1_000,
             max_characters_per_account: 4,
             max_login_attempts_per_window: 10,
+            max_failed_logins_per_account: 10,
+            max_registrations_per_window: 5,
+            max_recoveries_per_window: 3,
+            max_sessions_per_account: 5,
             login_window_ms: 60_000,
         }
     }
@@ -123,9 +166,14 @@ impl AuthConfig {
             argon2_t_cost: 1,
             argon2_p_cost: 1,
             session_ttl_ms: 8 * 60 * 60 * 1_000,
+            refresh_ttl_ms: 30 * 24 * 60 * 60 * 1_000,
             recovery_ttl_ms: 15 * 60 * 1_000,
             max_characters_per_account: 4,
             max_login_attempts_per_window: 10,
+            max_failed_logins_per_account: 10,
+            max_registrations_per_window: 5,
+            max_recoveries_per_window: 3,
+            max_sessions_per_account: 5,
             login_window_ms: 60_000,
         }
     }
@@ -142,33 +190,86 @@ impl AuthConfig {
     }
 }
 
-/// Account & session service enforcing Argon2id, concurrency limits, rate limits, and takeover fencing.
-#[derive(Debug, Clone)]
+/// Rate-limit and retired-token maps hold at most this many keys; past it,
+/// new keys are refused until stale ones are pruned (no unbounded growth).
+const MAX_TRACKED_KEYS: usize = 65_536;
+/// Stale records are swept at most this often.
+const PRUNE_INTERVAL_MS: u64 = 60_000;
+
+/// A fixed-window counter per key.
+type RateMap<K> = BTreeMap<K, (TimestampMs, u32)>;
+
+/// Account & session service enforcing Argon2id, rate limits, bounded state and takeover fencing.
+///
+/// Every method takes `&mut self`: the engine runs single-threaded, so
+/// Argon2id work blocks it. A network dispatcher must hash outside the
+/// engine lock (BE002 limitation recorded in SECURITY.md).
+#[derive(Clone)]
 pub struct AccountService {
     config: AuthConfig,
-    hash_limiter: Arc<Semaphore>,
     next_account_id: AccountId,
     accounts: BTreeMap<AccountId, Account>,
     username_index: BTreeMap<String, AccountId>,
+    email_index: BTreeSet<String>,
     sessions_by_token_hash: BTreeMap<[u8; 32], SessionRecord>,
+    sessions_by_account: BTreeMap<AccountId, BTreeSet<[u8; 32]>>,
     refresh_index: BTreeMap<[u8; 32], [u8; 32]>,
+    /// Rotated refresh hashes: presenting one again revokes the account's sessions.
+    retired_refresh: BTreeMap<[u8; 32], (AccountId, TimestampMs)>,
     recovery_tokens: BTreeMap<[u8; 32], RecoveryToken>,
-    login_rate: BTreeMap<String, (TimestampMs, u32)>,
+    login_rate: RateMap<String>,
+    register_rate: RateMap<String>,
+    account_failures: RateMap<AccountId>,
+    recovery_rate: RateMap<AccountId>,
+    /// Verified against for unknown usernames, so a miss costs the same hash;
+    /// made on first use.
+    dummy_hash: Option<String>,
+    last_prune_ms: TimestampMs,
+}
+
+impl fmt::Debug for AccountService {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AccountService")
+            .field("accounts", &self.accounts.len())
+            .field("sessions", &self.sessions_by_token_hash.len())
+            .finish_non_exhaustive()
+    }
 }
 
 impl AccountService {
-    pub fn new(config: AuthConfig, max_concurrent_hashes: usize) -> Self {
+    pub fn new(config: AuthConfig) -> Self {
         Self {
             config,
-            hash_limiter: Arc::new(Semaphore::new(max_concurrent_hashes.max(1))),
             next_account_id: 1,
             accounts: BTreeMap::new(),
             username_index: BTreeMap::new(),
+            email_index: BTreeSet::new(),
             sessions_by_token_hash: BTreeMap::new(),
+            sessions_by_account: BTreeMap::new(),
             refresh_index: BTreeMap::new(),
+            retired_refresh: BTreeMap::new(),
             recovery_tokens: BTreeMap::new(),
             login_rate: BTreeMap::new(),
+            register_rate: BTreeMap::new(),
+            account_failures: BTreeMap::new(),
+            recovery_rate: BTreeMap::new(),
+            dummy_hash: None,
+            last_prune_ms: 0,
         }
+    }
+
+    fn dummy_hash(&mut self) -> BackendResult<String> {
+        if let Some(hash) = &self.dummy_hash {
+            return Ok(hash.clone());
+        }
+        let hash = self
+            .config
+            .build_argon2()?
+            .hash_password(random_token_hex()?.as_bytes())
+            .map_err(|e| BackendError::InvalidState(format!("argon2 hash failure: {e}")))?
+            .to_string();
+        self.dummy_hash = Some(hash.clone());
+        Ok(hash)
     }
 
     /// Registers a new public account with an Argon2id password hash.
@@ -178,21 +279,36 @@ impl AccountService {
         email: Option<&str>,
         password: &str,
         role: AccountRole,
+        client_key: &str,
         now_ms: TimestampMs,
     ) -> BackendResult<AccountId> {
+        self.prune(now_ms);
         validate_username(username)?;
         validate_password(password)?;
+        let email = email.map(validate_email).transpose()?;
         let canonical = username.to_ascii_lowercase();
         if self.username_index.contains_key(&canonical) {
-            return Err(BackendError::AlreadyExists(format!(
-                "username {username} already registered"
-            )));
+            return Err(BackendError::AlreadyExists(
+                "username already registered".into(),
+            ));
         }
-
-        let _permit = self
-            .hash_limiter
-            .try_acquire()
-            .map_err(|_| BackendError::RateLimited("auth hashing capacity saturated".into()))?;
+        if email
+            .as_ref()
+            .is_some_and(|email| self.email_index.contains(email))
+        {
+            return Err(BackendError::AlreadyExists(
+                "email already registered".into(),
+            ));
+        }
+        let limit = self.config.max_registrations_per_window;
+        let window = self.config.login_window_ms;
+        hit(
+            &mut self.register_rate,
+            client_key.to_owned(),
+            limit,
+            window,
+            now_ms,
+        )?;
         let argon2 = self.config.build_argon2()?;
         let hash = argon2
             .hash_password(password.as_bytes())
@@ -206,7 +322,7 @@ impl AccountService {
             Account {
                 account_id,
                 username: username.to_string(),
-                email: email.map(ToString::to_string),
+                email: email.clone(),
                 password_hash: hash,
                 role,
                 status: AccountStatus::Active,
@@ -218,6 +334,9 @@ impl AccountService {
             },
         );
         self.username_index.insert(canonical, account_id);
+        if let Some(email) = email {
+            self.email_index.insert(email);
+        }
         Ok(account_id)
     }
 
@@ -229,38 +348,67 @@ impl AccountService {
         client_key: &str,
         now_ms: TimestampMs,
     ) -> BackendResult<IssuedSession> {
-        self.enforce_login_rate(client_key, now_ms)?;
+        self.prune(now_ms);
+        let (limit, window) = (
+            self.config.max_login_attempts_per_window,
+            self.config.login_window_ms,
+        );
+        hit(
+            &mut self.login_rate,
+            client_key.to_owned(),
+            limit,
+            window,
+            now_ms,
+        )?;
         let canonical = username.to_ascii_lowercase();
-        let account_id = *self
+        let account = self
             .username_index
             .get(&canonical)
-            .ok_or_else(|| BackendError::Unauthorized("invalid credentials".into()))?;
-
-        let (stored_hash, status, suspension_reason) = {
-            let acc = &self.accounts[&account_id];
-            (
-                acc.password_hash.clone(),
-                acc.status,
-                acc.suspension_reason.clone(),
-            )
+            .and_then(|id| self.accounts.get(id))
+            .map(|acc| (acc.account_id, acc.status));
+        // The same Argon2id work for unknown usernames: no timing oracle.
+        let stored_hash = match account.and_then(|(id, _)| self.accounts.get(&id)) {
+            Some(acc) => acc.password_hash.clone(),
+            None => self.dummy_hash()?,
         };
-        if status == AccountStatus::Suspended {
-            return Err(BackendError::AccountSuspended(
-                suspension_reason.unwrap_or_else(|| "account suspended".into()),
-            ));
-        }
-
+        let parsed = PasswordHash::new(&stored_hash)
+            .map_err(|e| BackendError::InvalidState(format!("stored hash corrupt: {e}")))?;
+        let verified = self
+            .config
+            .build_argon2()?
+            .verify_password(password.as_bytes(), &parsed)
+            .is_ok();
+        let Some((account_id, status)) = account.filter(|_| verified) else {
+            if let Some((account_id, _)) = account {
+                let limit = self.config.max_failed_logins_per_account;
+                // Count the failure; a saturated account answers RateLimited.
+                hit(
+                    &mut self.account_failures,
+                    account_id,
+                    limit,
+                    window,
+                    now_ms,
+                )?;
+            }
+            return Err(BackendError::Unauthorized("invalid credentials".into()));
+        };
+        if self
+            .account_failures
+            .get(&account_id)
+            .is_some_and(|(start, count)| {
+                now_ms.saturating_sub(*start) < window
+                    && *count >= self.config.max_failed_logins_per_account
+            })
         {
-            let _permit = self.hash_limiter.try_acquire().map_err(|_| {
-                BackendError::RateLimited("auth verification capacity saturated".into())
-            })?;
-            let parsed = PasswordHash::new(&stored_hash)
-                .map_err(|e| BackendError::InvalidState(format!("stored hash corrupt: {e}")))?;
-            self.config
-                .build_argon2()?
-                .verify_password(password.as_bytes(), &parsed)
-                .map_err(|_| BackendError::Unauthorized("invalid credentials".into()))?;
+            return Err(BackendError::RateLimited("too many failed logins".into()));
         }
+        // Only the account owner learns of a suspension, and never the note.
+        if status == AccountStatus::Suspended {
+            return Err(BackendError::AccountSuspended("account suspended".into()));
+        }
+        self.account_failures.remove(&account_id);
+        self.recovery_tokens
+            .retain(|_, token| token.account_id != account_id);
 
         // Advance generation and revoke every prior session immediately (session takeover).
         self.revoke_all_sessions(account_id, now_ms);
@@ -340,12 +488,17 @@ impl AccountService {
         refresh_token: &str,
         now_ms: TimestampMs,
     ) -> BackendResult<IssuedSession> {
+        self.prune(now_ms);
         let refresh_hash = sha256_bytes(refresh_token.as_bytes());
-        let old_access_hash = *self
-            .refresh_index
-            .get(&refresh_hash)
-            .ok_or_else(|| BackendError::Unauthorized("invalid refresh token".into()))?;
-        let (account_id, gen_id, revoked) = {
+        let Some(old_access_hash) = self.refresh_index.get(&refresh_hash).copied() else {
+            // A rotated refresh token presented again means it leaked: end the chain.
+            if let Some((account_id, _)) = self.retired_refresh.remove(&refresh_hash) {
+                self.revoke_all_sessions(account_id, now_ms);
+                return Err(BackendError::Unauthorized("refresh token reused".into()));
+            }
+            return Err(BackendError::Unauthorized("invalid refresh token".into()));
+        };
+        let (account_id, gen_id, revoked, chain_started_at_ms) = {
             let rec = self
                 .sessions_by_token_hash
                 .get(&old_access_hash)
@@ -354,10 +507,14 @@ impl AccountService {
                 rec.account_id,
                 rec.session_generation,
                 rec.revoked_at_ms.is_some(),
+                rec.chain_started_at_ms,
             )
         };
         if revoked {
             return Err(BackendError::Unauthorized("session already revoked".into()));
+        }
+        if now_ms.saturating_sub(chain_started_at_ms) >= self.config.refresh_ttl_ms {
+            return Err(BackendError::Expired("refresh chain expired".into()));
         }
         let acc = self
             .accounts
@@ -373,50 +530,65 @@ impl AccountService {
             });
         }
         let role = acc.role;
-        if let Some(old) = self.sessions_by_token_hash.get_mut(&old_access_hash) {
-            old.revoked_at_ms = Some(now_ms);
-        }
-        self.refresh_index.remove(&refresh_hash);
-        self.issue_tokens(account_id, role, gen_id, now_ms)
+        // The rotated session is gone, not kept revoked: refreshing never grows state.
+        self.remove_session(&old_access_hash);
+        self.retire_refresh(refresh_hash, account_id, now_ms)?;
+        self.issue_chain(account_id, role, gen_id, now_ms, chain_started_at_ms)
     }
 
     /// Logs out a single session by access token.
     pub fn logout(&mut self, access_token: &str, now_ms: TimestampMs) -> BackendResult<()> {
+        self.prune(now_ms);
         let hash = sha256_bytes(access_token.as_bytes());
-        let rec = self
-            .sessions_by_token_hash
-            .get_mut(&hash)
-            .ok_or_else(|| BackendError::Unauthorized("session not found".into()))?;
-        rec.revoked_at_ms = Some(now_ms);
-        self.refresh_index.remove(&rec.refresh_token_hash);
+        if !self.sessions_by_token_hash.contains_key(&hash) {
+            return Err(BackendError::Unauthorized("session not found".into()));
+        }
+        self.remove_session(&hash);
         Ok(())
     }
 
     /// Revokes every active session for an account.
+    ///
+    /// Revoked records stay until they expire so a superseded token is told
+    /// apart from an unknown one; only this account's records are visited.
     pub fn revoke_all_sessions(&mut self, account_id: AccountId, now_ms: TimestampMs) {
-        let mut to_remove_refresh = Vec::new();
-        for rec in self.sessions_by_token_hash.values_mut() {
-            if rec.account_id == account_id && rec.revoked_at_ms.is_none() {
+        let hashes: Vec<[u8; 32]> = self
+            .sessions_by_account
+            .get(&account_id)
+            .map(|set| set.iter().copied().collect())
+            .unwrap_or_default();
+        for hash in hashes {
+            if let Some(rec) = self.sessions_by_token_hash.get_mut(&hash)
+                && rec.revoked_at_ms.is_none()
+            {
                 rec.revoked_at_ms = Some(now_ms);
-                to_remove_refresh.push(rec.refresh_token_hash);
+                let refresh = rec.refresh_token_hash;
+                self.refresh_index.remove(&refresh);
             }
-        }
-        for rh in to_remove_refresh {
-            self.refresh_index.remove(&rh);
         }
     }
 
-    /// Issues a time-limited one-time password recovery token.
+    /// Issues a time-limited one-time password recovery token, to be
+    /// delivered out of band. Unknown usernames return `None` so the caller
+    /// answers both cases alike (no enumeration). One token per account is
+    /// live at a time; a new one replaces it.
     pub fn start_password_recovery(
         &mut self,
         username: &str,
         now_ms: TimestampMs,
-    ) -> BackendResult<String> {
+    ) -> BackendResult<Option<String>> {
+        self.prune(now_ms);
         let canonical = username.to_ascii_lowercase();
-        let account_id = *self
-            .username_index
-            .get(&canonical)
-            .ok_or_else(|| BackendError::NotFound("account not found".into()))?;
+        let Some(account_id) = self.username_index.get(&canonical).copied() else {
+            return Ok(None);
+        };
+        let (limit, window) = (
+            self.config.max_recoveries_per_window,
+            self.config.login_window_ms,
+        );
+        hit(&mut self.recovery_rate, account_id, limit, window, now_ms)?;
+        self.recovery_tokens
+            .retain(|_, token| token.account_id != account_id);
         let token = random_token_hex()?;
         let hash = sha256_bytes(token.as_bytes());
         self.recovery_tokens.insert(
@@ -428,7 +600,7 @@ impl AccountService {
                 used: false,
             },
         );
-        Ok(token)
+        Ok(Some(token))
     }
 
     /// Completes password recovery, rehashes with Argon2id, and revokes all existing sessions.
@@ -462,6 +634,8 @@ impl AccountService {
             .to_string();
 
         self.revoke_all_sessions(account_id, now_ms);
+        self.recovery_tokens
+            .retain(|_, token| token.account_id != account_id);
         let acc = self
             .accounts
             .get_mut(&account_id)
@@ -569,6 +743,11 @@ impl AccountService {
         self.accounts.get(&account_id)
     }
 
+    /// Session records held, revoked ones included (bounded per account).
+    pub fn session_record_count(&self) -> usize {
+        self.sessions_by_token_hash.len()
+    }
+
     pub fn active_session_count(&self, now_ms: TimestampMs) -> usize {
         self.sessions_by_token_hash
             .values()
@@ -583,6 +762,18 @@ impl AccountService {
         session_generation: SessionGeneration,
         now_ms: TimestampMs,
     ) -> BackendResult<IssuedSession> {
+        self.issue_chain(account_id, role, session_generation, now_ms, now_ms)
+    }
+
+    fn issue_chain(
+        &mut self,
+        account_id: AccountId,
+        role: AccountRole,
+        session_generation: SessionGeneration,
+        now_ms: TimestampMs,
+        chain_started_at_ms: TimestampMs,
+    ) -> BackendResult<IssuedSession> {
+        self.cap_account_sessions(account_id);
         let access_token = random_token_hex()?;
         let refresh_token = random_token_hex()?;
         let token_hash = sha256_bytes(access_token.as_bytes());
@@ -601,8 +792,13 @@ impl AccountService {
                 issued_at_ms: now_ms,
                 expires_at_ms,
                 revoked_at_ms: None,
+                chain_started_at_ms,
             },
         );
+        self.sessions_by_account
+            .entry(account_id)
+            .or_default()
+            .insert(token_hash);
         self.refresh_index.insert(refresh_token_hash, token_hash);
 
         Ok(IssuedSession {
@@ -616,21 +812,121 @@ impl AccountService {
         })
     }
 
-    fn enforce_login_rate(&mut self, client_key: &str, now_ms: TimestampMs) -> BackendResult<()> {
-        let entry = self
-            .login_rate
-            .entry(client_key.to_string())
-            .or_insert((now_ms, 0));
-        if now_ms.saturating_sub(entry.0) >= self.config.login_window_ms {
-            *entry = (now_ms, 1);
-            return Ok(());
+    /// Keep at most `max_sessions_per_account - 1` records before issuing one,
+    /// dropping revoked records first, then the oldest.
+    fn cap_account_sessions(&mut self, account_id: AccountId) {
+        let keep = self.config.max_sessions_per_account.max(1) - 1;
+        let Some(set) = self.sessions_by_account.get(&account_id) else {
+            return;
+        };
+        if set.len() <= keep {
+            return;
         }
-        if entry.1 >= self.config.max_login_attempts_per_window {
-            return Err(BackendError::RateLimited("too many login attempts".into()));
+        let mut records: Vec<(bool, TimestampMs, [u8; 32])> = set
+            .iter()
+            .filter_map(|hash| self.sessions_by_token_hash.get(hash))
+            .map(|rec| {
+                (
+                    rec.revoked_at_ms.is_none(),
+                    rec.issued_at_ms,
+                    rec.token_hash,
+                )
+            })
+            .collect();
+        // Revoked (false) sort first, then oldest first.
+        records.sort_unstable();
+        let excess = records.len().saturating_sub(keep);
+        for (_, _, hash) in records.into_iter().take(excess) {
+            self.remove_session(&hash);
         }
-        entry.1 += 1;
+    }
+
+    fn remove_session(&mut self, token_hash: &[u8; 32]) {
+        if let Some(rec) = self.sessions_by_token_hash.remove(token_hash) {
+            self.refresh_index.remove(&rec.refresh_token_hash);
+            if let Some(set) = self.sessions_by_account.get_mut(&rec.account_id) {
+                set.remove(token_hash);
+                if set.is_empty() {
+                    self.sessions_by_account.remove(&rec.account_id);
+                }
+            }
+        }
+    }
+
+    fn retire_refresh(
+        &mut self,
+        refresh_hash: [u8; 32],
+        account_id: AccountId,
+        now_ms: TimestampMs,
+    ) -> BackendResult<()> {
+        if self.retired_refresh.len() >= MAX_TRACKED_KEYS {
+            return Err(BackendError::RateLimited(
+                "refresh capacity saturated".into(),
+            ));
+        }
+        self.retired_refresh
+            .insert(refresh_hash, (account_id, now_ms));
         Ok(())
     }
+
+    /// Sweep expired sessions, retired refresh hashes, used or expired
+    /// recovery tokens and stale rate windows, at most once per interval.
+    fn prune(&mut self, now_ms: TimestampMs) {
+        if now_ms.saturating_sub(self.last_prune_ms) < PRUNE_INTERVAL_MS {
+            return;
+        }
+        self.last_prune_ms = now_ms;
+        let ttl = self.config.session_ttl_ms;
+        let refresh_ttl = self.config.refresh_ttl_ms;
+        // A live record stays while its refresh chain can still rotate, even
+        // after its access token expired; a revoked one stays one session TTL
+        // so a superseded token is still reported as superseded.
+        let stale: Vec<[u8; 32]> = self
+            .sessions_by_token_hash
+            .values()
+            .filter(|rec| match rec.revoked_at_ms {
+                Some(at) => now_ms.saturating_sub(at) >= ttl,
+                None => now_ms.saturating_sub(rec.chain_started_at_ms) >= refresh_ttl,
+            })
+            .map(|rec| rec.token_hash)
+            .collect();
+        for hash in stale {
+            self.remove_session(&hash);
+        }
+        self.retired_refresh
+            .retain(|_, (_, at)| now_ms.saturating_sub(*at) < refresh_ttl);
+        self.recovery_tokens
+            .retain(|_, token| !token.used && now_ms < token.expires_at_ms);
+        let window = self.config.login_window_ms;
+        let fresh = |(start, _): &mut (TimestampMs, u32)| now_ms.saturating_sub(*start) < window;
+        self.login_rate.retain(|_, entry| fresh(entry));
+        self.register_rate.retain(|_, entry| fresh(entry));
+        self.account_failures.retain(|_, entry| fresh(entry));
+        self.recovery_rate.retain(|_, entry| fresh(entry));
+    }
+}
+
+/// Count one attempt in a fixed window; refuse past `limit`, and refuse new
+/// keys once `MAX_TRACKED_KEYS` are tracked (stale ones are pruned first).
+fn hit<K: Ord>(
+    map: &mut RateMap<K>,
+    key: K,
+    limit: u32,
+    window_ms: u64,
+    now_ms: TimestampMs,
+) -> BackendResult<()> {
+    if !map.contains_key(&key) && map.len() >= MAX_TRACKED_KEYS {
+        return Err(BackendError::RateLimited("rate tracking saturated".into()));
+    }
+    let entry = map.entry(key).or_insert((now_ms, 0));
+    if now_ms.saturating_sub(entry.0) >= window_ms {
+        *entry = (now_ms, 0);
+    }
+    if entry.1 >= limit {
+        return Err(BackendError::RateLimited("too many attempts".into()));
+    }
+    entry.1 += 1;
+    Ok(())
 }
 
 fn validate_username(username: &str) -> BackendResult<()> {
@@ -644,6 +940,21 @@ fn validate_username(username: &str) -> BackendResult<()> {
         ));
     }
     Ok(())
+}
+
+/// Lower-cased, at most 254 bytes, one `@` with text on both sides, printable ASCII.
+fn validate_email(email: &str) -> BackendResult<String> {
+    let valid = (3..=254).contains(&email.len())
+        && email.bytes().all(|b| b.is_ascii_graphic())
+        && email.split_once('@').is_some_and(|(local, domain)| {
+            !local.is_empty() && domain.contains('.') && !domain.contains('@')
+        });
+    if !valid {
+        return Err(BackendError::InvalidInput(
+            "email is not a valid address".into(),
+        ));
+    }
+    Ok(email.to_ascii_lowercase())
 }
 
 fn validate_password(password: &str) -> BackendResult<()> {

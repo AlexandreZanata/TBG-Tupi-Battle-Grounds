@@ -57,6 +57,7 @@ fn setup_player(
             None,
             "StrongPass!2026",
             AccountRole::Player,
+            username,
             1_000,
         )
         .expect("register account");
@@ -624,7 +625,8 @@ fn scenario_10_session_takeover_invalidates_old_queued_commands() {
     let rec = engine
         .accounts
         .start_password_recovery("takeover_u", 4_000)
-        .unwrap();
+        .unwrap()
+        .expect("a known account gets a recovery token");
     engine
         .accounts
         .complete_password_recovery(&rec, "NewStrongPass!99", 4_100)

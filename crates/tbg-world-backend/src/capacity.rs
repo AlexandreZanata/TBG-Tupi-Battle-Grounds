@@ -92,6 +92,7 @@ pub fn run_local_capacity_benchmark(
         None,
         "BenchPass!1234",
         AccountRole::Player,
+        "bench",
         1_000,
     )?;
     // Bypass per-account char cap directly for the synthetic 1000-player multi-account bench:
