@@ -13,6 +13,15 @@ use super::{ClientStatus, GameCatalog, GameFrame};
 #[derive(Component)]
 pub(super) struct StatusText;
 
+/// The experience bar toward the next Evolution form (ADR-0024).
+#[derive(Component)]
+pub(super) struct ProgressLabel;
+
+#[derive(Component)]
+pub(super) struct ProgressFill;
+
+const FORM_NAMES: [&str; 4] = ["Juvenile", "Adult", "Alpha", "Elder"];
+
 pub(super) fn setup(mut commands: Commands) {
     commands.spawn((
         StatusText,
@@ -29,6 +38,96 @@ pub(super) fn setup(mut commands: Commands) {
         },
         BackgroundColor(Color::srgba(0.05, 0.08, 0.09, 0.90)),
     ));
+    let panel = commands
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                bottom: px(22),
+                left: percent(50),
+                margin: UiRect::left(px(-210)),
+                width: px(420),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(6),
+                padding: UiRect::all(px(10)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.05, 0.08, 0.09, 0.86)),
+        ))
+        .id();
+    commands.spawn((
+        ProgressLabel,
+        Text::new(""),
+        TextFont::from_font_size(16.0),
+        TextColor(Color::srgb(0.96, 0.90, 0.74)),
+        ChildOf(panel),
+    ));
+    let track = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                height: px(10),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(1.0, 1.0, 1.0, 0.12)),
+            ChildOf(panel),
+        ))
+        .id();
+    commands.spawn((
+        ProgressFill,
+        Node {
+            width: percent(0),
+            height: percent(100),
+            ..default()
+        },
+        BackgroundColor(Color::srgb(0.98, 0.72, 0.30)),
+        ChildOf(track),
+    ));
+}
+
+/// Form name, experience and the bar toward the next form.
+pub(super) fn progress(
+    frame: Res<GameFrame>,
+    gameplay: Res<GameCatalog>,
+    mut label: Single<&mut Text, With<ProgressLabel>>,
+    mut fill: Single<&mut Node, With<ProgressFill>>,
+) {
+    let Some(local) = frame.entities.iter().find(|entity| entity.local) else {
+        return;
+    };
+    let catalog = &gameplay.0;
+    let form = super::catalog::form_index(catalog, local.content_ref).unwrap_or(0);
+    let stages = catalog.mount().evolution();
+    let floor = form
+        .checked_sub(1)
+        .and_then(|index| stages.get(index))
+        .map_or(0, |stage| stage.experience());
+    let name = FORM_NAMES.get(form).copied().unwrap_or("Elder");
+    let (text, share) = match stages.get(form) {
+        Some(next) => {
+            let span = next.experience().saturating_sub(floor).max(1);
+            let into = frame.experience.saturating_sub(floor).min(span);
+            let next_name = FORM_NAMES.get(form + 1).copied().unwrap_or("next form");
+            (
+                format!(
+                    "{name}  |  XP {} / {}  |  next: {next_name}",
+                    frame.experience,
+                    next.experience()
+                ),
+                into as f32 / span as f32,
+            )
+        }
+        None => (
+            format!("{name}  |  XP {}  |  Final form", frame.experience),
+            1.0,
+        ),
+    };
+    if label.0 != text {
+        label.0 = text;
+    }
+    let width = percent(share * 100.0);
+    if fill.width != width {
+        fill.width = width;
+    }
 }
 
 pub(super) fn update(
@@ -58,7 +157,7 @@ pub(super) fn update(
         let nearby = frame.entities.iter().filter(|entity| !entity.local).count();
         let _ = write!(text, "\n{nearby} nearby  |  Server tick {tick}");
     }
-    combat_status(&frame, &mut text);
+    combat_status(&frame, &gameplay.0, &mut text);
     match frame.status {
         ClientStatus::Active
             if frame
@@ -67,7 +166,7 @@ pub(super) fn update(
         {
             passage_status(&frame, &gameplay, &mut text);
             text.push_str(
-                "\nWASD or arrows move | Click or Tab targets | Space strikes | F11 fullscreen",
+                "\nRight click moves | Left click targets or follows | WASD moves\nTab targets | Space strikes | Esc stops | F11 fullscreen",
             );
         }
         ClientStatus::Closed(_) => text.push_str("\nPress R to reconnect"),
@@ -130,7 +229,16 @@ fn passage_status(frame: &GameFrame, gameplay: &GameCatalog, text: &mut String) 
     );
 }
 
-fn combat_status(frame: &GameFrame, text: &mut String) {
+/// "forest-creature" reads as "Forest creature".
+fn display_name(key: &str) -> String {
+    let words = key.replace('-', " ");
+    let mut letters = words.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
+}
+
+fn combat_status(frame: &GameFrame, catalog: &tbg_world_core::content::Catalog, text: &mut String) {
     if let Some(player) = frame.entities.iter().find(|entity| entity.local) {
         let _ = write!(text, "\nHP {}/{}", player.hp, player.max_hp);
         if player.life == EntityLife::Defeated {
@@ -149,7 +257,10 @@ fn combat_status(frame: &GameFrame, text: &mut String) {
         .iter()
         .find(|entity| frame.target == Some((entity.id, entity.generation)))
     {
-        let _ = write!(text, "\nForest creature HP {}/{}", target.hp, target.max_hp);
+        let name = catalog
+            .definition_id(target.content_ref)
+            .map_or_else(|| "Target".to_owned(), |id| display_name(id.key));
+        let _ = write!(text, "\n{name} HP {}/{}", target.hp, target.max_hp);
     }
     if let Some(result) = frame.attack_result {
         text.push_str(match result {

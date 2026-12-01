@@ -1,12 +1,19 @@
 //! Compose the shared desktop game view and its authoritative connection.
 
+mod avatar;
 pub(crate) mod catalog;
+mod effects;
 mod hud;
 pub(crate) mod input;
+mod locomotion;
+mod orders;
+mod pathing;
 mod profiling;
 mod scene;
 mod sync;
 mod transport;
+mod world_dressing;
+mod world_layout;
 
 use std::sync::Arc;
 
@@ -53,8 +60,13 @@ pub(super) struct RenderEntity {
     pub id: u64,
     pub generation: u64,
     pub content_ref: u16,
+    /// The authoritative or predicted position (C009).
     pub x_cm: f32,
     pub z_cm: f32,
+    /// Where to draw it: the local character glides between its 20 Hz
+    /// predicted steps (ADR-0024); remote entities draw where they are.
+    pub draw_x_cm: f32,
+    pub draw_z_cm: f32,
     pub facing_radians: f32,
     pub local: bool,
     pub hp: u16,
@@ -75,6 +87,8 @@ pub(super) struct GameFrame {
     pub attack_ready_tick: u64,
     pub wallet_balance: Option<u64>,
     pub reward: Option<RewardNotice>,
+    /// The local character's experience (ADR-0024).
+    pub experience: u32,
 }
 
 #[derive(Resource)]
@@ -111,6 +125,8 @@ pub fn parse_credential(text: &str) -> Option<[u8; 32]> {
 pub struct GameOptions {
     pub fullscreen: bool,
     pub profile: Option<crate::profile::ProfileOptions>,
+    /// Engage the nearest farm creature whenever idle (ADR-0024 checks).
+    pub farm: bool,
 }
 
 pub fn run(
@@ -166,21 +182,40 @@ pub fn run(
     .add_systems(PreUpdate, poll_network)
     .add_systems(Update, crate::display::toggle_fullscreen)
     .add_systems(Last, open_connection)
+    .init_resource::<orders::Orders>()
+    .init_resource::<world_dressing::Dressing>()
+    .init_resource::<crate::scenery::statics::StaticProps>()
+    .add_systems(
+        Update,
+        (
+            crate::scenery::statics::load,
+            crate::scenery::statics::spawn,
+        )
+            .chain(),
+    )
     .add_systems(FixedUpdate, send_movement)
     .add_systems(
         Update,
         (
-            pointer_target,
+            mouse_orders,
             combat_input,
+            auto_strike,
             publish,
             scene::update,
-            scene::animate,
+            world_dressing::update,
+            avatar::present,
+            locomotion::drive,
+            effects::update,
             scene::highlight,
             hud::update,
+            hud::progress,
         )
             .chain(),
     )
-    .init_resource::<profiling::ScriptedWalk>();
+    .add_systems(Startup, effects::setup)
+    .init_resource::<profiling::ScriptedWalk>()
+    .insert_resource(profiling::ScriptedFarm(options.farm))
+    .add_systems(Update, profiling::farm.before(mouse_orders));
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));
@@ -280,11 +315,13 @@ fn protocol_failure(code: ProtocolErrorCode) -> &'static str {
     }
 }
 
+/// Scripted profile walk, then movement keys, then mouse orders (ADR-0024).
 fn send_movement(
     keys: Res<ButtonInput<KeyCode>>,
     scripted: Res<profiling::ScriptedWalk>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
+    mut orders: ResMut<orders::Orders>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
@@ -292,10 +329,16 @@ fn send_movement(
         return;
     };
     let focused = window.single().is_ok_and(|window| window.focused);
-    let (x, z) = scripted
-        .0
-        .unwrap_or_else(|| input::direction(&keys, focused));
     let now = session.clock.elapsed();
+    let keyed = input::direction(&keys, focused);
+    if keyed != (0, 0) {
+        orders.cancel();
+    }
+    let (x, z) = match scripted.0 {
+        Some(walk) => walk,
+        None if keyed != (0, 0) => keyed,
+        None => orders.steering(&session.sync, &catalog, now),
+    };
     if let Some(movement) = session.sync.prepare_movement(x, z, now) {
         send(&mut session.sync, &catalog.0, connection, &movement, now);
     }
@@ -304,7 +347,8 @@ fn send_movement(
     }
 }
 
-fn pointer_target(
+/// Right click moves; left click targets a creature or follows a player.
+fn mouse_orders(
     clicks: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
     panels: Query<&RelativeCursorPosition>,
@@ -312,16 +356,60 @@ fn pointer_target(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     mut session: ResMut<Session>,
+    mut orders: ResMut<orders::Orders>,
 ) {
-    if clicks.just_pressed(MouseButton::Left)
-        && window.focused
-        && !panels.iter().any(RelativeCursorPosition::cursor_over)
-        && let Some(cursor) = window.cursor_position()
+    let (left, right) = (
+        clicks.just_pressed(MouseButton::Left),
+        clicks.just_pressed(MouseButton::Right),
+    );
+    if !(left || right) || !window.focused || panels.iter().any(RelativeCursorPosition::cursor_over)
     {
-        let (camera, transform) = camera.into_inner();
-        let target = scene::pointer_target(&frame, &catalog, camera, transform, cursor);
-        let now = session.clock.elapsed();
-        session.sync.select_pointer_target(&catalog.0, target, now);
+        return;
+    }
+    let Some(cursor) = window.cursor_position() else {
+        return;
+    };
+    let (camera, transform) = camera.into_inner();
+    let now = session.clock.elapsed();
+    if right {
+        if let Some(point) = orders::ground_point(camera, transform, cursor) {
+            orders.give(orders::Order::MoveTo(point));
+            orders.marker = Some((point, now));
+        }
+        return;
+    }
+    match scene::pointer_target(&frame, &catalog, camera, transform, cursor) {
+        Some((key, true)) => {
+            session
+                .sync
+                .select_pointer_target(&catalog.0, Some(key), now);
+            if session.sync.target() == Some(key) {
+                orders.give(orders::Order::Engage(key));
+            }
+        }
+        Some((key, false)) => orders.give(orders::Order::Follow(key)),
+        None => {}
+    }
+}
+
+/// Strike the engaged target whenever it is in reach and the cooldown allows.
+fn auto_strike(
+    mut session: ResMut<Session>,
+    orders: Res<orders::Orders>,
+    catalog: Res<GameCatalog>,
+    mut strikes: ResMut<effects::Strikes>,
+    mut link: NonSendMut<Link>,
+) {
+    let Some(connection) = link.0.as_mut() else {
+        return;
+    };
+    if orders.strike_target(&session.sync, &catalog).is_none() || !session.sync.attack_ready() {
+        return;
+    }
+    let now = session.clock.elapsed();
+    if let Some(attack) = session.sync.prepare_attack(now) {
+        send(&mut session.sync, &catalog.0, connection, &attack, now);
+        strikes.local_started = Some(now);
     }
 }
 
@@ -329,6 +417,8 @@ fn combat_input(
     keys: Res<ButtonInput<KeyCode>>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
+    mut orders: ResMut<orders::Orders>,
+    mut strikes: ResMut<effects::Strikes>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
@@ -338,12 +428,20 @@ fn combat_input(
     let now = session.clock.elapsed();
     if keys.just_pressed(KeyCode::Tab) {
         session.sync.select_target(&catalog.0, now);
+        if let Some(key) = session.sync.target() {
+            orders.give(orders::Order::Engage(key));
+        }
+    }
+    if keys.just_pressed(KeyCode::Escape) {
+        orders.cancel();
+        session.sync.clear_target();
     }
     if keys.just_pressed(KeyCode::Space)
         && let Some(connection) = link.0.as_mut()
         && let Some(attack) = session.sync.prepare_attack(now)
     {
         send(&mut session.sync, &catalog.0, connection, &attack, now);
+        strikes.local_started = Some(now);
     }
 }
 

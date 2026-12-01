@@ -1,0 +1,4 @@
+//! Scene building blocks shared by the prototype and the online regions.
+
+pub(crate) mod ground;
+pub(crate) mod statics;

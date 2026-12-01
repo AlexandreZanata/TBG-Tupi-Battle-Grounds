@@ -1,0 +1,305 @@
+//! Speed-matched locomotion and one-shot actions for avatars (ADR-0024).
+//!
+//! Walk and Run share one stride phase that advances by the presented speed
+//! divided by the stride length (the clip's authored speed times its
+//! duration, times the avatar's scale). Feet therefore stay planted at any
+//! speed, through blends and through turns, for small and large bodies.
+//! Idle fades in below walking speed. Attack and Hit play once over the
+//! locomotion; Death replaces it and holds its last frame.
+
+use bevy::{
+    animation::graph::{AnimationNodeIndex, AnimationNodeType},
+    prelude::*,
+};
+use tbg_world_protocol::EntityLife;
+
+use super::avatar::{AvatarState, AvatarTarget};
+use crate::assets::{AnimationBinding, AssetCatalog, AssetInstance};
+
+/// Authored speeds used when the registry has none (SR03 Walk).
+const DEFAULT_WALK_MPS: f32 = 1.4;
+const ONE_SHOT_IN: f32 = 0.08;
+const ONE_SHOT_OUT: f32 = 0.15;
+
+#[derive(Clone, Copy)]
+struct OneShot {
+    node: AnimationNodeIndex,
+    duration: f32,
+    elapsed: f32,
+}
+
+#[derive(Component, Default)]
+pub(super) struct Locomotion {
+    phase: f32,
+    idle_time: f32,
+    one_shot: Option<OneShot>,
+    dead_time: Option<f32>,
+    /// True when the model has no Death clip; the avatar then lies down.
+    pub fallback_death: bool,
+}
+
+struct Clips<'a> {
+    graph: &'a AnimationGraph,
+    clips: &'a Assets<AnimationClip>,
+}
+
+impl Clips<'_> {
+    fn duration(&self, node: AnimationNodeIndex) -> Option<f32> {
+        match &self.graph.get(node)?.node_type {
+            AnimationNodeType::Clip(handle) => self
+                .clips
+                .get(handle)
+                .map(AnimationClip::duration)
+                .filter(|duration| *duration > 0.0),
+            _ => None,
+        }
+    }
+}
+
+pub(super) fn drive(
+    time: Res<Time>,
+    catalog: Res<AssetCatalog>,
+    graphs: Res<Assets<AnimationGraph>>,
+    clips: Res<Assets<AnimationClip>>,
+    mut avatars: Query<(
+        &AvatarTarget,
+        &mut AvatarState,
+        &mut Locomotion,
+        &AnimationBinding,
+        &AssetInstance,
+    )>,
+    mut players: Query<(&mut AnimationPlayer, &AnimationGraphHandle)>,
+) {
+    let dt = time.delta_secs();
+    for (target, mut state, mut locomotion, binding, instance) in &mut avatars {
+        let Ok((mut player, graph)) = players.get_mut(binding.player()) else {
+            continue;
+        };
+        let Some(graph) = graphs.get(graph) else {
+            continue;
+        };
+        let clips = Clips {
+            graph,
+            clips: &clips,
+        };
+        let speeds = catalog
+            .entry(&instance.id)
+            .map(|entry| entry.locomotion_mm_per_s.clone())
+            .unwrap_or_default();
+        let speed_of = |state: &str| speeds.get(state).map(|mm| *mm as f32 / 1000.0);
+        let mut weights = Vec::with_capacity(6);
+        if target.life == EntityLife::Defeated {
+            dead(&mut locomotion, binding, &clips, dt, &mut weights);
+        } else {
+            locomotion.dead_time = None;
+            locomotion.fallback_death = false;
+            start_one_shots(&mut locomotion, &mut state, binding, &clips);
+            let one = advance_one_shot(&mut locomotion, dt, &mut weights);
+            let gait = Gait {
+                rest: state.still_for,
+                speed: state.speed,
+                scale: state.scale.max(0.1),
+                walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
+                run_mps: speed_of("run"),
+            };
+            move_cycle(
+                &mut locomotion,
+                binding,
+                &clips,
+                gait,
+                dt,
+                1.0 - one,
+                &mut weights,
+            );
+        }
+        apply(&mut player, binding, &weights);
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Gait {
+    rest: f32,
+    speed: f32,
+    scale: f32,
+    walk_mps: f32,
+    run_mps: Option<f32>,
+}
+
+fn start_one_shots(
+    locomotion: &mut Locomotion,
+    state: &mut AvatarState,
+    binding: &AnimationBinding,
+    clips: &Clips<'_>,
+) {
+    let start = |name: &str, locomotion: &mut Locomotion| {
+        if let Some(node) = binding.node(name)
+            && let Some(duration) = clips.duration(node)
+        {
+            locomotion.one_shot = Some(OneShot {
+                node,
+                duration,
+                elapsed: 0.0,
+            });
+        }
+    };
+    if std::mem::take(&mut state.attack_pending) {
+        start("attack", locomotion);
+    } else if std::mem::take(&mut state.hit_pending) {
+        // A hit never interrupts the avatar's own strike.
+        let striking = locomotion
+            .one_shot
+            .is_some_and(|shot| Some(shot.node) == binding.node("attack"));
+        if !striking {
+            start("hit", locomotion);
+        }
+    }
+}
+
+/// The one-shot's weight this frame, from its fade-in and fade-out.
+fn advance_one_shot(
+    locomotion: &mut Locomotion,
+    dt: f32,
+    weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
+) -> f32 {
+    let Some(mut shot) = locomotion.one_shot else {
+        return 0.0;
+    };
+    shot.elapsed += dt;
+    if shot.elapsed >= shot.duration {
+        locomotion.one_shot = None;
+        return 0.0;
+    }
+    let weight = (shot.elapsed / ONE_SHOT_IN)
+        .min((shot.duration - shot.elapsed) / ONE_SHOT_OUT)
+        .clamp(0.0, 1.0);
+    weights.push((shot.node, weight, shot.elapsed));
+    locomotion.one_shot = Some(shot);
+    weight
+}
+
+fn move_cycle(
+    locomotion: &mut Locomotion,
+    binding: &AnimationBinding,
+    clips: &Clips<'_>,
+    gait: Gait,
+    dt: f32,
+    share: f32,
+    weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
+) {
+    let walk = binding
+        .node("walk")
+        .zip(binding.node("walk").and_then(|n| clips.duration(n)));
+    let run = binding
+        .node("run")
+        .zip(binding.node("run").and_then(|n| clips.duration(n)));
+    let moving = smoothstep(0.12, 0.55, gait.speed);
+    let walk_mps = gait.walk_mps * gait.scale;
+    let (run_share, run_mps) = match (run, gait.run_mps) {
+        (Some(_), Some(run_mps)) if run_mps > gait.walk_mps => {
+            let run_mps = run_mps * gait.scale;
+            (
+                ((gait.speed - walk_mps) / (run_mps - walk_mps)).clamp(0.0, 1.0),
+                run_mps,
+            )
+        }
+        _ => (0.0, walk_mps),
+    };
+    if let Some((walk_node, walk_duration)) = walk {
+        // One phase for both gaits: distance covered over stride length.
+        let walk_stride = walk_mps * walk_duration;
+        let run_stride = run.map_or(walk_stride, |(_, duration)| run_mps * duration);
+        let stride = walk_stride + (run_stride - walk_stride) * run_share;
+        if stride > 0.01 {
+            locomotion.phase = (locomotion.phase + gait.speed * dt / stride).fract();
+        }
+        let walk_weight = share * moving * (1.0 - run_share);
+        weights.push((walk_node, walk_weight, locomotion.phase * walk_duration));
+        if let Some((run_node, run_duration)) = run {
+            weights.push((
+                run_node,
+                share * moving * run_share,
+                locomotion.phase * run_duration,
+            ));
+        }
+    }
+    let still = if walk.is_some() { 1.0 - moving } else { 1.0 };
+    // Grazers lower their heads after a moment at rest.
+    let graze = binding
+        .node("graze")
+        .zip(binding.node("graze").and_then(|n| clips.duration(n)));
+    let grazing = graze.map_or(0.0, |_| smoothstep(1.0, 1.8, gait.rest));
+    locomotion.idle_time += dt;
+    if let Some((node, duration)) = graze {
+        weights.push((
+            node,
+            share * still * grazing,
+            locomotion.idle_time % duration,
+        ));
+    }
+    if let Some(idle) = binding.node("idle")
+        && let Some(duration) = clips.duration(idle)
+    {
+        weights.push((
+            idle,
+            share * still * (1.0 - grazing),
+            locomotion.idle_time % duration,
+        ));
+    }
+}
+
+fn dead(
+    locomotion: &mut Locomotion,
+    binding: &AnimationBinding,
+    clips: &Clips<'_>,
+    dt: f32,
+    weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
+) {
+    locomotion.one_shot = None;
+    let elapsed = locomotion.dead_time.map_or(0.0, |time| time + dt);
+    locomotion.dead_time = Some(elapsed);
+    match binding
+        .node("death")
+        .zip(binding.node("death").and_then(|n| clips.duration(n)))
+    {
+        Some((node, duration)) => {
+            locomotion.fallback_death = false;
+            weights.push((node, 1.0, elapsed.min(duration - 0.001)));
+        }
+        None => {
+            locomotion.fallback_death = true;
+            if let Some(idle) = binding.node("idle") {
+                weights.push((idle, 1.0, 0.0));
+            }
+        }
+    }
+}
+
+/// Every listed node plays paused at its time and weight; all others stop.
+fn apply(
+    player: &mut AnimationPlayer,
+    binding: &AnimationBinding,
+    weights: &[(AnimationNodeIndex, f32, f32)],
+) {
+    let states = ["idle", "graze", "walk", "run", "attack", "hit", "death"];
+    for node in states.iter().filter_map(|state| binding.node(state)) {
+        match weights.iter().find(|(listed, _, _)| *listed == node) {
+            Some(&(_, weight, seek)) if weight > 0.001 => {
+                player
+                    .play(node)
+                    .set_weight(weight)
+                    .pause()
+                    .seek_to(seek.max(0.0));
+            }
+            _ => {
+                if player.is_playing_animation(node) {
+                    player.stop(node);
+                }
+            }
+        }
+    }
+}
+
+fn smoothstep(edge0: f32, edge1: f32, value: f32) -> f32 {
+    let t = ((value - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}

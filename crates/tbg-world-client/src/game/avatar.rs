@@ -1,0 +1,187 @@
+//! Presentation of every visible lifetime (ADR-0024): smooth turns toward
+//! the travel direction (sideways and backward included), banking into
+//! turns, Evolution growth, and the follow camera. Presentation only:
+//! positions come from the authoritative view and local prediction (C009,
+//! C022-I03); nothing here changes what the server decided.
+
+use std::f32::consts::{PI, TAU};
+
+use bevy::prelude::*;
+use tbg_world_protocol::EntityLife;
+
+use super::{locomotion::Locomotion, scene::WorldCamera};
+
+/// Natural frequency of the turn spring: a 180-degree turn settles in about 0.3 s.
+const TURN_OMEGA: f32 = 13.0;
+const MAX_TURN_RATE: f32 = 10.0;
+/// Above this planar speed the body faces where it travels.
+const TRAVEL_FACING_SPEED: f32 = 0.35;
+/// A resting body adopts a server facing that differs by more than this.
+const SERVER_FACING_TOLERANCE: f32 = 0.8;
+const MAX_LEAN: f32 = 0.16;
+/// Larger jumps are teleports (respawn, passage) and are not smoothed.
+const TELEPORT_M: f32 = 3.0;
+const CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 8.4, 10.0);
+
+/// What the authoritative frame says about one avatar this frame.
+#[derive(Component, Clone, Copy)]
+pub(super) struct AvatarTarget {
+    pub position: Vec3,
+    pub server_yaw: f32,
+    pub scale: f32,
+    pub life: EntityLife,
+    pub hp: u16,
+    pub local: bool,
+    /// A point the body should face while it is not travelling.
+    pub face: Option<Vec3>,
+}
+
+/// The presented motion of one avatar.
+#[derive(Component)]
+pub(super) struct AvatarState {
+    pub shown: Vec3,
+    pub velocity: Vec3,
+    pub speed: f32,
+    pub yaw: f32,
+    yaw_rate: f32,
+    lean: f32,
+    pub scale: f32,
+    /// Seconds spent below travelling speed; long rests switch to Graze.
+    pub still_for: f32,
+    last_hp: u16,
+    /// Counts authoritative hp drops, for impact effects.
+    pub hits: u32,
+    /// Set when the authoritative hp dropped; consumed by the animation driver.
+    pub hit_pending: bool,
+    pub attack_pending: bool,
+}
+
+impl AvatarState {
+    pub fn new(target: &AvatarTarget) -> Self {
+        Self {
+            shown: target.position,
+            velocity: Vec3::ZERO,
+            speed: 0.0,
+            yaw: target.server_yaw,
+            yaw_rate: 0.0,
+            lean: 0.0,
+            scale: target.scale,
+            still_for: 0.0,
+            last_hp: target.hp,
+            hits: 0,
+            hit_pending: false,
+            attack_pending: false,
+        }
+    }
+
+    fn follow(&mut self, target: &AvatarTarget, dt: f32) {
+        let previous = self.shown;
+        if previous.distance(target.position) > TELEPORT_M {
+            self.shown = target.position;
+            self.velocity = Vec3::ZERO;
+        } else {
+            // The frame is already smooth; this absorbs residual steps only.
+            self.shown = previous.lerp(target.position, 1.0 - (-dt / 0.03).exp());
+            let velocity = (self.shown - previous) / dt;
+            self.velocity = self.velocity.lerp(velocity, 1.0 - (-dt / 0.08).exp());
+        }
+        self.speed = Vec2::new(self.velocity.x, self.velocity.z).length();
+        self.still_for = if self.speed > TRAVEL_FACING_SPEED {
+            0.0
+        } else {
+            self.still_for + dt
+        };
+        if target.hp < self.last_hp {
+            self.hit_pending = target.life != EntityLife::Defeated;
+            self.hits = self.hits.wrapping_add(1);
+        }
+        self.last_hp = target.hp;
+    }
+
+    fn desired_yaw(&self, target: &AvatarTarget) -> f32 {
+        if let Some(face) = target.face.filter(|_| self.speed < 0.6) {
+            let toward = face - self.shown;
+            if toward.x.abs() + toward.z.abs() > 0.05 {
+                return toward.x.atan2(toward.z);
+            }
+        }
+        if self.speed > TRAVEL_FACING_SPEED {
+            return self.velocity.x.atan2(self.velocity.z);
+        }
+        if self.still_for > 0.25
+            && wrap(target.server_yaw - self.yaw).abs() > SERVER_FACING_TOLERANCE
+        {
+            return target.server_yaw;
+        }
+        self.yaw
+    }
+
+    /// A critically damped spring on the heading: no snapping, no overshoot.
+    fn turn(&mut self, desired: f32, dt: f32) {
+        let error = wrap(desired - self.yaw);
+        let accel = TURN_OMEGA * TURN_OMEGA * error - 2.0 * TURN_OMEGA * self.yaw_rate;
+        self.yaw_rate = (self.yaw_rate + accel * dt).clamp(-MAX_TURN_RATE, MAX_TURN_RATE);
+        self.yaw = wrap(self.yaw + self.yaw_rate * dt);
+        let lean = (-self.yaw_rate * self.speed * 0.035).clamp(-MAX_LEAN, MAX_LEAN);
+        self.lean += (lean - self.lean) * (1.0 - (-dt * 8.0).exp());
+    }
+}
+
+pub(super) fn present(
+    time: Res<Time>,
+    mut avatars: Query<
+        (
+            &AvatarTarget,
+            &mut AvatarState,
+            &mut Transform,
+            Option<&Locomotion>,
+        ),
+        Without<WorldCamera>,
+    >,
+    camera: Single<&mut Transform, With<WorldCamera>>,
+    mut focus: Local<Option<Vec3>>,
+) {
+    // Long frames (window drags) would destabilize the springs.
+    let dt = time.delta_secs().min(1.0 / 30.0);
+    if dt <= 0.0 {
+        return;
+    }
+    let mut local = None;
+    for (target, mut state, mut transform, locomotion) in &mut avatars {
+        state.follow(target, dt);
+        if target.life != EntityLife::Defeated {
+            let desired = state.desired_yaw(target);
+            state.turn(desired, dt);
+        }
+        state.scale += (target.scale - state.scale) * (1.0 - (-dt * 2.5).exp());
+        let mut rotation = Quat::from_rotation_y(state.yaw) * Quat::from_rotation_z(state.lean);
+        // Without an authored Death clip the body still lies down.
+        if target.life == EntityLife::Defeated && locomotion.is_some_and(|l| l.fallback_death) {
+            rotation *= Quat::from_rotation_z(PI / 2.0);
+        }
+        *transform = Transform::from_translation(state.shown)
+            .with_rotation(rotation)
+            .with_scale(Vec3::splat(state.scale));
+        if target.local {
+            local = Some(state.shown);
+        }
+    }
+    let goal = local.unwrap_or(Vec3::ZERO);
+    let smoothed = match *focus {
+        Some(previous) if previous.distance(goal) < TELEPORT_M * 2.0 => {
+            previous.lerp(goal, 1.0 - (-dt / 0.06).exp())
+        }
+        _ => goal,
+    };
+    *focus = Some(smoothed);
+    *camera.into_inner() = follow_transform(smoothed);
+}
+
+pub(super) fn follow_transform(local: Vec3) -> Transform {
+    let focus = local + Vec3::Y * 0.65;
+    Transform::from_translation(focus + CAMERA_OFFSET).looking_at(focus, Vec3::Y)
+}
+
+fn wrap(angle: f32) -> f32 {
+    (angle + PI).rem_euclid(TAU) - PI
+}

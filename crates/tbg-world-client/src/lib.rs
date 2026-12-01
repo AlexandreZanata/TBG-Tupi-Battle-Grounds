@@ -10,3 +10,4 @@ pub mod launcher;
 pub mod profile;
 
 pub mod prototype;
+pub(crate) mod scenery;

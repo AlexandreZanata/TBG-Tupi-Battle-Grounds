@@ -7,7 +7,8 @@ use crate::{
     profile::{ProfileReady, ProfileRun},
 };
 
-use super::{camera::FollowCamera, forest::statics::StaticProps};
+use super::camera::FollowCamera;
+use crate::scenery::statics::StaticProps;
 
 const ORBIT_DEGREES_PER_SECOND: f32 = 24.0;
 

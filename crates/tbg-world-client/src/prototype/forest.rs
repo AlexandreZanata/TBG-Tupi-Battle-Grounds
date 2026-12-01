@@ -6,7 +6,6 @@
 //! in this layout, separate from the visual models.
 
 mod geometry;
-pub(super) mod statics;
 mod terrain;
 
 use std::f32::consts::TAU;
@@ -19,6 +18,7 @@ use serde::Deserialize;
 
 use self::geometry::training_target;
 use crate::assets::AssetId;
+use crate::scenery::statics::{self, PropPresentation};
 
 const SOURCE: &str = include_str!("../../../../content/prototype/ancestral_forest.json");
 const TARGET_RADIUS: f32 = 0.48;
@@ -28,13 +28,6 @@ pub(super) struct Forest {
     layout: Layout,
     trail: Vec<Vec2>,
     props: Vec<Prop>,
-}
-
-/// Presentation policy for one prop: shadows and the distance it stays drawn.
-#[derive(Clone, Copy)]
-pub(super) struct PropPresentation {
-    shadows: bool,
-    visible_until: Option<f32>,
 }
 
 #[derive(Deserialize)]
@@ -250,7 +243,7 @@ impl Forest {
         // Small undulations away from the trail and a worn, slightly sunken trail bed.
         let trail = distance_to_path(&self.trail, at) - self.layout.trail_half_width_m;
         let open = ease(flat_distance / 3.0) * ease(trail / 2.5);
-        let bumps = (terrain::fractal(at * 0.21) - 0.5) * 0.9 * open;
+        let bumps = (crate::scenery::ground::fractal(at * 0.21) - 0.5) * 0.9 * open;
         let worn = -0.07 * ease(-trail / 0.9);
         ground * ease(flat_distance / 5.0) + ridge + bumps + worn
     }

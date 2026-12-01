@@ -75,6 +75,16 @@ impl AnimationBinding {
     pub fn current(&self) -> Option<&str> {
         self.current.as_deref()
     }
+
+    /// The entity holding the scene's `AnimationPlayer`.
+    pub fn player(&self) -> Entity {
+        self.player
+    }
+
+    /// The graph node of a registry animation state.
+    pub fn node(&self, state: &str) -> Option<AnimationNodeIndex> {
+        self.nodes.get(state).copied()
+    }
 }
 
 /// The animation state an entity should show. Outcomes stay server-owned;

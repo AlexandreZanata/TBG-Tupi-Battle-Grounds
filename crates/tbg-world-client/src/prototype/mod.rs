@@ -83,7 +83,11 @@ pub fn run(
     )
     .add_systems(
         Update,
-        (forest::statics::load, forest::statics::spawn).chain(),
+        (
+            crate::scenery::statics::load,
+            crate::scenery::statics::spawn,
+        )
+            .chain(),
     );
     // Render diagnostics need the render sub-app that DefaultPlugins creates.
     if let Some(options) = profile {

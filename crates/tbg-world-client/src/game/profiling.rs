@@ -7,7 +7,10 @@ use crate::{
     profile::{ProfileReady, ProfileRun},
 };
 
-use super::{ClientStatus, GameFrame};
+use super::{
+    ClientStatus, GameCatalog, GameFrame, Session,
+    orders::{Order, Orders},
+};
 
 /// Eight headings, two seconds each: a closed loop around the start.
 const HEADINGS: [(i8, i8); 8] = [
@@ -31,9 +34,11 @@ pub(super) struct ScriptedWalk(pub(super) Option<(i8, i8)>);
 pub(super) fn mark_ready(
     frame: Res<GameFrame>,
     instances: Query<&AssetInstance>,
+    props: Res<crate::scenery::statics::StaticProps>,
     mut ready: ResMut<ProfileReady>,
 ) {
     ready.0 = frame.status == ClientStatus::Active
+        && props.settled()
         && frame.entities.iter().any(|entity| entity.local)
         && !instances.is_empty()
         && instances.iter().all(|instance| {
@@ -67,4 +72,70 @@ pub(super) fn walk(
         );
     }
     walk.0 = heading;
+}
+
+/// Engage the nearest farm creature whenever idle (scripted farming, ADR-0024).
+#[derive(Resource, Default)]
+pub(super) struct ScriptedFarm(pub(super) bool);
+
+pub(super) fn farm(
+    scripted: Res<ScriptedFarm>,
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    mut session: ResMut<Session>,
+    mut orders: ResMut<Orders>,
+) {
+    if !scripted.0 || matches!(orders.order, Order::Engage(_)) {
+        return;
+    }
+    let Some(local) = frame.entities.iter().find(|entity| entity.local) else {
+        return;
+    };
+    let nearest = frame
+        .entities
+        .iter()
+        .filter(|entity| {
+            entity.life == tbg_world_protocol::EntityLife::Live
+                && catalog
+                    .0
+                    .definition_id(entity.content_ref)
+                    .is_some_and(|id| catalog.0.herd(id.key).is_some())
+        })
+        .min_by(|a, b| {
+            let distance =
+                |e: &&super::RenderEntity| (e.x_cm - local.x_cm).hypot(e.z_cm - local.z_cm);
+            distance(a).total_cmp(&distance(b))
+        });
+    if let Some(target) = nearest {
+        let key = (target.id, target.generation);
+        let now = session.clock.elapsed();
+        session
+            .sync
+            .select_pointer_target(&catalog.0, Some(key), now);
+        if session.sync.target() == Some(key) {
+            orders.give(Order::Engage(key));
+        }
+    } else if let Some(meadow) =
+        farm_destination(&frame, &catalog).filter(|_| orders.order == Order::Idle)
+    {
+        debug!("Scripted farm walks toward the meadow");
+        orders.give(Order::MoveTo(meadow));
+    }
+}
+
+/// The meadow in the Outer Forest; elsewhere, the passage that leads there.
+fn farm_destination(frame: &GameFrame, catalog: &GameCatalog) -> Option<tbg_world_core::Position> {
+    let key = frame
+        .region_id
+        .and_then(tbg_world_core::preview_region_key)?;
+    let region = catalog.0.region(key)?;
+    if let Some(herd) = region.herds().first() {
+        return region.spawn_pad_position(herd.home_pad_key());
+    }
+    let trigger = region.passages().first()?.trigger();
+    let (min, max) = (trigger.min(), trigger.max());
+    Some(tbg_world_core::Position::new(
+        (min.x_cm + max.x_cm) / 2,
+        (min.z_cm + max.z_cm) / 2,
+    ))
 }

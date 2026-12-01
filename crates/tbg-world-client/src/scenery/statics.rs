@@ -1,4 +1,5 @@
-//! Static forest props as shared mesh instances (PERF02).
+//! Static props as shared mesh instances (PERF02), for the prototype forest
+//! and the online regions (ADR-0024).
 //!
 //! Each registry model is loaded once. Every placement becomes one entity per
 //! mesh primitive holding the model's shared mesh and material handles, so the
@@ -18,12 +19,17 @@ use bevy::{
 
 use crate::assets::{AssetCatalog, AssetId};
 
-use super::PropPresentation;
+/// Presentation policy for one prop: shadows and the distance it stays drawn.
+#[derive(Clone, Copy)]
+pub(crate) struct PropPresentation {
+    pub(crate) shadows: bool,
+    pub(crate) visible_until: Option<f32>,
+}
 
-pub(super) struct Placement {
-    pub(super) id: AssetId,
-    pub(super) transform: Transform,
-    pub(super) presentation: PropPresentation,
+pub(crate) struct Placement {
+    pub(crate) id: AssetId,
+    pub(crate) transform: Transform,
+    pub(crate) presentation: PropPresentation,
 }
 
 #[derive(Clone)]
@@ -34,28 +40,36 @@ struct Part {
 }
 
 #[derive(Resource, Default)]
-pub(in crate::prototype) struct StaticProps {
+pub(crate) struct StaticProps {
     pending: Vec<Placement>,
     models: HashMap<AssetId, Handle<Gltf>>,
     parts: HashMap<AssetId, Vec<Part>>,
+    /// Spawned parts become children of this entity, so a scene can be removed at once.
+    parent: Option<Entity>,
 }
 
 impl StaticProps {
     /// True once every placement is on screen.
-    pub(in crate::prototype) fn settled(&self) -> bool {
+    pub(crate) fn settled(&self) -> bool {
         self.pending.is_empty()
     }
 
-    pub(super) fn new(pending: Vec<Placement>) -> Self {
+    pub(crate) fn new(pending: Vec<Placement>) -> Self {
         Self {
             pending,
             ..default()
         }
     }
+
+    /// Replace the pending placements; loaded models stay shared.
+    pub(crate) fn replace(&mut self, pending: Vec<Placement>, parent: Option<Entity>) {
+        self.pending = pending;
+        self.parent = parent;
+    }
 }
 
 /// Start loading each distinct model once the registry is known.
-pub(in crate::prototype) fn load(
+pub(crate) fn load(
     catalog: Res<AssetCatalog>,
     server: Res<AssetServer>,
     mut props: ResMut<StaticProps>,
@@ -63,7 +77,7 @@ pub(in crate::prototype) fn load(
     let Some(registry) = catalog.registry() else {
         return;
     };
-    if props.pending.is_empty() || !props.models.is_empty() {
+    if props.pending.is_empty() {
         return;
     }
     let ids: Vec<AssetId> = props
@@ -85,7 +99,7 @@ pub(in crate::prototype) fn load(
 }
 
 /// Spawn every placement whose model has finished loading.
-pub(in crate::prototype) fn spawn(
+pub(crate) fn spawn(
     mut commands: Commands,
     server: Res<AssetServer>,
     gltfs: Res<Assets<Gltf>>,
@@ -109,7 +123,12 @@ pub(in crate::prototype) fn spawn(
             props.parts.insert(id, parts);
         }
     }
-    let StaticProps { pending, parts, .. } = &mut *props;
+    let StaticProps {
+        pending,
+        parts,
+        parent,
+        ..
+    } = &mut *props;
     pending.retain(|placement| {
         let Some(model) = parts.get(&placement.id) else {
             return true;
@@ -122,6 +141,9 @@ pub(in crate::prototype) fn spawn(
             ));
             if !placement.presentation.shadows {
                 entity.insert(NotShadowCaster);
+            }
+            if let Some(parent) = *parent {
+                entity.insert(ChildOf(parent));
             }
             if let Some(end) = placement.presentation.visible_until {
                 entity.insert(VisibilityRange {
