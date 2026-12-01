@@ -207,10 +207,23 @@ def validate_files(document, assets_root=ASSETS):
     return out
 
 
-def validate_bindings(document, content_root=CONTENT):
-    """Every bound gameplay definition must exist in the checked catalog (C014-I06)."""
+def public_definitions(content_root=CONTENT):
+    """Catalog entries plus the nested public definitions of ADR-0024:
+    a mount's Evolution forms and each region's herd species."""
     catalog = json.loads((content_root / "catalog.json").read_text(encoding="ascii"))
     known = {(item["kind"], item["id"]) for item in catalog["entries"]}
+    for item in catalog["entries"]:
+        if item["kind"] not in ("mount", "region"):
+            continue
+        definition = json.loads((content_root / item["path"]).read_text(encoding="ascii"))
+        known.update(("mount", stage["id"]) for stage in definition.get("evolution", []))
+        known.update(("creature", herd["id"]) for herd in definition.get("herds", []))
+    return known
+
+
+def validate_bindings(document, content_root=CONTENT):
+    """Every bound gameplay definition must exist in the checked catalog (C014-I06)."""
+    known = public_definitions(content_root)
     return [
         finding("registry.dangling_reference", f"{asset_id}: {item['kind']} {item['id']!r} is not in content/catalog.json")
         for asset_id, entry in document["assets"].items()

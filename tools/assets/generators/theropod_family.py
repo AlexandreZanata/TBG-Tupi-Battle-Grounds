@@ -10,6 +10,12 @@ WALK_SPEED_MM_PER_S = 1400
 CLIP_FRAMES = {"Idle": 72, "Walk": 30, "Attack": 24}
 BITE_CONTACT_FRAME = 7
 
+# Stylized Realism clip set (SR12): the v1 clips plus a run and two reactions.
+# Walk and Run cycle lengths come from the skeleton (generators/gait.py).
+SR_CLIPS = {**CLIPS, "run": "Run", "hit": "Hit", "death": "Death"}
+SR_LOOPS = LOOPS + ("Run",)
+RUN_SPEED_MM_PER_S = 3000
+
 PARENTS = {
     "root": None,
     "pelvis": "root",

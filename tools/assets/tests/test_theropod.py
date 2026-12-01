@@ -2,7 +2,7 @@
 
 import unittest
 
-from factory import build, recipes
+from factory import build, recipes, registry
 from factory.paths import ASSETS
 from validators import topology
 from validators.glb import Glb
@@ -44,6 +44,23 @@ class TheropodExports(unittest.TestCase):
                 shared.add((signature, metrics["triangles"], metrics["bones"],
                             tuple(sorted((name, clip["seconds"]) for name, clip in metrics["animations"].items()))))
         self.assertEqual(len(shared), 1)
+
+    def test_sr12_sr_raptors_publish_run_and_reactions_with_slide_free_speeds(self):
+        document = registry.load()
+        for asset_id in ("raptor_forest_a", "raptor_forest", "raptor_forest_c"):
+            with self.subTest(asset=asset_id):
+                entry = document["assets"][asset_id]
+                self.assertEqual(entry["animations"], {"idle": "Idle", "walk": "Walk", "attack": "Attack",
+                                                       "run": "Run", "hit": "Hit", "death": "Death"})
+                self.assertEqual(entry["locomotion_mm_per_s"], {"walk": 1400, "run": 3000})
+                data = (ASSETS / "creatures" / asset_id / "lod0.glb").read_bytes()
+                _, findings, _ = build.inspect_lod(recipes.load(asset_id), data)
+                self.assertEqual(findings, [])
+                metrics, _, _ = build.inspect_lod(recipes.load(asset_id), data)
+                seconds = {name: clip["seconds"] for name, clip in metrics["animations"].items()}
+                # Idle, Walk and Attack keep the family timing gameplay already uses.
+                self.assertEqual((seconds["Idle"], seconds["Walk"], seconds["Attack"]), (2.4, 1.0, 0.8))
+                self.assertEqual(seconds["Run"], 0.7333)
 
     def test_art003_i05_uv_overlap_rejects_shared_interior_and_accepts_a_diagonal_seam(self):
         def triangle(*corners):

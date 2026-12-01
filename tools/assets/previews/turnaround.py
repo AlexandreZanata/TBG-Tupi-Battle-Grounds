@@ -6,6 +6,7 @@ renders of the baseline, the improved pilot and its variants line up. Run:
 blender --background --factory-startup --python turnaround.py -- \
     <out dir> <name>=<lod.glb> [<name>=<lod.glb> ...] [--gpu] [--size 960x640] \
     [--views front,side,back,threequarter,wireframe,closeup] [--clips Walk:0,5,10,15,20,25;Attack:0,4,7,12]
+    [--clip-view threequarter] [--scale 0.4] [--center 0,-0.1,0.3]
 
 `--gpu` (OptiX) only speeds up evidence renders; factory bakes stay on CPU.
 """
@@ -30,7 +31,7 @@ VIEWS = {
 
 
 def _options(args):
-    options = {"gpu": False, "size": (960, 640), "views": list(VIEWS), "clips": {}, "models": []}
+    options = {"gpu": False, "size": (960, 640), "views": list(VIEWS), "clips": {}, "models": [], "clip_view": None, "scale": 1.0, "center": None}
     index = 1
     while index < len(args):
         arg = args[index]
@@ -42,6 +43,15 @@ def _options(args):
         elif arg == "--views":
             index += 1
             options["views"] = [value for value in args[index].split(",") if value]
+        elif arg == "--center":
+            index += 1
+            options["center"] = Vector(tuple(float(value) for value in args[index].split(",")))
+        elif arg == "--scale":
+            index += 1
+            options["scale"] = float(args[index])
+        elif arg == "--clip-view":
+            index += 1
+            options["clip_view"] = args[index]
         elif arg == "--clips":
             index += 1
             for item in args[index].split(";"):
@@ -165,18 +175,20 @@ def main():
     for name, path in options["models"]:
         objects = _load(path)
         armature, strips = _strips(objects)
-        center = Vector((0.0, 0.55, 0.88))
+        # `--scale` frames smaller or larger animals with the same composition.
+        size = options["scale"]
+        center = options["center"] or Vector((0.0, 0.55, 0.88)) * size
         for view in options["views"]:
             direction, extent = VIEWS[view]
             target = center
             if view == "closeup":
-                target = Vector((0.0, -0.95, 1.50))
+                target = Vector((0.0, -0.95, 1.50)) * size
             elif view == "feet":
-                target = Vector((0.0, -0.05, 0.18))
+                target = Vector((0.0, -0.05, 0.18)) * size
             if armature:
                 _play(armature, strips, "Idle" if "Idle" in strips else None, 0)
             _wire(objects, view == "wireframe")
-            _frame(camera, direction, extent, target)
+            _frame(camera, direction, extent * size, target)
             scene.render.filepath = str(out / f"{name}-{view}.png")
             bpy.ops.render.render(write_still=True)
             _wire(objects, False)
@@ -185,8 +197,12 @@ def main():
                 continue
             for frame in frames:
                 _play(armature, strips, clip, frame)
-                _frame(camera, VIEWS["side"][0] if clip != "Attack" else (0.9, -0.55, 0.2), 4.6, center)
-                scene.render.filepath = str(out / f"{name}-{clip.lower()}-{frame:02}.png")
+                direction = VIEWS["side"][0] if clip != "Attack" else (0.9, -0.55, 0.2)
+                if options["clip_view"]:
+                    direction = VIEWS[options["clip_view"]][0]
+                _frame(camera, direction, 4.6 * size, center)
+                suffix = f"-{options['clip_view']}" if options["clip_view"] else ""
+                scene.render.filepath = str(out / f"{name}-{clip.lower()}-{frame:02}{suffix}.png")
                 bpy.ops.render.render(write_still=True)
         for obj in objects:
             bpy.data.objects.remove(obj, do_unlink=True)

@@ -4,7 +4,9 @@ A recipe can only select a template named here. Parameters are plain numbers
 checked against the listed range, so a recipe never carries code or paths.
 """
 
-from generators.theropod_family import CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, SR_TEMPLATE, WALK_SPEED_MM_PER_S
+from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
+                                        SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
+from generators import capybara_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -136,9 +138,9 @@ TEMPLATES[SR_TEMPLATE] = {
         },
     },
     "bones": list(PARENTS),
-    "animations": CLIPS,
-    "loops": LOOPS,
-    "locomotion_mm_per_s": {"walk": WALK_SPEED_MM_PER_S},
+    "animations": SR_CLIPS,
+    "loops": SR_LOOPS,
+    "locomotion_mm_per_s": {"walk": WALK_SPEED_MM_PER_S, "run": RUN_SPEED_MM_PER_S},
     "sockets": {},
     "markers": {},
     "aabb": None,
@@ -166,3 +168,31 @@ TEMPLATES["env_fern_v1"] = _environment({
     "size_m": (0.4, 1.4, 0.9), **_rgb("base", 0.14, 0.26, 0.09), **_rgb("tip", 0.38, 0.56, 0.20)})
 TEMPLATES["env_grass_v1"] = _environment({
     "height_m": (0.2, 0.9, 0.45), **_rgb("base", 0.20, 0.30, 0.10), **_rgb("tip", 0.62, 0.64, 0.32)})
+
+
+# Capybara, the first farm animal (SR12): sculpt-and-bake like the SR theropod.
+TEMPLATES[capybara_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": capybara_family.RIG,
+    "sections": {
+        "anatomy": {"length_m": (1.0, 1.5, 1.25)},
+        "appearance": {
+            # Display (sRGB) colors.
+            **_rgb("back", 0.36, 0.23, 0.14),
+            **_rgb("flank", 0.52, 0.35, 0.21),
+            **_rgb("belly", 0.66, 0.50, 0.33),
+            **_rgb("face", 0.40, 0.29, 0.20),
+            **_rgb("nose", 0.10, 0.08, 0.07),
+            **_rgb("eye", 0.10, 0.06, 0.04),
+            "fur_strand_mm": (1.0, 6.0, 2.5),
+            "fur_relief": (0.1, 1.5, 0.6),
+        },
+    },
+    "bones": list(capybara_family.PARENTS),
+    "animations": capybara_family.CLIPS,
+    "loops": list(capybara_family.LOOPS),
+    "locomotion_mm_per_s": {"walk": capybara_family.WALK_SPEED_MM_PER_S, "run": capybara_family.RUN_SPEED_MM_PER_S},
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+}

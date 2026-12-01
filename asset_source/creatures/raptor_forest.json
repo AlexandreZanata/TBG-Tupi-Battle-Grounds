@@ -40,6 +40,14 @@
     {
       "kind": "mount",
       "id": "starter-mount"
+    },
+    {
+      "kind": "mount",
+      "id": "starter-mount-adult"
+    },
+    {
+      "kind": "mount",
+      "id": "starter-mount-alpha"
     }
   ]
 }

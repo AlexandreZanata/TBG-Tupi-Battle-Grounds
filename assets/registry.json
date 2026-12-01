@@ -1,5 +1,44 @@
 {
   "assets": {
+    "capybara": {
+      "animations": {
+        "attack": "Attack",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "capybara",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2800,
+        "walk": 1200
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3838976,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/capybara/lod0.glb",
+          "sha256": "db31023c5c485c28d30334fbbcc3df009982e44c91a544352dc9d65e7b34b562",
+          "triangles": 7424
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/capybara/provenance.json",
+        "sha256": "a2d116aa840a58beacea0e8bb57aad26b941a129dd18819355379d574be2ca42"
+      },
+      "rig": "rodent_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "fixture_orientation_probe": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -299,32 +338,44 @@
     "raptor_forest": {
       "animations": {
         "attack": "Attack",
+        "death": "Death",
+        "hit": "Hit",
         "idle": "Idle",
+        "run": "Run",
         "walk": "Walk"
       },
       "definitions": [
         {
           "id": "starter-mount",
           "kind": "mount"
+        },
+        {
+          "id": "starter-mount-adult",
+          "kind": "mount"
+        },
+        {
+          "id": "starter-mount-alpha",
+          "kind": "mount"
         }
       ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
+        "run": 3000,
         "walk": 1400
       },
       "lods": {
         "lod0": {
-          "bytes": 3690848,
+          "bytes": 3742636,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest/lod0.glb",
-          "sha256": "704bd42fe78c2dc9de8d5fe4ef9dd59353d23134031ab59263a785d5a22bf0fe",
+          "sha256": "d7d8050cea186f96c8e971c56b42f2b0073e136ccf1b6ec0acadacb2c4a322a6",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "9849f3bdf0d9cd484b6f8718a1bed3cd0cb600d2cbbf367e71eaaf8c04534c3c"
+        "sha256": "8547a721566f27706eb5acc63cd2855bf525b57e28ff474de0e3572f94db3e2b"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -333,27 +384,31 @@
     "raptor_forest_a": {
       "animations": {
         "attack": "Attack",
+        "death": "Death",
+        "hit": "Hit",
         "idle": "Idle",
+        "run": "Run",
         "walk": "Walk"
       },
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
+        "run": 3000,
         "walk": 1400
       },
       "lods": {
         "lod0": {
-          "bytes": 3547864,
+          "bytes": 3599656,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_a/lod0.glb",
-          "sha256": "69ebc7bd3df4a9ece2dd72c403f886368b0563fa1a4b03dadee81b85b64f2455",
+          "sha256": "c5fd0b0ece01333389e95794987ba038d378f1a79cc259e51b25564bd828de2f",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_a/provenance.json",
-        "sha256": "8f489d22e580151af2d9f41dec972c482c964cfec84c9f54a41a7ba66ecf6c52"
+        "sha256": "fecf208c63d263c85f3c2f31b68fdc7facbcf7f3674cc3efa970005bc67cd143"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -362,7 +417,10 @@
     "raptor_forest_c": {
       "animations": {
         "attack": "Attack",
+        "death": "Death",
+        "hit": "Hit",
         "idle": "Idle",
+        "run": "Run",
         "walk": "Walk"
       },
       "definitions": [
@@ -373,21 +431,22 @@
       ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
+        "run": 3000,
         "walk": 1400
       },
       "lods": {
         "lod0": {
-          "bytes": 3883428,
+          "bytes": 3935220,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_c/lod0.glb",
-          "sha256": "29774ad47eaaa14ad84dcb80c185f605ceff05486af631d598f53dd2f53dfea7",
+          "sha256": "58fb58e9ccb9a63a3b433d2e2bc7a6af3ce5271d81380cd3f3b6798d01b41175",
           "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_c/provenance.json",
-        "sha256": "fec4bc3f49048224b015f4ccaa8819974af4bbc22160dfb7d095429e166dbabc"
+        "sha256": "8171d8db065eff797efe35ae2ad18572965e3d8d84d2919a484c779a9cb9785c"
       },
       "rig": "theropod_light_v1",
       "type": "creature",
@@ -415,6 +474,6 @@
     }
   },
   "retired": [],
-  "revision": 84,
+  "revision": 103,
   "schema_version": 1
 }
