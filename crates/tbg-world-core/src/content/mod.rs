@@ -34,6 +34,7 @@ pub const MANIFEST_PATH: &str = "catalog.json";
 
 const SCHEMA_VERSION: u16 = 1;
 const PREVIEW_DEFINITION_COUNT: usize = 6;
+pub const MAX_MANIFEST_ENTRIES: usize = 64;
 const MAX_PATH_BYTES: usize = 128;
 
 pub type CatalogDigest = [u8; 32];
@@ -127,7 +128,8 @@ impl std::error::Error for CatalogError {}
 struct Manifest {
     schema_version: u16,
     revision: u32,
-    entries: [ManifestEntry; PREVIEW_DEFINITION_COUNT],
+    #[serde(deserialize_with = "limited_vec::<_, _, MAX_MANIFEST_ENTRIES>")]
+    entries: Vec<ManifestEntry>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -166,23 +168,35 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    /// Lets a trusted file adapter read only paths from a checked manifest.
+    /// Lets a trusted file adapter read only paths from a checked manifest (content-driven regions).
+    pub fn all_definition_paths(manifest_bytes: &[u8]) -> Result<Vec<String>, CatalogError> {
+        Ok(parse_manifest(manifest_bytes)?
+            .entries
+            .into_iter()
+            .map(|entry| entry.path)
+            .collect())
+    }
+
+    /// Fixed-size preview helper for the baseline 6-definition catalog.
     pub fn definition_paths(
         manifest_bytes: &[u8],
     ) -> Result<[String; PREVIEW_DEFINITION_COUNT], CatalogError> {
-        Ok(parse_manifest(manifest_bytes)?
-            .entries
-            .map(|entry| entry.path))
+        Self::all_definition_paths(manifest_bytes)?
+            .try_into()
+            .map_err(|_| CatalogError::new(CatalogErrorClass::InvalidTopology, "entries"))
     }
 
     pub fn load(manifest_bytes: &[u8], files: &[ContentFile<'_>]) -> Result<Self, CatalogError> {
-        if files.len() > PREVIEW_DEFINITION_COUNT {
+        if files.len() > MAX_MANIFEST_ENTRIES {
             return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "files"));
         }
         let manifest = parse_manifest(manifest_bytes)?;
+        if files.len() > manifest.entries.len() {
+            return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "files"));
+        }
         let verified = verify_files(&manifest, files)?;
 
-        let mut regions = Vec::with_capacity(2);
+        let mut regions = Vec::with_capacity(manifest.entries.len().saturating_sub(4));
         let mut mount = None;
         let mut creature = None;
         let mut attack = None;
@@ -364,15 +378,19 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
         }
     }
 
-    let expected = [
-        DefinitionKind::Attack,
-        DefinitionKind::Creature,
-        DefinitionKind::Mount,
-        DefinitionKind::Region,
-        DefinitionKind::Region,
-        DefinitionKind::Reward,
-    ];
-    if !manifest.entries.iter().map(|entry| entry.kind).eq(expected) {
+    let (mut attacks, mut creatures, mut mounts, mut regions, mut rewards, mut riders) =
+        (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    for entry in &manifest.entries {
+        match entry.kind {
+            DefinitionKind::Attack => attacks += 1,
+            DefinitionKind::Creature => creatures += 1,
+            DefinitionKind::Mount => mounts += 1,
+            DefinitionKind::Region => regions += 1,
+            DefinitionKind::Reward => rewards += 1,
+            DefinitionKind::Rider => riders += 1,
+        }
+    }
+    if attacks != 1 || creatures != 1 || mounts != 1 || regions < 2 || rewards != 1 || riders != 0 {
         return Err(CatalogError::new(Error::InvalidTopology, "entries"));
     }
     if manifest

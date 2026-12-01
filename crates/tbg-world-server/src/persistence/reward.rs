@@ -3,7 +3,6 @@
 use sha2::{Digest, Sha256};
 use tbg_world_core::{
     CharacterId, RegionId, RegionRunId, SpawnOrdinal, WorldId, content::CatalogDigest,
-    preview_region_key,
 };
 use tokio_postgres::{Client, IsolationLevel, Row, Transaction};
 
@@ -56,9 +55,12 @@ pub(super) struct PreparedReward {
 }
 
 impl PreparedReward {
-    pub(super) fn new(request: RewardRequest) -> Result<Self, StorageError> {
+    pub(super) fn new(
+        request: RewardRequest,
+        binding: &CatalogBinding,
+    ) -> Result<Self, StorageError> {
         if request.world != WorldId::FIRST
-            || preview_region_key(request.origin).is_none()
+            || !binding.has_region(request.origin)
             || request.delta == 0
             || !valid_key(&request.reward_key)
             || !valid_key(&request.currency_key)

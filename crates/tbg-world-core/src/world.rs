@@ -1,6 +1,6 @@
-//! Assembly and ownership routing for the two-region Origins world.
+//! Assembly and ownership routing for the content-driven multi-region Origins world.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::content::{Catalog, CatalogDigest};
 use crate::region::{Form, RideCommand, RiderRules, WeaponRules};
@@ -80,25 +80,42 @@ pub struct WorldState {
 }
 
 impl WorldState {
+    /// Activates the baseline two-region preview world.
     pub fn new(
         id: WorldId,
         catalog: &Catalog,
         activations: [RegionActivation<'_>; 2],
         seed: u64,
     ) -> Result<Self, WorldError> {
-        let [first, second] = activations;
-        if catalog.regions().len() != activations.len()
-            || first.region == second.region
-            || first.catalog_key == second.catalog_key
-            || first.run == second.run
-        {
+        Self::with_regions(id, catalog, &activations, seed)
+    }
+
+    /// Activates every region declared in the catalog (content-driven maps, `>= 2` regions).
+    pub fn with_regions(
+        id: WorldId,
+        catalog: &Catalog,
+        activations: &[RegionActivation<'_>],
+        seed: u64,
+    ) -> Result<Self, WorldError> {
+        if activations.len() < 2 || catalog.regions().len() != activations.len() {
             return Err(WorldError::InvalidActivation);
+        }
+        let mut seen_ids = BTreeSet::new();
+        let mut seen_keys = BTreeSet::new();
+        let mut seen_runs = BTreeSet::new();
+        for activation in activations {
+            if !seen_ids.insert(activation.region)
+                || !seen_keys.insert(activation.catalog_key)
+                || !seen_runs.insert(activation.run)
+            {
+                return Err(WorldError::InvalidActivation);
+            }
         }
 
         let mut regions = BTreeMap::new();
         let mut creature_region = None;
         let creature = catalog.creature();
-        for activation in activations {
+        for &activation in activations {
             let definition = catalog
                 .region(activation.catalog_key)
                 .ok_or(WorldError::InvalidActivation)?;

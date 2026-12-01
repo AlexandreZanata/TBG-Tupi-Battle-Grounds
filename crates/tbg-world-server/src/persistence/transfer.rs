@@ -1,9 +1,7 @@
 //! Serialize local handoff and terminal abort on the durable location row (C015/C017).
 
 use sha2::{Digest, Sha256};
-use tbg_world_core::{
-    CharacterId, CharacterRevision, Position, RegionId, WorldId, preview_region_key,
-};
+use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, WorldId};
 use tokio_postgres::{Client, IsolationLevel, Row, Transaction};
 
 use super::{
@@ -57,12 +55,15 @@ pub(super) struct PreparedTransfer {
 }
 
 impl PreparedTransfer {
-    pub(super) fn new(request: TransferRequest) -> Result<Self, StorageError> {
+    pub(super) fn new(
+        request: TransferRequest,
+        binding: &CatalogBinding,
+    ) -> Result<Self, StorageError> {
         if request.transfer_id == 0
             || request.world != WorldId::FIRST
             || request.source == request.destination
-            || preview_region_key(request.source).is_none()
-            || preview_region_key(request.destination).is_none()
+            || !binding.has_region(request.source)
+            || !binding.has_region(request.destination)
         {
             return Err(StorageError::InvalidPlacement);
         }

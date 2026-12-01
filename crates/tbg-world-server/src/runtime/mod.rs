@@ -43,9 +43,6 @@ const APPLICATIONS_PER_SESSION: usize = 2;
 const DISCONNECT_GRACE: Duration = Duration::from_secs(10);
 const OVERLOAD_LIMIT: Duration = Duration::from_secs(5);
 
-// Fixed labels follow the capital/forest activation order of application::activate_world.
-pub(crate) const TIMED_REGIONS: [&str; 2] = ["capital", "outer_forest"];
-
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AdmitError {
     Busy,
@@ -53,7 +50,7 @@ pub enum AdmitError {
     InvalidLocation,
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct RuntimeHealth {
     pub accepting: bool,
     pub draining: bool,
@@ -67,7 +64,7 @@ pub struct RuntimeHealth {
     pub lag_micros_total: u64,
     pub lag_micros_max: u64,
     pub(crate) owner_timing: StepTiming,
-    pub(crate) region_timings: [StepTiming; TIMED_REGIONS.len()],
+    pub(crate) region_timings: Vec<(String, StepTiming)>,
     pub sessions: usize,
     /// Resident characters, including those retained after a disconnect.
     pub residents: usize,
@@ -157,13 +154,23 @@ impl WorldHandle {
         let (admissions, admission_rx) = mpsc::channel(ADMISSIONS);
         let (ingress, input_rx) = mpsc::channel(INPUTS);
         let (shutdown, shutdown_rx) = watch::channel(false);
+        let digest = world.catalog_digest();
+        let regions: Vec<RegionId> = world.regions().map(|region| region.id()).collect();
+        let region_timings: Vec<(String, StepTiming)> = world
+            .regions()
+            .map(|region| {
+                (
+                    region.definition().key().replace('-', "_"),
+                    StepTiming::default(),
+                )
+            })
+            .collect();
         let (reporter, health) = watch::channel(RuntimeHealth {
             accepting: true,
+            region_timings: region_timings.clone(),
             ..RuntimeHealth::default()
         });
         let gate = Arc::new(AdmissionGate::default());
-        let digest = world.catalog_digest();
-        let regions = world.regions().map(|region| region.id()).collect();
         let owner = Owner {
             db,
             world,
@@ -177,7 +184,10 @@ impl WorldHandle {
             input_rx,
             pending: VecDeque::new(),
             reporter,
-            health: RuntimeHealth::default(),
+            health: RuntimeHealth {
+                region_timings,
+                ..RuntimeHealth::default()
+            },
         };
         let handle = Self {
             digest,
@@ -194,7 +204,7 @@ impl WorldHandle {
     }
 
     pub fn health(&self) -> RuntimeHealth {
-        let mut health = *self.health.borrow();
+        let mut health = self.health.borrow().clone();
         health.accepting = self.gate.accepting();
         health.draining = self.gate.draining.load(Ordering::Acquire);
         health
@@ -678,7 +688,7 @@ impl Owner {
                 };
                 results.insert((result.candidate.lease, result.candidate.seq), code);
             }
-            if let Some(timing) = self.health.region_timings.get_mut(index) {
+            if let Some((_, timing)) = self.health.region_timings.get_mut(index) {
                 timing.record(due, started, Instant::now());
             }
         }
@@ -927,7 +937,7 @@ impl Owner {
             .max()
             .unwrap_or_default();
         self.health.oldest_dirty_checkpoint_ms = u64::try_from(age.as_millis()).unwrap_or(u64::MAX);
-        self.reporter.send_replace(self.health);
+        self.reporter.send_replace(self.health.clone());
     }
 }
 

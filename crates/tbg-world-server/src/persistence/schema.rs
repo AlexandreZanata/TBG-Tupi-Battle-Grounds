@@ -4,11 +4,12 @@ use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use tbg_world_core::content::{Catalog, CatalogDigest, RegionDefinition, RewardDefinition};
-use tbg_world_core::{Position, RegionId, WorldId, preview_region_key};
+use tbg_world_core::{Position, RegionId, WorldId};
 use tokio::time::timeout;
 use tokio_postgres::{Client, GenericClient, Transaction};
 
 use super::{DatabaseConfig, DatabasePurpose, StorageError};
+use crate::catalog::ordered_regions;
 
 struct Migration {
     version: i32,
@@ -36,7 +37,7 @@ const MIGRATION_DEADLINE: Duration = Duration::from_secs(8);
 
 pub(super) struct CatalogBinding {
     digest: CatalogDigest,
-    regions: [RegionDefinition; 2],
+    regions: Vec<RegionDefinition>,
     pub(super) mount_key: String,
     footprint: i32,
     reward_key: String,
@@ -47,15 +48,13 @@ pub(super) struct CatalogBinding {
 
 impl CatalogBinding {
     pub(super) fn new(catalog: &Catalog) -> Result<Self, StorageError> {
-        let capital = catalog
-            .region("capital")
-            .ok_or(StorageError::Incompatible)?;
-        let forest = catalog
-            .region("outer-forest")
-            .ok_or(StorageError::Incompatible)?;
+        let ordered = ordered_regions(catalog).ok_or(StorageError::Incompatible)?;
+        if ordered.len() < 2 {
+            return Err(StorageError::Incompatible);
+        }
         Ok(Self {
             digest: catalog.digest(),
-            regions: [capital.clone(), forest.clone()],
+            regions: ordered.into_iter().cloned().collect(),
             mount_key: catalog.mount().key().to_owned(),
             footprint: catalog.mount().footprint_half_extent_cm(),
             reward_key: catalog.reward().key().to_owned(),
@@ -69,6 +68,15 @@ impl CatalogBinding {
         &self.currency_key
     }
 
+    pub(super) fn region_key(&self, region: RegionId) -> Option<&str> {
+        let index = usize::try_from(region.get() - 1).ok()?;
+        self.regions.get(index).map(RegionDefinition::key)
+    }
+
+    pub(super) fn has_region(&self, region: RegionId) -> bool {
+        self.region_key(region).is_some()
+    }
+
     pub(super) fn matches_reward(
         &self,
         digest: CatalogDigest,
@@ -78,7 +86,7 @@ impl CatalogBinding {
         delta: i64,
     ) -> bool {
         self.digest == digest
-            && preview_region_key(origin) == Some(self.reward_origin.as_str())
+            && self.region_key(origin) == Some(self.reward_origin.as_str())
             && self.reward_key == reward
             && self.currency_key == currency
             && self.reward_delta == delta
@@ -164,7 +172,7 @@ async fn rebind_transaction(
 ) -> Result<(), StorageError> {
     let tx = offline_transaction(client).await?;
     require_current_schema(&tx).await?;
-    verify_catalog_mapping(&tx, binding, expected).await?;
+    sync_catalog_regions_for_rebind(&tx, binding, expected).await?;
     verify_stored_references(&tx, binding, reward).await?;
     verify_stored_placements(&tx, binding).await?;
     let updated = tx
@@ -258,12 +266,16 @@ async fn initialize(tx: &Transaction<'_>, binding: &CatalogBinding) -> Result<()
     )
     .await
     .map_err(|_| StorageError::Incompatible)?;
-    tx.execute(
-        "INSERT INTO tbg_origins.regions VALUES (1, 1, $1), (1, 2, $2)",
-        &[&binding.regions[0].key(), &binding.regions[1].key()],
-    )
-    .await
-    .map_err(|_| StorageError::Incompatible)?;
+    for (index, region) in binding.regions.iter().enumerate() {
+        let region_id = i64::try_from(index + 1).map_err(|_| StorageError::Incompatible)?;
+        tx.execute(
+            "INSERT INTO tbg_origins.regions (world_id, region_id, region_content_id)
+             VALUES (1, $1, $2)",
+            &[&region_id, &region.key()],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
+    }
     Ok(())
 }
 
@@ -429,11 +441,12 @@ async fn verify_catalog_mapping(
         return Err(StorageError::Incompatible);
     }
 
+    let limit = i64::try_from(binding.regions.len() + 1).map_err(|_| StorageError::Incompatible)?;
     let regions = client
         .query(
             "SELECT world_id, region_id, region_content_id FROM tbg_origins.regions
-             ORDER BY world_id, region_id LIMIT 3",
-            &[],
+             ORDER BY world_id, region_id LIMIT $1",
+            &[&limit],
         )
         .await
         .map_err(|_| StorageError::Incompatible)?;
@@ -447,6 +460,63 @@ async fn verify_catalog_mapping(
         {
             return Err(StorageError::Incompatible);
         }
+    }
+    Ok(())
+}
+
+/// Validates existing world/region rows and appends newly authored catalog regions
+/// without renumbering existing durable `region_id`s.
+async fn sync_catalog_regions_for_rebind(
+    tx: &Transaction<'_>,
+    binding: &CatalogBinding,
+    expected: CatalogDigest,
+) -> Result<(), StorageError> {
+    let worlds = tx
+        .query(
+            "SELECT world_id, catalog_digest FROM tbg_origins.worlds LIMIT 2",
+            &[],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
+    let [world] = worlds.as_slice() else {
+        return Err(StorageError::Incompatible);
+    };
+    if world.try_get::<_, i64>(0).ok() != Some(1)
+        || world.try_get::<_, &[u8]>(1).ok() != Some(&expected[..])
+    {
+        return Err(StorageError::Incompatible);
+    }
+
+    let limit = i64::try_from(binding.regions.len() + 1).map_err(|_| StorageError::Incompatible)?;
+    let existing = tx
+        .query(
+            "SELECT world_id, region_id, region_content_id FROM tbg_origins.regions
+             ORDER BY world_id, region_id LIMIT $1",
+            &[&limit],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
+    if existing.len() > binding.regions.len() {
+        return Err(StorageError::Incompatible);
+    }
+    for ((row, definition), region_id) in existing.iter().zip(&binding.regions).zip(1_i64..) {
+        if row.try_get::<_, i64>(0).ok() != Some(1)
+            || row.try_get::<_, i64>(1).ok() != Some(region_id)
+            || row.try_get::<_, &str>(2).ok() != Some(definition.key())
+        {
+            return Err(StorageError::Incompatible);
+        }
+    }
+    for (offset, definition) in binding.regions[existing.len()..].iter().enumerate() {
+        let region_id =
+            i64::try_from(existing.len() + offset + 1).map_err(|_| StorageError::Incompatible)?;
+        tx.execute(
+            "INSERT INTO tbg_origins.regions (world_id, region_id, region_content_id)
+             VALUES (1, $1, $2)",
+            &[&region_id, &definition.key()],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
     }
     Ok(())
 }

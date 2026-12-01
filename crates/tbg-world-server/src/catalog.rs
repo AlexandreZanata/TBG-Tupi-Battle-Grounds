@@ -3,7 +3,7 @@
 use std::{fs::File, io::Read, path::Path};
 
 use tbg_world_core::content::{
-    Catalog, ContentFile, MANIFEST_PATH, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
+    Catalog, ContentFile, MANIFEST_PATH, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES, RegionDefinition,
 };
 
 use crate::ServerError;
@@ -11,7 +11,7 @@ use crate::ServerError;
 pub fn load_catalog(root: &Path) -> Result<Catalog, ServerError> {
     let root = root.canonicalize().map_err(|_| ServerError::Catalog)?;
     let manifest = read_file(&root, MANIFEST_PATH, MAX_MANIFEST_BYTES)?;
-    let paths = Catalog::definition_paths(&manifest).map_err(|_| ServerError::Catalog)?;
+    let paths = Catalog::all_definition_paths(&manifest).map_err(|_| ServerError::Catalog)?;
     let mut definitions = Vec::with_capacity(paths.len());
     for path in &paths {
         definitions.push(read_file(&root, path, MAX_DEFINITION_BYTES)?);
@@ -22,6 +22,24 @@ pub fn load_catalog(root: &Path) -> Result<Catalog, ServerError> {
         .map(|(path, bytes)| ContentFile { path, bytes })
         .collect();
     Catalog::load(&manifest, &files).map_err(|_| ServerError::Catalog)
+}
+
+/// Deterministic `RegionId` ordering: `capital` is always region 1,
+/// `outer-forest` (when present) stays region 2, and any additional catalog
+/// regions follow in manifest order (`3..=N`).
+pub(crate) fn ordered_regions(catalog: &Catalog) -> Option<Vec<&RegionDefinition>> {
+    let capital = catalog.region("capital")?;
+    let mut ordered = Vec::with_capacity(catalog.regions().len());
+    ordered.push(capital);
+    if let Some(forest) = catalog.region("outer-forest") {
+        ordered.push(forest);
+    }
+    for region in catalog.regions() {
+        if region.key() != "capital" && region.key() != "outer-forest" {
+            ordered.push(region);
+        }
+    }
+    Some(ordered)
 }
 
 fn read_file(root: &Path, path: &str, limit: usize) -> Result<Vec<u8>, ServerError> {
