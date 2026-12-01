@@ -1,0 +1,37 @@
+"""The `humanoid_v1` Game Rig, clip set and sockets, importable without Blender (AF06, ART-004)."""
+
+RIG = "humanoid_v1"
+TEMPLATE = "humanoid_base_v1"
+
+# On-foot clips in ground space; mounted clips in seat space (ART-007-I07):
+# the rider's rest-pose `socket_seat` sits on the mount's `socket_rider`.
+CLIPS = {"idle": "Idle", "walk": "Walk", "run": "Run", "hit": "Hit", "death": "Death",
+         "mount": "Mount", "dismount": "Dismount", "ride_idle": "RideIdle", "ride_run": "RideRun"}
+LOOPS = ("Idle", "Walk", "Run", "RideIdle", "RideRun")
+WALK_SPEED_MM_PER_S = 1400
+RUN_SPEED_MM_PER_S = 3600
+SOCKETS = {"seat": "pelvis", "weapon_right": "hand_r", "weapon_left": "hand_l", "head": "head",
+           "back": "spine_03", "hip": "pelvis"}
+
+PARENTS = {
+    "root": None,
+    "pelvis": "root",
+    "spine_01": "pelvis",
+    "spine_02": "spine_01",
+    "spine_03": "spine_02",
+    "neck": "spine_03",
+    "head": "neck",
+}
+for _side in ("l", "r"):
+    PARENTS.update({
+        f"clavicle_{_side}": "spine_03",
+        f"upperarm_{_side}": f"clavicle_{_side}",
+        f"forearm_{_side}": f"upperarm_{_side}",
+        f"hand_{_side}": f"forearm_{_side}",
+        f"thumb_{_side}": f"hand_{_side}",
+        f"fingers_{_side}": f"hand_{_side}",
+        f"thigh_{_side}": "pelvis",
+        f"shin_{_side}": f"thigh_{_side}",
+        f"foot_{_side}": f"shin_{_side}",
+        f"toe_{_side}": f"foot_{_side}",
+    })

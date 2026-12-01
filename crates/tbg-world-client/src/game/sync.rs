@@ -19,10 +19,19 @@ use tbg_world_protocol::{
 
 use super::{ClientStatus, GameFrame, RenderEntity};
 
+/// Wire row actions of ADR-0027: the rider climbs onto or off its mount.
+pub(super) const ACTION_MOUNTING: u8 = 4;
+pub(super) const ACTION_DISMOUNTING: u8 = 5;
+
 // The wire budget is separate from accepted movement waiting for its baseline.
 const IN_FLIGHT_LIMIT: usize = 8;
 const MOVEMENT_HISTORY_LIMIT: usize = 64;
-const REMOTE_SAMPLES: usize = 4;
+/// Twelve views (600 ms) cover the interpolation delay plus network jitter.
+const REMOTE_SAMPLES: usize = 12;
+/// The view clock follows each arrival by a tenth of its error, so jitter
+/// averages out instead of ratcheting the render time forward (ADR-0024).
+const CLOCK_GAIN_DIVISOR: i128 = 10;
+const CLOCK_SNAP_MS: i128 = 250;
 const INTERPOLATION_DELAY: Duration = Duration::from_millis(200);
 const VIEW_STALE: Duration = Duration::from_millis(500);
 const VIEW_DEADLINE: Duration = Duration::from_secs(2);
@@ -79,6 +88,7 @@ pub(super) struct ClientSync {
     attack_ready_tick: u64,
     wallet: Option<(u64, u64)>,
     reward: Option<RewardNotice>,
+    experience: u32,
 }
 
 impl Default for ClientSync {
@@ -113,6 +123,7 @@ impl ClientSync {
             attack_ready_tick: 0,
             wallet: None,
             reward: None,
+            experience: 0,
         }
     }
 
@@ -175,14 +186,70 @@ impl ClientSync {
         Ok(())
     }
 
+    /// Any heading (ADR-0024); keypad vectors keep the C004 step exactly.
     pub(super) fn prepare_movement(&self, x: i8, z: i8, now: Duration) -> Option<ClientMsg> {
         self.can_move(now).then_some(())?;
-        Direction::new(x, z)?;
+        Direction::steer(x, z)?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
-            kind: IntentKind::Move { dir_x: x, dir_z: z },
+            kind: IntentKind::Steer { dir_x: x, dir_z: z },
         }))
+    }
+
+    /// The predicted authoritative position of the local character.
+    pub(super) fn local_position(&self) -> Option<Position> {
+        self.motion.as_ref().map(|motion| motion.predicted.position)
+    }
+
+    pub(super) const fn target(&self) -> Option<EntityKey> {
+        self.target
+    }
+
+    pub(super) fn clear_target(&mut self) {
+        self.target = None;
+    }
+
+    /// The latest authoritative row of a visible entity.
+    pub(super) fn row(&self, key: EntityKey) -> Option<EntityRow> {
+        self.combat_row(key)
+    }
+
+    /// The latest authoritative row of every visible entity.
+    pub(super) fn rows(&self) -> impl Iterator<Item = EntityRow> + '_ {
+        self.tracks
+            .values()
+            .filter_map(|track| track.samples.back().map(|sample| sample.row))
+    }
+
+    /// The latest authoritative velocity of an entity in cm per second.
+    pub(super) fn velocity(&self, key: EntityKey) -> Option<(f32, f32)> {
+        let samples = &self.tracks.get(&key)?.samples;
+        let last = samples.back()?;
+        let previous = samples.iter().rev().nth(1)?;
+        let elapsed = last.server_ms.checked_sub(previous.server_ms)? as f32 / 1000.0;
+        (elapsed > 0.0).then(|| {
+            (
+                (last.row.x_cm - previous.row.x_cm) as f32 / elapsed,
+                (last.row.z_cm - previous.row.z_cm) as f32 / elapsed,
+            )
+        })
+    }
+
+    pub(super) fn local_key(&self) -> Option<EntityKey> {
+        let region = self.view.region()?;
+        Some((region.self_entity_id, region.self_entity_generation))
+    }
+
+    pub(super) fn local_row(&self) -> Option<EntityRow> {
+        let region = self.view.region()?;
+        self.combat_row((region.self_entity_id, region.self_entity_generation))
+    }
+
+    pub(super) fn attack_ready(&self) -> bool {
+        self.server_tick
+            .is_some_and(|tick| tick >= self.attack_ready_tick)
+            && self.last_attack.is_none_or(|seq| self.last_receipt >= seq)
     }
 
     pub(super) fn select_target(&mut self, catalog: &Catalog, now: Duration) {
@@ -213,6 +280,26 @@ impl ClientSync {
                 })
             });
         }
+    }
+
+    /// ADR-0027: climb down (`mount` false) or onto the parked mount.
+    pub(super) fn prepare_ride(&self, mount: bool, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: if mount {
+                IntentKind::Mount
+            } else {
+                IntentKind::Dismount
+            },
+        }))
+    }
+
+    /// The local character is climbing onto or off its mount (ADR-0027).
+    pub(super) fn local_climbing(&self) -> bool {
+        self.local_row()
+            .is_some_and(|row| row.action == ACTION_MOUNTING || row.action == ACTION_DISMOUNTING)
     }
 
     pub(super) fn prepare_attack(&self, now: Duration) -> Option<ClientMsg> {
@@ -249,11 +336,11 @@ impl ClientSync {
         let seq = self.sequence.next_expected();
         match message {
             ClientMsg::Intent(Intent {
-                kind: IntentKind::Move { dir_x, dir_z },
+                kind: IntentKind::Steer { dir_x, dir_z },
                 ..
             }) if self.prepare_movement(*dir_x, *dir_z, now).as_ref() == Some(message) => {
                 let direction =
-                    Direction::new(*dir_x, *dir_z).ok_or(SyncError::InvalidPrediction)?;
+                    Direction::steer(*dir_x, *dir_z).ok_or(SyncError::InvalidPrediction)?;
                 let context = self
                     .movement_context(catalog)
                     .ok_or(SyncError::UnsupportedRegion)?;
@@ -263,6 +350,8 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.pending_moves.push_back(PendingMove { seq, direction });
                 self.last_sample_step = Some(prediction_step(now));
+                motion.shown_from = motion.shown(now);
+                motion.stepped_at = now;
                 motion.predicted = step_movement(context.0, motion.predicted, context.1, direction);
             }
             ClientMsg::Intent(Intent {
@@ -274,6 +363,14 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.last_attack = Some(seq);
                 self.attack_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: kind @ (IntentKind::Dismount | IntentKind::Mount),
+                ..
+            }) if self.prepare_ride(*kind == IntentKind::Mount, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
             }
             ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
                 self.sequence
@@ -307,11 +404,16 @@ impl ClientSync {
             .filter_map(|(&key, track)| {
                 if Some(key) == local_key {
                     let motion = self.motion.as_ref()?;
-                    let pose = if matches!(self.status, ClientStatus::Active) {
-                        motion.predicted
-                    } else {
-                        motion.baseline
-                    };
+                    let (pose, (draw_x_cm, draw_z_cm)) =
+                        if matches!(self.status, ClientStatus::Active) {
+                            (motion.predicted, motion.shown(now))
+                        } else {
+                            let position = motion.baseline.position;
+                            (
+                                motion.baseline,
+                                (position.x_cm as f32, position.z_cm as f32),
+                            )
+                        };
                     let row = track.samples.back()?.row;
                     return Some(RenderEntity {
                         id: key.0,
@@ -319,11 +421,14 @@ impl ClientSync {
                         content_ref: row.content_ref,
                         x_cm: pose.position.x_cm as f32,
                         z_cm: pose.position.z_cm as f32,
+                        draw_x_cm,
+                        draw_z_cm,
                         facing_radians: pose.facing as u8 as f32 * FRAC_PI_4,
                         local: true,
                         hp: row.hp,
                         max_hp: row.max_hp,
                         life: row.life,
+                        action: row.action,
                     });
                 }
                 track.render_at(target_ms)
@@ -341,6 +446,7 @@ impl ClientSync {
             attack_ready_tick: self.attack_ready_tick,
             wallet_balance: self.wallet.map(|wallet| wallet.0),
             reward: self.reward,
+            experience: self.experience,
         }
     }
 
@@ -448,6 +554,10 @@ impl ClientSync {
             self.request_recovery(now);
             return;
         };
+        if let Some(previous) = &self.motion {
+            motion.shown_from = previous.shown(now);
+            motion.stepped_at = previous.stepped_at;
+        }
         self.resolved_by_view = snapshot.last_resolved_client_seq;
         self.outstanding.retain(|seq| *seq > self.resolved_by_view);
         let covered = snapshot.last_applied_move_seq.max(self.resolved_by_view);
@@ -458,6 +568,7 @@ impl ClientSync {
         self.view = progress;
         self.motion = Some(motion);
         self.attack_ready_tick = snapshot.self_attack_ready_tick;
+        self.experience = snapshot.self_experience;
         self.replace_tracks(snapshot, now);
         if self.target.is_some_and(|target| {
             self.combat_row(target)
@@ -476,10 +587,12 @@ impl ClientSync {
             .rows
             .iter()
             .find(|row| row.entity_id == begin.self_entity_id)?;
-        if catalog.definition_id(local.content_ref)?.kind != DefinitionKind::Mount {
+        // The local character rides a mount or walks as the rider (ADR-0027).
+        let kind = catalog.definition_id(local.content_ref)?.kind;
+        if kind != DefinitionKind::Mount && kind != DefinitionKind::Rider {
             return None;
         }
-        let (geometry, profile) = self.movement_context(catalog)?;
+        let (geometry, profile) = self.context_for(catalog, Some(*local))?;
         let baseline = MovePose {
             position: Position::new(local.x_cm, local.z_cm),
             facing: decode_facing(local.facing)?,
@@ -489,6 +602,8 @@ impl ClientSync {
             .then_some(LocalMotion {
                 baseline,
                 predicted: baseline,
+                shown_from: (baseline.position.x_cm as f32, baseline.position.z_cm as f32),
+                stepped_at: Duration::ZERO,
             })
     }
 
@@ -524,9 +639,15 @@ impl ClientSync {
 
     fn replace_tracks(&mut self, snapshot: Snapshot, now: Duration) {
         let server_ms = u128::from(snapshot.server_tick) * u128::from(TICK_DURATION_MS);
-        let estimated = self
-            .anchor
-            .map_or(server_ms, |anchor| anchor.at(now).max(server_ms));
+        let estimated = self.anchor.map_or(server_ms, |anchor| {
+            let current = anchor.at(now) as i128;
+            let error = server_ms as i128 - current;
+            if error.abs() > CLOCK_SNAP_MS {
+                server_ms
+            } else {
+                (current + error / CLOCK_GAIN_DIVISOR).max(0) as u128
+            }
+        });
         self.anchor = Some(ClockAnchor {
             server_ms: estimated,
             local_at: now,
@@ -579,6 +700,16 @@ impl ClientSync {
             })
     }
 
+    /// Whether intents are accepted now (diagnostics).
+    pub(super) fn can_act_now(&self, now: Duration) -> bool {
+        self.can_act(now)
+    }
+
+    /// A movement step would be accepted now (one per 50 ms tick).
+    pub(super) fn movement_due(&self, now: Duration) -> bool {
+        self.can_move(now)
+    }
+
     fn can_move(&self, now: Duration) -> bool {
         self.can_act(now)
             && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
@@ -600,14 +731,39 @@ impl ClientSync {
             && self.sequence.next_expected() < u64::MAX
     }
 
-    fn movement_context<'a>(
+    /// The region and the local character's current Evolution form, or the
+    /// rider's own movement on foot (ADR-0027).
+    pub(super) fn movement_context<'a>(
         &self,
         catalog: &'a Catalog,
+    ) -> Option<(&'a RegionDefinition, MoveProfile)> {
+        self.context_for(catalog, self.local_row())
+    }
+
+    /// The movement context for a given local row (the next snapshot's,
+    /// when a dismount or mount changes the profile).
+    fn context_for<'a>(
+        &self,
+        catalog: &'a Catalog,
+        row: Option<EntityRow>,
     ) -> Option<(&'a RegionDefinition, MoveProfile)> {
         let region = RegionId::new(self.view.region()?.region_id)?;
         let geometry = catalog.region(preview_region_key(region)?)?;
         let mount = catalog.mount();
-        let profile = MoveProfile::new(mount.step_cm(), mount.footprint_half_extent_cm())?;
+        let on_foot = row.is_some_and(|row| {
+            catalog
+                .definition_id(row.content_ref)
+                .is_some_and(|id| id.kind == DefinitionKind::Rider)
+        });
+        let profile = if on_foot {
+            let rider = mount.rider();
+            MoveProfile::new(rider.step_cm(), rider.footprint_half_extent_cm())?
+        } else {
+            let extent = row
+                .and_then(|row| super::catalog::footprint(catalog, row.content_ref))
+                .unwrap_or(mount.footprint_half_extent_cm());
+            MoveProfile::new(mount.step_cm(), extent)?
+        };
         Some((geometry, profile))
     }
 }
@@ -615,9 +771,26 @@ impl ClientSync {
 struct LocalMotion {
     baseline: MovePose,
     predicted: MovePose,
+    /// Where the last fixed step started on screen; drawing glides from it
+    /// to `predicted` over one tick instead of jumping at 20 Hz.
+    shown_from: (f32, f32),
+    stepped_at: Duration,
 }
 
 impl LocalMotion {
+    fn shown(&self, now: Duration) -> (f32, f32) {
+        let tick = Duration::from_millis(u64::from(TICK_DURATION_MS)).as_secs_f32();
+        let alpha = (now.saturating_sub(self.stepped_at).as_secs_f32() / tick).clamp(0.0, 1.0);
+        let to = (
+            self.predicted.position.x_cm as f32,
+            self.predicted.position.z_cm as f32,
+        );
+        (
+            self.shown_from.0 + (to.0 - self.shown_from.0) * alpha,
+            self.shown_from.1 + (to.1 - self.shown_from.1) * alpha,
+        )
+    }
+
     fn replay(
         &mut self,
         moves: &VecDeque<PendingMove>,
@@ -710,28 +883,33 @@ fn interpolate(
 ) -> RenderEntity {
     let from_facing = f32::from(before.facing);
     let facing_delta = (f32::from(after.facing) - from_facing + 4.0).rem_euclid(8.0) - 4.0;
+    let x_cm = before.x_cm as f32 + (after.x_cm as f32 - before.x_cm as f32) * progress;
+    let z_cm = before.z_cm as f32 + (after.z_cm as f32 - before.z_cm as f32) * progress;
     RenderEntity {
         id: before.entity_id,
         generation: before.entity_generation,
         content_ref: after.content_ref,
-        x_cm: before.x_cm as f32 + (after.x_cm as f32 - before.x_cm as f32) * progress,
-        z_cm: before.z_cm as f32 + (after.z_cm as f32 - before.z_cm as f32) * progress,
+        x_cm,
+        z_cm,
+        draw_x_cm: x_cm,
+        draw_z_cm: z_cm,
         facing_radians: (from_facing + facing_delta * progress).rem_euclid(8.0) * FRAC_PI_4,
         local: false,
         hp: latest.hp,
         max_hp: latest.max_hp,
         life: latest.life,
+        action: latest.action,
     }
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use std::{fs, path::Path};
     use tbg_world_core::content::ContentFile;
     use tbg_world_protocol::Welcome;
 
-    fn fixture_catalog() -> Catalog {
+    pub(in crate::game) fn fixture_catalog() -> Catalog {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let manifest = fs::read(root.join("catalog.json")).unwrap();
         let paths = Catalog::definition_paths(&manifest).unwrap();
@@ -746,7 +924,7 @@ mod tests {
         Catalog::load(&manifest, &files).unwrap()
     }
 
-    fn ms(value: u64) -> Duration {
+    pub(in crate::game) fn ms(value: u64) -> Duration {
         Duration::from_millis(value)
     }
 
@@ -760,7 +938,7 @@ mod tests {
         })
     }
 
-    fn row(id: u64, generation: u64, x_cm: i32) -> EntityRow {
+    pub(in crate::game) fn row(id: u64, generation: u64, x_cm: i32) -> EntityRow {
         EntityRow {
             entity_id: id,
             entity_generation: generation,
@@ -771,10 +949,16 @@ mod tests {
             hp: 100,
             max_hp: 100,
             life: EntityLife::Live,
+            action: 0,
         }
     }
 
-    fn snapshot(epoch: u64, view_seq: u64, tick: u64, rows: &[EntityRow]) -> Snapshot {
+    pub(in crate::game) fn snapshot(
+        epoch: u64,
+        view_seq: u64,
+        tick: u64,
+        rows: &[EntityRow],
+    ) -> Snapshot {
         Snapshot {
             region_epoch: epoch,
             view_seq,
@@ -782,6 +966,7 @@ mod tests {
             last_applied_move_seq: 0,
             last_resolved_client_seq: 0,
             self_attack_ready_tick: 0,
+            self_experience: 0,
             rows: rows.to_vec(),
         }
     }
@@ -804,7 +989,7 @@ mod tests {
         sync
     }
 
-    fn start(catalog: &Catalog, rows: &[EntityRow]) -> ClientSync {
+    pub(in crate::game) fn start(catalog: &Catalog, rows: &[EntityRow]) -> ClientSync {
         let mut sync = awaiting_baseline(catalog);
         sync.receive(
             catalog,
@@ -828,6 +1013,38 @@ mod tests {
             .find(|entity| entity.id == id)
             .unwrap()
             .x_cm
+    }
+
+    #[test]
+    fn adr0027_on_foot_predicts_with_the_rider_and_rides_in_sequence() {
+        let catalog = fixture_catalog();
+        let rider = catalog.mount().rider();
+        let mut local = row(1, 1, 0);
+        // Public definition 9 is the rider on foot (ADR-0027).
+        local.content_ref = 9;
+        let mut sync = start(&catalog, &[local]);
+        let (_, profile) = sync.movement_context(&catalog).unwrap();
+        assert_eq!(profile.step_cm(), rider.step_cm());
+        assert_eq!(profile.half_extent_cm(), rider.footprint_half_extent_cm());
+        let mount = sync.prepare_ride(true, ms(10)).unwrap();
+        assert!(matches!(
+            mount,
+            ClientMsg::Intent(Intent {
+                client_seq: 1,
+                kind: IntentKind::Mount,
+                ..
+            })
+        ));
+        sync.record_sent(&catalog, &mount, ms(10)).unwrap();
+        let next = sync.prepare_ride(false, ms(20)).unwrap();
+        assert!(matches!(
+            next,
+            ClientMsg::Intent(Intent {
+                client_seq: 2,
+                kind: IntentKind::Dismount,
+                ..
+            })
+        ));
     }
 
     #[test]

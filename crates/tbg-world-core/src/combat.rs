@@ -2,11 +2,28 @@
 
 use crate::{ClientSeq, ControlLease, CreatureLifetime, EntityHandle, Tick};
 
+/// What an entity is visibly doing (ADR-0025), so every viewer animates the
+/// same strike, windup or charge at the same tick.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum EntityAction {
+    #[default]
+    None,
+    Strike,
+    Windup,
+    Charge,
+    /// The rider climbs onto its mount (ADR-0027).
+    Mounting,
+    /// The rider climbs down from its mount (ADR-0027).
+    Dismounting,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EntityLife {
     Live,
     Returning,
     Defeated,
+    /// A mount waiting where its rider dismounted; never a target (ADR-0027).
+    Parked,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

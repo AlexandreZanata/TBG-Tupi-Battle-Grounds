@@ -59,6 +59,8 @@ pub struct Snapshot {
     pub last_applied_move_seq: u64,
     pub last_resolved_client_seq: u64,
     pub self_attack_ready_tick: u64,
+    /// The recipient's experience (ADR-0024).
+    pub self_experience: u32,
     pub rows: Vec<EntityRow>,
 }
 
@@ -73,6 +75,8 @@ pub struct EntityRow {
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
+    /// 0 none, 1 strike, 2 charge windup, 3 charge (ADR-0025).
+    pub action: u8,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -82,6 +86,8 @@ pub enum EntityLife {
     Live = 1,
     Returning = 2,
     Defeated = 3,
+    /// A mount waiting for its rider (ADR-0027); never a target.
+    Parked = 4,
 }
 
 impl From<EntityLife> for u8 {
@@ -98,6 +104,7 @@ impl TryFrom<u8> for EntityLife {
             1 => Ok(Self::Live),
             2 => Ok(Self::Returning),
             3 => Ok(Self::Defeated),
+            4 => Ok(Self::Parked),
             _ => Err(WireError::UnknownOpcode),
         }
     }
@@ -203,6 +210,7 @@ struct SnapshotHeader {
     last_applied_move_seq: u64,
     last_resolved_client_seq: u64,
     self_attack_ready_tick: u64,
+    self_experience: u32,
     row_count: u16,
 }
 
@@ -339,6 +347,10 @@ impl Snapshot {
     }
 }
 
+/// The largest action code: 0 none, 1 strike, 2 windup, 3 charge.
+/// 4 mounting and 5 dismounting were added in 1.5 (ADR-0027).
+pub const MAX_ACTION: u8 = 5;
+
 impl EntityRow {
     fn validate(&self) -> Result<(), WireError> {
         require_nonzero(&[self.entity_id, self.entity_generation])?;
@@ -347,6 +359,9 @@ impl EntityRow {
         }
         if self.facing > 7 {
             return Err(WireError::InvalidFacing);
+        }
+        if self.action > MAX_ACTION {
+            return Err(WireError::InvalidAction);
         }
         if !(1..=MAX_HP).contains(&self.max_hp)
             || self.hp > self.max_hp
@@ -375,6 +390,7 @@ fn encode_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireE
         last_applied_move_seq: snapshot.last_applied_move_seq,
         last_resolved_client_seq: snapshot.last_resolved_client_seq,
         self_attack_ready_tick: snapshot.self_attack_ready_tick,
+        self_experience: snapshot.self_experience,
         row_count,
     })?;
     for row in &snapshot.rows {
@@ -410,6 +426,7 @@ fn decode_snapshot(reader: &mut Reader<'_>) -> Result<Snapshot, WireError> {
         last_applied_move_seq: header.last_applied_move_seq,
         last_resolved_client_seq: header.last_resolved_client_seq,
         self_attack_ready_tick: header.self_attack_ready_tick,
+        self_experience: header.self_experience,
         rows,
     })
 }

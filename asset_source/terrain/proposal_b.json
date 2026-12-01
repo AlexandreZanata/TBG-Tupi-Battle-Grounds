@@ -1,0 +1,97 @@
+{
+  "description": "B - Dense Ancestral Forest: darker greens, rich humid organic soil and more leaf litter.",
+  "layers": {
+    "dirt_path": {
+      "amplitude_m": 0.014,
+      "colors": {
+        "damp": "#44331f",
+        "earth": "#5f4732",
+        "light": "#7a604a",
+        "pebble_a": "#8d8475",
+        "pebble_b": "#6c6458"
+      },
+      "gravel_density": 0.55,
+      "gravel_scale": 55.0,
+      "height": [
+        0.24,
+        0.82
+      ],
+      "pebble_density": 0.4,
+      "pebble_scale": 20.0,
+      "roughness": [
+        0.78,
+        0.94
+      ],
+      "tiling_m": 2.5
+    },
+    "forest_soil": {
+      "amplitude_m": 0.022,
+      "colors": {
+        "dark": "#1d160f",
+        "leaf_a": "#4b3622",
+        "leaf_b": "#624c33",
+        "leaf_c": "#383021",
+        "mid": "#33261a",
+        "twig": "#8a7860"
+      },
+      "height": [
+        0.3,
+        0.66
+      ],
+      "leaf_density": 0.68,
+      "leaf_scale": 22.0,
+      "roughness": [
+        0.84,
+        0.97
+      ],
+      "tiling_m": 3.5,
+      "twig_density": 0.18
+    },
+    "grass": {
+      "amplitude_m": 0.035,
+      "blade_scale": 46.0,
+      "clump_scale": 14.0,
+      "colors": {
+        "deep": "#1d2614",
+        "dry": "#76704a",
+        "light": "#56653a",
+        "mid": "#354624",
+        "soil": "#3c2e21"
+      },
+      "dry_amount": 0.14,
+      "height": [
+        0.45,
+        1.0
+      ],
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "soil_amount": 0.16,
+      "tiling_m": 3.0
+    },
+    "wet_soil": {
+      "amplitude_m": 0.012,
+      "colors": {
+        "dark": "#1b150f",
+        "mud": "#291f16",
+        "pebble": "#37332d",
+        "silt": "#3a2f23"
+      },
+      "height": [
+        0.04,
+        0.36
+      ],
+      "pebble_density": 0.25,
+      "puddle_amount": 0.38,
+      "roughness": [
+        0.5,
+        0.68
+      ],
+      "tiling_m": 3.0
+    }
+  },
+  "schema_version": 1,
+  "seed": 7311,
+  "size_px": 512
+}

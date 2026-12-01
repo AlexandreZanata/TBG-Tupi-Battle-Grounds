@@ -7,12 +7,15 @@ pub mod content;
 mod entity;
 mod identity;
 mod movement;
+pub mod navigation;
 mod region;
 mod rng;
 mod spatial;
 mod world;
 
-pub use combat::{AttackCandidate, AttackOutcome, AttackResult, DefeatEvent, EntityLife};
+pub use combat::{
+    AttackCandidate, AttackOutcome, AttackResult, DefeatEvent, EntityAction, EntityLife,
+};
 pub use entity::{ControlLease, CreatureLifetime, EntityView, SessionBinding};
 pub use identity::{
     CharacterId, CharacterRevision, ClientSeq, EntityGeneration, EntityHandle, EntityId,
@@ -25,7 +28,7 @@ pub use movement::{
 };
 pub use region::{
     CharacterReservation, EncounterEvent, MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION,
-    MovementResult, PassageEntry, RegionState, StepResult,
+    MovementResult, PassageEntry, RegionState, RideCommand, StepResult,
 };
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};

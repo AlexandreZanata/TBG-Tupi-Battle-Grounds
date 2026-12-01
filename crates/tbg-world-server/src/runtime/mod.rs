@@ -4,6 +4,7 @@ mod checkpoint;
 mod drain;
 mod handoff;
 mod life;
+mod progress;
 mod reward;
 mod session;
 
@@ -16,6 +17,7 @@ use checkpoint::{Completion, Dispatch, Location};
 use drain::Drain;
 use handoff::Handoff;
 use life::{COMBAT_RETENTION, finish_respawn};
+use progress::Progress;
 use reward::{MAX_PENDING_REWARDS, PendingReward, ReservedReward};
 pub use session::{CloseReason, Reliable, Session, SubmitError};
 use session::{Operation, Projection, QueuedInput, SessionState};
@@ -253,6 +255,7 @@ struct Resident {
     wallet: Wallet,
     combat_retained_until: Option<Instant>,
     respawn_control: Option<OwnedSemaphorePermit>,
+    progress: Progress,
 }
 
 struct Staged {
@@ -507,6 +510,7 @@ impl Owner {
                 wallet,
                 combat_retained_until: None,
                 respawn_control: None,
+                progress: Progress::new(stored.experience, now),
             });
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
@@ -689,7 +693,7 @@ impl Owner {
                 continue;
             }
             let result = match operation {
-                Operation::Move { .. } | Operation::Attack(_) => {
+                Operation::Move { .. } | Operation::Ride { .. } | Operation::Attack(_) => {
                     applied.get(&(route, input.seq)).copied()
                 }
                 Operation::Resolve(result) => Some(result),
@@ -782,6 +786,9 @@ impl Owner {
             let Ok(entity) = region.entity_view(resident.handle) else {
                 continue;
             };
+            resident
+                .progress
+                .sync(&self.db, character, resident.handle, entity.experience, now);
             let position = entity.pose.position;
             let defeated = entity.life == EntityLife::Defeated;
             let expired = resident.retired_at.is_some_and(|deadline| now >= deadline)
@@ -920,7 +927,12 @@ fn spawn_admitted(
         .reserve_character(stored.region, stored.character)
         .map_err(admit_error)?;
     world
-        .spawn_reserved_character(reservation, stored.revision, stored.position)
+        .spawn_reserved_experienced(
+            reservation,
+            stored.revision,
+            stored.position,
+            stored.experience,
+        )
         .map_err(admit_error)
 }
 
@@ -937,14 +949,16 @@ fn queue_movement(
     seq: ClientSeq,
     operation: Operation,
 ) -> Operation {
-    if let Operation::Move { direction, .. } = operation {
-        match world.enqueue_movement(route, seq, direction) {
-            Ok(_) => {}
-            Err(WorldError::CommandCapacity) => return Operation::Resolve(ResultCode::Busy),
-            Err(_) => return Operation::Resolve(ResultCode::RuleRejected),
-        }
+    let queued = match operation {
+        Operation::Move { direction, .. } => world.enqueue_movement(route, seq, direction),
+        Operation::Ride { command, .. } => world.enqueue_ride(route, seq, command),
+        _ => return operation,
+    };
+    match queued {
+        Ok(_) => operation,
+        Err(WorldError::CommandCapacity) => Operation::Resolve(ResultCode::Busy),
+        Err(_) => Operation::Resolve(ResultCode::RuleRejected),
     }
-    operation
 }
 
 fn detach(world: &mut WorldState, resident: &mut Resident, now: Instant, reason: CloseReason) {

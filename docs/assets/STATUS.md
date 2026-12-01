@@ -14,8 +14,8 @@ presets and the full family deformation gate are open.
 | AF01 Asset registry | Implemented on native Linux at fixture scope | [Client evidence](evidence/AF01-AF09-CLIENT.md) | Windows and desktop web evidence, a runtime hash policy, real assets and memory measurements. |
 | AF02 CLI and headless Blender | Implemented at fixture scope | [Factory evidence](evidence/AF02-FACTORY.md) | The authoring host runs Blender 4.5.17 LTS. |
 | AF03 Theropod generator | Implemented, structural checks passed | [Evidence](evidence/AF03-THEROPOD.md) · [Catalog](ASSET-CATALOG.md) | Owner review of the three silhouettes. |
-| AF04 Rigging and weights | Partial, forest pilot only | [Prototype report](../phases/RAPTOR-PROTOTYPE-01-REPORT.md) | Rig and inspect the agile and robust presets and review extreme poses. |
-| AF05 Animation library | Partial, forest pilot Idle, Walk and Attack | [Prototype report](../phases/RAPTOR-PROTOTYPE-01-REPORT.md) | Qualify the clips on the other presets and complete Run, Hit and Death. |
+| AF04 Rigging and weights | Partial, forest pilot only; the SR pilot v2 uses ownership weights ([SR status](../sr/STATUS.md)) | [Prototype report](../phases/RAPTOR-PROTOTYPE-01-REPORT.md) | Rig and inspect the agile and robust presets and review extreme poses. |
+| AF05 Animation library | Partial, forest pilot Idle, Walk and Attack, refined in SR03 | [Prototype report](../phases/RAPTOR-PROTOTYPE-01-REPORT.md) | Qualify the clips on the other presets and complete Run, Hit and Death. |
 | AF06 to AF08 | Planned | — | Follow the roadmap order. |
 | AF09 Asset Lab | Static model inspection verified on native Linux | [Iteration report](phases/AF03-AF09-ITERATION-REPORT.md) · [Captures and metrics](evidence/AF03-THEROPOD.md) | Skinned wireframe, riders, GPU measurements and authorized large scenarios. |
 | AF10 Validation and CI | Partially implemented | [Factory evidence](evidence/AF02-FACTORY.md) · [ADR-0014](../decisions/ADR-0014-origins-only-ci.md) | The beta quality lane checks the registry. Hosted Blender verification remains a release decision. |

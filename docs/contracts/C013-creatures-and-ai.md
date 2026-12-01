@@ -113,6 +113,32 @@ PostgreSQL `BIGINT` so increasing it cannot wrap into a previously
 settled identity. A retained unsettled event preserves its admitted ID
 and operation across retries. An actual later spawn is a distinct life.
 
+## Herds (ADR-0024)
+
+A region may define up to four herds. Each member runs a fixed-step plan:
+graze, wander to a seeded spot within `spread_cm` of home, or flee from a
+striker at the run step for `flee_ticks`. A strike alarms every live member
+within `alarm_cm`. A struck member bites its striker once if it is in
+contact and its bite is ready. Members never leave the habitat square and
+never pursue players. A defeated member stays visible as `Defeated` for
+`corpse_ticks`, is removed, and respawns near home after `respawn_ticks`.
+Herd habitats are clear of obstacles, arrivals and passages.
+
+## Species and territories (ADR-0025)
+
+Herds are replaced by species and territories. Temperaments: passive
+(flee with the group), defensive (chase the striker within the habitat for
+`pursue_ticks` and strike back), territorial (also engage characters within
+`aggro_cm`; a charge winds up facing one of eight headings, then runs
+straight and hits each character it touches once). Animal bodies, boxes of
+half length and half width oriented along the eight facings, never come
+closer than 10 cm. Respawns are paced by the
+territory's `spawn_interval_ticks`; every `elite_every_spawns` regular
+spawns the next spawn is the species' elite, at most one alive per
+territory. Residents must be mutual companions; exclusive territories hold
+one species. Visible strikes, windups and charges appear as the row action
+of C007 1.4.
+
 ## Acceptance and evidence
 
 P10 fixtures exercise equal-distance target ordering, boundary and

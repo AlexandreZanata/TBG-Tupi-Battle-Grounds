@@ -167,6 +167,27 @@ def cmd_preview(args):
     return EXIT_OK
 
 
+def cmd_terrain(args):
+    """Seamless terrain layers: bake, process and publish, or render review images."""
+    from terrain import build as terrain_build
+    proposals = terrain_build.PROPOSALS if args.proposal == "all" else (args.proposal.lower(),)
+    if args.action == "build":
+        manifest, entries = terrain_build.build(proposals)
+        _print({"manifest": str(manifest.relative_to(terrain_build.REPO)),
+                "proposals": {name: {kind: {"path": record["path"], "sha256": record["sha256"],
+                                            "bytes": record["bytes"]}
+                                     for kind, record in entry["files"].items()}
+                              for name, entry in entries.items()}})
+        return EXIT_OK
+    from terrain import preview
+    images = []
+    for proposal in proposals:
+        images.append(str(preview.tile_sheet(proposal)))
+        images.append(str(preview.render(proposal)))
+    _print({"images": images})
+    return EXIT_OK
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -189,6 +210,9 @@ def main():
     preview_parser = commands.add_parser("preview", help="render the published GLB from fixed views")
     preview_parser.add_argument("id")
     preview_parser.add_argument("--view", choices=PREVIEW_VIEWS)
+    terrain_parser = commands.add_parser("terrain", help="seamless terrain layers (docs/assets/TERRAIN-TEXTURES.md)")
+    terrain_parser.add_argument("action", choices=("build", "preview"))
+    terrain_parser.add_argument("--proposal", choices=("A", "B", "C", "a", "b", "c", "all"), default="all")
     args = parser.parse_args()
     try:
         return globals()[f"cmd_{args.command}"](args)

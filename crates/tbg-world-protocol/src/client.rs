@@ -16,6 +16,12 @@ pub(crate) const PONG: u8 = 0x04;
 
 const MOVE: u8 = 0x01;
 const ATTACK_TARGET: u8 = 0x02;
+const STEER: u8 = 0x03;
+/// ADR-0027: climb down from, or onto, the character's mount.
+const DISMOUNT: u8 = 0x04;
+const MOUNT: u8 = 0x05;
+/// The largest analog steering component (ADR-0024).
+const STEER_LIMIT: i8 = 127;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ClientMsg {
@@ -67,6 +73,15 @@ pub enum IntentKind {
         entity_id: u64,
         entity_generation: u64,
     },
+    /// Hold any heading; the server moves one full step along the vector.
+    Steer {
+        dir_x: i8,
+        dir_z: i8,
+    },
+    /// Climb down and walk on foot (ADR-0027).
+    Dismount,
+    /// Climb onto the character's own parked mount (ADR-0027).
+    Mount,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -147,6 +162,15 @@ impl Intent {
                 entity_id,
                 entity_generation,
             } => require_nonzero(&[entity_id, entity_generation]),
+            IntentKind::Steer { dir_x, dir_z } => {
+                let range = -STEER_LIMIT..=STEER_LIMIT;
+                if range.contains(&dir_x) && range.contains(&dir_z) {
+                    Ok(())
+                } else {
+                    Err(WireError::InvalidDirection)
+                }
+            }
+            IntentKind::Dismount | IntentKind::Mount => Ok(()),
         }
     }
 }
@@ -169,6 +193,9 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
         IntentKind::Move { dir_x, dir_z } => {
             writer.append(&(intent.client_seq, intent.region_epoch, MOVE, dir_x, dir_z))
         }
+        IntentKind::Steer { dir_x, dir_z } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, STEER, dir_x, dir_z))
+        }
         IntentKind::AttackTarget {
             entity_id,
             entity_generation,
@@ -179,6 +206,8 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             entity_id,
             entity_generation,
         )),
+        IntentKind::Dismount => writer.append(&(intent.client_seq, intent.region_epoch, DISMOUNT)),
+        IntentKind::Mount => writer.append(&(intent.client_seq, intent.region_epoch, MOUNT)),
     }
 }
 
@@ -196,6 +225,12 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
                 entity_generation,
             }
         }
+        STEER => {
+            let (dir_x, dir_z) = reader.take()?;
+            IntentKind::Steer { dir_x, dir_z }
+        }
+        DISMOUNT => IntentKind::Dismount,
+        MOUNT => IntentKind::Mount,
         _ => return Err(WireError::UnknownOpcode),
     };
     Ok(Intent {

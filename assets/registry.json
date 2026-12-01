@@ -1,5 +1,83 @@
 {
   "assets": {
+    "capybara": {
+      "animations": {
+        "attack": "Attack",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "capybara",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2800,
+        "walk": 1200
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3838976,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/capybara/lod0.glb",
+          "sha256": "db31023c5c485c28d30334fbbcc3df009982e44c91a544352dc9d65e7b34b562",
+          "triangles": 7424
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/capybara/provenance.json",
+        "sha256": "505a59f05e2a3710c62b812584406c3858b9cd718876974a7828b64e2b234b91"
+      },
+      "rig": "rodent_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "capybara_elder": {
+      "animations": {
+        "attack": "Attack",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "capybara-elder",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2800,
+        "walk": 1200
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3980408,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/capybara_elder/lod0.glb",
+          "sha256": "e7289f6532562bf9b4301f11df81f91c6eba48e57ee2c73c8e12a3eba37414e3",
+          "triangles": 7422
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/capybara_elder/provenance.json",
+        "sha256": "2b767664e25333f1b3bea0bf7bc6baa907304da7f792cacdd623198ca278b4e6"
+      },
+      "rig": "rodent_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "fixture_orientation_probe": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -15,7 +93,7 @@
       "placeholder": false,
       "provenance": {
         "path": "fixtures/fixture_orientation_probe/provenance.json",
-        "sha256": "d8a4ec104f93bdd14b17580243e7c0514a477ec451e97e3e76ae6dfb87ea3d0e"
+        "sha256": "5b218309f4eb62c0e66c89fc3e47b2505a364c6878f67ab806c02e0ea9491cba"
       },
       "type": "fixture",
       "visual_review": "pending"
@@ -39,7 +117,7 @@
       "placeholder": false,
       "provenance": {
         "path": "fixtures/fixture_rig_probe/provenance.json",
-        "sha256": "49ae814072e1d2f6ddf217a997b605992874a28841ee64fbb002e572bb66ec86"
+        "sha256": "1114413fdbe01ff0ba3039be256ae9d5be9eb4163144c804431f4e735eaa6388"
       },
       "rig": "probe_rig_v1",
       "sockets": {
@@ -67,7 +145,7 @@
       "placeholder": false,
       "provenance": {
         "path": "fixtures/fixture_rig_probe_tall/provenance.json",
-        "sha256": "044b32b3eff78c11696f4367056925efda86d1a1db72d26ed7ee75f284843218"
+        "sha256": "e1877dc4fe222b8b3724f313bdcbd55ec778a2dd0ab1d45155a80e9060adea67"
       },
       "rig": "probe_rig_v1",
       "sockets": {
@@ -76,13 +154,217 @@
       "type": "fixture",
       "visual_review": "pending"
     },
-    "placeholder_forest_creature": {
+    "forest_fern_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 7812,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_fern_a/lod0.glb",
+          "sha256": "a20f02a1c29423adedc82783bcad5b5d2acece1004af8543d4c48aaccca59943",
+          "triangles": 70
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_fern_a/provenance.json",
+        "sha256": "482e1bb5f333c28b01dddddc9b360564c068ad8d56a89e5a8dc95f4498aed6ef"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_grass_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 6288,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_grass_a/lod0.glb",
+          "sha256": "c9c544717219e09887c8e8cc3722d0ae07a21315f3b92b7315f46295b1a6995c",
+          "triangles": 36
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_grass_a/provenance.json",
+        "sha256": "40b4b31b0a9bf4316c6aa94f63daa08b06480017282653d2173393f00753d451"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_log_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 227092,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_log_a/lod0.glb",
+          "sha256": "245e466f3fad03851dd2cf4a2f6d9e1df4596c5206f3873cd8413b6384e0ce32",
+          "triangles": 290
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_log_a/provenance.json",
+        "sha256": "39857c610146912552ab292125244e91260c8d2883a23821525fb5cf834e4690"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_rock_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 168296,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_rock_a/lod0.glb",
+          "sha256": "ab4eefa8bd90cf72318910b8cbb6a5f50a78bb12e6a01e611c5072cf33f71b34",
+          "triangles": 280
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_rock_a/provenance.json",
+        "sha256": "4890685d755cf524d3d0c146aa21720896e748af9beec80440c3b6d75dd2e11b"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_rock_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 158612,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_rock_b/lod0.glb",
+          "sha256": "3c10a55c8f1fde46aff2c478d4c101f84957fe2712d32e74a6d73013d8f733ce",
+          "triangles": 280
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_rock_b/provenance.json",
+        "sha256": "b1d1f93b653294c28af7dd77297f3997f1874dc5e1ca155320545ef88538fe47"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_shrub_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 175896,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_shrub_a/lod0.glb",
+          "sha256": "8444bde416e6ad43f0379c5a5b3732a82365b000ce56681de603bad1753334b4",
+          "triangles": 280
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_shrub_a/provenance.json",
+        "sha256": "007e74190c070ffb487acb6293bc3c8c46575759ca587d1ea248a9e33fc983c7"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_tree_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 957796,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_tree_a/lod0.glb",
+          "sha256": "1778308c5c942198afe0770c29544c3637b63e8b6d298f43779ebe07e596c7b1",
+          "triangles": 1948
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_tree_a/provenance.json",
+        "sha256": "0ca9787b6e4bc1e0e112edaa8021571629e834628aaccf8ac26da6986f7368a3"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_tree_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 957912,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_tree_b/lod0.glb",
+          "sha256": "d6d574f2162773db3e2121a238b07fef5e6571e9aa3ca45bfe50d25cb02083ea",
+          "triangles": 1950
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_tree_b/provenance.json",
+        "sha256": "9ee6ee9ce1cb67b2ef8cb3ca27aa49f86627f9fed249c0b958c4e1335ed8fde1"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "human_base": {
+      "animations": {
+        "death": "Death",
+        "dismount": "Dismount",
+        "hit": "Hit",
+        "idle": "Idle",
+        "mount": "Mount",
+        "ride_idle": "RideIdle",
+        "ride_run": "RideRun",
+        "run": "Run",
+        "walk": "Walk"
+      },
       "definitions": [
         {
-          "id": "forest-creature",
-          "kind": "creature"
+          "id": "rider",
+          "kind": "rider"
         }
       ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3600,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 2535932,
+          "media_type": "model/gltf-binary",
+          "path": "characters/human_base/lod0.glb",
+          "sha256": "22d12030d93b49835db3b263273146d475eced57d109ef94548b4316e2e46b40",
+          "triangles": 4698
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "characters/human_base/provenance.json",
+        "sha256": "c0e380761090797fbd7e4636eb91138d4a215caf2c6b40f86ff3e2f6e9485ced"
+      },
+      "rig": "humanoid_v1",
+      "sockets": {
+        "back": "socket_back",
+        "head": "socket_head",
+        "hip": "socket_hip",
+        "seat": "socket_seat",
+        "weapon_left": "socket_weapon_left",
+        "weapon_right": "socket_weapon_right"
+      },
+      "type": "character",
+      "visual_review": "pending"
+    },
+    "placeholder_forest_creature": {
+      "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
@@ -96,18 +378,13 @@
       "placeholder": true,
       "provenance": {
         "path": "creatures/placeholder_forest_creature/provenance.json",
-        "sha256": "1c0aed132eaa6e1eb5e48c2b2075150316cd72f5efb2c7e7b87eb2ae9594b340"
+        "sha256": "323f2da0177c72c940ad363c7ebfd6b715c4e22be8f58441d32d9e16ca016995"
       },
       "type": "creature",
       "visual_review": "pending"
     },
     "placeholder_starter_mount": {
-      "definitions": [
-        {
-          "id": "starter-mount",
-          "kind": "mount"
-        }
-      ],
+      "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
@@ -121,7 +398,7 @@
       "placeholder": true,
       "provenance": {
         "path": "creatures/placeholder_starter_mount/provenance.json",
-        "sha256": "ab034031e78cb81f2e58ae9441dc677f2f8ebb5e7960c63e3cee5045a51cd76a"
+        "sha256": "fa4f27f3fef584e5b5f8841d4e094319b1546b34008a2661747a37c21657ee7e"
       },
       "type": "creature",
       "visual_review": "pending"
@@ -149,29 +426,132 @@
     "raptor_forest": {
       "animations": {
         "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
         "idle": "Idle",
+        "run": "Run",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "starter-mount",
+          "kind": "mount"
+        },
+        {
+          "id": "starter-mount-adult",
+          "kind": "mount"
+        },
+        {
+          "id": "starter-mount-alpha",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
+        "run": 3000,
         "walk": 1400
       },
       "lods": {
         "lod0": {
-          "bytes": 371540,
+          "bytes": 3740084,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest/lod0.glb",
-          "sha256": "eb49bb490c23c2cbad3529787e707f93a157b9753ecd2eeec2753b603ed169d0",
-          "triangles": 2176
+          "sha256": "02c94b0e37f5fee6c2bf9acdbd894aded3485b850812a0d17016af57437c732c",
+          "triangles": 7418
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "e34772ecc8eb0d672f81896df02c0192450d6e535dbb500917ca60a89a82036a"
+        "sha256": "cf793cebb1a9351005e1927d27591023d91323978b031d38d04ac3de2af05aae"
       },
       "rig": "theropod_light_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_forest_a": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3000,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3597104,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_forest_a/lod0.glb",
+          "sha256": "601ddc49be252139c94ca0dba387b8c8e2fb21eb2d93b742d84b0e6509e76e9f",
+          "triangles": 7418
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/raptor_forest_a/provenance.json",
+        "sha256": "f986ca8d7a166806ac6070413924dddc88e166c9a77f2d356550c9188dcec295"
+      },
+      "rig": "theropod_light_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_forest_c": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "forest-creature",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3000,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3932668,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/raptor_forest_c/lod0.glb",
+          "sha256": "c8c8eb29ae220441cc142ce7a02303ab711954149447784c9a1b548ba9fe19d9",
+          "triangles": 7418
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/raptor_forest_c/provenance.json",
+        "sha256": "97e51efe1da3102bc126a4f530cac5663931edeacc00331c57cbbe7b81079dbe"
+      },
+      "rig": "theropod_light_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
       "type": "creature",
       "visual_review": "pending"
     },
@@ -194,9 +574,120 @@
       },
       "type": "creature",
       "visual_review": "pending"
+    },
+    "raptor_saddle": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "theropod_light_v1"
+        ],
+        "socket": "saddle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 95956,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/raptor_saddle/lod0.glb",
+          "sha256": "1cfacffbf85dfe0bd494bce22820c5076a7fdcbcacd30e00bd24e7a1f7d7ec97",
+          "triangles": 648
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/raptor_saddle/provenance.json",
+        "sha256": "74ca17d1b7157b5cc2fbd9d54e0c17eb264f9e5419b73f385f9adc5d785de47d"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "toxodon": {
+      "animations": {
+        "attack": "Attack",
+        "charge": "Charge",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "toxodon",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 4200,
+        "run": 2600,
+        "walk": 900
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3462976,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/toxodon/lod0.glb",
+          "sha256": "4ee4828336c4a1a2eae0eebcc2a1a08fff47d4c2d8bb05a0108d03c1c5b77e3a",
+          "triangles": 5600
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/toxodon/provenance.json",
+        "sha256": "3b0f67b3a9350bc34a0419e5682086a36a640e435d012c0e04cd9641bc419ef0"
+      },
+      "rig": "ungulate_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "toxodon_ancestral": {
+      "animations": {
+        "attack": "Attack",
+        "charge": "Charge",
+        "death": "Death",
+        "graze": "Graze",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "toxodon-ancestral",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 4200,
+        "run": 2600,
+        "walk": 900
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3498300,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/toxodon_ancestral/lod0.glb",
+          "sha256": "e5fe2dceb22d3f23ba047d4726d17d5b6fc3851d2f20081b7d27fd85d206614c",
+          "triangles": 5600
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/toxodon_ancestral/provenance.json",
+        "sha256": "1cb52a377ae47f293e1374517dbe3780e0564e3ff211e95eb9576008b11a5e89"
+      },
+      "rig": "ungulate_quadruped_v1",
+      "type": "creature",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 18,
+  "revision": 128,
   "schema_version": 1
 }

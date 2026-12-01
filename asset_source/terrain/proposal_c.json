@@ -1,0 +1,97 @@
+{
+  "description": "C - Golden Wildlands: olive grass, ochre earth and a dry tropical savanna feel.",
+  "layers": {
+    "dirt_path": {
+      "amplitude_m": 0.014,
+      "colors": {
+        "damp": "#6f5236",
+        "earth": "#93704a",
+        "light": "#ab875c",
+        "pebble_a": "#a39784",
+        "pebble_b": "#80776a"
+      },
+      "gravel_density": 0.55,
+      "gravel_scale": 55.0,
+      "height": [
+        0.24,
+        0.82
+      ],
+      "pebble_density": 0.4,
+      "pebble_scale": 20.0,
+      "roughness": [
+        0.78,
+        0.94
+      ],
+      "tiling_m": 2.5
+    },
+    "forest_soil": {
+      "amplitude_m": 0.022,
+      "colors": {
+        "dark": "#3a2a19",
+        "leaf_a": "#76573a",
+        "leaf_b": "#927650",
+        "leaf_c": "#5c5038",
+        "mid": "#5a4126",
+        "twig": "#8a7860"
+      },
+      "height": [
+        0.3,
+        0.66
+      ],
+      "leaf_density": 0.45,
+      "leaf_scale": 22.0,
+      "roughness": [
+        0.84,
+        0.97
+      ],
+      "tiling_m": 3.5,
+      "twig_density": 0.18
+    },
+    "grass": {
+      "amplitude_m": 0.035,
+      "blade_scale": 46.0,
+      "clump_scale": 14.0,
+      "colors": {
+        "deep": "#383a20",
+        "dry": "#b09e66",
+        "light": "#8d8a4c",
+        "mid": "#5f6233",
+        "soil": "#735638"
+      },
+      "dry_amount": 0.38,
+      "height": [
+        0.45,
+        1.0
+      ],
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "soil_amount": 0.2,
+      "tiling_m": 3.0
+    },
+    "wet_soil": {
+      "amplitude_m": 0.012,
+      "colors": {
+        "dark": "#2e2318",
+        "mud": "#433324",
+        "pebble": "#544c40",
+        "silt": "#5a4934"
+      },
+      "height": [
+        0.04,
+        0.36
+      ],
+      "pebble_density": 0.25,
+      "puddle_amount": 0.22,
+      "roughness": [
+        0.5,
+        0.68
+      ],
+      "tiling_m": 3.0
+    }
+  },
+  "schema_version": 1,
+  "seed": 7311,
+  "size_px": 512
+}

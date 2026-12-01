@@ -2,7 +2,7 @@
 
 **ID** — `C005`
 
-**Version** — 0.1.0
+**Version** — 0.2.0
 
 **Status** — Partially implemented. P06 covers the authored topology and static navigation.
 
@@ -47,6 +47,30 @@ The source owner checks eligibility from authoritative state. The destination ow
 
 Persist the current stable region identity with the character's durable location and revision under C015/C017. A compatible content change preserves identity or supplies a migration and a valid spawn before loading. Do not use render-space position or a client epoch as a durable position key.
 
+## Water (ADR-0025)
+
+A region may list `water` areas. They block movement and placement like
+obstacles but do not block a strike line.
+
+## Click-to-move navigation (ADR-0026)
+
+The client's pilot (`tbg_world_core::navigation`) turns a move, chase or
+follow order into one steering vector per sent step. The server still
+integrates each vector; these rules keep orders smooth and finite.
+
+| ID | Rule |
+|----|------|
+| `C005-N1` | Every order ends: at a walkable goal within half a step plus 1 cm, or for a blocked or unreachable click, within one grid cell of the reachable point nearest it, within a bounded number of ticks. |
+| `C005-N2` | The server never cuts a step the pilot chose: each leg is walked with the server's integrator from the actual position before it is followed. |
+| `C005-N3` | No order trembles: the pilot never sends two reversals in a row (A, B, A), and on still geometry a route never returns to where it was. |
+| `C005-N4` | Still animals on the way are walked around without touching them. |
+| `C005-N5` | Animals that keep crossing the route never trap the character: the order ends, normally at the goal. |
+| `C005-N6` | A row of animals closing the way ends the order cleanly (through the static fallback or a stop), never by trembling. |
+| `C005-N7` | Chasing or following a moving target never trembles. |
+| `C005-N8` | Held movement keys against any wall or corner never jitter: on each axis the character moves one way, then stays put. |
+
+These rules hold for every Evolution footprint in both preview regions.
+
 ## Acceptance and evidence
 
 P06 fixtures load capital and outer forest, reject invalid references and
@@ -57,6 +81,11 @@ P09 exercises passage eligibility, invalid and repeated passage attempts,
 destination admission failure with source restored, and a round trip with
 one owner at a time. Recovery tests reload valid spawns after persistence
 (C005-I03 through I05).
+
+`crates/tbg-world-core/tests/adr0026_navigation_contract.rs` replays
+hundreds of random orders per rule in both regions for every footprint,
+with still herds, pacing animals, a wall of animals and moving targets
+(C005-N1 through N8). See [ADR-0026 evidence](../evidence/ADR-0026-NAVIGATION.md).
 
 ## Planned implementation and evolution
 

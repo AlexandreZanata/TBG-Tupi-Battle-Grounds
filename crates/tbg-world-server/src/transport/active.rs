@@ -408,6 +408,7 @@ mod tests {
             last_applied_move_seq: 0,
             last_resolved_client_seq: 0,
             self_attack_ready_tick: 0,
+            self_experience: 0,
             rows: Vec::new(),
         }
     }

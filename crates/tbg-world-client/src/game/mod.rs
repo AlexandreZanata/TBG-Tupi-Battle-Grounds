@@ -1,11 +1,26 @@
 //! Compose the shared desktop game view and its authoritative connection.
 
+mod attack_style;
+mod avatar;
+mod bodies;
 pub(crate) mod catalog;
+mod effects;
 mod hud;
 pub(crate) mod input;
+mod locomotion;
+mod minimap;
+mod mounting;
+mod nameplates;
+mod obstacles;
+mod orders;
+mod profiling;
+mod riders;
 mod scene;
 mod sync;
+mod terrain;
 mod transport;
+mod world_dressing;
+mod world_layout;
 
 use std::sync::Arc;
 
@@ -52,13 +67,20 @@ pub(super) struct RenderEntity {
     pub id: u64,
     pub generation: u64,
     pub content_ref: u16,
+    /// The authoritative or predicted position (C009).
     pub x_cm: f32,
     pub z_cm: f32,
+    /// Where to draw it: the local character glides between its 20 Hz
+    /// predicted steps (ADR-0024); remote entities draw where they are.
+    pub draw_x_cm: f32,
+    pub draw_z_cm: f32,
     pub facing_radians: f32,
     pub local: bool,
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
+    /// The authoritative visible action: 0 none, 1 strike, 2 windup, 3 charge.
+    pub action: u8,
 }
 
 #[derive(Default, Resource)]
@@ -74,6 +96,8 @@ pub(super) struct GameFrame {
     pub attack_ready_tick: u64,
     pub wallet_balance: Option<u64>,
     pub reward: Option<RewardNotice>,
+    /// The local character's experience (ADR-0024).
+    pub experience: u32,
 }
 
 #[derive(Resource)]
@@ -105,56 +129,124 @@ pub fn parse_credential(text: &str) -> Option<[u8; 32]> {
     Some(token)
 }
 
-pub fn run(endpoint: String, credential: [u8; 32], asset_root: String) -> Result<(), &'static str> {
+/// Window and profiling choices of one online session.
+#[derive(Default)]
+pub struct GameOptions {
+    pub fullscreen: bool,
+    pub profile: Option<crate::profile::ProfileOptions>,
+    /// Engage the nearest farm creature whenever idle (ADR-0024 checks).
+    pub farm: bool,
+    /// Terrain proposal index: 0 A, 1 B, 2 C (ADR-0025).
+    pub terrain: usize,
+    /// Dismount, walk and mount again in a loop (ADR-0027 checks).
+    pub ride_demo: bool,
+}
+
+pub fn run(
+    endpoint: String,
+    credential: [u8; 32],
+    asset_root: String,
+    options: GameOptions,
+) -> Result<(), &'static str> {
     let catalog = catalog::load().map_err(|_| "Gameplay catalog could not be loaded")?;
     let window = Window {
         title: "TBG Origins".to_owned(),
         resolution: (1280, 720).into(),
+        mode: if options.fullscreen {
+            bevy::window::WindowMode::BorderlessFullscreen(bevy::window::MonitorSelection::Primary)
+        } else {
+            bevy::window::WindowMode::Windowed
+        },
+        // Profiling measures frame cost, not the display's refresh rate.
+        present_mode: if options.profile.is_some() {
+            bevy::window::PresentMode::AutoNoVsync
+        } else {
+            bevy::window::PresentMode::default()
+        },
         #[cfg(target_arch = "wasm32")]
         canvas: Some("#tbg-origins".to_owned()),
         ..default()
     };
-    App::new()
-        .add_plugins(
-            DefaultPlugins
-                .set(AssetPlugin {
-                    file_path: asset_root,
-                    meta_check: AssetMetaCheck::Never,
-                    ..default()
-                })
-                .set(WindowPlugin {
-                    primary_window: Some(window),
-                    ..default()
-                }),
+    let mut app = App::new();
+    app.add_plugins(
+        DefaultPlugins
+            .set(AssetPlugin {
+                file_path: asset_root,
+                meta_check: AssetMetaCheck::Never,
+                ..default()
+            })
+            .set(WindowPlugin {
+                primary_window: Some(window),
+                ..default()
+            }),
+    )
+    .add_plugins(AssetRegistryPlugin)
+    .insert_resource(GameCatalog(Arc::new(catalog)))
+    .insert_resource(Session {
+        endpoint,
+        credential,
+        clock: Instant::now(),
+        sync: ClientSync::new(),
+    })
+    .insert_non_send(Link::default())
+    .init_resource::<GameFrame>()
+    .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
+    .add_systems(Startup, (scene::setup, hud::setup))
+    .add_systems(PreUpdate, poll_network)
+    .add_systems(Update, crate::display::toggle_fullscreen)
+    .add_systems(Last, open_connection)
+    .init_resource::<orders::Orders>()
+    .init_resource::<mounting::Mounting>()
+    .init_resource::<bodies::Bodies>()
+    .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
+    .insert_resource(terrain::Terrain::new(options.terrain))
+    .add_systems(Update, (terrain::select, terrain::prepare).chain())
+    .init_resource::<world_dressing::Dressing>()
+    .init_resource::<crate::scenery::statics::StaticProps>()
+    .add_systems(
+        Update,
+        (
+            crate::scenery::statics::load,
+            crate::scenery::statics::spawn,
         )
-        .add_plugins(AssetRegistryPlugin)
-        .insert_resource(GameCatalog(Arc::new(catalog)))
-        .insert_resource(Session {
-            endpoint,
-            credential,
-            clock: Instant::now(),
-            sync: ClientSync::new(),
-        })
-        .insert_non_send(Link::default())
-        .init_resource::<GameFrame>()
-        .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
-        .add_systems(Startup, (scene::setup, hud::setup))
-        .add_systems(PreUpdate, poll_network)
-        .add_systems(Last, open_connection)
-        .add_systems(FixedUpdate, send_movement)
-        .add_systems(
-            Update,
-            (
-                pointer_target,
-                combat_input,
-                publish,
-                scene::update,
-                scene::highlight,
-                hud::update,
-            )
-                .chain(),
+            .chain(),
+    )
+    .add_systems(FixedUpdate, send_movement)
+    .add_systems(
+        Update,
+        (
+            mouse_orders,
+            combat_input,
+            mounting::input,
+            auto_strike,
+            publish,
+            scene::update,
+            riders::equip,
+            world_dressing::update,
+            avatar::present,
+            riders::pose,
+            bodies::update,
+            effects::update,
+            locomotion::drive,
+            scene::highlight,
+            hud::update,
+            hud::progress,
+            minimap::update,
+            nameplates::update,
         )
-        .run();
+            .chain(),
+    )
+    .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
+    .init_resource::<profiling::ScriptedWalk>()
+    .insert_resource(profiling::ScriptedFarm(options.farm))
+    .add_systems(Update, profiling::farm.before(mouse_orders))
+    .insert_resource(profiling::ScriptedRide(options.ride_demo))
+    .add_systems(Update, profiling::ride.before(mounting::input));
+    if let Some(profile) = options.profile {
+        crate::profile::install(&mut app, "online-preview", profile);
+        app.add_systems(Update, (profiling::mark_ready, profiling::walk));
+    }
+    app.run();
     Ok(())
 }
 
@@ -249,10 +341,14 @@ fn protocol_failure(code: ProtocolErrorCode) -> &'static str {
     }
 }
 
+/// Scripted profile walk, then movement keys, then mouse orders (ADR-0024).
 fn send_movement(
     keys: Res<ButtonInput<KeyCode>>,
+    scripted: Res<profiling::ScriptedWalk>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
+    mut orders: ResMut<orders::Orders>,
+    bodies: Res<bodies::Bodies>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
@@ -260,9 +356,25 @@ fn send_movement(
         return;
     };
     let focused = window.single().is_ok_and(|window| window.focused);
-    let (x, z) = input::direction(&keys, focused);
     let now = session.clock.elapsed();
-    if let Some(movement) = session.sync.prepare_movement(x, z, now) {
+    let keyed = input::direction(&keys, focused);
+    if keyed != (0, 0) {
+        orders.cancel();
+    }
+    // The pilot advances one step per sent movement (ADR-0026), not per frame.
+    let due = session.sync.movement_due(now);
+    // ADR-0027: the character holds still while it climbs on or off.
+    let climbing = session.sync.local_climbing();
+    let steer = match scripted.0 {
+        _ if climbing => due.then_some((0, 0)),
+        Some(walk) => Some(walk),
+        None if keyed != (0, 0) => Some(keyed),
+        None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),
+        None => None,
+    };
+    if let Some((x, z)) = steer
+        && let Some(movement) = session.sync.prepare_movement(x, z, now)
+    {
         send(&mut session.sync, &catalog.0, connection, &movement, now);
     }
     if matches!(session.sync.status(), ClientStatus::Closed(_)) {
@@ -270,7 +382,8 @@ fn send_movement(
     }
 }
 
-fn pointer_target(
+/// Right click moves; left click targets a creature or follows a player.
+fn mouse_orders(
     clicks: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
     panels: Query<&RelativeCursorPosition>,
@@ -278,16 +391,74 @@ fn pointer_target(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     mut session: ResMut<Session>,
+    mut orders: ResMut<orders::Orders>,
 ) {
-    if clicks.just_pressed(MouseButton::Left)
-        && window.focused
-        && !panels.iter().any(RelativeCursorPosition::cursor_over)
-        && let Some(cursor) = window.cursor_position()
+    let (left, right) = (
+        clicks.just_pressed(MouseButton::Left),
+        clicks.just_pressed(MouseButton::Right),
+    );
+    if !(left || right) || !window.focused || panels.iter().any(RelativeCursorPosition::cursor_over)
     {
-        let (camera, transform) = camera.into_inner();
-        let target = scene::pointer_target(&frame, &catalog, camera, transform, cursor);
-        let now = session.clock.elapsed();
-        session.sync.select_pointer_target(&catalog.0, target, now);
+        return;
+    }
+    let Some(cursor) = window.cursor_position() else {
+        return;
+    };
+    let (camera, transform) = camera.into_inner();
+    let now = session.clock.elapsed();
+    if right {
+        if let Some(point) = orders::ground_point(camera, transform, cursor) {
+            orders.give(orders::Order::MoveTo(point));
+            orders.marker = Some((point, now));
+        }
+        return;
+    }
+    match scene::pointer_target(&frame, &catalog, camera, transform, cursor) {
+        Some((key, true)) => {
+            session
+                .sync
+                .select_pointer_target(&catalog.0, Some(key), now);
+            if session.sync.target() == Some(key) {
+                orders.give(orders::Order::Engage(key));
+            }
+        }
+        Some((key, false)) => orders.give(orders::Order::Follow(key)),
+        None => {}
+    }
+}
+
+/// Strike the engaged target whenever it is in reach and the cooldown allows.
+fn auto_strike(
+    mut session: ResMut<Session>,
+    orders: Res<orders::Orders>,
+    bodies: Res<bodies::Bodies>,
+    catalog: Res<GameCatalog>,
+    mut strikes: ResMut<effects::Strikes>,
+    mut link: NonSendMut<Link>,
+) {
+    let Some(connection) = link.0.as_mut() else {
+        return;
+    };
+    let now = session.clock.elapsed();
+    // The order owns the target: restore a selection a snapshot dropped
+    // while the target was briefly out of the view or not live.
+    if let orders::Order::Engage(key) = orders.order
+        && session.sync.target() != Some(key)
+    {
+        session
+            .sync
+            .select_pointer_target(&catalog.0, Some(key), now);
+    }
+    if orders
+        .strike_target(&session.sync, &catalog, &bodies)
+        .is_none()
+        || !session.sync.attack_ready()
+    {
+        return;
+    }
+    if let Some(attack) = session.sync.prepare_attack(now) {
+        send(&mut session.sync, &catalog.0, connection, &attack, now);
+        strikes.local_started = Some(now);
     }
 }
 
@@ -295,6 +466,8 @@ fn combat_input(
     keys: Res<ButtonInput<KeyCode>>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
+    mut orders: ResMut<orders::Orders>,
+    mut strikes: ResMut<effects::Strikes>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
@@ -304,12 +477,20 @@ fn combat_input(
     let now = session.clock.elapsed();
     if keys.just_pressed(KeyCode::Tab) {
         session.sync.select_target(&catalog.0, now);
+        if let Some(key) = session.sync.target() {
+            orders.give(orders::Order::Engage(key));
+        }
+    }
+    if keys.just_pressed(KeyCode::Escape) {
+        orders.cancel();
+        session.sync.clear_target();
     }
     if keys.just_pressed(KeyCode::Space)
         && let Some(connection) = link.0.as_mut()
         && let Some(attack) = session.sync.prepare_attack(now)
     {
         send(&mut session.sync, &catalog.0, connection, &attack, now);
+        strikes.local_started = Some(now);
     }
 }
 

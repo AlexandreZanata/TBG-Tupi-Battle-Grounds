@@ -66,6 +66,8 @@ jobs:
       - name: Core and protocol smoke contracts
         run: |
           cargo test --locked -p tbg-world-core --test p06_core_contract --test p06_content_contract
+          # ADR-0026: click-to-move orders end, never tremble and are never cut (C005-N1-N8).
+          cargo test --locked -p tbg-world-core --test adr0026_navigation_contract
           cargo test --locked -p tbg-world-protocol --test p06_wire_contract
 
   # Check the headless server and load client without starting either.

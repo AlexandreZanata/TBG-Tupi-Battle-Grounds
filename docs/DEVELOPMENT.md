@@ -161,15 +161,20 @@ offline raptor prototype**. Focus the canvas before using the controls.
 
 | Input | Action |
 | --- | --- |
-| WASD or arrow keys | Walk |
+| WASD or arrow keys | Walk, relative to the camera (eight facings) |
 | Left click or Tab | Select the training totem |
 | Space | Bite the selected totem within reach |
-| Scroll | Zoom |
+| Q and E, or right-button drag | Orbit the camera; drag up and down to tilt |
+| Scroll | Zoom (6 to 20 m) |
 | F1, F2, F3 | Trail, Overlook and Close cameras |
 | F4 | Toggle diagnostics |
+| F5 | Cycle the raptor art proposals A, B and C |
 
-The HUD shows the live clip, speed, camera, reach, cooldown and practice
-hits. Use the [pilot recipe](../asset_source/creatures/raptor_forest.json)
+The HUD shows the model, live clip, speed, camera, orbit, reach, cooldown
+and practice hits. The forest props are registry models from
+`asset_source/environment/`; the layout is
+[`content/prototype/ancestral_forest.json`](../content/prototype/ancestral_forest.json).
+[SR track](sr/ROADMAP.md) Use the [pilot recipe](../asset_source/creatures/raptor_forest.json)
 and [Blender workflow](assets/BLENDER-DEVELOPMENT.md) to rebuild the
 raptor. See the [prototype report](phases/RAPTOR-PROTOTYPE-01-REPORT.md)
 for the checked scope.

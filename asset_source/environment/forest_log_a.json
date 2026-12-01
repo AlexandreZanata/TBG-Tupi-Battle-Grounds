@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "forest_log_a",
+  "template": "env_log_v1",
+  "seed": 5301,
+  "shape": {
+    "length_m": 3.2,
+    "moss": 0.6,
+    "bark_r": 0.33,
+    "bark_g": 0.26,
+    "bark_b": 0.19,
+    "moss_r": 0.3,
+    "moss_g": 0.42,
+    "moss_b": 0.16
+  },
+  "placeholder": false
+}

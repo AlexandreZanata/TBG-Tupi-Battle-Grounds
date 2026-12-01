@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use crate::content::{Catalog, CatalogDigest};
+use crate::region::{Form, RideCommand, RiderRules};
 use crate::{
     AttackCandidate, CharacterId, CharacterReservation, CharacterRevision, ClientSeq, ControlLease,
     DefeatEvent, Direction, EncounterEvent, EntityHandle, IngressOrder, MoveProfile, PassageEntry,
@@ -34,6 +35,8 @@ pub enum WorldError {
     CommandCapacity,
     UnexpectedTick,
     ViewCapacity,
+    /// A mount or dismount request the rules refuse (ADR-0027).
+    InvalidRide,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -150,6 +153,16 @@ impl WorldState {
             .ok_or(WorldError::InvalidContent)?
             .configure_encounter(creature_home, creature.tuning());
         world.spawn_creature()?;
+        let forms = forms(catalog)?;
+        let rider = rider_rules(catalog)?;
+        for region in world.regions.values_mut() {
+            region.configure_forms(forms.clone());
+            region.configure_rider(rider.clone());
+            let territories = region.definition().territories().to_vec();
+            for territory in &territories {
+                region.configure_territory(territory)?;
+            }
+        }
         Ok(world)
     }
 
@@ -266,10 +279,21 @@ impl WorldState {
         revision: CharacterRevision,
         position: Position,
     ) -> Result<EntityHandle, WorldError> {
+        self.spawn_reserved_experienced(reservation, revision, position, 0)
+    }
+
+    /// As `spawn_reserved_character`, with stored experience (ADR-0024).
+    pub fn spawn_reserved_experienced(
+        &mut self,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
+    ) -> Result<EntityHandle, WorldError> {
         let region = reservation.region;
         let character = reservation.character;
         self.release_character_reservation(reservation)?;
-        self.spawn_character(region, character, revision, position)
+        self.spawn_experienced_character(region, character, revision, position, experience)
     }
 
     pub fn set_effective_threats(
@@ -287,6 +311,18 @@ impl WorldState {
         character: CharacterId,
         revision: CharacterRevision,
         position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        self.spawn_experienced_character(region, character, revision, position, 0)
+    }
+
+    /// Spawn with stored experience; the matching Evolution form applies at once.
+    pub fn spawn_experienced_character(
+        &mut self,
+        region: RegionId,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
     ) -> Result<EntityHandle, WorldError> {
         if self
             .regions
@@ -306,6 +342,7 @@ impl WorldState {
             &self.mount.catalog_key,
             self.mount.movement,
             self.mount.max_hp,
+            experience,
         )
     }
 
@@ -347,6 +384,17 @@ impl WorldState {
     ) -> Result<IngressOrder, WorldError> {
         self.owning_region(lease.entity())?
             .enqueue_movement(lease, client_seq, direction)
+    }
+
+    /// ADR-0027: queue a mount or dismount request in movement order.
+    pub fn enqueue_ride(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        command: RideCommand,
+    ) -> Result<IngressOrder, WorldError> {
+        self.owning_region(lease.entity())?
+            .enqueue_ride(lease, client_seq, command)
     }
 
     /// C015-I03. Record a confirmed location revision after the storage worker commits it.
@@ -445,6 +493,43 @@ impl WorldState {
             .get_mut(&handle.region)
             .ok_or(WorldError::UnknownRegion)
     }
+}
+
+/// The rider on foot (ADR-0027).
+fn rider_rules(catalog: &Catalog) -> Result<RiderRules, WorldError> {
+    let rider = catalog.mount().rider();
+    Ok(RiderRules {
+        key: rider.key().to_owned(),
+        profile: MoveProfile::new(rider.step_cm(), rider.footprint_half_extent_cm())
+            .ok_or(WorldError::InvalidContent)?,
+        range_cm: rider.mount_range_cm(),
+        mount_ticks: rider.mount_ticks(),
+        dismount_ticks: rider.dismount_ticks(),
+        offset_cm: rider.dismount_offset_cm(),
+    })
+}
+
+/// The base mount followed by its Evolution forms (ADR-0024).
+fn forms(catalog: &Catalog) -> Result<Vec<Form>, WorldError> {
+    let mount = catalog.mount();
+    let base = Form {
+        key: mount.key().to_owned(),
+        experience: 0,
+        profile: MoveProfile::new(mount.step_cm(), mount.footprint_half_extent_cm())
+            .ok_or(WorldError::InvalidContent)?,
+        max_hp: mount.max_hp(),
+    };
+    let mut forms = vec![base];
+    for stage in mount.evolution() {
+        forms.push(Form {
+            key: stage.key().to_owned(),
+            experience: stage.experience(),
+            profile: MoveProfile::new(mount.step_cm(), stage.footprint_half_extent_cm())
+                .ok_or(WorldError::InvalidContent)?,
+            max_hp: stage.max_hp(),
+        });
+    }
+    Ok(forms)
 }
 
 impl Profile {

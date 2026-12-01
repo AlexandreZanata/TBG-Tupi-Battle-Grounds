@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "0b72313c547607ded556cb569fe933177fc8b2b8a5b0e6e1f864aca798403206",
+  "generator_sources_sha256": "914dc22dab4a779674a8c33e1aebdf28b2512e09ec539ff3c0b61d02878601d6",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/placeholder_forest_creature.json",
-    "sha256": "c5aab78fe6bd9e4715a825dc2742e3eaf50ce835a3c9863af076224492402442"
+    "sha256": "cefbf8fac06cc58d0ff1b1f2c2a9211b8318478aa55632cde52a11274bd5d5a2"
   },
   "schema_version": 1,
   "seed": 0,

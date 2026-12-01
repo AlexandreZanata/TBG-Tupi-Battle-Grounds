@@ -48,7 +48,9 @@ impl Route {
     ) -> IntentKind {
         match self.scenario {
             Scenario::Passage => self.passage(catalog, region, position),
-            Scenario::Spread => self.spread(catalog, region, position, snapshot),
+            Scenario::Spread | Scenario::Companions => {
+                self.spread(catalog, region, position, snapshot)
+            }
             Scenario::Concentrated | Scenario::Reconnect | Scenario::SlowReader => {
                 let side = if self.variation % 2 == 0 { 650 } else { -650 };
                 self.patrol(position, [Position::new(side, 0), Position::new(-side, 0)])
@@ -141,7 +143,7 @@ fn attack(catalog: &Catalog, from: Position, snapshot: &Snapshot) -> Option<Inte
         let target = Position::new(row.x_cm, row.z_cm);
         if row.content_ref == ordinal
             && row.life == EntityLife::Live
-            && in_contact(from, target, catalog.attack().tuning().range_cm.into())
+            && in_contact(from, target, reach(catalog))
             && area.clear_attack_line(from, target)
         {
             return Some(IntentKind::AttackTarget {
@@ -151,6 +153,13 @@ fn attack(catalog: &Catalog, from: Position, snapshot: &Snapshot) -> Option<Inte
         }
     }
     None
+}
+
+/// C012-I01 with ADR-0024: the range plus both bodies' half extents.
+fn reach(catalog: &Catalog) -> i64 {
+    i64::from(catalog.attack().tuning().range_cm)
+        + i64::from(catalog.mount().footprint_half_extent_cm())
+        + i64::from(catalog.creature().footprint_half_extent_cm())
 }
 
 fn in_contact(from: Position, to: Position, range: i64) -> bool {
@@ -163,18 +172,12 @@ fn near(from: Position, to: Position, tolerance: u32) -> bool {
     from.x_cm.abs_diff(to.x_cm) <= tolerance && from.z_cm.abs_diff(to.z_cm) <= tolerance
 }
 
+/// ADR-0024: bots hold an analog heading straight at the waypoint, like
+/// click-to-move players, instead of zig-zagging between keypad octants.
 fn steer(from: Position, to: Position, tolerance: u32) -> IntentKind {
-    fn axis(from: i32, to: i32, tolerance: u32) -> i8 {
-        if from.abs_diff(to) <= tolerance {
-            0
-        } else if to > from {
-            1
-        } else {
-            -1
-        }
+    if near(from, to, tolerance) {
+        return IntentKind::Steer { dir_x: 0, dir_z: 0 };
     }
-    IntentKind::Move {
-        dir_x: axis(from.x_cm, to.x_cm, tolerance),
-        dir_z: axis(from.z_cm, to.z_cm, tolerance),
-    }
+    let (dir_x, dir_z) = tbg_world_core::Direction::toward(from, to).components();
+    IntentKind::Steer { dir_x, dir_z }
 }

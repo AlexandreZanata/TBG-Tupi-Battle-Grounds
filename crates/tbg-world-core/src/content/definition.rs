@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 
+use super::fauna::{MAX_SPECIES, MAX_TERRITORIES, SpeciesDefinition, TerritoryDefinition};
 use super::geometry::{Area, Bounds};
 use super::limited_vec;
 use crate::Position;
@@ -9,6 +10,8 @@ use crate::Position;
 pub(super) const MAX_OBSTACLES: usize = 64;
 pub(super) const MAX_SPAWN_PADS: usize = 16;
 pub(super) const MAX_PASSAGES: usize = 8;
+pub(super) const MAX_WATER: usize = 16;
+pub(super) const MAX_EVOLUTION_STAGES: usize = 4;
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -23,6 +26,14 @@ pub(super) struct RegionSource {
     pub(super) spawn_pads: Vec<SpawnPad>,
     #[serde(deserialize_with = "limited_vec::<_, _, MAX_PASSAGES>")]
     pub(super) passages: Vec<PassageDefinition>,
+    /// Impassable water; like obstacles, but it does not block a strike line.
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_WATER>")]
+    pub(super) water: Vec<Bounds>,
+    /// Farm species living in the region (ADR-0024, ADR-0025).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_SPECIES>")]
+    pub(super) species: Vec<SpeciesDefinition>,
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_TERRITORIES>")]
+    pub(super) territories: Vec<TerritoryDefinition>,
 }
 
 /// Region geometry whose references and required spawns passed catalog validation.
@@ -47,6 +58,29 @@ impl RegionDefinition {
 
     pub fn passages(&self) -> &[PassageDefinition] {
         &self.source.passages
+    }
+
+    pub fn water(&self) -> &[Bounds] {
+        &self.source.water
+    }
+
+    pub fn species(&self) -> &[SpeciesDefinition] {
+        &self.source.species
+    }
+
+    pub fn territories(&self) -> &[TerritoryDefinition] {
+        &self.source.territories
+    }
+
+    /// A regular or elite species by its public key.
+    pub fn species_named(&self, key: &str) -> Option<&SpeciesDefinition> {
+        self.source.species.iter().find_map(|species| {
+            if species.key() == key {
+                Some(species)
+            } else {
+                species.elite().filter(|elite| elite.key() == key)
+            }
+        })
     }
 
     pub fn default_spawn_position(&self) -> Position {
@@ -88,6 +122,7 @@ impl RegionSource {
         !self
             .obstacles
             .iter()
+            .chain(&self.water)
             .any(|obstacle| obstacle.wide().intersects(area))
     }
 }
@@ -105,6 +140,7 @@ pub(super) struct SpawnPad {
 pub(super) enum PadRole {
     Arrival,
     CreatureHome,
+    HerdHome,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -143,6 +179,89 @@ pub struct MountDefinition {
     pub(super) footprint_half_extent_cm: i32,
     pub(super) max_hp: u16,
     pub(super) attack: String,
+    /// Larger forms reached through experience, in increasing order (ADR-0024).
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, MAX_EVOLUTION_STAGES>"
+    )]
+    pub(super) evolution: Vec<EvolutionStage>,
+    /// The character on foot, after dismounting (ADR-0027).
+    pub(super) rider: RiderDefinition,
+}
+
+/// The character on foot (ADR-0027): its own public definition, movement,
+/// and the timing and reach of mounting and dismounting.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RiderDefinition {
+    pub(super) id: String,
+    pub(super) step_cm: i32,
+    pub(super) footprint_half_extent_cm: i32,
+    /// Center distance within which the rider may mount its parked mount.
+    pub(super) mount_range_cm: i32,
+    pub(super) mount_ticks: u16,
+    pub(super) dismount_ticks: u16,
+    /// How far to the mount's left the rider lands when dismounting.
+    pub(super) dismount_offset_cm: i32,
+}
+
+impl RiderDefinition {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+
+    pub fn step_cm(&self) -> i32 {
+        self.step_cm
+    }
+
+    pub fn footprint_half_extent_cm(&self) -> i32 {
+        self.footprint_half_extent_cm
+    }
+
+    pub fn mount_range_cm(&self) -> i32 {
+        self.mount_range_cm
+    }
+
+    pub fn mount_ticks(&self) -> u16 {
+        self.mount_ticks
+    }
+
+    pub fn dismount_ticks(&self) -> u16 {
+        self.dismount_ticks
+    }
+
+    pub fn dismount_offset_cm(&self) -> i32 {
+        self.dismount_offset_cm
+    }
+}
+
+/// One Evolution form of a mount: its own public definition key and size.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EvolutionStage {
+    pub(super) id: String,
+    pub(super) experience: u32,
+    pub(super) footprint_half_extent_cm: i32,
+    pub(super) max_hp: u16,
+}
+
+impl EvolutionStage {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+
+    /// Experience at which the form is reached.
+    pub fn experience(&self) -> u32 {
+        self.experience
+    }
+
+    pub fn footprint_half_extent_cm(&self) -> i32 {
+        self.footprint_half_extent_cm
+    }
+
+    pub fn max_hp(&self) -> u16 {
+        self.max_hp
+    }
 }
 
 impl MountDefinition {
@@ -164,6 +283,14 @@ impl MountDefinition {
 
     pub fn attack_key(&self) -> &str {
         &self.attack
+    }
+
+    pub fn evolution(&self) -> &[EvolutionStage] {
+        &self.evolution
+    }
+
+    pub fn rider(&self) -> &RiderDefinition {
+        &self.rider
     }
 }
 

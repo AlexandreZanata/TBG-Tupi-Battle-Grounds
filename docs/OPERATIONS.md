@@ -54,6 +54,60 @@ include all host loopback traffic during the sample. The harness reports
 application envelope bytes separately. The command starts one local
 scenario. Review and authorize any further capacity workload separately.
 
+## Protected preview on tupibg.com
+
+[ADR-0023](decisions/ADR-0023-protected-preview-and-classic-retirement.md)
+records the decision. Host `tupibg-vps` (Debian 13, 4 vCPU, 15 GiB, no
+GPU) runs only the server, PostgreSQL 19 and the shared Caddy.
+
+| Piece | Where |
+| --- | --- |
+| Server | `tbg-origins.service`: `/opt/tbg-origins/current/tbg-world-server serve --preview`, user `tbg-origins`, loopback 8787 (game) and 8788 (operations) |
+| Bots | `tbg-origins-bots.service`: six companion bots, fresh credentials per run |
+| Database | PostgreSQL 19 (PGDG) on 127.0.0.1:5432, roles `tbg_origins_migrator` and `tbg_origins_runtime`; URLs in `/etc/tbg-origins/{migrator,server}.env` |
+| Public route | `/etc/caddy/tbg-origins.caddy`: only `wss://api.tupibg.com/ws`; `app` and `admin` redirect to the landing page |
+| Releases | `/opt/tbg-origins/releases/<commit>`; `current` points at the active one |
+
+Build locally (never on the host), package and install:
+
+```sh
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
+  cargo build --release --locked -p tbg-world-server --bin tbg-world-server \
+    -p tbg-world-loadtest --bin tbg-world-loadtest
+# Copy both binaries, content/ and ops/origins/* into origins-server-<commit>/
+# with a SHA256SUMS file, upload it to /opt/tbg-origins/releases/ and run it.
+# The script dumps the database to /var/backups/tbg-origins/, rebinds a changed
+# catalog from the previous release's digest (ADR-0024), then migrates; a
+# failed rebind leaves the previous release serving.
+sudo /opt/tbg-origins/releases/origins-server-<commit>/ops/install-release.sh \
+  /opt/tbg-origins/releases/origins-server-<commit>
+```
+
+Operator tasks on the host:
+
+```sh
+sudo /opt/tbg-origins/current/ops/issue-credential.sh   # print one 24-hour player credential
+sudo systemctl restart tbg-origins-bots                  # new bot run with fresh credentials
+curl -s 127.0.0.1:8788/metrics                           # private metrics (sessions, ticks, queues)
+journalctl -u tbg-origins -u tbg-origins-bots -f
+```
+
+Linux beta client:
+
+```sh
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
+  cargo build --release --locked -p tbg-world-client --bin tbg-world-client
+packaging/linux/package.sh target/release/tbg-world-client /tmp/tbg-beta
+/tmp/tbg-beta/tbg-origins-linux-beta-<commit>/install.sh   # menu entry and ~/.local/bin/tbg-origins
+```
+
+The launcher reads the credential from
+`~/.config/tbg-origins/credential.token`. The owner renews it with
+`tbg-origins-credential`, which asks the host over SSH.
+
+Rollback of code: point `current` at the previous release directory and
+restart the services. Never restore an older database over newer data.
+
 ## Release and recovery
 
 Keep independently named Origins artifacts, configuration, PostgreSQL

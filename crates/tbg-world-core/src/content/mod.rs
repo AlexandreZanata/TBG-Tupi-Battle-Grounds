@@ -1,8 +1,10 @@
 //! Pure loading and validation of the versioned Origins gameplay catalog.
 
 mod definition;
+mod fauna;
 mod geometry;
 mod validate;
+mod validate_fauna;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -13,8 +15,12 @@ use serde::{Deserialize, Deserializer};
 use sha2::{Digest, Sha256};
 
 pub use definition::{
-    AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, MountDefinition,
-    PassageDefinition, RegionDefinition, RewardDefinition,
+    AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
+    MountDefinition, PassageDefinition, RegionDefinition, RewardDefinition,
+};
+pub use fauna::{
+    FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,
+    TerritoryDefinition,
 };
 pub use geometry::Bounds;
 
@@ -27,7 +33,6 @@ pub const MANIFEST_PATH: &str = "catalog.json";
 
 const SCHEMA_VERSION: u16 = 1;
 const PREVIEW_DEFINITION_COUNT: usize = 6;
-const PREVIEW_PUBLIC_DEFINITION_COUNT: u16 = 2;
 const MAX_PATH_BYTES: usize = 128;
 
 pub type CatalogDigest = [u8; 32];
@@ -48,6 +53,8 @@ pub enum DefinitionKind {
     Mount,
     Region,
     Reward,
+    /// The character on foot (ADR-0027); never a manifest entry.
+    Rider,
 }
 
 /// The durable identity is the kind together with the stable key.
@@ -154,6 +161,7 @@ pub struct Catalog {
     creature: CreatureDefinition,
     attack: AttackDefinition,
     reward: RewardDefinition,
+    public: Vec<(DefinitionKind, String)>,
 }
 
 impl Catalog {
@@ -196,6 +204,10 @@ impl Catalog {
                 DefinitionKind::Reward => {
                     reward = Some(read_definition::<RewardDefinition>(entry, bytes)?)
                 }
+                // The manifest check admits no rider entry; it lives in the mount.
+                DefinitionKind::Rider => {
+                    return Err(entry.error(CatalogErrorClass::InvalidTopology, "kind"));
+                }
             }
         }
         let (Some(mount), Some(creature), Some(attack), Some(reward)) =
@@ -207,6 +219,7 @@ impl Catalog {
             ));
         };
         let regions = validate_definitions(regions, &mount, &creature, &attack, &reward)?;
+        let public = public_definitions(&creature, &mount, &regions);
 
         Ok(Self {
             digest: sha256(manifest_bytes),
@@ -216,6 +229,7 @@ impl Catalog {
             creature,
             attack,
             reward,
+            public,
         })
     }
 
@@ -253,37 +267,60 @@ impl Catalog {
 
     /// Number of definitions eligible for a C007 public entity row.
     pub fn public_definition_count(&self) -> u16 {
-        PREVIEW_PUBLIC_DEFINITION_COUNT
+        u16::try_from(self.public.len()).unwrap_or(u16::MAX)
     }
 
     /// Resolve the one-based C007 ordinal for a public definition.
     pub fn definition_id(&self, content_ref: u16) -> Option<ContentId<'_>> {
         let index = usize::from(content_ref.checked_sub(1)?);
-        self.public_definition_ids().get(index).copied()
+        self.public
+            .get(index)
+            .map(|(kind, key)| ContentId { kind: *kind, key })
     }
 
     /// Encode a public definition for this catalog. Persist its ContentId.
     pub fn content_ref(&self, id: ContentId<'_>) -> Option<u16> {
         let index = self
-            .public_definition_ids()
+            .public
             .iter()
-            .position(|candidate| *candidate == id)?;
+            .position(|(kind, key)| *kind == id.kind && key == id.key)?;
         u16::try_from(index + 1).ok()
     }
 
-    fn public_definition_ids(&self) -> [ContentId<'_>; PREVIEW_PUBLIC_DEFINITION_COUNT as usize] {
-        // Schema 1 has exactly one public definition of each kind, in C007 kind order.
-        [
-            ContentId {
-                kind: DefinitionKind::Creature,
-                key: self.creature.key(),
-            },
-            ContentId {
-                kind: DefinitionKind::Mount,
-                key: self.mount.key(),
-            },
-        ]
+    /// A farm species (regular or elite) by its public key, with its region.
+    pub fn species(&self, key: &str) -> Option<(&RegionDefinition, &SpeciesDefinition)> {
+        self.regions
+            .iter()
+            .find_map(|region| region.species_named(key).map(|species| (region, species)))
     }
+}
+
+/// The first creature and the mount keep ordinals 1 and 2 (C007); Evolution
+/// forms and herd species follow in catalog order (ADR-0024), then the rider
+/// on foot (ADR-0027), so earlier ordinals never move.
+fn public_definitions(
+    creature: &CreatureDefinition,
+    mount: &MountDefinition,
+    regions: &[RegionDefinition],
+) -> Vec<(DefinitionKind, String)> {
+    let mut public = vec![
+        (DefinitionKind::Creature, creature.key().to_owned()),
+        (DefinitionKind::Mount, mount.key().to_owned()),
+    ];
+    public.extend(
+        mount
+            .evolution()
+            .iter()
+            .map(|stage| (DefinitionKind::Mount, stage.key().to_owned())),
+    );
+    for species in regions.iter().flat_map(|region| region.species()) {
+        public.push((DefinitionKind::Creature, species.key().to_owned()));
+        if let Some(elite) = species.elite() {
+            public.push((DefinitionKind::Creature, elite.key().to_owned()));
+        }
+    }
+    public.push((DefinitionKind::Rider, mount.rider().key().to_owned()));
+    public
 }
 
 fn parse_manifest(bytes: &[u8]) -> Result<Manifest, CatalogError> {

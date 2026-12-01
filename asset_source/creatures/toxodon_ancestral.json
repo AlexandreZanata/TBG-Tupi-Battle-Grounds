@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "toxodon_ancestral",
+  "template": "ungulate_toxodon_v1",
+  "seed": 2317,
+  "anatomy": {
+    "length_m": 3.77
+  },
+  "appearance": {
+    "back_r": 0.2,
+    "back_g": 0.18,
+    "back_b": 0.16,
+    "flank_r": 0.33,
+    "flank_g": 0.29,
+    "flank_b": 0.25,
+    "belly_r": 0.4,
+    "belly_g": 0.35,
+    "belly_b": 0.29,
+    "face_r": 0.33,
+    "face_g": 0.29,
+    "face_b": 0.25,
+    "nose_r": 0.24,
+    "nose_g": 0.22,
+    "nose_b": 0.2,
+    "hoof_r": 0.13,
+    "hoof_g": 0.12,
+    "hoof_b": 0.11,
+    "eye_r": 0.3,
+    "eye_g": 0.12,
+    "eye_b": 0.04,
+    "scar_r": 0.74,
+    "scar_g": 0.66,
+    "scar_b": 0.58,
+    "mottle": 0.7,
+    "folds": 1.15,
+    "scar": 0.9,
+    "skin_relief": 0.9
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "toxodon-ancestral"
+    }
+  ]
+}

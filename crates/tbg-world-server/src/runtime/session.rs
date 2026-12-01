@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use tbg_world_core::{
     ClientSeq, ControlLease, Direction, EntityGeneration, EntityHandle, EntityId, RegionEpoch,
-    RegionState, SessionBinding, Tick, content::Catalog,
+    RegionState, RideCommand, SessionBinding, Tick, content::Catalog,
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, EntityRow, IntentKind, IntentResult, RegionBegin, ResultCode,
@@ -158,6 +158,11 @@ pub(super) enum Operation {
         direction: Direction,
         epoch: RegionEpoch,
     },
+    /// ADR-0027: a mount or dismount request in movement order.
+    Ride {
+        command: RideCommand,
+        epoch: RegionEpoch,
+    },
     Attack(EntityHandle),
     Resolve(ResultCode),
     Resync(RegionBegin),
@@ -281,6 +286,14 @@ impl SessionState {
                     },
                     None => Operation::Resolve(ResultCode::InvalidIntent),
                 },
+                // ADR-0024: the same held-direction path at any heading.
+                IntentKind::Steer { dir_x, dir_z } => match Direction::steer(dir_x, dir_z) {
+                    Some(direction) => Operation::Move {
+                        direction,
+                        epoch: self.epoch,
+                    },
+                    None => Operation::Resolve(ResultCode::InvalidIntent),
+                },
                 IntentKind::AttackTarget {
                     entity_id,
                     entity_generation,
@@ -288,6 +301,14 @@ impl SessionState {
                     Operation::Resolve(ResultCode::UnknownTarget),
                     Operation::Attack,
                 ),
+                IntentKind::Dismount => Operation::Ride {
+                    command: RideCommand::Dismount,
+                    epoch: self.epoch,
+                },
+                IntentKind::Mount => Operation::Ride {
+                    command: RideCommand::Mount,
+                    epoch: self.epoch,
+                },
             }),
             Request::Resync(resync) => {
                 if resync.known_region_epoch > self.epoch.get()
@@ -409,7 +430,7 @@ impl SessionState {
             return false;
         }
         match operation {
-            Operation::Move { epoch, .. }
+            Operation::Move { epoch, .. } | Operation::Ride { epoch, .. }
                 if result == ResultCode::Accepted && epoch == self.epoch =>
             {
                 self.last_applied = input.seq.get();
@@ -479,6 +500,17 @@ impl SessionState {
                         tbg_world_core::EntityLife::Defeated => {
                             tbg_world_protocol::EntityLife::Defeated
                         }
+                        tbg_world_core::EntityLife::Parked => {
+                            tbg_world_protocol::EntityLife::Parked
+                        }
+                    },
+                    action: match entity.action {
+                        tbg_world_core::EntityAction::None => 0,
+                        tbg_world_core::EntityAction::Strike => 1,
+                        tbg_world_core::EntityAction::Windup => 2,
+                        tbg_world_core::EntityAction::Charge => 3,
+                        tbg_world_core::EntityAction::Mounting => 4,
+                        tbg_world_core::EntityAction::Dismounting => 5,
                     },
                 })
             })
@@ -489,6 +521,9 @@ impl SessionState {
         let Ok(attack_ready_tick) = region.attack_ready_tick(recipient) else {
             return Projection::Failed;
         };
+        let Ok(experience) = region.character_experience(recipient) else {
+            return Projection::Failed;
+        };
         self.snapshots.send_replace(Some(Arc::new(Snapshot {
             region_epoch: self.epoch.get(),
             view_seq,
@@ -496,6 +531,7 @@ impl SessionState {
             last_applied_move_seq: self.last_applied,
             last_resolved_client_seq: self.last_resolved,
             self_attack_ready_tick: attack_ready_tick.get(),
+            self_experience: experience,
             rows,
         })));
         self.previous = view.iter().map(|entity| entity.handle).collect();

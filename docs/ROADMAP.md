@@ -35,6 +35,23 @@ a local training scene for the existing forest raptor, three camera
 presets and the first three clips from the Asset Factory pilot. Its
 offline practice state is independent of the multiplayer preview.
 
+## Stylized Realism track
+
+The complementary track SR00 to SR11 raises the art direction to
+*Stylized Realism* and prepares rendering and crowds for growth, under
+[ADR-0022](decisions/ADR-0022-stylized-realism.md). Each SR phase refines
+a module that P or AF already owns. Details and states are in the
+[SR roadmap](sr/ROADMAP.md) and [SR status](sr/STATUS.md). The first
+delivery covers SR00 to SR05: the sculpted pilot raptor with three art
+proposals, refined clips, the revised camera and the modular Ancestral
+Forest. New species wait for the owner's choice of proposal (SR11).
+
+## Performance track
+
+[PERF00–PERF13](perf/ROADMAP.md) carries the owner goal of 120 FPS
+average, stable, without lowering texture quality, plus the server
+targets of C024. Measured: [PERF00–PERF02](perf/evidence/PERF00-PERF02.md).
+
 ## Asset Factory track
 
 The complementary track AF00 to AF11 produces and validates the visual

@@ -3,9 +3,9 @@
   "id": "outer-forest",
   "bounds": {
     "min_x_cm": -4200,
-    "min_z_cm": -3800,
-    "max_x_cm": 4200,
-    "max_z_cm": 3800
+    "min_z_cm": -7000,
+    "max_x_cm": 9000,
+    "max_z_cm": 7000
   },
   "default_spawn_pad": "forest-arrival",
   "obstacles": [
@@ -26,6 +26,60 @@
       "min_z_cm": -1700,
       "max_x_cm": 2800,
       "max_z_cm": -750
+    },
+    {
+      "min_x_cm": 3600,
+      "min_z_cm": -800,
+      "max_x_cm": 4400,
+      "max_z_cm": 100
+    },
+    {
+      "min_x_cm": 6200,
+      "min_z_cm": -2600,
+      "max_x_cm": 7100,
+      "max_z_cm": -1600
+    },
+    {
+      "min_x_cm": 4000,
+      "min_z_cm": -5200,
+      "max_x_cm": 4800,
+      "max_z_cm": -4300
+    },
+    {
+      "min_x_cm": 7600,
+      "min_z_cm": 600,
+      "max_x_cm": 8400,
+      "max_z_cm": 1500
+    },
+    {
+      "min_x_cm": 2000,
+      "min_z_cm": 4400,
+      "max_x_cm": 2900,
+      "max_z_cm": 5300
+    },
+    {
+      "min_x_cm": -2700,
+      "min_z_cm": -5800,
+      "max_x_cm": -1800,
+      "max_z_cm": -4800
+    },
+    {
+      "min_x_cm": -1300,
+      "min_z_cm": 4300,
+      "max_x_cm": -400,
+      "max_z_cm": 5200
+    },
+    {
+      "min_x_cm": 7000,
+      "min_z_cm": -5400,
+      "max_x_cm": 7800,
+      "max_z_cm": -4600
+    },
+    {
+      "min_x_cm": 200,
+      "min_z_cm": 5800,
+      "max_x_cm": 1000,
+      "max_z_cm": 6500
     }
   ],
   "spawn_pads": [
@@ -48,6 +102,26 @@
         "max_x_cm": 1900,
         "max_z_cm": 1100
       }
+    },
+    {
+      "id": "capybara-meadow",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1050,
+        "min_z_cm": -2550,
+        "max_x_cm": 1350,
+        "max_z_cm": -2250
+      }
+    },
+    {
+      "id": "toxodon-wallow",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 5450,
+        "min_z_cm": 3450,
+        "max_x_cm": 5750,
+        "max_z_cm": 3750
+      }
     }
   ],
   "passages": [
@@ -61,6 +135,170 @@
       },
       "destination_region": "capital",
       "destination_pad": "capital-arrival"
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": 600,
+      "min_z_cm": -3800,
+      "max_x_cm": 1900,
+      "max_z_cm": -3420
+    },
+    {
+      "min_x_cm": 4700,
+      "min_z_cm": 4900,
+      "max_x_cm": 6500,
+      "max_z_cm": 5500
+    }
+  ],
+  "species": [
+    {
+      "id": "capybara",
+      "temperament": "passive",
+      "step_cm": 6,
+      "run_step_cm": 14,
+      "footprint_half_extent_cm": 40,
+      "body_half_length_cm": 62,
+      "body_half_width_cm": 25,
+      "max_hp": 20,
+      "experience": 20,
+      "companions": [
+        "toxodon"
+      ],
+      "tuning": {
+        "graze_ticks": 80,
+        "wander_ticks": 40,
+        "flee_ticks": 80,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 60
+      },
+      "elite": {
+        "id": "capybara-elder",
+        "temperament": "defensive",
+        "step_cm": 6,
+        "run_step_cm": 14,
+        "footprint_half_extent_cm": 50,
+        "body_half_length_cm": 78,
+        "body_half_width_cm": 32,
+        "max_hp": 60,
+        "experience": 100,
+        "attack": {
+          "range_cm": 40,
+          "damage_hp": 6,
+          "cooldown_ticks": 30
+        },
+        "tuning": {
+          "graze_ticks": 80,
+          "wander_ticks": 40,
+          "flee_ticks": 0,
+          "alarm_cm": 900,
+          "pursue_ticks": 100,
+          "aggro_cm": 0,
+          "corpse_ticks": 80
+        }
+      },
+      "elite_every_spawns": 12
+    },
+    {
+      "id": "toxodon",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 90,
+      "body_half_length_cm": 145,
+      "body_half_width_cm": 60,
+      "max_hp": 60,
+      "experience": 60,
+      "companions": [
+        "capybara"
+      ],
+      "attack": {
+        "range_cm": 50,
+        "damage_hp": 8,
+        "cooldown_ticks": 30
+      },
+      "tuning": {
+        "graze_ticks": 100,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 1200,
+        "pursue_ticks": 120,
+        "aggro_cm": 0,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "toxodon-ancestral",
+        "temperament": "territorial",
+        "step_cm": 5,
+        "run_step_cm": 13,
+        "footprint_half_extent_cm": 115,
+        "body_half_length_cm": 190,
+        "body_half_width_cm": 78,
+        "max_hp": 180,
+        "experience": 200,
+        "attack": {
+          "range_cm": 60,
+          "damage_hp": 18,
+          "cooldown_ticks": 36
+        },
+        "charge": {
+          "windup_ticks": 16,
+          "charge_ticks": 20,
+          "step_cm": 30,
+          "damage_hp": 26,
+          "cooldown_ticks": 120,
+          "min_cm": 300,
+          "max_cm": 700
+        },
+        "tuning": {
+          "graze_ticks": 100,
+          "wander_ticks": 60,
+          "flee_ticks": 0,
+          "alarm_cm": 1200,
+          "pursue_ticks": 160,
+          "aggro_cm": 900,
+          "corpse_ticks": 100
+        }
+      },
+      "elite_every_spawns": 12
+    }
+  ],
+  "territories": [
+    {
+      "id": "capybara-meadow",
+      "home_pad": "capybara-meadow",
+      "habitat_half_extent_cm": 800,
+      "spread_cm": 450,
+      "spawn_interval_ticks": 40,
+      "residents": [
+        {
+          "species": "capybara",
+          "count": 6,
+          "respawn_ticks": 300
+        },
+        {
+          "species": "toxodon",
+          "count": 2,
+          "respawn_ticks": 600
+        }
+      ]
+    },
+    {
+      "id": "toxodon-wallow",
+      "home_pad": "toxodon-wallow",
+      "habitat_half_extent_cm": 1100,
+      "spread_cm": 700,
+      "spawn_interval_ticks": 60,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "toxodon",
+          "count": 4,
+          "respawn_ticks": 600
+        }
+      ]
     }
   ]
 }

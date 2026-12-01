@@ -6,10 +6,11 @@ use crate::{
     combat::{Vitals, after},
 };
 
-use super::{EntityKind, RegionState};
+use super::{EntityKind, RegionState, Riding, fauna::STRIKE_SHOWN_TICKS};
+use crate::EntityAction;
 
 #[derive(Clone, Copy)]
-struct StrikeTimes {
+pub(super) struct StrikeTimes {
     ready: Tick,
     lock: Tick,
     respawn: Tick,
@@ -39,6 +40,12 @@ impl RegionState {
         candidate: AttackCandidate,
         reserve: &mut dyn FnMut(DefeatEvent) -> bool,
     ) -> (AttackOutcome, Option<DefeatEvent>) {
+        if self
+            .entity(candidate.target)
+            .is_ok_and(|target| target.fauna_member().is_some())
+        {
+            return (self.strike_fauna(tick, candidate), None);
+        }
         let prepared = self.prepare_player_strike(tick, candidate);
         let (times, defeat, hitter_position) = match prepared {
             Ok(value) => value,
@@ -50,6 +57,7 @@ impl RegionState {
 
         let hitter = candidate.lease.entity();
         self.apply_strike(hitter, candidate.target, times);
+        self.act(hitter, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
         if defeat.is_some() {
             // Remove the defeated entity before another candidate can resolve.
             let _ = self.despawn(candidate.target);
@@ -82,6 +90,7 @@ impl RegionState {
             .map_err(|_| AttackOutcome::RuleRejected)?;
         let encounter = self.encounter.ok_or(AttackOutcome::RuleRejected)?;
         if character.passage_fenced
+            || character.riding != Riding::Mounted
             || actor.vitals.hp == 0
             || target.vitals.hp == 0
             || target.vitals.returning
@@ -89,7 +98,7 @@ impl RegionState {
             || encounter.creature != Some(candidate.target)
             || !encounter.contains(actor.pose.position)
             || !encounter.contains(target.pose.position)
-            || !self.contact(actor.pose.position, target.pose.position)
+            || !self.contact(actor, target)
         {
             return Err(AttackOutcome::RuleRejected);
         }
@@ -115,12 +124,18 @@ impl RegionState {
             return;
         };
         if tick < creature.vitals.next_attack
-            || !self.contact(creature.pose.position, target_position)
+            || !self.contact_at(
+                creature.pose.position,
+                creature.profile.half_extent_cm(),
+                target_position,
+                self.extent(target),
+            )
         {
             return;
         }
         if let Some(times) = self.strike_times(tick) {
             self.apply_strike(attacker, target, times);
+            self.act(attacker, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
         }
         if self
             .entity(target)
@@ -135,7 +150,7 @@ impl RegionState {
         }
     }
 
-    fn strike_times(&self, at: Tick) -> Option<StrikeTimes> {
+    pub(super) fn strike_times(&self, at: Tick) -> Option<StrikeTimes> {
         Some(StrikeTimes {
             ready: after(at, self.attack.cooldown_ticks)?,
             lock: after(at, self.attack.combat_lock_ticks)?,
@@ -143,8 +158,40 @@ impl RegionState {
         })
     }
 
+    /// A farm strike: the C012 checks without the single-encounter reward path.
+    fn strike_fauna(&mut self, tick: Tick, candidate: AttackCandidate) -> AttackOutcome {
+        let hitter = candidate.lease.entity();
+        let (Ok(actor), Ok(target)) = (self.entity(hitter), self.entity(candidate.target)) else {
+            return AttackOutcome::UnknownTarget;
+        };
+        let allowed = actor.character().is_ok_and(|character| {
+            character.verify(candidate.lease).is_ok()
+                && !character.passage_fenced
+                && character.riding == Riding::Mounted
+        }) && actor.vitals.hp > 0
+            && target.vitals.hp > 0
+            && tick >= actor.vitals.next_attack
+            && self.contact(actor, target);
+        let Some(times) = allowed.then(|| self.strike_times(tick)).flatten() else {
+            return AttackOutcome::RuleRejected;
+        };
+        self.apply_strike(hitter, candidate.target, times);
+        self.act(hitter, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
+        self.fauna_struck(candidate.target, hitter, tick);
+        AttackOutcome::Applied
+    }
+
     fn apply_strike(&mut self, attacker: EntityHandle, target: EntityHandle, times: StrikeTimes) {
-        let damage = self.attack.damage_hp;
+        self.apply_damage(attacker, target, times, self.attack.damage_hp);
+    }
+
+    pub(super) fn apply_damage(
+        &mut self,
+        attacker: EntityHandle,
+        target: EntityHandle,
+        times: StrikeTimes,
+        damage: u16,
+    ) {
         if let Ok(entity) = self.entity_mut(attacker) {
             entity.vitals.next_attack = times.ready;
             entity.vitals.locked_until = times.lock;
@@ -243,6 +290,7 @@ impl RegionState {
         self.spatial.insert(replacement, position);
         self.characters.insert(character, replacement);
         self.clear_threats(handle);
+        self.remount(replacement);
         Ok((replacement, lease))
     }
 }

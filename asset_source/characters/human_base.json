@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "human_base",
+  "template": "humanoid_base_v1",
+  "seed": 2701,
+  "anatomy": {
+    "height_m": 1.75
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "rider",
+      "id": "rider"
+    }
+  ]
+}

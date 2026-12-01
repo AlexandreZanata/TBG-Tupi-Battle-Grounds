@@ -7,6 +7,7 @@ use super::definition::{
     RegionDefinition, RegionSource, RewardDefinition,
 };
 use super::geometry::Area;
+use super::validate_fauna::validate_fauna;
 use super::{CatalogError, CatalogErrorClass as Error, valid_key};
 
 pub(super) fn validate_definitions(
@@ -20,16 +21,135 @@ pub(super) fn validate_definitions(
     validate_attack(attack)?;
     validate_reward(reward)?;
     validate_creature_tuning(creature, attack, reward)?;
+    validate_evolution(mount)?;
+    validate_rider(mount)?;
+    // Pads and passages must admit the largest Evolution form.
+    let largest_extent = mount
+        .evolution
+        .iter()
+        .map(|stage| stage.footprint_half_extent_cm)
+        .fold(mount.footprint_half_extent_cm, i32::max);
 
     let regions: Vec<_> = regions
         .into_iter()
-        .map(|region| validate_region(region, mount.footprint_half_extent_cm))
+        .map(|region| validate_region(region, largest_extent))
         .collect::<Result<_, _>>()?;
     for region in &regions {
         validate_passage_destinations(region, &regions)?;
     }
     validate_creature_habitat(creature, attack, &regions)?;
+    let mut keys = BTreeSet::from([creature.key(), mount.key()]);
+    for stage in &mount.evolution {
+        if !keys.insert(stage.key()) {
+            return Err(invalid(
+                Error::DuplicateDefinition,
+                stage.key(),
+                "evolution.id",
+            ));
+        }
+    }
+    for region in &regions {
+        let occupied: Vec<Area> = creature_area(creature, region).into_iter().collect();
+        for key in validate_fauna(region, attack.tuning.range_cm, &occupied)? {
+            if !keys.insert(key) {
+                return Err(invalid(Error::DuplicateDefinition, key, "species.id"));
+            }
+        }
+        validate_water(region)?;
+    }
     Ok(regions)
+}
+
+/// ADR-0024: each form is reached later and is at least as large as the one before.
+fn validate_evolution(mount: &MountDefinition) -> Result<(), CatalogError> {
+    let (mut experience, mut extent) = (0, mount.footprint_half_extent_cm);
+    for stage in &mount.evolution {
+        let key = stage.key();
+        if !valid_key(key) {
+            return Err(invalid(Error::InvalidKey, mount.key(), "evolution.id"));
+        }
+        validate_movement(
+            key,
+            mount.step_cm,
+            stage.footprint_half_extent_cm,
+            stage.max_hp,
+        )?;
+        tuning(
+            key,
+            "evolution.experience",
+            stage.experience > experience && stage.experience <= 1_000_000,
+        )?;
+        tuning(
+            key,
+            "evolution.footprint_half_extent_cm",
+            stage.footprint_half_extent_cm >= extent,
+        )?;
+        experience = stage.experience;
+        extent = stage.footprint_half_extent_cm;
+    }
+    Ok(())
+}
+
+/// ADR-0027: the rider is a distinct public definition that lands clear of
+/// the largest form and mounts within a sensible reach.
+fn validate_rider(mount: &MountDefinition) -> Result<(), CatalogError> {
+    let rider = mount.rider();
+    let key = rider.key();
+    let taken = key == mount.key() || mount.evolution.iter().any(|stage| stage.key() == key);
+    if !valid_key(key) || taken {
+        return Err(invalid(Error::InvalidKey, mount.key(), "rider.id"));
+    }
+    validate_movement(
+        key,
+        rider.step_cm,
+        rider.footprint_half_extent_cm,
+        mount.max_hp,
+    )?;
+    let largest = mount
+        .evolution
+        .iter()
+        .map(|stage| stage.footprint_half_extent_cm)
+        .fold(mount.footprint_half_extent_cm, i32::max);
+    tuning(
+        key,
+        "rider.dismount_offset_cm",
+        (largest + rider.footprint_half_extent_cm..=500).contains(&rider.dismount_offset_cm),
+    )?;
+    tuning(
+        key,
+        "rider.mount_range_cm",
+        (rider.dismount_offset_cm..=1_000).contains(&rider.mount_range_cm),
+    )?;
+    tuning(
+        key,
+        "rider.mount_ticks",
+        (1..=200).contains(&rider.mount_ticks),
+    )?;
+    tuning(
+        key,
+        "rider.dismount_ticks",
+        (1..=200).contains(&rider.dismount_ticks),
+    )
+}
+
+/// The forest creature's movement area when it lives in this region.
+fn creature_area(creature: &CreatureDefinition, region: &RegionDefinition) -> Option<Area> {
+    (region.key() == creature.region_key()).then_some(())?;
+    let center = region.spawn_pad_position(creature.home_pad_key())?;
+    let habitat = Area::swept(center, center, creature.tuning.habitat_half_extent_cm);
+    Some(habitat.expanded(creature.footprint_half_extent_cm()))
+}
+
+fn validate_water(region: &RegionDefinition) -> Result<(), CatalogError> {
+    let valid = region
+        .water()
+        .iter()
+        .all(|water| water.is_ordered() && region.bounds().wide().contains(water.wide()));
+    if valid {
+        Ok(())
+    } else {
+        Err(invalid(Error::InvalidGeometry, region.key(), "water"))
+    }
 }
 
 fn invalid(class: Error, key: &str, field: &'static str) -> CatalogError {

@@ -8,6 +8,11 @@ use crate::{JOIN_INTERVAL, RunError};
 
 pub const MAX_CLIENTS: usize = 25;
 pub const MAX_SECONDS: u64 = 60;
+/// Companion bots keep a few players visible for the owner's gameplay
+/// validation (ADR-0023). They are not a capacity workload, so they stay
+/// far below the load limits in count while running for hours.
+pub const MAX_COMPANIONS: usize = 8;
+pub const MAX_COMPANION_SECONDS: u64 = 6 * 60 * 60;
 const TOKEN_TEXT_LIMIT: u64 = 66;
 
 pub(crate) const RECONNECT_RESET: Duration = Duration::from_secs(5);
@@ -21,11 +26,13 @@ pub enum Scenario {
     Passage,
     Reconnect,
     SlowReader,
+    Companions,
 }
 
 impl Scenario {
     pub fn parse(value: &str) -> Option<Self> {
         match value {
+            "companions" => Some(Self::Companions),
             "spread" => Some(Self::Spread),
             "concentrated" => Some(Self::Concentrated),
             "passage" => Some(Self::Passage),
@@ -76,9 +83,15 @@ impl Config {
         if !endpoint.ip().is_loopback() || endpoint.port() == 0 {
             return Err(RunError::Endpoint);
         }
-        if !(1..=MAX_CLIENTS).contains(&clients)
-            || !(1..=MAX_SECONDS).contains(&seconds)
-            || (distribution == Distribution::Split && scenario != Scenario::Spread)
+        let (client_limit, second_limit) = if scenario == Scenario::Companions {
+            (MAX_COMPANIONS, MAX_COMPANION_SECONDS)
+        } else {
+            (MAX_CLIENTS, MAX_SECONDS)
+        };
+        let wanders = matches!(scenario, Scenario::Spread | Scenario::Companions);
+        if !(1..=client_limit).contains(&clients)
+            || !(1..=second_limit).contains(&seconds)
+            || (distribution == Distribution::Split && !wanders)
         {
             return Err(RunError::Workload);
         }
@@ -155,4 +168,23 @@ fn load_token(path: &Path) -> Result<[u8; 32], RunError> {
             .map_err(|_| RunError::Credential)?;
     }
     Ok(token)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn companions_run_for_hours_but_stay_few_and_load_limits_are_unchanged() {
+        let endpoint: SocketAddr = "127.0.0.1:8787".parse().unwrap();
+        let config = |clients, seconds, scenario| {
+            Config::new(endpoint, clients, seconds, 0, scenario, Distribution::Split)
+        };
+        assert!(config(MAX_COMPANIONS, MAX_COMPANION_SECONDS, Scenario::Companions).is_ok());
+        assert!(config(MAX_COMPANIONS + 1, 600, Scenario::Companions).is_err());
+        assert!(config(4, MAX_COMPANION_SECONDS + 1, Scenario::Companions).is_err());
+        assert!(config(MAX_CLIENTS, MAX_SECONDS, Scenario::Spread).is_ok());
+        assert!(config(MAX_CLIENTS, MAX_SECONDS + 1, Scenario::Spread).is_err());
+        assert!(config(MAX_CLIENTS + 1, MAX_SECONDS, Scenario::Spread).is_err());
+    }
 }

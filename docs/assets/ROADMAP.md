@@ -13,12 +13,16 @@ exists. Use [asset status](STATUS.md) for the current handoff and the
 | [AF03](phases/AF03-THEROPOD-GENERATOR.md) | Parametric theropod generator | AF02 | Three raptor presets from one generator with valid meshes | Implemented, structural checks passed |
 | [AF04](phases/AF04-RIGGING-AND-WEIGHTS.md) | Rigging and automatic weights | AF03 | One generator rigs all three presets and deformation is reviewed | Partial, forest pilot Game Rig |
 | [AF05](phases/AF05-ANIMATION-LIBRARY.md) | Theropod animation library | AF04, AF01 for playback | The raptor idles, walks, runs, attacks, reacts and dies in the client | Partial, forest pilot Idle, Walk and Attack |
-| [AF06](phases/AF06-HUMANOID-GENERATOR.md) | Humanoid generator | AF05, so shared rig and clip modules are stable | An animated humanoid with two body variations | Planned |
-| [AF07](phases/AF07-SOCKETS-MOUNTS-EQUIPMENT.md) | Sockets, mounts and equipment | AF05, AF06, AF01 | A rider on the raptor with saddle and weapon through movement and attack | Planned |
+| [AF06](phases/AF06-HUMANOID-GENERATOR.md) | Humanoid generator | AF05, so shared rig and clip modules are stable | An animated humanoid with two body variations | Implemented for `human_base`: 27 joints, nine clips, a second variation shares topology, UVs and joints; visual review pending ([evidence](evidence/AF06-HUMANOID.md)) |
+| [AF07](phases/AF07-SOCKETS-MOUNTS-EQUIPMENT.md) | Sockets, mounts and equipment | AF05, AF06, AF01 | A rider on the raptor with saddle and weapon through movement and attack | Partial: raptor `socket_rider` and `socket_saddle`, `raptor_saddle`, mounted rider clips composed in Blender ([evidence](evidence/AF07-EQUIPMENT.md)); weapon, head item, armor, LOD swap and client composition pending |
 | [AF08](phases/AF08-LODS-AND-OPTIMIZATION.md) | LODs and optimization | AF05, AF01 | LOD 0 to 2 pass structurally and visually with clips and sockets | Planned |
 | [AF09](phases/AF09-ASSET-LAB.md) | Asset Lab | AF01 | Generated assets appear in the lab with no per-asset screen | Static model inspection verified on Linux |
 | [AF10](phases/AF10-VALIDATION-AND-CI.md) | Automated validation and CI | AF02 | Invalid assets are rejected and single assets regenerate in isolation | Partially implemented |
 | [AF11](phases/AF11-ANATOMICAL-FAMILIES.md) | More anatomical families | AF03 to AF08 proven on raptor and humanoid | A quadruped runs the same pipeline with no shared-module rewrite | Planned |
+
+The [SR track](../sr/ROADMAP.md) refines AF03–AF05 for the pilot
+(template `theropod_light_pilot_v2`), adds the forest kit templates and
+plans SR07 LODs inside AF08.
 
 ## How the tracks meet
 

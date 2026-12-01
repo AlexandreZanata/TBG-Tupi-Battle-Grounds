@@ -5,6 +5,7 @@
 
 mod catalog;
 mod instance;
+pub mod layers;
 pub mod registry;
 
 use bevy::prelude::*;

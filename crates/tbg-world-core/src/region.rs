@@ -2,14 +2,20 @@
 
 mod combat;
 mod encounter;
+mod fauna;
+mod progression;
+mod riding;
 
 pub use encounter::EncounterEvent;
+pub(crate) use progression::Form;
+pub use riding::RideCommand;
+pub(crate) use riding::RiderRules;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use crate::combat::Vitals;
 use crate::content::{AttackTuning, CreatureTuning, PassageDefinition, RegionDefinition};
-use crate::entity::{Character, Entity, EntityKind};
+use crate::entity::{Character, Entity, EntityKind, Riding};
 use crate::spatial::{ENTER_RADIUS_CM, EXIT_RADIUS_CM, SpatialIndex, in_radius};
 use crate::{
     AttackCandidate, AttackResult, CharacterId, CharacterRevision, ClientSeq, ControlLease,
@@ -65,6 +71,8 @@ struct PendingMove {
     client_seq: ClientSeq,
     ingress: IngressOrder,
     direction: Direction,
+    /// A mount or dismount request rides the same ordered queue (ADR-0027).
+    ride: Option<RideCommand>,
 }
 
 pub struct RegionState {
@@ -86,6 +94,9 @@ pub struct RegionState {
     pending: VecDeque<PendingMove>,
     attack: AttackTuning,
     encounter: Option<encounter::Encounter>,
+    territories: Vec<fauna::Territory>,
+    forms: Vec<Form>,
+    rider: Option<RiderRules>,
 }
 
 impl RegionState {
@@ -116,6 +127,9 @@ impl RegionState {
             pending: VecDeque::new(),
             attack,
             encounter: None,
+            territories: Vec::new(),
+            forms: Vec::new(),
+            rider: None,
         }
     }
 
@@ -221,12 +235,12 @@ impl RegionState {
     pub fn creature_lifetime(&self, actor: EntityHandle) -> Result<CreatureLifetime, WorldError> {
         match self.entity(actor)?.kind {
             EntityKind::Creature(lifetime) => Ok(lifetime),
-            EntityKind::Character(_) => Err(WorldError::NotCreature),
+            _ => Err(WorldError::NotCreature),
         }
     }
 
     pub fn entity_view(&self, handle: EntityHandle) -> Result<EntityView<'_>, WorldError> {
-        Ok(self.entity(handle)?.view())
+        Ok(self.entity(handle)?.view(self.tick))
     }
 
     /// Effective action relationships supplied by the authoritative rules.
@@ -294,6 +308,7 @@ impl RegionState {
             .collect()
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn spawn_character(
         &mut self,
         character: CharacterId,
@@ -302,19 +317,23 @@ impl RegionState {
         content_key: &str,
         profile: MoveProfile,
         max_hp: u16,
+        experience: u32,
     ) -> Result<EntityHandle, WorldError> {
         if self.characters.contains_key(&character) || self.reservations.contains(&character) {
             return Err(WorldError::DuplicateCharacter);
         }
         self.check_character_capacity()?;
+        let mut actor = Character::new(character, revision);
+        actor.experience = experience;
         let handle = self.spawn(
-            EntityKind::Character(Character::new(character, revision)),
+            EntityKind::Character(actor),
             position,
             content_key,
             profile,
             max_hp,
         )?;
         self.characters.insert(character, handle);
+        self.evolve_characters();
         Ok(handle)
     }
 
@@ -377,6 +396,8 @@ impl RegionState {
                 content_key: content_key.to_owned(),
                 profile,
                 vitals: Vitals::new(max_hp),
+                action: crate::EntityAction::None,
+                action_until: Tick::ZERO,
             },
         );
         Ok(handle)
@@ -401,6 +422,15 @@ impl RegionState {
     pub(crate) fn despawn(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
         let entity = self.entity(handle)?;
         let character = entity.character().ok().map(|actor| actor.id);
+        // A rider's parked mount leaves with it (ADR-0027).
+        if let Some(mount) = entity
+            .character()
+            .ok()
+            .and_then(|actor| actor.riding.parked())
+        {
+            let _ = self.despawn(mount);
+        }
+        let entity = self.entity(handle)?;
         self.spatial.remove(handle, entity.pose.position);
         self.entities.remove(&handle.id);
         if let Some(character) = character {
@@ -453,11 +483,14 @@ impl RegionState {
             ..handle
         };
         let from = entity.pose.position;
+        let experience = actor.experience;
         let entity = self.entity_mut(handle)?;
         // C018-I02/I03. Replace the old public lifetime only once every
         // rehydration precondition is known to hold.
         entity.handle = replacement;
-        entity.kind = EntityKind::Character(Character::new(character, revision));
+        let mut actor = Character::new(character, revision);
+        actor.experience = experience;
+        entity.kind = EntityKind::Character(actor);
         entity.pose = MovePose {
             position,
             facing: Facing::North,
@@ -559,8 +592,10 @@ impl RegionState {
         let lease = connection.map(|binding| {
             ControlLease::new(arrival, character, binding.generation(), destination.run)
         });
+        let experience = self.entity(source)?.character()?.experience;
         let mut actor = Character::new(character, revision);
         actor.replace_control(lease);
+        actor.experience = experience;
 
         // C017-I07. Validate and allocate before removing the source. Only
         // insert the destination after its source is absent.
@@ -585,6 +620,8 @@ impl RegionState {
                 content_key,
                 profile,
                 vitals,
+                action: crate::EntityAction::None,
+                action_until: Tick::ZERO,
             },
         );
         Ok((arrival, lease))
@@ -595,6 +632,26 @@ impl RegionState {
         lease: ControlLease,
         client_seq: ClientSeq,
         direction: Direction,
+    ) -> Result<IngressOrder, WorldError> {
+        self.enqueue_input(lease, client_seq, direction, None)
+    }
+
+    /// ADR-0027: mount and dismount requests share the movement order.
+    pub(crate) fn enqueue_ride(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        command: RideCommand,
+    ) -> Result<IngressOrder, WorldError> {
+        self.enqueue_input(lease, client_seq, Direction::NEUTRAL, Some(command))
+    }
+
+    fn enqueue_input(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        direction: Direction,
+        ride: Option<RideCommand>,
     ) -> Result<IngressOrder, WorldError> {
         let ingress = self.next_ingress.ok_or(WorldError::CounterExhausted)?;
         let entity = self.entity(lease.entity())?;
@@ -622,6 +679,7 @@ impl RegionState {
             client_seq,
             ingress,
             direction,
+            ride,
         });
         self.next_ingress = ingress.checked_next();
         Ok(ingress)
@@ -659,8 +717,11 @@ impl RegionState {
         }
         let movement_results = self.apply_movement_inputs();
         let passage_entries = self.integrate_movement();
+        self.advance_riding();
         let encounter_event = self.advance_creature(tick);
+        self.advance_fauna(tick);
         let (attack_results, defeats) = self.resolve_combat(tick, attacks, reserve);
+        self.evolve_characters();
         self.tick = tick;
         Ok(StepResult {
             tick,
@@ -691,11 +752,17 @@ impl RegionState {
                     continue;
                 }
                 Ok(actor) => {
-                    actor.held_direction = input.direction;
                     *count += 1;
+                    if input.ride.is_none() {
+                        actor.held_direction = input.direction;
+                    }
                     Ok(())
                 }
                 Err(error) => Err(error),
+            };
+            let resolution = match (resolution, input.ride) {
+                (Ok(()), Some(command)) => self.begin_ride(input.lease.entity(), command),
+                (resolution, _) => resolution,
             };
             results.push(MovementResult {
                 lease: input.lease,
@@ -713,7 +780,7 @@ impl RegionState {
             let EntityKind::Character(actor) = &entity.kind else {
                 continue;
             };
-            if actor.passage_fenced || entity.vitals.hp == 0 {
+            if actor.passage_fenced || entity.vitals.hp == 0 || !actor.riding.moving() {
                 continue;
             }
             let old_position = entity.pose.position;
@@ -725,7 +792,8 @@ impl RegionState {
             );
             self.spatial
                 .update(entity.handle, old_position, entity.pose.position);
-            let Some(lease) = actor.lease else {
+            // ADR-0027: only a mounted character uses a passage.
+            let Some(lease) = actor.lease.filter(|_| actor.riding == Riding::Mounted) else {
                 continue;
             };
             if old_position != entity.pose.position

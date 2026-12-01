@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "forest_tree_b",
+  "template": "env_tree_v1",
+  "seed": 5102,
+  "shape": {
+    "height_m": 11.5,
+    "canopy_scale": 1.15,
+    "lean_deg": 6.0,
+    "bark_r": 0.44,
+    "bark_g": 0.38,
+    "bark_b": 0.31,
+    "leaf_r": 0.17,
+    "leaf_g": 0.32,
+    "leaf_b": 0.16,
+    "leaf_alt_r": 0.29,
+    "leaf_alt_g": 0.45,
+    "leaf_alt_b": 0.22
+  },
+  "placeholder": false
+}

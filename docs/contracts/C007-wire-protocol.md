@@ -137,6 +137,30 @@ DTO field order in the codec. Declaration order of Rust enums is not the
 opcode registry. Economic receipts and future nonreplaceable events use
 separately specified control DTOs subject to the same reliability rules.
 
+### Version 1.3 (ADR-0024)
+
+Client intent kind `0x03` is `Steer { dir_x: i8, dir_z: i8 }` with each
+component in −127..=127; `Move` (kind `0x01`) is unchanged. The snapshot
+header adds `self_experience: u32` after `self_attack_ready_tick`. Public
+content ordinals 1 and 2 keep their meaning; Evolution forms and herd
+species follow in catalog order. Every other layout matches 1.2 with the
+minor version byte set to 3.
+
+### Version 1.4 (ADR-0025)
+
+Each snapshot `EntityRow` ends with `action: u8` (0 none, 1 strike,
+2 charge windup, 3 charge); larger values are `InvalidAction`. Every other
+layout matches 1.3 with the minor version byte set to 4.
+
+### Version 1.5 (ADR-0027)
+
+Intent kinds `0x04 Dismount` and `0x05 Mount` carry no payload and share
+the movement watermark: an accepted request advances
+`last_applied_move_seq` like a move. Row `action` adds 4 (mounting) and
+5 (dismounting); 6 and above are `InvalidAction`. Row `life` adds
+4 (parked mount, never a target). Every other layout matches 1.4 with the
+minor version byte set to 5.
+
 ## Invariants
 
 | Stable ID | Requirement |

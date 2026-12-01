@@ -9,6 +9,7 @@ use crate::{
 };
 
 use super::RegionState;
+use crate::entity::Entity;
 
 /// A bounded report from the single authored encounter slot.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -182,6 +183,7 @@ impl RegionState {
         let creature = self.entity(handle).ok()?;
         let initial_pose = creature.pose;
         let profile = creature.profile;
+        let creature_extent = profile.half_extent_cm();
 
         // One authored encounter occupies one noncritical decision slot.
         if matches!(encounter.mode, Mode::Idle)
@@ -195,7 +197,8 @@ impl RegionState {
         let mut pose = initial_pose;
         if let Mode::Pursuing { focus, aim } = encounter.mode {
             if let Some(target) = self.encounter_target(encounter, focus, tick) {
-                if self.contact(initial_pose.position, target) {
+                let focus_extent = self.extent(focus);
+                if self.contact_at(initial_pose.position, creature_extent, target, focus_extent) {
                     pose = face(initial_pose, target);
                     encounter.progressed = tick;
                 } else {
@@ -250,6 +253,11 @@ impl RegionState {
         None
     }
 
+    pub(super) fn extent(&self, handle: EntityHandle) -> i32 {
+        self.entity(handle)
+            .map_or(0, |entity| entity.profile.half_extent_cm())
+    }
+
     fn restore_creature_vitals(&mut self, handle: EntityHandle) {
         if let Ok(creature) = self.entity_mut(handle) {
             creature.vitals = Vitals::new(creature.vitals.max_hp);
@@ -295,7 +303,29 @@ impl RegionState {
         Some(fault)
     }
 
-    pub(super) fn contact(&self, from: Position, to: Position) -> bool {
-        in_radius(from, to, self.attack.range_cm) && self.definition.clear_attack_line(from, to)
+    /// C012-I01 with ADR-0024: reach is measured between body edges, so a
+    /// strike connects with large and small bodies alike.
+    pub(super) fn contact(&self, from: &Entity, to: &Entity) -> bool {
+        self.contact_at(
+            from.pose.position,
+            from.profile.half_extent_cm(),
+            to.pose.position,
+            to.profile.half_extent_cm(),
+        )
+    }
+
+    pub(super) fn contact_at(
+        &self,
+        from: Position,
+        from_extent_cm: i32,
+        to: Position,
+        to_extent_cm: i32,
+    ) -> bool {
+        let reach = self
+            .attack
+            .range_cm
+            .saturating_add(from_extent_cm)
+            .saturating_add(to_extent_cm);
+        in_radius(from, to, reach) && self.definition.clear_attack_line(from, to)
     }
 }

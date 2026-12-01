@@ -80,7 +80,8 @@ async fn c007_c008_c010_c015_c018_real_admission_movement_and_checkpoints() {
         )
         .await
         .unwrap();
-    assert_eq!(history.get::<_, Vec<i32>>(0), [1, 2]);
+    // ADR-0024 adds migration 3 (durable experience).
+    assert_eq!(history.get::<_, Vec<i32>>(0), [1, 2, 3]);
 
     let token = issue_with_cli(&runtime_url);
     let repository = Database::open(&runtime, &catalog).await.unwrap();

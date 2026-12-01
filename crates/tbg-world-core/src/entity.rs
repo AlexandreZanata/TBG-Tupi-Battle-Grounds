@@ -1,11 +1,11 @@
 //! Resident entities, server-owned control leases and read-only public views.
 
-use crate::combat::Vitals;
+use crate::combat::{EntityAction, Vitals};
 use crate::content::{ContentId, DefinitionKind};
 
 use crate::{
     CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, EntityLife, MovePose,
-    MoveProfile, RegionRunId, SessionGeneration, SpawnOrdinal, WorldError, WorldId,
+    MoveProfile, RegionRunId, SessionGeneration, SpawnOrdinal, Tick, WorldError, WorldId,
 };
 
 /// The durable actor and generation authenticated for one connection.
@@ -87,11 +87,59 @@ pub struct EntityView<'a> {
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
+    /// A character's experience (ADR-0024); zero for creatures.
+    pub experience: u32,
+    /// The visible action at the projected tick (ADR-0025).
+    pub action: EntityAction,
 }
 
 pub(crate) enum EntityKind {
     Character(Character),
     Creature(CreatureLifetime),
+    Fauna(FaunaMember),
+    /// A mount its rider left standing (ADR-0027); the rider holds its handle.
+    ParkedMount,
+}
+
+/// Whether a character rides its mount (ADR-0027). On foot, the entity's
+/// content is the rider and the mount stands as its own parked entity.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(crate) enum Riding {
+    #[default]
+    Mounted,
+    Dismounting {
+        ticks_left: u16,
+        landing: crate::Position,
+    },
+    OnFoot {
+        mount: EntityHandle,
+    },
+    Mounting {
+        ticks_left: u16,
+        mount: EntityHandle,
+    },
+}
+
+impl Riding {
+    /// The parked mount this character owns, if any.
+    pub(crate) fn parked(self) -> Option<EntityHandle> {
+        match self {
+            Self::OnFoot { mount } | Self::Mounting { mount, .. } => Some(mount),
+            Self::Mounted | Self::Dismounting { .. } => None,
+        }
+    }
+
+    /// Movement waits while the rider climbs up or down.
+    pub(crate) fn moving(self) -> bool {
+        matches!(self, Self::Mounted | Self::OnFoot { .. })
+    }
+}
+
+/// A farm creature: its territory and its slot there (ADR-0024, ADR-0025).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct FaunaMember {
+    pub(crate) territory: usize,
+    pub(crate) slot: usize,
 }
 
 pub(crate) struct Character {
@@ -102,6 +150,8 @@ pub(crate) struct Character {
     pub(crate) latest_enqueued: Option<ClientSeq>,
     pub(crate) passage_fenced: bool,
     pub(crate) retention_expired: bool,
+    pub(crate) experience: u32,
+    pub(crate) riding: Riding,
 }
 
 impl Character {
@@ -114,6 +164,8 @@ impl Character {
             latest_enqueued: None,
             passage_fenced: false,
             retention_expired: false,
+            experience: 0,
+            riding: Riding::Mounted,
         }
     }
 
@@ -140,37 +192,67 @@ pub(crate) struct Entity {
     pub(crate) content_key: String,
     pub(crate) profile: MoveProfile,
     pub(crate) vitals: Vitals,
+    pub(crate) action: EntityAction,
+    pub(crate) action_until: Tick,
 }
 
 impl Entity {
     pub(crate) fn character(&self) -> Result<&Character, WorldError> {
         match &self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) => Err(WorldError::NotCharacter),
+            _ => Err(WorldError::NotCharacter),
         }
     }
 
     pub(crate) fn character_mut(&mut self) -> Result<&mut Character, WorldError> {
         match &mut self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) => Err(WorldError::NotCharacter),
+            _ => Err(WorldError::NotCharacter),
         }
     }
 
-    pub(crate) fn view(&self) -> EntityView<'_> {
+    pub(crate) fn fauna_member(&self) -> Option<FaunaMember> {
+        match self.kind {
+            EntityKind::Fauna(member) => Some(member),
+            _ => None,
+        }
+    }
+
+    /// Creatures, farm or not, keep their bodies apart (ADR-0025).
+    pub(crate) fn is_animal(&self) -> bool {
+        matches!(self.kind, EntityKind::Creature(_) | EntityKind::Fauna(_))
+    }
+
+    pub(crate) fn view(&self, tick: Tick) -> EntityView<'_> {
+        let riding = self.character().map(|character| character.riding).ok();
+        let kind = match (&self.kind, riding) {
+            (EntityKind::Character(_), Some(Riding::OnFoot { .. } | Riding::Mounting { .. })) => {
+                DefinitionKind::Rider
+            }
+            (EntityKind::Character(_) | EntityKind::ParkedMount, _) => DefinitionKind::Mount,
+            (EntityKind::Creature(_) | EntityKind::Fauna(_), _) => DefinitionKind::Creature,
+        };
+        let action = match riding {
+            Some(Riding::Mounting { .. }) => EntityAction::Mounting,
+            Some(Riding::Dismounting { .. }) => EntityAction::Dismounting,
+            _ if tick < self.action_until => self.action,
+            _ => EntityAction::None,
+        };
         EntityView {
             handle: self.handle,
             content: ContentId {
-                kind: match self.kind {
-                    EntityKind::Character(_) => DefinitionKind::Mount,
-                    EntityKind::Creature(_) => DefinitionKind::Creature,
-                },
+                kind,
                 key: &self.content_key,
             },
             pose: self.pose,
             hp: self.vitals.hp,
             max_hp: self.vitals.max_hp,
-            life: self.vitals.life(),
+            life: match self.kind {
+                EntityKind::ParkedMount => EntityLife::Parked,
+                _ => self.vitals.life(),
+            },
+            experience: self.character().map_or(0, |character| character.experience),
+            action,
         }
     }
 }

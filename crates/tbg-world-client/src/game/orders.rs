@@ -1,0 +1,329 @@
+//! Mouse orders for the local character (ADR-0024, ADR-0026).
+//!
+//! Right click walks to the clicked ground point. Left click on a creature
+//! targets it, closes to striking reach and strikes whenever the server's
+//! cooldown allows; left click on another player follows them. Movement keys
+//! cancel any order. Orders only choose the goal; the core pilot plans the
+//! route and chooses one steering vector per sent step, and the server still
+//! decides every step and strike.
+
+use bevy::prelude::*;
+use tbg_world_core::{
+    Direction, MoveProfile, Position,
+    navigation::{Pilot, PilotRequest, PilotStep, arrive_cm},
+};
+use tbg_world_protocol::EntityLife;
+
+use super::{
+    GameCatalog, bodies::Bodies, catalog::footprint, obstacles::animal_bodies, sync::ClientSync,
+};
+
+type EntityKey = (u64, u64);
+
+/// Stop this far inside striking reach so a fleeing target stays in contact.
+const ENGAGE_MARGIN_CM: i32 = 45;
+/// Request a strike only this far inside reach: the target may move one
+/// step before the server resolves it.
+const STRIKE_MARGIN_CM: i32 = 25;
+/// Following keeps this much space between the two bodies.
+const FOLLOW_GAP_CM: i32 = 120;
+/// Stop just short of the mouth touching the target's skin.
+const TOUCH_SLACK_CM: i32 = 10;
+/// Strikes lunge this far, so they may start just beyond touching distance.
+const LUNGE_CM: i32 = 30;
+/// Beside fleeing prey, keep pace until this much closer than the stop distance.
+const PACE_SLACK_CM: i32 = 25;
+/// A target faster than this is fleeing (cm per second).
+const FLEEING_CM_S: f32 = 120.0;
+const MAX_LEAD_S: f32 = 0.5;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Order {
+    #[default]
+    Idle,
+    MoveTo(Position),
+    Engage(EntityKey),
+    Follow(EntityKey),
+    /// Walk to the left of the own parked mount, then mount it (ADR-0027).
+    MountAt(EntityKey),
+}
+
+#[derive(Resource, Default)]
+pub(super) struct Orders {
+    pub order: Order,
+    pilot: Pilot,
+    /// A mount order reached its mount; the mounting system sends the request.
+    pub mount_ready: bool,
+    /// The latest move order, for the ground marker.
+    pub marker: Option<(Position, std::time::Duration)>,
+}
+
+impl Orders {
+    pub fn give(&mut self, order: Order) {
+        self.order = order;
+        self.mount_ready = false;
+        self.pilot.reset();
+    }
+
+    pub fn cancel(&mut self) {
+        self.give(Order::Idle);
+    }
+
+    /// The steering vector for the next sent step.
+    pub fn steering(
+        &mut self,
+        sync: &ClientSync,
+        catalog: &GameCatalog,
+        bodies: &Bodies,
+    ) -> (i8, i8) {
+        let (Some(from), Some((region, profile))) =
+            (sync.local_position(), sync.movement_context(&catalog.0))
+        else {
+            self.pilot.idle();
+            return (0, 0);
+        };
+        let Some(goal) = self.goal(sync, catalog, bodies, profile) else {
+            self.cancel();
+            return (0, 0);
+        };
+        let remaining = distance(from, goal.at);
+        if remaining <= i64::from(goal.stop) {
+            if matches!(self.order, Order::MoveTo(_)) {
+                self.cancel();
+                return (0, 0);
+            }
+            if matches!(self.order, Order::MountAt(_)) {
+                self.mount_ready = true;
+                self.pilot.idle();
+                return (0, 0);
+            }
+            self.pilot.idle();
+            // ADR-0025: run alongside fleeing prey instead of stopping and
+            // starting again; the strike plays on the upper body meanwhile.
+            return match goal.fleeing {
+                Some((x, z)) if remaining > i64::from(goal.stop - PACE_SLACK_CM) => {
+                    Direction::toward(Position::new(0, 0), Position::new(x, z)).components()
+                }
+                _ => (0, 0),
+            };
+        }
+        let except = match self.order {
+            Order::Engage(key) | Order::Follow(key) | Order::MountAt(key) => Some(key),
+            _ => None,
+        };
+        let animals = animal_bodies(sync, &catalog.0, except);
+        let step = self.pilot.step(&PilotRequest {
+            region,
+            profile,
+            from,
+            goal: goal.lead,
+            bodies: &animals,
+        });
+        match step {
+            PilotStep::Steer(direction) => direction.components(),
+            // At the reachable point nearest a blocked click, or no headway:
+            // a move order ends; a chase waits for its target to move.
+            PilotStep::Arrived | PilotStep::Unreachable => {
+                debug!("Order {:?} at {from:?}: {step:?}", self.order);
+                match self.order {
+                    Order::MoveTo(_) => self.cancel(),
+                    // As close as the ground allows: the server judges the reach.
+                    Order::MountAt(_) => self.mount_ready = true,
+                    _ => self.pilot.reset(),
+                }
+                (0, 0)
+            }
+        }
+    }
+
+    /// Where to go, where to aim and how close is close enough.
+    fn goal(
+        &self,
+        sync: &ClientSync,
+        catalog: &GameCatalog,
+        bodies: &Bodies,
+        profile: MoveProfile,
+    ) -> Option<Goal> {
+        let own = profile.half_extent_cm();
+        let (key, engage) = match self.order {
+            Order::Idle => return None,
+            Order::MountAt(key) => {
+                let at = mount_side(sync, catalog, key)?;
+                return Some(Goal {
+                    at,
+                    lead: at,
+                    stop: arrive_cm(profile),
+                    fleeing: None,
+                });
+            }
+            Order::MoveTo(point) => {
+                return Some(Goal {
+                    at: point,
+                    lead: point,
+                    stop: arrive_cm(profile),
+                    fleeing: None,
+                });
+            }
+            Order::Engage(key) => (key, true),
+            Order::Follow(key) => (key, false),
+        };
+        // An engaged target that stops being live (defeated, or returning to
+        // its territory) ends the order: it cannot be struck, and the server
+        // drops the selection, so chasing on would stand idle beside it.
+        let row = sync.row(key).filter(|row| {
+            if engage {
+                row.life == EntityLife::Live
+            } else {
+                row.life != EntityLife::Defeated
+            }
+        })?;
+        let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
+        let at = Position::new(row.x_cm, row.z_cm);
+        let stop = if engage {
+            let server = reach(catalog, own, other) - ENGAGE_MARGIN_CM;
+            let touch = sync
+                .local_key()
+                .and_then(|local| bodies.touch_distance(local, key))
+                .map(|meters| (meters * 100.0) as i32 - TOUCH_SLACK_CM);
+            touch
+                .map_or(server, |touch| touch.min(server))
+                .max(own + other)
+        } else {
+            own + other + FOLLOW_GAP_CM
+        };
+        // Aim where a moving target will be when we arrive, within half a second.
+        let velocity = sync.velocity(key).unwrap_or_default();
+        let speed = velocity.0.hypot(velocity.1);
+        let own_speed = (profile_step(catalog) * 20) as f32;
+        let lead_s = (distance(sync.local_position()?, at) as f32 / own_speed).min(MAX_LEAD_S);
+        let lead = Position::new(
+            at.x_cm + (velocity.0 * lead_s) as i32,
+            at.z_cm + (velocity.1 * lead_s) as i32,
+        );
+        let fleeing = (speed > FLEEING_CM_S).then_some((velocity.0 as i32, velocity.1 as i32));
+        Some(Goal {
+            at,
+            lead,
+            stop: stop.max(1),
+            fleeing,
+        })
+    }
+
+    /// The engaged target, when the mouth can reach it (with the strike's
+    /// lunge) and the server will accept the strike.
+    pub fn strike_target(
+        &self,
+        sync: &ClientSync,
+        catalog: &GameCatalog,
+        bodies: &Bodies,
+    ) -> Option<EntityKey> {
+        let Order::Engage(key) = self.order else {
+            return None;
+        };
+        let row = sync.row(key).filter(|row| row.life == EntityLife::Live)?;
+        let from = sync.local_position()?;
+        let (region, profile) = sync.movement_context(&catalog.0)?;
+        let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
+        let to = Position::new(row.x_cm, row.z_cm);
+        let server = reach(catalog, profile.half_extent_cm(), other) - STRIKE_MARGIN_CM;
+        let lunge = sync
+            .local_key()
+            .and_then(|local| bodies.touch_distance(local, key))
+            .map(|meters| (meters * 100.0) as i32 + LUNGE_CM);
+        let reach = lunge.map_or(server, |lunge| lunge.min(server));
+        (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))
+            .then_some(key)
+    }
+}
+
+struct Goal {
+    /// Where the target is now.
+    at: Position,
+    /// Where to steer: ahead of a moving target.
+    lead: Position,
+    stop: i32,
+    /// A fleeing target's velocity in cm per second.
+    fleeing: Option<(i32, i32)>,
+}
+
+/// Where the rider stands to climb on: the parked mount's left side, at the
+/// dismount offset (ADR-0027), so the climb starts where the clip begins.
+fn mount_side(sync: &ClientSync, catalog: &GameCatalog, key: EntityKey) -> Option<Position> {
+    let row = sync.row(key).filter(|row| row.life == EntityLife::Parked)?;
+    let offset = catalog.0.mount().rider().dismount_offset_cm() as f32;
+    let yaw = f32::from(row.facing) * std::f32::consts::FRAC_PI_4;
+    // Facing +Z with +Y up, the left hand is at +X (ART-007 asset axes).
+    let (x, z) = (yaw.cos(), -yaw.sin());
+    Some(Position::new(
+        row.x_cm + (x * offset).round() as i32,
+        row.z_cm + (z * offset).round() as i32,
+    ))
+}
+
+/// C012-I01 with ADR-0024: range plus both half extents.
+pub(super) fn reach(catalog: &GameCatalog, own_cm: i32, other_cm: i32) -> i32 {
+    catalog.0.attack().tuning().range_cm + own_cm + other_cm
+}
+
+fn profile_step(catalog: &GameCatalog) -> i32 {
+    catalog.0.mount().step_cm()
+}
+
+fn distance(from: Position, to: Position) -> i64 {
+    let dx = i64::from(to.x_cm) - i64::from(from.x_cm);
+    let dz = i64::from(to.z_cm) - i64::from(from.z_cm);
+    (dx * dx + dz * dz).isqrt()
+}
+
+/// The ground point under the cursor, in authoritative centimeters.
+pub(super) fn ground_point(
+    camera: &Camera,
+    transform: &GlobalTransform,
+    cursor: Vec2,
+) -> Option<Position> {
+    let ray = camera.viewport_to_world(transform, cursor).ok()?;
+    let distance = ray.intersect_plane(Vec3::ZERO, InfinitePlane3d::new(Vec3::Y))?;
+    let point = ray.get_point(distance);
+    Some(Position::new(
+        (point.x * 100.0).round() as i32,
+        (point.z * 100.0).round() as i32,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use tbg_world_protocol::{EntityLife, ServerMsg};
+
+    use super::*;
+    use crate::game::sync::tests::{fixture_catalog, ms, row, snapshot, start};
+
+    #[test]
+    fn an_engage_order_ends_when_its_target_stops_being_live() {
+        let catalog = GameCatalog(Arc::new(fixture_catalog()));
+        let bodies = Bodies::default();
+        let mut sync = start(&catalog.0, &[row(1, 1, 0), row(2, 1, 1_500)]);
+        let mut orders = Orders::default();
+        orders.give(Order::Engage((2, 1)));
+        assert_ne!(
+            orders.steering(&sync, &catalog, &bodies),
+            (0, 0),
+            "the chase starts"
+        );
+        let mut returning = row(2, 1, 1_500);
+        returning.life = EntityLife::Returning;
+        sync.receive(
+            &catalog.0,
+            ServerMsg::Snapshot(snapshot(1, 2, 1, &[row(1, 1, 0), returning])),
+            ms(50),
+        )
+        .unwrap();
+        assert_eq!(orders.steering(&sync, &catalog, &bodies), (0, 0));
+        assert_eq!(
+            orders.order,
+            Order::Idle,
+            "no idle stand beside an unstrikable target"
+        );
+    }
+}

@@ -192,7 +192,8 @@ async fn check_migration_history(sql: &Client) {
         rows.iter()
             .map(|row| row.get::<_, i32>(0))
             .collect::<Vec<_>>(),
-        [1, 2]
+        // ADR-0024 adds migration 3 (durable experience).
+        [1, 2, 3]
     );
     assert_eq!(
         rows[0].get::<_, &[u8]>(1),

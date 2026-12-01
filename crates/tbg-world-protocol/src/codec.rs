@@ -6,7 +6,10 @@ use serde::{Serialize, de::DeserializeOwned};
 
 pub const MAGIC: [u8; 4] = *b"TBGO";
 pub const VERSION_MAJOR: u8 = 1;
-pub const VERSION_MINOR: u8 = 2;
+/// 1.3 adds the Steer intention and the snapshot's experience (ADR-0024);
+/// 1.4 adds each entity row's visible action (ADR-0025);
+/// 1.5 adds mounting, dismounting and parked mounts (ADR-0027).
+pub const VERSION_MINOR: u8 = 5;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -14,8 +17,9 @@ pub const MAX_SNAPSHOT_FRAME: usize = 9 * 1024;
 pub const MAX_SNAPSHOT_ROWS: usize = 128;
 pub const MAX_ENTITY_ROW: usize = 64;
 
-// The largest fixed group is Hello's catalog digest and development credential.
-const FIXED_GROUP_CAPACITY: usize = 64;
+// The largest fixed group is the 1.3 snapshot header: six u64 varints, one
+// u32 varint and the row count reach 68 bytes (ADR-0024).
+const FIXED_GROUP_CAPACITY: usize = 72;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum WireError {
@@ -32,6 +36,7 @@ pub enum WireError {
     InvalidIdentity,
     InvalidDirection,
     InvalidFacing,
+    InvalidAction,
     InvalidHealth,
     InvalidEconomy,
     InvalidOrdinal,
@@ -62,6 +67,7 @@ impl fmt::Display for WireError {
             Self::InvalidIdentity => f.write_str("required wire identity is zero"),
             Self::InvalidDirection => f.write_str("movement direction is outside its range"),
             Self::InvalidFacing => f.write_str("facing is outside its range"),
+            Self::InvalidAction => f.write_str("entity action is outside its range"),
             Self::InvalidHealth => f.write_str("HP does not match entity health and life bounds"),
             Self::InvalidEconomy => f.write_str("wallet or receipt is outside its durable bounds"),
             Self::InvalidOrdinal => f.write_str("invalid public content ordinal"),

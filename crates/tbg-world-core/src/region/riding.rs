@@ -1,0 +1,244 @@
+//! Mounting and dismounting (ADR-0027).
+//!
+//! A mounted character may dismount: it stands still while the rider climbs
+//! down, then the rider lands beside the mount, on foot with its own speed
+//! and footprint, and the mount stays where it stood as a parked entity. On
+//! foot, within reach of its own parked mount, the rider may mount: it stands
+//! still while it climbs up, then rides again where the mount stood. Riders
+//! on foot cannot strike or use passages. A defeat, a respawn or leaving the
+//! region always ends on the mount.
+
+use super::RegionState;
+use crate::{
+    Direction, EntityHandle, MovePose, MoveProfile, Position, WorldError,
+    entity::{EntityKind, Riding},
+    movement::facing_axes,
+};
+
+/// A request carried in the movement queue, in client order.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RideCommand {
+    Dismount,
+    Mount,
+}
+
+/// The rider's catalog rules, shared by every region.
+#[derive(Clone, Debug)]
+pub(crate) struct RiderRules {
+    pub(crate) key: String,
+    pub(crate) profile: MoveProfile,
+    pub(crate) range_cm: i32,
+    pub(crate) mount_ticks: u16,
+    pub(crate) dismount_ticks: u16,
+    pub(crate) offset_cm: i32,
+}
+
+impl RegionState {
+    pub(crate) fn configure_rider(&mut self, rules: RiderRules) {
+        self.rider = Some(rules);
+    }
+
+    /// Start climbing down or up; the character stops where it stands.
+    pub(super) fn begin_ride(
+        &mut self,
+        handle: EntityHandle,
+        command: RideCommand,
+    ) -> Result<(), WorldError> {
+        let rules = self.rider.clone().ok_or(WorldError::InvalidRide)?;
+        let entity = self.entity(handle)?;
+        let character = entity.character()?;
+        if entity.vitals.hp == 0 || character.passage_fenced {
+            return Err(WorldError::InvalidRide);
+        }
+        let riding = match (command, character.riding) {
+            (RideCommand::Dismount, Riding::Mounted) => {
+                self.check_entity_capacity()?;
+                let landing = self
+                    .landing(entity.pose, rules.profile.half_extent_cm(), rules.offset_cm)
+                    .ok_or(WorldError::InvalidRide)?;
+                Riding::Dismounting {
+                    ticks_left: rules.dismount_ticks,
+                    landing,
+                }
+            }
+            (RideCommand::Mount, Riding::OnFoot { mount }) => {
+                let parked = self.entity(mount)?;
+                if distance(parked.pose.position, entity.pose.position) > i64::from(rules.range_cm)
+                {
+                    return Err(WorldError::InvalidRide);
+                }
+                Riding::Mounting {
+                    ticks_left: rules.mount_ticks,
+                    mount,
+                }
+            }
+            _ => return Err(WorldError::InvalidRide),
+        };
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        actor.riding = riding;
+        actor.held_direction = Direction::NEUTRAL;
+        Ok(())
+    }
+
+    /// Count down every climb and finish the ones that are done.
+    pub(super) fn advance_riding(&mut self) {
+        let handles: Vec<EntityHandle> = self.characters.values().copied().collect();
+        for handle in handles {
+            let Ok(entity) = self.entity_mut(handle) else {
+                continue;
+            };
+            let alive = entity.vitals.hp > 0;
+            let Ok(actor) = entity.character_mut() else {
+                continue;
+            };
+            match actor.riding {
+                Riding::Dismounting {
+                    ticks_left,
+                    landing,
+                } if alive => {
+                    if ticks_left > 1 {
+                        actor.riding = Riding::Dismounting {
+                            ticks_left: ticks_left - 1,
+                            landing,
+                        };
+                    } else {
+                        self.finish_dismount(handle, landing);
+                    }
+                }
+                Riding::Mounting { ticks_left, mount } if alive => {
+                    if ticks_left > 1 {
+                        actor.riding = Riding::Mounting {
+                            ticks_left: ticks_left - 1,
+                            mount,
+                        };
+                    } else {
+                        self.finish_mount(handle, mount);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// The mount stays as a parked entity; the rider lands beside it.
+    fn finish_dismount(&mut self, handle: EntityHandle, landing: Position) {
+        let Some(rules) = self.rider.clone() else {
+            return;
+        };
+        let Ok(entity) = self.entity(handle) else {
+            return;
+        };
+        let (pose, key, profile, max_hp) = (
+            entity.pose,
+            entity.content_key.clone(),
+            entity.profile,
+            entity.vitals.max_hp,
+        );
+        let parked = self.spawn(
+            EntityKind::ParkedMount,
+            pose.position,
+            &key,
+            profile,
+            max_hp,
+        );
+        let Ok(mount) = parked else {
+            // No room for the mount: stay mounted.
+            self.set_riding(handle, Riding::Mounted);
+            return;
+        };
+        if let Ok(parked) = self.entity_mut(mount) {
+            parked.pose.facing = pose.facing;
+        }
+        if let Ok(entity) = self.entity_mut(handle) {
+            entity.content_key = rules.key;
+            entity.profile = rules.profile;
+            entity.pose = MovePose {
+                position: landing,
+                facing: pose.facing,
+            };
+        }
+        self.spatial.update(handle, pose.position, landing);
+        self.set_riding(handle, Riding::OnFoot { mount });
+    }
+
+    /// The rider takes the mount's place and form; the parked entity goes.
+    fn finish_mount(&mut self, handle: EntityHandle, mount: EntityHandle) {
+        let Ok(parked) = self.entity(mount) else {
+            self.set_riding(handle, Riding::Mounted);
+            return;
+        };
+        let (pose, key, profile) = (parked.pose, parked.content_key.clone(), parked.profile);
+        let _ = self.despawn(mount);
+        let Ok(entity) = self.entity_mut(handle) else {
+            return;
+        };
+        let from = entity.pose.position;
+        entity.content_key = key;
+        entity.profile = profile;
+        entity.pose = pose;
+        self.spatial.update(handle, from, pose.position);
+        self.set_riding(handle, Riding::Mounted);
+    }
+
+    fn set_riding(&mut self, handle: EntityHandle, riding: Riding) {
+        if let Ok(actor) = self
+            .entity_mut(handle)
+            .and_then(|entity| entity.character_mut())
+        {
+            actor.riding = riding;
+            actor.held_direction = Direction::NEUTRAL;
+        }
+    }
+
+    /// Back on the mount after a respawn: the form follows experience again
+    /// and a parked mount left behind goes away.
+    pub(super) fn remount(&mut self, handle: EntityHandle) {
+        let Ok(entity) = self.entity_mut(handle) else {
+            return;
+        };
+        let Ok(actor) = entity.character_mut() else {
+            return;
+        };
+        let parked = actor.riding.parked();
+        let experience = actor.experience;
+        actor.riding = Riding::Mounted;
+        if let Some(mount) = parked {
+            let _ = self.despawn(mount);
+        }
+        if let Some(form) = self
+            .forms
+            .iter()
+            .rev()
+            .find(|form| form.experience <= experience)
+            .cloned()
+            && let Ok(entity) = self.entity_mut(handle)
+        {
+            entity.content_key = form.key;
+            entity.profile = form.profile;
+        }
+    }
+
+    /// Left of the mount, else right, else behind it, where the rider fits.
+    fn landing(&self, pose: MovePose, extent: i32, offset: i32) -> Option<Position> {
+        let (forward, left) = facing_axes(pose.facing);
+        let at = |axis: (i64, i64), scale: i64| {
+            let shift = |base: i32, part: i64| {
+                i32::try_from(i64::from(base) + part * i64::from(offset) * scale / 1_000).ok()
+            };
+            Some(Position::new(
+                shift(pose.position.x_cm, axis.0)?,
+                shift(pose.position.z_cm, axis.1)?,
+            ))
+        };
+        [at(left, 1), at(left, -1), at(forward, -1)]
+            .into_iter()
+            .flatten()
+            .find(|point| self.definition.is_walkable(*point, extent))
+    }
+}
+
+fn distance(a: Position, b: Position) -> i64 {
+    let dx = i64::from(a.x_cm) - i64::from(b.x_cm);
+    let dz = i64::from(a.z_cm) - i64::from(b.z_cm);
+    (dx * dx + dz * dz).isqrt()
+}
