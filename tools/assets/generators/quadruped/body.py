@@ -70,13 +70,14 @@ def rigid_assignment(body, shells, matrix):
     return result
 
 
-def cage(body, rigid, bones, matrix, mouth_corner, largest=0.02, lip=(0.04, 0.03), mouth_tip=None):
+def cage(body, rigid, bones, matrix, mouth_corner, largest=0.02, lip=(0.04, 0.03), mouth_tip=None,
+         mouth_extrude=0.008):
     """Inflate by about half the local limb radius, at most `largest` m.
 
-    Within `lip` (depth, height in m) of the mouth corner the cage barely
-    moves, so the lip line bakes clean. With `mouth_tip`, that band follows
-    the whole mouth line from the corner to the tip: a wide mouth would
-    otherwise bake each lip from the opposite one across the slit.
+    Within `lip` (depth, height in m) of the mouth corner the cage stays
+    compact (`mouth_extrude`, thick enough to stay outside the decimated
+    sculpt without crossing into the opposite lip). With `mouth_tip`, that
+    band follows the whole mouth line from the corner to the tip.
     """
     corner = matrix @ Vector(mouth_corner)
     tip = None if mouth_tip is None else matrix @ Vector(mouth_tip)
@@ -95,10 +96,10 @@ def cage(body, rigid, bones, matrix, mouth_corner, largest=0.02, lip=(0.04, 0.03
 
     def extrude(_, point):
         if near_mouth(point):
-            return 0.003
+            return mouth_extrude
         offset = np.array(tuple(point)) - heads
         t = np.clip((offset * axis).sum(axis=1) / lengths, 0.0, 1.0)
         nearest = np.linalg.norm(offset - t[:, None] * axis, axis=1).min()
-        return float(np.clip(0.5 * nearest, 0.003, largest))
+        return float(np.clip(0.5 * nearest, mouth_extrude, largest))
 
     return baking.uniform_cage(body, extrude, rigid=rigid)

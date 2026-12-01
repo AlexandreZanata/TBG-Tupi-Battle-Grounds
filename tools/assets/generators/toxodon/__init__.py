@@ -20,14 +20,15 @@ from .flesh import MOUTH
 from .skeleton import PARENTS, bones as rest_bones
 
 SCULPT_VOXEL = 0.0035
-RUNTIME_SOURCE_VOXEL = 0.006
-BODY_TRIANGLES = 5600
+RUNTIME_SOURCE_VOXEL = 0.0055
+BODY_TRIANGLES = 6800
 AO_SIZE = 512
-LIP = 0.0040
+LIP = 0.0060
 CHEEK = 0.05
 # The authoring model is half size; cage limits scale with it.
-CAGE_LARGEST = 0.04
-CAGE_LIP = (0.08, 0.06)
+CAGE_LARGEST = 0.045
+CAGE_LIP = (0.045, 0.032)
+CAGE_MOUTH_EXTRUDE = 0.014
 REGIONS = {
     "head": "head", "jaw": "head", "ear_l": "head", "ear_r": "head",
     "neck": "neck", "spine_02": "chest", "spine_01": "barrel", "pelvis": "rump",
@@ -115,7 +116,7 @@ def build(recipe):
     unwrapping.unwrap(body, skin, {}, final_bones, _region, BILATERAL, LIMB_BONE,
                       lambda center, _normal, region: _face_region(center, region, authoring))
     cage = body_parts.cage(body, (), {k: v for k, v in rest_bones().items() if k != "root"}, matrix, MOUTH[0],
-                           CAGE_LARGEST, CAGE_LIP, mouth_tip=MOUTH[1])
+                           CAGE_LARGEST, CAGE_LIP, mouth_tip=MOUTH[1], mouth_extrude=CAGE_MOUTH_EXTRUDE)
     maps = baking.images(shading.COLOR_SIZE)
     body.data.materials.clear()
     body.data.materials.append(baking.runtime_material(maps))
