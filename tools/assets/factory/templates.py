@@ -6,7 +6,7 @@ checked against the listed range, so a recipe never carries code or paths.
 
 from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
-from generators import capybara_family, humanoid_family, toxodon_family
+from generators import capybara_family, carnotaurus_family, humanoid_family, toxodon_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -199,6 +199,69 @@ TEMPLATES["equipment_saddle_v1"] = {
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": ["theropod_light_v1"], "socket": "saddle"},
+}
+
+# Heavy Carnotaurus sastrei mount template (2nd playable mount family, Bruiser role).
+TEMPLATES[carnotaurus_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": carnotaurus_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "height_m": (1.8, 2.7, 2.25),
+            "body_width_scale": (0.88, 1.15, 1.0),
+            "head_scale": (0.88, 1.15, 1.0),
+            "neck_length_scale": (0.88, 1.15, 1.0),
+            "tail_length_scale": (0.88, 1.15, 1.0),
+            "leg_length_scale": (0.90, 1.12, 1.0),
+        },
+        "appearance": {
+            **_rgb("dorsal", 0.42, 0.14, 0.09),
+            **_rgb("flank", 0.62, 0.27, 0.15),
+            **_rgb("belly", 0.80, 0.70, 0.56),
+            **_rgb("pattern", 0.12, 0.08, 0.07),
+            **_rgb("accent", 0.74, 0.36, 0.14),
+            **_rgb("horn", 0.58, 0.50, 0.38),
+            **_rgb("eye", 0.96, 0.66, 0.12),
+            **_rgb("claw", 0.24, 0.20, 0.17),
+            "pattern_style": (0.0, 2.0, 1.0),
+            "pattern_strength": (0.0, 1.0, 0.72),
+            "accent_strength": (0.0, 1.0, 0.45),
+            "scale_size_mm": (6.0, 16.0, 8.5),
+            "scale_relief": (0.1, 1.5, 0.90),
+            "muscle_definition": (0.0, 1.0, 0.88),
+        },
+    },
+    "bones": list(carnotaurus_family.PARENTS),
+    "animations": carnotaurus_family.CLIPS,
+    "loops": list(carnotaurus_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": carnotaurus_family.WALK_SPEED_MM_PER_S,
+        "run": carnotaurus_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {"rider": "spine_01", "saddle": "spine_01"},
+    "markers": {},
+    "aabb": None,
+}
+
+# Heavy saddle fitted to Carnotaurus's deeper chest girth while matching human rider stirrups.
+TEMPLATES["equipment_carnotaurus_saddle_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("leather", 0.30, 0.18, 0.11),
+        **_rgb("strap", 0.18, 0.11, 0.07),
+        **_rgb("blanket", 0.76, 0.64, 0.46),
+        **_rgb("pattern", 0.68, 0.20, 0.11),
+        **_rgb("pattern_dark", 0.12, 0.09, 0.07),
+        **_rgb("bone", 0.80, 0.74, 0.62),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": [carnotaurus_family.FAMILY], "socket": "saddle"},
 }
 
 # ADR-0028: Besta Tupi starter ranged weapon, attached at the human's `socket_weapon_right`.

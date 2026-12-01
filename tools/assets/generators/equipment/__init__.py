@@ -5,6 +5,7 @@ from math import radians
 import bmesh
 import bpy
 
+from generators import carnotaurus_family
 from generators.sculpt import bake as baking
 
 from . import crossbow, crossbow_texture, saddle, texture
@@ -44,6 +45,19 @@ def build_saddle(recipe):
     """The raptor saddle: one rigid mesh, one material, origin at `socket_saddle`."""
     _build_rigid(saddle.mesh, texture.paint, texture.SIZE,
                  "raptor_saddle", "Raptor saddle", "Raptor saddle", recipe)
+
+
+def build_carnotaurus_saddle(recipe):
+    """Heavy Carnotaurus saddle: fitted to Carnotaurus's deep vertical chest & rider straddle."""
+    def carno_mesh():
+        return saddle.mesh(
+            width=carnotaurus_family.SADDLE_BARREL_HALF_WIDTH_M + 0.025,
+            upper=carnotaurus_family.SADDLE_BARREL_UPPER_M + 0.02,
+            lower=carnotaurus_family.SADDLE_BARREL_LOWER_M,
+            girth_y=carnotaurus_family.SADDLE_GIRTH_Y,
+        )
+    _build_rigid(carno_mesh, texture.paint, texture.SIZE,
+                 "carnotaurus_saddle", "Carnotaurus saddle", "Carnotaurus saddle", recipe)
 
 
 def build_crossbow(recipe):

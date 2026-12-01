@@ -40,13 +40,14 @@ REGIONS = {"blanket": (0.0, 0.5, 1.0, 1.0), "seat": (0.0, 0.0, 0.5, 0.5),
            "strap": (0.5, 0.0, 0.75, 0.5), "stirrup": (0.75, 0.0, 1.0, 0.5)}
 
 
-def back(theta, offset=0.0):
+def back(theta, offset=0.0, width=WIDTH, upper=UPPER, lower=LOWER):
     """A point on the back's cross-section at `theta` from the top, pushed `offset` out."""
-    x = WIDTH * sin(theta)
-    z = CENTER_Z + UPPER * cos(theta)
-    if z < CENTER_Z:
-        z = CENTER_Z + LOWER * cos(theta)
-    normal = Vector((sin(theta) / WIDTH, 0.0, cos(theta) / (UPPER if z >= CENTER_Z else LOWER))).normalized()
+    center_z = -upper
+    x = width * sin(theta)
+    z = center_z + upper * cos(theta)
+    if z < center_z:
+        z = center_z + lower * cos(theta)
+    normal = Vector((sin(theta) / width, 0.0, cos(theta) / (upper if z >= center_z else lower))).normalized()
     return Vector((x, 0.0, z)) + normal * offset, normal
 
 
@@ -117,14 +118,14 @@ class Builder:
         return self.mesh
 
 
-def _blanket(build):
+def _blanket(build, profile):
     span = radians(BLANKET_SPAN_DEG)
     thetas = [span * (2 * j / 8 - 1) for j in range(9)]
     ys = [BLANKET_ALONG[0] + (BLANKET_ALONG[1] - BLANKET_ALONG[0]) * i / 4 for i in range(5)]
     top, bottom = [], []
     for y in ys:
-        top.append([back(theta, BLANKET_LIFT + BLANKET_THICKNESS)[0] + Vector((0.0, y, 0.0)) for theta in thetas])
-        bottom.append([back(theta, BLANKET_LIFT)[0] + Vector((0.0, y, 0.0)) for theta in thetas])
+        top.append([back(theta, BLANKET_LIFT + BLANKET_THICKNESS, *profile)[0] + Vector((0.0, y, 0.0)) for theta in thetas])
+        bottom.append([back(theta, BLANKET_LIFT, *profile)[0] + Vector((0.0, y, 0.0)) for theta in thetas])
     build.slab(top, bottom, "blanket")
 
 
@@ -137,7 +138,7 @@ def _seat_height(theta, y):
     return dip * (0.35 + 0.65 * across) + POMMEL_RISE * front ** 1.6 + CANTLE_RISE * rear ** 1.4 * (0.4 + 0.6 * across)
 
 
-def _seat(build):
+def _seat(build, profile):
     span = radians(SEAT_SPAN_DEG)
     thetas = [span * (2 * j / 6 - 1) for j in range(7)]
     ys = [SEAT_ALONG[0] + (SEAT_ALONG[1] - SEAT_ALONG[0]) * i / 6 for i in range(7)]
@@ -146,7 +147,7 @@ def _seat(build):
     for y in ys:
         top_row, bottom_row = [], []
         for theta in thetas:
-            point, normal = back(theta, base)
+            point, normal = back(theta, base, *profile)
             point = point + Vector((0.0, y, 0.0))
             bottom_row.append(point)
             top_row.append(point + normal * max(0.012, _seat_height(theta, y)))
@@ -164,7 +165,7 @@ def _horn(build):
     build.tube(rings, "seat")
 
 
-def _girth(build):
+def _girth(build, profile, girth_y=GIRTH["y"]):
     """A band from the blanket's left edge, under the belly, to its right edge."""
     start = radians(BLANKET_SPAN_DEG - 6.0)
     count = GIRTH["segments"]
@@ -172,15 +173,16 @@ def _girth(build):
     rings = []
     for index in range(count + 1):
         theta = start + (tau - 2 * start) * index / count
-        inner, normal = back(theta, BLANKET_LIFT + 0.004)
+        inner, normal = back(theta, BLANKET_LIFT + 0.004, *profile)
         outer = inner + normal * GIRTH["thickness"]
-        rings.append([inner + Vector((0.0, GIRTH["y"] - half, 0.0)), outer + Vector((0.0, GIRTH["y"] - half, 0.0)),
-                      outer + Vector((0.0, GIRTH["y"] + half, 0.0)), inner + Vector((0.0, GIRTH["y"] + half, 0.0))])
+        rings.append([inner + Vector((0.0, girth_y - half, 0.0)), outer + Vector((0.0, girth_y - half, 0.0)),
+                      outer + Vector((0.0, girth_y + half, 0.0)), inner + Vector((0.0, girth_y + half, 0.0))])
     build.tube(rings, "strap")
 
 
-def _leather_and_stirrup(build, side):
-    x, y, z = LEATHER["top"]
+def _leather_and_stirrup(build, side, width=WIDTH):
+    x = max(LEATHER["top"][0], width - 0.035)
+    _, y, z = LEATHER["top"]
     tread = Vector((side * STIRRUP["x"], STIRRUP["y"], STIRRUP["tread_z"]))
     bottom = tread + Vector((0.0, 0.0, STIRRUP["height"]))
     top = Vector((side * x, y, z))
@@ -204,13 +206,14 @@ def _leather_and_stirrup(build, side):
     build.tube(rings, "stirrup", closed_loop=True)
 
 
-def mesh():
+def mesh(width=WIDTH, upper=UPPER, lower=LOWER, girth_y=GIRTH["y"]):
     """The whole saddle as one triangulated bmesh with one UV layer."""
+    profile = (width, upper, lower)
     build = Builder()
-    _blanket(build)
-    _seat(build)
+    _blanket(build, profile)
+    _seat(build, profile)
     _horn(build)
-    _girth(build)
+    _girth(build, profile, girth_y)
     for side in (1, -1):
-        _leather_and_stirrup(build, side)
+        _leather_and_stirrup(build, side, width)
     return build.finish()

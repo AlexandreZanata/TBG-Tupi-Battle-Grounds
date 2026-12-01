@@ -105,6 +105,147 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "carnotaurus_crimson": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2750,
+        "walk": 1300
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 4006816,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/carnotaurus_crimson/lod0.glb",
+          "sha256": "c696fed8842728d06fad5ce4c9478d53ffc0a47819ea9818475e13c42e019acd",
+          "triangles": 7244
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/carnotaurus_crimson/provenance.json",
+        "sha256": "2976f236b750135ccc88680ffc4e1fa625aa95ca50e16328eed389ee293868ca"
+      },
+      "rig": "carnotaurus_heavy_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "carnotaurus_forest": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2750,
+        "walk": 1300
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3879688,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/carnotaurus_forest/lod0.glb",
+          "sha256": "372195ff4c5341c73569a5d8fc16cf31c53dde9427e7868bac1e208c8a6cb215",
+          "triangles": 7244
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/carnotaurus_forest/provenance.json",
+        "sha256": "2a7cfd6022164b40050ec3ab59d22f7a7f17e7937349ddb7691cfcb866695053"
+      },
+      "rig": "carnotaurus_heavy_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "carnotaurus_obsidian": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2750,
+        "walk": 1300
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3893084,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/carnotaurus_obsidian/lod0.glb",
+          "sha256": "83a3779b438bb234335cd77d6499a569bebde2603cc59954f3f5c5d2390bc904",
+          "triangles": 7244
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/carnotaurus_obsidian/provenance.json",
+        "sha256": "ab195d841a3e1ec03c68e8b16316197f961ec6f9ae0f539bb6ff0460888e33a0"
+      },
+      "rig": "carnotaurus_heavy_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "carnotaurus_saddle": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "carnotaurus_heavy_v1"
+        ],
+        "socket": "saddle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 92968,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/carnotaurus_saddle/lod0.glb",
+          "sha256": "e7409bcbc7cc1acb63c02cf4d52b706e39b5dd4c5b2a7bb0bc2a0d9825f92730",
+          "triangles": 648
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/carnotaurus_saddle/provenance.json",
+        "sha256": "d05f63c1247da4154ac301ca8ff86211d844d02230dd77e8475c8f30fed0aa45"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "fixture_orientation_probe": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -781,6 +922,6 @@
     }
   },
   "retired": [],
-  "revision": 148,
+  "revision": 154,
   "schema_version": 1
 }
