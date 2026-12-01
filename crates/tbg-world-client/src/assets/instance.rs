@@ -60,6 +60,13 @@ pub struct ResolvedSockets {
     pub missing: Vec<String>,
 }
 
+/// Spine bone entities resolved after instancing for procedural aim tracking (ADR-0028).
+#[derive(Component, Clone, Copy, Debug)]
+pub struct AimBones {
+    pub spine_02: Entity,
+    pub spine_03: Entity,
+}
+
 #[derive(Component)]
 pub struct AnimationBinding {
     player: Entity,
@@ -237,6 +244,22 @@ fn bind_scene(
             current: None,
         });
     }
+    if let (Some(spine_02), Some(spine_03)) = (
+        children.iter_descendants(scene).find(|entity| {
+            names
+                .get(*entity)
+                .is_ok_and(|name| name.as_str() == "spine_02")
+        }),
+        children.iter_descendants(scene).find(|entity| {
+            names
+                .get(*entity)
+                .is_ok_and(|name| name.as_str() == "spine_03")
+        }),
+    ) {
+        commands
+            .entity(root)
+            .insert(AimBones { spine_02, spine_03 });
+    }
     commands.entity(root).insert(sockets);
     instance.state = InstanceState::Ready;
 }
@@ -335,7 +358,7 @@ pub(super) fn apply_lod_requests(
         }
         commands
             .entity(entity)
-            .remove::<(AnimationBinding, ResolvedSockets)>();
+            .remove::<(AnimationBinding, ResolvedSockets, AimBones)>();
         instance.lod = requested.0;
         instance.state = InstanceState::Loading;
     }

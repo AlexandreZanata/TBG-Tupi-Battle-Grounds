@@ -16,7 +16,8 @@ use sha2::{Digest, Sha256};
 
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
-    MountDefinition, PassageDefinition, RegionDefinition, RewardDefinition,
+    MountDefinition, PassageDefinition, RegionDefinition, RewardDefinition, RiderDefinition,
+    WeaponDefinition,
 };
 pub use fauna::{
     FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,

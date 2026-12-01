@@ -14,7 +14,8 @@ mod spatial;
 mod world;
 
 pub use combat::{
-    AttackCandidate, AttackOutcome, AttackResult, DefeatEvent, EntityAction, EntityLife,
+    AttackCandidate, AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent,
+    EntityAction, EntityLife,
 };
 pub use entity::{ControlLease, CreatureLifetime, EntityView, SessionBinding};
 pub use identity::{

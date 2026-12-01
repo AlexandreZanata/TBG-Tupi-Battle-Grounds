@@ -20,9 +20,11 @@ use super::{
 
 type EntityKey = (u64, u64);
 
-/// Stop this far inside striking reach so a fleeing target stays in contact.
-const ENGAGE_MARGIN_CM: i32 = 45;
-/// Request a strike only this far inside reach: the target may move one
+/// Stop this far inside ranged weapon reach so fleeing targets stay shootable.
+const RANGED_ENGAGE_MARGIN_CM: i32 = 150;
+/// Fire a ranged shot only this far inside weapon reach so movement does not spoil it.
+const RANGED_SHOOT_MARGIN_CM: i32 = 50;
+/// Request a melee strike only this far inside reach: the target may move one
 /// step before the server resolves it.
 const STRIKE_MARGIN_CM: i32 = 25;
 /// Following keeps this much space between the two bodies.
@@ -74,7 +76,7 @@ impl Orders {
         &mut self,
         sync: &ClientSync,
         catalog: &GameCatalog,
-        bodies: &Bodies,
+        _bodies: &Bodies,
     ) -> (i8, i8) {
         let (Some(from), Some((region, profile))) =
             (sync.local_position(), sync.movement_context(&catalog.0))
@@ -82,7 +84,7 @@ impl Orders {
             self.pilot.idle();
             return (0, 0);
         };
-        let Some(goal) = self.goal(sync, catalog, bodies, profile) else {
+        let Some(goal) = self.goal(sync, catalog, profile) else {
             self.cancel();
             return (0, 0);
         };
@@ -137,13 +139,7 @@ impl Orders {
     }
 
     /// Where to go, where to aim and how close is close enough.
-    fn goal(
-        &self,
-        sync: &ClientSync,
-        catalog: &GameCatalog,
-        bodies: &Bodies,
-        profile: MoveProfile,
-    ) -> Option<Goal> {
+    fn goal(&self, sync: &ClientSync, catalog: &GameCatalog, profile: MoveProfile) -> Option<Goal> {
         let own = profile.half_extent_cm();
         let (key, engage) = match self.order {
             Order::Idle => return None,
@@ -180,14 +176,10 @@ impl Orders {
         let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
         let at = Position::new(row.x_cm, row.z_cm);
         let stop = if engage {
-            let server = reach(catalog, own, other) - ENGAGE_MARGIN_CM;
-            let touch = sync
-                .local_key()
-                .and_then(|local| bodies.touch_distance(local, key))
-                .map(|meters| (meters * 100.0) as i32 - TOUCH_SLACK_CM);
-            touch
-                .map_or(server, |touch| touch.min(server))
-                .max(own + other)
+            // ADR-0028: engaging closes into Besta Tupi range (mounted or on foot),
+            // leaving room to shoot over terrain or water without crowding melee range.
+            let weapon = weapon_reach(catalog, own, other) - RANGED_ENGAGE_MARGIN_CM;
+            weapon.max(own + other + TOUCH_SLACK_CM)
         } else {
             own + other + FOLLOW_GAP_CM
         };
@@ -234,6 +226,21 @@ impl Orders {
         (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))
             .then_some(key)
     }
+
+    /// ADR-0028: the engaged target when within Besta Tupi reach and clear line of sight.
+    pub fn shoot_target(&self, sync: &ClientSync, catalog: &GameCatalog) -> Option<EntityKey> {
+        let Order::Engage(key) = self.order else {
+            return None;
+        };
+        let row = sync.row(key).filter(|row| row.life == EntityLife::Live)?;
+        let from = sync.local_position()?;
+        let (region, profile) = sync.movement_context(&catalog.0)?;
+        let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
+        let to = Position::new(row.x_cm, row.z_cm);
+        let reach = weapon_reach(catalog, profile.half_extent_cm(), other) - RANGED_SHOOT_MARGIN_CM;
+        (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))
+            .then_some(key)
+    }
 }
 
 struct Goal {
@@ -263,6 +270,11 @@ fn mount_side(sync: &ClientSync, catalog: &GameCatalog, key: EntityKey) -> Optio
 /// C012-I01 with ADR-0024: range plus both half extents.
 pub(super) fn reach(catalog: &GameCatalog, own_cm: i32, other_cm: i32) -> i32 {
     catalog.0.attack().tuning().range_cm + own_cm + other_cm
+}
+
+/// ADR-0028: Besta Tupi range plus both half extents.
+pub(super) fn weapon_reach(catalog: &GameCatalog, own_cm: i32, other_cm: i32) -> i32 {
+    catalog.0.mount().weapon().range_cm() + own_cm + other_cm
 }
 
 fn profile_step(catalog: &GameCatalog) -> i32 {

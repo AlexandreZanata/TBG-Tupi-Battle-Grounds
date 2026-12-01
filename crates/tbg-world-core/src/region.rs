@@ -6,6 +6,7 @@ mod fauna;
 mod progression;
 mod riding;
 
+pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
 pub(crate) use progression::Form;
 pub use riding::RideCommand;
@@ -18,7 +19,7 @@ use crate::content::{AttackTuning, CreatureTuning, PassageDefinition, RegionDefi
 use crate::entity::{Character, Entity, EntityKind, Riding};
 use crate::spatial::{ENTER_RADIUS_CM, EXIT_RADIUS_CM, SpatialIndex, in_radius};
 use crate::{
-    AttackCandidate, AttackResult, CharacterId, CharacterRevision, ClientSeq, ControlLease,
+    AttackResult, CharacterId, CharacterRevision, ClientSeq, CombatAction, ControlLease,
     CreatureLifetime, DefeatEvent, Direction, EntityGeneration, EntityHandle, EntityId, EntityView,
     Facing, IngressOrder, MovePose, MoveProfile, Position, RegionId, RegionRunId,
     SessionGeneration, SimulationRng, SpawnOrdinal, Tick, WorldError, WorldId, step_movement,
@@ -97,6 +98,7 @@ pub struct RegionState {
     territories: Vec<fauna::Territory>,
     forms: Vec<Form>,
     rider: Option<RiderRules>,
+    weapon: Option<WeaponRules>,
 }
 
 impl RegionState {
@@ -130,6 +132,7 @@ impl RegionState {
             territories: Vec::new(),
             forms: Vec::new(),
             rider: None,
+            weapon: None,
         }
     }
 
@@ -398,6 +401,7 @@ impl RegionState {
                 vitals: Vitals::new(max_hp),
                 action: crate::EntityAction::None,
                 action_until: Tick::ZERO,
+                reload_until: Tick::ZERO,
             },
         );
         Ok(handle)
@@ -622,6 +626,7 @@ impl RegionState {
                 vitals,
                 action: crate::EntityAction::None,
                 action_until: Tick::ZERO,
+                reload_until: Tick::ZERO,
             },
         );
         Ok((arrival, lease))
@@ -706,13 +711,13 @@ impl RegionState {
     pub(crate) fn step(
         &mut self,
         tick: Tick,
-        attacks: &[AttackCandidate],
+        actions: &[CombatAction],
         reserve: &mut dyn FnMut(DefeatEvent) -> bool,
     ) -> Result<StepResult, WorldError> {
         if self.tick.checked_next() != Some(tick) {
             return Err(WorldError::UnexpectedTick);
         }
-        if attacks.len() > MAX_PENDING_PER_REGION {
+        if actions.len() > MAX_PENDING_PER_REGION {
             return Err(WorldError::CommandCapacity);
         }
         let movement_results = self.apply_movement_inputs();
@@ -720,7 +725,7 @@ impl RegionState {
         self.advance_riding();
         let encounter_event = self.advance_creature(tick);
         self.advance_fauna(tick);
-        let (attack_results, defeats) = self.resolve_combat(tick, attacks, reserve);
+        let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
         self.evolve_characters();
         self.tick = tick;
         Ok(StepResult {

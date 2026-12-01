@@ -15,20 +15,24 @@ use super::{
     bodies::Bodies,
     orders::{Order, Orders},
     scene::Pooled,
+    sync::ACTION_SHOOT,
 };
 use crate::assets::{AnimationBinding, AssetInstance};
 
 /// A strike is aimed at the nearest other body within this distance.
 const TARGET_SEARCH_M: f32 = 5.0;
-/// The server echoes the local player's own strike; it already animates.
+/// The server echoes the local player's own strike or shot; it already animates.
 const OWN_STRIKE_ECHO_S: f32 = 0.6;
 const STRIKE: u8 = 1;
 const WINDUP: u8 = 2;
+/// Besta Tupi bolt flight speed (meters per second, ADR-0028).
+const BOLT_SPEED_MPS: f32 = 26.0;
 
-/// Strikes the local player just requested, for the attack animation.
+/// Strikes and shots the local player just requested, for immediate animation and bolt flight.
 #[derive(Resource, Default)]
 pub(super) struct Strikes {
     pub local_started: Option<Duration>,
+    pub local_shot: Option<Duration>,
 }
 
 #[derive(Clone, Copy)]
@@ -66,11 +70,22 @@ pub(super) struct EffectAssets {
     ring: Handle<Mesh>,
     burst: Handle<Mesh>,
     strip: Handle<Mesh>,
+    bolt: Handle<Mesh>,
     order: Handle<StandardMaterial>,
     impact: Handle<StandardMaterial>,
     growth: Handle<StandardMaterial>,
     warning: Handle<StandardMaterial>,
     warning_fill: Handle<StandardMaterial>,
+    bolt_material: Handle<StandardMaterial>,
+}
+
+/// A visible Besta Tupi bolt flying from shooter to target (ADR-0028).
+#[derive(Component)]
+pub(super) struct Bolt {
+    start: Vec3,
+    end: Vec3,
+    born: f32,
+    flight_s: f32,
 }
 
 /// The ground telegraph of one charge windup: an outline and a fill that
@@ -112,6 +127,13 @@ pub(super) fn setup(
         glow(Color::srgba(0.95, 0.25, 0.12, 0.28)),
         glow(Color::srgba(1.0, 0.42, 0.18, 0.55)),
     );
+    let bolt_material = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.92, 0.78, 0.48),
+        emissive: LinearRgba::rgb(0.85, 0.58, 0.22),
+        perceptual_roughness: 0.42,
+        metallic: 0.35,
+        ..default()
+    });
     commands.init_resource::<Strikes>();
     commands.insert_resource(EffectAssets {
         ring: meshes.add(Annulus::new(0.42, 0.5)),
@@ -124,11 +146,14 @@ pub(super) fn setup(
                 .build()
                 .translated_by(Vec3::new(0.0, 0.0, 0.5)),
         ),
+        // Slender wooden shaft + broadhead silhouette oriented along -Z (for looking_at).
+        bolt: meshes.add(Cuboid::new(0.028, 0.028, 0.52)),
         order,
         impact,
         growth,
         warning,
         warning_fill,
+        bolt_material,
     });
 }
 
@@ -138,6 +163,7 @@ pub(super) struct Seen {
     hits: BTreeMap<Entity, u32>,
     scales: BTreeMap<Entity, f32>,
     local_strike_at: f32,
+    local_shot_at: f32,
     /// Owners whose windup already has a telegraph.
     warned: Vec<Entity>,
 }
@@ -160,8 +186,9 @@ pub(super) fn update(
         ),
         Without<Pooled>,
     >,
-    mut fading: Query<(Entity, &Fading, &mut Transform), Without<Telegraph>>,
-    mut telegraphs: Query<(Entity, &Telegraph, &mut Transform), Without<Fading>>,
+    mut fading: Query<(Entity, &Fading, &mut Transform), (Without<Telegraph>, Without<Bolt>)>,
+    mut telegraphs: Query<(Entity, &Telegraph, &mut Transform), (Without<Fading>, Without<Bolt>)>,
+    mut bolts: Query<(Entity, &Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     mut seen: Local<Seen>,
 ) {
     let now = time.elapsed_secs();
@@ -191,6 +218,10 @@ pub(super) fn update(
     if local_requested {
         seen.local_strike_at = now;
     }
+    let local_shot = strikes.local_shot.take().is_some();
+    if local_shot {
+        seen.local_shot_at = now;
+    }
     let engaged = match orders.order {
         Order::Engage(key) => Some(key),
         _ => None,
@@ -210,6 +241,22 @@ pub(super) fn update(
                 aim.and_then(|key| bodies.shape(key)),
                 |name| binding.is_some_and(|binding| binding.node(name).is_some()),
             ));
+        }
+        // ADR-0028: spawn a visible flying Besta Tupi bolt on local shot or server Shoot edge.
+        let shot_echo = target.local && now - seen.local_shot_at < OWN_STRIKE_ECHO_S;
+        let shot_rising =
+            target.action == ACTION_SHOOT && state.last_action != ACTION_SHOOT && !shot_echo;
+        if (target.local && local_shot) || shot_rising {
+            let muzzle_y = if target.ridden {
+                1.48 * state.scale
+            } else {
+                1.36
+            };
+            let forward = Quat::from_rotation_y(state.yaw) * Vec3::Z;
+            let origin = state.shown + Vec3::Y * muzzle_y;
+            let dest = target.aim_at.unwrap_or(origin + forward * 9.0);
+            let dir = (dest - origin).normalize_or(forward);
+            spawn_bolt(&mut commands, &assets, origin + dir * 0.55, dest, now);
         }
         state.last_action = target.action;
         let previous = seen.hits.insert(entity, state.hits);
@@ -234,6 +281,17 @@ pub(super) fn update(
         }
     }
     update_telegraphs(&mut commands, &avatars, &mut telegraphs, &mut seen, now);
+    for (entity, bolt, mut transform) in &mut bolts {
+        let t = (now - bolt.born) / bolt.flight_s;
+        if t >= 1.0 {
+            commands.entity(entity).despawn();
+            spawn(&mut commands, &assets, Kind::Impact, bolt.end, now);
+        } else {
+            // Subtle ballistic arc (6 cm peak) makes the bolt read clearly in flight.
+            let arc = Vec3::Y * (0.06 * 4.0 * t * (1.0 - t));
+            transform.translation = bolt.start.lerp(bolt.end, t) + arc;
+        }
+    }
     for (entity, effect, mut transform) in &mut fading {
         let t = (now - effect.born) / effect.kind.seconds();
         if t >= 1.0 {
@@ -297,7 +355,7 @@ fn update_telegraphs(
         ),
         Without<Pooled>,
     >,
-    telegraphs: &mut Query<(Entity, &Telegraph, &mut Transform), Without<Fading>>,
+    telegraphs: &mut Query<(Entity, &Telegraph, &mut Transform), (Without<Fading>, Without<Bolt>)>,
     seen: &mut Seen,
     now: f32,
 ) {
@@ -325,6 +383,24 @@ fn update_telegraphs(
             },
         );
     }
+}
+
+fn spawn_bolt(commands: &mut Commands, assets: &EffectAssets, start: Vec3, end: Vec3, now: f32) {
+    let dist = start.distance(end);
+    let flight_s = (dist / BOLT_SPEED_MPS).clamp(0.06, 0.55);
+    let transform = Transform::from_translation(start).looking_at(end, Vec3::Y);
+    commands.spawn((
+        Mesh3d(assets.bolt.clone()),
+        MeshMaterial3d(assets.bolt_material.clone()),
+        bevy::light::NotShadowCaster,
+        transform,
+        Bolt {
+            start,
+            end,
+            born: now,
+            flight_s,
+        },
+    ));
 }
 
 fn spawn(commands: &mut Commands, assets: &EffectAssets, kind: Kind, at: Vec3, now: f32) {
