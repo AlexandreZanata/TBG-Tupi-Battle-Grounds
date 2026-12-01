@@ -80,6 +80,15 @@ impl ReceiptStore {
         self.receipts.insert(receipt.operation_id, receipt);
     }
 
+    /// Drop receipts committed before `cutoff_ms` (BE012-I04 retention): a
+    /// retry older than the retention window is treated as a new request.
+    pub fn compact_before(&mut self, cutoff_ms: u64) -> usize {
+        let before = self.receipts.len();
+        self.receipts
+            .retain(|_, receipt| receipt.created_at_ms >= cutoff_ms);
+        before - self.receipts.len()
+    }
+
     /// Looks up a persisted receipt by ID.
     pub fn get(&self, operation_id: OperationId) -> Option<&OperationReceipt> {
         self.receipts.get(&operation_id)
@@ -248,6 +257,9 @@ impl OutboxQueue {
         for id in &stale {
             self.events.remove(id);
         }
+        // Consumer marks for dropped events are no longer needed.
+        self.consumed_by_worker
+            .retain(|(_, event_id)| self.events.contains_key(event_id));
         stale.len()
     }
 

@@ -17,6 +17,7 @@ pub mod items;
 pub mod ledger;
 pub mod live_content;
 pub mod loot;
+pub mod maintenance;
 pub mod marketplace;
 pub mod npc_shop;
 pub mod observability;

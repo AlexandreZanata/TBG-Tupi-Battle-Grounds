@@ -305,7 +305,7 @@ pub fn run_local_capacity_benchmark(
                 );
             } else {
                 // 5% Consumable combat ability settlement
-                let _ = engine.activate_ability(cid, "field_herb_mend", false, op_id, now_ms);
+                let _ = engine.activate_ability(cid, "field_herb_mend", None, op_id, now_ms);
             }
             econ_samples_us.push(e0.elapsed().as_micros() as u64);
         }

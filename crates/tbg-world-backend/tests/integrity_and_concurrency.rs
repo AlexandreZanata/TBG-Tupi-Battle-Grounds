@@ -896,7 +896,7 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
             .activate_ability(
                 char_a,
                 "field_herb_mend",
-                false,
+                None,
                 Uuid128::from_u128(901),
                 2_000
             )
@@ -914,7 +914,7 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         .activate_ability(
             char_a,
             "field_herb_mend",
-            false,
+            None,
             Uuid128::from_u128(902),
             2_001,
         )
@@ -1008,7 +1008,17 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         .social
         .send_chat(acc_a, char_a, ChatChannel::Global, "Hello frontier!", 3_000)
         .unwrap();
-    engine.social.mute_account(acc_b, 9_000);
+    engine
+        .admin_mute_account(
+            "mod-1",
+            AccountRole::Moderator,
+            acc_b,
+            9_000,
+            "spam in global",
+            Uuid128::from_u128(4_242),
+            3_050,
+        )
+        .unwrap();
     assert!(
         engine
             .social

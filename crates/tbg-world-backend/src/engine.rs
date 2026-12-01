@@ -80,8 +80,10 @@ pub struct BackendEngine {
     pub territories: TerritoryStore,
     pub deploy: RollingDeployController,
     pub gateway: GatewayRouter,
-    admin_audit: Vec<AdminAuditLogEntry>,
+    pub(crate) admin_audit: Vec<AdminAuditLogEntry>,
     pub metrics: BackendMetrics,
+    /// When `maintenance::run_maintenance` last swept.
+    pub(crate) last_maintenance_ms: TimestampMs,
 }
 
 impl BackendEngine {
@@ -132,6 +134,7 @@ impl BackendEngine {
             deploy,
             gateway,
             admin_audit: Vec::new(),
+            last_maintenance_ms: now_ms,
             metrics,
         }
     }
@@ -415,11 +418,21 @@ impl BackendEngine {
         &mut self,
         character_id: CharacterId,
         ability_id: &str,
-        pvp_target: bool,
+        target_character: Option<CharacterId>,
         operation_id: OperationId,
         now_ms: TimestampMs,
     ) -> BackendResult<AbilityActivationOutcome> {
         let catalog = self.content.active().clone();
+        // Aiming at another existing character is PvP; the server decides.
+        let pvp_target = match target_character {
+            Some(target) if target != character_id => {
+                if !self.characters.contains_key(&target) {
+                    return Err(BackendError::NotFound(format!("character {target}")));
+                }
+                true
+            }
+            _ => false,
+        };
         let def = catalog
             .abilities
             .get(ability_id)
@@ -733,6 +746,9 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<TradeId> {
         self.ensure_db_available()?;
+        self.maybe_maintain(now_ms);
+        self.ensure_trade_room(char_a)?;
+        self.ensure_trade_room(char_b)?;
         if char_a == char_b {
             return Err(BackendError::SelfActionForbidden(
                 "cannot trade with self".into(),
@@ -1301,6 +1317,8 @@ impl BackendEngine {
         if qty == 0 || total_price <= 0 || ttl_ms == 0 {
             return Err(BackendError::InvalidInput("invalid listing params".into()));
         }
+        self.maybe_maintain(now_ms);
+        self.ensure_listing_room(seller_id, ttl_ms)?;
         let fp = fingerprint_payload(
             "market_list_stack",
             &(seller_id, item_id, qty, total_price, ttl_ms),
@@ -1355,6 +1373,8 @@ impl BackendEngine {
                 "invalid listing price or ttl".into(),
             ));
         }
+        self.maybe_maintain(now_ms);
+        self.ensure_listing_room(seller_id, ttl_ms)?;
         let fp = fingerprint_payload(
             "market_list_instance",
             &(seller_id, instance_id, total_price, ttl_ms),
@@ -2282,6 +2302,73 @@ impl BackendEngine {
             operation_id,
             actor_id.to_owned(),
             "admin_suspension",
+            fp,
+            &entry,
+            now_ms,
+        )?;
+        Ok(entry)
+    }
+
+    /// Chat as an owned character: the account must own the speaker.
+    pub fn send_chat(
+        &mut self,
+        account_id: AccountId,
+        character_id: CharacterId,
+        channel: crate::social::ChatChannel,
+        text: &str,
+        now_ms: TimestampMs,
+    ) -> BackendResult<crate::social::ChatMessage> {
+        let owned = self
+            .characters
+            .get(&character_id)
+            .is_some_and(|profile| profile.account_id == account_id);
+        if !owned {
+            return Err(BackendError::PermissionDenied(
+                "character does not belong to the account".into(),
+            ));
+        }
+        self.social
+            .send_chat(account_id, character_id, channel, text, now_ms)
+    }
+
+    /// Audited, idempotent mute (BE014): Moderator or Admin with a reason.
+    #[allow(clippy::too_many_arguments)]
+    pub fn admin_mute_account(
+        &mut self,
+        actor_id: &str,
+        actor_role: AccountRole,
+        account_id: AccountId,
+        until_ms: TimestampMs,
+        reason: &str,
+        operation_id: OperationId,
+        now_ms: TimestampMs,
+    ) -> BackendResult<AdminAuditLogEntry> {
+        self.ensure_db_available()?;
+        ensure_admin_role_and_reason(actor_role, reason)?;
+        let fp = fingerprint_payload("admin_mute", &(actor_id, account_id, until_ms, reason))?;
+        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+            return serde_json::from_str(&r.response_json)
+                .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
+        }
+        if self.accounts.get_account(account_id).is_none() {
+            return Err(BackendError::NotFound(format!("account {account_id}")));
+        }
+        self.social.mute_account(account_id, until_ms);
+        let entry = self.append_audit(
+            actor_id,
+            actor_role,
+            "mute_account",
+            format!("account:{account_id}"),
+            reason,
+            operation_id,
+            "{}".into(),
+            format!("{{\"muted_until_ms\":{until_ms}}}"),
+            now_ms,
+        );
+        self.record_committed_receipt(
+            operation_id,
+            actor_id.to_owned(),
+            "admin_mute",
             fp,
             &entry,
             now_ms,

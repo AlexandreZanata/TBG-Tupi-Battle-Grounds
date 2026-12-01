@@ -107,7 +107,8 @@ impl SocialStore {
     pub const CHAT_WINDOW_MS: u64 = 10_000;
     pub const MAX_CHAT_PER_WINDOW: u32 = 5;
 
-    pub fn mute_account(&mut self, account_id: AccountId, until_ms: TimestampMs) {
+    /// Only the audited `BackendEngine::admin_mute_account` mutes (BE014).
+    pub(crate) fn mute_account(&mut self, account_id: AccountId, until_ms: TimestampMs) {
         self.muted_until.insert(account_id, until_ms);
     }
 
@@ -154,6 +155,14 @@ impl SocialStore {
                     "blocked by recipient".into(),
                 ));
             }
+        }
+        // Only members speak in a guild channel.
+        if let ChatChannel::Guild(guild_id) = channel
+            && self.character_guild.get(&sender_character_id) != Some(&guild_id)
+        {
+            return Err(BackendError::PermissionDenied(
+                "not a member of this guild".into(),
+            ));
         }
         let msg = ChatMessage {
             sender_account_id,

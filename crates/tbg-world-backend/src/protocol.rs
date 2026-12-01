@@ -14,6 +14,24 @@ use crate::social::{ChatChannel, GuildRole};
 pub const DOMAIN_PROTOCOL_VERSION: u16 = 1;
 pub const MAX_DOMAIN_FRAME_BYTES: usize = 16_384;
 
+/// A password or token in a command: serialized as a plain string, never
+/// printed by `Debug` (BE024).
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Secret(pub String);
+
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("<redacted>")
+    }
+}
+
+impl Secret {
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
 /// Versioned envelope carrying every reliable domain command over WebSocket or UDS.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DomainEnvelope {
@@ -29,14 +47,14 @@ pub enum DomainCommand {
     RegisterAccount {
         username: String,
         email: Option<String>,
-        password: String,
+        password: Secret,
     },
     Login {
         username: String,
-        password: String,
+        password: Secret,
     },
     RefreshSession {
-        refresh_token: String,
+        refresh_token: Secret,
     },
     Logout,
     CreateCharacter {
@@ -138,9 +156,11 @@ pub enum DomainCommand {
         station_id: Option<String>,
         upgrade_instance_id: Option<ItemInstanceId>,
     },
+    /// The server decides whether the target makes this PvP; the client
+    /// only names who it aims at (AGENTS.md authority rule).
     UseAbility {
         ability_id: String,
-        pvp_target: bool,
+        target_character_id: Option<CharacterId>,
     },
     SwitchMount {
         mount_id: String,
@@ -182,9 +202,10 @@ pub enum DomainCommand {
     ClaimMail {
         mail_id: MailId,
     },
+    /// Capture points are computed by the server from the contribution,
+    /// never taken from the client.
     TerritoryContest {
         territory_id: String,
-        points: u32,
     },
 }
 
