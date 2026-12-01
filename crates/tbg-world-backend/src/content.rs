@@ -171,6 +171,16 @@ pub struct ItemQty {
     pub qty: u32,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CraftingStationDef {
+    pub id: String,
+    pub name: String,
+    pub region_id: String,
+    pub x_cm: i32,
+    pub z_cm: i32,
+    pub interaction_radius_cm: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CraftingRecipeDef {
     pub id: String,
@@ -265,6 +275,7 @@ pub struct BackendCatalog {
     pub creatures: BTreeMap<String, CreatureDef>,
     pub loot_tables: BTreeMap<String, LootTableDef>,
     pub shops: BTreeMap<String, NpcShopDef>,
+    pub stations: BTreeMap<String, CraftingStationDef>,
     pub recipes: BTreeMap<String, CraftingRecipeDef>,
     pub quests: BTreeMap<String, QuestDef>,
     pub events: BTreeMap<String, WorldEventDef>,
@@ -294,6 +305,8 @@ struct ShopsDoc {
 }
 #[derive(Deserialize)]
 struct RecipesDoc {
+    #[serde(default)]
+    stations: Vec<CraftingStationDef>,
     recipes: Vec<CraftingRecipeDef>,
 }
 #[derive(Deserialize)]
@@ -403,6 +416,7 @@ impl BackendCatalog {
             creatures: index_unique(creatures_doc.creatures, |d| d.id.clone(), "creature")?,
             loot_tables: index_unique(loot_doc.loot_tables, |d| d.id.clone(), "loot_table")?,
             shops: index_unique(shops_doc.shops, |d| d.id.clone(), "shop")?,
+            stations: index_unique(recipes_doc.stations, |d| d.id.clone(), "station")?,
             recipes: index_unique(recipes_doc.recipes, |d| d.id.clone(), "recipe")?,
             quests: index_unique(quests_doc.quests, |d| d.id.clone(), "quest")?,
             events: index_unique(events_doc.events, |d| d.id.clone(), "event")?,
@@ -528,6 +542,14 @@ impl BackendCatalog {
                 }
             }
         }
+        for station in self.stations.values() {
+            if station.region_id.trim().is_empty() || station.interaction_radius_cm == 0 {
+                return Err(BackendError::ContentValidation(format!(
+                    "invalid crafting station config {}",
+                    station.id
+                )));
+            }
+        }
         for recipe in self.recipes.values() {
             if !self.items.contains_key(&recipe.output_item_id)
                 || recipe.output_qty == 0
@@ -537,6 +559,14 @@ impl BackendCatalog {
                 return Err(BackendError::ContentValidation(format!(
                     "invalid recipe {}",
                     recipe.id
+                )));
+            }
+            if let Some(ref station_id) = recipe.station_id
+                && !self.stations.contains_key(station_id)
+            {
+                return Err(BackendError::ContentValidation(format!(
+                    "recipe {} references unknown station {}",
+                    recipe.id, station_id
                 )));
             }
             for input in &recipe.inputs {

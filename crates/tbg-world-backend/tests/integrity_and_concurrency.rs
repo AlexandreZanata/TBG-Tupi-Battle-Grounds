@@ -422,7 +422,6 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
         .craft_recipe(
             crafter,
             "frontier_weapon_recipe",
-            Some("capital_workbench"),
             None,
             Uuid128::from_u128(401),
             2_000,
@@ -449,7 +448,6 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
         .craft_recipe(
             crafter,
             "frontier_weapon_recipe",
-            Some("capital_workbench"),
             None,
             Uuid128::from_u128(403),
             2_010,
@@ -487,7 +485,6 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
         .craft_recipe(
             crafter,
             "upgrade_frontier_weapon",
-            Some("capital_workbench"),
             Some(weapon_id),
             Uuid128::from_u128(405),
             2_030,

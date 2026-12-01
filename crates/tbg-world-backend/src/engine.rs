@@ -1614,22 +1614,42 @@ impl BackendEngine {
         Ok(())
     }
 
-    // ---- Atomic Crafting & Upgrades (BE013) ----
+    // ---- Atomic Crafting & Upgrades (BE011) ----
+
+    /// Derives every crafting station in the character's region whose interaction radius contains
+    /// the character's authoritative position (clients never assert a station id).
+    pub fn nearby_crafting_stations(&self, character_id: CharacterId) -> BackendResult<Vec<&str>> {
+        let profile = self
+            .characters
+            .get(&character_id)
+            .ok_or_else(|| BackendError::NotFound(format!("character {character_id}")))?;
+        let stations = self
+            .catalog()
+            .stations
+            .values()
+            .filter(|station| {
+                profile.region_id == station.region_id
+                    && profile.within_radius_cm(
+                        station.x_cm,
+                        station.z_cm,
+                        station.interaction_radius_cm,
+                    )
+            })
+            .map(|station| station.id.as_str())
+            .collect();
+        Ok(stations)
+    }
 
     pub fn craft_recipe(
         &mut self,
         character_id: CharacterId,
         recipe_id: &str,
-        station_id: Option<&str>,
         upgrade_instance_id: Option<ItemInstanceId>,
         operation_id: OperationId,
         now_ms: TimestampMs,
     ) -> BackendResult<CraftingReceipt> {
         self.ensure_db_available()?;
-        let fp = fingerprint_payload(
-            "craft",
-            &(character_id, recipe_id, station_id, upgrade_instance_id),
-        )?;
+        let fp = fingerprint_payload("craft", &(character_id, recipe_id, upgrade_instance_id))?;
         if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
@@ -1650,12 +1670,23 @@ impl BackendEngine {
                 actual: profile.level,
             });
         }
-        if let Some(ref req_station) = recipe.station_id
-            && station_id != Some(req_station.as_str())
-        {
-            return Err(BackendError::OutOfRange(format!(
-                "recipe {recipe_id} requires station {req_station}"
-            )));
+        if let Some(ref req_station) = recipe.station_id {
+            let station = catalog.stations.get(req_station).ok_or_else(|| {
+                BackendError::ContentValidation(format!(
+                    "recipe {recipe_id} references unknown station {req_station}"
+                ))
+            })?;
+            if profile.region_id != station.region_id
+                || !profile.within_radius_cm(
+                    station.x_cm,
+                    station.z_cm,
+                    station.interaction_radius_cm,
+                )
+            {
+                return Err(BackendError::OutOfRange(format!(
+                    "recipe {recipe_id} requires proximity to station {req_station}"
+                )));
+            }
         }
 
         // Verify ALL inputs, coins, upgrade target, and output space BEFORE ANY mutation!

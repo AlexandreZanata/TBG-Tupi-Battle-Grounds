@@ -161,6 +161,7 @@ pub fn run_local_capacity_benchmark(
                 inv.add_stack(&catalog_clone, "animal_bone", 15)?;
                 inv.add_stack(&catalog_clone, "toxodon_hide", 10)?;
                 inv.add_stack(&catalog_clone, "healing_herb", 10)?;
+                inv.add_stack(&catalog_clone, "plant_fiber", 10)?;
             }
             op_seq += 1;
             engine.ledger.credit_from_mint(
@@ -322,15 +323,16 @@ pub fn run_local_capacity_benchmark(
                     .or_default()
                     .record(&result);
             } else if bucket < 95 {
-                // 5% Atomic crafting
-                let result = engine.craft_recipe(
-                    cid,
-                    "frontier_weapon_recipe",
-                    Some("capital_workbench"),
-                    None,
-                    op_id,
-                    now_ms,
-                );
+                // 5% Atomic crafting (workbench recipe when near capital_workbench, field recipe elsewhere)
+                let recipe_id = if engine
+                    .nearby_crafting_stations(cid)?
+                    .contains(&"capital_workbench")
+                {
+                    "frontier_weapon_recipe"
+                } else {
+                    "healing_herb_bundle"
+                };
+                let result = engine.craft_recipe(cid, recipe_id, None, op_id, now_ms);
                 categories
                     .entry("craft".into())
                     .or_default()

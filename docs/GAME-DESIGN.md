@@ -49,3 +49,7 @@ Values are proposals for the preview; balance evidence comes later.
 - **On foot.** The rider walks at **2.2 m/s** with a small footprint. On foot it cannot strike and passages do not take it; animals can still attack it.
 - **Mount.** Press F on foot within **3 m** of your own raptor (or press F farther away to walk back to it): the rider climbs up in **1.4 s** and rides on where the raptor stood, in its current form.
 - A respawn always starts mounted; leaving the region takes the raptor along.
+
+## Backend economy and authority rules (Proposed)
+
+- **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.

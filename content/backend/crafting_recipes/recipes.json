@@ -1,4 +1,14 @@
 {
+  "stations": [
+    {
+      "id": "capital_workbench",
+      "name": "Capital Frontier Workbench",
+      "region_id": "capital",
+      "x_cm": 1200,
+      "z_cm": 800,
+      "interaction_radius_cm": 600
+    }
+  ],
   "recipes": [
     {
       "id": "frontier_weapon_recipe",

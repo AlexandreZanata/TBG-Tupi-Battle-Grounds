@@ -29,8 +29,8 @@
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 1753,
-      "sha256": "1404c8d430627e09803e8f33d2c356e94357047b56ebb659cf58cc3937837859"
+      "bytes": 1967,
+      "sha256": "19d258d1c61647379b9defe99e214404729390e5ac34efc8331687ef0e82078a"
     },
     {
       "path": "quests/starter_quests.json",

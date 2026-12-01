@@ -151,9 +151,10 @@ pub enum DomainCommand {
     MarketCancel {
         listing_id: ListingId,
     },
+    /// The server derives nearby crafting stations from the character's
+    /// authoritative region and position; clients never assert a station id.
     CraftRecipe {
         recipe_id: String,
-        station_id: Option<String>,
         upgrade_instance_id: Option<ItemInstanceId>,
     },
     /// The server decides whether the target makes this PvP; the client

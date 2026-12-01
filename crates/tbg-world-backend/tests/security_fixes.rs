@@ -194,3 +194,75 @@ fn audit_ids_stay_unique_after_the_in_memory_log_is_trimmed() {
     assert_eq!(unique.len(), ids.len(), "audit ids repeat");
     assert_eq!(ids.last().copied(), Some(max_log as u64 + 2));
 }
+
+#[test]
+fn crafting_station_is_derived_from_region_and_proximity() {
+    let mut engine = engine();
+    let (_, crafter) = player(&mut engine, "smith_a", 100);
+    let cat = engine.catalog().clone();
+    {
+        let inv = engine.inventories.get_mut(&crafter).unwrap();
+        inv.add_stack(&cat, "wood", 4).unwrap();
+        inv.add_stack(&cat, "animal_bone", 3).unwrap();
+        inv.add_stack(&cat, "toxodon_hide", 2).unwrap();
+        inv.add_stack(&cat, "healing_herb", 2).unwrap();
+        inv.add_stack(&cat, "plant_fiber", 2).unwrap();
+    }
+
+    // Move just outside capital_workbench radius (1200 + 601 > 600 cm).
+    engine.characters.get_mut(&crafter).unwrap().x_cm = 1_801;
+    assert!(engine.nearby_crafting_stations(crafter).unwrap().is_empty());
+    let out_of_radius = engine.craft_recipe(
+        crafter,
+        "frontier_weapon_recipe",
+        None,
+        Uuid128::from_u128(60_001),
+        2_000,
+    );
+    assert!(matches!(out_of_radius, Err(BackendError::OutOfRange(_))));
+    assert_eq!(engine.inventories[&crafter].count_available("wood"), 4);
+    assert_eq!(engine.ledger.balance(crafter).available, 100);
+
+    // Same coordinates as capital_workbench, but in outer_forest -> refused.
+    {
+        let p = engine.characters.get_mut(&crafter).unwrap();
+        p.region_id = "outer_forest".into();
+        p.x_cm = 1_200;
+        p.z_cm = 800;
+    }
+    let wrong_region = engine.craft_recipe(
+        crafter,
+        "frontier_weapon_recipe",
+        None,
+        Uuid128::from_u128(60_002),
+        2_001,
+    );
+    assert!(matches!(wrong_region, Err(BackendError::OutOfRange(_))));
+
+    // Station-less recipes still work in outer_forest.
+    engine
+        .craft_recipe(
+            crafter,
+            "healing_herb_bundle",
+            None,
+            Uuid128::from_u128(60_003),
+            2_002,
+        )
+        .expect("station-less recipe works away from any station");
+
+    // Return to capital within capital_workbench radius -> succeeds (BE011-I01).
+    engine.characters.get_mut(&crafter).unwrap().region_id = "capital".into();
+    assert_eq!(
+        engine.nearby_crafting_stations(crafter).unwrap(),
+        vec!["capital_workbench"]
+    );
+    engine
+        .craft_recipe(
+            crafter,
+            "frontier_weapon_recipe",
+            None,
+            Uuid128::from_u128(60_004),
+            2_003,
+        )
+        .expect("workbench recipe succeeds within derived station radius");
+}
