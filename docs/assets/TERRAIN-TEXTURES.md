@@ -27,7 +27,7 @@ fifth array layer; it is not produced yet.
 
 Same pipeline, only recipe parameters differ (`asset_source/terrain/proposal_*.json`):
 
-- **A — Tropical Natural** (default): natural greens, brown soil, dull dry leaves.
+- **A — Tropical Natural** (default; owner-approved 2026-12-01): natural greens, brown soil, dull dry leaves.
 - **B — Dense Ancestral Forest**: darker greens, rich humid soil, more litter, wetter banks.
 - **C — Golden Wildlands**: olive grass with more dry blades, ochre earth, a savanna feel.
 

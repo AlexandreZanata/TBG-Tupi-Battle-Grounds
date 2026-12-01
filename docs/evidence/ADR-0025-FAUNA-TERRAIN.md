@@ -47,8 +47,8 @@ splat terrain adds about 0.4 ms of GPU time per frame at 1080p.
 
 ## Pending
 
-- Owner choice of terrain proposal (A is the default) and visual review of
-  the Toxodon, its Ancestral, the Capybara Elder and the low bite.
+- Visual review of the Toxodon, its Ancestral, the Capybara Elder and the
+  low bite. (The owner approved terrain proposal A on 2026-12-01.)
 - On-screen check of the ancestral's charge telegraph.
 - Characters can still pass through animals when an animal walks into
   them; orders steer around bodies, movement keys do not.

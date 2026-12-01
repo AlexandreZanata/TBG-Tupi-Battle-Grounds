@@ -82,4 +82,6 @@ ground texture; and the work merged into `main`.
   and territory API), and the 1.4 wire fixtures and offsets in
   `p06/p09/p10_wire_contract` and `adr0024_wire_contract`. New:
   `adr0025_fauna_contract` and `adr0025_wire_contract`.
-- The terrain proposals await the owner's visual choice; A is the default.
+- The owner approved proposal A (Tropical Natural) as the game's ground on
+  2026-12-01; it is the default everywhere. B and C stay selectable with F6
+  or `--terrain` for comparison only.
