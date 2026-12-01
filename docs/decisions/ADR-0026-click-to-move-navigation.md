@@ -60,6 +60,10 @@ path following with lookahead, and stuck recovery.
   order ends. Every order terminates.
 - **Cadence.** The client advances the pilot once per sent step (20 Hz),
   not per frame.
+- **Engage ends with the target.** An engage order ends when its target is
+  not live (defeated or returning to its territory), and the selection
+  follows the order every frame; before, a target that returned and came
+  back left the character standing beside it without striking.
 
 ## Contract
 

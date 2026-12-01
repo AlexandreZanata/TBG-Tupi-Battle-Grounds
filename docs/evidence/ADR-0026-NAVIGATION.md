@@ -62,9 +62,19 @@ goal or a body on the leg, at most every 8 ticks.
 ## Client exercise
 
 Local release server (`serve --dev`) and the release client in `--farm`
-mode under Xvfb for 95 s: the scripted orders walked through the passage to
-the meadow, chased and struck capybaras and a Toxodon, and grew to Alpha.
-There were no errors in the log.
+mode under Xvfb. In the first 95 s run the scripted orders walked through
+the passage to the meadow, chased and struck capybaras and a Toxodon, and
+grew to Alpha, with no errors in the log.
+
+A 120 s run found one more stand-still: after a target went `Returning`
+(back to its territory) the view dropped the selection but the engage order
+went on, so once the target was live again the raptor stood beside it for
+about 45 s and never struck (auto-strike needs a selection). Now an engage
+order ends when its target is not live, and the selection follows the
+order every frame (`orders::tests::an_engage_order_ends_when_its_target_stops_being_live`).
+Over the next 200 s run the script engaged 43 times. Its longest pause
+was 17.9 s, the respawn walk after a Toxodon defeated the raptor, and it
+never stood still beside a target.
 
 ## Pending
 

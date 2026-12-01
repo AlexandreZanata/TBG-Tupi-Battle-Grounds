@@ -666,6 +666,11 @@ impl ClientSync {
             })
     }
 
+    /// Whether intents are accepted now (diagnostics).
+    pub(super) fn can_act_now(&self, now: Duration) -> bool {
+        self.can_act(now)
+    }
+
     /// A movement step would be accepted now (one per 50 ms tick).
     pub(super) fn movement_due(&self, now: Duration) -> bool {
         self.can_move(now)
@@ -844,13 +849,13 @@ fn interpolate(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use std::{fs, path::Path};
     use tbg_world_core::content::ContentFile;
     use tbg_world_protocol::Welcome;
 
-    fn fixture_catalog() -> Catalog {
+    pub(in crate::game) fn fixture_catalog() -> Catalog {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let manifest = fs::read(root.join("catalog.json")).unwrap();
         let paths = Catalog::definition_paths(&manifest).unwrap();
@@ -865,7 +870,7 @@ mod tests {
         Catalog::load(&manifest, &files).unwrap()
     }
 
-    fn ms(value: u64) -> Duration {
+    pub(in crate::game) fn ms(value: u64) -> Duration {
         Duration::from_millis(value)
     }
 
@@ -879,7 +884,7 @@ mod tests {
         })
     }
 
-    fn row(id: u64, generation: u64, x_cm: i32) -> EntityRow {
+    pub(in crate::game) fn row(id: u64, generation: u64, x_cm: i32) -> EntityRow {
         EntityRow {
             entity_id: id,
             entity_generation: generation,
@@ -894,7 +899,12 @@ mod tests {
         }
     }
 
-    fn snapshot(epoch: u64, view_seq: u64, tick: u64, rows: &[EntityRow]) -> Snapshot {
+    pub(in crate::game) fn snapshot(
+        epoch: u64,
+        view_seq: u64,
+        tick: u64,
+        rows: &[EntityRow],
+    ) -> Snapshot {
         Snapshot {
             region_epoch: epoch,
             view_seq,
@@ -925,7 +935,7 @@ mod tests {
         sync
     }
 
-    fn start(catalog: &Catalog, rows: &[EntityRow]) -> ClientSync {
+    pub(in crate::game) fn start(catalog: &Catalog, rows: &[EntityRow]) -> ClientSync {
         let mut sync = awaiting_baseline(catalog);
         sync.receive(
             catalog,

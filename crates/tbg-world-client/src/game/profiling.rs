@@ -84,7 +84,15 @@ pub(super) fn farm(
     catalog: Res<GameCatalog>,
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
+    mut last: Local<String>,
 ) {
+    if let Order::Engage(key) = orders.order {
+        let note = format!("engaged {key:?}, selected {:?}", session.sync.target());
+        if *last != note {
+            debug!("Scripted farm {note}");
+            *last = note;
+        }
+    }
     if !scripted.0 || matches!(orders.order, Order::Engage(_)) {
         return;
     }
@@ -114,6 +122,16 @@ pub(super) fn farm(
             .select_pointer_target(&catalog.0, Some(key), now);
         if session.sync.target() == Some(key) {
             orders.give(Order::Engage(key));
+        } else {
+            let note = format!(
+                "could not target {key:?}: order {:?}, can act {}",
+                orders.order,
+                session.sync.can_act_now(now)
+            );
+            if *last != note {
+                debug!("Scripted farm {note}");
+                *last = note;
+            }
         }
     } else if let Some(meadow) =
         farm_destination(&frame, &catalog).filter(|_| orders.order == Order::Idle)

@@ -147,9 +147,16 @@ impl Orders {
             Order::Engage(key) => (key, true),
             Order::Follow(key) => (key, false),
         };
-        let row = sync
-            .row(key)
-            .filter(|row| row.life != EntityLife::Defeated)?;
+        // An engaged target that stops being live (defeated, or returning to
+        // its territory) ends the order: it cannot be struck, and the server
+        // drops the selection, so chasing on would stand idle beside it.
+        let row = sync.row(key).filter(|row| {
+            if engage {
+                row.life == EntityLife::Live
+            } else {
+                row.life != EntityLife::Defeated
+            }
+        })?;
         let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
         let at = Position::new(row.x_cm, row.z_cm);
         let stop = if engage {
@@ -247,4 +254,42 @@ pub(super) fn ground_point(
         (point.x * 100.0).round() as i32,
         (point.z * 100.0).round() as i32,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use tbg_world_protocol::{EntityLife, ServerMsg};
+
+    use super::*;
+    use crate::game::sync::tests::{fixture_catalog, ms, row, snapshot, start};
+
+    #[test]
+    fn an_engage_order_ends_when_its_target_stops_being_live() {
+        let catalog = GameCatalog(Arc::new(fixture_catalog()));
+        let bodies = Bodies::default();
+        let mut sync = start(&catalog.0, &[row(1, 1, 0), row(2, 1, 1_500)]);
+        let mut orders = Orders::default();
+        orders.give(Order::Engage((2, 1)));
+        assert_ne!(
+            orders.steering(&sync, &catalog, &bodies),
+            (0, 0),
+            "the chase starts"
+        );
+        let mut returning = row(2, 1, 1_500);
+        returning.life = EntityLife::Returning;
+        sync.receive(
+            &catalog.0,
+            ServerMsg::Snapshot(snapshot(1, 2, 1, &[row(1, 1, 0), returning])),
+            ms(50),
+        )
+        .unwrap();
+        assert_eq!(orders.steering(&sync, &catalog, &bodies), (0, 0));
+        assert_eq!(
+            orders.order,
+            Order::Idle,
+            "no idle stand beside an unstrikable target"
+        );
+    }
 }

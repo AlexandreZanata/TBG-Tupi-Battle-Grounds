@@ -426,6 +426,16 @@ fn auto_strike(
     let Some(connection) = link.0.as_mut() else {
         return;
     };
+    let now = session.clock.elapsed();
+    // The order owns the target: restore a selection a snapshot dropped
+    // while the target was briefly out of the view or not live.
+    if let orders::Order::Engage(key) = orders.order
+        && session.sync.target() != Some(key)
+    {
+        session
+            .sync
+            .select_pointer_target(&catalog.0, Some(key), now);
+    }
     if orders
         .strike_target(&session.sync, &catalog, &bodies)
         .is_none()
@@ -433,7 +443,6 @@ fn auto_strike(
     {
         return;
     }
-    let now = session.clock.elapsed();
     if let Some(attack) = session.sync.prepare_attack(now) {
         send(&mut session.sync, &catalog.0, connection, &attack, now);
         strikes.local_started = Some(now);
