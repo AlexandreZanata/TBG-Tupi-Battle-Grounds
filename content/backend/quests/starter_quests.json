@@ -19,7 +19,7 @@
       "name": "Frontier Reconnaissance",
       "min_level": 1,
       "objectives": [
-        { "kind": "VisitRegion", "target_id": "outer_forest", "required_count": 1 },
+        { "kind": "VisitRegion", "target_id": "outer-forest", "required_count": 1 },
         { "kind": "InteractWithNpc", "target_id": "frontier_trader", "required_count": 1 },
         { "kind": "DeliverItem", "target_id": "wood", "required_count": 2 }
       ],

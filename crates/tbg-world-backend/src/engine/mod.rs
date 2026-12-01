@@ -103,14 +103,15 @@ impl BackendEngine {
         let active_rev = catalog.revision;
         let mut deploy = RollingDeployController::default();
         let mut gateway = GatewayRouter::new();
-        for rid in ["capital", "outer_forest"] {
+        let regions = catalog.known_regions();
+        for rid in &regions {
             deploy.register_region(rid, WorkerSlot::A, now_ms);
             let _ = gateway.update_route(rid, WorkerSlot::A, 1, false);
         }
         let metrics = BackendMetrics {
             db_available: true,
             content_active_revision: active_rev,
-            active_regions: 2,
+            active_regions: regions.len() as u64,
             ..BackendMetrics::default()
         };
 

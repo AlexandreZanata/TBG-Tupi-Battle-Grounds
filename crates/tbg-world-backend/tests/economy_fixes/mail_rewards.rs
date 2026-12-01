@@ -147,8 +147,8 @@ fn a_kill_reward_lands_whole_or_not_at_all() {
     for seed in 0..20u64 {
         let mut engine = engine();
         let (_, hunter) = player(&mut engine, "hunter", 0, 1);
-        engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
-        let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
+        engine.characters.get_mut(&hunter).unwrap().region_id = "outer-forest".into();
+        let kill_pos = KillPosition::new("outer-forest", 1_200, 800);
         fill_slots(&mut engine, hunter, 100);
         // One slot free, the pending box full: multi-drop loot must not half-land.
         let first = engine.inventories[&hunter]

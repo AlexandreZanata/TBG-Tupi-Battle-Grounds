@@ -90,7 +90,7 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
         )
         .unwrap();
     let ch = engine
-        .create_character(acc, "HunterPack", "outer_forest")
+        .create_character(acc, "HunterPack", "outer-forest")
         .unwrap();
     {
         let cat = engine.catalog().clone();
@@ -105,7 +105,7 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
     }
 
     let kill_pos = KillPosition {
-        region_id: "outer_forest".into(),
+        region_id: "outer-forest".into(),
         x_cm: 600,
         z_cm: 400,
     };

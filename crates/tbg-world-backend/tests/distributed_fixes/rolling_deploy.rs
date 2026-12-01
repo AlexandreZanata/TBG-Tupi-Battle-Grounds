@@ -22,7 +22,7 @@ fn draining_source_is_fenced_against_writes() {
     assert!(ctl.persist_checkpoint(WorkerSlot::A, sealed).is_err());
     assert!(!ctl.checkpoints.contains_key("capital"));
     // The region that is not draining still accepts its owner's writes.
-    ctl.verify_owner_generation("outer_forest", WorkerSlot::A, 1)
+    ctl.verify_owner_generation("outer-forest", WorkerSlot::A, 1)
         .unwrap();
 }
 
@@ -39,22 +39,22 @@ fn drain_requires_active_deployment_member_region_owned_by_source() {
         .unwrap();
     assert!(ctl.start_region_drain(dep, "capital", 21).is_err());
     assert_eq!(owner(&ctl, "capital").2, RegionOwnershipState::Active);
-    ctl.start_region_drain(dep, "outer_forest", 22).unwrap();
-    assert!(ctl.start_region_drain(dep, "outer_forest", 23).is_err());
+    ctl.start_region_drain(dep, "outer-forest", 22).unwrap();
+    assert!(ctl.start_region_drain(dep, "outer-forest", 23).is_err());
 }
 
 #[test]
 fn recovery_never_undoes_a_committed_cutover_or_a_finished_deployment() {
     let (mut ctl, dep) = deploy_with_two_regions();
-    let g = ctl.start_region_drain(dep, "outer_forest", 20).unwrap();
-    ctl.commit_region_handoff(dep, snapshot("outer_forest", g), 30)
+    let g = ctl.start_region_drain(dep, "outer-forest", 20).unwrap();
+    ctl.commit_region_handoff(dep, snapshot("outer-forest", g), 30)
         .unwrap();
     let g_cap = ctl.start_region_drain(dep, "capital", 40).unwrap();
 
     let recovered = ctl.recover_interrupted_deploy(dep, 50).unwrap();
     assert_eq!(recovered.len(), 2);
     assert_eq!(
-        owner(&ctl, "outer_forest"),
+        owner(&ctl, "outer-forest"),
         (WorkerSlot::B, g + 1, RegionOwnershipState::Active)
     );
     assert_eq!(
@@ -165,7 +165,7 @@ fn re_registering_a_region_never_reuses_a_generation() {
 
 #[test]
 fn snapshot_unseal_rejects_tamper_schema_header_and_trailing_bytes() {
-    let snap = snapshot("outer_forest", 4);
+    let snap = snapshot("outer-forest", 4);
     let sealed = snap.seal().unwrap();
     assert_eq!(RegionSnapshot::unseal(&sealed).unwrap(), snap);
 

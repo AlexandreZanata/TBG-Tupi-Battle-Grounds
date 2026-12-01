@@ -123,7 +123,7 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
         .unwrap();
     let c1 = engine.create_character(acc, "CapChar", "capital").unwrap();
     let _c2 = engine
-        .create_character(acc, "ForChar", "outer_forest")
+        .create_character(acc, "ForChar", "outer-forest")
         .unwrap();
     engine.characters.get_mut(&c1).unwrap().x_cm = 1_200;
     engine.characters.get_mut(&c1).unwrap().z_cm = 800;
@@ -137,7 +137,7 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
     assert_eq!(snap.active_sessions, 1);
     assert_eq!(snap.active_regions, 2);
     assert_eq!(snap.region_players.get("capital"), Some(&1));
-    assert_eq!(snap.region_players.get("outer_forest"), Some(&1));
+    assert_eq!(snap.region_players.get("outer-forest"), Some(&1));
     // Past session TTL -> active_sessions drops to 0.
     assert_eq!(
         engine
@@ -160,35 +160,35 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
         .unwrap();
     let g = engine
         .deploy
-        .start_region_drain(dep, "outer_forest", 3_010)
+        .start_region_drain(dep, "outer-forest", 3_010)
         .unwrap();
     // Stale write while draining -> fencing rejection #1.
     assert!(
         engine
             .deploy
-            .verify_owner_generation("outer_forest", WorkerSlot::A, g)
+            .verify_owner_generation("outer-forest", WorkerSlot::A, g)
             .is_err()
     );
     let (_, next_g, _) = engine
         .deploy
-        .commit_region_handoff(dep, snapshot("outer_forest", g), 3_055)
+        .commit_region_handoff(dep, snapshot("outer-forest", g), 3_055)
         .unwrap();
     engine
         .gateway
-        .update_route("outer_forest", WorkerSlot::B, next_g, false)
+        .update_route("outer-forest", WorkerSlot::B, next_g, false)
         .unwrap();
     // Stale gateway reply from Worker A (gen 1) -> fencing rejection #2.
     assert!(
         engine
             .gateway
-            .accept_worker_reply("outer_forest", WorkerSlot::A, g)
+            .accept_worker_reply("outer-forest", WorkerSlot::A, g)
             .is_err()
     );
     // Stale route regression -> fencing rejection #3.
     assert!(
         engine
             .gateway
-            .update_route("outer_forest", WorkerSlot::A, g, false)
+            .update_route("outer-forest", WorkerSlot::A, g, false)
             .is_err()
     );
 

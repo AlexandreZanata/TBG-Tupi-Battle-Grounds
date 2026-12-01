@@ -25,7 +25,7 @@ pub(super) fn seed_benchmark_regions(
         let region_id = if r % 2 == 0 {
             "capital"
         } else {
-            "outer_forest"
+            "outer-forest"
         };
         let mut actors = Vec::with_capacity(cfg.players_per_region);
         for p in 0..cfg.players_per_region {

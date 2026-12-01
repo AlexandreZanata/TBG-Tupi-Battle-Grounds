@@ -86,7 +86,7 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
     // Drain outer_forest and hand off snapshot with mini-boss kill counter = 7!
     let gen_a = engine
         .deploy
-        .start_region_drain(dep_id, "outer_forest", 5_010)
+        .start_region_drain(dep_id, "outer-forest", 5_010)
         .unwrap();
     assert_eq!(gen_a, 1);
 
@@ -94,7 +94,7 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
     counters.insert("forest_heavy_herd".to_string(), 7);
     let snap = RegionSnapshot {
         schema_version: REGION_SNAPSHOT_SCHEMA_VERSION,
-        region_id: "outer_forest".into(),
+        region_id: "outer-forest".into(),
         region_run_id: Uuid128::from_u128(900),
         owner_generation: gen_a,
         tick_number: 42_000,
@@ -134,7 +134,7 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
     assert_eq!(loaded.mini_boss_counters["forest_heavy_herd"], 7);
     engine
         .gateway
-        .update_route("outer_forest", WorkerSlot::B, gen_b, false)
+        .update_route("outer-forest", WorkerSlot::B, gen_b, false)
         .unwrap();
 
     // Stale Worker A (gen 1) attempting checkpoint write or gateway reply is FENCED!
@@ -153,7 +153,7 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
     assert!(
         engine
             .gateway
-            .accept_worker_reply("outer_forest", WorkerSlot::A, 1)
+            .accept_worker_reply("outer-forest", WorkerSlot::A, 1)
             .is_err()
     );
 
@@ -171,7 +171,7 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
     assert_eq!(engine.deploy.ownership["capital"].owner_slot, WorkerSlot::A);
     assert_eq!(engine.deploy.ownership["capital"].owner_generation, 2);
     assert_eq!(
-        engine.deploy.ownership["outer_forest"].owner_slot,
+        engine.deploy.ownership["outer-forest"].owner_slot,
         WorkerSlot::B
     );
     assert_eq!(recovered.len(), 2);
@@ -179,7 +179,7 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
     // Forward-generation rollback from B -> A advances generation to 3 (NEVER reuses 1!).
     let rolled_gen = engine
         .deploy
-        .rollback_region_forward("outer_forest", WorkerSlot::A, 5_300)
+        .rollback_region_forward("outer-forest", WorkerSlot::A, 5_300)
         .unwrap();
     assert_eq!(rolled_gen, 3);
 }
@@ -191,8 +191,8 @@ fn scenario_12_database_outage_fails_closed_without_phantom_mint() {
     engine.set_db_available(false);
     assert!(!engine.metrics_snapshot().readiness().ready);
 
-    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
-    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer-forest".into();
+    let kill_pos = KillPosition::new("outer-forest", 1_200, 800);
     let mut rng = SeededRng::new(9);
     let key = KillRewardKey {
         world_id: 1,

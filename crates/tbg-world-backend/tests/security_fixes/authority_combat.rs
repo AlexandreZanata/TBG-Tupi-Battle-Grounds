@@ -96,7 +96,7 @@ fn crafting_station_is_derived_from_region_and_proximity() {
     // Same coordinates as capital_workbench, but in outer_forest -> refused.
     {
         let p = engine.characters.get_mut(&crafter).unwrap();
-        p.region_id = "outer_forest".into();
+        p.region_id = "outer-forest".into();
         p.x_cm = 1_200;
         p.z_cm = 800;
     }
@@ -152,7 +152,7 @@ fn kill_reward_requires_same_region_and_max_distance() {
     let wrong_region = engine.settle_creature_kill_reward(
         hunter,
         "capybara",
-        &KillPosition::new("outer_forest", 1_200, 800),
+        &KillPosition::new("outer-forest", 1_200, 800),
         key(1),
         &mut rng,
         Uuid128::from_u128(70_001),
@@ -162,7 +162,7 @@ fn kill_reward_requires_same_region_and_max_distance() {
     assert_eq!(engine.ledger.balance(hunter).available, 0);
 
     // Move hunter to outer_forest, but claim a capybara defeated in capital -> refused.
-    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer-forest".into();
     let bogus_creature_region = engine.settle_creature_kill_reward(
         hunter,
         "capybara",
@@ -182,7 +182,7 @@ fn kill_reward_requires_same_region_and_max_distance() {
         hunter,
         "capybara",
         &KillPosition::new(
-            "outer_forest",
+            "outer-forest",
             1_200 + MAX_KILL_REWARD_DISTANCE_CM as i32 + 1,
             800,
         ),
@@ -201,7 +201,7 @@ fn kill_reward_requires_same_region_and_max_distance() {
             hunter,
             "capybara",
             &KillPosition::new(
-                "outer_forest",
+                "outer-forest",
                 1_200 + MAX_KILL_REWARD_DISTANCE_CM as i32,
                 800,
             ),

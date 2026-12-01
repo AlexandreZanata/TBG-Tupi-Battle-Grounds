@@ -9,7 +9,7 @@ fn route(gw: &mut GatewayRouter, account: u64, payload: u8, now_ms: u64) -> bool
     gw.route_client_frame(
         "10.0.0.1",
         DOMAIN_PROTOCOL_VERSION,
-        "outer_forest",
+        "outer-forest",
         account,
         1,
         vec![payload],
@@ -22,36 +22,36 @@ fn route(gw: &mut GatewayRouter, account: u64, payload: u8, now_ms: u64) -> bool
 #[test]
 fn gateway_handoff_release_keeps_order_and_relabels_to_new_owner() {
     let mut gw = GatewayRouter::new();
-    gw.update_route("outer_forest", WorkerSlot::A, 1, false)
+    gw.update_route("outer-forest", WorkerSlot::A, 1, false)
         .unwrap();
-    gw.update_route("outer_forest", WorkerSlot::A, 1, true)
+    gw.update_route("outer-forest", WorkerSlot::A, 1, true)
         .unwrap();
     assert!(!route(&mut gw, 7, 1, 100));
     assert!(!route(&mut gw, 8, 2, 110));
 
     // Flushing while buffering is on would deliver to the old owner: refused.
     assert!(matches!(
-        gw.flush_handoff_buffer("outer_forest"),
+        gw.flush_handoff_buffer("outer-forest"),
         Err(BackendError::InvalidState(_))
     ));
 
     // Ending buffering hands back the held frames, oldest first, for the new owner (B, gen 2).
     let released = gw
-        .update_route("outer_forest", WorkerSlot::B, 2, false)
+        .update_route("outer-forest", WorkerSlot::B, 2, false)
         .unwrap();
     let order: Vec<_> = released
         .iter()
         .map(|(slot, f)| (*slot, f.owner_generation, f.payload[0]))
         .collect();
     assert_eq!(order, vec![(WorkerSlot::B, 2, 1), (WorkerSlot::B, 2, 2)]);
-    assert_eq!(gw.buffered_len("outer_forest"), 0);
+    assert_eq!(gw.buffered_len("outer-forest"), 0);
 
     // A newer frame goes straight through and can no longer overtake anything held.
     let (slot, frame) = gw
         .route_client_frame(
             "10.0.0.1",
             DOMAIN_PROTOCOL_VERSION,
-            "outer_forest",
+            "outer-forest",
             7,
             1,
             vec![3],
@@ -60,7 +60,7 @@ fn gateway_handoff_release_keeps_order_and_relabels_to_new_owner() {
         .unwrap()
         .expect("routed directly");
     assert_eq!((slot, frame.owner_generation), (WorkerSlot::B, 2));
-    assert!(gw.flush_handoff_buffer("outer_forest").unwrap().is_empty());
+    assert!(gw.flush_handoff_buffer("outer-forest").unwrap().is_empty());
 }
 
 #[test]
@@ -84,7 +84,7 @@ fn gateway_rejects_same_generation_for_a_different_slot() {
 #[test]
 fn gateway_stalled_handoff_drops_frames_and_rejects_until_route_updates() {
     let mut gw = GatewayRouter::new();
-    gw.update_route("outer_forest", WorkerSlot::A, 1, true)
+    gw.update_route("outer-forest", WorkerSlot::A, 1, true)
         .unwrap();
     assert!(!route(&mut gw, 7, 1, 1_000));
     let budget = gw.max_handoff_buffer_ms;
@@ -92,7 +92,7 @@ fn gateway_stalled_handoff_drops_frames_and_rejects_until_route_updates() {
         .route_client_frame(
             "10.0.0.1",
             DOMAIN_PROTOCOL_VERSION,
-            "outer_forest",
+            "outer-forest",
             7,
             1,
             vec![2],
@@ -100,10 +100,10 @@ fn gateway_stalled_handoff_drops_frames_and_rejects_until_route_updates() {
         )
         .expect_err("stalled handoff rejects new frames");
     assert!(matches!(err, BackendError::RateLimited(_)));
-    assert_eq!(gw.buffered_len("outer_forest"), 0);
+    assert_eq!(gw.buffered_len("outer-forest"), 0);
     // The late controller ends buffering: nothing stale is delivered.
     assert!(
-        gw.update_route("outer_forest", WorkerSlot::B, 2, false)
+        gw.update_route("outer-forest", WorkerSlot::B, 2, false)
             .unwrap()
             .is_empty()
     );
@@ -113,7 +113,7 @@ fn gateway_stalled_handoff_drops_frames_and_rejects_until_route_updates() {
 #[test]
 fn gateway_handoff_buffer_caps_each_client_share() {
     let mut gw = GatewayRouter::new();
-    gw.update_route("outer_forest", WorkerSlot::A, 1, true)
+    gw.update_route("outer-forest", WorkerSlot::A, 1, true)
         .unwrap();
     let share = gw.max_buffered_per_client;
     for i in 0..share {
@@ -123,7 +123,7 @@ fn gateway_handoff_buffer_caps_each_client_share() {
         .route_client_frame(
             "10.0.0.1",
             DOMAIN_PROTOCOL_VERSION,
-            "outer_forest",
+            "outer-forest",
             7,
             1,
             vec![0],
@@ -132,7 +132,7 @@ fn gateway_handoff_buffer_caps_each_client_share() {
         .expect_err("client share exhausted");
     assert!(matches!(err, BackendError::RateLimited(_)));
     assert!(!route(&mut gw, 8, 0, 100));
-    assert_eq!(gw.buffered_len("outer_forest"), share + 1);
+    assert_eq!(gw.buffered_len("outer-forest"), share + 1);
 }
 
 #[test]

@@ -124,11 +124,11 @@ fn contest_window_pvp_ends_with_the_window() {
     store
         .open_contest_window("outer_forest_outpost", true, 10_000)
         .unwrap();
-    assert!(store.is_pvp_active_in_region("outer_forest", 9_999));
-    assert!(!store.is_pvp_active_in_region("outer_forest", 10_000));
+    assert!(store.is_pvp_active_in_region("outer-forest", 9_999));
+    assert!(!store.is_pvp_active_in_region("outer-forest", 10_000));
     assert!(!store.is_pvp_active_in_region("capital", 9_999));
     // The window never turns into permanent baseline PvP.
-    assert!(!store.is_pvp_enabled_in_region("outer_forest"));
+    assert!(!store.is_pvp_enabled_in_region("outer-forest"));
 }
 
 #[test]

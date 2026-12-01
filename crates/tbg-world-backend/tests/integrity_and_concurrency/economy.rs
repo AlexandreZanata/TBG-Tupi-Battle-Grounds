@@ -73,8 +73,8 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
     }
 
     // Kill reward overflows cleanly into pending reward box.
-    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
-    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer-forest".into();
+    let kill_pos = KillPosition::new("outer-forest", 1_200, 800);
     let mut rng = SeededRng::new(42);
     let key = KillRewardKey {
         world_id: 1,
@@ -142,8 +142,8 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
 fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() {
     let mut engine = new_test_engine();
     let (_, hunter) = setup_player(&mut engine, "hunter_dup", "HunterDup", 0, 1);
-    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
-    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer-forest".into();
+    let kill_pos = KillPosition::new("outer-forest", 1_200, 800);
     let mut rng = SeededRng::new(77);
     let key = KillRewardKey {
         world_id: 1,

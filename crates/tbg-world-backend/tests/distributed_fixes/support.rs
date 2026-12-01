@@ -35,7 +35,7 @@ pub(crate) fn headroom() -> HostHeadroom {
 pub(crate) fn deploy_with_two_regions() -> (RollingDeployController, Uuid128) {
     let mut ctl = RollingDeployController::default();
     ctl.register_region("capital", WorkerSlot::A, 0);
-    ctl.register_region("outer_forest", WorkerSlot::A, 0);
+    ctl.register_region("outer-forest", WorkerSlot::A, 0);
     let dep = ctl
         .begin_rolling_deploy(
             WorkerSlot::A,

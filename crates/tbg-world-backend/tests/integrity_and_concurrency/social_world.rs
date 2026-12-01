@@ -74,7 +74,7 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         "world",
         DomainEvent::RegionVisited {
             character_id: char_a,
-            region_id: "outer_forest".into(),
+            region_id: "outer-forest".into(),
         },
         2_101,
     );
