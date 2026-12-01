@@ -1,0 +1,22 @@
+// Narrow polkit rule granting `tbg-origins` permission to start/stop/restart ONLY the
+// dual-slot worker units (`tbg-world-worker@a.service` and `tbg-world-worker@b.service`).
+// Install to: /etc/polkit-1/rules.d/50-tbg-origins-workers.rules (mode 0644, root:root).
+polkit.addRule(function(action, subject) {
+    if (action.id !== "org.freedesktop.systemd1.manage-units") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (subject.user !== "tbg-origins") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var unit = action.lookup("unit");
+    var verb = action.lookup("verb");
+    var allowedUnits = [
+        "tbg-world-worker@a.service",
+        "tbg-world-worker@b.service"
+    ];
+    var allowedVerbs = ["start", "stop", "restart"];
+    if (allowedUnits.indexOf(unit) !== -1 && allowedVerbs.indexOf(verb) !== -1) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

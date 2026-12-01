@@ -1,0 +1,12 @@
+# Daily schedule for verified TBG Origins PostgreSQL backups with 7-day retention (`BE22`, Decision 9).
+[Unit]
+Description=Run TBG Origins daily PostgreSQL backup and restore check
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+Unit=tbg-backup-verify.service
+
+[Install]
+WantedBy=timers.target
