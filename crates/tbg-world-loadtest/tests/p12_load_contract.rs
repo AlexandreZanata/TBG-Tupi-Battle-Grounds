@@ -16,6 +16,11 @@ use tbg_world_server::{
     start,
 };
 
+/// The tests share one fixture database and run in parallel, but only one
+/// server may migrate and own it at a time (a second fails with `Busy` or
+/// `Database`), so each server test holds this turn for its whole run.
+static FIXTURE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 #[test]
 fn c024_i05_c026_i03_preview_rejects_public_endpoints_and_unapproved_profiles() {
     let loopback = "127.0.0.1:8787".parse::<SocketAddr>().unwrap();
@@ -43,6 +48,7 @@ fn c024_i05_c026_i03_preview_rejects_public_endpoints_and_unapproved_profiles() 
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn c006_i03_c008_i05_c024_i02_real_clients_admit_move_and_reconnect() {
+    let _turn = FIXTURE.lock().await;
     let (server, files) = preview_server().await;
     let workload = Config::new(
         server.gameplay_addr,
@@ -72,6 +78,7 @@ async fn c006_i03_c008_i05_c024_i02_real_clients_admit_move_and_reconnect() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn c008_i05_a_slow_reader_leaves_the_other_capital_peer_moving() {
+    let _turn = FIXTURE.lock().await;
     let (server, files) = preview_server().await;
     // The real harness throttles the first reader to 750 ms between frames
     // and lets the other authenticated peer continue on its ordinary route.
