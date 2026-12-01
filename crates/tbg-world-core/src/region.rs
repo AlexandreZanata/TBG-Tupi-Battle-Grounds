@@ -3,17 +3,21 @@
 mod combat;
 mod encounter;
 mod fauna;
+mod loadout;
 mod progression;
 mod riding;
 
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
+pub use loadout::LoadoutCommand;
+pub(crate) use loadout::StableMountRule;
 pub(crate) use progression::Form;
 pub use riding::RideCommand;
 pub(crate) use riding::RiderRules;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+use crate::collision::{BodyCollider, CollisionCategory, sweep_and_slide};
 use crate::combat::Vitals;
 use crate::content::{AttackTuning, CreatureTuning, PassageDefinition, RegionDefinition};
 use crate::entity::{Character, Entity, EntityKind, Riding};
@@ -22,7 +26,7 @@ use crate::{
     AttackResult, CharacterId, CharacterRevision, ClientSeq, CombatAction, ControlLease,
     CreatureLifetime, DefeatEvent, Direction, EntityGeneration, EntityHandle, EntityId, EntityView,
     Facing, IngressOrder, MovePose, MoveProfile, Position, RegionId, RegionRunId,
-    SessionGeneration, SimulationRng, SpawnOrdinal, Tick, WorldError, WorldId, step_movement,
+    SessionGeneration, SimulationRng, SpawnOrdinal, Tick, WorldError, WorldId,
 };
 
 pub const MAX_CHARACTERS_PER_REGION: usize = 64;
@@ -66,7 +70,7 @@ pub struct PassageEntry {
     passage: usize,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct PendingMove {
     lease: ControlLease,
     client_seq: ClientSeq,
@@ -74,6 +78,8 @@ struct PendingMove {
     direction: Direction,
     /// A mount or dismount request rides the same ordered queue (ADR-0027).
     ride: Option<RideCommand>,
+    /// A weapon or stable-mount loadout switch rides the same ordered queue (ADR-0030).
+    loadout: Option<LoadoutCommand>,
 }
 
 pub struct RegionState {
@@ -98,7 +104,8 @@ pub struct RegionState {
     territories: Vec<fauna::Territory>,
     forms: Vec<Form>,
     rider: Option<RiderRules>,
-    weapon: Option<WeaponRules>,
+    weapons: Vec<WeaponRules>,
+    stable_mounts: Vec<StableMountRule>,
 }
 
 impl RegionState {
@@ -132,7 +139,8 @@ impl RegionState {
             territories: Vec::new(),
             forms: Vec::new(),
             rider: None,
-            weapon: None,
+            weapons: Vec::new(),
+            stable_mounts: Vec::new(),
         }
     }
 
@@ -402,6 +410,7 @@ impl RegionState {
                 action: crate::EntityAction::None,
                 action_until: Tick::ZERO,
                 reload_until: Tick::ZERO,
+                action_seq: 0,
             },
         );
         Ok(handle)
@@ -488,12 +497,16 @@ impl RegionState {
         };
         let from = entity.pose.position;
         let experience = actor.experience;
+        let weapon_id = actor.weapon_id;
+        let mount_key = actor.mount_key.clone();
         let entity = self.entity_mut(handle)?;
         // C018-I02/I03. Replace the old public lifetime only once every
         // rehydration precondition is known to hold.
         entity.handle = replacement;
         let mut actor = Character::new(character, revision);
         actor.experience = experience;
+        actor.weapon_id = weapon_id;
+        actor.mount_key = mount_key;
         entity.kind = EntityKind::Character(actor);
         entity.pose = MovePose {
             position,
@@ -596,10 +609,15 @@ impl RegionState {
         let lease = connection.map(|binding| {
             ControlLease::new(arrival, character, binding.generation(), destination.run)
         });
-        let experience = self.entity(source)?.character()?.experience;
+        let source_actor = self.entity(source)?.character()?;
+        let experience = source_actor.experience;
+        let weapon_id = source_actor.weapon_id;
+        let mount_key = source_actor.mount_key.clone();
         let mut actor = Character::new(character, revision);
         actor.replace_control(lease);
         actor.experience = experience;
+        actor.weapon_id = weapon_id;
+        actor.mount_key = mount_key;
 
         // C017-I07. Validate and allocate before removing the source. Only
         // insert the destination after its source is absent.
@@ -627,6 +645,7 @@ impl RegionState {
                 action: crate::EntityAction::None,
                 action_until: Tick::ZERO,
                 reload_until: Tick::ZERO,
+                action_seq: 0,
             },
         );
         Ok((arrival, lease))
@@ -638,7 +657,7 @@ impl RegionState {
         client_seq: ClientSeq,
         direction: Direction,
     ) -> Result<IngressOrder, WorldError> {
-        self.enqueue_input(lease, client_seq, direction, None)
+        self.enqueue_input(lease, client_seq, direction, None, None)
     }
 
     /// ADR-0027: mount and dismount requests share the movement order.
@@ -648,7 +667,17 @@ impl RegionState {
         client_seq: ClientSeq,
         command: RideCommand,
     ) -> Result<IngressOrder, WorldError> {
-        self.enqueue_input(lease, client_seq, Direction::NEUTRAL, Some(command))
+        self.enqueue_input(lease, client_seq, Direction::NEUTRAL, Some(command), None)
+    }
+
+    /// ADR-0030: weapon & stable-mount switches share the ordered input queue.
+    pub(crate) fn enqueue_loadout(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        command: LoadoutCommand,
+    ) -> Result<IngressOrder, WorldError> {
+        self.enqueue_input(lease, client_seq, Direction::NEUTRAL, None, Some(command))
     }
 
     fn enqueue_input(
@@ -657,6 +686,7 @@ impl RegionState {
         client_seq: ClientSeq,
         direction: Direction,
         ride: Option<RideCommand>,
+        loadout: Option<LoadoutCommand>,
     ) -> Result<IngressOrder, WorldError> {
         let ingress = self.next_ingress.ok_or(WorldError::CounterExhausted)?;
         let entity = self.entity(lease.entity())?;
@@ -685,6 +715,7 @@ impl RegionState {
             ingress,
             direction,
             ride,
+            loadout,
         });
         self.next_ingress = ingress.checked_next();
         Ok(ingress)
@@ -758,16 +789,17 @@ impl RegionState {
                 }
                 Ok(actor) => {
                     *count += 1;
-                    if input.ride.is_none() {
+                    if input.ride.is_none() && input.loadout.is_none() {
                         actor.held_direction = input.direction;
                     }
                     Ok(())
                 }
                 Err(error) => Err(error),
             };
-            let resolution = match (resolution, input.ride) {
-                (Ok(()), Some(command)) => self.begin_ride(input.lease.entity(), command),
-                (resolution, _) => resolution,
+            let resolution = match (resolution, input.ride, input.loadout) {
+                (Ok(()), Some(command), _) => self.begin_ride(input.lease.entity(), command),
+                (Ok(()), None, Some(command)) => self.apply_loadout(input.lease.entity(), command),
+                (resolution, _, _) => resolution,
             };
             results.push(MovementResult {
                 lease: input.lease,
@@ -781,36 +813,142 @@ impl RegionState {
 
     fn integrate_movement(&mut self) -> Vec<PassageEntry> {
         let mut entries = Vec::new();
-        for entity in self.entities.values_mut() {
-            let EntityKind::Character(actor) = &entity.kind else {
+        // Collect character handles in deterministic entity_id order so each mover
+        // queries the live SpatialIndex for nearby blocking bodies (MOTION08-09).
+        let movers: Vec<EntityHandle> = self
+            .entities
+            .values()
+            .filter_map(|entity| {
+                let EntityKind::Character(actor) = &entity.kind else {
+                    return None;
+                };
+                (!actor.passage_fenced && entity.vitals.hp > 0 && actor.riding.moving())
+                    .then_some(entity.handle)
+            })
+            .collect();
+
+        for handle in movers {
+            let Ok((old_pose, profile, direction, category, lease_if_mounted)) =
+                self.entity(handle).and_then(|entity| {
+                    let actor = entity.character()?;
+                    let cat = if actor.riding == Riding::Mounted {
+                        CollisionCategory::MountedPlayer
+                    } else {
+                        CollisionCategory::OnFootPlayer
+                    };
+                    Ok((
+                        entity.pose,
+                        entity.profile,
+                        actor.held_direction,
+                        cat,
+                        actor.lease.filter(|_| actor.riding == Riding::Mounted),
+                    ))
+                })
+            else {
                 continue;
             };
-            if actor.passage_fenced || entity.vitals.hp == 0 || !actor.riding.moving() {
-                continue;
-            }
-            let old_position = entity.pose.position;
-            entity.pose = step_movement(
+            let old_position = old_pose.position;
+            let neighbors = self.blocking_neighbors(handle, old_position, 260);
+            let allow_escape = self.in_anti_blocking_zone(old_position);
+            let next_pose = sweep_and_slide(
                 &self.definition,
-                entity.pose,
-                entity.profile,
-                actor.held_direction,
+                old_pose,
+                profile,
+                direction,
+                category,
+                &neighbors,
+                allow_escape,
             );
+            if let Ok(entity) = self.entity_mut(handle) {
+                entity.pose = next_pose;
+            }
             self.spatial
-                .update(entity.handle, old_position, entity.pose.position);
+                .update(handle, old_position, next_pose.position);
             // ADR-0027: only a mounted character uses a passage.
-            let Some(lease) = actor.lease.filter(|_| actor.riding == Riding::Mounted) else {
+            let Some(lease) = lease_if_mounted else {
                 continue;
             };
-            if old_position != entity.pose.position
+            if old_position != next_pose.position
                 && let Some(passage) = self.definition.passages().iter().position(|passage| {
                     let trigger = passage.trigger();
-                    !trigger.contains(old_position) && trigger.contains(entity.pose.position)
+                    !trigger.contains(old_position) && trigger.contains(next_pose.position)
                 })
             {
                 entries.push(PassageEntry { lease, passage });
             }
         }
         entries
+    }
+
+    /// Nearby live blocking entity colliders from the spatial broad-phase (MOTION08).
+    pub(super) fn blocking_neighbors(
+        &self,
+        exclude: EntityHandle,
+        center: Position,
+        radius_cm: i32,
+    ) -> Vec<BodyCollider> {
+        let mut out = Vec::with_capacity(8);
+        for candidate in self.spatial.nearby(center, radius_cm) {
+            if candidate == exclude {
+                continue;
+            }
+            let Ok(entity) = self.entity(candidate) else {
+                continue;
+            };
+            if entity.vitals.hp == 0 {
+                continue;
+            }
+            let category = match &entity.kind {
+                EntityKind::Character(actor) => {
+                    // Disconnected characters waiting in disconnect grace do not
+                    // hard-block live players, preventing disconnect grief-blocking.
+                    if actor.lease.is_none() {
+                        continue;
+                    }
+                    match actor.riding {
+                        Riding::Mounted | Riding::Dismounting { .. } => {
+                            CollisionCategory::MountedPlayer
+                        }
+                        Riding::OnFoot { .. } | Riding::Mounting { .. } => {
+                            CollisionCategory::OnFootPlayer
+                        }
+                    }
+                }
+                EntityKind::ParkedMount => CollisionCategory::ParkedMount,
+                EntityKind::Fauna(_) => CollisionCategory::FarmCreature,
+                EntityKind::Creature(_) => CollisionCategory::HostileCreature,
+            };
+            out.push(BodyCollider {
+                center: entity.pose.position,
+                radius_cm: entity.profile.half_extent_cm(),
+                category,
+            });
+        }
+        out
+    }
+
+    /// Chokepoint safeguard: passages, arrival pads, and Casa da Montaria yard
+    /// allow overlap separation so crowds never deadlock key settlement areas.
+    fn in_anti_blocking_zone(&self, at: Position) -> bool {
+        if self
+            .definition
+            .passages()
+            .iter()
+            .any(|passage| passage.trigger().contains(at))
+        {
+            return true;
+        }
+        if self
+            .definition
+            .stable()
+            .is_some_and(|stable| stable.contains(at))
+        {
+            return true;
+        }
+        self.definition.arrival_positions().iter().any(|pad| {
+            (i64::from(at.x_cm) - i64::from(pad.x_cm)).abs() <= 140
+                && (i64::from(at.z_cm) - i64::from(pad.z_cm)).abs() <= 140
+        })
     }
 
     fn current_actor(&mut self, lease: ControlLease) -> Result<&mut Character, WorldError> {

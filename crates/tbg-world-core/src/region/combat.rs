@@ -33,8 +33,15 @@ pub(super) struct StrikeTimes {
 }
 
 impl RegionState {
-    pub(crate) fn configure_weapon(&mut self, rules: WeaponRules) {
-        self.weapon = Some(rules);
+    pub(crate) fn configure_weapons(&mut self, rules: Vec<WeaponRules>) {
+        self.weapons = rules;
+    }
+
+    fn active_weapon(&self, weapon_id: u8) -> Option<WeaponRules> {
+        self.weapons
+            .get(usize::from(weapon_id))
+            .or_else(|| self.weapons.first())
+            .copied()
     }
 
     pub(super) fn resolve_combat(
@@ -115,7 +122,7 @@ impl RegionState {
             .map_err(|_| AttackOutcome::RuleRejected)?;
         let encounter = self.encounter.ok_or(AttackOutcome::RuleRejected)?;
         let (range_cm, damage, cooldown) =
-            self.player_attack_params(action.kind, character.riding)?;
+            self.player_attack_params(action.kind, character.riding, character.weapon_id)?;
         if character.passage_fenced
             || actor.vitals.hp == 0
             || target.vitals.hp == 0
@@ -142,6 +149,7 @@ impl RegionState {
         &self,
         kind: AttackKind,
         riding: Riding,
+        weapon_id: u8,
     ) -> Result<(i32, u16, u16), AttackOutcome> {
         match kind {
             AttackKind::Melee => {
@@ -155,8 +163,10 @@ impl RegionState {
                 ))
             }
             AttackKind::Ranged => {
-                let weapon = self.weapon.ok_or(AttackOutcome::RuleRejected)?;
-                // ADR-0028: Besta Tupi fires both mounted and on foot, never while climbing.
+                let weapon = self
+                    .active_weapon(weapon_id)
+                    .ok_or(AttackOutcome::RuleRejected)?;
+                // ADR-0028 / ADR-0030: equipped ranged weapon fires mounted and on foot, never while climbing.
                 if !riding.moving() {
                     return Err(AttackOutcome::RuleRejected);
                 }
@@ -172,17 +182,26 @@ impl RegionState {
         ready: Tick,
         tick: Tick,
     ) {
+        let weapon_id = self
+            .entity(hitter)
+            .ok()
+            .and_then(|entity| entity.character().ok())
+            .map_or(0, |character| character.weapon_id);
         match kind {
             AttackKind::Melee => {
                 self.act(hitter, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
+                if let Ok(entity) = self.entity_mut(hitter) {
+                    entity.action_seq = entity.action_seq.wrapping_add(1);
+                }
             }
             AttackKind::Ranged => {
                 let shoot_ticks = self
-                    .weapon
+                    .active_weapon(weapon_id)
                     .map_or(STRIKE_SHOWN_TICKS, WeaponRules::shoot_ticks);
                 self.act(hitter, EntityAction::Shoot, shoot_ticks, tick);
                 if let Ok(entity) = self.entity_mut(hitter) {
                     entity.reload_until = ready;
+                    entity.action_seq = entity.action_seq.wrapping_add(1);
                 }
             }
         }
@@ -251,7 +270,7 @@ impl RegionState {
             return AttackOutcome::RuleRejected;
         };
         let Ok((range_cm, damage, cooldown)) =
-            self.player_attack_params(action.kind, character.riding)
+            self.player_attack_params(action.kind, character.riding, character.weapon_id)
         else {
             return AttackOutcome::RuleRejected;
         };

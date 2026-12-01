@@ -216,7 +216,7 @@ fn clipped_step(
     )
 }
 
-fn movement_offsets(profile: MoveProfile, direction: Direction) -> (i32, i32) {
+pub(crate) fn movement_offsets(profile: MoveProfile, direction: Direction) -> (i32, i32) {
     if direction.x.abs() <= 1 && direction.z.abs() <= 1 {
         // The keypad rule of C004, unchanged.
         let magnitude = if direction.x != 0 && direction.z != 0 {

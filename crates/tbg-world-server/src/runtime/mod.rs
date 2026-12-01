@@ -576,8 +576,9 @@ impl Owner {
                 .world
                 .region(resident.handle.region)
                 .and_then(|region| region.tick().checked_next());
-            let operation =
-                tick.and_then(|tick| session.prepare(&input, tick, resident.transfer.is_some()));
+            let operation = tick.and_then(|tick| {
+                session.prepare(&input, &self.catalog, tick, resident.transfer.is_some())
+            });
             if let Some(operation) = operation {
                 let operation = queue_movement(&mut self.world, route, input.seq, operation);
                 staged.push(Staged {
@@ -708,6 +709,7 @@ impl Owner {
             let result = match operation {
                 Operation::Move { .. }
                 | Operation::Ride { .. }
+                | Operation::Loadout { .. }
                 | Operation::Attack(_)
                 | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
                 Operation::Resolve(result) => Some(result),
@@ -963,9 +965,10 @@ fn queue_movement(
     seq: ClientSeq,
     operation: Operation,
 ) -> Operation {
-    let queued = match operation {
-        Operation::Move { direction, .. } => world.enqueue_movement(route, seq, direction),
-        Operation::Ride { command, .. } => world.enqueue_ride(route, seq, command),
+    let queued = match &operation {
+        Operation::Move { direction, .. } => world.enqueue_movement(route, seq, *direction),
+        Operation::Ride { command, .. } => world.enqueue_ride(route, seq, *command),
+        Operation::Loadout { command, .. } => world.enqueue_loadout(route, seq, command.clone()),
         _ => return operation,
     };
     match queued {

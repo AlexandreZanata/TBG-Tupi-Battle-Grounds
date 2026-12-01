@@ -9,7 +9,8 @@ mod server;
 mod view;
 
 pub use client::{
-    ClientMsg, Hello, Intent, IntentKind, Resync, decode_client, decode_hello, encode_client,
+    ClientMsg, Hello, Intent, IntentKind, MAX_WEAPON_ID, Resync, decode_client, decode_hello,
+    encode_client,
 };
 pub use codec::{
     HEADER_LEN, MAGIC, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME,

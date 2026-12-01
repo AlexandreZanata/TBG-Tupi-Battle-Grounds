@@ -14,6 +14,8 @@ pub(super) const MAX_WATER: usize = 16;
 pub(super) const MAX_STRUCTURES: usize = 64;
 pub(super) const MAX_EXPANSION_PLOTS: usize = 8;
 pub(super) const MAX_EVOLUTION_STAGES: usize = 4;
+pub(super) const MAX_ARSENAL_WEAPONS: usize = 8;
+pub(super) const MAX_STABLE_MOUNTS: usize = 16;
 
 fn default_scale_pct() -> u16 {
     100
@@ -122,6 +124,9 @@ pub(super) struct RegionSource {
     /// Optional central plaza for settlement regions (ADR-0029).
     #[serde(default)]
     pub(super) plaza: Option<PlazaDefinition>,
+    /// Optional Mount Stable (`Casa da Montaria`) interaction yard (ADR-0030).
+    #[serde(default)]
+    pub(super) stable: Option<Bounds>,
     /// Optional declarative settlement structures (ADR-0029).
     #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_STRUCTURES>")]
     pub(super) structures: Vec<StructureDefinition>,
@@ -168,6 +173,10 @@ impl RegionDefinition {
 
     pub fn plaza(&self) -> Option<PlazaDefinition> {
         self.source.plaza
+    }
+
+    pub fn stable(&self) -> Option<Bounds> {
+        self.source.stable
     }
 
     pub fn structures(&self) -> &[StructureDefinition] {
@@ -315,6 +324,40 @@ pub struct MountDefinition {
     pub(super) rider: RiderDefinition,
     /// The character's starter ranged weapon, usable mounted and on foot (ADR-0028).
     pub(super) weapon: WeaponDefinition,
+    /// Additional unlocked ranged weapons carried in the Hunter's Bag (ADR-0030).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_ARSENAL_WEAPONS>")]
+    pub(super) arsenal: Vec<WeaponDefinition>,
+    /// Additional playable mounts available at Casa da Montaria (ADR-0030).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_STABLE_MOUNTS>")]
+    pub(super) stable_mounts: Vec<StableMountDefinition>,
+}
+
+/// An additional playable dinosaur mount selectable at Casa da Montaria (ADR-0030).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StableMountDefinition {
+    pub(super) id: String,
+    pub(super) step_cm: i32,
+    pub(super) footprint_half_extent_cm: i32,
+    pub(super) max_hp: u16,
+}
+
+impl StableMountDefinition {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+
+    pub fn step_cm(&self) -> i32 {
+        self.step_cm
+    }
+
+    pub fn footprint_half_extent_cm(&self) -> i32 {
+        self.footprint_half_extent_cm
+    }
+
+    pub fn max_hp(&self) -> u16 {
+        self.max_hp
+    }
 }
 
 /// Starter ranged weapon carried by the rider (ADR-0028).
@@ -456,6 +499,32 @@ impl MountDefinition {
 
     pub fn weapon(&self) -> &WeaponDefinition {
         &self.weapon
+    }
+
+    /// All ranged weapons in slot order: slot 0 is the starter weapon (`besta-tupi`),
+    /// followed by `arsenal` entries (`bacamarte-silex`, `carabina-explorador`).
+    pub fn weapons(&self) -> Vec<&WeaponDefinition> {
+        let mut all = Vec::with_capacity(1 + self.arsenal.len());
+        all.push(&self.weapon);
+        all.extend(self.arsenal.iter());
+        all
+    }
+
+    pub fn weapon_by_id(&self, weapon_id: u8) -> Option<&WeaponDefinition> {
+        let index = usize::from(weapon_id);
+        if index == 0 {
+            Some(&self.weapon)
+        } else {
+            self.arsenal.get(index - 1)
+        }
+    }
+
+    pub fn stable_mounts(&self) -> &[StableMountDefinition] {
+        &self.stable_mounts
+    }
+
+    pub fn stable_mount(&self, key: &str) -> Option<&StableMountDefinition> {
+        self.stable_mounts.iter().find(|mount| mount.key() == key)
     }
 }
 

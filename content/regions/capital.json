@@ -13,12 +13,19 @@
     "z_cm": 0,
     "radius_cm": 820
   },
+  "stable": {
+    "min_x_cm": 920,
+    "min_z_cm": -1520,
+    "max_x_cm": 2180,
+    "max_z_cm": -860
+  },
   "expansion_plots": [
-    { "min_x_cm": 900, "min_z_cm": -2400, "max_x_cm": 2200, "max_z_cm": -1000 },
-    { "min_x_cm": 900, "min_z_cm": 1000, "max_x_cm": 2200, "max_z_cm": 2100 }
+    { "min_x_cm": 900, "min_z_cm": 1000, "max_x_cm": 2200, "max_z_cm": 2100 },
+    { "min_x_cm": -2900, "min_z_cm": -900, "max_x_cm": -1700, "max_z_cm": 300 }
   ],
   "obstacles": [
     { "min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240 },
+    { "min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520 },
     { "min_x_cm": 2450, "min_z_cm": -3050, "max_x_cm": 3100, "max_z_cm": -2400 },
     { "min_x_cm": 2400, "min_z_cm": 2250, "max_x_cm": 3000, "max_z_cm": 2900 },
     { "min_x_cm": -3150, "min_z_cm": -3050, "max_x_cm": -2450, "max_z_cm": -2300 },
@@ -131,6 +138,15 @@
       "z_cm": -1620,
       "yaw_deg": 0,
       "footprint": { "min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240 }
+    },
+    {
+      "id": "mount-stable",
+      "asset_id": "outpost_stable_a",
+      "kind": "building",
+      "x_cm": 1550,
+      "z_cm": -1820,
+      "yaw_deg": 0,
+      "footprint": { "min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520 }
     },
     { "id": "farm-fence-nw-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3280, "z_cm": 1100, "yaw_deg": 0 },
     { "id": "farm-fence-nw-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2980, "z_cm": 1100, "yaw_deg": 0 },

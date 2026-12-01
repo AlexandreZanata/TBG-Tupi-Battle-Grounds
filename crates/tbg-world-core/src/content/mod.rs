@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
     MountDefinition, PassageDefinition, PlazaDefinition, RegionDefinition, RewardDefinition,
-    RiderDefinition, StructureDefinition, StructureKind, WeaponDefinition,
+    RiderDefinition, StableMountDefinition, StructureDefinition, StructureKind, WeaponDefinition,
 };
 pub use fauna::{
     FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,
@@ -332,6 +332,14 @@ fn public_definitions(
     for region in regions.iter().filter(|r| r.key() != "outer-forest") {
         push_region_species(&mut public, region);
     }
+    // ADR-0030: Casa da Montaria unlocked dinosaur mounts append after all
+    // earlier ordinals (1..=10) so existing public ordinals never shift.
+    public.extend(
+        mount
+            .stable_mounts()
+            .iter()
+            .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
+    );
     public
 }
 

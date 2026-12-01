@@ -212,11 +212,12 @@ fn r3_mounting_needs_reach_and_restores_the_form_where_the_mount_stood() {
         "the parked mount keeps the form"
     );
 
-    // Out of reach: refused.
-    rig.hold(-1, 0, 40);
+    // Out of reach: refused. ADR-0030 Space Blocking slides smoothly around the
+    // solid parked mount instead of clipping through its body (~10 extra ticks).
+    rig.hold(-1, 0, 52);
     assert_eq!(rig.ride(RideCommand::Mount), Err(WorldError::InvalidRide));
     // Back within reach: the rider climbs, then rides where the mount stood.
-    rig.hold(1, 0, 40);
+    rig.hold(1, 0, 52);
     rig.hold(0, 0, 1);
     assert_eq!(rig.ride(RideCommand::Mount), Ok(()));
     assert_eq!(rig.me().action, EntityAction::Mounting);
@@ -317,8 +318,8 @@ fn r6_a_rider_on_foot_does_not_use_a_passage() {
     let mut rig = Rig::at(&catalog, 0, start);
     rig.ride(RideCommand::Dismount).unwrap();
     rig.wait(rider.dismount_ticks());
-    // About 4 m west: inside the 3.8 m wide trigger.
-    rig.hold(-1, 0, 38);
+    // About 4 m west, sliding smoothly around the solid parked mount (ADR-0030).
+    rig.hold(-1, 0, 48);
     assert!(
         gate.contains(rig.me().pose.position),
         "the rider walked into the trigger"

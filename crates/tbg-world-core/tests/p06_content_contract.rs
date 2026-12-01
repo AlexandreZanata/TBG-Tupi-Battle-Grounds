@@ -83,8 +83,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (revision 3) adds the toxodon and both species' elite forms; ADR-0027
     // (revision 4) adds the rider on foot; ADR-0028 (revision 5) adds the
     // Besta Tupi starter ranged weapon; ADR-0029 (revision 6) builds the
-    // Explorer Outpost lobby and adds the juvenile capybara starter farm.
-    assert_eq!(catalog.revision(), 6);
+    // Explorer Outpost lobby and adds the juvenile capybara starter farm;
+    // ADR-0030 (revision 7) adds the Hunter's Bag arsenal and Casa da Montaria
+    // stable mounts (appended after ordinal 10 so earlier ordinals never move).
+    assert_eq!(catalog.revision(), 7);
     assert_eq!(
         catalog
             .regions()
@@ -96,9 +98,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
 
     // C007 public rows reference the creature and the mount first, then
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
-    // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species
-    // so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 10);
+    // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
+    // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
+    assert_eq!(catalog.public_definition_count(), 16);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -110,6 +112,12 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Creature, "toxodon-ancestral", 8),
         (DefinitionKind::Rider, "rider", 9),
         (DefinitionKind::Creature, "capybara-juvenile", 10),
+        (DefinitionKind::Mount, "carnotaurus-forest", 11),
+        (DefinitionKind::Mount, "carnotaurus-crimson", 12),
+        (DefinitionKind::Mount, "carnotaurus-obsidian", 13),
+        (DefinitionKind::Mount, "ankylosaurus-moss", 14),
+        (DefinitionKind::Mount, "ankylosaurus-iron", 15),
+        (DefinitionKind::Mount, "ankylosaurus-ember", 16),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -125,7 +133,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(11), None);
+    assert_eq!(catalog.definition_id(17), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

@@ -20,8 +20,14 @@ const STEER: u8 = 0x03;
 /// ADR-0027: climb down from, or onto, the character's mount.
 const DISMOUNT: u8 = 0x04;
 const MOUNT: u8 = 0x05;
-/// ADR-0028: fire the starter ranged weapon (Besta Tupi) at a target.
+/// ADR-0028: fire the equipped ranged weapon at a target.
 const SHOOT_TARGET: u8 = 0x06;
+/// ADR-0030: equip one ranged weapon from the Hunter's Bag (0..=MAX_WEAPON_ID).
+const SELECT_WEAPON: u8 = 0x07;
+/// ADR-0030: swap the active mount at Casa da Montaria by public mount ordinal.
+const SELECT_MOUNT: u8 = 0x08;
+/// Largest weapon slot ID admitted on the wire (0 Besta Tupi, 1 Bacamarte, 2 Carabina).
+pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
 const STEER_LIMIT: i8 = 127;
 
@@ -84,10 +90,18 @@ pub enum IntentKind {
     Dismount,
     /// Climb onto the character's own parked mount (ADR-0027).
     Mount,
-    /// Fire the Besta Tupi at a visible target, mounted or on foot (ADR-0028).
+    /// Fire the equipped ranged weapon at a visible target, mounted or on foot (ADR-0028).
     ShootTarget {
         entity_id: u64,
         entity_generation: u64,
+    },
+    /// Equip a weapon from the Hunter's Bag (ADR-0030).
+    SelectWeapon {
+        weapon_id: u8,
+    },
+    /// Swap dinosaur mount at Casa da Montaria (ADR-0030).
+    SelectMount {
+        mount_ordinal: u16,
     },
 }
 
@@ -182,6 +196,20 @@ impl Intent {
                 }
             }
             IntentKind::Dismount | IntentKind::Mount => Ok(()),
+            IntentKind::SelectWeapon { weapon_id } => {
+                if weapon_id <= MAX_WEAPON_ID {
+                    Ok(())
+                } else {
+                    Err(WireError::InvalidOrdinal)
+                }
+            }
+            IntentKind::SelectMount { mount_ordinal } => {
+                if mount_ordinal > 0 {
+                    Ok(())
+                } else {
+                    Err(WireError::InvalidOrdinal)
+                }
+            }
         }
     }
 }
@@ -229,6 +257,18 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             entity_id,
             entity_generation,
         )),
+        IntentKind::SelectWeapon { weapon_id } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            SELECT_WEAPON,
+            weapon_id,
+        )),
+        IntentKind::SelectMount { mount_ordinal } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            SELECT_MOUNT,
+            mount_ordinal,
+        )),
     }
 }
 
@@ -258,6 +298,14 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
                 entity_id,
                 entity_generation,
             }
+        }
+        SELECT_WEAPON => {
+            let weapon_id = reader.take()?;
+            IntentKind::SelectWeapon { weapon_id }
+        }
+        SELECT_MOUNT => {
+            let mount_ordinal = reader.take()?;
+            IntentKind::SelectMount { mount_ordinal }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

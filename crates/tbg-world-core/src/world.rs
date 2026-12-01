@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use crate::content::{Catalog, CatalogDigest};
-use crate::region::{Form, RideCommand, RiderRules, WeaponRules};
+use crate::region::{Form, LoadoutCommand, RideCommand, RiderRules, StableMountRule, WeaponRules};
 use crate::{
     AttackCandidate, AttackKind, CharacterId, CharacterReservation, CharacterRevision, ClientSeq,
     CombatAction, ControlLease, DefeatEvent, Direction, EncounterEvent, EntityHandle, IngressOrder,
@@ -155,11 +155,13 @@ impl WorldState {
         world.spawn_creature()?;
         let forms = forms(catalog)?;
         let rider = rider_rules(catalog)?;
-        let weapon = weapon_rules(catalog);
+        let weapons = weapon_rules(catalog);
+        let stable_mounts = stable_mount_rules(catalog)?;
         for region in world.regions.values_mut() {
             region.configure_forms(forms.clone());
             region.configure_rider(rider.clone());
-            region.configure_weapon(weapon);
+            region.configure_weapons(weapons.clone());
+            region.configure_stable_mounts(stable_mounts.clone());
             let territories = region.definition().territories().to_vec();
             for territory in &territories {
                 region.configure_territory(territory)?;
@@ -399,6 +401,17 @@ impl WorldState {
             .enqueue_ride(lease, client_seq, command)
     }
 
+    /// ADR-0030: queue a Hunter's Bag weapon switch or Casa da Montaria mount swap.
+    pub fn enqueue_loadout(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        command: LoadoutCommand,
+    ) -> Result<IngressOrder, WorldError> {
+        self.owning_region(lease.entity())?
+            .enqueue_loadout(lease, client_seq, command)
+    }
+
     /// C015-I03. Record a confirmed location revision after the storage worker commits it.
     pub fn confirm_checkpoint(
         &mut self,
@@ -516,15 +529,36 @@ impl WorldState {
     }
 }
 
-/// The starter ranged weapon (ADR-0028).
-fn weapon_rules(catalog: &Catalog) -> WeaponRules {
-    let weapon = catalog.mount().weapon();
-    WeaponRules {
-        range_cm: weapon.range_cm(),
-        damage_hp: weapon.damage_hp(),
-        cooldown_ticks: weapon.cooldown_ticks(),
-        reload_ticks: weapon.reload_ticks(),
-    }
+/// Starter ranged weapon + Hunter's Bag arsenal rules (ADR-0028, ADR-0030).
+fn weapon_rules(catalog: &Catalog) -> Vec<WeaponRules> {
+    catalog
+        .mount()
+        .weapons()
+        .into_iter()
+        .map(|weapon| WeaponRules {
+            range_cm: weapon.range_cm(),
+            damage_hp: weapon.damage_hp(),
+            cooldown_ticks: weapon.cooldown_ticks(),
+            reload_ticks: weapon.reload_ticks(),
+        })
+        .collect()
+}
+
+/// Unlocked dinosaur mounts selectable at Casa da Montaria (ADR-0030).
+fn stable_mount_rules(catalog: &Catalog) -> Result<Vec<StableMountRule>, WorldError> {
+    catalog
+        .mount()
+        .stable_mounts()
+        .iter()
+        .map(|entry| {
+            Ok(StableMountRule {
+                key: entry.key().to_owned(),
+                profile: MoveProfile::new(entry.step_cm(), entry.footprint_half_extent_cm())
+                    .ok_or(WorldError::InvalidContent)?,
+                max_hp: entry.max_hp(),
+            })
+        })
+        .collect()
 }
 
 /// The rider on foot (ADR-0027).

@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tbg_world_core::{
-    ClientSeq, ControlLease, Direction, EntityGeneration, EntityHandle, EntityId, RegionEpoch,
-    RegionState, RideCommand, SessionBinding, Tick, content::Catalog,
+    ClientSeq, ControlLease, Direction, EntityGeneration, EntityHandle, EntityId, LoadoutCommand,
+    RegionEpoch, RegionState, RideCommand, SessionBinding, Tick, content::Catalog,
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, EntityRow, IntentKind, IntentResult, RegionBegin, ResultCode,
@@ -163,6 +163,11 @@ pub(super) enum Operation {
         command: RideCommand,
         epoch: RegionEpoch,
     },
+    /// ADR-0030: equip a weapon from the Hunter's Bag or swap dinosaur at Casa da Montaria.
+    Loadout {
+        command: LoadoutCommand,
+        epoch: RegionEpoch,
+    },
     Attack(EntityHandle),
     /// ADR-0028: a ranged Besta Tupi shot against a visible target.
     Shoot(EntityHandle),
@@ -263,6 +268,7 @@ impl SessionState {
     pub fn prepare(
         &mut self,
         input: &QueuedInput,
+        catalog: &Catalog,
         tick: Tick,
         transfer_fenced: bool,
     ) -> Option<Operation> {
@@ -318,6 +324,21 @@ impl SessionState {
                     Operation::Resolve(ResultCode::UnknownTarget),
                     Operation::Shoot,
                 ),
+                IntentKind::SelectWeapon { weapon_id } => Operation::Loadout {
+                    command: LoadoutCommand::SelectWeapon(weapon_id),
+                    epoch: self.epoch,
+                },
+                IntentKind::SelectMount { mount_ordinal } => {
+                    match catalog.definition_id(mount_ordinal) {
+                        Some(id) if id.kind == tbg_world_core::content::DefinitionKind::Mount => {
+                            Operation::Loadout {
+                                command: LoadoutCommand::SelectMount(id.key.to_owned()),
+                                epoch: self.epoch,
+                            }
+                        }
+                        _ => Operation::Resolve(ResultCode::RuleRejected),
+                    }
+                }
             }),
             Request::Resync(resync) => {
                 if resync.known_region_epoch > self.epoch.get()
@@ -439,7 +460,9 @@ impl SessionState {
             return false;
         }
         match operation {
-            Operation::Move { epoch, .. } | Operation::Ride { epoch, .. }
+            Operation::Move { epoch, .. }
+            | Operation::Ride { epoch, .. }
+            | Operation::Loadout { epoch, .. }
                 if result == ResultCode::Accepted && epoch == self.epoch =>
             {
                 self.last_applied = input.seq.get();
@@ -523,6 +546,8 @@ impl SessionState {
                         tbg_world_core::EntityAction::Shoot => 6,
                         tbg_world_core::EntityAction::Reload => 7,
                     },
+                    weapon_id: entity.weapon_id,
+                    action_seq: entity.action_seq,
                 })
             })
             .collect::<Option<Vec<_>>>();
@@ -566,7 +591,7 @@ mod tests {
     fn connection(
         now: Instant,
         gate: &Arc<AdmissionGate>,
-    ) -> (SessionState, Session, mpsc::Receiver<QueuedInput>) {
+    ) -> (Catalog, SessionState, Session, mpsc::Receiver<QueuedInput>) {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let catalog = crate::load_catalog(&root).unwrap();
         let capital = RegionId::FIRST;
@@ -615,7 +640,7 @@ mod tests {
             Arc::clone(gate),
             sender,
         );
-        (state, session, receiver)
+        (catalog, state, session, receiver)
     }
 
     #[test]
@@ -624,7 +649,7 @@ mod tests {
         // reliable acknowledgements when the scheduler briefly falls behind.
         let now = Instant::now();
         let gate = Arc::new(AdmissionGate::default());
-        let (mut state, mut session, mut receiver) = connection(now, &gate);
+        let (catalog, mut state, mut session, mut receiver) = connection(now, &gate);
         let submit = |client_seq| {
             session.input.submit(ClientMsg::Intent(Intent {
                 client_seq,
@@ -646,7 +671,9 @@ mod tests {
             (3, ResultCode::Accepted),
         ] {
             let input = receiver.try_recv().unwrap();
-            let operation = state.prepare(&input, Tick::new(1), false).unwrap();
+            let operation = state
+                .prepare(&input, &catalog, Tick::new(1), false)
+                .unwrap();
             match result_code {
                 ResultCode::Busy => {
                     assert!(matches!(operation, Operation::Resolve(ResultCode::Busy)))
@@ -670,7 +697,7 @@ mod tests {
     fn c003_i04_connection_sequence_survives_epoch_reset_but_old_view_does_not() {
         let now = Instant::now();
         let gate = Arc::new(AdmissionGate::default());
-        let (mut state, mut session, mut receiver) = connection(now, &gate);
+        let (catalog, mut state, mut session, mut receiver) = connection(now, &gate);
         assert_eq!(
             session.input.submit(ClientMsg::Resync(Resync {
                 client_seq: 1,
@@ -689,12 +716,16 @@ mod tests {
         );
 
         let request = receiver.try_recv().unwrap();
-        let operation = state.prepare(&request, Tick::new(1), false).unwrap();
+        let operation = state
+            .prepare(&request, &catalog, Tick::new(1), false)
+            .unwrap();
         assert!(matches!(operation, Operation::Resync(_)));
         assert!(state.resolve(request, operation, ResultCode::Accepted, now));
         let request = receiver.try_recv().unwrap();
         assert_eq!(request.session, state.lease.binding());
-        let operation = state.prepare(&request, Tick::new(1), false).unwrap();
+        let operation = state
+            .prepare(&request, &catalog, Tick::new(1), false)
+            .unwrap();
         assert!(matches!(
             operation,
             Operation::Resolve(ResultCode::StaleView)

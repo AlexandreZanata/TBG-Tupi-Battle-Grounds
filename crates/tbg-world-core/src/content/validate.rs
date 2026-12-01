@@ -23,12 +23,19 @@ pub(super) fn validate_definitions(
     validate_creature_tuning(creature, attack, reward)?;
     validate_evolution(mount)?;
     validate_rider(mount)?;
-    validate_weapon(mount)?;
-    // Pads and passages must admit the largest Evolution form.
+    validate_weapons(mount)?;
+    validate_stable_mounts(mount)?;
+    // Pads and passages must admit the largest Evolution form or stable mount.
     let largest_extent = mount
         .evolution
         .iter()
         .map(|stage| stage.footprint_half_extent_cm)
+        .chain(
+            mount
+                .stable_mounts
+                .iter()
+                .map(|stable| stable.footprint_half_extent_cm),
+        )
         .fold(mount.footprint_half_extent_cm, i32::max);
 
     let regions: Vec<_> = regions
@@ -46,6 +53,15 @@ pub(super) fn validate_definitions(
                 Error::DuplicateDefinition,
                 stage.key(),
                 "evolution.id",
+            ));
+        }
+    }
+    for stable in &mount.stable_mounts {
+        if !keys.insert(stable.key()) {
+            return Err(invalid(
+                Error::DuplicateDefinition,
+                stable.key(),
+                "stable_mounts.id",
             ));
         }
     }
@@ -133,34 +149,57 @@ fn validate_rider(mount: &MountDefinition) -> Result<(), CatalogError> {
     )
 }
 
-/// ADR-0028: the starter ranged weapon has bounded range, damage and reload
-/// shorter than its shot cooldown so every shot shows recoil then reload.
-fn validate_weapon(mount: &MountDefinition) -> Result<(), CatalogError> {
-    let weapon = mount.weapon();
-    let key = weapon.key();
-    if !valid_key(key) {
-        return Err(invalid(Error::InvalidKey, mount.key(), "weapon.id"));
+/// ADR-0028 / ADR-0030: starter weapon and Hunter's Bag arsenal each have
+/// bounded range, damage, cooldown and reload strictly shorter than cooldown.
+fn validate_weapons(mount: &MountDefinition) -> Result<(), CatalogError> {
+    let mut seen = BTreeSet::new();
+    for weapon in mount.weapons() {
+        let key = weapon.key();
+        if !valid_key(key) {
+            return Err(invalid(Error::InvalidKey, mount.key(), "weapon.id"));
+        }
+        if !seen.insert(key) {
+            return Err(invalid(Error::DuplicateDefinition, key, "arsenal.id"));
+        }
+        tuning(
+            key,
+            "weapon.range_cm",
+            (200..=3_000).contains(&weapon.range_cm),
+        )?;
+        tuning(
+            key,
+            "weapon.damage_hp",
+            (1..=10_000).contains(&weapon.damage_hp),
+        )?;
+        tuning(
+            key,
+            "weapon.cooldown_ticks",
+            (2..=1_200).contains(&weapon.cooldown_ticks),
+        )?;
+        tuning(
+            key,
+            "weapon.reload_ticks",
+            weapon.reload_ticks >= 1 && weapon.reload_ticks < weapon.cooldown_ticks,
+        )?;
     }
-    tuning(
-        key,
-        "weapon.range_cm",
-        (200..=3_000).contains(&weapon.range_cm),
-    )?;
-    tuning(
-        key,
-        "weapon.damage_hp",
-        (1..=10_000).contains(&weapon.damage_hp),
-    )?;
-    tuning(
-        key,
-        "weapon.cooldown_ticks",
-        (2..=1_200).contains(&weapon.cooldown_ticks),
-    )?;
-    tuning(
-        key,
-        "weapon.reload_ticks",
-        weapon.reload_ticks >= 1 && weapon.reload_ticks < weapon.cooldown_ticks,
-    )
+    Ok(())
+}
+
+/// ADR-0030: stable mounts selectable at Casa da Montaria have valid movement and HP bounds.
+fn validate_stable_mounts(mount: &MountDefinition) -> Result<(), CatalogError> {
+    for stable in &mount.stable_mounts {
+        let key = stable.key();
+        if !valid_key(key) {
+            return Err(invalid(Error::InvalidKey, mount.key(), "stable_mounts.id"));
+        }
+        validate_movement(
+            key,
+            stable.step_cm,
+            stable.footprint_half_extent_cm,
+            stable.max_hp,
+        )?;
+    }
+    Ok(())
 }
 
 /// The forest creature's movement area when it lives in this region.
