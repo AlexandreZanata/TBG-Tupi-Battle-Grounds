@@ -48,4 +48,7 @@ and C026 and defer to them.
 
 Persistent MMORPG backend foundation contracts, BE001 to BE026, live in
 [docs/backend/contracts/BE001-BE026.md](../backend/contracts/BE001-BE026.md)
-and extend C007, C010–C025 without breaking existing preview contracts.
+and extend C007, C010–C025 without breaking existing preview contracts. They
+are Draft: each invariant is marked in-memory, partial or planned, because
+`crates/tbg-world-backend` runs in memory and no binary wires it to the
+network or to PostgreSQL yet ([backend status](../backend/STATUS.md)).

@@ -1,173 +1,274 @@
 # TBG Origins — Backend Content Authoring Guide
 
-This guide explains how the owner adds or tunes game content **declaratively without editing Rust code**, as long as the mechanic category is already supported by the backend engine.
+How to add or tune backend content without editing Rust, as long as the
+mechanic already exists in `crates/tbg-world-backend`. The backend catalog is
+not yet used by the live preview server or any player-facing binary
+([STATUS](STATUS.md)); edits here change what `tbg-backend-admin`, the tests
+and the capacity benchmark load. New values stay **Proposed** until measured
+in play.
 
-All declarative backend content lives under `content/backend/`, versioned by `content/backend/manifest.json` with SHA-256 digests and cross-checked against `assets/registry.json`.
+## 0. Bundle Rules
 
----
+- The bundle is `content/backend/`, described by `content/backend/manifest.json`
+  (`schema_version` must be `1`, `revision`, and one `{path, bytes, sha256}`
+  entry per file). The loader refuses a path with `..` or an absolute path, a
+  size or SHA-256 that differs from the manifest, and a missing file.
+- The loader parses exactly these files, so new content goes into them; a new
+  file name or a new mechanic needs a code change:
+  `items/items.json`, `abilities/abilities.json`, `creatures/creatures.json`,
+  `loot_tables/loot_tables.json`, `shops/frontier_trader.json`,
+  `crafting_recipes/recipes.json`, `quests/starter_quests.json`,
+  `events/ancestral_hunt.json`, `territories/outer_forest_outpost.json`,
+  `progression/levels.json`.
+- After editing a file, update its `bytes` (`wc -c`) and `sha256`
+  (`sha256sum`) in the manifest and raise `revision`. No script does this for
+  the backend bundle.
+- JSON keys are exactly the Rust field names; enum values are the Rust variant
+  names (`"Weapon"`, `"WeightedSingle"`, `"KillCreature"`, `"Accessory1"`).
+  Fields not listed below are ignored.
+- IDs must be unique per file. Region ids (`"capital"`, `"outer_forest"`) are
+  plain strings matched only inside the backend; they are not checked against
+  `content/regions/`.
 
-## 1. Add a New Item or Weapon (`content/backend/items/items.json`)
+## 1. Item (`items/items.json`)
 
 ```json
 {
   "id": "obsidian_spear",
-  "version": 1,
-  "category": "weapon",
-  "rarity": "rare",
-  "description": "Volcanic glass hunting spear forged in the Outer Forest.",
-  "required_level": 3,
+  "name": "Obsidian Spear",
+  "category": "Weapon",
   "stackable": false,
   "max_stack": 1,
-  "tradable": true,
   "base_value": 120,
+  "required_level": 3,
+  "equip_slot": "Weapon",
   "max_durability": 100,
-  "bind_policy": "bind_on_equip",
-  "equip_slot": "main_hand",
-  "stats": { "attack_power": 14, "defense": 0, "max_hp": 0, "move_bonus_pct": 0 },
-  "icon_id": "icon_obsidian_spear",
-  "visual_asset_id": "besta_tupi"
+  "attack_bonus": 14,
+  "defense_bonus": 0,
+  "hp_bonus": 0,
+  "speed_bonus_bps": 0,
+  "visual_asset_id": "fixture_orientation_probe",
+  "placeholder_visual": true
 }
 ```
 
-- Set `"stackable": true` and `"max_stack": 99` for materials/consumables (`max_durability: null`, `equip_slot: null`).
-- `visual_asset_id` must exist in `assets/registry.json` (or start with `fixture_` for explicit placeholders).
+- Categories: `Resource`, `Consumable`, `Equipment`, `Weapon`, `MountGear`,
+  `QuestItem`, `CurrencyItem`, `RareCollectible`. Slots: `Weapon`, `Head`,
+  `Chest`, `Legs`, `Hands`, `Feet`, `Accessory1`, `Accessory2`,
+  `MountSaddle`, `MountArmor`.
+- Checked: `base_value >= 0`, `required_level >= 1`; a non-stackable item has
+  `max_stack = 1`, a stackable one `max_stack >= 1`; `Weapon`, `Equipment`
+  and `MountGear` must be non-stackable with an `equip_slot` and
+  `max_durability > 0`.
+- `equip_slot`, `max_durability`, the bonuses and `heal_amount` default to
+  empty or `0`. `placeholder_visual` is informational; nothing reads it.
+- `visual_asset_id` must be a key of `assets/registry.json` when you run
+  `validate-content --assets`. No prefix is special: the current weapons use
+  the registry entry `fixture_orientation_probe` as a placeholder.
 
----
+## 2. Ability (`abilities/abilities.json`)
 
-## 2. Add a New Creature & Mini-Boss (`content/backend/creatures/creatures.json`)
+```json
+{
+  "id": "healing_draught",
+  "name": "Healing Draught",
+  "cooldown_ms": 8000,
+  "cast_time_ms": 0,
+  "range_cm": 0,
+  "damage_multiplier_bps": 0,
+  "heal_amount": 45,
+  "consumable_item_id": "healing_herb",
+  "requires_pvp_territory": false
+}
+```
+
+A `consumable_item_id` must be a `Consumable` item; one unit is consumed per
+use. Damage is `attack × damage_multiplier_bps / 10_000`. `cast_time_ms` and
+`range_cm` are stored but not enforced by the engine.
+
+## 3. Creature (`creatures/creatures.json`)
 
 ```json
 {
   "id": "forest_boar",
-  "version": 1,
-  "visual_asset_id": "capybara",
-  "max_health": 55,
-  "attack_damage": 9,
+  "name": "Forest Boar",
+  "region_id": "outer_forest",
+  "spawn_group": "forest_graze_pack",
+  "max_hp": 55,
+  "attack": 9,
   "defense": 3,
-  "speed_cm_per_tick": 14,
-  "collision_radius_cm": 48,
-  "experience_reward": 28,
-  "behavior_profile": "defensive",
-  "loot_table_id": "toxodon_common",
-  "spawn_group": {
-    "region_id": "outer-forest",
-    "max_population": 6,
-    "respawn_ticks": 400,
-    "min_spacing_cm": 320,
-    "compatible_species": ["capybara"],
-    "exclusive_species": ["toxodon"],
-    "mini_boss_every_spawns": 12,
-    "mini_boss_id": "forest_boar_alpha"
-  }
+  "xp_reward": 28,
+  "token_reward": 4,
+  "loot_table_id": "capybara_common",
+  "is_mini_boss": false,
+  "respawn_seconds": 20,
+  "visual_asset_id": "capybara"
 }
 ```
 
-- The backend uses only authoritative numbers and `visual_asset_id`; replacing the 3D GLB never alters combat math or economy.
+Checked: `loot_table_id` exists, `max_hp > 0`, `token_reward >= 0`. Kill
+rewards use `xp_reward`, `token_reward` and the loot table. The backend does
+not spawn or simulate creatures: `spawn_group`, `max_hp`, `attack`,
+`defense`, `is_mini_boss` and `respawn_seconds` are stored but unused, and the
+live preview's creatures come from its own `content/creatures/`.
 
----
-
-## 3. Add a Loot Table (`content/backend/loot_tables/loot_tables.json`)
-
-Supported `mode` values: `"weighted_single"`, `"weighted_multi"` (with `rolls`), or `"independent"` (each entry's `weight` is a basis-point chance out of `10000`).
+## 4. Loot Table (`loot_tables/loot_tables.json`)
 
 ```json
 {
   "id": "boar_common",
-  "mode": "weighted_single",
+  "mode": "WeightedSingle",
   "rolls": 1,
-  "guaranteed_currency": 2,
+  "guaranteed": [],
   "entries": [
-    { "item_id": "toxodon_hide", "min_quantity": 1, "max_quantity": 2, "weight": 70 },
-    { "item_id": "animal_bone", "min_quantity": 1, "max_quantity": 2, "weight": 25 },
-    { "item_id": "rare_fossil", "min_quantity": 1, "max_quantity": 1, "weight": 5 }
+    { "item_id": "toxodon_hide", "weight": 70, "min_qty": 1, "max_qty": 2 },
+    { "item_id": "animal_bone", "weight": 25, "min_qty": 1, "max_qty": 2 },
+    { "item_id": "rare_fossil", "weight": 5, "min_qty": 1, "max_qty": 1 }
   ]
 }
 ```
 
----
+- `WeightedSingle`: one pick by relative weight. `WeightedMulti`: `rolls`
+  picks (at least 1). `Independent`: each entry drops when a roll of 1..=100
+  is at most its `weight`, so `weight` is a percent chance (values above 100
+  act as 100).
+- `guaranteed` entries always drop. Every entry needs a known item,
+  `min_qty >= 1`, `max_qty >= min_qty` and `weight >= 1`.
 
-## 4. Create an NPC Shop (`content/backend/shops/frontier_trader.json`)
+## 5. NPC Shop (`shops/frontier_trader.json`)
 
 ```json
 {
   "id": "frontier_trader",
-  "version": 1,
+  "name": "Capital Frontier Quartermaster",
   "region_id": "capital",
-  "x_cm": 400,
-  "z_cm": 200,
-  "interact_range_cm": 500,
+  "x_cm": 1200,
+  "z_cm": 800,
+  "interaction_radius_cm": 600,
   "price_revision": 1,
-  "entries": [
-    { "item_id": "healing_herb", "buy_price": 15, "sell_price": 6, "stock": { "type": "unlimited" }, "required_level": 1 },
-    { "item_id": "besta_tupi", "buy_price": 80, "sell_price": 32, "stock": { "type": "limited", "max": 20 }, "required_level": 1 }
+  "sell_multiplier_bps": 5000,
+  "offers": [
+    { "item_id": "healing_herb", "buy_price": 15, "initial_stock": null },
+    { "item_id": "besta_tupi", "buy_price": 80, "initial_stock": 10 }
   ]
 }
 ```
 
-Increment `price_revision` whenever prices change so stale client purchase requests are cleanly rejected (`PriceRevisionMismatch`).
+- `initial_stock: null` is unlimited. Republishing or rolling back never
+  refills limited stock that was sold.
+- Players sell stackable, non-quest items for
+  `max(1, floor(base_value × sell_multiplier_bps / 10_000))` each
+  (`sell_multiplier_bps <= 10_000`).
+- Raise `price_revision` (at least 1) whenever prices change, so a purchase
+  sent with the old revision fails with `PriceRevisionMismatch`.
 
----
-
-## 5. Create a Crafting Recipe (`content/backend/crafting_recipes/recipes.json`)
+## 6. Crafting Recipe (`crafting_recipes/recipes.json`)
 
 ```json
 {
   "id": "frontier_weapon_recipe",
-  "version": 1,
+  "name": "Craft Frontier Bone Carbine",
   "required_level": 1,
-  "station_tag": "workbench",
-  "coin_cost": 10,
+  "station_id": "capital_workbench",
   "inputs": [
-    { "item_id": "wood", "quantity": 10 },
-    { "item_id": "animal_bone", "quantity": 4 }
+    { "item_id": "wood", "qty": 4 },
+    { "item_id": "animal_bone", "qty": 3 }
   ],
-  "outputs": [
-    { "item_id": "frontier_weapon", "quantity": 1 }
-  ]
+  "cost_tokens": 20,
+  "output_item_id": "frontier_weapon",
+  "output_qty": 1,
+  "upgrade_target_item_id": null
 }
 ```
 
----
+Inputs must be stackable items (at least one, `qty >= 1`); `cost_tokens >= 0`
+is burned. A `station_id` must equal the station id the caller passes. With
+`upgrade_target_item_id` set, the recipe raises the caller's chosen instance
+of that item by one upgrade level (maximum 15) instead of minting the output.
 
-## 6. Define a Quest (`content/backend/quests/starter_quests.json`)
-
-Supported objective types: `kill_creature`, `collect_item`, `deliver_item`, `visit_region`, `interact_with_npc`, `craft_item`.
+## 7. Quest (`quests/starter_quests.json`)
 
 ```json
 {
   "id": "hunt_meadow_toxodon",
-  "version": 1,
-  "title": "Clear the Wallow",
-  "required_level": 1,
+  "name": "Clear the Wallow",
+  "min_level": 1,
   "objectives": [
-    { "kind": "kill_creature", "target_id": "toxodon", "required": 3 }
+    { "kind": "KillCreature", "target_id": "toxodon", "required_count": 3 }
   ],
   "reward_xp": 120,
-  "reward_currency": 25,
-  "reward_items": [{ "item_id": "healing_herb", "quantity": 3 }]
+  "reward_tokens": 25,
+  "reward_items": [{ "item_id": "healing_herb", "qty": 3 }]
 }
 ```
 
----
+Objective kinds: `KillCreature`, `CollectItem`, `DeliverItem`, `VisitRegion`,
+`InteractWithNpc` (counts NPC purchases), `CraftItem`. Nothing emits the
+events for `DeliverItem` and `VisitRegion` yet, so avoid them in quests meant
+to be completable. At least one objective; `reward_tokens >= 0`; reward items
+must exist.
 
-## 7. Add a Region or Tune Balance
-- **Regions**: Add region definitions in `content/regions/<id>.json` (and update region routing manifest for multi-region worlds). Collision/navigation geometry changes require safe character repositioning checks before live activation (`BE015-I02`).
-- **Balance**: Adjust `content/backend/progression/levels.json`, `abilities/abilities.json`, item `stats`, or `loot_tables/` and bump the manifest revision.
+## 8. World Event (`events/ancestral_hunt.json`) and Territory (`territories/outer_forest_outpost.json`)
 
----
+```json
+{
+  "id": "ancestral_hunt",
+  "name": "Ancestral Toxodon Surge",
+  "region_id": "outer_forest",
+  "duration_seconds": 900,
+  "min_participation_points": 1,
+  "reward_xp": 180,
+  "reward_tokens": 60,
+  "reward_items": [{ "item_id": "rare_fossil", "qty": 1 }]
+}
+```
 
-## 8. Validate, Publish & Rollback Content
+```json
+{
+  "id": "outer_forest_outpost",
+  "name": "Outer Forest Watchpoint",
+  "region_id": "outer_forest",
+  "control_points_required": 100,
+  "min_guild_members": 2,
+  "pvp_enabled_by_default": false,
+  "visual_asset_id": "forest_tree_a"
+}
+```
+
+Events need `duration_seconds > 0` and `reward_tokens >= 0`. Keep
+`pvp_enabled_by_default` `false` unless PvP in that region is a product
+decision.
+
+## 9. Progression and Balance (`progression/levels.json`)
+
+Holds `max_characters_per_account`, `default_inventory_slots`,
+`max_inventory_slots`, `default_storage_slots`, `max_pending_rewards`,
+`market_fee_bps` (at most `2_500`), `mounts` (`species_id`, `name`,
+`unlock_level`, `evolution_xp_thresholds`, `visual_asset_id`) and `levels`
+(`level`, `min_xp`, `base_hp`, `base_attack`, `base_defense`). Levels must
+start at 1, be consecutive and have strictly increasing `min_xp`. The first
+mount listed is every new character's starter mount. The account character
+limit actually enforced is `AuthConfig::max_characters_per_account`, not this
+field.
+
+## 10. Validate, Publish & Roll Back
 
 ```bash
-# 1. Validate schema, references, visual_asset_id links against assets/registry.json, and impact checks
+# Schema, manifest digests, references and visual_asset_id links.
 cargo run -p tbg-world-backend --bin tbg-backend-admin -- validate-content \
   --content content/backend --assets assets/registry.json
-
-# 2. Stage and activate a live content revision (zero server restart for compatible edits)
-cargo run -p tbg-world-backend --bin tbg-backend-admin -- publish-content \
-  --admin-url http://127.0.0.1:8788 --content content/backend --reason "Balance update"
-
-# 3. Roll back to the previous validated revision
-cargo run -p tbg-world-backend --bin tbg-backend-admin -- rollback-content \
-  --admin-url http://127.0.0.1:8788 --target-revision <prev> --reason "Revert tuning"
 ```
+
+`validate-content` prints the revision, the manifest SHA-256 and a count per
+table, and with `--assets` the number of visual references checked.
+
+Publishing and rolling back exist only as engine methods:
+`BackendEngine::admin_publish_content` (stages an in-memory candidate with a
+higher revision than any staged before, recomputes its digest, refuses to
+drop an item still held by any character, listing or escrow, and activates
+it) and `admin_rollback_content` (only to an older, previously active
+revision). Both need the Admin role and a reason, write an audit entry and a
+receipt, and are refused while operations are pinned to the active revision.
+They do not re-check `assets/registry.json`. **Planned**: an admin route or
+`tbg-backend-admin` command to call them; until then a content change reaches
+the backend only by editing the bundle and restarting whatever loads it.

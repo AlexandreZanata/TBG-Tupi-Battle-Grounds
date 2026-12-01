@@ -4,58 +4,86 @@
 **Repository** — `TBG-Tupi-Battle-Grounds` (TBG Origins; TBG Classic remains retired in `legacy/tbg-classic/`)
 **Base commit** — `6a70c604` (`phase/origins-beta`, wire 1.5, catalog revision 4, ADR-0027)
 
-This roadmap extends the Origins foundation (`P00–P13`, `C001–C028`, `ADR-0004–0027`) without invalidating any existing phase report, contract ID, or preview release.
+This roadmap extends the Origins foundation (`P00–P13`, `C001–C028`,
+`ADR-0004–0027`) without invalidating any existing phase report, contract ID
+or preview release. Phase numbers follow [BE-PHASES](phases/BE-PHASES.md) and
+the commit history; contract IDs follow [BE001–BE026](contracts/BE001-BE026.md).
 
----
+## 0. Where It Stands
 
-## Mapping Between Earlier Planning and `BE00–BE23`
+`crates/tbg-world-backend` is a library whose domains run **in memory** inside
+`BackendEngine`. Nothing is wired to the network or to PostgreSQL:
 
-| Legacy / Foundation Track | Covered Scope | `BE` Extension |
+- no binary dispatches `DomainCommand`, mounts `build_admin_router` or calls
+  the gateway; `tbg-world-server` has no `--role` gateway or worker mode;
+- the gateway, worker and deploy-controller systemd templates are marked
+  **not deployable** ([DEPLOYMENT](DEPLOYMENT.md));
+- no SQL adapter reads or writes the `1004`–`1005` tables; only
+  `tbg-backend-admin migrate` touches them, and they have been applied only to
+  a throwaway PostgreSQL 19 test database, never on the VPS;
+- the deployment journal and `owner_generation` fencing are in-memory models;
+  no PostgreSQL write is fenced ([ROLLING-DEPLOY](ROLLING-DEPLOY.md)).
+
+The live game is still the `6a70c604` preview ([STATUS](STATUS.md)).
+
+## 1. Relation to the Foundation Track
+
+| Foundation track | Covered scope | `BE` addition (library code unless stated) |
 | --- | --- | --- |
-| `P00–P02` / `C027` | TBG Classic preservation in `legacy/tbg-classic/` | Preserved untouched; verified zero Classic services active on `srv1387060`. |
-| `P03–P06` / `C001–C014` | Pure deterministic 20 Hz simulation, catalog digest, binary wire | Extended with `content/backend/` data-driven catalog (`BE02`, `BE18`) and reliable domain protocol (`BE12`). |
-| `P07` / `C010`, `C015` | Dev credentials, PostgreSQL 19 `0001–0003`, authority advisory lock | Extended with public Argon2id accounts/sessions/characters (`BE01`), Expand-and-Contract migrations `0004–0005` (`BE19`). |
-| `P08–P09` / `C006`, `C017`, `C018` | 10 Hz AOI snapshots, region handoff, recovery | Extended with 20-region shared-pool AOI optimization (`BE13`), Gateway/UDS routing (`BE15`), versioned region snapshots (`BE16`), dual-slot rolling deploy + `owner_generation` fencing (`BE17`). |
-| `P10` / `C012`, `C013`, `C016` | Contact combat, single encounter reward receipt, fauna territories (`ADR-0024–0027`) | Extended with universal items, 30-slot inventory, storage, equipment, double-entry ledger, escrow, loot tables, abilities, NPC shops, trading, marketplace, crafting, quests, world events, social, territories (`BE02–BE11`). |
-| `P11` / `C022` | Desktop Bevy client | Minimal dev integration hooks only; visual polish stays in its own track. |
-| `P12–P13` / `C023–C026` | Loopback `/metrics`, 25-bot local load harness, VPS beta deploy | Extended with Backend Lab 10 bot profiles, progressive ladder `10→1000` (`BE14`, `BE21`), Admin CLI/API & audit (`BE12`), observability & VPS readiness (`BE20`, `BE22–BE23`). |
+| `P00–P02` / `C027` | TBG Classic preservation | Untouched; no Classic unit is active on `srv1387060`. |
+| `P03–P06` / `C001–C014` | Deterministic 20 Hz simulation, catalog digest, binary wire | `content/backend/` declarative catalog (`BE01`), live revisions (`BE20`), Postcard domain codec (`BE12`). |
+| `P07` / `C010`, `C015` | Dev credentials, PostgreSQL `0001–0003`, authority lock | In-memory Argon2id accounts and sessions (`BE02`), migrations `1004–1005` and their migrator (`BE14`). |
+| `P08–P09` / `C006`, `C017`, `C018` | AOI snapshots, region handoff, recovery | In-process 20-region benchmark (`BE15`), gateway routing rules (`BE17`), region snapshots (`BE18`), in-memory dual-slot controller and fencing (`BE19`). |
+| `P10` / `C012`, `C013`, `C016` | Contact combat, single encounter reward, fauna territories | In-memory items, inventory, storage, equipment, ledger, loot, abilities, NPC shops, trade, market, crafting, quests, events, social, territories (`BE04–BE11`). |
+| `P11` / `C022` | Desktop Bevy client | No change. |
+| `P12–P13` / `C023–C026` | Loopback `/metrics`, local bot harness, VPS preview | Bot profile definitions and ladder constants (`BE16`), unmounted admin router and CLI (`BE13`), metrics model (`BE21`), backup verification script (`BE22`). |
 
----
+## 2. Phase Table (`BE00–BE23`)
 
-## Phase Table (`BE00–BE23`)
+Status words: **Implemented in-memory, unwired** — the code works on
+`BackendEngine` state and its tests, but nothing persists it or reaches it over
+a network. **Partial** — part of the phase exists. **Planned** — absent.
 
-| Phase | Deliverable | Contracts | Primary Paths | Status |
+| Phase | Deliverable | Contracts | Primary paths | Status |
 | --- | --- | --- | --- | --- |
-| `BE00` | Audit, baseline, contracts & backend docs | `BE001–BE026`, `C001–C028` | `docs/backend/*`, `docs/contracts/INDEX.md` | Implemented & Verified |
-| `BE01` | Accounts, Argon2id auth, sessions & characters | `C010`, `C011`, `BE012`, `BE014` | `crates/tbg-world-backend/src/{accounts,progression}.rs`, `migrations/backend/0004-*` | Implemented & Unit/Integration Verified |
-| `BE02` | Universal item catalog, instances, 30-slot inventory & storage | `BE001`, `BE002`, `BE003`, `BE010` | `content/backend/items/*`, `crates/tbg-world-backend/src/{content,items,inventory,storage}.rs` | Implemented & Unit/Concurrency Verified |
-| `BE03` | Configurable equipment, derived stats & multi-mounts | `BE004`, `C011` | `crates/tbg-world-backend/src/{equipment,progression}.rs` | Implemented & Verified |
-| `BE04` | Wallet, double-entry ledger, receipts, outbox & loot tables | `BE005`, `BE006`, `BE010`, `BE012`, `BE013` | `crates/tbg-world-backend/src/{wallet,ledger,transactions,loot}.rs` | Implemented & Reconciled |
-| `BE05` | Data-driven combat abilities, consumables & fauna ecology | `C012`, `C013`, `BE006`, `BE013` | `content/backend/{abilities,creatures}/*`, `crates/tbg-world-backend/src/combat_rules.rs` | Implemented & Verified |
-| `BE06` | NPC commerce (stock, proximity, price revision) | `BE007`, `BE012`, `BE013` | `content/backend/shops/*`, `crates/tbg-world-backend/src/npc_shop.rs` | Implemented & Verified |
-| `BE07` | Player direct trading & escrow state machine | `BE008`, `BE010`, `BE012`, `BE013` | `crates/tbg-world-backend/src/trade.rs` | Implemented & Concurrency Verified |
-| `BE08` | Global fixed-price marketplace with escrow & pagination | `BE009`, `BE010`, `BE012`, `BE013` | `crates/tbg-world-backend/src/marketplace.rs` | Implemented & Concurrency Verified |
-| `BE09` | Declarative atomic crafting & upgrades | `BE011`, `BE012`, `BE013` | `content/backend/crafting_recipes/*`, `crates/tbg-world-backend/src/crafting.rs` | Implemented & Verified |
-| `BE10` | Quest objective engine & scheduled world events | `C020`, `BE012`, `BE016` | `content/backend/{quests,events}/*`, `crates/tbg-world-backend/src/{quests,world_events}.rs` | Implemented & Verified |
-| `BE11` | Social (chat, mail, friends, party, guild) & territory control | `C019`, `C021`, `BE010`, `BE014` | `content/backend/territories/*`, `crates/tbg-world-backend/src/{social,territories}.rs` | Implemented & Verified |
-| `BE12` | Admin CLI/API, audit trail, anti-exploit & domain protocol | `C007`, `C023`, `BE014` | `crates/tbg-world-backend/src/{admin,protocol}.rs`, `bin/tbg-backend-admin.rs` | Implemented & Verified |
-| `BE13` | 20-region shared-pool simulation & AOI projection reuse | `C004`, `C006`, `C024` | `crates/tbg-world-backend/src/capacity.rs` | Implemented & Locally Benchmarked |
-| `BE14` | Backend Lab (10 bot profiles) & 20-scenario integrity/fault suite | `BE023`, `BE024` | `crates/tbg-world-loadtest/src/profiles.rs`, `crates/tbg-world-backend/tests/*` | Implemented & Verified |
-| `BE15` | Independent Gateway & local UDS region router | `BE017`, `C008`, `C023` | `crates/tbg-world-backend/src/gateway.rs` | Implemented & Verified |
-| `BE16` | Versioned Region Snapshots & recovery validation | `BE019`, `C018` | `crates/tbg-world-backend/src/snapshots.rs` | Implemented & Verified |
-| `BE17` | Dual-slot Rolling Deployment controller & `owner_generation` fencing | `BE018`, `BE020`, `BE026` | `crates/tbg-world-backend/src/rolling_deploy.rs`, `ops/origins/rolling-deploy.sh` | Implemented & Verified |
-| `BE18` | Live Content Management (validate, stage, activate, rollback) | `BE015`, `C014` | `crates/tbg-world-backend/src/live_content.rs` | Implemented & Verified |
-| `BE19` | Expand-and-Contract PostgreSQL migrations & backup/restore ops | `BE021`, `BE022`, `C015` | `migrations/backend/0004–0005`, `crates/tbg-world-backend/src/persistence.rs`, `ops/origins/backup-verify.sh` | Implemented; live PG integration gated on PG instance |
-| `BE20` | Observability & Single-VPS operational units | `BE025`, `BE026`, `C024`, `C025` | `crates/tbg-world-backend/src/observability.rs`, `ops/origins/systemd/*` | Implemented; VPS baseline captured |
-| `BE21` | Progressive capacity qualification (`10→1000` CCU) | `BE023`, `BE025` | `docs/backend/SINGLE-VPS-CAPACITY.md`, `crates/tbg-world-backend/tests/capacity_bench.rs` | Local 1,000-bot engine benchmarked; isolated VPS network soak pending owner authorization |
-| `BE22` | Production publication & operational validation | `C025`, `BE020`, `BE026` | `docs/backend/DEPLOYMENT.md` | Preview `6a70c604` live on `tupibg-vps`; BE production cutover pending public auth gate & PG migration window |
-| `BE23` | Foundation consolidation & owner handover | All | `docs/backend/STATUS.md`, `docs/backend/CONTENT-AUTHORING.md` | Consolidated on `phase/origins-be-foundation` |
+| `BE00` | Audit, contracts, backend docs | `BE001–BE026` | `docs/backend/*`, `docs/contracts/INDEX.md` | Docs; corrected to the code on 2026-12-01 |
+| `BE01` | Declarative content and asset validation | `BE001`, `C014` | `content/backend/**`, `src/content.rs` | Implemented; loaded only by the CLI, tests and benchmark |
+| `BE02` | Accounts, Argon2id, sessions, roles, takeover | `BE014`, `C010` | `src/accounts.rs` | Implemented in-memory, unwired |
+| `BE03` | Progression and mounts | `C011` | `src/progression.rs` | Implemented in-memory, unwired |
+| `BE04` | Items, inventory, storage, pending box | `BE001–BE003` | `src/{items,inventory,storage}.rs` | Implemented in-memory, unwired |
+| `BE05` | Equipment, derived stats, durability, repair | `BE004` | `src/equipment.rs` | Implemented in-memory, unwired (wear is applied only by tests) |
+| `BE06` | Wallet ledger, escrow, receipts, outbox | `BE005`, `BE010`, `BE012` | `src/{ledger,transactions}.rs` | Implemented in-memory, unwired; receipts kept 24 h; outbox has no consumer |
+| `BE07` | Loot tables and consumable settlement | `BE006`, `BE013` | `src/{loot,combat_rules}.rs` | Implemented in-memory, unwired |
+| `BE08` | NPC shops, direct trade, marketplace | `BE007–BE009` | `src/{npc_shop,trade,marketplace,maintenance}.rs`, `src/engine.rs` | Implemented in-memory, unwired |
+| `BE09` | Crafting and upgrades | `BE011` | `src/engine.rs`, `src/crafting.rs` | Implemented in-memory, unwired |
+| `BE10` | Quests and world events | `BE016`, `C020` | `src/{quests,world_events}.rs` | Partial: nothing emits `DeliverItem` or `VisitRegion` progress |
+| `BE11` | Social and territories | `C019`, `C021` | `src/{social,territories}.rs` | Partial: store-level only; no source for capture points; no expired-mail sweeper |
+| `BE12` | Domain protocol | `C007`, `BE014` | `src/protocol.rs` | Codec implemented; no dispatcher |
+| `BE13` | Admin API, CLI, audit | `BE014`, `C023` | `src/admin.rs`, `src/bin/tbg-backend-admin.rs` | Partial: router unmounted; CLI has 4 commands; publish, rollback and mute have no route or command; audit is in memory |
+| `BE14` | Migrations `1004–1005` | `BE021`, `C015` | `migrations/backend/1004-*.sql`, `1005-*.sql`, `src/persistence.rs` | SQL and migrator implemented; applied only to a throwaway PostgreSQL 19 fixture (`backend_migrations_pg`); not on the VPS; no runtime adapter |
+| `BE15` | 20-region in-process capacity benchmark | `BE023`, `C024` | `src/capacity.rs`, `tests/capacity_benchmark.rs` | Implemented in-process; not a network or PostgreSQL measurement |
+| `BE16` | Ten bot profiles and `10→1000` ladder | `BE023` | `crates/tbg-world-loadtest/src/profiles.rs` | Partial: types and constants only; no driver uses them |
+| `BE17` | Gateway and UDS routing | `BE017`, `C008` | `src/gateway.rs`, `ops/origins/systemd/tbg-gateway.service` | In-memory library; no process, sockets or authentication; unit not deployable |
+| `BE18` | Region snapshots and checkpoints | `BE019`, `C018` | `src/snapshots.rs` | Implemented in-memory (seal and verify); nothing writes `world_checkpoints` |
+| `BE19` | Dual-slot rolling deploy and fencing | `BE018`, `BE020` | `src/rolling_deploy.rs`, `ops/origins/rolling-deploy.sh` | In-memory model; journal not durable; fenced `UPDATE` has no caller; script refuses after preflight |
+| `BE20` | Live content management | `BE015` | `src/live_content.rs` | Implemented in-memory; no route or command |
+| `BE21` | Metrics and health | `BE025`, `C024` | `src/observability.rs` | Partial: router unmounted; tick, handoff, fencing and session metrics are never updated; readiness reads a flag |
+| `BE22` | Backup and restore verification | `BE022` | `ops/origins/backup-verify.sh` | Script implemented, run by hand; no timer; no off-host copy ([RECOVERY](RECOVERY.md)) |
+| `BE23` | Integrity suite and honest report | All | `crates/tbg-world-backend/tests/*.rs`, `docs/backend/STATUS.md` | 62 integration tests in 7 files plus 3 unit tests; results in [BE-BASELINE](evidence/BE-BASELINE.md) |
 
----
+## 3. Governance
 
-## Per-Phase Governance & Acceptance Discipline
+Every `BE` change keeps to:
 
-Every `BE` phase enforces:
-1. **Typed boundaries**: explicit commands, validated bounds, deterministic errors — zero `unwrap`/`expect` on untrusted data, zero `todo!()`.
-2. **Economic atomicity**: every coin/item mutation passes through `OperationReceipt` + double-entry `Ledger` + `ResourceReservation` + `OutboxEvent`.
-3. **Strict status honesty**: documentation never claims `Verified`, `Published`, `Production-Qualified`, or `Proven Capacity` without measured evidence for that exact scope.
+1. **Typed boundaries**: explicit commands, validated bounds, deterministic
+   errors, no `todo!()`. No `unwrap`/`expect` decodes untrusted input; the
+   remaining `unwrap()` calls in `src/` rely on internal map invariants and
+   should be replaced before a dispatcher exposes the engine.
+2. **Economic atomicity**: a token or item mutation checks every
+   precondition first, posts balanced `WalletLedger` entries and records an
+   `OperationReceipt`. Today trade offers, trade cancel, market cancel or
+   reclaim and equip take no `OperationId`, and only kills, NPC purchases,
+   completed trades, market sales, crafts and admin actions emit outbox events.
+   Durable commit before acknowledgement is **Planned** with the SQL adapter.
+3. **Status honesty**: no `Verified`, `Published`, `Production-Qualified` or
+   `Proven Capacity` claim without measured evidence for that exact scope.

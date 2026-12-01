@@ -47,10 +47,12 @@ flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
      farm/combat, `20%` explore, `15%` market, `10%` trade, `5%` craft, `5%`
      social/reconnect), recording real tick p50/p95/p99, economic tx p50/p95/p99,
      and verifying `reconcile_economy()`.
-4. **Live PostgreSQL 19 Integration (`#[ignore]`, opt-in via `TBG_ORIGINS_TEST_DB_URL`)**:
-   - Applies `0004–0005` Expand-and-Contract migrations against a real PG 19
-     database, checks checksums, advisory lock ordering, and `region_ownership`
-     fenced SQL updates.
+4. **Live PostgreSQL 19 Integration (run under `scripts/origins-db-fixture.sh`)**:
+   - `tests/backend_migrations_pg.rs` applies the preview migrations, then
+     `1004–1005`, re-runs them as a no-op and refuses a drifted checksum and a
+     database without the preview schema.
+   - Not covered yet: the `region_ownership` fenced `UPDATE` (it has no
+     caller) and concurrent migrator lock ordering.
 5. **External Network Loadtest Qualification (`tbg-world-loadtest`)**:
    - Progressive ladder `10 -> 25 -> 50 -> 100 -> 200 -> 500 -> 750 -> 1000`
      across all 10 bot profiles (`profiles.rs`), executed strictly against an

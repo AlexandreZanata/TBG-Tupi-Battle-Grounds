@@ -15,7 +15,7 @@ What exists:
   `tests/integrity_and_concurrency.rs`. Nothing persists it; no binary runs it.
 - `crates/tbg-world-backend/src/persistence.rs`: `fenced_advance_region_owner`,
   a fenced `UPDATE` of `tbg_origins.region_ownership`. It has **no caller**.
-- `migrations/backend/0005`: the `region_ownership`, `world_checkpoints` and
+- `migrations/backend/1005`: the `region_ownership`, `world_checkpoints` and
   `deployment_journal` tables. No code writes `world_checkpoints` or
   `deployment_journal`, so **no PostgreSQL write is fenced yet**.
 - `ops/origins/rolling-deploy.sh`: validates `ACTIVE CANDIDATE` (each exactly

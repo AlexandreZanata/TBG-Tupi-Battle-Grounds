@@ -1,59 +1,98 @@
-# TBG Origins — Economy Invariants & Reconciliation (`BE007–BE013`, `C016`)
+# TBG Origins — Economy Invariants & Reconciliation (`BE005`, `BE009`, `BE010`, `BE012`, `BE013`, `C016`)
 
-## 1. Fundamental Invariants
+## 0. Scope
 
-Every persistent economic operation must satisfy all seven invariants at every
-commit boundary:
+Everything below is enforced by `BackendEngine` **in memory**. Nothing is
+durable: no SQL adapter writes the `1004`–`1005` wallet, item, receipt or
+outbox tables, so a restart loses all of it, and the engine acknowledges an
+effect when its in-memory state changes, not after a durable commit. Making
+these invariants hold across PostgreSQL transactions is **Planned**.
 
-1. **Zero Negative Balances**: `wallet_accounts.available >= 0` and
-   `wallet_accounts.reserved >= 0` for every character at all times.
-2. **Double-Entry Zero Sum**: For every `WalletTransaction`,
-   `SUM(wallet_entries.delta_amount) == 0` across character accounts and
-   systemic accounts (`SystemMint`, `SystemBurn`, `SystemFeeSink`,
-   `EscrowPool`).
-3. **Escrow Conservation**: Total `reserved` across all characters plus
-   in-flight escrow balances equals the exact balance of `EscrowPool`. Reserved
-   funds can never be double-spent across concurrent trades, market purchases,
-   or mail sends.
-4. **Single-Occupancy Unique Items**: Every non-stackable `ItemInstanceId`
-   exists in at most one active location (`Inventory`, `Equipment`, `Storage`,
+## 1. Invariants
+
+1. **No negative balances**: `WalletBalance.available >= 0` and
+   `reserved >= 0`. Debits check `available` only; reserved tokens cannot be
+   spent. (`ledger.rs`; `integrity_and_concurrency::scenario_04`.)
+2. **Double-entry zero sum**: every posted `WalletTransaction` sums to `0`
+   across `LedgerAccount::Character(id)` and the system accounts `SystemMint`,
+   `SystemBurn`, `SystemFeeSink` and `EscrowPool`; an unbalanced posting is
+   refused with `EconomyInvariantViolation`.
+3. **Escrow conservation**:
+   - *Trade escrow* lives in the wallet: `reserve` moves tokens from
+     `available` to `reserved` of the same character and posts no ledger
+     entry, because the character's ledger total is `available + reserved`.
+     A trade commit posts `Character(from) -> Character(to)` from `reserved`.
+     Each character's `reserved` must equal the tokens it offers in
+     non-terminal trades.
+   - *Mail escrow* is the only use of `EscrowPool`: `send_mail` posts
+     `Character -> EscrowPool`; a claim or an expiry refund posts
+     `EscrowPool -> Character`. `EscrowPool` must equal the tokens of mail
+     neither claimed nor refunded.
+   - *Market* listings escrow goods, not tokens; a purchase debits the buyer's
+     `available` directly.
+4. **Single-location unique items**: every non-stackable `ItemInstanceId`
+   is in exactly one location (`Inventory`, `Equipment`, `Storage`,
    `TradeEscrow`, `MarketEscrow`, `MailEscrow`, `PendingReward`) or is
-   explicitly marked `Destroyed`. Zero duplication is possible.
-5. **Strict Idempotency**: Every economic mutation carries an `OperationId` and
-   SHA-256 payload fingerprint. Replaying `(operation_id, same_payload)` returns
-   the persisted `OperationReceipt` without re-executing; reusing `operation_id`
-   with a different payload fails with `IdempotencyConflict`.
-6. **Atomic Multi-Party Settlement**: Direct trade, marketplace purchase,
-   crafting, NPC buy/sell, and mail claim commit all debits, credits, fees,
-   inventory transfers, and receipts inside a single ACID transaction, or roll
-   back completely.
-7. **Deterministic Deadlock-Free Locking**: Multi-party operations lock
-   character accounts and slots in strictly ascending ID order so concurrent
-   opposing trades (`A -> B` and `B -> A`) never deadlock.
+   `Destroyed`. Stack paths (NPC sell, stack listings, trade stacks, storage
+   stacks, crafting inputs) refuse unique items. Stacks offered in a trade
+   stay in their slot as `reserved_qty`; stacks listed on the market leave
+   the inventory and live on the listing.
+5. **Idempotency**: an economic or admin method takes an `OperationId` and
+   fingerprints its request (SHA-256 over the operation kind and the
+   JSON-encoded arguments). The same id with the same fingerprint returns the
+   stored response without side effects; a different fingerprint fails with
+   `IdempotencyConflict`. Receipts are kept 24 h (`RECORD_RETENTION_MS`) and
+   then dropped by the sweep, after which a retried id executes again.
+   Trade request, accept, lock and cancel, trade stack, instance and token
+   offers, market cancel or reclaim, and equip take no `OperationId`.
+6. **All-or-nothing settlement**: each method checks every precondition
+   before its first mutation. Trade settlement runs first on copies of both
+   inventories and the item store, and a trade that cannot settle is
+   cancelled with its escrow returned; kill, quest and world-event rewards are
+   delivered first to a copy of the inventory. There is no database
+   transaction behind this.
+7. **Lock ordering (Planned)**: the engine is single-threaded (`&mut self`),
+   so it takes no locks. `transactions::ordered_pair` (ascending
+   `CharacterId`) has no caller; ordered row locking belongs to the future SQL
+   adapter.
 
-## 2. Systemic Ledger Accounts
+## 2. System Ledger Accounts
 
-| Account | Meaning |
+| Account | Counterparty for |
 | --- | --- |
-| `SystemMint` | Counterparty when tokens enter circulation (kill loot, quests, world events, NPC sell, audited admin grants) |
-| `SystemBurn` | Counterparty when tokens leave circulation permanently (NPC purchases, crafting fees, repair/upgrade costs) |
-| `SystemFeeSink` | Counterparty collecting marketplace transaction fees (`5%` default) |
-| `EscrowPool` | Counterparty holding funds reserved in active direct trades or unclaimed mail attachments |
+| `SystemMint` | Kill rewards, quest rewards, world-event rewards, NPC sales, admin grants (Admin only) |
+| `SystemBurn` | NPC purchases, crafting and upgrade fees (`crafting_fee`), repairs |
+| `SystemFeeSink` | Marketplace fees |
+| `EscrowPool` | Tokens attached to unsettled mail |
 
-## 3. Continuous Reconciliation (`BackendEngine::reconcile_economy`)
+**Marketplace fee**: `fee = ceil(gross_price × market_fee_bps / 10_000)` for a
+positive price, so any sale pays at least 1 token while `market_fee_bps > 0`;
+the seller receives `gross_price - fee`. `market_fee_bps` comes from
+`content/backend/progression/levels.json` (`500` = 5% in the current bundle)
+and is refused above `2_500`.
 
-The reconciliation routine verifies:
-- Sum of all `wallet_entries` across the entire ledger == `0`.
-- For every character, `available + reserved` equals the sum of all ledger
-  entries posted to `LedgerAccount::Character(id)`.
-- Total character `reserved` + unclaimed mail attached tokens equals the
-  inverted `EscrowPool` ledger balance.
-- Every `ItemInstanceId` appears in exactly one location consistent with
-  `inventory_slots`, `equipment_slots`, `storage_slots`, `trade_offers`,
-  `market_escrow`, `mail_messages`, and `pending_rewards`.
-- Zero negative stack quantities, zero stacks exceeding `max_stack`, and zero
-  `reserved_qty > quantity`.
+## 3. Reconciliation (`BackendEngine::reconcile_economy`)
 
-All 20 scenarios in `crates/tbg-world-backend/tests/integrity_and_concurrency.rs`
-and the 1,000-player capacity benchmark assert `reconcile_economy().is_ok()` at
-completion.
+The routine verifies, and fails with `EconomyInvariantViolation` otherwise:
+
+- every transaction and the whole ledger sum to `0`;
+- no wallet is negative, and each character's `available + reserved` equals
+  the sum of its ledger entries;
+- the `EscrowPool` ledger balance equals the ledger's tracked mail escrow and
+  the tokens of unsettled mail;
+- each character's `reserved` equals its token offers in non-terminal trades;
+- every inventory slot's item exists in the active catalog, with
+  `1 <= quantity <= max_stack` and `reserved_qty <= quantity`;
+- every unique instance not `Destroyed` appears exactly once across inventory
+  and pending-box slots, equipment, storage, non-terminal trade offers,
+  `Active` or `Expired` listings and unsettled mail; a `Destroyed` one appears
+  nowhere.
+
+It does not check storage stack bounds, pending-box stack entries, market
+stack listings or the item transaction log.
+
+Coverage: 11 of the 14 scenarios in
+`crates/tbg-world-backend/tests/integrity_and_concurrency.rs` (all but
+`scenario_01`, `scenario_10` and `scenario_11`), 7 of the 10 tests in
+`tests/economy_fixes.rs`, one test in `tests/security_fixes.rs`, and the
+in-process capacity benchmark (`run_local_capacity_benchmark`) call it.

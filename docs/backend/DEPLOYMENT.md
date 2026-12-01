@@ -85,10 +85,14 @@ Today `install-release.sh` stops both services, writes an unverified
 runs `tbg-world-server migrate` with the migrator role. That command applies
 only the foundation migrations `migrations/0001–0003`.
 
-The backend migrations `migrations/backend/0004–0005` are applied only by
-`tbg-backend-admin migrate --database-url <url>`, which runs each migration in
+The backend migrations `migrations/backend/1004–1005` are applied only by
+`tbg-backend-admin migrate`, which takes no arguments and connects with
+`TBG_ORIGINS_MIGRATOR_URL` (never argv, never printed). It refuses to run
+unless server versions `1..3` are installed unchanged, records each version
+with its checksum in `backend_schema_migrations`, and runs each migration in
 its own transaction with `SET LOCAL lock_timeout = '3s'` and
-`statement_timeout = '30s'`. No release script ships or runs
+`statement_timeout = '30s'`. `tests/backend_migrations_pg.rs` exercises this
+on a throwaway PostgreSQL 19. No release script ships or runs
 `tbg-backend-admin`, so these tables do not appear on a host until an operator
 applies them deliberately.
 
