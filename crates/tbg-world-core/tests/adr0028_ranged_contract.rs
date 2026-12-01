@@ -66,14 +66,17 @@ impl Rig {
             )
             .unwrap();
         let lease = world.attach_control(actor).unwrap();
-        Self {
+        let mut rig = Self {
             world,
             forest,
             actor,
             lease,
             tick: 0,
             seq: 0,
-        }
+        };
+        // Step once so fauna territories populate their initial herds (same as ADR-0024).
+        rig.step();
+        rig
     }
 
     fn step(&mut self) {

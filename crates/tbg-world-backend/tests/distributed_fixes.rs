@@ -1016,9 +1016,17 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
     let ch = engine
         .create_character(acc, "HunterPack", "outer_forest")
         .unwrap();
-    engine.characters.get_mut(&ch).unwrap().level = 5;
-    engine.characters.get_mut(&ch).unwrap().x_cm = 400;
-    engine.characters.get_mut(&ch).unwrap().z_cm = 400;
+    {
+        let cat = engine.catalog().clone();
+        let profile = engine.characters.get_mut(&ch).unwrap();
+        profile.grant_xp(800, &cat);
+        assert!(profile.level >= 5);
+        profile.unlock_mount("carnotaurus_forest", &cat).unwrap();
+        profile.unlock_mount("ankylosaurus_moss", &cat).unwrap();
+        profile.switch_mount("carnotaurus_forest").unwrap();
+        profile.x_cm = 400;
+        profile.z_cm = 400;
+    }
 
     let kill_pos = KillPosition {
         region_id: "outer_forest".into(),
