@@ -6,7 +6,8 @@ checked against the listed range, so a recipe never carries code or paths.
 
 from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
-from generators import capybara_family, carnotaurus_family, humanoid_family, terror_bird_family, toxodon_family
+from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
+                        terror_bird_family, toxodon_family)
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -262,6 +263,61 @@ TEMPLATES["equipment_carnotaurus_saddle_v1"] = {
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": [carnotaurus_family.FAMILY], "socket": "saddle"},
+}
+
+# Heavy Tank / Living Fortress Ankylosaurus mount (3rd playable mount family, AoE Tail-Club role).
+TEMPLATES[ankylosaurus_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": ankylosaurus_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "length_m": (3.0, 4.4, 3.7),
+        },
+        "appearance": {
+            **_rgb("plate", 0.34, 0.36, 0.39),
+            **_rgb("flank", 0.44, 0.43, 0.40),
+            **_rgb("belly", 0.66, 0.61, 0.52),
+            **_rgb("pattern", 0.14, 0.15, 0.17),
+            **_rgb("accent", 0.56, 0.58, 0.62),
+            **_rgb("spike", 0.78, 0.74, 0.64),
+            **_rgb("eye", 0.94, 0.66, 0.14),
+            **_rgb("claw", 0.22, 0.20, 0.18),
+            "pattern_strength": (0.0, 1.0, 0.75),
+            "accent_strength": (0.0, 1.0, 0.55),
+            "plate_relief": (0.1, 1.5, 0.92),
+        },
+    },
+    "bones": list(ankylosaurus_family.PARENTS),
+    "animations": ankylosaurus_family.CLIPS,
+    "loops": list(ankylosaurus_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": ankylosaurus_family.WALK_SPEED_MM_PER_S,
+        "run": ankylosaurus_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {"rider": "spine_01", "saddle": "spine_01"},
+    "markers": {},
+    "aabb": None,
+}
+
+# Armored Tupi war saddle fitted cleanly into the Ankylosaurus dorsal saddle cradle.
+TEMPLATES["equipment_ankylosaurus_saddle_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("leather", 0.28, 0.18, 0.12),
+        **_rgb("strap", 0.17, 0.12, 0.08),
+        **_rgb("blanket", 0.78, 0.68, 0.48),
+        **_rgb("pattern", 0.72, 0.22, 0.12),
+        **_rgb("pattern_dark", 0.11, 0.10, 0.09),
+        **_rgb("bone", 0.84, 0.78, 0.64),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": [ankylosaurus_family.FAMILY], "socket": "saddle"},
 }
 
 # Agile South American Terror Bird (Phorusrhacos / Kelenken) forest predator mob.

@@ -14,9 +14,10 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from exporters.gltf import export_glb  # noqa: E402
-from generators import (blockout, capybara, capybara_family, carnotaurus, carnotaurus_family,  # noqa: E402
-                        equipment, forest_kit, humanoid, humanoid_family, probes, terror_bird,
-                        terror_bird_family, theropod, theropod_sr, toxodon, toxodon_family)
+from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, capybara_family,  # noqa: E402
+                        carnotaurus, carnotaurus_family, equipment, forest_kit, humanoid,
+                        humanoid_family, probes, terror_bird, terror_bird_family, theropod,
+                        theropod_sr, toxodon, toxodon_family)
 from generators.theropod_family import PILOT_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
@@ -28,11 +29,13 @@ BUILDERS = {
     PILOT_TEMPLATE: theropod.build_pilot,
     SR_TEMPLATE: theropod_sr.build,
     carnotaurus_family.TEMPLATE: carnotaurus.build,
+    ankylosaurus_family.TEMPLATE: ankylosaurus.build,
     terror_bird_family.TEMPLATE: terror_bird.build,
     capybara_family.TEMPLATE: capybara.build,
     toxodon_family.TEMPLATE: toxodon.build,
     "equipment_saddle_v1": equipment.build_saddle,
     "equipment_carnotaurus_saddle_v1": equipment.build_carnotaurus_saddle,
+    "equipment_ankylosaurus_saddle_v1": equipment.build_ankylosaurus_saddle,
     "equipment_crossbow_v1": equipment.build_crossbow,
     "equipment_blunderbuss_v1": equipment.build_blunderbuss,
     "equipment_carbine_v1": equipment.build_carbine,
@@ -42,11 +45,11 @@ BUILDERS = {
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {template: {"export_tangents": True}
-                    for template in (SR_TEMPLATE, carnotaurus_family.TEMPLATE, terror_bird_family.TEMPLATE,
-                                     capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
+                    for template in (SR_TEMPLATE, carnotaurus_family.TEMPLATE, ankylosaurus_family.TEMPLATE,
+                                     terror_bird_family.TEMPLATE, capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
                                      "equipment_saddle_v1", "equipment_carnotaurus_saddle_v1",
-                                     "equipment_crossbow_v1", "equipment_blunderbuss_v1",
-                                     "equipment_carbine_v1", humanoid_family.TEMPLATE,
+                                     "equipment_ankylosaurus_saddle_v1", "equipment_crossbow_v1",
+                                     "equipment_blunderbuss_v1", "equipment_carbine_v1", humanoid_family.TEMPLATE,
                                      "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1")}
 
 

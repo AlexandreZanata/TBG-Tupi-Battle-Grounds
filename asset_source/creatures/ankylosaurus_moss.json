@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "ankylosaurus_moss",
+  "template": "ankylosaurus_tank_v1",
+  "seed": 4102,
+  "anatomy": {
+    "length_m": 3.7
+  },
+  "appearance": {
+    "plate_r": 0.22,
+    "plate_g": 0.34,
+    "plate_b": 0.18,
+    "flank_r": 0.36,
+    "flank_g": 0.42,
+    "flank_b": 0.24,
+    "belly_r": 0.74,
+    "belly_g": 0.69,
+    "belly_b": 0.52,
+    "pattern_r": 0.11,
+    "pattern_g": 0.16,
+    "pattern_b": 0.09,
+    "accent_r": 0.46,
+    "accent_g": 0.58,
+    "accent_b": 0.28,
+    "spike_r": 0.78,
+    "spike_g": 0.73,
+    "spike_b": 0.56,
+    "eye_r": 0.96,
+    "eye_g": 0.78,
+    "eye_b": 0.14,
+    "claw_r": 0.24,
+    "claw_g": 0.22,
+    "claw_b": 0.16,
+    "pattern_strength": 0.76,
+    "accent_strength": 0.64,
+    "plate_relief": 0.95
+  },
+  "placeholder": false
+}

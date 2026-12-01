@@ -5,7 +5,7 @@ from math import radians
 import bmesh
 import bpy
 
-from generators import carnotaurus_family
+from generators import ankylosaurus_family, carnotaurus_family
 from generators.sculpt import bake as baking
 
 from . import blunderbuss, carbine, crossbow, crossbow_texture, firearm_texture, saddle, texture
@@ -58,6 +58,19 @@ def build_carnotaurus_saddle(recipe):
         )
     _build_rigid(carno_mesh, texture.paint, texture.SIZE,
                  "carnotaurus_saddle", "Carnotaurus saddle", "Carnotaurus saddle", recipe)
+
+
+def build_ankylosaurus_saddle(recipe):
+    """Armored Ankylosaurus war saddle: nestled cleanly in the contoured dorsal shell cradle."""
+    def anky_mesh():
+        return saddle.mesh(
+            width=ankylosaurus_family.SADDLE_BARREL_HALF_WIDTH_M + 0.022,
+            upper=ankylosaurus_family.SADDLE_BARREL_UPPER_M + 0.02,
+            lower=ankylosaurus_family.SADDLE_BARREL_LOWER_M,
+            girth_y=ankylosaurus_family.SADDLE_GIRTH_Y,
+        )
+    _build_rigid(anky_mesh, texture.paint, texture.SIZE,
+                 "ankylosaurus_saddle", "Ankylosaurus saddle", "Ankylosaurus saddle", recipe)
 
 
 def build_crossbow(recipe):

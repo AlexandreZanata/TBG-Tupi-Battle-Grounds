@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "ankylosaurus_ember",
+  "template": "ankylosaurus_tank_v1",
+  "seed": 4103,
+  "anatomy": {
+    "length_m": 3.7
+  },
+  "appearance": {
+    "plate_r": 0.16,
+    "plate_g": 0.15,
+    "plate_b": 0.16,
+    "flank_r": 0.26,
+    "flank_g": 0.23,
+    "flank_b": 0.24,
+    "belly_r": 0.48,
+    "belly_g": 0.42,
+    "belly_b": 0.38,
+    "pattern_r": 0.07,
+    "pattern_g": 0.06,
+    "pattern_b": 0.07,
+    "accent_r": 0.88,
+    "accent_g": 0.30,
+    "accent_b": 0.09,
+    "spike_r": 0.42,
+    "spike_g": 0.26,
+    "spike_b": 0.19,
+    "eye_r": 1.0,
+    "eye_g": 0.44,
+    "eye_b": 0.08,
+    "claw_r": 0.14,
+    "claw_g": 0.12,
+    "claw_b": 0.12,
+    "pattern_strength": 0.80,
+    "accent_strength": 0.82,
+    "plate_relief": 0.98
+  },
+  "placeholder": false
+}
