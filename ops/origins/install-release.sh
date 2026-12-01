@@ -6,9 +6,15 @@ release="$1"
 test -x "$release/tbg-world-server" && test -x "$release/tbg-world-loadtest" && test -f "$release/content/catalog.json"
 (cd "$release" && sha256sum -c SHA256SUMS >/dev/null)
 previous="$(readlink /opt/tbg-origins/current || true)"
+# Run the release's server as the migrator role against a chosen content directory.
 migrator() {
 	env $(grep -v '^#' /etc/tbg-origins/migrator.env | xargs) \
-		TBG_ORIGINS_CONTENT_DIR="$1/content" "$1/tbg-world-server" "$2" ${3:+"$3"}
+		TBG_ORIGINS_CONTENT_DIR="$1" "$release/tbg-world-server" "$2" ${3:+"$3"}
+}
+resume_previous() {
+	systemctl start tbg-origins.service tbg-origins-bots.service
+	echo "$1; the previous release keeps serving" >&2
+	exit 1
 }
 # A changed gameplay catalog is rebound from the old digest (ADR-0024).
 old_digest=""
@@ -22,16 +28,20 @@ systemctl stop tbg-origins-bots.service 2>/dev/null || true
 systemctl stop tbg-origins.service 2>/dev/null || true
 # A consistent dump before any schema or catalog change.
 install -d -m 0700 /var/backups/tbg-origins
-sudo -u postgres pg_dump -Fc tbg_origins >"/var/backups/tbg-origins/$(basename "$release")-$(date -u +%Y%m%dT%H%M%SZ).dump"
-if [ -n "$old_digest" ] && ! migrator "$release" rebind-catalog "$old_digest"; then
-	# The database is unchanged: the previous release keeps serving.
-	systemctl start tbg-origins.service tbg-origins-bots.service
-	echo "catalog rebind failed; the previous release keeps serving" >&2
-	exit 1
+dump="/var/backups/tbg-origins/$(basename "$release")-$(date -u +%Y%m%dT%H%M%SZ).dump"
+sudo -u postgres pg_dump -Fc tbg_origins >"$dump"
+if [ -n "$old_digest" ]; then
+	# Migrations verify the stored catalog and a rebind needs the current
+	# schema, so migrate under the previous catalog first, then rebind.
+	migrator "$previous/content" migrate || resume_previous "migration failed"
+	if ! migrator "$release/content" rebind-catalog "$old_digest"; then
+		sudo -u postgres pg_restore --clean --if-exists -d tbg_origins "$dump"
+		resume_previous "catalog rebind failed and the database was restored"
+	fi
 fi
 ln -sfn "$release" /opt/tbg-origins/current
 # Migrations run with the separate migrator role, never the runtime role.
-migrator /opt/tbg-origins/current migrate
+migrator /opt/tbg-origins/current/content migrate
 systemctl enable --now tbg-origins.service
 systemctl enable --now tbg-origins-bots.service
 systemctl --no-pager --lines=0 status tbg-origins.service tbg-origins-bots.service | grep -E "Active|Loaded"
