@@ -41,6 +41,8 @@ struct Species {
     attack: Option<FaunaAttack>,
     charge: Option<FaunaCharge>,
     tuning: FaunaTuning,
+    half_length: i32,
+    half_width: i32,
 }
 
 impl Species {
@@ -56,6 +58,56 @@ impl Species {
             attack: definition.attack(),
             charge: definition.charge(),
             tuning: definition.tuning(),
+            half_length: definition.body_half_length_cm(),
+            half_width: definition.body_half_width_cm(),
+        })
+    }
+
+    fn body(&self, center: Position, facing: Facing) -> BodyBox {
+        BodyBox {
+            center,
+            half_length: i64::from(self.half_length),
+            half_width: i64::from(self.half_width),
+            facing,
+        }
+    }
+}
+
+/// An animal body as a box oriented along one of the eight facings.
+#[derive(Clone, Copy)]
+pub(super) struct BodyBox {
+    center: Position,
+    half_length: i64,
+    half_width: i64,
+    facing: Facing,
+}
+
+/// Unit axis scale for the integer separating-axis test.
+const AXIS: i64 = 1_000;
+
+impl BodyBox {
+    /// Forward and sideways axes, scaled to `AXIS` (diagonals use 707).
+    fn axes(self) -> [(i64, i64); 2] {
+        let (x, z) = facing_vector(self.facing);
+        let diagonal = x != 0 && z != 0;
+        let scale = if diagonal { 707 } else { AXIS };
+        let forward = (i64::from(x) * scale, i64::from(z) * scale);
+        [forward, (-forward.1, forward.0)]
+    }
+
+    fn radius_along(self, axis: (i64, i64)) -> i64 {
+        let [forward, side] = self.axes();
+        let dot = |a: (i64, i64)| (a.0 * axis.0 + a.1 * axis.1).abs();
+        (dot(forward) * self.half_length + dot(side) * self.half_width) / (AXIS * AXIS)
+    }
+
+    /// True when the boxes, grown by `gap`, overlap on every separating axis.
+    fn overlaps(self, other: Self, gap: i64) -> bool {
+        let dx = i64::from(other.center.x_cm) - i64::from(self.center.x_cm);
+        let dz = i64::from(other.center.z_cm) - i64::from(self.center.z_cm);
+        self.axes().into_iter().chain(other.axes()).all(|axis| {
+            let distance = (dx * axis.0 + dz * axis.1).abs() / AXIS;
+            distance <= self.radius_along(axis) + other.radius_along(axis) + gap
         })
     }
 }
@@ -501,7 +553,7 @@ impl RegionState {
         let mut next = step_movement(&self.definition, pose, profile, direction);
         let territory_state = &self.territories[territory];
         if !territory_state.contains(next.position)
-            || self.overlaps_animal(Some(handle), next.position, profile.half_extent_cm())
+            || self.overlaps_animal(Some(handle), species.body(next.position, facing))
         {
             next = pose;
         }
@@ -629,14 +681,18 @@ impl RegionState {
         to: Position,
     ) -> MovePose {
         let moved = glide_to(&self.definition, pose, profile, to);
-        let extent = profile.half_extent_cm();
-        if !self.overlaps_animal(Some(handle), moved.position, extent) {
+        let Some(species) = self.species_of(handle) else {
+            return moved;
+        };
+        if !self.overlaps_animal(Some(handle), species.body(moved.position, moved.facing)) {
             return moved;
         }
         let along_x = Position::new(moved.position.x_cm, pose.position.z_cm);
         let along_z = Position::new(pose.position.x_cm, moved.position.z_cm);
         for slide in [along_x, along_z] {
-            if slide != pose.position && !self.overlaps_animal(Some(handle), slide, extent) {
+            if slide != pose.position
+                && !self.overlaps_animal(Some(handle), species.body(slide, moved.facing))
+            {
                 return MovePose {
                     position: slide,
                     facing: moved.facing,
@@ -646,23 +702,41 @@ impl RegionState {
         pose
     }
 
-    /// Another animal's body (besides `own`) lies within reach of a footprint.
-    pub(super) fn overlaps_animal(
-        &self,
-        own: Option<EntityHandle>,
-        at: Position,
-        extent: i32,
-    ) -> bool {
-        self.spatial.candidates(at).any(|other| {
+    /// Another animal's body (besides `own`) would touch this body.
+    pub(super) fn overlaps_animal(&self, own: Option<EntityHandle>, body: BodyBox) -> bool {
+        self.spatial.candidates(body.center).any(|other| {
             own.is_none_or(|own| other.id != own.id)
-                && self.entity(other).is_ok_and(|entity| {
-                    entity.is_animal()
-                        && in_radius(
-                            at,
-                            entity.pose.position,
-                            extent + entity.profile.half_extent_cm() + BODY_GAP_CM,
-                        )
-                })
+                && self
+                    .animal_body(other)
+                    .is_some_and(|other| body.overlaps(other, i64::from(BODY_GAP_CM)))
+        })
+    }
+
+    /// The species of a farm member.
+    fn species_of(&self, handle: EntityHandle) -> Option<Species> {
+        let member = self.entity(handle).ok()?.fauna_member()?;
+        let territory = self.territories.get(member.territory)?;
+        let state = territory.members.get(member.slot)?;
+        Some(territory.species(state).clone())
+    }
+
+    /// An animal's body box; the forest creature is a square of its footprint.
+    pub(super) fn animal_body(&self, handle: EntityHandle) -> Option<BodyBox> {
+        let entity = self.entity(handle).ok()?;
+        if !entity.is_animal() {
+            return None;
+        }
+        Some(match self.species_of(handle) {
+            Some(species) => species.body(entity.pose.position, entity.pose.facing),
+            None => {
+                let extent = i64::from(entity.profile.half_extent_cm());
+                BodyBox {
+                    center: entity.pose.position,
+                    half_length: extent,
+                    half_width: extent,
+                    facing: Facing::North,
+                }
+            }
         })
     }
 
@@ -730,7 +804,7 @@ impl RegionState {
         };
         for _ in 0..SPAWN_ATTEMPTS {
             let position = self.random_spot(territory, species.walk.half_extent_cm());
-            if self.overlaps_animal(None, position, species.walk.half_extent_cm()) {
+            if self.overlaps_animal(None, species.body(position, Facing::North)) {
                 continue;
             }
             // Capacity or placement failures retry on a later tick.

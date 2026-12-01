@@ -140,9 +140,9 @@
   "water": [
     {
       "min_x_cm": 600,
-      "min_z_cm": -3700,
+      "min_z_cm": -3800,
       "max_x_cm": 1900,
-      "max_z_cm": -3360
+      "max_z_cm": -3420
     },
     {
       "min_x_cm": 4700,
@@ -157,7 +157,9 @@
       "temperament": "passive",
       "step_cm": 6,
       "run_step_cm": 14,
-      "footprint_half_extent_cm": 35,
+      "footprint_half_extent_cm": 40,
+      "body_half_length_cm": 62,
+      "body_half_width_cm": 25,
       "max_hp": 20,
       "experience": 20,
       "companions": [
@@ -177,7 +179,9 @@
         "temperament": "defensive",
         "step_cm": 6,
         "run_step_cm": 14,
-        "footprint_half_extent_cm": 44,
+        "footprint_half_extent_cm": 50,
+        "body_half_length_cm": 78,
+        "body_half_width_cm": 32,
         "max_hp": 60,
         "experience": 100,
         "attack": {
@@ -202,7 +206,9 @@
       "temperament": "defensive",
       "step_cm": 5,
       "run_step_cm": 13,
-      "footprint_half_extent_cm": 75,
+      "footprint_half_extent_cm": 90,
+      "body_half_length_cm": 145,
+      "body_half_width_cm": 60,
       "max_hp": 60,
       "experience": 60,
       "companions": [
@@ -227,7 +233,9 @@
         "temperament": "territorial",
         "step_cm": 5,
         "run_step_cm": 13,
-        "footprint_half_extent_cm": 95,
+        "footprint_half_extent_cm": 115,
+        "body_half_length_cm": 190,
+        "body_half_width_cm": 78,
         "max_hp": 180,
         "experience": 200,
         "attack": {

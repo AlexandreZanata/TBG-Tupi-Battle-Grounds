@@ -76,6 +76,16 @@ fn validate_species(species: &SpeciesDefinition, elite: bool) -> Result<(), Cata
         "footprint_half_extent_cm",
         (1..=200).contains(&species.footprint_half_extent_cm),
     )?;
+    tuning(
+        key,
+        "body_half_width_cm",
+        (1..=300).contains(&species.body_half_width_cm),
+    )?;
+    tuning(
+        key,
+        "body_half_length_cm",
+        (species.body_half_width_cm..=300).contains(&species.body_half_length_cm),
+    )?;
     tuning(key, "max_hp", (1..=10_000).contains(&species.max_hp))?;
     tuning(
         key,

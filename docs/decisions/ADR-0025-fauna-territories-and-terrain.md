@@ -29,9 +29,12 @@ ground texture; and the work merged into `main`.
    facing one of the eight headings, then a straight run that hits each
    character it touches once. Stepping out of the line during the windup
    avoids it.
-3. **Bodies never overlap.** Animal steps that would bring two animal
-   bodies closer than their footprints plus 10 cm slide on one axis or
-   wait; spawns pick a free spot. Characters are not blocked.
+3. **Bodies never overlap.** Each species declares its body's half length
+   and half width; bodies are boxes oriented along the eight facings and
+   tested with an integer separating-axis test plus a 10 cm gap. A step
+   that would touch another animal slides on one axis or waits, a charge
+   stops at a body, and spawns pick a free spot. The square footprint
+   stays the terrain and strike-reach size. Characters are not blocked.
 4. **Spawn control and mini-bosses.** The first population fills at once;
    later respawns wait for the territory's interval. After
    `elite_every_spawns` regular spawns of a species in a territory, the

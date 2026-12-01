@@ -138,25 +138,64 @@ fn adr0025_animal_bodies_never_overlap_while_they_graze_and_wander() {
     let (viewer, _) = character(&mut world, forest, 9, pad(&catalog, "capybara-meadow"));
     for tick in 1..=1_200 {
         world.step(forest, Tick::new(tick)).unwrap();
-        let seen = animals(&world, forest, viewer);
-        for (index, (_, key_a, a)) in seen.iter().enumerate() {
-            for (_, key_b, b) in &seen[index + 1..] {
-                let extent = |key: &str| {
-                    catalog.species(key).map_or_else(
-                        || catalog.creature().footprint_half_extent_cm(),
-                        |(_, species)| species.footprint_half_extent_cm(),
-                    )
-                };
-                let dx = i64::from(a.x_cm - b.x_cm);
-                let dz = i64::from(a.z_cm - b.z_cm);
-                let apart = i64::from(extent(key_a) + extent(key_b));
+        let region = world.region(forest).unwrap();
+        let bodies: Vec<_> = animals(&world, forest, viewer)
+            .into_iter()
+            .map(|(handle, key, at)| {
+                let facing = region.entity_view(handle).unwrap().pose.facing;
+                (key.clone(), body(&catalog, &key, at, facing))
+            })
+            .collect();
+        for (index, (key_a, a)) in bodies.iter().enumerate() {
+            for (key_b, b) in &bodies[index + 1..] {
                 assert!(
-                    dx * dx + dz * dz >= apart * apart,
+                    !overlaps(*a, *b),
                     "{key_a} and {key_b} overlap at tick {tick}"
                 );
             }
         }
     }
+}
+
+/// A body as (center, half length, half width, unit forward) in centimeters.
+type Body = (f64, f64, f64, f64, (f64, f64));
+
+fn body(catalog: &Catalog, key: &str, at: Position, facing: tbg_world_core::Facing) -> Body {
+    let (length, width) = catalog.species(key).map_or_else(
+        || {
+            let extent = f64::from(catalog.creature().footprint_half_extent_cm());
+            (extent, extent)
+        },
+        |(_, species)| {
+            (
+                f64::from(species.body_half_length_cm()),
+                f64::from(species.body_half_width_cm()),
+            )
+        },
+    );
+    let angle = f64::from(facing as u8) * std::f64::consts::FRAC_PI_4;
+    (
+        f64::from(at.x_cm),
+        f64::from(at.z_cm),
+        length,
+        width,
+        (angle.sin(), angle.cos()),
+    )
+}
+
+/// Separating-axis test for two oriented boxes (no gap allowance).
+fn overlaps(a: Body, b: Body) -> bool {
+    let axes = |body: Body| [body.4, (-body.4.1, body.4.0)];
+    let radius = |body: Body, axis: (f64, f64)| {
+        let [forward, side] = axes(body);
+        (forward.0 * axis.0 + forward.1 * axis.1).abs() * body.2
+            + (side.0 * axis.0 + side.1 * axis.1).abs() * body.3
+    };
+    let (dx, dz) = (b.0 - a.0, b.1 - a.1);
+    axes(a)
+        .into_iter()
+        .chain(axes(b))
+        .all(|axis| (dx * axis.0 + dz * axis.1).abs() < radius(a, axis) + radius(b, axis) - 1.0)
 }
 
 #[test]
@@ -278,8 +317,10 @@ fn adr0025_a_struck_toxodon_strikes_back_and_actions_are_visible() {
 
 /// The ancestral appears on the second toxodon spawn when the cadence is 1.
 fn ancestral_world() -> (Catalog, WorldState, RegionId, EntityHandle, EntityHandle) {
+    // Two toxodons in the wallow, so herd-mates rarely stand in the charge line.
     let catalog = catalog_with(|forest| {
         forest["species"][1]["elite_every_spawns"] = Value::from(1);
+        forest["territories"][1]["residents"][0]["count"] = Value::from(2);
     })
     .unwrap();
     let (mut world, forest) = world(&catalog);
@@ -302,7 +343,7 @@ fn ancestral_world() -> (Catalog, WorldState, RegionId, EntityHandle, EntityHand
 /// Bring a character into aggro range; report whether a windup was shown
 /// and whether the charge itself (not a later headbutt) hit.
 fn provoke(dodge: bool) -> (bool, bool) {
-    let (_, mut world, forest, _, ancestral) = ancestral_world();
+    let (catalog, mut world, forest, _, ancestral) = ancestral_world();
     let at = world
         .region(forest)
         .unwrap()
@@ -310,7 +351,17 @@ fn provoke(dodge: bool) -> (bool, bool) {
         .unwrap()
         .pose
         .position;
-    let spot = Position::new(at.x_cm, at.z_cm - 600);
+    // Six meters away, on whichever side keeps the character in the territory.
+    let home = pad(&catalog, "toxodon-wallow");
+    let spot = [(0, -600), (0, 600), (600, 0), (-600, 0)]
+        .into_iter()
+        .map(|(dx, dz)| Position::new(at.x_cm + dx, at.z_cm + dz))
+        .min_by_key(|spot| {
+            (spot.x_cm - home.x_cm)
+                .abs()
+                .max((spot.z_cm - home.z_cm).abs())
+        })
+        .unwrap();
     let (actor, lease) = character(&mut world, forest, 1, spot);
     let (mut wound_up, mut charge_hit) = (false, false);
     let mut seq = 1_000;

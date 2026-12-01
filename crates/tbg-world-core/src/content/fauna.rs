@@ -70,6 +70,10 @@ pub struct SpeciesDefinition {
     pub(super) step_cm: i32,
     pub(super) run_step_cm: i32,
     pub(super) footprint_half_extent_cm: i32,
+    /// The body for animal separation: half its length along its facing
+    /// and half its width across it (ADR-0025).
+    pub(super) body_half_length_cm: i32,
+    pub(super) body_half_width_cm: i32,
     pub(super) max_hp: u16,
     pub(super) experience: u32,
     #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_COMPANIONS>")]
@@ -107,6 +111,14 @@ impl SpeciesDefinition {
 
     pub fn footprint_half_extent_cm(&self) -> i32 {
         self.footprint_half_extent_cm
+    }
+
+    pub fn body_half_length_cm(&self) -> i32 {
+        self.body_half_length_cm
+    }
+
+    pub fn body_half_width_cm(&self) -> i32 {
+        self.body_half_width_cm
     }
 
     pub fn max_hp(&self) -> u16 {

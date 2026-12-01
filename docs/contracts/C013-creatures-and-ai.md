@@ -130,8 +130,9 @@ Herds are replaced by species and territories. Temperaments: passive
 (flee with the group), defensive (chase the striker within the habitat for
 `pursue_ticks` and strike back), territorial (also engage characters within
 `aggro_cm`; a charge winds up facing one of eight headings, then runs
-straight and hits each character it touches once). Animal bodies never come
-closer than their footprints plus 10 cm. Respawns are paced by the
+straight and hits each character it touches once). Animal bodies, boxes of
+half length and half width oriented along the eight facings, never come
+closer than 10 cm. Respawns are paced by the
 territory's `spawn_interval_ticks`; every `elite_every_spawns` regular
 spawns the next spawn is the species' elite, at most one alive per
 territory. Residents must be mutual companions; exclusive territories hold
