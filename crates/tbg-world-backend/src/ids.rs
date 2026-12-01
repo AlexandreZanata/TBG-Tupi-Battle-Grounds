@@ -75,6 +75,19 @@ impl Uuid128 {
             b[15]
         )
     }
+
+    /// Parses a canonical 36-char hyphenated (or 32-char compact) hex UUID string.
+    pub fn parse_hyphenated(text: &str) -> BackendResult<Self> {
+        let compact: String = text.chars().filter(|&c| c != '-').collect();
+        if compact.len() != 32 {
+            return Err(BackendError::InvalidInput(format!("invalid uuid: {text}")));
+        }
+        let raw = hex_decode(&compact)?;
+        let bytes: [u8; 16] = raw
+            .try_into()
+            .map_err(|_| BackendError::InvalidInput(format!("invalid uuid length: {text}")))?;
+        Ok(Self(bytes))
+    }
 }
 
 pub type AccountId = u64;
@@ -102,7 +115,7 @@ pub fn sha256_bytes(data: &[u8]) -> [u8; 32] {
     digest
 }
 
-/// Formats a 32-byte digest as lowercase 64-char hex.
+/// Formats a byte slice as lowercase hex.
 pub fn hex_encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
@@ -110,6 +123,29 @@ pub fn hex_encode(bytes: &[u8]) -> String {
         let _ = write!(&mut out, "{byte:02x}");
     }
     out
+}
+
+/// Decodes an even-length ASCII hex string into raw bytes.
+pub fn hex_decode(hex: &str) -> BackendResult<Vec<u8>> {
+    if !hex.len().is_multiple_of(2) {
+        return Err(BackendError::InvalidInput("odd-length hex string".into()));
+    }
+    let mut out = Vec::with_capacity(hex.len() / 2);
+    for pair in hex.as_bytes().chunks_exact(2) {
+        let hi = hex_nibble(pair[0])?;
+        let lo = hex_nibble(pair[1])?;
+        out.push((hi << 4) | lo);
+    }
+    Ok(out)
+}
+
+fn hex_nibble(b: u8) -> BackendResult<u8> {
+    match b {
+        b'0'..=b'9' => Ok(b - b'0'),
+        b'a'..=b'f' => Ok(b - b'a' + 10),
+        b'A'..=b'F' => Ok(b - b'A' + 10),
+        _ => Err(BackendError::InvalidInput("invalid hex digit".into())),
+    }
 }
 
 /// Generates 32 random bytes from OS CSPRNG and encodes them as lowercase hex.
