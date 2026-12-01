@@ -1,4 +1,4 @@
-//! Mandatory 20-scenario integrity, concurrency, fault-injection, fencing, and economy reconciliation suite (§43).
+//! Integrity, concurrency, fault-injection, fencing and economy reconciliation scenarios (14; §43).
 
 use std::collections::BTreeMap;
 use std::fs;

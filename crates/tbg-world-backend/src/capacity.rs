@@ -56,6 +56,40 @@ pub struct CapacityBenchReport {
     pub total_circulating_tokens: i64,
     pub total_fee_sink: i64,
     pub economy_reconciled: bool,
+    /// Attempts, successes and failures per workload category: every engine
+    /// call is counted, none is silently dropped (audit).
+    pub categories: BTreeMap<String, CategoryStats>,
+    /// Read-only marketplace searches (not economic transactions).
+    pub read_ops: u64,
+}
+
+/// Outcome counts of one workload category.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CategoryStats {
+    pub attempted: u64,
+    pub succeeded: u64,
+    pub failed: u64,
+    /// Failure counts by error kind, e.g. `OutOfRange`.
+    pub failures: BTreeMap<String, u64>,
+}
+
+impl CategoryStats {
+    fn record<T>(&mut self, result: &BackendResult<T>) -> bool {
+        self.attempted += 1;
+        match result {
+            Ok(_) => {
+                self.succeeded += 1;
+                true
+            }
+            Err(error) => {
+                self.failed += 1;
+                let kind = format!("{error:?}");
+                let kind = kind.split(['(', ' ', '{']).next().unwrap_or("Error");
+                *self.failures.entry(kind.to_owned()).or_insert(0) += 1;
+                false
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -86,54 +120,48 @@ pub fn run_local_capacity_benchmark(
     let mut rng = SeededRng::new(0x7B61_0000_u64.wrapping_add(0x51a7_9921));
     let mut regions = Vec::with_capacity(cfg.region_count);
 
-    // Bootstrap accounts, characters, starter supplies, and region actors.
-    let bench_acc = engine.accounts.register(
-        "bench_pool",
-        None,
-        "BenchPass!1234",
-        AccountRole::Player,
-        "bench",
-        1_000,
-    )?;
-    // Bypass per-account char cap directly for the synthetic 1000-player multi-account bench:
-    // create 250 accounts x 4 characters = 1,000 real accounts/characters (or fast batch setup).
+    // Real accounts (4 characters each, the account cap) created through the
+    // engine; starter goods and tokens are seeded. Region instances alternate
+    // between the two content regions.
     let mut actor_ids = Vec::with_capacity(total_players);
     let mut op_seq: u128 = 10_000;
+    let mut account = None;
+    let catalog_clone = engine.catalog().clone();
     for r in 0..cfg.region_count {
-        let region_id = if r == 0 {
-            "capital".to_string()
+        let region_id = if r % 2 == 0 {
+            "capital"
         } else {
-            format!("outer_forest_{r:02}")
+            "outer_forest"
         };
         let mut actors = Vec::with_capacity(cfg.players_per_region);
         for p in 0..cfg.players_per_region {
-            let cid = (r * cfg.players_per_region + p + 1) as CharacterId;
-            let catalog_clone = engine.catalog().clone();
-            let mut profile = crate::progression::CharacterProfile::new(
-                1,
-                bench_acc,
-                cid,
-                format!("Player_{cid:04}"),
-                region_id.clone(),
-                &catalog_clone,
-            );
-            profile.x_cm = ((p as i32) % 10) * 350;
-            profile.z_cm = ((p as i32) / 10) * 350;
-            engine.characters.insert(cid, profile);
-            let mut inv = crate::inventory::CharacterInventory::new(cid, &catalog_clone);
-            inv.add_stack(&catalog_clone, "wood", 20)?;
-            inv.add_stack(&catalog_clone, "animal_bone", 15)?;
-            inv.add_stack(&catalog_clone, "toxodon_hide", 10)?;
-            inv.add_stack(&catalog_clone, "healing_herb", 10)?;
-            engine.inventories.insert(cid, inv);
-            engine.storages.insert(
-                cid,
-                crate::storage::PersonalStorage::new(cid, &catalog_clone),
-            );
-            engine
-                .equipment
-                .insert(cid, crate::equipment::EquipmentLoadout::new(cid));
-            engine.ledger.ensure_wallet(cid);
+            let n = r * cfg.players_per_region + p;
+            if n % 4 == 0 {
+                let name = format!("bench_{:04}", n / 4);
+                account = Some(engine.accounts.register(
+                    &name,
+                    None,
+                    "BenchPass!1234",
+                    AccountRole::Player,
+                    &name,
+                    1_000,
+                )?);
+            }
+            let owner = account.ok_or_else(|| {
+                crate::error::BackendError::InvalidState("bench account missing".into())
+            })?;
+            let cid = engine.create_character(owner, &format!("Player_{n:04}"), region_id)?;
+            let (x_cm, z_cm) = (((p as i32) % 10) * 350, ((p as i32) / 10) * 350);
+            if let Some(profile) = engine.characters.get_mut(&cid) {
+                profile.x_cm = x_cm;
+                profile.z_cm = z_cm;
+            }
+            if let Some(inv) = engine.inventories.get_mut(&cid) {
+                inv.add_stack(&catalog_clone, "wood", 20)?;
+                inv.add_stack(&catalog_clone, "animal_bone", 15)?;
+                inv.add_stack(&catalog_clone, "toxodon_hide", 10)?;
+                inv.add_stack(&catalog_clone, "healing_herb", 10)?;
+            }
             op_seq += 1;
             engine.ledger.credit_from_mint(
                 cid,
@@ -147,8 +175,8 @@ pub fn run_local_capacity_benchmark(
             let vz = if p % 3 == 0 { 20 } else { -15 };
             actors.push(SimActor {
                 character_id: cid,
-                x_cm: ((p as i32) % 10) * 350,
-                z_cm: ((p as i32) / 10) * 350,
+                x_cm,
+                z_cm,
                 vx_cm: vx,
                 vz_cm: vz,
             });
@@ -167,6 +195,9 @@ pub fn run_local_capacity_benchmark(
     let mut aoi_unique_cells_projected = 0u64;
     let mut aoi_player_views_served = 0u64;
     let mut active_listing_ids = Vec::new();
+    let mut categories: BTreeMap<String, CategoryStats> = BTreeMap::new();
+    let mut read_ops = 0u64;
+    let mut ability_cursor = 0usize;
 
     for tick in 0..cfg.simulation_ticks {
         let now_ms = 2_000 + (tick as u64) * 50;
@@ -179,6 +210,11 @@ pub fn run_local_capacity_benchmark(
             for actor in &mut region.actors {
                 actor.x_cm = (actor.x_cm + actor.vx_cm).clamp(-4_000, 4_000);
                 actor.z_cm = (actor.z_cm + actor.vz_cm).clamp(-4_000, 4_000);
+                // The engine sees the same positions (trades check proximity).
+                if let Some(profile) = engine.characters.get_mut(&actor.character_id) {
+                    profile.x_cm = actor.x_cm;
+                    profile.z_cm = actor.z_cm;
+                }
                 let cell = (
                     actor.x_cm.div_euclid(cfg.aoi_cell_size_cm),
                     actor.z_cm.div_euclid(cfg.aoi_cell_size_cm),
@@ -219,9 +255,9 @@ pub fn run_local_capacity_benchmark(
             let op_id = Uuid128::from_u128(op_seq);
             let e0 = Instant::now();
 
+            let r_idx = idx / cfg.players_per_region;
             if bucket < 45 {
                 // 45% Farming & combat loot settlement
-                let r_idx = idx / cfg.players_per_region;
                 let reg = &mut regions[r_idx];
                 let key = KillRewardKey {
                     world_id: 1,
@@ -229,73 +265,65 @@ pub fn run_local_capacity_benchmark(
                     spawn_ordinal: reg.spawn_ordinal,
                 };
                 reg.spawn_ordinal += 1;
-                let _ = engine
+                let result = engine
                     .settle_creature_kill_reward(cid, "capybara", key, &mut rng, op_id, now_ms);
+                categories.entry("farm".into()).or_default().record(&result);
             } else if bucket < 65 {
-                // 20% Exploration & region movement checkpoint
-                if let Some(prof) = engine.characters.get_mut(&cid) {
-                    prof.x_cm += 50;
-                }
+                // 20% Exploration: movement is simulated above; not an engine call.
                 continue;
             } else if bucket < 80 {
                 // 15% Global marketplace list / paginated search / purchase
                 if offset % 3 == 0 {
-                    if let Ok(lid) =
-                        engine.market_list_stack(cid, "wood", 2, 20, 600_000, op_id, now_ms)
-                    {
-                        active_listing_ids.push((lid, cid));
+                    let result =
+                        engine.market_list_stack(cid, "wood", 2, 20, 600_000, op_id, now_ms);
+                    if let Ok(lid) = &result {
+                        active_listing_ids.push((*lid, cid));
                     }
+                    categories
+                        .entry("market_list".into())
+                        .or_default()
+                        .record(&result);
                 } else if offset % 3 == 1 {
-                    let _ = engine.market_search(
+                    let _page = engine.market_search(
                         &MarketSearchQuery {
                             item_id: Some("wood".into()),
                             limit: 20,
                             ..Default::default()
                         },
                         now_ms,
-                    );
-                } else if let Some((lid, seller)) = active_listing_ids.pop() {
-                    if seller != cid {
-                        let _ = engine.market_buy(cid, lid, op_id, now_ms);
-                    } else {
-                        active_listing_ids.push((lid, seller));
-                    }
+                    )?;
+                    // Reads are counted apart and kept out of transaction latency.
+                    read_ops += 1;
+                    continue;
+                } else {
+                    let Some(position) = active_listing_ids
+                        .iter()
+                        .rposition(|(_, seller)| *seller != cid)
+                    else {
+                        // Nothing listed by someone else yet: no attempt.
+                        continue;
+                    };
+                    let (lid, _) = active_listing_ids.remove(position);
+                    let result = engine.market_buy(cid, lid, op_id, now_ms);
+                    categories
+                        .entry("market_buy".into())
+                        .or_default()
+                        .record(&result);
                 }
             } else if bucket < 90 {
-                // 10% Direct player trade commit with escrow
-                let peer = actor_ids[(idx + 1) % total_players];
-                if let (Some(p1), Some(p2)) =
-                    (engine.characters.get(&cid), engine.characters.get(&peer))
-                {
-                    if p1.region_id == p2.region_id {
-                        if let Ok(tid) = engine.trade_request(cid, peer, now_ms) {
-                            let _ = engine.trade_accept(tid, peer, now_ms);
-                            if let Ok(rev) = engine.trade_set_tokens(tid, cid, 5, now_ms) {
-                                let _ = engine.trade_lock(tid, cid, now_ms);
-                                let _ = engine.trade_lock(tid, peer, now_ms);
-                                op_seq += 1;
-                                let _ = engine.trade_confirm(
-                                    tid,
-                                    cid,
-                                    rev,
-                                    Uuid128::from_u128(op_seq),
-                                    now_ms,
-                                );
-                                op_seq += 1;
-                                let _ = engine.trade_confirm(
-                                    tid,
-                                    peer,
-                                    rev,
-                                    Uuid128::from_u128(op_seq),
-                                    now_ms,
-                                );
-                            }
-                        }
-                    }
-                }
+                // 10% Direct trade with the nearest player in the same region.
+                let Some(peer) = nearest_peer(&regions[r_idx], cid, TRADE_RADIUS_CM) else {
+                    continue;
+                };
+                op_seq += 2;
+                let result = trade_round(&mut engine, cid, peer, op_seq, now_ms);
+                categories
+                    .entry("trade".into())
+                    .or_default()
+                    .record(&result);
             } else if bucket < 95 {
                 // 5% Atomic crafting
-                let _ = engine.craft_recipe(
+                let result = engine.craft_recipe(
                     cid,
                     "frontier_weapon_recipe",
                     Some("capital_workbench"),
@@ -303,9 +331,19 @@ pub fn run_local_capacity_benchmark(
                     op_id,
                     now_ms,
                 );
+                categories
+                    .entry("craft".into())
+                    .or_default()
+                    .record(&result);
             } else {
-                // 5% Consumable combat ability settlement
-                let _ = engine.activate_ability(cid, "field_herb_mend", None, op_id, now_ms);
+                // 5% Consumable ability: characters rotate so each is off cooldown.
+                let user = actor_ids[ability_cursor % total_players];
+                ability_cursor += 1;
+                let result = engine.activate_ability(user, "field_herb_mend", None, op_id, now_ms);
+                categories
+                    .entry("ability".into())
+                    .or_default()
+                    .record(&result);
             }
             econ_samples_us.push(e0.elapsed().as_micros() as u64);
         }
@@ -329,7 +367,8 @@ pub fn run_local_capacity_benchmark(
         delayed_ticks_over_50ms,
         aoi_unique_cells_projected,
         aoi_player_views_served,
-        economic_tx_count: econ_samples_us.len() as u64,
+        // Committed state-changing operations only (searches are read_ops).
+        economic_tx_count: categories.values().map(|stats| stats.succeeded).sum(),
         economic_tx_us_p50: percentile_u64(&econ_samples_us, 50),
         economic_tx_us_p95: percentile_u64(&econ_samples_us, 95),
         economic_tx_us_p99: percentile_u64(&econ_samples_us, 99),
@@ -337,5 +376,46 @@ pub fn run_local_capacity_benchmark(
         total_circulating_tokens: recon.ledger.total_circulating,
         total_fee_sink: recon.ledger.total_fee_sink,
         economy_reconciled: true,
+        categories,
+        read_ops,
     })
+}
+
+const TRADE_RADIUS_CM: i32 = 800;
+
+/// The closest other player of the region within `radius_cm`.
+fn nearest_peer(region: &SimRegion, cid: CharacterId, radius_cm: i32) -> Option<CharacterId> {
+    let me = region
+        .actors
+        .iter()
+        .find(|actor| actor.character_id == cid)?;
+    region
+        .actors
+        .iter()
+        .filter(|other| other.character_id != cid)
+        .map(|other| {
+            let dx = i64::from(other.x_cm - me.x_cm);
+            let dz = i64::from(other.z_cm - me.z_cm);
+            (dx * dx + dz * dz, other.character_id)
+        })
+        .filter(|(distance_sq, _)| *distance_sq <= i64::from(radius_cm).pow(2))
+        .min()
+        .map(|(_, id)| id)
+}
+
+/// One full trade: request, accept, 5 tokens, both lock and confirm.
+fn trade_round(
+    engine: &mut BackendEngine,
+    cid: CharacterId,
+    peer: CharacterId,
+    op_seq: u128,
+    now_ms: u64,
+) -> BackendResult<crate::trade::TradeState> {
+    let tid = engine.trade_request(cid, peer, now_ms)?;
+    engine.trade_accept(tid, peer, now_ms)?;
+    let rev = engine.trade_set_tokens(tid, cid, 5, now_ms)?;
+    engine.trade_lock(tid, cid, now_ms)?;
+    engine.trade_lock(tid, peer, now_ms)?;
+    engine.trade_confirm(tid, cid, rev, Uuid128::from_u128(op_seq - 1), now_ms)?;
+    engine.trade_confirm(tid, peer, rev, Uuid128::from_u128(op_seq), now_ms)
 }

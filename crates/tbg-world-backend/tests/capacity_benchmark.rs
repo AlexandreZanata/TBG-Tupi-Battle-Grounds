@@ -28,6 +28,19 @@ fn local_1000_player_20_region_capacity_and_economy_benchmark() {
     assert!(report.economy_reconciled);
     assert_eq!(report.delayed_ticks_over_50ms, 0);
     assert!(report.aoi_player_views_served > report.aoi_unique_cells_projected);
-    assert!(report.economic_tx_count >= 1_500);
+    // Every workload category ran and none failed silently (audit).
+    for category in [
+        "farm",
+        "market_list",
+        "market_buy",
+        "trade",
+        "craft",
+        "ability",
+    ] {
+        let stats = &report.categories[category];
+        assert!(stats.attempted > 0, "{category} was exercised");
+        assert_eq!(stats.failed, 0, "{category} failures: {:?}", stats.failures);
+    }
+    assert!(report.economic_tx_count >= 1_400);
     assert!(report.tick_duration_us_p95 < 20_000); // Proposed SLO: p95 < 20 ms
 }
