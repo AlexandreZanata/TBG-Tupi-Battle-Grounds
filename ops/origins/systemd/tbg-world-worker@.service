@@ -1,15 +1,33 @@
+# NOT DEPLOYABLE: planned template for one dual-slot world worker, instance `a` or `b`
+# (docs/backend/ROLLING-DEPLOY.md).
+#
+# tbg-world-server implements only `migrate | rebind-catalog | serve --dev|--preview | issue`.
+# The flags below (`--role worker --slot --uds`) are NOT implemented yet; started as-is the
+# binary would print its usage and crash-loop. The AssertPathExists= guard therefore makes
+# `systemctl start` fail at once, without running any process, if this file is ever
+# installed by mistake. Remove the guard only in the change that implements the worker role,
+# a readiness endpoint and the fenced handoff, and verifies this unit on a test host.
+#
+# A worker binds no TCP port; it serves the gateway over /run/tbg-origins/worker-%i.sock,
+# so it cannot collide with the live tbg-origins.service on 127.0.0.1:8787 and :8788.
 [Unit]
-Description=TBG Origins Dual-Slot World Worker (%i)
-After=network-online.target postgresql.service
-Wants=postgresql.service
+Description=TBG Origins world worker slot %i (planned template, not deployable)
+After=network-online.target postgresql@19-main.service
+Wants=network-online.target postgresql@19-main.service
+# Fail-safe guard: this marker must never exist while the worker role is unimplemented.
+AssertPathExists=/etc/tbg-origins/NOT-DEPLOYABLE-worker-role-not-implemented
 
 [Service]
 Type=simple
 User=tbg-origins
 Group=tbg-origins
-EnvironmentFile=/etc/tbg-origins/origins.env
+EnvironmentFile=/etc/tbg-origins/server.env
+# Shared with the gateway and the other slot; preserved so stopping one slot never deletes
+# the gateway's or the other slot's sockets. The planned worker must unlink its own stale
+# socket before bind.
 RuntimeDirectory=tbg-origins
 RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
 ExecStart=/opt/tbg-origins/current/tbg-world-server --role worker --slot %i --uds /run/tbg-origins/worker-%i.sock
 Restart=on-failure
 RestartSec=3
