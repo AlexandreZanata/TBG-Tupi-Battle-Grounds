@@ -1,0 +1,212 @@
+{
+  "blend": {
+    "depth": 0.18,
+    "height_scale": 0.55
+  },
+  "channels": {
+    "albedo_height": "RGB sRGB base color without lighting; A linear height 0..1",
+    "normal": "RGB linear tangent-space normal, encoded n * 0.5 + 0.5",
+    "orm": "R ambient occlusion, G roughness, B metallic (always 0), linear"
+  },
+  "default_proposal": "A",
+  "generator": {
+    "blender": "4.5.17",
+    "name": "tools/assets/terrain",
+    "version": "0.1.0"
+  },
+  "layer_order": [
+    "grass",
+    "forest_soil",
+    "dirt_path",
+    "wet_soil"
+  ],
+  "layer_size_px": 512,
+  "normal_convention": "OpenGL: +X image right, +Y image top (green up), +Z out of the surface",
+  "proposals": {
+    "A": {
+      "description": "A - Tropical Natural: natural green grass, brown soil, dry leaves and organic transitions.",
+      "files": {
+        "albedo_height": {
+          "bytes": 1571898,
+          "channels": 4,
+          "color_space": "srgb_rgb_linear_alpha",
+          "height": 2048,
+          "path": "terrain/A/albedo_height.png",
+          "sha256": "2c33adb8c5a5a09e8b6b77bf1b36426781dee091597d80df4089f8f8324d57e2",
+          "width": 512
+        },
+        "normal": {
+          "bytes": 1950597,
+          "channels": 3,
+          "color_space": "linear",
+          "height": 2048,
+          "path": "terrain/A/normal.png",
+          "sha256": "091ed7d9a880f546f8e26750e50e06613c79bf1470e4291bcc5bdc368a027dc2",
+          "width": 512
+        },
+        "orm": {
+          "bytes": 1106439,
+          "channels": 3,
+          "color_space": "linear",
+          "height": 2048,
+          "path": "terrain/A/orm.png",
+          "sha256": "5141890be0418a8b560d10742020a65c380e1714dc942fe9e83283758b448878",
+          "width": 512
+        }
+      },
+      "height_range": {
+        "dirt_path": [
+          0.24,
+          0.82
+        ],
+        "forest_soil": [
+          0.3,
+          0.66
+        ],
+        "grass": [
+          0.45,
+          1.0
+        ],
+        "wet_soil": [
+          0.04,
+          0.36
+        ]
+      },
+      "recipe": {
+        "path": "asset_source/terrain/proposal_a.json",
+        "sha256": "154255131156e0b1be3631819fff5c4c3737167f8f17905e0f8483d1902247f3"
+      },
+      "seed": 7311,
+      "tiling_m": {
+        "dirt_path": 2.5,
+        "forest_soil": 3.5,
+        "grass": 3.0,
+        "wet_soil": 3.0
+      }
+    },
+    "B": {
+      "description": "B - Dense Ancestral Forest: darker greens, rich humid organic soil and more leaf litter.",
+      "files": {
+        "albedo_height": {
+          "bytes": 1555904,
+          "channels": 4,
+          "color_space": "srgb_rgb_linear_alpha",
+          "height": 2048,
+          "path": "terrain/B/albedo_height.png",
+          "sha256": "9358da9115192eb6ae13b6d22c87890070d3e2f81acf96bf03c2fa1eb3cdb7f0",
+          "width": 512
+        },
+        "normal": {
+          "bytes": 1950747,
+          "channels": 3,
+          "color_space": "linear",
+          "height": 2048,
+          "path": "terrain/B/normal.png",
+          "sha256": "d4b92c6367444bdcb2918109c083aa079bdf74ecf13af5f6c948a2e532e526d8",
+          "width": 512
+        },
+        "orm": {
+          "bytes": 1090269,
+          "channels": 3,
+          "color_space": "linear",
+          "height": 2048,
+          "path": "terrain/B/orm.png",
+          "sha256": "55f030cf7fffbab7a826a5f29a844ad486a6e52d41215eb0cef8ca9c774eeceb",
+          "width": 512
+        }
+      },
+      "height_range": {
+        "dirt_path": [
+          0.24,
+          0.82
+        ],
+        "forest_soil": [
+          0.3,
+          0.66
+        ],
+        "grass": [
+          0.45,
+          1.0
+        ],
+        "wet_soil": [
+          0.04,
+          0.36
+        ]
+      },
+      "recipe": {
+        "path": "asset_source/terrain/proposal_b.json",
+        "sha256": "5cc5ee1766796baf9b328d2b07f96ac0204190217542ff69925ba7f7a618fbf0"
+      },
+      "seed": 7311,
+      "tiling_m": {
+        "dirt_path": 2.5,
+        "forest_soil": 3.5,
+        "grass": 3.0,
+        "wet_soil": 3.0
+      }
+    },
+    "C": {
+      "description": "C - Golden Wildlands: olive grass, ochre earth and a dry tropical savanna feel.",
+      "files": {
+        "albedo_height": {
+          "bytes": 1606782,
+          "channels": 4,
+          "color_space": "srgb_rgb_linear_alpha",
+          "height": 2048,
+          "path": "terrain/C/albedo_height.png",
+          "sha256": "0f391fa88a847a3b872a0cbba849f910f57bbc0bf7977612ed7d668f0e478400",
+          "width": 512
+        },
+        "normal": {
+          "bytes": 1947459,
+          "channels": 3,
+          "color_space": "linear",
+          "height": 2048,
+          "path": "terrain/C/normal.png",
+          "sha256": "4a421ad2c7f10c5cd6a59b49ce320fd0af5844e37755b77040d50d4918ac458d",
+          "width": 512
+        },
+        "orm": {
+          "bytes": 1111883,
+          "channels": 3,
+          "color_space": "linear",
+          "height": 2048,
+          "path": "terrain/C/orm.png",
+          "sha256": "370193d5f7c36c83b7d0b1af1186b4f25e34e5c7b6a43d333a9820a6950f654c",
+          "width": 512
+        }
+      },
+      "height_range": {
+        "dirt_path": [
+          0.24,
+          0.82
+        ],
+        "forest_soil": [
+          0.3,
+          0.66
+        ],
+        "grass": [
+          0.45,
+          1.0
+        ],
+        "wet_soil": [
+          0.04,
+          0.36
+        ]
+      },
+      "recipe": {
+        "path": "asset_source/terrain/proposal_c.json",
+        "sha256": "4c08c48b8ffeb1c7b2d891d21af45b0cd481ad2b1cc2a76782705018e7a3888d"
+      },
+      "seed": 7311,
+      "tiling_m": {
+        "dirt_path": 2.5,
+        "forest_soil": 3.5,
+        "grass": 3.0,
+        "wet_soil": 3.0
+      }
+    }
+  },
+  "schema_version": 1,
+  "stacking": "vertical, layer 0 at the top of the image"
+}
