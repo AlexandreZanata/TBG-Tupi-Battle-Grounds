@@ -13,6 +13,9 @@ use tbg_world_backend::persistence::{
     BACKEND_MIGRATIONS, apply_backend_migrations, migration_checksum,
 };
 
+/// Same variable `tbg-world-server migrate` reads for the migrator role.
+const MIGRATOR_URL_VAR: &str = "TBG_ORIGINS_MIGRATOR_URL";
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
@@ -44,7 +47,7 @@ fn print_usage() {
          Subcommands:\n\
          \x20 validate-content --content <dir> [--assets <registry.json>]\n\
          \x20 list-migrations\n\
-         \x20 migrate --database-url <postgres_url>\n\
+         \x20 migrate   (connects with {MIGRATOR_URL_VAR}; never pass the URL on the command line)\n\
          \x20 capacity-bench --content <dir> [--regions 20] [--players-per-region 50] [--ticks 100]"
     );
 }
@@ -112,19 +115,36 @@ fn cmd_list_migrations() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// The URL carries a credential, so it comes from the environment (as for
+/// `tbg-world-server migrate`), never from argv, and is never printed.
 async fn cmd_migrate(args: &[String]) -> ExitCode {
-    let Some(db_url) = find_flag(args, "--database-url") else {
-        eprintln!("ERROR missing --database-url <postgres_url>");
+    if !args.is_empty() {
+        eprintln!("ERROR migrate takes no arguments; set {MIGRATOR_URL_VAR} instead");
+        return ExitCode::FAILURE;
+    }
+    let db_url = match env::var(MIGRATOR_URL_VAR) {
+        Ok(url) if !url.is_empty() => url,
+        Ok(_) | Err(env::VarError::NotPresent) => {
+            eprintln!("ERROR set {MIGRATOR_URL_VAR}");
+            return ExitCode::FAILURE;
+        }
+        Err(env::VarError::NotUnicode(_)) => {
+            eprintln!("ERROR {MIGRATOR_URL_VAR} must be UTF-8");
+            return ExitCode::FAILURE;
+        }
+    };
+    // Parse errors may quote fragments of the URL, so they are not printed.
+    let Ok(config) = db_url.parse::<tokio_postgres::Config>() else {
+        eprintln!("ERROR {MIGRATOR_URL_VAR} is not a valid PostgreSQL connection string");
         return ExitCode::FAILURE;
     };
-    let (mut client, connection) =
-        match tokio_postgres::connect(&db_url, tokio_postgres::NoTls).await {
-            Ok(pair) => pair,
-            Err(e) => {
-                eprintln!("ERROR postgres connect failed: {e}");
-                return ExitCode::FAILURE;
-            }
-        };
+    let (mut client, connection) = match config.connect(tokio_postgres::NoTls).await {
+        Ok(pair) => pair,
+        Err(e) => {
+            eprintln!("ERROR postgres connect failed: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
     tokio::spawn(async move {
         let _ = connection.await;
     });
