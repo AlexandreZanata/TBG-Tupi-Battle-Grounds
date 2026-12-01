@@ -53,6 +53,8 @@ pub enum DefinitionKind {
     Mount,
     Region,
     Reward,
+    /// The character on foot (ADR-0027); never a manifest entry.
+    Rider,
 }
 
 /// The durable identity is the kind together with the stable key.
@@ -202,6 +204,10 @@ impl Catalog {
                 DefinitionKind::Reward => {
                     reward = Some(read_definition::<RewardDefinition>(entry, bytes)?)
                 }
+                // The manifest check admits no rider entry; it lives in the mount.
+                DefinitionKind::Rider => {
+                    return Err(entry.error(CatalogErrorClass::InvalidTopology, "kind"));
+                }
             }
         }
         let (Some(mount), Some(creature), Some(attack), Some(reward)) =
@@ -290,7 +296,8 @@ impl Catalog {
 }
 
 /// The first creature and the mount keep ordinals 1 and 2 (C007); Evolution
-/// forms and herd species follow in catalog order (ADR-0024).
+/// forms and herd species follow in catalog order (ADR-0024), then the rider
+/// on foot (ADR-0027), so earlier ordinals never move.
 fn public_definitions(
     creature: &CreatureDefinition,
     mount: &MountDefinition,
@@ -312,6 +319,7 @@ fn public_definitions(
             public.push((DefinitionKind::Creature, elite.key().to_owned()));
         }
     }
+    public.push((DefinitionKind::Rider, mount.rider().key().to_owned()));
     public
 }
 

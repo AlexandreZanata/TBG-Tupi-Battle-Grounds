@@ -97,6 +97,42 @@ pub(crate) enum EntityKind {
     Character(Character),
     Creature(CreatureLifetime),
     Fauna(FaunaMember),
+    /// A mount its rider left standing (ADR-0027); the rider holds its handle.
+    ParkedMount,
+}
+
+/// Whether a character rides its mount (ADR-0027). On foot, the entity's
+/// content is the rider and the mount stands as its own parked entity.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(crate) enum Riding {
+    #[default]
+    Mounted,
+    Dismounting {
+        ticks_left: u16,
+        landing: crate::Position,
+    },
+    OnFoot {
+        mount: EntityHandle,
+    },
+    Mounting {
+        ticks_left: u16,
+        mount: EntityHandle,
+    },
+}
+
+impl Riding {
+    /// The parked mount this character owns, if any.
+    pub(crate) fn parked(self) -> Option<EntityHandle> {
+        match self {
+            Self::OnFoot { mount } | Self::Mounting { mount, .. } => Some(mount),
+            Self::Mounted | Self::Dismounting { .. } => None,
+        }
+    }
+
+    /// Movement waits while the rider climbs up or down.
+    pub(crate) fn moving(self) -> bool {
+        matches!(self, Self::Mounted | Self::OnFoot { .. })
+    }
 }
 
 /// A farm creature: its territory and its slot there (ADR-0024, ADR-0025).
@@ -115,6 +151,7 @@ pub(crate) struct Character {
     pub(crate) passage_fenced: bool,
     pub(crate) retention_expired: bool,
     pub(crate) experience: u32,
+    pub(crate) riding: Riding,
 }
 
 impl Character {
@@ -128,6 +165,7 @@ impl Character {
             passage_fenced: false,
             retention_expired: false,
             experience: 0,
+            riding: Riding::Mounted,
         }
     }
 
@@ -162,14 +200,14 @@ impl Entity {
     pub(crate) fn character(&self) -> Result<&Character, WorldError> {
         match &self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) | EntityKind::Fauna(_) => Err(WorldError::NotCharacter),
+            _ => Err(WorldError::NotCharacter),
         }
     }
 
     pub(crate) fn character_mut(&mut self) -> Result<&mut Character, WorldError> {
         match &mut self.kind {
             EntityKind::Character(character) => Ok(character),
-            EntityKind::Creature(_) | EntityKind::Fauna(_) => Err(WorldError::NotCharacter),
+            _ => Err(WorldError::NotCharacter),
         }
     }
 
@@ -186,25 +224,35 @@ impl Entity {
     }
 
     pub(crate) fn view(&self, tick: Tick) -> EntityView<'_> {
+        let riding = self.character().map(|character| character.riding).ok();
+        let kind = match (&self.kind, riding) {
+            (EntityKind::Character(_), Some(Riding::OnFoot { .. } | Riding::Mounting { .. })) => {
+                DefinitionKind::Rider
+            }
+            (EntityKind::Character(_) | EntityKind::ParkedMount, _) => DefinitionKind::Mount,
+            (EntityKind::Creature(_) | EntityKind::Fauna(_), _) => DefinitionKind::Creature,
+        };
+        let action = match riding {
+            Some(Riding::Mounting { .. }) => EntityAction::Mounting,
+            Some(Riding::Dismounting { .. }) => EntityAction::Dismounting,
+            _ if tick < self.action_until => self.action,
+            _ => EntityAction::None,
+        };
         EntityView {
             handle: self.handle,
             content: ContentId {
-                kind: match self.kind {
-                    EntityKind::Character(_) => DefinitionKind::Mount,
-                    EntityKind::Creature(_) | EntityKind::Fauna(_) => DefinitionKind::Creature,
-                },
+                kind,
                 key: &self.content_key,
             },
             pose: self.pose,
             hp: self.vitals.hp,
             max_hp: self.vitals.max_hp,
-            life: self.vitals.life(),
-            experience: self.character().map_or(0, |character| character.experience),
-            action: if tick < self.action_until {
-                self.action
-            } else {
-                EntityAction::None
+            life: match self.kind {
+                EntityKind::ParkedMount => EntityLife::Parked,
+                _ => self.vitals.life(),
             },
+            experience: self.character().map_or(0, |character| character.experience),
+            action,
         }
     }
 }

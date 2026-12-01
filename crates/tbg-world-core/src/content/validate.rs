@@ -22,6 +22,7 @@ pub(super) fn validate_definitions(
     validate_reward(reward)?;
     validate_creature_tuning(creature, attack, reward)?;
     validate_evolution(mount)?;
+    validate_rider(mount)?;
     // Pads and passages must admit the largest Evolution form.
     let largest_extent = mount
         .evolution
@@ -87,6 +88,48 @@ fn validate_evolution(mount: &MountDefinition) -> Result<(), CatalogError> {
         extent = stage.footprint_half_extent_cm;
     }
     Ok(())
+}
+
+/// ADR-0027: the rider is a distinct public definition that lands clear of
+/// the largest form and mounts within a sensible reach.
+fn validate_rider(mount: &MountDefinition) -> Result<(), CatalogError> {
+    let rider = mount.rider();
+    let key = rider.key();
+    let taken = key == mount.key() || mount.evolution.iter().any(|stage| stage.key() == key);
+    if !valid_key(key) || taken {
+        return Err(invalid(Error::InvalidKey, mount.key(), "rider.id"));
+    }
+    validate_movement(
+        key,
+        rider.step_cm,
+        rider.footprint_half_extent_cm,
+        mount.max_hp,
+    )?;
+    let largest = mount
+        .evolution
+        .iter()
+        .map(|stage| stage.footprint_half_extent_cm)
+        .fold(mount.footprint_half_extent_cm, i32::max);
+    tuning(
+        key,
+        "rider.dismount_offset_cm",
+        (largest + rider.footprint_half_extent_cm..=500).contains(&rider.dismount_offset_cm),
+    )?;
+    tuning(
+        key,
+        "rider.mount_range_cm",
+        (rider.dismount_offset_cm..=1_000).contains(&rider.mount_range_cm),
+    )?;
+    tuning(
+        key,
+        "rider.mount_ticks",
+        (1..=200).contains(&rider.mount_ticks),
+    )?;
+    tuning(
+        key,
+        "rider.dismount_ticks",
+        (1..=200).contains(&rider.dismount_ticks),
+    )
 }
 
 /// The forest creature's movement area when it lives in this region.

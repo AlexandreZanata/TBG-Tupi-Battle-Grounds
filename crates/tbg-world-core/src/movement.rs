@@ -79,6 +79,24 @@ pub enum Facing {
     NorthWest = 7,
 }
 
+/// A facing's forward and left axes, scaled to 1000 (diagonals 707 each).
+pub(crate) fn facing_axes(facing: Facing) -> ((i64, i64), (i64, i64)) {
+    let (x, z): (i64, i64) = match facing {
+        Facing::North => (0, 1),
+        Facing::NorthEast => (1, 1),
+        Facing::East => (1, 0),
+        Facing::SouthEast => (1, -1),
+        Facing::South => (0, -1),
+        Facing::SouthWest => (-1, -1),
+        Facing::West => (-1, 0),
+        Facing::NorthWest => (-1, 1),
+    };
+    let scale = if x != 0 && z != 0 { 707 } else { 1_000 };
+    let forward = (x * scale, z * scale);
+    // Facing turns clockwise from +Z, so the left hand is a counterclockwise turn.
+    (forward, (-forward.1, forward.0))
+}
+
 impl Facing {
     pub(crate) fn from_displacement(x: i64, z: i64) -> Option<Self> {
         match (x.signum(), z.signum()) {

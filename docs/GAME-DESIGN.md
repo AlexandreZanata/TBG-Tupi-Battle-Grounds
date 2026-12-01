@@ -42,3 +42,10 @@ Values are proposals for the preview; balance evidence comes later.
 - **Toxodon** — defensive, 60 HP, headbutt 8, 60 XP; chases and strikes back at whoever struck it or its group, for up to 6 s inside its territory.
 - **Ancestral Toxodon** (mini-boss) — territorial, 180 HP, headbutt 18, 200 XP; attacks characters within 9 m and, from 3–7 m, winds up for 0.8 s and charges 6 m for 26. A red strip on the ground shows the charge; stepping out of it avoids it.
 - **Map.** The Outer Forest is 132 × 140 m. A minimap shows the area around the player and the creatures in view.
+
+## Riding and walking on foot (Proposed, ADR-0027)
+
+- **Dismount.** Press F while riding: the rider climbs down in **1.1 s** and lands **0.85 m** to the raptor's left; the raptor waits where it stood.
+- **On foot.** The rider walks at **2.2 m/s** with a small footprint. On foot it cannot strike and passages do not take it; animals can still attack it.
+- **Mount.** Press F on foot within **3 m** of your own raptor (or press F farther away to walk back to it): the rider climbs up in **1.4 s** and rides on where the raptor stood, in its current form.
+- A respawn always starts mounted; leaving the region takes the raptor along.

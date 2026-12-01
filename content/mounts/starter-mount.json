@@ -18,5 +18,14 @@
       "footprint_half_extent_cm": 52,
       "max_hp": 160
     }
-  ]
+  ],
+  "rider": {
+    "id": "rider",
+    "step_cm": 11,
+    "footprint_half_extent_cm": 22,
+    "mount_range_cm": 300,
+    "mount_ticks": 28,
+    "dismount_ticks": 22,
+    "dismount_offset_cm": 85
+  }
 }

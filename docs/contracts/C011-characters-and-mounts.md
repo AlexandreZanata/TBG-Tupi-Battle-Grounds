@@ -12,11 +12,11 @@
 
 ## Scope
 
-Define a persistent character with one always-mounted preview profile and
+Define a persistent character with one preview mount it can ride or leave (ADR-0027) and
 authoritative local movement. The first content set has one prehistoric mount,
 proposed key `starter-mount`, shared by all preview characters. Character
 creation is a server-owned development operation under C010 and C015. Mount
-swapping, dismounting, classes, equipment bonuses and progression trees are
+swapping, classes, equipment bonuses and progression trees are
 planned beyond the foundation.
 
 ## Inputs and outputs
@@ -44,6 +44,22 @@ its own footprint and maximum HP and shares the base step and attack. The
 current form is the last whose threshold the experience reached, applied
 only where its footprint is walkable. Pads and passages are validated for
 the largest form.
+
+### Dismounting and mounting (ADR-0027)
+
+The preview character may dismount and walk on foot. The rider is a
+public definition carried by the mount definition, with its own step,
+footprint, mount reach, climb times and landing offset.
+
+| ID | Rule |
+| --- | --- |
+| `C011-R1` | Dismounting is a server-validated request: mounted, alive, outside a transfer, with room for a parked mount and a walkable landing to the left, right or rear. After the climb the mount is a parked entity where it stood and the rider stands on foot at the landing. |
+| `C011-R2` | On foot the character moves with the rider's step and footprint and its public content is the rider. |
+| `C011-R3` | Mounting needs the character's own parked mount within reach. After the climb the character rides where the mount stood, with the mount's form, and the parked entity is removed. |
+| `C011-R4` | A request out of turn (mount while mounted, dismount on foot, any request mid-climb) is refused. |
+| `C011-R5` | The character does not move while climbing; the climb shows as row action 4 or 5. |
+| `C011-R6` | A rider on foot cannot strike and does not use passages; a parked mount is never a target. |
+| `C011-R7` | Respawning ends mounted with the experience's form, and a character that leaves the region takes its parked mount. The riding state is not persisted. |
 
 ## Invariants
 

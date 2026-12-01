@@ -11,6 +11,10 @@ pub enum EntityAction {
     Strike,
     Windup,
     Charge,
+    /// The rider climbs onto its mount (ADR-0027).
+    Mounting,
+    /// The rider climbs down from its mount (ADR-0027).
+    Dismounting,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -18,6 +22,8 @@ pub enum EntityLife {
     Live,
     Returning,
     Defeated,
+    /// A mount waiting where its rider dismounted; never a target (ADR-0027).
+    Parked,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

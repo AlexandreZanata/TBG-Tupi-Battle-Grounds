@@ -6,7 +6,7 @@ use crate::{
     combat::{Vitals, after},
 };
 
-use super::{EntityKind, RegionState, fauna::STRIKE_SHOWN_TICKS};
+use super::{EntityKind, RegionState, Riding, fauna::STRIKE_SHOWN_TICKS};
 use crate::EntityAction;
 
 #[derive(Clone, Copy)]
@@ -90,6 +90,7 @@ impl RegionState {
             .map_err(|_| AttackOutcome::RuleRejected)?;
         let encounter = self.encounter.ok_or(AttackOutcome::RuleRejected)?;
         if character.passage_fenced
+            || character.riding != Riding::Mounted
             || actor.vitals.hp == 0
             || target.vitals.hp == 0
             || target.vitals.returning
@@ -164,7 +165,9 @@ impl RegionState {
             return AttackOutcome::UnknownTarget;
         };
         let allowed = actor.character().is_ok_and(|character| {
-            character.verify(candidate.lease).is_ok() && !character.passage_fenced
+            character.verify(candidate.lease).is_ok()
+                && !character.passage_fenced
+                && character.riding == Riding::Mounted
         }) && actor.vitals.hp > 0
             && target.vitals.hp > 0
             && tick >= actor.vitals.next_attack
@@ -287,6 +290,7 @@ impl RegionState {
         self.spatial.insert(replacement, position);
         self.characters.insert(character, replacement);
         self.clear_threats(handle);
+        self.remount(replacement);
         Ok((replacement, lease))
     }
 }

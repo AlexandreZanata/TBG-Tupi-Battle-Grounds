@@ -50,6 +50,10 @@ impl RegionState {
         let Ok(character) = entity.character() else {
             return;
         };
+        // On foot the form waits on the parked mount (ADR-0027).
+        if character.riding != crate::entity::Riding::Mounted {
+            return;
+        }
         let Some(form) = self
             .forms
             .iter()

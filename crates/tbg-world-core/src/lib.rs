@@ -28,7 +28,7 @@ pub use movement::{
 };
 pub use region::{
     CharacterReservation, EncounterEvent, MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION,
-    MovementResult, PassageEntry, RegionState, StepResult,
+    MovementResult, PassageEntry, RegionState, RideCommand, StepResult,
 };
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};

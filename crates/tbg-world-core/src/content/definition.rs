@@ -185,6 +185,54 @@ pub struct MountDefinition {
         deserialize_with = "limited_vec::<_, _, MAX_EVOLUTION_STAGES>"
     )]
     pub(super) evolution: Vec<EvolutionStage>,
+    /// The character on foot, after dismounting (ADR-0027).
+    pub(super) rider: RiderDefinition,
+}
+
+/// The character on foot (ADR-0027): its own public definition, movement,
+/// and the timing and reach of mounting and dismounting.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RiderDefinition {
+    pub(super) id: String,
+    pub(super) step_cm: i32,
+    pub(super) footprint_half_extent_cm: i32,
+    /// Center distance within which the rider may mount its parked mount.
+    pub(super) mount_range_cm: i32,
+    pub(super) mount_ticks: u16,
+    pub(super) dismount_ticks: u16,
+    /// How far to the mount's left the rider lands when dismounting.
+    pub(super) dismount_offset_cm: i32,
+}
+
+impl RiderDefinition {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+
+    pub fn step_cm(&self) -> i32 {
+        self.step_cm
+    }
+
+    pub fn footprint_half_extent_cm(&self) -> i32 {
+        self.footprint_half_extent_cm
+    }
+
+    pub fn mount_range_cm(&self) -> i32 {
+        self.mount_range_cm
+    }
+
+    pub fn mount_ticks(&self) -> u16 {
+        self.mount_ticks
+    }
+
+    pub fn dismount_ticks(&self) -> u16 {
+        self.dismount_ticks
+    }
+
+    pub fn dismount_offset_cm(&self) -> i32 {
+        self.dismount_offset_cm
+    }
 }
 
 /// One Evolution form of a mount: its own public definition key and size.
@@ -239,6 +287,10 @@ impl MountDefinition {
 
     pub fn evolution(&self) -> &[EvolutionStage] {
         &self.evolution
+    }
+
+    pub fn rider(&self) -> &RiderDefinition {
+        &self.rider
     }
 }
 
