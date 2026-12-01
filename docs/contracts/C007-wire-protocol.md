@@ -152,6 +152,15 @@ Each snapshot `EntityRow` ends with `action: u8` (0 none, 1 strike,
 2 charge windup, 3 charge); larger values are `InvalidAction`. Every other
 layout matches 1.3 with the minor version byte set to 4.
 
+### Version 1.5 (ADR-0027)
+
+Intent kinds `0x04 Dismount` and `0x05 Mount` carry no payload and share
+the movement watermark: an accepted request advances
+`last_applied_move_seq` like a move. Row `action` adds 4 (mounting) and
+5 (dismounting); 6 and above are `InvalidAction`. Row `life` adds
+4 (parked mount, never a target). Every other layout matches 1.4 with the
+minor version byte set to 5.
+
 ## Invariants
 
 | Stable ID | Requirement |

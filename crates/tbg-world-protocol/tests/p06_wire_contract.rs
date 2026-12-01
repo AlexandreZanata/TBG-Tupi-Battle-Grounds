@@ -22,13 +22,13 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_4.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_5.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
-    // requires 1.4 (ADR-0025) on all inherited client and server opcodes.
-    bytes[5] = 4;
+    // requires 1.5 (ADR-0027) on all inherited client and server opcodes.
+    bytes[5] = 5;
     bytes
 }
 
@@ -279,7 +279,7 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     for (offset, invalid, error) in [
         (0, b'X', WireError::Magic),
         (4, 2, WireError::Version),
-        (5, 5, WireError::Version),
+        (5, 6, WireError::Version),
         (6, 0x7f, WireError::UnknownOpcode),
         (6, 0x85, WireError::WrongDirection),
         (7, 1, WireError::Flags),
@@ -295,8 +295,9 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     );
 
     let mut intent = fixture("move_min");
-    // 3 is the ADR-0024 Steer intention; 4 is the next unassigned kind.
-    intent[HEADER_LEN + 2] = 4;
+    // 3 is the ADR-0024 Steer intention, 4 and 5 the ADR-0027 Dismount and
+    // Mount; 6 is the next unassigned kind.
+    intent[HEADER_LEN + 2] = 6;
     assert_eq!(decode_client(&intent), Err(WireError::UnknownOpcode));
     let mut outcome = fixture("intent_result_min");
     let outcome_code = outcome.last_mut().expect("fixture includes a result code");

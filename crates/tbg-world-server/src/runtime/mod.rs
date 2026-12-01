@@ -693,7 +693,7 @@ impl Owner {
                 continue;
             }
             let result = match operation {
-                Operation::Move { .. } | Operation::Attack(_) => {
+                Operation::Move { .. } | Operation::Ride { .. } | Operation::Attack(_) => {
                     applied.get(&(route, input.seq)).copied()
                 }
                 Operation::Resolve(result) => Some(result),
@@ -949,14 +949,16 @@ fn queue_movement(
     seq: ClientSeq,
     operation: Operation,
 ) -> Operation {
-    if let Operation::Move { direction, .. } = operation {
-        match world.enqueue_movement(route, seq, direction) {
-            Ok(_) => {}
-            Err(WorldError::CommandCapacity) => return Operation::Resolve(ResultCode::Busy),
-            Err(_) => return Operation::Resolve(ResultCode::RuleRejected),
-        }
+    let queued = match operation {
+        Operation::Move { direction, .. } => world.enqueue_movement(route, seq, direction),
+        Operation::Ride { command, .. } => world.enqueue_ride(route, seq, command),
+        _ => return operation,
+    };
+    match queued {
+        Ok(_) => operation,
+        Err(WorldError::CommandCapacity) => Operation::Resolve(ResultCode::Busy),
+        Err(_) => Operation::Resolve(ResultCode::RuleRejected),
     }
-    operation
 }
 
 fn detach(world: &mut WorldState, resident: &mut Resident, now: Instant, reason: CloseReason) {

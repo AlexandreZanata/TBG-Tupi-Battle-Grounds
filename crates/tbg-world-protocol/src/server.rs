@@ -86,6 +86,8 @@ pub enum EntityLife {
     Live = 1,
     Returning = 2,
     Defeated = 3,
+    /// A mount waiting for its rider (ADR-0027); never a target.
+    Parked = 4,
 }
 
 impl From<EntityLife> for u8 {
@@ -102,6 +104,7 @@ impl TryFrom<u8> for EntityLife {
             1 => Ok(Self::Live),
             2 => Ok(Self::Returning),
             3 => Ok(Self::Defeated),
+            4 => Ok(Self::Parked),
             _ => Err(WireError::UnknownOpcode),
         }
     }
@@ -345,7 +348,8 @@ impl Snapshot {
 }
 
 /// The largest action code: 0 none, 1 strike, 2 windup, 3 charge.
-pub const MAX_ACTION: u8 = 3;
+/// 4 mounting and 5 dismounting were added in 1.5 (ADR-0027).
+pub const MAX_ACTION: u8 = 5;
 
 impl EntityRow {
     fn validate(&self) -> Result<(), WireError> {
