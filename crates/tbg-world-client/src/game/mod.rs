@@ -4,11 +4,15 @@ mod attack_style;
 mod avatar;
 mod bodies;
 pub(crate) mod catalog;
+mod diagnostics_overlay;
 mod effects;
 mod hud;
+mod hunter_bag_ui;
+mod ik;
 pub(crate) mod input;
 mod locomotion;
 mod minimap;
+mod mount_profile;
 mod mounting;
 mod nameplates;
 mod obstacles;
@@ -16,6 +20,8 @@ mod orders;
 mod profiling;
 mod riders;
 mod scene;
+mod secondary_motion;
+mod stable_ui;
 mod sync;
 mod terrain;
 #[cfg(not(target_arch = "wasm32"))]
@@ -82,8 +88,13 @@ pub(super) struct RenderEntity {
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
-    /// The authoritative visible action: 0 none, 1 strike, 2 windup, 3 charge.
+    /// The authoritative visible action: 0 none, 1 strike, 2 windup, 3 charge,
+    /// 4 mounting, 5 dismounting, 6 shoot, 7 reload.
     pub action: u8,
+    /// Equipped ranged weapon slot (0 Besta Tupi, 1 Bacamarte, 2 Carabina; ADR-0030).
+    pub weapon_id: u8,
+    /// Monotonic combat action sequence incremented per strike/shot (MOTION07).
+    pub action_seq: u16,
 }
 
 #[derive(Default, Resource)]
@@ -197,13 +208,23 @@ pub fn run(
     .insert_non_send(Link::default())
     .init_resource::<GameFrame>()
     .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
-    .add_systems(Startup, (scene::setup, hud::setup))
+    .add_systems(
+        Startup,
+        (
+            scene::setup,
+            hud::setup,
+            hunter_bag_ui::setup,
+            stable_ui::setup,
+            diagnostics_overlay::setup,
+        ),
+    )
     .add_systems(PreUpdate, poll_network)
     .add_systems(Update, crate::display::toggle_fullscreen)
     .add_systems(Last, open_connection)
     .init_resource::<orders::Orders>()
     .init_resource::<mounting::Mounting>()
     .init_resource::<bodies::Bodies>()
+    .init_resource::<ik::MotionPerfStats>()
     .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
     .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
     .insert_resource(terrain::Terrain::new(options.terrain))
@@ -222,33 +243,53 @@ pub fn run(
     .add_systems(
         Update,
         (
-            mouse_orders,
-            combat_input,
-            mounting::input,
-            auto_strike,
-            publish,
-            scene::update,
-            riders::equip,
-            world_dressing::update,
-            avatar::present,
-            riders::pose,
-            bodies::update,
-            effects::update,
-            locomotion::drive,
-            scene::highlight,
-            hud::update,
-            hud::progress,
-            minimap::update,
-            nameplates::update,
+            (
+                mouse_orders,
+                combat_input,
+                mounting::input,
+                auto_strike,
+                publish,
+                scene::update,
+                riders::equip,
+                world_dressing::update,
+                avatar::present,
+                locomotion::drive,
+                riders::pose,
+                bodies::update,
+                effects::update,
+            )
+                .chain(),
+            (
+                scene::highlight,
+                hud::toggle_help,
+                hud::update,
+                hud::progress,
+                hunter_bag_ui::update,
+                stable_ui::update,
+                minimap::update,
+                nameplates::update,
+                diagnostics_overlay::toggle,
+                diagnostics_overlay::draw,
+            )
+                .chain(),
         )
             .chain(),
     )
     .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
     .add_systems(
         PostUpdate,
-        riders::aim_upper_body
+        (
+            secondary_motion::apply_secondary_motion,
+            riders::aim_upper_body,
+            ik::solve_rider_ik,
+        )
+            .chain()
             .after(bevy::app::AnimationSystems)
             .before(bevy::transform::TransformSystems::Propagate),
+    )
+    .add_systems(
+        PostUpdate,
+        effects::spawn_from_muzzle_sockets.after(bevy::transform::TransformSystems::Propagate),
     )
     .init_resource::<profiling::ScriptedWalk>()
     .insert_resource(profiling::ScriptedFarm(options.farm))
@@ -405,7 +446,7 @@ fn send_movement(
 fn mouse_orders(
     clicks: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
-    panels: Query<&RelativeCursorPosition>,
+    panels: Query<(&RelativeCursorPosition, &Node)>,
     camera: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
@@ -416,7 +457,11 @@ fn mouse_orders(
         clicks.just_pressed(MouseButton::Left),
         clicks.just_pressed(MouseButton::Right),
     );
-    if !(left || right) || !window.focused || panels.iter().any(RelativeCursorPosition::cursor_over)
+    if !(left || right)
+        || !window.focused
+        || panels
+            .iter()
+            .any(|(cursor, node)| node.display != Display::None && cursor.cursor_over())
     {
         return;
     }

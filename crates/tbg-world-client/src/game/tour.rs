@@ -1,14 +1,21 @@
-//! Automated in-game visual verification tour for Explorer Outpost (ADR-0029).
+//! Automated in-game GPU visual verification tour (ADR-0029 & ADR-0030).
 //!
-//! Connects as a normal player over WebSocket, waits for all props and avatars
-//! to settle, then rides through the plaza, Explorer Lodge, fenced hunting
-//! farm (engaging a Young Capybara in PvE), and forest-gate into Outer Forest,
-//! saving real rendered screenshots and frame-time telemetry at each stop.
+//! Connects as a normal player over WebSocket (wire v1.7), waits for all props
+//! and avatars to settle, then exercises and captures real GPU-rendered
+//! screenshots + microsecond telemetry across every showcase front:
+//!   01. Sleek Dino Storm HUD + Bottom-Left Hunter's Bag at Central Plaza
+//!   02. Open Hunter's Bag drawer (2 bags + 3 3D weapons) + Carabina equipped
+//!   03. Riding into Casa da Montaria yard with the 7-dinosaur Stable modal open
+//!   04. Carnotaurus Crimson mounted close-up (fitted saddle + Leg IK + Bacamarte)
+//!   05. Ankylosaurus Ember mounted close-up (fitted saddle + Leg IK + Carabina)
+//!   06. Mounted Raptor shooting in the Hunting Farm (single muzzle shot + Target Bar)
+//!   07. F8 Physical Diagnostic Lab overlay (Space Blocking rings + IK + sockets + timings)
 
 use std::path::PathBuf;
 
 use bevy::{
     app::AppExit,
+    ecs::system::SystemParam,
     prelude::*,
     render::view::screenshot::{Screenshot, save_to_disk},
 };
@@ -23,23 +30,36 @@ use crate::{
 use super::{
     ClientStatus, GameCatalog, GameFrame, Session,
     avatar::CameraOverride,
+    diagnostics_overlay::DiagnosticLab,
+    hunter_bag_ui::HunterBagState,
+    ik::MotionPerfStats,
     orders::{Order, Orders},
+    stable_ui::StableUiState,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stage {
     WaitReady,
-    CapturePlaza,
-    OverviewCamera,
-    CaptureOverview,
-    WalkToLodge,
-    CaptureLodge,
+    CapturePlazaHud,
+    TriggerBagAndCarbine,
+    WaitBagAndCarbine,
+    CaptureBagDrawer,
+    BeginWalkToStable,
+    WalkToStable,
+    OpenStableModal,
+    CaptureStableModal,
+    TriggerCarnotaurus,
+    WaitCarnotaurus,
+    CaptureCarnotaurusClose,
+    TriggerAnkylosaurus,
+    WaitAnkylosaurus,
+    CaptureAnkylosaurusClose,
+    BeginWalkFarm,
     WalkToFarm,
-    EngageFarm,
-    CaptureFarm,
-    WalkToForestGate,
-    WaitForestArrival,
-    CaptureForest,
+    EngageFarmShoot,
+    CaptureFarmShooting,
+    EnableDiagnosticLab,
+    CaptureDiagnosticLab,
     Finish,
 }
 
@@ -51,6 +71,11 @@ pub(super) struct OutpostTour {
     frames: u64,
     dt_sum: f64,
     dt_max: f32,
+    ik_us_sum: u64,
+    aim_us_sum: u64,
+    sec_us_sum: u64,
+    max_leg_ik: u16,
+    max_hand_ik: u16,
     engaged: bool,
     screenshot_wait: u8,
 }
@@ -64,6 +89,11 @@ impl OutpostTour {
             frames: 0,
             dt_sum: 0.0,
             dt_max: 0.0,
+            ik_us_sum: 0,
+            aim_us_sum: 0,
+            sec_us_sum: 0,
+            max_leg_ik: 0,
+            max_hand_ik: 0,
             engaged: false,
             screenshot_wait: 0,
         }
@@ -73,6 +103,14 @@ impl OutpostTour {
         self.stage = next;
         self.stage_since = now;
     }
+}
+
+#[derive(SystemParam)]
+pub(super) struct TourUi<'w> {
+    bag: ResMut<'w, HunterBagState>,
+    stable: ResMut<'w, StableUiState>,
+    diag: ResMut<'w, DiagnosticLab>,
+    perf: Res<'w, MotionPerfStats>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -86,6 +124,7 @@ pub(super) fn run(
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
     mut camera: ResMut<CameraOverride>,
+    mut ui: TourUi,
     mut tour: ResMut<OutpostTour>,
     mut exit: MessageWriter<AppExit>,
 ) {
@@ -95,6 +134,11 @@ pub(super) fn run(
         tour.frames += 1;
         tour.dt_sum += f64::from(dt);
         tour.dt_max = tour.dt_max.max(dt);
+        tour.ik_us_sum += u64::from(ui.perf.ik_us);
+        tour.aim_us_sum += u64::from(ui.perf.aim_us);
+        tour.sec_us_sum += u64::from(ui.perf.secondary_us);
+        tour.max_leg_ik = tour.max_leg_ik.max(ui.perf.active_leg_ik);
+        tour.max_hand_ik = tour.max_hand_ik.max(ui.perf.active_hand_ik);
     }
     if tour.screenshot_wait > 0 {
         tour.screenshot_wait -= 1;
@@ -105,6 +149,7 @@ pub(super) fn run(
     };
     let elapsed = now - tour.stage_since;
     let at = Position::new(local.x_cm as i32, local.z_cm as i32);
+    let pos_m = Vec3::new(local.draw_x_cm * 0.01, 0.0, local.draw_z_cm * 0.01);
 
     match tour.stage {
         Stage::WaitReady => {
@@ -114,64 +159,155 @@ pub(super) fn run(
                 && instances
                     .iter()
                     .all(|i| !matches!(i.state, InstanceState::Loading | InstanceState::Spawning));
-            // Also wait ~3.5s after ready so juvenile capybaras finish spawning in the farm.
             if ready && tour.stage_since == 0.0 {
                 tour.stage_since = now;
             }
-            if ready && tour.stage_since > 0.0 && now - tour.stage_since >= 4.0 {
+            if ready && tour.stage_since > 0.0 && now - tour.stage_since >= 3.2 {
                 let _ = std::fs::create_dir_all(&tour.dir);
-                tour.enter(Stage::CapturePlaza, now);
+                tour.enter(Stage::CapturePlazaHud, now);
             }
         }
-        Stage::CapturePlaza => {
-            save(&mut commands, &tour.dir, "01-central-plaza.png");
+        Stage::CapturePlazaHud => {
+            // Pure closed-bag Dino Storm frontier HUD at Central Plaza.
+            save(&mut commands, &tour.dir, "01-dino-storm-hud-plaza.png");
             tour.screenshot_wait = 6;
-            tour.enter(Stage::OverviewCamera, now);
+            tour.enter(Stage::TriggerBagAndCarbine, now);
         }
-        Stage::OverviewCamera => {
-            // Elevated wide overview framing plaza, Explorer Lodge, fenced farm & forest exit.
-            let target = Vec3::new(-3.0, 0.8, 3.0);
-            camera.0 = Some(Transform::from_xyz(6.0, 32.0, 38.0).looking_at(target, Vec3::Y));
-            if elapsed >= 0.4 {
-                tour.enter(Stage::CaptureOverview, now);
+        Stage::TriggerBagAndCarbine => {
+            ui.bag.open = true;
+            ui.bag.active_bag = 1; // Showcase Mochila de Explorador (12 slots)
+            ui.bag.requested_weapon = Some(2); // Equip Carabina de Explorador authoritatively!
+            tour.enter(Stage::WaitBagAndCarbine, now);
+        }
+        Stage::WaitBagAndCarbine => {
+            let settled = local.weapon_id == 2
+                && instances
+                    .iter()
+                    .all(|i| !matches!(i.state, InstanceState::Loading | InstanceState::Spawning));
+            if (settled && elapsed >= 0.8) || elapsed >= 3.5 {
+                tour.enter(Stage::CaptureBagDrawer, now);
             }
         }
-        Stage::CaptureOverview => {
-            save(&mut commands, &tour.dir, "02-outpost-overview.png");
-            camera.0 = None;
+        Stage::CaptureBagDrawer => {
+            // Open Hunter's Bag drawer cleanly below HUD crest + Carabina equipped!
+            save(&mut commands, &tour.dir, "02-hunter-bag-open-carbine.png");
             tour.screenshot_wait = 6;
-            orders.give(Order::MoveTo(Position::new(-1250, -980)));
-            tour.enter(Stage::WalkToLodge, now);
+            tour.enter(Stage::BeginWalkToStable, now);
         }
-        Stage::WalkToLodge => {
-            let dist = ((at.x_cm + 1250) as f32).hypot((at.z_cm + 980) as f32);
-            if dist < 130.0 || elapsed > 12.0 {
+        Stage::BeginWalkToStable => {
+            ui.bag.open = false;
+            orders.give(Order::MoveTo(Position::new(1550, -1180)));
+            tour.enter(Stage::WalkToStable, now);
+        }
+        Stage::WalkToStable => {
+            let dist = ((at.x_cm - 1550) as f32).hypot((at.z_cm + 1180) as f32);
+            if (ui.stable.in_zone && dist < 180.0) || elapsed > 16.0 {
                 orders.give(Order::Idle);
-                if elapsed > 0.6 {
-                    tour.enter(Stage::CaptureLodge, now);
-                }
+                ui.stable.open = true;
+                tour.enter(Stage::OpenStableModal, now);
             } else if orders.order == Order::Idle {
-                orders.give(Order::MoveTo(Position::new(-1250, -980)));
+                orders.give(Order::MoveTo(Position::new(1550, -1180)));
             }
         }
-        Stage::CaptureLodge => {
-            if elapsed >= 0.6 {
-                save(&mut commands, &tour.dir, "03-explorer-lodge.png");
-                tour.screenshot_wait = 6;
-                orders.give(Order::MoveTo(Position::new(-1940, 1750)));
-                tour.enter(Stage::WalkToFarm, now);
+        Stage::OpenStableModal => {
+            // Frame Casa da Montaria timber stable + yard behind the 7-dinosaur modal!
+            camera.0 = Some(
+                Transform::from_xyz(pos_m.x - 4.0, 5.2, pos_m.z + 7.2)
+                    .looking_at(Vec3::new(15.5, 1.4, -15.5), Vec3::Y),
+            );
+            if elapsed >= 0.7 {
+                tour.enter(Stage::CaptureStableModal, now);
             }
+        }
+        Stage::CaptureStableModal => {
+            save(&mut commands, &tour.dir, "03-casa-da-montaria-panel.png");
+            tour.screenshot_wait = 6;
+            tour.enter(Stage::TriggerCarnotaurus, now);
+        }
+        Stage::TriggerCarnotaurus => {
+            ui.stable.open = false;
+            ui.stable.requested_mount = Some("carnotaurus-crimson");
+            ui.bag.requested_weapon = Some(1); // Equip Bacamarte de Silex!
+            tour.enter(Stage::WaitCarnotaurus, now);
+        }
+        Stage::WaitCarnotaurus => {
+            let is_carno = catalog
+                .0
+                .definition_id(local.content_ref)
+                .is_some_and(|id| id.key == "carnotaurus-crimson");
+            let settled = is_carno
+                && local.weapon_id == 1
+                && instances
+                    .iter()
+                    .all(|i| !matches!(i.state, InstanceState::Loading | InstanceState::Spawning));
+            // Close 3/4 side portrait framing rider's boots locked in stirrups + fitted saddle + Bacamarte!
+            camera.0 = Some(
+                Transform::from_xyz(pos_m.x + 2.8, 2.05, pos_m.z + 2.9)
+                    .looking_at(Vec3::new(pos_m.x, 1.45, pos_m.z), Vec3::Y),
+            );
+            if (settled && elapsed >= 1.1) || elapsed >= 4.5 {
+                tour.enter(Stage::CaptureCarnotaurusClose, now);
+            }
+        }
+        Stage::CaptureCarnotaurusClose => {
+            save(&mut commands, &tour.dir, "04-carnotaurus-mounted-close.png");
+            tour.screenshot_wait = 6;
+            tour.enter(Stage::TriggerAnkylosaurus, now);
+        }
+        Stage::TriggerAnkylosaurus => {
+            ui.stable.requested_mount = Some("ankylosaurus-ember");
+            ui.bag.requested_weapon = Some(2); // Carabina on Ankylosaurus!
+            tour.enter(Stage::WaitAnkylosaurus, now);
+        }
+        Stage::WaitAnkylosaurus => {
+            let is_anky = catalog
+                .0
+                .definition_id(local.content_ref)
+                .is_some_and(|id| id.key == "ankylosaurus-ember");
+            let settled = is_anky
+                && local.weapon_id == 2
+                && instances
+                    .iter()
+                    .all(|i| !matches!(i.state, InstanceState::Loading | InstanceState::Spawning));
+            camera.0 = Some(
+                Transform::from_xyz(pos_m.x + 2.9, 1.95, pos_m.z + 2.8)
+                    .looking_at(Vec3::new(pos_m.x, 1.18, pos_m.z), Vec3::Y),
+            );
+            if (settled && elapsed >= 1.1) || elapsed >= 4.5 {
+                tour.enter(Stage::CaptureAnkylosaurusClose, now);
+            }
+        }
+        Stage::CaptureAnkylosaurusClose => {
+            save(
+                &mut commands,
+                &tour.dir,
+                "05-ankylosaurus-mounted-close.png",
+            );
+            tour.screenshot_wait = 6;
+            tour.enter(Stage::BeginWalkFarm, now);
+        }
+        Stage::BeginWalkFarm => {
+            camera.0 = None;
+            ui.stable.requested_mount = Some("starter-mount");
+            ui.bag.requested_weapon = Some(2); // Carabina de Explorador in Hunting Farm!
+            orders.give(Order::MoveTo(Position::new(-1940, 1750)));
+            tour.enter(Stage::WalkToFarm, now);
         }
         Stage::WalkToFarm => {
             let dist = ((at.x_cm + 1940) as f32).hypot((at.z_cm - 1750) as f32);
-            if dist < 180.0 || elapsed > 16.0 {
+            if dist < 200.0 || elapsed > 24.0 {
                 orders.give(Order::Idle);
-                tour.enter(Stage::EngageFarm, now);
+                tour.enter(Stage::EngageFarmShoot, now);
             } else if orders.order == Order::Idle {
-                orders.give(Order::MoveTo(Position::new(-1940, 1750)));
+                let next = if at.z_cm < 100 {
+                    Position::new(-400, 600)
+                } else {
+                    Position::new(-1940, 1750)
+                };
+                orders.give(Order::MoveTo(next));
             }
         }
-        Stage::EngageFarm => {
+        Stage::EngageFarmShoot => {
             if !tour.engaged {
                 let nearest = frame
                     .entities
@@ -199,61 +335,55 @@ pub(super) fn run(
                     tour.engaged = true;
                 }
             }
-            if (tour.engaged && elapsed >= 1.6) || elapsed >= 5.0 {
-                tour.enter(Stage::CaptureFarm, now);
+            if (tour.engaged && (local.action == super::sync::ACTION_SHOOT || elapsed >= 1.4))
+                || elapsed >= 4.5
+            {
+                tour.enter(Stage::CaptureFarmShooting, now);
             }
         }
-        Stage::CaptureFarm => {
-            save(&mut commands, &tour.dir, "04-hunting-farm-pve.png");
+        Stage::CaptureFarmShooting => {
+            // Pure gameplay shooting frame (F8 NOT enabled yet!)
+            save(
+                &mut commands,
+                &tour.dir,
+                "06-raptor-shooting-farm-single-bolt.png",
+            );
             tour.screenshot_wait = 6;
-            orders.give(Order::MoveTo(Position::new(3200, 0)));
-            tour.enter(Stage::WalkToForestGate, now);
+            tour.enter(Stage::EnableDiagnosticLab, now);
         }
-        Stage::WalkToForestGate => {
-            if frame.region_id == RegionId::new(2) {
-                orders.give(Order::Idle);
-                tour.enter(Stage::WaitForestArrival, now);
-            } else if elapsed > 28.0 {
-                // Capture gate view even if transfer is still settling.
-                tour.enter(Stage::CaptureForest, now);
-            } else if orders.order == Order::Idle {
-                // Step smoothly out of farm gate, then directly east into forest-gate.
-                let next = if at.z_cm > 850 {
-                    Position::new(-1940, 700)
-                } else if at.x_cm < 200 {
-                    Position::new(400, 0)
-                } else {
-                    Position::new(3200, 0)
-                };
-                orders.give(Order::MoveTo(next));
+        Stage::EnableDiagnosticLab => {
+            ui.diag.enabled = true;
+            camera.0 = Some(
+                Transform::from_xyz(pos_m.x + 2.8, 2.35, pos_m.z + 3.2)
+                    .looking_at(Vec3::new(pos_m.x, 1.10, pos_m.z), Vec3::Y),
+            );
+            if elapsed >= 0.7 {
+                tour.enter(Stage::CaptureDiagnosticLab, now);
             }
         }
-        Stage::WaitForestArrival => {
-            if props.settled() && elapsed >= 1.8 {
-                tour.enter(Stage::CaptureForest, now);
-            }
-        }
-        Stage::CaptureForest => {
-            save(&mut commands, &tour.dir, "05-outer-forest-transition.png");
+        Stage::CaptureDiagnosticLab => {
+            save(&mut commands, &tour.dir, "07-diagnostic-lab-f8.png");
             tour.screenshot_wait = 8;
             tour.enter(Stage::Finish, now);
         }
         Stage::Finish => {
-            let avg_ms = if tour.frames > 0 {
-                (tour.dt_sum / tour.frames as f64) * 1000.0
-            } else {
-                0.0
-            };
+            let frames = tour.frames.max(1);
+            let avg_ms = (tour.dt_sum / frames as f64) * 1000.0;
             let avg_fps = if avg_ms > 0.0 { 1000.0 / avg_ms } else { 0.0 };
             let report = format!(
-                "{{\n  \"frames\": {},\n  \"avg_frame_ms\": {:.2},\n  \"max_frame_ms\": {:.2},\n  \"avg_fps\": {:.1},\n  \"final_region\": {:?}\n}}\n",
+                "{{\n  \"frames\": {},\n  \"avg_frame_ms\": {:.2},\n  \"max_frame_ms\": {:.2},\n  \"avg_fps\": {:.1},\n  \"avg_ik_us\": {:.1},\n  \"avg_aim_us\": {:.1},\n  \"avg_secondary_us\": {:.1},\n  \"max_active_leg_ik\": {},\n  \"max_active_hand_ik\": {},\n  \"final_region\": {:?}\n}}\n",
                 tour.frames,
                 avg_ms,
                 tour.dt_max * 1000.0,
                 avg_fps,
+                tour.ik_us_sum as f64 / frames as f64,
+                tour.aim_us_sum as f64 / frames as f64,
+                tour.sec_us_sum as f64 / frames as f64,
+                tour.max_leg_ik,
+                tour.max_hand_ik,
                 frame.region_id.map(RegionId::get)
             );
-            let _ = std::fs::write(tour.dir.join("tour-metrics.json"), report);
+            let _ = std::fs::write(tour.dir.join("motion-tour-metrics.json"), report);
             exit.write(AppExit::Success);
         }
     }
@@ -261,7 +391,7 @@ pub(super) fn run(
 
 fn save(commands: &mut Commands, dir: &std::path::Path, filename: &str) {
     let path = dir.join(filename);
-    info!("Outpost tour saving screenshot {}", path.display());
+    info!("Motion visual tour saving screenshot {}", path.display());
     commands
         .spawn(Screenshot::primary_window())
         .observe(save_to_disk(path));
