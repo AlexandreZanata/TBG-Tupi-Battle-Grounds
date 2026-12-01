@@ -20,8 +20,10 @@ single-VPS topology for 1,000 concurrently active players on `tupibg-vps`
 ## 1. Architectural Style
 
 - **Domain implementation**: modular monolith in `crates/tbg-world-backend`,
-  one module per domain, coordinated by `BackendEngine` (`engine.rs`). No
-  microservices or message brokers.
+  following the [AI-First Modular Architecture & File Naming Policy](../AI-FIRST-ARCHITECTURE.md)
+  (zero god files; cohesive `<domain>/mod.rs` façades with focused concern
+  submodules), coordinated by `BackendEngine` (`engine/`). No microservices or
+  message brokers.
 - **Runtime topology (Planned)**: Caddy (TLS edge) -> Gateway (WebSocket
   termination, session validation, rate limits, version check, routing by
   `owner_generation`, no game authority) -> World Worker A / B (dual slots over
