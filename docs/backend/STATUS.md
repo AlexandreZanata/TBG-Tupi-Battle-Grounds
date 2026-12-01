@@ -33,7 +33,7 @@
 | Gateway, snapshots, rolling deploy, live content | `BE17–BE20` | In-memory models; journal not durable; no fenced PostgreSQL write; units not deployable | No |
 | Metrics and health | `BE21` | Partial: live session, region, handoff, fencing, and economic tx latency metrics fed in memory (unbacked tick fields removed until `BE24`); router unmounted | No |
 | Backup verification | `BE22` | Script implemented, run by hand; no timer; no off-host copy | No (added after `6a70c604`) |
-| Integrity suite | `BE23` | Tests written (73 integration + 3 unit, below) | Not applicable |
+| Integrity suite | `BE23` | Tests written (74 integration + 3 unit, below) | Not applicable |
 | Network, PostgreSQL, fencing, admin loopback & systemd wiring | `BE24` | Planned — specification written in [BE24-WIRING](phases/BE24-WIRING.md), awaiting owner review before implementation | No |
 
 ## Baseline VPS Audit (`srv1387060`, measured 2026-12-01)
@@ -47,7 +47,7 @@
 | File | Tests | Scope |
 | --- | --- | --- |
 | `tests/integrity_and_concurrency.rs` | 14 | Scenarios 01–14: market race, double-offered weapon, reserved balance, pending box, idempotency, crafting, trade disconnect, expired listing, session takeover, rolling-deploy fencing and recovery, database-outage switch, price revision and content publish/rollback, consumables, quests, events, social, mail, territories, wire bounds |
-| `tests/distributed_fixes.rs` | 22 | Gateway handoff order and buffers, drain and commit fencing, recovery, generations, content revisions and pins, windowed PvP, territory and shop resync, snapshot tamper checks, recipe upgrade & quest objective validation, live session/handoff/fencing/tx-latency metrics (without dead tick fields) |
+| `tests/distributed_fixes.rs` | 23 | Gateway handoff order and buffers, drain and commit fencing, recovery, generations, content revisions and pins, windowed PvP, territory and shop resync, snapshot tamper checks, recipe upgrade & quest objective validation, live session/handoff/fencing/tx-latency metrics (without dead tick fields), ADR-0028 `besta_tupi` alignment & new animals/mounts/firearms pack |
 | `tests/economy_fixes.rs` | 15 | Reclaim once, stack paths, trade rollback into full inventory, mail escrow and refund, reward rehearsal, admin replays and content rights, bound-item refusals (`BindOnPickup`/`BindOnEquip`), 24 h per-actor `OperationId` expiry watermark, trade sub-op & market cancel idempotency, expanded stack/reserve/container/location reconciliation, bounded checkpointed ledger & item tx logs |
 | `tests/account_security.rs` | 12 | Refresh rotation and chain lifetime, session cap, login oracles (a locked account answers wrong passwords like an unknown one), per-account lock, recovery, email rules, registration throttle, Debug redaction, off-lock bounded `Argon2Pool` concurrency & TOCTOU race safety |
 | `tests/security_fixes.rs` | 8 | Server-side PvP, guild chat ownership, commerce caps, maintenance sweep, secret redaction, audit ids unique after trimming, server-derived crafting station proximity, kill reward same-region & max-range guard |
@@ -78,9 +78,6 @@ claim for the VPS.
   deployable systemd units (currently **Planned**).
 - `tbg-backend-admin migrate` on the VPS in an approved window (the throwaway
   PostgreSQL 19 run passed).
-- Aligning `content/backend/items/items.json` (`besta_tupi`) with ADR-0028
-  (**Deferred** until branch `phase/origins-aaa-visual-and-crossbow` is merged
-  into `main`).
 - Deciding whether to wire `tbg-world-backend` into hosted GitHub Actions CI
   (**Owner decision**, as ADR-0017 caps beta CI to 3 lanes).
 - The external-network `10 → 1000` ladder in an approved staging or
