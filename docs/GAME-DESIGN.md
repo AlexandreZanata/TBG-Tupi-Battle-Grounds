@@ -53,3 +53,4 @@ Values are proposals for the preview; balance evidence comes later.
 ## Backend economy and authority rules (Proposed)
 
 - **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.
+- **Kill reward proximity (`BE006`).** A character is eligible for a creature kill reward only when in the creature's authoritative region and within **2,000 cm** (20 m) of the defeat position.

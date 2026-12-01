@@ -8,6 +8,28 @@ use crate::content::{BackendCatalog, ItemQty, LootEntryDef, LootMode};
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{SeededRng, Uuid128, WorldId};
 
+/// Maximum horizontal distance (cm) between the defeating character and the
+/// defeated creature for kill reward eligibility (`BE006`, Proposed).
+pub const MAX_KILL_REWARD_DISTANCE_CM: u32 = 2_000;
+
+/// Authoritative location of a defeated creature at the moment of defeat (`BE006`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct KillPosition {
+    pub region_id: String,
+    pub x_cm: i32,
+    pub z_cm: i32,
+}
+
+impl KillPosition {
+    pub fn new(region_id: impl Into<String>, x_cm: i32, z_cm: i32) -> Self {
+        Self {
+            region_id: region_id.into(),
+            x_cm,
+            z_cm,
+        }
+    }
+}
+
 /// Canonical idempotency key for creature kill rewards (`C016` / `BE009`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct KillRewardKey {

@@ -20,7 +20,10 @@ use crate::inventory::CharacterInventory;
 use crate::items::{ItemLocation, ItemStore};
 use crate::ledger::{LedgerAuditReport, WalletLedger};
 use crate::live_content::LiveContentManager;
-use crate::loot::{KillRewardKey, KillRewardLedger, KillRewardOutcome, roll_loot_table};
+use crate::loot::{
+    KillPosition, KillRewardKey, KillRewardLedger, KillRewardOutcome, MAX_KILL_REWARD_DISTANCE_CM,
+    roll_loot_table,
+};
 use crate::marketplace::{
     ListingStatus, MarketListing, MarketSearchPage, MarketSearchQuery, MarketTransaction,
     MarketplaceStore,
@@ -310,11 +313,15 @@ impl BackendEngine {
         Ok(cost)
     }
 
-    /// Settles a creature defeat idempotently under `(world_id, region_run_id, spawn_ordinal)` (`BE009`).
+    /// Settles a creature defeat idempotently under `(world_id, region_run_id, spawn_ordinal)` (`BE006`),
+    /// requiring the defeating character to share the creature's region and stand within
+    /// `MAX_KILL_REWARD_DISTANCE_CM` of the defeat position.
+    #[allow(clippy::too_many_arguments)]
     pub fn settle_creature_kill_reward(
         &mut self,
         character_id: CharacterId,
         creature_id: &str,
+        kill_pos: &KillPosition,
         key: KillRewardKey,
         rng: &mut SeededRng,
         operation_id: OperationId,
@@ -323,7 +330,7 @@ impl BackendEngine {
         self.ensure_db_available()?;
         // The receipt is checked first so a reused operation id with another
         // payload is a conflict, never someone else's settled outcome.
-        let fp = fingerprint_payload("kill_reward", &(character_id, creature_id, key))?;
+        let fp = fingerprint_payload("kill_reward", &(character_id, creature_id, kill_pos, key))?;
         if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
@@ -337,6 +344,27 @@ impl BackendEngine {
             .creatures
             .get(creature_id)
             .ok_or_else(|| BackendError::NotFound(format!("creature {creature_id}")))?;
+        let profile = self
+            .characters
+            .get(&character_id)
+            .ok_or_else(|| BackendError::NotFound(format!("character {character_id}")))?;
+        if kill_pos.region_id != creature.region_id {
+            return Err(BackendError::OutOfRange(format!(
+                "creature {creature_id} belongs to region {}, got {}",
+                creature.region_id, kill_pos.region_id
+            )));
+        }
+        if profile.region_id != kill_pos.region_id {
+            return Err(BackendError::OutOfRange(format!(
+                "character in region {}, creature {} defeated in {}",
+                profile.region_id, creature_id, kill_pos.region_id
+            )));
+        }
+        if !profile.within_radius_cm(kill_pos.x_cm, kill_pos.z_cm, MAX_KILL_REWARD_DISTANCE_CM) {
+            return Err(BackendError::OutOfRange(format!(
+                "character outside max kill reward range ({MAX_KILL_REWARD_DISTANCE_CM} cm) of {creature_id}"
+            )));
+        }
         let drops = roll_loot_table(&catalog, &creature.loot_table_id, rng)?;
 
         // Every drop together is rehearsed before any state changes, so a

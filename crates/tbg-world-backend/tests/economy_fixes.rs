@@ -10,7 +10,7 @@ use tbg_world_backend::engine::BackendEngine;
 use tbg_world_backend::error::BackendError;
 use tbg_world_backend::ids::{SeededRng, Uuid128};
 use tbg_world_backend::items::ItemLocation;
-use tbg_world_backend::loot::KillRewardKey;
+use tbg_world_backend::loot::{KillPosition, KillRewardKey};
 
 fn catalog() -> BackendCatalog {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/backend");
@@ -376,6 +376,8 @@ fn a_kill_reward_lands_whole_or_not_at_all() {
     for seed in 0..20u64 {
         let mut engine = engine();
         let (_, hunter) = player(&mut engine, "hunter", 0, 1);
+        engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+        let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
         fill_slots(&mut engine, hunter, 100);
         // One slot free, the pending box full: multi-drop loot must not half-land.
         let first = engine.inventories[&hunter]
@@ -404,6 +406,7 @@ fn a_kill_reward_lands_whole_or_not_at_all() {
         let outcome = engine.settle_creature_kill_reward(
             hunter,
             "toxodon_ancestral",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(1_000 + u128::from(seed)),

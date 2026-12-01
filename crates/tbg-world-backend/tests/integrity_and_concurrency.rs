@@ -11,7 +11,7 @@ use tbg_world_backend::error::BackendError;
 use tbg_world_backend::gateway::{decode_uds_frame, encode_uds_frame};
 use tbg_world_backend::ids::{SeededRng, Uuid128};
 use tbg_world_backend::items::ItemLocation;
-use tbg_world_backend::loot::KillRewardKey;
+use tbg_world_backend::loot::{KillPosition, KillRewardKey};
 use tbg_world_backend::marketplace::MarketSearchQuery;
 use tbg_world_backend::protocol::{
     DOMAIN_PROTOCOL_VERSION, DomainCommand, DomainEnvelope, decode_envelope, encode_envelope,
@@ -262,6 +262,8 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
     }
 
     // Kill reward overflows cleanly into pending reward box.
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
     let mut rng = SeededRng::new(42);
     let key = KillRewardKey {
         world_id: 1,
@@ -272,6 +274,7 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
         .settle_creature_kill_reward(
             hunter,
             "capybara",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(200),
@@ -292,6 +295,7 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
             .settle_creature_kill_reward(
                 hunter,
                 "capybara",
+                &kill_pos,
                 k,
                 &mut rng,
                 Uuid128::from_u128(200 + i),
@@ -311,6 +315,7 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
         .settle_creature_kill_reward(
             hunter,
             "capybara",
+            &kill_pos,
             k_full,
             &mut rng,
             Uuid128::from_u128(299),
@@ -326,6 +331,8 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
 fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() {
     let mut engine = new_test_engine();
     let (_, hunter) = setup_player(&mut engine, "hunter_dup", "HunterDup", 0, 1);
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
     let mut rng = SeededRng::new(77);
     let key = KillRewardKey {
         world_id: 1,
@@ -336,6 +343,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
         .settle_creature_kill_reward(
             hunter,
             "toxodon",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(301),
@@ -348,6 +356,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
         .settle_creature_kill_reward(
             hunter,
             "toxodon",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(302),
@@ -358,6 +367,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
     assert_eq!(engine.ledger.balance(hunter).available, bal_after_first);
 
     // Retry after commit with lost response (NPC buy same op_id + same payload -> replay receipt).
+    engine.characters.get_mut(&hunter).unwrap().region_id = "capital".into();
     let op_buy = Uuid128::from_u128(305);
     engine
         .ledger
@@ -766,6 +776,8 @@ fn scenario_12_database_outage_fails_closed_without_phantom_mint() {
     engine.set_db_available(false);
     assert!(!engine.metrics_snapshot().readiness().ready);
 
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
     let mut rng = SeededRng::new(9);
     let key = KillRewardKey {
         world_id: 1,
@@ -776,6 +788,7 @@ fn scenario_12_database_outage_fails_closed_without_phantom_mint() {
         .settle_creature_kill_reward(
             hunter,
             "capybara",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(701),

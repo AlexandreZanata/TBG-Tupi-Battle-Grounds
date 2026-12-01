@@ -8,7 +8,8 @@ use tbg_world_backend::accounts::{AccountRole, AuthConfig};
 use tbg_world_backend::content::BackendCatalog;
 use tbg_world_backend::engine::BackendEngine;
 use tbg_world_backend::error::BackendError;
-use tbg_world_backend::ids::Uuid128;
+use tbg_world_backend::ids::{SeededRng, Uuid128};
+use tbg_world_backend::loot::{KillPosition, KillRewardKey, MAX_KILL_REWARD_DISTANCE_CM};
 use tbg_world_backend::maintenance::{MAX_LISTING_TTL_MS, MAX_OPEN_TRADES_PER_CHARACTER};
 use tbg_world_backend::protocol::{DomainCommand, Secret};
 use tbg_world_backend::social::ChatChannel;
@@ -265,4 +266,82 @@ fn crafting_station_is_derived_from_region_and_proximity() {
             2_003,
         )
         .expect("workbench recipe succeeds within derived station radius");
+}
+
+#[test]
+fn kill_reward_requires_same_region_and_max_distance() {
+    let mut engine = engine();
+    let (_, hunter) = player(&mut engine, "hunter_range", 0);
+    let mut rng = SeededRng::new(101);
+    let key = |ordinal: u64| KillRewardKey {
+        world_id: 1,
+        region_run_id: Uuid128::from_u128(88),
+        spawn_ordinal: ordinal,
+    };
+
+    // Hunter is in capital while capybara lives in outer_forest -> refused.
+    let wrong_region = engine.settle_creature_kill_reward(
+        hunter,
+        "capybara",
+        &KillPosition::new("outer_forest", 1_200, 800),
+        key(1),
+        &mut rng,
+        Uuid128::from_u128(70_001),
+        2_000,
+    );
+    assert!(matches!(wrong_region, Err(BackendError::OutOfRange(_))));
+    assert_eq!(engine.ledger.balance(hunter).available, 0);
+
+    // Move hunter to outer_forest, but claim a capybara defeated in capital -> refused.
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    let bogus_creature_region = engine.settle_creature_kill_reward(
+        hunter,
+        "capybara",
+        &KillPosition::new("capital", 1_200, 800),
+        key(2),
+        &mut rng,
+        Uuid128::from_u128(70_002),
+        2_001,
+    );
+    assert!(matches!(
+        bogus_creature_region,
+        Err(BackendError::OutOfRange(_))
+    ));
+
+    // Same region, but 1 cm beyond MAX_KILL_REWARD_DISTANCE_CM -> refused.
+    let too_far = engine.settle_creature_kill_reward(
+        hunter,
+        "capybara",
+        &KillPosition::new(
+            "outer_forest",
+            1_200 + MAX_KILL_REWARD_DISTANCE_CM as i32 + 1,
+            800,
+        ),
+        key(3),
+        &mut rng,
+        Uuid128::from_u128(70_003),
+        2_002,
+    );
+    assert!(matches!(too_far, Err(BackendError::OutOfRange(_))));
+    assert_eq!(engine.ledger.balance(hunter).available, 0);
+    assert_eq!(engine.characters[&hunter].xp, 0);
+
+    // Exact boundary distance in the creature's region -> settles cleanly (BE006).
+    let exact = engine
+        .settle_creature_kill_reward(
+            hunter,
+            "capybara",
+            &KillPosition::new(
+                "outer_forest",
+                1_200 + MAX_KILL_REWARD_DISTANCE_CM as i32,
+                800,
+            ),
+            key(4),
+            &mut rng,
+            Uuid128::from_u128(70_004),
+            2_003,
+        )
+        .expect("kill within max range in same region settles");
+    assert!(exact.xp_granted > 0);
+    assert!(engine.ledger.balance(hunter).available > 0);
 }

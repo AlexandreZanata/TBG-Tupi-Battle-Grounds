@@ -10,7 +10,7 @@ use crate::content::BackendCatalog;
 use crate::engine::BackendEngine;
 use crate::error::BackendResult;
 use crate::ids::{CharacterId, SeededRng, Uuid128};
-use crate::loot::KillRewardKey;
+use crate::loot::{KillPosition, KillRewardKey};
 use crate::marketplace::MarketSearchQuery;
 use crate::observability::percentile_u64;
 
@@ -198,6 +198,7 @@ pub fn run_local_capacity_benchmark(
     let mut active_listing_ids = Vec::new();
     let mut categories: BTreeMap<String, CategoryStats> = BTreeMap::new();
     let mut read_ops = 0u64;
+    let mut farm_cursor = 0usize;
     let mut ability_cursor = 0usize;
 
     for tick in 0..cfg.simulation_ticks {
@@ -258,16 +259,25 @@ pub fn run_local_capacity_benchmark(
 
             let r_idx = idx / cfg.players_per_region;
             if bucket < 45 {
-                // 45% Farming & combat loot settlement
-                let reg = &mut regions[r_idx];
+                // 45% Farming & combat loot settlement inside outer_forest within kill reward range
+                let forest_regions = (cfg.region_count / 2).max(1);
+                let forest_r = ((farm_cursor / cfg.players_per_region) % forest_regions) * 2 + 1;
+                let forest_r = forest_r.min(cfg.region_count - 1);
+                let forest_p = farm_cursor % cfg.players_per_region;
+                farm_cursor += 1;
+                let reg = &mut regions[forest_r];
+                let hunter = &reg.actors[forest_p];
+                let hunter_cid = hunter.character_id;
+                let kill_pos = KillPosition::new("outer_forest", hunter.x_cm + 150, hunter.z_cm);
                 let key = KillRewardKey {
                     world_id: 1,
                     region_run_id: reg.region_run_id,
                     spawn_ordinal: reg.spawn_ordinal,
                 };
                 reg.spawn_ordinal += 1;
-                let result = engine
-                    .settle_creature_kill_reward(cid, "capybara", key, &mut rng, op_id, now_ms);
+                let result = engine.settle_creature_kill_reward(
+                    hunter_cid, "capybara", &kill_pos, key, &mut rng, op_id, now_ms,
+                );
                 categories.entry("farm".into()).or_default().record(&result);
             } else if bucket < 65 {
                 // 20% Exploration: movement is simulated above; not an engine call.
