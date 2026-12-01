@@ -72,7 +72,7 @@ impl Route {
             return self.forest(catalog, position, snapshot);
         }
         let end = match (self.variation / 2) % 3 {
-            0 => Position::new(-3450, 0),
+            0 => Position::new(-3300, 0),
             1 => Position::new(0, 2530),
             _ => Position::new(0, -2530),
         };

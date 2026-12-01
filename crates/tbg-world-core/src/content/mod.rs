@@ -16,8 +16,8 @@ use sha2::{Digest, Sha256};
 
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
-    MountDefinition, PassageDefinition, RegionDefinition, RewardDefinition, RiderDefinition,
-    WeaponDefinition,
+    MountDefinition, PassageDefinition, PlazaDefinition, RegionDefinition, RewardDefinition,
+    RiderDefinition, StructureDefinition, StructureKind, WeaponDefinition,
 };
 pub use fauna::{
     FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,
@@ -297,8 +297,10 @@ impl Catalog {
 }
 
 /// The first creature and the mount keep ordinals 1 and 2 (C007); Evolution
-/// forms and herd species follow in catalog order (ADR-0024), then the rider
-/// on foot (ADR-0027), so earlier ordinals never move.
+/// forms and Outer Forest herd species keep ordinals 3..=8 (ADR-0024/0025),
+/// followed by the rider on foot at 9 (ADR-0027), and species from other
+/// regions (such as Explorer Outpost juvenile fauna, ADR-0029) append after 9
+/// so earlier ordinals never move.
 fn public_definitions(
     creature: &CreatureDefinition,
     mount: &MountDefinition,
@@ -314,13 +316,22 @@ fn public_definitions(
             .iter()
             .map(|stage| (DefinitionKind::Mount, stage.key().to_owned())),
     );
-    for species in regions.iter().flat_map(|region| region.species()) {
-        public.push((DefinitionKind::Creature, species.key().to_owned()));
-        if let Some(elite) = species.elite() {
-            public.push((DefinitionKind::Creature, elite.key().to_owned()));
+    let push_region_species = |public: &mut Vec<(DefinitionKind, String)>,
+                               region: &RegionDefinition| {
+        for species in region.species() {
+            public.push((DefinitionKind::Creature, species.key().to_owned()));
+            if let Some(elite) = species.elite() {
+                public.push((DefinitionKind::Creature, elite.key().to_owned()));
+            }
         }
+    };
+    for region in regions.iter().filter(|r| r.key() == "outer-forest") {
+        push_region_species(&mut public, region);
     }
     public.push((DefinitionKind::Rider, mount.rider().key().to_owned()));
+    for region in regions.iter().filter(|r| r.key() != "outer-forest") {
+        push_region_species(&mut public, region);
+    }
     public
 }
 

@@ -5,13 +5,98 @@ use serde::Deserialize;
 use super::fauna::{MAX_SPECIES, MAX_TERRITORIES, SpeciesDefinition, TerritoryDefinition};
 use super::geometry::{Area, Bounds};
 use super::limited_vec;
-use crate::Position;
+use crate::{CharacterId, Position};
 
 pub(super) const MAX_OBSTACLES: usize = 64;
 pub(super) const MAX_SPAWN_PADS: usize = 16;
 pub(super) const MAX_PASSAGES: usize = 8;
 pub(super) const MAX_WATER: usize = 16;
+pub(super) const MAX_STRUCTURES: usize = 64;
+pub(super) const MAX_EXPANSION_PLOTS: usize = 8;
 pub(super) const MAX_EVOLUTION_STAGES: usize = 4;
+
+fn default_scale_pct() -> u16 {
+    100
+}
+
+/// Declarative settlement structure role (ADR-0029): lets regions place
+/// buildings, fences, gateways and props through content JSON alone.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum StructureKind {
+    Building,
+    Fence,
+    Gate,
+    Prop,
+}
+
+/// One declarative static structure anchored to an authoritative obstacle or
+/// outer backdrop (ADR-0029). Coordinates stay integer centimeters/degrees so
+/// `tbg-world-core` remains strictly float-free.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StructureDefinition {
+    pub(super) id: String,
+    pub(super) asset_id: String,
+    pub(super) kind: StructureKind,
+    pub(super) x_cm: i32,
+    pub(super) z_cm: i32,
+    #[serde(default)]
+    pub(super) yaw_deg: i16,
+    #[serde(default = "default_scale_pct")]
+    pub(super) scale_pct: u16,
+    #[serde(default)]
+    pub(super) footprint: Option<Bounds>,
+}
+
+impl StructureDefinition {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+
+    pub fn asset_id(&self) -> &str {
+        &self.asset_id
+    }
+
+    pub fn kind(&self) -> StructureKind {
+        self.kind
+    }
+
+    pub fn position(&self) -> Position {
+        Position::new(self.x_cm, self.z_cm)
+    }
+
+    pub fn yaw_deg(&self) -> i16 {
+        self.yaw_deg
+    }
+
+    pub fn scale_pct(&self) -> u16 {
+        self.scale_pct
+    }
+
+    pub fn footprint(&self) -> Option<Bounds> {
+        self.footprint
+    }
+}
+
+/// Central settlement plaza surface definition (ADR-0029).
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlazaDefinition {
+    pub(super) x_cm: i32,
+    pub(super) z_cm: i32,
+    pub(super) radius_cm: i32,
+}
+
+impl PlazaDefinition {
+    pub fn center(&self) -> Position {
+        Position::new(self.x_cm, self.z_cm)
+    }
+
+    pub fn radius_cm(&self) -> i32 {
+        self.radius_cm
+    }
+}
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,6 +119,15 @@ pub(super) struct RegionSource {
     pub(super) species: Vec<SpeciesDefinition>,
     #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_TERRITORIES>")]
     pub(super) territories: Vec<TerritoryDefinition>,
+    /// Optional central plaza for settlement regions (ADR-0029).
+    #[serde(default)]
+    pub(super) plaza: Option<PlazaDefinition>,
+    /// Optional declarative settlement structures (ADR-0029).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_STRUCTURES>")]
+    pub(super) structures: Vec<StructureDefinition>,
+    /// Optional open plots reserved for future buildings (ADR-0029).
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_EXPANSION_PLOTS>")]
+    pub(super) expansion_plots: Vec<Bounds>,
 }
 
 /// Region geometry whose references and required spawns passed catalog validation.
@@ -70,6 +164,38 @@ impl RegionDefinition {
 
     pub fn territories(&self) -> &[TerritoryDefinition] {
         &self.source.territories
+    }
+
+    pub fn plaza(&self) -> Option<PlazaDefinition> {
+        self.source.plaza
+    }
+
+    pub fn structures(&self) -> &[StructureDefinition] {
+        &self.source.structures
+    }
+
+    pub fn expansion_plots(&self) -> &[Bounds] {
+        &self.source.expansion_plots
+    }
+
+    /// Every validated arrival pad center in deterministic order, beginning
+    /// with `default_spawn_position` so single-player tests stay stable while
+    /// newly created characters distribute across safe plaza points (ADR-0029).
+    pub fn arrival_positions(&self) -> Vec<Position> {
+        let mut points = vec![self.default_spawn_position];
+        for pad in &self.source.spawn_pads {
+            if pad.role == PadRole::Arrival && pad.id != self.source.default_spawn_pad {
+                points.push(pad.bounds.center());
+            }
+        }
+        points
+    }
+
+    /// Deterministic server-validated safe arrival point for a new character.
+    pub fn spawn_position_for(&self, character: CharacterId) -> Position {
+        let points = self.arrival_positions();
+        let index = usize::try_from(character.get().saturating_sub(1)).unwrap_or(0) % points.len();
+        points[index]
     }
 
     /// A regular or elite species by its public key.

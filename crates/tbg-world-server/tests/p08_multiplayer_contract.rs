@@ -53,7 +53,10 @@ async fn c006_c008_c009_c010_c024_live_multiplayer_views() {
     assert_ne!(west.welcome.character_id, east.welcome.character_id);
     let (west_initial, east_initial) =
         paired_views(&mut west, &mut east, "initial complete views", |w, e| {
-            w.rows.len() == 3 && e.rows.len() == 3
+            // ADR-0029 starter farm fauna also live in capital; check all three player rows.
+            [west_entity, east_entity, observer_entity]
+                .into_iter()
+                .all(|entity| row(w, entity).is_some() && row(e, entity).is_some())
         })
         .await;
     // C006-I02/I06: exact inclusive entry and a co-located small crowd.
@@ -243,7 +246,12 @@ async fn c006_c008_c009_c010_c024_live_multiplayer_views() {
     let metrics = read_metrics(server.operations_addr).await;
     assert!(metric(&metrics, "tbg_origins_ticks_total") > west_initial.server_tick);
     assert!(metric(&metrics, "tbg_origins_snapshots_sent_total") > 3);
-    assert_eq!(metric(&metrics, "tbg_origins_view_rows_max"), 3);
+    // Three players plus up to six Explorer Outpost starter-farm juvenile capybaras (ADR-0029).
+    let max_rows = metric(&metrics, "tbg_origins_view_rows_max");
+    assert!(
+        (3..=9).contains(&max_rows),
+        "unexpected max_rows={max_rows}"
+    );
     assert!(metric(&metrics, "tbg_origins_views_projected_total") >= 3);
     assert!(metric(&metrics, "tbg_origins_world_step_micros_total") > 0);
     assert!(metric(&metrics, "tbg_origins_snapshot_bytes_total") > 0);

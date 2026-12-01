@@ -217,7 +217,7 @@ async fn c017_i01_i02_i03_i07_i08_live_round_trip_preserves_one_session_and_owne
     fixture
         .sql
         .execute(
-            "UPDATE tbg_origins.character_locations SET x_cm = $2
+            "UPDATE tbg_origins.character_locations SET x_cm = $2, z_cm = 0
          WHERE world_id = 1 AND character_id = $1",
             &[
                 &i64::try_from(traveller.character.get()).unwrap(),
