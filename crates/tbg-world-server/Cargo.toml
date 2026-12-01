@@ -8,6 +8,8 @@ license-file.workspace = true
 [dependencies]
 tbg-world-core = { path = "../tbg-world-core" }
 tbg-world-protocol = { path = "../tbg-world-protocol" }
+# Persistent backend gateway/worker runtime roles (--role gateway|worker, BE25).
+tbg-world-backend = { path = "../tbg-world-backend" }
 # HTTP and binary WebSocket entry points for the local authoritative service.
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 # Async I/O, bounded channels and monotonic scheduling outside the simulation.
@@ -30,3 +32,5 @@ tokio-tungstenite = { version = "=0.29.0", default-features = false, features = 
 tokio = { version = "=1.54.1", features = ["io-util"] }
 # Client sink and stream operations in the real WebSocket fixture.
 futures-util = { version = "=0.3.34", default-features = false, features = ["sink", "std"] }
+# JSON payload inspection in the real gateway/worker PostgreSQL fixture.
+serde_json = "=1.0.154"
