@@ -26,6 +26,48 @@
       "unlock_level": 5,
       "evolution_xp_thresholds": [0, 500, 1600],
       "visual_asset_id": "raptor_robust"
+    },
+    {
+      "species_id": "carnotaurus_forest",
+      "name": "Forest Carnotaurus",
+      "unlock_level": 4,
+      "evolution_xp_thresholds": [0, 450, 1500],
+      "visual_asset_id": "carnotaurus_forest"
+    },
+    {
+      "species_id": "ankylosaurus_moss",
+      "name": "Moss Ankylosaurus",
+      "unlock_level": 5,
+      "evolution_xp_thresholds": [0, 550, 1800],
+      "visual_asset_id": "ankylosaurus_moss"
+    },
+    {
+      "species_id": "carnotaurus_crimson",
+      "name": "Crimson Carnotaurus",
+      "unlock_level": 6,
+      "evolution_xp_thresholds": [0, 650, 2100],
+      "visual_asset_id": "carnotaurus_crimson"
+    },
+    {
+      "species_id": "ankylosaurus_iron",
+      "name": "Ironclad Ankylosaurus",
+      "unlock_level": 7,
+      "evolution_xp_thresholds": [0, 750, 2400],
+      "visual_asset_id": "ankylosaurus_iron"
+    },
+    {
+      "species_id": "carnotaurus_obsidian",
+      "name": "Obsidian Carnotaurus",
+      "unlock_level": 8,
+      "evolution_xp_thresholds": [0, 900, 2800],
+      "visual_asset_id": "carnotaurus_obsidian"
+    },
+    {
+      "species_id": "ankylosaurus_ember",
+      "name": "Ember Ankylosaurus",
+      "unlock_level": 9,
+      "evolution_xp_thresholds": [0, 1000, 3200],
+      "visual_asset_id": "ankylosaurus_ember"
     }
   ],
   "levels": [

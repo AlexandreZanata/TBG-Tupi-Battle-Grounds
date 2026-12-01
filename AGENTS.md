@@ -27,6 +27,10 @@ and [phase status](docs/phases/STATUS.md), then read the applicable
   behavior and cite its invariant IDs in focused tests. Record values as
   proposed until measured and reviewed. Keep code, comments, docs and
   commits in English and owner-facing phase reports in Portuguese.
+- Follow the [AI-first modular architecture](docs/AI-FIRST-ARCHITECTURE.md)
+  policy: one cohesive responsibility per module, no god files, semantic
+  `<domain>/<concern>.rs` naming with stable `mod.rs` façades, and a `//!`
+  responsibility header on line 1 of every Rust file.
 - The [foundation evidence](docs/evidence/ORIGINS-FOUNDATION-REPORT.md)
   records the verified preview scope and outstanding checks.
 - Use the [validation policy](docs/VALIDATION.md). Share the nonblocking

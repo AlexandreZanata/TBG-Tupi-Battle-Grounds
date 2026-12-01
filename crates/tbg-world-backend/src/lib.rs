@@ -3,6 +3,7 @@
 
 pub mod accounts;
 pub mod admin;
+pub mod auth_pool;
 pub mod capacity;
 pub mod combat_rules;
 pub mod content;
@@ -25,6 +26,7 @@ pub mod persistence;
 pub mod progression;
 pub mod protocol;
 pub mod quests;
+pub mod reconciliation;
 pub mod rolling_deploy;
 pub mod snapshots;
 pub mod social;

@@ -13,7 +13,7 @@ use bevy::{
 };
 use tbg_world_protocol::EntityLife;
 
-use super::sync::ACTION_MOUNTING;
+use super::sync::{ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT};
 
 use super::avatar::{AvatarState, AvatarTarget};
 use crate::assets::{AnimationBinding, AssetCatalog, AssetInstance};
@@ -46,6 +46,9 @@ pub(super) struct Locomotion {
     pub fallback_death: bool,
     /// Seconds into a climb onto the mount and its length (ADR-0027).
     climb: Option<(f32, f32)>,
+    /// Elapsed seconds into an on-foot Besta Tupi shot or reload (ADR-0028).
+    weapon_shoot: Option<f32>,
+    weapon_reload: Option<f32>,
 }
 
 impl Locomotion {
@@ -151,6 +154,13 @@ pub(super) fn drive(
                 share,
                 &mut weights,
             );
+            // ADR-0028: on-foot Besta Tupi aim, shoot and reload layer on the upper body.
+            if target.on_foot {
+                weapon_upper(&mut locomotion, target, binding, &clips, dt, &mut weights);
+            } else {
+                locomotion.weapon_shoot = None;
+                locomotion.weapon_reload = None;
+            }
         }
         apply(&mut player, binding, &weights);
     }
@@ -356,6 +366,39 @@ fn dead(
     }
 }
 
+fn weapon_upper(
+    locomotion: &mut Locomotion,
+    target: &AvatarTarget,
+    binding: &AnimationBinding,
+    clips: &Clips<'_>,
+    dt: f32,
+    weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
+) {
+    locomotion.weapon_shoot =
+        (target.action == ACTION_SHOOT).then(|| locomotion.weapon_shoot.map_or(0.0, |t| t + dt));
+    locomotion.weapon_reload =
+        (target.action == ACTION_RELOAD).then(|| locomotion.weapon_reload.map_or(0.0, |t| t + dt));
+    let (state, elapsed, looping) = if let Some(t) = locomotion.weapon_shoot {
+        ("shoot", t, false)
+    } else if let Some(t) = locomotion.weapon_reload {
+        ("reload", t, false)
+    } else if target.aim_at.is_some() {
+        ("aim", locomotion.idle_time, true)
+    } else {
+        return;
+    };
+    if let Some(node) = binding.node(state)
+        && let Some(duration) = clips.duration(node)
+    {
+        let seek = if looping {
+            elapsed % duration
+        } else {
+            elapsed.min(duration - 0.001)
+        };
+        weights.push((node, LAYERED_WEIGHT, seek));
+    }
+}
+
 /// Every listed node plays paused at its time and weight; all others stop.
 pub(super) fn apply(
     player: &mut AnimationPlayer,
@@ -377,6 +420,12 @@ pub(super) fn apply(
         "dismount",
         "ride_idle",
         "ride_run",
+        "aim",
+        "shoot",
+        "reload",
+        "ride_aim",
+        "ride_shoot",
+        "ride_reload",
     ];
     for node in states.iter().filter_map(|state| binding.node(state)) {
         match weights.iter().find(|(listed, _, _)| *listed == node) {

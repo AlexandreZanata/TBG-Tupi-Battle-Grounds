@@ -24,17 +24,17 @@
     "export_optimize_animation_keep_anim_armature": false,
     "export_optimize_animation_size": true,
     "export_skins": true,
-    "export_tangents": false,
+    "export_tangents": true,
     "export_texcoords": true,
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "914dc22dab4a779674a8c33e1aebdf28b2512e09ec539ff3c0b61d02878601d6",
+  "generator_sources_sha256": "280e670a5fa32c22cb57ba7783cfe8a1d36d9585b88a05e1f37993300cc0580c",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/environment/forest_rock_b.json",
-    "sha256": "3d180b876ae61c8752f81e83a923ad3bc2c41182c9410c0cf6bc810b09ded81b"
+    "sha256": "2aba63fa06e5031ad9fb4e007b4d0b1f73f28ee3652a24c2e4cb283988b1d088"
   },
   "schema_version": 1,
   "seed": 5202,

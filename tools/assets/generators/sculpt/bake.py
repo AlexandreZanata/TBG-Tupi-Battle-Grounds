@@ -15,8 +15,11 @@ import numpy as np
 
 BAKE_MARGIN = 16
 # Fraction of baked occlusion multiplied into the base color, so crevices
-# read under the runtime's flat ambient light as well as in the ORM image.
-COLOR_OCCLUSION = 0.45
+# read under ambient light without turning narrow folds into pitch-black voids.
+COLOR_OCCLUSION = 0.36
+# Floor applied to baked AO so deep lips, nostrils and joint creases keep
+# warm shadow depth instead of collapsing to pure black (0.0).
+AO_FLOOR = 0.24
 
 
 class Nodes:
@@ -186,10 +189,62 @@ def _upsample(array, size):
     return np.repeat(np.repeat(array, factor, axis=0), factor, axis=1)
 
 
-def finish(images, occlusion, roughness):
-    """Compose ORM and fold part of the occlusion into the base color."""
+def _heal_backfaces(images, roughness):
+    """Replace any rare backface/ray-miss texels (tangent normal Z <= 0.06)
+    with nearest valid neighbor values so cages never leave black or inverted
+    normal smudges on tight seams or lip creases.
+    """
+    normal = pixels(images["normal"])
+    # Untouched Cycles background is neutral (0.5, 0.5, 1.0); valid hits have
+    # blue > 0.53 (tangent Z > 0.06). Backface hits drop below 0.53.
+    bad = normal[..., 2] < 0.53
+    if not bad.any():
+        return
     color = pixels(images["color"])
-    ao = pixels(occlusion)[..., 0]
+    rough = pixels(roughness)
+    valid = ~bad
+    # Iteratively dilate valid neighboring texels into bad holes (up to 12 px).
+    for _ in range(12):
+        if not bad.any():
+            break
+        acc_c = np.zeros_like(color)
+        acc_n = np.zeros_like(normal)
+        acc_r = np.zeros_like(rough)
+        count = np.zeros(bad.shape, dtype=np.float32)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            v = np.roll(np.roll(valid, dy, axis=0), dx, axis=1)
+            mask = (v & bad)[..., None]
+            acc_c += np.where(mask, np.roll(np.roll(color, dy, axis=0), dx, axis=1), 0.0)
+            acc_n += np.where(mask, np.roll(np.roll(normal, dy, axis=0), dx, axis=1), 0.0)
+            acc_r += np.where(mask, np.roll(np.roll(rough, dy, axis=0), dx, axis=1), 0.0)
+            count += (v & bad).astype(np.float32)
+        fill = count > 0.0
+        if not fill.any():
+            break
+        inv = np.where(fill, 1.0 / np.maximum(count, 1.0), 0.0)[..., None]
+        color = np.where(fill[..., None], acc_c * inv, color)
+        normal = np.where(fill[..., None], acc_n * inv, normal)
+        rough = np.where(fill[..., None], acc_r * inv, rough)
+        valid |= fill
+        bad &= ~fill
+    # Fallback for any isolated bad texel: neutral normal and safe roughness.
+    if bad.any():
+        normal[bad] = (0.5, 0.5, 1.0, 1.0)
+    # Re-normalize healed tangent-space normals.
+    vec = normal[..., :3] * 2.0 - 1.0
+    length = np.maximum(np.linalg.norm(vec, axis=-1, keepdims=True), 1e-6)
+    normal[..., :3] = np.clip((vec / length) * 0.5 + 0.5, 0.0, 1.0)
+    store(images["color"], color)
+    store(images["normal"], normal)
+    store(roughness, rough)
+
+
+def finish(images, occlusion, roughness):
+    """Compose ORM, clamp AO floor, heal backface hits and fold soft AO into color."""
+    _heal_backfaces(images, roughness)
+    color = pixels(images["color"])
+    raw_ao = np.clip(pixels(occlusion)[..., 0], 0.0, 1.0)
+    ao = AO_FLOOR + (1.0 - AO_FLOOR) * raw_ao
     ao_full = _upsample(ao, color.shape[0]) if ao.shape[0] != color.shape[0] else ao
     color[..., :3] *= (1.0 - COLOR_OCCLUSION) + COLOR_OCCLUSION * ao_full[..., None]
     store(images["color"], color)

@@ -11,12 +11,12 @@ from generators.sculpt.sdf import Prim
 
 from .skeleton import EAR, FORE, HIND
 
-# Mouth line at the corner and at the front; the cut and the jaw split derive from it.
-MOUTH = ((0.0, -0.640, 0.446), (0.0, -0.880, 0.424))
-MOUTH_HALF_GAP = 0.0040
-# The slit spans the full width of the broad muzzle. It is narrow so the
-# runtime mesh shows a closed mouth line instead of an open, dark gap.
-MOUTH_WIDTH = 39.0
+# Mouth line at the corner and at the front; the lip crease and jaw split derive from it.
+MOUTH = ((0.0, -0.650, 0.440), (0.0, -0.875, 0.422))
+# Wide enough (>= 1.5x runtime voxel) with a soft smooth-subtraction radius so
+# marching cubes forms a clean rounded lip groove instead of a pinched dark slit.
+MOUTH_HALF_GAP = 0.0095
+MOUTH_WIDTH = 14.5
 
 
 def _cone(a, b, r1, r2, bones, **options):
@@ -78,16 +78,17 @@ def _tail():
 
 def _cuts():
     cuts = [
-        # The rounded muzzle barely reaches this plane: only a small, soft-edged
-        # tip is planed, so the front never decimates into a flat disk.
-        Prim("plane", (0.0, -0.872, 0.0), axis=(0.0, -1.0, 0.0), k=0.06, subtract=True),
-        _cone(MOUTH[0], MOUTH[1], MOUTH_HALF_GAP, MOUTH_HALF_GAP, (), aspect=(1.0, MOUTH_WIDTH), k=0.004,
-              subtract=True, tags={"mouth": True}),
+        # Soft-planed broad muzzle tip so the front stays gently rounded.
+        Prim("plane", (0.0, -0.872, 0.0), axis=(0.0, -1.0, 0.0), k=0.065, subtract=True),
+        # Shallow anatomical lip groove: positioned along the front outer jaw
+        # so the upper lip overhangs cleanly without cutting a deep dark tunnel.
+        _cone((0.0, -0.710, 0.436), (0.0, -0.888, 0.418), MOUTH_HALF_GAP, MOUTH_HALF_GAP, (),
+              aspect=(1.0, MOUTH_WIDTH), k=0.014, subtract=True, tags={"mouth": True}),
     ]
-    # Shallow, forward-and-up nostrils: dents, never holes through the runtime mesh.
+    # Gentle, forward-and-up nostrils: smooth anatomical indents, never sharp pits.
     for sign in (1, -1):
-        cuts.append(_blob((sign * 0.066, -0.868, 0.506), (0.022, 0.020, 0.014), (), axis=(sign * 0.35, -1, 0.35),
-                          k=0.009, subtract=True))
+        cuts.append(_blob((sign * 0.064, -0.866, 0.506), (0.020, 0.016, 0.013), (), axis=(sign * 0.35, -1, 0.35),
+                          k=0.012, subtract=True))
     return cuts
 
 

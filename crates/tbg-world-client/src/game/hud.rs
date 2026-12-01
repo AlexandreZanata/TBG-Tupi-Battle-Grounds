@@ -180,7 +180,7 @@ pub(super) fn update(
         {
             passage_status(&frame, &gameplay, &mut text);
             text.push_str(
-                "\nRight click moves | Left click targets or follows | WASD moves\nTab targets | Space strikes | F rides or dismounts | Esc stops | F11 fullscreen",
+                "\nRight click moves | Left click targets or follows | WASD moves\nTab targets | Space shoots | E bites | F rides or dismounts | Esc stops | F11 fullscreen",
             );
         }
         ClientStatus::Closed(_) => text.push_str("\nPress R to reconnect"),
@@ -271,10 +271,12 @@ fn combat_status(frame: &GameFrame, catalog: &tbg_world_core::content::Catalog, 
             text.push_str(" | Awaiting respawn");
         } else if let Some(tick) = frame.server_tick {
             let remaining = frame.attack_ready_tick.saturating_sub(tick);
-            if remaining == 0 {
-                text.push_str(" | Strike ready");
+            if player.action == super::sync::ACTION_RELOAD {
+                let _ = write!(text, " | Reloading Besta Tupi ({remaining} ticks)");
+            } else if remaining == 0 {
+                text.push_str(" | Besta Tupi ready");
             } else {
-                let _ = write!(text, " | Strike cooldown {remaining} ticks");
+                let _ = write!(text, " | Cooldown {remaining} ticks");
             }
         }
     }

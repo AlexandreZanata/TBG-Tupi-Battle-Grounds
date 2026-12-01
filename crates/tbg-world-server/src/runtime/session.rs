@@ -164,6 +164,8 @@ pub(super) enum Operation {
         epoch: RegionEpoch,
     },
     Attack(EntityHandle),
+    /// ADR-0028: a ranged Besta Tupi shot against a visible target.
+    Shoot(EntityHandle),
     Resolve(ResultCode),
     Resync(RegionBegin),
 }
@@ -309,6 +311,13 @@ impl SessionState {
                     command: RideCommand::Mount,
                     epoch: self.epoch,
                 },
+                IntentKind::ShootTarget {
+                    entity_id,
+                    entity_generation,
+                } => self.target(entity_id, entity_generation).map_or(
+                    Operation::Resolve(ResultCode::UnknownTarget),
+                    Operation::Shoot,
+                ),
             }),
             Request::Resync(resync) => {
                 if resync.known_region_epoch > self.epoch.get()
@@ -511,6 +520,8 @@ impl SessionState {
                         tbg_world_core::EntityAction::Charge => 3,
                         tbg_world_core::EntityAction::Mounting => 4,
                         tbg_world_core::EntityAction::Dismounting => 5,
+                        tbg_world_core::EntityAction::Shoot => 6,
+                        tbg_world_core::EntityAction::Reload => 7,
                     },
                 })
             })

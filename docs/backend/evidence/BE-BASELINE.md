@@ -92,3 +92,47 @@ and `CARGO_TARGET_DIR=/data/tbg-origins-af-target` (audit re-runs:
 6. **Deferred Checks (Queued for Consolidation / Owner Maintenance Window)**:
    - Existing preview server/loadtest crate regression run (`cargo test -p tbg-world-server -p tbg-world-loadtest`) at consolidation
    - Progressive external WebSocket loadtest ladder (`10 -> 1000`) and dual-slot rolling deploy rehearsal on isolated staging/maintenance host
+
+## 4. Audit Follow-up Verification (`phase/origins-be-pending`, 2026-12-01)
+
+Executed under `/tmp/tbg-validation-$(id -u).lock` with `CARGO_BUILD_JOBS=2`
+and `CARGO_TARGET_DIR=/data/tbg-origins-be-pending-target`:
+
+1. **Zero-Compile Formatting, Diff & Registry Checks**:
+   - `git diff origin/main..HEAD --check` -> **PASS (`exit 0`)**
+   - `cargo fmt --all -- --check` -> **PASS (`exit 0`)**
+   - `python3 scripts/refresh-content-catalog.py --check` -> **PASS (`exit 0`)**
+   - `python3 tools/assets/cli.py registry --check` -> **PASS (`exit 0`, revision `128`, `0` findings)**
+2. **All-Targets Warning Check (`tbg-world-backend`)**:
+   - `cargo check -p tbg-world-backend --all-targets` -> **PASS (`0` warnings, `3.01 s`)**
+3. **Scoped Unit & Integration Tests (`tbg-world-backend`)**:
+   - `cargo test -p tbg-world-backend --lib --test account_security --test economy_fixes --test security_fixes --test distributed_fixes --test integrity_and_concurrency`:
+     - `--lib` (`src/admin.rs` unit): **`3 passed; 0 failed` (`0.00 s`)**
+     - `account_security`: **`12 passed; 0 failed` (`1.13 s`)** (includes production-cost off-lock `Argon2Pool` semaphore bound & TOCTOU race tests)
+     - `distributed_fixes`: **`22 passed; 0 failed` (`0.03 s`)** (includes recipe upgrade target / quest objective target validation & live metrics tests)
+     - `economy_fixes`: **`15 passed; 0 failed` (`0.28 s`)** (includes bound-item refusals, 24 h per-actor `OperationId` expiry watermark, trade sub-op & market cancel idempotency, expanded reconciliation, bounded checkpointed ledger & item tx logs)
+     - `integrity_and_concurrency`: **`14 passed; 0 failed` (`0.07 s`)**
+     - `security_fixes`: **`8 passed; 0 failed` (`0.13 s`)** (includes server-derived crafting station proximity & kill reward region/range checks)
+   - `cargo test -p tbg-world-backend --test capacity_benchmark` -> **`1 passed; 0 failed` (`2.85 s`)** (debug profile; zero category failures, expanded reconciliation green)
+4. **Content Bundle & Asset Cross-Validation**:
+   - `cargo run -p tbg-world-backend --bin tbg-backend-admin -- validate-content --content content/backend --assets assets/registry.json`:
+     - `OK content bundle valid: revision=1 sha256=6add4bb8bb7a33063b8448c44f1d8a52bb0e4d1890cd9f287be0b75199e7b72c items=17 abilities=5 creatures=4 loot_tables=4 shops=1 recipes=4 quests=3 events=1 territories=1`
+     - `OK visual_asset_id cross-validation passed (25 references verified against assets/registry.json)`
+5. **Deferred Checks (Not Executed on This Front)**:
+   - `scripts/origins-db-fixture.sh cargo test -p tbg-world-backend --test backend_migrations_pg`: deferred because `migrations/backend/1004–1005` and `src/persistence.rs` were untouched (`--all-targets` verified compile; prior PostgreSQL 19 pass recorded in §3 above).
+   - Full workspace test suite / release capacity benchmark / networked `10 -> 1000` load ladder: deferred per `docs/VALIDATION.md` (requires explicit owner request).
+   - `besta_tupi` alignment with ADR-0028: deferred until branch `phase/origins-aaa-visual-and-crossbow` is merged into `main`.
+
+## 5. AI-First Modular Refactoring & Carnotaurus/ADR-0028 Integration (`phase/origins-be-pending`, 2026-12-01)
+
+After absorbing `phase/origins-carnotaurus-mount` (including `phase/origins-aaa-visual-and-crossbow` / ADR-0028), aligning `besta_tupi` and adding all new mounts, fauna, saddles and firearms to `content/backend/`, and decomposing all 9 multi-concern backend files (`engine.rs`, `accounts.rs`, `content.rs`, `inventory.rs`, `ledger.rs`, `reconciliation.rs`, `rolling_deploy.rs`, `social.rs`, `capacity.rs`) into 74 single-responsibility files (max 383 lines, every file starting with `//!`):
+
+- `git diff origin/main..HEAD --check` & `cargo fmt --all -- --check` -> **PASS (`exit 0`)**
+- `python3 scripts/refresh-content-catalog.py --check` & `python3 tools/assets/cli.py registry --check` -> **PASS (rev `172`, `0` findings)**
+- `cargo metadata --locked --no-deps --format-version 1` -> **PASS**
+- `cargo test -p tbg-world-backend --lib --test account_security --test economy_fixes --test security_fixes --test distributed_fixes --test integrity_and_concurrency --test capacity_benchmark` -> **PASS (`3 + 12 + 15 + 8 + 23 + 14 + 1 = 76 passed; 0 failed`)**
+- `tbg-backend-admin validate-content --content content/backend --assets assets/registry.json` -> **PASS (`23` items, `6` creatures, `6` loot tables, `8` recipes, `39` visual references verified)**
+- `cargo test --locked -p tbg-world-core --test p06_core_contract --test p06_content_contract --test adr0026_navigation_contract --test adr0028_ranged_contract` -> **PASS (`12 + 7 + 9 + 2 = 30 passed; 0 failed`)**
+- `cargo test --locked -p tbg-world-protocol --test p06_wire_contract --test adr0028_wire_contract` -> **PASS (`10 + 2 = 12 passed; 0 failed`)**
+- `cargo check --locked -p tbg-world-server --bin tbg-world-server -p tbg-world-loadtest --bin tbg-world-loadtest` -> **PASS (`0` warnings)**
+- Deferred: `backend_migrations_pg` (migrations `1004–1005` and `persistence.rs` untouched), cold native/WASM `tbg-world-client` Bevy build (`riders.rs` conflict resolved manually preserving both calibration and ADR-0028), full workspace suite (`docs/VALIDATION.md`).

@@ -10,7 +10,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_5.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_6.hex"), name)
 }
 
 #[test]
@@ -35,7 +35,8 @@ fn adr0027_ride_intents_round_trip_without_a_payload() {
         );
     }
     let mut unknown = fixture("mount");
-    *unknown.last_mut().unwrap() = 0x06;
+    // 0x06 is ADR-0028 ShootTarget; 0x07 is the first unknown intent kind.
+    *unknown.last_mut().unwrap() = 0x07;
     assert_eq!(decode_client(&unknown), Err(WireError::UnknownOpcode));
 }
 

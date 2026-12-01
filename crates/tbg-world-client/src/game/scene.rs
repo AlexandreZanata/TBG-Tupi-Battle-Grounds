@@ -25,7 +25,7 @@ use super::{
 };
 
 const CM_TO_METERS: f32 = 0.01;
-const HAZE: Color = Color::srgb(0.63, 0.72, 0.70);
+const HAZE: Color = Color::srgb(0.56, 0.69, 0.68);
 const TARGET_PICK_RADIUS_PX: f32 = 42.0;
 
 #[derive(Component)]
@@ -81,18 +81,21 @@ pub(super) fn setup(
         Visibility::Hidden,
     ));
     commands.insert_resource(SceneAssets {
-        local_marker_mesh: meshes.add(Annulus::new(0.82, 0.90)),
+        local_marker_mesh: meshes.add(Annulus::new(0.84, 0.91)),
         local_marker_material: materials.add(StandardMaterial {
-            base_color: Color::srgb(0.73, 0.97, 0.87),
+            base_color: Color::srgb(0.62, 0.97, 0.95),
             unlit: true,
             ..default()
         }),
     });
-    // The Ancestral Forest look of the offline prototype (SR04/SR05).
+    // Sunlit Ancestral Forest lighting calibrated for LUT-free ACES on all
+    // desktop targets (Linux, Windows, WebGL2): warm golden sun key light
+    // paired with cool sky-bounce fill and a tight single shadow cascade
+    // (WebGL2 parity choice; 2048 px across 42 m keeps shadows crisp).
     commands.insert_resource(ClearColor(HAZE));
     commands.insert_resource(GlobalAmbientLight {
-        color: Color::srgb(0.76, 0.85, 0.95),
-        brightness: 1_600.0,
+        color: Color::srgb(0.64, 0.78, 0.95),
+        brightness: 620.0,
         ..default()
     });
     commands.spawn((
@@ -106,32 +109,30 @@ pub(super) fn setup(
         DistanceFog {
             color: HAZE,
             falloff: FogFalloff::Linear {
-                start: 38.0,
-                end: 125.0,
+                start: 46.0,
+                end: 132.0,
             },
             ..default()
         },
-        // Match the Asset Lab's LUT-free tonemapper on all desktop targets.
-        Tonemapping::Linear,
+        // Analytical LUT-free ACES tonemapping: identical across Linux, Windows and WebGL2.
+        Tonemapping::AcesFitted,
         super::avatar::follow_transform(Vec3::ZERO),
     ));
     commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
     commands.spawn((
         DirectionalLight {
             color: Color::srgb(1.0, 0.92, 0.76),
-            illuminance: 5_200.0,
+            illuminance: 10_200.0,
             shadow_maps_enabled: true,
             ..default()
         },
         CascadeShadowConfigBuilder {
             num_cascades: 1,
-            minimum_distance: 0.1,
-            maximum_distance: 46.0,
-            first_cascade_far_bound: 46.0,
-            overlap_proportion: 0.2,
+            maximum_distance: 42.0,
+            ..default()
         }
         .build(),
-        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.65, -1.18, 0.0)),
+        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.78, -0.92, 0.0)),
     ));
 }
 
@@ -183,12 +184,57 @@ pub(super) fn update(
             .map(position),
         _ => None,
     };
+    let selected_aim = frame.target.and_then(|key| {
+        let target = frame
+            .entities
+            .iter()
+            .find(|entity| lifetime(entity) == key && entity.life == EntityLife::Live)?;
+        let scale = super::catalog::presentation_scale(&game_catalog.0, target.content_ref);
+        Some(position(target) + Vec3::Y * (0.55 * scale))
+    });
+    let weapon_range_m = game_catalog.0.mount().weapon().range_cm() as f32 * 0.01 + 2.0;
     for entity in &frame.entities {
         let key = lifetime(entity);
-        let saddled = game_catalog
+        let kind = game_catalog
             .0
             .definition_id(entity.content_ref)
-            .is_some_and(|id| id.kind == DefinitionKind::Mount);
+            .map(|id| id.kind);
+        let saddled = kind == Some(DefinitionKind::Mount);
+        let on_foot = kind == Some(DefinitionKind::Rider);
+        let ridden = saddled && entity.life != EntityLife::Parked;
+        let aim_at = if entity.local {
+            selected_aim
+        } else if (ridden || on_foot)
+            && matches!(
+                entity.action,
+                super::sync::ACTION_SHOOT | super::sync::ACTION_RELOAD
+            )
+        {
+            let from = position(entity);
+            frame
+                .entities
+                .iter()
+                .filter(|other| {
+                    other.life == EntityLife::Live
+                        && game_catalog
+                            .0
+                            .definition_id(other.content_ref)
+                            .is_some_and(|id| id.kind == DefinitionKind::Creature)
+                })
+                .filter(|other| position(other).distance(from) <= weapon_range_m)
+                .min_by(|a, b| {
+                    position(a)
+                        .distance(from)
+                        .total_cmp(&position(b).distance(from))
+                })
+                .map(|other| {
+                    let scale =
+                        super::catalog::presentation_scale(&game_catalog.0, other.content_ref);
+                    position(other) + Vec3::Y * (0.55 * scale)
+                })
+        } else {
+            None
+        };
         let target = AvatarTarget {
             key,
             position: position(entity),
@@ -200,8 +246,10 @@ pub(super) fn update(
             face: engaged.filter(|_| entity.local),
             action: entity.action,
             charge: charge_shape(&game_catalog, entity.content_ref),
-            ridden: saddled && entity.life != EntityLife::Parked,
+            ridden,
             saddled,
+            on_foot,
+            aim_at,
         };
         let Some(asset) = asset_for(registry, &game_catalog, entity.content_ref) else {
             continue;

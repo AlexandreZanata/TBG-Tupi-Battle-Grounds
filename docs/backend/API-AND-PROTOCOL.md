@@ -50,12 +50,15 @@ The codec, envelope and router exist as library code in
 | NPC shop | `NpcShopBuy { shop_id, item_id, qty, price_revision }`, `NpcShopSell { shop_id, item_id, qty, price_revision }` |
 | Direct trade | `TradeRequest { target_character_id }`, `TradeAccept { trade_id }`, `TradeSetTokens { trade_id, tokens }`, `TradeAddInstance { trade_id, instance_id }`, `TradeLock { trade_id }`, `TradeConfirm { trade_id, expected_revision }`, `TradeCancel { trade_id }` |
 | Marketplace | `MarketListStack { item_id, qty, total_price, ttl_ms }`, `MarketListInstance { instance_id, total_price, ttl_ms }`, `MarketSearch(MarketSearchQuery)`, `MarketBuy { listing_id }`, `MarketCancel { listing_id }` |
-| Crafting & combat | `CraftRecipe { recipe_id, station_id: Option<String>, upgrade_instance_id: Option<ItemInstanceId> }`, `UseAbility { ability_id, target_character_id: Option<CharacterId> }` |
+| Crafting & combat | `CraftRecipe { recipe_id, upgrade_instance_id: Option<ItemInstanceId> }`, `UseAbility { ability_id, target_character_id: Option<CharacterId> }` |
 | Progression, quests, events | `SwitchMount { mount_id }`, `QuestAccept { quest_id }`, `QuestClaim { quest_id }`, `ClaimWorldEvent { event_id, occurrence_id }` |
 | Social & territories | `SendChat { channel, text }`, `PartyCreate`, `PartyInvite { party_id, invitee_id }`, `GuildCreate { name }`, `GuildSetRole { guild_id, target_id, role }`, `SendMail { recipient_id, subject, body, attached_tokens, attached_instance_id: Option<ItemInstanceId> }`, `ClaimMail { mail_id }`, `TerritoryContest { territory_id }` |
 
 Authority notes:
 
+- `CraftRecipe` carries no `station_id`: the server derives nearby stations
+  from `CraftingStationDef` entries in the character's authoritative region and
+  position (`BackendEngine::nearby_crafting_stations`).
 - `UseAbility` names only a target. `BackendEngine::activate_ability` treats a
   different existing character as a PvP target and allows it only where PvP is
   active in the attacker's region at that moment (content baseline, or an open

@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{AccountId, OwnerGeneration, SessionGeneration, TimestampMs};
+use crate::observability::AtomicCounter;
 use crate::protocol::{DOMAIN_PROTOCOL_VERSION, MAX_DOMAIN_FRAME_BYTES};
 use crate::rolling_deploy::WorkerSlot;
 
@@ -65,6 +66,7 @@ pub struct GatewayRouter {
     pub ip_window_ms: u64,
     /// Upper bound on concurrently tracked IP windows; new addresses fail closed past it.
     pub max_tracked_ips: usize,
+    fencing_rejections: AtomicCounter,
 }
 
 impl Default for GatewayRouter {
@@ -87,7 +89,12 @@ impl GatewayRouter {
             max_cmds_per_ip_window: 120,
             ip_window_ms: 1_000,
             max_tracked_ips: 16_384,
+            fencing_rejections: AtomicCounter::default(),
         }
+    }
+
+    pub fn fencing_rejections_total(&self) -> u64 {
+        self.fencing_rejections.get()
     }
 
     /// Updates a region route. `owner_generation` never regresses and one generation names exactly
@@ -102,8 +109,13 @@ impl GatewayRouter {
         handoff_buffering: bool,
     ) -> BackendResult<Vec<(WorkerSlot, UdsWorkerFrame)>> {
         let rid = region_id.into();
-        if let Some(existing) = self.routes.get(&rid) {
-            check_route_transition(existing, slot, owner_generation)?;
+        if let Some(existing) = self.routes.get(&rid)
+            && let Err(err) = check_route_transition(existing, slot, owner_generation)
+        {
+            if matches!(err, BackendError::StaleOwnerGeneration { .. }) {
+                self.fencing_rejections.inc();
+            }
+            return Err(err);
         }
         let route = RegionRoute {
             slot,
@@ -191,6 +203,7 @@ impl GatewayRouter {
             .get(region_id)
             .ok_or_else(|| BackendError::NotFound(format!("route missing for {region_id}")))?;
         if route.slot != worker_slot || route.owner_generation != reply_generation {
+            self.fencing_rejections.inc();
             return Err(BackendError::StaleOwnerGeneration {
                 expected: route.owner_generation,
                 provided: reply_generation,

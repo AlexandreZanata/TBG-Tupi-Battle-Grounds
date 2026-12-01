@@ -44,6 +44,10 @@ pub(super) struct AvatarTarget {
     pub ridden: bool,
     /// A mount of any kind, ridden or parked: it carries a saddle.
     pub saddled: bool,
+    /// A human rider walking on foot: wears Besta Tupi directly (ADR-0027, ADR-0028).
+    pub on_foot: bool,
+    /// World-space torso point the hunter aims the Besta Tupi toward (ADR-0028).
+    pub aim_at: Option<Vec3>,
 }
 
 /// The presented motion of one avatar.
@@ -113,7 +117,7 @@ impl AvatarState {
     }
 
     fn desired_yaw(&self, target: &AvatarTarget) -> f32 {
-        if let Some(face) = target.face.filter(|_| self.speed < 0.6) {
+        if let Some(face) = target.face.or(target.aim_at).filter(|_| self.speed < 0.6) {
             let toward = face - self.shown;
             if toward.x.abs() + toward.z.abs() > 0.05 {
                 return toward.x.atan2(toward.z);

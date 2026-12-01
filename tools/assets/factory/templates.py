@@ -6,7 +6,8 @@ checked against the listed range, so a recipe never carries code or paths.
 
 from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
-from generators import capybara_family, humanoid_family, toxodon_family
+from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
+                        terror_bird_family, toxodon_family)
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -168,7 +169,15 @@ TEMPLATES["env_shrub_v1"] = _environment({
 TEMPLATES["env_fern_v1"] = _environment({
     "size_m": (0.4, 1.4, 0.9), **_rgb("base", 0.14, 0.26, 0.09), **_rgb("tip", 0.38, 0.56, 0.20)})
 TEMPLATES["env_grass_v1"] = _environment({
-    "height_m": (0.2, 0.9, 0.45), **_rgb("base", 0.20, 0.30, 0.10), **_rgb("tip", 0.62, 0.64, 0.32)})
+    "height_m": (0.2, 0.9, 0.45), **_rgb("base", 0.16, 0.28, 0.08), **_rgb("tip", 0.56, 0.66, 0.24)})
+TEMPLATES["env_flower_v1"] = _environment({
+    "height_m": (0.2, 0.6, 0.34), **_rgb("base", 0.16, 0.28, 0.08), **_rgb("tip", 0.44, 0.56, 0.20),
+    **_rgb("petal_a", 0.94, 0.92, 0.84), **_rgb("petal_b", 0.96, 0.82, 0.28)})
+TEMPLATES["env_reed_v1"] = _environment({
+    "height_m": (0.5, 1.5, 1.05), **_rgb("base", 0.14, 0.24, 0.08), **_rgb("tip", 0.48, 0.56, 0.22),
+    **_rgb("head", 0.30, 0.19, 0.10)})
+TEMPLATES["env_lilypad_v1"] = _environment({
+    "radius_m": (0.14, 0.45, 0.24), **_rgb("inner", 0.18, 0.34, 0.12), **_rgb("outer", 0.34, 0.52, 0.18)})
 
 
 # AF07: the raptor saddle, a rigid item attached at the mount's `socket_saddle`.
@@ -191,6 +200,230 @@ TEMPLATES["equipment_saddle_v1"] = {
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": ["theropod_light_v1"], "socket": "saddle"},
+}
+
+# Heavy Carnotaurus sastrei mount template (2nd playable mount family, Bruiser role).
+TEMPLATES[carnotaurus_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": carnotaurus_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "height_m": (1.8, 2.7, 2.25),
+            "body_width_scale": (0.88, 1.15, 1.0),
+            "head_scale": (0.88, 1.15, 1.0),
+            "neck_length_scale": (0.88, 1.15, 1.0),
+            "tail_length_scale": (0.88, 1.15, 1.0),
+            "leg_length_scale": (0.90, 1.12, 1.0),
+        },
+        "appearance": {
+            **_rgb("dorsal", 0.42, 0.14, 0.09),
+            **_rgb("flank", 0.62, 0.27, 0.15),
+            **_rgb("belly", 0.80, 0.70, 0.56),
+            **_rgb("pattern", 0.12, 0.08, 0.07),
+            **_rgb("accent", 0.74, 0.36, 0.14),
+            **_rgb("horn", 0.58, 0.50, 0.38),
+            **_rgb("eye", 0.96, 0.66, 0.12),
+            **_rgb("claw", 0.24, 0.20, 0.17),
+            "pattern_style": (0.0, 2.0, 1.0),
+            "pattern_strength": (0.0, 1.0, 0.72),
+            "accent_strength": (0.0, 1.0, 0.45),
+            "scale_size_mm": (6.0, 16.0, 8.5),
+            "scale_relief": (0.1, 1.5, 0.90),
+            "muscle_definition": (0.0, 1.0, 0.88),
+        },
+    },
+    "bones": list(carnotaurus_family.PARENTS),
+    "animations": carnotaurus_family.CLIPS,
+    "loops": list(carnotaurus_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": carnotaurus_family.WALK_SPEED_MM_PER_S,
+        "run": carnotaurus_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {"rider": "spine_01", "saddle": "spine_01"},
+    "markers": {},
+    "aabb": None,
+}
+
+# Heavy saddle fitted to Carnotaurus's deeper chest girth while matching human rider stirrups.
+TEMPLATES["equipment_carnotaurus_saddle_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("leather", 0.30, 0.18, 0.11),
+        **_rgb("strap", 0.18, 0.11, 0.07),
+        **_rgb("blanket", 0.76, 0.64, 0.46),
+        **_rgb("pattern", 0.68, 0.20, 0.11),
+        **_rgb("pattern_dark", 0.12, 0.09, 0.07),
+        **_rgb("bone", 0.80, 0.74, 0.62),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": [carnotaurus_family.FAMILY], "socket": "saddle"},
+}
+
+# Heavy Tank / Living Fortress Ankylosaurus mount (3rd playable mount family, AoE Tail-Club role).
+TEMPLATES[ankylosaurus_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": ankylosaurus_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "length_m": (3.0, 4.4, 3.7),
+        },
+        "appearance": {
+            **_rgb("plate", 0.34, 0.36, 0.39),
+            **_rgb("flank", 0.44, 0.43, 0.40),
+            **_rgb("belly", 0.66, 0.61, 0.52),
+            **_rgb("pattern", 0.14, 0.15, 0.17),
+            **_rgb("accent", 0.56, 0.58, 0.62),
+            **_rgb("spike", 0.78, 0.74, 0.64),
+            **_rgb("eye", 0.94, 0.66, 0.14),
+            **_rgb("claw", 0.22, 0.20, 0.18),
+            "pattern_strength": (0.0, 1.0, 0.75),
+            "accent_strength": (0.0, 1.0, 0.55),
+            "plate_relief": (0.1, 1.5, 0.92),
+        },
+    },
+    "bones": list(ankylosaurus_family.PARENTS),
+    "animations": ankylosaurus_family.CLIPS,
+    "loops": list(ankylosaurus_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": ankylosaurus_family.WALK_SPEED_MM_PER_S,
+        "run": ankylosaurus_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {"rider": "spine_01", "saddle": "spine_01"},
+    "markers": {},
+    "aabb": None,
+}
+
+# Armored Tupi war saddle fitted cleanly into the Ankylosaurus dorsal saddle cradle.
+TEMPLATES["equipment_ankylosaurus_saddle_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("leather", 0.28, 0.18, 0.12),
+        **_rgb("strap", 0.17, 0.12, 0.08),
+        **_rgb("blanket", 0.78, 0.68, 0.48),
+        **_rgb("pattern", 0.72, 0.22, 0.12),
+        **_rgb("pattern_dark", 0.11, 0.10, 0.09),
+        **_rgb("bone", 0.84, 0.78, 0.64),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": [ankylosaurus_family.FAMILY], "socket": "saddle"},
+}
+
+# Agile South American Terror Bird (Phorusrhacos / Kelenken) forest predator mob.
+TEMPLATES[terror_bird_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": terror_bird_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "height_m": (1.6, 2.5, 2.0),
+            "body_width_scale": (0.88, 1.15, 1.0),
+            "head_scale": (0.88, 1.18, 1.0),
+            "neck_length_scale": (0.88, 1.15, 1.0),
+            "leg_length_scale": (0.90, 1.15, 1.0),
+            "crest_scale": (0.80, 1.45, 1.0),
+        },
+        "appearance": {
+            **_rgb("dorsal", 0.34, 0.22, 0.13),
+            **_rgb("flank", 0.56, 0.39, 0.22),
+            **_rgb("belly", 0.84, 0.77, 0.63),
+            **_rgb("pattern", 0.13, 0.09, 0.07),
+            **_rgb("accent", 0.78, 0.30, 0.12),
+            **_rgb("face", 0.86, 0.36, 0.14),
+            **_rgb("beak", 0.80, 0.68, 0.42),
+            **_rgb("beak_tip", 0.16, 0.14, 0.13),
+            **_rgb("leg", 0.62, 0.48, 0.26),
+            **_rgb("eye", 0.96, 0.78, 0.12),
+            **_rgb("claw", 0.14, 0.12, 0.11),
+            "pattern_strength": (0.0, 1.0, 0.78),
+            "accent_strength": (0.0, 1.0, 0.65),
+            "feather_relief": (0.1, 1.5, 0.88),
+            "muscle_definition": (0.0, 1.0, 0.80),
+        },
+    },
+    "bones": list(terror_bird_family.PARENTS),
+    "animations": terror_bird_family.CLIPS,
+    "loops": list(terror_bird_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": terror_bird_family.WALK_SPEED_MM_PER_S,
+        "run": terror_bird_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+}
+
+# ADR-0028: Besta Tupi starter ranged weapon, attached at the human's `socket_weapon_right`.
+TEMPLATES["equipment_crossbow_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        # Display (sRGB) colors matching the Besta Tupi reference board.
+        **_rgb("wood", 0.36, 0.23, 0.12),
+        **_rgb("leather", 0.34, 0.16, 0.08),
+        **_rgb("bone", 0.80, 0.74, 0.60),
+        **_rgb("metal", 0.28, 0.30, 0.32),
+        **_rgb("fiber", 0.72, 0.61, 0.42),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
+# Primitive frontier blunderbuss (short-range cone blast, Carnotaurus synergy).
+TEMPLATES["equipment_blunderbuss_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.34, 0.20, 0.11),
+        **_rgb("leather", 0.38, 0.20, 0.10),
+        **_rgb("bone", 0.84, 0.78, 0.64),
+        **_rgb("metal", 0.24, 0.25, 0.28),
+        **_rgb("brass", 0.78, 0.58, 0.24),
+        **_rgb("feather", 0.78, 0.24, 0.12),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
+# Dino-Storm-inspired Tupi explorer precision carbine (long-range crit, Raptor synergy).
+TEMPLATES["equipment_carbine_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.42, 0.26, 0.14),
+        **_rgb("leather", 0.32, 0.16, 0.08),
+        **_rgb("bone", 0.88, 0.82, 0.68),
+        **_rgb("metal", 0.26, 0.28, 0.31),
+        **_rgb("brass", 0.82, 0.64, 0.26),
+        **_rgb("feather", 0.86, 0.22, 0.12),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
 }
 
 

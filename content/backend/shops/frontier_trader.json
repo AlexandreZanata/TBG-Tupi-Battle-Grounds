@@ -13,7 +13,11 @@
         { "item_id": "healing_herb", "buy_price": 15, "initial_stock": null },
         { "item_id": "stamina_tonic", "buy_price": 32, "initial_stock": 25 },
         { "item_id": "besta_tupi", "buy_price": 80, "initial_stock": 10 },
+        { "item_id": "bacamarte_silex", "buy_price": 195, "initial_stock": 6 },
+        { "item_id": "carabina_explorador", "buy_price": 245, "initial_stock": 4 },
         { "item_id": "raptor_saddle", "buy_price": 130, "initial_stock": 5 },
+        { "item_id": "carnotaurus_saddle", "buy_price": 250, "initial_stock": 4 },
+        { "item_id": "ankylosaurus_saddle", "buy_price": 290, "initial_stock": 4 },
         { "item_id": "hunter_cloak", "buy_price": 90, "initial_stock": 8 }
       ]
     }

@@ -50,13 +50,62 @@ pub const fn ordered_pair(a: CharacterId, b: CharacterId) -> (CharacterId, Chara
     if a <= b { (a, b) } else { (b, a) }
 }
 
+/// Idempotency receipt retention window (24 hours; `BE012-I04`).
+pub const IDEMPOTENCY_RETENTION_MS: u64 = 24 * 60 * 60 * 1_000;
+
 /// In-memory ACID mirror of `tbg_origins.operation_receipts`.
 #[derive(Debug, Default, Clone)]
 pub struct ReceiptStore {
     receipts: BTreeMap<OperationId, OperationReceipt>,
+    /// Highest compacted `OperationId` per actor (e.g. `"char:42"` or operator id).
+    /// Any unseen `OperationId <= watermark` is rejected as expired rather than re-executed (`BE012-I04`).
+    actor_watermarks: BTreeMap<String, OperationId>,
 }
 
 impl ReceiptStore {
+    /// Checks whether `operation_id` was already committed, conflicts on payload,
+    /// or falls outside the 24 h retention window / per-actor compaction watermark (`BE012-I04`).
+    pub fn check_for_actor(
+        &self,
+        actor_id: &str,
+        operation_id: OperationId,
+        payload_sha256: [u8; 32],
+        now_ms: TimestampMs,
+    ) -> BackendResult<ReceiptCheck> {
+        if let Some(existing) = self.receipts.get(&operation_id) {
+            if existing.payload_sha256 != payload_sha256 {
+                return Err(BackendError::IdempotencyConflict(format!(
+                    "operation {} reused with different payload",
+                    operation_id.to_hyphenated()
+                )));
+            }
+            if now_ms.saturating_sub(existing.created_at_ms) > IDEMPOTENCY_RETENTION_MS {
+                return Err(BackendError::Expired(format!(
+                    "operation {} is older than the 24 h idempotency retention window",
+                    operation_id.to_hyphenated()
+                )));
+            }
+            return Ok(ReceiptCheck::Replay(existing.clone()));
+        }
+        if let Some(&watermark) = self.actor_watermarks.get(actor_id)
+            && operation_id <= watermark
+        {
+            return Err(BackendError::Expired(format!(
+                "operation {} is at or below actor watermark (older than 24 h retention)",
+                operation_id.to_hyphenated()
+            )));
+        }
+        if let Some(ts_ms) = operation_id.v7_timestamp_ms()
+            && now_ms.saturating_sub(ts_ms) > IDEMPOTENCY_RETENTION_MS
+        {
+            return Err(BackendError::Expired(format!(
+                "operation {} timestamp is older than the 24 h idempotency retention window",
+                operation_id.to_hyphenated()
+            )));
+        }
+        Ok(ReceiptCheck::Proceed)
+    }
+
     /// Checks whether `operation_id` was already committed with the same or conflicting payload.
     pub fn check(
         &self,
@@ -80,13 +129,31 @@ impl ReceiptStore {
         self.receipts.insert(receipt.operation_id, receipt);
     }
 
-    /// Drop receipts committed before `cutoff_ms` (BE012-I04 retention): a
-    /// retry older than the retention window is treated as a new request.
+    /// Drops receipts committed before `cutoff_ms` while advancing each actor's high watermark
+    /// so expired ids are refused instead of re-executed (`BE012-I04`).
     pub fn compact_before(&mut self, cutoff_ms: u64) -> usize {
-        let before = self.receipts.len();
-        self.receipts
-            .retain(|_, receipt| receipt.created_at_ms >= cutoff_ms);
-        before - self.receipts.len()
+        let mut removed = 0usize;
+        self.receipts.retain(|_, receipt| {
+            if receipt.created_at_ms < cutoff_ms {
+                let entry = self
+                    .actor_watermarks
+                    .entry(receipt.actor_id.clone())
+                    .or_insert(receipt.operation_id);
+                if receipt.operation_id > *entry {
+                    *entry = receipt.operation_id;
+                }
+                removed += 1;
+                false
+            } else {
+                true
+            }
+        });
+        removed
+    }
+
+    /// Returns the highest compacted `OperationId` recorded for `actor_id`, if any.
+    pub fn actor_watermark(&self, actor_id: &str) -> Option<OperationId> {
+        self.actor_watermarks.get(actor_id).copied()
     }
 
     /// Looks up a persisted receipt by ID.

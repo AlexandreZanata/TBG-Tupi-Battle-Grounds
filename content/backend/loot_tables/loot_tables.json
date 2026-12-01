@@ -45,6 +45,30 @@
         { "item_id": "plant_fiber", "weight": 70, "min_qty": 1, "max_qty": 3 },
         { "item_id": "rare_fossil", "weight": 10, "min_qty": 1, "max_qty": 1 }
       ]
+    },
+    {
+      "id": "terror_bird_common",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        { "item_id": "terror_bird_feather", "weight": 55, "min_qty": 1, "max_qty": 2 },
+        { "item_id": "terror_bird_talon", "weight": 30, "min_qty": 1, "max_qty": 2 },
+        { "item_id": "animal_bone", "weight": 15, "min_qty": 1, "max_qty": 2 }
+      ]
+    },
+    {
+      "id": "terror_bird_alpha_boss",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [
+        { "item_id": "terror_bird_talon", "weight": 100, "min_qty": 1, "max_qty": 2 }
+      ],
+      "entries": [
+        { "item_id": "terror_bird_feather", "weight": 50, "min_qty": 2, "max_qty": 4 },
+        { "item_id": "rare_fossil", "weight": 30, "min_qty": 1, "max_qty": 2 },
+        { "item_id": "carabina_explorador", "weight": 20, "min_qty": 1, "max_qty": 1 }
+      ]
     }
   ]
 }

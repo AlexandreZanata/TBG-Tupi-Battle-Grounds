@@ -27,5 +27,12 @@
     "mount_ticks": 28,
     "dismount_ticks": 22,
     "dismount_offset_cm": 85
+  },
+  "weapon": {
+    "id": "besta-tupi",
+    "range_cm": 1200,
+    "damage_hp": 8,
+    "cooldown_ticks": 28,
+    "reload_ticks": 18
   }
 }

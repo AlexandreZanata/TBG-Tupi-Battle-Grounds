@@ -20,6 +20,8 @@ const STEER: u8 = 0x03;
 /// ADR-0027: climb down from, or onto, the character's mount.
 const DISMOUNT: u8 = 0x04;
 const MOUNT: u8 = 0x05;
+/// ADR-0028: fire the starter ranged weapon (Besta Tupi) at a target.
+const SHOOT_TARGET: u8 = 0x06;
 /// The largest analog steering component (ADR-0024).
 const STEER_LIMIT: i8 = 127;
 
@@ -82,6 +84,11 @@ pub enum IntentKind {
     Dismount,
     /// Climb onto the character's own parked mount (ADR-0027).
     Mount,
+    /// Fire the Besta Tupi at a visible target, mounted or on foot (ADR-0028).
+    ShootTarget {
+        entity_id: u64,
+        entity_generation: u64,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -161,6 +168,10 @@ impl Intent {
             IntentKind::AttackTarget {
                 entity_id,
                 entity_generation,
+            }
+            | IntentKind::ShootTarget {
+                entity_id,
+                entity_generation,
             } => require_nonzero(&[entity_id, entity_generation]),
             IntentKind::Steer { dir_x, dir_z } => {
                 let range = -STEER_LIMIT..=STEER_LIMIT;
@@ -208,6 +219,16 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
         )),
         IntentKind::Dismount => writer.append(&(intent.client_seq, intent.region_epoch, DISMOUNT)),
         IntentKind::Mount => writer.append(&(intent.client_seq, intent.region_epoch, MOUNT)),
+        IntentKind::ShootTarget {
+            entity_id,
+            entity_generation,
+        } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            SHOOT_TARGET,
+            entity_id,
+            entity_generation,
+        )),
     }
 }
 
@@ -231,6 +252,13 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         }
         DISMOUNT => IntentKind::Dismount,
         MOUNT => IntentKind::Mount,
+        SHOOT_TARGET => {
+            let (entity_id, entity_generation) = reader.take()?;
+            IntentKind::ShootTarget {
+                entity_id,
+                entity_generation,
+            }
+        }
         _ => return Err(WireError::UnknownOpcode),
     };
     Ok(Intent {

@@ -25,6 +25,10 @@ Implemented and Verified. Every number is proposed until measured.
 | [ART-013 — Procedural generation](contracts/ART-013-procedural-generation.md) | Recipes, templates, the CLI and headless Blender | Partially implemented |
 | [ART-014 — Licensing and provenance](contracts/ART-014-licensing-and-provenance.md) | Rights and origin records | Partially implemented |
 
+See also the [AAA-Optimized Visual Polish Method](AAA-VISUAL-POLISH-METHOD.md)
+for the reproducible sculpt-smoothing, anti-artifact baking, creature pelage,
+water/terrain shading and weapon/aim-tracking workflow.
+
 Each contract has the same sections: objective and scope, inputs and
 outputs, data format, numbered invariants, limits and open decisions,
 compatibility, errors, acceptance and required tests, implementation paths,

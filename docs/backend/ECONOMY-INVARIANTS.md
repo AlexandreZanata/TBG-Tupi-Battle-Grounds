@@ -13,10 +13,15 @@ these invariants hold across PostgreSQL transactions is **Planned**.
 1. **No negative balances**: `WalletBalance.available >= 0` and
    `reserved >= 0`. Debits check `available` only; reserved tokens cannot be
    spent. (`ledger.rs`; `integrity_and_concurrency::scenario_04`.)
-2. **Double-entry zero sum**: every posted `WalletTransaction` sums to `0`
-   across `LedgerAccount::Character(id)` and the system accounts `SystemMint`,
-   `SystemBurn`, `SystemFeeSink` and `EscrowPool`; an unbalanced posting is
-   refused with `EconomyInvariantViolation`.
+2. **Double-entry zero sum & bounded in-memory logs**: every posted
+   `WalletTransaction` sums to `0` across `LedgerAccount::Character(id)` and
+   the system accounts `SystemMint`, `SystemBurn`, `SystemFeeSink` and
+   `EscrowPool`; an unbalanced posting is refused with
+   `EconomyInvariantViolation`. Both `WalletLedger` (`MAX_IN_MEMORY_LEDGER_TX =
+   10_000`) and `ItemStore` (`MAX_IN_MEMORY_ITEM_TX = 10_000`) bound their
+   in-memory `VecDeque` logs by folding evicted entries into zero-sum
+   `checkpoint_balances` and `checkpoint_stack_supply` so reconciliation stays
+   exact (`economy_fixes::ledger_and_item_transaction_logs_stay_bounded_and_reconcile_through_checkpoints`).
 3. **Escrow conservation**:
    - *Trade escrow* lives in the wallet: `reserve` moves tokens from
      `available` to `reserved` of the same character and posts no ledger
@@ -30,21 +35,30 @@ these invariants hold across PostgreSQL transactions is **Planned**.
      neither claimed nor refunded.
    - *Market* listings escrow goods, not tokens; a purchase debits the buyer's
      `available` directly.
-4. **Single-location unique items**: every non-stackable `ItemInstanceId`
-   is in exactly one location (`Inventory`, `Equipment`, `Storage`,
-   `TradeEscrow`, `MarketEscrow`, `MailEscrow`, `PendingReward`) or is
-   `Destroyed`. Stack paths (NPC sell, stack listings, trade stacks, storage
-   stacks, crafting inputs) refuse unique items. Stacks offered in a trade
-   stay in their slot as `reserved_qty`; stacks listed on the market leave
-   the inventory and live on the listing.
-5. **Idempotency**: an economic or admin method takes an `OperationId` and
-   fingerprints its request (SHA-256 over the operation kind and the
-   JSON-encoded arguments). The same id with the same fingerprint returns the
-   stored response without side effects; a different fingerprint fails with
-   `IdempotencyConflict`. Receipts are kept 24 h (`RECORD_RETENTION_MS`) and
-   then dropped by the sweep, after which a retried id executes again.
-   Trade request, accept, lock and cancel, trade stack, instance and token
-   offers, market cancel or reclaim, and equip take no `OperationId`.
+4. **Single-location unique items & bind policy**: every non-stackable
+   `ItemInstanceId` is in exactly one location (`Inventory`, `Equipment`,
+   `Storage`, `TradeEscrow`, `MarketEscrow`, `MailEscrow`, `PendingReward`) or
+   is `Destroyed`, and its `ItemInstance::location` matches the container
+   holding it. Items carry `BindPolicy` (`None`, `BindOnPickup` at mint,
+   `BindOnEquip` at equip) and bound instances are refused in trade, market and
+   mail (`economy_fixes::bound_items_are_refused_in_trade_market_and_mail`).
+   Stack paths (NPC sell, stack listings, trade stacks, storage stacks,
+   crafting inputs) refuse unique items. Stacks offered in a trade stay in
+   their slot as `reserved_qty`; stacks listed on the market leave the
+   inventory and live on the listing.
+5. **Idempotency & 24 h expiry watermark (`BE012-I04`)**: economic and admin
+   methods — including all direct-trade sub-operations (`request`, `accept`,
+   `set_tokens`, `add_instance`, `add_stack`, `lock`, `cancel`, `confirm`) and
+   `market_cancel_or_reclaim` — take an `OperationId` and fingerprint the
+   request (SHA-256 over the operation kind and JSON-encoded arguments). The
+   same id with the same fingerprint returns the stored response without side
+   effects; a different fingerprint fails with `IdempotencyConflict`. Receipts
+   are retained 24 h (`IDEMPOTENCY_RETENTION_MS`); compaction advances a
+   per-actor watermark (`actor_watermarks`), so an `OperationId` older than
+   24 h or at/below the actor watermark is refused with `BackendError::Expired`
+   and never re-executed (`economy_fixes::expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted`,
+   `economy_fixes::trade_sub_operations_and_market_cancel_have_idempotent_receipts`).
+   Only `equip_item` / `unequip_item` take no `OperationId`.
 6. **All-or-nothing settlement**: each method checks every precondition
    before its first mutation. Trade settlement runs first on copies of both
    inventories and the item store, and a trade that cannot settle is
@@ -71,28 +85,37 @@ the seller receives `gross_price - fee`. `market_fee_bps` comes from
 `content/backend/progression/levels.json` (`500` = 5% in the current bundle)
 and is refused above `2_500`.
 
-## 3. Reconciliation (`BackendEngine::reconcile_economy`)
+## 3. Reconciliation (`BackendEngine::reconcile_economy` / `reconciliation.rs`)
 
 The routine verifies, and fails with `EconomyInvariantViolation` otherwise:
 
-- every transaction and the whole ledger sum to `0`;
+- every retained transaction, the checkpointed balances, and the whole ledger
+  sum to `0`;
 - no wallet is negative, and each character's `available + reserved` equals
-  the sum of its ledger entries;
+  its checkpointed plus retained ledger entries;
 - the `EscrowPool` ledger balance equals the ledger's tracked mail escrow and
   the tokens of unsettled mail;
 - each character's `reserved` equals its token offers in non-terminal trades;
-- every inventory slot's item exists in the active catalog, with
-  `1 <= quantity <= max_stack` and `reserved_qty <= quantity`;
-- every unique instance not `Destroyed` appears exactly once across inventory
-  and pending-box slots, equipment, storage, non-terminal trade offers,
-  `Active` or `Expired` listings and unsettled mail; a `Destroyed` one appears
-  nowhere.
+- every inventory slot, storage slot, pending-box entry, active/expired market
+  listing and unsettled mail attachment references a valid catalog item within
+  capacity and `1..=max_stack` bounds (storage slots have `reserved_qty == 0`;
+  pending rewards have unique `reward_id`s);
+- each character's per-item `reserved_qty` across inventory slots equals the
+  exact stack quantities offered across non-terminal trades;
+- total live stackable quantities across all inventories, pending boxes,
+  personal storages and active/expired market listings equal
+  `ItemStore::expected_stack_supply()` (checkpointed + retained item
+  transaction deltas);
+- every unique instance not `Destroyed` appears exactly once across inventory,
+  pending-box, equipment, storage, non-terminal trade offers, `Active` or
+  `Expired` listings and unsettled mail, with exact `ItemLocation`, container
+  `item_id`, `owner_character_id` and durability (`<= max_durability`)
+  consistency, and no bound instance sitting in trade, market or mail escrow;
+  a `Destroyed` instance appears nowhere.
 
-It does not check storage stack bounds, pending-box stack entries, market
-stack listings or the item transaction log.
-
-Coverage: 11 of the 14 scenarios in
-`crates/tbg-world-backend/tests/integrity_and_concurrency.rs` (all but
-`scenario_01`, `scenario_10` and `scenario_11`), 7 of the 10 tests in
-`tests/economy_fixes.rs`, one test in `tests/security_fixes.rs`, and the
-in-process capacity benchmark (`run_local_capacity_benchmark`) call it.
+Coverage: `economy_fixes::reconciliation_detects_stack_drift_reserve_mismatch_container_bounds_and_location_drift`,
+`economy_fixes::ledger_and_item_transaction_logs_stay_bounded_and_reconcile_through_checkpoints`,
+11 of the 14 scenarios in
+`crates/tbg-world-backend/tests/integrity_and_concurrency.rs`, most tests in
+`tests/economy_fixes.rs`, `tests/security_fixes.rs`, and the in-process
+capacity benchmark (`run_local_capacity_benchmark`) call it.

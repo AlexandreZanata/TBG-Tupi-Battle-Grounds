@@ -45,7 +45,7 @@ pub enum BackendError {
     SelfActionForbidden(String),
     /// Operation is illegal in the current state machine state.
     InvalidState(String),
-    /// Marketplace listing or session has expired.
+    /// Marketplace listing, session, recovery token, or `OperationId` retention window has expired.
     Expired(String),
     /// Credentials failed authentication.
     Unauthorized(String),

@@ -295,6 +295,7 @@ pub fn catalog_content_digest(catalog: &BackendCatalog) -> BackendResult<[u8; 32
         &catalog.creatures,
         &catalog.loot_tables,
         &catalog.shops,
+        &catalog.stations,
         &catalog.recipes,
         &catalog.quests,
         &catalog.events,

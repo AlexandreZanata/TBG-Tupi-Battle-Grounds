@@ -73,6 +73,9 @@ def _neck(warp):
               bones=("neck_01", "neck_02"), tags=MUSCLE),
         _cone(warp, "neck", (0, -0.40, 1.07), (0, -0.66, 1.40), 0.110, 0.065, aspect=(1.0, 0.85), k=0.05,
               bones=("neck_01", "neck_02")),
+        # Subtle prehistoric dorsal protofeather/quill crest along the nape and crown.
+        _cone(warp, "neck", (0, -0.36, 1.32), (0, -0.68, 1.635), 0.036, 0.024, aspect=(0.55, 1.45), k=0.03,
+              bones=("neck_01", "neck_02"), tags=MUSCLE),
     ]
 
 

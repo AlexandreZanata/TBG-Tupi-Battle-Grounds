@@ -348,8 +348,9 @@ impl Snapshot {
 }
 
 /// The largest action code: 0 none, 1 strike, 2 windup, 3 charge.
-/// 4 mounting and 5 dismounting were added in 1.5 (ADR-0027).
-pub const MAX_ACTION: u8 = 5;
+/// 4 mounting and 5 dismounting were added in 1.5 (ADR-0027);
+/// 6 shoot and 7 reload were added in 1.6 (ADR-0028).
+pub const MAX_ACTION: u8 = 7;
 
 impl EntityRow {
     fn validate(&self) -> Result<(), WireError> {

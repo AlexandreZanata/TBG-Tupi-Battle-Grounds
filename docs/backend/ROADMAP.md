@@ -48,14 +48,14 @@ a network. **Partial** — part of the phase exists. **Planned** — absent.
 | --- | --- | --- | --- | --- |
 | `BE00` | Audit, contracts, backend docs | `BE001–BE026` | `docs/backend/*`, `docs/contracts/INDEX.md` | Docs; corrected to the code on 2026-12-01 |
 | `BE01` | Declarative content and asset validation | `BE001`, `C014` | `content/backend/**`, `src/content.rs` | Implemented; loaded only by the CLI, tests and benchmark |
-| `BE02` | Accounts, Argon2id, sessions, roles, takeover | `BE014`, `C010` | `src/accounts.rs` | Implemented in-memory, unwired |
+| `BE02` | Accounts, Argon2id, sessions, roles, takeover | `BE014`, `C010` | `src/{accounts,auth_pool}.rs` | Implemented in-memory, unwired (Argon2id runs off engine lock via bounded `Argon2Pool`) |
 | `BE03` | Progression and mounts | `C011` | `src/progression.rs` | Implemented in-memory, unwired |
-| `BE04` | Items, inventory, storage, pending box | `BE001–BE003` | `src/{items,inventory,storage}.rs` | Implemented in-memory, unwired |
-| `BE05` | Equipment, derived stats, durability, repair | `BE004` | `src/equipment.rs` | Implemented in-memory, unwired (wear is applied only by tests) |
-| `BE06` | Wallet ledger, escrow, receipts, outbox | `BE005`, `BE010`, `BE012` | `src/{ledger,transactions}.rs` | Implemented in-memory, unwired; receipts kept 24 h; outbox has no consumer |
-| `BE07` | Loot tables and consumable settlement | `BE006`, `BE013` | `src/{loot,combat_rules}.rs` | Implemented in-memory, unwired |
-| `BE08` | NPC shops, direct trade, marketplace | `BE007–BE009` | `src/{npc_shop,trade,marketplace,maintenance}.rs`, `src/engine.rs` | Implemented in-memory, unwired |
-| `BE09` | Crafting and upgrades | `BE011` | `src/engine.rs`, `src/crafting.rs` | Implemented in-memory, unwired |
+| `BE04` | Items, inventory, storage, pending box | `BE001–BE003` | `src/{items,inventory,storage,reconciliation}.rs` | Implemented in-memory, unwired (includes `BindPolicy` & full stack/reserve/container/location reconciliation) |
+| `BE05` | Equipment, derived stats, durability, repair | `BE004` | `src/equipment.rs` | Implemented in-memory, unwired (`BindOnEquip` enforced; wear applied only by tests) |
+| `BE06` | Wallet ledger, escrow, receipts, outbox | `BE005`, `BE010`, `BE012` | `src/{ledger,transactions}.rs` | Implemented in-memory, unwired (bounded checkpointed logs; 24 h per-actor expiry watermark; outbox has no consumer) |
+| `BE07` | Loot tables and consumable settlement | `BE006`, `BE013` | `src/{loot,combat_rules}.rs` | Implemented in-memory, unwired (kill rewards require same region & `<= 2_000` cm range) |
+| `BE08` | NPC shops, direct trade, marketplace | `BE007–BE009` | `src/{npc_shop,trade,marketplace,maintenance}.rs`, `src/engine.rs` | Implemented in-memory, unwired (trade sub-ops & market cancel carry `OperationId` receipts; bound items refused) |
+| `BE09` | Crafting and upgrades | `BE011` | `src/engine.rs`, `src/crafting.rs` | Implemented in-memory, unwired (server derives crafting station from region + proximity) |
 | `BE10` | Quests and world events | `BE016`, `C020` | `src/{quests,world_events}.rs` | Partial: nothing emits `DeliverItem` or `VisitRegion` progress |
 | `BE11` | Social and territories | `C019`, `C021` | `src/{social,territories}.rs` | Partial: store-level only; no source for capture points; no expired-mail sweeper |
 | `BE12` | Domain protocol | `C007`, `BE014` | `src/protocol.rs` | Codec implemented; no dispatcher |
@@ -67,9 +67,10 @@ a network. **Partial** — part of the phase exists. **Planned** — absent.
 | `BE18` | Region snapshots and checkpoints | `BE019`, `C018` | `src/snapshots.rs` | Implemented in-memory (seal and verify); nothing writes `world_checkpoints` |
 | `BE19` | Dual-slot rolling deploy and fencing | `BE018`, `BE020` | `src/rolling_deploy.rs`, `ops/origins/rolling-deploy.sh` | In-memory model; journal not durable; fenced `UPDATE` has no caller; script refuses after preflight |
 | `BE20` | Live content management | `BE015` | `src/live_content.rs` | Implemented in-memory; no route or command |
-| `BE21` | Metrics and health | `BE025`, `C024` | `src/observability.rs` | Partial: router unmounted; tick, handoff, fencing and session metrics are never updated; readiness reads a flag |
+| `BE21` | Metrics and health | `BE025`, `C024` | `src/observability.rs` | Partial: router unmounted; session, region, handoff, fencing and economic tx latency metrics fed in memory (unbacked tick fields removed until `BE24`); readiness reads a flag |
 | `BE22` | Backup and restore verification | `BE022` | `ops/origins/backup-verify.sh` | Script implemented, run by hand; no timer; no off-host copy ([RECOVERY](RECOVERY.md)) |
-| `BE23` | Integrity suite and honest report | All | `crates/tbg-world-backend/tests/*.rs`, `docs/backend/STATUS.md` | 62 integration tests in 7 files plus 3 unit tests; results in [BE-BASELINE](evidence/BE-BASELINE.md) |
+| `BE23` | Integrity suite and honest report | All | `crates/tbg-world-backend/tests/*.rs`, `docs/backend/STATUS.md` | 73 integration tests in 7 files plus 3 unit tests; results in [BE-BASELINE](evidence/BE-BASELINE.md) |
+| `BE24` | Network dispatcher, PostgreSQL adapter, fencing, loopback admin & systemd | `BE012–BE025` | `docs/backend/phases/BE24-WIRING.md` | **Planned** — specification ready for owner review before implementation |
 
 ## 3. Governance
 
@@ -81,9 +82,11 @@ Every `BE` change keeps to:
    should be replaced before a dispatcher exposes the engine.
 2. **Economic atomicity**: a token or item mutation checks every
    precondition first, posts balanced `WalletLedger` entries and records an
-   `OperationReceipt`. Today trade offers, trade cancel, market cancel or
-   reclaim and equip take no `OperationId`, and only kills, NPC purchases,
+   `OperationReceipt`. All commerce, trade sub-operations, market cancels,
+   crafting, mail, reward and admin mutations take an `OperationId` (only
+   `equip_item`/`unequip_item` do not), and only kills, NPC purchases,
    completed trades, market sales, crafts and admin actions emit outbox events.
-   Durable commit before acknowledgement is **Planned** with the SQL adapter.
+   Durable commit before acknowledgement is **Planned** with the SQL adapter
+   ([BE24-WIRING](phases/BE24-WIRING.md)).
 3. **Status honesty**: no `Verified`, `Published`, `Production-Qualified` or
    `Proven Capacity` claim without measured evidence for that exact scope.

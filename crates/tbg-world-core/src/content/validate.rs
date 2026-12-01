@@ -23,6 +23,7 @@ pub(super) fn validate_definitions(
     validate_creature_tuning(creature, attack, reward)?;
     validate_evolution(mount)?;
     validate_rider(mount)?;
+    validate_weapon(mount)?;
     // Pads and passages must admit the largest Evolution form.
     let largest_extent = mount
         .evolution
@@ -129,6 +130,36 @@ fn validate_rider(mount: &MountDefinition) -> Result<(), CatalogError> {
         key,
         "rider.dismount_ticks",
         (1..=200).contains(&rider.dismount_ticks),
+    )
+}
+
+/// ADR-0028: the starter ranged weapon has bounded range, damage and reload
+/// shorter than its shot cooldown so every shot shows recoil then reload.
+fn validate_weapon(mount: &MountDefinition) -> Result<(), CatalogError> {
+    let weapon = mount.weapon();
+    let key = weapon.key();
+    if !valid_key(key) {
+        return Err(invalid(Error::InvalidKey, mount.key(), "weapon.id"));
+    }
+    tuning(
+        key,
+        "weapon.range_cm",
+        (200..=3_000).contains(&weapon.range_cm),
+    )?;
+    tuning(
+        key,
+        "weapon.damage_hp",
+        (1..=10_000).contains(&weapon.damage_hp),
+    )?;
+    tuning(
+        key,
+        "weapon.cooldown_ticks",
+        (2..=1_200).contains(&weapon.cooldown_ticks),
+    )?;
+    tuning(
+        key,
+        "weapon.reload_ticks",
+        weapon.reload_ticks >= 1 && weapon.reload_ticks < weapon.cooldown_ticks,
     )
 }
 

@@ -20,8 +20,10 @@ single-VPS topology for 1,000 concurrently active players on `tupibg-vps`
 ## 1. Architectural Style
 
 - **Domain implementation**: modular monolith in `crates/tbg-world-backend`,
-  one module per domain, coordinated by `BackendEngine` (`engine.rs`). No
-  microservices or message brokers.
+  following the [AI-First Modular Architecture & File Naming Policy](../AI-FIRST-ARCHITECTURE.md)
+  (zero god files; cohesive `<domain>/mod.rs` façades with focused concern
+  submodules), coordinated by `BackendEngine` (`engine/`). No microservices or
+  message brokers.
 - **Runtime topology (Planned)**: Caddy (TLS edge) -> Gateway (WebSocket
   termination, session validation, rate limits, version check, routing by
   `owner_generation`, no game authority) -> World Worker A / B (dual slots over
@@ -36,24 +38,27 @@ single-VPS topology for 1,000 concurrently active players on `tupibg-vps`
 
 ## 2. Modules (`crates/tbg-world-backend/src/`)
 
+All multi-concern domains follow the [AI-First Modular Architecture & File Naming Policy](../AI-FIRST-ARCHITECTURE.md) (`<domain>/mod.rs` façade + focused concern submodules; zero god files):
+
 | Domain | Module(s) | Contracts |
 | --- | --- | --- |
-| Engine and reconciliation | `engine.rs` | `BE005`, `BE010`, `BE012`, `BE013` |
+| Engine façade & orchestration | `engine/{mod,characters,combat_loot,npc_shop,trade,trade_settlement,marketplace,crafting,quests_events,mail_social,admin,metrics,support}.rs` | `BE005`, `BE010`, `BE012`, `BE013` |
+| Economy reconciliation | `reconciliation/{mod,containers,commerce,invariants}.rs` | `BE002`, `BE003`, `BE005` |
 | Bounded state and sweep | `maintenance.rs` | `BE008`, `BE009`, `BE012` |
-| Declarative content, live revisions | `content.rs`, `live_content.rs` | `C014`, `BE001`, `BE015` |
+| Declarative content, live revisions | `content/{mod,types,loader,validation,asset_registry}.rs`, `live_content.rs` | `C014`, `BE001`, `BE015` |
 | Receipts, fingerprints, outbox | `transactions.rs` | `C016`, `BE012` |
-| Accounts, sessions, roles | `accounts.rs` | `C010`, `C023`, `BE014` |
+| Accounts, sessions, off-lock Argon2 | `accounts/{mod,types,auth_flows,sessions,recovery,validation}.rs`, `auth_pool.rs` | `C010`, `C023`, `BE014` |
 | Progression and mounts | `progression.rs` | `C011` |
-| Items, inventory, storage, equipment | `items.rs`, `inventory.rs`, `storage.rs`, `equipment.rs` | `C016`, `BE002`, `BE003`, `BE004` |
-| Wallet ledger | `ledger.rs` | `C016`, `BE005`, `BE010` |
+| Items, inventory, storage, equipment | `items.rs`, `inventory/{mod,stacks,instances,reservations}.rs`, `storage.rs`, `equipment.rs` | `C016`, `BE002`, `BE003`, `BE004` |
+| Wallet ledger | `ledger/{mod,postings,escrow,checkpoints}.rs` | `C016`, `BE005`, `BE010` |
 | Loot and combat abilities | `loot.rs`, `combat_rules.rs` | `C012`, `C013`, `BE006`, `BE013` |
-| NPC shops, trade, marketplace, crafting | `npc_shop.rs`, `trade.rs`, `marketplace.rs`, `crafting.rs` (receipt type only; logic in `engine.rs`) | `C016`, `BE007`, `BE008`, `BE009`, `BE011` |
-| Quests, world events, social, territories | `quests.rs`, `world_events.rs`, `social.rs`, `territories.rs` | `C019`, `C020`, `C021`, `BE016` |
+| NPC shops, trade, marketplace, crafting | `npc_shop.rs`, `trade.rs`, `marketplace.rs`, `crafting.rs` | `C016`, `BE007`, `BE008`, `BE009`, `BE011` |
+| Quests, world events, social, territories | `quests.rs`, `world_events.rs`, `social/{mod,chat,friends_parties,guilds}.rs`, `territories.rs` | `C019`, `C020`, `C021`, `BE016` |
 | Domain wire protocol | `protocol.rs` | `C007`, `BE014` |
-| Gateway, snapshots, rolling deploy | `gateway.rs`, `snapshots.rs`, `rolling_deploy.rs` | `C017`, `C018`, `BE017`, `BE018`, `BE019`, `BE020` |
+| Gateway, snapshots, rolling deploy | `gateway.rs`, `snapshots.rs`, `rolling_deploy/{mod,types,handoff,recovery}.rs` | `C017`, `C018`, `BE017`, `BE018`, `BE019`, `BE020` |
 | PostgreSQL migrator and fenced update | `persistence.rs` | `C015`, `BE018`, `BE021` |
 | Metrics, admin router, CLI | `observability.rs`, `admin.rs`, `bin/tbg-backend-admin.rs` | `C023`, `C024`, `BE014`, `BE025` |
-| In-process capacity benchmark | `capacity.rs` | `C024`, `BE023` |
+| In-process capacity benchmark | `capacity/{mod,simulation,workload}.rs` | `C024`, `BE023` |
 | Shared ids and errors | `ids.rs`, `error.rs` | — |
 
 The module doc comments cite contract numbers from an earlier draft (for

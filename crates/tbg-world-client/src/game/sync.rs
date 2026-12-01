@@ -19,9 +19,11 @@ use tbg_world_protocol::{
 
 use super::{ClientStatus, GameFrame, RenderEntity};
 
-/// Wire row actions of ADR-0027: the rider climbs onto or off its mount.
+/// Wire row actions of ADR-0027 and ADR-0028.
 pub(super) const ACTION_MOUNTING: u8 = 4;
 pub(super) const ACTION_DISMOUNTING: u8 = 5;
+pub(super) const ACTION_SHOOT: u8 = 6;
+pub(super) const ACTION_RELOAD: u8 = 7;
 
 // The wire budget is separate from accepted movement waiting for its baseline.
 const IN_FLIGHT_LIMIT: usize = 8;
@@ -317,6 +319,22 @@ impl ClientSync {
         }))
     }
 
+    /// ADR-0028: fire the Besta Tupi at the selected target, mounted or on foot.
+    pub(super) fn prepare_shoot(&self, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        let (entity_id, entity_generation) = self.target?;
+        let target = self.combat_row((entity_id, entity_generation))?;
+        (target.life == EntityLife::Live).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::ShootTarget {
+                entity_id,
+                entity_generation,
+            },
+        }))
+    }
+
     pub(super) fn prepare_resync(&self, now: Duration) -> Option<ClientMsg> {
         self.can_resync(now).then_some(())?;
         Some(ClientMsg::Resync(Resync {
@@ -358,6 +376,16 @@ impl ClientSync {
                 kind: IntentKind::AttackTarget { .. },
                 ..
             }) if self.prepare_attack(now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_attack = Some(seq);
+                self.attack_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::ShootTarget { .. },
+                ..
+            }) if self.prepare_shoot(now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;

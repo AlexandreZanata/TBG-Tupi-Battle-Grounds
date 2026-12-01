@@ -11,7 +11,7 @@ use tbg_world_backend::error::BackendError;
 use tbg_world_backend::gateway::{decode_uds_frame, encode_uds_frame};
 use tbg_world_backend::ids::{SeededRng, Uuid128};
 use tbg_world_backend::items::ItemLocation;
-use tbg_world_backend::loot::KillRewardKey;
+use tbg_world_backend::loot::{KillPosition, KillRewardKey};
 use tbg_world_backend::marketplace::MarketSearchQuery;
 use tbg_world_backend::protocol::{
     DOMAIN_PROTOCOL_VERSION, DomainCommand, DomainEnvelope, decode_envelope, encode_envelope,
@@ -171,23 +171,35 @@ fn scenario_03_unique_weapon_offered_in_two_simultaneous_trades_rejected() {
         .instance_id
         .unwrap();
 
-    let t1 = engine.trade_request(alice, bob, 2_000).unwrap();
-    engine.trade_accept(t1, bob, 2_001).unwrap();
-    let t2 = engine.trade_request(alice, carol, 2_002).unwrap();
-    engine.trade_accept(t2, carol, 2_003).unwrap();
+    let t1 = engine
+        .trade_request(alice, bob, Uuid128::from_u128(14), 2_000)
+        .unwrap();
+    engine
+        .trade_accept(t1, bob, Uuid128::from_u128(15), 2_001)
+        .unwrap();
+    let t2 = engine
+        .trade_request(alice, carol, Uuid128::from_u128(16), 2_002)
+        .unwrap();
+    engine
+        .trade_accept(t2, carol, Uuid128::from_u128(17), 2_003)
+        .unwrap();
 
     engine
-        .trade_add_instance(t1, alice, weapon_id, 2_010)
+        .trade_add_instance(t1, alice, weapon_id, Uuid128::from_u128(18), 2_010)
         .unwrap();
     let dup_err = engine
-        .trade_add_instance(t2, alice, weapon_id, 2_011)
+        .trade_add_instance(t2, alice, weapon_id, Uuid128::from_u128(19), 2_011)
         .expect_err("weapon already escrowed in trade 1 must be rejected in trade 2");
     assert!(matches!(dup_err, BackendError::ItemUnavailable(_)));
 
     // Complete trade 1 and verify Bob exclusively owns weapon_id.
     let rev = engine.trades[&t1].offer_revision;
-    engine.trade_lock(t1, alice, 2_020).unwrap();
-    engine.trade_lock(t1, bob, 2_021).unwrap();
+    engine
+        .trade_lock(t1, alice, Uuid128::from_u128(20_1), 2_020)
+        .unwrap();
+    engine
+        .trade_lock(t1, bob, Uuid128::from_u128(20_2), 2_021)
+        .unwrap();
     engine
         .trade_confirm(t1, alice, rev, Uuid128::from_u128(21), 2_022)
         .unwrap();
@@ -208,9 +220,15 @@ fn scenario_04_spending_reserved_balance_is_rejected() {
     let (_, alice) = setup_player(&mut engine, "alice_res", "AliceRes", 100, 1);
     let (_, bob) = setup_player(&mut engine, "bob_res", "BobRes", 50, 2);
 
-    let tid = engine.trade_request(alice, bob, 2_000).unwrap();
-    engine.trade_accept(tid, bob, 2_001).unwrap();
-    engine.trade_set_tokens(tid, alice, 90, 2_002).unwrap();
+    let tid = engine
+        .trade_request(alice, bob, Uuid128::from_u128(27), 2_000)
+        .unwrap();
+    engine
+        .trade_accept(tid, bob, Uuid128::from_u128(28), 2_001)
+        .unwrap();
+    engine
+        .trade_set_tokens(tid, alice, 90, Uuid128::from_u128(29), 2_002)
+        .unwrap();
 
     // Alice only has 10 available now; buying a 15-token healing herb must fail!
     let err = engine
@@ -262,6 +280,8 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
     }
 
     // Kill reward overflows cleanly into pending reward box.
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
     let mut rng = SeededRng::new(42);
     let key = KillRewardKey {
         world_id: 1,
@@ -272,6 +292,7 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
         .settle_creature_kill_reward(
             hunter,
             "capybara",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(200),
@@ -292,6 +313,7 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
             .settle_creature_kill_reward(
                 hunter,
                 "capybara",
+                &kill_pos,
                 k,
                 &mut rng,
                 Uuid128::from_u128(200 + i),
@@ -311,6 +333,7 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
         .settle_creature_kill_reward(
             hunter,
             "capybara",
+            &kill_pos,
             k_full,
             &mut rng,
             Uuid128::from_u128(299),
@@ -326,6 +349,8 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
 fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() {
     let mut engine = new_test_engine();
     let (_, hunter) = setup_player(&mut engine, "hunter_dup", "HunterDup", 0, 1);
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
     let mut rng = SeededRng::new(77);
     let key = KillRewardKey {
         world_id: 1,
@@ -336,6 +361,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
         .settle_creature_kill_reward(
             hunter,
             "toxodon",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(301),
@@ -348,6 +374,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
         .settle_creature_kill_reward(
             hunter,
             "toxodon",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(302),
@@ -358,6 +385,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
     assert_eq!(engine.ledger.balance(hunter).available, bal_after_first);
 
     // Retry after commit with lost response (NPC buy same op_id + same payload -> replay receipt).
+    engine.characters.get_mut(&hunter).unwrap().region_id = "capital".into();
     let op_buy = Uuid128::from_u128(305);
     engine
         .ledger
@@ -412,9 +440,21 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
     let cat = engine.catalog().clone();
     {
         let inv = engine.inventories.get_mut(&crafter).unwrap();
-        inv.add_stack(&cat, "wood", 4).unwrap();
-        inv.add_stack(&cat, "animal_bone", 3).unwrap();
-        inv.add_stack(&cat, "toxodon_hide", 2).unwrap();
+        for (idx, (item_id, qty)) in [("wood", 4), ("animal_bone", 3), ("toxodon_hide", 2)]
+            .into_iter()
+            .enumerate()
+        {
+            inv.deliver_reward_item(
+                &cat,
+                &mut engine.items,
+                item_id,
+                qty,
+                Uuid128::from_u128(390 + idx as u128),
+                "test_seed",
+                1_000,
+            )
+            .unwrap();
+        }
     }
 
     // Fee is 20 tokens, player only has 10 -> must fail atomically keeping ALL inputs & coins untouched!
@@ -422,7 +462,6 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
         .craft_recipe(
             crafter,
             "frontier_weapon_recipe",
-            Some("capital_workbench"),
             None,
             Uuid128::from_u128(401),
             2_000,
@@ -449,7 +488,6 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
         .craft_recipe(
             crafter,
             "frontier_weapon_recipe",
-            Some("capital_workbench"),
             None,
             Uuid128::from_u128(403),
             2_010,
@@ -480,14 +518,31 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
     // Upgrade weapon (+1) and confirm attack rises further.
     {
         let inv = engine.inventories.get_mut(&crafter).unwrap();
-        inv.add_stack(&cat, "animal_bone", 2).unwrap();
-        inv.add_stack(&cat, "rare_fossil", 1).unwrap();
+        inv.deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "animal_bone",
+            2,
+            Uuid128::from_u128(394),
+            "test_seed",
+            2_025,
+        )
+        .unwrap();
+        inv.deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "rare_fossil",
+            1,
+            Uuid128::from_u128(395),
+            "test_seed",
+            2_026,
+        )
+        .unwrap();
     }
     let up = engine
         .craft_recipe(
             crafter,
             "upgrade_frontier_weapon",
-            Some("capital_workbench"),
             Some(weapon_id),
             Uuid128::from_u128(405),
             2_030,
@@ -526,16 +581,26 @@ fn scenario_08_disconnect_during_trade_releases_escrow_safely() {
         .instance_id
         .unwrap();
 
-    let tid = engine.trade_request(a, b, 2_000).unwrap();
-    engine.trade_accept(tid, b, 2_001).unwrap();
-    engine.trade_set_tokens(tid, a, 75, 2_002).unwrap();
-    engine.trade_add_instance(tid, a, inst, 2_003).unwrap();
-    engine.trade_lock(tid, a, 2_004).unwrap();
+    let tid = engine
+        .trade_request(a, b, Uuid128::from_u128(502), 2_000)
+        .unwrap();
+    engine
+        .trade_accept(tid, b, Uuid128::from_u128(503), 2_001)
+        .unwrap();
+    engine
+        .trade_set_tokens(tid, a, 75, Uuid128::from_u128(504), 2_002)
+        .unwrap();
+    engine
+        .trade_add_instance(tid, a, inst, Uuid128::from_u128(505), 2_003)
+        .unwrap();
+    engine
+        .trade_lock(tid, a, Uuid128::from_u128(506), 2_004)
+        .unwrap();
     assert_eq!(engine.ledger.balance(a).reserved, 75);
 
     // Disconnect cancels trade and returns all escrowed tokens and unique items cleanly.
     let st = engine
-        .trade_cancel_or_disconnect(tid, false, 16_000)
+        .trade_cancel_or_disconnect(tid, false, Uuid128::from_u128(507), 16_000)
         .unwrap();
     assert_eq!(st, TradeState::Cancelled);
     assert_eq!(engine.ledger.balance(a).reserved, 0);
@@ -557,7 +622,15 @@ fn scenario_09_expired_marketplace_listing_purchase_rejected_and_reclaimable() {
         .inventories
         .get_mut(&seller)
         .unwrap()
-        .add_stack(&cat, "wood", 10)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            10,
+            Uuid128::from_u128(600),
+            "test_seed",
+            1_000,
+        )
         .unwrap();
 
     let lid = engine
@@ -585,7 +658,7 @@ fn scenario_09_expired_marketplace_listing_purchase_rejected_and_reclaimable() {
 
     // Seller reclaims expired listing back to inventory.
     engine
-        .market_cancel_or_reclaim(seller, lid, 15_002)
+        .market_cancel_or_reclaim(seller, lid, Uuid128::from_u128(603), 15_002)
         .unwrap();
     assert_eq!(engine.inventories[&seller].count_available("wood"), 10);
     engine.reconcile_economy().expect("economy reconciled");
@@ -769,6 +842,8 @@ fn scenario_12_database_outage_fails_closed_without_phantom_mint() {
     engine.set_db_available(false);
     assert!(!engine.metrics_snapshot().readiness().ready);
 
+    engine.characters.get_mut(&hunter).unwrap().region_id = "outer_forest".into();
+    let kill_pos = KillPosition::new("outer_forest", 1_200, 800);
     let mut rng = SeededRng::new(9);
     let key = KillRewardKey {
         world_id: 1,
@@ -779,6 +854,7 @@ fn scenario_12_database_outage_fails_closed_without_phantom_mint() {
         .settle_creature_kill_reward(
             hunter,
             "capybara",
+            &kill_pos,
             key,
             &mut rng,
             Uuid128::from_u128(701),
@@ -908,7 +984,15 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         .inventories
         .get_mut(&char_a)
         .unwrap()
-        .add_stack(&cat, "healing_herb", 1)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "healing_herb",
+            1,
+            Uuid128::from_u128(901_5),
+            "test_seed",
+            2_000,
+        )
         .unwrap();
     let act = engine
         .activate_ability(
@@ -1096,7 +1180,15 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         .inventories
         .get_mut(&char_b)
         .unwrap()
-        .add_stack(&cat, "wood", 12)
+        .deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "wood",
+            12,
+            Uuid128::from_u128(911_5),
+            "test_seed",
+            3_550,
+        )
         .unwrap();
     engine
         .storages

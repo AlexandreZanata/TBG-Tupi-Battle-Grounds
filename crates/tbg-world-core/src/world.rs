@@ -3,12 +3,12 @@
 use std::collections::BTreeMap;
 
 use crate::content::{Catalog, CatalogDigest};
-use crate::region::{Form, RideCommand, RiderRules};
+use crate::region::{Form, RideCommand, RiderRules, WeaponRules};
 use crate::{
-    AttackCandidate, CharacterId, CharacterReservation, CharacterRevision, ClientSeq, ControlLease,
-    DefeatEvent, Direction, EncounterEvent, EntityHandle, IngressOrder, MoveProfile, PassageEntry,
-    Position, RegionId, RegionRunId, RegionState, SessionGeneration, SimulationRng, StepResult,
-    Tick, WorldId,
+    AttackCandidate, AttackKind, CharacterId, CharacterReservation, CharacterRevision, ClientSeq,
+    CombatAction, ControlLease, DefeatEvent, Direction, EncounterEvent, EntityHandle, IngressOrder,
+    MoveProfile, PassageEntry, Position, RegionId, RegionRunId, RegionState, SessionGeneration,
+    SimulationRng, StepResult, Tick, WorldId,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -155,9 +155,11 @@ impl WorldState {
         world.spawn_creature()?;
         let forms = forms(catalog)?;
         let rider = rider_rules(catalog)?;
+        let weapon = weapon_rules(catalog);
         for region in world.regions.values_mut() {
             region.configure_forms(forms.clone());
             region.configure_rider(rider.clone());
+            region.configure_weapon(weapon);
             let territories = region.definition().territories().to_vec();
             for territory in &territories {
                 region.configure_territory(territory)?;
@@ -432,11 +434,30 @@ impl WorldState {
         attacks: &[AttackCandidate],
         reserve: &mut dyn FnMut(DefeatEvent) -> bool,
     ) -> Result<StepResult, WorldError> {
+        let actions: Vec<CombatAction> = attacks
+            .iter()
+            .copied()
+            .map(|candidate| CombatAction {
+                candidate,
+                kind: AttackKind::Melee,
+            })
+            .collect();
+        self.step_with_combat(region, tick, &actions, reserve)
+    }
+
+    /// Resolve ordered melee strikes and ranged weapon shots on one region tick (ADR-0028).
+    pub fn step_with_combat(
+        &mut self,
+        region: RegionId,
+        tick: Tick,
+        actions: &[CombatAction],
+        reserve: &mut dyn FnMut(DefeatEvent) -> bool,
+    ) -> Result<StepResult, WorldError> {
         let mut result = self
             .regions
             .get_mut(&region)
             .ok_or(WorldError::UnknownRegion)?
-            .step(tick, attacks, reserve)?;
+            .step(tick, actions, reserve)?;
         if region == self.creature_region
             && let Some(due) = self
                 .region(region)
@@ -492,6 +513,17 @@ impl WorldState {
         self.regions
             .get_mut(&handle.region)
             .ok_or(WorldError::UnknownRegion)
+    }
+}
+
+/// The starter ranged weapon (ADR-0028).
+fn weapon_rules(catalog: &Catalog) -> WeaponRules {
+    let weapon = catalog.mount().weapon();
+    WeaponRules {
+        range_cm: weapon.range_cm(),
+        damage_hp: weapon.damage_hp(),
+        cooldown_ticks: weapon.cooldown_ticks(),
+        reload_ticks: weapon.reload_ticks(),
     }
 }
 

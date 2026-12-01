@@ -161,6 +161,14 @@ the movement watermark: an accepted request advances
 4 (parked mount, never a target). Every other layout matches 1.4 with the
 minor version byte set to 5.
 
+### Version 1.6 (ADR-0028)
+
+Intent kind `0x06 ShootTarget` carries `(entity_id: u64, entity_generation: u64)`
+with both values nonzero and fires the starter ranged weapon (Besta Tupi)
+mounted or on foot. Row `action` adds 6 (shoot) and 7 (reload); 8 and above
+are `InvalidAction`. Every other layout matches 1.5 with the minor version
+byte set to 6.
+
 ## Invariants
 
 | Stable ID | Requirement |

@@ -2,13 +2,17 @@
 //! chunks with rising banks, water, passage pads and the shared-instance
 //! props of `world_layout`. Presentation only; collision stays authored.
 
-use bevy::{asset::RenderAssetUsages, mesh::Indices, mesh::PrimitiveTopology, prelude::*};
+use bevy::{
+    asset::RenderAssetUsages, light::NotShadowCaster, mesh::Indices, mesh::PrimitiveTopology,
+    prelude::*,
+};
 use tbg_world_core::preview_region_key;
 
 use super::{
     GameCatalog, GameFrame,
     terrain::{Terrain, TerrainMaterial},
-    world_layout::{self, Layout, rect, rect_distance, smoothstep},
+    water::{self, WaterMaterial},
+    world_layout::{self, Layout, pond_signed_distance, rect, rect_distance, smoothstep},
 };
 use crate::scenery::{
     ground::{fractal, linear},
@@ -41,6 +45,7 @@ pub(super) fn update(
     mut props: ResMut<StaticProps>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut water_materials: ResMut<Assets<WaterMaterial>>,
 ) {
     let key = frame.region_id.and_then(preview_region_key);
     if key == dressing.region {
@@ -77,7 +82,13 @@ pub(super) fn update(
     let ground = Ground::new(&terrain, &mut materials);
     dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
     dressing.ground_generation = terrain.material.as_ref().map(|_| terrain.generation);
-    spawn_water(&mut commands, &mut meshes, &mut materials, &layout, root);
+    spawn_water(
+        &mut commands,
+        &mut meshes,
+        &mut water_materials,
+        &layout,
+        root,
+    );
     let passage = materials.add(StandardMaterial {
         base_color: Color::srgba(0.25, 0.81, 0.90, 0.55),
         alpha_mode: AlphaMode::Blend,
@@ -169,17 +180,23 @@ fn spawn_ground(
 fn splat(layout: &Layout, at: Vec2) -> [f32; 4] {
     let ease = |value: f32| smoothstep(0.0, 1.0, value);
     let patches = fractal(at * 0.11);
-    let ragged = (fractal(at * 0.7) - 0.5) * 0.8;
-    let path = ease((1.55 - layout.path_distance(at) - ragged) / 0.7);
+    let ragged = (fractal(at * 0.65) - 0.5) * 0.95;
+    let path = ease((1.62 - layout.path_distance(at) - ragged) / 0.85);
     let wet = layout
         .water
         .iter()
-        .map(|water| 1.0 - smoothstep(0.0, 2.2, rect_distance(*water, at) + ragged * 0.5))
+        .map(|water| {
+            1.0 - smoothstep(
+                -0.25,
+                1.65,
+                pond_signed_distance(*water, at) + ragged * 0.35,
+            )
+        })
         .fold(0.0, f32::max);
     let under = layout
         .solids
         .iter()
-        .map(|solid| 1.0 - smoothstep(0.0, 1.6, rect_distance(*solid, at)))
+        .map(|solid| 1.0 - smoothstep(0.0, 1.8, rect_distance(*solid, at)))
         .fold(0.0, f32::max);
     let outside = smoothstep(0.0, 3.0, rect_distance(layout.bounds, at));
     let plaza = layout.plaza.map_or(0.0, |(center, radius)| {
@@ -201,33 +218,82 @@ fn splat(layout: &Layout, at: Vec2) -> [f32; 4] {
 fn spawn_water(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<StandardMaterial>,
+    materials: &mut Assets<WaterMaterial>,
     layout: &Layout,
     root: Entity,
 ) {
-    let water = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.08, 0.20, 0.21),
-        perceptual_roughness: 0.07,
-        reflectance: 0.75,
-        ..default()
-    });
+    let water = materials.add(water::pond_material());
     for area in &layout.water {
-        let surface = Rect::from_corners(area.min + 0.18, area.max - 0.18);
-        let center = surface.center();
+        let center = area.center();
         commands.spawn((
             Name::new("Pond"),
-            Mesh3d(
-                meshes.add(
-                    Plane3d::default()
-                        .mesh()
-                        .size(surface.width(), surface.height()),
-                ),
-            ),
+            Mesh3d(meshes.add(organic_pond_mesh(*area))),
             MeshMaterial3d(water.clone()),
-            Transform::from_xyz(center.x, 0.03, center.y),
+            NotShadowCaster,
+            Transform::from_xyz(center.x, 0.032, center.y),
             ChildOf(root),
         ));
     }
+}
+
+/// Build an organic multi-ring pond disc filling `area` with vertex color red
+/// storing shore-to-center depth (0 at bank -> 1 in center) for `water.wesl`.
+fn organic_pond_mesh(area: Rect) -> Mesh {
+    let rx = (area.width() * 0.5 - 0.16).max(0.4);
+    let rz = (area.height() * 0.5 - 0.16).max(0.4);
+    let center = area.center();
+    let segments: u32 = 40;
+    let rings: u32 = 4;
+    let mut positions = Vec::with_capacity((1 + segments * rings) as usize);
+    let mut normals = Vec::with_capacity(positions.capacity());
+    let mut uvs = Vec::with_capacity(positions.capacity());
+    let mut colors = Vec::with_capacity(positions.capacity());
+    positions.push([0.0, 0.0, 0.0]);
+    normals.push([0.0, 1.0, 0.0]);
+    uvs.push([0.5, 0.5]);
+    colors.push([1.0, 0.0, 0.0, 1.0]);
+    for ring in 1..=rings {
+        let frac = ring as f32 / rings as f32;
+        let depth = (1.0 - frac).powf(0.82);
+        for seg in 0..segments {
+            let angle = std::f32::consts::TAU * seg as f32 / segments as f32;
+            let rim = world_layout::pond_rim_offset(center, rx, rz, angle);
+            let p = rim * frac;
+            positions.push([p.x, 0.0, p.y]);
+            normals.push([0.0, 1.0, 0.0]);
+            uvs.push([0.5 + 0.5 * p.x / rx, 0.5 + 0.5 * p.y / rz]);
+            colors.push([depth, 0.0, 0.0, 1.0]);
+        }
+    }
+    let mut indices = Vec::new();
+    for seg in 0..segments {
+        let next = (seg + 1) % segments;
+        indices.extend_from_slice(&[0, 1 + next, 1 + seg]);
+    }
+    for ring in 1..rings {
+        let inner = 1 + (ring - 1) * segments;
+        let outer = 1 + ring * segments;
+        for seg in 0..segments {
+            let next = (seg + 1) % segments;
+            indices.extend_from_slice(&[
+                inner + seg,
+                inner + next,
+                outer + seg,
+                inner + next,
+                outer + next,
+                outer + seg,
+            ]);
+        }
+    }
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
+    .with_inserted_indices(Indices::U32(indices))
 }
 
 struct Palette {

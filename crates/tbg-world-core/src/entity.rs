@@ -194,6 +194,8 @@ pub(crate) struct Entity {
     pub(crate) vitals: Vitals,
     pub(crate) action: EntityAction,
     pub(crate) action_until: Tick,
+    /// Tick when the Besta Tupi reload phase finishes (ADR-0028).
+    pub(crate) reload_until: Tick,
 }
 
 impl Entity {
@@ -236,6 +238,7 @@ impl Entity {
             Some(Riding::Mounting { .. }) => EntityAction::Mounting,
             Some(Riding::Dismounting { .. }) => EntityAction::Dismounting,
             _ if tick < self.action_until => self.action,
+            _ if tick < self.reload_until => EntityAction::Reload,
             _ => EntityAction::None,
         };
         EntityView {

@@ -303,14 +303,15 @@ impl RegionState {
         Some(fault)
     }
 
-    /// C012-I01 with ADR-0024: reach is measured between body edges, so a
-    /// strike connects with large and small bodies alike.
-    pub(super) fn contact(&self, from: &Entity, to: &Entity) -> bool {
-        self.contact_at(
+    /// C012-I01 with ADR-0024 and ADR-0028: edge-to-edge distance plus clear
+    /// line of sight at any melee or ranged weapon reach.
+    pub(super) fn in_reach(&self, from: &Entity, to: &Entity, range_cm: i32) -> bool {
+        self.in_reach_at(
             from.pose.position,
             from.profile.half_extent_cm(),
             to.pose.position,
             to.profile.half_extent_cm(),
+            range_cm,
         )
     }
 
@@ -321,9 +322,18 @@ impl RegionState {
         to: Position,
         to_extent_cm: i32,
     ) -> bool {
-        let reach = self
-            .attack
-            .range_cm
+        self.in_reach_at(from, from_extent_cm, to, to_extent_cm, self.attack.range_cm)
+    }
+
+    pub(super) fn in_reach_at(
+        &self,
+        from: Position,
+        from_extent_cm: i32,
+        to: Position,
+        to_extent_cm: i32,
+        range_cm: i32,
+    ) -> bool {
+        let reach = range_cm
             .saturating_add(from_extent_cm)
             .saturating_add(to_extent_cm);
         in_radius(from, to, reach) && self.definition.clear_attack_line(from, to)

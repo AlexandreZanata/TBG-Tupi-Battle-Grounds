@@ -7,6 +7,7 @@ use crate::error::{BackendError, BackendResult};
 use crate::ids::{CharacterId, TimestampMs};
 use crate::marketplace::ListingStatus;
 use crate::trade::TradeState;
+use crate::transactions::IDEMPOTENCY_RETENTION_MS;
 
 /// Open trades (not yet settled or closed) one character may hold.
 pub const MAX_OPEN_TRADES_PER_CHARACTER: usize = 3;
@@ -15,9 +16,9 @@ pub const MAX_OPEN_LISTINGS_PER_SELLER: usize = 50;
 /// The longest a listing may stay up.
 pub const MAX_LISTING_TTL_MS: u64 = 7 * 24 * 60 * 60 * 1_000;
 /// Settled trades, listings, mail, receipts and processed events are kept
-/// this long for replays and support, then dropped from memory (the durable
-/// tables keep them).
-pub const RECORD_RETENTION_MS: u64 = 24 * 60 * 60 * 1_000;
+/// this long for replays and support, then dropped from memory (compacted
+/// receipts advance each actor's watermark so expired ids never replay).
+pub const RECORD_RETENTION_MS: u64 = IDEMPOTENCY_RETENTION_MS;
 /// The in-memory audit and crafting mirrors keep at most this many entries.
 pub const MAX_IN_MEMORY_LOG: usize = 10_000;
 const MAINTENANCE_INTERVAL_MS: u64 = 60_000;
@@ -73,6 +74,7 @@ impl BackendEngine {
     /// Expire overdue trades (returning their escrow) and listings, then drop
     /// settled records older than the retention.
     pub fn run_maintenance(&mut self, now_ms: TimestampMs) {
+        self.last_observed_ms = self.last_observed_ms.max(now_ms);
         self.last_maintenance_ms = now_ms;
         let overdue: Vec<_> = self
             .trades
@@ -82,7 +84,7 @@ impl BackendEngine {
             .collect();
         for trade_id in overdue {
             // A trade that cannot return its escrow now stays and is retried.
-            let _ = self.trade_cancel_or_disconnect(trade_id, true, now_ms);
+            let _ = self.cancel_trade_internal(trade_id, true, now_ms);
         }
         for listing in self.marketplace.listings.values_mut() {
             if listing.status == ListingStatus::Active && now_ms >= listing.expires_at_ms {
@@ -106,6 +108,7 @@ impl BackendEngine {
         self.outbox.prune_processed(cutoff);
         trim_front(&mut self.crafting_receipts);
         trim_front(&mut self.admin_audit);
+        trim_front(&mut self.marketplace.transactions);
     }
 }
 

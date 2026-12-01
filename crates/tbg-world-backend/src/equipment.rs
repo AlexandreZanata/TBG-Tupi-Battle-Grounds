@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::content::{BackendCatalog, EquipSlot};
+use crate::content::{BackendCatalog, BindPolicy, EquipSlot};
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{CharacterId, ItemInstanceId};
 use crate::inventory::CharacterInventory;
@@ -83,6 +83,11 @@ impl EquipmentLoadout {
                 slot: target_slot,
             },
         )?;
+        if def.bind_policy == BindPolicy::BindOnEquip
+            && let Some(inst) = items.get_mut(instance_id)
+        {
+            inst.bound = true;
+        }
         if let Some(prev_id) = previous {
             inventory.add_instance(items, prev_id)?;
         }
