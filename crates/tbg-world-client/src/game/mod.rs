@@ -1,6 +1,7 @@
 //! Compose the shared desktop game view and its authoritative connection.
 
 mod attack_style;
+mod autofarm;
 mod avatar;
 mod bodies;
 pub(crate) mod catalog;
@@ -205,6 +206,7 @@ pub fn run(
             scene::setup,
             hud::setup,
             hunter_bag::setup,
+            autofarm::setup,
             stable::setup,
             diagnostics_overlay::setup,
         ),
@@ -256,6 +258,9 @@ pub fn run(
                 hud::update,
                 hud::progress,
                 hunter_bag::update,
+                autofarm::scan_nearby,
+                autofarm::update_panel,
+                autofarm::drive_autopilot,
                 stable::update,
                 minimap::update,
                 nameplates::update,

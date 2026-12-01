@@ -53,6 +53,7 @@ pub(super) enum Order {
 #[derive(Resource, Default)]
 pub(super) struct Orders {
     pub order: Order,
+    pub melee_brawl: bool,
     pilot: Pilot,
     /// A mount order reached its mount; the mounting system sends the request.
     pub mount_ready: bool,
@@ -63,6 +64,7 @@ pub(super) struct Orders {
 impl Orders {
     pub fn give(&mut self, order: Order) {
         self.order = order;
+        self.melee_brawl = false;
         self.mount_ready = false;
         self.pilot.reset();
     }
@@ -177,9 +179,14 @@ impl Orders {
         let at = Position::new(row.x_cm, row.z_cm);
         let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
         let stop = if engage {
-            // ADR-0028 / ADR-0030: engaging closes into active weapon range (Besta / Bacamarte / Carabina).
-            let weapon = weapon_reach(catalog, weapon_id, own, other) - RANGED_ENGAGE_MARGIN_CM;
-            weapon.max(own + other + TOUCH_SLACK_CM)
+            // Auto-Farm closes into melee reach when mounted so mount + rider DualAttack together.
+            if self.melee_brawl {
+                (reach(catalog, own, other) - STRIKE_MARGIN_CM).max(own + other + TOUCH_SLACK_CM)
+            } else {
+                // ADR-0028 / ADR-0030: engaging closes into active weapon range (Besta / Bacamarte / Carabina).
+                let weapon = weapon_reach(catalog, weapon_id, own, other) - RANGED_ENGAGE_MARGIN_CM;
+                weapon.max(own + other + TOUCH_SLACK_CM)
+            }
         } else {
             own + other + FOLLOW_GAP_CM
         };
