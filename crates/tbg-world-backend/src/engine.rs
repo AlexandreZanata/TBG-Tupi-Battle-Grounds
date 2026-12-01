@@ -443,7 +443,8 @@ impl BackendEngine {
             .ok_or_else(|| BackendError::NotFound(format!("character {character_id}")))?
             .region_id
             .clone();
-        let pvp_enabled = self.territories.is_pvp_enabled_in_region(&region_id);
+        // Content default, or a contest window's PvP while that window is open.
+        let pvp_enabled = self.territories.is_pvp_active_in_region(&region_id, now_ms);
 
         self.combat.validate_ready(
             &catalog,
@@ -2470,10 +2471,9 @@ impl BackendEngine {
     ) -> BackendResult<u32> {
         self.ensure_db_available()?;
         ensure_content_admin(actor_role, reason)?;
-        let fp = fingerprint_payload(
-            "admin_publish_content",
-            &(actor_id, &candidate.bundle_sha256, reason),
-        )?;
+        // The server's own digest of the candidate, not the one it claims.
+        let digest = crate::live_content::catalog_content_digest(&candidate)?;
+        let fp = fingerprint_payload("admin_publish_content", &(actor_id, digest, reason))?;
         if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
@@ -2485,6 +2485,7 @@ impl BackendEngine {
             .stage_candidate(candidate, &referenced, actor_id)?;
         let active = self.content.activate_staged(rev, actor_id, now_ms)?.clone();
         self.npc_shops.sync_with_catalog(&active);
+        self.territories.sync_with_catalog(&active, now_ms);
         self.metrics.content_active_revision = rev;
         self.append_audit(
             actor_id,
@@ -2534,6 +2535,7 @@ impl BackendEngine {
             .rollback_to_revision(target_revision, &referenced, actor_id, now_ms)?
             .clone();
         self.npc_shops.sync_with_catalog(&active);
+        self.territories.sync_with_catalog(&active, now_ms);
         self.metrics.content_active_revision = target_revision;
         self.append_audit(
             actor_id,

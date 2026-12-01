@@ -27,17 +27,50 @@ pub struct UdsWorkerFrame {
     pub payload: Vec<u8>,
 }
 
+/// Frames held for one region during a handoff, in arrival order.
+#[derive(Debug, Clone)]
+struct HandoffBuffer {
+    /// Gateway time of the first frame held in this buffering episode.
+    started_at_ms: TimestampMs,
+    frames: VecDeque<UdsWorkerFrame>,
+}
+
+impl HandoffBuffer {
+    fn frames_for(&self, account_id: AccountId) -> usize {
+        self.frames
+            .iter()
+            .filter(|f| f.account_id == account_id)
+            .count()
+    }
+}
+
 /// Independent Gateway connection/routing state holding ZERO game-outcome authority.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Clone)]
 pub struct GatewayRouter {
     routes: BTreeMap<String, RegionRoute>,
     /// Bounded per-region command buffer during brief (< 250 ms) rolling handoffs.
-    buffered_commands: BTreeMap<String, VecDeque<UdsWorkerFrame>>,
+    buffered_commands: BTreeMap<String, HandoffBuffer>,
     /// Per-IP rate window `(window_start_ms, count)`.
     ip_rate: BTreeMap<String, (TimestampMs, u32)>,
+    /// Latest gateway time seen on any frame; ages buffers when a route changes (no clock there).
+    clock_ms: TimestampMs,
+    last_ip_prune_ms: TimestampMs,
     pub max_buffered_per_region: usize,
+    /// Share of a region's handoff buffer one account may hold, so one client cannot starve the rest.
+    pub max_buffered_per_client: usize,
+    /// A buffering episode older than this is stalled (dead controller): its frames are dropped
+    /// and new frames are rejected until the controller updates the route again.
+    pub max_handoff_buffer_ms: u64,
     pub max_cmds_per_ip_window: u32,
     pub ip_window_ms: u64,
+    /// Upper bound on concurrently tracked IP windows; new addresses fail closed past it.
+    pub max_tracked_ips: usize,
+}
+
+impl Default for GatewayRouter {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl GatewayRouter {
@@ -46,38 +79,43 @@ impl GatewayRouter {
             routes: BTreeMap::new(),
             buffered_commands: BTreeMap::new(),
             ip_rate: BTreeMap::new(),
+            clock_ms: 0,
+            last_ip_prune_ms: 0,
             max_buffered_per_region: 256,
+            max_buffered_per_client: 8,
+            max_handoff_buffer_ms: 1_000,
             max_cmds_per_ip_window: 120,
             ip_window_ms: 1_000,
+            max_tracked_ips: 16_384,
         }
     }
 
-    /// Updates a region route, enforcing strictly monotonic `owner_generation` (never regresses!).
+    /// Updates a region route. `owner_generation` never regresses and one generation names exactly
+    /// one slot. Turning handoff buffering off atomically returns the held frames, in arrival order,
+    /// relabeled with the new slot and generation: the caller must forward them before any frame
+    /// routed afterwards, which is what keeps per-region command order across a handoff.
     pub fn update_route(
         &mut self,
         region_id: impl Into<String>,
         slot: WorkerSlot,
         owner_generation: OwnerGeneration,
         handoff_buffering: bool,
-    ) -> BackendResult<()> {
+    ) -> BackendResult<Vec<(WorkerSlot, UdsWorkerFrame)>> {
         let rid = region_id.into();
         if let Some(existing) = self.routes.get(&rid) {
-            if owner_generation < existing.owner_generation {
-                return Err(BackendError::StaleOwnerGeneration {
-                    expected: existing.owner_generation,
-                    provided: owner_generation,
-                });
-            }
+            check_route_transition(existing, slot, owner_generation)?;
         }
-        self.routes.insert(
-            rid,
-            RegionRoute {
-                slot,
-                owner_generation,
-                handoff_buffering,
-            },
-        );
-        Ok(())
+        let route = RegionRoute {
+            slot,
+            owner_generation,
+            handoff_buffering,
+        };
+        self.routes.insert(rid.clone(), route);
+        if handoff_buffering {
+            self.drop_stalled_buffer(&rid);
+            return Ok(Vec::new());
+        }
+        Ok(self.release_buffer(&rid, route))
     }
 
     /// Validates protocol version, IP rate limit, and routes or briefly buffers a client frame.
@@ -101,6 +139,7 @@ impl GatewayRouter {
                 "gateway frame limit exceeded".into(),
             ));
         }
+        self.clock_ms = self.clock_ms.max(now_ms);
         self.check_ip_rate(client_ip, now_ms)?;
 
         let route = *self
@@ -115,22 +154,15 @@ impl GatewayRouter {
             payload,
         };
         if route.handoff_buffering {
-            let queue = self
-                .buffered_commands
-                .entry(region_id.to_string())
-                .or_default();
-            if queue.len() >= self.max_buffered_per_region {
-                return Err(BackendError::RateLimited(
-                    "region handoff buffer full; retry shortly".into(),
-                ));
-            }
-            queue.push_back(frame);
+            self.buffer_frame(frame, now_ms)?;
             return Ok(None);
         }
         Ok(Some((route.slot, frame)))
     }
 
-    /// Flushes commands buffered during a rolling handoff, re-tagging them with the new `owner_generation`.
+    /// Releases frames still held for a region whose handoff buffering is already off. Frames are
+    /// normally released by the `update_route` call that ends buffering, so this is usually empty;
+    /// it refuses while buffering is on because the route still names the old owner.
     pub fn flush_handoff_buffer(
         &mut self,
         region_id: &str,
@@ -139,14 +171,12 @@ impl GatewayRouter {
             .routes
             .get(region_id)
             .ok_or_else(|| BackendError::NotFound(format!("route missing for {region_id}")))?;
-        let mut flushed = Vec::new();
-        if let Some(queue) = self.buffered_commands.get_mut(region_id) {
-            while let Some(mut frame) = queue.pop_front() {
-                frame.owner_generation = route.owner_generation;
-                flushed.push((route.slot, frame));
-            }
+        if route.handoff_buffering {
+            return Err(BackendError::InvalidState(format!(
+                "region {region_id} is still buffering for a handoff; end it with update_route"
+            )));
         }
-        Ok(flushed)
+        Ok(self.release_buffer(region_id, route))
     }
 
     /// Validates an outbound worker reply against the Gateway's active `owner_generation` (fences stale slots!).
@@ -173,23 +203,140 @@ impl GatewayRouter {
         self.routes.get(region_id).copied()
     }
 
-    fn check_ip_rate(&mut self, client_ip: &str, now_ms: TimestampMs) -> BackendResult<()> {
-        let entry = self
-            .ip_rate
-            .entry(client_ip.to_string())
-            .or_insert((now_ms, 0));
-        if now_ms.saturating_sub(entry.0) >= self.ip_window_ms {
-            *entry = (now_ms, 1);
-            return Ok(());
-        }
-        if entry.1 >= self.max_cmds_per_ip_window {
+    /// Number of frames currently held for a region's handoff.
+    pub fn buffered_len(&self, region_id: &str) -> usize {
+        self.buffered_commands
+            .get(region_id)
+            .map_or(0, |b| b.frames.len())
+    }
+
+    /// Number of client addresses with a tracked rate window.
+    pub fn tracked_ip_count(&self) -> usize {
+        self.ip_rate.len()
+    }
+
+    fn buffer_frame(&mut self, frame: UdsWorkerFrame, now_ms: TimestampMs) -> BackendResult<()> {
+        let max_age = self.max_handoff_buffer_ms;
+        let buffer = self
+            .buffered_commands
+            .entry(frame.region_id.clone())
+            .or_insert_with(|| HandoffBuffer {
+                started_at_ms: now_ms,
+                frames: VecDeque::new(),
+            });
+        if now_ms.saturating_sub(buffer.started_at_ms) >= max_age {
+            // Handoff blew its budget: late frames are worthless and must not pile up.
+            buffer.frames.clear();
             return Err(BackendError::RateLimited(
-                "gateway IP rate limit exceeded".into(),
+                "region handoff stalled; retry shortly".into(),
             ));
         }
-        entry.1 += 1;
+        if buffer.frames.len() >= self.max_buffered_per_region {
+            return Err(BackendError::RateLimited(
+                "region handoff buffer full; retry shortly".into(),
+            ));
+        }
+        if buffer.frames_for(frame.account_id) >= self.max_buffered_per_client {
+            return Err(BackendError::RateLimited(
+                "client handoff buffer share full; retry shortly".into(),
+            ));
+        }
+        buffer.frames.push_back(frame);
         Ok(())
     }
+
+    /// A controller that updates a route has recovered: a stalled episode restarts from empty.
+    fn drop_stalled_buffer(&mut self, region_id: &str) {
+        if self
+            .buffered_commands
+            .get(region_id)
+            .is_some_and(|b| self.is_stalled(b))
+        {
+            self.buffered_commands.remove(region_id);
+        }
+    }
+
+    fn is_stalled(&self, buffer: &HandoffBuffer) -> bool {
+        self.clock_ms.saturating_sub(buffer.started_at_ms) >= self.max_handoff_buffer_ms
+    }
+
+    /// Removes a region's handoff buffer and relabels its frames for `route`, dropping a stalled episode.
+    fn release_buffer(
+        &mut self,
+        region_id: &str,
+        route: RegionRoute,
+    ) -> Vec<(WorkerSlot, UdsWorkerFrame)> {
+        let Some(buffer) = self.buffered_commands.remove(region_id) else {
+            return Vec::new();
+        };
+        if self.is_stalled(&buffer) {
+            return Vec::new();
+        }
+        buffer
+            .frames
+            .into_iter()
+            .map(|mut frame| {
+                frame.owner_generation = route.owner_generation;
+                (route.slot, frame)
+            })
+            .collect()
+    }
+
+    fn check_ip_rate(&mut self, client_ip: &str, now_ms: TimestampMs) -> BackendResult<()> {
+        self.prune_ip_windows(now_ms);
+        if let Some(entry) = self.ip_rate.get_mut(client_ip) {
+            if now_ms.saturating_sub(entry.0) >= self.ip_window_ms {
+                *entry = (now_ms, 1);
+                return Ok(());
+            }
+            if entry.1 >= self.max_cmds_per_ip_window {
+                return Err(BackendError::RateLimited(
+                    "gateway IP rate limit exceeded".into(),
+                ));
+            }
+            entry.1 += 1;
+            return Ok(());
+        }
+        if self.ip_rate.len() >= self.max_tracked_ips {
+            return Err(BackendError::RateLimited(
+                "gateway client address table full; retry shortly".into(),
+            ));
+        }
+        self.ip_rate.insert(client_ip.to_string(), (now_ms, 1));
+        Ok(())
+    }
+
+    /// Drops expired IP windows at most once per window, keeping the sweep amortized O(1) per frame.
+    fn prune_ip_windows(&mut self, now_ms: TimestampMs) {
+        if now_ms.saturating_sub(self.last_ip_prune_ms) < self.ip_window_ms {
+            return;
+        }
+        let window = self.ip_window_ms;
+        self.ip_rate
+            .retain(|_, (start, _)| now_ms.saturating_sub(*start) < window);
+        self.last_ip_prune_ms = now_ms;
+    }
+}
+
+/// Rejects a generation regression and a generation reused for a different slot.
+fn check_route_transition(
+    existing: &RegionRoute,
+    slot: WorkerSlot,
+    owner_generation: OwnerGeneration,
+) -> BackendResult<()> {
+    if owner_generation < existing.owner_generation {
+        return Err(BackendError::StaleOwnerGeneration {
+            expected: existing.owner_generation,
+            provided: owner_generation,
+        });
+    }
+    if owner_generation == existing.owner_generation && slot != existing.slot {
+        return Err(BackendError::StaleOwnerGeneration {
+            expected: existing.owner_generation + 1,
+            provided: owner_generation,
+        });
+    }
+    Ok(())
 }
 
 /// Length-prefixed binary encoding for local Gateway <-> Worker Unix Domain Socket frames.

@@ -8,11 +8,30 @@ use crate::content::{BackendCatalog, NpcShopDef};
 use crate::error::{BackendError, BackendResult};
 use crate::progression::CharacterProfile;
 
+/// Runtime stock of one offer: remaining = configured cap minus limited-stock sales.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct OfferStock {
+    /// Cap from the active content revision; `None` means unlimited.
+    configured: Option<u32>,
+    /// Units sold while the offer was limited. Kept across config changes, removals and rollbacks
+    /// so republishing or rolling back content never refills stock.
+    sold_limited: u32,
+    /// False while the active revision does not offer it.
+    offered: bool,
+}
+
+impl OfferStock {
+    fn remaining(&self) -> Option<u32> {
+        self.configured
+            .map(|cap| cap.saturating_sub(self.sold_limited))
+    }
+}
+
 /// Mutable runtime stock table synchronized with `tbg_origins.npc_shop_stock`.
 #[derive(Debug, Default, Clone)]
 pub struct NpcShopState {
-    /// `(shop_id, item_id) -> remaining stock` (`None` means unlimited).
-    stock: BTreeMap<(String, String), Option<u32>>,
+    /// `(shop_id, item_id) -> offer stock`.
+    stock: BTreeMap<(String, String), OfferStock>,
     /// Active price revisions per shop (updated on live content revision).
     price_revisions: BTreeMap<String, u32>,
 }
@@ -34,15 +53,30 @@ impl NpcShopState {
         state
     }
 
-    /// Syncs new shops/offers from an activated catalog revision without resetting existing limited stock unnecessarily.
+    /// Applies an activated (published or rolled-back) revision: every offer takes its configured
+    /// cap (limited or unlimited), remaining stock stays consistent with past limited sales, offers
+    /// the revision drops stop selling, and price revisions match the revision exactly.
     pub fn sync_with_catalog(&mut self, catalog: &BackendCatalog) {
+        self.price_revisions = catalog
+            .shops
+            .values()
+            .map(|shop| (shop.id.clone(), shop.price_revision))
+            .collect();
+        for offer in self.stock.values_mut() {
+            offer.offered = false;
+        }
         for shop in catalog.shops.values() {
-            self.price_revisions
-                .insert(shop.id.clone(), shop.price_revision);
             for offer in &shop.offers {
-                self.stock
+                let entry = self
+                    .stock
                     .entry((shop.id.clone(), offer.item_id.clone()))
-                    .or_insert(offer.initial_stock);
+                    .or_insert(OfferStock {
+                        configured: offer.initial_stock,
+                        sold_limited: 0,
+                        offered: true,
+                    });
+                entry.configured = offer.initial_stock;
+                entry.offered = true;
             }
         }
     }
@@ -89,23 +123,26 @@ impl NpcShopState {
         let entry = self
             .stock
             .get_mut(&(shop_id.to_string(), item_id.to_string()))
+            .filter(|offer| offer.offered)
             .ok_or_else(|| BackendError::NotFound(format!("offer {item_id} in shop {shop_id}")))?;
-        if let Some(remaining) = entry {
-            if *remaining < qty {
+        if let Some(remaining) = entry.remaining() {
+            if remaining < qty {
                 return Err(BackendError::InsufficientStock {
                     shop_id: shop_id.to_string(),
                     item_id: item_id.to_string(),
-                    remaining: *remaining,
+                    remaining,
                 });
             }
-            *remaining -= qty;
+            entry.sold_limited += qty;
         }
         Ok(())
     }
 
+    /// `None` when the offer is not sold; `Some(None)` when unlimited.
     pub fn remaining_stock(&self, shop_id: &str, item_id: &str) -> Option<Option<u32>> {
         self.stock
             .get(&(shop_id.to_string(), item_id.to_string()))
-            .copied()
+            .filter(|offer| offer.offered)
+            .map(OfferStock::remaining)
     }
 }

@@ -122,6 +122,10 @@ pub struct DeploymentJournalEntry {
     pub to_slot: WorkerSlot,
     pub phase: DeploymentPhase,
     pub region_steps: BTreeMap<String, RegionHandoffStep>,
+    /// Source `owner_generation` G recorded when a region starts draining. Commit and recovery act
+    /// only on an ownership row still at exactly `(from_slot, G)`, so they never touch a row that
+    /// another transition already moved.
+    pub drain_generations: BTreeMap<String, OwnerGeneration>,
     pub started_at_ms: TimestampMs,
     pub updated_at_ms: TimestampMs,
     pub completed_at_ms: Option<TimestampMs>,
@@ -137,7 +141,8 @@ pub struct RollingDeployController {
 }
 
 impl RollingDeployController {
-    /// Initializes a region owned by `slot` at generation `1`.
+    /// Registers a region on `slot`: generation `1` when new, otherwise the next generation, so a
+    /// re-registration never revives a generation an older worker may still hold.
     pub fn register_region(
         &mut self,
         region_id: impl Into<String>,
@@ -145,12 +150,16 @@ impl RollingDeployController {
         now_ms: TimestampMs,
     ) {
         let rid = region_id.into();
+        let owner_generation = self
+            .ownership
+            .get(&rid)
+            .map_or(1, |row| row.owner_generation + 1);
         self.ownership.insert(
             rid.clone(),
             RegionOwnership {
                 region_id: rid,
                 owner_slot: slot,
-                owner_generation: 1,
+                owner_generation,
                 state: RegionOwnershipState::Active,
                 updated_at_ms: now_ms,
             },
@@ -158,6 +167,7 @@ impl RollingDeployController {
     }
 
     /// Strict fencing guard used by simulation ticks, snapshots, checkpoints, routing, and DB writes.
+    /// Only an `Active` owner may write: a draining source is already handing its authority over.
     pub fn verify_owner_generation(
         &self,
         region_id: &str,
@@ -174,7 +184,7 @@ impl RollingDeployController {
                 provided: provided_generation,
             });
         }
-        if row.state == RegionOwnershipState::Fenced {
+        if row.state != RegionOwnershipState::Active {
             return Err(BackendError::StaleOwnerGeneration {
                 expected: row.owner_generation + 1,
                 provided: provided_generation,
@@ -231,6 +241,7 @@ impl RollingDeployController {
                 to_slot,
                 phase: DeploymentPhase::CandidateReady,
                 region_steps,
+                drain_generations: BTreeMap::new(),
                 started_at_ms: now_ms,
                 updated_at_ms: now_ms,
                 completed_at_ms: None,
@@ -240,30 +251,53 @@ impl RollingDeployController {
         Ok(deployment_id)
     }
 
-    /// Phase 1 of region handoff: pauses source worker and marks region `Draining` in journal.
+    /// Phase 1 of region handoff: fences the source (`Draining`) and journals its generation G.
+    /// Only the active, unfinished deployment may drain a `Pending` member region it still owns.
     pub fn start_region_drain(
         &mut self,
         deployment_id: DeploymentId,
         region_id: &str,
         now_ms: TimestampMs,
     ) -> BackendResult<OwnerGeneration> {
-        let entry = self
-            .journal
-            .get_mut(&deployment_id)
-            .ok_or_else(|| BackendError::NotFound("deployment not found".into()))?;
-        entry.phase = DeploymentPhase::HandingOff;
-        entry
-            .region_steps
-            .insert(region_id.to_string(), RegionHandoffStep::DrainingSource);
-        entry.updated_at_ms = now_ms;
-
+        let entry = self.in_flight_entry(deployment_id)?;
+        let from_slot = entry.from_slot;
+        match entry.region_steps.get(region_id) {
+            Some(RegionHandoffStep::Pending) => {}
+            Some(step) => {
+                return Err(BackendError::InvalidState(format!(
+                    "region {region_id} handoff is already {step:?}"
+                )));
+            }
+            None => {
+                return Err(BackendError::InvalidState(format!(
+                    "region {region_id} is not part of this deployment"
+                )));
+            }
+        }
         let row = self
             .ownership
             .get_mut(region_id)
             .ok_or_else(|| BackendError::NotFound(format!("region {region_id}")))?;
+        if row.owner_slot != from_slot || row.state != RegionOwnershipState::Active {
+            return Err(BackendError::InvalidState(format!(
+                "region {region_id} is {:?} on {:?}, expected Active on {from_slot:?}",
+                row.state, row.owner_slot
+            )));
+        }
         row.state = RegionOwnershipState::Draining;
         row.updated_at_ms = now_ms;
-        Ok(row.owner_generation)
+        let generation = row.owner_generation;
+
+        let entry = self.journal_entry_mut(deployment_id)?;
+        entry.phase = DeploymentPhase::HandingOff;
+        entry
+            .region_steps
+            .insert(region_id.to_string(), RegionHandoffStep::DrainingSource);
+        entry
+            .drain_generations
+            .insert(region_id.to_string(), generation);
+        entry.updated_at_ms = now_ms;
+        Ok(generation)
     }
 
     /// Phase 2 of region handoff: verifies sealed snapshot, advances `owner_generation = G + 1` on Candidate,
@@ -274,45 +308,49 @@ impl RollingDeployController {
         mut snapshot: RegionSnapshot,
         now_ms: TimestampMs,
     ) -> BackendResult<(WorkerSlot, OwnerGeneration, RegionSnapshot)> {
-        let (from_slot, to_slot) = {
-            let entry = self
-                .journal
-                .get(&deployment_id)
-                .ok_or_else(|| BackendError::NotFound("deployment not found".into()))?;
-            (entry.from_slot, entry.to_slot)
-        };
+        let region_id = snapshot.region_id.clone();
+        let (from_slot, to_slot, drained_gen) = self.draining_handoff(deployment_id, &region_id)?;
         let row = self
             .ownership
-            .get_mut(&snapshot.region_id)
-            .ok_or_else(|| BackendError::NotFound(format!("region {}", snapshot.region_id)))?;
-        if row.owner_slot != from_slot || snapshot.owner_generation != row.owner_generation {
+            .get(&region_id)
+            .ok_or_else(|| BackendError::NotFound(format!("region {region_id}")))?;
+        if row.owner_slot != from_slot
+            || row.owner_generation != drained_gen
+            || snapshot.owner_generation != drained_gen
+        {
             return Err(BackendError::StaleOwnerGeneration {
                 expected: row.owner_generation,
                 provided: snapshot.owner_generation,
             });
         }
+        if row.state != RegionOwnershipState::Draining {
+            return Err(BackendError::InvalidState(format!(
+                "region {region_id} is {:?}, expected Draining",
+                row.state
+            )));
+        }
 
-        // Verify source snapshot seal before advancing generation.
-        let source_sealed = snapshot.seal()?;
-        let _verified = RegionSnapshot::unseal(&source_sealed)?;
+        // Verify the source seal and seal the candidate copy before any state changes.
+        RegionSnapshot::unseal(&snapshot.seal()?)?;
+        let next_gen = drained_gen + 1;
+        snapshot.owner_generation = next_gen;
+        let candidate_sealed = snapshot.seal()?;
 
         // Advance generation strictly forward (`G -> G + 1`) and transfer authority atomically.
-        let next_gen = row.owner_generation + 1;
+        let row = self
+            .ownership
+            .get_mut(&region_id)
+            .ok_or_else(|| BackendError::NotFound(format!("region {region_id}")))?;
         row.owner_slot = to_slot;
         row.owner_generation = next_gen;
         row.state = RegionOwnershipState::Active;
         row.updated_at_ms = now_ms;
+        self.checkpoints.insert(region_id.clone(), candidate_sealed);
 
-        snapshot.owner_generation = next_gen;
-        let candidate_sealed = snapshot.seal()?;
-        self.checkpoints
-            .insert(snapshot.region_id.clone(), candidate_sealed);
-
-        let entry = self.journal.get_mut(&deployment_id).unwrap();
-        entry.region_steps.insert(
-            snapshot.region_id.clone(),
-            RegionHandoffStep::CutoverCommitted,
-        );
+        let entry = self.journal_entry_mut(deployment_id)?;
+        entry
+            .region_steps
+            .insert(region_id, RegionHandoffStep::CutoverCommitted);
         entry.updated_at_ms = now_ms;
 
         Ok((to_slot, next_gen, snapshot))
@@ -324,10 +362,7 @@ impl RollingDeployController {
         deployment_id: DeploymentId,
         now_ms: TimestampMs,
     ) -> BackendResult<()> {
-        let entry = self
-            .journal
-            .get_mut(&deployment_id)
-            .ok_or_else(|| BackendError::NotFound("deployment not found".into()))?;
+        let entry = self.in_flight_entry(deployment_id)?;
         if entry
             .region_steps
             .values()
@@ -337,6 +372,7 @@ impl RollingDeployController {
                 "cannot finish deployment with unfinished region handoffs".into(),
             ));
         }
+        let entry = self.journal_entry_mut(deployment_id)?;
         entry.phase = DeploymentPhase::Completed;
         entry.updated_at_ms = now_ms;
         entry.completed_at_ms = Some(now_ms);
@@ -344,39 +380,39 @@ impl RollingDeployController {
         Ok(())
     }
 
-    /// Crash recovery after an interrupted handoff: reads durable `deployment_journal` and restores
-    /// clean single-owner `Active` state without duplicating or losing any region.
+    /// Crash recovery after an interrupted handoff of the active deployment: a region whose cutover
+    /// never committed goes back to the source at `G + 1`, but only while its row is still exactly
+    /// `(from_slot, G)`. Committed cutovers and rows moved by anything else stay untouched. A
+    /// finished or superseded deployment is refused and nothing changes.
     pub fn recover_interrupted_deploy(
         &mut self,
         deployment_id: DeploymentId,
         now_ms: TimestampMs,
     ) -> BackendResult<Vec<(String, WorkerSlot, OwnerGeneration)>> {
-        let entry = self
+        self.in_flight_entry(deployment_id)?;
+        let journal_entry = self
             .journal
             .get_mut(&deployment_id)
-            .ok_or_else(|| BackendError::NotFound("deployment journal entry missing".into()))?;
+            .ok_or_else(|| BackendError::NotFound("deployment not found".into()))?;
+        let from_slot = journal_entry.from_slot;
         let mut recovered = Vec::new();
-        for (region_id, step) in &mut entry.region_steps {
-            if let Some(row) = self.ownership.get_mut(region_id) {
-                if *step == RegionHandoffStep::DrainingSource
-                    || *step == RegionHandoffStep::SnapshotLoadedOnCandidate
-                {
-                    // Cutover never committed -> fence stale attempt by bumping generation forward on source!
-                    row.owner_slot = entry.from_slot;
-                    row.owner_generation += 1;
-                    row.state = RegionOwnershipState::Active;
-                    row.updated_at_ms = now_ms;
-                    *step = RegionHandoffStep::RolledBackForward;
-                } else {
-                    row.state = RegionOwnershipState::Active;
-                    row.updated_at_ms = now_ms;
-                }
-                recovered.push((region_id.clone(), row.owner_slot, row.owner_generation));
+        for (region_id, step) in &mut journal_entry.region_steps {
+            let Some(row) = self.ownership.get_mut(region_id) else {
+                continue;
+            };
+            let uncommitted = matches!(
+                *step,
+                RegionHandoffStep::DrainingSource | RegionHandoffStep::SnapshotLoadedOnCandidate
+            );
+            let drained_gen = journal_entry.drain_generations.get(region_id).copied();
+            if uncommitted && roll_back_drained_row(row, from_slot, drained_gen, now_ms) {
+                *step = RegionHandoffStep::RolledBackForward;
             }
+            recovered.push((region_id.clone(), row.owner_slot, row.owner_generation));
         }
-        entry.phase = DeploymentPhase::Aborted;
-        entry.updated_at_ms = now_ms;
-        entry.completed_at_ms = Some(now_ms);
+        journal_entry.phase = DeploymentPhase::Aborted;
+        journal_entry.updated_at_ms = now_ms;
+        journal_entry.completed_at_ms = Some(now_ms);
         self.active_deployment = None;
         Ok(recovered)
     }
@@ -399,4 +435,76 @@ impl RollingDeployController {
         row.updated_at_ms = now_ms;
         Ok(row.owner_generation)
     }
+
+    /// The journal entry of the active deployment, refusing finished or superseded deployments.
+    fn in_flight_entry(
+        &self,
+        deployment_id: DeploymentId,
+    ) -> BackendResult<&DeploymentJournalEntry> {
+        let entry = self
+            .journal
+            .get(&deployment_id)
+            .ok_or_else(|| BackendError::NotFound("deployment not found".into()))?;
+        if self.active_deployment != Some(deployment_id) {
+            return Err(BackendError::InvalidState(
+                "deployment is not the active deployment".into(),
+            ));
+        }
+        match entry.phase {
+            DeploymentPhase::CandidateReady | DeploymentPhase::HandingOff => Ok(entry),
+            phase => Err(BackendError::InvalidState(format!(
+                "deployment is already {phase:?}"
+            ))),
+        }
+    }
+
+    /// `(from_slot, to_slot, G)` for a region the active deployment is draining right now.
+    fn draining_handoff(
+        &self,
+        deployment_id: DeploymentId,
+        region_id: &str,
+    ) -> BackendResult<(WorkerSlot, WorkerSlot, OwnerGeneration)> {
+        let entry = self.in_flight_entry(deployment_id)?;
+        if entry.phase != DeploymentPhase::HandingOff {
+            return Err(BackendError::InvalidState(format!(
+                "deployment is {:?}, expected HandingOff",
+                entry.phase
+            )));
+        }
+        let step = entry.region_steps.get(region_id);
+        let drained_gen = entry.drain_generations.get(region_id).copied();
+        match (step, drained_gen) {
+            (Some(RegionHandoffStep::DrainingSource), Some(generation)) => {
+                Ok((entry.from_slot, entry.to_slot, generation))
+            }
+            _ => Err(BackendError::InvalidState(format!(
+                "region {region_id} is not draining in this deployment ({step:?})"
+            ))),
+        }
+    }
+
+    fn journal_entry_mut(
+        &mut self,
+        deployment_id: DeploymentId,
+    ) -> BackendResult<&mut DeploymentJournalEntry> {
+        self.journal
+            .get_mut(&deployment_id)
+            .ok_or_else(|| BackendError::NotFound("deployment not found".into()))
+    }
+}
+
+/// Returns a never-committed region to `from_slot` at `G + 1`; false when the row moved on since G.
+fn roll_back_drained_row(
+    row: &mut RegionOwnership,
+    from_slot: WorkerSlot,
+    drained_gen: Option<OwnerGeneration>,
+    now_ms: TimestampMs,
+) -> bool {
+    if row.owner_slot != from_slot || Some(row.owner_generation) != drained_gen {
+        return false;
+    }
+    row.owner_generation += 1;
+    row.state = RegionOwnershipState::Active;
+    row.updated_at_ms = now_ms;
+    true
 }
