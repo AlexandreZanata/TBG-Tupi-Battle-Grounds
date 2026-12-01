@@ -381,14 +381,17 @@ impl AccountService {
         let Some((account_id, status)) = account.filter(|_| verified) else {
             if let Some((account_id, _)) = account {
                 let limit = self.config.max_failed_logins_per_account;
-                // Count the failure; a saturated account answers RateLimited.
-                hit(
+                // Count the failure, but a wrong password always answers
+                // Unauthorized: a lock that showed here would tell a known
+                // account from an unknown one. The lock is enforced below,
+                // once the password is right.
+                let _ = hit(
                     &mut self.account_failures,
                     account_id,
                     limit,
                     window,
                     now_ms,
-                )?;
+                );
             }
             return Err(BackendError::Unauthorized("invalid credentials".into()));
         };

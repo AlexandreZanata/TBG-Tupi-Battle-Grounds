@@ -160,3 +160,37 @@ fn passwords_and_tokens_never_print() {
     assert!(!printed.contains("hunter2"));
     assert!(printed.contains("someone"));
 }
+
+#[test]
+fn audit_ids_stay_unique_after_the_in_memory_log_is_trimmed() {
+    let mut engine = engine();
+    let (_, target) = player(&mut engine, "audited", 0);
+    let grant = |engine: &mut BackendEngine, n: u128, now: u64| {
+        engine
+            .admin_grant_tokens(
+                "admin-bia",
+                AccountRole::Admin,
+                target,
+                1,
+                "audit id regression",
+                Uuid128::from_u128(50_000 + n),
+                now,
+            )
+            .unwrap();
+    };
+    let max_log = tbg_world_backend::maintenance::MAX_IN_MEMORY_LOG as u128;
+    for n in 0..=max_log {
+        grant(&mut engine, n, 2_000);
+    }
+    engine.run_maintenance(2_000);
+    grant(&mut engine, max_log + 1, 2_001);
+    let ids: Vec<u64> = engine
+        .admin_audit_logs()
+        .iter()
+        .map(|entry| entry.audit_id)
+        .collect();
+    let mut unique = ids.clone();
+    unique.dedup();
+    assert_eq!(unique.len(), ids.len(), "audit ids repeat");
+    assert_eq!(ids.last().copied(), Some(max_log as u64 + 2));
+}

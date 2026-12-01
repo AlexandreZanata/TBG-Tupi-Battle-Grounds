@@ -81,6 +81,9 @@ pub struct BackendEngine {
     pub deploy: RollingDeployController,
     pub gateway: GatewayRouter,
     pub(crate) admin_audit: Vec<AdminAuditLogEntry>,
+    /// Audit ids come from a counter, not the log length: the in-memory log
+    /// is trimmed, and an id must never be reused.
+    next_audit_id: u64,
     pub metrics: BackendMetrics,
     /// When `maintenance::run_maintenance` last swept.
     pub(crate) last_maintenance_ms: TimestampMs,
@@ -136,6 +139,7 @@ impl BackendEngine {
             deploy,
             gateway,
             admin_audit: Vec::new(),
+            next_audit_id: 1,
             last_maintenance_ms: now_ms,
             metrics,
         }
@@ -2746,8 +2750,10 @@ impl BackendEngine {
         after_json: String,
         now_ms: TimestampMs,
     ) -> AdminAuditLogEntry {
+        let audit_id = self.next_audit_id;
+        self.next_audit_id += 1;
         let entry = AdminAuditLogEntry {
-            audit_id: (self.admin_audit.len() as u64) + 1,
+            audit_id,
             actor_id: actor_id.to_string(),
             actor_role,
             action: action.to_string(),

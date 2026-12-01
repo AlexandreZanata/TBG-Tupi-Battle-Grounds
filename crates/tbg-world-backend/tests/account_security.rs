@@ -112,6 +112,32 @@ fn failed_logins_lock_the_account_whatever_the_client() {
 }
 
 #[test]
+fn a_locked_account_answers_wrong_passwords_like_an_unknown_one() {
+    let (mut accounts, _) = registered("enumerable");
+    let limit = AuthConfig::fast_test().max_failed_logins_per_account;
+    // Past the lock, wrong passwords still read as plain bad credentials,
+    // exactly what an unknown username gets, so the lock leaks nothing.
+    for attempt in 0..limit + 3 {
+        let known = accounts.login(
+            "enumerable",
+            "WrongPass!0000",
+            &format!("k{attempt}"),
+            6_000 + u64::from(attempt),
+        );
+        let unknown = accounts.login(
+            "not_registered",
+            "WrongPass!0000",
+            &format!("u{attempt}"),
+            6_000 + u64::from(attempt),
+        );
+        assert!(matches!(known, Err(BackendError::Unauthorized(_))));
+        assert!(matches!(unknown, Err(BackendError::Unauthorized(_))));
+    }
+    let locked = accounts.login("enumerable", PASSWORD, "fresh-ip", 6_100);
+    assert!(matches!(locked, Err(BackendError::RateLimited(_))));
+}
+
+#[test]
 fn recovery_hides_unknown_users_and_keeps_one_token_per_account() {
     let (mut accounts, _) = registered("forgetful");
     assert_eq!(
