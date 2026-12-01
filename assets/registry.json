@@ -836,6 +836,76 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "terror_bird": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3800,
+        "walk": 1600
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3927792,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/terror_bird/lod0.glb",
+          "sha256": "a0ecf75b4641cd5d330c5cab00bb20ee0647381fd37f32270b3f9cb4606421ae",
+          "triangles": 6704
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/terror_bird/provenance.json",
+        "sha256": "79a60d773ef13cbcd5f6cef5b485a8398bd099654ccea07c8c223f4d1a9f7e10"
+      },
+      "rig": "terror_bird_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "terror_bird_alpha": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3800,
+        "walk": 1600
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3805828,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/terror_bird_alpha/lod0.glb",
+          "sha256": "c6978be357c963f71908a1ab47f16deb13960953c4ae87593cf409f49bd3c41b",
+          "triangles": 6702
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/terror_bird_alpha/provenance.json",
+        "sha256": "91b55ca75d2f79cc643ea790a057dae48fbb2c5b39a11a599b58deffa84e34af"
+      },
+      "rig": "terror_bird_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "toxodon": {
       "animations": {
         "attack": "Attack",
@@ -922,6 +992,6 @@
     }
   },
   "retired": [],
-  "revision": 154,
+  "revision": 162,
   "schema_version": 1
 }

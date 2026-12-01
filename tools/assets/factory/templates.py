@@ -6,7 +6,7 @@ checked against the listed range, so a recipe never carries code or paths.
 
 from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
-from generators import capybara_family, carnotaurus_family, humanoid_family, toxodon_family
+from generators import capybara_family, carnotaurus_family, humanoid_family, terror_bird_family, toxodon_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -262,6 +262,49 @@ TEMPLATES["equipment_carnotaurus_saddle_v1"] = {
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": [carnotaurus_family.FAMILY], "socket": "saddle"},
+}
+
+# Agile South American Terror Bird (Phorusrhacos / Kelenken) forest predator mob.
+TEMPLATES[terror_bird_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": terror_bird_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "height_m": (1.6, 2.5, 2.0),
+            "body_width_scale": (0.88, 1.15, 1.0),
+            "head_scale": (0.88, 1.18, 1.0),
+            "neck_length_scale": (0.88, 1.15, 1.0),
+            "leg_length_scale": (0.90, 1.15, 1.0),
+            "crest_scale": (0.80, 1.45, 1.0),
+        },
+        "appearance": {
+            **_rgb("dorsal", 0.34, 0.22, 0.13),
+            **_rgb("flank", 0.56, 0.39, 0.22),
+            **_rgb("belly", 0.84, 0.77, 0.63),
+            **_rgb("pattern", 0.13, 0.09, 0.07),
+            **_rgb("accent", 0.78, 0.30, 0.12),
+            **_rgb("face", 0.86, 0.36, 0.14),
+            **_rgb("beak", 0.80, 0.68, 0.42),
+            **_rgb("beak_tip", 0.16, 0.14, 0.13),
+            **_rgb("leg", 0.62, 0.48, 0.26),
+            **_rgb("eye", 0.96, 0.78, 0.12),
+            **_rgb("claw", 0.14, 0.12, 0.11),
+            "pattern_strength": (0.0, 1.0, 0.78),
+            "accent_strength": (0.0, 1.0, 0.65),
+            "feather_relief": (0.1, 1.5, 0.88),
+            "muscle_definition": (0.0, 1.0, 0.80),
+        },
+    },
+    "bones": list(terror_bird_family.PARENTS),
+    "animations": terror_bird_family.CLIPS,
+    "loops": list(terror_bird_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": terror_bird_family.WALK_SPEED_MM_PER_S,
+        "run": terror_bird_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
 }
 
 # ADR-0028: Besta Tupi starter ranged weapon, attached at the human's `socket_weapon_right`.
