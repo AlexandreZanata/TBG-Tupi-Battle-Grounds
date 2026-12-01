@@ -33,3 +33,10 @@ Every capability below distinguishes strictly among five independent states:
 - **Hardware**: 4 vCPUs (`AMD EPYC 9354P 32-Core Processor`, KVM), 15 GiB RAM (`2.7 GiB` used, `12 GiB` available, `0` swap), 197 GiB root volume (`138 GiB` used, `51 GiB` free / 74%).
 - **OS & Services**: Debian 13 (`6.12.113+deb13-amd64`), PostgreSQL 19 (`postgresql@19-main`), Caddy, `tbg-origins.service` (active, `sessions=6`, `delayed_ticks=0`, `max_step=0.61 ms`), `tbg-origins-bots.service` (active).
 - **TBG Classic**: Verified zero Classic systemd units enabled or running; legacy code preserved in `legacy/tbg-classic/`.
+
+## Latest Local Verification Measurements (2026-12-01, `phase/origins-be-foundation`)
+- `cargo fmt --check` & `cargo check -p tbg-world-backend --all-targets -p tbg-world-loadtest --lib`: **PASS (`0` warnings)**
+- `integrity_and_concurrency`: **`14/14` passed (`0.06 s`)**, `reconcile_economy()` verified after every scenario
+- `capacity_benchmark` (1,000 players across 20 regions, `debug` build): `tick p95 = 2.68 ms`, `p99 = 2.85 ms`, `0` delayed ticks, `2,279` balanced ledger tx, `economy_reconciled = true`
+- `tbg-backend-admin validate-content`: `17` items + `25` `visual_asset_id` references verified against `assets/registry.json`
+- **Pending Production Gates**: Live PG 19 `0004–0005` migration rehearsal, consolidation test pass on unchanged crates, and external-network 1,000-CCU progressive ladder (`10 -> 1000`) in an approved maintenance/staging window.
