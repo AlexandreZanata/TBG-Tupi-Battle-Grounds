@@ -175,10 +175,10 @@ impl Orders {
         })?;
         let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
         let at = Position::new(row.x_cm, row.z_cm);
+        let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
         let stop = if engage {
-            // ADR-0028: engaging closes into Besta Tupi range (mounted or on foot),
-            // leaving room to shoot over terrain or water without crowding melee range.
-            let weapon = weapon_reach(catalog, own, other) - RANGED_ENGAGE_MARGIN_CM;
+            // ADR-0028 / ADR-0030: engaging closes into active weapon range (Besta / Bacamarte / Carabina).
+            let weapon = weapon_reach(catalog, weapon_id, own, other) - RANGED_ENGAGE_MARGIN_CM;
             weapon.max(own + other + TOUCH_SLACK_CM)
         } else {
             own + other + FOLLOW_GAP_CM
@@ -227,7 +227,7 @@ impl Orders {
             .then_some(key)
     }
 
-    /// ADR-0028: the engaged target when within Besta Tupi reach and clear line of sight.
+    /// ADR-0028 / ADR-0030: engaged target when within active weapon reach and clear line of sight.
     pub fn shoot_target(&self, sync: &ClientSync, catalog: &GameCatalog) -> Option<EntityKey> {
         let Order::Engage(key) = self.order else {
             return None;
@@ -236,8 +236,10 @@ impl Orders {
         let from = sync.local_position()?;
         let (region, profile) = sync.movement_context(&catalog.0)?;
         let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
+        let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
         let to = Position::new(row.x_cm, row.z_cm);
-        let reach = weapon_reach(catalog, profile.half_extent_cm(), other) - RANGED_SHOOT_MARGIN_CM;
+        let reach = weapon_reach(catalog, weapon_id, profile.half_extent_cm(), other)
+            - RANGED_SHOOT_MARGIN_CM;
         (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))
             .then_some(key)
     }
@@ -272,9 +274,20 @@ pub(super) fn reach(catalog: &GameCatalog, own_cm: i32, other_cm: i32) -> i32 {
     catalog.0.attack().tuning().range_cm + own_cm + other_cm
 }
 
-/// ADR-0028: Besta Tupi range plus both half extents.
-pub(super) fn weapon_reach(catalog: &GameCatalog, own_cm: i32, other_cm: i32) -> i32 {
-    catalog.0.mount().weapon().range_cm() + own_cm + other_cm
+/// ADR-0028 / ADR-0030: active ranged weapon reach plus both half extents.
+pub(super) fn weapon_reach(
+    catalog: &GameCatalog,
+    weapon_id: u8,
+    own_cm: i32,
+    other_cm: i32,
+) -> i32 {
+    let range = catalog
+        .0
+        .mount()
+        .weapon_by_id(weapon_id)
+        .unwrap_or_else(|| catalog.0.mount().weapon())
+        .range_cm();
+    range + own_cm + other_cm
 }
 
 fn profile_step(catalog: &GameCatalog) -> i32 {

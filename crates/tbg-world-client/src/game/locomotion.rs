@@ -40,13 +40,15 @@ const LAYERED_WEIGHT: f32 = 8.0;
 pub(super) struct Locomotion {
     phase: f32,
     idle_time: f32,
+    moving_blend: f32,
+    run_blend: f32,
     one_shot: Option<OneShot>,
     dead_time: Option<f32>,
     /// True when the model has no Death clip; the avatar then lies down.
     pub fallback_death: bool,
     /// Seconds into a climb onto the mount and its length (ADR-0027).
     climb: Option<(f32, f32)>,
-    /// Elapsed seconds into an on-foot Besta Tupi shot or reload (ADR-0028).
+    /// Elapsed seconds into an on-foot ranged shot or reload (ADR-0028).
     weapon_shoot: Option<f32>,
     weapon_reload: Option<f32>,
 }
@@ -56,6 +58,19 @@ impl Locomotion {
     pub fn climb_progress(&self) -> Option<f32> {
         self.climb
             .map(|(elapsed, duration)| (elapsed / duration).clamp(0.0, 1.0))
+    }
+
+    /// Real stride phase `[0.0, 1.0)` driving synchronized mounted rider motion (MOTION04).
+    pub const fn stride_phase(&self) -> f32 {
+        self.phase
+    }
+
+    pub const fn moving_blend(&self) -> f32 {
+        self.moving_blend
+    }
+
+    pub const fn run_blend(&self) -> f32 {
+        self.run_blend
     }
 }
 
@@ -296,6 +311,8 @@ fn move_cycle(
         }
         _ => (0.0, walk_mps),
     };
+    locomotion.moving_blend = moving;
+    locomotion.run_blend = run_share;
     if let Some((walk_node, walk_duration)) = walk {
         // One phase for both gaits: distance covered over stride length.
         let walk_stride = walk_mps * walk_duration;
@@ -419,6 +436,7 @@ pub(super) fn apply(
         "mount",
         "dismount",
         "ride_idle",
+        "ride_walk",
         "ride_run",
         "aim",
         "shoot",

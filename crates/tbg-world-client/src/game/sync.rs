@@ -319,7 +319,7 @@ impl ClientSync {
         }))
     }
 
-    /// ADR-0028: fire the Besta Tupi at the selected target, mounted or on foot.
+    /// ADR-0028: fire the equipped ranged weapon at the selected target, mounted or on foot.
     pub(super) fn prepare_shoot(&self, now: Duration) -> Option<ClientMsg> {
         self.can_act(now).then_some(())?;
         let (entity_id, entity_generation) = self.target?;
@@ -332,6 +332,30 @@ impl ClientSync {
                 entity_id,
                 entity_generation,
             },
+        }))
+    }
+
+    /// ADR-0030: equip a ranged weapon from the Hunter's Bag (`0` Besta, `1` Bacamarte, `2` Carabina).
+    pub(super) fn prepare_select_weapon(&self, weapon_id: u8, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::SelectWeapon { weapon_id },
+        }))
+    }
+
+    /// ADR-0030: swap dinosaur mount at Casa da Montaria by public mount ordinal.
+    pub(super) fn prepare_select_mount(
+        &self,
+        mount_ordinal: u16,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::SelectMount { mount_ordinal },
         }))
     }
 
@@ -400,6 +424,22 @@ impl ClientSync {
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
             }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::SelectWeapon { weapon_id },
+                ..
+            }) if self.prepare_select_weapon(*weapon_id, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::SelectMount { mount_ordinal },
+                ..
+            }) if self.prepare_select_mount(*mount_ordinal, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
             ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
@@ -457,6 +497,8 @@ impl ClientSync {
                         max_hp: row.max_hp,
                         life: row.life,
                         action: row.action,
+                        weapon_id: row.weapon_id,
+                        action_seq: row.action_seq,
                     });
                 }
                 track.render_at(target_ms)
@@ -786,6 +828,12 @@ impl ClientSync {
         let profile = if on_foot {
             let rider = mount.rider();
             MoveProfile::new(rider.step_cm(), rider.footprint_half_extent_cm())?
+        } else if let Some(stable) = row
+            .and_then(|r| catalog.definition_id(r.content_ref))
+            .filter(|id| id.kind == DefinitionKind::Mount)
+            .and_then(|id| mount.stable_mount(id.key))
+        {
+            MoveProfile::new(stable.step_cm(), stable.footprint_half_extent_cm())?
         } else {
             let extent = row
                 .and_then(|row| super::catalog::footprint(catalog, row.content_ref))
@@ -927,6 +975,8 @@ fn interpolate(
         max_hp: latest.max_hp,
         life: latest.life,
         action: latest.action,
+        weapon_id: latest.weapon_id,
+        action_seq: latest.action_seq,
     }
 }
 
@@ -978,6 +1028,8 @@ pub(super) mod tests {
             max_hp: 100,
             life: EntityLife::Live,
             action: 0,
+            weapon_id: 0,
+            action_seq: 0,
         }
     }
 

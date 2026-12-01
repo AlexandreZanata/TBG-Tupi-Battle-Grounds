@@ -1,0 +1,314 @@
+//! Declarative mount-family profiles, weapon presentation profiles, and stable catalog (MOTION01, ADR-0030).
+//!
+//! Eliminates scattered magic offsets across `riders.rs`, `ik.rs`, `effects.rs`,
+//! and UI drawers by centralizing per-family saddle, torso exclusion capsule,
+//! knee pole hints, weapon VFX parameters, and 3D Blender portrait icon paths.
+
+use bevy::prelude::*;
+
+/// Playable dinosaur mount families supported by the mounted controller.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum MountFamily {
+    Raptor,
+    Carnotaurus,
+    Ankylosaurus,
+}
+
+/// Declarative per-family physical/visual mount profile (MOTION01-04).
+#[derive(Clone, Copy, Debug)]
+pub(super) struct MountProfile {
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub family: MountFamily,
+    /// Published saddle asset ID fitted to this mount family.
+    pub saddle_asset: &'static str,
+    /// Rest height of `socket_rider` above ground at scale 1.0 (m).
+    pub base_seat_m: f32,
+    /// Simplified torso exclusion capsule `(p0, p1, radius_m)` in saddle-local glTF space
+    /// (+Y up, +Z forward, +X left) used by Two-Bone Leg IK to prevent knee/leg clipping.
+    pub torso_capsule_a: Vec3,
+    pub torso_capsule_b: Vec3,
+    pub torso_capsule_radius: f32,
+    /// Outward/forward knee pole hint in mount-local space (X is mirrored by side sign).
+    pub knee_pole_hint: Vec3,
+    /// Stride-driven rider torso bob & lean scaling.
+    pub bob_gain: f32,
+    pub turn_lean_gain: f32,
+}
+
+impl MountProfile {
+    pub const RAPTOR: Self = Self {
+        family: MountFamily::Raptor,
+        saddle_asset: "raptor_saddle",
+        base_seat_m: 1.48,
+        torso_capsule_a: Vec3::new(0.0, -0.34, -0.22),
+        torso_capsule_b: Vec3::new(0.0, -0.30, 0.24),
+        torso_capsule_radius: 0.275,
+        knee_pole_hint: Vec3::new(0.76, 0.05, 0.65),
+        bob_gain: 1.0,
+        turn_lean_gain: 1.0,
+    };
+
+    pub const CARNOTAURUS: Self = Self {
+        family: MountFamily::Carnotaurus,
+        saddle_asset: "carnotaurus_saddle",
+        base_seat_m: 1.78,
+        torso_capsule_a: Vec3::new(0.0, -0.38, -0.26),
+        torso_capsule_b: Vec3::new(0.0, -0.34, 0.28),
+        torso_capsule_radius: 0.315,
+        knee_pole_hint: Vec3::new(0.82, 0.04, 0.58),
+        bob_gain: 1.15,
+        turn_lean_gain: 0.88,
+    };
+
+    pub const ANKYLOSAURUS: Self = Self {
+        family: MountFamily::Ankylosaurus,
+        saddle_asset: "ankylosaurus_saddle",
+        base_seat_m: 1.28,
+        torso_capsule_a: Vec3::new(0.0, -0.26, -0.24),
+        torso_capsule_b: Vec3::new(0.0, -0.24, 0.24),
+        torso_capsule_radius: 0.310,
+        knee_pole_hint: Vec3::new(0.84, 0.06, 0.55),
+        bob_gain: 0.72,
+        turn_lean_gain: 0.62,
+    };
+
+    pub fn for_asset_id(asset_id: &str) -> Self {
+        if asset_id.starts_with("carnotaurus") {
+            Self::CARNOTAURUS
+        } else if asset_id.starts_with("ankylosaurus") {
+            Self::ANKYLOSAURUS
+        } else {
+            Self::RAPTOR
+        }
+    }
+}
+
+/// Visual & feel profile for each ranged weapon in the Hunter's Bag (ADR-0030, MOTION07).
+#[derive(Clone, Copy, Debug)]
+pub(super) struct WeaponVisualProfile {
+    pub id: u8,
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub key: &'static str,
+    pub asset_id: &'static str,
+    pub display_name: &'static str,
+    pub subtitle: &'static str,
+    pub icon_path: &'static str,
+    pub pellets: u8,
+    pub spread_rad: f32,
+    pub projectile_speed_mps: f32,
+    pub muzzle_flash: bool,
+    pub smoke_puff: bool,
+    pub recoil_kick: f32,
+    pub projectile_color: Color,
+    pub projectile_emissive: LinearRgba,
+    pub projectile_size: Vec3,
+}
+
+pub(super) const WEAPONS: &[WeaponVisualProfile] = &[
+    WeaponVisualProfile {
+        id: 0,
+        key: "besta-tupi",
+        asset_id: "besta_tupi",
+        display_name: "Besta Tupi",
+        subtitle: "Besta-carabina equilibrada (12 m)",
+        icon_path: "ui/icons/besta_tupi.png",
+        pellets: 1,
+        spread_rad: 0.0,
+        projectile_speed_mps: 28.0,
+        muzzle_flash: false,
+        smoke_puff: false,
+        recoil_kick: 0.72,
+        projectile_color: Color::srgb(0.92, 0.78, 0.48),
+        projectile_emissive: LinearRgba::rgb(0.85, 0.58, 0.22),
+        projectile_size: Vec3::new(0.026, 0.026, 0.50),
+    },
+    WeaponVisualProfile {
+        id: 1,
+        key: "bacamarte-silex",
+        asset_id: "bacamarte_silex",
+        display_name: "Bacamarte de Silex",
+        subtitle: "Disparo pesado de curto alcance (7.8 m)",
+        icon_path: "ui/icons/bacamarte_silex.png",
+        pellets: 4,
+        spread_rad: 0.085,
+        projectile_speed_mps: 34.0,
+        muzzle_flash: true,
+        smoke_puff: true,
+        recoil_kick: 1.35,
+        projectile_color: Color::srgb(1.0, 0.84, 0.44),
+        projectile_emissive: LinearRgba::rgb(2.2, 1.1, 0.25),
+        projectile_size: Vec3::new(0.030, 0.030, 0.22),
+    },
+    WeaponVisualProfile {
+        id: 2,
+        key: "carabina-explorador",
+        asset_id: "carabina_explorador",
+        display_name: "Carabina de Explorador",
+        subtitle: "Precisao de longo alcance (16.5 m)",
+        icon_path: "ui/icons/carabina_explorador.png",
+        pellets: 1,
+        spread_rad: 0.0,
+        projectile_speed_mps: 44.0,
+        muzzle_flash: true,
+        smoke_puff: true,
+        recoil_kick: 1.0,
+        projectile_color: Color::srgb(1.0, 0.94, 0.68),
+        projectile_emissive: LinearRgba::rgb(2.6, 1.8, 0.45),
+        projectile_size: Vec3::new(0.020, 0.020, 0.62),
+    },
+];
+
+pub(super) fn weapon_profile(weapon_id: u8) -> &'static WeaponVisualProfile {
+    WEAPONS
+        .iter()
+        .find(|w| w.id == weapon_id)
+        .unwrap_or(&WEAPONS[0])
+}
+
+/// Hunter's Bag tier definitions rendered in the bottom-left HUD & drawer.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct HunterBagDef {
+    pub id: u8,
+    pub display_name: &'static str,
+    pub capacity: usize,
+    pub icon_path: &'static str,
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub description: &'static str,
+}
+
+pub(super) const HUNTER_BAGS: &[HunterBagDef] = &[
+    HunterBagDef {
+        id: 0,
+        display_name: "Bolsa de Cacador",
+        capacity: 6,
+        icon_path: "ui/icons/bag_hunter_satchel.png",
+        description: "Alforge de couro rustico com fivelas de latao (6 espacos)",
+    },
+    HunterBagDef {
+        id: 1,
+        display_name: "Mochila de Explorador",
+        capacity: 12,
+        icon_path: "ui/icons/bag_explorer_pack.png",
+        description: "Mochila reforcada de lona e couro com manta Tupi (12 espacos)",
+    },
+];
+
+/// Unlocked playable mounts available at Casa da Montaria (ADR-0030).
+#[derive(Clone, Copy, Debug)]
+pub(super) struct StableMountCard {
+    pub catalog_key: &'static str,
+    pub display_name: &'static str,
+    pub role: &'static str,
+    pub icon_path: &'static str,
+    pub speed_label: &'static str,
+    pub hp_label: &'static str,
+}
+
+pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
+    StableMountCard {
+        catalog_key: "starter-mount",
+        display_name: "Raptor da Floresta",
+        role: "Agil | Evolucao",
+        icon_path: "ui/icons/raptor_forest.png",
+        speed_label: "Vel. 3.0 m/s",
+        hp_label: "100-160 HP",
+    },
+    StableMountCard {
+        catalog_key: "carnotaurus-forest",
+        display_name: "Carnotauro Verde",
+        role: "Lutador Pesado",
+        icon_path: "ui/icons/carnotaurus_forest.png",
+        speed_label: "Vel. 2.8 m/s",
+        hp_label: "145 HP",
+    },
+    StableMountCard {
+        catalog_key: "carnotaurus-crimson",
+        display_name: "Carnotauro Carmesim",
+        role: "Lutador Pesado",
+        icon_path: "ui/icons/carnotaurus_crimson.png",
+        speed_label: "Vel. 2.8 m/s",
+        hp_label: "145 HP",
+    },
+    StableMountCard {
+        catalog_key: "carnotaurus-obsidian",
+        display_name: "Carnotauro Obsidiana",
+        role: "Lutador Pesado",
+        icon_path: "ui/icons/carnotaurus_obsidian.png",
+        speed_label: "Vel. 2.8 m/s",
+        hp_label: "145 HP",
+    },
+    StableMountCard {
+        catalog_key: "ankylosaurus-moss",
+        display_name: "Anquilossauro Musgo",
+        role: "Tanque Blindado",
+        icon_path: "ui/icons/ankylosaurus_moss.png",
+        speed_label: "Vel. 2.2 m/s",
+        hp_label: "185 HP",
+    },
+    StableMountCard {
+        catalog_key: "ankylosaurus-iron",
+        display_name: "Anquilossauro Ferro",
+        role: "Tanque Blindado",
+        icon_path: "ui/icons/ankylosaurus_iron.png",
+        speed_label: "Vel. 2.2 m/s",
+        hp_label: "185 HP",
+    },
+    StableMountCard {
+        catalog_key: "ankylosaurus-ember",
+        display_name: "Anquilossauro Brasa",
+        role: "Tanque Blindado",
+        icon_path: "ui/icons/ankylosaurus_ember.png",
+        speed_label: "Vel. 2.2 m/s",
+        hp_label: "185 HP",
+    },
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn mount_profiles_cover_all_three_dinosaur_families_and_icons_exist() {
+        assert_eq!(
+            MountProfile::for_asset_id("raptor_juvenile").family,
+            MountFamily::Raptor
+        );
+        assert_eq!(
+            MountProfile::for_asset_id("carnotaurus_crimson").family,
+            MountFamily::Carnotaurus
+        );
+        assert_eq!(
+            MountProfile::for_asset_id("ankylosaurus_ember").family,
+            MountFamily::Ankylosaurus
+        );
+        assert_eq!(HUNTER_BAGS.len(), 2);
+        assert_eq!(WEAPONS.len(), 3);
+        assert_eq!(STABLE_MOUNTS.len(), 7);
+
+        let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        for bag in HUNTER_BAGS {
+            assert!(!bag.description.is_empty());
+            assert!(
+                assets_root.join(bag.icon_path).is_file(),
+                "missing bag icon {}",
+                bag.icon_path
+            );
+        }
+        for w in WEAPONS {
+            assert!(
+                assets_root.join(w.icon_path).is_file(),
+                "missing weapon icon {}",
+                w.icon_path
+            );
+            assert!(!w.key.is_empty());
+        }
+        for m in STABLE_MOUNTS {
+            assert!(
+                assets_root.join(m.icon_path).is_file(),
+                "missing mount icon {}",
+                m.icon_path
+            );
+        }
+    }
+}

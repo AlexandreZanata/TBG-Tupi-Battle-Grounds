@@ -1,9 +1,14 @@
-//! Readable action feedback (ADR-0024): the move-order marker, impact
-//! bursts on authoritative hits, the Evolution pulse, and attack cues for
-//! visible attackers. Presentation only (C022-I03).
+//! Action feedback, muzzle-socket projectiles, flintlock flash/smoke VFX, and shot deduplication
+//! (ADR-0024, ADR-0028, ADR-0030, MOTION07). Presentation only.
 //!
-//! Effects share one material per kind and animate only their scale, so a
-//! busy fight creates no materials and uploads nothing per frame (PERF).
+//! - Uses the authoritative monotonic `action_seq` counter on every shooter so
+//!   each shot spawns **strictly once** (eliminating duplicate bolts forever!).
+//! - Spawns projectiles and flintlock muzzle flash/smoke strictly from the live
+//!   resolved `socket_projectile_origin` `GlobalTransform` in `PostUpdate` AFTER
+//!   `TransformSystems::Propagate` (zero 1-frame socket lag!).
+//! - Distinct visual profiles per weapon: carved crossbow bolt (`Besta Tupi`),
+//!   flared 4-pellet flintlock blast + smoke (`Bacamarte de Silex`), and fast
+//!   gleaming brass rifle slug (`Carabina de Explorador`).
 
 use std::{collections::BTreeMap, f32::consts::FRAC_PI_2, time::Duration};
 
@@ -13,54 +18,69 @@ use super::{
     attack_style::strike_state,
     avatar::{AvatarState, AvatarTarget},
     bodies::Bodies,
+    mount_profile::{WeaponVisualProfile, weapon_profile},
     orders::{Order, Orders},
+    riders::Equipped,
     scene::Pooled,
     sync::ACTION_SHOOT,
 };
-use crate::assets::{AnimationBinding, AssetInstance};
+use crate::assets::{AnimationBinding, AssetInstance, ResolvedSockets};
 
-/// A strike is aimed at the nearest other body within this distance.
 const TARGET_SEARCH_M: f32 = 5.0;
-/// The server echoes the local player's own strike or shot; it already animates.
 const OWN_STRIKE_ECHO_S: f32 = 0.6;
 const STRIKE: u8 = 1;
 const WINDUP: u8 = 2;
-/// Besta Tupi bolt flight speed (meters per second, ADR-0028).
-const BOLT_SPEED_MPS: f32 = 26.0;
 
-/// Strikes and shots the local player just requested, for immediate animation and bolt flight.
+/// Strikes and shots the local player just requested for instant response.
 #[derive(Resource, Default)]
 pub(super) struct Strikes {
     pub local_started: Option<Duration>,
     pub local_shot: Option<Duration>,
 }
 
+/// Pending shot queued during `Update` and materialized in `PostUpdate` after
+/// exact weapon `socket_projectile_origin` GlobalTransform propagation (MOTION07).
+#[derive(Clone, Copy)]
+struct PendingShot {
+    shooter: Entity,
+    weapon_id: u8,
+    dest: Vec3,
+    fallback_origin: Vec3,
+    forward: Vec3,
+    now: f32,
+}
+
+#[derive(Resource, Default)]
+pub(super) struct PendingShots(Vec<PendingShot>);
+
 #[derive(Clone, Copy)]
 enum Kind {
-    /// Shrinks onto the ordered ground point.
     Order,
-    /// Swells and collapses at the struck body.
     Impact,
-    /// Expands around a body that reached a larger form.
     Growth,
+    MuzzleFlash,
+    GunSmoke,
 }
 
 impl Kind {
     const fn seconds(self) -> f32 {
         match self {
             Self::Order => 0.5,
-            Self::Impact => 0.32,
+            Self::Impact => 0.30,
             Self::Growth => 1.1,
+            Self::MuzzleFlash => 0.09,
+            Self::GunSmoke => 0.48,
         }
     }
 
-    /// Scale over normalized time; zero at the end so nothing pops.
     fn scale(self, t: f32) -> f32 {
         let eased = 1.0 - (1.0 - t).powi(3);
         match self {
             Self::Order => 1.3 - 1.3 * eased,
-            Self::Impact => 0.9 * (std::f32::consts::PI * t).sin(),
+            Self::Impact => 0.85 * (std::f32::consts::PI * t).sin(),
             Self::Growth => (0.6 + 2.6 * eased) * (1.0 - t * t * t),
+            Self::MuzzleFlash => 0.16 * (1.0 - t * t),
+            Self::GunSmoke => (0.08 + 0.30 * eased) * (1.0 - t),
         }
     }
 }
@@ -71,25 +91,29 @@ pub(super) struct EffectAssets {
     burst: Handle<Mesh>,
     strip: Handle<Mesh>,
     bolt: Handle<Mesh>,
+    pellet: Handle<Mesh>,
+    slug: Handle<Mesh>,
     order: Handle<StandardMaterial>,
     impact: Handle<StandardMaterial>,
     growth: Handle<StandardMaterial>,
     warning: Handle<StandardMaterial>,
     warning_fill: Handle<StandardMaterial>,
+    muzzle_flash: Handle<StandardMaterial>,
+    gun_smoke: Handle<StandardMaterial>,
     bolt_material: Handle<StandardMaterial>,
+    pellet_material: Handle<StandardMaterial>,
+    slug_material: Handle<StandardMaterial>,
 }
 
-/// A visible Besta Tupi bolt flying from shooter to target (ADR-0028).
 #[derive(Component)]
 pub(super) struct Bolt {
     start: Vec3,
     end: Vec3,
     born: f32,
     flight_s: f32,
+    arc_m: f32,
 }
 
-/// The ground telegraph of one charge windup: an outline and a fill that
-/// grows toward the outline until the charge starts.
 #[derive(Component)]
 pub(super) struct Telegraph {
     owner: Entity,
@@ -97,14 +121,13 @@ pub(super) struct Telegraph {
     born: f32,
 }
 
-/// The windup lasts 16 ticks (0.8 s) in the preview catalog; the fill
-/// reaches the end of the strip in that time.
 const WINDUP_SECONDS: f32 = 0.8;
 
 #[derive(Component)]
 pub(super) struct Fading {
     born: f32,
     kind: Kind,
+    drift: Vec3,
 }
 
 pub(super) fn setup(
@@ -120,25 +143,33 @@ pub(super) fn setup(
             ..default()
         })
     };
-    let (order, impact, growth, warning, warning_fill) = (
+    let (order, impact, growth, warning, warning_fill, muzzle_flash, gun_smoke) = (
         glow(Color::srgba(0.55, 0.98, 0.78, 0.85)),
-        glow(Color::srgba(1.0, 0.86, 0.55, 0.7)),
-        glow(Color::srgba(1.0, 0.78, 0.30, 0.8)),
+        glow(Color::srgba(1.0, 0.86, 0.55, 0.72)),
+        glow(Color::srgba(1.0, 0.78, 0.30, 0.80)),
         glow(Color::srgba(0.95, 0.25, 0.12, 0.28)),
         glow(Color::srgba(1.0, 0.42, 0.18, 0.55)),
+        glow(Color::srgba(1.0, 0.76, 0.28, 0.95)),
+        glow(Color::srgba(0.78, 0.76, 0.72, 0.48)),
     );
-    let bolt_material = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.92, 0.78, 0.48),
-        emissive: LinearRgba::rgb(0.85, 0.58, 0.22),
-        perceptual_roughness: 0.42,
-        metallic: 0.35,
-        ..default()
-    });
+    let proj_mat = |w: &WeaponVisualProfile, mats: &mut Assets<StandardMaterial>| {
+        mats.add(StandardMaterial {
+            base_color: w.projectile_color,
+            emissive: w.projectile_emissive,
+            perceptual_roughness: 0.36,
+            metallic: 0.45,
+            ..default()
+        })
+    };
+    let bolt_material = proj_mat(weapon_profile(0), &mut materials);
+    let pellet_material = proj_mat(weapon_profile(1), &mut materials);
+    let slug_material = proj_mat(weapon_profile(2), &mut materials);
+
     commands.init_resource::<Strikes>();
+    commands.init_resource::<PendingShots>();
     commands.insert_resource(EffectAssets {
         ring: meshes.add(Annulus::new(0.42, 0.5)),
         burst: meshes.add(Sphere::new(0.5).mesh().uv(12, 8)),
-        // A unit strip from z = 0 to z = 1, scaled to the charge's length.
         strip: meshes.add(
             Plane3d::default()
                 .mesh()
@@ -146,14 +177,19 @@ pub(super) fn setup(
                 .build()
                 .translated_by(Vec3::new(0.0, 0.0, 0.5)),
         ),
-        // Slender wooden shaft + broadhead silhouette oriented along -Z (for looking_at).
-        bolt: meshes.add(Cuboid::new(0.028, 0.028, 0.52)),
+        bolt: meshes.add(Cuboid::from_size(weapon_profile(0).projectile_size)),
+        pellet: meshes.add(Cuboid::from_size(weapon_profile(1).projectile_size)),
+        slug: meshes.add(Cuboid::from_size(weapon_profile(2).projectile_size)),
         order,
         impact,
         growth,
         warning,
         warning_fill,
+        muzzle_flash,
+        gun_smoke,
         bolt_material,
+        pellet_material,
+        slug_material,
     });
 }
 
@@ -163,8 +199,10 @@ pub(super) struct Seen {
     hits: BTreeMap<Entity, u32>,
     scales: BTreeMap<Entity, f32>,
     local_strike_at: f32,
-    local_shot_at: f32,
-    /// Owners whose windup already has a telegraph.
+    /// When the local player fires optimistically, absorb the very next server
+    /// `action_seq` increment for the local entity so ZERO duplicate shots spawn!
+    local_optimistic_pending: bool,
+    local_optimistic_at: f32,
     warned: Vec<Entity>,
 }
 
@@ -176,6 +214,7 @@ pub(super) fn update(
     orders: Res<Orders>,
     bodies: Res<Bodies>,
     mut strikes: ResMut<Strikes>,
+    mut pending_shots: ResMut<PendingShots>,
     mut avatars: Query<
         (
             Entity,
@@ -192,11 +231,12 @@ pub(super) fn update(
     mut seen: Local<Seen>,
 ) {
     let now = time.elapsed_secs();
+    let dt = time.delta_secs().min(1.0 / 30.0);
     if orders.marker != seen.marker
         && let Some((point, _)) = orders.marker
     {
         let at = Vec3::new(point.x_cm as f32, 0.0, point.z_cm as f32) * 0.01;
-        spawn(&mut commands, &assets, Kind::Order, at, now);
+        spawn(&mut commands, &assets, Kind::Order, at, Vec3::ZERO, now);
     }
     seen.marker = orders.marker;
     let bodies_seen: Vec<(Entity, (u64, u64), Vec3, String)> = avatars
@@ -214,20 +254,24 @@ pub(super) fn update(
         .retain(|entity, _| bodies_seen.iter().any(|body| body.0 == *entity));
     seen.scales
         .retain(|entity, _| bodies_seen.iter().any(|body| body.0 == *entity));
+
     let local_requested = strikes.local_started.take().is_some();
     if local_requested {
         seen.local_strike_at = now;
     }
     let local_shot = strikes.local_shot.take().is_some();
-    if local_shot {
-        seen.local_shot_at = now;
+    // Expire unacknowledged optimistic shot flag if rejected by the server.
+    if seen.local_optimistic_pending && now - seen.local_optimistic_at > 1.2 {
+        seen.local_optimistic_pending = false;
     }
+
     let engaged = match orders.order {
         Order::Engage(key) => Some(key),
         _ => None,
     };
+
     for (entity, target, mut state, instance, binding) in &mut avatars {
-        // Strikes start when requested locally or on the server's strike edge.
+        // Melee strike trigger.
         let echo = target.local && now - seen.local_strike_at < OWN_STRIKE_ECHO_S;
         let rising = target.action == STRIKE && state.last_action != STRIKE && !echo;
         if (target.local && local_requested) || rising {
@@ -242,34 +286,62 @@ pub(super) fn update(
                 |name| binding.is_some_and(|binding| binding.node(name).is_some()),
             ));
         }
-        // ADR-0028: spawn a visible flying Besta Tupi bolt on local shot or server Shoot edge.
-        let shot_echo = target.local && now - seen.local_shot_at < OWN_STRIKE_ECHO_S;
-        let shot_rising =
-            target.action == ACTION_SHOOT && state.last_action != ACTION_SHOOT && !shot_echo;
-        if (target.local && local_shot) || shot_rising {
+
+        // MOTION07: strictly deduplicated ranged shot triggering via monotonic `action_seq`.
+        let seq_advanced = target.action_seq != state.last_action_seq;
+        let mut fire_now = false;
+        if target.local && local_shot {
+            fire_now = true;
+            seen.local_optimistic_pending = true;
+            seen.local_optimistic_at = now;
+        } else if seq_advanced && target.action == ACTION_SHOOT {
+            if target.local && seen.local_optimistic_pending {
+                // Absorb server echo for the optimistic shot we already rendered!
+                seen.local_optimistic_pending = false;
+            } else {
+                fire_now = true;
+            }
+        }
+        state.last_action_seq = target.action_seq;
+        state.last_action = target.action;
+
+        if fire_now {
             let muzzle_y = if target.ridden {
                 1.48 * state.scale
             } else {
                 1.36
             };
             let forward = Quat::from_rotation_y(state.yaw) * Vec3::Z;
-            let origin = state.shown + Vec3::Y * muzzle_y;
-            let dest = target.aim_at.unwrap_or(origin + forward * 9.0);
-            let dir = (dest - origin).normalize_or(forward);
-            spawn_bolt(&mut commands, &assets, origin + dir * 0.55, dest, now);
+            let fallback_origin = state.shown + Vec3::Y * muzzle_y + forward * 0.55;
+            let dest = target.aim_at.unwrap_or(fallback_origin + forward * 10.0);
+            pending_shots.0.push(PendingShot {
+                shooter: entity,
+                weapon_id: target.weapon_id,
+                dest,
+                fallback_origin,
+                forward,
+                now,
+            });
         }
-        state.last_action = target.action;
+
         let previous = seen.hits.insert(entity, state.hits);
         if previous.is_some_and(|hits| hits != state.hits) {
             let at = state.shown + Vec3::Y * 0.6 * state.scale;
-            spawn(&mut commands, &assets, Kind::Impact, at, now);
+            spawn(&mut commands, &assets, Kind::Impact, at, Vec3::ZERO, now);
         }
         let grew = seen
             .scales
             .insert(entity, target.scale)
             .is_some_and(|old| target.scale > old + 0.01);
         if grew {
-            spawn(&mut commands, &assets, Kind::Growth, state.shown, now);
+            spawn(
+                &mut commands,
+                &assets,
+                Kind::Growth,
+                state.shown,
+                Vec3::ZERO,
+                now,
+            );
         }
         if target.action == WINDUP && !seen.warned.contains(&entity) {
             if let Some((length, width)) = target.charge {
@@ -280,15 +352,23 @@ pub(super) fn update(
             }
         }
     }
+
     update_telegraphs(&mut commands, &avatars, &mut telegraphs, &mut seen, now);
+
     for (entity, bolt, mut transform) in &mut bolts {
         let t = (now - bolt.born) / bolt.flight_s;
         if t >= 1.0 {
             commands.entity(entity).despawn();
-            spawn(&mut commands, &assets, Kind::Impact, bolt.end, now);
+            spawn(
+                &mut commands,
+                &assets,
+                Kind::Impact,
+                bolt.end,
+                Vec3::ZERO,
+                now,
+            );
         } else {
-            // Subtle ballistic arc (6 cm peak) makes the bolt read clearly in flight.
-            let arc = Vec3::Y * (0.06 * 4.0 * t * (1.0 - t));
+            let arc = Vec3::Y * (bolt.arc_m * 4.0 * t * (1.0 - t));
             transform.translation = bolt.start.lerp(bolt.end, t) + arc;
         }
     }
@@ -297,12 +377,100 @@ pub(super) fn update(
         if t >= 1.0 {
             commands.entity(entity).despawn();
         } else {
+            transform.translation += effect.drift * dt;
             transform.scale = Vec3::splat(effect.kind.scale(t).max(0.001));
         }
     }
 }
 
-/// The nearest other visible body, if close enough to be the strike's target.
+/// Runs in `PostUpdate` strictly AFTER `TransformSystems::Propagate` so every
+/// projectile and flintlock flash spawns from the exact live `socket_projectile_origin`!
+pub(super) fn spawn_from_muzzle_sockets(
+    mut commands: Commands,
+    assets: Res<EffectAssets>,
+    mut pending: ResMut<PendingShots>,
+    equipped_q: Query<&Equipped>,
+    sockets_q: Query<&ResolvedSockets>,
+    globals: Query<&GlobalTransform>,
+) {
+    if pending.0.is_empty() {
+        return;
+    }
+    for shot in pending.0.drain(..) {
+        let muzzle = equipped_q
+            .get(shot.shooter)
+            .ok()
+            .and_then(|eq| eq.active_weapon())
+            .and_then(|weapon| sockets_q.get(weapon).ok())
+            .and_then(|sockets| sockets.entities.get("projectile_origin").copied())
+            .and_then(|node| globals.get(node).ok())
+            .map(GlobalTransform::translation)
+            .unwrap_or(shot.fallback_origin);
+
+        let profile = weapon_profile(shot.weapon_id);
+        let dir = (shot.dest - muzzle).normalize_or(shot.forward);
+
+        // Flintlock muzzle flash & rising frontier powder smoke for firearms!
+        if profile.muzzle_flash {
+            spawn(
+                &mut commands,
+                &assets,
+                Kind::MuzzleFlash,
+                muzzle + dir * 0.04,
+                dir * 0.5,
+                shot.now,
+            );
+        }
+        if profile.smoke_puff {
+            spawn(
+                &mut commands,
+                &assets,
+                Kind::GunSmoke,
+                muzzle + dir * 0.14,
+                dir * 0.9 + Vec3::Y * 0.55,
+                shot.now,
+            );
+        }
+
+        let (mesh, material, arc_m) = match profile.id {
+            1 => (assets.pellet.clone(), assets.pellet_material.clone(), 0.02),
+            2 => (assets.slug.clone(), assets.slug_material.clone(), 0.01),
+            _ => (assets.bolt.clone(), assets.bolt_material.clone(), 0.06),
+        };
+        let dist = muzzle.distance(shot.dest).max(0.5);
+        let right = dir.cross(Vec3::Y).normalize_or(Vec3::X);
+        let up = right.cross(dir).normalize_or(Vec3::Y);
+        let pellets = usize::from(profile.pellets.max(1));
+
+        for idx in 0..pellets {
+            let spread_end = if pellets == 1 {
+                shot.dest
+            } else {
+                // Deterministic tight fan spread for Bacamarte de Silex pellets.
+                let angle = idx as f32 * std::f32::consts::TAU / pellets as f32 + 0.35;
+                let radius = dist * profile.spread_rad * 0.65;
+                shot.dest + (right * angle.cos() + up * angle.sin() * 0.55) * radius
+            };
+            let flight_s =
+                (muzzle.distance(spread_end) / profile.projectile_speed_mps).clamp(0.05, 0.55);
+            let transform = Transform::from_translation(muzzle).looking_at(spread_end, Vec3::Y);
+            commands.spawn((
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(material.clone()),
+                bevy::light::NotShadowCaster,
+                transform,
+                Bolt {
+                    start: muzzle,
+                    end: spread_end,
+                    born: shot.now,
+                    flight_s,
+                    arc_m,
+                },
+            ));
+        }
+    }
+}
+
 fn nearest(
     bodies: &[(Entity, (u64, u64), Vec3, String)],
     own: Entity,
@@ -341,8 +509,6 @@ fn spawn_telegraph(
     ));
 }
 
-/// Keep each telegraph in front of its owner along the owner's heading;
-/// remove it when the windup ends.
 fn update_telegraphs(
     commands: &mut Commands,
     avatars: &Query<
@@ -385,42 +551,38 @@ fn update_telegraphs(
     }
 }
 
-fn spawn_bolt(commands: &mut Commands, assets: &EffectAssets, start: Vec3, end: Vec3, now: f32) {
-    let dist = start.distance(end);
-    let flight_s = (dist / BOLT_SPEED_MPS).clamp(0.06, 0.55);
-    let transform = Transform::from_translation(start).looking_at(end, Vec3::Y);
-    commands.spawn((
-        Mesh3d(assets.bolt.clone()),
-        MeshMaterial3d(assets.bolt_material.clone()),
-        bevy::light::NotShadowCaster,
-        transform,
-        Bolt {
-            start,
-            end,
-            born: now,
-            flight_s,
-        },
-    ));
-}
-
-fn spawn(commands: &mut Commands, assets: &EffectAssets, kind: Kind, at: Vec3, now: f32) {
+fn spawn(
+    commands: &mut Commands,
+    assets: &EffectAssets,
+    kind: Kind,
+    at: Vec3,
+    drift: Vec3,
+    now: f32,
+) {
     let (mesh, material, flat) = match kind {
         Kind::Order => (&assets.ring, &assets.order, true),
         Kind::Impact => (&assets.burst, &assets.impact, false),
         Kind::Growth => (&assets.ring, &assets.growth, true),
+        Kind::MuzzleFlash => (&assets.burst, &assets.muzzle_flash, false),
+        Kind::GunSmoke => (&assets.burst, &assets.gun_smoke, false),
     };
     let rotation = if flat {
         Quat::from_rotation_x(-FRAC_PI_2)
     } else {
         Quat::IDENTITY
     };
+    let offset = if flat { Vec3::Y * 0.03 } else { Vec3::ZERO };
     commands.spawn((
         Mesh3d(mesh.clone()),
         MeshMaterial3d(material.clone()),
         bevy::light::NotShadowCaster,
-        Transform::from_translation(at + Vec3::Y * 0.03)
+        Transform::from_translation(at + offset)
             .with_rotation(rotation)
             .with_scale(Vec3::splat(kind.scale(0.0).max(0.001))),
-        Fading { born: now, kind },
+        Fading {
+            born: now,
+            kind,
+            drift,
+        },
     ));
 }

@@ -250,6 +250,8 @@ pub(super) fn update(
             saddled,
             on_foot,
             aim_at,
+            weapon_id: entity.weapon_id,
+            action_seq: entity.action_seq,
         };
         let Some(asset) = asset_for(registry, &game_catalog, entity.content_ref) else {
             continue;

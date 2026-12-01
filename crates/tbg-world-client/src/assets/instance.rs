@@ -60,11 +60,30 @@ pub struct ResolvedSockets {
     pub missing: Vec<String>,
 }
 
-/// Spine bone entities resolved after instancing for procedural aim tracking (ADR-0028).
+/// Upper-body and limb bone entities resolved once after humanoid instancing
+/// for multi-bone Aim Offset, Secondary Motion, Two-Bone Leg IK, and Off-Hand Weapon IK
+/// (ADR-0028, MOTION03, MOTION04, MOTION06).
 #[derive(Component, Clone, Copy, Debug)]
 pub struct AimBones {
+    pub pelvis: Entity,
+    pub spine_01: Entity,
     pub spine_02: Entity,
     pub spine_03: Entity,
+    pub neck: Entity,
+    pub head: Entity,
+    pub thigh_l: Entity,
+    pub shin_l: Entity,
+    pub foot_l: Entity,
+    pub thigh_r: Entity,
+    pub shin_r: Entity,
+    pub foot_r: Entity,
+    pub upperarm_l: Entity,
+    pub forearm_l: Entity,
+    pub hand_l: Entity,
+    pub thigh_len: f32,
+    pub shin_len: f32,
+    pub upperarm_len: f32,
+    pub forearm_len: f32,
 }
 
 #[derive(Component)]
@@ -195,6 +214,7 @@ fn bind_scene(
     targets: Query<(&Name, &bevy::animation::AnimationTargetId)>,
     mut graphs: ResMut<Assets<AnimationGraph>>,
     players: Query<(), With<AnimationPlayer>>,
+    transforms: Query<&Transform>,
     mut instances: Query<&mut AssetInstance>,
 ) {
     let scene = ready.entity;
@@ -244,21 +264,75 @@ fn bind_scene(
             current: None,
         });
     }
-    if let (Some(spine_02), Some(spine_03)) = (
+    let find_bone = |target_name: &str| {
         children.iter_descendants(scene).find(|entity| {
             names
                 .get(*entity)
-                .is_ok_and(|name| name.as_str() == "spine_02")
-        }),
-        children.iter_descendants(scene).find(|entity| {
-            names
-                .get(*entity)
-                .is_ok_and(|name| name.as_str() == "spine_03")
-        }),
+                .is_ok_and(|name| name.as_str() == target_name)
+        })
+    };
+    if let (
+        Some(pelvis),
+        Some(spine_01),
+        Some(spine_02),
+        Some(spine_03),
+        Some(neck),
+        Some(head),
+        Some(thigh_l),
+        Some(shin_l),
+        Some(foot_l),
+        Some(thigh_r),
+        Some(shin_r),
+        Some(foot_r),
+        Some(upperarm_l),
+        Some(forearm_l),
+        Some(hand_l),
+    ) = (
+        find_bone("pelvis"),
+        find_bone("spine_01"),
+        find_bone("spine_02"),
+        find_bone("spine_03"),
+        find_bone("neck"),
+        find_bone("head"),
+        find_bone("thigh_l"),
+        find_bone("shin_l"),
+        find_bone("foot_l"),
+        find_bone("thigh_r"),
+        find_bone("shin_r"),
+        find_bone("foot_r"),
+        find_bone("upperarm_l"),
+        find_bone("forearm_l"),
+        find_bone("hand_l"),
     ) {
-        commands
-            .entity(root)
-            .insert(AimBones { spine_02, spine_03 });
+        let len_of = |child: Entity, fallback: f32| {
+            transforms
+                .get(child)
+                .ok()
+                .map(|tf| tf.translation.length())
+                .filter(|len| *len > 0.05)
+                .unwrap_or(fallback)
+        };
+        commands.entity(root).insert(AimBones {
+            pelvis,
+            spine_01,
+            spine_02,
+            spine_03,
+            neck,
+            head,
+            thigh_l,
+            shin_l,
+            foot_l,
+            thigh_r,
+            shin_r,
+            foot_r,
+            upperarm_l,
+            forearm_l,
+            hand_l,
+            thigh_len: len_of(shin_l, 0.425),
+            shin_len: len_of(foot_l, 0.415),
+            upperarm_len: len_of(forearm_l, 0.290),
+            forearm_len: len_of(hand_l, 0.255),
+        });
     }
     commands.entity(root).insert(sockets);
     instance.state = InstanceState::Ready;
