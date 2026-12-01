@@ -107,6 +107,12 @@ pub struct ItemDef {
     pub speed_bonus_bps: i32,
     #[serde(default)]
     pub heal_amount: u32,
+    #[serde(default)]
+    pub range_cm: u32,
+    #[serde(default)]
+    pub cooldown_ticks: u32,
+    #[serde(default)]
+    pub reload_ticks: u32,
     pub visual_asset_id: String,
     #[serde(default)]
     pub placeholder_visual: bool,
@@ -496,6 +502,18 @@ impl BackendCatalog {
                     "equippable item {} must be non-stackable with equip_slot and durability",
                     item.id
                 )));
+            }
+            if item.range_cm > 0 || item.cooldown_ticks > 0 || item.reload_ticks > 0 {
+                if item.category != ItemCategory::Weapon
+                    || item.range_cm == 0
+                    || item.cooldown_ticks == 0
+                    || item.reload_ticks > item.cooldown_ticks
+                {
+                    return Err(BackendError::ContentValidation(format!(
+                        "invalid ranged combat timings on item {}",
+                        item.id
+                    )));
+                }
             }
         }
         Ok(())

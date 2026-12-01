@@ -59,6 +59,36 @@
       "is_mini_boss": true,
       "respawn_seconds": 300,
       "visual_asset_id": "toxodon_ancestral"
+    },
+    {
+      "id": "terror_bird",
+      "name": "Forest Terror Bird",
+      "region_id": "outer_forest",
+      "spawn_group": "forest_ambush_pair",
+      "max_hp": 155,
+      "attack": 22,
+      "defense": 6,
+      "xp_reward": 58,
+      "token_reward": 11,
+      "loot_table_id": "terror_bird_common",
+      "is_mini_boss": false,
+      "respawn_seconds": 35,
+      "visual_asset_id": "terror_bird"
+    },
+    {
+      "id": "terror_bird_alpha",
+      "name": "Alpha Terror Bird",
+      "region_id": "outer_forest",
+      "spawn_group": "forest_alpha_ambush",
+      "max_hp": 420,
+      "attack": 36,
+      "defense": 14,
+      "xp_reward": 185,
+      "token_reward": 38,
+      "loot_table_id": "terror_bird_alpha_boss",
+      "is_mini_boss": true,
+      "respawn_seconds": 240,
+      "visual_asset_id": "terror_bird_alpha"
     }
   ]
 }
