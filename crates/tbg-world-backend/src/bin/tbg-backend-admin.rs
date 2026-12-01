@@ -8,6 +8,7 @@ use std::process::ExitCode;
 
 use tbg_world_backend::capacity::{CapacityBenchConfig, run_local_capacity_benchmark};
 use tbg_world_backend::content::BackendCatalog;
+use tbg_world_backend::cutover::{CutoverOptions, run_cutover};
 use tbg_world_backend::ids::hex_encode;
 use tbg_world_backend::persistence::{
     BACKEND_MIGRATIONS, apply_backend_migrations, migration_checksum,
@@ -28,6 +29,7 @@ async fn main() -> ExitCode {
         "validate-content" => cmd_validate_content(&args[2..]),
         "list-migrations" => cmd_list_migrations(),
         "migrate" => cmd_migrate(&args[2..]).await,
+        "cutover" => cmd_cutover(&args[2..]).await,
         "capacity-bench" => cmd_capacity_bench(&args[2..]),
         "--help" | "-h" | "help" => {
             print_usage();
@@ -48,6 +50,7 @@ fn print_usage() {
          \x20 validate-content --content <dir> [--assets <registry.json>]\n\
          \x20 list-migrations\n\
          \x20 migrate   (connects with {MIGRATOR_URL_VAR}; never pass the URL on the command line)\n\
+         \x20 cutover --dry-run|--apply [--content <dir>] [--world-id 1] [--provision-bots 0]\n\
          \x20 capacity-bench --content <dir> [--regions 20] [--players-per-region 50] [--ticks 100]"
     );
 }
@@ -155,6 +158,71 @@ async fn cmd_migrate(args: &[String]) -> ExitCode {
         }
         Err(e) => {
             eprintln!("ERROR backend migrations failed: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn cmd_cutover(args: &[String]) -> ExitCode {
+    let apply = args.iter().any(|a| a == "--apply");
+    let dry_run = args.iter().any(|a| a == "--dry-run");
+    if apply == dry_run {
+        eprintln!("ERROR specify exactly one of --dry-run or --apply");
+        return ExitCode::FAILURE;
+    }
+    let content_dir = find_flag(args, "--content")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("content/backend"));
+    let world_id = find_flag(args, "--world-id")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1);
+    let provision_bots = find_flag(args, "--provision-bots")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0);
+    let catalog = match BackendCatalog::load_from_dir(&content_dir) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("ERROR load catalog: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let db_url = match env::var(MIGRATOR_URL_VAR) {
+        Ok(url) if !url.is_empty() => url,
+        _ => {
+            eprintln!("ERROR set {MIGRATOR_URL_VAR}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let Ok(config) = db_url.parse::<tokio_postgres::Config>() else {
+        eprintln!("ERROR {MIGRATOR_URL_VAR} is not a valid PostgreSQL connection string");
+        return ExitCode::FAILURE;
+    };
+    let (mut client, connection) = match config.connect(tokio_postgres::NoTls).await {
+        Ok(pair) => pair,
+        Err(e) => {
+            eprintln!("ERROR postgres connect failed: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    tokio::spawn(async move {
+        let _ = connection.await;
+    });
+    let opts = CutoverOptions {
+        world_id,
+        apply,
+        provision_bots,
+        ..CutoverOptions::default()
+    };
+    match run_cutover(&mut client, &catalog, &opts).await {
+        Ok(report) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).unwrap_or_else(|_| format!("{report:?}"))
+            );
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("ERROR cutover failed: {e}");
             ExitCode::FAILURE
         }
     }
