@@ -1,0 +1,29 @@
+[package]
+name = "tbg-world-backend"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+
+[dependencies]
+serde.workspace = true
+# Declarative content catalog, JSON receipts, and restricted Admin API payloads.
+serde_json = "=1.0.154"
+# Versioned compact binary domain protocol and RegionSnapshot encoding (C007/BE018).
+postcard = { version = "=1.1.3", default-features = false, features = ["alloc"] }
+# Content digests, idempotency payload fingerprints, token hashes, and snapshot checks.
+sha2 = "=0.10.9"
+# Argon2id v19 password hashing and PHC string verification for public accounts (BE002).
+argon2 = "=0.6.0"
+# Constant-time secret and token hash comparisons (BE024).
+subtle = "=2.6.1"
+# OS CSPRNG for session tokens, recovery tokens, and v4 UUID generation.
+getrandom = "=0.4.3"
+# Loopback Admin HTTP API and health/metrics endpoints (BE019/BE025).
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
+# Async runtime, auth semaphore, Unix Domain Socket transport, and PG adapter.
+tokio = { version = "=1.54.1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+# Authoritative PostgreSQL Expand-and-Contract migrations and fenced writes (BE022).
+tokio-postgres = "=0.7.18"
+# Sanitized structured operational and security logging.
+tracing = "=0.1.44"

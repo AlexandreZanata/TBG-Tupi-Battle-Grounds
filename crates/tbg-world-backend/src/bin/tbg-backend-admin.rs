@@ -1,0 +1,182 @@
+//! Restricted administrative CLI for TBG Origins backend operations (`BE019`).
+#![forbid(unsafe_code)]
+
+use std::env;
+use std::fs;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use tbg_world_backend::capacity::{CapacityBenchConfig, run_local_capacity_benchmark};
+use tbg_world_backend::content::BackendCatalog;
+use tbg_world_backend::ids::hex_encode;
+use tbg_world_backend::persistence::{
+    BACKEND_MIGRATIONS, apply_backend_migrations, migration_checksum,
+};
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        print_usage();
+        return ExitCode::FAILURE;
+    }
+
+    match args[1].as_str() {
+        "validate-content" => cmd_validate_content(&args[2..]),
+        "list-migrations" => cmd_list_migrations(),
+        "migrate" => cmd_migrate(&args[2..]).await,
+        "capacity-bench" => cmd_capacity_bench(&args[2..]),
+        "--help" | "-h" | "help" => {
+            print_usage();
+            ExitCode::SUCCESS
+        }
+        other => {
+            eprintln!("Unknown subcommand: {other}");
+            print_usage();
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn print_usage() {
+    println!(
+        "tbg-backend-admin <subcommand>\n\
+         Subcommands:\n\
+         \x20 validate-content --content <dir> [--assets <registry.json>]\n\
+         \x20 list-migrations\n\
+         \x20 migrate --database-url <postgres_url>\n\
+         \x20 capacity-bench --content <dir> [--regions 20] [--players-per-region 50] [--ticks 100]"
+    );
+}
+
+fn find_flag(args: &[String], flag: &str) -> Option<String> {
+    args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
+}
+
+fn cmd_validate_content(args: &[String]) -> ExitCode {
+    let content_dir = find_flag(args, "--content")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("content/backend"));
+    let catalog = match BackendCatalog::load_from_dir(&content_dir) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("ERROR content validation failed: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    println!(
+        "OK content bundle valid: revision={} sha256={} items={} abilities={} creatures={} loot_tables={} shops={} recipes={} quests={} events={} territories={}",
+        catalog.revision,
+        hex_encode(&catalog.bundle_sha256),
+        catalog.items.len(),
+        catalog.abilities.len(),
+        catalog.creatures.len(),
+        catalog.loot_tables.len(),
+        catalog.shops.len(),
+        catalog.recipes.len(),
+        catalog.quests.len(),
+        catalog.events.len(),
+        catalog.territories.len(),
+    );
+
+    if let Some(assets_path) = find_flag(args, "--assets") {
+        let raw = match fs::read_to_string(&assets_path) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("ERROR read assets registry {assets_path}: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+        match catalog.validate_against_asset_registry(&raw) {
+            Ok(checked) => println!(
+                "OK visual_asset_id cross-validation passed ({checked} references verified against {assets_path})"
+            ),
+            Err(e) => {
+                eprintln!("ERROR asset registry cross-validation failed: {e}");
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+fn cmd_list_migrations() -> ExitCode {
+    for mig in BACKEND_MIGRATIONS {
+        println!(
+            "version={} name={} sha256={}",
+            mig.version,
+            mig.name,
+            hex_encode(&migration_checksum(mig))
+        );
+    }
+    ExitCode::SUCCESS
+}
+
+async fn cmd_migrate(args: &[String]) -> ExitCode {
+    let Some(db_url) = find_flag(args, "--database-url") else {
+        eprintln!("ERROR missing --database-url <postgres_url>");
+        return ExitCode::FAILURE;
+    };
+    let (mut client, connection) =
+        match tokio_postgres::connect(&db_url, tokio_postgres::NoTls).await {
+            Ok(pair) => pair,
+            Err(e) => {
+                eprintln!("ERROR postgres connect failed: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+    tokio::spawn(async move {
+        let _ = connection.await;
+    });
+    match apply_backend_migrations(&mut client).await {
+        Ok(applied) => {
+            println!("OK backend migrations verified (newly applied: {applied:?})");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("ERROR backend migrations failed: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn cmd_capacity_bench(args: &[String]) -> ExitCode {
+    let content_dir = find_flag(args, "--content")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("content/backend"));
+    let regions = find_flag(args, "--regions")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(20);
+    let players_per_region = find_flag(args, "--players-per-region")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(50);
+    let ticks = find_flag(args, "--ticks")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(100);
+    let catalog = match BackendCatalog::load_from_dir(&content_dir) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("ERROR load catalog: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let cfg = CapacityBenchConfig {
+        region_count: regions,
+        players_per_region,
+        simulation_ticks: ticks,
+        aoi_cell_size_cm: 800,
+    };
+    match run_local_capacity_benchmark(catalog, cfg) {
+        Ok(report) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).unwrap_or_else(|_| format!("{report:?}"))
+            );
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("ERROR capacity benchmark failed: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
