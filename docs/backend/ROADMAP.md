@@ -11,20 +11,26 @@ the commit history; contract IDs follow [BE001–BE026](contracts/BE001-BE026.md
 
 ## 0. Where It Stands
 
-`crates/tbg-world-backend` is a library whose domains run **in memory** inside
-`BackendEngine`. Nothing is wired to the network or to PostgreSQL:
+As of **BE25** (`phase/origins-be25-wiring`, PR #92, 2026-12-01), the entire
+backend stack is wired and verified against disposable PostgreSQL 19 fixtures
+(`scripts/origins-db-fixture.sh`):
 
-- no binary dispatches `DomainCommand`, mounts `build_admin_router` or calls
-  the gateway; `tbg-world-server` has no `--role` gateway or worker mode;
-- the gateway, worker and deploy-controller systemd templates are marked
-  **not deployable** ([DEPLOYMENT](DEPLOYMENT.md));
-- no SQL adapter reads or writes the `1004`–`1005` tables; only
-  `tbg-backend-admin migrate` touches them, and they have been applied only to
-  a throwaway PostgreSQL 19 test database, never on the VPS;
-- the deployment journal and `owner_generation` fencing are in-memory models;
-  no PostgreSQL write is fenced ([ROLLING-DEPLOY](ROLLING-DEPLOY.md)).
+- `tbg-world-server --role gateway|worker` dispatches Domain Protocol v2 over
+  WebSocket + local UDS + off-lock `Argon2Pool` + durable PostgreSQL 19
+  transactions (`1004–1006`), while `serve --dev|--preview` stays untouched;
+- `tbg-backend-admin` provides `validate-content` (including `--world-content`
+  and `--assets`), `list-migrations`, `migrate` (`1004–1006`),
+  `cutover --dry-run|--apply`, `rolling-deploy` (`--recover`, `--rollback`),
+  `publish-content`, `rollback-content`, and `capacity-bench`;
+- loopback-only Admin HTTP (`127.0.0.1:8790/8791`) enforces `0640` token files,
+  RBAC, transactional append-only `admin_audit_logs`, live PG `/health/ready`,
+  and real 20 Hz tick / SQL pool / Argon2 `/metrics`;
+- `ops/origins/systemd/` ships deployable units (`tbg-gateway`,
+  `tbg-world-worker@`, `tbg-deploy-controller`, `tbg-backup-verify.{service,timer}`),
+  a narrow polkit rule, `rolling-deploy.sh`, and `pull-backups-offhost.sh`.
 
-The live game is still the `6a70c604` preview ([STATUS](STATUS.md)).
+The live VPS (`tupibg-vps`) still serves the `6a70c604` preview until an
+owner-approved deploy window ([STATUS](STATUS.md)).
 
 ## 1. Relation to the Foundation Track
 
@@ -69,8 +75,9 @@ a network. **Partial** — part of the phase exists. **Planned** — absent.
 | `BE20` | Live content management | `BE015` | `src/live_content.rs` | Implemented in-memory; no route or command |
 | `BE21` | Metrics and health | `BE025`, `C024` | `src/observability.rs` | Partial: router unmounted; session, region, handoff, fencing and economic tx latency metrics fed in memory (unbacked tick fields removed until `BE24`); readiness reads a flag |
 | `BE22` | Backup and restore verification | `BE022` | `ops/origins/backup-verify.sh` | Script implemented, run by hand; no timer; no off-host copy ([RECOVERY](RECOVERY.md)) |
-| `BE23` | Integrity suite and honest report | All | `crates/tbg-world-backend/tests/*.rs`, `docs/backend/STATUS.md` | 73 integration tests in 7 files plus 3 unit tests; results in [BE-BASELINE](evidence/BE-BASELINE.md) |
-| `BE24` | Network dispatcher, PostgreSQL adapter, fencing, loopback admin & systemd | `BE012–BE025` | `docs/backend/phases/BE24-WIRING.md` | **Planned** — specification ready for owner review before implementation |
+| `BE23` | Integrity suite and honest report | All | `crates/tbg-world-backend/tests/**`, `docs/backend/STATUS.md` | Modularized into 30+ focused test files; 122 in-memory + 25 PG 19 tests verified ([BE-BASELINE](evidence/BE-BASELINE.md)) |
+| `BE24` | Wiring specification (network, PG, fencing, loopback admin, systemd) | `BE012–BE025` | `docs/backend/phases/BE24-WIRING.md` | **Implemented & PG-verified via BE25** (all 10 owner decisions closed) |
+| `BE25` | Full backend wiring (F0–F9), cutover, ops/backups/CI, unified content structure | `BE001–BE026` | `src/{pg_store,runtime_wire,admin,cutover,content_ops}/**`, `ops/origins/**` | **Implemented & PG-verified in disposable PG 19 fixture**; pending owner VPS deploy window |
 
 ## 3. Governance
 

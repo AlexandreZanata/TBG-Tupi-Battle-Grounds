@@ -16,14 +16,21 @@ Today:
 dump with RPO `<= 24 h` (hourly if a timer is added) on host loss, and a
 measured RTO of `<= 15 minutes` for a restore on a healthy PostgreSQL host.
 
-## 2. Backups That Exist Today
+## 2. Backups & Off-Host Pull (BE25 Decision 9)
 
 - `ops/origins/install-release.sh` writes `pg_dump -Fc` of `tbg_origins` to
-  `/var/backups/tbg-origins/<release>-<utc>.dump` before every install. It does
-  not checksum or test-restore that dump. If a catalog rebind fails it restores
-  that dump over `tbg_origins` and leaves the previous release serving.
-- `ops/origins/backup-verify.sh` (below) is run by hand as root. No timer or
-  cron job schedules it.
+  `/var/backups/tbg-origins/<release>-<utc>.dump` before every install.
+- `ops/origins/backup-verify.sh` dumps, SHA-256 checksums, test-restores into
+  `tbg_origins_restore_check`, verifies schema/wallet invariants, and prunes
+  its own dumps older than `7` days.
+- `ops/origins/systemd/tbg-backup-verify.timer` + `tbg-backup-verify.service`
+  schedule `backup-verify.sh` daily at `04:15 UTC` (`RandomizedDelaySec=15m`,
+  `Persistent=true`) with `TBG_BACKUP_RETENTION_DAYS=7` (ready to install on
+  `tupibg-vps` during the deploy window).
+- `ops/origins/pull-backups-offhost.sh` runs **from the owner's local PC**
+  (zero paid cloud service) to pull verified `.dump` + `.dump.sha256` files
+  from `tupibg-vps:/var/backups/tbg-origins/` over SSH/rsync, verify every
+  SHA-256 locally, and enforce 30-day local retention (`0600` permissions).
 
 ## 3. `ops/origins/backup-verify.sh`
 
@@ -88,16 +95,11 @@ Today:
   restart the services ([OPERATIONS](../OPERATIONS.md)); a changed catalog
   follows the rebind rules of ADR-0024.
 
-**Planned**, not implemented:
+**Implemented & PG-verified in BE25 (pending VPS cutover)**:
 
-- **Worker crash**: systemd restarts one worker slot and the region reloads
-  its latest fenced `world_checkpoints` row plus authoritative PostgreSQL
-  state. No worker role exists and no code writes `world_checkpoints` yet.
-- **`GET /health/ready`**: `tbg-world-backend` defines `/health/live` and
-  `/health/ready`, but no binary serves that router yet.
-- **Bad content revision**: a `tbg-backend-admin rollback-content` command
-  audited in `admin_audit_logs`. `tbg-backend-admin` implements only
-  `validate-content`, `list-migrations`, `migrate` and `capacity-bench`.
+- **Worker crash / restart**: systemd restarts the worker slot (`Restart=on-failure`) and `start_worker` hydrates accounts, characters, wallets, items, and watermarks from PostgreSQL 19 plus active `region_ownership` (`world_checkpoints` written on handoff).
+- **`GET /health/ready`**: served on loopback `127.0.0.1:8790` (slot `a`), `127.0.0.1:8791` (slot `b`), and `127.0.0.1:8789` (gateway); returns `503` immediately when PostgreSQL is unavailable or the process is draining/shutting down.
+- **Bad content revision**: `TBG_ORIGINS_MIGRATOR_URL=... tbg-backend-admin rollback-content --to-revision <N> --reason "<reason>" --worker-uds /run/tbg-origins/worker-a.sock` rolls back `content_revisions`, appends an immutable `admin_audit_logs` row, and notifies running workers over UDS.
 - **Interrupted rolling deploy**: the controller reads `deployment_journal`,
   fences the stale slot with `owner_generation + 1` and restores single
   ownership per region. Today the journal and fencing exist only as an

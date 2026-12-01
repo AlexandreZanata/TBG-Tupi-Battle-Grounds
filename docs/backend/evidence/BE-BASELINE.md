@@ -136,3 +136,49 @@ After absorbing `phase/origins-carnotaurus-mount` (including `phase/origins-aaa-
 - `cargo test --locked -p tbg-world-protocol --test p06_wire_contract --test adr0028_wire_contract` -> **PASS (`10 + 2 = 12 passed; 0 failed`)**
 - `cargo check --locked -p tbg-world-server --bin tbg-world-server -p tbg-world-loadtest --bin tbg-world-loadtest` -> **PASS (`0` warnings)**
 - Deferred: `backend_migrations_pg` (migrations `1004–1005` and `persistence.rs` untouched), cold native/WASM `tbg-world-client` Bevy build (`riders.rs` conflict resolved manually preserving both calibration and ADR-0028), full workspace suite (`docs/VALIDATION.md`).
+
+## 6. BE25 Full Wiring Verification (`phase/origins-be25-wiring`, PR #92, 2026-12-01)
+
+Executed once on the consolidated BE25 tree under `/tmp/tbg-validation-$(id -u).lock` with `CARGO_BUILD_JOBS=2` and `CARGO_TARGET_DIR=/data/tbg-origins-be25-target` (all PostgreSQL suites against fresh disposable PG 19 containers via `scripts/origins-db-fixture.sh`):
+
+1. **Static, Formatting, Registry & Binary Checks**:
+   - `cargo fmt --all -- --check` -> **PASS (`exit 0`)**
+   - `git diff origin/main..HEAD --check` -> **PASS (`exit 0`)**
+   - `python3 scripts/refresh-content-catalog.py --check` -> **PASS (`exit 0`)**
+   - `python3 tools/assets/cli.py registry --check` -> **PASS (rev `172`, `0` findings)**
+   - `cargo metadata --locked --no-deps --format-version 1` -> **PASS**
+   - `bash -n` & `shellcheck` on `ops/origins/{rolling-deploy,pull-backups-offhost,backup-verify}.sh` -> **PASS (`0` warnings)**
+   - `systemd-analyze verify --recursive-errors=no` on all 5 units (`tbg-gateway`, `tbg-world-worker@`, `tbg-deploy-controller`, `tbg-backup-verify.{service,timer}`) -> **PASS (zero directive errors; only expected absent `/opt/tbg-origins/current/...` paths on dev host)**
+   - `cargo check --locked -p tbg-world-server --bin tbg-world-server -p tbg-world-backend --bin tbg-backend-admin -p tbg-world-loadtest --bin tbg-world-loadtest` -> **PASS (`0` warnings)**
+2. **In-Memory Unit, Contract & Integrity Suites (`122 passed; 0 failed`)**:
+   - `tbg-world-core`: `p06_core_contract` (`12`), `p06_content_contract` (`7`), `adr0026_navigation_contract` (`9`), `adr0028_ranged_contract` (`2`) -> **`30 passed`**
+   - `tbg-world-protocol`: `p06_wire_contract` (`10`), `adr0028_wire_contract` (`2`) -> **`12 passed`**
+   - `tbg-world-backend`: `--lib` (`3`), `account_security` (`12`), `economy_fixes` (`15`), `security_fixes` (`8`), `distributed_fixes` (`23`), `integrity_and_concurrency` (`14`), `protocol_v2` (`4`), `capacity_benchmark` (`1`) -> **`80 passed`**
+3. **Unified World + Backend + Asset Cross-Validation**:
+   - `tbg-backend-admin validate-content --content content/backend --world-content content --assets assets/registry.json`:
+     - `OK content bundle valid: revision=1 sha256=29e7ac7096f60392fc541ecb38646b4710b10f3e5abff8f8f83f31076dc6071b items=23 abilities=5 creatures=6 loot_tables=6 shops=1 recipes=8 quests=3 events=1 territories=1`
+     - `OK world/backend/asset cross-validation passed (regions=2 species=4 weapons=1 asset_refs=39)`
+4. **In-Process 200-Player Capacity Benchmark (`2` regions × `100` players × `100` ticks, debug)**:
+   - `tick_duration_us`: `p50 = 2,407`, `p95 = 4,576`, `p99 = 4,982`, `max = 5,683`; `delayed_ticks_over_50ms = 0`
+   - `economic_tx_count = 1,444`, `economic_tx_us_p99 = 445`, `economy_reconciled = true`
+5. **Disposable PostgreSQL 19 Suites (`scripts/origins-db-fixture.sh`, `25 passed; 0 failed` across 12 suites)**:
+   - `tbg-world-backend :: backend_migrations_pg`: **`1 passed` (`0.41 s`)** (`1004–1006`, least-privilege `1006` grants, 3rd region `serra-verde` dynamic registration, drift refusal)
+   - `tbg-world-backend :: be25_persistence_pg`: **`4 passed` (`1.21 s`)** (10-buyer race, 10 opposing transfers + double trade commit, watermark compaction across restart hydration, refresh reuse chain revocation, fail-closed outage, outbox relay/DeadLetter, expiry sweepers, `reconcile_sql`)
+   - `tbg-world-backend :: be25_cutover_pg`: **`1 passed` (`0.71 s`)** (dry-run rollback, apply, idempotent re-run, server wallet/XP dual-writes, single-use `ClaimPreviewCharacter`, `reconcile_sql`)
+   - `tbg-world-backend :: be25_admin_loopback_pg`: **`3 passed` (`0.74 s`)** (non-loopback bind refusal, 0644 token file refusal, loopback HTTP RBAC 401/403, transactional `admin_audit_logs`, PG append-only trigger refusal, `/health/ready` 200/503, migrator `publish-content`/`rollback-content` + UDS worker notify)
+   - `tbg-world-backend :: be25_content_extensibility_pg`: **`2 passed` (`0.35 s`)** (ADR-0028 weapon drift rejection + JSON-only `serra-dourada` region, `serra_boar` mob, `lanca_serra` weapon end-to-end with PG 19 + `reconcile_sql`)
+   - `tbg-world-server :: p07_server_contract`: **`4 passed` (`10.41 s`)**
+   - `tbg-world-server :: p08_multiplayer_contract`: **`1 passed` (`11.26 s`)**
+   - `tbg-world-server :: p08_predecessor_contract`: **`1 passed` (`0.80 s`)**
+   - `tbg-world-server :: p09_handoff_contract`: **`2 passed` (`3.30 s`)**
+   - `tbg-world-server :: p10_combat_reward_contract`: **`3 passed` (`16.96 s`)**
+   - `tbg-world-server :: be25_gateway_worker_pg`: **`2 passed` (`1.18 s`)** (WS auth/takeover/fencing/metrics + real dual-slot A→B rolling deploy, forward rollback `2 -> 3`, crash recovery `3 -> 4`)
+   - `tbg-world-server :: be25_load_ladder_pg` (4-thread runtime, real loopback WS -> Gateway -> UDS -> Worker -> PG 19, `1,000` live E2E RPCs across `200` bots): **`1 passed` (`1.80 s`)**:
+     - `10` bots: `168 ms`, bot flow p95 `167 ms`, `4` ticks, `0` delayed, tick p99 `6 us`, DB wait p99 `15 us`, Argon2 p99 `62.1 ms`, `0` errors
+     - `25` bots: `104 ms`, bot flow p95 `104 ms`, `6` ticks, `0` delayed, tick p99 `8 us`, DB wait p99 `6 us`, Argon2 p99 `62.1 ms`, `0` errors
+     - `50` bots: `149 ms`, bot flow p95 `147 ms`, `9` ticks, `0` delayed, tick p99 `8 us`, DB wait p99 `6 us`, Argon2 p99 `68.1 ms`, `0` errors
+     - `100` bots: `357 ms`, bot flow p95 `346 ms`, `16` ticks, `0` delayed, tick p99 `8 us`, DB wait p99 `6.93 ms`, Argon2 p99 `161.0 ms`, `0` errors
+     - `200` bots: `572 ms`, bot flow p95 `564 ms`, `27` ticks, `0` delayed, tick p99 `8 us`, DB wait p99 `2.80 ms`, Argon2 p99 `283.9 ms`, `0` errors; `200` persisted characters; `reconcile_sql` clean (`0` unbalanced, `0` mismatches, `0` duplicate instances).
+6. **Explicitly Deferred (Not Executed Here)**:
+   - Cold Bevy client (`tbg-world-client`) native/WASM compile & visual check: `tbg-world-client` was untouched by BE25.
+   - Live `tupibg-vps` deployment, production migration `1004–1006`, Caddy upstream cutover (`8787` -> `8797`), and external-network load ladder `> 200` bots: strictly awaits owner-approved merge of PR #92 and deploy window.
