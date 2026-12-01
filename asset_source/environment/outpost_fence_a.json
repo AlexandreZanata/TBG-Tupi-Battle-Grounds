@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "outpost_fence_a",
+  "template": "env_outpost_fence_v1",
+  "seed": 6102,
+  "shape": {
+    "timber_r": 0.46,
+    "timber_g": 0.33,
+    "timber_b": 0.20,
+    "plank_r": 0.58,
+    "plank_g": 0.44,
+    "plank_b": 0.27,
+    "thatch_r": 0.76,
+    "thatch_g": 0.64,
+    "thatch_b": 0.34,
+    "stone_r": 0.55,
+    "stone_g": 0.52,
+    "stone_b": 0.47,
+    "leather_r": 0.50,
+    "leather_g": 0.29,
+    "leather_b": 0.16,
+    "rope_r": 0.75,
+    "rope_g": 0.64,
+    "rope_b": 0.42,
+    "iron_r": 0.25,
+    "iron_g": 0.24,
+    "iron_b": 0.23
+  },
+  "placeholder": false
+}

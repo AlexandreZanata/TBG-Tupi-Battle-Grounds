@@ -34,7 +34,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/capybara.json",
-    "sha256": "23d7b5e93698d613c04c955f3062ebd3f6cb5d96a0d095bcf02840eaf5fd8209"
+    "sha256": "9e89297a6a6587a1f1730c2f7e0ae09c7bead22b1502c60fcc731d0e31abd46f"
   },
   "schema_version": 1,
   "seed": 2203,

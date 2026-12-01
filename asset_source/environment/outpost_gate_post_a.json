@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "outpost_gate_post_a",
+  "template": "env_outpost_gate_post_v1",
+  "seed": 6103,
+  "shape": {
+    "timber_r": 0.44,
+    "timber_g": 0.31,
+    "timber_b": 0.19,
+    "plank_r": 0.60,
+    "plank_g": 0.45,
+    "plank_b": 0.28,
+    "thatch_r": 0.76,
+    "thatch_g": 0.64,
+    "thatch_b": 0.34,
+    "stone_r": 0.56,
+    "stone_g": 0.53,
+    "stone_b": 0.47,
+    "leather_r": 0.54,
+    "leather_g": 0.29,
+    "leather_b": 0.15,
+    "rope_r": 0.75,
+    "rope_g": 0.64,
+    "rope_b": 0.42,
+    "iron_r": 0.25,
+    "iron_g": 0.24,
+    "iron_b": 0.23
+  },
+  "placeholder": false
+}

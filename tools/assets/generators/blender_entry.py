@@ -16,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from exporters.gltf import export_glb  # noqa: E402
 from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, capybara_family,  # noqa: E402
                         carnotaurus, carnotaurus_family, equipment, forest_kit, humanoid,
-                        humanoid_family, probes, terror_bird, terror_bird_family, theropod,
-                        theropod_sr, toxodon, toxodon_family)
+                        humanoid_family, outpost_kit, probes, terror_bird, terror_bird_family,
+                        theropod, theropod_sr, toxodon, toxodon_family)
 from generators.theropod_family import PILOT_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
@@ -42,6 +42,7 @@ BUILDERS = {
     humanoid_family.TEMPLATE: humanoid.build,
     **{f"env_{kind}_v1": forest_kit.builder(kind)
        for kind in ("tree", "rock", "log", "shrub", "fern", "grass", "flower", "reed", "lilypad")},
+    **{f"env_{kind}_v1": outpost_kit.builder(kind) for kind in outpost_kit.KINDS},
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {template: {"export_tangents": True}
@@ -50,7 +51,8 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      "equipment_saddle_v1", "equipment_carnotaurus_saddle_v1",
                                      "equipment_ankylosaurus_saddle_v1", "equipment_crossbow_v1",
                                      "equipment_blunderbuss_v1", "equipment_carbine_v1", humanoid_family.TEMPLATE,
-                                     "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1")}
+                                     "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1",
+                                     *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
 
 
 def main():
