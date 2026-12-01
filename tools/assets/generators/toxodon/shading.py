@@ -25,25 +25,33 @@ def _stretched(n, coords, scale, stretch, offset):
 
 
 def _crackle(n, coords, offset):
-    """Thick-skin crackle: Voronoi cell edges, finer on the face and legs."""
-    cells = n.new("ShaderNodeTexVoronoi", _feature="DISTANCE_TO_EDGE")
-    cells.inputs["Scale"].default_value = 70.0
-    cells.inputs["Randomness"].default_value = 0.85
-    n.link(_stretched(n, coords, 1.0, (1.0, 1.0, 1.0), offset), cells.inputs["Vector"])
-    return n.ramp(cells.outputs["Distance"], 0.0, 0.06)
+    """Layered thick-skin pebble grain: broad hide plates + fine leathery micro-pores."""
+    coarse = n.new("ShaderNodeTexVoronoi", _feature="DISTANCE_TO_EDGE")
+    coarse.inputs["Scale"].default_value = 46.0
+    coarse.inputs["Randomness"].default_value = 0.88
+    n.link(_stretched(n, coords, 1.0, (1.0, 1.0, 1.0), offset), coarse.inputs["Vector"])
+    fine = n.new("ShaderNodeTexVoronoi", _feature="DISTANCE_TO_EDGE")
+    fine.inputs["Scale"].default_value = 115.0
+    fine.inputs["Randomness"].default_value = 0.85
+    n.link(_stretched(n, coords, 1.0, (1.0, 1.0, 1.0), offset), fine.inputs["Vector"])
+    c_mask = n.ramp(coarse.outputs["Distance"], 0.0, 0.075)
+    f_mask = n.ramp(fine.outputs["Distance"], 0.0, 0.09)
+    return n.math("ADD", n.math("MULTIPLY", c_mask, 0.65), n.math("MULTIPLY", f_mask, 0.35))
 
 
 def _hair(n, coords, offset, leg):
-    """Short sparse hairs: thin streaks along the body, down the legs."""
+    """Short coarse pachyderm bristles: directional streaks along back/flanks and down legs."""
     body = n.new("ShaderNodeTexNoise")
-    body.inputs["Detail"].default_value = 1.0
-    n.link(_stretched(n, coords, 140.0, (1.0, 0.10, 1.0), offset), body.inputs["Vector"])
+    body.inputs["Detail"].default_value = 2.0
+    body.inputs["Roughness"].default_value = 0.6
+    n.link(_stretched(n, coords, 160.0, (1.0, 0.09, 1.0), offset), body.inputs["Vector"])
     legs = n.new("ShaderNodeTexNoise")
-    legs.inputs["Detail"].default_value = 1.0
-    n.link(_stretched(n, coords, 140.0, (1.0, 1.0, 0.10), offset), legs.inputs["Vector"])
+    legs.inputs["Detail"].default_value = 2.0
+    legs.inputs["Roughness"].default_value = 0.6
+    n.link(_stretched(n, coords, 160.0, (1.0, 1.0, 0.09), offset), legs.inputs["Vector"])
     streak = n.math("ADD", n.math("MULTIPLY", body.outputs["Fac"], n.math("SUBTRACT", 1.0, leg)),
                     n.math("MULTIPLY", legs.outputs["Fac"], leg))
-    return n.ramp(streak, 0.62, 0.78)
+    return n.ramp(streak, 0.56, 0.78)
 
 
 def _bands(n, axis_value, frequency, distortion, offset):
@@ -108,8 +116,9 @@ def hide_material(appearance, landmarks, seed):
 
     crackle = _crackle(n, coords, offset)
     hair = _hair(n, coords, offset, leg)
-    folds = n.math("MAXIMUM", n.math("MULTIPLY", _bands(n, y, 26.0, 2.5, shift), neck),
-                   n.math("MULTIPLY", _bands(n, z, 30.0, 2.0, shift), leg))
+    # Broad anatomical skin creases at neck and ankles only (low frequency avoids woodgrain rings).
+    folds = n.math("MAXIMUM", n.math("MULTIPLY", _bands(n, y, 10.0, 1.8, shift), neck),
+                   n.math("MULTIPLY", n.math("MULTIPLY", _bands(n, z, 7.5, 1.4, shift), leg), 0.35))
     folds = n.math("MULTIPLY", folds, appearance["folds"])
     mottle = n.new("ShaderNodeTexNoise")
     mottle.inputs["Scale"].default_value = 1.1
@@ -134,30 +143,39 @@ def hide_material(appearance, landmarks, seed):
         scar = _scars(n, lambda scale, stretch: _stretched(n, coords, scale, stretch, offset),
                       n.math("MAXIMUM", face, flank), appearance["scar"], 0.55)
         base = n.mix(scar, base, _color(appearance, "scar"))
-    base = n.mix(nose, base, _color(appearance, "nose"))
+    # Soft natural lip line: warm dark umber along the mouth groove (never pitch-black).
+    mouth_band = n.math("MULTIPLY",
+                        n.ramp(y, landmarks["nose_y"] + 0.24, landmarks["nose_y"] + 0.06),
+                        n.math("MULTIPLY",
+                               n.ramp(z, landmarks["mouth_z"] - 0.032, landmarks["mouth_z"] - 0.008),
+                               n.ramp(z, landmarks["mouth_z"] + 0.026, landmarks["mouth_z"] + 0.005)))
+    lip_tone = tuple(value * 0.42 for value in _color(appearance, "nose")[:3]) + (1.0,)
+    base = n.mix(n.math("MULTIPLY", nose, 0.82), base, _color(appearance, "nose"))
+    base = n.mix(n.math("MULTIPLY", mouth_band, 0.65), base, lip_tone)
     base = n.mix(hoof, base, _color(appearance, "hoof"))
     base = n.mix(tuft, base, _color(appearance, "hoof"))
     eye, glint = _eyes(n, coords, landmarks)
     base = n.mix(eye, base, _color(appearance, "eye"))
-    base = n.mix(glint, base, (0.40, 0.38, 0.35, 1.0))
+    base = n.mix(glint, base, (0.48, 0.44, 0.40, 1.0))
     n.link(base, shader.inputs["Base Color"])
 
-    rough = n.math("MULTIPLY_ADD", crackle, 0.06, 0.82)
-    rough = n.math("MULTIPLY_ADD", nose, -0.22, rough)
-    rough = n.math("MULTIPLY_ADD", hoof, -0.30, rough)
-    rough = n.math("MULTIPLY_ADD", eye, -0.80, rough, clamp=True)
+    rough = n.math("MULTIPLY_ADD", crackle, 0.08, 0.78)
+    rough = n.math("MULTIPLY_ADD", hair, 0.06, rough)
+    rough = n.math("MULTIPLY_ADD", nose, -0.24, rough)
+    rough = n.math("MULTIPLY_ADD", hoof, -0.28, rough)
+    rough = n.math("MULTIPLY_ADD", eye, -0.78, rough, clamp=True)
     n.link(rough, shader.inputs["Roughness"])
     shader.inputs["Metallic"].default_value = 0.0
 
-    height = n.math("ADD", n.math("MULTIPLY", crackle, 0.8), n.math("MULTIPLY", hair, 0.35))
-    height = n.math("SUBTRACT", height, n.math("MULTIPLY", folds, 1.4))
+    height = n.math("ADD", n.math("MULTIPLY", crackle, 0.75), n.math("MULTIPLY", hair, 0.45))
+    height = n.math("SUBTRACT", height, n.math("MULTIPLY", folds, 1.3))
     if scar is not None:
         height = n.math("SUBTRACT", height, n.math("MULTIPLY", scar, 0.8))
-    # The bare nose pad keeps half the skin relief, so it reads as skin, not a smooth cap.
-    height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1.0, n.math("MAXIMUM", n.math("MULTIPLY", nose, 0.5), eye)))
+    # Keep fine natural skin texture on the nose pad without harsh noise spikes.
+    height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1.0, n.math("MAXIMUM", n.math("MULTIPLY", nose, 0.45), eye)))
     bump = n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = appearance["skin_relief"]
-    bump.inputs["Distance"].default_value = 0.004
+    bump.inputs["Distance"].default_value = 0.0035
     n.link(height, bump.inputs["Height"])
     n.link(bump.outputs["Normal"], shader.inputs["Normal"])
     return material

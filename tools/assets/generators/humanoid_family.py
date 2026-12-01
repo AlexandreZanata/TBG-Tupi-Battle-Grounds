@@ -5,9 +5,14 @@ TEMPLATE = "humanoid_base_v1"
 
 # On-foot clips in ground space; mounted clips in seat space (ART-007-I07):
 # the rider's rest-pose `socket_seat` sits on the mount's `socket_rider`.
-CLIPS = {"idle": "Idle", "walk": "Walk", "run": "Run", "hit": "Hit", "death": "Death",
-         "mount": "Mount", "dismount": "Dismount", "ride_idle": "RideIdle", "ride_run": "RideRun"}
-LOOPS = ("Idle", "Walk", "Run", "RideIdle", "RideRun")
+# ADR-0028 adds Aim, Shoot and Reload clips for both on-foot and mounted play.
+CLIPS = {
+    "idle": "Idle", "walk": "Walk", "run": "Run", "hit": "Hit", "death": "Death",
+    "mount": "Mount", "dismount": "Dismount", "ride_idle": "RideIdle", "ride_run": "RideRun",
+    "aim": "Aim", "shoot": "Shoot", "reload": "Reload",
+    "ride_aim": "RideAim", "ride_shoot": "RideShoot", "ride_reload": "RideReload",
+}
+LOOPS = ("Idle", "Walk", "Run", "RideIdle", "RideRun", "Aim", "RideAim")
 WALK_SPEED_MM_PER_S = 1400
 RUN_SPEED_MM_PER_S = 3600
 SOCKETS = {"seat": "pelvis", "weapon_right": "hand_r", "weapon_left": "hand_l", "head": "head",

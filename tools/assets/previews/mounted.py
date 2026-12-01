@@ -40,13 +40,21 @@ TARGETS = {"close": Vector((0.0, -0.05, 1.45)), "human": STANDING + Vector((0.0,
 
 
 def _options(args):
-    options = {"gpu": False, "size": (960, 640), "mount": None, "saddle": None, "rider": None, "shots": []}
+    options = {
+        "gpu": False,
+        "size": (960, 640),
+        "mount": None,
+        "saddle": None,
+        "rider": None,
+        "weapon": None,
+        "shots": [],
+    }
     index = 1
     while index < len(args):
         arg = args[index]
         if arg == "--gpu":
             options["gpu"] = True
-        elif arg in ("--mount", "--saddle", "--rider"):
+        elif arg in ("--mount", "--saddle", "--rider", "--weapon"):
             index += 1
             options[arg[2:]] = Path(args[index])
         elif arg == "--size":
@@ -164,6 +172,11 @@ def main():
     if options["rider"]:
         rider = _load(options["rider"])
         seated = _seat_offset(rider)
+        if options["weapon"] and "socket_weapon_right" in rider["sockets"]:
+            weapon = _load(options["weapon"])
+            weapon["root"].parent = rider["sockets"]["socket_weapon_right"]
+            weapon["root"].matrix_parent_inverse = Matrix()
+            weapon["root"].matrix_basis = Matrix()
     for name, mount_clip, mount_frame, rider_clip, rider_frame, view in (
             (shot[0], *shot[1].split("@"), *shot[2].split("@"), shot[3]) for shot in options["shots"]):
         hidden = mount_clip == "hide"

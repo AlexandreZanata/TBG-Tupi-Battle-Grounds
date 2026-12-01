@@ -81,8 +81,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     assert_eq!(catalog.digest(), expected_digest);
     // ADR-0024 adds Evolution forms and the capybara herd; ADR-0025
     // (revision 3) adds the toxodon and both species' elite forms; ADR-0027
-    // (revision 4) adds the rider on foot.
-    assert_eq!(catalog.revision(), 4);
+    // (revision 4) adds the rider on foot; ADR-0028 (revision 5) adds the
+    // Besta Tupi starter ranged weapon.
+    assert_eq!(catalog.revision(), 5);
     assert_eq!(
         catalog
             .regions()

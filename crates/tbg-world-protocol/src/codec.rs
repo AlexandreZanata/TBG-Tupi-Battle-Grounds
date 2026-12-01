@@ -8,8 +8,9 @@ pub const MAGIC: [u8; 4] = *b"TBGO";
 pub const VERSION_MAJOR: u8 = 1;
 /// 1.3 adds the Steer intention and the snapshot's experience (ADR-0024);
 /// 1.4 adds each entity row's visible action (ADR-0025);
-/// 1.5 adds mounting, dismounting and parked mounts (ADR-0027).
-pub const VERSION_MINOR: u8 = 5;
+/// 1.5 adds mounting, dismounting and parked mounts (ADR-0027);
+/// 1.6 adds ShootTarget and Shoot/Reload actions for Besta Tupi (ADR-0028).
+pub const VERSION_MINOR: u8 = 6;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;

@@ -38,12 +38,15 @@ channels where a joint needs them.
 | `death` | `Death` | No, holds its last pose | Required | Up to 2 s |
 | `roar`, `turn_left`, `turn_right`, `attack_special` | `Roar`, `TurnLeft`, `TurnRight`, `AttackSpecial` | Per clip | Complementary for `theropod_light_v1` | Open |
 | `ride_idle`, `ride_run`, `mount`, `dismount` | `RideIdle`, `RideRun`, `Mount`, `Dismount` | Ride loops; Mount and Dismount one-shot | Required for `humanoid_v1` (AF06, ADR-0027) | RideIdle 2 s; RideRun the mount's Run cycle; Mount 1.4 s; Dismount 1.1 s |
+| `aim`, `shoot`, `reload`, `ride_aim`, `ride_shoot`, `ride_reload` | `Aim`, `Shoot`, `Reload`, `RideAim`, `RideShoot`, `RideReload` | Aim/RideAim loops; Shoot/Reload one-shots | Required for `humanoid_v1` (ADR-0028) | Aim 1.6 s; RideAim 2.0 s; Shoot/RideShoot 0.6 s; Reload/RideReload 1.0 s |
 
-`humanoid_v1` v1 ships Idle, Walk, Run, Hit, Death and the four mounted
-clips; it has no `attack` yet because a rider on foot does not strike
-(ADR-0027). Mounted clips are authored in seat space (ART-007-I07): RideIdle
-and RideRun keep the pelvis on the seat; Mount starts, and Dismount ends,
-standing on the mount's ground to its left in the first Idle pose.
+`humanoid_v1` ships Idle, Walk, Run, Hit, Death, the four mounted clips
+(ADR-0027), and the six ranged-weapon clips for the Besta Tupi (ADR-0028:
+Aim, Shoot, Reload on foot; RideAim, RideShoot, RideReload mounted). On-foot
+weapon clips layer over walk/run/idle by masking the biped leg bones; mounted
+clips are authored in seat space (ART-007-I07): RideIdle, RideRun, RideAim,
+RideShoot and RideReload keep the pelvis on the seat; Mount starts, and
+Dismount ends, standing on the mount's ground to its left in the first Idle pose.
 
 ## Invariants
 

@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "fddd30c897bf1c1027c4dc2fd5b5fecd8af141f4915983f11aff738946f38694",
+  "generator_sources_sha256": "8392ce57bc930f01a74623e4badb83d33597420a9351d079c96875e01cabc262",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/capybara.json",
-    "sha256": "4e5037fe7621ae6853d1d77b9f00403cee4d83fbaacc45408c7cfb27779befdd"
+    "sha256": "23d7b5e93698d613c04c955f3062ebd3f6cb5d96a0d095bcf02840eaf5fd8209"
   },
   "schema_version": 1,
   "seed": 2203,

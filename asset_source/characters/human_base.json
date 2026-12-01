@@ -6,6 +6,35 @@
   "anatomy": {
     "height_m": 1.75
   },
+  "appearance": {
+    "skin_r": 0.56,
+    "skin_g": 0.37,
+    "skin_b": 0.24,
+    "hair_r": 0.065,
+    "hair_g": 0.052,
+    "hair_b": 0.044,
+    "tunic_r": 0.44,
+    "tunic_g": 0.33,
+    "tunic_b": 0.22,
+    "pattern_r": 0.68,
+    "pattern_g": 0.21,
+    "pattern_b": 0.11,
+    "pattern_dark_r": 0.13,
+    "pattern_dark_g": 0.10,
+    "pattern_dark_b": 0.08,
+    "leather_r": 0.29,
+    "leather_g": 0.17,
+    "leather_b": 0.09,
+    "paint_r": 0.72,
+    "paint_g": 0.19,
+    "paint_b": 0.10,
+    "lip_r": 0.46,
+    "lip_g": 0.25,
+    "lip_b": 0.19,
+    "eye_r": 0.16,
+    "eye_g": 0.09,
+    "eye_b": 0.04
+  },
   "placeholder": false,
   "definitions": [
     {

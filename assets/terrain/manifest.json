@@ -27,37 +27,37 @@
       "description": "A - Tropical Natural: natural green grass, brown soil, dry leaves and organic transitions.",
       "files": {
         "albedo_height": {
-          "bytes": 1571898,
+          "bytes": 1668239,
           "channels": 4,
           "color_space": "srgb_rgb_linear_alpha",
           "height": 2048,
           "path": "terrain/A/albedo_height.png",
-          "sha256": "2c33adb8c5a5a09e8b6b77bf1b36426781dee091597d80df4089f8f8324d57e2",
+          "sha256": "638ab32bc4485bd162f133d015d2f569ed942a9393cfe88c54cccee2f1399967",
           "width": 512
         },
         "normal": {
-          "bytes": 1950597,
+          "bytes": 2061937,
           "channels": 3,
           "color_space": "linear",
           "height": 2048,
           "path": "terrain/A/normal.png",
-          "sha256": "091ed7d9a880f546f8e26750e50e06613c79bf1470e4291bcc5bdc368a027dc2",
+          "sha256": "3e9540bd24208f128b81f13b270443d0e08fa94466ba23d7916b693b867a0040",
           "width": 512
         },
         "orm": {
-          "bytes": 1106439,
+          "bytes": 1125976,
           "channels": 3,
           "color_space": "linear",
           "height": 2048,
           "path": "terrain/A/orm.png",
-          "sha256": "5141890be0418a8b560d10742020a65c380e1714dc942fe9e83283758b448878",
+          "sha256": "221391a496c2e21a35df8ac426955bb461387631e2e334cf88a73a77243ff29f",
           "width": 512
         }
       },
       "height_range": {
         "dirt_path": [
           0.24,
-          0.82
+          0.84
         ],
         "forest_soil": [
           0.3,
@@ -74,7 +74,7 @@
       },
       "recipe": {
         "path": "asset_source/terrain/proposal_a.json",
-        "sha256": "154255131156e0b1be3631819fff5c4c3737167f8f17905e0f8483d1902247f3"
+        "sha256": "bd991d5867cbbe9560d339e1249e6edcd9bbbd46cce7afe6694f039e0f36fe23"
       },
       "seed": 7311,
       "tiling_m": {

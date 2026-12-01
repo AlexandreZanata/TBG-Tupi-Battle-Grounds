@@ -21,9 +21,9 @@ from . import flesh, keratin, motion, rig, shading, uv, weights
 from .flesh import MOUTH
 from .skeleton import Warp, bones as rest_bones, landmarks as rest_landmarks
 
-SCULPT_VOXEL = 0.005
-RUNTIME_SOURCE_VOXEL = 0.008
-BODY_TRIANGLES = 6800
+SCULPT_VOXEL = 0.0045
+RUNTIME_SOURCE_VOXEL = 0.0075
+BODY_TRIANGLES = 7400
 SUBDIVIDE_SCULPT = 1
 AO_SIZE = 512
 

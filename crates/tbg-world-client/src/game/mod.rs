@@ -19,6 +19,7 @@ mod scene;
 mod sync;
 mod terrain;
 mod transport;
+mod water;
 mod world_dressing;
 mod world_layout;
 
@@ -199,6 +200,7 @@ pub fn run(
     .init_resource::<mounting::Mounting>()
     .init_resource::<bodies::Bodies>()
     .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
+    .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
     .insert_resource(terrain::Terrain::new(options.terrain))
     .add_systems(Update, (terrain::select, terrain::prepare).chain())
     .init_resource::<world_dressing::Dressing>()
@@ -237,6 +239,12 @@ pub fn run(
             .chain(),
     )
     .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
+    .add_systems(
+        PostUpdate,
+        riders::aim_upper_body
+            .after(bevy::app::AnimationSystems)
+            .before(bevy::transform::TransformSystems::Propagate),
+    )
     .init_resource::<profiling::ScriptedWalk>()
     .insert_resource(profiling::ScriptedFarm(options.farm))
     .add_systems(Update, profiling::farm.before(mouse_orders))
@@ -427,7 +435,7 @@ fn mouse_orders(
     }
 }
 
-/// Strike the engaged target whenever it is in reach and the cooldown allows.
+/// Fire the Besta Tupi at the engaged target whenever in weapon reach and clear line of sight.
 fn auto_strike(
     mut session: ResMut<Session>,
     orders: Res<orders::Orders>,
@@ -449,14 +457,19 @@ fn auto_strike(
             .sync
             .select_pointer_target(&catalog.0, Some(key), now);
     }
-    if orders
-        .strike_target(&session.sync, &catalog, &bodies)
-        .is_none()
-        || !session.sync.attack_ready()
-    {
+    if !session.sync.attack_ready() {
         return;
     }
-    if let Some(attack) = session.sync.prepare_attack(now) {
+    if orders.shoot_target(&session.sync, &catalog).is_some()
+        && let Some(shot) = session.sync.prepare_shoot(now)
+    {
+        send(&mut session.sync, &catalog.0, connection, &shot, now);
+        strikes.local_shot = Some(now);
+    } else if orders
+        .strike_target(&session.sync, &catalog, &bodies)
+        .is_some()
+        && let Some(attack) = session.sync.prepare_attack(now)
+    {
         send(&mut session.sync, &catalog.0, connection, &attack, now);
         strikes.local_started = Some(now);
     }
@@ -486,6 +499,13 @@ fn combat_input(
         session.sync.clear_target();
     }
     if keys.just_pressed(KeyCode::Space)
+        && let Some(connection) = link.0.as_mut()
+        && let Some(shot) = session.sync.prepare_shoot(now)
+    {
+        send(&mut session.sync, &catalog.0, connection, &shot, now);
+        strikes.local_shot = Some(now);
+    }
+    if keys.just_pressed(KeyCode::KeyE)
         && let Some(connection) = link.0.as_mut()
         && let Some(attack) = session.sync.prepare_attack(now)
     {

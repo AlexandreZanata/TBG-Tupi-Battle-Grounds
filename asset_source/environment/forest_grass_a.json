@@ -4,13 +4,13 @@
   "template": "env_grass_v1",
   "seed": 5601,
   "shape": {
-    "height_m": 0.45,
-    "base_r": 0.2,
-    "base_g": 0.3,
-    "base_b": 0.1,
-    "tip_r": 0.62,
-    "tip_g": 0.64,
-    "tip_b": 0.32
+    "height_m": 0.42,
+    "base_r": 0.16,
+    "base_g": 0.28,
+    "base_b": 0.08,
+    "tip_r": 0.56,
+    "tip_g": 0.66,
+    "tip_b": 0.24
   },
   "placeholder": false
 }

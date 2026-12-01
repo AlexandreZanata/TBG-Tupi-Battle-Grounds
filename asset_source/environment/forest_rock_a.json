@@ -5,13 +5,13 @@
   "seed": 5201,
   "shape": {
     "size_m": 1.5,
-    "moss": 0.6,
-    "stone_r": 0.42,
-    "stone_g": 0.4,
-    "stone_b": 0.36,
-    "moss_r": 0.3,
-    "moss_g": 0.42,
-    "moss_b": 0.16
+    "moss": 0.72,
+    "stone_r": 0.46,
+    "stone_g": 0.45,
+    "stone_b": 0.42,
+    "moss_r": 0.28,
+    "moss_g": 0.46,
+    "moss_b": 0.14
   },
   "placeholder": false
 }

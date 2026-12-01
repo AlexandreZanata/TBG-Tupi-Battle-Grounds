@@ -36,6 +36,9 @@ enum Kind {
     Shrub,
     Fern,
     Grass,
+    Flower,
+    Reed,
+    LilyPad,
     Log,
 }
 
@@ -47,6 +50,9 @@ impl Kind {
             Self::Shrub => &["forest_shrub_a"],
             Self::Fern => &["forest_fern_a"],
             Self::Grass => &["forest_grass_a"],
+            Self::Flower => &["forest_flower_a"],
+            Self::Reed => &["forest_reed_a"],
+            Self::LilyPad => &["forest_lilypad_a"],
             Self::Log => &["forest_log_a"],
         };
         choices[(pick % choices.len() as u64) as usize]
@@ -55,13 +61,13 @@ impl Kind {
     /// Small vegetation casts no shadow and fades out beyond mid distance.
     fn presentation(self) -> PropPresentation {
         match self {
-            Self::Grass => PropPresentation {
+            Self::Grass | Self::Flower => PropPresentation {
                 shadows: false,
                 visible_until: Some(42.0),
             },
-            Self::Fern => PropPresentation {
+            Self::Fern | Self::Reed | Self::LilyPad => PropPresentation {
                 shadows: false,
-                visible_until: Some(60.0),
+                visible_until: Some(58.0),
             },
             _ => PropPresentation {
                 shadows: true,
@@ -177,7 +183,11 @@ impl Builder<'_> {
         let Some(id) = AssetId::parse(kind.asset(self.random.pick())) else {
             return;
         };
-        let height = self.layout.height(at) - 0.04;
+        let height = if kind == Kind::LilyPad {
+            0.044
+        } else {
+            self.layout.height(at) - 0.04
+        };
         self.layout.placements.push(Placement {
             id,
             transform: Transform::from_xyz(at.x, height, at.y)
@@ -268,12 +278,72 @@ impl Builder<'_> {
         }
     }
 
-    /// Reeds, ferns and stones on the pond's banks, inside its obstacle.
+    /// Organic pond shores: reeds, cattails, mossy boulders, ferns on the curved
+    /// bank (still strictly inside the authored water blocking rect) plus
+    /// floating lily pads in the open water.
     fn shores(&mut self) {
         for water in self.layout.water.clone() {
-            self.rim(water, Kind::Grass, 0.6, 0.12, (1.5, 0.7));
-            self.rim(water, Kind::Fern, 1.6, 0.3, (0.7, 0.3));
-            self.rim(water, Kind::Rock, 2.8, 0.25, (0.45, 0.35));
+            let center = water.center();
+            let rx = (water.width() * 0.5 - 0.16).max(0.4);
+            let rz = (water.height() * 0.5 - 0.16).max(0.4);
+            let perimeter = std::f32::consts::PI * (rx + rz);
+            let reed_steps = (perimeter / 0.72).round().max(10.0) as usize;
+            for step in 0..reed_steps {
+                if self.random.unit() < 0.24 {
+                    continue;
+                }
+                let angle =
+                    TAU * (step as f32 + (self.random.unit() - 0.5) * 0.55) / reed_steps as f32;
+                let rim = pond_rim_offset(center, rx, rz, angle);
+                let pos = center + rim * (0.94 + self.random.unit() * 0.09);
+                if water.contains(pos) {
+                    let kind = if self.random.unit() < 0.65 {
+                        Kind::Reed
+                    } else {
+                        Kind::Grass
+                    };
+                    let scale = if kind == Kind::Reed {
+                        0.85 + self.random.unit() * 0.45
+                    } else {
+                        1.15 + self.random.unit() * 0.55
+                    };
+                    self.place(kind, pos, scale);
+                }
+            }
+            let rock_steps = (perimeter / 2.6).round().max(5.0) as usize;
+            for step in 0..rock_steps {
+                if self.random.unit() < 0.22 {
+                    continue;
+                }
+                let angle = TAU * (step as f32 + self.random.unit() * 0.65) / rock_steps as f32;
+                let rim = pond_rim_offset(center, rx, rz, angle);
+                let pos = center + rim * (0.92 + self.random.unit() * 0.06);
+                if water.contains(pos) {
+                    let scale = 0.34 + self.random.unit() * 0.34;
+                    self.place(Kind::Rock, pos, scale);
+                }
+            }
+            let fern_steps = (perimeter / 3.0).round().max(4.0) as usize;
+            for step in 0..fern_steps {
+                let angle = TAU * (step as f32 + self.random.unit() * 0.8) / fern_steps as f32;
+                let rim = pond_rim_offset(center, rx, rz, angle);
+                let pos = center + rim * 1.02;
+                if water.contains(pos) {
+                    let scale = 0.65 + self.random.unit() * 0.35;
+                    self.place(Kind::Fern, pos, scale);
+                }
+            }
+            // Floating lily pad clusters in the calmer interior of the pond.
+            let pad_count = ((rx * rz) / 2.2).round().clamp(3.0, 9.0) as usize;
+            for _ in 0..pad_count {
+                let angle = self.random.unit() * TAU;
+                let radial = 0.22 + self.random.unit() * 0.46;
+                let pos = center + pond_rim_offset(center, rx, rz, angle) * radial;
+                if water.contains(pos) {
+                    let scale = 0.78 + self.random.unit() * 0.44;
+                    self.place(Kind::LilyPad, pos, scale);
+                }
+            }
         }
     }
 
@@ -311,19 +381,41 @@ impl Builder<'_> {
         }
     }
 
-    /// Low grass and ferns where characters walk; the meadow grows lush.
+    /// Low grass, wildflowers and ferns where characters walk; meadows and
+    /// obstacle edges grow lush while keeping paths clean and readable.
     fn cover(&mut self) {
         let bounds = self.layout.bounds;
         let area = bounds.width() * bounds.height();
         let mut plants = vec![
-            (Kind::Grass, (area / 11.0) as usize, (0.6, 0.6)),
-            (Kind::Fern, (area / 30.0) as usize, (0.6, 0.5)),
+            (Kind::Grass, (area / 5.5) as usize, (0.62, 0.65)),
+            (Kind::Flower, (area / 22.0) as usize, (0.70, 0.45)),
+            (Kind::Fern, (area / 26.0) as usize, (0.60, 0.50)),
         ];
+        // Tuck lush grass and wildflowers snugly around boulder/obstacle rims.
+        for solid in self.layout.solids.clone() {
+            let expanded = inset(solid, -0.55);
+            for _ in 0..14 {
+                let side = (self.random.pick() % 4) as usize;
+                let t = self.random.unit();
+                let at = match side {
+                    0 => Vec2::new(expanded.min.x + t * expanded.width(), expanded.min.y),
+                    1 => Vec2::new(expanded.min.x + t * expanded.width(), expanded.max.y),
+                    2 => Vec2::new(expanded.min.x, expanded.min.y + t * expanded.height()),
+                    _ => Vec2::new(expanded.max.x, expanded.min.y + t * expanded.height()),
+                };
+                self.cover_at(Kind::Grass, at, (0.80, 0.55));
+            }
+        }
         for meadow in self.layout.meadows.clone() {
-            let count = (meadow.width() * meadow.height() / 3.2) as usize;
+            let count = (meadow.width() * meadow.height() / 1.9) as usize;
             for _ in 0..count {
                 let at = self.random.within(meadow);
-                self.cover_at(Kind::Grass, at, (0.85, 0.6));
+                let kind = if self.random.unit() < 0.16 {
+                    Kind::Flower
+                } else {
+                    Kind::Grass
+                };
+                self.cover_at(kind, at, (0.75, 0.62));
             }
         }
         for (kind, count, size) in plants.drain(..) {
@@ -438,6 +530,31 @@ pub(super) fn rect(bounds: Bounds) -> Rect {
 
 fn inset(area: Rect, by: f32) -> Rect {
     Rect::from_corners(area.min + by, (area.max - by).max(area.min + by))
+}
+
+/// Organic perturbed oval offset from a pond center at `angle`, staying inside
+/// the authored `water` rectangle so shoreline props match the water silhouette.
+pub(super) fn pond_rim_offset(center: Vec2, rx: f32, rz: f32, angle: f32) -> Vec2 {
+    let phase = center.x * 0.37 + center.y * 0.53;
+    let wobble =
+        0.88 + 0.065 * (angle * 3.0 + phase).sin() + 0.045 * (angle * 5.0 - phase * 1.3).cos();
+    // Soft super-ellipse (p = 2.4) fills rectangular water bounds organically.
+    let (c, s) = (angle.cos(), angle.sin());
+    let sx = c.signum() * c.abs().powf(0.86);
+    let sz = s.signum() * s.abs().powf(0.86);
+    Vec2::new(sx * rx * wobble, sz * rz * wobble)
+}
+
+/// Approximate signed distance (m) outside the organic pond shoreline (<= 0 inside).
+pub(super) fn pond_signed_distance(area: Rect, at: Vec2) -> f32 {
+    let center = area.center();
+    let rx = (area.width() * 0.5 - 0.16).max(0.4);
+    let rz = (area.height() * 0.5 - 0.16).max(0.4);
+    let delta = at - center;
+    let angle = delta.y.atan2(delta.x);
+    let rim = pond_rim_offset(center, rx, rz, angle);
+    let rim_len = rim.length().max(0.1);
+    delta.length() - rim_len
 }
 
 /// Distance from a point outside a rectangle to it; negative or zero inside.

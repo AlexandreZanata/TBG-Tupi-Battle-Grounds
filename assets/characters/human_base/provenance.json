@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "b228ea2036dd3b6c22b3133c0a175faa62665319be8781bb8608300f7a7efdc5",
+  "generator_sources_sha256": "8392ce57bc930f01a74623e4badb83d33597420a9351d079c96875e01cabc262",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/characters/human_base.json",
-    "sha256": "3f7e6db084ba43f73f30e66e3f8373a28595a7c0eaaf90374482dac3fd2670fb"
+    "sha256": "0382b33c854517db3e2caf34e15c56725ca8c71b402c4550a4af2ee1287c4474"
   },
   "schema_version": 1,
   "seed": 2701,

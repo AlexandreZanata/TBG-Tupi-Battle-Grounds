@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "forest_flower_a",
+  "template": "env_flower_v1",
+  "seed": 5701,
+  "shape": {
+    "height_m": 0.34,
+    "base_r": 0.16,
+    "base_g": 0.28,
+    "base_b": 0.08,
+    "tip_r": 0.44,
+    "tip_g": 0.56,
+    "tip_b": 0.20,
+    "petal_a_r": 0.94,
+    "petal_a_g": 0.92,
+    "petal_a_b": 0.84,
+    "petal_b_r": 0.96,
+    "petal_b_g": 0.82,
+    "petal_b_b": 0.28
+  },
+  "placeholder": false
+}

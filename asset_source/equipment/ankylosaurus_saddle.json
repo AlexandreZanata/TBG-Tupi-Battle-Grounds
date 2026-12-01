@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "ankylosaurus_saddle",
+  "template": "equipment_ankylosaurus_saddle_v1",
+  "seed": 4110,
+  "appearance": {
+    "leather_r": 0.28,
+    "leather_g": 0.18,
+    "leather_b": 0.12,
+    "strap_r": 0.17,
+    "strap_g": 0.12,
+    "strap_b": 0.08,
+    "blanket_r": 0.78,
+    "blanket_g": 0.68,
+    "blanket_b": 0.48,
+    "pattern_r": 0.72,
+    "pattern_g": 0.22,
+    "pattern_b": 0.12,
+    "pattern_dark_r": 0.11,
+    "pattern_dark_g": 0.10,
+    "pattern_dark_b": 0.09,
+    "bone_r": 0.84,
+    "bone_g": 0.78,
+    "bone_b": 0.64
+  },
+  "placeholder": false
+}

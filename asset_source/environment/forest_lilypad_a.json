@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "forest_lilypad_a",
+  "template": "env_lilypad_v1",
+  "seed": 5901,
+  "shape": {
+    "radius_m": 0.24,
+    "inner_r": 0.18,
+    "inner_g": 0.34,
+    "inner_b": 0.12,
+    "outer_r": 0.34,
+    "outer_g": 0.52,
+    "outer_b": 0.18
+  },
+  "placeholder": false
+}

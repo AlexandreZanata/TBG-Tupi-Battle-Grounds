@@ -15,6 +15,25 @@ pub enum EntityAction {
     Mounting,
     /// The rider climbs down from its mount (ADR-0027).
     Dismounting,
+    /// The rider fires the Besta Tupi crossbow (ADR-0028).
+    Shoot,
+    /// The rider reloads the Besta Tupi crossbow (ADR-0028).
+    Reload,
+}
+
+/// Whether an attack candidate is a mounted melee strike or a ranged weapon shot (ADR-0028).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum AttackKind {
+    #[default]
+    Melee,
+    Ranged,
+}
+
+/// One ordered combat action submitted for resolution on a region tick (ADR-0028).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CombatAction {
+    pub candidate: AttackCandidate,
+    pub kind: AttackKind,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

@@ -187,6 +187,41 @@ pub struct MountDefinition {
     pub(super) evolution: Vec<EvolutionStage>,
     /// The character on foot, after dismounting (ADR-0027).
     pub(super) rider: RiderDefinition,
+    /// The character's starter ranged weapon, usable mounted and on foot (ADR-0028).
+    pub(super) weapon: WeaponDefinition,
+}
+
+/// Starter ranged weapon carried by the rider (ADR-0028).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WeaponDefinition {
+    pub(super) id: String,
+    pub(super) range_cm: i32,
+    pub(super) damage_hp: u16,
+    pub(super) cooldown_ticks: u16,
+    pub(super) reload_ticks: u16,
+}
+
+impl WeaponDefinition {
+    pub fn key(&self) -> &str {
+        &self.id
+    }
+
+    pub fn range_cm(&self) -> i32 {
+        self.range_cm
+    }
+
+    pub fn damage_hp(&self) -> u16 {
+        self.damage_hp
+    }
+
+    pub fn cooldown_ticks(&self) -> u16 {
+        self.cooldown_ticks
+    }
+
+    pub fn reload_ticks(&self) -> u16 {
+        self.reload_ticks
+    }
 }
 
 /// The character on foot (ADR-0027): its own public definition, movement,
@@ -291,6 +326,10 @@ impl MountDefinition {
 
     pub fn rider(&self) -> &RiderDefinition {
         &self.rider
+    }
+
+    pub fn weapon(&self) -> &WeaponDefinition {
+        &self.weapon
     }
 }
 

@@ -23,7 +23,42 @@ def _mesh_from_arrays(name, points, quads, triangles=None):
     return mesh
 
 
-def field_mesh(name, prims, voxel):
+def _taubin_smooth(points, quads, triangles, iterations=4, lam=0.45, mu=-0.47):
+    """Volume-preserving Taubin smoothing to remove OpenVDB voxel stair-stepping."""
+    if iterations <= 0 or len(points) == 0:
+        return points
+    edges = []
+    if len(quads):
+        q = np.asarray(quads, dtype=np.int64)
+        edges.append(np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]], axis=0))
+    if triangles is not None and len(triangles):
+        t = np.asarray(triangles, dtype=np.int64)
+        edges.append(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]], axis=0))
+    if not edges:
+        return points
+    pairs = np.concatenate(edges, axis=0)
+    # Build undirected unique neighbor pairs so vertex degree is exact.
+    lo = np.minimum(pairs[:, 0], pairs[:, 1])
+    hi = np.maximum(pairs[:, 0], pairs[:, 1])
+    packed = lo * len(points) + hi
+    _, unique_idx = np.unique(packed, return_index=True)
+    u = lo[unique_idx]
+    v = hi[unique_idx]
+    src = np.concatenate([u, v])
+    dst = np.concatenate([v, u])
+    deg = np.bincount(src, minlength=len(points)).astype(np.float64)
+    inv_deg = np.where(deg > 0.0, 1.0 / np.maximum(deg, 1.0), 0.0)[:, None]
+    pts = points.copy()
+    for _ in range(iterations):
+        for weight in (lam, mu):
+            acc = np.zeros_like(pts)
+            np.add.at(acc, src, pts[dst])
+            avg = acc * inv_deg
+            pts = pts + weight * (avg - pts)
+    return pts
+
+
+def field_mesh(name, prims, voxel, smooth=4):
     """Polygonize the zero level of the primitives' smooth union."""
     grid, origin = sdf.evaluate(prims, voxel)
     volume = openvdb.FloatGrid(background=float(grid.max()))
@@ -31,7 +66,11 @@ def field_mesh(name, prims, voxel):
     volume.transform = openvdb.createLinearTransform(voxelSize=voxel)
     points, triangles, quads = volume.convertToPolygons(isovalue=0.0, adaptivity=0.0)
     points = np.asarray(points, dtype=np.float64) + origin
-    mesh = _mesh_from_arrays(name, points, np.asarray(quads), np.asarray(triangles))
+    quads_arr = np.asarray(quads)
+    tris_arr = np.asarray(triangles)
+    if smooth > 0:
+        points = _taubin_smooth(points, quads_arr, tris_arr, iterations=smooth)
+    mesh = _mesh_from_arrays(name, points, quads_arr, tris_arr)
     data = bmesh.new()
     data.from_mesh(mesh)
     bmesh.ops.recalc_face_normals(data, faces=list(data.faces))

@@ -22,9 +22,9 @@ use reward::{MAX_PENDING_REWARDS, PendingReward, ReservedReward};
 pub use session::{CloseReason, Reliable, Session, SubmitError};
 use session::{Operation, Projection, QueuedInput, SessionState};
 use tbg_world_core::{
-    AttackCandidate, AttackOutcome, CharacterId, ClientSeq, ControlLease, EncounterEvent,
-    EntityHandle, EntityLife, PassageEntry, Position, RegionId, RegionState, TICK_DURATION_MS,
-    WorldError, WorldId, WorldState, content::Catalog,
+    AttackCandidate, AttackKind, AttackOutcome, CharacterId, ClientSeq, CombatAction, ControlLease,
+    EncounterEvent, EntityHandle, EntityLife, PassageEntry, Position, RegionId, RegionState,
+    TICK_DURATION_MS, WorldError, WorldId, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
 use tokio::sync::{OwnedSemaphorePermit, mpsc, oneshot, watch};
@@ -607,14 +607,27 @@ impl Owner {
         for (index, &region) in self.regions.iter().enumerate() {
             let started = Instant::now();
             let tick = self.world.region(region)?.tick().checked_next()?;
-            let attacks = staged
+            let actions = staged
                 .iter()
                 .filter_map(|item| match item.operation {
                     Operation::Attack(target) if item.route.entity().region == region => {
-                        Some(AttackCandidate {
-                            lease: item.route,
-                            seq: item.input.seq,
-                            target,
+                        Some(CombatAction {
+                            candidate: AttackCandidate {
+                                lease: item.route,
+                                seq: item.input.seq,
+                                target,
+                            },
+                            kind: AttackKind::Melee,
+                        })
+                    }
+                    Operation::Shoot(target) if item.route.entity().region == region => {
+                        Some(CombatAction {
+                            candidate: AttackCandidate {
+                                lease: item.route,
+                                seq: item.input.seq,
+                                target,
+                            },
+                            kind: AttackKind::Ranged,
                         })
                     }
                     _ => None,
@@ -622,7 +635,7 @@ impl Owner {
                 .collect::<Vec<_>>();
             let step = self
                 .world
-                .step_with_attacks(region, tick, &attacks, &mut |event| {
+                .step_with_combat(region, tick, &actions, &mut |event| {
                     if self.rewards.len() + reserved.len() >= MAX_PENDING_REWARDS {
                         return false;
                     }
@@ -693,9 +706,10 @@ impl Owner {
                 continue;
             }
             let result = match operation {
-                Operation::Move { .. } | Operation::Ride { .. } | Operation::Attack(_) => {
-                    applied.get(&(route, input.seq)).copied()
-                }
+                Operation::Move { .. }
+                | Operation::Ride { .. }
+                | Operation::Attack(_)
+                | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
