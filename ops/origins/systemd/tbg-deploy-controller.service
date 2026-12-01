@@ -1,0 +1,14 @@
+[Unit]
+Description=TBG Origins Rolling Deployment & Fencing Controller
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=tbg-origins
+Group=tbg-origins
+EnvironmentFile=/etc/tbg-origins/origins.env
+ExecStart=/opt/tbg-origins/current/ops/rolling-deploy.sh
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

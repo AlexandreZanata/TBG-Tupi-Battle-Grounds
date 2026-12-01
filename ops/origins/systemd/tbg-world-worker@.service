@@ -1,0 +1,25 @@
+[Unit]
+Description=TBG Origins Dual-Slot World Worker (%i)
+After=network-online.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=tbg-origins
+Group=tbg-origins
+EnvironmentFile=/etc/tbg-origins/origins.env
+RuntimeDirectory=tbg-origins
+RuntimeDirectoryMode=0750
+ExecStart=/opt/tbg-origins/current/tbg-world-server --role worker --slot %i --uds /run/tbg-origins/worker-%i.sock
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=32768
+MemoryHigh=2G
+MemoryMax=3G
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

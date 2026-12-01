@@ -1,0 +1,23 @@
+[Unit]
+Description=TBG Origins Public WebSocket Gateway (Zero Game Authority)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tbg-origins
+Group=tbg-origins
+EnvironmentFile=/etc/tbg-origins/origins.env
+RuntimeDirectory=tbg-origins
+RuntimeDirectoryMode=0750
+ExecStart=/opt/tbg-origins/current/tbg-world-server --role gateway --listen 127.0.0.1:8787 --metrics-listen 127.0.0.1:8789 --uds-dir /run/tbg-origins
+Restart=on-failure
+RestartSec=2
+LimitNOFILE=65536
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
