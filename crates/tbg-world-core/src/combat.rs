@@ -19,6 +19,8 @@ pub enum EntityAction {
     Shoot,
     /// The rider reloads the Besta Tupi crossbow (ADR-0028).
     Reload,
+    /// Mounted dinosaur melee attack and rider weapon shot fired simultaneously.
+    DualAttack,
 }
 
 /// Whether an attack candidate is a mounted melee strike or a ranged weapon shot (ADR-0028).
@@ -77,6 +79,7 @@ pub(crate) struct Vitals {
     pub hp: u16,
     pub max_hp: u16,
     pub next_attack: Tick,
+    pub next_melee: Tick,
     pub locked_until: Tick,
     pub respawn_at: Option<Tick>,
     pub returning: bool,
@@ -88,6 +91,7 @@ impl Vitals {
             hp: max_hp,
             max_hp,
             next_attack: Tick::ZERO,
+            next_melee: Tick::ZERO,
             locked_until: Tick::ZERO,
             respawn_at: None,
             returning: false,

@@ -27,16 +27,21 @@ pub(super) fn auto_strike(
     if !session.sync.attack_ready() {
         return;
     }
-    if orders.shoot_target(&session.sync, &catalog).is_some()
+    let want_shoot = orders.shoot_target(&session.sync, &catalog).is_some();
+    let want_melee = orders
+        .strike_target(&session.sync, &catalog, &bodies)
+        .is_some();
+    if (want_shoot || want_melee)
         && let Some(shot) = session.sync.prepare_shoot(now)
     {
         send(&mut session.sync, &catalog.0, connection, &shot, now);
-        strikes.local_shot = Some(now);
-    } else if orders
-        .strike_target(&session.sync, &catalog, &bodies)
-        .is_some()
-        && let Some(attack) = session.sync.prepare_attack(now)
-    {
+        if want_shoot {
+            strikes.local_shot = Some(now);
+        }
+        if want_melee {
+            strikes.local_started = Some(now);
+        }
+    } else if want_melee && let Some(attack) = session.sync.prepare_attack(now) {
         send(&mut session.sync, &catalog.0, connection, &attack, now);
         strikes.local_started = Some(now);
     }

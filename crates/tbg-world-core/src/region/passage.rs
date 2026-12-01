@@ -76,6 +76,7 @@ impl RegionState {
         let character = actor.id;
         let mut vitals = entity.vitals;
         vitals.next_attack = Tick::ZERO;
+        vitals.next_melee = Tick::ZERO;
         vitals.locked_until = Tick::ZERO;
         let connection = actor.lease.map(ControlLease::binding);
         let arrival = destination.allocate_handle()?;

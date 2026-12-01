@@ -9,12 +9,12 @@ use super::{AimTracker, Equipped, LAYERED_WEIGHT, MOUNT_SEARCH_M, SEAT, SeatedRi
 use crate::assets::{AnimationBinding, AssetInstance, ResolvedSockets};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
-    ik::RiderIkState,
+    ik::{OffhandTarget, RiderIkState},
     locomotion::{Locomotion, apply},
     mount_profile::{MountProfile, weapon_profile},
     scene::{Pooled, WorldCamera},
     secondary_motion::{AnimLodTier, MountMotionState, SecondaryMotion},
-    sync::{ACTION_DISMOUNTING, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT},
+    sync::{ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT},
 };
 
 /// Drive stride-phase-synchronized layered riding, secondary motion, IK inputs, and climb alignment.
@@ -98,14 +98,16 @@ pub(in crate::game) fn pose(
         }
         secondary.last_world_pos = Some(state.shown);
 
-        if target.action_seq != rider.last_shot_seq && target.action == ACTION_SHOOT {
+        if target.action_seq != rider.last_shot_seq
+            && matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK)
+        {
             secondary.kick(weapon_profile(target.weapon_id).recoil_kick);
         }
         rider.last_shot_seq = target.action_seq;
 
         rider.dismount = (target.action == ACTION_DISMOUNTING)
             .then(|| rider.dismount.map_or(0.0, |elapsed| elapsed + dt));
-        rider.shoot = (target.action == ACTION_SHOOT)
+        rider.shoot = matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK)
             .then(|| rider.shoot.map_or(0.0, |elapsed| elapsed + dt));
         rider.reload = (target.action == ACTION_RELOAD)
             .then(|| rider.reload.map_or(0.0, |elapsed| elapsed + dt));
@@ -130,7 +132,7 @@ pub(in crate::game) fn pose(
         aim.lod = lod;
         aim.target = target.aim_at;
         aim.owner_yaw = state.yaw;
-        aim.origin = state.shown + Vec3::Y * (profile.base_seat_m * scale);
+        aim.origin = state.shown + (Vec3::Y * profile.base_seat_m + profile.seat_offset) * scale;
 
         secondary.active = rider.dismount.is_none();
         secondary.lod = lod;
@@ -151,14 +153,24 @@ pub(in crate::game) fn pose(
         ik.weapon_entity = equipped.weapon;
         ik.profile = Some(profile);
         ik.leg_target_weight = if rider.dismount.is_none() { 1.0 } else { 0.0 };
-        ik.offhand_target_weight = if aiming_or_shooting { 1.0 } else { 0.0 };
+        if aiming_or_shooting {
+            ik.offhand_target = OffhandTarget::WeaponForend;
+            ik.offhand_target_weight = 1.0;
+        } else if rider.dismount.is_none() && rider.reload.is_none() {
+            ik.offhand_target = OffhandTarget::SaddleHorn;
+            ik.offhand_target_weight = 0.85;
+        } else {
+            ik.offhand_target = OffhandTarget::None;
+            ik.offhand_target_weight = 0.0;
+        }
 
         let lower = if rider.dismount.is_some() {
             dismount_progress
         } else {
             0.0
         };
-        let lowered = SEAT + Vec3::Y * profile.base_seat_m * (scale - 1.0) * lower;
+        let seat_shift = profile.seat_offset * (1.0 - lower);
+        let lowered = SEAT - seat_shift + Vec3::Y * profile.base_seat_m * (scale - 1.0) * lower;
         *transform =
             Transform::from_translation(-lowered / scale).with_scale(Vec3::splat(1.0 / scale));
     }
@@ -182,6 +194,11 @@ pub(in crate::game) fn pose(
             ik.weapon_entity = equipped.and_then(|eq| eq.weapon);
             ik.profile = None;
             ik.leg_target_weight = 0.0;
+            ik.offhand_target = if aiming_on_foot {
+                OffhandTarget::WeaponForend
+            } else {
+                OffhandTarget::None
+            };
             ik.offhand_target_weight = if aiming_on_foot { 1.0 } else { 0.0 };
         }
         if target.action != ACTION_MOUNTING {

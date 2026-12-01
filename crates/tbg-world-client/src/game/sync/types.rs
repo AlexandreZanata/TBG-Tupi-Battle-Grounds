@@ -4,11 +4,12 @@ use std::time::Duration;
 
 use tbg_world_core::{Direction, Facing, TICK_DURATION_MS};
 
-/// Wire row actions of ADR-0027 and ADR-0028.
+/// Wire row actions of ADR-0027, ADR-0028, and ADR-0030.
 pub(in crate::game) const ACTION_MOUNTING: u8 = 4;
 pub(in crate::game) const ACTION_DISMOUNTING: u8 = 5;
 pub(in crate::game) const ACTION_SHOOT: u8 = 6;
 pub(in crate::game) const ACTION_RELOAD: u8 = 7;
+pub(in crate::game) const ACTION_DUAL_ATTACK: u8 = 8;
 
 // The wire budget is separate from accepted movement waiting for its baseline.
 pub(super) const IN_FLIGHT_LIMIT: usize = 8;

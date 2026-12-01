@@ -9,7 +9,9 @@ mod types;
 #[cfg(test)]
 pub(super) mod tests;
 
-pub(super) use types::{ACTION_DISMOUNTING, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT};
+pub(super) use types::{
+    ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
+};
 
 use std::{
     collections::{BTreeMap, VecDeque},

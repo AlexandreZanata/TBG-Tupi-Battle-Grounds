@@ -8,6 +8,7 @@ mod loadout;
 mod movement;
 mod passage;
 mod progression;
+mod respawn;
 mod riding;
 mod view;
 

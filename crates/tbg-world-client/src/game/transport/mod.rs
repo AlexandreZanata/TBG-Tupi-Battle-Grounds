@@ -31,6 +31,7 @@ pub(crate) enum CloseCause {
     Detached,
     Draining,
     TimedOut,
+    VersionMismatch,
     Protocol,
     BufferFull,
     Unavailable,
@@ -58,6 +59,7 @@ impl CloseCause {
             Self::Detached => "Character disconnected",
             Self::Draining => "Server shutting down",
             Self::TimedOut => "Connection timed out",
+            Self::VersionMismatch => "Client/server version mismatch",
             Self::Protocol => "Invalid server message",
             Self::BufferFull => "Connection queue full",
             Self::Unavailable => "Server unavailable",
@@ -153,7 +155,10 @@ struct Inbox {
 
 impl Inbox {
     fn receive(&mut self, bytes: &[u8]) -> Result<(), CloseCause> {
-        let message = decode_server(bytes).map_err(|_| CloseCause::Protocol)?;
+        let message = decode_server(bytes).map_err(|error| match error {
+            tbg_world_protocol::WireError::Version => CloseCause::VersionMismatch,
+            _ => CloseCause::Protocol,
+        })?;
         self.push(message)
     }
 

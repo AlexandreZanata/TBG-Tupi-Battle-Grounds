@@ -23,6 +23,8 @@ pub(super) struct MountProfile {
     pub saddle_asset: &'static str,
     /// Rest height of `socket_rider` above ground at scale 1.0 (m).
     pub base_seat_m: f32,
+    /// Per-mount vertical/longitudinal rider seat offset preserving zero carapace clipping.
+    pub seat_offset: Vec3,
     /// Simplified torso exclusion capsule `(p0, p1, radius_m)` in saddle-local glTF space
     /// (+Y up, +Z forward, +X left) used by Two-Bone Leg IK to prevent knee/leg clipping.
     pub torso_capsule_a: Vec3,
@@ -40,10 +42,11 @@ impl MountProfile {
         family: MountFamily::Raptor,
         saddle_asset: "raptor_saddle",
         base_seat_m: 1.48,
+        seat_offset: Vec3::new(0.0, 0.015, 0.0),
         torso_capsule_a: Vec3::new(0.0, -0.34, -0.22),
         torso_capsule_b: Vec3::new(0.0, -0.30, 0.24),
-        torso_capsule_radius: 0.275,
-        knee_pole_hint: Vec3::new(0.76, 0.05, 0.65),
+        torso_capsule_radius: 0.345,
+        knee_pole_hint: Vec3::new(0.84, 0.06, 0.56),
         bob_gain: 1.0,
         turn_lean_gain: 1.0,
     };
@@ -52,10 +55,11 @@ impl MountProfile {
         family: MountFamily::Carnotaurus,
         saddle_asset: "carnotaurus_saddle",
         base_seat_m: 1.78,
+        seat_offset: Vec3::new(0.0, 0.035, 0.0),
         torso_capsule_a: Vec3::new(0.0, -0.38, -0.26),
         torso_capsule_b: Vec3::new(0.0, -0.34, 0.28),
-        torso_capsule_radius: 0.315,
-        knee_pole_hint: Vec3::new(0.82, 0.04, 0.58),
+        torso_capsule_radius: 0.405,
+        knee_pole_hint: Vec3::new(0.90, 0.06, 0.48),
         bob_gain: 1.15,
         turn_lean_gain: 0.88,
     };
@@ -64,10 +68,11 @@ impl MountProfile {
         family: MountFamily::Ankylosaurus,
         saddle_asset: "ankylosaurus_saddle",
         base_seat_m: 1.28,
+        seat_offset: Vec3::new(0.0, 0.060, 0.0),
         torso_capsule_a: Vec3::new(0.0, -0.26, -0.24),
         torso_capsule_b: Vec3::new(0.0, -0.24, 0.24),
-        torso_capsule_radius: 0.310,
-        knee_pole_hint: Vec3::new(0.84, 0.06, 0.55),
+        torso_capsule_radius: 0.475,
+        knee_pole_hint: Vec3::new(0.94, 0.10, 0.42),
         bob_gain: 0.72,
         turn_lean_gain: 0.62,
     };

@@ -23,7 +23,7 @@ use crate::game::{
     bodies::Bodies,
     orders::{Order, Orders},
     scene::Pooled,
-    sync::ACTION_SHOOT,
+    sync::{ACTION_DUAL_ATTACK, ACTION_SHOOT},
 };
 
 const TARGET_SEARCH_M: f32 = 5.0;
@@ -127,9 +127,11 @@ pub(super) fn update(
     };
 
     for (entity, target, mut state, instance, binding) in &mut avatars {
+        let seq_advanced = target.action_seq != state.last_action_seq;
         let echo = target.local && now - seen.local_strike_at < OWN_STRIKE_ECHO_S;
-        let rising = target.action == STRIKE && state.last_action != STRIKE && !echo;
-        if (target.local && local_requested) || rising {
+        let rising_strike = target.action == STRIKE && state.last_action != STRIKE && !echo;
+        let rising_dual = target.action == ACTION_DUAL_ATTACK && seq_advanced && !echo;
+        if (target.local && local_requested) || rising_strike || rising_dual {
             let aim = if target.local { engaged } else { None }
                 .or_else(|| nearest(&bodies_seen, entity, state.shown));
             let aimed = aim.and_then(|key| bodies_seen.iter().find(|body| body.1 == key));
@@ -140,15 +142,27 @@ pub(super) fn update(
                 aim.and_then(|key| bodies.shape(key)),
                 |name| binding.is_some_and(|binding| binding.node(name).is_some()),
             ));
+            if target.action == ACTION_DUAL_ATTACK {
+                let melee_at = target.aim_at.unwrap_or_else(|| {
+                    state.shown + Quat::from_rotation_y(state.yaw) * Vec3::Z * (1.2 * state.scale)
+                });
+                spawn(
+                    &mut commands,
+                    &assets,
+                    Kind::Impact,
+                    melee_at,
+                    Vec3::ZERO,
+                    now,
+                );
+            }
         }
 
-        let seq_advanced = target.action_seq != state.last_action_seq;
         let mut fire_now = false;
         if target.local && local_shot {
             fire_now = true;
             seen.local_optimistic_pending = true;
             seen.local_optimistic_at = now;
-        } else if seq_advanced && target.action == ACTION_SHOOT {
+        } else if seq_advanced && matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK) {
             if target.local && seen.local_optimistic_pending {
                 seen.local_optimistic_pending = false;
             } else {

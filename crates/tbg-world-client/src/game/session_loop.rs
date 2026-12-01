@@ -88,7 +88,7 @@ fn accept(
 
 fn protocol_failure(code: ProtocolErrorCode) -> &'static str {
     match code {
-        ProtocolErrorCode::UnsupportedVersion => "The server uses a different protocol version",
+        ProtocolErrorCode::UnsupportedVersion => "Client/server version mismatch",
         ProtocolErrorCode::CatalogMismatch => "The server uses a different gameplay catalog",
         ProtocolErrorCode::AdmissionDenied => "Development credential rejected",
         ProtocolErrorCode::RateLimited => "Connection rate limited",

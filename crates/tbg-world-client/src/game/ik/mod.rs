@@ -27,18 +27,31 @@ pub(super) struct MotionPerfStats {
     pub active_hand_ik: u16,
 }
 
+/// Which socket target drives the rider's left off-hand two-bone IK.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(in crate::game) enum OffhandTarget {
+    #[default]
+    None,
+    /// Aim/Shoot: cradle underneath weapon's `socket_grip_left`.
+    WeaponForend,
+    /// Relaxed mount riding: rest palm cleanly onto `socket_saddle_horn`.
+    SaddleHorn,
+}
+
 /// Per-rider IK inputs updated each frame by `riders::pose`.
 #[derive(Component, Default, Clone, Copy, Debug)]
-pub(super) struct RiderIkState {
+pub(in crate::game) struct RiderIkState {
     pub lod: AnimLodTier,
-    /// Rendered saddle entity whose `ResolvedSockets` provide live stirrup coordinates.
+    /// Rendered saddle entity whose `ResolvedSockets` provide live stirrup and horn coordinates.
     pub saddle_entity: Option<Entity>,
     /// Rendered active weapon entity whose `ResolvedSockets` provide live `grip_left`.
     pub weapon_entity: Option<Entity>,
     /// Target leg IK weight (1.0 when seated, 0.0 when dismounting/on foot).
     pub leg_target_weight: f32,
     pub leg_weight: f32,
-    /// Target off-hand weapon IK weight (1.0 when aiming/shooting, 0.0 when reloading/relaxed).
+    /// Active off-hand target mode (`WeaponForend` vs `SaddleHorn`).
+    pub offhand_target: OffhandTarget,
+    /// Target off-hand IK weight.
     pub offhand_target_weight: f32,
     pub offhand_weight: f32,
     /// Mount family profile supplying torso exclusion capsule and knee pole hints.

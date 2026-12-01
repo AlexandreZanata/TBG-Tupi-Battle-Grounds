@@ -47,11 +47,11 @@ fn adr0028_rows_show_shoot_and_reload_actions() {
         bytes[action_offset] = action;
         decode_server(&bytes)
     };
-    for action in [6, 7] {
+    for action in [6, 7, 8] {
         let Ok(ServerMsg::Snapshot(view)) = decode(action) else {
             panic!("action {action} decodes");
         };
         assert_eq!(view.rows[0].action, action);
     }
-    assert_eq!(decode(8), Err(WireError::InvalidAction));
+    assert_eq!(decode(9), Err(WireError::InvalidAction));
 }

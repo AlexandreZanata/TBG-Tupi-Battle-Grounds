@@ -335,7 +335,11 @@ pub(super) fn run(
                     tour.engaged = true;
                 }
             }
-            if (tour.engaged && (local.action == super::sync::ACTION_SHOOT || elapsed >= 1.4))
+            if (tour.engaged
+                && (matches!(
+                    local.action,
+                    super::sync::ACTION_SHOOT | super::sync::ACTION_DUAL_ATTACK
+                ) || elapsed >= 1.4))
                 || elapsed >= 4.5
             {
                 tour.enter(Stage::CaptureFarmShooting, now);

@@ -138,9 +138,21 @@ pub(super) fn apply_two_bone_chain(
         solve_two_bone_positions(p_root, target_world, desired_pole, l1, l2);
 
     if let Some((cap_a, cap_b, cap_r, side_sign)) = capsule_world {
-        let cleared = push_outside_capsule(solved_mid, cap_a, cap_b, cap_r, side_sign);
-        if cleared.distance_squared(solved_mid) > 1e-6 {
-            let new_pole = (cleared - p_root).normalize_or(desired_pole);
+        let mut adjusted_mid = solved_mid;
+        // Check knee, thigh midpoint, and shin midpoint so neither thigh nor calf penetrates the mount.
+        for candidate in [
+            solved_mid,
+            p_root.lerp(solved_mid, 0.48),
+            solved_mid.lerp(solved_tip, 0.45),
+        ] {
+            let cleared = push_outside_capsule(candidate, cap_a, cap_b, cap_r, side_sign);
+            let push = cleared - candidate;
+            if push.length_squared() > 1e-6 {
+                adjusted_mid += push;
+            }
+        }
+        if adjusted_mid.distance_squared(solved_mid) > 1e-6 {
+            let new_pole = (adjusted_mid - p_root).normalize_or(desired_pole);
             let (re_mid, _) = solve_two_bone_positions(p_root, target_world, new_pole, l1, l2);
             solved_mid = re_mid;
         }

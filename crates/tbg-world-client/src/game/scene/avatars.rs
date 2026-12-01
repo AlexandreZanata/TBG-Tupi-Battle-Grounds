@@ -88,7 +88,10 @@ pub(in crate::game) fn update(
         let aim_at = if entity.local {
             selected_aim
         } else if (ridden || on_foot)
-            && matches!(entity.action, sync::ACTION_SHOOT | sync::ACTION_RELOAD)
+            && matches!(
+                entity.action,
+                sync::ACTION_SHOOT | sync::ACTION_RELOAD | sync::ACTION_DUAL_ATTACK
+            )
         {
             let from = position(entity);
             frame

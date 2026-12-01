@@ -6,7 +6,7 @@ use super::{Clips, LAYERED_WEIGHT, Locomotion, ONE_SHOT_IN, ONE_SHOT_OUT};
 use crate::assets::AnimationBinding;
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
-    sync::{ACTION_RELOAD, ACTION_SHOOT},
+    sync::{ACTION_DUAL_ATTACK, ACTION_RELOAD, ACTION_SHOOT},
 };
 
 #[derive(Clone, Copy)]
@@ -137,8 +137,8 @@ pub(super) fn weapon_upper(
     dt: f32,
     weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
 ) {
-    locomotion.weapon_shoot =
-        (target.action == ACTION_SHOOT).then(|| locomotion.weapon_shoot.map_or(0.0, |t| t + dt));
+    locomotion.weapon_shoot = matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK)
+        .then(|| locomotion.weapon_shoot.map_or(0.0, |t| t + dt));
     locomotion.weapon_reload =
         (target.action == ACTION_RELOAD).then(|| locomotion.weapon_reload.map_or(0.0, |t| t + dt));
     let (state, elapsed, looping) = if let Some(t) = locomotion.weapon_shoot {
