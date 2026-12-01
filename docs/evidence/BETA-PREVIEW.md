@@ -50,3 +50,10 @@ Unit tests run for this front: `tbg-world-server` transport (11 ok),
   each one is a new character.
 - The landing page still lists Classic downloads until it is republished.
 - No load test was run against the public host.
+
+## Update 2026-12-01 (ADR-0024)
+
+Release `ce6011de`: wire 1.3, catalog revision 2 (capybara farm and
+Evolution forms), migration 3 (durable experience). The install script
+now dumps the database, migrates under the previous catalog, rebinds and
+restarts. See the [ADR-0024 evidence](ADR-0024-FARM.md).
