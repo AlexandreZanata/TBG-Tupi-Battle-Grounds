@@ -3,6 +3,7 @@
 
 pub mod accounts;
 pub mod admin;
+pub mod auth_pool;
 pub mod capacity;
 pub mod combat_rules;
 pub mod content;

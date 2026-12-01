@@ -116,6 +116,121 @@ struct RecoveryToken {
     used: bool,
 }
 
+/// Argon2id cost parameters passed to the off-lock blocking pool (`BE014`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Argon2Params {
+    pub m_cost_kib: u32,
+    pub t_cost: u32,
+    pub p_cost: u32,
+}
+
+impl Argon2Params {
+    fn build(self) -> BackendResult<Argon2<'static>> {
+        let params = Params::new(self.m_cost_kib, self.t_cost, self.p_cost, None)
+            .map_err(|e| BackendError::InvalidState(format!("invalid argon2 params: {e}")))?;
+        Ok(Argon2::new(Algorithm::Argon2id, Version::V0x13, params))
+    }
+
+    /// Computes a salted Argon2id v19 PHC string (CPU/RAM heavy; run outside the engine lock).
+    pub fn hash_password(self, password: &str) -> BackendResult<String> {
+        Ok(self
+            .build()?
+            .hash_password(password.as_bytes())
+            .map_err(|e| BackendError::InvalidState(format!("argon2 hash failure: {e}")))?
+            .to_string())
+    }
+
+    /// Verifies `password` against a stored PHC string (CPU/RAM heavy; run outside the engine lock).
+    pub fn verify_password(self, password: &str, stored_hash: &str) -> BackendResult<bool> {
+        let parsed = PasswordHash::new(stored_hash)
+            .map_err(|e| BackendError::InvalidState(format!("stored hash corrupt: {e}")))?;
+        Ok(self
+            .build()?
+            .verify_password(password.as_bytes(), &parsed)
+            .is_ok())
+    }
+
+    pub(crate) const fn key(self) -> (u32, u32, u32) {
+        (self.m_cost_kib, self.t_cost, self.p_cost)
+    }
+}
+
+/// Output of `AccountService::prepare_register`; carries no plaintext password (`BE014`).
+#[derive(Clone)]
+pub struct PreparedRegistration {
+    pub(crate) username: String,
+    pub(crate) canonical_username: String,
+    pub(crate) email: Option<String>,
+    pub(crate) role: AccountRole,
+    pub(crate) argon2: Argon2Params,
+}
+
+impl PreparedRegistration {
+    pub const fn argon2_params(&self) -> Argon2Params {
+        self.argon2
+    }
+}
+
+impl fmt::Debug for PreparedRegistration {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PreparedRegistration")
+            .field("username", &self.username)
+            .field("role", &self.role)
+            .field("argon2", &self.argon2)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Output of `AccountService::prepare_login`; redacts the stored hash in `Debug` (`BE014`).
+#[derive(Clone)]
+pub struct PreparedLogin {
+    pub(crate) account_id: Option<AccountId>,
+    pub(crate) stored_hash: Option<String>,
+    pub(crate) argon2: Argon2Params,
+}
+
+impl PreparedLogin {
+    pub const fn argon2_params(&self) -> Argon2Params {
+        self.argon2
+    }
+
+    pub fn stored_hash(&self) -> Option<&str> {
+        self.stored_hash.as_deref()
+    }
+}
+
+impl fmt::Debug for PreparedLogin {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PreparedLogin")
+            .field("known_account", &self.account_id.is_some())
+            .field("argon2", &self.argon2)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Output of `AccountService::prepare_password_recovery`; redacts token hash in `Debug`.
+#[derive(Clone)]
+pub struct PreparedPasswordRecovery {
+    pub(crate) account_id: AccountId,
+    pub(crate) token_hash: [u8; 32],
+    pub(crate) argon2: Argon2Params,
+}
+
+impl PreparedPasswordRecovery {
+    pub const fn argon2_params(&self) -> Argon2Params {
+        self.argon2
+    }
+}
+
+impl fmt::Debug for PreparedPasswordRecovery {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PreparedPasswordRecovery")
+            .field("account_id", &self.account_id)
+            .field("argon2", &self.argon2)
+            .finish_non_exhaustive()
+    }
+}
+
 /// Argon2id parameters (OWASP production default vs fast deterministic test profile).
 #[derive(Debug, Clone, Copy)]
 pub struct AuthConfig {
@@ -178,15 +293,12 @@ impl AuthConfig {
         }
     }
 
-    fn build_argon2(&self) -> BackendResult<Argon2<'static>> {
-        let params = Params::new(
-            self.argon2_m_cost_kib,
-            self.argon2_t_cost,
-            self.argon2_p_cost,
-            None,
-        )
-        .map_err(|e| BackendError::InvalidState(format!("invalid argon2 params: {e}")))?;
-        Ok(Argon2::new(Algorithm::Argon2id, Version::V0x13, params))
+    pub const fn argon2_params(&self) -> Argon2Params {
+        Argon2Params {
+            m_cost_kib: self.argon2_m_cost_kib,
+            t_cost: self.argon2_t_cost,
+            p_cost: self.argon2_p_cost,
+        }
     }
 }
 
@@ -201,9 +313,10 @@ type RateMap<K> = BTreeMap<K, (TimestampMs, u32)>;
 
 /// Account & session service enforcing Argon2id, rate limits, bounded state and takeover fencing.
 ///
-/// Every method takes `&mut self`: the engine runs single-threaded, so
-/// Argon2id work blocks it. A network dispatcher must hash outside the
-/// engine lock (BE002 limitation recorded in SECURITY.md).
+/// Use the `prepare_*` / `commit_*` split with [`crate::auth_pool::Argon2Pool`] so Argon2id
+/// hashing and verification run on a bounded blocking pool outside the engine mutex (`BE014`).
+/// The synchronous `register`, `login`, and `complete_password_recovery` convenience wrappers
+/// call the same prepare/commit steps inline for single-threaded tests.
 #[derive(Clone)]
 pub struct AccountService {
     config: AuthConfig,
@@ -258,22 +371,25 @@ impl AccountService {
         }
     }
 
+    pub const fn config(&self) -> &AuthConfig {
+        &self.config
+    }
+
     fn dummy_hash(&mut self) -> BackendResult<String> {
         if let Some(hash) = &self.dummy_hash {
             return Ok(hash.clone());
         }
         let hash = self
             .config
-            .build_argon2()?
-            .hash_password(random_token_hex()?.as_bytes())
-            .map_err(|e| BackendError::InvalidState(format!("argon2 hash failure: {e}")))?
-            .to_string();
+            .argon2_params()
+            .hash_password(&random_token_hex()?)?;
         self.dummy_hash = Some(hash.clone());
         Ok(hash)
     }
 
-    /// Registers a new public account with an Argon2id password hash.
-    pub fn register(
+    /// Phase 1 of registration (fast, under lock): validates inputs, uniqueness and rate limit.
+    /// Hash the password off-lock with [`Argon2Params::hash_password`], then call [`Self::commit_register`].
+    pub fn prepare_register(
         &mut self,
         username: &str,
         email: Option<&str>,
@@ -281,7 +397,7 @@ impl AccountService {
         role: AccountRole,
         client_key: &str,
         now_ms: TimestampMs,
-    ) -> BackendResult<AccountId> {
+    ) -> BackendResult<PreparedRegistration> {
         self.prune(now_ms);
         validate_username(username)?;
         validate_password(password)?;
@@ -309,11 +425,40 @@ impl AccountService {
             window,
             now_ms,
         )?;
-        let argon2 = self.config.build_argon2()?;
-        let hash = argon2
-            .hash_password(password.as_bytes())
-            .map_err(|e| BackendError::InvalidState(format!("argon2 hash failure: {e}")))?
-            .to_string();
+        Ok(PreparedRegistration {
+            username: username.to_string(),
+            canonical_username: canonical,
+            email,
+            role,
+            argon2: self.config.argon2_params(),
+        })
+    }
+
+    /// Phase 2 of registration (fast, under lock): re-checks uniqueness and inserts the account.
+    pub fn commit_register(
+        &mut self,
+        prepared: PreparedRegistration,
+        password_hash: String,
+        now_ms: TimestampMs,
+    ) -> BackendResult<AccountId> {
+        validate_argon2id_phc(&password_hash)?;
+        if self
+            .username_index
+            .contains_key(&prepared.canonical_username)
+        {
+            return Err(BackendError::AlreadyExists(
+                "username already registered".into(),
+            ));
+        }
+        if prepared
+            .email
+            .as_ref()
+            .is_some_and(|email| self.email_index.contains(email))
+        {
+            return Err(BackendError::AlreadyExists(
+                "email already registered".into(),
+            ));
+        }
 
         let account_id = self.next_account_id;
         self.next_account_id += 1;
@@ -321,10 +466,10 @@ impl AccountService {
             account_id,
             Account {
                 account_id,
-                username: username.to_string(),
-                email: email.clone(),
-                password_hash: hash,
-                role,
+                username: prepared.username,
+                email: prepared.email.clone(),
+                password_hash,
+                role: prepared.role,
                 status: AccountStatus::Active,
                 suspension_reason: None,
                 session_generation: 1,
@@ -333,21 +478,38 @@ impl AccountService {
                 created_at_ms: now_ms,
             },
         );
-        self.username_index.insert(canonical, account_id);
-        if let Some(email) = email {
+        self.username_index
+            .insert(prepared.canonical_username, account_id);
+        if let Some(email) = prepared.email {
             self.email_index.insert(email);
         }
         Ok(account_id)
     }
 
-    /// Authenticates credentials, advances `session_generation` (invalidating prior sessions), and issues new tokens.
-    pub fn login(
+    /// Registers a new public account with an Argon2id password hash (inline test convenience).
+    pub fn register(
         &mut self,
         username: &str,
+        email: Option<&str>,
         password: &str,
+        role: AccountRole,
         client_key: &str,
         now_ms: TimestampMs,
-    ) -> BackendResult<IssuedSession> {
+    ) -> BackendResult<AccountId> {
+        let prepared =
+            self.prepare_register(username, email, password, role, client_key, now_ms)?;
+        let hash = prepared.argon2.hash_password(password)?;
+        self.commit_register(prepared, hash, now_ms)
+    }
+
+    /// Phase 1 of login (fast, under lock): enforces per-client rate limit and snapshots the stored hash
+    /// without running Argon2id. Verify off-lock, then call [`Self::commit_login`].
+    pub fn prepare_login(
+        &mut self,
+        username: &str,
+        client_key: &str,
+        now_ms: TimestampMs,
+    ) -> BackendResult<PreparedLogin> {
         self.prune(now_ms);
         let (limit, window) = (
             self.config.max_login_attempts_per_window,
@@ -361,25 +523,42 @@ impl AccountService {
             now_ms,
         )?;
         let canonical = username.to_ascii_lowercase();
-        let account = self
+        let found = self
             .username_index
             .get(&canonical)
             .and_then(|id| self.accounts.get(id))
-            .map(|acc| (acc.account_id, acc.status));
-        // The same Argon2id work for unknown usernames: no timing oracle.
-        let stored_hash = match account.and_then(|(id, _)| self.accounts.get(&id)) {
-            Some(acc) => acc.password_hash.clone(),
-            None => self.dummy_hash()?,
-        };
-        let parsed = PasswordHash::new(&stored_hash)
-            .map_err(|e| BackendError::InvalidState(format!("stored hash corrupt: {e}")))?;
-        let verified = self
-            .config
-            .build_argon2()?
-            .verify_password(password.as_bytes(), &parsed)
-            .is_ok();
-        let Some((account_id, status)) = account.filter(|_| verified) else {
-            if let Some((account_id, _)) = account {
+            .map(|acc| (acc.account_id, acc.password_hash.clone()));
+        Ok(PreparedLogin {
+            account_id: found.as_ref().map(|(id, _)| *id),
+            stored_hash: found.map(|(_, hash)| hash),
+            argon2: self.config.argon2_params(),
+        })
+    }
+
+    /// Phase 2 of login (fast, under lock): applies anti-enumeration failure/lockout/suspension
+    /// checks against fresh account state, advances `session_generation`, and issues tokens.
+    pub fn commit_login(
+        &mut self,
+        prepared: PreparedLogin,
+        verified: bool,
+        now_ms: TimestampMs,
+    ) -> BackendResult<IssuedSession> {
+        let window = self.config.login_window_ms;
+        // Re-check current account state so a concurrent password change invalidates an in-flight verification.
+        let current = prepared
+            .account_id
+            .and_then(|id| self.accounts.get(&id))
+            .map(|acc| {
+                let hash_still_matches = prepared
+                    .stored_hash
+                    .as_deref()
+                    .is_some_and(|h| h == acc.password_hash);
+                (acc.account_id, acc.status, hash_still_matches)
+            });
+        let Some((account_id, status, true)) = current.filter(|_| verified) else {
+            if let Some(account_id) = prepared.account_id
+                && self.accounts.contains_key(&account_id)
+            {
                 let limit = self.config.max_failed_logins_per_account;
                 // Count the failure, but a wrong password always answers
                 // Unauthorized: a lock that showed here would tell a known
@@ -424,6 +603,24 @@ impl AccountService {
         let role = acc.role;
 
         self.issue_tokens(account_id, role, gen_id, now_ms)
+    }
+
+    /// Authenticates credentials, advances `session_generation` (invalidating prior sessions), and issues new tokens.
+    pub fn login(
+        &mut self,
+        username: &str,
+        password: &str,
+        client_key: &str,
+        now_ms: TimestampMs,
+    ) -> BackendResult<IssuedSession> {
+        let prepared = self.prepare_login(username, client_key, now_ms)?;
+        // The same Argon2id work for unknown usernames: no timing oracle.
+        let hash_to_check = match &prepared.stored_hash {
+            Some(hash) => hash.clone(),
+            None => self.dummy_hash()?,
+        };
+        let verified = prepared.argon2.verify_password(password, &hash_to_check)?;
+        self.commit_login(prepared, verified, now_ms)
     }
 
     /// Validates a bearer access token and optional expected `session_generation` fence.
@@ -606,21 +803,52 @@ impl AccountService {
         Ok(Some(token))
     }
 
-    /// Completes password recovery, rehashes with Argon2id, and revokes all existing sessions.
-    pub fn complete_password_recovery(
+    /// Phase 1 of password recovery (fast, under lock): validates password policy and checks that
+    /// the recovery token is live without consuming it yet.
+    pub fn prepare_password_recovery(
         &mut self,
         recovery_token: &str,
         new_password: &str,
         now_ms: TimestampMs,
-    ) -> BackendResult<AccountId> {
+    ) -> BackendResult<PreparedPasswordRecovery> {
+        self.prune(now_ms);
         validate_password(new_password)?;
         let hash = sha256_bytes(recovery_token.as_bytes());
+        let rec = self
+            .recovery_tokens
+            .get(&hash)
+            .ok_or_else(|| BackendError::Unauthorized("invalid recovery token".into()))?;
+        if rec.used || now_ms >= rec.expires_at_ms || !bool::from(rec.token_hash.ct_eq(&hash)) {
+            return Err(BackendError::Expired(
+                "recovery token expired or used".into(),
+            ));
+        }
+        Ok(PreparedPasswordRecovery {
+            account_id: rec.account_id,
+            token_hash: hash,
+            argon2: self.config.argon2_params(),
+        })
+    }
+
+    /// Phase 2 of password recovery (fast, under lock): re-validates and consumes the recovery
+    /// token, stores `new_password_hash`, advances `session_generation`, and revokes all sessions.
+    pub fn commit_password_recovery(
+        &mut self,
+        prepared: PreparedPasswordRecovery,
+        new_password_hash: String,
+        now_ms: TimestampMs,
+    ) -> BackendResult<AccountId> {
+        validate_argon2id_phc(&new_password_hash)?;
         let account_id = {
             let rec = self
                 .recovery_tokens
-                .get_mut(&hash)
+                .get_mut(&prepared.token_hash)
                 .ok_or_else(|| BackendError::Unauthorized("invalid recovery token".into()))?;
-            if rec.used || now_ms >= rec.expires_at_ms || !bool::from(rec.token_hash.ct_eq(&hash)) {
+            if rec.used
+                || now_ms >= rec.expires_at_ms
+                || !bool::from(rec.token_hash.ct_eq(&prepared.token_hash))
+                || rec.account_id != prepared.account_id
+            {
                 return Err(BackendError::Expired(
                     "recovery token expired or used".into(),
                 ));
@@ -629,13 +857,6 @@ impl AccountService {
             rec.account_id
         };
 
-        let new_hash = self
-            .config
-            .build_argon2()?
-            .hash_password(new_password.as_bytes())
-            .map_err(|e| BackendError::InvalidState(format!("argon2 hash failure: {e}")))?
-            .to_string();
-
         self.revoke_all_sessions(account_id, now_ms);
         self.recovery_tokens
             .retain(|_, token| token.account_id != account_id);
@@ -643,9 +864,21 @@ impl AccountService {
             .accounts
             .get_mut(&account_id)
             .ok_or_else(|| BackendError::NotFound("account missing".into()))?;
-        acc.password_hash = new_hash;
+        acc.password_hash = new_password_hash;
         acc.session_generation += 1;
         Ok(account_id)
+    }
+
+    /// Completes password recovery, rehashes with Argon2id, and revokes all existing sessions.
+    pub fn complete_password_recovery(
+        &mut self,
+        recovery_token: &str,
+        new_password: &str,
+        now_ms: TimestampMs,
+    ) -> BackendResult<AccountId> {
+        let prepared = self.prepare_password_recovery(recovery_token, new_password, now_ms)?;
+        let new_hash = prepared.argon2.hash_password(new_password)?;
+        self.commit_password_recovery(prepared, new_hash, now_ms)
     }
 
     /// Suspends or reinstates an account (revoking all sessions upon suspension).
@@ -966,5 +1199,16 @@ fn validate_password(password: &str) -> BackendResult<()> {
             "password must be 8..=128 characters".into(),
         ));
     }
+    Ok(())
+}
+
+fn validate_argon2id_phc(phc: &str) -> BackendResult<()> {
+    if !phc.starts_with("$argon2id$") {
+        return Err(BackendError::InvalidState(
+            "password hash must be an argon2id PHC string".into(),
+        ));
+    }
+    PasswordHash::new(phc)
+        .map_err(|e| BackendError::InvalidState(format!("invalid argon2id PHC hash: {e}")))?;
     Ok(())
 }
