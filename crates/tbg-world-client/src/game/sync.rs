@@ -211,6 +211,13 @@ impl ClientSync {
         self.combat_row(key)
     }
 
+    /// The latest authoritative row of every visible entity.
+    pub(super) fn rows(&self) -> impl Iterator<Item = EntityRow> + '_ {
+        self.tracks
+            .values()
+            .filter_map(|track| track.samples.back().map(|sample| sample.row))
+    }
+
     /// The latest authoritative velocity of an entity in cm per second.
     pub(super) fn velocity(&self, key: EntityKey) -> Option<(f32, f32)> {
         let samples = &self.tracks.get(&key)?.samples;

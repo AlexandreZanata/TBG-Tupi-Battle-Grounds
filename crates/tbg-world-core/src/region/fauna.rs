@@ -492,7 +492,10 @@ impl RegionState {
         };
         let edge = i64::from(pose.position.x_cm - at.x_cm).pow(2)
             + i64::from(pose.position.z_cm - at.z_cm).pow(2);
-        let reach = i64::from(attack.range_cm + species.run.half_extent_cm() + extent);
+        // The head is half a body length ahead of the center: strike from
+        // there, so a long animal does not walk into its target.
+        let front = species.half_length.max(species.run.half_extent_cm());
+        let reach = i64::from(attack.range_cm + front + extent);
         if edge <= reach * reach && self.definition.clear_attack_line(pose.position, at) {
             self.fauna_strike(handle, target, attack, tick);
             return MovePose {

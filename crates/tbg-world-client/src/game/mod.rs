@@ -2,6 +2,7 @@
 
 mod attack_style;
 mod avatar;
+mod avoidance;
 mod bodies;
 pub(crate) mod catalog;
 mod effects;

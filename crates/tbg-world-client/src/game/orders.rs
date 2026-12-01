@@ -109,7 +109,15 @@ impl Orders {
             self.cancel();
             return (0, 0);
         };
-        Direction::toward(from, waypoint).components()
+        let wanted = Direction::toward(from, waypoint).components();
+        super::avoidance::steer(
+            sync,
+            &catalog.0,
+            from,
+            profile.half_extent_cm(),
+            profile_step(catalog),
+            wanted,
+        )
     }
 
     /// Where to go, where to aim and how close is close enough.
