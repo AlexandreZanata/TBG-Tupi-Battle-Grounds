@@ -7,6 +7,7 @@ pub mod auth_pool;
 pub mod capacity;
 pub mod combat_rules;
 pub mod content;
+pub mod content_ops;
 pub mod crafting;
 pub mod cutover;
 pub mod engine;

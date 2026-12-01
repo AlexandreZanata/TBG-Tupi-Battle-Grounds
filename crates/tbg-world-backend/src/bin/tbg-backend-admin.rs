@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use tbg_world_backend::capacity::{CapacityBenchConfig, run_local_capacity_benchmark};
 use tbg_world_backend::content::BackendCatalog;
+use tbg_world_backend::content_ops::{publish_content_migrator, rollback_content_migrator};
 use tbg_world_backend::cutover::{CutoverOptions, run_cutover};
 use tbg_world_backend::ids::hex_encode;
 use tbg_world_backend::persistence::{
@@ -37,6 +38,8 @@ async fn main() -> ExitCode {
         "migrate" => cmd_migrate(&args[2..]).await,
         "cutover" => cmd_cutover(&args[2..]).await,
         "rolling-deploy" => cmd_rolling_deploy(&args[2..]).await,
+        "publish-content" => cmd_publish_content(&args[2..]).await,
+        "rollback-content" => cmd_rollback_content(&args[2..]).await,
         "capacity-bench" => cmd_capacity_bench(&args[2..]),
         "--help" | "-h" | "help" => {
             print_usage();
@@ -59,12 +62,39 @@ fn print_usage() {
          \x20 migrate   (connects with {MIGRATOR_URL_VAR}; never pass the URL on the command line)\n\
          \x20 cutover --dry-run|--apply [--content <dir>] [--world-id 1] [--provision-bots 0]\n\
          \x20 rolling-deploy --from a|b --to a|b --uds-dir <dir> --candidate-admin <127.0.0.1:PORT> [--world-id 1] [--recover] [--rollback]\n\
+         \x20 publish-content --content <dir> --assets <registry.json> --reason <text> [--actor <id>] [--worker-uds <path>...]\n\
+         \x20 rollback-content --to-revision <N> --reason <text> [--actor <id>] [--worker-uds <path>...]\n\
          \x20 capacity-bench --content <dir> [--regions 20] [--players-per-region 50] [--ticks 100]"
     );
 }
 
 fn find_flag(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
+}
+
+fn find_all_flags(args: &[String], flag: &str) -> Vec<PathBuf> {
+    args.windows(2)
+        .filter(|w| w[0] == flag)
+        .map(|w| PathBuf::from(&w[1]))
+        .collect()
+}
+
+async fn connect_migrator_env() -> Result<tokio_postgres::Client, String> {
+    let db_url = env::var(MIGRATOR_URL_VAR).map_err(|_| format!("set {MIGRATOR_URL_VAR}"))?;
+    if db_url.is_empty() {
+        return Err(format!("set {MIGRATOR_URL_VAR}"));
+    }
+    let config = db_url
+        .parse::<tokio_postgres::Config>()
+        .map_err(|_| format!("{MIGRATOR_URL_VAR} is not a valid PostgreSQL connection string"))?;
+    let (client, connection) = config
+        .connect(tokio_postgres::NoTls)
+        .await
+        .map_err(|e| format!("postgres connect failed: {e}"))?;
+    tokio::spawn(async move {
+        let _ = connection.await;
+    });
+    Ok(client)
 }
 
 fn cmd_validate_content(args: &[String]) -> ExitCode {
@@ -338,6 +368,84 @@ async fn cmd_rolling_deploy(args: &[String]) -> ExitCode {
         }
         Err(e) => {
             eprintln!("ERROR rolling-deploy failed: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn cmd_publish_content(args: &[String]) -> ExitCode {
+    let content_dir = find_flag(args, "--content")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("content/backend"));
+    let assets_path = find_flag(args, "--assets")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("assets/registry.json"));
+    let actor = find_flag(args, "--actor").unwrap_or_else(|| "admin_cli".into());
+    let Some(reason) = find_flag(args, "--reason") else {
+        eprintln!("ERROR publish-content requires --reason <text>");
+        return ExitCode::FAILURE;
+    };
+    let worker_uds = find_all_flags(args, "--worker-uds");
+    let mut client = match connect_migrator_env().await {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("ERROR {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    match publish_content_migrator(
+        &mut client,
+        &content_dir,
+        &assets_path,
+        &actor,
+        &reason,
+        &worker_uds,
+    )
+    .await
+    {
+        Ok(report) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).unwrap_or_else(|_| format!("{report:?}"))
+            );
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("ERROR publish-content failed: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn cmd_rollback_content(args: &[String]) -> ExitCode {
+    let Some(target_rev) = find_flag(args, "--to-revision").and_then(|s| s.parse::<u32>().ok())
+    else {
+        eprintln!("ERROR rollback-content requires --to-revision <N>");
+        return ExitCode::FAILURE;
+    };
+    let actor = find_flag(args, "--actor").unwrap_or_else(|| "admin_cli".into());
+    let Some(reason) = find_flag(args, "--reason") else {
+        eprintln!("ERROR rollback-content requires --reason <text>");
+        return ExitCode::FAILURE;
+    };
+    let worker_uds = find_all_flags(args, "--worker-uds");
+    let mut client = match connect_migrator_env().await {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("ERROR {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    match rollback_content_migrator(&mut client, target_rev, &actor, &reason, &worker_uds).await {
+        Ok(report) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).unwrap_or_else(|_| format!("{report:?}"))
+            );
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("ERROR rollback-content failed: {e}");
             ExitCode::FAILURE
         }
     }
