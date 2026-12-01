@@ -15,25 +15,42 @@ from mathutils import Vector
 
 from generators import mounting
 
-# The back modeled as two half-ellipses meeting at the widest line, widened a
-# little so the rigid saddle clears the flank where the hips swell.
-WIDTH = mounting.BARREL_HALF_WIDTH_M + 0.025
-UPPER = mounting.BARREL_UPPER_M + 0.02
+# The back modeled as two half-ellipses meeting at the widest line, widened
+# enough so the rigid saddle clears dorsal flexion and upper-thigh swell across
+# Idle, Walk, Run and Attack without floating (MOTION02).
+WIDTH = mounting.BARREL_HALF_WIDTH_M + 0.034
+UPPER = mounting.BARREL_UPPER_M + 0.022
 LOWER = mounting.BARREL_LOWER_M
 CENTER_Z = -UPPER
 
-BLANKET_LIFT = 0.004
-BLANKET_THICKNESS = 0.014
+BLANKET_LIFT = 0.011
+BLANKET_THICKNESS = 0.015
 BLANKET_SPAN_DEG = 74.0
 BLANKET_ALONG = (-0.27, 0.22)
 SEAT_SPAN_DEG = 38.0
 SEAT_ALONG = (-0.20, 0.17)
-POMMEL_RISE = 0.06
-CANTLE_RISE = 0.055
+POMMEL_RISE = 0.062
+CANTLE_RISE = 0.058
 HORN = {"y": -0.185, "base": 0.08, "top": 0.175, "radius": 0.02, "knob": 0.032}
 GIRTH = {"y": -0.09, "width": 0.055, "thickness": 0.009, "segments": 14}
-LEATHER = {"top": (0.232, 0.0, -0.17), "width": 0.032, "thickness": 0.006}
-STIRRUP = {"x": 0.33, "y": 0.02, "tread_z": -0.665, "width": 0.12, "height": 0.115, "bar": 0.012}
+LEATHER = {"top": (0.240, 0.0, -0.17), "width": 0.032, "thickness": 0.006}
+STIRRUP = {"x": 0.335, "y": 0.02, "tread_z": -0.665, "width": 0.12, "height": 0.115, "bar": 0.012}
+
+
+def stirrup_x_for(width=WIDTH):
+    """Keep stirrups clear of wider mounts (Carnotaurus, Ankylosaurus) while matching Raptor."""
+    return max(STIRRUP["x"], width + 0.048)
+
+
+def sockets(width=WIDTH):
+    """Canonical unit-scale sockets in Blender space for seat and live two-bone leg IK."""
+    sx = stirrup_x_for(width)
+    tread_rest_z = STIRRUP["tread_z"] + 0.016
+    return {
+        "socket_seat": (0.0, 0.0, mounting.SADDLE_SEAT_M),
+        "socket_stirrup_left": (sx, STIRRUP["y"], tread_rest_z),
+        "socket_stirrup_right": (-sx, STIRRUP["y"], tread_rest_z),
+    }
 
 # Atlas regions (u0, v0, u1, v1) of the one material's texture (texture.py).
 REGIONS = {"blanket": (0.0, 0.5, 1.0, 1.0), "seat": (0.0, 0.0, 0.5, 0.5),
@@ -119,13 +136,26 @@ class Builder:
 
 
 def _blanket(build, profile):
+    """Contoured saddle blanket: tapers slightly away from hind hip flexion (`y > 0`)
+    so the thigh crest never clips the rear corner during Run or Attack (MOTION02)."""
     span = radians(BLANKET_SPAN_DEG)
-    thetas = [span * (2 * j / 8 - 1) for j in range(9)]
-    ys = [BLANKET_ALONG[0] + (BLANKET_ALONG[1] - BLANKET_ALONG[0]) * i / 4 for i in range(5)]
+    ys = [BLANKET_ALONG[0] + (0.16 - BLANKET_ALONG[0]) * i / 4 for i in range(5)]
     top, bottom = [], []
     for y in ys:
-        top.append([back(theta, BLANKET_LIFT + BLANKET_THICKNESS, *profile)[0] + Vector((0.0, y, 0.0)) for theta in thetas])
-        bottom.append([back(theta, BLANKET_LIFT, *profile)[0] + Vector((0.0, y, 0.0)) for theta in thetas])
+        rear_t = max(0.0, y / 0.16)
+        local_span = span * (1.0 - 0.14 * rear_t)
+        hip_flare = 0.018 * rear_t
+        thetas = [local_span * (2 * j / 8 - 1) for j in range(9)]
+        top.append([
+            back(theta, BLANKET_LIFT + BLANKET_THICKNESS + hip_flare * (abs(theta) / max(local_span, 1e-4)), *profile)[0]
+            + Vector((0.0, y, 0.0))
+            for theta in thetas
+        ])
+        bottom.append([
+            back(theta, BLANKET_LIFT + hip_flare * (abs(theta) / max(local_span, 1e-4)), *profile)[0]
+            + Vector((0.0, y, 0.0))
+            for theta in thetas
+        ])
     build.slab(top, bottom, "blanket")
 
 
@@ -181,9 +211,10 @@ def _girth(build, profile, girth_y=GIRTH["y"]):
 
 
 def _leather_and_stirrup(build, side, width=WIDTH):
-    x = max(LEATHER["top"][0], width - 0.035)
+    x = max(LEATHER["top"][0], width - 0.028)
     _, y, z = LEATHER["top"]
-    tread = Vector((side * STIRRUP["x"], STIRRUP["y"], STIRRUP["tread_z"]))
+    sx = stirrup_x_for(width)
+    tread = Vector((side * sx, STIRRUP["y"], STIRRUP["tread_z"]))
     bottom = tread + Vector((0.0, 0.0, STIRRUP["height"]))
     top = Vector((side * x, y, z))
     half_w, half_t = LEATHER["width"] / 2, LEATHER["thickness"] / 2
