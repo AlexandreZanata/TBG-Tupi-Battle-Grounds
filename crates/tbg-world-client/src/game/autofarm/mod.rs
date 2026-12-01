@@ -3,6 +3,8 @@
 mod autopilot;
 mod panel;
 mod radar;
+#[cfg(test)]
+mod tests;
 
 use bevy::prelude::*;
 use tbg_world_core::RegionId;

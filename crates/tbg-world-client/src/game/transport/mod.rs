@@ -351,4 +351,14 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn wire_version_error_maps_to_distinct_version_mismatch_cause() {
+        let mut inbox = Inbox::default();
+        let err = inbox
+            .receive(&[b'T', b'B', b'G', b'O', 1, 6, 0, 0])
+            .unwrap_err();
+        assert_eq!(err, CloseCause::VersionMismatch);
+        assert_eq!(err.label(), "Client/server version mismatch");
+    }
 }

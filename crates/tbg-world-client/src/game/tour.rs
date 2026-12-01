@@ -29,6 +29,7 @@ use crate::{
 
 use super::{
     ClientStatus, GameCatalog, GameFrame, Session,
+    autofarm::AutoFarmState,
     avatar::CameraOverride,
     diagnostics_overlay::DiagnosticLab,
     hunter_bag::HunterBagState,
@@ -108,6 +109,7 @@ impl OutpostTour {
 #[derive(SystemParam)]
 pub(super) struct TourUi<'w> {
     bag: ResMut<'w, HunterBagState>,
+    autofarm: ResMut<'w, AutoFarmState>,
     stable: ResMut<'w, StableUiState>,
     diag: ResMut<'w, DiagnosticLab>,
     perf: Res<'w, MotionPerfStats>,
@@ -309,6 +311,7 @@ pub(super) fn run(
         }
         Stage::EngageFarmShoot => {
             if !tour.engaged {
+                ui.autofarm.toggle("capybara-juvenile", pos_m);
                 let nearest = frame
                     .entities
                     .iter()
@@ -332,15 +335,18 @@ pub(super) fn run(
                         .sync
                         .select_pointer_target(&catalog.0, Some(key), elapsed_clock);
                     orders.give(Order::Engage(key));
+                    orders.melee_brawl = true;
                     tour.engaged = true;
                 }
             }
             if (tour.engaged
-                && (matches!(
-                    local.action,
-                    super::sync::ACTION_SHOOT | super::sync::ACTION_DUAL_ATTACK
-                ) || elapsed >= 1.4))
-                || elapsed >= 4.5
+                && (local.action == super::sync::ACTION_DUAL_ATTACK
+                    || (elapsed >= 2.2
+                        && matches!(
+                            local.action,
+                            super::sync::ACTION_SHOOT | super::sync::ACTION_DUAL_ATTACK
+                        ))))
+                || elapsed >= 5.2
             {
                 tour.enter(Stage::CaptureFarmShooting, now);
             }

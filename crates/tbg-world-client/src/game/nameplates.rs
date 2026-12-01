@@ -24,6 +24,7 @@ pub(super) fn setup(mut commands: Commands) {
         let plate = commands
             .spawn((
                 Plate(index),
+                GlobalZIndex(-10),
                 Node {
                     position_type: PositionType::Absolute,
                     width: px(WIDTH_PX),

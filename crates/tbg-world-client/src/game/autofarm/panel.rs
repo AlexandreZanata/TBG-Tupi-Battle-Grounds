@@ -97,6 +97,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
     let root = commands
         .spawn((
             AutoFarmPanel,
+            GlobalZIndex(10),
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
@@ -264,7 +265,7 @@ pub(in crate::game) fn update_panel(
         Display::None
     };
     ui.panel.left = if bag.open { px(448) } else { px(16) };
-    ui.panel.bottom = if bag.open { px(16) } else { px(102) };
+    ui.panel.bottom = px(102);
 
     let active_key = state.active_species.as_deref();
     ui.title.0.0 = match active_key {

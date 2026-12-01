@@ -5,10 +5,10 @@
 
 use tbg_world_core::content::{Catalog, ContentFile, DefinitionKind};
 use tbg_world_core::{
-    AttackCandidate, AttackKind, BODY_MARGIN_CM, BodyCollider, CharacterId, CharacterRevision,
-    ClientSeq, CollisionCategory, CombatAction, ControlLease, Direction, EntityHandle, EntityLife,
-    LoadoutCommand, Position, RegionActivation, RegionId, RegionRunId, RideCommand, Tick, WorldId,
-    WorldState, clear_of_bodies, point_clear_of_bodies,
+    AttackCandidate, AttackKind, AttackOutcome, BODY_MARGIN_CM, BodyCollider, CharacterId,
+    CharacterRevision, ClientSeq, CollisionCategory, CombatAction, ControlLease, Direction,
+    EntityAction, EntityHandle, EntityLife, LoadoutCommand, Position, RegionActivation, RegionId,
+    RegionRunId, RideCommand, Tick, WorldId, WorldState, clear_of_bodies, point_clear_of_bodies,
 };
 
 const CAPITAL: RegionId = RegionId::FIRST;
@@ -403,4 +403,172 @@ fn adr0030_casa_da_montaria_swaps_all_seven_mounts_and_rejects_outside_stable_ya
             "Casa da Montaria swap to {mount_key} must apply"
         );
     }
+}
+
+#[test]
+fn adr0030_mounted_dual_attack_fires_melee_and_ranged_with_independent_cooldowns() {
+    let catalog = catalog();
+    let mut world = world(&catalog);
+    let melee = catalog.attack().tuning();
+    let weapon = catalog.mount().weapon();
+
+    // Spawn at capybara-meadow in outer-forest where adult capybaras have >18 HP so both hits register cleanly.
+    let forest_region = catalog.region("outer-forest").unwrap();
+    let meadow = forest_region.spawn_pad_position("capybara-meadow").unwrap();
+    let (player, lease) = spawn_actor(&mut world, FOREST, 50, meadow);
+    world.step(FOREST, Tick::new(1)).unwrap();
+    let min_hp = melee.damage_hp + weapon.damage_hp() + 1;
+    let (target, t_pos, hp_before) = world
+        .region(FOREST)
+        .unwrap()
+        .project_view(player, &[], &[])
+        .unwrap()
+        .into_iter()
+        .find(|v| v.handle != player && v.life == EntityLife::Live && v.hp >= min_hp)
+        .map(|v| (v.handle, v.pose.position, v.hp))
+        .expect("outer-forest meadow spawns an adult capybara with >18 HP");
+
+    let mount_extent = catalog.mount().footprint_half_extent_cm();
+    let close_pos = [
+        Position::new(t_pos.x_cm - 80, t_pos.z_cm),
+        Position::new(t_pos.x_cm + 80, t_pos.z_cm),
+        Position::new(t_pos.x_cm, t_pos.z_cm - 80),
+        Position::new(t_pos.x_cm, t_pos.z_cm + 80),
+    ]
+    .into_iter()
+    .find(|&p| forest_region.is_walkable(p, mount_extent))
+    .expect("walkable close position beside capybara");
+    let (melee_player, melee_lease) = spawn_actor(&mut world, FOREST, 51, close_pos);
+    world.step(FOREST, Tick::new(2)).unwrap();
+
+    // 1. Mounted in melee reach with both cooldowns ready -> DualAttack applies melee + weapon damage!
+    let shot = CombatAction {
+        candidate: AttackCandidate {
+            lease: melee_lease,
+            target,
+            seq: ClientSeq::new(1).unwrap(),
+        },
+        kind: AttackKind::Ranged,
+    };
+    let res = world
+        .step_with_combat(FOREST, Tick::new(3), &[shot], &mut |_| false)
+        .unwrap();
+    assert_eq!(res.attack_results[0].outcome, AttackOutcome::Applied);
+
+    let region = world.region(FOREST).unwrap();
+    let self_view = region.entity_view(melee_player).unwrap();
+    let target_after = region.entity_view(target).unwrap();
+    assert_eq!(self_view.action, EntityAction::DualAttack);
+    assert_eq!(
+        hp_before.saturating_sub(target_after.hp),
+        melee.damage_hp + weapon.damage_hp(),
+        "mounted attack in melee reach must deal dinosaur bite + weapon shot damage together"
+    );
+
+    // 2. While weapon is on cooldown, once melee recovers inside melee reach, mount still bites cleanly!
+    let next_melee_tick = 3 + u64::from(melee.cooldown_ticks);
+    for t in 4..next_melee_tick {
+        world.step(FOREST, Tick::new(t)).unwrap();
+    }
+    let hp_mid = world
+        .region(FOREST)
+        .unwrap()
+        .entity_view(target)
+        .unwrap()
+        .hp;
+    assert!(
+        weapon.cooldown_ticks() > melee.cooldown_ticks && hp_mid > 0,
+        "adult capybara must survive DualAttack so independent melee cooldown is exercised"
+    );
+    let follow_up = CombatAction {
+        candidate: AttackCandidate {
+            lease: melee_lease,
+            target,
+            seq: ClientSeq::new(2).unwrap(),
+        },
+        kind: AttackKind::Ranged,
+    };
+    let step_melee = world
+        .step_with_combat(
+            FOREST,
+            Tick::new(next_melee_tick),
+            &[follow_up],
+            &mut |_| false,
+        )
+        .unwrap();
+    assert_eq!(step_melee.attack_results[0].outcome, AttackOutcome::Applied);
+    assert_eq!(
+        world
+            .region(FOREST)
+            .unwrap()
+            .entity_view(melee_player)
+            .unwrap()
+            .action,
+        EntityAction::Strike
+    );
+
+    // 3. Explicit rider dismount on another actor does NOT trigger DualAttack when on foot.
+    let dismount_tick = next_melee_tick + 1;
+    world
+        .enqueue_ride(lease, ClientSeq::new(1).unwrap(), RideCommand::Dismount)
+        .unwrap();
+    for t in
+        dismount_tick..(dismount_tick + u64::from(catalog.mount().rider().dismount_ticks()) + 2)
+    {
+        world.step(FOREST, Tick::new(t)).unwrap();
+    }
+    let on_foot_tick = dismount_tick + u64::from(catalog.mount().rider().dismount_ticks()) + 2;
+    let max_d2 = i64::from(weapon.range_cm()) * i64::from(weapon.range_cm());
+    let me = world
+        .region(FOREST)
+        .unwrap()
+        .entity_view(player)
+        .unwrap()
+        .pose
+        .position;
+    let foot_target = world
+        .region(FOREST)
+        .unwrap()
+        .project_view(player, &[], &[])
+        .unwrap()
+        .into_iter()
+        .filter(|v| {
+            v.handle != player
+                && v.handle != melee_player
+                && v.life == EntityLife::Live
+                && v.content.key == "capybara"
+        })
+        .filter_map(|v| {
+            let dx = i64::from(v.pose.position.x_cm) - i64::from(me.x_cm);
+            let dz = i64::from(v.pose.position.z_cm) - i64::from(me.z_cm);
+            let d2 = dx * dx + dz * dz;
+            (d2 < max_d2).then_some((d2, v.handle))
+        })
+        .min_by_key(|&(d2, _)| d2)
+        .map(|(_, h)| h)
+        .expect("live capybara in range for dismounted shot check");
+    let foot_shot = CombatAction {
+        candidate: AttackCandidate {
+            lease,
+            target: foot_target,
+            seq: ClientSeq::new(2).unwrap(),
+        },
+        kind: AttackKind::Ranged,
+    };
+    let res_foot = world
+        .step_with_combat(FOREST, Tick::new(on_foot_tick), &[foot_shot], &mut |_| {
+            false
+        })
+        .unwrap();
+    assert_eq!(res_foot.attack_results[0].outcome, AttackOutcome::Applied);
+    assert_eq!(
+        world
+            .region(FOREST)
+            .unwrap()
+            .entity_view(player)
+            .unwrap()
+            .action,
+        EntityAction::Shoot,
+        "on foot must only fire ranged weapon (never DualAttack)"
+    );
 }
