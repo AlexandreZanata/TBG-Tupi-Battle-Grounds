@@ -328,6 +328,48 @@ TEMPLATES["equipment_crossbow_v1"] = {
     "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
 }
 
+# Primitive frontier blunderbuss (short-range cone blast, Carnotaurus synergy).
+TEMPLATES["equipment_blunderbuss_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.34, 0.20, 0.11),
+        **_rgb("leather", 0.38, 0.20, 0.10),
+        **_rgb("bone", 0.84, 0.78, 0.64),
+        **_rgb("metal", 0.24, 0.25, 0.28),
+        **_rgb("brass", 0.78, 0.58, 0.24),
+        **_rgb("feather", 0.78, 0.24, 0.12),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
+# Dino-Storm-inspired Tupi explorer precision carbine (long-range crit, Raptor synergy).
+TEMPLATES["equipment_carbine_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.42, 0.26, 0.14),
+        **_rgb("leather", 0.32, 0.16, 0.08),
+        **_rgb("bone", 0.88, 0.82, 0.68),
+        **_rgb("metal", 0.26, 0.28, 0.31),
+        **_rgb("brass", 0.82, 0.64, 0.26),
+        **_rgb("feather", 0.86, 0.22, 0.12),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
 
 # Capybara, the first farm animal (SR12): sculpt-and-bake like the SR theropod.
 TEMPLATES[capybara_family.TEMPLATE] = {

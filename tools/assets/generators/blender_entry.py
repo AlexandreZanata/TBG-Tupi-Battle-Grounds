@@ -34,6 +34,8 @@ BUILDERS = {
     "equipment_saddle_v1": equipment.build_saddle,
     "equipment_carnotaurus_saddle_v1": equipment.build_carnotaurus_saddle,
     "equipment_crossbow_v1": equipment.build_crossbow,
+    "equipment_blunderbuss_v1": equipment.build_blunderbuss,
+    "equipment_carbine_v1": equipment.build_carbine,
     humanoid_family.TEMPLATE: humanoid.build,
     **{f"env_{kind}_v1": forest_kit.builder(kind)
        for kind in ("tree", "rock", "log", "shrub", "fern", "grass", "flower", "reed", "lilypad")},
@@ -43,7 +45,8 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                     for template in (SR_TEMPLATE, carnotaurus_family.TEMPLATE, terror_bird_family.TEMPLATE,
                                      capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
                                      "equipment_saddle_v1", "equipment_carnotaurus_saddle_v1",
-                                     "equipment_crossbow_v1", humanoid_family.TEMPLATE,
+                                     "equipment_crossbow_v1", "equipment_blunderbuss_v1",
+                                     "equipment_carbine_v1", humanoid_family.TEMPLATE,
                                      "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1")}
 
 

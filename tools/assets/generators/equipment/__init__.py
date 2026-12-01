@@ -8,7 +8,7 @@ import bpy
 from generators import carnotaurus_family
 from generators.sculpt import bake as baking
 
-from . import crossbow, crossbow_texture, saddle, texture
+from . import blunderbuss, carbine, crossbow, crossbow_texture, firearm_texture, saddle, texture
 
 SHARP_DEG = 40.0
 
@@ -64,3 +64,15 @@ def build_crossbow(recipe):
     """The Besta Tupi carbine-crossbow: one rigid mesh, origin at `socket_weapon_right`."""
     _build_rigid(crossbow.mesh, crossbow_texture.paint, crossbow_texture.SIZE,
                  "besta_tupi", "Besta Tupi", "Besta Tupi", recipe)
+
+
+def build_blunderbuss(recipe):
+    """Bacamarte de Silex: short flared-muzzle frontier blunderbuss at `socket_weapon_right`."""
+    _build_rigid(blunderbuss.mesh, firearm_texture.paint, firearm_texture.SIZE,
+                 "bacamarte_silex", "Bacamarte de Silex", "Bacamarte de Silex", recipe)
+
+
+def build_carbine(recipe):
+    """Carabina de Explorador: long precision Tupi frontier carbine at `socket_weapon_right`."""
+    _build_rigid(carbine.mesh, firearm_texture.paint, firearm_texture.SIZE,
+                 "carabina_explorador", "Carabina de Explorador", "Carabina de Explorador", recipe)

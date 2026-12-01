@@ -1,5 +1,32 @@
 {
   "assets": {
+    "bacamarte_silex": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 374244,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/bacamarte_silex/lod0.glb",
+          "sha256": "b0e71c13e8685ab253bc0b46294240d405f2df12c8de85cc18a6b5d912b00fa9",
+          "triangles": 732
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/bacamarte_silex/provenance.json",
+        "sha256": "68496bfc8132068878ab4714fd312a391c1e5cd0dd7ca710c179b9c32bc89618"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "besta_tupi": {
       "attach": {
         "mode": "socket",
@@ -103,6 +130,33 @@
       },
       "rig": "rodent_quadruped_v1",
       "type": "creature",
+      "visual_review": "pending"
+    },
+    "carabina_explorador": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 387244,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/carabina_explorador/lod0.glb",
+          "sha256": "7b09406b7fa9f3c49b1fe094c98465215e2bccde8d83a81228ff67042e7ddc4e",
+          "triangles": 740
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/carabina_explorador/provenance.json",
+        "sha256": "ab87433e1d7550fb7ea3023af8e542f23884fbe8cb54aac8e82a2a44834d4dac"
+      },
+      "type": "equipment",
       "visual_review": "pending"
     },
     "carnotaurus_crimson": {
@@ -992,6 +1046,6 @@
     }
   },
   "retired": [],
-  "revision": 162,
+  "revision": 167,
   "schema_version": 1
 }

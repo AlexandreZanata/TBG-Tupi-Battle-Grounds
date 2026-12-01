@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "bacamarte_silex",
+  "template": "equipment_blunderbuss_v1",
+  "seed": 3301,
+  "appearance": {
+    "wood_r": 0.46,
+    "wood_g": 0.28,
+    "wood_b": 0.15,
+    "leather_r": 0.44,
+    "leather_g": 0.23,
+    "leather_b": 0.11,
+    "bone_r": 0.86,
+    "bone_g": 0.80,
+    "bone_b": 0.66,
+    "metal_r": 0.46,
+    "metal_g": 0.48,
+    "metal_b": 0.52,
+    "brass_r": 0.82,
+    "brass_g": 0.63,
+    "brass_b": 0.28,
+    "feather_r": 0.78,
+    "feather_g": 0.24,
+    "feather_b": 0.12
+  },
+  "placeholder": false
+}
