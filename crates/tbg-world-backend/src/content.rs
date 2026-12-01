@@ -594,16 +594,14 @@ impl BackendCatalog {
                 "invalid progression bounds".into(),
             ));
         }
-        let mut expected_level = 1u32;
         let mut prev_xp = 0u64;
-        for row in &p.levels {
+        for (expected_level, row) in (1u32..).zip(&p.levels) {
             if row.level != expected_level || (expected_level > 1 && row.min_xp <= prev_xp) {
                 return Err(BackendError::ContentValidation(format!(
                     "non-monotonic level curve at level {}",
                     row.level
                 )));
             }
-            expected_level += 1;
             prev_xp = row.min_xp;
         }
         Ok(())

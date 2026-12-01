@@ -413,17 +413,17 @@ impl CharacterInventory {
                 },
             )?;
         }
-        if let Some(ref dest) = to_slot {
-            if let Some(inst) = dest.instance_id {
-                items.move_instance(
-                    inst,
-                    Some(self.character_id),
-                    ItemLocation::Inventory {
-                        character_id: self.character_id,
-                        slot: from,
-                    },
-                )?;
-            }
+        if let Some(ref dest) = to_slot
+            && let Some(inst) = dest.instance_id
+        {
+            items.move_instance(
+                inst,
+                Some(self.character_id),
+                ItemLocation::Inventory {
+                    character_id: self.character_id,
+                    slot: from,
+                },
+            )?;
         }
         self.slots.insert(to, from_slot);
         if let Some(dest) = to_slot {

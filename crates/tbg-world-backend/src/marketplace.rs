@@ -126,7 +126,7 @@ impl MarketplaceStore {
                     .then_with(|| a.created_at_ms.cmp(&b.created_at_ms))
             }),
             MarketSort::NewestFirst => {
-                matched.sort_by(|a, b| b.created_at_ms.cmp(&a.created_at_ms))
+                matched.sort_by_key(|listing| std::cmp::Reverse(listing.created_at_ms))
             }
         }
 

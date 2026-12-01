@@ -133,10 +133,10 @@ impl SocialStore {
                 "chat text must be 1..={MAX_CHAT_BYTES} bytes"
             )));
         }
-        if let Some(&until) = self.muted_until.get(&sender_account_id) {
-            if now_ms < until {
-                return Err(BackendError::PermissionDenied("account is muted".into()));
-            }
+        if let Some(&until) = self.muted_until.get(&sender_account_id)
+            && now_ms < until
+        {
+            return Err(BackendError::PermissionDenied("account is muted".into()));
         }
         let rate = self
             .chat_rate
@@ -149,12 +149,12 @@ impl SocialStore {
         } else {
             rate.1 += 1;
         }
-        if let ChatChannel::Whisper { target_account_id } = channel {
-            if self.is_blocked(target_account_id, sender_account_id) {
-                return Err(BackendError::PermissionDenied(
-                    "blocked by recipient".into(),
-                ));
-            }
+        if let ChatChannel::Whisper { target_account_id } = channel
+            && self.is_blocked(target_account_id, sender_account_id)
+        {
+            return Err(BackendError::PermissionDenied(
+                "blocked by recipient".into(),
+            ));
         }
         // Only members speak in a guild channel.
         if let ChatChannel::Guild(guild_id) = channel
@@ -420,11 +420,11 @@ impl SocialStore {
             .get(&target)
             .copied()
             .ok_or_else(|| BackendError::NotFound("target not in guild".into()))?;
-        let allowed = match (actor_role, target_role) {
-            (GuildRole::Leader, GuildRole::Officer | GuildRole::Member) => true,
-            (GuildRole::Officer, GuildRole::Member) => true,
-            _ => false,
-        };
+        let allowed = matches!(
+            (actor_role, target_role),
+            (GuildRole::Leader, GuildRole::Officer | GuildRole::Member)
+                | (GuildRole::Officer, GuildRole::Member)
+        );
         if !allowed {
             return Err(BackendError::PermissionDenied(
                 "insufficient guild rank to kick".into(),

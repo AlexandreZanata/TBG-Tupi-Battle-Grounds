@@ -136,7 +136,7 @@ pub fn run_local_capacity_benchmark(
         let mut actors = Vec::with_capacity(cfg.players_per_region);
         for p in 0..cfg.players_per_region {
             let n = r * cfg.players_per_region + p;
-            if n % 4 == 0 {
+            if n.is_multiple_of(4) {
                 let name = format!("bench_{:04}", n / 4);
                 account = Some(engine.accounts.register(
                     &name,

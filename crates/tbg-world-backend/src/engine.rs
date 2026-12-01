@@ -102,10 +102,12 @@ impl BackendEngine {
             deploy.register_region(rid, WorkerSlot::A, now_ms);
             let _ = gateway.update_route(rid, WorkerSlot::A, 1, false);
         }
-        let mut metrics = BackendMetrics::default();
-        metrics.db_available = true;
-        metrics.content_active_revision = active_rev;
-        metrics.active_regions = 2;
+        let metrics = BackendMetrics {
+            db_available: true,
+            content_active_revision: active_rev,
+            active_regions: 2,
+            ..BackendMetrics::default()
+        };
 
         Self {
             world_id,
@@ -491,13 +493,12 @@ impl BackendEngine {
             0
         };
         let mut healed_hp = 0;
-        if def.heal_amount > 0 {
-            if let Some(profile) = self.characters.get_mut(&character_id) {
-                let before = profile.current_hp;
-                profile.current_hp =
-                    (profile.current_hp + def.heal_amount as i32).min(stats.max_hp);
-                healed_hp = profile.current_hp - before;
-            }
+        if def.heal_amount > 0
+            && let Some(profile) = self.characters.get_mut(&character_id)
+        {
+            let before = profile.current_hp;
+            profile.current_hp = (profile.current_hp + def.heal_amount as i32).min(stats.max_hp);
+            healed_hp = profile.current_hp - before;
         }
         let cooldown_until_ms =
             self.combat
@@ -1645,12 +1646,12 @@ impl BackendEngine {
                 actual: profile.level,
             });
         }
-        if let Some(ref req_station) = recipe.station_id {
-            if station_id != Some(req_station.as_str()) {
-                return Err(BackendError::OutOfRange(format!(
-                    "recipe {recipe_id} requires station {req_station}"
-                )));
-            }
+        if let Some(ref req_station) = recipe.station_id
+            && station_id != Some(req_station.as_str())
+        {
+            return Err(BackendError::OutOfRange(format!(
+                "recipe {recipe_id} requires station {req_station}"
+            )));
         }
 
         // Verify ALL inputs, coins, upgrade target, and output space BEFORE ANY mutation!
@@ -2678,10 +2679,11 @@ impl BackendEngine {
             }
         }
         for mail in self.social.mails.values() {
-            if mail.claimed_at_ms.is_none() && mail.refunded_at_ms.is_none() {
-                if let Some(id) = mail.attached_instance_id {
-                    *seen_instances.entry(id).or_insert(0) += 1;
-                }
+            if mail.claimed_at_ms.is_none()
+                && mail.refunded_at_ms.is_none()
+                && let Some(id) = mail.attached_instance_id
+            {
+                *seen_instances.entry(id).or_insert(0) += 1;
             }
         }
 

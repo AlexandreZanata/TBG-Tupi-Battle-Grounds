@@ -49,13 +49,13 @@ impl CombatCooldowns {
                 "ability requires active PvP territory".into(),
             ));
         }
-        if let Some(&ready) = self.ready_at.get(&(character_id, ability_id.to_string())) {
-            if now_ms < ready {
-                return Err(BackendError::RateLimited(format!(
-                    "ability {ability_id} on cooldown for {} ms",
-                    ready - now_ms
-                )));
-            }
+        if let Some(&ready) = self.ready_at.get(&(character_id, ability_id.to_string()))
+            && now_ms < ready
+        {
+            return Err(BackendError::RateLimited(format!(
+                "ability {ability_id} on cooldown for {} ms",
+                ready - now_ms
+            )));
         }
         Ok(())
     }

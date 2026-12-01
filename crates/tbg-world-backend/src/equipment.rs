@@ -149,10 +149,10 @@ impl EquipmentLoadout {
 
     /// Applies durability wear to equipped weapon/armor after combat actions.
     pub fn apply_wear(&self, items: &mut ItemStore, slot: EquipSlot, wear: u32) {
-        if let Some(&inst_id) = self.slots.get(&slot) {
-            if let Some(inst) = items.get_mut(inst_id) {
-                inst.durability = inst.durability.saturating_sub(wear);
-            }
+        if let Some(&inst_id) = self.slots.get(&slot)
+            && let Some(inst) = items.get_mut(inst_id)
+        {
+            inst.durability = inst.durability.saturating_sub(wear);
         }
     }
 }
