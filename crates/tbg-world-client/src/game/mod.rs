@@ -9,6 +9,7 @@ mod hud;
 pub(crate) mod input;
 mod locomotion;
 mod minimap;
+mod nameplates;
 mod orders;
 mod pathing;
 mod profiling;
@@ -223,10 +224,11 @@ pub fn run(
             hud::update,
             hud::progress,
             minimap::update,
+            nameplates::update,
         )
             .chain(),
     )
-    .add_systems(Startup, (effects::setup, minimap::setup))
+    .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
     .init_resource::<profiling::ScriptedWalk>()
     .insert_resource(profiling::ScriptedFarm(options.farm))
     .add_systems(Update, profiling::farm.before(mouse_orders));

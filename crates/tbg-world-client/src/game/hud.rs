@@ -230,7 +230,19 @@ fn passage_status(frame: &GameFrame, gameplay: &GameCatalog, text: &mut String) 
 }
 
 /// "forest-creature" reads as "Forest creature".
-fn display_name(key: &str) -> String {
+/// Player-facing names of public definitions; other keys read as words.
+const NAMES: &[(&str, &str)] = &[
+    ("forest-creature", "Forest creature"),
+    ("capybara", "Capybara"),
+    ("capybara-elder", "Capybara Elder"),
+    ("toxodon", "Toxodon"),
+    ("toxodon-ancestral", "Ancestral Toxodon"),
+];
+
+pub(super) fn display_name(key: &str) -> String {
+    if let Some((_, name)) = NAMES.iter().find(|(known, _)| *known == key) {
+        return (*name).to_owned();
+    }
     let words = key.replace('-', " ");
     let mut letters = words.chars();
     letters.next().map_or_else(String::new, |first| {

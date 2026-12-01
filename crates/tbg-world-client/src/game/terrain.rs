@@ -25,8 +25,9 @@ const SHADER: &str = "shaders/terrain.wesl";
 pub(super) const LAYERS: u32 = 4;
 /// Meters per repeat: grass, forest soil, dirt path, wet soil.
 const TILING_M: Vec4 = Vec4::new(3.0, 3.5, 2.5, 3.0);
-/// Height-blend depth, normal strength and macro tint strength.
-const SETTINGS: Vec4 = Vec4::new(0.18, 0.85, 0.55, 0.0);
+/// Height-blend depth, normal strength, macro tint strength and the height
+/// factor of the blend score (the terrain manifest's `blend`).
+const SETTINGS: Vec4 = Vec4::new(0.18, 0.85, 0.55, 0.55);
 pub(super) const PROPOSALS: [&str; 3] = ["A", "B", "C"];
 
 #[derive(Clone, Copy, Debug, ShaderType, Reflect)]

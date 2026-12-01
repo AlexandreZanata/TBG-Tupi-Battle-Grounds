@@ -23,7 +23,8 @@ import bevy_pbr::render::{
 struct TerrainParams {
     // Meters per texture repeat for each layer.
     tiling: vec4<f32>,
-    // x: height-blend depth, y: normal strength, z: macro tint strength.
+    // x: height-blend depth, y: normal strength, z: macro tint strength,
+    // w: height factor of the blend score.
     settings: vec4<f32>,
 }
 
@@ -72,9 +73,11 @@ fn fragment(
         albedo[layer] = textureSample(albedo_array, terrain_sampler, uv, layer);
         normal[layer] = textureSample(normal_array, normal_sampler, uv, layer).xyz * 2.0 - 1.0;
         orm[layer] = textureSample(orm_array, orm_sampler, uv, layer).xyz;
-        height[layer] = albedo[layer].a + weights[layer];
+        // Score = height * factor + weight, for layers present at this point
+        // (docs/assets/TERRAIN-TEXTURES.md).
+        height[layer] = select(-1.0, albedo[layer].a * terrain.settings.w + weights[layer], weights[layer] > 0.0);
     }
-    // Height blending: only layers near the highest weighted height show.
+    // Height blending: only layers near the highest score show.
     let peak = max(max(height.x, height.y), max(height.z, height.w)) - terrain.settings.x;
     var blend = max(height - vec4<f32>(peak), vec4<f32>(0.0));
     blend = blend / max(blend.x + blend.y + blend.z + blend.w, 1e-4);
@@ -96,10 +99,11 @@ fn fragment(
     pbr_input.material.metallic = 0.0;
     pbr_input.diffuse_occlusion = pbr_input.diffuse_occlusion * surface.r;
 
-    // World-aligned tangent frame: u follows +X and v follows +Z.
+    // World-aligned tangent frame. u follows +X; the maps' +Y is the image
+    // top, which is -Z because v grows with +Z (OpenGL convention).
     let n = normalize(pbr_input.world_normal);
     let t = normalize(vec3<f32>(1.0, 0.0, 0.0) - n * n.x);
-    let b = cross(t, n);
+    let b = cross(n, t);
     let strength = terrain.settings.y;
     pbr_input.N = normalize(t * tangent_normal.x * strength + b * tangent_normal.y * strength + n * max(tangent_normal.z, 0.1));
 
