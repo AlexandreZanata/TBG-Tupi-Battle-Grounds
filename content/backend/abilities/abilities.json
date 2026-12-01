@@ -1,0 +1,59 @@
+{
+  "abilities": [
+    {
+      "id": "basic_strike",
+      "name": "Basic Strike",
+      "cooldown_ms": 1000,
+      "cast_time_ms": 0,
+      "range_cm": 350,
+      "damage_multiplier_bps": 10000,
+      "heal_amount": 0,
+      "consumable_item_id": null,
+      "requires_pvp_territory": false
+    },
+    {
+      "id": "crossbow_shot",
+      "name": "Besta Tupi Shot",
+      "cooldown_ms": 1200,
+      "cast_time_ms": 200,
+      "range_cm": 1600,
+      "damage_multiplier_bps": 11500,
+      "heal_amount": 0,
+      "consumable_item_id": null,
+      "requires_pvp_territory": false
+    },
+    {
+      "id": "predator_lunge",
+      "name": "Predator Lunge",
+      "cooldown_ms": 4500,
+      "cast_time_ms": 150,
+      "range_cm": 600,
+      "damage_multiplier_bps": 14500,
+      "heal_amount": 0,
+      "consumable_item_id": null,
+      "requires_pvp_territory": false
+    },
+    {
+      "id": "field_herb_mend",
+      "name": "Field Herb Mend",
+      "cooldown_ms": 6000,
+      "cast_time_ms": 300,
+      "range_cm": 0,
+      "damage_multiplier_bps": 0,
+      "heal_amount": 45,
+      "consumable_item_id": "healing_herb",
+      "requires_pvp_territory": false
+    },
+    {
+      "id": "tonic_surge",
+      "name": "Stamina Tonic Surge",
+      "cooldown_ms": 10000,
+      "cast_time_ms": 300,
+      "range_cm": 0,
+      "damage_multiplier_bps": 0,
+      "heal_amount": 80,
+      "consumable_item_id": "stamina_tonic",
+      "requires_pvp_territory": false
+    }
+  ]
+}

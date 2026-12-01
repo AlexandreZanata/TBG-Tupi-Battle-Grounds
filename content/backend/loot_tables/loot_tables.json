@@ -1,0 +1,50 @@
+{
+  "loot_tables": [
+    {
+      "id": "capybara_common",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        { "item_id": "capybara_pelt", "weight": 55, "min_qty": 1, "max_qty": 2 },
+        { "item_id": "animal_bone", "weight": 30, "min_qty": 1, "max_qty": 1 },
+        { "item_id": "healing_herb", "weight": 15, "min_qty": 1, "max_qty": 2 }
+      ]
+    },
+    {
+      "id": "toxodon_common",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        { "item_id": "toxodon_hide", "weight": 50, "min_qty": 1, "max_qty": 2 },
+        { "item_id": "animal_bone", "weight": 35, "min_qty": 1, "max_qty": 3 },
+        { "item_id": "rare_fossil", "weight": 15, "min_qty": 1, "max_qty": 1 }
+      ]
+    },
+    {
+      "id": "toxodon_ancestral_boss",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [
+        { "item_id": "ancestral_relic", "weight": 100, "min_qty": 1, "max_qty": 1 }
+      ],
+      "entries": [
+        { "item_id": "toxodon_hide", "weight": 45, "min_qty": 2, "max_qty": 4 },
+        { "item_id": "rare_fossil", "weight": 35, "min_qty": 1, "max_qty": 2 },
+        { "item_id": "frontier_armor", "weight": 20, "min_qty": 1, "max_qty": 1 }
+      ]
+    },
+    {
+      "id": "forest_rare_independent",
+      "mode": "Independent",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        { "item_id": "wood", "weight": 80, "min_qty": 1, "max_qty": 3 },
+        { "item_id": "plant_fiber", "weight": 70, "min_qty": 1, "max_qty": 3 },
+        { "item_id": "rare_fossil", "weight": 10, "min_qty": 1, "max_qty": 1 }
+      ]
+    }
+  ]
+}

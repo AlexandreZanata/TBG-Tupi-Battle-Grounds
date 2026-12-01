@@ -1,0 +1,62 @@
+{
+  "recipes": [
+    {
+      "id": "frontier_weapon_recipe",
+      "name": "Craft Frontier Bone Carbine",
+      "required_level": 1,
+      "station_id": "capital_workbench",
+      "inputs": [
+        { "item_id": "wood", "qty": 4 },
+        { "item_id": "animal_bone", "qty": 3 },
+        { "item_id": "toxodon_hide", "qty": 2 }
+      ],
+      "cost_tokens": 20,
+      "output_item_id": "frontier_weapon",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "healing_herb_bundle",
+      "name": "Brew Stamina Tonic",
+      "required_level": 1,
+      "station_id": null,
+      "inputs": [
+        { "item_id": "healing_herb", "qty": 2 },
+        { "item_id": "plant_fiber", "qty": 2 }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "stamina_tonic",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "reinforced_saddle_recipe",
+      "name": "Reinforce Raptor Saddle",
+      "required_level": 2,
+      "station_id": "capital_workbench",
+      "inputs": [
+        { "item_id": "toxodon_hide", "qty": 3 },
+        { "item_id": "plant_fiber", "qty": 4 },
+        { "item_id": "animal_bone", "qty": 2 }
+      ],
+      "cost_tokens": 35,
+      "output_item_id": "reinforced_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "upgrade_frontier_weapon",
+      "name": "Hone Frontier Bone Carbine",
+      "required_level": 2,
+      "station_id": "capital_workbench",
+      "inputs": [
+        { "item_id": "animal_bone", "qty": 2 },
+        { "item_id": "rare_fossil", "qty": 1 }
+      ],
+      "cost_tokens": 30,
+      "output_item_id": "frontier_weapon",
+      "output_qty": 1,
+      "upgrade_target_item_id": "frontier_weapon"
+    }
+  ]
+}

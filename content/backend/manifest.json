@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "files": [
+    {
+      "path": "items/items.json",
+      "bytes": 6049,
+      "sha256": "430c811e00d5fa20eb7c28926b9141e5c65befc32b0b4b97d61fae47bd7a1e59"
+    },
+    {
+      "path": "abilities/abilities.json",
+      "bytes": 1465,
+      "sha256": "6af458a9060a09f61a20d5371f4d605ef54619c09280103bc164401c8f09a391"
+    },
+    {
+      "path": "creatures/creatures.json",
+      "bytes": 1639,
+      "sha256": "e74f43e08292d6ab44cf463ad3eec994f25ed6d3578084abbca15a24a157a4ec"
+    },
+    {
+      "path": "loot_tables/loot_tables.json",
+      "bytes": 1664,
+      "sha256": "3290e8f404078602ef29153cdc6687b97e91c33bedfca05e59bb1c6b197e437c"
+    },
+    {
+      "path": "shops/frontier_trader.json",
+      "bytes": 690,
+      "sha256": "a1db560814cedd1ba5f0202de6de74e745b484156eb8df8324d4d664dd9fedb8"
+    },
+    {
+      "path": "crafting_recipes/recipes.json",
+      "bytes": 1753,
+      "sha256": "1404c8d430627e09803e8f33d2c356e94357047b56ebb659cf58cc3937837859"
+    },
+    {
+      "path": "quests/starter_quests.json",
+      "bytes": 1339,
+      "sha256": "3a76e595414bfad10841c0f6256149ba8b7281c8a784ee2efc1a1eb3aef7fdfa"
+    },
+    {
+      "path": "events/ancestral_hunt.json",
+      "bytes": 338,
+      "sha256": "f4e924f13bd188acb23e4227e73522981dc61245828c43d9c829ca85e6a1a871"
+    },
+    {
+      "path": "territories/outer_forest_outpost.json",
+      "bytes": 299,
+      "sha256": "45d59064803b3dfcc7ba1dbc8a5b5bb44953812e4dc7eb094ac72024631d839c"
+    },
+    {
+      "path": "progression/levels.json",
+      "bytes": 2668,
+      "sha256": "d34317795a89602bb5d51a551cc3028cde6ec2e1670279faadeccd4383c5632f"
+    }
+  ]
+}

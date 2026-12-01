@@ -1,0 +1,46 @@
+{
+  "quests": [
+    {
+      "id": "quest_first_hunt",
+      "name": "Thin the Capybara Pack",
+      "min_level": 1,
+      "objectives": [
+        { "kind": "KillCreature", "target_id": "capybara", "required_count": 3 },
+        { "kind": "CollectItem", "target_id": "capybara_pelt", "required_count": 2 }
+      ],
+      "reward_xp": 80,
+      "reward_tokens": 25,
+      "reward_items": [
+        { "item_id": "healing_herb", "qty": 3 }
+      ]
+    },
+    {
+      "id": "quest_frontier_scout",
+      "name": "Frontier Reconnaissance",
+      "min_level": 1,
+      "objectives": [
+        { "kind": "VisitRegion", "target_id": "outer_forest", "required_count": 1 },
+        { "kind": "InteractWithNpc", "target_id": "frontier_trader", "required_count": 1 },
+        { "kind": "DeliverItem", "target_id": "wood", "required_count": 2 }
+      ],
+      "reward_xp": 100,
+      "reward_tokens": 30,
+      "reward_items": [
+        { "item_id": "besta_tupi", "qty": 1 }
+      ]
+    },
+    {
+      "id": "quest_first_forge",
+      "name": "Carve the Frontier Carbine",
+      "min_level": 1,
+      "objectives": [
+        { "kind": "CraftItem", "target_id": "frontier_weapon", "required_count": 1 }
+      ],
+      "reward_xp": 140,
+      "reward_tokens": 45,
+      "reward_items": [
+        { "item_id": "bone_amulet", "qty": 1 }
+      ]
+    }
+  ]
+}
