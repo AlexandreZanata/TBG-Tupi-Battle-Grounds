@@ -11,6 +11,7 @@ use tbg_world_backend::error::BackendError;
 use tbg_world_backend::ids::{SeededRng, Uuid128};
 use tbg_world_backend::items::ItemLocation;
 use tbg_world_backend::loot::{KillPosition, KillRewardKey};
+use tbg_world_backend::maintenance::RECORD_RETENTION_MS;
 
 fn catalog() -> BackendCatalog {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/backend");
@@ -580,4 +581,121 @@ fn bound_items_are_refused_in_trade_market_and_mail() {
         bad_stack.validate_internal(),
         Err(BackendError::ContentValidation(_))
     ));
+}
+
+#[test]
+fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted() {
+    let mut engine = engine();
+    let (_, buyer) = player(&mut engine, "idem_a", 500, 1);
+    let (_, other) = player(&mut engine, "idem_b", 500, 2);
+
+    let op1 = Uuid128::from_u128(100);
+    let op2 = Uuid128::from_u128(200);
+    engine
+        .npc_buy(buyer, "frontier_trader", "healing_herb", 1, 1, op1, 10_000)
+        .unwrap();
+    engine
+        .npc_buy(buyer, "frontier_trader", "healing_herb", 1, 1, op2, 20_000)
+        .unwrap();
+    let bal_after_two = engine.ledger.balance(buyer).available;
+    assert_eq!(bal_after_two, 470);
+
+    // Retry past 24 h BEFORE maintenance sweep -> refused as Expired, not re-executed.
+    let past_retention = 10_000 + RECORD_RETENTION_MS + 1;
+    let stale_before_sweep = engine.npc_buy(
+        buyer,
+        "frontier_trader",
+        "healing_herb",
+        1,
+        1,
+        op1,
+        past_retention,
+    );
+    assert!(matches!(stale_before_sweep, Err(BackendError::Expired(_))));
+    assert_eq!(engine.ledger.balance(buyer).available, bal_after_two);
+
+    // Maintenance compacts op1 (created at 10_000 < cutoff = 10_001) and advances buyer's watermark to op1.
+    engine.run_maintenance(past_retention);
+    assert_eq!(
+        engine.receipts.actor_watermark(&format!("char:{buyer}")),
+        Some(op1)
+    );
+    assert!(engine.receipts.get(op1).is_none());
+    assert!(engine.receipts.get(op2).is_some());
+
+    // Retrying compacted op1 or any older id (<= watermark) is refused, never re-executed (BE012-I04).
+    let retry_compacted = engine.npc_buy(
+        buyer,
+        "frontier_trader",
+        "healing_herb",
+        1,
+        1,
+        op1,
+        past_retention,
+    );
+    assert!(matches!(retry_compacted, Err(BackendError::Expired(_))));
+    let older_unseen = engine.npc_buy(
+        buyer,
+        "frontier_trader",
+        "healing_herb",
+        1,
+        1,
+        Uuid128::from_u128(50),
+        past_retention,
+    );
+    assert!(matches!(older_unseen, Err(BackendError::Expired(_))));
+    assert_eq!(engine.ledger.balance(buyer).available, bal_after_two);
+
+    // op2 is still within its own 24 h window and still replays cleanly without charging again.
+    engine
+        .npc_buy(
+            buyer,
+            "frontier_trader",
+            "healing_herb",
+            1,
+            1,
+            op2,
+            past_retention,
+        )
+        .unwrap();
+    assert_eq!(engine.ledger.balance(buyer).available, bal_after_two);
+
+    // A fresh id above the watermark succeeds for buyer, and another character's ids are independent.
+    engine
+        .npc_buy(
+            buyer,
+            "frontier_trader",
+            "healing_herb",
+            1,
+            1,
+            Uuid128::from_u128(300),
+            past_retention,
+        )
+        .unwrap();
+    assert_eq!(engine.ledger.balance(buyer).available, 455);
+    engine
+        .npc_buy(
+            other,
+            "frontier_trader",
+            "healing_herb",
+            1,
+            1,
+            Uuid128::from_u128(50),
+            past_retention,
+        )
+        .expect("another character has its own watermark");
+
+    // A UUIDv7 OperationId stamped more than 24 h in the past is refused immediately even without compaction.
+    let old_v7 = Uuid128::v7_at(1_000).unwrap();
+    let stale_v7 = engine.npc_buy(
+        other,
+        "frontier_trader",
+        "healing_herb",
+        1,
+        1,
+        old_v7,
+        1_000 + RECORD_RETENTION_MS + 1,
+    );
+    assert!(matches!(stale_v7, Err(BackendError::Expired(_))));
+    engine.reconcile_economy().unwrap();
 }

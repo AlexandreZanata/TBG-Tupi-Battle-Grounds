@@ -23,6 +23,30 @@ impl Uuid128 {
         Ok(Self(bytes))
     }
 
+    /// Generates an RFC 9562 time-ordered UUIDv7 stamped with `timestamp_ms` (48-bit Unix ms).
+    pub fn v7_at(timestamp_ms: TimestampMs) -> BackendResult<Self> {
+        let mut bytes = [0u8; 16];
+        getrandom::fill(&mut bytes)
+            .map_err(|e| BackendError::InvalidState(format!("os entropy unavailable: {e}")))?;
+        let ts = timestamp_ms.to_be_bytes();
+        bytes[0..6].copy_from_slice(&ts[2..8]);
+        bytes[6] = (bytes[6] & 0x0f) | 0x70;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        Ok(Self(bytes))
+    }
+
+    /// Extracts the 48-bit millisecond Unix timestamp if this UUID is RFC 9562 version 7.
+    pub const fn v7_timestamp_ms(self) -> Option<TimestampMs> {
+        let is_v7 = (self.0[6] & 0xf0) == 0x70;
+        let is_rfc_variant = (self.0[8] & 0xc0) == 0x80;
+        if !is_v7 || !is_rfc_variant {
+            return None;
+        }
+        Some(u64::from_be_bytes([
+            0, 0, self.0[0], self.0[1], self.0[2], self.0[3], self.0[4], self.0[5],
+        ]))
+    }
+
     /// Creates a deterministic UUID from a seed integer (tests and benchmarks).
     pub const fn from_u128(v: u128) -> Self {
         Self(v.to_be_bytes())

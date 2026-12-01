@@ -7,6 +7,7 @@ use crate::error::{BackendError, BackendResult};
 use crate::ids::{CharacterId, TimestampMs};
 use crate::marketplace::ListingStatus;
 use crate::trade::TradeState;
+use crate::transactions::IDEMPOTENCY_RETENTION_MS;
 
 /// Open trades (not yet settled or closed) one character may hold.
 pub const MAX_OPEN_TRADES_PER_CHARACTER: usize = 3;
@@ -15,9 +16,9 @@ pub const MAX_OPEN_LISTINGS_PER_SELLER: usize = 50;
 /// The longest a listing may stay up.
 pub const MAX_LISTING_TTL_MS: u64 = 7 * 24 * 60 * 60 * 1_000;
 /// Settled trades, listings, mail, receipts and processed events are kept
-/// this long for replays and support, then dropped from memory (the durable
-/// tables keep them).
-pub const RECORD_RETENTION_MS: u64 = 24 * 60 * 60 * 1_000;
+/// this long for replays and support, then dropped from memory (compacted
+/// receipts advance each actor's watermark so expired ids never replay).
+pub const RECORD_RETENTION_MS: u64 = IDEMPOTENCY_RETENTION_MS;
 /// The in-memory audit and crafting mirrors keep at most this many entries.
 pub const MAX_IN_MEMORY_LOG: usize = 10_000;
 const MAINTENANCE_INTERVAL_MS: u64 = 60_000;

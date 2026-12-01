@@ -297,8 +297,12 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<i64> {
         self.ensure_db_available()?;
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload("repair_item", &(character_id, instance_id))?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -348,8 +352,12 @@ impl BackendEngine {
         self.ensure_db_available()?;
         // The receipt is checked first so a reused operation id with another
         // payload is a conflict, never someone else's settled outcome.
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload("kill_reward", &(character_id, creature_id, kill_pos, key))?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -511,8 +519,12 @@ impl BackendEngine {
         let mut consumed_item = None;
         if let Some(ref item_id) = def.consumable_item_id {
             self.ensure_db_available()?;
+            let actor = char_actor(character_id);
             let fp = fingerprint_payload("ability_consume", &(character_id, ability_id, item_id))?;
-            if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+            if let ReceiptCheck::Replay(r) =
+                self.receipts
+                    .check_for_actor(&actor, operation_id, fp, now_ms)?
+            {
                 return serde_json::from_str(&r.response_json)
                     .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
             }
@@ -589,11 +601,15 @@ impl BackendEngine {
         if qty == 0 {
             return Err(BackendError::InvalidInput("qty must be > 0".into()));
         }
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload(
             "npc_buy",
             &(character_id, shop_id, item_id, qty, expected_price_revision),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -723,11 +739,15 @@ impl BackendEngine {
         if qty == 0 {
             return Err(BackendError::InvalidInput("qty must be > 0".into()));
         }
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload(
             "npc_sell",
             &(character_id, shop_id, item_id, qty, expected_price_revision),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -1054,11 +1074,15 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<TradeState> {
         self.ensure_db_available()?;
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload(
             "trade_confirm",
             &(trade_id, character_id, expected_revision),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -1371,11 +1395,15 @@ impl BackendEngine {
         }
         self.maybe_maintain(now_ms);
         self.ensure_listing_room(seller_id, ttl_ms)?;
+        let actor = char_actor(seller_id);
         let fp = fingerprint_payload(
             "market_list_stack",
             &(seller_id, item_id, qty, total_price, ttl_ms),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -1427,11 +1455,15 @@ impl BackendEngine {
         }
         self.maybe_maintain(now_ms);
         self.ensure_listing_room(seller_id, ttl_ms)?;
+        let actor = char_actor(seller_id);
         let fp = fingerprint_payload(
             "market_list_instance",
             &(seller_id, instance_id, total_price, ttl_ms),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -1500,8 +1532,12 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<MarketTransaction> {
         self.ensure_db_available()?;
+        let actor = char_actor(buyer_id);
         let fp = fingerprint_payload("market_buy", &(buyer_id, listing_id))?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -1695,8 +1731,12 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<CraftingReceipt> {
         self.ensure_db_available()?;
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload("craft", &(character_id, recipe_id, upgrade_instance_id))?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -1916,8 +1956,12 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<()> {
         self.ensure_db_available()?;
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload("quest_claim", &(character_id, quest_id))?;
-        if let ReceiptCheck::Replay(_) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(_) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return Ok(());
         }
         let catalog = self.content.active().clone();
@@ -1979,11 +2023,15 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<()> {
         self.ensure_db_available()?;
+        let actor = char_actor(character_id);
         let fp = fingerprint_payload(
             "world_event_claim",
             &(character_id, event_id, occurrence_id),
         )?;
-        if let ReceiptCheck::Replay(_) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(_) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return Ok(());
         }
         let catalog = self.content.active().clone();
@@ -2070,6 +2118,7 @@ impl BackendEngine {
         }
         // The whole request is fingerprinted and replayed before any check
         // that could change between attempts (a later block, a full inbox).
+        let actor = char_actor(sender_id);
         let fp = fingerprint_payload(
             "send_mail",
             &(
@@ -2082,7 +2131,10 @@ impl BackendEngine {
                 ttl_ms,
             ),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -2203,8 +2255,12 @@ impl BackendEngine {
         now_ms: TimestampMs,
     ) -> BackendResult<()> {
         self.ensure_db_available()?;
+        let actor = char_actor(recipient_id);
         let fp = fingerprint_payload("claim_mail", &(recipient_id, mail_id))?;
-        if let ReceiptCheck::Replay(_) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(_) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
             return Ok(());
         }
         let mail = self
@@ -2277,7 +2333,10 @@ impl BackendEngine {
     ) -> BackendResult<()> {
         self.ensure_db_available()?;
         let fp = fingerprint_payload("refund_mail", &mail_id)?;
-        if let ReceiptCheck::Replay(_) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(_) =
+            self.receipts
+                .check_for_actor(MAIL_REFUND_ACTOR, operation_id, fp, now_ms)?
+        {
             return Ok(());
         }
         let mail = self
@@ -2321,7 +2380,7 @@ impl BackendEngine {
         }
         self.record_committed_receipt(
             operation_id,
-            format!("mail:{}", mail_id.to_hyphenated()),
+            MAIL_REFUND_ACTOR.to_string(),
             "refund_mail",
             fp,
             &true,
@@ -2350,7 +2409,10 @@ impl BackendEngine {
             "admin_suspension",
             &(actor_id, account_id, suspended, reason),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(actor_id, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -2429,7 +2491,10 @@ impl BackendEngine {
         self.ensure_db_available()?;
         ensure_admin_role_and_reason(actor_role, reason)?;
         let fp = fingerprint_payload("admin_mute", &(actor_id, account_id, until_ms, reason))?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(actor_id, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -2480,7 +2545,10 @@ impl BackendEngine {
             "admin_grant_tokens",
             &(actor_id, character_id, amount, reason),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(actor_id, operation_id, fp, now_ms)?
+        {
             return Ok(r);
         }
         if !self.characters.contains_key(&character_id) {
@@ -2556,7 +2624,10 @@ impl BackendEngine {
         // The server's own digest of the candidate, not the one it claims.
         let digest = crate::live_content::catalog_content_digest(&candidate)?;
         let fp = fingerprint_payload("admin_publish_content", &(actor_id, digest, reason))?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(actor_id, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -2606,7 +2677,10 @@ impl BackendEngine {
             "admin_rollback_content",
             &(actor_id, target_revision, reason),
         )?;
-        if let ReceiptCheck::Replay(r) = self.receipts.check(operation_id, fp)? {
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(actor_id, operation_id, fp, now_ms)?
+        {
             return serde_json::from_str(&r.response_json)
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
@@ -2911,6 +2985,11 @@ fn ensure_content_admin(role: AccountRole, reason: &str) -> BackendResult<()> {
 }
 
 const MAX_ADMIN_REASON_BYTES: usize = 500;
+const MAIL_REFUND_ACTOR: &str = "system:mail_refund";
+
+fn char_actor(character_id: CharacterId) -> String {
+    format!("char:{character_id}")
+}
 
 /// Stack paths (sell, list, trade a quantity) take only stackable items;
 /// unique instances move by instance id (audit: stack paths minted value).
