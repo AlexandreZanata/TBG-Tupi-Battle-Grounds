@@ -157,3 +157,63 @@ fn farm_destination(frame: &GameFrame, catalog: &GameCatalog) -> Option<tbg_worl
         (min.z_cm + max.z_cm) / 2,
     ))
 }
+
+/// Dismount, walk a few meters, walk back and mount, in a loop (ADR-0027).
+#[derive(Resource, Default)]
+pub(super) struct ScriptedRide(pub(super) bool);
+
+#[derive(Default)]
+pub(super) struct RideScript {
+    on_foot: Option<bool>,
+    since: f32,
+    walked: bool,
+    asked: bool,
+}
+
+pub(super) fn ride(
+    scripted: Res<ScriptedRide>,
+    time: Res<Time>,
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    mut orders: ResMut<Orders>,
+    mut mounting: ResMut<super::mounting::Mounting>,
+    mut script: Local<RideScript>,
+) {
+    if !scripted.0 {
+        return;
+    }
+    let Some(local) = frame.entities.iter().find(|entity| entity.local) else {
+        return;
+    };
+    let now = time.elapsed_secs();
+    let on_foot = catalog
+        .0
+        .definition_id(local.content_ref)
+        .is_some_and(|id| id.kind == tbg_world_core::content::DefinitionKind::Rider);
+    if script.on_foot != Some(on_foot) {
+        debug!("Scripted ride: on foot {on_foot}");
+        *script = RideScript {
+            on_foot: Some(on_foot),
+            since: now,
+            walked: false,
+            asked: false,
+        };
+    }
+    let elapsed = now - script.since;
+    if local.action != 0 || script.asked {
+        return;
+    }
+    if !on_foot && elapsed > 3.0 {
+        mounting.requested = true;
+        script.asked = true;
+    } else if on_foot && !script.walked && elapsed > 1.5 {
+        // Four meters ahead and to the right, then back to the mount.
+        let point =
+            tbg_world_core::Position::new((local.x_cm + 300.0) as i32, (local.z_cm + 300.0) as i32);
+        orders.give(Order::MoveTo(point));
+        script.walked = true;
+    } else if on_foot && script.walked && elapsed > 6.0 && orders.order == Order::Idle {
+        mounting.requested = true;
+        script.asked = true;
+    }
+}

@@ -95,13 +95,27 @@ pub(super) fn progress(
         return;
     };
     let catalog = &gameplay.0;
-    let form = super::catalog::form_index(catalog, local.content_ref).unwrap_or(0);
     let stages = catalog.mount().evolution();
+    // On foot (ADR-0027) the form waits on the parked mount; experience names it.
+    let on_foot = catalog
+        .definition_id(local.content_ref)
+        .is_some_and(|id| id.kind == tbg_world_core::content::DefinitionKind::Rider);
+    let form = super::catalog::form_index(catalog, local.content_ref).unwrap_or_else(|| {
+        stages
+            .iter()
+            .take_while(|stage| stage.experience() <= frame.experience)
+            .count()
+    });
     let floor = form
         .checked_sub(1)
         .and_then(|index| stages.get(index))
         .map_or(0, |stage| stage.experience());
-    let name = FORM_NAMES.get(form).copied().unwrap_or("Elder");
+    let form_name = FORM_NAMES.get(form).copied().unwrap_or("Elder");
+    let name = if on_foot {
+        format!("On foot ({form_name} waits)")
+    } else {
+        form_name.to_owned()
+    };
     let (text, share) = match stages.get(form) {
         Some(next) => {
             let span = next.experience().saturating_sub(floor).max(1);
@@ -166,7 +180,7 @@ pub(super) fn update(
         {
             passage_status(&frame, &gameplay, &mut text);
             text.push_str(
-                "\nRight click moves | Left click targets or follows | WASD moves\nTab targets | Space strikes | Esc stops | F11 fullscreen",
+                "\nRight click moves | Left click targets or follows | WASD moves\nTab targets | Space strikes | F rides or dismounts | Esc stops | F11 fullscreen",
             );
         }
         ClientStatus::Closed(_) => text.push_str("\nPress R to reconnect"),

@@ -13,6 +13,8 @@ use bevy::{
 };
 use tbg_world_protocol::EntityLife;
 
+use super::sync::ACTION_MOUNTING;
+
 use super::avatar::{AvatarState, AvatarTarget};
 use crate::assets::{AnimationBinding, AssetCatalog, AssetInstance};
 
@@ -42,6 +44,16 @@ pub(super) struct Locomotion {
     dead_time: Option<f32>,
     /// True when the model has no Death clip; the avatar then lies down.
     pub fallback_death: bool,
+    /// Seconds into a climb onto the mount and its length (ADR-0027).
+    climb: Option<(f32, f32)>,
+}
+
+impl Locomotion {
+    /// How far a climb onto the mount has gone, 0 to 1.
+    pub fn climb_progress(&self) -> Option<f32> {
+        self.climb
+            .map(|(elapsed, duration)| (elapsed / duration).clamp(0.0, 1.0))
+    }
 }
 
 struct Clips<'a> {
@@ -107,7 +119,13 @@ pub(super) fn drive(
         } else if target.action == WINDUP && binding.node("windup").is_some() {
             locomotion.one_shot = None;
             windup(&mut locomotion, binding, &clips, dt, &mut weights);
+        } else if target.action == ACTION_MOUNTING
+            && let Some(node) = binding.node("mount")
+        {
+            locomotion.one_shot = None;
+            climb(&mut locomotion, node, &clips, dt, &mut weights);
         } else {
+            locomotion.climb = None;
             locomotion.dead_time = None;
             locomotion.fallback_death = false;
             start_one_shots(&mut locomotion, &mut state, binding, &clips);
@@ -138,7 +156,7 @@ pub(super) fn drive(
     }
 }
 
-/// Wire action codes (ADR-0025).
+/// Wire action codes (ADR-0025, ADR-0027).
 const WINDUP: u8 = 2;
 const CHARGE: u8 = 3;
 
@@ -210,6 +228,22 @@ fn advance_one_shot(
 }
 
 /// The charge windup: a full-body loop held while the server telegraphs.
+/// The climb onto the mount plays once and holds its last pose.
+fn climb(
+    locomotion: &mut Locomotion,
+    node: AnimationNodeIndex,
+    clips: &Clips<'_>,
+    dt: f32,
+    weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
+) {
+    let Some(duration) = clips.duration(node) else {
+        return;
+    };
+    let elapsed = locomotion.climb.map_or(0.0, |(elapsed, _)| elapsed + dt);
+    locomotion.climb = Some((elapsed, duration));
+    weights.push((node, 1.0, elapsed.min(duration)));
+}
+
 fn windup(
     locomotion: &mut Locomotion,
     binding: &AnimationBinding,
@@ -323,7 +357,7 @@ fn dead(
 }
 
 /// Every listed node plays paused at its time and weight; all others stop.
-fn apply(
+pub(super) fn apply(
     player: &mut AnimationPlayer,
     binding: &AnimationBinding,
     weights: &[(AnimationNodeIndex, f32, f32)],
@@ -339,6 +373,10 @@ fn apply(
         "attack_low",
         "hit",
         "death",
+        "mount",
+        "dismount",
+        "ride_idle",
+        "ride_run",
     ];
     for node in states.iter().filter_map(|state| binding.node(state)) {
         match weights.iter().find(|(listed, _, _)| *listed == node) {

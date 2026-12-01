@@ -44,12 +44,16 @@ pub(super) enum Order {
     MoveTo(Position),
     Engage(EntityKey),
     Follow(EntityKey),
+    /// Walk to the left of the own parked mount, then mount it (ADR-0027).
+    MountAt(EntityKey),
 }
 
 #[derive(Resource, Default)]
 pub(super) struct Orders {
     pub order: Order,
     pilot: Pilot,
+    /// A mount order reached its mount; the mounting system sends the request.
+    pub mount_ready: bool,
     /// The latest move order, for the ground marker.
     pub marker: Option<(Position, std::time::Duration)>,
 }
@@ -57,6 +61,7 @@ pub(super) struct Orders {
 impl Orders {
     pub fn give(&mut self, order: Order) {
         self.order = order;
+        self.mount_ready = false;
         self.pilot.reset();
     }
 
@@ -87,6 +92,11 @@ impl Orders {
                 self.cancel();
                 return (0, 0);
             }
+            if matches!(self.order, Order::MountAt(_)) {
+                self.mount_ready = true;
+                self.pilot.idle();
+                return (0, 0);
+            }
             self.pilot.idle();
             // ADR-0025: run alongside fleeing prey instead of stopping and
             // starting again; the strike plays on the upper body meanwhile.
@@ -98,7 +108,7 @@ impl Orders {
             };
         }
         let except = match self.order {
-            Order::Engage(key) | Order::Follow(key) => Some(key),
+            Order::Engage(key) | Order::Follow(key) | Order::MountAt(key) => Some(key),
             _ => None,
         };
         let animals = animal_bodies(sync, &catalog.0, except);
@@ -115,10 +125,11 @@ impl Orders {
             // a move order ends; a chase waits for its target to move.
             PilotStep::Arrived | PilotStep::Unreachable => {
                 debug!("Order {:?} at {from:?}: {step:?}", self.order);
-                if matches!(self.order, Order::MoveTo(_)) {
-                    self.cancel();
-                } else {
-                    self.pilot.reset();
+                match self.order {
+                    Order::MoveTo(_) => self.cancel(),
+                    // As close as the ground allows: the server judges the reach.
+                    Order::MountAt(_) => self.mount_ready = true,
+                    _ => self.pilot.reset(),
                 }
                 (0, 0)
             }
@@ -136,6 +147,15 @@ impl Orders {
         let own = profile.half_extent_cm();
         let (key, engage) = match self.order {
             Order::Idle => return None,
+            Order::MountAt(key) => {
+                let at = mount_side(sync, catalog, key)?;
+                return Some(Goal {
+                    at,
+                    lead: at,
+                    stop: arrive_cm(profile),
+                    fleeing: None,
+                });
+            }
             Order::MoveTo(point) => {
                 return Some(Goal {
                     at: point,
@@ -224,6 +244,20 @@ struct Goal {
     stop: i32,
     /// A fleeing target's velocity in cm per second.
     fleeing: Option<(i32, i32)>,
+}
+
+/// Where the rider stands to climb on: the parked mount's left side, at the
+/// dismount offset (ADR-0027), so the climb starts where the clip begins.
+fn mount_side(sync: &ClientSync, catalog: &GameCatalog, key: EntityKey) -> Option<Position> {
+    let row = sync.row(key).filter(|row| row.life == EntityLife::Parked)?;
+    let offset = catalog.0.mount().rider().dismount_offset_cm() as f32;
+    let yaw = f32::from(row.facing) * std::f32::consts::FRAC_PI_4;
+    // Facing turns clockwise from +Z; the left hand is a quarter turn back.
+    let (x, z) = (-yaw.cos(), yaw.sin());
+    Some(Position::new(
+        row.x_cm + (x * offset).round() as i32,
+        row.z_cm + (z * offset).round() as i32,
+    ))
 }
 
 /// C012-I01 with ADR-0024: range plus both half extents.

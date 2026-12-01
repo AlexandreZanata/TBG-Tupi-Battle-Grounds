@@ -16,7 +16,8 @@ pub const MAX_PATH_BYTES: usize = 128;
 pub const MAX_GLB_BYTES: u64 = 8 * 1024 * 1024;
 const MEDIA_TYPE: &str = "model/gltf-binary";
 const LOD_KEYS: [&str; 4] = ["lod0", "lod1", "lod2", "lod3"];
-const BINDABLE_KINDS: [&str; 3] = ["creature", "mount", "region"];
+/// `rider` is the character on foot (ADR-0027).
+const BINDABLE_KINDS: [&str; 4] = ["creature", "mount", "region", "rider"];
 
 /// Why a registry was rejected. `class` matches the factory's finding codes.
 #[derive(Debug, Clone, PartialEq, Eq)]

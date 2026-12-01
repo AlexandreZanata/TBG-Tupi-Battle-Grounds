@@ -40,6 +40,10 @@ pub(super) struct AvatarTarget {
     pub action: u8,
     /// Length and width in meters of this species' charge, for its telegraph.
     pub charge: Option<(f32, f32)>,
+    /// A ridden mount: it carries a saddle and its rider (ADR-0027).
+    pub ridden: bool,
+    /// A mount of any kind, ridden or parked: it carries a saddle.
+    pub saddled: bool,
 }
 
 /// The presented motion of one avatar.

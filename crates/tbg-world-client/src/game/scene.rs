@@ -185,6 +185,10 @@ pub(super) fn update(
     };
     for entity in &frame.entities {
         let key = lifetime(entity);
+        let saddled = game_catalog
+            .0
+            .definition_id(entity.content_ref)
+            .is_some_and(|id| id.kind == DefinitionKind::Mount);
         let target = AvatarTarget {
             key,
             position: position(entity),
@@ -196,6 +200,8 @@ pub(super) fn update(
             face: engaged.filter(|_| entity.local),
             action: entity.action,
             charge: charge_shape(&game_catalog, entity.content_ref),
+            ridden: saddled && entity.life != EntityLife::Parked,
+            saddled,
         };
         let Some(asset) = asset_for(registry, &game_catalog, entity.content_ref) else {
             continue;
@@ -312,6 +318,7 @@ fn asset_for(
     let kind = match definition.kind {
         DefinitionKind::Creature => "creature",
         DefinitionKind::Mount => "mount",
+        DefinitionKind::Rider => "rider",
         _ => return None,
     };
     // Keep each visible authoritative lifetime even if its art is unavailable.

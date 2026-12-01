@@ -9,10 +9,12 @@ mod hud;
 pub(crate) mod input;
 mod locomotion;
 mod minimap;
+mod mounting;
 mod nameplates;
 mod obstacles;
 mod orders;
 mod profiling;
+mod riders;
 mod scene;
 mod sync;
 mod terrain;
@@ -136,6 +138,8 @@ pub struct GameOptions {
     pub farm: bool,
     /// Terrain proposal index: 0 A, 1 B, 2 C (ADR-0025).
     pub terrain: usize,
+    /// Dismount, walk and mount again in a loop (ADR-0027 checks).
+    pub ride_demo: bool,
 }
 
 pub fn run(
@@ -192,6 +196,7 @@ pub fn run(
     .add_systems(Update, crate::display::toggle_fullscreen)
     .add_systems(Last, open_connection)
     .init_resource::<orders::Orders>()
+    .init_resource::<mounting::Mounting>()
     .init_resource::<bodies::Bodies>()
     .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
     .insert_resource(terrain::Terrain::new(options.terrain))
@@ -212,11 +217,14 @@ pub fn run(
         (
             mouse_orders,
             combat_input,
+            mounting::input,
             auto_strike,
             publish,
             scene::update,
+            riders::equip,
             world_dressing::update,
             avatar::present,
+            riders::pose,
             bodies::update,
             effects::update,
             locomotion::drive,
@@ -231,7 +239,9 @@ pub fn run(
     .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
     .init_resource::<profiling::ScriptedWalk>()
     .insert_resource(profiling::ScriptedFarm(options.farm))
-    .add_systems(Update, profiling::farm.before(mouse_orders));
+    .add_systems(Update, profiling::farm.before(mouse_orders))
+    .insert_resource(profiling::ScriptedRide(options.ride_demo))
+    .add_systems(Update, profiling::ride.before(mounting::input));
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));
@@ -353,7 +363,10 @@ fn send_movement(
     }
     // The pilot advances one step per sent movement (ADR-0026), not per frame.
     let due = session.sync.movement_due(now);
+    // ADR-0027: the character holds still while it climbs on or off.
+    let climbing = session.sync.local_climbing();
     let steer = match scripted.0 {
+        _ if climbing => due.then_some((0, 0)),
         Some(walk) => Some(walk),
         None if keyed != (0, 0) => Some(keyed),
         None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),
