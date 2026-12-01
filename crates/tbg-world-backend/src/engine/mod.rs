@@ -166,6 +166,13 @@ impl BackendEngine {
         self.content.active()
     }
 
+    /// Advances the internal character ID allocator above hydrated PostgreSQL IDs.
+    pub fn advance_next_character_id(&mut self, next: CharacterId) {
+        if self.next_character_id < next {
+            self.next_character_id = next;
+        }
+    }
+
     pub fn set_db_available(&mut self, available: bool) {
         self.db_available = available;
         self.metrics.db_available = available;

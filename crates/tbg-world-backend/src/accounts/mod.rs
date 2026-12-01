@@ -189,6 +189,19 @@ impl AccountService {
             .map(|acc| acc.account_id)
     }
 
+    /// Hydrates a durable account row loaded from PostgreSQL on worker startup (`BE25` F3).
+    pub fn hydrate_account(&mut self, account: Account) {
+        let lower_user = account.username.to_ascii_lowercase();
+        self.username_index.insert(lower_user, account.account_id);
+        if let Some(ref email) = account.email {
+            self.email_index.insert(email.to_ascii_lowercase());
+        }
+        if self.next_account_id <= account.account_id {
+            self.next_account_id = account.account_id.saturating_add(1);
+        }
+        self.accounts.insert(account.account_id, account);
+    }
+
     /// Session records held, revoked ones included (bounded per account).
     pub fn session_record_count(&self) -> usize {
         self.sessions_by_token_hash.len()
