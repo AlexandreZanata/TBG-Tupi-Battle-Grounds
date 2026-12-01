@@ -12,7 +12,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 use tbg_world_core::{
     Position, SimulationRng,
-    content::{Bounds, Catalog, RegionDefinition},
+    content::{Bounds, Catalog, RegionDefinition, StructureKind},
     navigation::NavGrid,
 };
 
@@ -83,6 +83,9 @@ pub(super) struct Layout {
     pub bounds: Rect,
     pub water: Vec<Rect>,
     pub solids: Vec<Rect>,
+    pub buildings: Vec<Rect>,
+    pub fences: Vec<Rect>,
+    pub expansion_plots: Vec<Rect>,
     pub paths: Vec<Vec<Vec2>>,
     pub meadows: Vec<Rect>,
     pub plaza: Option<(Vec2, f32)>,
@@ -154,16 +157,29 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         .collect();
     let water: Vec<Rect> = region.water().iter().map(|area| rect(*area)).collect();
     let solids: Vec<Rect> = region.obstacles().iter().map(|area| rect(*area)).collect();
+    let expansion_plots: Vec<Rect> = region
+        .expansion_plots()
+        .iter()
+        .map(|area| rect(*area))
+        .collect();
+    let plaza = region
+        .plaza()
+        .map(|plaza| (meters(plaza.center()), plaza.radius_cm() as f32 * CM))
+        .or_else(|| {
+            (region.key() == "capital").then(|| (meters(region.default_spawn_position()), 7.0))
+        });
     let mut builder = Builder {
         layout: Layout {
             placements: Vec::new(),
             bounds,
             water,
             solids,
+            buildings: Vec::new(),
+            fences: Vec::new(),
+            expansion_plots,
             paths: paths(region, catalog),
             meadows,
-            plaza: (region.key() == "capital")
-                .then(|| (meters(region.default_spawn_position()), 7.0)),
+            plaza,
             pads: pads(region),
         },
         random: Random(SimulationRng::new(seed)),
@@ -171,6 +187,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         solid_points: Vec::new(),
         cover_points: Vec::new(),
     };
+    builder.structures();
     builder.obstacles();
     builder.shores();
     builder.wall();
@@ -203,9 +220,87 @@ impl Builder<'_> {
             .all(|(point, other)| point.distance(at) >= radius + other)
     }
 
-    /// Fill each blocking footprint: trees inside, rocks over it, shrubs at its rim.
+    /// Place declarative settlement buildings, fences, gateways and props
+    /// authored in the region JSON (ADR-0029).
+    fn structures(&mut self) {
+        let mut fence_rects: Vec<Rect> = Vec::new();
+        for structure in self.region.structures() {
+            let Some(id) = AssetId::parse(structure.asset_id()) else {
+                continue;
+            };
+            let at = meters(structure.position());
+            let height = self.layout.height(at);
+            let yaw = f32::from(structure.yaw_deg()).to_radians();
+            let scale = f32::from(structure.scale_pct()) * 0.01;
+            self.layout.placements.push(Placement {
+                id,
+                transform: Transform::from_xyz(at.x, height, at.y)
+                    .with_rotation(Quat::from_rotation_y(yaw))
+                    .with_scale(Vec3::splat(scale)),
+                presentation: PropPresentation {
+                    shadows: true,
+                    visible_until: None,
+                },
+            });
+            self.solid_points.push((at, 1.0));
+            match structure.kind() {
+                StructureKind::Building => {
+                    if let Some(footprint) = structure.footprint() {
+                        self.layout.buildings.push(rect(footprint));
+                    } else if let Some(obstacle) = self
+                        .layout
+                        .solids
+                        .iter()
+                        .copied()
+                        .find(|area| inset(*area, -0.01).contains(at))
+                    {
+                        self.layout.buildings.push(obstacle);
+                    }
+                }
+                StructureKind::Fence => {
+                    if let Some(obstacle) = self
+                        .layout
+                        .solids
+                        .iter()
+                        .copied()
+                        .find(|area| inset(*area, -0.01).contains(at))
+                    {
+                        if !fence_rects.contains(&obstacle) {
+                            fence_rects.push(obstacle);
+                        }
+                    } else {
+                        // Boundary-edge fence segments still draw cleanly on the minimap.
+                        let rotated = (structure.yaw_deg().abs() % 180) > 45;
+                        let half = if rotated {
+                            Vec2::new(0.45, 1.55)
+                        } else {
+                            Vec2::new(1.55, 0.45)
+                        };
+                        fence_rects.push(Rect::from_center_half_size(at, half));
+                    }
+                }
+                StructureKind::Gate | StructureKind::Prop => {}
+            }
+        }
+        self.layout.fences = fence_rects;
+    }
+
+    /// Fill each natural blocking footprint: trees inside, rocks over it, shrubs at its rim.
+    /// Obstacles owned by declarative settlement structures keep their authored asset instead.
     fn obstacles(&mut self) {
+        let structure_points: Vec<Vec2> = self
+            .region
+            .structures()
+            .iter()
+            .map(|structure| meters(structure.position()))
+            .collect();
         for obstacle in self.layout.solids.clone() {
+            if structure_points
+                .iter()
+                .any(|&point| inset(obstacle, -0.01).contains(point))
+            {
+                continue;
+            }
             let inner = inset(obstacle, 0.15);
             let area = inner.width() * inner.height();
             let trunks = inset(obstacle, 0.9);
@@ -441,6 +536,12 @@ impl Builder<'_> {
                 .layout
                 .plaza
                 .is_some_and(|(center, radius)| center.distance(at) < radius)
+            || (kind == Kind::Fern
+                && self
+                    .layout
+                    .expansion_plots
+                    .iter()
+                    .any(|plot| plot.contains(at)))
             || self
                 .cover_points
                 .iter()
@@ -473,6 +574,21 @@ fn paths(region: &RegionDefinition, catalog: &Catalog) -> Vec<Vec<Vec2>> {
             .iter()
             .filter_map(|territory| region.spawn_pad_position(territory.home_pad_key())),
     );
+    // Natural dirt spur to the front porch steps of every declarative building.
+    for structure in region.structures() {
+        if structure.kind() == StructureKind::Building {
+            let porch = match structure.footprint() {
+                Some(bounds) => Position::new(
+                    (bounds.min().x_cm + bounds.max().x_cm) / 2,
+                    bounds.max().z_cm + 160,
+                ),
+                None => Position::new(structure.position().x_cm, structure.position().z_cm + 420),
+            };
+            if region.is_walkable(porch, 150) {
+                goals.push(porch);
+            }
+        }
+    }
     // Paths are planned for a wide body so they keep clear of rocks and water.
     let grid = NavGrid::build(region, 150);
     goals

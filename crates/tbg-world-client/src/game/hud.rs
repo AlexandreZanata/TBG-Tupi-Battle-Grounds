@@ -248,6 +248,7 @@ fn passage_status(frame: &GameFrame, gameplay: &GameCatalog, text: &mut String) 
 const NAMES: &[(&str, &str)] = &[
     ("forest-creature", "Forest creature"),
     ("capybara", "Capybara"),
+    ("capybara-juvenile", "Young Capybara"),
     ("capybara-elder", "Capybara Elder"),
     ("toxodon", "Toxodon"),
     ("toxodon-ancestral", "Ancestral Toxodon"),
@@ -318,7 +319,7 @@ fn region_name(region: RegionId) -> Option<&'static str> {
 
 fn region_label(key: &str) -> Option<&'static str> {
     match key {
-        "capital" => Some("Capital"),
+        "capital" => Some("Explorer Outpost"),
         "outer-forest" => Some("Outer Forest"),
         _ => None,
     }

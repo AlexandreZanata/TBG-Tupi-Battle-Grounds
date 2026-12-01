@@ -208,8 +208,8 @@ fn splat(layout: &Layout, at: Vec2) -> [f32; 4] {
         .map(|meadow| 1.0 - smoothstep(-1.0, 1.5, rect_distance(*meadow, at)))
         .fold(0.0, f32::max);
     let patch = ease((patches - 0.6) / 0.25) * 0.55 * (1.0 - meadow);
-    let soil = outside.max(under * 0.9).max(patch).max(plaza * 0.7);
-    let path = path.max(plaza * 0.6);
+    let soil = outside.max(under * 0.9).max(patch).max(plaza * 0.35);
+    let path = path.max(plaza * 0.88);
     let grass = (1.0 - soil.max(path).max(wet)).max(0.0) + 0.05;
     let total = grass + soil + path + wet;
     [grass / total, soil / total, path / total, wet / total]

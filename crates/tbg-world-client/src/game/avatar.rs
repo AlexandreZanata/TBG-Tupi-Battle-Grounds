@@ -145,6 +145,10 @@ impl AvatarState {
     }
 }
 
+/// Optional camera override used exclusively by the automated visual-review tour.
+#[derive(Resource, Default)]
+pub(super) struct CameraOverride(pub(super) Option<Transform>);
+
 pub(super) fn present(
     time: Res<Time>,
     mut avatars: Query<
@@ -157,6 +161,7 @@ pub(super) fn present(
         (Without<WorldCamera>, Without<super::scene::Pooled>),
     >,
     camera: Single<&mut Transform, With<WorldCamera>>,
+    override_cam: Option<Res<CameraOverride>>,
     mut focus: Local<Option<Vec3>>,
 ) {
     // Long frames (window drags) would destabilize the springs.
@@ -183,6 +188,10 @@ pub(super) fn present(
         if target.local {
             local = Some(state.shown);
         }
+    }
+    if let Some(custom) = override_cam.and_then(|res| res.0) {
+        *camera.into_inner() = custom;
+        return;
     }
     let goal = local.unwrap_or(Vec3::ZERO);
     let smoothed = match *focus {
