@@ -1,11 +1,14 @@
 //! Double-entry balanced wallet ledger, systemic accounts, and escrow reservation invariants (`BE007`, `BE008`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{CharacterId, OperationId, TimestampMs, Uuid128};
+
+/// Maximum wallet transactions kept in memory before older postings fold into the balance checkpoint.
+pub const MAX_IN_MEMORY_LEDGER_TX: usize = 10_000;
 
 /// Account participating in a double-entry wallet ledger transaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -43,15 +46,78 @@ pub struct WalletBalance {
 }
 
 /// Authoritative wallet & double-entry ledger guaranteeing zero negative balances and exact zero-sum postings.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Clone)]
 pub struct WalletLedger {
     wallets: BTreeMap<CharacterId, WalletBalance>,
     /// Tracks escrow held outside per-character `reserved` (e.g., unclaimed mail attachments).
     external_escrow_total: i64,
-    transactions: Vec<WalletTransaction>,
+    /// Cumulative zero-sum account balances folded from compacted (checkpointed) transactions.
+    checkpoint_balances: BTreeMap<LedgerAccount, i64>,
+    /// Count of transactions already folded into `checkpoint_balances`.
+    compacted_tx_count: usize,
+    /// Upper bound on retained in-memory transactions before folding oldest into the checkpoint.
+    max_retained_transactions: usize,
+    transactions: VecDeque<WalletTransaction>,
+}
+
+impl Default for WalletLedger {
+    fn default() -> Self {
+        Self {
+            wallets: BTreeMap::new(),
+            external_escrow_total: 0,
+            checkpoint_balances: BTreeMap::new(),
+            compacted_tx_count: 0,
+            max_retained_transactions: MAX_IN_MEMORY_LEDGER_TX,
+            transactions: VecDeque::new(),
+        }
+    }
 }
 
 impl WalletLedger {
+    /// Sets the maximum number of retained in-memory transactions and compacts immediately.
+    pub fn set_max_retained_transactions(&mut self, max_retained: usize) {
+        self.max_retained_transactions = max_retained;
+        self.compact_to(max_retained);
+    }
+
+    /// Folds the oldest transactions past `max_retained` into `checkpoint_balances`,
+    /// preserving zero-sum ledger reconciliation in bounded memory.
+    pub fn compact_to(&mut self, max_retained: usize) -> usize {
+        let mut folded = 0usize;
+        while self.transactions.len() > max_retained {
+            let Some(tx) = self.transactions.pop_front() else {
+                break;
+            };
+            for entry in tx.entries {
+                let next = self
+                    .checkpoint_balances
+                    .get(&entry.account)
+                    .copied()
+                    .unwrap_or(0)
+                    + entry.delta_amount;
+                if next == 0 {
+                    self.checkpoint_balances.remove(&entry.account);
+                } else {
+                    self.checkpoint_balances.insert(entry.account, next);
+                }
+            }
+            self.compacted_tx_count += 1;
+            folded += 1;
+        }
+        folded
+    }
+
+    pub fn retained_transaction_count(&self) -> usize {
+        self.transactions.len()
+    }
+
+    pub fn compacted_transaction_count(&self) -> usize {
+        self.compacted_tx_count
+    }
+
+    pub fn checkpoint_balances(&self) -> &BTreeMap<LedgerAccount, i64> {
+        &self.checkpoint_balances
+    }
     /// Ensures a wallet row exists for `character_id`.
     pub fn ensure_wallet(&mut self, character_id: CharacterId) {
         self.wallets.entry(character_id).or_insert(WalletBalance {
@@ -440,20 +506,34 @@ impl WalletLedger {
                 "unbalanced double-entry transaction {kind}: sum={sum}"
             )));
         }
-        self.transactions.push(WalletTransaction {
+        self.transactions.push_back(WalletTransaction {
             tx_id: Uuid128::random_v4()?,
             operation_id,
             kind: kind.to_string(),
             entries,
             created_at_ms: now_ms,
         });
+        self.compact_to(self.max_retained_transactions);
         Ok(())
     }
 
-    /// Verifies every ledger invariant: zero negatives, exact zero-sum per tx, exact character totals, exact escrow total.
+    /// Verifies every ledger invariant: zero negatives, zero-sum checkpoint and postings,
+    /// exact character totals, and exact escrow total.
     pub fn reconcile(&self, expected_external_escrow: i64) -> BackendResult<LedgerAuditReport> {
         let mut account_sums: BTreeMap<LedgerAccount, i64> = BTreeMap::new();
+        let mut checkpoint_sum: i64 = 0;
         let mut grand_sum: i64 = 0;
+
+        for (&account, &amount) in &self.checkpoint_balances {
+            *account_sums.entry(account).or_insert(0) += amount;
+            checkpoint_sum += amount;
+            grand_sum += amount;
+        }
+        if checkpoint_sum != 0 {
+            return Err(BackendError::EconomyInvariantViolation(format!(
+                "ledger checkpoint sum is {checkpoint_sum}, expected 0"
+            )));
+        }
 
         for tx in &self.transactions {
             let tx_sum: i64 = tx.entries.iter().map(|e| e.delta_amount).sum();
@@ -508,7 +588,7 @@ impl WalletLedger {
         }
 
         Ok(LedgerAuditReport {
-            transaction_count: self.transactions.len(),
+            transaction_count: self.compacted_tx_count + self.transactions.len(),
             total_circulating,
             total_fee_sink: account_sums
                 .get(&LedgerAccount::SystemFeeSink)
@@ -526,7 +606,7 @@ impl WalletLedger {
         })
     }
 
-    pub fn transactions(&self) -> &[WalletTransaction] {
+    pub fn transactions(&self) -> &VecDeque<WalletTransaction> {
         &self.transactions
     }
 }

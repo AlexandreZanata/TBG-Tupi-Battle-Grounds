@@ -1040,3 +1040,162 @@ fn reconciliation_detects_stack_drift_reserve_mismatch_container_bounds_and_loca
         Err(BackendError::EconomyInvariantViolation(m)) if m.contains("location drift")
     ));
 }
+
+#[test]
+fn ledger_and_item_transaction_logs_stay_bounded_and_reconcile_through_checkpoints() {
+    use tbg_world_backend::items::MAX_IN_MEMORY_ITEM_TX;
+    use tbg_world_backend::ledger::MAX_IN_MEMORY_LEDGER_TX;
+
+    let mut engine = engine();
+    let (_, buyer) = player(&mut engine, "cap_buyer", 10_000, 1);
+    let (_, seller) = player(&mut engine, "cap_seller", 0, 2);
+
+    // Tight cap exercises compaction across NPC buy/sell, market sale + fee, and mail escrow.
+    engine.ledger.set_max_retained_transactions(8);
+    engine.items.set_max_retained_transactions(8);
+
+    let mut op = 1_000u128;
+    for i in 0..30u64 {
+        op += 1;
+        engine
+            .npc_buy(
+                buyer,
+                "frontier_trader",
+                "healing_herb",
+                1,
+                1,
+                Uuid128::from_u128(op),
+                2_000 + i * 10,
+            )
+            .unwrap();
+        op += 1;
+        engine
+            .npc_sell_stack(
+                buyer,
+                "frontier_trader",
+                "healing_herb",
+                1,
+                1,
+                Uuid128::from_u128(op),
+                2_000 + i * 10 + 1,
+            )
+            .unwrap();
+    }
+    // Also exercise market fee sink + mail escrow after checkpointing.
+    op += 1;
+    engine
+        .ledger
+        .credit_from_mint(seller, 100, Uuid128::from_u128(op), "seed", 3_001)
+        .unwrap();
+    op += 1;
+    engine
+        .npc_buy(
+            seller,
+            "frontier_trader",
+            "healing_herb",
+            2,
+            1,
+            Uuid128::from_u128(op),
+            3_002,
+        )
+        .unwrap();
+    op += 1;
+    let listing = engine
+        .market_list_stack(
+            seller,
+            "healing_herb",
+            2,
+            40,
+            60_000,
+            Uuid128::from_u128(op),
+            3_003,
+        )
+        .unwrap();
+    op += 1;
+    engine
+        .market_buy(buyer, listing, Uuid128::from_u128(op), 3_004)
+        .unwrap();
+    op += 1;
+    engine
+        .send_mail(
+            buyer,
+            seller,
+            "escrow",
+            "tokens in escrow",
+            25,
+            None,
+            60_000,
+            Uuid128::from_u128(op),
+            3_005,
+        )
+        .unwrap();
+
+    assert!(engine.ledger.retained_transaction_count() <= 8);
+    assert!(engine.ledger.compacted_transaction_count() >= 50);
+    assert!(engine.items.retained_transaction_count() <= 8);
+    assert!(engine.items.compacted_transaction_count() >= 50);
+
+    let recon = engine
+        .reconcile_economy()
+        .expect("reconciliation must hold across compacted checkpoints");
+    assert_eq!(recon.ledger.external_escrow, 25);
+    assert_eq!(recon.ledger.total_fee_sink, 2); // 5% of 40
+    assert_eq!(
+        recon.ledger.transaction_count,
+        engine.ledger.compacted_transaction_count() + engine.ledger.retained_transaction_count()
+    );
+
+    // Default ceiling (10,000) also enforces hard memory bounds without manual tuning.
+    let mut big = self::engine();
+    let (_, c) = player(&mut big, "big_c", 0, 1);
+    for i in 0..(MAX_IN_MEMORY_LEDGER_TX as u128 + 20) {
+        big.ledger
+            .credit_from_mint(c, 1, Uuid128::from_u128(100_000 + i), "tick", 5_000)
+            .unwrap();
+        big.items.record_tx(
+            Uuid128::from_u128(200_000 + i),
+            Some(c),
+            "wood",
+            None,
+            1,
+            "mint",
+            5_000,
+        );
+        big.items.record_tx(
+            Uuid128::from_u128(300_000 + i),
+            Some(c),
+            "wood",
+            None,
+            -1,
+            "burn",
+            5_000,
+        );
+    }
+    assert_eq!(
+        big.ledger.retained_transaction_count(),
+        MAX_IN_MEMORY_LEDGER_TX
+    );
+    assert_eq!(big.ledger.compacted_transaction_count(), 20);
+    assert_eq!(
+        big.items.retained_transaction_count(),
+        MAX_IN_MEMORY_ITEM_TX
+    );
+    assert!(big.items.compacted_transaction_count() > 0);
+    let big_recon = big.reconcile_economy().unwrap();
+    assert_eq!(
+        big_recon.ledger.total_circulating,
+        (MAX_IN_MEMORY_LEDGER_TX + 20) as i64
+    );
+
+    // Even after compaction, an unrecorded phantom stack add is still caught!
+    let cat = big.catalog().clone();
+    big.inventories
+        .get_mut(&c)
+        .unwrap()
+        .add_stack(&cat, "wood", 1)
+        .unwrap();
+    assert!(matches!(
+        big.reconcile_economy(),
+        Err(BackendError::EconomyInvariantViolation(_))
+    ));
+}

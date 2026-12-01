@@ -108,6 +108,7 @@ impl BackendEngine {
         self.outbox.prune_processed(cutoff);
         trim_front(&mut self.crafting_receipts);
         trim_front(&mut self.admin_audit);
+        trim_front(&mut self.marketplace.transactions);
     }
 }
 

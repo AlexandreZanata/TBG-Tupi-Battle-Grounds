@@ -1,6 +1,6 @@
 //! Universal item instances, single-occupancy location invariants, and item transaction audit log.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
@@ -9,6 +9,9 @@ use crate::error::{BackendError, BackendResult};
 use crate::ids::{
     CharacterId, ItemInstanceId, ListingId, MailId, OperationId, TimestampMs, TradeId, Uuid128,
 };
+
+/// Maximum item transactions kept in memory before older entries fold into the stackable supply checkpoint.
+pub const MAX_IN_MEMORY_ITEM_TX: usize = 10_000;
 
 /// Single-occupancy physical location of a unique non-stackable item instance (`BE004`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,14 +73,74 @@ pub struct ItemTransaction {
     pub created_at_ms: TimestampMs,
 }
 
-/// Authoritative store for all unique item instances and item mutation audit history.
-#[derive(Debug, Default, Clone)]
+/// Authoritative store for all unique item instances and bounded item mutation audit history.
+#[derive(Debug, Clone)]
 pub struct ItemStore {
     instances: BTreeMap<ItemInstanceId, ItemInstance>,
-    transactions: Vec<ItemTransaction>,
+    /// Cumulative net stackable supply (`item_id -> qty`) folded from compacted transactions.
+    checkpoint_stack_supply: BTreeMap<String, i64>,
+    compacted_tx_count: usize,
+    max_retained_transactions: usize,
+    transactions: VecDeque<ItemTransaction>,
+}
+
+impl Default for ItemStore {
+    fn default() -> Self {
+        Self {
+            instances: BTreeMap::new(),
+            checkpoint_stack_supply: BTreeMap::new(),
+            compacted_tx_count: 0,
+            max_retained_transactions: MAX_IN_MEMORY_ITEM_TX,
+            transactions: VecDeque::new(),
+        }
+    }
 }
 
 impl ItemStore {
+    /// Sets the maximum retained in-memory item transactions and compacts immediately.
+    pub fn set_max_retained_transactions(&mut self, max_retained: usize) {
+        self.max_retained_transactions = max_retained;
+        self.compact_to(max_retained);
+    }
+
+    /// Folds the oldest item transactions past `max_retained` into `checkpoint_stack_supply`,
+    /// preserving stackable item conservation reconciliation in bounded memory.
+    pub fn compact_to(&mut self, max_retained: usize) -> usize {
+        let mut folded = 0usize;
+        while self.transactions.len() > max_retained {
+            let Some(tx) = self.transactions.pop_front() else {
+                break;
+            };
+            if tx.instance_id.is_none() {
+                let next = self
+                    .checkpoint_stack_supply
+                    .get(&tx.item_id)
+                    .copied()
+                    .unwrap_or(0)
+                    + i64::from(tx.delta_qty);
+                if next == 0 {
+                    self.checkpoint_stack_supply.remove(&tx.item_id);
+                } else {
+                    self.checkpoint_stack_supply.insert(tx.item_id, next);
+                }
+            }
+            self.compacted_tx_count += 1;
+            folded += 1;
+        }
+        folded
+    }
+
+    pub fn retained_transaction_count(&self) -> usize {
+        self.transactions.len()
+    }
+
+    pub fn compacted_transaction_count(&self) -> usize {
+        self.compacted_tx_count
+    }
+
+    pub fn checkpoint_stack_supply(&self) -> &BTreeMap<String, i64> {
+        &self.checkpoint_stack_supply
+    }
     /// Creates a new unique item instance for a non-stackable catalog item.
     pub fn mint_instance(
         &mut self,
@@ -164,7 +227,7 @@ impl ItemStore {
         reason: impl Into<String>,
         now_ms: TimestampMs,
     ) {
-        self.transactions.push(ItemTransaction {
+        self.transactions.push_back(ItemTransaction {
             operation_id,
             character_id,
             item_id: item_id.into(),
@@ -173,20 +236,21 @@ impl ItemStore {
             reason: reason.into(),
             created_at_ms: now_ms,
         });
+        self.compact_to(self.max_retained_transactions);
     }
 
     pub fn all_instances(&self) -> impl Iterator<Item = &ItemInstance> {
         self.instances.values()
     }
 
-    pub fn transactions(&self) -> &[ItemTransaction] {
+    pub fn transactions(&self) -> &VecDeque<ItemTransaction> {
         &self.transactions
     }
 
-    /// Computes expected surviving stackable item supply (`item_id -> qty`) from recorded
-    /// item transactions (entries with `instance_id == None`).
+    /// Computes expected surviving stackable item supply (`item_id -> qty`) from the
+    /// compacted checkpoint plus retained item transactions (`instance_id == None`).
     pub fn expected_stack_supply(&self) -> BackendResult<BTreeMap<String, u64>> {
-        let mut net: BTreeMap<String, i64> = BTreeMap::new();
+        let mut net: BTreeMap<String, i64> = self.checkpoint_stack_supply.clone();
         for tx in &self.transactions {
             if tx.instance_id.is_none() {
                 *net.entry(tx.item_id.clone()).or_insert(0) += i64::from(tx.delta_qty);
