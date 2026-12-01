@@ -1,0 +1,43 @@
+{
+  "asset_id": "human_base",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "b228ea2036dd3b6c22b3133c0a175faa62665319be8781bb8608300f7a7efdc5",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/characters/human_base.json",
+    "sha256": "3f7e6db084ba43f73f30e66e3f8373a28595a7c0eaaf90374482dac3fd2670fb"
+  },
+  "schema_version": 1,
+  "seed": 2701,
+  "template": "humanoid_base_v1",
+  "third_party_inputs": []
+}

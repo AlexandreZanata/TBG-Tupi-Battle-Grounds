@@ -13,7 +13,7 @@ LOD_KEYS = ("lod0", "lod1", "lod2", "lod3")
 STATE_KEY = re.compile(r"[a-z][a-z0-9_]{0,31}")
 CLIP_NAME = re.compile(r"[A-Z][A-Za-z0-9]{0,31}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
-BINDABLE_KINDS = ("creature", "mount", "region")
+BINDABLE_KINDS = ("creature", "mount", "region", "rider")
 RIGGED_TYPES = ("character", "creature")
 _TOP_KEYS = {"schema_version", "revision", "assets", "retired"}
 _ENTRY_REQUIRED = {"type", "placeholder", "visual_review", "license", "provenance", "definitions", "lods"}
@@ -208,9 +208,9 @@ def validate_files(document, assets_root=ASSETS):
 
 
 def public_definitions(content_root=CONTENT):
-    """Catalog entries plus the nested public definitions of ADR-0024:
-    a mount's Evolution forms and each region's farm species with their
-    elite (mini-boss) forms."""
+    """Catalog entries plus the nested public definitions of ADR-0024 and
+    ADR-0027: a mount's Evolution forms and its rider, and each region's farm
+    species with their elite (mini-boss) forms."""
     catalog = json.loads((content_root / "catalog.json").read_text(encoding="ascii"))
     known = {(item["kind"], item["id"]) for item in catalog["entries"]}
     for item in catalog["entries"]:
@@ -218,6 +218,9 @@ def public_definitions(content_root=CONTENT):
             continue
         definition = json.loads((content_root / item["path"]).read_text(encoding="ascii"))
         known.update(("mount", stage["id"]) for stage in definition.get("evolution", []))
+        # ADR-0027: the character on foot, nested in its mount.
+        if "rider" in definition:
+            known.add(("rider", definition["rider"]["id"]))
         for species in definition.get("herds", []) + definition.get("species", []):
             known.add(("creature", species["id"]))
             if "elite" in species:

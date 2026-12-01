@@ -8,9 +8,10 @@ blender --background --factory-startup --python mounted.py -- <out dir> \
     --mount <lod.glb> [--saddle <lod.glb>] [--rider <lod.glb>] [--gpu] [--size 960x640] \
     --shots name:MountClip@frame:RiderClip@frame:view[;...]
 
-A clip may be `-` for the rest pose and a rider clip `ground` places the
-rider on the ground beside the mount (on-foot clips). Views: left, right,
-front, threequarter, back, top.
+A clip may be `-` for the rest pose, a mount clip `hide` hides the mount and
+saddle, and a rider clip `ground+Clip` stands the rider on the ground beside
+the mount playing an on-foot clip. Views: left, right, front, threequarter,
+back, top, close; and for a standing rider: human, human_side, face.
 """
 
 import math
@@ -28,8 +29,14 @@ VIEWS = {
     "threequarter": ((0.9, -0.8, 0.45), 3.6),
     "top": ((0.35, -0.2, 1.0), 2.6),
     "close": ((0.9, -0.55, 0.35), 1.7),
+    "human": ((0.35, -1.0, 0.12), 2.3),
+    "human_side": ((1.0, 0.0, 0.10), 2.3),
+    "face": ((0.35, -1.0, 0.05), 0.42),
 }
 CENTER = Vector((0.15, 0.15, 1.15))
+STANDING = Vector((0.85, -0.16, 0.0))
+TARGETS = {"close": Vector((0.0, -0.05, 1.45)), "human": STANDING + Vector((0.0, 0.0, 0.92)),
+           "human_side": STANDING + Vector((0.0, 0.0, 0.92)), "face": STANDING + Vector((0.0, -0.06, 1.64))}
 
 
 def _options(args):
@@ -96,9 +103,11 @@ def _load(path):
     armature = next((obj for obj in added if obj.type == "ARMATURE"), None)
     strips = {}
     if armature and armature.animation_data:
-        strips = {strip.action.name: strip for track in armature.animation_data.nla_tracks for strip in track.strips}
+        # Two models may both have an Idle; the importer renames the second action Idle.001.
+        strips = {strip.action.name.split(".")[0]: strip for track in armature.animation_data.nla_tracks
+                  for strip in track.strips}
     sockets = {obj.name.split(".")[0]: obj for obj in added if obj.name.startswith("socket_")}
-    return {"root": root, "armature": armature, "strips": strips, "sockets": sockets}
+    return {"root": root, "armature": armature, "strips": strips, "sockets": sockets, "objects": added}
 
 
 def _play(model, clip, frame):
@@ -132,7 +141,7 @@ def _frame(camera, view):
     direction, extent = VIEWS[view]
     direction = Vector(direction).normalized()
     camera.data.ortho_scale = extent
-    target = CENTER if view != "close" else Vector((0.0, -0.05, 1.45))
+    target = TARGETS.get(view, CENTER)
     camera.location = target + direction * 12.0
     camera.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
 
@@ -145,6 +154,7 @@ def main():
     scene.render.fps = 30
     camera = _studio(scene, options)
     mount = _load(options["mount"])
+    saddle = None
     if options["saddle"]:
         saddle = _load(options["saddle"])
         saddle["root"].parent = mount["sockets"]["socket_saddle"]
@@ -156,12 +166,17 @@ def main():
         seated = _seat_offset(rider)
     for name, mount_clip, mount_frame, rider_clip, rider_frame, view in (
             (shot[0], *shot[1].split("@"), *shot[2].split("@"), shot[3]) for shot in options["shots"]):
-        _play(mount, mount_clip, mount_frame)
+        hidden = mount_clip == "hide"
+        # Only the mount's and saddle's own objects: a seated rider is parented below them.
+        for model in (mount, saddle):
+            for obj in (model["objects"] if model else []):
+                obj.hide_render = hidden
+        _play(mount, "-" if hidden else mount_clip, mount_frame)
         if rider:
             root = rider["root"]
             if rider_clip.startswith("ground"):
                 root.parent = None
-                root.matrix_world = Matrix.Translation((0.85, -0.16, 0.0))
+                root.matrix_world = Matrix.Translation(STANDING)
                 _play(rider, rider_clip.split("+")[1] if "+" in rider_clip else "Idle", rider_frame)
             else:
                 root.parent = mount["sockets"]["socket_rider"]

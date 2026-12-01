@@ -6,7 +6,7 @@ checked against the listed range, so a recipe never carries code or paths.
 
 from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
-from generators import capybara_family, toxodon_family
+from generators import capybara_family, humanoid_family, toxodon_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -255,6 +255,41 @@ TEMPLATES[toxodon_family.TEMPLATE] = {
     "locomotion_mm_per_s": {"walk": toxodon_family.WALK_SPEED_MM_PER_S, "run": toxodon_family.RUN_SPEED_MM_PER_S,
                             "charge": toxodon_family.CHARGE_SPEED_MM_PER_S},
     "sockets": {},
+    "markers": {},
+    "aabb": None,
+}
+
+
+# AF06: the base human of `humanoid_v1`, sculpted and baked like the SR
+# creatures. Body variations warp one canonical runtime mesh (ART-004-I05).
+TEMPLATES[humanoid_family.TEMPLATE] = {
+    "type": "character",
+    "rig": humanoid_family.RIG,
+    "sections": {
+        "anatomy": {
+            "height_m": (1.50, 2.00, 1.75),
+            "shoulder_scale": (0.85, 1.15, 1.0),
+            "hip_scale": (0.85, 1.20, 1.0),
+            "build": (0.80, 1.25, 1.0),
+        },
+        "appearance": {
+            # Display (sRGB) colors.
+            **_rgb("skin", 0.55, 0.37, 0.25),
+            **_rgb("hair", 0.06, 0.05, 0.045),
+            **_rgb("tunic", 0.74, 0.64, 0.46),
+            **_rgb("pattern", 0.60, 0.20, 0.11),
+            **_rgb("pattern_dark", 0.12, 0.09, 0.07),
+            **_rgb("leather", 0.36, 0.22, 0.12),
+            **_rgb("paint", 0.66, 0.18, 0.10),
+            **_rgb("lip", 0.48, 0.25, 0.20),
+            **_rgb("eye", 0.20, 0.11, 0.05),
+        },
+    },
+    "bones": list(humanoid_family.PARENTS),
+    "animations": humanoid_family.CLIPS,
+    "loops": list(humanoid_family.LOOPS),
+    "locomotion_mm_per_s": {"walk": humanoid_family.WALK_SPEED_MM_PER_S, "run": humanoid_family.RUN_SPEED_MM_PER_S},
+    "sockets": dict(humanoid_family.SOCKETS),
     "markers": {},
     "aabb": None,
 }

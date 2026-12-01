@@ -14,8 +14,8 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from exporters.gltf import export_glb  # noqa: E402
-from generators import (blockout, capybara, capybara_family, equipment, forest_kit, probes, theropod,  # noqa: E402
-                        theropod_sr, toxodon, toxodon_family)
+from generators import (blockout, capybara, capybara_family, equipment, forest_kit, humanoid,  # noqa: E402
+                        humanoid_family, probes, theropod, theropod_sr, toxodon, toxodon_family)
 from generators.theropod_family import PILOT_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
@@ -29,12 +29,13 @@ BUILDERS = {
     capybara_family.TEMPLATE: capybara.build,
     toxodon_family.TEMPLATE: toxodon.build,
     "equipment_saddle_v1": equipment.build_saddle,
+    humanoid_family.TEMPLATE: humanoid.build,
     **{f"env_{kind}_v1": forest_kit.builder(kind) for kind in ("tree", "rock", "log", "shrub", "fern", "grass")},
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {template: {"export_tangents": True}
                     for template in (SR_TEMPLATE, capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
-                                     "equipment_saddle_v1")}
+                                     "equipment_saddle_v1", humanoid_family.TEMPLATE)}
 
 
 def main():

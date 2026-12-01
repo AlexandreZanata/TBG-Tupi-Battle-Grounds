@@ -314,6 +314,55 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "human_base": {
+      "animations": {
+        "death": "Death",
+        "dismount": "Dismount",
+        "hit": "Hit",
+        "idle": "Idle",
+        "mount": "Mount",
+        "ride_idle": "RideIdle",
+        "ride_run": "RideRun",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "rider",
+          "kind": "rider"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3600,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 2535932,
+          "media_type": "model/gltf-binary",
+          "path": "characters/human_base/lod0.glb",
+          "sha256": "22d12030d93b49835db3b263273146d475eced57d109ef94548b4316e2e46b40",
+          "triangles": 4698
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "characters/human_base/provenance.json",
+        "sha256": "c0e380761090797fbd7e4636eb91138d4a215caf2c6b40f86ff3e2f6e9485ced"
+      },
+      "rig": "humanoid_v1",
+      "sockets": {
+        "back": "socket_back",
+        "head": "socket_head",
+        "hip": "socket_hip",
+        "seat": "socket_seat",
+        "weapon_left": "socket_weapon_left",
+        "weapon_right": "socket_weapon_right"
+      },
+      "type": "character",
+      "visual_review": "pending"
+    },
     "placeholder_forest_creature": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -639,6 +688,6 @@
     }
   },
   "retired": [],
-  "revision": 126,
+  "revision": 128,
   "schema_version": 1
 }
