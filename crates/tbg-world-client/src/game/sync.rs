@@ -666,6 +666,11 @@ impl ClientSync {
             })
     }
 
+    /// A movement step would be accepted now (one per 50 ms tick).
+    pub(super) fn movement_due(&self, now: Duration) -> bool {
+        self.can_move(now)
+    }
+
     fn can_move(&self, now: Duration) -> bool {
         self.can_act(now)
             && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT

@@ -13,9 +13,9 @@ use bevy::prelude::*;
 use tbg_world_core::{
     Position, SimulationRng,
     content::{Bounds, Catalog, RegionDefinition},
+    navigation::NavGrid,
 };
 
-use super::pathing::NavGrid;
 use crate::{
     assets::AssetId,
     scenery::statics::{Placement, PropPresentation},

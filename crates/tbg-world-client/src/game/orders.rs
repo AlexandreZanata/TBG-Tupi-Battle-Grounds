@@ -1,25 +1,25 @@
-//! Mouse orders for the local character (ADR-0024).
+//! Mouse orders for the local character (ADR-0024, ADR-0026).
 //!
-//! Right click walks to the clicked ground point along a planned route.
-//! Left click on a creature targets it, closes to striking reach and strikes
-//! whenever the server's cooldown allows; left click on another player
-//! follows them. Movement keys cancel any order. Orders only choose the
-//! steering intention: the server still decides every step and strike.
-
-use std::time::Duration;
+//! Right click walks to the clicked ground point. Left click on a creature
+//! targets it, closes to striking reach and strikes whenever the server's
+//! cooldown allows; left click on another player follows them. Movement keys
+//! cancel any order. Orders only choose the goal; the core pilot plans the
+//! route and chooses one steering vector per sent step, and the server still
+//! decides every step and strike.
 
 use bevy::prelude::*;
-use tbg_world_core::{Direction, MoveProfile, Position, content::RegionDefinition};
+use tbg_world_core::{
+    Direction, MoveProfile, Position,
+    navigation::{Pilot, PilotRequest, PilotStep, arrive_cm},
+};
 use tbg_world_protocol::EntityLife;
 
-use super::{GameCatalog, bodies::Bodies, catalog::footprint, pathing::NavGrid, sync::ClientSync};
+use super::{
+    GameCatalog, bodies::Bodies, catalog::footprint, obstacles::animal_bodies, sync::ClientSync,
+};
 
 type EntityKey = (u64, u64);
 
-/// Moving targets are re-planned at most this often.
-const REPLAN_PERIOD: Duration = Duration::from_millis(400);
-/// A target that moved this far from the planned goal triggers a new plan.
-const REPLAN_DRIFT_CM: i64 = 60;
 /// Stop this far inside striking reach so a fleeing target stays in contact.
 const ENGAGE_MARGIN_CM: i32 = 45;
 /// Request a strike only this far inside reach: the target may move one
@@ -49,36 +49,32 @@ pub(super) enum Order {
 #[derive(Resource, Default)]
 pub(super) struct Orders {
     pub order: Order,
-    route: Vec<Position>,
-    planned_goal: Option<Position>,
-    replan_at: Duration,
-    grid: Option<NavGrid>,
+    pilot: Pilot,
     /// The latest move order, for the ground marker.
-    pub marker: Option<(Position, Duration)>,
+    pub marker: Option<(Position, std::time::Duration)>,
 }
 
 impl Orders {
     pub fn give(&mut self, order: Order) {
         self.order = order;
-        self.route.clear();
-        self.planned_goal = None;
+        self.pilot.reset();
     }
 
     pub fn cancel(&mut self) {
         self.give(Order::Idle);
     }
 
-    /// The steering vector for this fixed tick.
+    /// The steering vector for the next sent step.
     pub fn steering(
         &mut self,
         sync: &ClientSync,
         catalog: &GameCatalog,
         bodies: &Bodies,
-        now: Duration,
     ) -> (i8, i8) {
         let (Some(from), Some((region, profile))) =
             (sync.local_position(), sync.movement_context(&catalog.0))
         else {
+            self.pilot.idle();
             return (0, 0);
         };
         let Some(goal) = self.goal(sync, catalog, bodies, profile) else {
@@ -89,8 +85,9 @@ impl Orders {
         if remaining <= i64::from(goal.stop) {
             if matches!(self.order, Order::MoveTo(_)) {
                 self.cancel();
+                return (0, 0);
             }
-            self.route.clear();
+            self.pilot.idle();
             // ADR-0025: run alongside fleeing prey instead of stopping and
             // starting again; the strike plays on the upper body meanwhile.
             return match goal.fleeing {
@@ -100,24 +97,32 @@ impl Orders {
                 _ => (0, 0),
             };
         }
-        self.plan(region, profile, from, goal.lead, now);
-        let step = i64::from(profile_step(catalog));
-        while self.route.len() > 1 && distance(from, self.route[0]) <= step {
-            self.route.remove(0);
-        }
-        let Some(&waypoint) = self.route.first() else {
-            self.cancel();
-            return (0, 0);
+        let except = match self.order {
+            Order::Engage(key) | Order::Follow(key) => Some(key),
+            _ => None,
         };
-        let wanted = Direction::toward(from, waypoint).components();
-        super::avoidance::steer(
-            sync,
-            &catalog.0,
+        let animals = animal_bodies(sync, &catalog.0, except);
+        let step = self.pilot.step(&PilotRequest {
+            region,
+            profile,
             from,
-            profile.half_extent_cm(),
-            profile_step(catalog),
-            wanted,
-        )
+            goal: goal.lead,
+            bodies: &animals,
+        });
+        match step {
+            PilotStep::Steer(direction) => direction.components(),
+            // At the reachable point nearest a blocked click, or no headway:
+            // a move order ends; a chase waits for its target to move.
+            PilotStep::Arrived | PilotStep::Unreachable => {
+                debug!("Order {:?} at {from:?}: {step:?}", self.order);
+                if matches!(self.order, Order::MoveTo(_)) {
+                    self.cancel();
+                } else {
+                    self.pilot.reset();
+                }
+                (0, 0)
+            }
+        }
     }
 
     /// Where to go, where to aim and how close is close enough.
@@ -135,7 +140,7 @@ impl Orders {
                 return Some(Goal {
                     at: point,
                     lead: point,
-                    stop: profile_step(catalog) / 2 + 1,
+                    stop: arrive_cm(profile),
                     fleeing: None,
                 });
             }
@@ -175,38 +180,6 @@ impl Orders {
             stop: stop.max(1),
             fleeing,
         })
-    }
-
-    fn plan(
-        &mut self,
-        region: &RegionDefinition,
-        profile: MoveProfile,
-        from: Position,
-        goal: Position,
-        now: Duration,
-    ) {
-        let drifted = self
-            .planned_goal
-            .is_none_or(|planned| distance(planned, goal) > REPLAN_DRIFT_CM);
-        if !self.route.is_empty() && !(drifted && now >= self.replan_at) {
-            return;
-        }
-        let extent = profile.half_extent_cm();
-        if !self
-            .grid
-            .as_ref()
-            .is_some_and(|grid| grid.matches(region, extent))
-        {
-            self.grid = Some(NavGrid::build(region, extent));
-        }
-        self.route = self
-            .grid
-            .as_ref()
-            .and_then(|grid| grid.route(region, from, goal))
-            .unwrap_or_default();
-        self.planned_goal = Some(goal);
-        self.replan_at = now + REPLAN_PERIOD;
-        debug!("Route to {goal:?}: {} legs", self.route.len());
     }
 
     /// The engaged target, when the mouth can reach it (with the strike's

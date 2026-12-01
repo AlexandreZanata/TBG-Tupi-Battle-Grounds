@@ -7,6 +7,7 @@ pub mod content;
 mod entity;
 mod identity;
 mod movement;
+pub mod navigation;
 mod region;
 mod rng;
 mod spatial;

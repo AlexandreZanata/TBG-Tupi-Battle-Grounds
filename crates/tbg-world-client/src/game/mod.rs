@@ -2,7 +2,6 @@
 
 mod attack_style;
 mod avatar;
-mod avoidance;
 mod bodies;
 pub(crate) mod catalog;
 mod effects;
@@ -11,8 +10,8 @@ pub(crate) mod input;
 mod locomotion;
 mod minimap;
 mod nameplates;
+mod obstacles;
 mod orders;
-mod pathing;
 mod profiling;
 mod scene;
 mod sync;
@@ -352,12 +351,17 @@ fn send_movement(
     if keyed != (0, 0) {
         orders.cancel();
     }
-    let (x, z) = match scripted.0 {
-        Some(walk) => walk,
-        None if keyed != (0, 0) => keyed,
-        None => orders.steering(&session.sync, &catalog, &bodies, now),
+    // The pilot advances one step per sent movement (ADR-0026), not per frame.
+    let due = session.sync.movement_due(now);
+    let steer = match scripted.0 {
+        Some(walk) => Some(walk),
+        None if keyed != (0, 0) => Some(keyed),
+        None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),
+        None => None,
     };
-    if let Some(movement) = session.sync.prepare_movement(x, z, now) {
+    if let Some((x, z)) = steer
+        && let Some(movement) = session.sync.prepare_movement(x, z, now)
+    {
         send(&mut session.sync, &catalog.0, connection, &movement, now);
     }
     if matches!(session.sync.status(), ClientStatus::Closed(_)) {

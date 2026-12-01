@@ -113,6 +113,11 @@ impl MoveProfile {
     pub const fn half_extent_cm(self) -> i32 {
         self.half_extent_cm
     }
+
+    /// The length of one full step.
+    pub const fn step_cm(self) -> i32 {
+        self.step_cm as i32
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
