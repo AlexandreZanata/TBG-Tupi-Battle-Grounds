@@ -59,7 +59,9 @@ in play.
 - Checked: `base_value >= 0`, `required_level >= 1`; a non-stackable item has
   `max_stack = 1`, a stackable one `max_stack >= 1`; `Weapon`, `Equipment`
   and `MountGear` must be non-stackable with an `equip_slot` and
-  `max_durability > 0`.
+  `max_durability > 0`; `bind_policy` (`None`, `BindOnPickup`, `BindOnEquip`,
+  default `None`) is allowed only on non-stackable items and `BindOnEquip`
+  requires an `equip_slot`.
 - `equip_slot`, `max_durability`, the bonuses and `heal_amount` default to
   empty or `0`. `placeholder_visual` is informational; nothing reads it.
 - `visual_asset_id` must be a key of `assets/registry.json` when you run
@@ -162,7 +164,10 @@ live preview's creatures come from its own `content/creatures/`.
 - Raise `price_revision` (at least 1) whenever prices change, so a purchase
   sent with the old revision fails with `PriceRevisionMismatch`.
 
-## 6. Crafting Recipe (`crafting_recipes/recipes.json`)
+## 6. Crafting Stations & Recipes (`crafting_recipes/recipes.json`)
+
+The file holds both `"stations"` (`CraftingStationDef { id, name, region_id,
+x_cm, z_cm, interaction_radius_cm }`) and `"recipes"`:
 
 ```json
 {
@@ -182,9 +187,12 @@ live preview's creatures come from its own `content/creatures/`.
 ```
 
 Inputs must be stackable items (at least one, `qty >= 1`); `cost_tokens >= 0`
-is burned. A `station_id` must equal the station id the caller passes. With
-`upgrade_target_item_id` set, the recipe raises the caller's chosen instance
-of that item by one upgrade level (maximum 15) instead of minting the output.
+is burned. When `station_id` is set, it must reference an entry in `"stations"`,
+and the server verifies that the character is in that station's `region_id`
+within `interaction_radius_cm` (clients never send `station_id`). With
+`upgrade_target_item_id` set, it must reference an existing non-stackable item
+and the recipe raises the caller's chosen instance of that item by one upgrade
+level (maximum 15) instead of minting the output.
 
 ## 7. Quest (`quests/starter_quests.json`)
 
@@ -202,11 +210,14 @@ of that item by one upgrade level (maximum 15) instead of minting the output.
 }
 ```
 
-Objective kinds: `KillCreature`, `CollectItem`, `DeliverItem`, `VisitRegion`,
-`InteractWithNpc` (counts NPC purchases), `CraftItem`. Nothing emits the
-events for `DeliverItem` and `VisitRegion` yet, so avoid them in quests meant
-to be completable. At least one objective; `reward_tokens >= 0`; reward items
-must exist.
+Objective kinds: `KillCreature` (target must exist in `creatures.json`),
+`CollectItem` / `DeliverItem` (target must exist in `items.json`),
+`VisitRegion` (target must be a known catalog region), `InteractWithNpc`
+(target must exist in `shops`), `CraftItem` (target must exist in `items.json`
+and be produced by a recipe). Nothing emits the events for `DeliverItem` and
+`VisitRegion` yet, so avoid them in quests meant to be completable. At least
+one objective (`required_count >= 1`); `reward_tokens >= 0`; reward items must
+exist.
 
 ## 8. World Event (`events/ancestral_hunt.json`) and Territory (`territories/outer_forest_outpost.json`)
 

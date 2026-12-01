@@ -9,8 +9,10 @@ yet ([STATUS](STATUS.md)); values come from the code or from
 ## 1. Accounts, Sessions & Roles (`BE014`, `C010`, `C023`)
 
 - Passwords are Argon2id PHC hashes (`m = 19456 KiB, t = 2, p = 1`), never
-  stored or logged in plaintext. Hashing runs inside the engine; a network
-  dispatcher must move it outside the engine lock ([SECURITY](SECURITY.md)).
+  stored or logged in plaintext. `AccountService` exposes a `prepare_*` /
+  `commit_*` split executed off the engine lock by `auth_pool::Argon2Pool` on
+  Tokio's blocking pool under a bounded semaphore (default 4 concurrent jobs;
+  [SECURITY](SECURITY.md)).
 - Roles: `Player`, `Moderator`, `Admin`. Admin HTTP operators are Moderators
   or Admins; currency grants and content changes are Admin-only.
 - After the per-client rate limit, login verifies the password (against a
@@ -51,11 +53,13 @@ yet ([STATUS](STATUS.md)); values come from the code or from
   - *Stackable* (`stackable = true`, `max_stack >= 1`): `(item_id, quantity)`
     in inventory, storage or pending-box slots.
   - *Unique* (`stackable = false`, `max_stack = 1`): an `ItemInstance` with a
-    random `ItemInstanceId`, durability, upgrade level, a `bound` flag (never
-    set today) and one `ItemLocation` (`Inventory`, `Equipment`, `Storage`,
-    `TradeEscrow`, `MarketEscrow`, `MailEscrow`, `PendingReward`,
-    `Destroyed`). `Weapon`, `Equipment` and `MountGear` items must be unique
-    with an `equip_slot` and durability.
+    random `ItemInstanceId`, durability, upgrade level, a `bound` flag driven
+    by `ItemDef::bind_policy` (`None`, `BindOnPickup` at mint, `BindOnEquip`
+    when equipped; bound items are refused in trade, market and mail) and one
+    `ItemLocation` (`Inventory`, `Equipment`, `Storage`, `TradeEscrow`,
+    `MarketEscrow`, `MailEscrow`, `PendingReward`, `Destroyed`). `Weapon`,
+    `Equipment` and `MountGear` items must be unique with an `equip_slot` and
+    durability.
 - **Inventory**: `default_inventory_slots = 30`, expandable to
   `max_inventory_slots = 60`. Operations: add, remove, move, split, merge,
   destroy, reserve, release and consume a reserved stack.
@@ -86,7 +90,9 @@ yet ([STATUS](STATUS.md)); values come from the code or from
   or mailed. Mail attachments move tokens to `EscrowPool`.
 - Idempotency: same `OperationId` and payload replays the stored response;
   same id and a different payload fails with `IdempotencyConflict`. Receipts
-  are dropped from memory after 24 h.
+  are retained 24 h (`IDEMPOTENCY_RETENTION_MS`); compaction advances a
+  per-actor watermark so an `OperationId` older than 24 h is refused with
+  `Expired` rather than re-executed.
 
 ## 5. Loot, Kill Rewards & Abilities (`BE006`, `BE013`, `C012`, `C013`)
 
@@ -95,7 +101,9 @@ yet ([STATUS](STATUS.md)); values come from the code or from
   1..=100 is at most its `weight`), plus `guaranteed` entries; quantities are
   uniform in `min_qty..=max_qty`. Rolls use the caller's seeded `SplitMix64`.
 - A kill reward settles at most once per
-  `(world_id, region_run_id, spawn_ordinal)` across XP, tokens and items; all
+  `(world_id, region_run_id, spawn_ordinal)` across XP, tokens and items; the
+  killer and defeated creature must be in the creature's native region and
+  within `MAX_KILL_REWARD_DISTANCE_CM = 2_000` cm (20 m, **Proposed**); all
   drops are rehearsed before anything is granted.
 - Abilities: cooldown per character and ability; a PvP target or a
   `requires_pvp_territory` ability needs PvP active in the attacker's region.
@@ -135,12 +143,13 @@ yet ([STATUS](STATUS.md)); values come from the code or from
   goods. The seller can cancel an active listing (`Cancelled`) or reclaim an
   expired one (`Reclaimed`), each once. Search returns active, unexpired
   listings, at most 50 per page.
-- **Crafting**: a recipe has `required_level`, an optional `station_id` that
-  the caller's station id must equal (no proximity check), stackable
-  `inputs`, `cost_tokens` (burned) and an output. All inputs, funds and output
-  room (or the upgrade target) are checked before anything changes. An
-  upgrade recipe raises a held, non-escrowed target instance by one level, up
-  to 15.
+- **Crafting**: a recipe has `required_level`, an optional `station_id`
+  resolved on the server from content-defined `CraftingStationDef` entries in
+  the character's authoritative region and within `interaction_radius_cm`
+  (clients never assert a station id), stackable `inputs`, `cost_tokens`
+  (burned) and an output. All inputs, funds and output room (or the upgrade
+  target) are checked before anything changes. An upgrade recipe raises a
+  held, non-escrowed target instance by one level, up to 15.
 
 ## 7. Quests, World Events, Social & Territories (`BE016`, `C019`–`C021`)
 
