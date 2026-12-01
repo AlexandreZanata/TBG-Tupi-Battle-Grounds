@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "11149cad709901c7f7aefb30489a89353c0231be559cfb8455da6d7e2cb86565",
+  "generator_sources_sha256": "b6afc279874f2aed99c1a13314e428a20c5ce8aeef3c128795d86bc439d14558",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/toxodon_ancestral.json",
-    "sha256": "10b0fa30ba2c6a1133157481770c32d3a004a09f32346e5e889dd59d3200e609"
+    "sha256": "2bdb6a7042d49ab8c68fc78bc9dab06344dd03991bff96e243659e0772a64af7"
   },
   "schema_version": 1,
   "seed": 2317,

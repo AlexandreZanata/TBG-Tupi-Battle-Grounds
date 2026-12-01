@@ -143,7 +143,7 @@ def hide_material(appearance, landmarks, seed):
     n.link(base, shader.inputs["Base Color"])
 
     rough = n.math("MULTIPLY_ADD", crackle, 0.06, 0.82)
-    rough = n.math("MULTIPLY_ADD", nose, -0.40, rough)
+    rough = n.math("MULTIPLY_ADD", nose, -0.22, rough)
     rough = n.math("MULTIPLY_ADD", hoof, -0.30, rough)
     rough = n.math("MULTIPLY_ADD", eye, -0.80, rough, clamp=True)
     n.link(rough, shader.inputs["Roughness"])
@@ -153,7 +153,8 @@ def hide_material(appearance, landmarks, seed):
     height = n.math("SUBTRACT", height, n.math("MULTIPLY", folds, 1.4))
     if scar is not None:
         height = n.math("SUBTRACT", height, n.math("MULTIPLY", scar, 0.8))
-    height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1.0, n.math("MAXIMUM", nose, eye)))
+    # The bare nose pad keeps half the skin relief, so it reads as skin, not a smooth cap.
+    height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1.0, n.math("MAXIMUM", n.math("MULTIPLY", nose, 0.5), eye)))
     bump = n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = appearance["skin_relief"]
     bump.inputs["Distance"].default_value = 0.004

@@ -540,17 +540,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3717700,
+          "bytes": 3462976,
           "media_type": "model/gltf-binary",
           "path": "creatures/toxodon/lod0.glb",
-          "sha256": "296badb3a0afc163b60f644f2aaba22c1aafbeda778c1bbf864759bf2fa10f4b",
+          "sha256": "4ee4828336c4a1a2eae0eebcc2a1a08fff47d4c2d8bb05a0108d03c1c5b77e3a",
           "triangles": 5600
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/toxodon/provenance.json",
-        "sha256": "93fab6d58f0f2d2c725ba379c142dad320478687045c64374949ebc095e3d2dd"
+        "sha256": "3b0f67b3a9350bc34a0419e5682086a36a640e435d012c0e04cd9641bc419ef0"
       },
       "rig": "ungulate_quadruped_v1",
       "type": "creature",
@@ -582,17 +582,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3546880,
+          "bytes": 3498300,
           "media_type": "model/gltf-binary",
           "path": "creatures/toxodon_ancestral/lod0.glb",
-          "sha256": "fa15a5a826f8382e6a70d7a7f14d9826e114df13f54c4e0250664963f8aba4b5",
+          "sha256": "e5fe2dceb22d3f23ba047d4726d17d5b6fc3851d2f20081b7d27fd85d206614c",
           "triangles": 5600
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/toxodon_ancestral/provenance.json",
-        "sha256": "403ec01c11f5dd72d52475468f5ced7330f915d6ec5fdb6198b7e173073c6e1e"
+        "sha256": "1cb52a377ae47f293e1374517dbe3780e0564e3ff211e95eb9576008b11a5e89"
       },
       "rig": "ungulate_quadruped_v1",
       "type": "creature",
@@ -600,6 +600,6 @@
     }
   },
   "retired": [],
-  "revision": 117,
+  "revision": 122,
   "schema_version": 1
 }

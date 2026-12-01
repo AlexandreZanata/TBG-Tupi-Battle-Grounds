@@ -40,13 +40,16 @@ def _seams(data, regions, rigid, bones, bilateral, limb_bone):
         edge.seam = min(angles) < 0.0 < max(angles) and max(angles) - min(angles) < 1.5
 
 
-def unwrap(obj, skin, rigid, bones, region_of, bilateral, limb_bone):
+def unwrap(obj, skin, rigid, bones, region_of, bilateral, limb_bone, face_region=None):
     """Seam, unwrap and pack `obj`.
 
     `region_of(influences)` names a vertex's region; regions in `bilateral`
     split at the midline, every other region is `<kind>_<side>` and gets a
     medial seam along the joint `limb_bone[kind]`. `rigid` holds the shell
-    vertex indices.
+    vertex indices. `face_region(center, normal, region)` may rename a face's
+    region from its position, so a shape that wraps far around one joint (a
+    blunt muzzle) gets its own islands instead of crowding into a corner of
+    a larger one.
     """
     data = bmesh.new()
     data.from_mesh(obj.data)
@@ -59,6 +62,8 @@ def unwrap(obj, skin, rigid, bones, region_of, bilateral, limb_bone):
             rigid_faces.add(face.index)
         labels = [vertex_region[index] for index in indices]
         region = max(sorted(set(labels)), key=labels.count)
+        if face_region is not None:
+            region = face_region(face.calc_center_median(), face.normal, region)
         if region in bilateral:
             # Splitting trunk faces by side puts a seam on the dorsal and ventral midline.
             region += "_l" if face.calc_center_median().x > 0.0 else "_r"

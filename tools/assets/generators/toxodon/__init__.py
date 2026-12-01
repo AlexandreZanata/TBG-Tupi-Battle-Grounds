@@ -33,7 +33,11 @@ REGIONS = {
     "neck": "neck", "spine_02": "chest", "spine_01": "barrel", "pelvis": "rump",
     "tail_01": "tail", "tail_02": "tail",
 }
-BILATERAL = {"head", "neck", "chest", "barrel", "rump", "tail"}
+BILATERAL = {"head", "muzzle", "neck", "chest", "barrel", "rump", "tail"}
+# The blunt muzzle wraps almost all the way around the head joint; as part of
+# the head island it unwrapped into a sliver and baked smeared and dark, so
+# everything in front of this depth (authoring space) gets its own islands.
+MUZZLE_Y = -0.70
 LIMBS = (("thigh", "thigh"), ("shin", "shin"), ("foot", "foot"), ("toe", "foot"),
          ("upperarm", "upperarm"), ("forearm", "forearm"), ("hand", "hand"), ("finger", "hand"))
 LIMB_BONE = {"thigh": "thigh", "shin": "shin", "foot": "foot", "upperarm": "upperarm", "forearm": "forearm",
@@ -42,6 +46,12 @@ LIMB_BONE = {"thigh": "thigh", "shin": "shin", "foot": "foot", "upperarm": "uppe
 
 def _region(influences):
     return body_parts.region(influences, REGIONS, LIMBS)
+
+
+def _face_region(center, region, authoring):
+    if region == "head" and (authoring @ center).y < MUZZLE_Y:
+        return "muzzle"
+    return region
 
 
 def _landmarks(prims, matrix):
@@ -101,9 +111,11 @@ def build(recipe):
         skinning.mouth_split(points, totals, corner, tip, LIP, CHEEK)
 
     skin = skinning.skin(reference, prims, rest_bones(), split)
-    unwrapping.unwrap(body, skin, {}, final_bones, _region, BILATERAL, LIMB_BONE)
+    authoring = matrix.inverted()
+    unwrapping.unwrap(body, skin, {}, final_bones, _region, BILATERAL, LIMB_BONE,
+                      lambda center, _normal, region: _face_region(center, region, authoring))
     cage = body_parts.cage(body, (), {k: v for k, v in rest_bones().items() if k != "root"}, matrix, MOUTH[0],
-                           CAGE_LARGEST, CAGE_LIP)
+                           CAGE_LARGEST, CAGE_LIP, mouth_tip=MOUTH[1])
     maps = baking.images(shading.COLOR_SIZE)
     body.data.materials.clear()
     body.data.materials.append(baking.runtime_material(maps))

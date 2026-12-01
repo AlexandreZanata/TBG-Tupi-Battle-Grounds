@@ -99,8 +99,8 @@ The toxodon headbutt lifts the fore feet up to 0.20 m (the "rear").
 
 | Asset | LOD 0 triangles | Bones | Textures | GLB bytes | Length × height |
 | --- | ---: | ---: | ---: | ---: | --- |
-| toxodon | 5,600 | 27 | 3 × 1024/512 | 3,717,700 | 2.90 × 1.74 m |
-| toxodon_ancestral | 5,600 | 27 | 3 | 3,546,880 | 3.77 × 2.26 m |
+| toxodon | 5,600 | 27 | 3 × 1024/512 | 3,462,976 | 2.90 × 1.74 m |
+| toxodon_ancestral | 5,600 | 27 | 3 | 3,498,300 | 3.77 × 2.26 m |
 | capybara_elder | 7,422 | 25 | 3 | 3,980,408 | 1.56 × 0.80 m |
 | raptor_forest / _a / _c | 7,418 | 28 | 3 | 3,739,588 / 3,596,604 / 3,932,168 | 3.83 × 1.80 m |
 
@@ -110,7 +110,7 @@ Heights are the top of the model (withers hump or ears for the toxodon).
 
 ```sh
 python3 tools/assets/cli.py build toxodon toxodon_ancestral capybara_elder raptor_forest raptor_forest_a raptor_forest_c
-python3 tools/assets/cli.py registry --check            # revision 117, no findings
+python3 tools/assets/cli.py registry --check            # revision 117, no findings (122 after the face fix)
 PYTHONPATH=tools/assets python3 -m unittest discover -s tools/assets/tests -p 'test_[cgrt]*.py'
 blender -b --factory-startup --python tools/assets/previews/gait_check.py -- <report.json> \
   assets/creatures/toxodon/lod0.glb Walk:900,Run:2600,Charge:4200 --feet toe_l,toe_r,finger_l,finger_r
@@ -120,10 +120,44 @@ Determinism: `build --force capybara_elder toxodon` reproduced the same GLB
 bytes (`e7289f65…14e3`, `296badb3…0f4b`); the capybara rebuilt after the
 move to the shared blocks is byte-identical (`db31023c…b562`).
 
+## Face fix (2026-12-01)
+
+The owner saw the toxodon's face as deformed and black in game. Both forms
+had the same three causes, all in the generator:
+
+- **UVs.** The bilateral `head` region wrapped from the neck seam all the
+  way around the blunt muzzle, so angle-based unwrapping crushed the whole
+  muzzle front into a sliver of its island: 208 of 506 muzzle faces had
+  less than 35% of the median texel density. The bake smeared there and the
+  nostril and mouth crevices filled those few texels with near-black.
+  The shared `sculpt.unwrap` now takes an optional `face_region` hook (other
+  assets are unchanged by default), and the toxodon moves every head face in
+  front of authoring depth −0.70 into its own bilateral `muzzle` islands:
+  34 low-density muzzle faces remain, all inside the mouth slit.
+- **Cage across an open mouth.** The cage stayed flat only around the mouth
+  corner; along the rest of the wide slit it stood 4 cm out, so each lip
+  baked from the opposite lip across the gap (torn patches and black
+  triangles under the nose). `quadruped.body.cage` now takes `mouth_tip`
+  and keeps the flat band along the whole mouth line.
+- **Sculpt.** A muzzle cone that ran far past the front plane decimated
+  into a flat disk of sliver fans, the nostril cuts became slanted holes,
+  the 1.2 cm slit stayed open as a black gap, and the eyes sat inside the
+  muzzle's flank. The muzzle now ends rounded just past the plane (softer
+  planing), a fleshy upper-lip pad rounds over the mouth, the nostrils are
+  shallow forward-and-up dents, the slit is 0.8 cm (same width), and the
+  eyes stand just proud of the flank under the brows.
+
+Shading: the bare nose pad keeps half the skin relief and is less glossy
+(roughness −0.22 instead of −0.40); recipe nose colors are lighter
+(toxodon 0.33/0.30/0.27, ancestral 0.24/0.22/0.20). The ancestral keeps its
+scars. Rig, bone names, clips and contact frames are unchanged; the length
+is the same (the snout front moved 4 mm, so the rescale moves the head and
+jaw joints by 0.6–0.9 cm). Renders (not committed):
+`.local/evidence/SR/SR13/toxodon-face-{before,after,game-before-after,uv-before,uv-after}.png`.
+
 ## Limitations
 
-- The toxodon muzzle front keeps a little bake speckle around the nostrils
-  and the mouth line (visible in close renders only).
+- The muzzle halves meet at a faint midline seam in close front renders.
 - Death poses: the elder's lower thigh presses 2.5 cm into the ground; the
   raptor's (SR12) 4.8 cm.
 - The elder's ear notch is small at the game camera distance.

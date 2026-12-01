@@ -13,9 +13,10 @@ from .skeleton import EAR, FORE, HIND
 
 # Mouth line at the corner and at the front; the cut and the jaw split derive from it.
 MOUTH = ((0.0, -0.640, 0.446), (0.0, -0.880, 0.424))
-MOUTH_HALF_GAP = 0.0060
-# The slit spans the full width of the broad muzzle.
-MOUTH_WIDTH = 26.0
+MOUTH_HALF_GAP = 0.0040
+# The slit spans the full width of the broad muzzle. It is narrow so the
+# runtime mesh shows a closed mouth line instead of an open, dark gap.
+MOUTH_WIDTH = 39.0
 
 
 def _cone(a, b, r1, r2, bones, **options):
@@ -45,9 +46,10 @@ def _head():
     head = [
         _cone((0, -0.30, 0.590), (0, -0.515, 0.565), 0.225, 0.190, ("neck",), aspect=(1.05, 0.95), k=0.08),
         _blob((0, -0.565, 0.585), (0.160, 0.170, 0.150), ("head",), k=0.05),
-        # The very broad, deep, blunt muzzle; its front is planed flat (see `_cuts`).
-        _cone((0, -0.590, 0.520), (0, -0.830, 0.455), 0.150, 0.140, ("head",), aspect=(1.30, 1.05), k=0.05),
-        _blob((0, -0.835, 0.478), (0.150, 0.040, 0.090), ("head",), k=0.03),
+        # The very broad, deep, blunt muzzle, rounded at the front (see `_cuts`).
+        _cone((0, -0.590, 0.520), (0, -0.765, 0.470), 0.150, 0.128, ("head",), aspect=(1.36, 1.05), k=0.05),
+        # The fleshy upper lip and nose pad, rounded over the mouth line.
+        _blob((0, -0.812, 0.476), (0.158, 0.068, 0.088), ("head",), k=0.04),
         _cone((0, -0.575, 0.430), (0, -0.800, 0.392), 0.110, 0.090, ("jaw",), aspect=(1.20, 0.95), k=0.02,
               group="jaw"),
         _cone((0, -0.575, 0.430), (0, -0.380, 0.430), 0.100, 0.150, ("jaw", "neck"), k=0.05, group="jaw"),
@@ -55,9 +57,10 @@ def _head():
     for sign in (1, -1):
         head += [
             _blob((sign * 0.120, -0.620, 0.500), (0.060, 0.120, 0.085), ("head",), k=0.04),
-            # Heavy brows over small eyes set high on the skull.
+            # Heavy brows over small eyes set high on the skull; the eyes stand
+            # just proud of the muzzle's flank so they read from the game camera.
             _blob((sign * 0.100, -0.600, 0.650), (0.055, 0.070, 0.030), ("head",), axis=(0, -1, -0.1), k=0.03),
-            _blob((sign * 0.128, -0.610, 0.618), (0.0145, 0.0145, 0.0145), ("head",), k=0.004,
+            _blob((sign * 0.156, -0.612, 0.618), (0.0170, 0.0170, 0.0170), ("head",), k=0.004,
                   tags={"eye": sign}),
             _blob((sign * EAR[0][0], EAR[0][1] + 0.004, EAR[0][2] + 0.022), (0.013, 0.032, 0.030),
                   (f"ear_{'l' if sign > 0 else 'r'}",), axis=(0, -1, 0.0), k=0.014, tags={"ear": sign}),
@@ -75,14 +78,16 @@ def _tail():
 
 def _cuts():
     cuts = [
-        # Only the tip is planed, with a soft edge: the muzzle stays broad and rounded.
-        Prim("plane", (0.0, -0.872, 0.0), axis=(0.0, -1.0, 0.0), k=0.045, subtract=True),
+        # The rounded muzzle barely reaches this plane: only a small, soft-edged
+        # tip is planed, so the front never decimates into a flat disk.
+        Prim("plane", (0.0, -0.872, 0.0), axis=(0.0, -1.0, 0.0), k=0.06, subtract=True),
         _cone(MOUTH[0], MOUTH[1], MOUTH_HALF_GAP, MOUTH_HALF_GAP, (), aspect=(1.0, MOUTH_WIDTH), k=0.004,
               subtract=True, tags={"mouth": True}),
     ]
+    # Shallow, forward-and-up nostrils: dents, never holes through the runtime mesh.
     for sign in (1, -1):
-        cuts.append(_blob((sign * 0.070, -0.866, 0.500), (0.024, 0.028, 0.017), (), axis=(sign * 0.3, -1, 0.2),
-                          k=0.007, subtract=True))
+        cuts.append(_blob((sign * 0.066, -0.868, 0.506), (0.022, 0.020, 0.014), (), axis=(sign * 0.35, -1, 0.35),
+                          k=0.009, subtract=True))
     return cuts
 
 

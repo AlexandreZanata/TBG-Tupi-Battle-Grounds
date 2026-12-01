@@ -70,21 +70,31 @@ def rigid_assignment(body, shells, matrix):
     return result
 
 
-def cage(body, rigid, bones, matrix, mouth_corner, largest=0.02, lip=(0.04, 0.03)):
+def cage(body, rigid, bones, matrix, mouth_corner, largest=0.02, lip=(0.04, 0.03), mouth_tip=None):
     """Inflate by about half the local limb radius, at most `largest` m.
 
     Within `lip` (depth, height in m) of the mouth corner the cage barely
-    moves, so the lip line bakes clean.
+    moves, so the lip line bakes clean. With `mouth_tip`, that band follows
+    the whole mouth line from the corner to the tip: a wide mouth would
+    otherwise bake each lip from the opposite one across the slit.
     """
     corner = matrix @ Vector(mouth_corner)
+    tip = None if mouth_tip is None else matrix @ Vector(mouth_tip)
     segments = [(matrix @ head, matrix @ tail) for head, tail in bones.values()]
     heads = np.array([tuple(head) for head, _ in segments])
     tails = np.array([tuple(tail) for _, tail in segments])
     axis = tails - heads
     lengths = np.maximum((axis ** 2).sum(axis=1), 1e-12)
 
+    def near_mouth(point):
+        line = corner
+        if tip is not None:
+            along = min(max((point.y - corner.y) / (tip.y - corner.y), 0.0), 1.0)
+            line = corner.lerp(tip, along)
+        return abs(point.y - line.y) < lip[0] and abs(point.z - line.z) < lip[1]
+
     def extrude(_, point):
-        if abs(point.y - corner.y) < lip[0] and abs(point.z - corner.z) < lip[1]:
+        if near_mouth(point):
             return 0.003
         offset = np.array(tuple(point)) - heads
         t = np.clip((offset * axis).sum(axis=1) / lengths, 0.0, 1.0)
