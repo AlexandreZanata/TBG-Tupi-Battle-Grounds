@@ -4,6 +4,7 @@ mod asset_registry;
 mod loader;
 mod types;
 mod validation;
+mod world_cross_validate;
 
 use std::collections::BTreeMap;
 
@@ -14,6 +15,7 @@ pub use types::{
     ProgressionConfig, QuestDef, QuestObjectiveDef, QuestObjectiveKind, TerritoryDef,
     WorldEventDef,
 };
+pub use world_cross_validate::{WorldCrossValidationReport, canonical_id_key};
 
 /// Complete, validated declarative backend content revision (`BE001`).
 #[derive(Debug, Clone)]

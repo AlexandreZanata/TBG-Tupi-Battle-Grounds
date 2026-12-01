@@ -57,7 +57,7 @@ fn print_usage() {
     println!(
         "tbg-backend-admin <subcommand>\n\
          Subcommands:\n\
-         \x20 validate-content --content <dir> [--assets <registry.json>]\n\
+         \x20 validate-content --content <dir> [--world-content <dir>] [--assets <registry.json>]\n\
          \x20 list-migrations\n\
          \x20 migrate   (connects with {MIGRATOR_URL_VAR}; never pass the URL on the command line)\n\
          \x20 cutover --dry-run|--apply [--content <dir>] [--world-id 1] [--provision-bots 0]\n\
@@ -123,14 +123,36 @@ fn cmd_validate_content(args: &[String]) -> ExitCode {
         catalog.territories.len(),
     );
 
-    if let Some(assets_path) = find_flag(args, "--assets") {
-        let raw = match fs::read_to_string(&assets_path) {
-            Ok(s) => s,
+    let assets_raw = if let Some(assets_path) = find_flag(args, "--assets") {
+        match fs::read_to_string(&assets_path) {
+            Ok(s) => Some((assets_path, s)),
             Err(e) => {
                 eprintln!("ERROR read assets registry {assets_path}: {e}");
                 return ExitCode::FAILURE;
             }
-        };
+        }
+    } else {
+        None
+    };
+
+    if let Some(world_dir) = find_flag(args, "--world-content") {
+        match catalog.validate_against_world_and_assets(
+            &PathBuf::from(&world_dir),
+            assets_raw.as_ref().map(|(_, s)| s.as_str()),
+        ) {
+            Ok(report) => println!(
+                "OK world/backend/asset cross-validation passed (regions={} species={} weapons={} asset_refs={})",
+                report.regions_verified,
+                report.world_species_verified,
+                report.world_weapons_verified,
+                report.asset_refs_verified,
+            ),
+            Err(e) => {
+                eprintln!("ERROR world/backend cross-validation failed: {e}");
+                return ExitCode::FAILURE;
+            }
+        }
+    } else if let Some((assets_path, raw)) = assets_raw {
         match catalog.validate_against_asset_registry(&raw) {
             Ok(checked) => println!(
                 "OK visual_asset_id cross-validation passed ({checked} references verified against {assets_path})"
