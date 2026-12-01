@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{DeploymentId, OwnerGeneration, TimestampMs, Uuid128};
+use crate::observability::AtomicCounter;
 use crate::snapshots::{RegionSnapshot, SealedRegionSnapshot};
 
 /// Dual worker slots alternating as Active and Candidate on a single VPS.
@@ -138,9 +139,24 @@ pub struct RollingDeployController {
     pub checkpoints: BTreeMap<String, SealedRegionSnapshot>,
     pub journal: BTreeMap<DeploymentId, DeploymentJournalEntry>,
     pub active_deployment: Option<DeploymentId>,
+    drain_started_at_ms: BTreeMap<String, TimestampMs>,
+    handoffs_completed_total: u64,
+    handoff_pause_ms_max: u64,
+    fencing_rejections: AtomicCounter,
 }
 
 impl RollingDeployController {
+    pub fn handoffs_completed_total(&self) -> u64 {
+        self.handoffs_completed_total
+    }
+
+    pub fn handoff_pause_ms_max(&self) -> u64 {
+        self.handoff_pause_ms_max
+    }
+
+    pub fn fencing_rejections_total(&self) -> u64 {
+        self.fencing_rejections.get()
+    }
     /// Registers a region on `slot`: generation `1` when new, otherwise the next generation, so a
     /// re-registration never revives a generation an older worker may still hold.
     pub fn register_region(
@@ -179,12 +195,14 @@ impl RollingDeployController {
             .get(region_id)
             .ok_or_else(|| BackendError::NotFound(format!("region {region_id}")))?;
         if row.owner_slot != slot || row.owner_generation != provided_generation {
+            self.fencing_rejections.inc();
             return Err(BackendError::StaleOwnerGeneration {
                 expected: row.owner_generation,
                 provided: provided_generation,
             });
         }
         if row.state != RegionOwnershipState::Active {
+            self.fencing_rejections.inc();
             return Err(BackendError::StaleOwnerGeneration {
                 expected: row.owner_generation + 1,
                 provided: provided_generation,
@@ -297,6 +315,8 @@ impl RollingDeployController {
             .drain_generations
             .insert(region_id.to_string(), generation);
         entry.updated_at_ms = now_ms;
+        self.drain_started_at_ms
+            .insert(region_id.to_string(), now_ms);
         Ok(generation)
     }
 
@@ -318,6 +338,7 @@ impl RollingDeployController {
             || row.owner_generation != drained_gen
             || snapshot.owner_generation != drained_gen
         {
+            self.fencing_rejections.inc();
             return Err(BackendError::StaleOwnerGeneration {
                 expected: row.owner_generation,
                 provided: snapshot.owner_generation,
@@ -350,8 +371,13 @@ impl RollingDeployController {
         let entry = self.journal_entry_mut(deployment_id)?;
         entry
             .region_steps
-            .insert(region_id, RegionHandoffStep::CutoverCommitted);
+            .insert(region_id.clone(), RegionHandoffStep::CutoverCommitted);
         entry.updated_at_ms = now_ms;
+        self.handoffs_completed_total += 1;
+        if let Some(started_ms) = self.drain_started_at_ms.remove(&region_id) {
+            let pause_ms = now_ms.saturating_sub(started_ms);
+            self.handoff_pause_ms_max = self.handoff_pause_ms_max.max(pause_ms);
+        }
 
         Ok((to_slot, next_gen, snapshot))
     }
@@ -413,6 +439,7 @@ impl RollingDeployController {
         journal_entry.phase = DeploymentPhase::Aborted;
         journal_entry.updated_at_ms = now_ms;
         journal_entry.completed_at_ms = Some(now_ms);
+        self.drain_started_at_ms.clear();
         self.active_deployment = None;
         Ok(recovered)
     }

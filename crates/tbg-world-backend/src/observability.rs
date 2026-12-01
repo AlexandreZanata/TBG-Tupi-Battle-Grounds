@@ -1,19 +1,104 @@
 //! Bounded-cardinality Prometheus metrics and `/health/live`, `/health/ready` diagnostics (`BE025`).
 
-use std::collections::BTreeMap;
-use std::fmt::Write as _;
+use std::collections::{BTreeMap, VecDeque};
+use std::fmt::{self, Write as _};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 
-/// Bounded-cardinality operational metrics snapshot matching §47 requirements.
+/// Bounded rolling latency sample window (`BE025`).
+pub const MAX_LATENCY_SAMPLES: usize = 1_024;
+
+/// Cloneable atomic counter so `&self` fencing guards can record rejections without `unsafe`.
+#[derive(Default)]
+pub struct AtomicCounter(AtomicU64);
+
+impl AtomicCounter {
+    pub fn inc(&self) {
+        self.0.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn get(&self) -> u64 {
+        self.0.load(Ordering::Relaxed)
+    }
+}
+
+impl Clone for AtomicCounter {
+    fn clone(&self) -> Self {
+        Self(AtomicU64::new(self.get()))
+    }
+}
+
+impl fmt::Debug for AtomicCounter {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("AtomicCounter").field(&self.get()).finish()
+    }
+}
+
+/// Bounded rolling window of microsecond duration samples for percentile calculation.
+#[derive(Debug, Clone)]
+pub struct LatencyWindow {
+    samples: VecDeque<u64>,
+    capacity: usize,
+}
+
+impl Default for LatencyWindow {
+    fn default() -> Self {
+        Self::new(MAX_LATENCY_SAMPLES)
+    }
+}
+
+impl LatencyWindow {
+    pub fn new(capacity: usize) -> Self {
+        let cap = capacity.max(1);
+        Self {
+            samples: VecDeque::with_capacity(cap),
+            capacity: cap,
+        }
+    }
+
+    pub fn record_us(&mut self, duration_us: u64) {
+        if self.samples.len() >= self.capacity {
+            self.samples.pop_front();
+        }
+        self.samples.push_back(duration_us);
+    }
+
+    pub fn len(&self) -> usize {
+        self.samples.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.samples.is_empty()
+    }
+
+    pub fn percentile(&self, p: usize) -> u64 {
+        if self.samples.is_empty() {
+            return 0;
+        }
+        let slice: Vec<u64> = self.samples.iter().copied().collect();
+        percentile_u64(&slice, p)
+    }
+
+    pub fn p95(&self) -> u64 {
+        self.percentile(95)
+    }
+
+    pub fn p99(&self) -> u64 {
+        self.percentile(99)
+    }
+}
+
+/// Bounded-cardinality operational metrics snapshot (`BE025`).
+///
+/// Tick metrics (`delayed_ticks_total`, `tick_duration_us_*`) are intentionally omitted here
+/// because `BackendEngine` has no 20 Hz tick loop yet; they belong to the wired worker runtime
+/// (`BE24-WIRING.md`).
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct BackendMetrics {
     pub active_sessions: u64,
     pub active_players: u64,
     pub active_regions: u64,
-    pub delayed_ticks_total: u64,
-    pub tick_duration_us_p95: u64,
-    pub tick_duration_us_p99: u64,
     pub economic_tx_total: u64,
     pub economic_tx_failures_total: u64,
     pub economic_tx_duration_us_p95: u64,
@@ -73,24 +158,6 @@ impl BackendMetrics {
         let _ = writeln!(out, "tbg_backend_active_players {}", self.active_players);
         let _ = writeln!(out, "# TYPE tbg_backend_active_regions gauge");
         let _ = writeln!(out, "tbg_backend_active_regions {}", self.active_regions);
-        let _ = writeln!(out, "# TYPE tbg_backend_delayed_ticks_total counter");
-        let _ = writeln!(
-            out,
-            "tbg_backend_delayed_ticks_total {}",
-            self.delayed_ticks_total
-        );
-        let _ = writeln!(out, "# TYPE tbg_backend_tick_duration_micros_p95 gauge");
-        let _ = writeln!(
-            out,
-            "tbg_backend_tick_duration_micros_p95 {}",
-            self.tick_duration_us_p95
-        );
-        let _ = writeln!(out, "# TYPE tbg_backend_tick_duration_micros_p99 gauge");
-        let _ = writeln!(
-            out,
-            "tbg_backend_tick_duration_micros_p99 {}",
-            self.tick_duration_us_p99
-        );
         let _ = writeln!(out, "# TYPE tbg_backend_economic_tx_total counter");
         let _ = writeln!(
             out,

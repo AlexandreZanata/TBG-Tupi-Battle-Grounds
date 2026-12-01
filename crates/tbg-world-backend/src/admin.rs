@@ -179,7 +179,10 @@ async fn health_ready(State(state): State<AdminHttpState>) -> (StatusCode, Strin
 
 async fn metrics_text(State(state): State<AdminHttpState>) -> (StatusCode, String) {
     match state.engine() {
-        Ok(guard) => (StatusCode::OK, guard.metrics_snapshot().render_prometheus()),
+        Ok(guard) => (
+            StatusCode::OK,
+            guard.metrics_snapshot_at(now_ms()).render_prometheus(),
+        ),
         Err(response) => response,
     }
 }

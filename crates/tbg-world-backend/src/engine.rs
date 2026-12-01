@@ -1,6 +1,7 @@
 //! Unified modular-monolith `BackendEngine` coordinating all transactional domains and economy reconciliation.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::Instant;
 
 use serde::Serialize;
 
@@ -29,7 +30,7 @@ use crate::marketplace::{
     MarketplaceStore,
 };
 use crate::npc_shop::{NpcCommerceReceipt, NpcShopState};
-use crate::observability::BackendMetrics;
+use crate::observability::{BackendMetrics, LatencyWindow};
 use crate::progression::CharacterProfile;
 use crate::quests::QuestStore;
 use crate::rolling_deploy::{RollingDeployController, WorkerSlot};
@@ -82,6 +83,10 @@ pub struct BackendEngine {
     /// is trimmed, and an id must never be reused.
     next_audit_id: u64,
     pub metrics: BackendMetrics,
+    economic_tx_latencies: LatencyWindow,
+    tx_started: Option<Instant>,
+    /// Latest domain timestamp observed by the engine, used by `metrics_snapshot()`.
+    pub(crate) last_observed_ms: TimestampMs,
     /// When `maintenance::run_maintenance` last swept.
     pub(crate) last_maintenance_ms: TimestampMs,
 }
@@ -137,6 +142,9 @@ impl BackendEngine {
             gateway,
             admin_audit: Vec::new(),
             next_audit_id: 1,
+            economic_tx_latencies: LatencyWindow::default(),
+            tx_started: None,
+            last_observed_ms: now_ms,
             last_maintenance_ms: now_ms,
             metrics,
         }
@@ -153,11 +161,13 @@ impl BackendEngine {
 
     fn ensure_db_available(&mut self) -> BackendResult<()> {
         if !self.db_available {
+            self.tx_started = None;
             self.metrics.economic_tx_failures_total += 1;
             return Err(BackendError::DatabaseUnavailable(
                 "authoritative PostgreSQL unavailable; economic mutation failed closed".into(),
             ));
         }
+        self.tx_started = Some(Instant::now());
         Ok(())
     }
 
@@ -208,6 +218,7 @@ impl BackendEngine {
         character_id: CharacterId,
         now_ms: TimestampMs,
     ) -> BackendResult<AccountId> {
+        self.last_observed_ms = self.last_observed_ms.max(now_ms);
         let auth = match self
             .accounts
             .authenticate(access_token, Some(command_generation), now_ms)
@@ -2883,10 +2894,25 @@ impl BackendEngine {
         &self.admin_audit
     }
 
+    /// Number of committed economic transaction latency samples currently in the rolling window.
+    pub fn economic_tx_sample_count(&self) -> usize {
+        self.economic_tx_latencies.len()
+    }
+
     pub fn metrics_snapshot(&self) -> BackendMetrics {
+        self.metrics_snapshot_at(self.last_observed_ms)
+    }
+
+    /// Builds a live operational metrics snapshot evaluated at `now_ms`.
+    pub fn metrics_snapshot_at(&self, now_ms: TimestampMs) -> BackendMetrics {
         let mut m = self.metrics.clone();
         m.db_available = self.db_available;
         m.content_active_revision = self.content.active_revision();
+        m.active_sessions = self.accounts.active_session_count(now_ms) as u64;
+        m.active_players = self.characters.len() as u64;
+        m.active_regions = self.deploy.ownership.len() as u64;
+        m.economic_tx_duration_us_p95 = self.economic_tx_latencies.p95();
+        m.economic_tx_duration_us_p99 = self.economic_tx_latencies.p99();
         m.outbox_pending = self.outbox.pending_count() as u64;
         m.market_active_listings = self
             .marketplace
@@ -2894,7 +2920,22 @@ impl BackendEngine {
             .values()
             .filter(|l| l.status == ListingStatus::Active)
             .count() as u64;
-        m.active_players = self.characters.len() as u64;
+        m.rolling_handoffs_total = self.deploy.handoffs_completed_total();
+        m.rolling_handoff_pause_ms_max = self.deploy.handoff_pause_ms_max();
+        m.fencing_rejections_total = self
+            .metrics
+            .fencing_rejections_total
+            .saturating_add(self.deploy.fencing_rejections_total())
+            .saturating_add(self.gateway.fencing_rejections_total());
+        m.region_players.clear();
+        for region_id in self.deploy.ownership.keys() {
+            m.region_players.insert(region_id.clone(), 0);
+        }
+        for profile in self.characters.values() {
+            *m.region_players
+                .entry(profile.region_id.clone())
+                .or_insert(0) += 1;
+        }
         m
     }
 
@@ -2924,6 +2965,11 @@ impl BackendEngine {
             created_at_ms: now_ms,
         };
         self.receipts.record(receipt.clone());
+        self.last_observed_ms = self.last_observed_ms.max(now_ms);
+        if let Some(started) = self.tx_started.take() {
+            self.economic_tx_latencies
+                .record_us(started.elapsed().as_micros() as u64);
+        }
         self.metrics.economic_tx_total += 1;
         Ok(receipt)
     }
@@ -2984,6 +3030,7 @@ impl BackendEngine {
         client_key: &str,
         now_ms: TimestampMs,
     ) -> BackendResult<IssuedSession> {
+        self.last_observed_ms = self.last_observed_ms.max(now_ms);
         match self.accounts.login(username, password, client_key, now_ms) {
             Ok(s) => Ok(s),
             Err(e) => {

@@ -74,6 +74,7 @@ impl BackendEngine {
     /// Expire overdue trades (returning their escrow) and listings, then drop
     /// settled records older than the retention.
     pub fn run_maintenance(&mut self, now_ms: TimestampMs) {
+        self.last_observed_ms = self.last_observed_ms.max(now_ms);
         self.last_maintenance_ms = now_ms;
         let overdue: Vec<_> = self
             .trades

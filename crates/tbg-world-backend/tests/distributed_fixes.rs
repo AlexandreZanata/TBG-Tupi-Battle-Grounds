@@ -800,3 +800,130 @@ fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_target
         Err(BackendError::ContentValidation(_))
     ));
 }
+
+// ---------------------------------------------------------------- metrics (BE025)
+
+#[test]
+fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_tick_fields() {
+    use tbg_world_backend::accounts::{AccountRole, AuthConfig};
+    use tbg_world_backend::engine::BackendEngine;
+
+    let mut engine = BackendEngine::new(1, load_catalog(), AuthConfig::fast_test(), 1_000);
+    let acc = engine
+        .accounts
+        .register(
+            "metrics_u",
+            None,
+            "StrongPass!2026",
+            AccountRole::Player,
+            "ip1",
+            1_000,
+        )
+        .unwrap();
+    let c1 = engine.create_character(acc, "CapChar", "capital").unwrap();
+    let _c2 = engine
+        .create_character(acc, "ForChar", "outer_forest")
+        .unwrap();
+    engine.characters.get_mut(&c1).unwrap().x_cm = 1_200;
+    engine.characters.get_mut(&c1).unwrap().z_cm = 800;
+
+    // 1. Sessions and region player counts are fed live.
+    assert_eq!(engine.metrics_snapshot_at(1_500).active_sessions, 0);
+    let sess = engine
+        .login("metrics_u", "StrongPass!2026", "ip1", 2_000)
+        .unwrap();
+    let snap = engine.metrics_snapshot_at(2_001);
+    assert_eq!(snap.active_sessions, 1);
+    assert_eq!(snap.active_regions, 2);
+    assert_eq!(snap.region_players.get("capital"), Some(&1));
+    assert_eq!(snap.region_players.get("outer_forest"), Some(&1));
+    // Past session TTL -> active_sessions drops to 0.
+    assert_eq!(
+        engine
+            .metrics_snapshot_at(sess.expires_at_ms + 1)
+            .active_sessions,
+        0
+    );
+    engine.accounts.logout(&sess.access_token, 2_010).unwrap();
+    assert_eq!(engine.metrics_snapshot_at(2_011).active_sessions, 0);
+
+    // 2. Rolling deploy handoff count, max pause ms, and fencing rejections are fed live.
+    let dep = engine
+        .deploy
+        .begin_rolling_deploy(
+            WorkerSlot::A,
+            ReleaseCompatibility::CompatibleRolling,
+            headroom(),
+            3_000,
+        )
+        .unwrap();
+    let g = engine
+        .deploy
+        .start_region_drain(dep, "outer_forest", 3_010)
+        .unwrap();
+    // Stale write while draining -> fencing rejection #1.
+    assert!(
+        engine
+            .deploy
+            .verify_owner_generation("outer_forest", WorkerSlot::A, g)
+            .is_err()
+    );
+    let (_, next_g, _) = engine
+        .deploy
+        .commit_region_handoff(dep, snapshot("outer_forest", g), 3_055)
+        .unwrap();
+    engine
+        .gateway
+        .update_route("outer_forest", WorkerSlot::B, next_g, false)
+        .unwrap();
+    // Stale gateway reply from Worker A (gen 1) -> fencing rejection #2.
+    assert!(
+        engine
+            .gateway
+            .accept_worker_reply("outer_forest", WorkerSlot::A, g)
+            .is_err()
+    );
+    // Stale route regression -> fencing rejection #3.
+    assert!(
+        engine
+            .gateway
+            .update_route("outer_forest", WorkerSlot::A, g, false)
+            .is_err()
+    );
+
+    // 3. Economic transaction duration samples are recorded on real commits.
+    engine
+        .ledger
+        .credit_from_mint(c1, 100, Uuid128::from_u128(1), "seed", 3_100)
+        .unwrap();
+    engine
+        .npc_buy(
+            c1,
+            "frontier_trader",
+            "healing_herb",
+            1,
+            1,
+            Uuid128::from_u128(2),
+            3_101,
+        )
+        .unwrap();
+    assert_eq!(engine.economic_tx_sample_count(), 1);
+
+    let after = engine.metrics_snapshot_at(3_102);
+    assert_eq!(after.rolling_handoffs_total, 1);
+    assert_eq!(after.rolling_handoff_pause_ms_max, 45);
+    assert_eq!(after.fencing_rejections_total, 3);
+    assert_eq!(after.economic_tx_total, 1);
+
+    // 4. Prometheus output includes real metrics and omits removed dead tick metrics.
+    let prom = after.render_prometheus();
+    assert!(prom.contains("tbg_backend_active_sessions 0"));
+    assert!(prom.contains("tbg_backend_rolling_handoffs_total 1"));
+    assert!(prom.contains("tbg_backend_rolling_handoff_pause_ms_max 45"));
+    assert!(prom.contains("tbg_backend_fencing_rejections_total 3"));
+    assert!(prom.contains("tbg_backend_region_players{region=\"capital\"} 1"));
+    assert!(prom.contains("tbg_backend_economic_tx_micros_p95 "));
+    assert!(!prom.contains("tbg_backend_delayed_ticks_total"));
+    assert!(!prom.contains("tbg_backend_tick_duration_micros_p95"));
+    assert!(!prom.contains("tbg_backend_tick_duration_micros_p99"));
+}
