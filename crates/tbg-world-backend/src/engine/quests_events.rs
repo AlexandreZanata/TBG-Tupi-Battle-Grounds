@@ -2,12 +2,33 @@
 
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{CharacterId, OperationId, TimestampMs};
+use crate::quests::QuestProgress;
 use crate::transactions::{DomainEvent, ReceiptCheck, fingerprint_payload};
 
 use super::BackendEngine;
 use super::support::char_actor;
 
 impl BackendEngine {
+    /// Accepts a catalog quest for `character_id`, enforcing level requirements (`BE015`, `BE25` F2).
+    pub fn quest_accept(
+        &mut self,
+        character_id: CharacterId,
+        quest_id: &str,
+        now_ms: TimestampMs,
+    ) -> BackendResult<QuestProgress> {
+        self.ensure_db_available()?;
+        self.last_observed_ms = self.last_observed_ms.max(now_ms);
+        let level = self
+            .characters
+            .get(&character_id)
+            .ok_or_else(|| BackendError::NotFound(format!("character {character_id}")))?
+            .level;
+        let catalog = self.content.active().clone();
+        self.quests
+            .accept(&catalog, character_id, level, quest_id, now_ms)
+            .cloned()
+    }
+
     pub fn claim_quest_reward(
         &mut self,
         character_id: CharacterId,

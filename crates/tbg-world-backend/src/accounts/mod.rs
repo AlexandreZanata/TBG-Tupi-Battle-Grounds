@@ -181,6 +181,14 @@ impl AccountService {
         self.accounts.get(&account_id)
     }
 
+    /// Returns the account currently owning `character_id`, if any.
+    pub fn owner_of_character(&self, character_id: CharacterId) -> Option<AccountId> {
+        self.accounts
+            .values()
+            .find(|acc| acc.character_ids.contains(&character_id))
+            .map(|acc| acc.account_id)
+    }
+
     /// Session records held, revoked ones included (bounded per account).
     pub fn session_record_count(&self) -> usize {
         self.sessions_by_token_hash.len()
