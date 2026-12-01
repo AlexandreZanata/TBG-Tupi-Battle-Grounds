@@ -70,7 +70,8 @@ jobs:
           cargo test --locked -p tbg-world-core --test adr0026_navigation_contract
           cargo test --locked -p tbg-world-protocol --test p06_wire_contract
 
-  # Check the headless server and load client without starting either.
+  # Check the headless server, admin CLI, load client, and in-memory backend suites.
+  # PostgreSQL suites remain local via scripts/origins-db-fixture.sh (ADR-0017, Decision 10).
   server:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -84,10 +85,16 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: origins-server-check
-      - name: Check the server and load client binaries
+      - name: Check server, admin CLI, and load client binaries
         run: >-
           cargo check --locked -p tbg-world-server --bin tbg-world-server
+          -p tbg-world-backend --bin tbg-backend-admin
           -p tbg-world-loadtest --bin tbg-world-loadtest
+      - name: Run tbg-world-backend in-memory suites
+        run: >-
+          cargo test --locked -p tbg-world-backend --lib
+          --test account_security --test economy_fixes --test security_fixes
+          --test distributed_fixes --test integrity_and_concurrency --test protocol_v2
 
   # Preserve the required status name; skipped dependencies must never turn green.
   check:
