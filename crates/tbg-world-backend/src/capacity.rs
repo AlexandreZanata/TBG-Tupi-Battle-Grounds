@@ -326,7 +326,7 @@ pub fn run_local_capacity_benchmark(
                 let Some(peer) = nearest_peer(&regions[r_idx], cid, TRADE_RADIUS_CM) else {
                     continue;
                 };
-                op_seq += 2;
+                op_seq += 7;
                 let result = trade_round(&mut engine, cid, peer, op_seq, now_ms);
                 categories
                     .entry("trade".into())
@@ -423,11 +423,11 @@ fn trade_round(
     op_seq: u128,
     now_ms: u64,
 ) -> BackendResult<crate::trade::TradeState> {
-    let tid = engine.trade_request(cid, peer, now_ms)?;
-    engine.trade_accept(tid, peer, now_ms)?;
-    let rev = engine.trade_set_tokens(tid, cid, 5, now_ms)?;
-    engine.trade_lock(tid, cid, now_ms)?;
-    engine.trade_lock(tid, peer, now_ms)?;
+    let tid = engine.trade_request(cid, peer, Uuid128::from_u128(op_seq - 6), now_ms)?;
+    engine.trade_accept(tid, peer, Uuid128::from_u128(op_seq - 5), now_ms)?;
+    let rev = engine.trade_set_tokens(tid, cid, 5, Uuid128::from_u128(op_seq - 4), now_ms)?;
+    engine.trade_lock(tid, cid, Uuid128::from_u128(op_seq - 3), now_ms)?;
+    engine.trade_lock(tid, peer, Uuid128::from_u128(op_seq - 2), now_ms)?;
     engine.trade_confirm(tid, cid, rev, Uuid128::from_u128(op_seq - 1), now_ms)?;
     engine.trade_confirm(tid, peer, rev, Uuid128::from_u128(op_seq), now_ms)
 }

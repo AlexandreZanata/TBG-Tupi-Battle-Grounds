@@ -102,7 +102,12 @@ fn open_trades_and_listing_lifetimes_are_capped() {
         partners.push(player(&mut engine, &format!("partner{n}"), 0).1);
     }
     for (n, partner) in partners.iter().enumerate() {
-        let result = engine.trade_request(a, *partner, 2_000 + n as u64);
+        let result = engine.trade_request(
+            a,
+            *partner,
+            Uuid128::from_u128(10 + n as u128),
+            2_000 + n as u64,
+        );
         if n < MAX_OPEN_TRADES_PER_CHARACTER {
             result.unwrap();
         } else {
@@ -133,9 +138,15 @@ fn the_sweep_expires_open_escrow_and_drops_old_settled_records() {
     let mut engine = engine();
     let (_, a) = player(&mut engine, "sweep_a", 0);
     let (_, b) = player(&mut engine, "sweep_b", 100);
-    let trade = engine.trade_request(a, b, 2_000).unwrap();
-    engine.trade_accept(trade, b, 2_001).unwrap();
-    engine.trade_set_tokens(trade, b, 100, 2_002).unwrap();
+    let trade = engine
+        .trade_request(a, b, Uuid128::from_u128(20), 2_000)
+        .unwrap();
+    engine
+        .trade_accept(trade, b, Uuid128::from_u128(21), 2_001)
+        .unwrap();
+    engine
+        .trade_set_tokens(trade, b, 100, Uuid128::from_u128(22), 2_002)
+        .unwrap();
     assert_eq!(engine.ledger.balance(b).reserved, 100);
     // An hour on, the trade has expired: the sweep returns its escrow.
     let later = 2_000 + 60 * 60 * 1_000;

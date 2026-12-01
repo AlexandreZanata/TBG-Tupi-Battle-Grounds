@@ -83,7 +83,7 @@ impl BackendEngine {
             .collect();
         for trade_id in overdue {
             // A trade that cannot return its escrow now stays and is retried.
-            let _ = self.trade_cancel_or_disconnect(trade_id, true, now_ms);
+            let _ = self.cancel_trade_internal(trade_id, true, now_ms);
         }
         for listing in self.marketplace.listings.values_mut() {
             if listing.status == ListingStatus::Active && now_ms >= listing.expires_at_ms {

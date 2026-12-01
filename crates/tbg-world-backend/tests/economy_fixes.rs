@@ -12,6 +12,8 @@ use tbg_world_backend::ids::{SeededRng, Uuid128};
 use tbg_world_backend::items::ItemLocation;
 use tbg_world_backend::loot::{KillPosition, KillRewardKey};
 use tbg_world_backend::maintenance::RECORD_RETENTION_MS;
+use tbg_world_backend::marketplace::ListingStatus;
+use tbg_world_backend::trade::TradeState;
 
 fn catalog() -> BackendCatalog {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/backend");
@@ -121,12 +123,12 @@ fn an_expired_listing_is_reclaimed_exactly_once() {
         .market_list_stack(seller, "wood", 10, 50, 5_000, Uuid128::from_u128(2), 10_000)
         .unwrap();
     engine
-        .market_cancel_or_reclaim(seller, listing, 20_000)
+        .market_cancel_or_reclaim(seller, listing, Uuid128::from_u128(3), 20_000)
         .unwrap();
     assert_eq!(engine.inventories[&seller].count_available("wood"), 10);
     assert!(
         engine
-            .market_cancel_or_reclaim(seller, listing, 20_001)
+            .market_cancel_or_reclaim(seller, listing, Uuid128::from_u128(4), 20_001)
             .is_err()
     );
     assert_eq!(
@@ -183,14 +185,22 @@ fn a_cancelled_trade_returns_items_even_into_a_full_inventory() {
     let (_, a) = player(&mut engine, "trader_a", 0, 1);
     let (_, b) = player(&mut engine, "trader_b", 100, 2);
     let sword = grant(&mut engine, a, "besta_tupi", 3);
-    let trade = engine.trade_request(a, b, 2_000).unwrap();
-    engine.trade_accept(trade, b, 2_001).unwrap();
-    engine.trade_set_tokens(trade, b, 100, 2_002).unwrap();
-    engine.trade_add_instance(trade, a, sword, 2_003).unwrap();
+    let trade = engine
+        .trade_request(a, b, Uuid128::from_u128(4), 2_000)
+        .unwrap();
+    engine
+        .trade_accept(trade, b, Uuid128::from_u128(5), 2_001)
+        .unwrap();
+    engine
+        .trade_set_tokens(trade, b, 100, Uuid128::from_u128(6), 2_002)
+        .unwrap();
+    engine
+        .trade_add_instance(trade, a, sword, Uuid128::from_u128(7), 2_003)
+        .unwrap();
     // The slot the sword left is taken before the trade is cancelled.
     fill_slots(&mut engine, a, 100);
     engine
-        .trade_cancel_or_disconnect(trade, false, 2_004)
+        .trade_cancel_or_disconnect(trade, false, Uuid128::from_u128(8), 2_004)
         .unwrap();
     assert_eq!(engine.ledger.balance(b).available, 100);
     assert_eq!(engine.ledger.balance(b).reserved, 0);
@@ -213,9 +223,15 @@ fn a_stack_cannot_be_added_to_a_trade_that_is_not_open() {
         .unwrap()
         .add_stack(&cat, "wood", 5)
         .unwrap();
-    let trade = engine.trade_request(a, b, 2_000).unwrap();
+    let trade = engine
+        .trade_request(a, b, Uuid128::from_u128(3), 2_000)
+        .unwrap();
     // Still Requested: nothing may be reserved yet.
-    assert!(engine.trade_add_stack(trade, a, "wood", 5, 2_001).is_err());
+    assert!(
+        engine
+            .trade_add_stack(trade, a, "wood", 5, Uuid128::from_u128(4), 2_001)
+            .is_err()
+    );
     assert_eq!(engine.inventories[&a].count_available("wood"), 5);
 }
 
@@ -308,7 +324,7 @@ fn a_failed_buy_of_an_expired_listing_keeps_reconciliation_green() {
     );
     engine.reconcile_economy().unwrap();
     engine
-        .market_cancel_or_reclaim(seller, listing, 2_020)
+        .market_cancel_or_reclaim(seller, listing, Uuid128::from_u128(6), 2_020)
         .unwrap();
     engine.reconcile_economy().unwrap();
 }
@@ -496,10 +512,14 @@ fn bound_items_are_refused_in_trade_market_and_mail() {
         "BindOnPickup must set ItemInstance::bound on mint"
     );
 
-    let trade = engine.trade_request(alice, bob, 2_000).unwrap();
-    engine.trade_accept(trade, bob, 2_001).unwrap();
+    let trade = engine
+        .trade_request(alice, bob, Uuid128::from_u128(10_1), 2_000)
+        .unwrap();
+    engine
+        .trade_accept(trade, bob, Uuid128::from_u128(10_2), 2_001)
+        .unwrap();
     assert!(matches!(
-        engine.trade_add_instance(trade, alice, saddle, 2_002),
+        engine.trade_add_instance(trade, alice, saddle, Uuid128::from_u128(10_3), 2_002),
         Err(BackendError::ItemUnavailable(_))
     ));
     assert!(matches!(
@@ -530,7 +550,7 @@ fn bound_items_are_refused_in_trade_market_and_mail() {
         .market_list_instance(alice, weapon, 250, 60_000, Uuid128::from_u128(14), 2_005)
         .expect("unbound BindOnEquip item may be listed before equipping");
     engine
-        .market_cancel_or_reclaim(alice, listing, 2_006)
+        .market_cancel_or_reclaim(alice, listing, Uuid128::from_u128(14_1), 2_006)
         .unwrap();
 
     engine
@@ -551,7 +571,7 @@ fn bound_items_are_refused_in_trade_market_and_mail() {
     );
 
     assert!(matches!(
-        engine.trade_add_instance(trade, alice, weapon, 2_007),
+        engine.trade_add_instance(trade, alice, weapon, Uuid128::from_u128(14_2), 2_007),
         Err(BackendError::ItemUnavailable(_))
     ));
     assert!(matches!(
@@ -697,5 +717,163 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
         1_000 + RECORD_RETENTION_MS + 1,
     );
     assert!(matches!(stale_v7, Err(BackendError::Expired(_))));
+    engine.reconcile_economy().unwrap();
+}
+
+#[test]
+fn trade_sub_operations_and_market_cancel_have_idempotent_receipts() {
+    let mut engine = engine();
+    let (_, alice) = player(&mut engine, "t_idem_a", 200, 1);
+    let (_, bob) = player(&mut engine, "t_idem_b", 200, 2);
+    let (_, carol) = player(&mut engine, "t_idem_c", 0, 3);
+    let cat = engine.catalog().clone();
+    let bow = grant(&mut engine, alice, "besta_tupi", 10);
+    engine
+        .inventories
+        .get_mut(&alice)
+        .unwrap()
+        .add_stack(&cat, "wood", 10)
+        .unwrap();
+
+    // trade_request replay returns the exact same TradeId and conflicts on a different target.
+    let op_req = Uuid128::from_u128(501);
+    let tid = engine.trade_request(alice, bob, op_req, 2_000).unwrap();
+    assert_eq!(
+        engine.trade_request(alice, bob, op_req, 2_001).unwrap(),
+        tid
+    );
+    assert_eq!(engine.trades.len(), 1);
+    assert!(matches!(
+        engine.trade_request(alice, carol, op_req, 2_002),
+        Err(BackendError::IdempotencyConflict(_))
+    ));
+
+    // trade_accept replay succeeds without error even after transitioning to Active.
+    let op_acc = Uuid128::from_u128(502);
+    engine.trade_accept(tid, bob, op_acc, 2_003).unwrap();
+    engine.trade_accept(tid, bob, op_acc, 2_004).unwrap();
+    assert!(matches!(
+        engine.trade_accept(tid, carol, op_acc, 2_005),
+        Err(BackendError::IdempotencyConflict(_))
+    ));
+
+    // trade_set_tokens replay does not bump offer_revision twice or double-reserve tokens.
+    let op_tok = Uuid128::from_u128(503);
+    let rev1 = engine
+        .trade_set_tokens(tid, bob, 40, op_tok, 2_006)
+        .unwrap();
+    assert_eq!(
+        engine
+            .trade_set_tokens(tid, bob, 40, op_tok, 2_007)
+            .unwrap(),
+        rev1
+    );
+    assert_eq!(engine.ledger.balance(bob).reserved, 40);
+    assert!(matches!(
+        engine.trade_set_tokens(tid, bob, 50, op_tok, 2_008),
+        Err(BackendError::IdempotencyConflict(_))
+    ));
+
+    // trade_add_instance replay returns the same revision without failing on already-escrowed item.
+    let op_inst = Uuid128::from_u128(504);
+    let rev2 = engine
+        .trade_add_instance(tid, alice, bow, op_inst, 2_009)
+        .unwrap();
+    assert_eq!(
+        engine
+            .trade_add_instance(tid, alice, bow, op_inst, 2_010)
+            .unwrap(),
+        rev2
+    );
+
+    // trade_add_stack replay does NOT reserve a second batch of wood!
+    let op_stk = Uuid128::from_u128(505);
+    let rev3 = engine
+        .trade_add_stack(tid, alice, "wood", 4, op_stk, 2_011)
+        .unwrap();
+    assert_eq!(
+        engine
+            .trade_add_stack(tid, alice, "wood", 4, op_stk, 2_012)
+            .unwrap(),
+        rev3
+    );
+    assert_eq!(engine.inventories[&alice].count_available("wood"), 6);
+    assert!(matches!(
+        engine.trade_add_stack(tid, alice, "wood", 5, op_stk, 2_013),
+        Err(BackendError::IdempotencyConflict(_))
+    ));
+
+    // trade_lock replay returns the stored TradeState.
+    let op_lock = Uuid128::from_u128(506);
+    assert_eq!(
+        engine.trade_lock(tid, alice, op_lock, 2_014).unwrap(),
+        TradeState::LockedA
+    );
+    assert_eq!(
+        engine.trade_lock(tid, alice, op_lock, 2_015).unwrap(),
+        TradeState::LockedA
+    );
+
+    // trade_cancel refuses non-participants and replays cleanly for a participant.
+    assert!(matches!(
+        engine.trade_cancel(tid, carol, Uuid128::from_u128(507), 2_016),
+        Err(BackendError::PermissionDenied(_))
+    ));
+    let op_cancel = Uuid128::from_u128(508);
+    assert_eq!(
+        engine.trade_cancel(tid, alice, op_cancel, 2_017).unwrap(),
+        TradeState::Cancelled
+    );
+    assert_eq!(
+        engine.trade_cancel(tid, alice, op_cancel, 2_018).unwrap(),
+        TradeState::Cancelled
+    );
+    assert_eq!(engine.inventories[&alice].count_available("wood"), 10);
+    assert_eq!(engine.ledger.balance(bob).reserved, 0);
+
+    // market_cancel_or_reclaim replays Cancelled and Reclaimed once without duplicating goods (BE012).
+    let listing_active = engine
+        .market_list_stack(alice, "wood", 6, 30, 60_000, Uuid128::from_u128(509), 2_020)
+        .unwrap();
+    let op_mcancel = Uuid128::from_u128(510);
+    assert_eq!(
+        engine
+            .market_cancel_or_reclaim(alice, listing_active, op_mcancel, 2_021)
+            .unwrap(),
+        ListingStatus::Cancelled
+    );
+    assert_eq!(
+        engine
+            .market_cancel_or_reclaim(alice, listing_active, op_mcancel, 2_022)
+            .unwrap(),
+        ListingStatus::Cancelled
+    );
+    assert_eq!(engine.inventories[&alice].count_available("wood"), 10);
+
+    let listing_exp = engine
+        .market_list_stack(alice, "wood", 4, 25, 1_000, Uuid128::from_u128(511), 3_000)
+        .unwrap();
+    let op_reclaim = Uuid128::from_u128(512);
+    assert_eq!(
+        engine
+            .market_cancel_or_reclaim(alice, listing_exp, op_reclaim, 5_000)
+            .unwrap(),
+        ListingStatus::Reclaimed
+    );
+    assert_eq!(
+        engine
+            .market_cancel_or_reclaim(alice, listing_exp, op_reclaim, 5_001)
+            .unwrap(),
+        ListingStatus::Reclaimed
+    );
+    assert!(matches!(
+        engine.market_cancel_or_reclaim(alice, listing_active, op_reclaim, 5_002),
+        Err(BackendError::IdempotencyConflict(_))
+    ));
+    assert!(matches!(
+        engine.market_cancel_or_reclaim(alice, listing_exp, Uuid128::from_u128(513), 5_003),
+        Err(BackendError::InvalidState(_))
+    ));
+    assert_eq!(engine.inventories[&alice].count_available("wood"), 10);
     engine.reconcile_economy().unwrap();
 }
