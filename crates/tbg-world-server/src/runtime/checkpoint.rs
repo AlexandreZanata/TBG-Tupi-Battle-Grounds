@@ -157,7 +157,9 @@ impl Location {
         now: Instant,
     ) -> Completion {
         match result {
-            Ok(revision) if sample.respawn.is_some() && self.revision.checked_next() == Some(revision) => {
+            Ok(revision)
+                if sample.respawn.is_some() && self.revision.checked_next() == Some(revision) =>
+            {
                 let experience = world
                     .region(handle.region)
                     .and_then(|region| region.character_experience(handle).ok())
@@ -213,17 +215,27 @@ impl Location {
         }) else {
             return Completion::Failed;
         };
-        if stored.region == handle.region && stored.revision == self.revision && stored.position == self.position {
+        if stored.region == handle.region
+            && stored.revision == self.revision
+            && stored.position == self.position
+        {
             // The ordered writer proves the previous attempt did not persist.
             self.fenced = false;
             self.uncertain_respawn = None;
-        } else if self.revision.checked_next() == Some(stored.revision) && (stored.region, stored.position) == destination {
+        } else if self.revision.checked_next() == Some(stored.revision)
+            && (stored.region, stored.position) == destination
+        {
             return Completion::Respawned(stored);
         }
         Completion::Failed
     }
 
-    pub fn fence_respawn(&mut self, region: tbg_world_core::RegionId, position: Position, now: Instant) {
+    pub fn fence_respawn(
+        &mut self,
+        region: tbg_world_core::RegionId,
+        position: Position,
+        now: Instant,
+    ) {
         self.fenced = true;
         self.uncertain_respawn = Some((region, position));
         self.retry_at = now + RETRY_PERIOD;

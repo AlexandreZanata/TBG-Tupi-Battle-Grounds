@@ -166,7 +166,20 @@ pub(in crate::game) fn update_hud(
         (false, true) => ("Safe zone", "Entering a safe zone"),
         (false, false) => ("PvP zone", "Entering a PvP zone"),
     };
-    let tile = icons.tile(if safe { "safe" } else { "pvp" });
+    let shield = e.pvp_flags & 2 != 0;
+    let tagged = e.pvp_flags & 1 != 0;
+    let name = match (shield, tagged, pt) {
+        (true, _, true) => "Proteção de renascimento",
+        (true, _, false) => "Respawn protection",
+        (_, true, true) => "Em combate · exposto",
+        (_, true, false) => "In combat · vulnerable",
+        _ => name,
+    };
+    let tile = icons.tile(if shield || (safe && !tagged) {
+        "safe"
+    } else {
+        "pvp"
+    });
     for mut image in &mut icons_ui {
         if image.rect != tile {
             image.rect = tile;

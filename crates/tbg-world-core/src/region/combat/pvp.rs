@@ -14,7 +14,8 @@ pub(super) struct PlayerHit {
 impl RegionState {
     pub fn player_combat_flags(&self, handle: EntityHandle) -> u8 {
         self.entity(handle).map_or(0, |e| {
-            u8::from(self.tick < e.vitals.pvp_tag_until) | (u8::from(self.tick < e.vitals.spawn_shield_until) << 1)
+            u8::from(self.tick < e.vitals.pvp_tag_until)
+                | (u8::from(self.tick < e.vitals.spawn_shield_until) << 1)
         })
     }
 
@@ -28,27 +29,50 @@ impl RegionState {
         if hitter == candidate.target {
             return Err(AttackOutcome::RuleRejected);
         }
-        let actor = self.entity(hitter).map_err(|_| AttackOutcome::RuleRejected)?;
-        let target = self.entity(candidate.target).map_err(|_| AttackOutcome::UnknownTarget)?;
+        let actor = self
+            .entity(hitter)
+            .map_err(|_| AttackOutcome::RuleRejected)?;
+        let target = self
+            .entity(candidate.target)
+            .map_err(|_| AttackOutcome::UnknownTarget)?;
         let shooter = actor.character().map_err(|_| AttackOutcome::RuleRejected)?;
-        let victim = target.character().map_err(|_| AttackOutcome::UnknownTarget)?;
-        shooter.verify(candidate.lease).map_err(|_| AttackOutcome::RuleRejected)?;
-        if shooter.passage_fenced || victim.passage_fenced || victim.lease.is_none()
-            || actor.vitals.hp == 0 || target.vitals.hp == 0
-            || tick < actor.vitals.spawn_shield_until || tick < target.vitals.spawn_shield_until
+        let victim = target
+            .character()
+            .map_err(|_| AttackOutcome::UnknownTarget)?;
+        shooter
+            .verify(candidate.lease)
+            .map_err(|_| AttackOutcome::RuleRejected)?;
+        if shooter.passage_fenced
+            || victim.passage_fenced
+            || victim.lease.is_none()
+            || actor.vitals.hp == 0
+            || target.vitals.hp == 0
+            || tick < actor.vitals.spawn_shield_until
+            || tick < target.vitals.spawn_shield_until
             || self.definition.is_safe_zone(actor.pose.position)
-            || (self.definition.is_safe_zone(target.pose.position) && tick >= target.vitals.pvp_tag_until)
+            || (self.definition.is_safe_zone(target.pose.position)
+                && tick >= target.vitals.pvp_tag_until)
         {
             return Err(AttackOutcome::RuleRejected);
         }
-        let plan = self.resolve_player_plan(tick, action.kind, actor, target, shooter.riding, shooter.weapon_id)?;
+        let plan = self.resolve_player_plan(
+            tick,
+            action.kind,
+            actor,
+            target,
+            shooter.riding,
+            shooter.weapon_id,
+        )?;
         let tag = after(tick, COMBAT_TAG_TICKS).ok_or(AttackOutcome::RuleRejected)?;
         self.apply_attacker_plan(hitter, candidate.target, plan, tick);
         if let Ok(entity) = self.entity_mut(hitter) {
             entity.vitals.pvp_tag_until = tag;
             entity.vitals.locked_until = entity.vitals.locked_until.max(tag);
         }
-        Ok(PlayerHit { target: candidate.target, plan })
+        Ok(PlayerHit {
+            target: candidate.target,
+            plan,
+        })
     }
 
     pub(super) fn commit_player_hit(&mut self, hit: PlayerHit) {

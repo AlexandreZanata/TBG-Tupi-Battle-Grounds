@@ -85,7 +85,9 @@ pub(super) fn mouse_orders(
         return;
     }
     match scene::pointer_target(&frame, &catalog, camera, transform, cursor) {
-        Some((key, creature)) if creature || keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) => {
+        Some((key, creature))
+            if creature || keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) =>
+        {
             session
                 .sync
                 .select_pointer_target(&catalog.0, Some(key), now);

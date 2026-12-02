@@ -78,9 +78,16 @@ impl RegionState {
         let profile = entity.profile;
         let content_key = entity.content_key.clone();
         let character = actor.id;
-        let mut vitals = if returning_home { crate::combat::Vitals::new(entity.vitals.max_hp) } else { entity.vitals };
+        let mut vitals = if returning_home {
+            crate::combat::Vitals::new(entity.vitals.max_hp)
+        } else {
+            entity.vitals
+        };
         if !returning_home {
-            let remaining = vitals.spawn_shield_until.get().saturating_sub(self.tick.get());
+            let remaining = vitals
+                .spawn_shield_until
+                .get()
+                .saturating_sub(self.tick.get());
             vitals.spawn_shield_until = Tick::new(destination.tick.get().saturating_add(remaining));
             vitals.pvp_tag_until = Tick::ZERO;
         }

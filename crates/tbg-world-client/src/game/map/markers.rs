@@ -63,7 +63,15 @@ fn actor(
             .is_some_and(|r| {
                 r.is_safe_zone(Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32))
             });
-        (if safe { "peer" } else { "peer-pvp" }, 17., 7)
+        (
+            if (safe && e.pvp_flags & 1 == 0) || e.pvp_flags & 2 != 0 {
+                "peer"
+            } else {
+                "peer-pvp"
+            },
+            17.,
+            7,
+        )
     } else if catalog
         .0
         .species(id.key)

@@ -28,7 +28,11 @@ pub(super) struct PreparedCheckpoint {
 }
 
 impl PreparedCheckpoint {
-    pub(super) fn new(value: Checkpoint, destination: RegionId, binding: &CatalogBinding) -> Result<Self, StorageError> {
+    pub(super) fn new(
+        value: Checkpoint,
+        destination: RegionId,
+        binding: &CatalogBinding,
+    ) -> Result<Self, StorageError> {
         binding.validate_placement(value.world, destination, value.position)?;
         let next_revision = value
             .expected_revision

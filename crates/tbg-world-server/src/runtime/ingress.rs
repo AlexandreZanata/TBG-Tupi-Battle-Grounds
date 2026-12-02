@@ -437,7 +437,8 @@ impl Owner {
         for (character, handle) in retired {
             if self.world.despawn(handle).is_ok() {
                 if let Some(mut removed) = self.residents.remove(&character)
-                    && let Some(slot) = removed.respawn_reservation.take() {
+                    && let Some(slot) = removed.respawn_reservation.take()
+                {
                     let _ = self.world.release_character_reservation(slot);
                 }
             }

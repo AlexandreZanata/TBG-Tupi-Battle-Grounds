@@ -208,16 +208,42 @@ impl ClientSync {
         });
     }
 
+    pub(in crate::game) fn needs_turn_for_shot(&self, catalog: &Catalog, target: Position) -> bool {
+        let Some(motion) = self.motion.as_ref() else {
+            return false;
+        };
+        self.local_row()
+            .and_then(|row| catalog.definition_id(row.content_ref))
+            .is_some_and(|id| id.kind == DefinitionKind::Mount)
+            && !catalog
+                .mount()
+                .rider()
+                .mounted_shot_in_arc(motion.predicted, target)
+    }
+
     pub(in crate::game) fn can_target(&self, catalog: &Catalog, key: EntityKey) -> bool {
-        let Some(target) = self.combat_row(key) else { return false; };
-        if target.life != EntityLife::Live || Some(key) == self.local_key() { return false; }
-        match catalog.definition_id(target.content_ref).map(|entry| entry.kind) {
+        let Some(target) = self.combat_row(key) else {
+            return false;
+        };
+        if target.life != EntityLife::Live || Some(key) == self.local_key() {
+            return false;
+        }
+        match catalog
+            .definition_id(target.content_ref)
+            .map(|entry| entry.kind)
+        {
             Some(DefinitionKind::Creature) => true,
             Some(DefinitionKind::Mount | DefinitionKind::Rider) => {
-                let (Some(local), Some((region, _))) = (self.local_row(), self.movement_context(catalog)) else { return false; };
-                local.pvp_flags & 2 == 0 && target.pvp_flags & 2 == 0
+                let (Some(local), Some((region, _))) =
+                    (self.local_row(), self.movement_context(catalog))
+                else {
+                    return false;
+                };
+                local.pvp_flags & 2 == 0
+                    && target.pvp_flags & 2 == 0
                     && !region.is_safe_zone(Position::new(local.x_cm, local.z_cm))
-                    && (!region.is_safe_zone(Position::new(target.x_cm, target.z_cm)) || target.pvp_flags & 1 != 0)
+                    && (!region.is_safe_zone(Position::new(target.x_cm, target.z_cm))
+                        || target.pvp_flags & 1 != 0)
             }
             _ => false,
         }
