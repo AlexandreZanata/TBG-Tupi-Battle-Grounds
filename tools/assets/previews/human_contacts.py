@@ -5,7 +5,7 @@ import json
 import sys
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,6 +35,23 @@ def surfaces(objects):
     return BVHTree.FromPolygons(verts, triangles, all_triangles=True)
 
 
+def inside(surface, point):
+    # Ray parity avoids giving an exterior point a negative sign at a concave stock/trigger corner.
+    votes = 0
+    for normal in ((0.83, 0.38, 0.47), (-0.26, 0.91, 0.32), (0.34, -0.42, 0.84)):
+        direction = Vector(normal).normalized()
+        origin = point
+        hits = 0
+        while hits < 128:
+            contact, _, _, _ = surface.ray_cast(origin, direction, 4.0)
+            if contact is None:
+                break
+            hits += 1
+            origin = contact + direction * 0.000006
+        votes += hits % 2
+    return votes >= 2
+
+
 def fingers(model, side, other):
     graph = bpy.context.evaluated_depsgraph_get()
     obj = next(o for o in model["objects"] if o.type == "MESH" and o.vertex_groups)
@@ -46,8 +63,8 @@ def fingers(model, side, other):
         if not any(g.group in groups and g.weight > 0.5 for g in v.groups):
             continue
         point = skin.matrix_world @ v.co
-        loc, norm, _, d = other.find_nearest(point)
-        dist.append(d if (point - loc).dot(norm) > 0 else -d)
+        _, _, _, d = other.find_nearest(point)
+        dist.append(-d if inside(other, point) else d)
     skin.to_mesh_clear()
     dist.sort()
     return {

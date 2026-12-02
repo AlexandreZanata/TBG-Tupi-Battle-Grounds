@@ -28,6 +28,10 @@ def main():
         bm.free()
         bpy.context.view_layer.objects.active = obj
         modifier = obj.modifiers.new("Distant mesh", "DECIMATE")
+        guidance = None
+        if obj.data.name.startswith("Survivor runtime"):
+            from generators.humanoid.survivor.cleanup import protect_face
+            guidance = protect_face(obj, modifier)
         modifier.ratio = 0.42
         modifier.use_collapse_triangulate = True
         bpy.ops.object.modifier_move_to_index(modifier=modifier.name, index=0)
@@ -35,6 +39,8 @@ def main():
         if obj.data.name.startswith("Survivor runtime"):
             from generators.humanoid.survivor.cleanup import clean_distant
             clean_distant(obj.data)
+        if guidance:
+            obj.vertex_groups.remove(obj.vertex_groups[guidance])
         # Simplification interpolates/deletes weights. Keep normalized four-joint skinning.
         bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
         bpy.ops.object.vertex_group_normalize_all(lock_active=False)

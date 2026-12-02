@@ -4,19 +4,20 @@ from generators.sculpt.bake import color
 from .flesh import _blob, _cone
 
 
-def masses(style):
+def masses(style, open_hat=False):
     head = ("head",)
     chest = ("spine_02", "spine_03")
     hips = ("pelvis",)
     if style == 3:
         # A woven sun hat with a domed crown, broad brim and raised band.
-        return [
+        field = [
             _blob((0, .010, 1.712), (.115, .132, .096), head, k=.009),
             _blob((0, -.012, 1.681), (.212, .197, .026), head, k=.006),
             _blob((0, .008, 1.703), (.119, .136, .024), head, k=.005),
             _blob((-.132, .015, 1.010), (.065, .057, .085), hips, k=.010),
             _blob((.095, -.103, 1.192), (.041, .015, .060), chest, k=.006),
         ]
+        return field[3:] if open_hat else field
     if style == 4:
         # Crossed apron straps and pockets follow the torso; the rolled ledger sits at the hip.
         apron = [
@@ -29,7 +30,7 @@ def masses(style):
             apron.append(_blob((sign*.071,-.127,1.031),(.047,.024,.043),hips,k=.007))
         return apron
     # A driver's turned cap with a visor, high collar, shoulder yoke and strapped rear satchel.
-    return [
+    driver = [
         _blob((0, .010, 1.709), (.109, .127, .069), head, k=.010),
         _blob((0, -.098, 1.681), (.102,.080,.017), head, k=.004),
         _blob((0,.012,1.455),(.115,.110,.050),chest,k=.012),
@@ -37,6 +38,7 @@ def masses(style):
         _blob((-.137,.005,.981),(.054,.043,.062),hips,k=.012),
         _cone((.137,-.103,1.397),(-.119,-.116,1.025),.020,.022,chest,k=.008),
     ]
+    return driver[2:] if open_hat else driver
 
 
 def surface(n, style, base, coords, x, y, z, appearance, bandolier, grain):

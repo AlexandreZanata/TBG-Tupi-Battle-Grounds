@@ -34,6 +34,25 @@ def omit_nails(bm):
         bmesh.ops.delete(bm, geom=nails, context="FACES")
 
 
+def protect_face(obj, modifier):
+    # Concurrent LOD cuts through the entire eyelid can invert a cornea. Spend the near-face triangles
+    # on the lids, bridge and mouth, and recover them from the crown and unseen back of the hand.
+    group = obj.vertex_groups.new(name="Distant face guides")
+    head = obj.find_armature().data.bones["head"].head_local.z
+    for vertex in obj.data.vertices:
+        x, y, z = vertex.co
+        z -= head
+        eyes = 0.010 < abs(x) < 0.06 and 0.069 < z < 0.110
+        nose = abs(x) < 0.022 and 0.042 < z < 0.085
+        lips = abs(x) < 0.029 and 0.009 < z < 0.034
+        if y < -0.040 and (eyes or nose or lips):
+            group.add([vertex.index], 1, "REPLACE")
+    modifier.vertex_group = group.name
+    modifier.invert_vertex_group = True
+    modifier.vertex_group_factor = 15
+    return group.name
+
+
 def clean_distant(mesh):
     bm = bmesh.new()
     bm.from_mesh(mesh)

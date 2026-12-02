@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "8175b4bf02a70b5dcd4375a45fedec893feece74a9b51b9558d614c2c75bc53b",
+  "generator_sources_sha256": "f4c0ee8259989e78329310f141f2ae6f7748e87f686a4690caad436da6e8c9e6",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/characters/frontier_soldier.json",
-    "sha256": "f2be5e70cf69e7d2ba7a9964262ae348c7277529e0087ccc6ab511b3ad0260b5"
+    "sha256": "1d7afe582893c2e8275516c84819fdda6a43a6a4da77ecac1a9c4f578f62fd72"
   },
   "schema_version": 1,
   "seed": 2813,

@@ -6,7 +6,7 @@ from . import farmwear
 from generators.sculpt.bake import color
 
 
-def masses(style):
+def masses(style, tailored=False):
     gear = []
     # Boots have a welt and rounded toe. All equipment clears the saddle contact.
     for sign, side in ((1, "l"), (-1, "r")):
@@ -16,12 +16,14 @@ def masses(style):
                  _cone((sign * 0.094, 0.016, 0.09), (sign * 0.100, 0.014, 0.29),
                        0.042, 0.055, (shin,), k=0.022, group="leg_" + side)]
     if style >= 3:
-        return gear + farmwear.masses(style)
+        return gear + farmwear.masses(style, open_hat=tailored)
     if style == 1:
         gear += [_blob((0, 0.012, 1.712), (0.115, 0.120, 0.078), ("head",), k=0.015),
                  _blob((0, 0.010, 1.697), (0.119, 0.126, 0.025), ("head",), k=0.006),
-                 _blob((0, 0.15, 1.235), (0.141, 0.105, 0.189), ("spine_02", "spine_03"), k=0.010),
-                 _blob((0, -0.078, 1.262), (0.161, 0.073, 0.142), ("spine_02", "spine_03"), k=0.028)]
+                 _blob((0, 0.15, 1.235), (0.141, 0.105, 0.189), ("spine_02", "spine_03"), k=0.010)]
+        if tailored:
+            return gear
+        gear += [_blob((0, -0.078, 1.262), (0.161, 0.073, 0.142), ("spine_02", "spine_03"), k=0.028)]
         for x in (-0.085, 0, 0.085):
             gear.append(_blob((x, -0.125, 1.208), (0.035, 0.042, 0.065), ("spine_02",), k=0.007))
     elif style == 2:
