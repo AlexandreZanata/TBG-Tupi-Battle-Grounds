@@ -353,7 +353,17 @@ mod tests {
     fn an_engage_order_ends_when_its_target_stops_being_live() {
         let catalog = GameCatalog(Arc::new(fixture_catalog()));
         let bodies = Bodies::default();
-        let mut sync = start(&catalog.0, &[row(1, 1, 0), row(2, 1, 1_500)]);
+        // The default fixture row is a player mount. Returning creatures, unlike
+        // peers inside the Outpost, are valid hunting targets before they retreat.
+        let mut animal = row(2, 1, 1_500);
+        animal.content_ref = catalog
+            .0
+            .content_ref(tbg_world_core::content::ContentId {
+                kind: tbg_world_core::content::DefinitionKind::Creature,
+                key: "forest-creature",
+            })
+            .unwrap();
+        let mut sync = start(&catalog.0, &[row(1, 1, 0), animal]);
         let mut orders = Orders::default();
         orders.give(Order::Engage((2, 1)));
         assert_ne!(
@@ -361,7 +371,7 @@ mod tests {
             (0, 0),
             "the chase starts"
         );
-        let mut returning = row(2, 1, 1_500);
+        let mut returning = animal;
         returning.life = EntityLife::Returning;
         sync.receive(
             &catalog.0,

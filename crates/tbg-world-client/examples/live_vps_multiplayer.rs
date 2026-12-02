@@ -1,5 +1,7 @@
 //! Live VPS multi-player WebSocket verification suite & companion actor
-//! for testing `wss://api.tupibg.com/ws` end-to-end with real wire v1.7 clients.
+//! for testing `wss://api.tupibg.com/ws` end-to-end with real clients speaking the packaged protocol.
+
+mod frontier;
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -58,6 +60,7 @@ struct LivePlayer {
     view: ClientView,
     welcome: Option<Welcome>,
     snapshot: Option<Snapshot>,
+    history: std::collections::VecDeque<Snapshot>,
     receipts: BTreeMap<u64, ResultCode>,
     inflight: BTreeSet<u64>,
     transfer_pending: bool,
@@ -98,6 +101,7 @@ impl LivePlayer {
             view: ClientView::default(),
             welcome: None,
             snapshot: None,
+            history: Default::default(),
             receipts: BTreeMap::new(),
             inflight: BTreeSet::new(),
             transfer_pending: false,
@@ -197,6 +201,7 @@ impl LivePlayer {
                     .begin(begin)
                     .map_err(|e| format!("{}: begin: {e:?}", self.name))?;
                 self.snapshot = None;
+                self.history.clear();
                 self.transfer_pending = false;
             }
             ServerMsg::Snapshot(snap) => {
@@ -204,6 +209,10 @@ impl LivePlayer {
                     .accept(&snap, catalog.public_definition_count())
                     .map_err(|e| format!("{}: accept view: {e:?}", self.name))?;
                 self.max_exp = self.max_exp.max(snap.self_experience);
+                if self.history.len() >= 16 {
+                    self.history.pop_front();
+                }
+                self.history.push_back(snap.clone());
                 self.snapshot = Some(snap);
             }
             ServerMsg::IntentResult(res) => {
@@ -1186,6 +1195,21 @@ async fn main() {
             match creds {
                 Ok(c) => run_suite(&endpoint, c, report.as_deref()).await,
                 Err(e) => Err(e),
+            }
+        }
+        "frontier" => {
+            let paths = flag("--credentials").unwrap_or_default();
+            let keys: Result<Vec<_>, _> = paths
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(|s| parse_credential_file(Path::new(s)))
+                .collect();
+            let output = flag("--report");
+            let group = flag("--scenario").unwrap_or_else(|| "all".into());
+            match (keys, output) {
+                (Ok(creds), Some(path)) => frontier::run(&endpoint, creds, &path, &group).await,
+                (Err(e), _) => Err(e),
+                _ => Err("frontier requires --report FILE".into()),
             }
         }
         "companion-actor" => {
