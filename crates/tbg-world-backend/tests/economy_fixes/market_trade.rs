@@ -2,6 +2,7 @@
 
 //! an effect, and reconciliation stays green throughout.
 
+use tbg_world_backend::error::BackendError;
 use tbg_world_backend::ids::Uuid128;
 use tbg_world_backend::items::ItemLocation;
 
@@ -51,16 +52,17 @@ fn unique_items_never_move_through_stack_paths() {
     let mut engine = engine();
     let (_, seller) = player(&mut engine, "stacker", 0, 1);
     let weapon = grant(&mut engine, seller, "besta_tupi", 2);
+    let price_revision = engine.catalog().shops["frontier_trader"].price_revision;
     let sale = engine.npc_sell_stack(
         seller,
         "frontier_trader",
         "besta_tupi",
         1,
-        1,
+        price_revision,
         Uuid128::from_u128(3),
         2_000,
     );
-    assert!(sale.is_err(), "selling a unique item as a stack is refused");
+    assert!(matches!(sale, Err(BackendError::InvalidInput(reason)) if reason.contains("unique")));
     assert_eq!(
         engine.ledger.balance(seller).available,
         0,
