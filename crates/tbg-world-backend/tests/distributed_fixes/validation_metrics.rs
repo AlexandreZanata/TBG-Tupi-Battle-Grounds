@@ -14,9 +14,10 @@ use crate::support::{headroom, load_catalog, revision, snapshot};
 fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_targets() {
     let base = load_catalog();
     base.validate_internal().unwrap();
+    let candidate = base.revision + 1;
 
     // Unknown recipe upgrade_target_item_id -> rejected (BE001-I03).
-    let mut bad_upgrade = revision(&base, 2);
+    let mut bad_upgrade = revision(&base, candidate);
     bad_upgrade
         .recipes
         .get_mut("upgrade_frontier_weapon")
@@ -28,7 +29,7 @@ fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_target
     ));
 
     // Stackable upgrade_target_item_id -> rejected.
-    let mut stack_upgrade = revision(&base, 2);
+    let mut stack_upgrade = revision(&base, candidate);
     stack_upgrade
         .recipes
         .get_mut("upgrade_frontier_weapon")
@@ -40,7 +41,7 @@ fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_target
     ));
 
     // Unknown recipe station_id -> rejected.
-    let mut bad_station = revision(&base, 2);
+    let mut bad_station = revision(&base, candidate);
     bad_station
         .recipes
         .get_mut("frontier_weapon_recipe")
@@ -62,7 +63,7 @@ fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_target
         (QuestObjectiveKind::CraftItem, "ghost_craft"),
     ];
     for (kind, target) in bad_objectives {
-        let mut bad_quest = revision(&base, 2);
+        let mut bad_quest = revision(&base, candidate);
         bad_quest
             .quests
             .get_mut("quest_first_hunt")
@@ -82,7 +83,7 @@ fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_target
     }
 
     // Zero required_count on a quest objective -> rejected.
-    let mut zero_count = revision(&base, 2);
+    let mut zero_count = revision(&base, candidate);
     zero_count
         .quests
         .get_mut("quest_first_hunt")
@@ -203,7 +204,7 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
             "frontier_trader",
             "healing_herb",
             1,
-            1,
+            engine.content.active_revision(),
             Uuid128::from_u128(2),
             3_101,
         )
