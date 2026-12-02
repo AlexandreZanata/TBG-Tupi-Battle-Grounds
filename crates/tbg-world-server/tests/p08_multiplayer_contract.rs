@@ -246,10 +246,11 @@ async fn c006_c008_c009_c010_c024_live_multiplayer_views() {
     let metrics = read_metrics(server.operations_addr).await;
     assert!(metric(&metrics, "tbg_origins_ticks_total") > west_initial.server_tick);
     assert!(metric(&metrics, "tbg_origins_snapshots_sent_total") > 3);
-    // Three players plus up to six Explorer Outpost starter-farm juvenile capybaras (ADR-0029).
+    // Three players share the Outpost with up to six farm capybaras and its three farmers.
     let max_rows = metric(&metrics, "tbg_origins_view_rows_max");
+    let max_outpost_rows = 3 + 6 + tbg_world_core::content::FARMER_IDS.len() as u64;
     assert!(
-        (3..=9).contains(&max_rows),
+        (3..=max_outpost_rows).contains(&max_rows),
         "unexpected max_rows={max_rows}"
     );
     assert!(metric(&metrics, "tbg_origins_views_projected_total") >= 3);
