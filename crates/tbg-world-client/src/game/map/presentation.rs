@@ -35,7 +35,9 @@ pub(in crate::game) fn update(
     let Some(mut sketch) = sketch else {
         return;
     };
-    if let Some(art) = sketch.art.take() {
+    if sketch.art.is_some()
+        && let Some(art) = sketch.art.take()
+    {
         sketch.handle = images.add(art);
     }
     let scale = if state.open {
@@ -45,11 +47,14 @@ pub(in crate::game) fn update(
     };
     let bounds = window_bounds(scale, &frame, &sketch);
     for (root, mut node) in &mut roots {
-        node.display = if root.0 == scale && bounds.is_some() {
+        let display = if root.0 == scale && bounds.is_some() {
             Display::Flex
         } else {
             Display::None
         };
+        if node.display != display {
+            node.display = display;
+        }
     }
     let Some(window) = bounds else {
         return;
@@ -61,13 +66,18 @@ pub(in crate::game) fn update(
         if image.image != sketch.handle {
             image.image = sketch.handle.clone();
         }
-        image.rect = Some(Rect::from_corners(
+        let rect = Some(Rect::from_corners(
             (window.min - sketch.bounds.min) * chart::PIXELS_PER_M,
             (window.max - sketch.bounds.min) * chart::PIXELS_PER_M,
         ));
-        let size = window.size() * (scale.extent() / window.size().max_element());
-        node.width = px(size.x);
-        node.height = px(size.y);
+        if image.rect != rect {
+            image.rect = rect;
+        }
+        let size = scale.sheet_size(window);
+        if node.width != px(size.x) || node.height != px(size.y) {
+            node.width = px(size.x);
+            node.height = px(size.y);
+        }
     }
     let locale = settings.active_locale();
     let current = (frame.region_id, locale);
