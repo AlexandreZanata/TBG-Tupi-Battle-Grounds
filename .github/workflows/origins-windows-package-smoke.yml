@@ -1,0 +1,78 @@
+name: Windows published launcher
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/origins-windows-package-smoke.yml'
+      - 'scripts/origins-windows-launcher-smoke.py'
+      - 'scripts/origins-launcher-captions.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  published-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/origins-windows-launcher-smoke.py
+            /scripts/origins-launcher-captions.json
+      - name: Verify and extract the current public Origins release
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = 'AlexandreZanata/TBG-Tupi-Battle-Grounds'
+          $releases = gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the official channel' }
+          $release = $releases | Where-Object {
+            !$_.draft -and !$_.prerelease -and $_.tag_name -cmatch '^origins-v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$'
+          } | Sort-Object { [version]$_.tag_name.Substring(8) } -Descending | Select-Object -First 1
+          if (!$release -or [version]$release.tag_name.Substring(8) -lt [version]'0.5.0') {
+            throw 'No public Origins release with the desktop updater'
+          }
+          $tag = $release.tag_name
+          $version = $tag.Substring(8)
+          $name = "tbg-origins-$version-windows-x86_64.zip"
+          $work = Join-Path $env:RUNNER_TEMP 'verified-origins'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          gh release download $tag --repo $repo --pattern $name --pattern "$name.sha256" --dir $work
+          if ($LASTEXITCODE -ne 0) { throw 'Could not download both release assets' }
+          foreach ($file in @($name, "$name.sha256")) {
+            $asset = @($release.assets | Where-Object { $_.name -ceq $file })
+            $path = Join-Path $work $file
+            $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
+            if ($asset.Count -ne 1 -or $asset[0].state -cne 'uploaded' -or
+                $asset[0].browser_download_url -cne "https://github.com/$repo/releases/download/$tag/$file" -or
+                $asset[0].size -ne (Get-Item -LiteralPath $path).Length -or $asset[0].digest -cne "sha256:$digest") {
+              throw "Release metadata disagrees with $file"
+            }
+            if ($file -ceq $name) { $archiveDigest = $digest }
+          }
+          $record = (Get-Content -Raw -LiteralPath (Join-Path $work "$name.sha256")).TrimEnd()
+          if ($record -cne "$archiveDigest  $name") { throw 'Release checksum disagrees with archive' }
+          Expand-Archive -LiteralPath (Join-Path $work $name) -DestinationPath $work
+          $package = Join-Path $work "tbg-origins-$version-windows-x86_64"
+          if ((Get-Content -Raw -LiteralPath (Join-Path $package 'RELEASE')).Trim() -cne $version) {
+            throw 'Extracted package version disagrees with release tag'
+          }
+          "exe=$(Join-Path $package 'bin/tbg-world-client.exe')" >> $env:GITHUB_OUTPUT
+          "Verified $tag ($archiveDigest)" >> $env:GITHUB_STEP_SUMMARY
+      - name: Click Account, Create account and Check for updates in the published executable
+        run: python scripts/origins-windows-launcher-smoke.py "${{ steps.package.outputs.exe }}" launcher-visual --published
+      - name: Save framebuffer captures and recognition results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: published-windows-launcher
+          path: launcher-visual/
+          if-no-files-found: warn
+          retention-days: 14
