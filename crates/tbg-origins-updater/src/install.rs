@@ -268,6 +268,9 @@ impl Prepared {
         }
         let slots = install.slots();
         let dest = slots.join(&self.slot);
+        if dest == install.dir {
+            return Err(Error::InvalidPackage);
+        }
         // Preserve an existing interrupted installation or personal files in that directory.
         if dest.symlink_metadata().is_ok() {
             let preserved = install.base.join("preserved");
@@ -286,7 +289,11 @@ impl Prepared {
                 .ok_or(Error::Changed)?;
             fs::write(dest.join(".origins-previous"), old)?;
         }
-        install.point(&dest)?;
+        if let Err(error) = install.point(&dest) {
+            // A directory flush can fail after the atomic pointer rename has already happened.
+            install.point(&install.dir)?;
+            return Err(error);
+        }
         if let Err(e) = launch(&dest.join("bin").join(install.platform.exe()), &dest) {
             install.point(&install.dir)?;
             return Err(e);
@@ -298,8 +305,14 @@ fn resume_args(resume: bool) -> Vec<String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if resume {
         let get = |key| args.windows(2).find(|v| v[0] == key).map(|v| v[1].clone());
-        if let (Some(ws), Some(path)) = (get("--connect"), get("--token-file")) {
-            let mut keep = vec!["--connect".into(), ws, "--token-file".into(), path];
+        if let Some(path) = get("--token-file") {
+            let Ok(path) = std::path::absolute(path) else {
+                return vec!["--launcher".into()];
+            };
+            let mut keep = vec!["--token-file".into(), path.to_string_lossy().into_owned()];
+            if let Some(endpoint) = get("--connect") {
+                keep.extend(["--connect".into(), endpoint]);
+            }
             if args.iter().any(|v| v == "--fullscreen") {
                 keep.push("--fullscreen".into())
             }

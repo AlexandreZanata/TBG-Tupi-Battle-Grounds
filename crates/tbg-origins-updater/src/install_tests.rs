@@ -159,7 +159,13 @@ fn rejected_downloads_and_modified_stage_never_run_or_change_the_pointer() {
     let i = seed(t.path(), Platform::Windows);
     let data = fixture(Platform::Windows, None);
     let release = fixture_release(Platform::Windows, "0.5.1".parse().unwrap(), &data);
-    for bad in [&data[..data.len() - 2], b"corrupt".as_slice()] {
+    let mut altered = data.clone();
+    altered[0] ^= 1;
+    for bad in [
+        &data[..data.len() - 2],
+        altered.as_slice(),
+        b"corrupt".as_slice(),
+    ] {
         assert!(
             i.stage(&release, |w| verify_stream(
                 &mut &*bad,

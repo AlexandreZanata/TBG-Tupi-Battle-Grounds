@@ -27,6 +27,7 @@ printf 'unrelated\n' > "$menus/other.desktop"
 printf 'public settings\n' > "$XDG_CONFIG_HOME/tbg-origins/settings"
 printf 'private save\n' > "$XDG_DATA_HOME/tbg-origins-local-world/save"
 chmod 600 "$XDG_CONFIG_HOME/tbg-origins/settings" "$XDG_DATA_HOME/tbg-origins-local-world/save"
+printf '0.5.0\n' > "$package/RELEASE"
 printf 'version feedface\nsource feedface00000000000000000000000000000000\n' > "$package/VERSION"
 (cd "$package" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
 "$package/install.sh"
@@ -34,6 +35,7 @@ printf 'version feedface\nsource feedface00000000000000000000000000000000\n' > "
 [ -f "$menus/tbg-origins.desktop" ] && [ -f "$menus/other.desktop" ]
 [ ! -e "$menus/tbg-origins-world.desktop" ] && [ ! -e "$menus/tbg-origins-local.desktop" ]
 [ ! -e "$base/versions/deadbeef" ]
+[ "$(cat "$base/current/RELEASE")" = 0.5.0 ]
 for file in bin/tbg-world-server play-world.sh play-local.sh share/tbg-origins-local.desktop share/tbg-origins-world.desktop; do
     [ ! -e "$base/current/$file" ]
     [ -f "$package/$file" ]
