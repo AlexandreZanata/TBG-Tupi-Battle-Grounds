@@ -34,8 +34,7 @@ impl Owner {
             }
             let Some((revision, pad)) = self
                 .world
-                .region(resident.handle.region)
-                .and_then(|region| region.respawn_plan(resident.handle))
+                .respawn_destination(resident.handle)
             else {
                 continue;
             };
@@ -52,6 +51,10 @@ impl Owner {
                 }
                 None => None,
             };
+            if pad.region != resident.handle.region && resident.respawn_reservation.is_none() {
+                let Ok(reservation) = self.world.reserve_character(pad.region, character) else { continue; };
+                resident.respawn_reservation = Some(reservation);
+            }
             if resident
                 .location
                 .dispatch_respawn(&self.db, character, resident.handle, pad, now)
@@ -69,13 +72,16 @@ pub(super) fn finish_respawn(
     now: Instant,
 ) -> bool {
     let slot = resident.respawn_control.take();
-    let Ok((handle, lease)) = world.respawn_character(
-        resident.handle,
-        stored.character,
-        stored.revision,
-        stored.position,
-    ) else {
-        resident.location.fence_respawn(stored.position, now);
+    let result = if let Some(destination) = resident.respawn_reservation.take() {
+        world.move_reserved_character(resident.handle, destination, stored.revision, stored.position).map_err(|(error, reservation)| {
+            resident.respawn_reservation = Some(reservation);
+            error
+        })
+    } else {
+        world.respawn_character(resident.handle, stored.character, stored.revision, stored.position)
+    };
+    let Ok((handle, lease)) = result else {
+        resident.location.fence_respawn(stored.region, stored.position, now);
         detach(world, resident, now, CloseReason::Detached);
         return false;
     };

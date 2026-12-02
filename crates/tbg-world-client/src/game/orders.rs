@@ -91,7 +91,8 @@ impl Orders {
             return (0, 0);
         };
         let remaining = distance(from, goal.at);
-        if remaining <= i64::from(goal.stop) {
+        let blocked_shot = matches!(self.order, Order::Engage(_)) && !region.clear_attack_line(from, goal.at);
+        if remaining <= i64::from(goal.stop) && !blocked_shot {
             if matches!(self.order, Order::MoveTo(_)) {
                 self.cancel();
                 return (0, 0);
@@ -105,7 +106,7 @@ impl Orders {
             // ADR-0025: run alongside fleeing prey instead of stopping and
             // starting again; the strike plays on the upper body meanwhile.
             return match goal.fleeing {
-                Some((x, z)) if remaining > i64::from(goal.stop - PACE_SLACK_CM) => {
+                Some((x, z)) if remaining > i64::from(goal.stop - PACE_SLACK_CM) && (i64::from(x) * (i64::from(goal.at.x_cm) - i64::from(from.x_cm)) + i64::from(z) * (i64::from(goal.at.z_cm) - i64::from(from.z_cm))) > 0 => {
                     Direction::toward(Position::new(0, 0), Position::new(x, z)).components()
                 }
                 _ => (0, 0),
@@ -170,7 +171,7 @@ impl Orders {
         // drops the selection, so chasing on would stand idle beside it.
         let row = sync.row(key).filter(|row| {
             if engage {
-                row.life == EntityLife::Live
+                sync.can_target(&catalog.0, key)
             } else {
                 row.life != EntityLife::Defeated
             }

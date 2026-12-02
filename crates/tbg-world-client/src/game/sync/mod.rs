@@ -197,6 +197,21 @@ impl ClientSync {
         });
     }
 
+    pub(in crate::game) fn can_target(&self, catalog: &Catalog, key: EntityKey) -> bool {
+        let Some(target) = self.combat_row(key) else { return false; };
+        if target.life != EntityLife::Live || Some(key) == self.local_key() { return false; }
+        match catalog.definition_id(target.content_ref).map(|entry| entry.kind) {
+            Some(DefinitionKind::Creature) => true,
+            Some(DefinitionKind::Mount | DefinitionKind::Rider) => {
+                let (Some(local), Some((region, _))) = (self.local_row(), self.movement_context(catalog)) else { return false; };
+                local.pvp_flags & 2 == 0 && target.pvp_flags & 2 == 0
+                    && !region.is_safe_zone(Position::new(local.x_cm, local.z_cm))
+                    && (!region.is_safe_zone(Position::new(target.x_cm, target.z_cm)) || target.pvp_flags & 1 != 0)
+            }
+            _ => false,
+        }
+    }
+
     pub(super) fn select_pointer_target(
         &mut self,
         catalog: &Catalog,
@@ -204,14 +219,7 @@ impl ClientSync {
         now: Duration,
     ) {
         if self.can_act(now) {
-            self.target = target.filter(|&key| {
-                self.combat_row(key).is_some_and(|row| {
-                    row.life == EntityLife::Live
-                        && catalog
-                            .definition_id(row.content_ref)
-                            .is_some_and(|definition| definition.kind == DefinitionKind::Creature)
-                })
-            });
+            self.target = target.filter(|&key| self.can_target(catalog, key));
         }
     }
 

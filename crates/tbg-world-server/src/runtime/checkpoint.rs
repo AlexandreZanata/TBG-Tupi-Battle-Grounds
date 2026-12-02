@@ -20,7 +20,7 @@ pub(crate) struct Location {
     flight: Option<Flight>,
     fenced: bool,
     final_write_rejected: bool,
-    uncertain_respawn: Option<Position>,
+    uncertain_respawn: Option<(tbg_world_core::RegionId, Position)>,
 }
 
 enum Flight {
@@ -36,7 +36,7 @@ struct Sample {
     position: Position,
     time: Instant,
     final_write: bool,
-    respawn: bool,
+    respawn: Option<tbg_world_core::RegionId>,
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -157,7 +157,7 @@ impl Location {
         now: Instant,
     ) -> Completion {
         match result {
-            Ok(revision) if sample.respawn && self.revision.checked_next() == Some(revision) => {
+            Ok(revision) if sample.respawn.is_some() && self.revision.checked_next() == Some(revision) => {
                 let experience = world
                     .region(handle.region)
                     .and_then(|region| region.character_experience(handle).ok())
@@ -165,14 +165,14 @@ impl Location {
                 return Completion::Respawned(StoredCharacter {
                     world: handle.world,
                     character,
-                    region: handle.region,
+                    region: sample.respawn.unwrap_or(handle.region),
                     revision,
                     position: sample.position,
                     experience,
                 });
             }
             Ok(revision)
-                if !sample.respawn
+                if sample.respawn.is_none()
                     && world
                         .confirm_checkpoint(handle, character, self.revision, revision)
                         .is_ok() =>
@@ -191,7 +191,7 @@ impl Location {
             }
             _ => {
                 self.fenced = true;
-                self.uncertain_respawn = sample.respawn.then_some(sample.position);
+                self.uncertain_respawn = sample.respawn.map(|region| (region, sample.position));
             }
         }
         Completion::Failed
@@ -202,30 +202,30 @@ impl Location {
         stored: Option<StoredCharacter>,
         character: CharacterId,
         handle: EntityHandle,
-        pad: Position,
+        destination: (tbg_world_core::RegionId, Position),
         now: Instant,
     ) -> Completion {
         self.retry_at = now + RETRY_PERIOD;
         let Some(stored) = stored.filter(|record| {
             record.world == handle.world
                 && record.character == character
-                && record.region == handle.region
+                && (record.region == handle.region || record.region == destination.0)
         }) else {
             return Completion::Failed;
         };
-        if stored.revision == self.revision && stored.position == self.position {
+        if stored.region == handle.region && stored.revision == self.revision && stored.position == self.position {
             // The ordered writer proves the previous attempt did not persist.
             self.fenced = false;
             self.uncertain_respawn = None;
-        } else if self.revision.checked_next() == Some(stored.revision) && stored.position == pad {
+        } else if self.revision.checked_next() == Some(stored.revision) && (stored.region, stored.position) == destination {
             return Completion::Respawned(stored);
         }
         Completion::Failed
     }
 
-    pub fn fence_respawn(&mut self, position: Position, now: Instant) {
+    pub fn fence_respawn(&mut self, region: tbg_world_core::RegionId, position: Position, now: Instant) {
         self.fenced = true;
-        self.uncertain_respawn = Some(position);
+        self.uncertain_respawn = Some((region, position));
         self.retry_at = now + RETRY_PERIOD;
     }
 
@@ -238,9 +238,10 @@ impl Location {
         db: &Database,
         character: CharacterId,
         handle: EntityHandle,
-        position: Position,
+        destination: tbg_world_core::PassageDestination,
         now: Instant,
     ) -> bool {
+        let position = destination.position;
         let job = Checkpoint {
             world: handle.world,
             character,
@@ -248,14 +249,14 @@ impl Location {
             expected_revision: self.revision,
             position,
         };
-        match db.try_checkpoint(job) {
+        match db.try_respawn_checkpoint(job, destination.region) {
             Ok(result) => {
                 self.flight = Some(Flight::Write(
                     Sample {
                         position,
                         time: now,
                         final_write: false,
-                        respawn: true,
+                        respawn: Some(destination.region),
                     },
                     result,
                 ));
@@ -329,7 +330,7 @@ impl Location {
                         position,
                         time: now,
                         final_write,
-                        respawn: false,
+                        respawn: None,
                     },
                     result,
                 ));

@@ -82,6 +82,9 @@ pub(crate) struct Vitals {
     pub next_melee: Tick,
     pub locked_until: Tick,
     pub respawn_at: Option<Tick>,
+    pub pvp_tag_until: Tick,
+    pub spawn_shield_until: Tick,
+    pub defeated_in_pvp: bool,
     pub returning: bool,
 }
 
@@ -94,6 +97,9 @@ impl Vitals {
             next_melee: Tick::ZERO,
             locked_until: Tick::ZERO,
             respawn_at: None,
+            pvp_tag_until: Tick::ZERO,
+            spawn_shield_until: Tick::ZERO,
+            defeated_in_pvp: false,
             returning: false,
         }
     }

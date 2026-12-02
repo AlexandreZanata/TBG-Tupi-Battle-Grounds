@@ -1,5 +1,8 @@
 //! Resolve ordered player strikes, simultaneous mounted dual attacks, ranged shots, and creature strikes.
 
+mod pvp;
+pub(crate) use pvp::RESPAWN_SHIELD_TICKS;
+
 use crate::{
     AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent, EntityAction, EntityHandle,
     Position, Tick, WorldError, combat::after, entity::Entity,
@@ -63,14 +66,27 @@ impl RegionState {
     ) -> (Vec<AttackResult>, Vec<DefeatEvent>) {
         let mut results = Vec::with_capacity(actions.len());
         let mut defeats = Vec::new();
+        let mut exchanges = Vec::new();
         for &action in actions {
-            let (outcome, defeat) = self.player_action(tick, action, reserve);
+            let is_player = self.entity(action.candidate.target).is_ok_and(|entity| entity.character().is_ok());
+            let (outcome, defeat) = if is_player {
+                let result = self.prepare_player_hit(tick, action);
+                match result {
+                    Ok(hit) => { exchanges.push(hit); (AttackOutcome::Applied, None) }
+                    Err(outcome) => (outcome, None),
+                }
+            } else {
+                self.player_action(tick, action, reserve)
+            };
             results.push(AttackResult {
                 candidate: action.candidate,
                 outcome,
             });
             defeats.extend(defeat);
         }
+        // Each shooter spends its own cooldown immediately. Damage lands together so
+        // two lethal shots on the same tick can defeat both players.
+        for hit in exchanges { self.commit_player_hit(hit); }
         self.creature_strike(tick);
         (results, defeats)
     }
@@ -260,6 +276,11 @@ impl RegionState {
         plan: PlannedStrike,
         tick: Tick,
     ) {
+        self.apply_attacker_plan(hitter, plan, tick);
+        self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
+    }
+
+    fn apply_attacker_plan(&mut self, hitter: EntityHandle, plan: PlannedStrike, tick: Tick) {
         if let Ok(entity) = self.entity_mut(hitter) {
             if let Some(next_melee) = plan.next_melee {
                 entity.vitals.next_melee = next_melee;
@@ -269,7 +290,6 @@ impl RegionState {
             }
             entity.vitals.locked_until = plan.lock;
         }
-        self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
         self.act(hitter, plan.action, plan.shown_ticks, tick);
         if let Ok(entity) = self.entity_mut(hitter) {
             if let Some(reload_until) = plan.reload_until {
@@ -288,7 +308,7 @@ impl RegionState {
     ) {
         if let Ok(entity) = self.entity_mut(target) {
             entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
-            entity.vitals.locked_until = lock;
+            entity.vitals.locked_until = entity.vitals.locked_until.max(lock);
             if entity.vitals.hp == 0
                 && let Ok(character) = entity.character_mut()
             {
