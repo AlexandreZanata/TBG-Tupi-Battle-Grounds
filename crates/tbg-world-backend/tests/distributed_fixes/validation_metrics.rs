@@ -206,7 +206,7 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
             "frontier_trader",
             "healing_herb",
             1,
-            engine.content.active_revision(),
+            engine.catalog().shops["frontier_trader"].price_revision,
             Uuid128::from_u128(2),
             3_101,
         )
