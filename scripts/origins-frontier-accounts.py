@@ -60,9 +60,9 @@ async def admit(session):
     )
     await socket.send(prefix + b"\x01\x00" + digest + bytes.fromhex(session))
     message = await asyncio.wait_for(socket.recv(), 5)
-    check(message[:7] == prefix + b"\x81", "WS 1.9 authenticated Welcome")
+    check(message[:7] == prefix + b"\x81", "WS 1.10 authenticated Welcome")
     begin = await asyncio.wait_for(socket.recv(), 5)
-    check(begin[:7] == prefix + b"\x82", "WS 1.9 region baseline")
+    check(begin[:7] == prefix + b"\x82", "WS 1.10 region baseline")
     cursor = [8]
     epoch, _, entity, generation, _ = [wire.take(begin, cursor) for _ in range(5)]
     return socket, (entity, generation), epoch
@@ -75,7 +75,7 @@ async def observed(socket, key, appearance):
             if packet[6] == 0x85:
                 await socket.send(prefix + b"\x04\x00" + packet[8:])
             if packet[6] == 0x83:
-                _, rows = wire.view(packet[8:], 9)
+                _, rows = wire.view(packet[8:], 10)
                 if key in rows and rows[key][13] & 127 == appearance:
                     return True
 
@@ -92,10 +92,11 @@ async def run():
     await asyncio.to_thread(check_portal)
     email = secrets.token_hex(10) + "@example.invalid"
     password, new_password, key, new_key = (secrets.token_hex(32) for _ in range(4))
-    post("register", 202, email=email, password=password)
+    post("register", 202, email=email, password=password, appearance="frontier_soldier")
     post("verify", 204, token=await proof("verify"), password=password)
     first = post("login", 200, email=email, password=password)
-    online, _, _ = await admit(first["session"])
+    online, email_owner, _ = await admit(first["session"])
+    check(await observed(online, email_owner, 1), "email enrollment entered as the Soldier")
     await online.close()
     post("forgot", 202, email=email)
     post("reset", 204, token=await proof("reset"), password=new_password)
@@ -104,17 +105,11 @@ async def run():
         first["character"] == second["character"], "recovered email retained character"
     )
     post("logout", 204, session=second["session"])
-    first = post("key_register", 200, key=key)
-    post(
-        "appearance",
-        204,
-        session=first["session"],
-        character=first["character"],
-        appearance="relic_scout",
-    )
+    first = post("key_register", 200, key=key, appearance="relic_scout")
     online, owned, _ = await admit(first["session"])
-    second = post("key_register", 200, key=secrets.token_hex(32))
-    peer, _, _ = await admit(second["session"])
+    second = post("key_register", 200, key=secrets.token_hex(32), appearance="human_base")
+    peer, observer, _ = await admit(second["session"])
+    check(await observed(peer, observer, 0), "key enrollment entered as the Explorer")
     check(await observed(online, owned, 2), "self saw selected scout skin")
     check(await observed(peer, owned, 2), "independent peer saw same scout skin")
     await peer.close()
@@ -152,5 +147,5 @@ if __name__ == "__main__":
     output = Path(report)
     evidence = []
     digest = hashlib.sha256((Path(content) / "catalog.json").read_bytes()).digest()
-    prefix = b"TBGO\x01\x09"
+    prefix = b"TBGO\x01\x0a"
     asyncio.run(run())

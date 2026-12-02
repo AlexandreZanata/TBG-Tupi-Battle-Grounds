@@ -32,8 +32,7 @@ TBG Origins $VersionTag - Windows x86_64
 
 PT-BR - Inicio rapido
 1. Execute "Play TBG Origins.bat" para abrir o launcher e escolher Treino Offline ou Jogar Online.
-2. Para jogar online no servidor protegido, coloque o seu token em:
-   %APPDATA%\tbg-origins\credential.token
+2. Abra Conta do explorador [A], escolha seu personagem e crie sua conta. Baixe a sessao, solte o arquivo no launcher e pressione Enter.
 3. Controles principais:
    WASD / Clique direito : Mover
    Espaco                : Atirar (arma equipada + mordida dupla montado)
@@ -46,8 +45,7 @@ PT-BR - Inicio rapido
 
 EN-US - Quick start
 1. Launch "Play TBG Origins.bat" to open the starter screen (Offline Training or Play Online).
-2. Online play on the protected server uses:
-   %APPDATA%\tbg-origins\credential.token
+2. Open Explorer account [A], choose a character and register. Download the game session, drop it onto the launcher and press Enter.
 3. Keys: WASD/Right-click Move | Space Shoot/Dual Attack | E Melee | F Mount | B Hunter Bag | G Stable | O Settings | H Help.
 "@
 Set-Content -Path (Join-Path $StageDir "README.txt") -Value $ReadmeContent -Encoding UTF8

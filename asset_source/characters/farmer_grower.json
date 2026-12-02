@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "farmer_grower",
+  "template": "humanoid_base_v1",
+  "seed": 8727,
+  "anatomy": {
+    "height_m": 1.75
+  },
+  "appearance": {
+    "skin_r": 0.51,
+    "skin_g": 0.32,
+    "skin_b": 0.21,
+    "hair_r": 0.065,
+    "hair_g": 0.052,
+    "hair_b": 0.044,
+    "tunic_r": 0.19,
+    "tunic_g": 0.34,
+    "tunic_b": 0.34,
+    "pattern_r": 0.79,
+    "pattern_g": 0.6,
+    "pattern_b": 0.3,
+    "pattern_dark_r": 0.16,
+    "pattern_dark_g": 0.19,
+    "pattern_dark_b": 0.17,
+    "leather_r": 0.27,
+    "leather_g": 0.18,
+    "leather_b": 0.1,
+    "paint_r": 0.72,
+    "paint_g": 0.19,
+    "paint_b": 0.1,
+    "lip_r": 0.46,
+    "lip_g": 0.25,
+    "lip_b": 0.19,
+    "eye_r": 0.16,
+    "eye_g": 0.09,
+    "eye_b": 0.04,
+    "outfit": 3
+  },
+  "placeholder": false
+}

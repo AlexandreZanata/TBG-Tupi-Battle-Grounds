@@ -558,7 +558,7 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "build": (0.80, 1.25, 1.0),
         },
         "appearance": {
-            "outfit": (0, 2, 0),
+            "outfit": (0, 5, 0),
             # Display (sRGB) colors.
             **_rgb("skin", 0.55, 0.37, 0.25),
             **_rgb("hair", 0.06, 0.05, 0.045),

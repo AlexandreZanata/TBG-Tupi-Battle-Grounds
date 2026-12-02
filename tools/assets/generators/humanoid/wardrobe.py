@@ -2,6 +2,7 @@
 
 from math import cos, pi
 from .flesh import _blob, _cone
+from . import farmwear
 from generators.sculpt.bake import color
 
 
@@ -14,6 +15,8 @@ def masses(style):
                        group="leg_" + side),
                  _cone((sign * 0.094, 0.016, 0.09), (sign * 0.100, 0.014, 0.29),
                        0.042, 0.055, (shin,), k=0.022, group="leg_" + side)]
+    if style >= 3:
+        return gear + farmwear.masses(style)
     if style == 1:
         gear += [_blob((0, 0.012, 1.712), (0.115, 0.120, 0.078), ("head",), k=0.015),
                  _blob((0, 0.010, 1.697), (0.119, 0.126, 0.025), ("head",), k=0.006),
@@ -44,6 +47,8 @@ def surface(n, style, base, coords, x, y, z, appearance, marks, bandolier, cloth
     base = n.mix(n.ramp(z, marks["belt_z"] - 0.040, marks["belt_z"] - 0.057), base, trousers)
     boot = n.ramp(z, 0.315, 0.291)
     base = n.mix(boot, base, leather)
+    if style >= 3:
+        return farmwear.surface(n, style, base, coords, x, y, z, appearance, bandolier=bandolier, grain=cloth_grain)
     if style == 1:
         vector = n.new("ShaderNodeVectorMath", _operation="SCALE")
         n.link(coords, vector.inputs[0])

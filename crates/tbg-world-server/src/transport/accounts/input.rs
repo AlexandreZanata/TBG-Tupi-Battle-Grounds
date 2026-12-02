@@ -10,6 +10,8 @@ pub(super) type Hash = [u8; 32];
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Form {
     Register {
+        #[serde(default = "default_appearance")]
+        appearance: String,
         email: String,
         password: String,
     },
@@ -29,6 +31,8 @@ pub(super) enum Form {
         password: String,
     },
     KeyRegister {
+        #[serde(default = "default_appearance")]
+        appearance: String,
         key: String,
     },
     KeyLogin {
@@ -50,10 +54,20 @@ pub(super) enum Form {
         appearance: String,
     },
 }
+fn default_appearance() -> String {
+    "human_base".into()
+}
+
 impl Form {
     pub(super) fn validate(&mut self) -> Result<Hash, Failure> {
+        if let Self::Register { appearance, .. } | Self::KeyRegister { appearance, .. } = self {
+            crate::persistence::accounts::appearance_index(appearance).ok_or(Failure::Invalid)?;
+        }
         match self {
-            Self::Login { email, password } | Self::Register { email, password } => {
+            Self::Login { email, password }
+            | Self::Register {
+                email, password, ..
+            } => {
                 validate_password(password)?;
                 canonical_email(email)
             }
@@ -62,7 +76,7 @@ impl Form {
                 validate_password(password)?;
                 proof(token)
             }
-            Self::KeyRegister { key } | Self::KeyLogin { key } => key_hash(key),
+            Self::KeyRegister { key, .. } | Self::KeyLogin { key } => key_hash(key),
             Self::KeyRotate { session, key } => {
                 key_hash(key)?;
                 session_hash(session)

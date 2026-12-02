@@ -33,6 +33,10 @@ const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../../../../migrations/0004-preview-accounts.sql"),
     },
     Migration {
+        version: 5,
+        sql: include_str!("../../../../../migrations/0005-signup-appearance.sql"),
+    },
+    Migration {
         version: 6,
         sql: include_str!("../../../../../migrations/0006-farmer-barter.sql"),
     },

@@ -342,6 +342,8 @@ pub fn run(
         .add_systems(
             PostUpdate,
             (
+                scene::farmers::bind,
+                scene::farmers::work,
                 locomotion::mount_follow_through,
                 secondary_motion::apply_secondary_motion,
                 riders::aim_upper_body,

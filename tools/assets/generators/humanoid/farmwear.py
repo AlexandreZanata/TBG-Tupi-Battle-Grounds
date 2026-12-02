@@ -1,0 +1,67 @@
+"""Original field, granary and wagon clothing sculpted in the human rig's rest coordinates."""
+
+from generators.sculpt.bake import color
+from .flesh import _blob, _cone
+
+
+def masses(style):
+    head = ("head",)
+    chest = ("spine_02", "spine_03")
+    hips = ("pelvis",)
+    if style == 3:
+        # A woven sun hat with a domed crown, broad brim and raised band.
+        return [
+            _blob((0, .010, 1.712), (.115, .132, .096), head, k=.009),
+            _blob((0, -.012, 1.681), (.212, .197, .026), head, k=.006),
+            _blob((0, .008, 1.703), (.119, .136, .024), head, k=.005),
+            _blob((-.132, .015, 1.010), (.065, .057, .085), hips, k=.010),
+            _blob((.095, -.103, 1.192), (.041, .015, .060), chest, k=.006),
+        ]
+    if style == 4:
+        # Crossed apron straps and pockets follow the torso; the rolled ledger sits at the hip.
+        apron = [
+            _blob((0, -.109, 1.170), (.127, .032, .172), chest, k=.015),
+            _blob((0, -.090, .975), (.142, .038, .095), hips, k=.013),
+            _blob((0, .104, 1.606), (.079, .079, .066), head, k=.010),
+        ]
+        for sign in (-1, 1):
+            apron.append(_cone((sign*.104, -.089, 1.40),(sign*.063,-.125,1.236),.019,.023,chest,k=.005))
+            apron.append(_blob((sign*.071,-.127,1.031),(.047,.024,.043),hips,k=.007))
+        return apron
+    # A driver's turned cap with a visor, high collar, shoulder yoke and strapped rear satchel.
+    return [
+        _blob((0, .010, 1.709), (.109, .127, .069), head, k=.010),
+        _blob((0, -.098, 1.681), (.102,.080,.017), head, k=.004),
+        _blob((0,.012,1.455),(.115,.110,.050),chest,k=.012),
+        _blob((0,.117,1.184),(.139,.066,.126),chest,k=.008),
+        _blob((-.137,.005,.981),(.054,.043,.062),hips,k=.012),
+        _cone((.137,-.103,1.397),(-.119,-.116,1.025),.020,.022,chest,k=.008),
+    ]
+
+
+def surface(n, style, base, coords, x, y, z, appearance, bandolier, grain):
+    cloth, trim, leather = (color(appearance, name) for name in ("tunic", "pattern", "leather"))
+    def band(value, low, high, edge=.004):
+        return n.math("MULTIPLY", n.ramp(value, low-edge, low), n.ramp(value, high+edge, high))
+    def multiply(a, b):
+        return n.math("MULTIPLY", a, b)
+    torso = band(z, .94, 1.45)
+    if style == 3:
+        # Indigo field shirt, woven crown, chest placket and a dark leather hatband.
+        straw = n.mix(multiply(grain,.55), trim, cloth)
+        hat = n.ramp(z, 1.670, 1.681)
+        base = n.mix(hat, base, straw)
+        base = n.mix(band(z,1.693,1.709),base,leather)
+        placket = multiply(torso,multiply(band(x,-.014,.014),n.ramp(y,-.081,-.11)))
+        return n.mix(placket,base,trim)
+    if style == 4:
+        apron = multiply(band(z,.896,1.315),multiply(band(x,-.130,.130),n.ramp(y,-.07,-.095)))
+        dyed = n.mix(multiply(grain,.43), leather, trim)
+        base = n.mix(apron,base,dyed)
+        seam = multiply(apron,band(z,1.04,1.055))
+        return n.mix(seam,base,cloth)
+    yoke = multiply(band(z,1.26,1.44),band(x,-.28,.28))
+    base = n.mix(yoke,base,trim)
+    cap = n.ramp(z,1.668,1.684)
+    base = n.mix(cap,base,leather)
+    return n.mix(multiply(bandolier,torso),base,leather)

@@ -3,7 +3,7 @@
 set -eu
 
 HOST="${1:-tupibg-vps}"
-RELEASE_ID="${2:-origins-v0.2.1-$(git rev-parse --short HEAD)}"
+RELEASE_ID="${2:-origins-site-$(git rev-parse --short HEAD)}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LANDING_SRC="$ROOT/web/landing"
 REMOTE_DIR="/srv/tbg/landing/releases/$RELEASE_ID"
@@ -29,6 +29,6 @@ if ! grep -q \"media-src 'self'\" /etc/caddy/tbg-web/sites.caddy; then
 fi
 
 ls -ld /srv/tbg/landing/current
-systemctl is-active tbg-origins.service tbg-origins-bots.service
+systemctl is-active tbg-origins.service caddy.service
 "
 echo "Deployed $RELEASE_ID cleanly to $HOST"

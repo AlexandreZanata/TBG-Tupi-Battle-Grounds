@@ -8,6 +8,7 @@ pub(super) async fn register(
     email: &str,
     phc: &str,
     proof: Hash,
+    appearance: &str,
 ) -> Result<Reply, StorageError> {
     tx.execute(
         "DELETE FROM tbg_origins.preview_pending WHERE email IN
@@ -16,12 +17,12 @@ pub(super) async fn register(
     )
     .await
     .map_err(db)?;
-    let count = tx.execute("INSERT INTO tbg_origins.preview_pending(email,password_phc,token_digest,expires_at)
-        SELECT $1,$2,$3,now()+interval '15 minutes'
+    let count = tx.execute("INSERT INTO tbg_origins.preview_pending(email,password_phc,token_digest,expires_at,appearance_id)
+        SELECT $1,$2,$3,now()+interval '15 minutes',$4
         WHERE NOT EXISTS(SELECT 1 FROM tbg_origins.preview_accounts WHERE email=$1)
         ON CONFLICT(email) DO UPDATE SET password_phc=EXCLUDED.password_phc,token_digest=EXCLUDED.token_digest,
-        expires_at=EXCLUDED.expires_at WHERE preview_pending.expires_at < now()+interval '14 minutes'",
-        &[&email,&phc,&&proof[..]]).await.map_err(db)?;
+        appearance_id=EXCLUDED.appearance_id, expires_at=EXCLUDED.expires_at WHERE preview_pending.expires_at < now()+interval '14 minutes'",
+        &[&email,&phc,&&proof[..],&appearance]).await.map_err(db)?;
     Ok(Reply::Mail(count == 1))
 }
 pub(super) async fn pending(tx: &Transaction<'_>, proof: Hash) -> Result<Reply, StorageError> {
@@ -40,7 +41,7 @@ pub(super) async fn verify(
     let Some(row) = tx
         .query_opt(
             "DELETE FROM tbg_origins.preview_pending WHERE token_digest=$1
-        AND expires_at>now() AND password_phc=$2 RETURNING email",
+        AND expires_at>now() AND password_phc=$2 RETURNING email,appearance_id",
             &[&&proof[..], &phc],
         )
         .await
@@ -49,12 +50,13 @@ pub(super) async fn verify(
         return Ok(Reply::Denied);
     };
     let email: &str = row.try_get(0).map_err(db)?;
+    let appearance: &str = row.try_get(1).map_err(db)?;
     let character = create_character(tx, binding).await?;
     let inserted = tx
         .execute(
-            "INSERT INTO tbg_origins.preview_accounts(character_id,email,password_phc)
-        VALUES($1,$2,$3) ON CONFLICT(email) DO NOTHING",
-            &[&character, &email, &phc],
+            "INSERT INTO tbg_origins.preview_accounts(character_id,email,password_phc,appearance_id)
+        VALUES($1,$2,$3,$4) ON CONFLICT(email) DO NOTHING",
+            &[&character, &email, &phc, &appearance],
         )
         .await
         .map_err(db)?;
@@ -100,15 +102,16 @@ pub(super) async fn key(
     binding: &CatalogBinding,
     key: Hash,
     session: Hash,
+    appearance: &str,
 ) -> Result<Reply, StorageError> {
     let character = create_character(tx, binding).await?;
-    let inserted=tx.execute("INSERT INTO tbg_origins.preview_accounts(character_id,key_digest,session_digest,session_expires)
-        VALUES($1,$2,$3,now()+interval '8 hours') ON CONFLICT(key_digest) DO NOTHING", &[&character,&&key[..],&&session[..]]).await.map_err(db)?;
+    let inserted=tx.execute("INSERT INTO tbg_origins.preview_accounts(character_id,key_digest,session_digest,session_expires,appearance_id)
+        VALUES($1,$2,$3,now()+interval '8 hours',$4) ON CONFLICT(key_digest) DO NOTHING", &[&character,&&key[..],&&session[..],&appearance]).await.map_err(db)?;
     Ok(
         if inserted == 1 && super::reserve_key(tx, character, key).await? {
             Reply::SignedIn {
                 character,
-                appearance: "human_base".into(),
+                appearance: appearance.to_owned(),
                 previous: None,
             }
         } else {
