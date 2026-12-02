@@ -526,3 +526,18 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
     "markers": {},
     "aabb": None,
 }
+
+# Explorer Outpost modular frontier settlement kit (ADR-0029): static
+# environment architecture and props sharing one weathered frontier palette.
+_OUTPOST_PALETTE = {
+    **_rgb("timber", 0.34, 0.23, 0.14),
+    **_rgb("plank", 0.48, 0.35, 0.22),
+    **_rgb("thatch", 0.66, 0.54, 0.30),
+    **_rgb("stone", 0.50, 0.47, 0.42),
+    **_rgb("leather", 0.43, 0.25, 0.14),
+    **_rgb("rope", 0.68, 0.58, 0.39),
+    **_rgb("iron", 0.24, 0.23, 0.22),
+}
+
+for _outpost_kind in ("lodge", "fence", "gate_post", "crates", "signpost"):
+    TEMPLATES[f"env_outpost_{_outpost_kind}_v1"] = _environment(dict(_OUTPOST_PALETTE))

@@ -84,8 +84,8 @@ impl CatalogBinding {
             && self.reward_delta == delta
     }
 
-    pub(super) fn capital_spawn(&self) -> Position {
-        self.regions[0].default_spawn_position()
+    pub(super) fn capital_spawn_for(&self, character: tbg_world_core::CharacterId) -> Position {
+        self.regions[0].spawn_position_for(character)
     }
 
     pub(super) fn validate_placement(

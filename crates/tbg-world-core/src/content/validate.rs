@@ -328,6 +328,8 @@ fn validate_region(
     }
     validate_spawn_pads(&region, mount_extent_cm)?;
     validate_passages(&region, mount_extent_cm)?;
+    validate_structures(&region)?;
+    validate_plaza_and_plots(&region)?;
     let default_pad = region
         .spawn_pad(&region.default_spawn_pad)
         .filter(|pad| pad.role == PadRole::Arrival)
@@ -337,6 +339,90 @@ fn validate_region(
         source: region,
         default_spawn_position,
     })
+}
+
+fn validate_structures(region: &RegionSource) -> Result<(), CatalogError> {
+    let mut keys = BTreeSet::new();
+    let region_area = region.bounds.wide();
+    for structure in &region.structures {
+        if !valid_key(&structure.id) {
+            return Err(invalid(Error::InvalidKey, &region.id, "structures.id"));
+        }
+        if !valid_key(&structure.asset_id) {
+            return Err(invalid(
+                Error::InvalidKey,
+                &region.id,
+                "structures.asset_id",
+            ));
+        }
+        if !keys.insert(structure.id.as_str()) {
+            return Err(invalid(
+                Error::DuplicateDefinition,
+                &region.id,
+                "structures.id",
+            ));
+        }
+        tuning(
+            &region.id,
+            "structures.yaw_deg",
+            (-360..=360).contains(&structure.yaw_deg),
+        )?;
+        tuning(
+            &region.id,
+            "structures.scale_pct",
+            (25..=400).contains(&structure.scale_pct),
+        )?;
+        let point = Area::swept(structure.position(), structure.position(), 0);
+        let inside_obstacle = region
+            .obstacles
+            .iter()
+            .any(|obstacle| obstacle.wide().contains(point));
+        let outside_bounds = !region_area.contains(point);
+        if !inside_obstacle && !outside_bounds {
+            return Err(invalid(
+                Error::InvalidGeometry,
+                &region.id,
+                "structures.position",
+            ));
+        }
+        if let Some(footprint) = structure.footprint
+            && (!footprint.is_ordered() || !region_area.contains(footprint.wide()))
+        {
+            return Err(invalid(
+                Error::InvalidGeometry,
+                &region.id,
+                "structures.footprint",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn validate_plaza_and_plots(region: &RegionSource) -> Result<(), CatalogError> {
+    let region_area = region.bounds.wide();
+    if let Some(plaza) = region.plaza {
+        tuning(
+            &region.id,
+            "plaza.radius_cm",
+            (100..=2_000).contains(&plaza.radius_cm),
+        )?;
+        let center = Area::swept(plaza.center(), plaza.center(), 0);
+        if !region_area.contains(center) {
+            return Err(invalid(Error::InvalidGeometry, &region.id, "plaza"));
+        }
+    }
+    if region
+        .expansion_plots
+        .iter()
+        .any(|plot| !plot.is_ordered() || !region_area.contains(plot.wide()))
+    {
+        return Err(invalid(
+            Error::InvalidGeometry,
+            &region.id,
+            "expansion_plots",
+        ));
+    }
+    Ok(())
 }
 
 fn validate_spawn_pads(region: &RegionSource, mount_extent_cm: i32) -> Result<(), CatalogError> {

@@ -631,7 +631,11 @@ async fn snapshot_at(socket: &mut Socket, begin: RegionBegin, sequence: u64) -> 
                 ServerMsg::Snapshot(snapshot) if snapshot.last_applied_move_seq >= sequence => {
                     assert_eq!(snapshot.region_epoch, begin.region_epoch);
                     assert!(snapshot.server_tick >= begin.begin_tick);
-                    snapshot.check_content_ordinals(2).unwrap();
+                    let definitions =
+                        load_catalog(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"))
+                            .unwrap()
+                            .public_definition_count();
+                    snapshot.check_content_ordinals(definitions).unwrap();
                     return snapshot;
                 }
                 ServerMsg::Snapshot(_) => {}

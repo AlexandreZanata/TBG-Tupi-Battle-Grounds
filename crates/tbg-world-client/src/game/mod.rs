@@ -18,6 +18,8 @@ mod riders;
 mod scene;
 mod sync;
 mod terrain;
+#[cfg(not(target_arch = "wasm32"))]
+mod tour;
 mod transport;
 mod water;
 mod world_dressing;
@@ -141,6 +143,9 @@ pub struct GameOptions {
     pub terrain: usize,
     /// Dismount, walk and mount again in a loop (ADR-0027 checks).
     pub ride_demo: bool,
+    /// Save real in-game verification screenshots along an Explorer Outpost tour (ADR-0029).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub outpost_tour: Option<std::path::PathBuf>,
 }
 
 pub fn run(
@@ -250,6 +255,12 @@ pub fn run(
     .add_systems(Update, profiling::farm.before(mouse_orders))
     .insert_resource(profiling::ScriptedRide(options.ride_demo))
     .add_systems(Update, profiling::ride.before(mounting::input));
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(dir) = options.outpost_tour {
+        app.init_resource::<avatar::CameraOverride>()
+            .insert_resource(tour::OutpostTour::new(dir))
+            .add_systems(Update, tour::run.after(publish).before(avatar::present));
+    }
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));

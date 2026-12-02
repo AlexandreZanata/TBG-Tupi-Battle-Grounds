@@ -212,6 +212,10 @@
         {
           "id": "capybara",
           "kind": "creature"
+        },
+        {
+          "id": "capybara-juvenile",
+          "kind": "creature"
         }
       ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -231,7 +235,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/capybara/provenance.json",
-        "sha256": "93341615610d2866965ae2556d7cbbc9ad64e437259fbc4e22c0000744e52c55"
+        "sha256": "8b36b2de08a37878a4044bb44ab3a092ad0442a52e804bed2fed1a9b8cdbdfe6"
       },
       "rig": "rodent_quadruped_v1",
       "type": "creature",
@@ -795,6 +799,106 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "outpost_crates_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 536292,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_crates_a/lod0.glb",
+          "sha256": "efd0f590b208e4e46b0642a2501b2c018fcc81a096279382fba70a34a831f7fb",
+          "triangles": 932
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_crates_a/provenance.json",
+        "sha256": "965aaaf6ac57c290a64b3acdafe790ccffb47ca04333f6e85a48555390b6b0e7"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "outpost_fence_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 527000,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_fence_a/lod0.glb",
+          "sha256": "f3d64f0b583648ff0508d23b5478eaa058f9c266ab2edcb5e2d714efe6a8b74c",
+          "triangles": 980
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_fence_a/provenance.json",
+        "sha256": "1c82a3c8763b290c79d8772077e486b06b2bf21b826aabdede17926a0e2f2f3e"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "outpost_gate_post_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 515064,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_gate_post_a/lod0.glb",
+          "sha256": "c5fa82c7ef80b23db57a81cdd758fd40a5035ac9c19410ad4893087cbc44827b",
+          "triangles": 776
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_gate_post_a/provenance.json",
+        "sha256": "73bbcb8885c59b8d1f51a9eb416893138113421d8817d91d3b205c02af74ef68"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "outpost_lodge_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1984296,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_lodge_a/lod0.glb",
+          "sha256": "7e2d5c457b5b443d1e082ce91e0c1104d6808a2fb1e891274e6d1ecfb6db45af",
+          "triangles": 8200
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_lodge_a/provenance.json",
+        "sha256": "837a61fd536623e995dc5144b000f52cdd8e8693ad442849d43fec0b329c38d1"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "outpost_signpost_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 494156,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_signpost_a/lod0.glb",
+          "sha256": "2556d2f0174ff0a26d9cc6748095b58e8f997200cf27753e8970f3963f82914a",
+          "triangles": 496
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_signpost_a/provenance.json",
+        "sha256": "705d7802b70ce626063f8f0332cdba271ffce83186bbbdbef0b33ac1a7ea70d4"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "placeholder_forest_creature": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -1190,6 +1294,6 @@
     }
   },
   "retired": [],
-  "revision": 172,
+  "revision": 185,
   "schema_version": 1
 }

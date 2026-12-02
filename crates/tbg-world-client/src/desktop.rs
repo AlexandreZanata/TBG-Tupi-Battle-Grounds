@@ -178,7 +178,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--profile SECONDS --profile-report FILE [--profile-walk]]";
+const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-walk]]";
 
 const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-orbit]]";
 
@@ -320,6 +320,7 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                 )
             }
             "--profile-report" => report = Some(PathBuf::from(value)),
+            "--outpost-tour" => options.outpost_tour = Some(PathBuf::from(value)),
             "--terrain" => {
                 options.terrain = ["A", "B", "C"]
                     .iter()

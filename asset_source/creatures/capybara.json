@@ -34,6 +34,10 @@
     {
       "kind": "creature",
       "id": "capybara"
+    },
+    {
+      "kind": "creature",
+      "id": "capybara-juvenile"
     }
   ]
 }
