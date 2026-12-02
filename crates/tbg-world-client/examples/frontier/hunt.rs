@@ -76,7 +76,11 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     ));
     for (habitat, key, base, at) in visits {
         if let Ok(filter) = std::env::var("TBG_FRONTIER_HUNT_FILTER")
-            && !filter.split(',').any(|f| f == key || f == habitat)
+            && !filter.split(',').any(|f| {
+                f == key
+                    || f == habitat
+                    || f.split_once('/') == Some((habitat.as_str(), key.as_str()))
+            })
         {
             continue;
         }
@@ -232,7 +236,7 @@ async fn hunt_species(
         c.observe(Duration::from_millis(110)).await?;
         if let Some(prey) = animal(c, wanted, home) {
             let keys_before = life_keys(c, base, wanted, home);
-            let outcome = chase(c, prey, until).await?;
+            let outcome = chase(c, prey, until, 2).await?;
             let respawn = wait_spawn(c, base, wanted, home, &keys_before).await?;
             return Ok(
                 json!({"species":wanted,"regulars_before_elite":regulars,"hunt":outcome,"observed_replacement":respawn}),
@@ -241,7 +245,9 @@ async fn hunt_species(
         if wanted != base
             && let Some(regular) = animal(c, base, home)
         {
-            chase(c, regular, until).await?;
+            // Clearing a regular advances the spawn cycle. The named target still
+            // requires independent shots from two members of the hunting party.
+            chase(c, regular, until, 1).await?;
             regulars += 1;
         }
     }
@@ -293,7 +299,12 @@ async fn wait_spawn(
     ))
 }
 
-async fn chase(c: &mut Crew<'_>, prey: EntityRow, until: Instant) -> Check {
+async fn chase(
+    c: &mut Crew<'_>,
+    prey: EntityRow,
+    until: Instant,
+    minimum_shooters: usize,
+) -> Check {
     let k = (prey.entity_id, prey.entity_generation);
     let species = c
         .catalog
@@ -448,13 +459,13 @@ async fn chase(c: &mut Crew<'_>, prey: EntityRow, until: Instant) -> Check {
         .map(|(i, a)| a.rewards.len().saturating_sub(wallet_before[i]))
         .sum();
     let reward_seen = commits > 0 || xp.iter().any(|n| *n > 0);
-    if fired.len() < 2 || !reward_seen || (!defeated && low >= prey.hp && commits == 0) {
+    if fired.len() < minimum_shooters || !reward_seen || !defeated || low >= prey.hp {
         return Err(format!(
             "{} lifetime {}:{}: shooters {fired:?}, HP {}->{low}, corpse={defeated}, xp={xp:?} wallet={commits}",
             species.key, k.0, k.1, prey.hp
         ));
     }
     Ok(
-        json!({"lifetime":k,"initial_hp":prey.hp,"lowest_observed_hp":low,"corpse":defeated,"shooters":fired,"xp":xp,"wallet_commits":commits,"charge_seen":charged,"dual_seen":dual,"moving_target":fleeing}),
+        json!({"species":species.key,"lifetime":k,"initial_hp":prey.hp,"lowest_observed_hp":low,"corpse":defeated,"shooters":fired,"xp":xp,"wallet_commits":commits,"charge_seen":charged,"dual_seen":dual,"moving_target":fleeing}),
     )
 }
