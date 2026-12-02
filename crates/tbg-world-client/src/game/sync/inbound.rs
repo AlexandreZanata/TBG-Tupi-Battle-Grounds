@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tbg_world_core::{RegionId, content::Catalog, preview_region_key};
+use tbg_world_core::{RegionId, content::Catalog};
 use tbg_world_protocol::{
     IntentResult, RegionBegin, ResultCode, RewardNotice, RewardPhase, TransferNotice,
     TransferPhase, WireError,
@@ -21,10 +21,10 @@ impl ClientSync {
         if matches!(self.status, ClientStatus::Connecting) {
             return Err(SyncError::UnexpectedControl);
         }
-        let Some(region) = RegionId::new(begin.region_id).and_then(preview_region_key) else {
-            return Err(SyncError::UnsupportedRegion);
-        };
-        if catalog.region(region).is_none() {
+        if RegionId::new(begin.region_id)
+            .and_then(|id| catalog.region_by_id(id))
+            .is_none()
+        {
             return Err(SyncError::UnsupportedRegion);
         }
         match self.view.begin(begin) {
@@ -60,8 +60,7 @@ impl ClientSync {
             return Ok(());
         }
         if RegionId::new(notice.destination_region_id)
-            .and_then(preview_region_key)
-            .and_then(|key| catalog.region(key))
+            .and_then(|id| catalog.region_by_id(id))
             .is_none()
         {
             return Err(SyncError::UnsupportedRegion);

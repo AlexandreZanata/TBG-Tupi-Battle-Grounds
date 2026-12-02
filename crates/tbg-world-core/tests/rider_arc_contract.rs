@@ -1,5 +1,8 @@
 //! Proposed ORIGIN-RIDER-ARC: sector is deterministic, mounted-only and checked before damage.
 
+#[path = "support/regions.rs"]
+mod regions;
+
 use std::{fs, path::Path};
 use tbg_world_core::{
     content::{Catalog, ContentFile},
@@ -9,8 +12,11 @@ use tbg_world_core::{
 fn catalog() -> Catalog {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let manifest = fs::read(root.join("catalog.json")).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
-    let bytes = paths.each_ref().map(|p| fs::read(root.join(p)).unwrap());
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
+    let bytes = paths
+        .iter()
+        .map(|p| fs::read(root.join(p)).unwrap())
+        .collect::<Vec<_>>();
     let files: Vec<_> = paths
         .iter()
         .zip(&bytes)
@@ -55,19 +61,8 @@ fn lateral_and_boundary_targets_are_in_arc_while_rear_targets_are_refused() {
 fn mounted_rear_shot_does_not_spend_cooldown_or_damage_prey_and_on_foot_can_turn() {
     let catalog = catalog();
     let forest = RegionId::new(2).unwrap();
-    let activations = [
-        RegionActivation {
-            region: RegionId::FIRST,
-            catalog_key: "capital",
-            run: RegionRunId::new(1).unwrap(),
-        },
-        RegionActivation {
-            region: forest,
-            catalog_key: "outer-forest",
-            run: RegionRunId::new(2).unwrap(),
-        },
-    ];
-    let mut world = WorldState::new(WorldId::FIRST, &catalog, activations, 19).unwrap();
+
+    let mut world = regions::world(&catalog, 1, 19);
     world.step(forest, Tick::new(1)).unwrap();
     let meadow = catalog
         .region("outer-forest")

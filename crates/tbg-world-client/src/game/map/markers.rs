@@ -7,7 +7,7 @@ use crate::game::{
     orders::{Order, Orders},
 };
 use bevy::prelude::*;
-use tbg_world_core::{Position, content::DefinitionKind, preview_region_key};
+use tbg_world_core::{Position, content::DefinitionKind};
 use tbg_world_protocol::EntityLife;
 
 const ACTORS: usize = 48;
@@ -60,8 +60,7 @@ fn actor(
     } else if matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider) {
         let safe = frame
             .region_id
-            .and_then(preview_region_key)
-            .and_then(|r| catalog.0.region(r))
+            .and_then(|id| catalog.0.region_by_id(id))
             .is_some_and(|r| {
                 r.is_safe_zone(Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32))
             });
@@ -122,33 +121,45 @@ pub(in crate::game) fn update(
     } else {
         MapScale::Mini
     };
-    let Some(window) = sketch
-        .as_ref()
-        .and_then(|s| window_bounds(active, &frame, s))
-    else {
+    let Some(local) = sketch else { return };
+    let shown = state.chart(&local);
+    let Some(id) = catalog.0.region_id(&shown.region) else {
         return;
     };
+    let Some(window) = window_bounds(active, &frame, shown, &catalog.0) else {
+        return;
+    };
+    let here = Some(id) == frame.region_id;
     actors.clear();
     actors.extend(
         frame
             .entities
             .iter()
-            .filter(|e| e.life != EntityLife::Defeated)
+            .filter(|e| here && e.life != EntityLife::Defeated)
             .filter_map(|e| actor(e, &frame, &catalog, &bodies))
             .filter(|a| window.contains(a.at)),
     );
     actors.sort_by_key(|a| std::cmp::Reverse(a.priority));
     actors.truncate(ACTORS);
-    let goal = match orders.order {
-        Order::MoveTo(p) => Some(Symbol {
-            at: Vec2::new(p.x_cm as f32, p.z_cm as f32) * 0.01,
-            key: "trail",
-            angle: 0.,
-            size: 17.,
-            priority: 8,
-        }),
-        _ => None,
-    };
+    let destination = orders
+        .travel_preview(id)
+        .map(|(_, goal, gate)| (goal, gate))
+        .or_else(|| {
+            if let Order::MoveTo(point) = orders.order
+                && here
+            {
+                Some((point, false))
+            } else {
+                None
+            }
+        });
+    let goal = destination.map(|(p, gate)| Symbol {
+        at: Vec2::new(p.x_cm as f32, p.z_cm as f32) * 0.01,
+        key: if gate { "passage" } else { "trail" },
+        angle: 0.,
+        size: 19.,
+        priority: 8,
+    });
     for (mark, computed, mut node, mut image, transform, mut z) in &mut marks {
         if mark.scale != active {
             continue;

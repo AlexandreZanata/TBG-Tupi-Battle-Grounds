@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "id": "ancient-highlands",
+  "online_id": 4,
+  "pt_br": "Terras Altas Ancestrais",
+  "en_us": "Ancient Highlands",
+  "bounds": {
+    "min_x_cm": -4800,
+    "min_z_cm": -4300,
+    "max_x_cm": 4850,
+    "max_z_cm": 4600
+  },
+  "safe_zones": [],
+  "map_palette": {
+    "safe": [
+      103,
+      178,
+      153
+    ],
+    "pvp": [
+      170,
+      81,
+      84
+    ]
+  },
+  "map_places": [
+    {
+      "id": "megatherium-glade",
+      "icon": "den",
+      "pt_br": "Clareira do Megatério",
+      "en_us": "Megatherium Glade",
+      "x_cm": 800,
+      "z_cm": -1500,
+      "radius_cm": 900,
+      "ink": [
+        226,
+        181,
+        109
+      ]
+    },
+    {
+      "id": "fossil-watch",
+      "icon": "roost",
+      "pt_br": "Mirante dos Fósseis",
+      "en_us": "Fossil Watch",
+      "x_cm": 650,
+      "z_cm": 1450,
+      "radius_cm": 480,
+      "ink": [
+        226,
+        181,
+        109
+      ]
+    },
+    {
+      "id": "basin-gate",
+      "icon": "passage",
+      "pt_br": "Retorno à Bacia",
+      "en_us": "River Passage",
+      "x_cm": -4250,
+      "z_cm": 0,
+      "radius_cm": 220,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    }
+  ],
+  "default_spawn_pad": "basin-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -980,
+      "min_z_cm": -1980,
+      "max_x_cm": -410,
+      "max_z_cm": -1250
+    },
+    {
+      "min_x_cm": 2440,
+      "min_z_cm": -2070,
+      "max_x_cm": 3170,
+      "max_z_cm": -1330
+    },
+    {
+      "min_x_cm": -1240,
+      "min_z_cm": 580,
+      "max_x_cm": -420,
+      "max_z_cm": 1190
+    },
+    {
+      "min_x_cm": 470,
+      "min_z_cm": 1890,
+      "max_x_cm": 1300,
+      "max_z_cm": 2760
+    },
+    {
+      "min_x_cm": 2570,
+      "min_z_cm": 2550,
+      "max_x_cm": 3500,
+      "max_z_cm": 3160
+    },
+    {
+      "min_x_cm": -3340,
+      "min_z_cm": -3370,
+      "max_x_cm": -2540,
+      "max_z_cm": -2650
+    },
+    {
+      "min_x_cm": 3200,
+      "min_z_cm": -3760,
+      "max_x_cm": 4010,
+      "max_z_cm": -3270
+    },
+    {
+      "min_x_cm": -3500,
+      "min_z_cm": 3000,
+      "max_x_cm": -2650,
+      "max_z_cm": 3730
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "basin-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -3600,
+        "min_z_cm": -150,
+        "max_x_cm": -3300,
+        "max_z_cm": 150
+      }
+    },
+    {
+      "id": "megatherium-glade",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 650,
+        "min_z_cm": -1650,
+        "max_x_cm": 950,
+        "max_z_cm": -1350
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "basin-gate",
+      "trigger": {
+        "min_x_cm": -4410,
+        "min_z_cm": -160,
+        "max_x_cm": -4090,
+        "max_z_cm": 160
+      },
+      "destination_region": "river-basin",
+      "destination_pad": "highlands-arrival"
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": -2600,
+      "min_z_cm": 1810,
+      "max_x_cm": -1720,
+      "max_z_cm": 2430
+    }
+  ],
+  "species": [
+    {
+      "id": "megatherium",
+      "temperament": "defensive",
+      "step_cm": 4,
+      "run_step_cm": 10,
+      "footprint_half_extent_cm": 97,
+      "body_half_length_cm": 165,
+      "body_half_width_cm": 66,
+      "max_hp": 390,
+      "experience": 110,
+      "attack": {
+        "range_cm": 70,
+        "damage_hp": 29,
+        "cooldown_ticks": 44
+      },
+      "tuning": {
+        "graze_ticks": 100,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 1200,
+        "pursue_ticks": 120,
+        "aggro_cm": 0,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "megatherium-alpha",
+        "temperament": "territorial",
+        "step_cm": 4,
+        "run_step_cm": 12,
+        "footprint_half_extent_cm": 124,
+        "body_half_length_cm": 193,
+        "body_half_width_cm": 81,
+        "max_hp": 850,
+        "experience": 306,
+        "attack": {
+          "range_cm": 84,
+          "damage_hp": 46,
+          "cooldown_ticks": 52
+        },
+        "charge": {
+          "windup_ticks": 25,
+          "charge_ticks": 13,
+          "step_cm": 21,
+          "damage_hp": 52,
+          "cooldown_ticks": 120,
+          "min_cm": 210,
+          "max_cm": 445
+        },
+        "tuning": {
+          "graze_ticks": 100,
+          "wander_ticks": 60,
+          "flee_ticks": 0,
+          "alarm_cm": 1200,
+          "pursue_ticks": 160,
+          "aggro_cm": 900,
+          "corpse_ticks": 100
+        }
+      },
+      "elite_every_spawns": 2
+    }
+  ],
+  "territories": [
+    {
+      "id": "megatherium-glade",
+      "home_pad": "megatherium-glade",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 550,
+      "spawn_interval_ticks": 54,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "megatherium",
+          "count": 3,
+          "respawn_ticks": 1000
+        }
+      ]
+    }
+  ]
+}

@@ -7,9 +7,13 @@
 //! route and chooses one steering vector per sent step, and the server still
 //! decides every step and strike.
 
+mod travel;
+pub(super) use travel::connected_sectors;
+
 use bevy::prelude::*;
 use tbg_world_core::{
-    Direction, MoveProfile, Position,
+    Direction, MoveProfile, Position, RegionId,
+    content::{Catalog, PassageDefinition},
     navigation::{Pilot, PilotRequest, PilotStep, arrive_cm},
 };
 use tbg_world_protocol::EntityLife;
@@ -55,6 +59,7 @@ pub(super) struct Orders {
     pub order: Order,
     pub melee_brawl: bool,
     pilot: Pilot,
+    travel: Option<travel::Itinerary>,
     /// A mount order reached its mount; the mounting system sends the request.
     pub mount_ready: bool,
     /// The latest move order, for the ground marker.
@@ -66,10 +71,56 @@ impl Orders {
         self.pilot.route()
     }
     pub fn give(&mut self, order: Order) {
+        self.travel = None;
+        self.marker = None;
+        self.set_leg(order);
+    }
+
+    fn set_leg(&mut self, order: Order) {
         self.order = order;
         self.melee_brawl = false;
         self.mount_ready = false;
         self.pilot.reset();
+    }
+
+    pub fn travel_to(
+        &mut self,
+        catalog: &Catalog,
+        source: RegionId,
+        region: RegionId,
+        point: Position,
+        gate: Option<&PassageDefinition>,
+    ) -> bool {
+        let Some(plan) = travel::Itinerary::plan(catalog, source, region, point, gate) else {
+            return false;
+        };
+        self.give(Order::MoveTo(plan.goal()));
+        self.travel = Some(plan);
+        true
+    }
+
+    pub fn travel_preview(&self, region: RegionId) -> Option<(Option<Position>, Position, bool)> {
+        self.travel.as_ref()?.preview(region)
+    }
+
+    pub fn cancel_travel(&mut self) {
+        if self.travel.is_some() {
+            self.cancel();
+        }
+    }
+
+    fn enter_region(&mut self, actual: RegionId) {
+        let Some(plan) = &mut self.travel else { return };
+        if actual == plan.current() {
+            return;
+        }
+        if !plan.enter(actual) {
+            self.cancel();
+            return;
+        }
+        let next = plan.goal();
+        self.set_leg(Order::MoveTo(next));
+        self.marker = None;
     }
 
     pub fn cancel(&mut self) {
@@ -89,6 +140,19 @@ impl Orders {
             self.pilot.idle();
             return (0, 0);
         };
+        if self.travel.is_some() {
+            if let Some(actual) = catalog.0.region_id(region.key()) {
+                self.enter_region(actual);
+            }
+            if self
+                .travel
+                .as_ref()
+                .is_some_and(|plan| plan.waiting_inside(from))
+            {
+                self.pilot.idle();
+                return (0, 0);
+            }
+        }
         let Some(goal) = self.goal(sync, catalog, profile) else {
             self.cancel();
             return (0, 0);
@@ -385,5 +449,108 @@ mod tests {
             Order::Idle,
             "no idle stand beside an unstrikable target"
         );
+    }
+    #[test]
+    fn atlas_route_waits_for_the_destination_snapshot_then_restarts_the_pilot() {
+        // C017-I03 / C017-I07: reaching a trigger does not establish a destination.
+        use tbg_world_protocol::RegionBegin;
+        let catalog = GameCatalog(Arc::new(fixture_catalog()));
+        let home = catalog.0.region_id("capital").unwrap();
+        let forest = catalog.0.region_id("outer-forest").unwrap();
+        let goal = catalog.0.region_by_id(forest).unwrap().map_places()[0].position();
+        let bodies = Bodies::default();
+        let mut orders = Orders::default();
+        assert!(orders.travel_to(&catalog.0, home, forest, goal, None));
+        let gate = orders.travel_preview(home).unwrap().1;
+        let mut player = row(1, 1, gate.x_cm);
+        player.z_cm = gate.z_cm;
+        let mut sync = start(&catalog.0, &[player]);
+        assert_eq!(orders.steering(&sync, &catalog, &bodies), (0, 0));
+        assert_eq!(orders.order, Order::MoveTo(gate));
+        sync.receive(
+            &catalog.0,
+            ServerMsg::RegionBegin(RegionBegin {
+                region_epoch: 2,
+                region_id: forest.get(),
+                self_entity_id: 1,
+                self_entity_generation: 2,
+                begin_tick: 2,
+            }),
+            ms(100),
+        )
+        .unwrap();
+        assert_eq!(orders.steering(&sync, &catalog, &bodies), (0, 0));
+        assert_eq!(orders.order, Order::MoveTo(gate));
+        let arrival = orders.travel_preview(forest).unwrap().0.unwrap();
+        let mut entered = row(1, 2, arrival.x_cm);
+        entered.z_cm = arrival.z_cm;
+        sync.receive(
+            &catalog.0,
+            ServerMsg::Snapshot(snapshot(2, 1, 2, &[entered])),
+            ms(100),
+        )
+        .unwrap();
+        assert_ne!(orders.steering(&sync, &catalog, &bodies), (0, 0));
+        assert_eq!(orders.order, Order::MoveTo(goal));
+        assert!(orders.travel_preview(home).is_none());
+        orders.cancel_travel();
+        assert_eq!(orders.order, Order::Idle);
+        assert!(orders.pilot_route().is_empty());
+        assert!(orders.travel_preview(forest).is_none());
+    }
+
+    #[test]
+    fn atlas_route_follows_directed_catalog_gates_across_all_four_regions() {
+        let catalog = fixture_catalog();
+        let keys = [
+            "capital",
+            "outer-forest",
+            "river-basin",
+            "ancient-highlands",
+        ];
+        let ids = keys.map(|k| catalog.region_id(k).unwrap());
+        assert!(
+            ids.into_iter()
+                .all(|id| connected_sectors(&catalog, ids[0]).contains(&id))
+        );
+        let final_point = catalog
+            .region_by_id(ids[3])
+            .unwrap()
+            .default_spawn_position();
+        let mut orders = Orders::default();
+        assert!(orders.travel_to(&catalog, ids[0], ids[3], final_point, None));
+        for pair in ids.windows(2) {
+            let gate = catalog
+                .region_by_id(pair[0])
+                .unwrap()
+                .passages()
+                .iter()
+                .find(|p| p.destination_region() == catalog.region_by_id(pair[1]).unwrap().key())
+                .unwrap();
+            let (_, at, exit) = orders.travel_preview(pair[0]).unwrap();
+            assert!(exit && gate.trigger().contains(at));
+            assert_eq!(orders.order, Order::MoveTo(at));
+            orders.enter_region(pair[1]);
+        }
+        assert_eq!(orders.order, Order::MoveTo(final_point));
+        let gate = catalog
+            .region_by_id(ids[3])
+            .unwrap()
+            .passages()
+            .first()
+            .unwrap();
+        let target = catalog.region_id(gate.destination_region()).unwrap();
+        assert!(orders.travel_to(&catalog, ids[3], ids[3], final_point, Some(gate)));
+        assert!(orders.travel_preview(ids[3]).unwrap().2);
+        orders.enter_region(target);
+        let pad = catalog
+            .region_by_id(target)
+            .unwrap()
+            .spawn_pad_position(gate.destination_pad())
+            .unwrap();
+        assert_eq!(orders.order, Order::MoveTo(pad));
+        orders.give(Order::Engage((10, 1)));
+        assert!(orders.travel_preview(target).is_none());
+        assert_eq!(orders.order, Order::Engage((10, 1)));
     }
 }

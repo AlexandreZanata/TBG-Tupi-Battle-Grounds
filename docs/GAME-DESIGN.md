@@ -140,3 +140,18 @@ Catalog revision 10 appends three Hunter’s Bag slots. Shared public weapon IDs
 The quartermaster stocks 4 pistols at 175 tokens, 6 bows at 190 and 2 muskets at 350. The capital workbench recipes use 3 timber, 3 capybara pelts and 2 bones for the pistol, 5 timber, 4 plant fiber and 2 terror-bird feathers for the bow, and 6 timber, 5 bones, 2 pelts and 2 talons for the musket. Recipe costs are 30, 30 and 50 tokens at levels 3, 3 and 5. Toxodons supply the existing animal-bone material. Alpha terror birds and ancestral toxodons can also drop a bow or musket respectively. The older blunderbuss and carbine economy entries now follow the shipped simulation values for damage, range and timing.
 
 The backend entry for the juvenile in the outpost pen mirrors its existing 12 HP, 8 experience, 12-second return and one pelt. Its modeled kill grants no tokens (**Proposed**). This lets all ranged crafting materials resolve across region and economy catalogs.
+
+## Frontier sectors · Proposed
+
+Catalog revision 11 appends River Basin (online region 3) and Ancient Highlands (4) to Explorer Outpost (1) and Outer Forest (2). The four sectors form a chain with six directional passages. Every return passage lands on a separate clear arrival pad. The Outpost retains its sanctuary. All three wilderness sectors follow the existing consensual Frontier PvP rules outside safe zones. The basin’s sandbar and the highlands’ fossil watchpoint are guild territory markers.
+
+| Resident | Temperament | Walk / pursuit (cm per tick) | HP | Strike damage / reach / interval | XP |
+|---|---|---:|---:|---|---:|
+| Irritator | Territorial | 8 / 23 | 190 | 24 HP / 66 cm / 29 ticks | 80 |
+| Alpha Irritator | Territorial | 9 / 25 | 480 | 39 HP / 78 cm / 34 ticks | 218 |
+| Megatherium | Defensive | 4 / 10 | 390 | 29 HP / 70 cm / 44 ticks | 110 |
+| Alpha Megatherium | Territorial | 4 / 12 | 850 | 46 HP / 84 cm / 52 ticks | 306 |
+
+The oxbow supports four Irritators. The ancestral glade supports three Megatheria. Each territory spans 900 cm in each direction from its center. After two regular spawns, the next eligible spawn is an Alpha. At most one Alpha lives in a territory at a time. Vacated slots return after 760 ticks in the oxbow and 1,000 in the glade. The Alpha Megatherium’s heavy rush signals for 25 ticks, advances for up to 13 ticks at 21 cm per tick and inflicts 52 HP per contacted character once, with a 120-tick cooldown. The current simulation represents the defensive animal’s durability through HP and its reaction to being attacked. The backend catalog also records separate defense ratings for its economy service.
+
+Each new family has a guaranteed Alpha trophy, a local hunting quest and a capital workbench recipe. The exact backend roll weights, crafting costs, quest rewards and guild capture thresholds are authored in the revision 3 backend catalog.

@@ -1,11 +1,11 @@
 //! Real PostgreSQL upgrade and isolation evidence for the P08 review prerequisites.
 
-use std::{env, fs, path::Path, time::Duration};
+use std::{env, time::Duration};
 
 use sha2::{Digest, Sha256};
 use tbg_world_core::{
     Position,
-    content::{Catalog, ContentFile},
+    content::{Catalog, SHIPPED_DEFINITIONS, SHIPPED_MANIFEST},
 };
 use tbg_world_server::persistence::{
     Checkpoint, Database, DatabaseConfig, DatabasePurpose, StorageError,
@@ -22,8 +22,8 @@ async fn c014_c015_c018_upgrade_rebind_and_recover_from_a_single_rejected_write(
     let runtime_url = fixture_url("TBG_ORIGINS_TEST_RUNTIME_URL");
     let migrator = fixture_config(&migrator_url, DatabasePurpose::Migrate);
     let runtime = fixture_config(&runtime_url, DatabasePurpose::Runtime);
-    let baseline = catalog(false);
-    let replacement = catalog(true);
+    let baseline = predecessor_catalog();
+    let replacement = Catalog::shipped().unwrap();
     let sql = connect(&migrator_url).await;
     let existing = install_v1(&sql, &baseline).await;
 
@@ -89,6 +89,20 @@ async fn c014_c015_c018_upgrade_rebind_and_recover_from_a_single_rejected_write(
         .await
         .unwrap();
     assert_eq!(stored_catalog(&sql).await, replacement.digest());
+    let rows = sql.query("SELECT region_id, region_content_id FROM tbg_origins.regions WHERE world_id = 1 ORDER BY region_id", &[]).await.unwrap();
+    let stored: Vec<_> = rows
+        .iter()
+        .map(|row| (row.get::<_, i64>(0), row.get::<_, String>(1)))
+        .collect();
+    assert_eq!(
+        stored,
+        replacement
+            .ordered_regions()
+            .iter()
+            .enumerate()
+            .map(|(i, region)| (i as i64 + 1, region.key().to_owned()))
+            .collect::<Vec<_>>()
+    );
     assert_eq!(location(&sql, existing).await, (1, 180, 0, 4));
     check_migration_history(&sql).await;
     assert!(matches!(
@@ -115,21 +129,38 @@ async fn connect(url: &str) -> Client {
     client
 }
 
-fn catalog(change_digest: bool) -> Catalog {
-    let root = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content"));
-    let mut manifest = fs::read(root.join("catalog.json")).unwrap();
-    if change_digest {
-        manifest.push(b'\n');
-    }
-    let paths = Catalog::definition_paths(&manifest).unwrap();
-    let definitions = paths
-        .each_ref()
-        .map(|path| fs::read(root.join(path)).unwrap());
-    let files = std::array::from_fn::<_, 6, _>(|i| ContentFile {
-        path: &paths[i],
-        bytes: &definitions[i],
+/// Recreate a two-sector predecessor, including its original disconnected forest gate.
+fn predecessor_catalog() -> Catalog {
+    let mut manifest: serde_json::Value = serde_json::from_slice(SHIPPED_MANIFEST).unwrap();
+    manifest["revision"] = 10.into();
+    let entries = manifest["entries"].as_array_mut().unwrap();
+    entries.retain(|entry| {
+        !matches!(
+            entry["id"].as_str(),
+            Some("river-basin" | "ancient-highlands")
+        )
     });
-    Catalog::load(&manifest, &files).unwrap()
+    let mut files: Vec<_> = SHIPPED_DEFINITIONS
+        .iter()
+        .copied()
+        .filter(|file| entries.iter().any(|entry| entry["path"] == file.path))
+        .collect();
+    let source = files
+        .iter_mut()
+        .find(|file| file.path == "regions/outer-forest.json")
+        .unwrap();
+    let mut forest: serde_json::Value = serde_json::from_slice(source.bytes).unwrap();
+    forest["passages"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|p| p["destination_region"] == "capital");
+    let bytes = serde_json::to_vec(&forest).unwrap();
+    entries
+        .iter_mut()
+        .find(|entry| entry["path"] == source.path)
+        .unwrap()["sha256"] = format!("{:x}", Sha256::digest(&bytes)).into();
+    source.bytes = &bytes;
+    Catalog::load(&serde_json::to_vec(&manifest).unwrap(), &files).unwrap()
 }
 
 async fn install_v1(sql: &Client, catalog: &Catalog) -> i64 {

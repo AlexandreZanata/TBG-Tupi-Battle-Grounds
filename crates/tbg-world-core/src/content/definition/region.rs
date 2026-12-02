@@ -93,6 +93,12 @@ impl PlazaDefinition {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RegionSource {
+    #[serde(default)]
+    pub(in crate::content) online_id: Option<u64>,
+    #[serde(default)]
+    pub(in crate::content) pt_br: Option<String>,
+    #[serde(default)]
+    pub(in crate::content) en_us: Option<String>,
     pub(in crate::content) schema_version: u16,
     pub(in crate::content) id: String,
     pub(in crate::content) bounds: Bounds,
@@ -147,6 +153,12 @@ pub struct RegionDefinition {
 }
 
 impl RegionDefinition {
+    pub fn name_pt_br(&self) -> &str {
+        self.source.pt_br.as_deref().unwrap_or(self.key())
+    }
+    pub fn name_en_us(&self) -> &str {
+        self.source.en_us.as_deref().unwrap_or(self.key())
+    }
     pub fn farmers(&self) -> &[crate::content::FarmerDefinition] {
         &self.source.farmers
     }

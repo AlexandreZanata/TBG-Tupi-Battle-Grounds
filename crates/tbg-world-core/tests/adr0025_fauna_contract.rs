@@ -2,14 +2,16 @@
 //! overlap, the toxodon's counterattack, the ancestral's telegraphed charge
 //! and visible actions.
 
+#[path = "support/regions.rs"]
+mod regions;
+
 use std::{fs, path::Path};
 
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use tbg_world_core::{
     AttackCandidate, AttackOutcome, CharacterId, CharacterRevision, ClientSeq, ControlLease,
-    EntityAction, EntityHandle, EntityLife, Position, RegionActivation, RegionId, RegionRunId,
-    Tick, WorldId, WorldState,
+    EntityAction, EntityHandle, EntityLife, Position, RegionId, Tick, WorldState,
     content::{Catalog, CatalogErrorClass, ContentFile, DefinitionKind},
 };
 
@@ -31,7 +33,7 @@ fn catalog_with(
         }
     }
     let manifest = serde_json::to_vec(&manifest).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
     let bytes: Vec<Vec<u8>> = paths
         .iter()
         .map(|path| {
@@ -52,22 +54,8 @@ fn catalog_with(
 
 fn world(catalog: &Catalog) -> (WorldState, RegionId) {
     let forest = RegionId::new(2).unwrap();
-    let activations = [
-        RegionActivation {
-            region: RegionId::FIRST,
-            catalog_key: "capital",
-            run: RegionRunId::new(1).unwrap(),
-        },
-        RegionActivation {
-            region: forest,
-            catalog_key: "outer-forest",
-            run: RegionRunId::new(2).unwrap(),
-        },
-    ];
-    (
-        WorldState::new(WorldId::FIRST, catalog, activations, 11).unwrap(),
-        forest,
-    )
+
+    (regions::world(catalog, 1, 11), forest)
 }
 
 fn pad(catalog: &Catalog, key: &str) -> Position {

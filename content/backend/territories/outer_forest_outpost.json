@@ -8,6 +8,24 @@
       "min_guild_members": 2,
       "pvp_enabled_by_default": false,
       "visual_asset_id": "forest_tree_a"
+    },
+    {
+      "id": "oxbow_crossing",
+      "name": "Oxbow Crossing",
+      "region_id": "river-basin",
+      "control_points_required": 100,
+      "min_guild_members": 2,
+      "pvp_enabled_by_default": true,
+      "visual_asset_id": "forest_log_a"
+    },
+    {
+      "id": "fossil_watch",
+      "name": "Fossil Watch",
+      "region_id": "ancient-highlands",
+      "control_points_required": 100,
+      "min_guild_members": 2,
+      "pvp_enabled_by_default": true,
+      "visual_asset_id": "forest_fossil_ribs_a"
     }
   ]
 }

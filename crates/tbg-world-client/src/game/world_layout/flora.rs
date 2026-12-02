@@ -198,8 +198,12 @@ fn cover(b: &mut Builder<'_>) {
                 let choice = b.random.unit();
                 let kind = match patch.kind {
                     HabitatKind::Farm | HabitatKind::Lagoon if choice < 0.44 => Kind::Flower,
-                    HabitatKind::Wallow if choice < 0.54 => Kind::Reed,
-                    HabitatKind::Den | HabitatKind::Roost if choice < 0.70 => Kind::Fern,
+                    HabitatKind::Wallow | HabitatKind::Oxbow if choice < 0.54 => Kind::Reed,
+                    HabitatKind::Den | HabitatKind::Roost | HabitatKind::Highlands
+                        if choice < 0.70 =>
+                    {
+                        Kind::Fern
+                    }
                     _ => Kind::Grass,
                 };
                 cover_at(b, kind, at, (0.72, 0.62));

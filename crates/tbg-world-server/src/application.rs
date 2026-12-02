@@ -229,9 +229,9 @@ async fn bind(addr: SocketAddr) -> Result<(TcpListener, SocketAddr), ServerError
 fn activate_world(catalog: &Catalog) -> Result<WorldState, ServerError> {
     let mut seed = [0; 8];
     getrandom::fill(&mut seed).map_err(|_| ServerError::World)?;
-    let ordered = crate::catalog::ordered_regions(catalog).ok_or(ServerError::World)?;
+    let ordered = catalog.ordered_regions();
     let mut activations = Vec::with_capacity(ordered.len());
-    for (index, region) in ordered.into_iter().enumerate() {
+    for (index, region) in ordered.iter().enumerate() {
         let region_id = RegionId::new((index + 1) as u64).ok_or(ServerError::World)?;
         activations.push(RegionActivation {
             region: region_id,

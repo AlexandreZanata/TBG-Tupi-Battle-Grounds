@@ -1,7 +1,6 @@
 //! Shared Frontier HUD color tokens and i18n formatting bridges (`ADR-0030`).
 
 use bevy::prelude::*;
-use tbg_world_core::RegionId;
 
 use crate::game::{ClientStatus, i18n};
 
@@ -29,10 +28,6 @@ pub(in crate::game) fn panel_finish() -> BackgroundGradient {
 
 pub(in crate::game) fn display_name(locale: i18n::Locale, key: &str) -> String {
     i18n::display_name(locale, key)
-}
-
-pub(super) fn region_name(locale: i18n::Locale, region: RegionId) -> Option<&'static str> {
-    i18n::region_name(locale, region)
 }
 
 pub(super) fn status_label(locale: i18n::Locale, status: ClientStatus) -> &'static str {

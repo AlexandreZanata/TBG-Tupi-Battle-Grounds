@@ -50,11 +50,24 @@ pub(super) fn validate_definitions(
         )
         .fold(mount.footprint_half_extent_cm, i32::max);
 
-    let regions: Vec<_> = regions
+    let mut regions: Vec<_> = regions
         .into_iter()
         .map(|region| validate_region(region, largest_extent))
         .collect::<Result<_, _>>()?;
-    for region in &regions {
+    // Preserve the two historical identities. Authored slots stay stable as new keys are added.
+    let slot = |r: &RegionDefinition| match r.key() {
+        "capital" => Some(1),
+        "outer-forest" => Some(2),
+        _ => r.source.online_id,
+    };
+    regions.sort_by_key(|r| slot(r).unwrap_or(u64::MAX));
+    for (index, region) in regions.iter().enumerate() {
+        let expected = index as u64 + 1;
+        if slot(region).is_some_and(|id| id != expected)
+            || region.source.online_id.is_some_and(|id| id != expected)
+        {
+            return Err(invalid(Error::InvalidTopology, region.key(), "online_id"));
+        }
         validate_passage_destinations(region, &regions)?;
     }
     validate_creature_habitat(creature, attack, &regions)?;

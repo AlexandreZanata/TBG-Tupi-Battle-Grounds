@@ -3,12 +3,15 @@
 //! multi-ring occupied-body dismount landing, Hunter's Bag weapon switching
 //! with monotonic `action_seq`, and Casa da Montaria mount swapping.
 
-use tbg_world_core::content::{Catalog, ContentFile, DefinitionKind};
+#[path = "support/regions.rs"]
+mod regions;
+
+use tbg_world_core::content::{Catalog, DefinitionKind};
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, BODY_MARGIN_CM, BodyCollider, CharacterId,
     CharacterRevision, ClientSeq, CollisionCategory, CombatAction, ControlLease, Direction,
-    EntityAction, EntityHandle, EntityLife, LoadoutCommand, Position, RegionActivation, RegionId,
-    RegionRunId, RideCommand, Tick, WorldId, WorldState, clear_of_bodies, point_clear_of_bodies,
+    EntityAction, EntityHandle, EntityLife, LoadoutCommand, Position, RegionId, RideCommand, Tick,
+    WorldState, clear_of_bodies, point_clear_of_bodies,
 };
 
 const CAPITAL: RegionId = RegionId::FIRST;
@@ -18,57 +21,11 @@ const FOREST: RegionId = match RegionId::new(2) {
 };
 
 fn catalog() -> Catalog {
-    Catalog::load(
-        include_bytes!("../../../content/catalog.json"),
-        &[
-            ContentFile {
-                path: "attacks/contact-strike.json",
-                bytes: include_bytes!("../../../content/attacks/contact-strike.json"),
-            },
-            ContentFile {
-                path: "creatures/forest-creature.json",
-                bytes: include_bytes!("../../../content/creatures/forest-creature.json"),
-            },
-            ContentFile {
-                path: "mounts/starter-mount.json",
-                bytes: include_bytes!("../../../content/mounts/starter-mount.json"),
-            },
-            ContentFile {
-                path: "regions/capital.json",
-                bytes: include_bytes!("../../../content/regions/capital.json"),
-            },
-            ContentFile {
-                path: "regions/outer-forest.json",
-                bytes: include_bytes!("../../../content/regions/outer-forest.json"),
-            },
-            ContentFile {
-                path: "rewards/forest-encounter-reward.json",
-                bytes: include_bytes!("../../../content/rewards/forest-encounter-reward.json"),
-            },
-        ],
-    )
-    .expect("checked catalog loads")
+    Catalog::shipped().expect("the authored catalog must be valid")
 }
 
 fn world(catalog: &Catalog) -> WorldState {
-    WorldState::new(
-        WorldId::FIRST,
-        catalog,
-        [
-            RegionActivation {
-                region: CAPITAL,
-                catalog_key: "capital",
-                run: RegionRunId::new(1).unwrap(),
-            },
-            RegionActivation {
-                region: FOREST,
-                catalog_key: "outer-forest",
-                run: RegionRunId::new(2).unwrap(),
-            },
-        ],
-        0x5442_4730,
-    )
-    .expect("world activates")
+    regions::world(catalog, 1, 0x5442_4730)
 }
 
 fn spawn_actor(

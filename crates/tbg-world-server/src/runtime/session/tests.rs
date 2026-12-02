@@ -1,12 +1,12 @@
 //! Unit tests for bounded session ingress, overload resolution, and epoch resets.
 
+#[path = "../../../../tbg-world-core/tests/support/regions.rs"]
+mod regions;
+
 use super::*;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
-use tbg_world_core::{
-    CharacterId, CharacterRevision, Position, RegionActivation, RegionId, RegionRunId, Tick,
-    WorldId, WorldState, content::Catalog,
-};
+use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, Tick, content::Catalog};
 use tbg_world_protocol::{ClientMsg, Intent, IntentKind, IntentResult, Resync, ServerMsg};
 
 fn connection(
@@ -16,25 +16,7 @@ fn connection(
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let catalog = crate::load_catalog(&root).unwrap();
     let capital = RegionId::FIRST;
-    let forest = RegionId::new(2).unwrap();
-    let mut world = WorldState::new(
-        WorldId::FIRST,
-        &catalog,
-        [
-            RegionActivation {
-                region: capital,
-                catalog_key: "capital",
-                run: RegionRunId::new(1).unwrap(),
-            },
-            RegionActivation {
-                region: forest,
-                catalog_key: "outer-forest",
-                run: RegionRunId::new(2).unwrap(),
-            },
-        ],
-        0,
-    )
-    .unwrap();
+    let mut world = regions::world(&catalog, 1, 0);
     let entity = world
         .spawn_character(
             capital,

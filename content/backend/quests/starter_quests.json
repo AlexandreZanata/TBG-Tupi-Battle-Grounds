@@ -41,6 +41,56 @@
       "reward_items": [
         { "item_id": "bone_amulet", "qty": 1 }
       ]
+    },
+    {
+      "id": "quest_oxbow_survey",
+      "name": "Survey the Oxbow",
+      "min_level": 3,
+      "objectives": [
+        {
+          "kind": "VisitRegion",
+          "target_id": "river-basin",
+          "required_count": 1
+        },
+        {
+          "kind": "KillCreature",
+          "target_id": "irritator",
+          "required_count": 1
+        }
+      ],
+      "reward_xp": 140,
+      "reward_tokens": 30,
+      "reward_items": [
+        {
+          "item_id": "stamina_tonic",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "quest_fossil_watch",
+      "name": "Stand the Fossil Watch",
+      "min_level": 4,
+      "objectives": [
+        {
+          "kind": "VisitRegion",
+          "target_id": "ancient-highlands",
+          "required_count": 1
+        },
+        {
+          "kind": "KillCreature",
+          "target_id": "megatherium_alpha",
+          "required_count": 1
+        }
+      ],
+      "reward_xp": 250,
+      "reward_tokens": 45,
+      "reward_items": [
+        {
+          "item_id": "rare_fossil",
+          "qty": 1
+        }
+      ]
     }
   ]
 }

@@ -10,6 +10,13 @@ pub(in crate::game) struct MapRoot(pub MapScale);
 pub(in crate::game) struct Sheet(pub MapScale);
 #[derive(Component)]
 pub(in crate::game) struct Toggle(pub MapScale);
+#[derive(Component, Copy, Clone)]
+pub(in crate::game) enum SectorAction {
+    Previous,
+    Next,
+    Travel,
+    Button,
+}
 #[derive(Component)]
 pub(in crate::game) struct Readout(pub(super) Caption);
 pub(super) enum Caption {
@@ -18,6 +25,9 @@ pub(super) enum Caption {
     Hint,
     East,
     West,
+    SectorInfo,
+    RouteButton,
+    SectorTravel,
 }
 
 fn label(commands: &mut Commands, parent: Entity, value: &str, size: f32, color: Color) -> Entity {
@@ -117,11 +127,80 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
             ChildOf(row),
         ))
         .id();
+    sector_controls(&mut commands, side);
     super::legend::setup(&mut commands, side, &icons);
     let hint = label(&mut commands, panel, "", 12., TEXT_GOLD);
     commands.entity(hint).insert(Readout(Caption::Hint));
     super::zones::setup(&mut commands, mini, &icons);
     commands.insert_resource(icons);
+}
+
+fn sector_controls(commands: &mut Commands, parent: Entity) {
+    let row = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                align_items: AlignItems::Center,
+                column_gap: px(4),
+                ..default()
+            },
+            ChildOf(parent),
+        ))
+        .id();
+    for (action, text) in [
+        (SectorAction::Previous, "‹"),
+        (SectorAction::Travel, ""),
+        (SectorAction::Next, "›"),
+    ] {
+        let travel = matches!(action, SectorAction::Travel);
+        let button = commands
+            .spawn((
+                action,
+                RelativeCursorPosition::default(),
+                Node {
+                    min_width: px(26),
+                    height: px(26),
+                    flex_grow: if travel { 1. } else { 0. },
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    border: UiRect::all(px(1)),
+                    ..default()
+                },
+                BackgroundColor(PANEL_BG),
+                BorderColor::all(PANEL_BORDER),
+                ChildOf(row),
+            ))
+            .id();
+        let caption = label(
+            commands,
+            button,
+            text,
+            if travel { 12. } else { 18. },
+            TEXT_GOLD,
+        );
+        if travel {
+            commands
+                .entity(caption)
+                .insert(Readout(Caption::SectorTravel));
+        }
+    }
+    let preference = commands
+        .spawn((
+            SectorAction::Button,
+            RelativeCursorPosition::default(),
+            Node {
+                width: percent(100),
+                height: px(21),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            ChildOf(parent),
+        ))
+        .id();
+    let text = label(commands, preference, "", 11., TEXT_GOLD);
+    commands.entity(text).insert(Readout(Caption::RouteButton));
+    let info = label(commands, parent, "", 11., TEXT_IVORY);
+    commands.entity(info).insert(Readout(Caption::SectorInfo));
 }
 
 fn header(commands: &mut Commands, parent: Entity, scale: MapScale) {

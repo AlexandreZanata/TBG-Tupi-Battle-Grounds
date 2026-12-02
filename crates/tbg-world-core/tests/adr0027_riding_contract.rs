@@ -4,22 +4,26 @@
 //! or use passages; climbs hold the character still; a rider that leaves
 //! takes its parked mount with it.
 
+#[path = "support/regions.rs"]
+mod regions;
+
 use std::{fs, path::Path};
 
 use tbg_world_core::{
     AttackCandidate, AttackOutcome, CharacterId, CharacterRevision, ClientSeq, ControlLease,
-    Direction, EntityAction, EntityHandle, EntityLife, EntityView, Position, RegionActivation,
-    RegionId, RegionRunId, RideCommand, Tick, WorldError, WorldId, WorldState,
+    Direction, EntityAction, EntityHandle, EntityLife, EntityView, Position, RegionId, RideCommand,
+    Tick, WorldError, WorldState,
     content::{Catalog, ContentFile, DefinitionKind},
 };
 
 fn catalog() -> Catalog {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let manifest = fs::read(root.join("catalog.json")).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
     let bytes = paths
-        .each_ref()
-        .map(|path| fs::read(root.join(path)).unwrap());
+        .iter()
+        .map(|path| fs::read(root.join(path)).unwrap())
+        .collect::<Vec<_>>();
     let files = paths
         .iter()
         .zip(&bytes)
@@ -55,24 +59,7 @@ impl Rig {
 
     fn at(catalog: &Catalog, experience: u32, start: Position) -> Self {
         let forest = RegionId::new(2).unwrap();
-        let mut world = WorldState::new(
-            WorldId::FIRST,
-            catalog,
-            [
-                RegionActivation {
-                    region: RegionId::FIRST,
-                    catalog_key: "capital",
-                    run: RegionRunId::new(1).unwrap(),
-                },
-                RegionActivation {
-                    region: forest,
-                    catalog_key: "outer-forest",
-                    run: RegionRunId::new(2).unwrap(),
-                },
-            ],
-            7,
-        )
-        .unwrap();
+        let mut world = regions::world(catalog, 1, 7);
         let actor = world
             .spawn_experienced_character(
                 forest,

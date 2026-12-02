@@ -57,6 +57,9 @@ pub(super) fn combat_input(
         return;
     }
     let now = session.clock.elapsed();
+    if keys.any_just_pressed([KeyCode::Space, KeyCode::KeyE, KeyCode::Tab]) {
+        orders.cancel_travel();
+    }
     if keys.just_pressed(KeyCode::Tab) {
         session.sync.select_target(&catalog.0, now);
         if let Some(key) = session.sync.target() {

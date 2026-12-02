@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "id": "river-basin",
+  "online_id": 3,
+  "pt_br": "Bacia Ribeirinha",
+  "en_us": "River Basin",
+  "bounds": {
+    "min_x_cm": -4800,
+    "min_z_cm": -4300,
+    "max_x_cm": 4850,
+    "max_z_cm": 4600
+  },
+  "safe_zones": [],
+  "map_palette": {
+    "safe": [
+      103,
+      178,
+      153
+    ],
+    "pvp": [
+      157,
+      88,
+      72
+    ]
+  },
+  "map_places": [
+    {
+      "id": "irritator-oxbow",
+      "icon": "wallow",
+      "pt_br": "Lagoa dos Jacarés",
+      "en_us": "Caiman Oxbow",
+      "x_cm": 1300,
+      "z_cm": 2100,
+      "radius_cm": 900,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    },
+    {
+      "id": "basalt-ford",
+      "icon": "lagoon",
+      "pt_br": "Vau de Basalto",
+      "en_us": "Basalt Ford",
+      "x_cm": -1300,
+      "z_cm": 0,
+      "radius_cm": 410,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    },
+    {
+      "id": "forest-gate",
+      "icon": "passage",
+      "pt_br": "Retorno à Floresta",
+      "en_us": "Forest Passage",
+      "x_cm": -4250,
+      "z_cm": 0,
+      "radius_cm": 220,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    },
+    {
+      "id": "highlands-gate",
+      "icon": "passage",
+      "pt_br": "Subida às Terras Altas",
+      "en_us": "Highlands Ascent",
+      "x_cm": 4200,
+      "z_cm": 0,
+      "radius_cm": 220,
+      "ink": [
+        226,
+        181,
+        109
+      ]
+    }
+  ],
+  "default_spawn_pad": "forest-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -2660,
+      "min_z_cm": 1370,
+      "max_x_cm": -1990,
+      "max_z_cm": 2050
+    },
+    {
+      "min_x_cm": 250,
+      "min_z_cm": 3430,
+      "max_x_cm": 1050,
+      "max_z_cm": 4090
+    },
+    {
+      "min_x_cm": 2820,
+      "min_z_cm": 2930,
+      "max_x_cm": 3500,
+      "max_z_cm": 3540
+    },
+    {
+      "min_x_cm": -220,
+      "min_z_cm": -2880,
+      "max_x_cm": 500,
+      "max_z_cm": -2240
+    },
+    {
+      "min_x_cm": -3650,
+      "min_z_cm": -2800,
+      "max_x_cm": -2980,
+      "max_z_cm": -2110
+    },
+    {
+      "min_x_cm": 3340,
+      "min_z_cm": -3540,
+      "max_x_cm": 4060,
+      "max_z_cm": -2860
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "forest-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -3600,
+        "min_z_cm": -150,
+        "max_x_cm": -3300,
+        "max_z_cm": 150
+      }
+    },
+    {
+      "id": "irritator-oxbow",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1150,
+        "min_z_cm": 1950,
+        "max_x_cm": 1450,
+        "max_z_cm": 2250
+      }
+    },
+    {
+      "id": "highlands-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 3250,
+        "min_z_cm": -150,
+        "max_x_cm": 3550,
+        "max_z_cm": 150
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "forest-gate",
+      "trigger": {
+        "min_x_cm": -4410,
+        "min_z_cm": -160,
+        "max_x_cm": -4090,
+        "max_z_cm": 160
+      },
+      "destination_region": "outer-forest",
+      "destination_pad": "basin-arrival"
+    },
+    {
+      "id": "highlands-gate",
+      "trigger": {
+        "min_x_cm": 4040,
+        "min_z_cm": -160,
+        "max_x_cm": 4360,
+        "max_z_cm": 160
+      },
+      "destination_region": "ancient-highlands",
+      "destination_pad": "basin-arrival"
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": -1310,
+      "min_z_cm": 680,
+      "max_x_cm": -660,
+      "max_z_cm": 4150
+    },
+    {
+      "min_x_cm": -1690,
+      "min_z_cm": -3760,
+      "max_x_cm": -1110,
+      "max_z_cm": -680
+    },
+    {
+      "min_x_cm": 2560,
+      "min_z_cm": -3020,
+      "max_x_cm": 3260,
+      "max_z_cm": -1520
+    },
+    {
+      "min_x_cm": 2920,
+      "min_z_cm": 1850,
+      "max_x_cm": 3850,
+      "max_z_cm": 2730
+    }
+  ],
+  "species": [
+    {
+      "id": "irritator",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 23,
+      "footprint_half_extent_cm": 82,
+      "body_half_length_cm": 243,
+      "body_half_width_cm": 30,
+      "max_hp": 190,
+      "experience": 80,
+      "attack": {
+        "range_cm": 66,
+        "damage_hp": 24,
+        "cooldown_ticks": 29
+      },
+      "tuning": {
+        "graze_ticks": 30,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 750,
+        "pursue_ticks": 70,
+        "aggro_cm": 650,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "irritator-alpha",
+        "temperament": "territorial",
+        "step_cm": 9,
+        "run_step_cm": 25,
+        "footprint_half_extent_cm": 103,
+        "body_half_length_cm": 285,
+        "body_half_width_cm": 35,
+        "max_hp": 480,
+        "experience": 218,
+        "attack": {
+          "range_cm": 78,
+          "damage_hp": 39,
+          "cooldown_ticks": 34
+        },
+        "tuning": {
+          "graze_ticks": 30,
+          "wander_ticks": 50,
+          "flee_ticks": 0,
+          "alarm_cm": 750,
+          "pursue_ticks": 70,
+          "aggro_cm": 650,
+          "corpse_ticks": 80
+        }
+      },
+      "elite_every_spawns": 2
+    }
+  ],
+  "territories": [
+    {
+      "id": "irritator-oxbow",
+      "home_pad": "irritator-oxbow",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 550,
+      "spawn_interval_ticks": 42,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "irritator",
+          "count": 4,
+          "respawn_ticks": 760
+        }
+      ]
+    }
+  ]
+}

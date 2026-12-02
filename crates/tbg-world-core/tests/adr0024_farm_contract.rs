@@ -1,12 +1,15 @@
 //! ADR-0024: analog steering, edge-to-edge strike reach, the capybara herd,
 //! experience and Evolution forms.
 
+#[path = "support/regions.rs"]
+mod regions;
+
 use std::{fs, path::Path};
 
 use tbg_world_core::{
     AttackCandidate, AttackOutcome, CharacterId, CharacterRevision, ClientSeq, ControlLease,
-    Direction, EntityHandle, EntityLife, Facing, MovePose, MoveProfile, Position, RegionActivation,
-    RegionId, RegionRunId, Tick, WorldId, WorldState,
+    Direction, EntityHandle, EntityLife, Facing, MovePose, MoveProfile, Position, RegionId, Tick,
+    WorldState,
     content::{Catalog, ContentFile, DefinitionKind},
     step_movement_with,
 };
@@ -14,10 +17,11 @@ use tbg_world_core::{
 fn catalog() -> Catalog {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let manifest = fs::read(root.join("catalog.json")).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
     let bytes = paths
-        .each_ref()
-        .map(|path| fs::read(root.join(path)).unwrap());
+        .iter()
+        .map(|path| fs::read(root.join(path)).unwrap())
+        .collect::<Vec<_>>();
     let files = paths
         .iter()
         .zip(&bytes)
@@ -28,24 +32,7 @@ fn catalog() -> Catalog {
 
 fn world(catalog: &Catalog) -> (WorldState, RegionId) {
     let forest = RegionId::new(2).unwrap();
-    let world = WorldState::new(
-        WorldId::FIRST,
-        catalog,
-        [
-            RegionActivation {
-                region: RegionId::FIRST,
-                catalog_key: "capital",
-                run: RegionRunId::new(1).unwrap(),
-            },
-            RegionActivation {
-                region: forest,
-                catalog_key: "outer-forest",
-                run: RegionRunId::new(2).unwrap(),
-            },
-        ],
-        7,
-    )
-    .unwrap();
+    let world = regions::world(catalog, 1, 7);
     (world, forest)
 }
 

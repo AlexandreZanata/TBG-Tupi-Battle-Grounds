@@ -104,6 +104,66 @@
       "is_mini_boss": true,
       "respawn_seconds": 240,
       "visual_asset_id": "terror_bird_alpha"
+    },
+    {
+      "id": "irritator",
+      "name": "Oxbow Irritator",
+      "region_id": "river-basin",
+      "spawn_group": "irritator-oxbow",
+      "max_hp": 190,
+      "attack": 24,
+      "defense": 8,
+      "xp_reward": 80,
+      "token_reward": 14,
+      "loot_table_id": "irritator_spoils",
+      "is_mini_boss": false,
+      "respawn_seconds": 38,
+      "visual_asset_id": "irritator"
+    },
+    {
+      "id": "irritator_alpha",
+      "name": "Alpha Irritator",
+      "region_id": "river-basin",
+      "spawn_group": "irritator-oxbow",
+      "max_hp": 480,
+      "attack": 39,
+      "defense": 16,
+      "xp_reward": 218,
+      "token_reward": 44,
+      "loot_table_id": "irritator_alpha_spoils",
+      "is_mini_boss": true,
+      "respawn_seconds": 38,
+      "visual_asset_id": "irritator_alpha"
+    },
+    {
+      "id": "megatherium",
+      "name": "Highland Megatherium",
+      "region_id": "ancient-highlands",
+      "spawn_group": "megatherium-glade",
+      "max_hp": 390,
+      "attack": 29,
+      "defense": 22,
+      "xp_reward": 110,
+      "token_reward": 21,
+      "loot_table_id": "megatherium_spoils",
+      "is_mini_boss": false,
+      "respawn_seconds": 50,
+      "visual_asset_id": "megatherium"
+    },
+    {
+      "id": "megatherium_alpha",
+      "name": "Alpha Megatherium",
+      "region_id": "ancient-highlands",
+      "spawn_group": "megatherium-glade",
+      "max_hp": 850,
+      "attack": 46,
+      "defense": 32,
+      "xp_reward": 306,
+      "token_reward": 59,
+      "loot_table_id": "megatherium_alpha_spoils",
+      "is_mini_boss": true,
+      "respawn_seconds": 50,
+      "visual_asset_id": "megatherium_alpha"
     }
   ]
 }

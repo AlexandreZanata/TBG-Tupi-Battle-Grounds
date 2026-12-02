@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
-use tbg_world_core::{content::DefinitionKind, preview_region_key};
+use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
 use crate::game::{
@@ -27,6 +27,8 @@ use super::{
 };
 
 const ACTION_STRIKE: u8 = 1;
+const ACTION_WINDUP: u8 = 2;
+const ACTION_CHARGE: u8 = 3;
 const WILDLIFE_CALL_MAX_M: f32 = 24.0;
 const WILDLIFE_CALL_GAIN: f32 = 0.55;
 const WILDLIFE_CALL_MIN_S: f32 = 10.0;
@@ -40,6 +42,7 @@ struct SeenEntity {
     action: u8,
     life: EntityLife,
     hp: u16,
+    last_step_cm: Vec2,
 }
 
 /// Tracks rising edges, cooldowns, and round-robin bark cursors without audio overlap spam.
@@ -270,7 +273,10 @@ fn drive_common(
     triggers: &mut AudioTriggers,
     sink: &mut PlaySink<'_>,
 ) {
-    if let Some(region_key) = frame.region_id.and_then(preview_region_key)
+    if let Some(region_key) = frame
+        .region_id
+        .and_then(|id| catalog.0.region_by_id(id))
+        .map(|region| region.key())
         && triggers.current_region.as_deref() != Some(region_key)
     {
         triggers.current_region = Some(region_key.to_owned());
@@ -311,18 +317,34 @@ fn drive_common(
 
     for entity in &frame.entities {
         let key = (entity.id, entity.generation);
-        let prev = triggers.seen.insert(
+        let Some(def_id) = catalog.0.definition_id(entity.content_ref) else {
+            continue;
+        };
+        let at = Vec2::new(entity.x_cm, entity.z_cm);
+        let prior = triggers.seen.get(&key).copied();
+        let stride_cm = match def_id.key {
+            "irritator" | "irritator-alpha" => Some(118.0),
+            "megatherium" | "megatherium-alpha" => Some(86.0),
+            _ => None,
+        };
+        let mut anchor = prior.map_or(at, |previous| previous.last_step_cm);
+        let distance_sq = anchor.distance_squared(at);
+        let footfall = stride_cm.is_some_and(|stride| distance_sq >= stride * stride)
+            && distance_sq < 400.0 * 400.0
+            && entity.life == EntityLife::Live;
+        if footfall || distance_sq >= 400.0 * 400.0 {
+            anchor = at;
+        }
+        triggers.seen.insert(
             key,
             SeenEntity {
                 action_seq: entity.action_seq,
                 action: entity.action,
                 life: entity.life,
                 hp: entity.hp,
+                last_step_cm: anchor,
             },
         );
-        let Some(def_id) = catalog.0.definition_id(entity.content_ref) else {
-            continue;
-        };
         let (gain, pan) = if entity.local {
             (1.0, 0.0)
         } else {
@@ -331,7 +353,11 @@ fn drive_common(
             spatial_gain_and_pan(dx_m, dz_m, listener_yaw)
         };
 
-        if let Some(prev) = prev {
+        if footfall && gain > 0.08 {
+            play_entity_sfx(bank, sink, def_id.key, "step", gain * 0.54, pan);
+        }
+
+        if let Some(prev) = prior {
             handle_entity_transitions(
                 entity,
                 prev,
@@ -428,7 +454,14 @@ fn handle_entity_transitions(
     } else if entity.action == ACTION_RELOAD && (prev.action != ACTION_RELOAD || seq_advanced) {
         let wp = weapon_profile(entity.weapon_id);
         play_weapon_sfx(bank, sink, wp.key, "reload", gain, pan);
-    } else if entity.action == ACTION_STRIKE && prev.action != ACTION_STRIKE {
+    } else if entity_key == "megatherium-alpha"
+        && entity.action == ACTION_WINDUP
+        && prev.action != ACTION_WINDUP
+    {
+        play_entity_sfx(bank, sink, entity_key, "call", gain, pan);
+    } else if (entity.action == ACTION_STRIKE || entity.action == ACTION_CHARGE)
+        && prev.action != entity.action
+    {
         play_entity_sfx(bank, sink, entity_key, "attack", gain, pan);
     }
 

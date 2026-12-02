@@ -15,7 +15,7 @@ use futures_util::{SinkExt, StreamExt};
 use serde::Serialize;
 use tbg_world_core::{
     MoveProfile, Position, TICK_DURATION_MS,
-    content::{Catalog, ContentFile, ContentId, DefinitionKind, RegionDefinition},
+    content::{Catalog, ContentId, DefinitionKind, RegionDefinition},
     navigation::{Body, Pilot, PilotRequest, PilotStep, arrive_cm},
 };
 use tbg_world_protocol::{
@@ -388,31 +388,7 @@ impl IntSqrtCompat for i64 {
 }
 
 fn load_catalog() -> Result<Catalog, String> {
-    macro_rules! src {
-        ($p:literal) => {
-            include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/", $p))
-        };
-    }
-    macro_rules! def {
-        ($p:literal) => {
-            ContentFile {
-                path: $p,
-                bytes: src!($p),
-            }
-        };
-    }
-    Catalog::load(
-        src!("catalog.json"),
-        &[
-            def!("attacks/contact-strike.json"),
-            def!("creatures/forest-creature.json"),
-            def!("mounts/starter-mount.json"),
-            def!("regions/capital.json"),
-            def!("regions/outer-forest.json"),
-            def!("rewards/forest-encounter-reward.json"),
-        ],
-    )
-    .map_err(|e| format!("catalog load failed: {e:?}"))
+    Catalog::shipped().map_err(|e| format!("catalog load failed: {e:?}"))
 }
 
 fn parse_credential_file(path: &Path) -> Result<[u8; 32], String> {

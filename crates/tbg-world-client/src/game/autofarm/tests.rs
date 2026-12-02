@@ -101,35 +101,51 @@ fn autofarm_toggle_and_cancel_clear_state_cleanly() {
 }
 
 #[test]
-fn roost_radar_identifies_both_registered_models_and_portraits() {
+fn frontier_radar_identifies_all_registered_hunting_models_and_portraits() {
     use super::radar::SPECIES_ICON_PATHS;
     use crate::assets::Registry;
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
     let registry = Registry::parse(&std::fs::read(assets.join("registry.json")).unwrap()).unwrap();
     let catalog = fixture_catalog();
-    let frame = GameFrame {
-        entities: vec![
-            entity(1, 2, 0., 0., true),
-            entity(2, 17, 245., 0., false),
-            entity(3, 18, 355., 0., false),
-        ],
-        ..default()
-    };
-    let radar = scan_species(&frame, &catalog);
-    assert_eq!(radar.len(), 2);
-    for (card, model) in radar.iter().zip(["terror_bird", "terror_bird_alpha"]) {
-        assert_eq!(
-            registry.presenting("creature", &card.key).unwrap().as_str(),
-            model
-        );
-        assert_eq!(
-            SPECIES_ICON_PATHS[card.icon_index],
-            format!("ui/icons/species_{model}.png")
-        );
-        assert!(assets.join(SPECIES_ICON_PATHS[card.icon_index]).is_file());
-        assert_eq!(
-            pick_next_target(&frame, &catalog, &card.key, Vec3::ZERO, 28.),
-            Some(card.nearest_entity)
-        );
+    for family in ["terror-bird", "irritator", "megatherium"] {
+        let mut entities = vec![entity(1, 2, 0., 0., true)];
+        let variants = [family.to_owned(), format!("{family}-alpha")];
+        for (i, key) in variants.iter().enumerate() {
+            let content_ref = catalog
+                .content_ref(ContentId {
+                    kind: DefinitionKind::Creature,
+                    key,
+                })
+                .unwrap();
+            entities.push(entity(
+                i as u64 + 2,
+                content_ref,
+                245. + i as f32 * 110.,
+                0.,
+                false,
+            ));
+        }
+        let frame = GameFrame {
+            entities,
+            ..default()
+        };
+        let radar = scan_species(&frame, &catalog);
+        assert_eq!(radar.len(), 2);
+        for (card, key) in radar.iter().zip(variants) {
+            let model = key.replace('-', "_");
+            assert_eq!(
+                registry.presenting("creature", &card.key).unwrap().as_str(),
+                model
+            );
+            assert_eq!(
+                SPECIES_ICON_PATHS[card.icon_index],
+                format!("ui/icons/species_{model}.png")
+            );
+            assert!(assets.join(SPECIES_ICON_PATHS[card.icon_index]).is_file());
+            assert_eq!(
+                pick_next_target(&frame, &catalog, &card.key, Vec3::ZERO, 28.),
+                Some(card.nearest_entity)
+            );
+        }
     }
 }

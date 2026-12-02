@@ -1,7 +1,7 @@
 //! Region-defined travel pins project clickable icons and localized labels onto each chart.
 
 use super::{MapScale, MapSketch, TacticalMap, icons::MapIcons, layout::Sheet, window_bounds};
-use crate::game::{GameFrame, settings::SettingsState};
+use crate::game::{GameCatalog, GameFrame, settings::SettingsState};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 #[derive(Component)]
@@ -14,28 +14,36 @@ pub(in crate::game) struct PlaceCaption;
 #[derive(Component)]
 pub(in crate::game) struct PlaceArt;
 #[derive(Resource, Default)]
-pub(in crate::game) struct PinRegion(Option<String>);
+pub(in crate::game) struct PinRegion([Option<String>; 2]);
 
 pub(in crate::game) fn populate(
     mut commands: Commands,
     sketch: Option<Res<MapSketch>>,
     mut current: ResMut<PinRegion>,
+    state: Res<TacticalMap>,
     icons: Res<MapIcons>,
     sheets: Query<(Entity, &Sheet)>,
-    old: Query<Entity, With<PlacePin>>,
+    old: Query<(Entity, &PlacePin)>,
 ) {
     let Some(sketch) = sketch else {
         return;
     };
-    if current.0.as_deref() == Some(&sketch.region) {
-        return;
-    }
-    for entity in &old {
-        commands.entity(entity).despawn();
-    }
-    current.0 = Some(sketch.region.clone());
     for (sheet, scale) in &sheets {
         let full = scale.0 == MapScale::Full;
+        if full != state.open {
+            continue;
+        }
+        let sketch = state.chart(&sketch);
+        let last = &mut current.0[usize::from(full)];
+        if last.as_deref() == Some(&sketch.region) {
+            continue;
+        }
+        for (entity, pin) in &old {
+            if pin.scale == scale.0 {
+                commands.entity(entity).despawn();
+            }
+        }
+        *last = Some(sketch.region.clone());
         for (index, place) in sketch.places.iter().enumerate() {
             let tint = place.color();
             let pin = commands
@@ -97,6 +105,7 @@ pub(in crate::game) fn populate(
 
 pub(in crate::game) fn update(
     frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
     state: Res<TacticalMap>,
     sketch: Option<Res<MapSketch>>,
     settings: Res<SettingsState>,
@@ -120,7 +129,8 @@ pub(in crate::game) fn update(
     } else {
         MapScale::Mini
     };
-    let Some(window) = window_bounds(scale, &frame, &sketch) else {
+    let sketch = state.chart(&sketch);
+    let Some(window) = window_bounds(scale, &frame, sketch, &catalog.0) else {
         return;
     };
     let locale = settings.active_locale();

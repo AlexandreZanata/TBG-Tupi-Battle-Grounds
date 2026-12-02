@@ -192,3 +192,13 @@ The native captures and protocol results are listed in [the Frontier arsenal evi
 | --- | --- | --- | --- | --- |
 | Accepted shot, nonlethal or lethal, on foot or mounted | The projectile follows the accepted target lifetime, using the weapon socket and the selected slot's flight duration. The visible reaction and the impact share the same deadline. The death clip and fallback pose observe that deadline. | See [last-hit evidence](../evidence/ORIGINS-LAST-HIT-HOTFIX.md). | Pending framebuffer comparison. | Pending framebuffer comparison. |
 | Re-aim or switch while a shot is buffered | Use the confirmed target and weapon. Region changes clear queued and active projectiles. Returning and respawn continue to use the authoritative lifetime. | Covered by the focused projection and presentation checks. | Pending framebuffer comparison. | Pending framebuffer comparison. |
+
+## Frontier atlas and mounted movement
+
+| Case | Shared presentation and motion | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Minimap and atlas input | The same projection maps left or right pointer input to coordinates and pins. The atlas previews connected sectors, local fauna, and safety boundaries. Map buttons retain focus and capture clicks before the world or weapon. | Pending live capture. | Pending. | Pending. |
+| Multi-sector travel | The active path ends at the next passage. Remote forecasts use a dotted segment from the arrival pad and mark the intended gate or final destination. A confirmed region snapshot advances the path. Manual movement, combat, defeat, and a failed transfer clear it. | Pending live capture. | Pending. | Pending. |
+| River Basin and Ancient Highlands | Shared ground layers and props distinguish river marsh from rocky uplands. The area map, HUD, radar, creature audio, and scene resolve the same catalog sector. Irritator, Megatherium, and Terror Bird use their own silhouettes and Alpha marks. | Pending live capture. | Pending. | Pending. |
+| HD Raptor and fitted tack | Three 8,798-triangle variants use the same 28-joint rig, seven clips and original saddle sockets. Raptor and Carnotaurus stirrup meshes and targets move together. The continuous leg constraint clears the flank and retains shin length and target. | Offline Blender contacts sampled on both sides and all three appearance rigs. Runtime capture pending. | Pending. | Pending. |
+| Stop, turn and resume | The camera and actors follow presented travel with critically damped facing. Feet complete the active support step before settling. Rider, mount and on-foot animation use that same phase during movement and pursuit, and combat layers keep the confirmed projectile timing. | Pending live capture. | Pending. | Pending. |

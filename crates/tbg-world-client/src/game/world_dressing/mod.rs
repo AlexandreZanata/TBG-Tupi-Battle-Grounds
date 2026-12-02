@@ -5,7 +5,7 @@ mod ground_mesh;
 mod water_mesh;
 
 use bevy::prelude::*;
-use tbg_world_core::preview_region_key;
+use tbg_world_core::RegionId;
 
 use super::{
     GameCatalog, GameFrame,
@@ -20,7 +20,7 @@ use water_mesh::spawn_water;
 #[derive(Resource, Default)]
 pub(super) struct Dressing {
     detail: super::settings::quality::Detail,
-    region: Option<&'static str>,
+    region: Option<RegionId>,
     root: Option<Entity>,
     /// The layout of the dressed region, kept to rebuild the ground.
     layout: Option<Layout>,
@@ -42,7 +42,7 @@ pub(super) fn update(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut water_materials: ResMut<Assets<WaterMaterial>>,
 ) {
-    let key = frame.region_id.and_then(preview_region_key);
+    let key = frame.region_id;
     if key == dressing.region && dressing.detail == settings.detail {
         let wanted = terrain.material.as_ref().map(|_| terrain.generation);
         if wanted != dressing.ground_generation
@@ -64,7 +64,7 @@ pub(super) fn update(
     dressing.region = key;
     dressing.detail = settings.detail;
     props.wind = settings.detail != super::settings::quality::Detail::Medium;
-    let Some(region) = key.and_then(|key| catalog.0.region(key)) else {
+    let Some(region) = key.and_then(|id| catalog.0.region_by_id(id)) else {
         props.replace(Vec::new(), None);
         return;
     };

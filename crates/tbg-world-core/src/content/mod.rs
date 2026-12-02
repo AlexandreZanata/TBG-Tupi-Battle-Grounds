@@ -34,7 +34,6 @@ pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
 pub const MANIFEST_PATH: &str = "catalog.json";
 
 const SCHEMA_VERSION: u16 = 1;
-const PREVIEW_DEFINITION_COUNT: usize = 6;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
 const MAX_PATH_BYTES: usize = 128;
 
@@ -139,7 +138,17 @@ pub struct Catalog {
     public: Vec<(DefinitionKind, String)>,
 }
 
+#[path = "../../../../content/embedded.rs"]
+mod embedded;
+pub use embedded::SHIPPED_DEFINITIONS;
+pub const SHIPPED_MANIFEST: &[u8] = include_bytes!("../../../../content/catalog.json");
+
 impl Catalog {
+    /// Load the exact same authored bundle for native, web and integration clients.
+    pub fn shipped() -> Result<Self, CatalogError> {
+        Self::load(SHIPPED_MANIFEST, SHIPPED_DEFINITIONS)
+    }
+
     /// Lets a trusted file adapter read only paths from a checked manifest (content-driven regions).
     pub fn all_definition_paths(manifest_bytes: &[u8]) -> Result<Vec<String>, CatalogError> {
         Ok(parse_manifest(manifest_bytes)?
@@ -147,15 +156,6 @@ impl Catalog {
             .into_iter()
             .map(|entry| entry.path)
             .collect())
-    }
-
-    /// Fixed-size preview helper for the baseline 6-definition catalog.
-    pub fn definition_paths(
-        manifest_bytes: &[u8],
-    ) -> Result<[String; PREVIEW_DEFINITION_COUNT], CatalogError> {
-        Self::all_definition_paths(manifest_bytes)?
-            .try_into()
-            .map_err(|_| CatalogError::new(CatalogErrorClass::InvalidTopology, "entries"))
     }
 
     pub fn load(manifest_bytes: &[u8], files: &[ContentFile<'_>]) -> Result<Self, CatalogError> {
@@ -264,6 +264,17 @@ impl Catalog {
     pub fn regions(&self) -> &[RegionDefinition] {
         &self.regions
     }
+    /// Wire and persistence region identities are one-based indices in this validated ordering.
+    pub fn ordered_regions(&self) -> &[RegionDefinition] {
+        &self.regions
+    }
+    pub fn region_by_id(&self, id: crate::RegionId) -> Option<&RegionDefinition> {
+        self.regions.get(usize::try_from(id.get() - 1).ok()?)
+    }
+    pub fn region_id(&self, key: &str) -> Option<crate::RegionId> {
+        let index = self.regions.iter().position(|region| region.key() == key)?;
+        crate::RegionId::new(index as u64 + 1)
+    }
     pub fn region(&self, key: &str) -> Option<&RegionDefinition> {
         self.regions.iter().find(|region| region.key() == key)
     }
@@ -358,13 +369,17 @@ fn public_definitions(
             .iter()
             .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
     );
-    public.extend(later.into_iter().map(|(_, row)| row));
+    let (roost, frontier): (Vec<_>, Vec<_>) = later
+        .into_iter()
+        .partition(|(family, _)| *family == "terror-bird");
+    public.extend(roost.into_iter().map(|(_, row)| row));
     public.extend(
         regions
             .iter()
             .flat_map(|r| r.farmers())
             .map(|f| (DefinitionKind::Farmer, f.id.clone())),
     );
+    public.extend(frontier.into_iter().map(|(_, row)| row));
     public
 }
 

@@ -11,6 +11,14 @@ pub mod storage;
 #[cfg(test)]
 mod tests;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MapButton {
+    #[default]
+    Both,
+    Left,
+    Right,
+}
+
 /// Player preferences persisted across sessions.
 #[derive(Clone, Debug, PartialEq, Resource, Serialize, Deserialize)]
 #[serde(default)]
@@ -18,6 +26,7 @@ pub struct SettingsState {
     pub language: LanguagePreference,
     pub appearance: String,
     pub detail: quality::Detail,
+    pub map_button: MapButton,
     pub master_volume: f32,
     pub ambient_volume: f32,
     pub sfx_volume: f32,
@@ -37,6 +46,7 @@ impl Default for SettingsState {
             language: LanguagePreference::Auto,
             appearance: "human_base".into(),
             detail: quality::Detail::default(),
+            map_button: MapButton::default(),
             master_volume: 0.85,
             ambient_volume: 0.65,
             sfx_volume: 0.90,

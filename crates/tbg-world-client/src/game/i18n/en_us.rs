@@ -5,8 +5,6 @@ use super::TextKey;
 pub(super) const fn str_for(key: TextKey) -> &'static str {
     match key {
         TextKey::GameTitle => "TBG Origins",
-        TextKey::RegionCapital => "Explorer Outpost",
-        TextKey::RegionOuterForest => "Outer Forest",
         TextKey::CompassForest => "Forest",
         TextKey::CompassOutpost => "Outpost",
         TextKey::StatusConnecting => "Connecting",

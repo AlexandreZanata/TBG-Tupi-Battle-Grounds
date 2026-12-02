@@ -5,6 +5,17 @@ use super::invalid;
 use std::collections::BTreeSet;
 
 pub(super) fn validate(region: &RegionSource) -> Result<(), CatalogError> {
+    if [&region.pt_br, &region.en_us]
+        .into_iter()
+        .flatten()
+        .any(|s| s.trim().is_empty() || s.chars().count() > 56 || s.chars().any(char::is_control))
+    {
+        return Err(invalid(
+            Error::InvalidDefinition,
+            &region.id,
+            "region.label",
+        ));
+    }
     for zone in &region.safe_zones {
         if !zone.is_ordered() || !region.bounds.wide().contains(zone.wide()) {
             return Err(invalid(Error::InvalidGeometry, &region.id, "safe_zones"));

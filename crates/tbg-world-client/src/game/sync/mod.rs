@@ -22,7 +22,6 @@ use std::{
 use tbg_world_core::{
     MoveProfile, Position, RegionId,
     content::{Catalog, DefinitionKind, RegionDefinition},
-    preview_region_key,
 };
 use tbg_world_protocol::{
     ClientSequence, ClientView, EntityLife, EntityRow, ResultCode, RewardNotice, ServerMsg,
@@ -351,7 +350,7 @@ impl ClientSync {
         row: Option<EntityRow>,
     ) -> Option<(&'a RegionDefinition, MoveProfile)> {
         let region = RegionId::new(self.view.region()?.region_id)?;
-        let geometry = catalog.region(preview_region_key(region)?)?;
+        let geometry = catalog.region_by_id(region)?;
         let mount = catalog.mount();
         let on_foot = row.is_some_and(|row| {
             catalog

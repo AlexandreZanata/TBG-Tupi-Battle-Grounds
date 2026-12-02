@@ -143,10 +143,7 @@ pub(super) fn farm(
 
 /// The meadow in the Outer Forest; elsewhere, the passage that leads there.
 fn farm_destination(frame: &GameFrame, catalog: &GameCatalog) -> Option<tbg_world_core::Position> {
-    let key = frame
-        .region_id
-        .and_then(tbg_world_core::preview_region_key)?;
-    let region = catalog.0.region(key)?;
+    let region = catalog.0.region_by_id(frame.region_id?)?;
     if let Some(territory) = region.territories().first() {
         return region.spawn_pad_position(territory.home_pad_key());
     }

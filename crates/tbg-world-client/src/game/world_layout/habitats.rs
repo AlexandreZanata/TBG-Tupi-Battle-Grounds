@@ -13,6 +13,8 @@ use super::{
 pub(super) enum HabitatKind {
     Farm,
     Lagoon,
+    Oxbow,
+    Highlands,
     Wallow,
     Roost,
     Den,
@@ -34,6 +36,8 @@ pub(super) fn collect(region: &RegionDefinition, predator_pad: Option<&str>) -> 
                 "outpost-capybara-pen" => HabitatKind::Farm,
                 "capybara-meadow" => HabitatKind::Lagoon,
                 "toxodon-wallow" => HabitatKind::Wallow,
+                "irritator-oxbow" => HabitatKind::Oxbow,
+                "megatherium-glade" => HabitatKind::Highlands,
                 "terror-bird-roost" => HabitatKind::Roost,
                 _ => return None,
             };
@@ -69,8 +73,8 @@ impl Layout {
     /// Rock exposure, wet alluvium and volcanic litter reach the terrain separately.
     pub(in crate::game) fn ground_biome(&self, at: Vec2) -> (f32, f32, f32) {
         match self.habitat_at(at) {
-            Some((HabitatKind::Roost, weight)) => (weight, 0.0, 0.0),
-            Some((HabitatKind::Wallow, weight)) => (0.0, weight, 0.0),
+            Some((HabitatKind::Roost | HabitatKind::Highlands, weight)) => (weight, 0.0, 0.0),
+            Some((HabitatKind::Wallow | HabitatKind::Oxbow, weight)) => (0.0, weight, 0.0),
             Some((HabitatKind::Den, weight)) => (0.0, 0.0, weight),
             _ => (0.0, 0.0, 0.0),
         }
@@ -97,6 +101,8 @@ pub(super) fn landmarks(b: &mut Builder<'_>) {
         let safe = inset(area, 1.85);
         let at = patch.center.clamp(safe.min, safe.max);
         let (kind, scale) = match patch.kind {
+            HabitatKind::Oxbow => (Kind::Log, 1.40),
+            HabitatKind::Highlands => (Kind::Fossil, 1.53),
             HabitatKind::Roost => (Kind::Nest, 1.38),
             HabitatKind::Den => (Kind::Fossil, 1.20),
             HabitatKind::Wallow => (Kind::Log, 1.05),

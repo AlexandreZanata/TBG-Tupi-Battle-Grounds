@@ -40,4 +40,4 @@ pub use region::{
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
-pub use world::{PassageDestination, RegionActivation, WorldError, WorldState, preview_region_key};
+pub use world::{PassageDestination, RegionActivation, WorldError, WorldState};

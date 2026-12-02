@@ -53,7 +53,7 @@ pub(super) fn mouse_orders(
     clicks: Res<ButtonInput<MouseButton>>,
     keys: Res<ButtonInput<KeyCode>>,
     window: Single<&Window, With<PrimaryWindow>>,
-    panels: Query<(&RelativeCursorPosition, &Node)>,
+    panels: Query<(&RelativeCursorPosition, &ComputedNode, &InheritedVisibility)>,
     camera: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
@@ -66,9 +66,9 @@ pub(super) fn mouse_orders(
     );
     if !(left || right)
         || !window.focused
-        || panels
-            .iter()
-            .any(|(cursor, node)| node.display != Display::None && cursor.cursor_over())
+        || panels.iter().any(|(cursor, node, visibility)| {
+            visibility.get() && !node.is_empty() && cursor.cursor_over()
+        })
     {
         return;
     }
@@ -99,6 +99,8 @@ pub(super) fn mouse_orders(
             session.sync.clear_target();
             orders.give(orders::Order::Follow(key));
         }
-        _ => {}
+        _ => {
+            orders.cancel_travel();
+        }
     }
 }

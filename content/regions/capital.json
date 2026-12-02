@@ -1,6 +1,9 @@
 {
   "schema_version": 1,
   "id": "capital",
+  "online_id": 1,
+  "pt_br": "Posto dos Exploradores",
+  "en_us": "Explorer Outpost",
   "bounds": {
     "min_x_cm": -3500,
     "min_z_cm": -3500,
