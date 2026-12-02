@@ -1,0 +1,251 @@
+//! Shared native desktop update controls. Downloads stay off the render thread and activation requires a separate click.
+
+use crate::game::{
+    i18n::{Locale, UiFont, ui_text_font},
+    settings::SettingsState,
+};
+use bevy::{prelude::*, ui::RelativeCursorPosition};
+use std::{
+    fs::File,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicU64, Ordering},
+        mpsc,
+    },
+};
+use tbg_origins_updater::{Error, Installation, Prepared, Release, Version};
+
+#[derive(Component)]
+struct Control {
+    game: bool,
+}
+#[derive(Component)]
+struct Caption;
+#[derive(Resource)]
+struct Updater {
+    install: Option<Installation>,
+    state: Phase,
+    incoming: Option<Mutex<mpsc::Receiver<Message>>>,
+    count: Arc<AtomicU64>,
+    // Keep the kernel activation lock until the outgoing client has shut down.
+    handoff: Option<File>,
+}
+enum Phase {
+    Idle,
+    Checking,
+    Latest,
+    Found(Release),
+    Downloading(Release),
+    Ready(Prepared),
+    Error(Error),
+    Restarting,
+}
+enum Message {
+    Checked(Result<Release, Error>),
+    Downloaded(Result<Prepared, Error>),
+}
+pub(crate) struct Plugin;
+impl bevy::app::Plugin for Plugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(Updater {
+            install: Installation::detect().ok(),
+            state: Phase::Idle,
+            incoming: None,
+            count: Default::default(),
+            handoff: None,
+        })
+        .add_systems(Startup, tbg_origins_updater::ready)
+        .add_systems(Update, update);
+    }
+}
+pub(crate) fn widget(c: &mut Commands, parent: Entity, font: &UiFont, game: bool) {
+    let button = c
+        .spawn((
+            Control { game },
+            RelativeCursorPosition::default(),
+            Node {
+                min_height: px(if game { 24. } else { 30. }),
+                padding: UiRect::axes(px(10), px(3)),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(4)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+            BorderColor::all(Color::srgb(0.31, 0.34, 0.26)),
+            BackgroundColor(Color::srgb(0.13, 0.17, 0.14)),
+            ChildOf(parent),
+        ))
+        .id();
+    c.spawn((
+        Caption,
+        Text::new(""),
+        ui_text_font(font, if game { 11.0 } else { 13.0 }),
+        TextColor(Color::srgb(0.88, 0.82, 0.67)),
+        ChildOf(button),
+    ));
+}
+fn text(s: &Phase, version: Option<Version>, pt: bool, bytes: u64) -> String {
+    let w = |p: &'static str, e: &'static str| if pt { p } else { e };
+    let Some(v) = version else {
+        return w(
+            "Atualizações disponíveis na instalação oficial",
+            "Updates available in official installations",
+        )
+        .into();
+    };
+    match s {
+        Phase::Idle => format!(
+            "v{v}  ·  {}",
+            w("Verificar atualização", "Check for updates")
+        ),
+        Phase::Checking => w(
+            "Verificando o GitHub Releases…",
+            "Checking GitHub Releases…",
+        )
+        .into(),
+        Phase::Latest => format!(
+            "v{v}  ·  {}",
+            w(
+                "Versão atual. Verificar novamente",
+                "Up to date. Check again"
+            )
+        ),
+        Phase::Found(r) => format!(
+            "{} v{}  ·  {} MiB",
+            w("Baixar", "Download"),
+            r.version,
+            r.size.div_ceil(1 << 20)
+        ),
+        Phase::Downloading(r) => format!(
+            "{} v{}  ·  {}%",
+            w("Baixando", "Downloading"),
+            r.version,
+            bytes.saturating_mul(100).checked_div(r.size).unwrap_or(0)
+        ),
+        Phase::Ready(p) => format!(
+            "v{}  ·  {}",
+            p.version,
+            w("Reiniciar o cliente e aplicar", "Restart client and apply")
+        ),
+        Phase::Restarting => w("Reiniciando…", "Restarting…").into(),
+        Phase::Error(e) => format!(
+            "{}  ·  {}",
+            match e {
+                Error::Offline => w("Sem conexão com o GitHub", "Unable to reach GitHub"),
+                Error::RateLimited => w(
+                    "Limite do GitHub. Aguarde",
+                    "GitHub request limit. Wait a moment"
+                ),
+                Error::InvalidPackage => w(
+                    "O pacote não passou na verificação",
+                    "Package verification failed"
+                ),
+                Error::Storage => w("Falha ao gravar a atualização", "Unable to save the update"),
+                Error::Busy => w(
+                    "Outra instalação está em andamento",
+                    "Another installation is in progress"
+                ),
+                Error::Changed => w(
+                    "A instalação mudou. Reabra o jogo",
+                    "Installation changed. Reopen the game"
+                ),
+                Error::Unsupported => w("Instalação incompatível", "Unsupported installation"),
+            },
+            w("Verificar novamente", "Check again")
+        ),
+    }
+}
+fn update(
+    mut state: ResMut<Updater>,
+    settings: Res<SettingsState>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    buttons: Query<(&Control, &RelativeCursorPosition)>,
+    mut labels: Query<&mut Text, With<Caption>>,
+    mut exit: MessageWriter<AppExit>,
+    mut prev: Local<Option<(u64, Locale)>>,
+) {
+    if let Some(rx) = &state.incoming {
+        let msg = rx.lock().ok().and_then(|r| match r.try_recv() {
+            Ok(m) => Some(m),
+            Err(mpsc::TryRecvError::Disconnected) => Some(Message::Checked(Err(Error::Offline))),
+            Err(_) => None,
+        });
+        if let Some(msg) = msg {
+            state.incoming = None;
+            state.state = match msg {
+                Message::Checked(Ok(r))
+                    if state
+                        .install
+                        .as_ref()
+                        .is_some_and(|i| i.version >= r.version) =>
+                {
+                    Phase::Latest
+                }
+                Message::Checked(Ok(r)) => Phase::Found(r),
+                Message::Downloaded(Ok(p)) => Phase::Ready(p),
+                Message::Checked(Err(e)) | Message::Downloaded(Err(e)) => Phase::Error(e),
+            };
+            *prev = None;
+        }
+    }
+    let pressed = mouse
+        .just_pressed(MouseButton::Left)
+        .then(|| {
+            buttons
+                .iter()
+                .find(|(b, c)| (!b.game || settings.open) && c.cursor_over())
+        })
+        .flatten();
+    if let Some((btn, _)) = pressed
+        && let Some(install) = state.install.clone()
+    {
+        let phase = std::mem::replace(&mut state.state, Phase::Idle);
+        match phase {
+            Phase::Idle | Phase::Latest | Phase::Error(_) => {
+                let (tx, rx) = mpsc::sync_channel(1);
+                state.incoming = Some(Mutex::new(rx));
+                state.state = Phase::Checking;
+                std::thread::spawn(move || {
+                    let _ = tx.send(Message::Checked(tbg_origins_updater::latest()));
+                });
+            }
+            Phase::Found(r) => {
+                let (tx, rx) = mpsc::sync_channel(1);
+                state.incoming = Some(Mutex::new(rx));
+                state.count.store(0, Ordering::Relaxed);
+                let progress = state.count.clone();
+                state.state = Phase::Downloading(r.clone());
+                std::thread::spawn(move || {
+                    let p = install.prepare(&r, |n| progress.store(n, Ordering::Relaxed));
+                    let _ = tx.send(Message::Downloaded(p));
+                });
+            }
+            Phase::Ready(p) => match p.restart(btn.game) {
+                Ok(lock) => {
+                    state.handoff = Some(lock);
+                    state.state = Phase::Restarting;
+                    exit.write(AppExit::Success);
+                }
+                Err(e) => state.state = Phase::Error(e),
+            },
+            other => state.state = other,
+        }
+        *prev = None;
+    }
+    let n = state.count.load(Ordering::Relaxed);
+    let locale = settings.active_locale();
+    let key = (n >> 18, locale);
+    if *prev != Some(key) || labels.iter().any(|v| v.0.is_empty()) {
+        let label = text(
+            &state.state,
+            state.install.as_ref().map(|i| i.version),
+            locale == Locale::PtBr,
+            n,
+        );
+        for mut l in &mut labels {
+            l.0.clone_from(&label)
+        }
+        *prev = Some(key)
+    }
+}

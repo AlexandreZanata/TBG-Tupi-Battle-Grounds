@@ -53,6 +53,8 @@ Set-Content -Path (Join-Path $StageDir "README.txt") -Value $ReadmeContent -Enco
 $Rev = (git -C $Root rev-parse HEAD).Trim()
 Set-Content -Path (Join-Path $StageDir "VERSION") -Value "version $VersionTag`nsource $Rev`n" -Encoding UTF8
 
+Set-Content -Path (Join-Path $StageDir "RELEASE") -Value $VersionTag -Encoding ASCII
+
 $StageRootNorm = (Resolve-Path $StageDir).Path.TrimEnd('\') + '\'
 $HashLines = Get-ChildItem -Path $StageDir -Recurse -File |
     Where-Object { $_.Name -ne "SHA256SUMS.txt" } |

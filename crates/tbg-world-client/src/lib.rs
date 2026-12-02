@@ -2,6 +2,8 @@
 
 pub mod asset_lab;
 pub mod assets;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod desktop_update;
 pub(crate) mod diagnostics;
 pub mod display;
 pub mod game;

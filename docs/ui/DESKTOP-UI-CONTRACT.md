@@ -212,3 +212,12 @@ On both desktop operating systems the installed game opens the online launcher. 
 A ground order from the world view, minimap or atlas shows four inward-facing green leaves at the destination for 440 ms. Another click moves that single marker immediately. The chart retains its navigational route and the 3D world shows only the destination. Keyboard steering still cancels travel.
 
 For a mounted peer, compare the camera-facing root, stride, planted toes, turn, rider, shot and stop across a straight, an arc and a reversal. During a sharp reversal, check the planted toe, its lift for a repositioning step, and its next distinct contact. Track the stance interval and its world-space error separately from the swing. Check delayed snapshots, a region change, life transitions and local prediction separately. Linux is the visual reference. Windows launcher regression tests and a platform build are separate from a filmed Windows account or motion acceptance. Desktop WebGL2 movement and marker footage remains pending.
+
+### Native desktop release updates
+
+The online launcher and in-game Settings share one Portuguese/English update control on Linux and Windows. The first click checks the official Origins release channel. A newer release shows its version and download size. Downloading and restarting require separate clicks. An explicit restart closes only the client. The server handles the disconnect under the normal session and PvP rules. After a successful in-game update, the client reconnects with the existing session file. The desktop browser continues to receive its client from the web deployment.
+
+| Case | Linux reference | Windows | Desktop browser |
+| --- | --- | --- | --- |
+| Installed version, check, available download and progress, current version, offline and integrity errors | Native visual check pending on the consolidated binary | Native runner visual check pending | Browser-managed delivery |
+| Explicit client restart, normal disconnect, original installation recovery, saved account and settings | Disposable Linux package and rollback tests | Portable ZIP and rollback tests on Linux; native runner pending | Browser-managed delivery |

@@ -14,7 +14,7 @@ flock -x 9
 stage=$(mktemp -d "$install_dir/versions/.install.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 # Keep the original hashes for the public client; the complete extracted package can still host a local session.
-awk 'substr($0,67) ~ /^\.\/(assets\/|VERSION$|install\.sh$|bin\/tbg-world-client$|share\/(tbg-origins\.(desktop|png)|tbg-origins-credential|retire-version\.py)$)/' \
+awk 'substr($0,67) ~ /^\.\/(assets\/|RELEASE$|VERSION$|install\.sh$|bin\/tbg-world-client$|share\/(tbg-origins\.(desktop|png)|tbg-origins-credential|retire-version\.py)$)/' \
     "$source/SHA256SUMS" > "$stage/SHA256SUMS"
 (cd "$source" && cut -c67- "$stage/SHA256SUMS" | tar --no-recursion -cf - -T -) | tar -C "$stage" -xf -
 (cd "$stage" && sha256sum -c --quiet SHA256SUMS)

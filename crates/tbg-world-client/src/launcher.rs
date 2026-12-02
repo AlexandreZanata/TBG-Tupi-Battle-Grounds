@@ -98,6 +98,7 @@ pub fn run(options: LauncherOptions) -> AppExit {
                     ..default()
                 }),
         )
+        .add_plugins(crate::desktop_update::Plugin)
         .insert_resource(ClearColor(Color::srgb(0.035, 0.055, 0.046)))
         .insert_resource(options)
         .insert_resource(settings)

@@ -204,6 +204,11 @@ const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--ass
 
 pub(crate) fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    match tbg_origins_updater::handoff(&args) {
+        Ok(true) => return ExitCode::SUCCESS,
+        Err(_) => eprintln!("The activated client could not start; opening the original package."),
+        Ok(false) => {}
+    }
     if args.is_empty() || args.as_slice() == ["--launcher"] {
         return match asset_root(None) {
             Ok(root) => match launcher::run(launcher::LauncherOptions::from_environment(root)) {

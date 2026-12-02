@@ -403,7 +403,10 @@ pub fn run(
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));
     }
     #[cfg(not(target_arch = "wasm32"))]
-    motion_trace::install(&mut app);
+    {
+        motion_trace::install(&mut app);
+        app.add_plugins(crate::desktop_update::Plugin);
+    }
     app.run();
     Ok(())
 }

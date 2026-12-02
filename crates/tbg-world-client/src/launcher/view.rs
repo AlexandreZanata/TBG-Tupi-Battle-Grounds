@@ -220,6 +220,7 @@ pub(super) fn rebuild(
             false,
             &font,
         );
+        crate::desktop_update::widget(&mut c, body, &font, false);
         label(&mut c, body, &opts.endpoint, 12., MUTED, &font);
     } else if form.page == Page::Session {
         button(
