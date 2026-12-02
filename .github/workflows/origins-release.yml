@@ -95,7 +95,28 @@ jobs:
       - name: Build Windows release binary
         run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client
       - name: Exercise native account navigation and session storage on Windows
-        run: cargo test --locked --release -p tbg-world-client --lib launcher::
+        run: "cargo test --locked --release -p tbg-world-client --lib launcher::"
+      - name: Inspect native launcher clicks on the available Windows desktop
+        id: launcher-visual
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python scripts/origins-windows-launcher-smoke.py target/release/tbg-world-client.exe launcher-visual
+      - name: Record Windows visual coverage
+        if: always() && steps.launcher-visual.outcome != 'skipped'
+        shell: pwsh
+        run: |
+          if ('${{ steps.launcher-visual.outcome }}' -eq 'success') {
+            'Windows visually verified the Home → Account → Create account path.' >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            'Windows visual coverage remains pending. See the launcher smoke output for the desktop, renderer or caption failure.' >> $env:GITHUB_STEP_SUMMARY
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && steps.launcher-visual.outcome != 'skipped'
+        with:
+          name: qa-native-launcher-windows
+          path: launcher-visual/*.bmp
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Package Windows zip
         shell: pwsh
         run: |
