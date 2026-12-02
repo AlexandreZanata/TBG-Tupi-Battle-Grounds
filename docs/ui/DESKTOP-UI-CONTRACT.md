@@ -140,3 +140,13 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 | Iara, Bento and Rosa at the Outpost | Work clothing, walking and station gestures follow the replicated worker. The nearby panel shows the worker and their corresponding harvest or barter offer. | Three field panels inspected. Two-client test observed the workers, harvest, barter and the persisted private inventory. Field screenshots predate the final quantity-caption edit. | Pending | WebGL2 work gestures, panel and barter feedback pending |
 
 [Paired screenshots, timings and fixture records](../evidence/FRONTIER-HOMESTEADS-RELEASE.md)
+
+### Frontier arsenal of six ranged slots
+
+| Visible case | Shared desktop presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Hunter's Bag, crest and remote inspect | Slots 0–5 use the gameplay catalog and the localized names, roles, icons and reload clock. Both languages list hotkeys 1–6. | PT-BR and EN-US captured at 1280×720 and 1920×1080. Six real peers verified the equipped ID. Remote inspect plate capture pending. | Pending | Pending |
+| Twin flintlock, ipê warbow, alpha musket | Weapon-specific right-arm pose and left palm constraint run on all three bodies. Transitions carry equipment on the back. | 27 mounted and 27 dismounted combinations across three saddle families. The largest measured off-hand residual in these frames was 5.59 mm. | Pending | Pending |
+| Shot and reload | The right-hand model supplies the shot socket. Double compact powder flash, fletched arrow with no flash or powder, or directional heavy flash and tracer follow the equipped slot. Shot and reload each resolve their own mono spatial sound. | Native RTX 4060 Vulkan captures for each of the three shots and reloads at both sizes. Audio decoder, cue resolution and stereo panner covered by automated tests. | Pending | Pending |
+
+The native captures and protocol results are listed in [the Frontier arsenal evidence](../evidence/FRONTIER-ARSENAL.md).

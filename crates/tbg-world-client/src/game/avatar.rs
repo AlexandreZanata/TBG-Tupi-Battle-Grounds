@@ -48,7 +48,7 @@ pub(super) struct AvatarTarget {
     pub on_foot: bool,
     /// World-space torso point the hunter aims toward (ADR-0028).
     pub aim_at: Option<Vec3>,
-    /// Equipped ranged weapon slot (0 Besta Tupi, 1 Bacamarte, 2 Carabina; ADR-0030).
+    /// Equipped ranged weapon slot in gameplay catalog order (ADR-0030).
     pub weapon_id: u8,
     /// Monotonic server combat action counter for shot deduplication (MOTION07).
     pub action_seq: u16,

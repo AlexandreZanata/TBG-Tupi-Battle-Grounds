@@ -32,6 +32,7 @@ pub(super) struct Powder {
     pub material: Handle<Vapor>,
 }
 
+#[derive(Clone, Copy)]
 pub(super) struct Assembly<const N: usize> {
     pub root: Entity,
     pub parts: [(Entity, Transform); N],
@@ -55,7 +56,7 @@ pub(in crate::game) struct EffectPool {
     pub(super) flecks: Ring<Entity>,
     pub(super) flashes: Ring<Assembly<4>>,
     pub(super) powder: Ring<Powder>,
-    pub(super) projectiles: [Ring<Assembly<1>>; 3],
+    pub(super) projectiles: [Ring<Assembly<1>>; crate::game::mount_profile::WEAPONS.len()],
 }
 
 impl EffectPool {
@@ -140,17 +141,21 @@ impl EffectPool {
         });
         let projectiles = std::array::from_fn(|slot| {
             let profile = weapon_profile(slot as u8);
-            Ring::new([12, 28, 16][slot], || {
+            Ring::new([10, 22, 12, 8, 9, 5][slot], || {
                 let mut projectile =
                     commands.spawn((Visibility::Hidden, Transform::default(), NotShadowCaster));
-                if slot == 0 {
+                if matches!(slot, 0 | 4) {
                     projectile.insert((
-                        Mesh3d(assets.bolt.clone()),
+                        Mesh3d(if slot == 4 {
+                            assets.arrow.clone()
+                        } else {
+                            assets.bolt.clone()
+                        }),
                         MeshMaterial3d(assets.shaft.clone()),
                     ));
                 }
                 let root = projectile.id();
-                let (material, size, offset) = if slot == 0 {
+                let (material, size, offset) = if matches!(slot, 0 | 4) {
                     (&assets.air, Vec3::new(0.012, 0.012, 0.43), 0.36)
                 } else {
                     (&assets.tracer[slot], profile.projectile_size, 0.0)

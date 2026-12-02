@@ -29,7 +29,7 @@ const SELECT_MOUNT: u8 = 0x08;
 const AIM: u8 = 0x09;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
-/// Largest weapon slot ID admitted on the wire (0 Besta Tupi, 1 Bacamarte, 2 Carabina).
+/// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
 const STEER_LIMIT: i8 = 127;

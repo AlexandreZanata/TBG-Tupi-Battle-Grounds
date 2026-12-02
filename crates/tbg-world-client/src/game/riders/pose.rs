@@ -144,6 +144,9 @@ pub(in crate::game) fn pose(
         ik.lod = lod;
         ik.saddle_entity = equipped.saddle;
         ik.weapon_entity = equipped.weapon;
+        ik.stowed = equipped.stowed;
+        ik.weapon_id = target.weapon_id;
+        ik.stroke = locomotion.weapon.stroke();
         ik.profile = Some(profile);
         ik.leg_target_weight = rider
             .dismount
@@ -195,6 +198,9 @@ pub(in crate::game) fn pose(
             ik.lod = lod;
             ik.saddle_entity = None;
             ik.weapon_entity = equipped.and_then(|eq| eq.weapon);
+            ik.stowed = equipped.is_some_and(|eq| eq.stowed);
+            ik.weapon_id = target.weapon_id;
+            ik.stroke = locomotion.weapon.stroke();
             ik.profile = None;
             ik.leg_target_weight = 0.0;
             ik.reload = locomotion
