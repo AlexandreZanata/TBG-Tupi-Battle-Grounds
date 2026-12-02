@@ -19,6 +19,7 @@ use water_mesh::spawn_water;
 
 #[derive(Resource, Default)]
 pub(super) struct Dressing {
+    detail: super::settings::quality::Detail,
     region: Option<&'static str>,
     root: Option<Entity>,
     /// The layout of the dressed region, kept to rebuild the ground.
@@ -33,6 +34,7 @@ pub(super) fn update(
     mut commands: Commands,
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
+    settings: Res<super::settings::SettingsState>,
     terrain: Res<Terrain>,
     mut dressing: ResMut<Dressing>,
     mut props: ResMut<StaticProps>,
@@ -41,7 +43,7 @@ pub(super) fn update(
     mut water_materials: ResMut<Assets<WaterMaterial>>,
 ) {
     let key = frame.region_id.and_then(preview_region_key);
-    if key == dressing.region {
+    if key == dressing.region && dressing.detail == settings.detail {
         let wanted = terrain.material.as_ref().map(|_| terrain.generation);
         if wanted != dressing.ground_generation
             && let (Some(root), Some(layout)) = (dressing.root, dressing.layout.take())
@@ -60,6 +62,8 @@ pub(super) fn update(
         commands.entity(root).despawn();
     }
     dressing.region = key;
+    dressing.detail = settings.detail;
+    props.wind = settings.detail != super::settings::quality::Detail::Medium;
     let Some(region) = key.and_then(|key| catalog.0.region(key)) else {
         props.replace(Vec::new(), None);
         return;
@@ -107,6 +111,7 @@ pub(super) fn update(
             ChildOf(root),
         ));
     }
+    super::settings::quality::dress(settings.detail, &mut layout.placements);
     props.replace(std::mem::take(&mut layout.placements), Some(root));
     commands.insert_resource(super::map::MapSketch::new(&layout, region));
     dressing.layout = Some(layout);

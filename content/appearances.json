@@ -1,0 +1,22 @@
+{
+  "appearances": [
+    {
+      "id": "human_base",
+      "voice": "explorer_default",
+      "name": {"pt-BR": "Explorador", "en-US": "Explorer"},
+      "description": {"pt-BR": "Conhece as margens pelo cheiro da chuva. Carrega seus mapas numa bolsa de couro costurada à mão.", "en-US": "A river guide who reads the rain and carries hand-drawn maps in a stitched leather pouch."}
+    },
+    {
+      "id": "frontier_soldier",
+      "voice": "field_guard",
+      "name": {"pt-BR": "Soldado", "en-US": "Soldier"},
+      "description": {"pt-BR": "Batedor da expedição. Marcha com uniforme de camuflagem digital, capacete e mochila de campanha.", "en-US": "An expedition scout in digital field camouflage, a weathered helmet and a canvas pack."}
+    },
+    {
+      "id": "relic_scout",
+      "voice": "relic_scout",
+      "name": {"pt-BR": "Aventureira", "en-US": "Adventurer"},
+      "description": {"pt-BR": "Cartógrafa de ruínas. Guarda achados num estojo de campo e amarra a trança antes de partir.", "en-US": "A ruin cartographer with a field case for finds and a traveling braid tied before each expedition."}
+    }
+  ]
+}

@@ -73,9 +73,9 @@ def _cache_key(recipe, blender_version):
     return hashlib.sha256(material.encode()).hexdigest()
 
 
-def _registry_entry(recipe, lod_record, provenance_record, previous):
+def _registry_entry(recipe, lods, provenance_record, previous):
     template = TEMPLATES[recipe["template"]]
-    unchanged = previous is not None and previous["lods"]["lod0"]["sha256"] == lod_record["sha256"]
+    unchanged = previous is not None and previous["lods"] == lods
     entry = {
         "type": recipe["type"],
         "placeholder": recipe["placeholder"],
@@ -84,7 +84,7 @@ def _registry_entry(recipe, lod_record, provenance_record, previous):
         "license": LICENSE,
         "provenance": provenance_record,
         "definitions": recipe["definitions"],
-        "lods": {"lod0": lod_record},
+        "lods": lods,
     }
     if template["rig"]:
         entry["rig"] = template["rig"]
@@ -99,7 +99,7 @@ def _registry_entry(recipe, lod_record, provenance_record, previous):
     return entry
 
 
-def _publish(recipe, out_dir, metrics, generated):
+def _publish(recipe, out_dir, levels, generated):
     """Swap the validated directory into assets/ and then update the registry."""
     base = f"{TYPE_DIRECTORIES[recipe['type']]}/{recipe['id']}"
     provenance = {
@@ -116,21 +116,23 @@ def _publish(recipe, out_dir, metrics, generated):
     (out_dir / "provenance.json").write_bytes(registry.render_canonical(provenance))
     (out_dir / "blender_result.json").unlink()
     document = registry.load()
-    lod_path = out_dir / "lod0.glb"
-    lod_record = {
-        "path": f"{base}/lod0.glb",
-        "media_type": registry.MEDIA_TYPE,
-        "bytes": lod_path.stat().st_size,
-        "sha256": registry.file_digest(lod_path),
-        "triangles": metrics["triangles"],
-    }
+    lods = {}
+    for name, metrics in levels.items():
+        path = out_dir / f"{name}.glb"
+        lods[name] = {
+            "path": f"{base}/{name}.glb",
+            "media_type": registry.MEDIA_TYPE,
+            "bytes": path.stat().st_size,
+            "sha256": registry.file_digest(path),
+            "triangles": metrics["triangles"],
+        }
     provenance_record = {
         "path": f"{base}/provenance.json",
         "sha256": registry.file_digest(out_dir / "provenance.json"),
     }
     asset_id = recipe["id"]
     previous = document["assets"].get(asset_id)
-    entry = _registry_entry(recipe, lod_record, provenance_record, previous)
+    entry = _registry_entry(recipe, lods, provenance_record, previous)
     update = entry != previous
     if update:
         document["assets"][asset_id] = entry
@@ -158,7 +160,7 @@ def _publish(recipe, out_dir, metrics, generated):
             retired.rename(target)
         raise
     shutil.rmtree(retired, ignore_errors=True)
-    return lod_record
+    return lods["lod0"]
 
 
 def _lock():
@@ -181,9 +183,12 @@ def build(asset_id, force=False):
     current = registry.load()["assets"].get(asset_id)
     if not force and current and cache_path.exists():
         cached = json.loads(cache_path.read_text(encoding="ascii"))
-        published = ASSETS / current["lods"]["lod0"]["path"]
-        if (cached == {"key": key, "sha256": current["lods"]["lod0"]["sha256"]} and published.is_file()
-                and registry.file_digest(published) == cached["sha256"]):
+        has_levels = recipe["template"] != "humanoid_base_v1" or "lod1" in current["lods"]
+        files_valid = has_levels and all(
+            (ASSETS / item["path"]).is_file() and registry.file_digest(ASSETS / item["path"]) == item["sha256"]
+            for item in current["lods"].values()
+        )
+        if (cached == {"key": key, "sha256": current["lods"]["lod0"]["sha256"]} and files_valid):
             return "up_to_date", None
 
     with _lock():
@@ -203,22 +208,36 @@ def build(asset_id, force=False):
             "blender_version": result["blender_version"],
             "export_settings": result["export_settings"],
         }
-        metrics, findings, checks = inspect_lod(recipe, (out_dir / "lod0.glb").read_bytes())
-        findings += asset_size_findings(recipe, metrics["bytes"])
-        checks = {"recipe": "passed", **checks, "registry": "pending", "license": "passed", "visual_review": "pending"}
-        if findings:
-            report = write_report(asset_id, "failed", generated, {"lod0": metrics}, checks, findings)
-            raise FactoryError("asset.rejected", f"{asset_id} failed {len(findings)} structural check(s); "
-                               "nothing was published", f"read {report_path(asset_id)} and {work}", EXIT_REJECTED,
-                               asset_id=asset_id, findings=findings)
-        lod_record = _publish(recipe, out_dir, metrics, generated)
-        checks["registry"] = "passed"
-        report = write_report(asset_id, "passed", generated, {"lod0": metrics}, checks, [])
+        report, lod_record = publish_generated(recipe, out_dir, generated, work)
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps({"key": key, "sha256": lod_record["sha256"]}), encoding="ascii")
         shutil.rmtree(work, ignore_errors=True)
         emit("info", "build.published", asset_id=asset_id, sha256=lod_record["sha256"], bytes=lod_record["bytes"])
         return "built", report
+
+
+def publish_generated(recipe, out_dir, generated, work):
+    """Produce and validate every shipped level before committing the registry."""
+    if recipe["template"] == "humanoid_base_v1" and not (out_dir / "lod1.glb").exists():
+        blender.run(TOOLS_ROOT / "generators/humanoid/lod.py", [out_dir / "lod0.glb", out_dir / "lod1.glb"],
+                    work / "distant.log", CONFIG["blender"]["build_timeout_seconds"])
+    levels, findings, checks = {}, [], {"recipe": "passed", "registry": "pending", "license": "passed",
+                                       "visual_review": "pending"}
+    for lod, path in enumerate(sorted(out_dir.glob("lod*.glb"))):
+        metrics, issues, level_checks = inspect_lod(recipe, path.read_bytes(), lod)
+        levels[path.stem] = metrics
+        findings.extend(issues)
+        checks.update({name: status for name, status in level_checks.items() if checks.get(name) != "failed"})
+    findings.extend(asset_size_findings(recipe, sum(record["bytes"] for record in levels.values())))
+    asset_id = recipe["id"]
+    if findings:
+        write_report(asset_id, "failed", generated, levels, checks, findings)
+        raise FactoryError("asset.rejected", f"{asset_id} failed {len(findings)} structural check(s)",
+                           f"read {report_path(asset_id)} and {work}", EXIT_REJECTED,
+                           asset_id=asset_id, findings=findings)
+    lod_record = _publish(recipe, out_dir, levels, generated)
+    checks["registry"] = "passed"
+    return write_report(asset_id, "passed", generated, levels, checks, []), lod_record
 
 
 def validate_published(asset_id):

@@ -13,7 +13,6 @@ use super::super::{
     catalog,
     locomotion::Locomotion,
     orders::{Order, Orders},
-    sync,
 };
 use super::{
     Avatar, CM_TO_METERS, POOL_PER_ASSET, Pooled, RegionScene, SceneAssets, lifetime, position,
@@ -23,6 +22,7 @@ use crate::assets::{AssetCatalog, AssetId, CatalogState, Registry, spawn_asset};
 pub(in crate::game) fn update(
     mut commands: Commands,
     frame: Res<GameFrame>,
+    settings: Res<crate::game::settings::SettingsState>,
     game_catalog: Res<GameCatalog>,
     asset_catalog: Res<AssetCatalog>,
     assets: Res<SceneAssets>,
@@ -87,43 +87,15 @@ pub(in crate::game) fn update(
         let ridden = saddled && entity.life != EntityLife::Parked;
         let aim_at = if entity.local {
             selected_aim
-        } else if (ridden || on_foot)
-            && matches!(
-                entity.action,
-                sync::ACTION_SHOOT | sync::ACTION_RELOAD | sync::ACTION_DUAL_ATTACK
-            )
-        {
-            let weapon_range_m = game_catalog
-                .0
-                .mount()
-                .weapon_by_id(entity.weapon_id)
-                .unwrap_or_else(|| game_catalog.0.mount().weapon())
-                .range_cm() as f32
-                * 0.01
-                + 2.0;
-            let from = position(entity);
-            frame
-                .entities
-                .iter()
-                .filter(|other| {
-                    other.life == EntityLife::Live
-                        && game_catalog
-                            .0
-                            .definition_id(other.content_ref)
-                            .is_some_and(|id| id.kind == DefinitionKind::Creature)
-                })
-                .filter(|other| position(other).distance(from) <= weapon_range_m)
-                .min_by(|a, b| {
-                    position(a)
-                        .distance(from)
-                        .total_cmp(&position(b).distance(from))
-                })
-                .map(|other| {
-                    let scale = catalog::presentation_scale(&game_catalog.0, other.content_ref);
-                    position(other) + Vec3::Y * (0.55 * scale)
-                })
         } else {
-            None
+            entity.rider.aim.and_then(|aimed| {
+                let other = frame
+                    .entities
+                    .iter()
+                    .find(|other| lifetime(other) == aimed && other.life == EntityLife::Live)?;
+                let scale = catalog::presentation_scale(&game_catalog.0, other.content_ref);
+                Some(position(other) + Vec3::Y * (0.55 * scale))
+            })
         };
         let target = AvatarTarget {
             key,
@@ -142,8 +114,23 @@ pub(in crate::game) fn update(
             aim_at,
             weapon_id: entity.weapon_id,
             action_seq: entity.action_seq,
+            appearance: entity.appearance,
+            rider: entity.rider,
         };
-        let Some(asset) = asset_for(registry, &game_catalog, entity.content_ref) else {
+        let asset = if on_foot {
+            let roster = crate::game::roster::entries();
+            let look = if entity.local {
+                crate::game::roster::selected(&settings.appearance)
+            } else {
+                roster
+                    .get(usize::from(entity.appearance))
+                    .unwrap_or(&roster[0])
+            };
+            AssetId::parse(&look.id)
+        } else {
+            asset_for(registry, &game_catalog, entity.content_ref)
+        };
+        let Some(asset) = asset else {
             continue;
         };
         if let Some(avatar) = scene.avatars.get(&key).cloned() {

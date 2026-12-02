@@ -26,6 +26,7 @@ mod obstacles;
 mod orders;
 mod profiling;
 mod riders;
+mod roster;
 mod scene;
 mod secondary_motion;
 mod session_loop;
@@ -95,6 +96,14 @@ impl ClientStatus {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct RiderFrame {
+    pub aim: Option<(u64, u64)>,
+    pub parked: Option<(u64, u64)>,
+    pub landing: Option<Vec3>,
+    pub ticks_left: f32,
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct RenderEntity {
     pub id: u64,
@@ -112,6 +121,9 @@ pub(super) struct RenderEntity {
     pub action: u8,
     pub weapon_id: u8,
     pub action_seq: u16,
+    pub rider: RiderFrame,
+    pub pvp_flags: u8,
+    pub appearance: u8,
 }
 
 #[derive(Default, Resource)]
@@ -215,6 +227,9 @@ pub fn run(
                 }),
         )
         .add_plugins(AssetRegistryPlugin)
+        .add_plugins(roster::RosterPlugin)
+        .add_systems(Update, settings::quality::update)
+        .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(audio::AudioPlugin)
         .add_plugins(effects::ShotVisualsPlugin)
         .init_resource::<map::TacticalMap>()
@@ -324,6 +339,7 @@ pub fn run(
         .add_systems(
             PostUpdate,
             (
+                locomotion::mount_follow_through,
                 secondary_motion::apply_secondary_motion,
                 riders::aim_upper_body,
                 ik::solve_rider_ik,

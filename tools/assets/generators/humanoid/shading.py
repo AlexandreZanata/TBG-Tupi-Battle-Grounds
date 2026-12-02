@@ -192,6 +192,8 @@ def skin_material(appearance, marks, seed):
     base = n.mix(eye, base, (0.72, 0.67, 0.61, 1.0))
     base = n.mix(n.math("MULTIPLY", eye, sclera), base, _color(appearance, "eye"))
     base = n.mix(n.math("MULTIPLY", eye, glint), base, (0.94, 0.92, 0.88, 1.0))
+    from . import wardrobe
+    base = wardrobe.surface(n, int(appearance["outfit"]), base, coords, x, y, z, appearance, marks, bandolier, cloth_grain)
     n.link(base, shader.inputs["Base Color"])
 
     cloth = n.math("MAXIMUM", tunic, n.math("MAXIMUM", hem, neckline))

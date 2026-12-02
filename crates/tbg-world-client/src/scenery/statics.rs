@@ -44,6 +44,8 @@ pub(crate) struct StaticProps {
     pending: Vec<Placement>,
     models: HashMap<AssetId, Handle<Gltf>>,
     parts: HashMap<AssetId, Vec<Part>>,
+    wind_materials: HashMap<Handle<StandardMaterial>, Handle<super::wind::Foliage>>,
+    pub(crate) wind: bool,
     /// Spawned parts become children of this entity, so a scene can be removed at once.
     parent: Option<Entity>,
 }
@@ -105,6 +107,8 @@ pub(crate) fn spawn(
     gltfs: Res<Assets<Gltf>>,
     meshes: Res<Assets<GltfMesh>>,
     nodes: Res<Assets<GltfNode>>,
+    standards: Res<Assets<StandardMaterial>>,
+    mut foliage: Option<ResMut<Assets<super::wind::Foliage>>>,
     mut props: ResMut<StaticProps>,
 ) {
     if props.pending.is_empty() {
@@ -127,18 +131,46 @@ pub(crate) fn spawn(
         pending,
         parts,
         parent,
+        wind,
+        wind_materials,
         ..
     } = &mut *props;
     pending.retain(|placement| {
         let Some(model) = parts.get(&placement.id) else {
             return true;
         };
+        let sways = *wind
+            && matches!(
+                placement.id.as_str(),
+                "forest_grass_a" | "forest_fern_a" | "forest_reed_a" | "forest_flower_a"
+            )
+            && foliage.is_some();
+        if sways && model.iter().any(|part| !standards.contains(&part.material)) {
+            return true;
+        }
         for part in model {
             let mut entity = commands.spawn((
                 Mesh3d(part.mesh.clone()),
-                MeshMaterial3d(part.material.clone()),
                 placement.transform * part.transform,
             ));
+            if sways
+                && let Some(store) = foliage.as_deref_mut()
+                && let Some(base) = standards.get(&part.material)
+            {
+                let handle = wind_materials
+                    .entry(part.material.clone())
+                    .or_insert_with(|| {
+                        store.add(super::wind::Foliage {
+                            base: base.clone(),
+                            extension: super::wind::Breeze {
+                                flex: Vec4::new(0.034, 0.021, 0.0, 0.0),
+                            },
+                        })
+                    });
+                entity.insert(MeshMaterial3d(handle.clone()));
+            } else {
+                entity.insert(MeshMaterial3d(part.material.clone()));
+            }
             if !placement.presentation.shadows {
                 entity.insert(NotShadowCaster);
             }

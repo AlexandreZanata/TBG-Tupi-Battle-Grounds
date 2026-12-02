@@ -158,6 +158,8 @@ def _environment(shape):
 TEMPLATES["env_cecropia_v1"] = _environment({})
 TEMPLATES["env_parana_pine_v1"] = _environment({})
 TEMPLATES["env_tree_fern_v1"] = _environment({})
+TEMPLATES["env_roost_track_v1"] = _environment({})
+TEMPLATES["env_camp_hearth_v1"] = _environment({})
 TEMPLATES["env_strata_v1"] = _environment({})
 TEMPLATES["env_fossil_ribs_v1"] = _environment({})
 TEMPLATES["env_roost_nest_v1"] = _environment({})
@@ -556,6 +558,7 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "build": (0.80, 1.25, 1.0),
         },
         "appearance": {
+            "outfit": (0, 2, 0),
             # Display (sRGB) colors.
             **_rgb("skin", 0.55, 0.37, 0.25),
             **_rgb("hair", 0.06, 0.05, 0.045),

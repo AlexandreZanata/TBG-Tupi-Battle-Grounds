@@ -52,6 +52,8 @@ pub(super) struct AvatarTarget {
     pub weapon_id: u8,
     /// Monotonic server combat action counter for shot deduplication (MOTION07).
     pub action_seq: u16,
+    pub appearance: u8,
+    pub rider: super::RiderFrame,
 }
 
 /// The presented motion of one avatar.
@@ -62,6 +64,9 @@ pub(super) struct AvatarState {
     pub speed: f32,
     /// Actual planar travel this frame, excluding teleports, for foot placement.
     pub step_distance: f32,
+    pub reversed: bool,
+    pub discontinuity: bool,
+    load_spring: f32,
     pub acceleration: f32,
     pub yaw: f32,
     pub yaw_rate: f32,
@@ -89,6 +94,9 @@ impl AvatarState {
             velocity: Vec3::ZERO,
             speed: 0.0,
             step_distance: 0.0,
+            reversed: false,
+            discontinuity: false,
+            load_spring: 0.0,
             acceleration: 0.0,
             yaw: target.server_yaw,
             yaw_rate: 0.0,
@@ -107,7 +115,9 @@ impl AvatarState {
     fn follow(&mut self, target: &AvatarTarget, dt: f32) {
         let previous = self.shown;
         let prev_speed = self.speed;
-        if previous.distance(target.position) > TELEPORT_M {
+        self.discontinuity = previous.distance(target.position) > TELEPORT_M;
+        self.reversed = false;
+        if self.discontinuity {
             self.shown = target.position;
             self.velocity = Vec3::ZERO;
             self.step_distance = 0.0;
@@ -118,6 +128,8 @@ impl AvatarState {
             let delta = self.shown - previous;
             self.step_distance = delta.x.hypot(delta.z);
             let velocity = delta / dt;
+            self.reversed =
+                self.velocity.length_squared() > 0.1 && velocity.dot(self.velocity) < -0.15;
             self.velocity = self.velocity.lerp(velocity, 1.0 - (-dt / 0.08).exp());
         }
         self.speed = Vec2::new(self.velocity.x, self.velocity.z).length();
@@ -136,7 +148,11 @@ impl AvatarState {
     }
 
     fn desired_yaw(&self, target: &AvatarTarget) -> f32 {
-        if let Some(face) = target.face.or(target.aim_at).filter(|_| self.speed < 0.6) {
+        if let Some(face) = target
+            .face
+            .or(target.aim_at)
+            .filter(|_| !target.ridden && self.speed < 0.6)
+        {
             let toward = face - self.shown;
             if toward.x.abs() + toward.z.abs() > 0.05 {
                 return toward.x.atan2(toward.z);
@@ -144,6 +160,9 @@ impl AvatarState {
         }
         if self.speed > TRAVEL_FACING_SPEED {
             return self.velocity.x.atan2(self.velocity.z);
+        }
+        if target.ridden && self.still_for > 0.08 {
+            return target.server_yaw;
         }
         if self.still_for > 0.25
             && wrap(target.server_yaw - self.yaw).abs() > SERVER_FACING_TOLERANCE
@@ -170,6 +189,8 @@ pub(super) struct CameraOverride(pub(super) Option<Transform>);
 
 pub(super) fn present(
     time: Res<Time>,
+    frame: Res<super::GameFrame>,
+    catalog: Res<super::GameCatalog>,
     mut avatars: Query<
         (
             &AvatarTarget,
@@ -204,6 +225,30 @@ pub(super) fn present(
         *transform = Transform::from_translation(state.shown)
             .with_rotation(rotation)
             .with_scale(Vec3::splat(state.scale));
+        if target.saddled {
+            let rider = catalog.0.mount().rider();
+            let exertion = if target.action == super::sync::ACTION_DISMOUNTING {
+                let p = 1.0 - target.rider.ticks_left / f32::from(rider.dismount_ticks());
+                ((p - 0.20) * 5.0).clamp(0.0, PI).sin()
+            } else if target.life == EntityLife::Parked {
+                frame
+                    .entities
+                    .iter()
+                    .find(|e| {
+                        e.action == super::sync::ACTION_MOUNTING
+                            && e.rider.parked == Some(target.key)
+                    })
+                    .map_or(0.0, |e| {
+                        let p = 1.0 - e.rider.ticks_left / f32::from(rider.mount_ticks());
+                        ((p - 0.30) * 5.0).clamp(0.0, PI).sin()
+                    })
+            } else {
+                0.0
+            };
+            state.load_spring += (exertion - state.load_spring) * (1.0 - (-dt * 16.0).exp());
+            // Axial compression keeps paws on the floor while the live saddle receives weight.
+            transform.scale.y *= 1.0 - 0.025 * state.load_spring;
+        }
         if target.local {
             local = Some(state.shown);
         }
