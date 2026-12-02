@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TBG Origins — Local World
+Name[pt_BR]=TBG Origins — Mundo local
+Comment=Continue your saved character in a private world (Docker required)
+Comment[pt_BR]=Continue com seu personagem em um mundo privado persistente (requer Docker)
+Exec=play-world.sh
+Icon=tbg-origins
+Terminal=false
+Categories=Game;

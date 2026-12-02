@@ -23,6 +23,11 @@ if [ -x "$source/play-local.sh" ]; then
 elif [ -f "$data/applications/tbg-origins-local.desktop" ]; then
     rm -f "$data/applications/tbg-origins-local.desktop"
 fi
+if [ -x "$source/play-world.sh" ]; then
+    sed "s|^Exec=.*|Exec=\"$home/current/play-world.sh\"|" "$source/share/tbg-origins-world.desktop" > "$data/applications/tbg-origins-world.desktop"
+elif [ -f "$data/applications/tbg-origins-world.desktop" ]; then
+    rm -f "$data/applications/tbg-origins-world.desktop"
+fi
 install -m 0644 "$source/share/tbg-origins.png" "$data/icons/hicolor/256x256/apps/tbg-origins.png"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" >/dev/null 2>&1 || true
 # Keep the three newest versions.

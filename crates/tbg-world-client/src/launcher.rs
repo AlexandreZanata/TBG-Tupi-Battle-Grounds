@@ -376,6 +376,14 @@ fn launch(choice: Choice, options: &LauncherOptions, locale: i18n::Locale) -> Re
         }
         Choice::Account | Choice::Quit => return Ok(()),
     }
+    #[cfg(target_os = "linux")]
+    if env::var_os("TBG_ORIGINS_LOCAL_LAUNCHER_EXEC").as_deref() == Some(std::ffi::OsStr::new("1"))
+    {
+        use std::os::unix::process::CommandExt;
+        command.env_remove("TBG_ORIGINS_LOCAL_LAUNCHER_EXEC");
+        let _ = command.exec();
+        return Err(i18n::tr(locale, i18n::TextKey::LauncherFailedStart).to_owned());
+    }
     command
         .spawn()
         .map(|_| ())
