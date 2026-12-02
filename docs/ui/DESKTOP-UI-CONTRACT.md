@@ -233,4 +233,6 @@ The online launcher and in-game Settings share one Portuguese/English update con
 | Player bag, quick weapons, crest, minimap and XP | Dark metal and bronze frames, localized tabs and a five-column slot grid. Quantities, capacity, equipped weapon, health, XP and coordinates follow authoritative state. Sort, inspect, page, equip and close are interactive. Crafting and missions display the available catalog references. | See pilot evidence for resolution, states and the populated-bag image. | Pending visual capture | Pending visual capture |
 | Physical loot and automatic pickup | A small satchel rests on the terrain with a shared rarity marker. A client displays only nearby drops for the current epoch. The ground model disappears and the recipient's bag updates together when the server publishes the settled view. | Two connected clients observed one pelt, one inventory credit and removal on both. | Pending visual capture | Pending visual capture |
 
+The isolated WebGL2 client rendered the HUD frame and connected twice at 1600 × 900. The server sent 150 snapshots and five private inventory updates. The world view failed to become ready on the final run. The four browser presentation cases above are pending.
+
 [Pilot verification and limitations](../evidence/ORIGINS-OPEN-WORLD-PILOT.md)

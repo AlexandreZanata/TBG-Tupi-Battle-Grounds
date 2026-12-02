@@ -169,6 +169,17 @@ mounted or on foot. Row `action` adds 6 (shoot) and 7 (reload); 8 and above
 are `InvalidAction`. Every other layout matches 1.5 with the minor version
 byte set to 6.
 
+### Version 1.11 (open-world hunting pilot)
+
+The pilot requires an exact 1.11 envelope and gameplay catalog revision 12.
+Server opcode `0x8a` carries a private inventory and the nearby ground drops
+for the recipient's region epoch. Each full view replaces the previous list.
+The decoder bounds the bag to 60 stacks and the visible list to 32 drops
+before allocating either list. The transport applies the snapshot frame
+size limit. A new client intention is unnecessary for proximity pickup.
+[Canonical 1.11 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_11.hex)
+pin the inherited bytes and a minimal ground view.
+
 ## Invariants
 
 | Stable ID | Requirement |
