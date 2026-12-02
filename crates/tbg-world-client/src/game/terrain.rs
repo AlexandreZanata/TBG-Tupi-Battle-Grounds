@@ -98,12 +98,12 @@ pub(super) fn select(
         let folder = PROPOSALS[terrain.proposal];
         terrain.sources = Some(["albedo_height", "normal", "orm"].map(|name| {
             [folder, "STONE"].map(|dir| {
-                server.load_with_settings(
-                    format!("terrain/{dir}/{name}.png"),
-                    |settings: &mut ImageLoaderSettings| {
+                server
+                    .load_builder()
+                    .with_settings(|settings: &mut ImageLoaderSettings| {
                         settings.asset_usage = RenderAssetUsages::MAIN_WORLD;
-                    },
-                )
+                    })
+                    .load(format!("terrain/{dir}/{name}.png"))
             })
         }));
         terrain.load_requested = true;
