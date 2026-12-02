@@ -2,6 +2,7 @@
 
 mod flora;
 mod geometry;
+mod habitats;
 mod terrain_features;
 
 #[cfg(test)]
@@ -32,6 +33,7 @@ pub(super) struct Layout {
     pub expansion_plots: Vec<Rect>,
     pub paths: Vec<Vec<Vec2>>,
     pub meadows: Vec<Rect>,
+    habitats: Vec<habitats::Habitat>,
     pub plaza: Option<(Vec2, f32)>,
     pub pads: Vec<Rect>,
 }
@@ -45,15 +47,21 @@ impl Layout {
             .fold(f32::MAX, f32::min)
     }
 
-    /// Ground height: flat where characters walk, rising banks beyond.
+    /// Shallow cosmetic relief within the walkable plane, with raised hills outside it.
     pub fn height(&self, at: Vec2) -> f32 {
         let outside = rect_distance(self.bounds, at);
         if outside <= 0.0 {
-            return 0.0;
+            use crate::scenery::ground::fractal;
+            let mound = (fractal(at * 0.43) - 0.5) * 0.05;
+            // Taper into the boundary so the outer bank starts at the same height.
+            let interior = (self.bounds.max - at)
+                .min(at - self.bounds.min)
+                .min_element();
+            return mound * smoothstep(0.0, 1.0, interior);
         }
-        let rise = smoothstep(0.0, 9.0, outside);
+        let rise = smoothstep(0.0, 15.0, outside);
         let bumps = (crate::scenery::ground::fractal(at * 0.15) - 0.5) * 0.9;
-        rise * 2.4 + bumps * smoothstep(0.0, 4.0, outside)
+        rise * 0.92 + bumps * smoothstep(0.0, 7.0, outside)
     }
 }
 
@@ -127,6 +135,11 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
             expansion_plots,
             paths: paths(region, catalog),
             meadows,
+            habitats: habitats::collect(
+                region,
+                (catalog.creature().region_key() == region.key())
+                    .then_some(catalog.creature().home_pad_key()),
+            ),
             plaza,
             pads: geometry::pads(region),
         },
@@ -136,6 +149,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         cover_points: Vec::new(),
     };
     structures(&mut builder);
+    habitats::landmarks(&mut builder);
     obstacles(&mut builder);
     shores(&mut builder);
     cover_and_wall(&mut builder);

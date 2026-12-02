@@ -1,0 +1,37 @@
+{
+  "files": {
+    "albedo_height": {
+      "bytes": 702556,
+      "channels": 4,
+      "color_space": "srgb_rgb_linear_alpha",
+      "height": 1024,
+      "path": "terrain/STONE/albedo_height.png",
+      "sha256": "77aa33d0e98a624478405b0ab79f14e52ee7d53d6df536052879b5bd7ec12256",
+      "width": 512
+    },
+    "normal": {
+      "bytes": 785143,
+      "channels": 3,
+      "color_space": "linear",
+      "height": 1024,
+      "path": "terrain/STONE/normal.png",
+      "sha256": "4959c1cba884c081767f05288e79b07bc1990897d6dec59736708254b2666715",
+      "width": 512
+    },
+    "orm": {
+      "bytes": 397189,
+      "channels": 3,
+      "color_space": "linear",
+      "height": 1024,
+      "path": "terrain/STONE/orm.png",
+      "sha256": "841b2f7eac4110de131f179d42260ac49b54af5d12527fd13d31b8c8b46247f5",
+      "width": 512
+    }
+  },
+  "layer_order": [
+    "bedded_rock",
+    "nest_gravel"
+  ],
+  "seed": 904226,
+  "tiling_m": 2.75
+}

@@ -37,7 +37,7 @@ impl MaterialExtension for WaterSurface {
     }
 }
 
-pub(super) fn pond_material() -> WaterMaterial {
+pub(super) fn pond_material(wallow: bool) -> WaterMaterial {
     ExtendedMaterial {
         base: StandardMaterial {
             base_color: Color::srgba(0.10, 0.22, 0.28, 0.92),
@@ -48,8 +48,16 @@ pub(super) fn pond_material() -> WaterMaterial {
         },
         extension: WaterSurface {
             params: WaterParams {
-                deep_color: Vec4::new(0.025, 0.085, 0.145, 2.2),
-                shallow_color: Vec4::new(0.095, 0.082, 0.052, 0.55),
+                deep_color: if wallow {
+                    Vec4::new(0.077, 0.092, 0.044, 0.75)
+                } else {
+                    Vec4::new(0.022, 0.115, 0.122, 1.22)
+                },
+                shallow_color: if wallow {
+                    Vec4::new(0.13, 0.089, 0.044, 0.46)
+                } else {
+                    Vec4::new(0.17, 0.19, 0.109, 0.74)
+                },
                 sky_color: Vec4::new(0.24, 0.44, 0.68, 0.72),
             },
         },

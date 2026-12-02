@@ -1,7 +1,8 @@
 //! The splat-mapped terrain material (ADR-0025, docs/assets/TERRAIN-TEXTURES.md).
 //!
 //! Each proposal ships three images with four 512 px layers stacked
-//! vertically (grass, forest soil, dirt path, wet soil): color with height
+//! vertically (grass, forest soil, dirt path, wet soil), plus two shared
+//! bedrock and gravel layers. The three channels store color with height
 //! in alpha, a tangent-space normal map, and AO/roughness. They become 2D
 //! array textures with CPU-built mipmaps and an anisotropic repeat sampler,
 //! shared by every ground chunk through one material. Without the files
@@ -22,7 +23,7 @@ use bevy::{
 pub(super) type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainLayers>;
 
 const SHADER: &str = "shaders/terrain.wesl";
-pub(super) const LAYERS: u32 = 4;
+const LAYERS: u32 = 6;
 /// Meters per repeat: grass, forest soil, dirt path, wet soil.
 const TILING_M: Vec4 = Vec4::new(3.0, 3.5, 2.5, 3.0);
 /// Height-blend depth, normal strength, macro tint strength and the height
@@ -61,7 +62,7 @@ impl MaterialExtension for TerrainLayers {
 #[derive(Resource)]
 pub(super) struct Terrain {
     pub proposal: usize,
-    sources: Option<[Handle<Image>; 3]>,
+    sources: Option<[[Handle<Image>; 2]; 3]>,
     pub material: Option<Handle<TerrainMaterial>>,
     /// Bumped when the material changes, so the ground can follow.
     pub generation: u32,
@@ -90,10 +91,9 @@ pub(super) fn select(
     }
     if terrain.sources.is_none() {
         let folder = PROPOSALS[terrain.proposal];
-        terrain.sources = Some(
-            ["albedo_height", "normal", "orm"]
-                .map(|name| server.load(format!("terrain/{folder}/{name}.png"))),
-        );
+        terrain.sources = Some(["albedo_height", "normal", "orm"].map(|name| {
+            [folder, "STONE"].map(|dir| server.load(format!("terrain/{dir}/{name}.png")))
+        }));
     }
 }
 
@@ -110,18 +110,21 @@ pub(super) fn prepare(
     if *built == Some(terrain.proposal) && terrain.material.is_some() {
         return;
     }
-    let loaded: Option<Vec<Image>> = sources
+    if !sources
         .iter()
-        .map(|handle| images.get(handle).cloned())
-        .collect();
-    let Some([albedo, normal, orm]) = loaded.and_then(|list| <[Image; 3]>::try_from(list).ok())
-    else {
+        .flatten()
+        .all(|handle| images.contains(handle))
+    {
         return;
+    }
+    let build = |index: usize, channel| {
+        let [soil, stone] = &sources[index];
+        layered(images.get(soil)?, images.get(stone)?, channel)
     };
     let arrays = [
-        layered(&albedo, Channel::Srgb),
-        layered(&normal, Channel::Normal),
-        layered(&orm, Channel::Linear),
+        build(0, Channel::Srgb),
+        build(1, Channel::Normal),
+        build(2, Channel::Linear),
     ];
     let [Some(albedo), Some(normal), Some(orm)] = arrays else {
         warn!("terrain textures do not hold {LAYERS} square layers; keeping painted ground");
@@ -158,13 +161,18 @@ enum Channel {
 }
 
 /// Reinterpret vertically stacked layers as a 2D array with a full mip chain.
-fn layered(source: &Image, channel: Channel) -> Option<Image> {
+fn layered(source: &Image, stone: &Image, channel: Channel) -> Option<Image> {
     let width = source.width();
     let height = source.height();
-    if height != width * LAYERS || !width.is_power_of_two() {
+    if height != width * 4
+        || stone.width() != width
+        || stone.height() != width * 2
+        || !width.is_power_of_two()
+    {
         return None;
     }
-    let rgba = to_rgba8(source)?;
+    let mut rgba = to_rgba8(source)?;
+    rgba.extend(to_rgba8(stone)?);
     let levels = width.trailing_zeros() + 1;
     let layer_bytes = (width * width * 4) as usize;
     let mut data = Vec::with_capacity(rgba.len() * 4 / 3 + 64);
@@ -286,18 +294,20 @@ mod tests {
     #[test]
     fn stacked_layers_become_an_array_with_a_full_mip_chain() {
         let width = 8;
-        let source = Image::new(
-            Extent3d {
-                width,
-                height: width * LAYERS,
-                depth_or_array_layers: 1,
-            },
-            TextureDimension::D2,
-            vec![128; (width * width * LAYERS * 4) as usize],
-            TextureFormat::Rgba8UnormSrgb,
-            RenderAssetUsages::RENDER_WORLD,
-        );
-        let array = layered(&source, Channel::Srgb).unwrap();
+        let source = |layers| {
+            Image::new(
+                Extent3d {
+                    width,
+                    height: width * layers,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                vec![128; (width * width * layers * 4) as usize],
+                TextureFormat::Rgba8UnormSrgb,
+                RenderAssetUsages::RENDER_WORLD,
+            )
+        };
+        let array = layered(&source(4), &source(2), Channel::Srgb).unwrap();
         assert_eq!(array.texture_descriptor.size.depth_or_array_layers, LAYERS);
         assert_eq!(array.texture_descriptor.mip_level_count, 4);
         // 8x8 + 4x4 + 2x2 + 1x1 texels per layer.

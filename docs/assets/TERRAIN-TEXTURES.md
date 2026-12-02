@@ -20,8 +20,10 @@ directional light or shadow; occlusion is a separate channel.
 | 2 `dirt_path` | Compacted earth, mottling, faint drying cracks, half-buried pebbles and gravel | 0.24–0.82 (pebbles high) |
 | 3 `wet_soil` | Damp dark mud for banks: clods, silt ripples, glossier puddles, a few stones | 0.04–0.36 (lowest) |
 
-A future `rocky_ground` layer (gravel and stones) fits the same pipeline as a
-fifth array layer; it is not produced yet.
+The last two array layers come from the shared geological library. Bedded
+rock uses folded mineral bands and 4.7 cm of source relief. Nest gravel
+combines chipped pebbles with ochre loam and 3.6 cm of relief. Both repeat
+at 2.75 m. The den uses a dark mineral tint on exposed beds.
 
 ## Proposals
 
@@ -48,15 +50,18 @@ the layer order, recommended tiling per layer in meters per repeat (grass
 3.0, forest soil 3.5, dirt path 2.5, wet soil 3.0), the height ranges, the
 blend constants, the recipe hash, the seed and the Blender version.
 
+The three files in `assets/terrain/STONE/` hold two shared 512×512 layers
+each. Their manifest records the seed, layer order and content hashes.
+
 Client guidance:
 
-- Load each file as a 2D array texture with 4 layers (Bevy:
-  `Image::reinterpret_stacked_2d_as_array(4)`). Load `albedo_height` as
+- Join the selected four soil layers and two geological layers in three
+  six-layer GPU arrays. Load `albedo_height` as
   sRGB (alpha stays linear in sRGB formats) and the other two as linear.
 - Generate mipmaps when loading (the PNGs carry only level 0) and sample
   with repeat addressing, linear filtering and anisotropy where supported.
-- Tile in world space (`uv = world.xz / tiling_m[layer]`), so chunk borders
-  never show seams.
+- Rotate each soil layer in world space and warp the sample position with
+  continuous low-frequency noise across chunk borders.
 - Height blending with per-vertex weights `w_i` (summing to 1):
   `s_i = h_i * height_scale + w_i` for layers with `w_i > 0`,
   `b_i = max(s_i - (max_j s_j - depth), 0)`, normalized; the manifest's
@@ -66,8 +71,8 @@ Client guidance:
   client in world space, for example a low-frequency tint, so a tile never
   carries a recognizable large blotch.
 
-Memory: 3 arrays × 4 layers × 512² × 4 B ≈ 12.6 MB per proposal, about
-16.8 MB with mipmaps. Load only the selected proposal.
+The selected proposal with the shared geology occupies 18 MiB in three
+RGBA8 arrays at mip level zero, approximately 24 MiB with mipmaps.
 
 ## How the layers are made
 
@@ -90,6 +95,7 @@ packs the channels and writes deterministic PNGs (fixed filters, zlib level
 python3 tools/assets/cli.py terrain build                 # all proposals; about 1 min each with 2 Blender threads
 python3 tools/assets/cli.py terrain build --proposal A
 python3 tools/assets/cli.py terrain preview --proposal A  # tile sheet and game-camera render in .local/asset-factory/terrain/
+PYTHONPATH=tools/assets python3 -m terrain.stone          # rebuild the shared geological layers alone
 PYTHONPATH=tools/assets python3 -m unittest discover -s tools/assets/terrain/tests
 ```
 

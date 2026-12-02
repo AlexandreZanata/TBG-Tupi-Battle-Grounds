@@ -17,13 +17,14 @@ pub(super) fn spawn_water(
     layout: &Layout,
     root: Entity,
 ) {
-    let water = materials.add(water::pond_material());
     for area in &layout.water {
         let center = area.center();
+        let (_, mud, _) = layout.ground_biome(center);
+        let water = materials.add(water::pond_material(mud > 0.0));
         commands.spawn((
             Name::new("Pond"),
             Mesh3d(meshes.add(organic_pond_mesh(*area))),
-            MeshMaterial3d(water.clone()),
+            MeshMaterial3d(water),
             NotShadowCaster,
             Transform::from_xyz(center.x, 0.032, center.y),
             ChildOf(root),

@@ -1,5 +1,5 @@
-// Splat-mapped terrain (ADR-0025 + AAA Visual Polish): four tiled layers
-// (grass, forest soil, dirt path, wet soil) from three texture arrays,
+// Splat-mapped terrain (ADR-0025 + AAA Visual Polish): six tiled layers
+// (grass, forest soil, dirt path, wet soil, bedrock, gravel) from three texture arrays,
 // height-blended per pixel so grass naturally overgrows path edges. Multi-scale
 // world-space macro tonal variation, subtle canopy-edge dappled shade and wet
 // shoreline roughness keep performance identical with rich organic realism.
@@ -70,14 +70,24 @@ fn fragment(
     weights = in.color;
 }
 
+    let drift = vec2<f32>(value_noise(world * 0.13), value_noise(world * 0.096 + 51.0));
+    let warped = world + (drift - 0.5) * 2.4;
     var albedo = array<vec4<f32>, 4>();
     var normal = array<vec3<f32>, 4>();
     var orm = array<vec3<f32>, 4>();
     var height = vec4<f32>(0.0);
     for (var layer = 0u; layer < 4u; layer = layer + 1u) {
-        let uv = world / terrain.tiling[layer];
+        // A distinct grain direction for each substrate and continuous macro warping
+        // break the square repeat while keeping adjacent chunks seamless.
+        let axes = array<vec2<f32>, 4>(vec2<f32>(0.8, 0.6), vec2<f32>(0.6, -0.8),
+                                       vec2<f32>(0.96, -0.28), vec2<f32>(0.28, 0.96));
+        let axis = axes[layer];
+        let rotated = vec2<f32>(dot(warped, axis), dot(warped, vec2<f32>(-axis.y, axis.x)));
+        let uv = rotated / terrain.tiling[layer];
         albedo[layer] = textureSample(albedo_array, terrain_sampler, uv, layer);
-        normal[layer] = textureSample(normal_array, normal_sampler, uv, layer).xyz * 2.0 - 1.0;
+        let detail_n = textureSample(normal_array, normal_sampler, uv, layer).xyz * 2.0 - 1.0;
+        normal[layer] = vec3<f32>(axis.x * detail_n.x + axis.y * detail_n.y,
+                                  -axis.y * detail_n.x + axis.x * detail_n.y, detail_n.z);
         orm[layer] = textureSample(orm_array, orm_sampler, uv, layer).xyz;
         height[layer] = select(-1.0, albedo[layer].a * terrain.settings.w + weights[layer], weights[layer] > 0.0);
     }
@@ -110,6 +120,31 @@ fn fragment(
     let leaf_dapple = smoothstep(0.32, 0.68, fbm3(world * 0.55 + vec2<f32>(7.1, 3.4)));
     let dapple_shade = mix(1.0, 0.72 + 0.28 * leaf_dapple, canopy_zone * 0.65);
     color = color * dapple_shade;
+    let turf_luma = dot(color, vec3<f32>(0.27, 0.62, 0.11));
+    color = mix(color, vec3<f32>(turf_luma * 1.07, turf_luma, turf_luma * 0.93), 0.24 * blend.x);
+
+    var rock_field = 0.0;
+    var contact = 0.0;
+@if(VERTEX_UVS_A) {
+    rock_field = in.uv.x;
+    contact = in.uv.y;
+}
+    // Broad exposed stone beds alternate with roost gravel; the same strata become
+    // mineral-dark basalt beneath the den. A raised pebble survives at the transition.
+    let stone_index = select(4, 5, rock_field > 0.0 && macro_patch < 0.56);
+    let stone_uv = warped / 2.75;
+    let stone_albedo = textureSample(albedo_array, terrain_sampler, stone_uv, stone_index);
+    let stone_normal = textureSample(normal_array, normal_sampler, stone_uv, stone_index).xyz * 2.0 - 1.0;
+    let stone_orm = textureSample(orm_array, orm_sampler, stone_uv, stone_index).xyz;
+    let exposure = abs(rock_field) * (0.62 + 0.65 * macro_patch);
+    let stone = smoothstep(0.16, 0.77, exposure + (stone_albedo.a - pixel_height) * 0.28)
+        * smoothstep(0.0, 0.17, abs(rock_field));
+    let patina = select(vec3<f32>(0.33, 0.39, 0.37), vec3<f32>(1.0, 0.96, 0.88), rock_field > 0.0);
+    color = mix(color, stone_albedo.rgb * patina * patch_value, stone * 0.90);
+    tangent_normal = mix(tangent_normal, vec3<f32>(stone_normal.xy * 0.56, stone_normal.z), stone);
+    surface = mix(surface, stone_orm, stone);
+    // Soil immediately below a trunk, stone, fence or building retains a soft contact foot.
+    color *= 1.0 - 0.15 * contact;
 
     // Damp shoreline darkening and sheen along wet soil banks.
     let wetness = blend.w;
@@ -119,7 +154,7 @@ fn fragment(
     pbr_input.material.base_color = vec4<f32>(color, 1.0);
     pbr_input.material.perceptual_roughness = micro_rough;
     pbr_input.material.metallic = 0.0;
-    pbr_input.diffuse_occlusion = pbr_input.diffuse_occlusion * mix(0.32, 1.0, surface.r);
+    pbr_input.diffuse_occlusion = pbr_input.diffuse_occlusion * mix(0.32, 1.0, surface.r) * (1.0 - 0.25 * contact);
 
     // World-aligned tangent frame (OpenGL normal convention).
     let n = normalize(pbr_input.world_normal);

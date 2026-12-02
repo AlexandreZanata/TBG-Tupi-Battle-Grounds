@@ -635,6 +635,26 @@
       "type": "fixture",
       "visual_review": "pending"
     },
+    "forest_cecropia_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1074344,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_cecropia_a/lod0.glb",
+          "sha256": "6ca654c565883d6535ee9d4e9b9f23e052c99dbdf24a39750c674fec3fa982c1",
+          "triangles": 5860
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_cecropia_a/provenance.json",
+        "sha256": "eac437722d6435b22c1e64ed798a70f0a582f29e1cc44ad73288dacefdff9dec"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "forest_fern_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -671,6 +691,26 @@
       "provenance": {
         "path": "environment/forest_flower_a/provenance.json",
         "sha256": "0ee9f5a1aad093e5fb51d50f7a09bff92f3693a7e410e0c24be6d696d966719e"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_fossil_ribs_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 871784,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_fossil_ribs_a/lod0.glb",
+          "sha256": "7c1c57d56c83adc8fd01403df7152d6f542cd5dbca0f0cf6fe4f73ca83e3d57b",
+          "triangles": 2232
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_fossil_ribs_a/provenance.json",
+        "sha256": "9106f32f39cbb4babd26be3a574e93cb9294c9f717db8235f2ec73104d1f9d5b"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -735,6 +775,26 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "forest_parana_pine_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 983240,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_parana_pine_a/lod0.glb",
+          "sha256": "94e116c57c7a93f9f781b1853800615c1a9729d0f7c827ae9e5c447df8b85855",
+          "triangles": 4182
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_parana_pine_a/provenance.json",
+        "sha256": "29274d750b0a1b0ec87f04646949d34f347e45e8a0501a4da4da2af1669391cf"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "forest_reed_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -795,6 +855,26 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "forest_roost_nest_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 958804,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_roost_nest_a/lod0.glb",
+          "sha256": "d0d0388d10f48c545e6e064e2dec27713429a8377d14d84ced0f7f06559868dc",
+          "triangles": 3744
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_roost_nest_a/provenance.json",
+        "sha256": "b84f8f409d1f57dd104c50a89782bb9d72f7db5f446906e65e98470aad34331f"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "forest_shrub_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -811,6 +891,26 @@
       "provenance": {
         "path": "environment/forest_shrub_a/provenance.json",
         "sha256": "007e74190c070ffb487acb6293bc3c8c46575759ca587d1ea248a9e33fc983c7"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_strata_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 837000,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_strata_a/lod0.glb",
+          "sha256": "e97d618c47c451fcd018b306da959ef942169e1897d398eeb54306a0017d704d",
+          "triangles": 528
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_strata_a/provenance.json",
+        "sha256": "9bd6e15c73d40600cf8b65f3fc32471820a2872debb58b0e274657ec7c14c4d2"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -851,6 +951,26 @@
       "provenance": {
         "path": "environment/forest_tree_b/provenance.json",
         "sha256": "9ee6ee9ce1cb67b2ef8cb3ca27aa49f86627f9fed249c0b958c4e1335ed8fde1"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "forest_tree_fern_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 978976,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_tree_fern_a/lod0.glb",
+          "sha256": "0837a7861758d52d0611ad89ae5d28aafdbb977deea87781d803f5e241b30aa4",
+          "triangles": 4136
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_tree_fern_a/provenance.json",
+        "sha256": "df0ac2d5247af23bbc7dfd7263c4ab65c06d4d44784c859b78ed9fb865bfd800"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1442,6 +1562,6 @@
     }
   },
   "retired": [],
-  "revision": 210,
+  "revision": 218,
   "schema_version": 1
 }

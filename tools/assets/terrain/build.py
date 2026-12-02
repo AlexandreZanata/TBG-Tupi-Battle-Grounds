@@ -156,4 +156,6 @@ def build(proposals=PROPOSALS, reuse_bake=False):
             raw = bake(proposal)
         images = process(proposal, raw)
         entries[proposal.upper()] = manifest_entry(proposal, publish(proposal, images))
+    from . import stone
+    stone.publish()
     return write_manifest(entries), entries

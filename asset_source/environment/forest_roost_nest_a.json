@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "forest_roost_nest_a",
+  "template": "env_roost_nest_v1",
+  "seed": 25633,
+  "placeholder": false
+}

@@ -30,3 +30,20 @@ fn solid_props_never_stand_where_characters_walk() {
         }
     }
 }
+
+#[test]
+fn wet_margin_follows_the_rendered_pond_on_oblique_shores() {
+    let area = Rect::from_corners(Vec2::new(6.0, -38.0), Vec2::new(19.0, -34.2));
+    let center = area.center();
+    for sample in 0..40 {
+        let angle = std::f32::consts::TAU * sample as f32 / 40.0;
+        let rim = pond_rim_offset(
+            center,
+            area.width() * 0.5 - 0.16,
+            area.height() * 0.5 - 0.16,
+            angle,
+        );
+        assert!(pond_signed_distance(area, center + rim).abs() < 0.001);
+        assert!(pond_signed_distance(area, center + rim * 0.8) < 0.0);
+    }
+}

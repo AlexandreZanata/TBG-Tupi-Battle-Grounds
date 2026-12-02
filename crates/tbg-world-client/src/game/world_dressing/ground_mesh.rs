@@ -68,11 +68,12 @@ pub(super) fn spawn_ground(
 
 /// Layer weights (grass, forest soil, dirt path, wet soil) at a point; the
 /// shader sharpens them with each layer's height.
-fn splat(layout: &Layout, at: Vec2) -> [f32; 4] {
+fn splat(layout: &Layout, at: Vec2, biome: (f32, f32, f32), contact: f32) -> [f32; 4] {
     let ease = |value: f32| smoothstep(0.0, 1.0, value);
     let patches = fractal(at * 0.11);
     let ragged = (fractal(at * 0.65) - 0.5) * 0.95;
     let path = ease((1.62 - layout.path_distance(at) - ragged) / 0.85);
+    let (roost, wallow, den) = biome;
     let wet = layout
         .water
         .iter()
@@ -84,11 +85,8 @@ fn splat(layout: &Layout, at: Vec2) -> [f32; 4] {
             )
         })
         .fold(0.0, f32::max);
-    let under = layout
-        .solids
-        .iter()
-        .map(|solid| 1.0 - smoothstep(0.0, 1.8, rect_distance(*solid, at)))
-        .fold(0.0, f32::max);
+    let wet = wet.max(wallow * (0.32 + patches * 0.59));
+    let under = contact;
     let outside = smoothstep(0.0, 3.0, rect_distance(layout.bounds, at));
     let plaza = layout.plaza.map_or(0.0, |(center, radius)| {
         ease((radius - at.distance(center) - ragged) / 2.0)
@@ -99,8 +97,12 @@ fn splat(layout: &Layout, at: Vec2) -> [f32; 4] {
         .map(|meadow| 1.0 - smoothstep(-1.0, 1.5, rect_distance(*meadow, at)))
         .fold(0.0, f32::max);
     let patch = ease((patches - 0.6) / 0.25) * 0.55 * (1.0 - meadow);
-    let soil = outside.max(under * 0.9).max(patch).max(plaza * 0.35);
-    let path = path.max(plaza * 0.88);
+    let soil = (outside * (0.28 + patches * 0.38))
+        .max(under * 0.9)
+        .max(patch)
+        .max(plaza * 0.35)
+        .max(den * 0.84);
+    let path = path.max(plaza * 0.88).max(roost * 0.82);
     let grass = (1.0_f32 - soil.max(path).max(wet)).max(0.0) + 0.05;
     let total = grass + soil + path + wet;
     [grass / total, soil / total, path / total, wet / total]
@@ -189,15 +191,29 @@ fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -
         Vec::with_capacity(count),
         Vec::with_capacity(count),
     );
+    let mut fabric = Vec::with_capacity(count);
     for row in 0..side {
         for column in 0..side {
             let at = origin + Vec2::new(column as f32, row as f32) * STEP_M;
             positions.push([at.x, layout.height(at), at.y]);
             normals.push(normal_at(layout, at).to_array());
+            let biome = layout.ground_biome(at);
+            let contact = layout
+                .solids
+                .iter()
+                .map(|area| 1.0 - smoothstep(0.0, 1.85, rect_distance(*area, at)))
+                .fold(0.0_f32, f32::max);
+            // UV0 carries sediment/basalt exposure and the contact shadow across chunk seams.
+            fabric.push([biome.0 - biome.2, contact]);
             colors.push(if layered {
-                splat(layout, at)
+                splat(layout, at, biome, contact)
             } else {
-                paint(layout, palette, at)
+                let [r, g, b, _] = paint(layout, palette, at);
+                let color = Vec3::new(r, g, b)
+                    .lerp(palette.rock, biome.0 * 0.55)
+                    .lerp(palette.mud, biome.1 * 0.55)
+                    .lerp(palette.litter, biome.2 * 0.72);
+                [color.x, color.y, color.z, 1.0]
             });
         }
     }
@@ -215,6 +231,7 @@ fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, fabric)
     .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
     .with_inserted_indices(Indices::U32(indices))
 }

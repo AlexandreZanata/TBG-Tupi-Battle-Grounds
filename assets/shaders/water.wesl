@@ -56,14 +56,14 @@ fn fragment(
 }
 
     // Dual crossing capillary ripples in world space.
-    let p1 = world * 1.85 + vec2<f32>(t * 0.28, -t * 0.19);
-    let p2 = world * 3.20 + vec2<f32>(-t * 0.22, t * 0.26);
-    let eps = 0.08;
-    let h0 = fbm(p1) * 0.6 + fbm(p2) * 0.4;
-    let hx = fbm(p1 + vec2<f32>(eps, 0.0)) * 0.6 + fbm(p2 + vec2<f32>(eps, 0.0)) * 0.4;
-    let hz = fbm(p1 + vec2<f32>(0.0, eps)) * 0.6 + fbm(p2 + vec2<f32>(0.0, eps)) * 0.4;
-    let ripple = water.deep_color.a * (0.35 + 0.65 * depth);
-    let n = normalize(vec3<f32>((h0 - hx) * ripple, 1.0, (h0 - hz) * ripple));
+    let a = vec2<f32>(0.82, 0.5724);
+    let b = vec2<f32>(-0.41, 0.9121);
+    let phase = noise2(world * 0.34) * 2.6;
+    let first = dot(world, a) * 4.7 + t * 1.12 + phase;
+    let second = dot(world, b) * 7.1 - t * 1.46 + phase * 0.61;
+    let slope = a * cos(first) * 0.062 + b * cos(second) * 0.038;
+    let ripple = water.deep_color.a * (0.45 + depth * 0.55);
+    let n = normalize(vec3<f32>(-slope.x * ripple, 1.0, -slope.y * ripple));
     pbr_input.N = n;
 
     // Fresnel sky + soft sunlit cloud reflection + dark bank-foliage reflection near shore.
@@ -79,10 +79,14 @@ fn fragment(
 
     // Shallow brown-clear margin blending into rich blue-teal pond center.
     let body = mix(water.shallow_color.rgb, water.deep_color.rgb, smoothstep(0.06, 0.62, depth));
-    let surface_color = mix(body, env_refl, fresnel * 0.78);
+    let edge = fbm(world * 2.6 + vec2<f32>(t * 0.09, -t * 0.055));
+    let swash = 0.11 + 0.035 * sin(first * 0.37 - t * 0.42) + (edge - 0.5) * 0.09;
+    let band = 1.0 - smoothstep(0.012, 0.060, abs(depth - swash));
+    let foam = band * smoothstep(0.36, 0.65, edge);
+    let surface_color = mix(mix(body, env_refl, fresnel * 0.78), vec3<f32>(0.64, 0.71, 0.58), foam * 0.62);
 
     // Soft shore feathering so the pond merges naturally into the muddy wet_soil bank.
-    let alpha = smoothstep(0.0, 0.16, depth) * 0.94;
+    let alpha = smoothstep(0.0, 0.13, depth) * 0.94;
 
     pbr_input.material.base_color = vec4<f32>(surface_color, alpha);
     pbr_input.material.perceptual_roughness = mix(0.18, 0.055, smoothstep(0.0, 0.45, depth));
