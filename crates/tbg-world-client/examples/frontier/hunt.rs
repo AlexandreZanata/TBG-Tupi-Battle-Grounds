@@ -80,7 +80,14 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
         {
             continue;
         }
-        let result = match stage(c, at).await {
+        // Approach the territorial roost from the passage side. Crossing the entire flock
+        // before a single hunter may fire leaves separated riders waiting inside its aggro radius.
+        let approach = if habitat == "terror-bird-roost" {
+            Position::new(at.x_cm, at.z_cm + 1870)
+        } else {
+            at
+        };
+        let result = match stage(c, approach).await {
             Ok(()) => hunt_species(c, &key, &base, at, if key == base { 85 } else { 260 }).await,
             Err(err) => Err(err),
         };
@@ -241,6 +248,11 @@ async fn hunt_species(
 }
 
 fn life_keys(c: &Crew<'_>, base: &str, elite: &str, home: Position) -> BTreeSet<EntityKey> {
+    let elite = c
+        .catalog
+        .species(base)
+        .and_then(|(_, species)| species.elite())
+        .map_or(elite, |species| species.key());
     c.actors
         .iter()
         .take(4)
