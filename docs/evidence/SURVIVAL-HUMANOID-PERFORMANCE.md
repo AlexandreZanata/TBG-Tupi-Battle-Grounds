@@ -12,31 +12,31 @@ Os testes exercitaram o GLB de perto, a animação de mira e a cinemática inver
 
 | Humanos | Modelo | FPS médios | 1% low em FPS | p95 em ms | p99 em ms | Animação em µs | IK em µs | RSS de pico em MiB | Carga em ms |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | Anterior | 458,72 | 146,22 | 2,88 | 3,99 | 142,66 | 9,73 | 688,30 | 33,12 |
-| 1 | A otimizado | 488,21 | 267,59 | 2,81 | 3,45 | 143,74 | 9,72 | 654,22 | 33,04 |
-| 1 | A experimental | 394,79 | 54,81 | 5,59 | 13,27 | 140,15 | 9,33 | 676,39 | 74,39 |
-| 10 | Anterior | 521,77 | 253,11 | 2,29 | 3,06 | 159,39 | 47,02 | 641,59 | 30,04 |
-| 10 | A otimizado | 494,94 | 153,70 | 2,93 | 4,73 | 177,56 | 50,52 | 691,66 | 99,47 |
-| 10 | A experimental | 520,71 | 260,17 | 2,46 | 2,97 | 173,02 | 49,20 | 652,67 | 215,47 |
-| 25 | Anterior | 446,78 | 243,14 | 2,83 | 3,61 | 222,90 | 113,27 | 636,91 | 31,81 |
-| 25 | A otimizado | 462,51 | 220,72 | 2,71 | 3,43 | 212,36 | 107,80 | 624,63 | 30,46 |
-| 25 | A experimental | 472,11 | 241,43 | 2,84 | 3,74 | 201,16 | 105,97 | 633,96 | 27,02 |
-| 50 | Anterior | 478,83 | 271,56 | 2,69 | 3,07 | 283,03 | 210,70 | 635,32 | 28,76 |
-| 50 | A otimizado | 411,99 | 209,73 | 3,43 | 4,41 | 296,20 | 211,73 | 648,43 | 38,37 |
-| 50 | A experimental | 449,46 | 195,19 | 2,95 | 4,26 | 291,44 | 209,72 | 638,01 | 30,84 |
-| 100 | Anterior | 354,00 | 155,85 | 3,92 | 5,22 | 465,66 | 431,38 | 640,74 | 110,45 |
-| 100 | A otimizado | 364,12 | 192,85 | 3,84 | 4,81 | 434,12 | 424,73 | 639,61 | 36,25 |
-| 100 | A experimental | 361,89 | 191,00 | 3,83 | 4,65 | 458,30 | 429,32 | 639,07 | 111,76 |
+| 1 | Anterior | 446,32 | 178,56 | 4,18 | 5,07 | 133,43 | 9,50 | 654,23 | 55,72 |
+| 1 | A otimizado | 541,73 | 256,16 | 2,32 | 3,40 | 129,48 | 8,78 | 650,50 | 49,27 |
+| 1 | A experimental | 456,81 | 154,84 | 4,31 | 5,70 | 131,86 | 8,87 | 644,48 | 30,27 |
+| 10 | Anterior | 503,25 | 195,21 | 3,43 | 4,98 | 163,86 | 49,49 | 655,71 | 102,64 |
+| 10 | A otimizado | 354,38 | 116,90 | 5,22 | 6,57 | 194,68 | 56,35 | 654,33 | 46,70 |
+| 10 | A experimental | 393,51 | 158,51 | 4,79 | 5,77 | 186,55 | 55,19 | 654,12 | 55,48 |
+| 25 | Anterior | 331,54 | 111,19 | 5,38 | 6,29 | 287,59 | 151,64 | 648,48 | 31,91 |
+| 25 | A otimizado | 392,42 | 153,66 | 4,66 | 5,79 | 247,74 | 130,05 | 656,48 | 35,41 |
+| 25 | A experimental | 413,57 | 164,27 | 4,84 | 5,68 | 290,62 | 146,47 | 654,16 | 32,43 |
+| 50 | Anterior | 366,83 | 143,00 | 4,96 | 6,45 | 372,40 | 274,59 | 657,97 | 68,75 |
+| 50 | A otimizado | 445,88 | 176,50 | 3,98 | 4,81 | 299,71 | 230,42 | 654,98 | 54,64 |
+| 50 | A experimental | 296,35 | 118,00 | 6,32 | 7,33 | 411,75 | 301,85 | 657,67 | 70,40 |
+| 100 | Anterior | 291,00 | 107,08 | 6,69 | 8,48 | 434,70 | 433,72 | 669,46 | 32,59 |
+| 100 | A otimizado | 261,59 | 116,83 | 6,44 | 7,88 | 570,63 | 541,83 | 658,07 | 54,62 |
+| 100 | A experimental | 344,21 | 120,55 | 5,71 | 7,30 | 584,81 | 553,36 | 657,71 | 43,90 |
 
 Cada humano equipado apresentou duas primitivas de malha. A contagem observada foi de 2, 20, 50, 100 e 200 nas cinco cenas, com duas referências de material compartilhadas. Cada captura confirmou uma cadeia de IK ativa por humano. O cliente amostrou uma janela de até 600 quadros após o carregamento e antes da gravação da imagem. O 1% low usa a média dos tempos da cauda mais lenta.
 
 O tempo de animação mede a janela do agendador Bevy que engloba o sistema de animação. O tempo de IK vem de dentro do solucionador e cobre o grupo inteiro. A carga mede até o carregamento de todos os modelos da cena. A memória é o pico residente do processo Linux, que inclui a engine. O laboratório mede o cliente em uma máquina. A carga do servidor para mil conexões distribuídas exige um ensaio de rede separado.
 
-O cliente usado no ensaio tem SHA-256 `25ad59303b55a06b6592d9d1f58021413544b8d8611de9821d051bf8a7b8052c`. Cada linha representa uma passagem independente. A ordem alternada reduz diferenças de carga ao longo do ensaio, mas ainda há variabilidade entre processos, sobretudo ao carregar os modelos.
+O cliente usado no ensaio tem SHA-256 `2ef07f283f848199d29b6541d29c84a418e501615eb22ce653937cde46d961c5`. Cada linha representa uma passagem independente. A ordem alternada reduz diferenças de carga ao longo do ensaio, mas ainda há variabilidade entre processos, sobretudo ao carregar os modelos.
 
-O perfil A otimizado é o padrão aprovado. O experimental permanece disponível para comparação. A captura com a câmera de jogo e o perfil de mundo online a 1920 × 1080 complementam esta matriz de geometria.
+Com 100 personagens, o A otimizado mediu 261,59 FPS de média e 116,83 FPS no 1% low. Na passagem experimental foram 344,21 e 120,55. A variação entre as passagens limita a inferência sobre o efeito isolado da contagem de triângulos. A escolha aprovada leva em conta a silhueta na câmera do jogo, o orçamento geométrico e o tamanho do arquivo. O perfil A otimizado é o padrão aprovado. O experimental permanece disponível para comparação. A captura com a câmera de jogo e o perfil de mundo online a 1920 × 1080 complementam esta matriz de geometria.
 
-Na câmera de jogo, o explorador ocupa cerca de 150 pixels de altura num quadro de 1920 × 1080. Na mesma posição, com a mesma arma e o mesmo cliente, a diferença mais visível no recorte ampliado está no contorno e nas sombras do rosto. O modelo experimental acrescentou 5.102 triângulos e 166.528 bytes no LOD0. Os quadros foram capturados diretamente do jogo.
+Na câmera de jogo, o explorador ocupa cerca de 150 pixels de altura num quadro de 1920 × 1080. Na mesma posição, com a mesma arma e o mesmo cliente, a diferença mais visível no recorte ampliado está no contorno e nas sombras do rosto. O modelo experimental acrescentou 5.102 triângulos e 166.528 bytes no LOD0. Os quadros foram capturados diretamente do jogo na revisão integrada anterior aos ajustes de CPU e do minimapa, com os mesmos GLBs de personagem e arma. Os tempos da tabela foram medidos novamente no executável final.
 
 ![Perfil principal e experimental lado a lado na câmera real](../assets/evidence/humanoid-refinement/camera-jogo.webp)
 
@@ -46,5 +46,5 @@ Na câmera de jogo, o explorador ocupa cerca de 150 pixels de altura num quadro 
 python3 scripts/origins-private-display.py python3 scripts/origins-humanoid-profile.py \
   --client /caminho/tbg-world-client --assets assets --model /caminho/anterior \
   --compare optimized=assets/characters/human_base --compare experimental=/caminho/experimental \
-  --output /caminho/crowd-final
+  --output /caminho/crowd-sealed
 ```
