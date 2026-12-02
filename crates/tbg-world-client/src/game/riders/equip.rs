@@ -1,5 +1,7 @@
 //! Attach and dynamically swap per-family saddles, seated humans, and Hunter's Bag weapons.
 
+use std::{collections::BTreeMap, sync::LazyLock};
+
 use bevy::prelude::*;
 
 use super::{AimTracker, Equipped, Seat, SeatedRider};
@@ -7,10 +9,26 @@ use crate::assets::{AssetId, AssetInstance, AttachedTo, AttachmentPose, spawn_as
 use crate::game::{
     avatar::AvatarTarget,
     ik::RiderIkState,
-    mount_profile::{MountProfile, weapon_profile},
+    mount_profile::{MountProfile, WEAPONS, weapon_profile},
     scene::Pooled,
     secondary_motion::SecondaryMotion,
 };
+
+// Equipment choices are packaged catalogs. Keep the validated IDs borrowed until an instance needs ownership.
+static EQUIPMENT_IDS: LazyLock<BTreeMap<&'static str, AssetId>> = LazyLock::new(|| {
+    let saddles = [
+        MountProfile::RAPTOR,
+        MountProfile::CARNOTAURUS,
+        MountProfile::ANKYLOSAURUS,
+    ];
+    crate::game::roster::entries()
+        .iter()
+        .map(|look| look.id.as_str())
+        .chain(WEAPONS.iter().map(|weapon| weapon.asset_id))
+        .chain(saddles.map(|mount| mount.saddle_asset))
+        .filter_map(|key| AssetId::parse(key).map(|id| (key, id)))
+        .collect()
+});
 
 /// Attach/remove per-family saddles, riders, and active Hunter's Bag weapons as lifetimes change.
 pub(in crate::game) fn equip(
@@ -18,20 +36,19 @@ pub(in crate::game) fn equip(
     settings: Res<crate::game::settings::SettingsState>,
     avatars: Query<(Entity, &AvatarTarget, &AssetInstance, Option<&Equipped>), Without<Pooled>>,
 ) {
+    let ids = &*EQUIPMENT_IDS;
     for (owner, target, instance, equipped) in &avatars {
         let look = crate::game::roster::visible(target.appearance, target.local, &settings);
         let choice = crate::game::roster::entries()
             .iter()
             .position(|e| e.id == look.id)
             .unwrap_or(0);
-        let Some(rider_id) = AssetId::parse(&crate::game::roster::entries()[choice].id) else {
-            continue;
-        };
         let profile = MountProfile::for_asset_id(instance.id.as_str());
         let weapon_cfg = weapon_profile(target.weapon_id);
-        let (Some(saddle_id), Some(weapon_id_asset)) = (
-            AssetId::parse(profile.saddle_asset),
-            AssetId::parse(weapon_cfg.asset_id),
+        let (Some(rider_id), Some(saddle_id), Some(weapon_id_asset)) = (
+            ids.get(look.id.as_str()),
+            ids.get(profile.saddle_asset),
+            ids.get(weapon_cfg.asset_id),
         ) else {
             continue;
         };
@@ -52,7 +69,7 @@ pub(in crate::game) fn equip(
         // 1. Mount-specific fitted saddle on `socket_saddle`.
         match (target.saddled, after.saddle) {
             (true, None) => {
-                let item = spawn_asset(&mut commands, saddle_id, Transform::IDENTITY);
+                let item = spawn_asset(&mut commands, saddle_id.clone(), Transform::IDENTITY);
                 commands.entity(item).insert(crate::assets::AttachedTo {
                     owner,
                     socket: "saddle".to_owned(),
@@ -149,7 +166,8 @@ pub(in crate::game) fn equip(
             } else {
                 owner
             };
-            let new_weapon = spawn_asset(&mut commands, weapon_id_asset, Transform::IDENTITY);
+            let new_weapon =
+                spawn_asset(&mut commands, weapon_id_asset.clone(), Transform::IDENTITY);
             commands
                 .entity(new_weapon)
                 .insert(crate::assets::AttachedTo {
