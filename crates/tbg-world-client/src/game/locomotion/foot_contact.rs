@@ -32,6 +32,13 @@ impl FootContact {
         matches!(self, Self::Reposition { .. } | Self::Landing { .. })
     }
 
+    pub fn contact_height(self) -> Option<f32> {
+        match self {
+            Self::Planted(point) | Self::Landing { to: point, .. } => Some(point.y),
+            _ => None,
+        }
+    }
+
     pub fn landing(self) -> bool {
         matches!(self, Self::Landing { .. })
     }

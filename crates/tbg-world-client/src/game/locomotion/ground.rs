@@ -21,6 +21,7 @@ pub(super) fn plant(
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) {
+    let mut previous_parent: Option<(Entity, GlobalTransform)> = None;
     for (i, chain) in chain.feet.iter().enumerate() {
         let weight = gait.support[i];
         if weight < 0.015 && !gait.feet[i].repositioning() {
@@ -33,8 +34,18 @@ pub(super) fn plant(
         let Ok(parent) = parents.get(upper) else {
             continue;
         };
-        let Some(base) = compose_to_world(parent.parent(), parents, transforms) else {
-            continue;
+        // Paired hind legs share the pelvis. IK rotates its children, so the parent's
+        // live transform stays valid for the other leg during this pass.
+        let pelvis = parent.parent();
+        let base = match previous_parent {
+            Some((id, pose)) if id == pelvis => pose,
+            _ => {
+                let Some(pose) = compose_to_world(pelvis, parents, transforms) else {
+                    continue;
+                };
+                previous_parent = Some((pelvis, pose));
+                pose
+            }
         };
         let (Ok(a), Ok(b), Ok(c)) = (
             transforms.get(upper),
@@ -55,14 +66,22 @@ pub(super) fn plant(
         if l1.min(l2) < 0.04 {
             continue;
         }
-        let Some(soil_y) = ground.height_at(tip.xz()) else {
-            continue;
+        // A planted or landing foot already owns a world-space contact. Sample the
+        // terrain when acquiring or moving that contact, including a pivot's swing.
+        let soil_y = match gait.feet[i].contact_height() {
+            Some(height) => height,
+            None => {
+                let Some(height) = ground.height_at(tip.xz()) else {
+                    continue;
+                };
+                height + contacts.toe_height * state.scale
+            }
         };
         let target = gait.feet[i].target(
             tip,
             a.translation(),
             l1 + l2,
-            soil_y + contacts.toe_height * state.scale,
+            soil_y,
             weight,
             state.speed,
             dt,
