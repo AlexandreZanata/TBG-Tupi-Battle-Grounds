@@ -3,6 +3,8 @@
 //! winit allows one event loop per process, so the launcher starts the chosen
 //! mode as a fresh process of the same executable and then closes itself.
 
+mod account;
+
 use std::{
     env,
     path::{Path, PathBuf},
@@ -66,6 +68,7 @@ fn windows_appdata_dir() -> Option<PathBuf> {
 enum Choice {
     Online,
     Training,
+    Account,
     Quit,
 }
 
@@ -96,7 +99,7 @@ pub fn run(options: LauncherOptions) -> AppExit {
         .insert_resource(options)
         .insert_resource(settings)
         .add_systems(Startup, setup)
-        .add_systems(Update, (hover, choose).chain())
+        .add_systems(Update, (hover, account::dropped, choose).chain())
         .run()
 }
 
@@ -158,6 +161,14 @@ fn setup(
             i18n::tr(locale, i18n::TextKey::LauncherPlayOnline)
         ),
         options.has_credential(),
+        &font,
+    );
+    button(
+        &mut commands,
+        panel,
+        Choice::Account,
+        account::wording(locale, "Explorer account  [A]", "Conta do explorador  [A]"),
+        true,
         &font,
     );
     button(
@@ -297,6 +308,8 @@ fn choose(
         .flatten();
     let pressed = if keys.just_pressed(KeyCode::Enter) {
         Some(Choice::Online)
+    } else if keys.just_pressed(KeyCode::KeyA) {
+        Some(Choice::Account)
     } else if keys.just_pressed(KeyCode::KeyT) {
         Some(Choice::Training)
     } else if keys.just_pressed(KeyCode::Escape) {
@@ -307,6 +320,23 @@ fn choose(
     let Some(choice) = clicked.or(pressed) else {
         return;
     };
+    if choice == Choice::Account {
+        feedback.0 = if account::open(&options.endpoint) {
+            account::wording(
+                locale,
+                "After signing in, download your session and drop it here.",
+                "Depois de entrar, baixe a sessão e arraste o arquivo para cá.",
+            )
+        } else {
+            account::wording(
+                locale,
+                "The account portal could not open.",
+                "Não foi possível abrir o portal da conta.",
+            )
+        }
+        .to_owned();
+        return;
+    }
     if choice == Choice::Online && !options.has_credential() {
         feedback.0 = format!(
             "{} ({})",
@@ -344,7 +374,7 @@ fn launch(choice: Choice, options: &LauncherOptions, locale: i18n::Locale) -> Re
                 .arg("--asset-root")
                 .arg(&options.asset_root);
         }
-        Choice::Quit => return Ok(()),
+        Choice::Account | Choice::Quit => return Ok(()),
     }
     command
         .spawn()
