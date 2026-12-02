@@ -81,12 +81,12 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
             .and_then(|eq| eq.active_weapon())
             .and_then(|weapon| sockets_q.get(weapon).ok())
             .and_then(|sockets| sockets.entities.get("projectile_origin"))
-            .and_then(|node| globals.get(*node).ok());
+            .and_then(|node| Some((*node, *globals.get(*node).ok()?)));
         let muzzle = socket
-            .map(GlobalTransform::translation)
+            .map(|(_, tf)| tf.translation())
             .unwrap_or(shot.fallback_origin);
         let dir = (shot.dest - muzzle).normalize_or(shot.forward);
-        let bore = socket.map_or(dir, |tf| tf.rotation() * Vec3::Z);
+        let bore = socket.map_or(dir, |(_, tf)| tf.rotation() * Vec3::Z);
         let profile = weapon_profile(shot.weapon_id);
         let rider = equipped_q
             .get(shot.shooter)
@@ -100,6 +100,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
             particles::muzzle(
                 &mut commands,
                 &assets,
+                socket,
                 muzzle,
                 bore,
                 profile.id == 1,

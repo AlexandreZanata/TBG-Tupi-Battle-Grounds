@@ -87,6 +87,24 @@ pub(super) fn streak() -> Mesh {
     mesh.finish()
 }
 
+/// A bright collar at Z=0 and fading, tapered tongues down -Z. The root never leaves the bore.
+pub(super) fn flare() -> Mesh {
+    let mut mesh = Triangles::default();
+    let root = [1.0, 0.98, 0.88, 0.97];
+    let hot = [1.0, 0.83, 0.50, 0.90];
+    let tip = [1.0, 0.38, 0.10, 0.0];
+    for axis in [Vec3::X, Vec3::Y] {
+        let l = -axis * 0.17;
+        let r = axis * 0.17;
+        let left = -axis * 0.50 - Vec3::Z * 0.13;
+        let right = axis * 0.50 - Vec3::Z * 0.13;
+        mesh.face(l, r, right, [root, root, hot]);
+        mesh.face(l, right, left, [root, hot, hot]);
+        mesh.face(left, right, Vec3::NEG_Z, [hot, hot, tip]);
+    }
+    mesh.finish()
+}
+
 /// A crescent of disturbed air behind the departing fletching.
 pub(super) fn snap() -> Mesh {
     let mut mesh = Triangles::default();

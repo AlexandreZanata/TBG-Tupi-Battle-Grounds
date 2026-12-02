@@ -90,34 +90,59 @@ pub(super) struct BurstLight {
 pub(super) fn muzzle(
     commands: &mut Commands,
     assets: &EffectAssets,
+    socket: Option<(Entity, GlobalTransform)>,
     at: Vec3,
     dir: Vec3,
     heavy: bool,
     now: f32,
 ) {
-    let side = dir.any_orthonormal_vector();
-    let up = dir.cross(side);
-    let length = if heavy { 0.54 } else { 0.40 };
+    let length = if heavy { 0.50 } else { 0.39 };
     let life = if heavy { 0.065 } else { 0.050 };
-    for i in 0..4 {
-        let angle = i as f32 * 2.399_963 + now;
-        let bend = if i == 0 { 0.0 } else { 0.22 };
-        let ray = (dir + bend * (side * angle.cos() + up * angle.sin())).normalize_or(dir);
-        let len = length / (1.0 + 0.19 * i as f32);
-        let width = 0.080 / (1.0 + 0.20 * i as f32);
-        streak(
-            commands,
-            &assets.streak,
-            if i == 0 { &assets.core } else { &assets.amber },
-            at + ray * len * 0.66,
-            ray,
-            Vec3::new(width, width, len),
-            Vec3::ZERO,
-            0.0,
-            now,
-            life,
-        );
+    let fallback =
+        Transform::from_translation(at).with_rotation(Quat::from_rotation_arc(Vec3::Z, dir));
+    let world = socket.map_or_else(|| GlobalTransform::from(fallback), |(_, tf)| tf);
+    let mut burst = commands.spawn((
+        PointLight {
+            color: Color::srgb(1.0, 0.61, 0.26),
+            intensity: 16_000.0,
+            range: 3.1,
+            radius: 0.06,
+            shadow_maps_enabled: false,
+            ..default()
+        },
+        if socket.is_some() {
+            Transform::IDENTITY
+        } else {
+            fallback
+        },
+        world,
+        BurstLight { born: now, life },
+    ));
+    if let Some((node, _)) = socket {
+        burst.insert(ChildOf(node));
     }
+    burst.with_children(|parent| {
+        for i in 0..4 {
+            let angle = i as f32 * 2.399_963 + now;
+            let bend = if i == 0 { 0.0 } else { 0.18 };
+            let ray = Vec3::new(bend * angle.cos(), bend * angle.sin(), 1.0).normalize();
+            let len = length / (1.0 + 0.19 * i as f32);
+            let width = 0.086 / (1.0 + 0.20 * i as f32);
+            let local = Transform::from_rotation(Quat::from_rotation_arc(Vec3::NEG_Z, ray))
+                .with_scale(Vec3::new(width, width, len));
+            parent.spawn((
+                Mesh3d(assets.flare.clone()),
+                MeshMaterial3d(if i == 0 {
+                    assets.core.clone()
+                } else {
+                    assets.amber.clone()
+                }),
+                NotShadowCaster,
+                local,
+                world.mul_transform(local),
+            ));
+        }
+    });
     spray(
         commands,
         assets,
@@ -127,25 +152,13 @@ pub(super) fn muzzle(
         if heavy { 7 } else { 4 },
         now,
     );
-    commands.spawn((
-        PointLight {
-            color: Color::srgb(1.0, 0.61, 0.26),
-            intensity: 16_000.0,
-            range: 3.1,
-            radius: 0.06,
-            shadow_maps_enabled: false,
-            ..default()
-        },
-        Transform::from_translation(at + dir * 0.09),
-        BurstLight { born: now, life },
-    ));
 }
 
 pub(super) fn update(
     mut commands: Commands,
     time: Res<Time>,
-    mut flecks: Query<(Entity, &Fleck, &mut Transform)>,
-    mut lights: Query<(Entity, &BurstLight, &mut PointLight)>,
+    mut flecks: Query<(Entity, &Fleck, &mut Transform), Without<BurstLight>>,
+    mut lights: Query<(Entity, &BurstLight, &mut PointLight, &mut Transform), Without<Fleck>>,
 ) {
     let now = time.elapsed_secs();
     for (entity, p, mut tf) in &mut flecks {
@@ -162,12 +175,13 @@ pub(super) fn update(
         }
         tf.scale = p.size * (1.0 - t * t);
     }
-    for (entity, burst, mut light) in &mut lights {
+    for (entity, burst, mut light, mut tf) in &mut lights {
         let t = (now - burst.born) / burst.life;
         if t >= 1.0 {
             commands.entity(entity).despawn();
         } else {
             light.intensity = 16_000.0 * (1.0 - t).powi(2);
+            tf.scale = Vec3::splat((1.0 - t * t).max(0.001));
         }
     }
 }

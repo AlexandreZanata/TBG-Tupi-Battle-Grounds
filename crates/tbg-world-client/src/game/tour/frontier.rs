@@ -24,26 +24,32 @@ const WEAPONS: [&str; 3] = [
     "11-bacamarte-flash.png",
     "12-carabina-flash.png",
 ];
-const HABITATS: [(&str, &str, Vec3); 4] = [
+// Each view places the residents in the foreground and their landmark on the same sightline.
+// The offset is relative to the authoritative home; the focal landmark is in region meters.
+const HABITATS: [(&str, &str, Vec3, Vec3); 4] = [
     (
         "capybara-meadow",
         "15-capybara-lagoon.png",
-        Vec3::new(5.4, 9.0, 13.0),
+        Vec3::new(5.0, 4.2, 10.5),
+        Vec3::new(12.0, 0.65, -36.0),
     ),
     (
         "toxodon-wallow",
         "16-toxodon-wallow.png",
-        Vec3::new(-8.5, 8.8, 12.5),
+        Vec3::new(-5.0, 4.8, -11.5),
+        Vec3::new(56.0, 0.8, 52.0),
     ),
     (
         "creature-home",
         "17-predator-den.png",
-        Vec3::new(-6.5, 8.7, 12.5),
+        Vec3::new(-4.8, 4.4, 10.6),
+        Vec3::new(23.85, 0.85, -9.35),
     ),
     (
         "terror-bird-roost",
         "18-terror-bird-roost.png",
-        Vec3::new(-7.3, 10.0, 12.0),
+        Vec3::new(-5.6, 3.9, 8.5),
+        Vec3::new(71.85, 1.0, -47.85),
     ),
 ];
 
@@ -187,7 +193,7 @@ pub(super) fn step(
         }
         Stop::Habitat(idx) => {
             ui.map.open = false;
-            let (pad, name, offset) = HABITATS[idx];
+            let (pad, name, offset, landmark) = HABITATS[idx];
             let Some(home) = catalog
                 .0
                 .region("outer-forest")
@@ -208,8 +214,9 @@ pub(super) fn step(
                 tour.missing.push(name);
             } else {
                 orders.cancel();
+                let focus = (center + Vec3::Y * 1.2).lerp(landmark, 0.40);
                 camera.0 =
-                    Some(Transform::from_translation(center + offset).looking_at(center, Vec3::Y));
+                    Some(Transform::from_translation(center + offset).looking_at(focus, Vec3::Y));
                 if tour.focus_since.is_none() {
                     tour.focus_since = Some(now);
                 }
