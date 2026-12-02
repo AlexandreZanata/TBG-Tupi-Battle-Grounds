@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TBG Origins — Local Hunt
+Name[pt_BR]=TBG Origins — Caça local
+Comment=Explore this release in a temporary private world (Docker required)
+Comment[pt_BR]=Explore esta versão em um mundo local temporário (requer Docker)
+Exec=play-local.sh
+Icon=tbg-origins
+Terminal=false
+Categories=Game;
