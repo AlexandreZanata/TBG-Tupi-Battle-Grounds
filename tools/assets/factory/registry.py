@@ -218,6 +218,7 @@ def public_definitions(content_root=CONTENT):
             continue
         definition = json.loads((content_root / item["path"]).read_text(encoding="ascii"))
         known.update(("mount", stage["id"]) for stage in definition.get("evolution", []))
+        known.update(("mount", stable["id"]) for stable in definition.get("stable_mounts", []))
         # ADR-0027: the character on foot, nested in its mount.
         if "rider" in definition:
             known.add(("rider", definition["rider"]["id"]))

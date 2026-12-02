@@ -54,7 +54,12 @@ impl RegionState {
             (RideCommand::Dismount, Riding::Mounted) => {
                 self.check_entity_capacity()?;
                 let landing = self
-                    .landing(entity.pose, rules.profile.half_extent_cm(), rules.offset_cm)
+                    .landing(
+                        handle,
+                        entity.pose,
+                        rules.profile.half_extent_cm(),
+                        rules.offset_cm,
+                    )
                     .ok_or(WorldError::InvalidRide)?;
                 Riding::Dismounting {
                     ticks_left: rules.dismount_ticks,
@@ -201,9 +206,24 @@ impl RegionState {
         };
         let parked = actor.riding.parked();
         let experience = actor.experience;
+        let mount_key = actor.mount_key.clone();
         actor.riding = Riding::Mounted;
         if let Some(mount) = parked {
             let _ = self.despawn(mount);
+        }
+        if let Some(stable) = self
+            .stable_mounts
+            .iter()
+            .find(|entry| entry.key == mount_key)
+            .cloned()
+        {
+            if let Ok(entity) = self.entity_mut(handle) {
+                entity.content_key = stable.key;
+                entity.profile = stable.profile;
+                entity.vitals.max_hp = stable.max_hp;
+                entity.vitals.hp = entity.vitals.hp.min(stable.max_hp);
+            }
+            return;
         }
         if let Some(form) = self
             .forms
@@ -218,22 +238,54 @@ impl RegionState {
         }
     }
 
-    /// Left of the mount, else right, else behind it, where the rider fits.
-    fn landing(&self, pose: MovePose, extent: i32, offset: i32) -> Option<Position> {
+    /// MOTION10: deterministic multi-ring candidate landing check (left -> right
+    /// -> back -> diagonals -> front, inner then outer ring), rejecting points
+    /// inside static obstacles OR live blocking entities so dismounting never
+    /// lands inside another player, parked mount, or animal.
+    fn landing(
+        &self,
+        rider: EntityHandle,
+        pose: MovePose,
+        extent: i32,
+        offset: i32,
+    ) -> Option<Position> {
         let (forward, left) = facing_axes(pose.facing);
-        let at = |axis: (i64, i64), scale: i64| {
-            let shift = |base: i32, part: i64| {
-                i32::try_from(i64::from(base) + part * i64::from(offset) * scale / 1_000).ok()
-            };
+        let neighbors = self.blocking_neighbors(rider, pose.position, offset + 200);
+        let at = |fx: i64, lx: i64, dist: i32| {
+            let norm = (fx * fx + lx * lx).isqrt().max(1);
+            let dx = (forward.0 * fx + left.0 * lx) * i64::from(dist) / (1_000 * norm);
+            let dz = (forward.1 * fx + left.1 * lx) * i64::from(dist) / (1_000 * norm);
             Some(Position::new(
-                shift(pose.position.x_cm, axis.0)?,
-                shift(pose.position.z_cm, axis.1)?,
+                i32::try_from(i64::from(pose.position.x_cm) + dx).ok()?,
+                i32::try_from(i64::from(pose.position.z_cm) + dz).ok()?,
             ))
         };
-        [at(left, 1), at(left, -1), at(forward, -1)]
-            .into_iter()
-            .flatten()
-            .find(|point| self.definition.is_walkable(*point, extent))
+        let directions = [
+            (0, 1),   // left (preferred canonical dismount side)
+            (0, -1),  // right
+            (-1, 0),  // back
+            (1, 1),   // front-left
+            (1, -1),  // front-right
+            (-1, 1),  // back-left
+            (-1, -1), // back-right
+            (1, 0),   // front
+        ];
+        for dist in [offset, offset + 35] {
+            for (fx, lx) in directions {
+                if let Some(point) = at(fx, lx, dist)
+                    && self.definition.is_walkable(point, extent)
+                    && crate::collision::point_clear_of_bodies(
+                        point,
+                        extent,
+                        crate::CollisionCategory::OnFootPlayer,
+                        &neighbors,
+                    )
+                {
+                    return Some(point);
+                }
+            }
+        }
+        None
     }
 }
 

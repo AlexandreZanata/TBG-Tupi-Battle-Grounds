@@ -8,7 +8,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_6.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_7.hex"), name)
 }
 
 fn reward(region_run: [u8; 16], spawn_ordinal: u64, phase: RewardPhase) -> ServerMsg {
@@ -42,6 +42,8 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 max_hp: 80,
                 life: EntityLife::Live,
                 action: 1,
+                weapon_id: 0,
+                action_seq: 0,
             },
             EntityRow {
                 entity_id: 2,
@@ -54,6 +56,8 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 max_hp: 30,
                 life: EntityLife::Returning,
                 action: 1,
+                weapon_id: 0,
+                action_seq: 0,
             },
             EntityRow {
                 entity_id: 3,
@@ -66,11 +70,13 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 max_hp: 80,
                 life: EntityLife::Defeated,
                 action: 1,
+                weapon_id: 0,
+                action_seq: 0,
             },
         ],
     });
     let exact = fixture("combat_view");
-    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x06\x83\x00");
+    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x07\x83\x00");
     assert_eq!(encode_server(&snapshot), Ok(exact.clone()));
     assert_eq!(decode_server(&exact), Ok(snapshot));
 }
@@ -80,14 +86,13 @@ fn welcome_and_snapshot_reject_impossible_wallet_and_public_health() {
     let bytes = fixture("snapshot_min");
     let size = bytes.len();
     for (offset, invalid, error) in [
-        // ADR-0025: the action byte now ends the row, after life. ADR-0027
-        // (1.5) makes life 4 a parked mount; 5 is the first unknown value.
-        (size - 2, 0, WireError::Malformed),
-        (size - 2, 5, WireError::Malformed),
-        (size - 2, 3, WireError::InvalidHealth),
-        (size - 3, 0, WireError::InvalidHealth),
-        (size - 4, 0, WireError::InvalidHealth),
-        (size - 4, 2, WireError::InvalidHealth),
+        // ADR-0030 (1.7): weapon_id and action_seq follow action at the end of each row.
+        (size - 4, 0, WireError::Malformed),
+        (size - 4, 5, WireError::Malformed),
+        (size - 4, 3, WireError::InvalidHealth),
+        (size - 5, 0, WireError::InvalidHealth),
+        (size - 6, 0, WireError::InvalidHealth),
+        (size - 6, 2, WireError::InvalidHealth),
     ] {
         let mut corrupt = bytes.clone();
         corrupt[offset] = invalid;
@@ -162,7 +167,7 @@ fn reward_phases_use_exact_identity_and_commit_fields() {
     ];
     for (name, notice) in samples {
         let exact = fixture(name);
-        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x06\x88\x00");
+        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x07\x88\x00");
         assert_eq!(encode_server(&notice), Ok(exact.clone()));
         assert_eq!(decode_server(&exact), Ok(notice));
     }

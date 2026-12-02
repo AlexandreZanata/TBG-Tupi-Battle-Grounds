@@ -29,7 +29,7 @@ impl EncounterEvent {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Encounter {
+pub(crate) struct Encounter {
     pub home: Position,
     tuning: CreatureTuning,
     pub creature: Option<EntityHandle>,

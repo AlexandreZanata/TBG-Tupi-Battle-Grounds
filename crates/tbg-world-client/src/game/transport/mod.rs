@@ -31,6 +31,7 @@ pub(crate) enum CloseCause {
     Detached,
     Draining,
     TimedOut,
+    VersionMismatch,
     Protocol,
     BufferFull,
     Unavailable,
@@ -50,6 +51,43 @@ impl CloseCause {
         }
     }
 
+    pub(crate) const fn text_key(self) -> crate::game::i18n::TextKey {
+        use crate::game::i18n::TextKey;
+        match self {
+            Self::PeerClosed => TextKey::ClosePeerClosed,
+            Self::Superseded => TextKey::CloseSuperseded,
+            Self::CredentialExpired => TextKey::CloseCredentialExpired,
+            Self::Detached => TextKey::CloseDetached,
+            Self::Draining => TextKey::CloseDraining,
+            Self::TimedOut => TextKey::CloseTimedOut,
+            Self::VersionMismatch => TextKey::CloseVersionMismatch,
+            Self::Protocol => TextKey::CloseProtocol,
+            Self::BufferFull => TextKey::CloseBufferFull,
+            Self::Unavailable => TextKey::CloseUnavailable,
+        }
+    }
+
+    pub(crate) fn localized_label(self, locale: crate::game::i18n::Locale) -> &'static str {
+        crate::game::i18n::tr(locale, self.text_key())
+    }
+
+    pub(crate) fn all_from_label(label: &str) -> Option<Self> {
+        [
+            Self::PeerClosed,
+            Self::Superseded,
+            Self::CredentialExpired,
+            Self::Detached,
+            Self::Draining,
+            Self::TimedOut,
+            Self::VersionMismatch,
+            Self::Protocol,
+            Self::BufferFull,
+            Self::Unavailable,
+        ]
+        .into_iter()
+        .find(|cause| cause.label() == label)
+    }
+
     pub(crate) fn label(self) -> &'static str {
         match self {
             Self::PeerClosed => "Connection closed",
@@ -58,6 +96,7 @@ impl CloseCause {
             Self::Detached => "Character disconnected",
             Self::Draining => "Server shutting down",
             Self::TimedOut => "Connection timed out",
+            Self::VersionMismatch => "Client/server version mismatch",
             Self::Protocol => "Invalid server message",
             Self::BufferFull => "Connection queue full",
             Self::Unavailable => "Server unavailable",
@@ -153,7 +192,10 @@ struct Inbox {
 
 impl Inbox {
     fn receive(&mut self, bytes: &[u8]) -> Result<(), CloseCause> {
-        let message = decode_server(bytes).map_err(|_| CloseCause::Protocol)?;
+        let message = decode_server(bytes).map_err(|error| match error {
+            tbg_world_protocol::WireError::Version => CloseCause::VersionMismatch,
+            _ => CloseCause::Protocol,
+        })?;
         self.push(message)
     }
 
@@ -345,5 +387,15 @@ mod tests {
                 Err(TransportError::InvalidEndpoint)
             );
         }
+    }
+
+    #[test]
+    fn wire_version_error_maps_to_distinct_version_mismatch_cause() {
+        let mut inbox = Inbox::default();
+        let err = inbox
+            .receive(&[b'T', b'B', b'G', b'O', 1, 6, 0, 0])
+            .unwrap_err();
+        assert_eq!(err, CloseCause::VersionMismatch);
+        assert_eq!(err.label(), "Client/server version mismatch");
     }
 }

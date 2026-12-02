@@ -11,7 +11,12 @@
         "walk": "Walk",
         "windup": "Windup"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "ankylosaurus-ember",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2000,
@@ -50,7 +55,12 @@
         "walk": "Walk",
         "windup": "Windup"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "ankylosaurus-iron",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2000,
@@ -89,7 +99,12 @@
         "walk": "Walk",
         "windup": "Windup"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "ankylosaurus-moss",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2000,
@@ -129,17 +144,23 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 92916,
+          "bytes": 93292,
           "media_type": "model/gltf-binary",
           "path": "equipment/ankylosaurus_saddle/lod0.glb",
-          "sha256": "186d6fc80bc6f468f624566e7be1f678da4f7078f78b5c64ede91df2a06c53fd",
+          "sha256": "077e56a4c7ad1fee524f309c94cb6a6038e2d7b15474127b070e2fc9d15f0c9e",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/ankylosaurus_saddle/provenance.json",
-        "sha256": "824e30be1ea31f4dcb2e60c7cd427b9ecc73580ea41ac2196b8dd526785e2b8e"
+        "sha256": "e9f5391ce7c26948fc030cc2a91b6018f96f859ff97f14dc3adfa8441d88584b"
+      },
+      "sockets": {
+        "saddle_horn": "socket_saddle_horn",
+        "seat": "socket_seat",
+        "stirrup_left": "socket_stirrup_left",
+        "stirrup_right": "socket_stirrup_right"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -156,17 +177,76 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 374244,
+          "bytes": 374476,
           "media_type": "model/gltf-binary",
           "path": "equipment/bacamarte_silex/lod0.glb",
-          "sha256": "b0e71c13e8685ab253bc0b46294240d405f2df12c8de85cc18a6b5d912b00fa9",
+          "sha256": "0b6aa355d940016eae9672726aba8d4fb35ab026f3c7c0885d7b0649aa05f790",
           "triangles": 732
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/bacamarte_silex/provenance.json",
-        "sha256": "68496bfc8132068878ab4714fd312a391c1e5cd0dd7ca710c179b9c32bc89618"
+        "sha256": "d71a230fe49a3d4a35b01db5aecc5184b71ca3d483510fd0f098266d3ff112e4"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "projectile_origin": "socket_projectile_origin"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "bag_explorer_pack": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1"
+        ],
+        "socket": "back"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 258100,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/bag_explorer_pack/lod0.glb",
+          "sha256": "411c0e951245a5c633a9e2ad5b44ed34e902e511e3f8df2b512c2e61d3aa7e3c",
+          "triangles": 656
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/bag_explorer_pack/provenance.json",
+        "sha256": "64b7b604a375bc1f65f7b06176b9878973865c9ae7863a2ba6f612f503980407"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "bag_hunter_satchel": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1"
+        ],
+        "socket": "hip"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 247344,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/bag_hunter_satchel/lod0.glb",
+          "sha256": "7290f40cf97f65ad3536e0445de56b94aab4cefe29f63c18597dbe87cf8ce4f2",
+          "triangles": 404
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/bag_hunter_satchel/provenance.json",
+        "sha256": "978ec5a472d77379706707c9a12e900a8cc56004ef946f3656b4ffb6d09a0d64"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -183,17 +263,22 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 378924,
+          "bytes": 379156,
           "media_type": "model/gltf-binary",
           "path": "equipment/besta_tupi/lod0.glb",
-          "sha256": "b5d29b0bc530ae3c3729ebe8b0cc681213936d7ed436db0cf2af634cc28b1891",
+          "sha256": "28079e09dddd48e13e068b62fe5d563599ff245b385646d54da8ed9c57a79061",
           "triangles": 512
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/besta_tupi/provenance.json",
-        "sha256": "9b5317152637197e4e009204a71d8d3876e17bb7a7f8677c9dc3f7ffb930b1f1"
+        "sha256": "082d8448fc790988c69d342f23a05161b474afd46679219abe37ee85dbd5b2d2"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "projectile_origin": "socket_projectile_origin"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -292,17 +377,22 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 387244,
+          "bytes": 387476,
           "media_type": "model/gltf-binary",
           "path": "equipment/carabina_explorador/lod0.glb",
-          "sha256": "7b09406b7fa9f3c49b1fe094c98465215e2bccde8d83a81228ff67042e7ddc4e",
+          "sha256": "9dbd073942bed9550ebcea68bc8015e092b2960b185668af95ce7aa6ef0071e9",
           "triangles": 740
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/carabina_explorador/provenance.json",
-        "sha256": "ab87433e1d7550fb7ea3023af8e542f23884fbe8cb54aac8e82a2a44834d4dac"
+        "sha256": "ead3e06527284732f27fc4bec5cf2047de33ea98d4659cfe308ebd8f2944daf9"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "projectile_origin": "socket_projectile_origin"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -317,7 +407,12 @@
         "run": "Run",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "carnotaurus-crimson",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2750,
@@ -355,7 +450,12 @@
         "run": "Run",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "carnotaurus-forest",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2750,
@@ -393,7 +493,12 @@
         "run": "Run",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "carnotaurus-obsidian",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2750,
@@ -433,17 +538,23 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 92968,
+          "bytes": 93348,
           "media_type": "model/gltf-binary",
           "path": "equipment/carnotaurus_saddle/lod0.glb",
-          "sha256": "e7409bcbc7cc1acb63c02cf4d52b706e39b5dd4c5b2a7bb0bc2a0d9825f92730",
+          "sha256": "e7a9f138a30f31c3bc8ae52cdd1f46ae35b743accf90def956cd6cbe15786d9a",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/carnotaurus_saddle/provenance.json",
-        "sha256": "d05f63c1247da4154ac301ca8ff86211d844d02230dd77e8475c8f30fed0aa45"
+        "sha256": "077e7742b1beda77a92c324457e1c3dfd01c746b2c48a7c787c8fa605becf7fb"
+      },
+      "sockets": {
+        "saddle_horn": "socket_saddle_horn",
+        "seat": "socket_seat",
+        "stirrup_left": "socket_stirrup_left",
+        "stirrup_right": "socket_stirrup_right"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -758,6 +869,7 @@
         "ride_reload": "RideReload",
         "ride_run": "RideRun",
         "ride_shoot": "RideShoot",
+        "ride_walk": "RideWalk",
         "run": "Run",
         "shoot": "Shoot",
         "walk": "Walk"
@@ -775,17 +887,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 2600728,
+          "bytes": 2624040,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "f275b7f3b4a4cb536b1d09d4584c9a45938bcd293d373d516658a6ccdf4651e2",
+          "sha256": "c49bc79c6b83f5a53e794a1864ff3fa7afc104e1489b64665710ba68b16869a5",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "4af1e4e7344dbe305c6aab06b1ba4aa3cce624e6738c16d8cfe883d43cb43819"
+        "sha256": "4507f9781c2e33cff426160de346575f69786c60744d8d70b4067646deaba4a4"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -895,6 +1007,26 @@
       "provenance": {
         "path": "environment/outpost_signpost_a/provenance.json",
         "sha256": "705d7802b70ce626063f8f0332cdba271ffce83186bbbdbef0b33ac1a7ea70d4"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "outpost_stable_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1601664,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_stable_a/lod0.glb",
+          "sha256": "b9da516e6cb85ed19d29b3470106e23fd5c81e7578d2a2368385a3f3188d15b3",
+          "triangles": 3324
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_stable_a/provenance.json",
+        "sha256": "ee4915174930b54a5693bee0d1a189ac610de3af6ca136e54e670b2f7ec199f3"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1123,17 +1255,23 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 95956,
+          "bytes": 96336,
           "media_type": "model/gltf-binary",
           "path": "equipment/raptor_saddle/lod0.glb",
-          "sha256": "1cfacffbf85dfe0bd494bce22820c5076a7fdcbcacd30e00bd24e7a1f7d7ec97",
+          "sha256": "d8d842d0fb2a3b231337213d4ae83b99734e6fcfaff921cef191faf29285967f",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/raptor_saddle/provenance.json",
-        "sha256": "74ca17d1b7157b5cc2fbd9d54e0c17eb264f9e5419b73f385f9adc5d785de47d"
+        "sha256": "cf4b1d1b3ce653b7a2a4d97beeb617a78724aaaae5da258750d8ddf6a5d26187"
+      },
+      "sockets": {
+        "saddle_horn": "socket_saddle_horn",
+        "seat": "socket_seat",
+        "stirrup_left": "socket_stirrup_left",
+        "stirrup_right": "socket_stirrup_right"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -1294,6 +1432,6 @@
     }
   },
   "retired": [],
-  "revision": 185,
+  "revision": 207,
   "schema_version": 1
 }

@@ -9,7 +9,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_6.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_7.hex"), name)
 }
 
 #[test]
@@ -43,14 +43,15 @@ fn adr0028_shoot_target_round_trips_and_rejects_zero_identities() {
 fn adr0028_rows_show_shoot_and_reload_actions() {
     let decode = |action: u8| {
         let mut bytes = fixture("snapshot_min");
-        *bytes.last_mut().unwrap() = action;
+        let action_offset = bytes.len() - 3;
+        bytes[action_offset] = action;
         decode_server(&bytes)
     };
-    for action in [6, 7] {
+    for action in [6, 7, 8] {
         let Ok(ServerMsg::Snapshot(view)) = decode(action) else {
             panic!("action {action} decodes");
         };
         assert_eq!(view.rows[0].action, action);
     }
-    assert_eq!(decode(8), Err(WireError::InvalidAction));
+    assert_eq!(decode(9), Err(WireError::InvalidAction));
 }

@@ -13,7 +13,7 @@ const RETRY_PERIOD: Duration = Duration::from_secs(1);
 
 type Flight = (u32, oneshot::Receiver<Result<(), StorageError>>);
 
-pub(super) struct Progress {
+pub(crate) struct Progress {
     saved: u32,
     flight: Option<Flight>,
     retry_at: Instant,

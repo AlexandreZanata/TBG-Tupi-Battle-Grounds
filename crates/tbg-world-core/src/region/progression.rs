@@ -50,8 +50,14 @@ impl RegionState {
         let Ok(character) = entity.character() else {
             return;
         };
-        // On foot the form waits on the parked mount (ADR-0027).
-        if character.riding != crate::entity::Riding::Mounted {
+        // On foot the form waits on the parked mount (ADR-0027); non-starter
+        // stable mounts (Carnotaurus, Ankylosaurus) keep their selected species.
+        if character.riding != crate::entity::Riding::Mounted
+            || self
+                .forms
+                .first()
+                .is_none_or(|base| base.key != character.mount_key)
+        {
             return;
         }
         let Some(form) = self

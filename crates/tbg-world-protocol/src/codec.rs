@@ -9,8 +9,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.3 adds the Steer intention and the snapshot's experience (ADR-0024);
 /// 1.4 adds each entity row's visible action (ADR-0025);
 /// 1.5 adds mounting, dismounting and parked mounts (ADR-0027);
-/// 1.6 adds ShootTarget and Shoot/Reload actions for Besta Tupi (ADR-0028).
-pub const VERSION_MINOR: u8 = 6;
+/// 1.6 adds ShootTarget and Shoot/Reload actions for Besta Tupi (ADR-0028);
+/// 1.7 adds SelectWeapon, SelectMount, and per-row weapon_id & action_seq (ADR-0030).
+pub const VERSION_MINOR: u8 = 7;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;

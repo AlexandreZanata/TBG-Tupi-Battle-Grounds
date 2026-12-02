@@ -9,11 +9,12 @@ use std::{
     process::Command,
 };
 
-use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
+use bevy::{asset::AssetMetaCheck, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
+
+use crate::game::{i18n, settings};
 
 /// The protected preview server (ADR-0023); `TBG_ORIGINS_SERVER` overrides it.
 pub const PREVIEW_ENDPOINT: &str = "wss://api.tupibg.com/ws";
-const TITLE: &str = "TBG Origins";
 const BACKGROUND: Color = Color::srgb(0.07, 0.10, 0.08);
 const PANEL: Color = Color::srgba(0.10, 0.15, 0.11, 0.92);
 const BUTTON: Color = Color::srgb(0.18, 0.30, 0.18);
@@ -36,8 +37,8 @@ impl LauncherOptions {
     pub fn from_environment(asset_root: PathBuf) -> Self {
         let endpoint =
             env::var("TBG_ORIGINS_SERVER").unwrap_or_else(|_| PREVIEW_ENDPOINT.to_owned());
-        let config = env::var_os("XDG_CONFIG_HOME")
-            .map(PathBuf::from)
+        let config = windows_appdata_dir()
+            .or_else(|| env::var_os("XDG_CONFIG_HOME").map(PathBuf::from))
             .or_else(|| env::var_os("HOME").map(|home| Path::new(&home).join(".config")))
             .unwrap_or_else(|| PathBuf::from("."));
         Self {
@@ -52,6 +53,15 @@ impl LauncherOptions {
     }
 }
 
+fn windows_appdata_dir() -> Option<PathBuf> {
+    #[cfg(target_os = "windows")]
+    {
+        return env::var_os("APPDATA").map(PathBuf::from);
+    }
+    #[cfg(not(target_os = "windows"))]
+    None
+}
+
 #[derive(Clone, Copy, Component, Debug, Eq, PartialEq)]
 enum Choice {
     Online,
@@ -63,28 +73,46 @@ enum Choice {
 struct Feedback;
 
 pub fn run(options: LauncherOptions) -> AppExit {
+    let settings = settings::storage::load();
+    let locale = settings.active_locale();
     App::new()
-        .add_plugins(DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(Window {
-                title: TITLE.to_owned(),
-                resolution: (1280, 720).into(),
-                ..default()
-            }),
-            ..default()
-        }))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: options.asset_root.to_string_lossy().into_owned(),
+                    meta_check: AssetMetaCheck::Never,
+                    ..default()
+                })
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: i18n::tr(locale, i18n::TextKey::GameTitle).to_owned(),
+                        resolution: (1280, 720).into(),
+                        ..default()
+                    }),
+                    ..default()
+                }),
+        )
         .insert_resource(ClearColor(BACKGROUND))
         .insert_resource(options)
+        .insert_resource(settings)
         .add_systems(Startup, setup)
         .add_systems(Update, (hover, choose).chain())
         .run()
 }
 
-fn setup(mut commands: Commands, options: Res<LauncherOptions>) {
+fn setup(
+    mut commands: Commands,
+    options: Res<LauncherOptions>,
+    settings: Res<settings::SettingsState>,
+    asset_server: Res<AssetServer>,
+) {
+    let locale = settings.active_locale();
+    let font = i18n::UiFont(asset_server.load("ui/fonts/ui_sans.ttf"));
     commands.spawn(Camera2d);
     let credential = if options.has_credential() {
-        "Beta credential found. Credentials last 24 hours."
+        i18n::tr(locale, i18n::TextKey::LauncherCredentialFound)
     } else {
-        "No beta credential yet. Ask the operator for one (tbg-origins-credential)."
+        i18n::tr(locale, i18n::TextKey::LauncherNoCredential)
     };
     let root = commands
         .spawn(Node {
@@ -111,47 +139,75 @@ fn setup(mut commands: Commands, options: Res<LauncherOptions>) {
             ChildOf(root),
         ))
         .id();
-    text(&mut commands, panel, "TBG ORIGINS", 54.0, ACCENT);
+    text(&mut commands, panel, "TBG ORIGINS", 54.0, ACCENT, &font);
     text(
         &mut commands,
         panel,
-        "Closed beta - Ancestral Forest",
+        i18n::tr(locale, i18n::TextKey::LauncherSubtitle),
         20.0,
         MUTED,
+        &font,
     );
     spacer(&mut commands, panel, 10.0);
     button(
         &mut commands,
         panel,
         Choice::Online,
-        "Play online  [Enter]",
+        &format!(
+            "{}  [Enter]",
+            i18n::tr(locale, i18n::TextKey::LauncherPlayOnline)
+        ),
         options.has_credential(),
+        &font,
     );
     button(
         &mut commands,
         panel,
         Choice::Training,
-        "Offline raptor training  [T]",
+        &format!(
+            "{}  [T]",
+            i18n::tr(locale, i18n::TextKey::LauncherOfflineTraining)
+        ),
         true,
+        &font,
     );
-    button(&mut commands, panel, Choice::Quit, "Quit  [Esc]", true);
+    button(
+        &mut commands,
+        panel,
+        Choice::Quit,
+        &format!("{}  [Esc]", i18n::tr(locale, i18n::TextKey::LauncherQuit)),
+        true,
+        &font,
+    );
     spacer(&mut commands, panel, 10.0);
     text(
         &mut commands,
         panel,
-        &format!("Server {}", options.endpoint),
+        &format!(
+            "{} {}",
+            i18n::tr(locale, i18n::TextKey::LauncherServerPrefix),
+            options.endpoint
+        ),
         15.0,
         MUTED,
+        &font,
     );
-    let feedback = text(&mut commands, panel, credential, 15.0, MUTED);
+    let feedback = text(&mut commands, panel, credential, 15.0, MUTED, &font);
     commands.entity(feedback).insert(Feedback);
 }
 
-fn text(commands: &mut Commands, parent: Entity, value: &str, size: f32, color: Color) -> Entity {
+fn text(
+    commands: &mut Commands,
+    parent: Entity,
+    value: &str,
+    size: f32,
+    color: Color,
+    font: &i18n::UiFont,
+) -> Entity {
     commands
         .spawn((
             Text::new(value),
-            TextFont::from_font_size(size),
+            i18n::ui_text_font(font, size),
             TextColor(color),
             ChildOf(parent),
         ))
@@ -168,7 +224,14 @@ fn spacer(commands: &mut Commands, parent: Entity, height: f32) {
     ));
 }
 
-fn button(commands: &mut Commands, parent: Entity, choice: Choice, label: &str, enabled: bool) {
+fn button(
+    commands: &mut Commands,
+    parent: Entity,
+    choice: Choice,
+    label: &str,
+    enabled: bool,
+    font: &i18n::UiFont,
+) {
     let button = commands
         .spawn((
             choice,
@@ -191,6 +254,7 @@ fn button(commands: &mut Commands, parent: Entity, choice: Choice, label: &str, 
         label,
         22.0,
         if enabled { TEXT } else { MUTED },
+        font,
     );
 }
 
@@ -213,10 +277,12 @@ fn choose(
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     options: Res<LauncherOptions>,
+    settings: Res<settings::SettingsState>,
     buttons: Query<(&Choice, &RelativeCursorPosition)>,
     mut feedback: Single<&mut Text, With<Feedback>>,
     mut exit: MessageWriter<AppExit>,
 ) {
+    let locale = settings.active_locale();
     if !window.focused {
         return;
     }
@@ -243,13 +309,14 @@ fn choose(
     };
     if choice == Choice::Online && !options.has_credential() {
         feedback.0 = format!(
-            "A credential is required at {}",
+            "{} ({})",
+            i18n::tr(locale, i18n::TextKey::LauncherNeedCredentialToPlay),
             options.token_file.display()
         );
         return;
     }
     if choice != Choice::Quit {
-        if let Err(message) = launch(choice, &options) {
+        if let Err(message) = launch(choice, &options, locale) {
             feedback.0 = message;
             return;
         }
@@ -257,9 +324,9 @@ fn choose(
     exit.write(AppExit::Success);
 }
 
-fn launch(choice: Choice, options: &LauncherOptions) -> Result<(), String> {
-    let executable =
-        env::current_exe().map_err(|_| "The game executable could not be located".to_owned())?;
+fn launch(choice: Choice, options: &LauncherOptions, locale: i18n::Locale) -> Result<(), String> {
+    let executable = env::current_exe()
+        .map_err(|_| i18n::tr(locale, i18n::TextKey::LauncherFailedStart).to_owned())?;
     let mut command = Command::new(executable);
     match choice {
         Choice::Online => {
@@ -282,5 +349,5 @@ fn launch(choice: Choice, options: &LauncherOptions) -> Result<(), String> {
     command
         .spawn()
         .map(|_| ())
-        .map_err(|_| "The game could not be started".to_owned())
+        .map_err(|_| i18n::tr(locale, i18n::TextKey::LauncherFailedStart).to_owned())
 }

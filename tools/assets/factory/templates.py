@@ -180,6 +180,14 @@ TEMPLATES["env_lilypad_v1"] = _environment({
     "radius_m": (0.14, 0.45, 0.24), **_rgb("inner", 0.18, 0.34, 0.12), **_rgb("outer", 0.34, 0.52, 0.18)})
 
 
+_SADDLE_SOCKETS = {
+    "seat": "asset_root",
+    "stirrup_left": "asset_root",
+    "stirrup_right": "asset_root",
+    "saddle_horn": "asset_root",
+}
+_WEAPON_SOCKETS = {"grip_left": "asset_root", "grip_right": "asset_root", "projectile_origin": "asset_root"}
+
 # AF07: the raptor saddle, a rigid item attached at the mount's `socket_saddle`.
 TEMPLATES["equipment_saddle_v1"] = {
     "type": "equipment",
@@ -196,7 +204,7 @@ TEMPLATES["equipment_saddle_v1"] = {
     "bones": [],
     "animations": {},
     "loops": [],
-    "sockets": {},
+    "sockets": dict(_SADDLE_SOCKETS),
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": ["theropod_light_v1"], "socket": "saddle"},
@@ -259,7 +267,7 @@ TEMPLATES["equipment_carnotaurus_saddle_v1"] = {
     "bones": [],
     "animations": {},
     "loops": [],
-    "sockets": {},
+    "sockets": dict(_SADDLE_SOCKETS),
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": [carnotaurus_family.FAMILY], "socket": "saddle"},
@@ -314,7 +322,7 @@ TEMPLATES["equipment_ankylosaurus_saddle_v1"] = {
     "bones": [],
     "animations": {},
     "loops": [],
-    "sockets": {},
+    "sockets": dict(_SADDLE_SOCKETS),
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": [ankylosaurus_family.FAMILY], "socket": "saddle"},
@@ -378,7 +386,7 @@ TEMPLATES["equipment_crossbow_v1"] = {
     "bones": [],
     "animations": {},
     "loops": [],
-    "sockets": {},
+    "sockets": dict(_WEAPON_SOCKETS),
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
@@ -399,7 +407,7 @@ TEMPLATES["equipment_blunderbuss_v1"] = {
     "bones": [],
     "animations": {},
     "loops": [],
-    "sockets": {},
+    "sockets": dict(_WEAPON_SOCKETS),
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
@@ -420,10 +428,46 @@ TEMPLATES["equipment_carbine_v1"] = {
     "bones": [],
     "animations": {},
     "loops": [],
-    "sockets": {},
+    "sockets": dict(_WEAPON_SOCKETS),
     "markers": {},
     "aabb": None,
     "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
+# Hunter's Bags (Bolsas de Cacador): 6-slot leather satchel & 12-slot explorer pack.
+_BAG_APPEARANCE = {
+    **_rgb("leather", 0.44, 0.25, 0.13),
+    **_rgb("strap", 0.25, 0.14, 0.08),
+    **_rgb("canvas", 0.46, 0.44, 0.32),
+    **_rgb("brass", 0.84, 0.65, 0.26),
+    **_rgb("trim", 0.82, 0.74, 0.58),
+    **_rgb("accent", 0.68, 0.22, 0.12),
+}
+
+TEMPLATES["equipment_bag_satchel_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": dict(_BAG_APPEARANCE)},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "hip"},
+}
+
+TEMPLATES["equipment_bag_pack_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": dict(_BAG_APPEARANCE)},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "back"},
 }
 
 
@@ -539,5 +583,5 @@ _OUTPOST_PALETTE = {
     **_rgb("iron", 0.24, 0.23, 0.22),
 }
 
-for _outpost_kind in ("lodge", "fence", "gate_post", "crates", "signpost"):
+for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost"):
     TEMPLATES[f"env_outpost_{_outpost_kind}_v1"] = _environment(dict(_OUTPOST_PALETTE))

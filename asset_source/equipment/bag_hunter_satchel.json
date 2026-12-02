@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "bag_hunter_satchel",
+  "template": "equipment_bag_satchel_v1",
+  "seed": 7101,
+  "appearance": {
+    "leather_r": 0.48,
+    "leather_g": 0.27,
+    "leather_b": 0.13,
+    "strap_r": 0.26,
+    "strap_g": 0.14,
+    "strap_b": 0.08,
+    "canvas_r": 0.52,
+    "canvas_g": 0.48,
+    "canvas_b": 0.34,
+    "brass_r": 0.88,
+    "brass_g": 0.68,
+    "brass_b": 0.26,
+    "trim_r": 0.86,
+    "trim_g": 0.78,
+    "trim_b": 0.62,
+    "accent_r": 0.72,
+    "accent_g": 0.22,
+    "accent_b": 0.12
+  },
+  "placeholder": false
+}

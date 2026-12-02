@@ -17,8 +17,8 @@ const PROTOCOL_ERROR: u8 = 0x86;
 const TRANSFER_NOTICE: u8 = 0x87;
 pub(crate) const REWARD_NOTICE: u8 = 0x88;
 
-// Each of a row's nine fixed fields needs at least one encoded byte.
-const MIN_ROW_LEN: usize = 9;
+// Each of a row's eleven fixed fields needs at least one encoded byte.
+const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -75,8 +75,13 @@ pub struct EntityRow {
     pub hp: u16,
     pub max_hp: u16,
     pub life: EntityLife,
-    /// 0 none, 1 strike, 2 charge windup, 3 charge (ADR-0025).
+    /// 0 none, 1 strike, 2 charge windup, 3 charge (ADR-0025),
+    /// 4 mounting, 5 dismounting (ADR-0027), 6 shoot, 7 reload (ADR-0028).
     pub action: u8,
+    /// Equipped ranged weapon slot (0 Besta Tupi, 1 Bacamarte, 2 Carabina; ADR-0030).
+    pub weapon_id: u8,
+    /// Monotonic combat action counter incremented on each authoritative shot/strike (MOTION07).
+    pub action_seq: u16,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -349,8 +354,9 @@ impl Snapshot {
 
 /// The largest action code: 0 none, 1 strike, 2 windup, 3 charge.
 /// 4 mounting and 5 dismounting were added in 1.5 (ADR-0027);
-/// 6 shoot and 7 reload were added in 1.6 (ADR-0028).
-pub const MAX_ACTION: u8 = 7;
+/// 6 shoot and 7 reload were added in 1.6 (ADR-0028);
+/// 8 dual_attack was added for simultaneous mounted melee + ranged combat.
+pub const MAX_ACTION: u8 = 8;
 
 impl EntityRow {
     fn validate(&self) -> Result<(), WireError> {
@@ -363,6 +369,9 @@ impl EntityRow {
         }
         if self.action > MAX_ACTION {
             return Err(WireError::InvalidAction);
+        }
+        if self.weapon_id > crate::client::MAX_WEAPON_ID {
+            return Err(WireError::InvalidOrdinal);
         }
         if !(1..=MAX_HP).contains(&self.max_hp)
             || self.hp > self.max_hp

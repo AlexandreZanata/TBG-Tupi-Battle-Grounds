@@ -1,0 +1,86 @@
+/* TBG Origins — Dino Storm Frontier Design Tokens */
+
+@font-face {
+  font-family: "BattlegroundDisplay";
+  src: url("/assets/fonts/BattlegroundDisplay.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BattlegroundDisplay";
+  src: url("/assets/fonts/BattlegroundDisplay-ext.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-024F;
+}
+
+@font-face {
+  font-family: "BattlegroundSans";
+  src: url("/assets/fonts/BattlegroundSans.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BattlegroundSans";
+  src: url("/assets/fonts/BattlegroundSans-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-024F;
+}
+
+@font-face {
+  font-family: "BattlegroundSans";
+  src: url("/assets/fonts/BattlegroundSansBold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BattlegroundSans";
+  src: url("/assets/fonts/BattlegroundSansBold-ext.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-024F;
+}
+
+:root {
+  --bg-void: #0b0805;
+  --bg-leather: #140f0a;
+  --bg-panel: rgba(24, 17, 11, 0.92);
+  --bg-panel-solid: #1a130c;
+  --bg-card: #221810;
+  --bg-card-hover: #2c1f14;
+
+  --brass-bright: #ffdd82;
+  --brass-gold: #e4ab3f;
+  --brass-mid: #b37320;
+  --brass-dark: #5e3c11;
+  --crimson: #c63d2b;
+  --emerald: #3a8b56;
+
+  --text-parchment: #f7edda;
+  --text-warm: #cbb796;
+  --text-muted: #98856b;
+
+  --border-brass: 1px solid rgba(228, 171, 63, 0.38);
+  --border-brass-strong: 2px solid rgba(228, 171, 63, 0.72);
+  --shadow-deep: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --shadow-gold: 0 0 28px rgba(228, 171, 63, 0.22);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --font-display: "BattlegroundDisplay", Georgia, serif;
+  --font-sans: "BattlegroundSans", system-ui, -apple-system, sans-serif;
+
+  --container-max: 1220px;
+}

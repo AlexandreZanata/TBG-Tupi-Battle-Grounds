@@ -1,0 +1,127 @@
+//! Region passage fencing, resumption, and cross-region character transfers (`C017`).
+
+use crate::content::PassageDefinition;
+use crate::entity::{Character, Entity, EntityKind};
+use crate::{
+    CharacterRevision, ControlLease, Direction, EntityHandle, Facing, MovePose, Position, Tick,
+    WorldError,
+};
+
+use super::{CharacterReservation, PassageEntry, RegionState};
+
+impl RegionState {
+    pub(crate) fn passage_for(
+        &self,
+        entry: PassageEntry,
+    ) -> Result<&PassageDefinition, WorldError> {
+        let entity = self.entity(entry.lease.entity())?;
+        let actor = entity.character()?;
+        actor.verify(entry.lease)?;
+        if actor.passage_fenced {
+            return Err(WorldError::TransferPending);
+        }
+        self.definition
+            .passages()
+            .get(entry.passage)
+            .filter(|passage| passage.trigger().contains(entity.pose.position))
+            .ok_or(WorldError::InvalidPassage)
+    }
+
+    pub(crate) fn fence_passage(&mut self, entry: PassageEntry) -> Result<(), WorldError> {
+        self.passage_for(entry)?;
+        if !self
+            .entity(entry.lease.entity())?
+            .vitals
+            .passage_allowed(self.tick)
+        {
+            return Err(WorldError::TransferPending);
+        }
+        let actor = self.current_actor(entry.lease)?;
+        actor.passage_fenced = true;
+        actor.held_direction = Direction::NEUTRAL;
+        Ok(())
+    }
+
+    pub(crate) fn resume_passage(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        actor.passage_fenced = false;
+        Ok(())
+    }
+
+    pub(crate) fn transfer_to(
+        &mut self,
+        destination: &mut Self,
+        source: EntityHandle,
+        reservation: &CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
+        destination.check_reservation(reservation)?;
+        let entity = self.entity(source)?;
+        let actor = entity.character()?;
+        if actor.id != reservation.character || !actor.passage_fenced {
+            return Err(WorldError::InvalidPassage);
+        }
+        if actor.revision.checked_next() != Some(revision) {
+            return Err(WorldError::StaleRevision);
+        }
+        if !destination
+            .definition
+            .is_walkable(position, entity.profile.half_extent_cm())
+        {
+            return Err(WorldError::InvalidPosition);
+        }
+        let profile = entity.profile;
+        let content_key = entity.content_key.clone();
+        let character = actor.id;
+        let mut vitals = entity.vitals;
+        vitals.next_attack = Tick::ZERO;
+        vitals.next_melee = Tick::ZERO;
+        vitals.locked_until = Tick::ZERO;
+        let connection = actor.lease.map(ControlLease::binding);
+        let arrival = destination.allocate_handle()?;
+        let lease = connection.map(|binding| {
+            ControlLease::new(arrival, character, binding.generation(), destination.run)
+        });
+        let source_actor = self.entity(source)?.character()?;
+        let experience = source_actor.experience;
+        let weapon_id = source_actor.weapon_id;
+        let mount_key = source_actor.mount_key.clone();
+        let mut actor = Character::new(character, revision);
+        actor.replace_control(lease);
+        actor.experience = experience;
+        actor.weapon_id = weapon_id;
+        actor.mount_key = mount_key;
+
+        // C017-I07. Validate and allocate before removing the source. Only
+        // insert the destination after its source is absent.
+        if let Err(error) = self.despawn(source) {
+            destination
+                .reusable_generations
+                .insert(arrival.id, arrival.generation);
+            return Err(error);
+        }
+        destination.reservations.remove(&character);
+        destination.characters.insert(character, arrival);
+        destination.spatial.insert(arrival, position);
+        destination.entities.insert(
+            arrival.id,
+            Entity {
+                handle: arrival,
+                kind: EntityKind::Character(actor),
+                pose: MovePose {
+                    position,
+                    facing: Facing::North,
+                },
+                content_key,
+                profile,
+                vitals,
+                action: crate::EntityAction::None,
+                action_until: Tick::ZERO,
+                reload_until: Tick::ZERO,
+                action_seq: 0,
+            },
+        );
+        Ok((arrival, lease))
+    }
+}

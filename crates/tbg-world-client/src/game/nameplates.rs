@@ -1,14 +1,23 @@
-//! Floating nameplates (ADR-0025): a name and a health bar above every
-//! visible mini-boss and the current target, placed from the camera each
-//! frame. Presentation only.
+//! Floating nameplates (`ADR-0025`, multiplayer parity): names and health bars
+//! above live remote players, followed peers, parked mounts, mini-bosses, and the
+//! active target, layered behind HUD panels (`GlobalZIndex(-10)`). Presentation only.
 
 use bevy::prelude::*;
+use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
-use super::{GameCatalog, GameFrame, bodies::Bodies, hud::display_name, scene::WorldCamera};
+use super::{
+    GameCatalog, GameFrame,
+    bodies::Bodies,
+    hud::display_name,
+    i18n::{self, TextKey},
+    orders::{Order, Orders},
+    scene::WorldCamera,
+    settings::SettingsState,
+};
 
-const PLATES: usize = 6;
-const WIDTH_PX: f32 = 120.0;
+const PLATES: usize = 16;
+const WIDTH_PX: f32 = 168.0;
 
 #[derive(Component)]
 pub(super) struct Plate(usize);
@@ -24,6 +33,7 @@ pub(super) fn setup(mut commands: Commands) {
         let plate = commands
             .spawn((
                 Plate(index),
+                GlobalZIndex(-10),
                 Node {
                     position_type: PositionType::Absolute,
                     width: px(WIDTH_PX),
@@ -46,7 +56,7 @@ pub(super) fn setup(mut commands: Commands) {
         let track = commands
             .spawn((
                 Node {
-                    width: px(WIDTH_PX * 0.7),
+                    width: px(WIDTH_PX * 0.62),
                     height: px(5),
                     ..default()
                 },
@@ -67,40 +77,140 @@ pub(super) fn setup(mut commands: Commands) {
     }
 }
 
+struct Candidate<'a> {
+    entity: &'a super::RenderEntity,
+    priority: u8,
+    dist_sq: f32,
+    label: String,
+    text_color: Color,
+    bar_color: Color,
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     bodies: Res<Bodies>,
+    orders: Res<Orders>,
+    settings: Res<SettingsState>,
     camera: Single<(&Camera, &GlobalTransform), With<WorldCamera>>,
     mut plates: Query<(&Plate, &mut Node, &Children)>,
-    mut names: Query<&mut Text, With<PlateName>>,
-    mut fills: Query<&mut Node, (With<PlateFill>, Without<Plate>)>,
+    mut names: Query<(&mut Text, &mut TextColor), With<PlateName>>,
+    mut fills: Query<(&mut Node, &mut BackgroundColor), (With<PlateFill>, Without<Plate>)>,
     tracks: Query<&Children, Without<Plate>>,
 ) {
+    let locale = settings.active_locale();
     let (camera, transform) = camera.into_inner();
-    let shown: Vec<_> = frame
+    let local_pos = frame
+        .entities
+        .iter()
+        .find(|entity| entity.local)
+        .map_or(Vec2::ZERO, |entity| {
+            Vec2::new(entity.draw_x_cm, entity.draw_z_cm)
+        });
+    let followed = match orders.order {
+        Order::Follow(key) => Some(key),
+        _ => None,
+    };
+
+    let mut shown: Vec<Candidate<'_>> = frame
         .entities
         .iter()
         .filter(|entity| entity.life != EntityLife::Defeated && !entity.local)
         .filter_map(|entity| {
             let id = catalog.0.definition_id(entity.content_ref)?;
-            let elite = catalog.0.species(id.key).is_some_and(|(region, species)| {
-                region
-                    .species()
-                    .iter()
-                    .all(|regular| regular.key() != species.key())
-            });
-            let targeted = frame.target == Some((entity.id, entity.generation));
-            (elite || targeted).then_some((entity, id.key, elite))
+            let key_pair = (entity.id, entity.generation);
+            let targeted = frame.target == Some(key_pair);
+            let is_followed = followed == Some(key_pair);
+            let is_player_kind = matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider);
+            let elite = id.kind == DefinitionKind::Creature
+                && catalog.0.species(id.key).is_some_and(|(region, species)| {
+                    region
+                        .species()
+                        .iter()
+                        .all(|regular| regular.key() != species.key())
+                });
+            let dist_sq = Vec2::new(entity.draw_x_cm, entity.draw_z_cm).distance_squared(local_pos);
+
+            if targeted {
+                let mut label = display_name(locale, id.key);
+                if elite {
+                    label.push_str(" (mini-boss)");
+                }
+                Some(Candidate {
+                    entity,
+                    priority: 0,
+                    dist_sq,
+                    label,
+                    text_color: Color::srgb(1.0, 0.88, 0.64),
+                    bar_color: Color::srgb(0.86, 0.22, 0.16),
+                })
+            } else if is_followed && is_player_kind {
+                Some(Candidate {
+                    entity,
+                    priority: 1,
+                    dist_sq,
+                    label: format!(
+                        "* {} #{}",
+                        i18n::tr(locale, TextKey::ExplorerPrefix),
+                        entity.id
+                    ),
+                    text_color: Color::srgb(0.54, 0.94, 1.0),
+                    bar_color: Color::srgb(0.20, 0.62, 0.98),
+                })
+            } else if is_player_kind && entity.life == EntityLife::Live {
+                Some(Candidate {
+                    entity,
+                    priority: 2,
+                    dist_sq,
+                    label: format!(
+                        "{} #{}",
+                        i18n::tr(locale, TextKey::ExplorerPrefix),
+                        entity.id
+                    ),
+                    text_color: Color::srgb(0.68, 0.90, 1.0),
+                    bar_color: Color::srgb(0.18, 0.54, 0.92),
+                })
+            } else if elite {
+                Some(Candidate {
+                    entity,
+                    priority: 3,
+                    dist_sq,
+                    label: format!("{} (mini-boss)", display_name(locale, id.key)),
+                    text_color: Color::srgb(1.0, 0.78, 0.42),
+                    bar_color: Color::srgb(0.90, 0.34, 0.16),
+                })
+            } else if id.kind == DefinitionKind::Mount && entity.life == EntityLife::Parked {
+                Some(Candidate {
+                    entity,
+                    priority: 4,
+                    dist_sq,
+                    label: format!(
+                        "{} · {}",
+                        i18n::tr(locale, TextKey::ParkedMountPrefix),
+                        display_name(locale, id.key)
+                    ),
+                    text_color: Color::srgb(0.82, 0.78, 0.68),
+                    bar_color: Color::srgb(0.45, 0.56, 0.66),
+                })
+            } else {
+                None
+            }
         })
-        .take(PLATES)
         .collect();
+    shown.sort_by(|a, b| {
+        a.priority
+            .cmp(&b.priority)
+            .then_with(|| a.dist_sq.total_cmp(&b.dist_sq))
+    });
+    shown.truncate(PLATES);
+
     for (plate, mut node, children) in &mut plates {
-        let Some(&(entity, key, elite)) = shown.get(plate.0) else {
+        let Some(candidate) = shown.get(plate.0) else {
             node.display = Display::None;
             continue;
         };
+        let entity = candidate.entity;
         let key_pair = (entity.id, entity.generation);
         let top = bodies.shape(key_pair).map_or(1.2, |shape| shape.top);
         let at = Vec3::new(entity.draw_x_cm, 0.0, entity.draw_z_cm) * 0.01 + Vec3::Y * (top + 0.45);
@@ -112,22 +222,18 @@ pub(super) fn update(
         node.left = px(screen.x - WIDTH_PX * 0.5);
         node.top = px(screen.y - 24.0);
         for child in children.iter() {
-            if let Ok(mut text) = names.get_mut(child) {
-                let name = display_name(key);
-                let label = if elite {
-                    format!("{name} (mini-boss)")
-                } else {
-                    name
-                };
-                if text.0 != label {
-                    text.0 = label;
+            if let Ok((mut text, mut color)) = names.get_mut(child) {
+                if text.0 != candidate.label {
+                    text.0 = candidate.label.clone();
                 }
+                color.0 = candidate.text_color;
             }
             if let Ok(track) = tracks.get(child) {
                 for fill in track.iter() {
-                    if let Ok(mut fill) = fills.get_mut(fill) {
+                    if let Ok((mut fill, mut fill_color)) = fills.get_mut(fill) {
                         let share = f32::from(entity.hp) / f32::from(entity.max_hp.max(1));
                         fill.width = percent(share * 100.0);
+                        fill_color.0 = candidate.bar_color;
                     }
                 }
             }

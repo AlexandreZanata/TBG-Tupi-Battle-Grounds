@@ -1,0 +1,144 @@
+"""Render crisp 256x256 studio RGBA UI portrait PNGs directly from published GLBs.
+
+Usage:
+  blender --background --factory-startup --python tools/assets/previews/render_icons.py -- \
+      [--gpu] [--size 256]
+"""
+
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+REPO = Path(__file__).resolve().parents[3]
+ASSETS = REPO / "assets"
+OUT = ASSETS / "ui" / "icons"
+
+# (icon_name, glb_relative_path, camera_direction_blender, zoom_factor, target_z_bias)
+ICONS = [
+    ("bag_hunter_satchel", "equipment/bag_hunter_satchel/lod0.glb", (0.58, -1.0, 0.28), 2.15, 0.02),
+    ("bag_explorer_pack", "equipment/bag_explorer_pack/lod0.glb", (0.58, -1.0, 0.26), 2.15, 0.02),
+    ("besta_tupi", "equipment/besta_tupi/lod0.glb", (-0.82, -0.42, 0.36), 1.95, 0.0),
+    ("bacamarte_silex", "equipment/bacamarte_silex/lod0.glb", (-0.88, -0.34, 0.24), 1.88, 0.0),
+    ("carabina_explorador", "equipment/carabina_explorador/lod0.glb", (-0.90, -0.30, 0.22), 1.80, 0.0),
+    ("raptor_forest", "creatures/raptor_forest/lod0.glb", (0.85, -0.82, 0.26), 1.95, 0.04),
+    ("carnotaurus_forest", "creatures/carnotaurus_forest/lod0.glb", (0.85, -0.85, 0.24), 1.95, 0.04),
+    ("carnotaurus_crimson", "creatures/carnotaurus_crimson/lod0.glb", (0.85, -0.85, 0.24), 1.95, 0.04),
+    ("carnotaurus_obsidian", "creatures/carnotaurus_obsidian/lod0.glb", (0.85, -0.85, 0.24), 1.95, 0.04),
+    ("ankylosaurus_moss", "creatures/ankylosaurus_moss/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
+    ("ankylosaurus_iron", "creatures/ankylosaurus_iron/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
+    ("ankylosaurus_ember", "creatures/ankylosaurus_ember/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
+    # 6 Auto-Farm Species 3D Portraits
+    ("species_capybara_juvenile", "creatures/capybara/lod0.glb", (0.78, -0.92, 0.24), 1.65, 0.04),
+    ("species_capybara", "creatures/capybara/lod0.glb", (0.84, -0.88, 0.26), 1.85, 0.03),
+    ("species_capybara_elder", "creatures/capybara_elder/lod0.glb", (0.84, -0.88, 0.28), 1.88, 0.03),
+    ("species_toxodon", "creatures/toxodon/lod0.glb", (0.86, -0.86, 0.28), 1.92, 0.04),
+    ("species_toxodon_ancestral", "creatures/toxodon_ancestral/lod0.glb", (0.86, -0.86, 0.30), 1.92, 0.04),
+    ("species_forest_creature", "creatures/placeholder_forest_creature/lod0.glb", (0.85, -0.85, 0.30), 1.90, 0.03),
+]
+
+
+def _setup_studio(scene, use_gpu, size):
+    scene.render.engine = "CYCLES"
+    if use_gpu:
+        try:
+            prefs = bpy.context.preferences.addons["cycles"].preferences
+            prefs.compute_device_type = "OPTIX"
+            prefs.get_devices()
+            if any(d.type == "OPTIX" for d in prefs.devices):
+                for dev in prefs.devices:
+                    dev.use = dev.type == "OPTIX"
+                scene.cycles.device = "GPU"
+        except Exception:
+            scene.cycles.device = "CPU"
+    scene.cycles.samples = 40
+    scene.cycles.use_denoising = True
+    scene.cycles.seed = 7
+    scene.render.resolution_x = size
+    scene.render.resolution_y = size
+    scene.render.film_transparent = True
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.view_settings.view_transform = "AgX"
+
+    world = bpy.data.worlds.new("IconStudio")
+    world.use_nodes = True
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (0.34, 0.39, 0.46, 1.0)
+    bg.inputs["Strength"].default_value = 0.65
+    scene.world = world
+
+    # Crisp 3-point warm frontier studio lighting: key + sky fill + amber rim.
+    lights = (
+        ("Key", 4.2, (1.0, 0.94, 0.84), (48.0, 0.0, 32.0)),
+        ("Fill", 1.5, (0.72, 0.84, 1.0), (62.0, 0.0, -75.0)),
+        ("Rim", 2.2, (1.0, 0.80, 0.52), (55.0, 0.0, 195.0)),
+    )
+    for name, energy, color, rot in lights:
+        ldata = bpy.data.lights.new(name, "SUN")
+        ldata.energy = energy
+        ldata.color = color
+        lobj = bpy.data.objects.new(name, ldata)
+        lobj.rotation_euler = tuple(math.radians(a) for a in rot)
+        scene.collection.objects.link(lobj)
+
+    cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
+    cam.data.type = "ORTHO"
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    return cam
+
+
+def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias):
+    glb = ASSETS / rel_path
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(glb))
+    added = [obj for obj in bpy.data.objects if obj not in before]
+    bpy.context.view_layer.update()
+
+    meshes = [obj for obj in added if obj.type == "MESH" and obj.visible_get() and not obj.hide_render]
+    corners = [obj.matrix_world @ Vector(corner) for obj in meshes for corner in obj.bound_box]
+    low = Vector(min(pt[i] for pt in corners) for i in range(3))
+    high = Vector(max(pt[i] for pt in corners) for i in range(3))
+    center = (low + high) * 0.5
+    center.z += (high.z - low.z) * z_bias
+
+    # Compute exact projected extents on the camera's X/Y plane for tight framing!
+    view_dir = Vector(direction).normalized()
+    quat = (-view_dir).to_track_quat("-Z", "Y")
+    right = quat @ Vector((1.0, 0.0, 0.0))
+    up = quat @ Vector((0.0, 1.0, 0.0))
+    span_x = max(abs((pt - center).dot(right)) for pt in corners) * 2.0
+    span_y = max(abs((pt - center).dot(up)) for pt in corners) * 2.0
+    extent = max(span_x, span_y, 0.1)
+
+    cam.data.ortho_scale = extent * (zoom / 1.80)
+    cam.location = center + view_dir * max(extent * 4.0, 2.0)
+    cam.rotation_euler = quat.to_euler()
+    scene.render.filepath = str(OUT / f"{name}.png")
+    bpy.ops.render.render(write_still=True)
+
+    for obj in added:
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+
+def main():
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    use_gpu = "--gpu" in args
+    size = 256
+    if "--size" in args:
+        size = int(args[args.index("--size") + 1])
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    cam = _setup_studio(scene, use_gpu, size)
+    for name, rel_path, direction, zoom, z_bias in ICONS:
+        print(f"Rendering icon {name} from {rel_path}...")
+        _render_one(scene, cam, name, rel_path, direction, zoom, z_bias)
+    print(f"Rendered {len(ICONS)} UI icons into {OUT}")
+
+
+main()
