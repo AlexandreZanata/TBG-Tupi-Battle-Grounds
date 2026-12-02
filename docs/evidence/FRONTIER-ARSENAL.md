@@ -33,6 +33,55 @@ The tours write screenshots as the game runs, and other CPU jobs were active.
 A matched before/after gameplay profile is tracked separately.
 Windows and desktop web visual parity remain pending.
 
+## Final six-character gameplay capture
+
+The integrated Linux client (SHA-256 prefix `25ad5930`) produced **117 full-HD
+frames** using the final three player appearances and three farm workers.
+The asset registry at `07c805d1` reports revision 250. Each player's final LOD0
+and LOD1 were overlaid during its earlier capture; the farm captures used the
+consolidated asset tree. The renderer and authoritative gameplay remained the same.
+
+| Series | Frames | Confirmed coverage |
+| --- | ---: | --- |
+| Riders at the stable | 93 | 27 mounted and 27 on foot across three players, three mounts and three weapons. Another 36 frames cover four mounting and dismounting phases per pairing, plus three movement, reversal and stop views. |
+| Players in the hunting field | 18 | Each of the three players fired and reloaded the pistol, bow and musket away from the parked mount. |
+| Farm workers | 6 | One walking and one working frame for Iara, Bento and Rosa. An independent WebSocket observer verified movement and the server's work action 9 before each corresponding capture. |
+
+![Six crops of the final Linux gameplay captures](media/frontier-arsenal/final-roster.webp)
+
+The **left palm's distance to its support target**, sampled in world space after
+IK, had a median of 0.0020 mm and a maximum of 0.5770 mm over 27 mounted poses.
+The 27 poses on foot yielded a median of 0.0005 mm and a maximum of 0.0789 mm.
+In the seated raptor profile the near thigh, knee, shin and boot read continuously
+against the saddle while the animal conceals the far leg. On the moving
+Ankylosaurus, its armor obscures part of one shin and a foot. The running sample
+was the scout on the Ankylosaurus. The raptor's frame 6 explorer run and
+skin-to-skin penetration require a separate geometric measurement. In a few
+field frames the XP panel overlaps the tip of a boot.
+
+The initial run stopped after 34 frames while attempting to dismount at the
+edge of the stable. A real client moved the player to (1485, −1165) cm, waited
+for the acknowledged stop and six stationary ticks, then verified that the
+server accepted all three mount selections. The 93-frame repeat completed
+with zero missing captures. The original diagnostic and the accepted
+server ticks are archived beside the repeat.
+
+The isolated barter fixture additionally verified that Iara granted two fibers
+and Bento exchanged them for one herb. His fiber stock increased from 12 to 14
+and his herb stock decreased from 48 to 47. The player's herb persisted across
+reconnection, a second player's bag stayed empty, and the server refused a
+remote interaction. The observer sampled 77, 39 and 69 positions for Iara,
+Bento and Rosa respectively.
+
+The durable evidence root on the Linux reference machine is
+`/data/tbg-origins-beta-builds/humanoid-refinement-evidence/`. Under
+`roster-final/`, `resumo.json` records the six model hashes, `roster/rider-matrix.ndjson`
+pairs each native pose with a server tick, `farmers/observations.json` contains
+the six action observations, and `INSPECAO-PERNAS.md` identifies the visible
+and occluded surfaces in the original-resolution crops. The transactional
+evidence is in `verification/farm-trade/farmers.json`. Windows and desktop
+browser framebuffer correspondence remains pending.
+
 ## Live authoritative combat
 
 `/tmp/tbg-ranged-qa/network-final/scenarios.json` recorded all seven cases
