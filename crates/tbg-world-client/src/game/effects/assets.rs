@@ -61,6 +61,7 @@ pub(in crate::game) fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut vapor: ResMut<Assets<super::plume::Vapor>>,
 ) {
     let shaft = materials.add(StandardMaterial {
         metallic: 0.16,
@@ -92,7 +93,7 @@ pub(in crate::game) fn setup(
     });
     commands.init_resource::<super::Strikes>();
     commands.init_resource::<super::PendingShots>();
-    commands.insert_resource(EffectAssets {
+    let assets = EffectAssets {
         ring: meshes.add(Annulus::new(0.42, 0.5)),
         strip: meshes.add(
             Plane3d::default()
@@ -116,7 +117,10 @@ pub(in crate::game) fn setup(
         core: surface(Color::linear_rgba(5.8, 3.2, 0.85, 0.98), AlphaMode::Add),
         dust: surface(Color::srgba(0.70, 0.56, 0.39, 0.82), AlphaMode::Blend),
         air: surface(Color::srgba(0.76, 0.88, 0.89, 0.54), AlphaMode::Blend),
-    });
+    };
+    let pool = super::pool::EffectPool::build(&mut commands, &assets, &mut vapor);
+    commands.insert_resource(pool);
+    commands.insert_resource(assets);
 }
 
 pub(super) fn spawn(

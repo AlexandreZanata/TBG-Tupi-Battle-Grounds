@@ -16,6 +16,10 @@ pub(crate) struct Breeze {
 }
 
 impl MaterialExtension for Breeze {
+    fn fragment_shader() -> ShaderRef {
+        "shaders/leaf_surface.wesl".into()
+    }
+
     fn vertex_shader() -> ShaderRef {
         "shaders/foliage.wesl".into()
     }

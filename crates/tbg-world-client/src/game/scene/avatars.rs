@@ -1,6 +1,5 @@
 //! Dynamic avatar synchronization, model pooling, and remote aim resolution.
 
-use std::collections::BTreeSet;
 use std::f32::consts::FRAC_PI_2;
 
 use bevy::prelude::*;
@@ -29,6 +28,7 @@ pub(in crate::game) fn update(
     orders: Res<Orders>,
     mut scene: ResMut<RegionScene>,
     mut targets: Query<&mut AvatarTarget>,
+    mut visible: Local<Vec<(u64, u64)>>,
 ) {
     if scene.region != frame.region_id {
         scene.region = frame.region_id;
@@ -42,10 +42,12 @@ pub(in crate::game) fn update(
         return;
     }
     let registry = asset_catalog.registry();
-    let visible: BTreeSet<_> = frame.entities.iter().map(lifetime).collect();
+    visible.clear();
+    visible.extend(frame.entities.iter().map(lifetime));
+    visible.sort_unstable();
     let RegionScene { avatars, pool, .. } = &mut *scene;
     avatars.retain(|key, avatar| {
-        let stays = visible.contains(key);
+        let stays = visible.binary_search(key).is_ok();
         if !stays {
             let parked = pool.entry(avatar.asset.clone()).or_default();
             if !avatar.poolable || avatar.local || parked.len() >= POOL_PER_ASSET {
@@ -117,18 +119,18 @@ pub(in crate::game) fn update(
             appearance: entity.appearance,
             rider: entity.rider,
         };
-        let asset = if on_foot {
+        let asset_name = if on_foot {
             let look = crate::game::roster::visible(entity.appearance, entity.local, &settings);
-            AssetId::parse(&look.id)
+            Some(look.id.as_str())
         } else {
             asset_for(registry, &game_catalog, entity.content_ref)
         };
-        let Some(asset) = asset else {
+        let Some(asset_name) = asset_name else {
             continue;
         };
-        if let Some(avatar) = scene.avatars.get(&key).cloned() {
+        if let Some(avatar) = scene.avatars.get(&key) {
             // An Evolution keeps the same model and grows it in place.
-            if avatar.asset == asset && avatar.local == entity.local {
+            if avatar.asset.as_str() == asset_name && avatar.local == entity.local {
                 if let Ok(mut current) = targets.get_mut(avatar.entity) {
                     *current = target;
                 }
@@ -137,6 +139,9 @@ pub(in crate::game) fn update(
             commands.entity(avatar.entity).despawn();
             scene.avatars.remove(&key);
         }
+        let Some(asset) = AssetId::parse(asset_name) else {
+            continue;
+        };
         let pose = Transform::from_translation(target.position)
             .with_rotation(Quat::from_rotation_y(target.server_yaw));
         let reused = (poolable && !entity.local)
@@ -185,11 +190,11 @@ fn clear_avatars(commands: &mut Commands, scene: &mut RegionScene) {
     }
 }
 
-fn asset_for(
-    registry: Option<&Registry>,
+fn asset_for<'a>(
+    registry: Option<&'a Registry>,
     catalog: &GameCatalog,
     content_ref: u16,
-) -> Option<AssetId> {
+) -> Option<&'a str> {
     let definition = catalog.0.definition_id(content_ref)?;
     if let Some(role) = super::farmers::Role::from_definition(definition.key) {
         return AssetId::parse(role.asset());
@@ -203,8 +208,8 @@ fn asset_for(
     // Keep each visible authoritative lifetime even if its art is unavailable.
     registry
         .and_then(|registry| registry.presenting(kind, definition.key))
-        .cloned()
-        .or_else(|| AssetId::parse("missing_preview_binding"))
+        .map(AssetId::as_str)
+        .or(Some("missing_preview_binding"))
 }
 
 /// A charging species' run length and body width, in meters.

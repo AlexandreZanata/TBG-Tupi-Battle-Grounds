@@ -1103,17 +1103,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 837000,
+          "bytes": 984956,
           "media_type": "model/gltf-binary",
           "path": "environment/forest_strata_a/lod0.glb",
-          "sha256": "e97d618c47c451fcd018b306da959ef942169e1897d398eeb54306a0017d704d",
+          "sha256": "b3bb691ccb17ff232cddceeadc990371ef31e02e24e354803fdce6e999eb47d3",
           "triangles": 528
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/forest_strata_a/provenance.json",
-        "sha256": "9bd6e15c73d40600cf8b65f3fc32471820a2872debb58b0e274657ec7c14c4d2"
+        "sha256": "04f24ad20763af422d3ed4e90177b787ef84b54214efb54b69328b4db4184a8c"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1123,17 +1123,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 957796,
+          "bytes": 952316,
           "media_type": "model/gltf-binary",
           "path": "environment/forest_tree_a/lod0.glb",
-          "sha256": "1778308c5c942198afe0770c29544c3637b63e8b6d298f43779ebe07e596c7b1",
-          "triangles": 1948
+          "sha256": "ae4e336d674063b00a1ffcb3f94f9ce39ecadaa8f6c5a91130a5c7fd697d14b0",
+          "triangles": 2520
+        },
+        "lod1": {
+          "bytes": 288160,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_tree_a/lod1.glb",
+          "sha256": "a03e3fb99e64981411346ac8ca48ea7a7114d1e32cfe7c7768fecf5ba5bc684f",
+          "triangles": 1016
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/forest_tree_a/provenance.json",
-        "sha256": "0ca9787b6e4bc1e0e112edaa8021571629e834628aaccf8ac26da6986f7368a3"
+        "sha256": "ed25f9808ec8fc1a26a6e3c7b62ae6a5535be34485a78d5725e6991cf9d60916"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1143,17 +1150,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 957912,
+          "bytes": 971248,
           "media_type": "model/gltf-binary",
           "path": "environment/forest_tree_b/lod0.glb",
-          "sha256": "d6d574f2162773db3e2121a238b07fef5e6571e9aa3ca45bfe50d25cb02083ea",
-          "triangles": 1950
+          "sha256": "15eacd11d698fb34eb5fc950e6b21b7ef5dac64cd116471645323e1335610a3e",
+          "triangles": 2520
+        },
+        "lod1": {
+          "bytes": 292492,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_tree_b/lod1.glb",
+          "sha256": "c9b86bd9d1457aaee83293ab63b2f6c8690e43d3563d72c6dc61e9f9ec934aac",
+          "triangles": 1016
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/forest_tree_b/provenance.json",
-        "sha256": "9ee6ee9ce1cb67b2ef8cb3ca27aa49f86627f9fed249c0b958c4e1335ed8fde1"
+        "sha256": "4e0eb35a21f2a8a4e77c5a937b55e0057bdd35e0a896fcf55c6255666b89f6d8"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1163,17 +1177,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 978976,
+          "bytes": 1045620,
           "media_type": "model/gltf-binary",
           "path": "environment/forest_tree_fern_a/lod0.glb",
-          "sha256": "0837a7861758d52d0611ad89ae5d28aafdbb977deea87781d803f5e241b30aa4",
+          "sha256": "7c6077601c1a5bfa55661bbab6899fb1c6ef6e5bac478d672ac9b6d1e3bf30c6",
           "triangles": 4136
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/forest_tree_fern_a/provenance.json",
-        "sha256": "df0ac2d5247af23bbc7dfd7263c4ab65c06d4d44784c859b78ed9fb865bfd800"
+        "sha256": "4eb5c20bc4378d57474a4098e2b799bca3a3668add34795c9a392942835ccb28"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1350,17 +1364,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 527000,
+          "bytes": 536864,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_fence_a/lod0.glb",
-          "sha256": "f3d64f0b583648ff0508d23b5478eaa058f9c266ab2edcb5e2d714efe6a8b74c",
+          "sha256": "f5424887334591cff0652b90e0218ab03618b7de14e71be49ee459124720e43d",
           "triangles": 980
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_fence_a/provenance.json",
-        "sha256": "1c82a3c8763b290c79d8772077e486b06b2bf21b826aabdede17926a0e2f2f3e"
+        "sha256": "a0a5f10a4b0a2953f0a740defe24c15ef4d0a6024e86033916c266fe45905436"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1390,17 +1404,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1984296,
+          "bytes": 2014020,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_lodge_a/lod0.glb",
-          "sha256": "7e2d5c457b5b443d1e082ce91e0c1104d6808a2fb1e891274e6d1ecfb6db45af",
+          "sha256": "6034b71c156b08a709297ba87d72892fff0382c1a33bd80be205528b77ed080a",
           "triangles": 8200
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_lodge_a/provenance.json",
-        "sha256": "837a61fd536623e995dc5144b000f52cdd8e8693ad442849d43fec0b329c38d1"
+        "sha256": "afcbaba2f8a27aeddfbccbb21184bbd59097ba14ad3e5053477df7e1f073f93c"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1430,17 +1444,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1601664,
+          "bytes": 1631200,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_stable_a/lod0.glb",
-          "sha256": "b9da516e6cb85ed19d29b3470106e23fd5c81e7578d2a2368385a3f3188d15b3",
+          "sha256": "dcf467e9c573b1599b7062b5070893ce95357ca8ace9f68c3d4db4643795aa03",
           "triangles": 3324
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_stable_a/provenance.json",
-        "sha256": "ee4915174930b54a5693bee0d1a189ac610de3af6ca136e54e670b2f7ec199f3"
+        "sha256": "e6739b1e8c1f0f2125578f24decbd7f6b3d8520cff6b29aa23ca62206aa40f09"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1917,6 +1931,6 @@
     }
   },
   "retired": [],
-  "revision": 229,
+  "revision": 238,
   "schema_version": 1
 }

@@ -53,11 +53,19 @@ pub(super) fn bind_scene(
     let Some(entry) = catalog.entry(&instance.id) else {
         return;
     };
+    let mut by_name = std::collections::HashMap::new();
+    let mut player = None;
+    for entity in children.iter_descendants(scene) {
+        if let Ok(name) = names.get(entity) {
+            by_name.entry(name.as_str()).or_insert(entity);
+        }
+        if player.is_none() && players.contains(entity) {
+            player = Some(entity);
+        }
+    }
     let mut sockets = ResolvedSockets::default();
     for (key, node) in &entry.sockets {
-        let found = children
-            .iter_descendants(scene)
-            .find(|entity| names.get(*entity).is_ok_and(|name| name.as_str() == node));
+        let found = by_name.get(node.as_str()).copied();
         match found {
             Some(entity) => {
                 sockets.entities.insert(key.clone(), entity);
@@ -65,18 +73,17 @@ pub(super) fn bind_scene(
             None => sockets.missing.push(key.clone()),
         }
     }
-    let player = children
-        .iter_descendants(scene)
-        .find(|entity| players.contains(*entity));
     if let (Some(player), Some((graph, nodes))) =
         (player, catalog.graph(&instance.id, instance.lod))
     {
-        if let Some(graph) = graphs.get_mut(graph) {
+        if graphs.get(graph).is_some_and(|g| g.mask_groups.is_empty())
+            && let Some(graph) = graphs.get_mut(graph)
+        {
             let bones = children.iter_descendants(scene).filter_map(|entity| {
                 targets
                     .get(entity)
                     .ok()
-                    .map(|(name, target)| (name.as_str().to_owned(), *target))
+                    .map(|(name, target)| (name.as_str(), *target))
             });
             layers::mask_strikes(graph.into_inner(), nodes, bones);
         }
@@ -84,19 +91,40 @@ pub(super) fn bind_scene(
             AnimationGraphHandle(graph.clone()),
             AnimationTransitions::new(),
         ));
+        const MANAGED: &[&str] = &[
+            "idle",
+            "graze",
+            "walk",
+            "run",
+            "charge",
+            "windup",
+            "attack",
+            "attack_low",
+            "hit",
+            "death",
+            "mount",
+            "dismount",
+            "ride_idle",
+            "ride_walk",
+            "ride_run",
+            "aim",
+            "shoot",
+            "reload",
+            "ride_aim",
+            "ride_shoot",
+            "ride_reload",
+        ];
         commands.entity(root).insert(AnimationBinding {
+            managed_nodes: MANAGED
+                .iter()
+                .filter_map(|key| nodes.get(*key).copied())
+                .collect(),
             player,
             nodes: nodes.clone(),
             current: None,
         });
     }
-    let find_bone = |target_name: &str| {
-        children.iter_descendants(scene).find(|entity| {
-            names
-                .get(*entity)
-                .is_ok_and(|name| name.as_str() == target_name)
-        })
-    };
+    let find_bone = |target_name: &str| by_name.get(target_name).copied();
     if let (Some(tail), Some(neck), Some(head)) = (
         find_bone("tail_01"),
         find_bone("neck_01").or_else(|| find_bone("neck")),

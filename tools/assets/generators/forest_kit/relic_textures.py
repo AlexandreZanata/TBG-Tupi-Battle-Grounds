@@ -34,10 +34,28 @@ def paint(seed, kind, size=512):
         grain = np.sin(y * 490 + fold) * 0.12 + np.sin(y * 89 + fold) * 0.14 + 1.0
         color = np.array([0.63, 0.42, 0.29]) * (grain + 0.08 * clouds + noise)[..., None]
     height = np.where(shell, -pores * 0.22 + noise * 0.65, fibre * 0.48 + noise)
+    if kind == "strata":
+        # Iron-rich bedding, pale quartz seams and dark recesses share one height field.
+        seam = np.exp(-np.abs(np.sin(y * 43 + fold * 0.42)) * 14.0)
+        ledge = 0.5 + 0.5 * np.sin(y * 89 + fold)
+        stain = np.clip(0.42 * clouds + 0.35 * np.sin(x * 22 - y * 5), 0, 0.7)
+        color *= (0.88 + 0.12 * ledge)[..., None]
+        color += seam[..., None] * np.array([0.14, 0.19, 0.18])
+        color *= 1.0 - stain[..., None] * np.array([0.04, 0.21, 0.26])
+        height = 0.30 * ledge + 0.21 * seam + 0.30 * grain + noise
+    elif kind == "tree_fern":
+        height = np.where(shell, 0.26 * veins + 0.50 * rib + noise * 0.30, height)
+        lamina = np.clip(0.54 + 0.19 * np.sin(y * 16 + 2 * np.cos(x * 14)) + 0.23 * clouds, 0, 1)
+        color += (shell * lamina)[..., None] * np.array([0.040, 0.056, 0.012])
     dy, dx = np.gradient(height)
     normal = np.stack((-1.4 * dx, -1.4 * dy, np.ones_like(dx)), axis=-1)
     normal = normal / np.linalg.norm(normal, axis=-1, keepdims=True) * 0.5 + 0.5
     orm = np.stack((0.93 - 0.12 * pores, np.where(shell, 0.63 + 0.11 * pores, 0.89 - 0.07 * fibre),
                     np.zeros_like(x)), axis=-1)
+    if kind == "strata":
+        orm[..., 0] = 0.73 + 0.24 * ledge
+        orm[..., 1] = np.clip(0.86 + 0.055 * ledge - 0.17 * seam, 0.62, 0.97)
+    elif kind == "tree_fern":
+        orm[..., 1] = np.where(shell, 0.61 + 0.18 * veins - 0.09 * rib, orm[..., 1])
     return {name: np.dstack((np.clip(array, 0, 1), np.ones(x.shape)))
             for name, array in (("color", color), ("normal", normal), ("orm", orm))}

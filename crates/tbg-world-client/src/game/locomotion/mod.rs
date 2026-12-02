@@ -97,6 +97,7 @@ pub(super) fn drive(
         Has<super::scene::Pooled>,
     )>,
     mut players: Query<(&mut AnimationPlayer, &AnimationGraphHandle)>,
+    mut weights: Local<Vec<(AnimationNodeIndex, f32, f32)>>,
 ) {
     let dt = time.delta_secs();
     for (target, mut state, mut locomotion, binding, instance, pooled) in &mut avatars {
@@ -116,12 +117,14 @@ pub(super) fn drive(
             graph,
             clips: &clips,
         };
-        let speeds = catalog
-            .entry(&instance.id)
-            .map(|entry| entry.locomotion_mm_per_s.clone())
-            .unwrap_or_default();
-        let speed_of = |state: &str| speeds.get(state).map(|mm| *mm as f32 / 1000.0);
-        let mut weights = Vec::with_capacity(6);
+        let entry = catalog.entry(&instance.id);
+        let speed_of = |state: &str| {
+            entry?
+                .locomotion_mm_per_s
+                .get(state)
+                .map(|mm| *mm as f32 / 1000.0)
+        };
+        weights.clear();
         if state.discontinuity
             || (locomotion.dead_time.is_some() && target.life != EntityLife::Defeated)
         {
@@ -198,30 +201,7 @@ pub(super) fn apply(
     binding: &AnimationBinding,
     weights: &[(AnimationNodeIndex, f32, f32)],
 ) {
-    let states = [
-        "idle",
-        "graze",
-        "walk",
-        "run",
-        "charge",
-        "windup",
-        "attack",
-        "attack_low",
-        "hit",
-        "death",
-        "mount",
-        "dismount",
-        "ride_idle",
-        "ride_walk",
-        "ride_run",
-        "aim",
-        "shoot",
-        "reload",
-        "ride_aim",
-        "ride_shoot",
-        "ride_reload",
-    ];
-    for node in states.iter().filter_map(|state| binding.node(state)) {
+    for node in binding.managed_nodes() {
         match weights.iter().find(|(listed, _, _)| *listed == node) {
             Some(&(_, weight, seek)) if weight > 0.001 => {
                 player

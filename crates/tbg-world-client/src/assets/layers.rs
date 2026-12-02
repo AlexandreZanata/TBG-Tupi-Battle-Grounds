@@ -35,10 +35,10 @@ pub const HUMAN_UPPER_STATES: &[&str] = &[
     "ride_reload",
 ];
 
-pub(super) fn mask_strikes(
+pub(super) fn mask_strikes<'a>(
     graph: &mut AnimationGraph,
     nodes: &BTreeMap<String, AnimationNodeIndex>,
-    bones: impl Iterator<Item = (String, AnimationTargetId)>,
+    bones: impl Iterator<Item = (&'a str, AnimationTargetId)>,
 ) {
     if !graph.mask_groups.is_empty() {
         return;
