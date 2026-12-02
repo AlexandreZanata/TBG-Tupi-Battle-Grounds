@@ -15,17 +15,18 @@ pub(super) fn spawn_progress_ribbon(commands: &mut Commands) {
     let panel = commands
         .spawn((
             RelativeCursorPosition::default(),
+            crate::game::map::GameplayHud,
             Node {
                 position_type: PositionType::Absolute,
-                bottom: px(16),
+                bottom: px(9),
                 left: percent(50),
                 margin: UiRect::left(px(-175)),
                 width: px(350),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(4),
-                padding: UiRect::axes(px(10), px(6)),
+                padding: UiRect::axes(px(10), px(4)),
                 border: UiRect::all(px(1.2)),
-                border_radius: BorderRadius::all(px(6)),
+                border_radius: BorderRadius::all(px(3)),
                 ..default()
             },
             BackgroundColor(PANEL_BG),
@@ -35,7 +36,7 @@ pub(super) fn spawn_progress_ribbon(commands: &mut Commands) {
     commands.spawn((
         ProgressLabel,
         Text::new(""),
-        TextFont::from_font_size(12.5),
+        TextFont::from_font_size(11.5),
         TextColor(TEXT_IVORY),
         ChildOf(panel),
     ));
@@ -43,7 +44,7 @@ pub(super) fn spawn_progress_ribbon(commands: &mut Commands) {
         .spawn((
             Node {
                 width: percent(100),
-                height: px(7),
+                height: px(3),
                 border_radius: BorderRadius::all(px(3)),
                 overflow: Overflow::clip(),
                 ..default()

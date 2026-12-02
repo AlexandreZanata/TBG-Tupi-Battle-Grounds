@@ -38,7 +38,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::SettingsButton => "O",
         TextKey::BagButtonKey => "B",
         TextKey::ControlsHelpBody => {
-            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir Jogador  |  Tab: Alvo\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1-3: Armas\nG: Casa da Montaria  |  O: Config.\nF8: Lab Físico  |  F11: Tela Cheia"
+            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir Jogador  |  Tab: Alvo\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1-3: Armas\nM: Mapa tático  |  G: Casa da Montaria  |  O: Config.\nF8: Lab Físico  |  F11: Tela Cheia"
         }
         TextKey::TargetFallback => "Alvo",
         TextKey::FormJuvenile => "Jovem",
@@ -62,9 +62,9 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
             "Deixe sua montaria atual no cercado e escolha qualquer dinossauro liberado para teste."
         }
         TextKey::StableCloseButton => "Fechar [G]",
-        TextKey::StableRoleAgile => "Ágil | Evolução | 100-160 HP",
-        TextKey::StableRoleHeavy => "Lutador Pesado | 145 HP",
-        TextKey::StableRoleTank => "Tanque Blindado | 185 HP",
+        TextKey::StableRoleAgile => "Ágil | Evolução",
+        TextKey::StableRoleHeavy => "Lutador Pesado",
+        TextKey::StableRoleTank => "Tanque Blindado",
         TextKey::StableSpeedPrefix => "Vel.",
         TextKey::AutoFarmHeader => "AUTO FARM",
         TextKey::AutoFarmActivePrefix => "AUTO:",

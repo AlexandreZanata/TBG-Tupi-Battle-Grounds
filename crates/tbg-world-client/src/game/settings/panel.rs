@@ -12,15 +12,15 @@ use crate::game::{
     stable::StableUiState,
 };
 
-const PANEL_BG: Color = Color::srgba(0.08, 0.06, 0.05, 0.95);
-const CARD_BG: Color = Color::srgba(0.16, 0.12, 0.09, 0.95);
-const BORDER_BRASS: Color = Color::srgb(0.68, 0.52, 0.25);
-const BORDER_ACTIVE: Color = Color::srgb(0.98, 0.78, 0.30);
+const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
+const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
+const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
+const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
 const FILL_GOLD: Color = Color::srgb(0.94, 0.68, 0.22);
 const TRACK_BG: Color = Color::srgba(1.0, 1.0, 1.0, 0.12);
-const TEXT_IVORY: Color = Color::srgb(0.96, 0.91, 0.78);
-const TEXT_MUTED: Color = Color::srgb(0.76, 0.72, 0.63);
-const TEXT_GOLD: Color = Color::srgb(0.98, 0.78, 0.32);
+const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
+const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
+const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::game) enum VolumeBus {
@@ -167,6 +167,7 @@ pub(in crate::game) fn setup(
     let modal = commands
         .spawn((
             SettingsModal,
+            crate::game::map::GameplayHud,
             GlobalZIndex(30),
             RelativeCursorPosition::default(),
             Node {
@@ -184,6 +185,7 @@ pub(in crate::game) fn setup(
                 ..default()
             },
             BackgroundColor(PANEL_BG),
+            crate::game::hud::theme::panel_finish(),
             BorderColor::all(BORDER_BRASS),
         ))
         .id();

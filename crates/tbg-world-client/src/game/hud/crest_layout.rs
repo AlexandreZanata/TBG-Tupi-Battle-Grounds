@@ -19,11 +19,12 @@ pub(super) fn spawn_crest(
     let root = commands
         .spawn((
             RelativeCursorPosition::default(),
+            crate::game::map::GameplayHud,
             Node {
                 position_type: PositionType::Absolute,
                 left: px(14),
                 top: px(14),
-                width: px(390),
+                width: px(334),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(6),
                 padding: UiRect::axes(px(10), px(8)),
@@ -32,6 +33,7 @@ pub(super) fn spawn_crest(
                 ..default()
             },
             BackgroundColor(PANEL_BG),
+            super::theme::panel_finish(),
             BorderColor::all(PANEL_BORDER),
         ))
         .id();
@@ -52,7 +54,7 @@ pub(super) fn spawn_crest(
     commands.spawn((
         RegionLabel,
         Text::new("Connecting..."),
-        TextFont::from_font_size(13.5),
+        TextFont::from_font_size(16.0),
         TextColor(TEXT_IVORY),
         ChildOf(top_row),
     ));
@@ -67,14 +69,6 @@ pub(super) fn spawn_crest(
             ChildOf(top_row),
         ))
         .id();
-
-    commands.spawn((
-        CompassLabel,
-        Text::new(""),
-        TextFont::from_font_size(11.5),
-        TextColor(TEXT_MUTED),
-        ChildOf(right_pills),
-    ));
 
     let help_btn = commands
         .spawn((
@@ -120,6 +114,29 @@ pub(super) fn spawn_crest(
         ChildOf(settings_btn),
     ));
 
+    let identity = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                align_items: AlignItems::Center,
+                column_gap: px(10),
+                ..default()
+            },
+            ChildOf(root),
+        ))
+        .id();
+    super::identity::portrait(commands, identity);
+    let vitals = commands
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.,
+                row_gap: px(5),
+                ..default()
+            },
+            ChildOf(identity),
+        ))
+        .id();
     let hp_track = commands
         .spawn((
             Node {
@@ -134,7 +151,7 @@ pub(super) fn spawn_crest(
             },
             BackgroundColor(HP_BG),
             BorderColor::all(Color::srgba(0.55, 0.40, 0.22, 0.65)),
-            ChildOf(root),
+            ChildOf(vitals),
         ))
         .id();
 
@@ -149,6 +166,11 @@ pub(super) fn spawn_crest(
             ..default()
         },
         BackgroundColor(HP_FILL),
+        BackgroundGradient::from(LinearGradient::to_top(vec![
+            ColorStop::auto(Color::srgb(0.52, 0.15, 0.11)),
+            ColorStop::auto(Color::srgb(0.77, 0.28, 0.19)),
+            ColorStop::auto(Color::srgb(0.90, 0.41, 0.27)),
+        ])),
         ChildOf(hp_track),
     ));
 
@@ -169,7 +191,7 @@ pub(super) fn spawn_crest(
                 column_gap: px(8),
                 ..default()
             },
-            ChildOf(root),
+            ChildOf(vitals),
         ))
         .id();
 
@@ -276,6 +298,26 @@ pub(super) fn spawn_crest(
         ChildOf(token_pill),
     ));
 
+    let navigation = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::SpaceBetween,
+                ..default()
+            },
+            ChildOf(root),
+        ))
+        .id();
+    commands.spawn((
+        CompassLabel,
+        Text::new(""),
+        TextFont::from_font_size(11.5),
+        TextColor(TEXT_MUTED),
+        ChildOf(navigation),
+    ));
+
+    super::identity::badge(commands, navigation);
     commands.spawn((
         AlertBanner,
         Text::new(""),
@@ -293,11 +335,12 @@ pub(super) fn spawn_controls_drawer(commands: &mut Commands, locale: i18n::Local
     let help = commands
         .spawn((
             ControlsDrawer,
+            crate::game::map::GameplayHud,
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
                 left: px(14),
-                top: px(114),
+                top: px(162),
                 width: px(266),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(3),

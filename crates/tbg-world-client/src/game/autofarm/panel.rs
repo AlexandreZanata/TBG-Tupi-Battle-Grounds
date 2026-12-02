@@ -9,13 +9,13 @@ use crate::game::{
     GameFrame, hunter_bag::HunterBagState, i18n, orders::Orders, settings::SettingsState,
 };
 
-const PANEL_BG: Color = Color::srgba(0.08, 0.06, 0.05, 0.92);
-const CARD_BG: Color = Color::srgba(0.16, 0.12, 0.09, 0.95);
-const BORDER_BRASS: Color = Color::srgb(0.68, 0.52, 0.25);
-const BORDER_ACTIVE: Color = Color::srgb(0.98, 0.78, 0.30);
-const TEXT_IVORY: Color = Color::srgb(0.96, 0.91, 0.78);
-const TEXT_MUTED: Color = Color::srgb(0.75, 0.70, 0.60);
-const TEXT_GOLD: Color = Color::srgb(0.98, 0.78, 0.30);
+const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
+const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
+const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
+const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
+const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
+const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
+const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
 
 #[derive(Resource)]
 pub(in crate::game) struct AutoFarmIcons(Vec<Handle<Image>>);
@@ -99,6 +99,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
     let root = commands
         .spawn((
             AutoFarmPanel,
+            crate::game::map::GameplayHud,
             GlobalZIndex(10),
             RelativeCursorPosition::default(),
             Node {
@@ -114,6 +115,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
                 ..default()
             },
             BackgroundColor(PANEL_BG),
+            crate::game::hud::theme::panel_finish(),
             BorderColor::all(BORDER_BRASS),
         ))
         .id();
@@ -180,7 +182,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
                 AutoFarmSlotButton(index),
                 RelativeCursorPosition::default(),
                 Node {
-                    width: px(68),
+                    width: px(75),
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Center,
                     row_gap: px(2),
@@ -208,14 +210,14 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
         commands.spawn((
             AutoFarmSlotName(index),
             Text::new(""),
-            TextFont::from_font_size(9.0),
+            TextFont::from_font_size(10.5),
             TextColor(TEXT_IVORY),
             ChildOf(card),
         ));
         commands.spawn((
             AutoFarmSlotDist(index),
             Text::new(""),
-            TextFont::from_font_size(8.5),
+            TextFont::from_font_size(10.),
             TextColor(TEXT_MUTED),
             ChildOf(card),
         ));
@@ -230,6 +232,7 @@ pub(in crate::game) fn update_panel(
     bag: Res<HunterBagState>,
     settings: Res<SettingsState>,
     icons: Res<AutoFarmIcons>,
+    stable: Res<crate::game::stable::StableUiState>,
     mut state: ResMut<AutoFarmState>,
     mut orders: ResMut<Orders>,
     mut ui: PanelNodes,
@@ -261,7 +264,9 @@ pub(in crate::game) fn update_panel(
         }
     }
 
-    let show_panel = !state.nearby.is_empty() || state.active_species.is_some();
+    let show_panel = !stable.open
+        && !settings.open
+        && (!state.nearby.is_empty() || state.active_species.is_some());
     ui.panel.display = if show_panel {
         Display::Flex
     } else {

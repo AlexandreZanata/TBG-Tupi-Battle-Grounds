@@ -30,6 +30,7 @@ pub(in crate::game) fn setup(
     let prompt = commands
         .spawn((
             StablePromptButton,
+            crate::game::map::GameplayHud,
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
@@ -61,10 +62,12 @@ pub(in crate::game) fn setup(
     let modal = commands
         .spawn((
             StableModal,
+            crate::game::map::GameplayHud,
+            GlobalZIndex(25),
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
-                top: px(72),
+                top: px(140),
                 left: percent(50),
                 margin: UiRect::left(px(-310)),
                 width: px(620),
@@ -77,6 +80,7 @@ pub(in crate::game) fn setup(
                 ..default()
             },
             BackgroundColor(PANEL_BG),
+            crate::game::hud::theme::panel_finish(),
             BorderColor::all(BORDER_BRASS),
         ))
         .id();
@@ -202,11 +206,17 @@ pub(in crate::game) fn setup(
             TextColor(TEXT_IVORY),
             ChildOf(card),
         ));
+        commands.spawn((
+            Text::new(mount.hp_label),
+            TextFont::from_font_size(11.),
+            TextColor(TEXT_IVORY),
+            ChildOf(card),
+        ));
         let fam = family_index(mount.catalog_key);
         commands.spawn((
             StableLabel::MountRole(fam),
             Text::new(i18n::stable_role(locale, fam)),
-            TextFont::from_font_size(9.5),
+            TextFont::from_font_size(11.),
             TextColor(TEXT_MUTED),
             ChildOf(card),
         ));
@@ -217,7 +227,7 @@ pub(in crate::game) fn setup(
                     .speed_label
                     .replace("Vel.", i18n::tr(locale, i18n::TextKey::StableSpeedPrefix)),
             ),
-            TextFont::from_font_size(9.0),
+            TextFont::from_font_size(11.),
             TextColor(TEXT_GOLD),
             ChildOf(card),
         ));

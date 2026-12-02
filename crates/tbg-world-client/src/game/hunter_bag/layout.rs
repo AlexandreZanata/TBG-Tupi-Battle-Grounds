@@ -9,14 +9,14 @@ use crate::game::{
     settings::SettingsState,
 };
 
-pub(super) const PANEL_BG: Color = Color::srgba(0.08, 0.06, 0.05, 0.92);
-pub(super) const SLOT_BG: Color = Color::srgba(0.21, 0.16, 0.12, 0.96);
+pub(super) const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
+pub(super) const SLOT_BG: Color = crate::game::hud::theme::CARD_BG;
 pub(super) const SLOT_EMPTY_BG: Color = Color::srgba(0.11, 0.09, 0.07, 0.78);
-pub(super) const BORDER_BRASS: Color = Color::srgb(0.68, 0.52, 0.25);
-pub(super) const BORDER_ACTIVE: Color = Color::srgb(0.98, 0.78, 0.30);
-pub(super) const TEXT_IVORY: Color = Color::srgb(0.96, 0.91, 0.78);
-pub(super) const TEXT_MUTED: Color = Color::srgb(0.75, 0.70, 0.60);
-pub(super) const TEXT_GOLD: Color = Color::srgb(0.98, 0.78, 0.30);
+pub(super) const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
+pub(super) const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
+pub(super) const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
+pub(super) const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
+pub(super) const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
 
 #[derive(Component)]
 pub(super) struct BagHudButton;
@@ -99,6 +99,7 @@ fn spawn_hud_button(
     let hud_btn = commands
         .spawn((
             BagHudButton,
+            crate::game::map::GameplayHud,
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
@@ -114,6 +115,7 @@ fn spawn_hud_button(
                 ..default()
             },
             BackgroundColor(PANEL_BG),
+            crate::game::hud::theme::panel_finish(),
             BorderColor::all(BORDER_BRASS),
         ))
         .id();
@@ -186,6 +188,7 @@ fn spawn_drawer(
     let drawer = commands
         .spawn((
             BagDrawer,
+            crate::game::map::GameplayHud,
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
@@ -201,6 +204,7 @@ fn spawn_drawer(
                 ..default()
             },
             BackgroundColor(PANEL_BG),
+            crate::game::hud::theme::panel_finish(),
             BorderColor::all(BORDER_BRASS),
         ))
         .id();

@@ -16,7 +16,7 @@ mod ik;
 pub(crate) mod input;
 mod input_orders;
 mod locomotion;
-mod minimap;
+mod map;
 mod mount_profile;
 mod mounting;
 #[cfg(not(target_arch = "wasm32"))]
@@ -178,6 +178,10 @@ pub fn run(
     options: GameOptions,
 ) -> Result<(), &'static str> {
     let catalog = catalog::load().map_err(|_| "Gameplay catalog could not be loaded")?;
+    #[cfg(not(target_arch = "wasm32"))]
+    let measure_frames = options.profile.is_some() || options.outpost_tour.is_some();
+    #[cfg(target_arch = "wasm32")]
+    let measure_frames = options.profile.is_some();
     let window = Window {
         title: "TBG Origins".to_owned(),
         resolution: (1280, 720).into(),
@@ -186,7 +190,7 @@ pub fn run(
         } else {
             bevy::window::WindowMode::Windowed
         },
-        present_mode: if options.profile.is_some() {
+        present_mode: if measure_frames {
             bevy::window::PresentMode::AutoNoVsync
         } else {
             bevy::window::PresentMode::default()
@@ -213,6 +217,7 @@ pub fn run(
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(audio::AudioPlugin)
         .add_plugins(effects::ShotVisualsPlugin)
+        .init_resource::<map::TacticalMap>()
         .insert_resource(GameCatalog(Arc::new(catalog)))
         .insert_resource(Session {
             endpoint,
@@ -263,9 +268,10 @@ pub fn run(
             Update,
             (
                 (
-                    mouse_orders,
-                    combat_input,
-                    mounting::input,
+                    map::input,
+                    mouse_orders.run_if(map::world_input_enabled),
+                    combat_input.run_if(map::world_input_enabled),
+                    mounting::input.run_if(map::world_input_enabled),
                     auto_strike,
                     publish,
                     scene::update,
@@ -280,16 +286,16 @@ pub fn run(
                     .chain(),
                 (
                     scene::highlight,
-                    hud::toggle_help,
-                    hud::update,
+                    hud::toggle_help.run_if(map::world_input_enabled),
+                    (hud::update, hud::identity::update).chain(),
                     hud::progress,
-                    hunter_bag::update,
+                    hunter_bag::update.run_if(map::world_input_enabled),
                     autofarm::scan_nearby,
-                    autofarm::update_panel,
+                    autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
-                    stable::update,
-                    settings::panel::update,
-                    minimap::update,
+                    stable::update.run_if(map::world_input_enabled),
+                    settings::panel::update.run_if(map::world_input_enabled),
+                    (map::update, map::update_markers).chain(),
                     nameplates::update,
                     diagnostics_overlay::toggle,
                     diagnostics_overlay::draw,
@@ -299,7 +305,7 @@ pub fn run(
             )
                 .chain(),
         )
-        .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
+        .add_systems(Startup, (effects::setup, map::setup, nameplates::setup))
         .add_systems(
             PostUpdate,
             (

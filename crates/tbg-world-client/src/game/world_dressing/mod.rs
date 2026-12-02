@@ -108,7 +108,7 @@ pub(super) fn update(
         ));
     }
     props.replace(std::mem::take(&mut layout.placements), Some(root));
-    commands.insert_resource(super::minimap::MapSketch::new(&layout, region));
+    commands.insert_resource(super::map::MapSketch::new(&layout, region));
     dressing.layout = Some(layout);
     dressing.root = Some(root);
 }

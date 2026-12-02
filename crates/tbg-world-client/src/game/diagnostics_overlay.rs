@@ -31,13 +31,14 @@ pub(super) fn setup(mut commands: Commands) {
     commands.init_resource::<DiagnosticLab>();
     commands.spawn((
         DiagnosticLabel,
+        crate::game::map::GameplayHud,
         Text::new(""),
         TextFont::from_font_size(11.5),
         TextColor(Color::srgb(0.68, 0.96, 0.84)),
         Node {
             position_type: PositionType::Absolute,
             right: px(16),
-            top: px(234),
+            top: px(282),
             width: px(238),
             padding: UiRect::axes(px(9), px(6)),
             border: UiRect::all(px(1.0)),
