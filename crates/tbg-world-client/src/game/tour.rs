@@ -65,6 +65,7 @@ enum Stage {
     TriggerBagAndCarbine,
     WaitBagAndCarbine,
     CaptureBagDrawer,
+    ArsenalBag(bool),
     BeginWalkToStable,
     WalkToStable,
     OpenStableModal,
@@ -346,13 +347,54 @@ pub(super) fn run(
             if ready && tour.stage_since > 0.0 && now - tour.stage_since >= 3.2 {
                 let _ = std::fs::create_dir_all(&tour.dir);
                 let next = if let Some(mode) = std::env::var_os("TBG_TOUR_RIDER_AUDIT") {
-                    tour.rider.begin(mode == "tail");
+                    tour.rider.begin(mode == "tail", mode == "arsenal");
                     Stage::Rider(rider_audit::Step::Walk)
+                } else if std::env::var_os("TBG_TOUR_ARSENAL").is_some() {
+                    Stage::ArsenalBag(false)
                 } else {
                     Stage::CapturePlazaHud
                 };
                 tour.enter(next, now);
             }
+        }
+        Stage::ArsenalBag(english) => {
+            let language = if english {
+                LanguagePreference::EnUs
+            } else {
+                LanguagePreference::PtBr
+            };
+            if ui.settings.language != language {
+                ui.settings.language = language;
+                ui.settings.locale_changed_seq = ui.settings.locale_changed_seq.wrapping_add(1);
+            }
+            ui.bag.open = true;
+            ui.bag.active_bag = 1;
+            if local.weapon_id != 4 {
+                if elapsed > tour.retry_at {
+                    ui.bag.requested_weapon = Some(4);
+                    tour.retry_at = elapsed + 0.5;
+                }
+                return;
+            }
+            if elapsed < 0.8 {
+                return;
+            }
+            save(
+                &mut commands,
+                &tour.dir,
+                if english {
+                    "bag-en-US.png"
+                } else {
+                    "bag-pt-BR.png"
+                },
+            );
+            tour.screenshot_wait = 6;
+            let next = if english {
+                Stage::BeginWalkFarm
+            } else {
+                Stage::ArsenalBag(true)
+            };
+            tour.enter(next, now);
         }
         Stage::CapturePlazaHud => {
             // Pure closed-bag Dino Storm frontier HUD at Central Plaza.
@@ -474,6 +516,7 @@ pub(super) fn run(
             tour.enter(Stage::BeginWalkFarm, now);
         }
         Stage::BeginWalkFarm => {
+            ui.bag.open = false;
             camera.0 = None;
             ui.stable.requested_mount = Some("starter-mount");
             ui.bag.requested_weapon = Some(2); // Carabina de Explorador in Hunting Farm!
@@ -484,7 +527,12 @@ pub(super) fn run(
             let dist = ((at.x_cm + 1940) as f32).hypot((at.z_cm - 1750) as f32);
             if dist < 200.0 || elapsed > 24.0 {
                 orders.give(Order::Idle);
-                tour.enter(Stage::EngageFarmShoot, now);
+                let next = if std::env::var_os("TBG_TOUR_ARSENAL").is_some() {
+                    Stage::Frontier(frontier::Stop::Equip(3))
+                } else {
+                    Stage::EngageFarmShoot
+                };
+                tour.enter(next, now);
             } else if orders.order == Order::Idle {
                 let next = if at.z_cm < 100 {
                     Position::new(-400, 600)

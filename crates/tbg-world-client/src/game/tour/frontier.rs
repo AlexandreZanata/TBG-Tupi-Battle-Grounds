@@ -12,6 +12,7 @@ pub(super) enum Stop {
     Equip(u8),
     Fire(u8),
     PhotographShot(u8),
+    Reload(u8),
     PlazaMap,
     Gate,
     ForestMap,
@@ -19,10 +20,13 @@ pub(super) enum Stop {
     RoostRadar,
 }
 
-const WEAPONS: [&str; 3] = [
+const WEAPONS: [&str; 6] = [
     "10-besta-release.png",
     "11-bacamarte-flash.png",
     "12-carabina-flash.png",
+    "20-pistola-dupla-flash.png",
+    "21-arco-ipe-release.png",
+    "22-mosquete-alfa-flash.png",
 ];
 // Each view places the residents in the foreground and their landmark on the same sightline.
 // The offset is relative to the authoritative home; the focal landmark is in region meters.
@@ -72,7 +76,7 @@ fn weapon_camera(frame: &GameFrame, pos: Vec3, yaw: f32) -> Transform {
 }
 
 fn next_weapon(id: u8) -> Stop {
-    if id == 2 {
+    if id == 2 || id == 5 {
         Stop::PlazaMap
     } else {
         Stop::Equip(id + 1)
@@ -150,9 +154,35 @@ pub(super) fn step(
             }
         }
         Stop::PhotographShot(id) => {
+            camera.0 = Some(weapon_camera(frame, pos, local.facing_radians));
             save(commands, &tour.dir, WEAPONS[usize::from(id)]);
             tour.screenshot_wait = 7;
-            next_weapon(id)
+            if id >= 3 {
+                Stop::Reload(id)
+            } else {
+                next_weapon(id)
+            }
+        }
+        Stop::Reload(id) => {
+            camera.0 = Some(weapon_camera(frame, pos, local.facing_radians));
+            let name = match id {
+                3 => "23-pistola-reload.png",
+                4 => "24-arco-nock.png",
+                _ => "25-mosquete-reload.png",
+            };
+            if local.action == crate::game::sync::ACTION_RELOAD {
+                save(commands, &tour.dir, name);
+                tour.screenshot_wait = 6;
+            } else if elapsed < 8.0 {
+                return;
+            } else {
+                tour.missing.push(name);
+            }
+            if id == 5 {
+                tour.enter(Stage::Finish, now);
+                return;
+            }
+            Stop::Equip(id + 1)
         }
         Stop::PlazaMap => {
             ui.autofarm.cancel();

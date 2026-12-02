@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run a matched gameplay server and six temporary actors in a disposable loopback database.
-# Usage: origins-frontier-fixture.sh SERVER CONTENT EXAMPLE REPORT_DIR all|pvp|hunt|load
+# Usage: origins-frontier-fixture.sh SERVER CONTENT EXAMPLE REPORT_DIR all|pvp|hunt|load|arsenal
 # The profile mode takes CLIENT ASSETS MINOR after "profile".
 set -euo pipefail
 umask 077
@@ -64,6 +64,12 @@ if [[ $scenario == tunnel ]]; then
     echo "$game" >"$coord/game_port"; touch "$coord/ready"
     for _ in {1..5400}; do [[ ! -f $coord/stop ]] || break; sleep 1; done
     for n in {0..6};do rm -f "$coord/$n.key";done
+elif [[ $scenario == arsenal-visuals ]]; then
+    display=(xvfb-run -a -n 196 -s '-screen 0 1920x1080x24 -nolisten tcp')
+    if command -v sway >/dev/null && [[ ${TBG_PROFILE_DISPLAY:-xvfb} == sway-144 ]]; then
+        display=(python3 "$script_dir/origins-private-display.py")
+    fi
+    "${display[@]}" "$script_dir/origins-arsenal-visuals.sh" "$endpoint" "$run_dir" "$evidence" "$6" "$7" >"$evidence/capture.log" 2>&1 || status=1
 elif [[ $scenario == farmer-panel ]]; then
     python3 "$script_dir/origins-private-display.py" python3 "$script_dir/origins-farm-panel.py" "$endpoint" "$content" "$run_dir/0.key" "$evidence" "$6" "$7" >"$evidence/capture.log" 2>&1 || status=1
 elif [[ $scenario == farmers ]]; then
