@@ -158,6 +158,11 @@ pub(in crate::runtime) enum Projection {
 
 pub(crate) enum Operation {
     Appearance(u8),
+    Farm {
+        farmer: u8,
+        operation: u8,
+        revision: u64,
+    },
     Move {
         direction: Direction,
         epoch: RegionEpoch,

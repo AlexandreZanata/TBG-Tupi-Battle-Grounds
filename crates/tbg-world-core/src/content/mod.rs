@@ -1,7 +1,9 @@
 //! Pure loading and validation of the versioned Origins gameplay catalog.
 
 mod definition;
+mod farmers;
 mod fauna;
+pub use farmers::{FARMER_IDS, FarmerDefinition};
 mod geometry;
 mod loader;
 mod validate;
@@ -56,6 +58,8 @@ pub enum DefinitionKind {
     Reward,
     /// The character on foot (ADR-0027); never a manifest entry.
     Rider,
+    /// Settlement workers are public residents, never manifest entries.
+    Farmer,
 }
 
 /// The durable identity is the kind together with the stable key.
@@ -188,7 +192,7 @@ impl Catalog {
                     reward = Some(read_definition::<RewardDefinition>(entry, bytes)?)
                 }
                 // The manifest check admits no rider entry; it lives in the mount.
-                DefinitionKind::Rider => {
+                DefinitionKind::Rider | DefinitionKind::Farmer => {
                     return Err(entry.error(CatalogErrorClass::InvalidTopology, "kind"));
                 }
             }
@@ -202,6 +206,16 @@ impl Catalog {
             ));
         };
         let regions = validate_definitions(regions, &mount, &creature, &attack, &reward)?;
+        if manifest.revision >= 9
+            && !regions
+                .iter()
+                .any(|r| r.key() == "capital" && r.farmers().len() == FARMER_IDS.len())
+        {
+            return Err(CatalogError::new(
+                CatalogErrorClass::InvalidTopology,
+                "capital.farmers",
+            ));
+        }
         let public = public_definitions(&creature, &mount, &regions);
 
         Ok(Self {
@@ -320,6 +334,12 @@ fn public_definitions(
             .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
     );
     public.extend(later.into_iter().map(|(_, row)| row));
+    public.extend(
+        regions
+            .iter()
+            .flat_map(|r| r.farmers())
+            .map(|f| (DefinitionKind::Farmer, f.id.clone())),
+    );
     public
 }
 

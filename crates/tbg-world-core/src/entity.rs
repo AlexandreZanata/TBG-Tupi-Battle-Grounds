@@ -102,6 +102,7 @@ pub struct EntityView<'a> {
 }
 
 pub(crate) enum EntityKind {
+    Farmer(u8),
     Character(Character),
     Creature(CreatureLifetime),
     Fauna(FaunaMember),
@@ -247,6 +248,7 @@ impl Entity {
     pub(crate) fn view(&self, tick: Tick) -> EntityView<'_> {
         let riding = self.character().map(|character| character.riding).ok();
         let kind = match (&self.kind, riding) {
+            (EntityKind::Farmer(_), _) => DefinitionKind::Farmer,
             (EntityKind::Character(_), Some(Riding::OnFoot { .. } | Riding::Mounting { .. })) => {
                 DefinitionKind::Rider
             }

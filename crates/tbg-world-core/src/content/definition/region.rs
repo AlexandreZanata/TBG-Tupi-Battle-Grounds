@@ -123,6 +123,8 @@ pub struct RegionSource {
     pub(in crate::content) species: Vec<SpeciesDefinition>,
     #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_TERRITORIES>")]
     pub(in crate::content) territories: Vec<TerritoryDefinition>,
+    #[serde(default, deserialize_with = "limited_vec::<_, _, 3>")]
+    pub(in crate::content) farmers: Vec<crate::content::FarmerDefinition>,
     /// Optional central plaza for settlement regions (ADR-0029).
     #[serde(default)]
     pub(in crate::content) plaza: Option<PlazaDefinition>,
@@ -145,6 +147,9 @@ pub struct RegionDefinition {
 }
 
 impl RegionDefinition {
+    pub fn farmers(&self) -> &[crate::content::FarmerDefinition] {
+        &self.source.farmers
+    }
     pub fn key(&self) -> &str {
         &self.source.id
     }

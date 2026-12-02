@@ -27,6 +27,7 @@ const SELECT_WEAPON: u8 = 0x07;
 /// ADR-0030: swap the active mount at Casa da Montaria by public mount ordinal.
 const SELECT_MOUNT: u8 = 0x08;
 const AIM: u8 = 0x09;
+const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire (0 Besta Tupi, 1 Bacamarte, 2 Carabina).
 pub const MAX_WEAPON_ID: u8 = 15;
@@ -100,6 +101,11 @@ pub enum IntentKind {
     /// Equip a weapon from the Hunter's Bag (ADR-0030).
     Aim {
         target: Option<(u64, u64)>,
+    },
+    Farm {
+        farmer: u8,
+        operation: u8,
+        revision: u64,
     },
     SelectAppearance {
         ordinal: u8,
@@ -207,6 +213,13 @@ impl Intent {
             IntentKind::Aim { target } => target.map_or(Ok(()), |(id, generation)| {
                 require_nonzero(&[id, generation])
             }),
+            IntentKind::Farm {
+                farmer,
+                operation,
+                revision,
+            } => ((1..=3).contains(&farmer) && operation <= 2 && revision <= i64::MAX as u64)
+                .then_some(())
+                .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectAppearance { ordinal } => (ordinal <= 2)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
@@ -274,6 +287,18 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             entity_id,
             entity_generation,
         )),
+        IntentKind::Farm {
+            farmer,
+            operation,
+            revision,
+        } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            FARM,
+            farmer,
+            operation,
+            revision,
+        )),
         IntentKind::SelectAppearance { ordinal } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
@@ -325,6 +350,14 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         AIM => IntentKind::Aim {
             target: reader.take()?,
         },
+        FARM => {
+            let (farmer, operation, revision) = reader.take()?;
+            IntentKind::Farm {
+                farmer,
+                operation,
+                revision,
+            }
+        }
         SELECT_APPEARANCE => IntentKind::SelectAppearance {
             ordinal: reader.take()?,
         },

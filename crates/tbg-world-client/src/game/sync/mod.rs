@@ -57,6 +57,7 @@ pub(super) struct ClientSync {
     last_attack: Option<u64>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
+    pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
     wallet: Option<(u64, u64)>,
     reward: Option<RewardNotice>,
     experience: u32,
@@ -93,6 +94,7 @@ impl ClientSync {
             last_attack: None,
             attack_result: None,
             attack_ready_tick: 0,
+            farm: None,
             wallet: None,
             reward: None,
             experience: 0,
@@ -147,6 +149,7 @@ impl ClientSync {
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice)?,
+            ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),

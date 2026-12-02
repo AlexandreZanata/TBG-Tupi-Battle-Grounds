@@ -186,6 +186,7 @@ impl WorldState {
         let weapons = weapon_rules(catalog);
         let stable_mounts = stable_mount_rules(catalog)?;
         for region in world.regions.values_mut() {
+            region.configure_farmers()?;
             region.configure_forms(forms.clone());
             region.configure_rider(rider.clone());
             region.configure_weapons(weapons.clone());

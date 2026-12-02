@@ -1,0 +1,316 @@
+//! Show a nearby farm worker's quote and submit material exchanges through the live game session.
+use super::{
+    GameCatalog, GameFrame, Link, Session, hud::theme, i18n::Locale, send, settings::SettingsState,
+};
+use bevy::prelude::*;
+use tbg_world_core::{
+    Position,
+    content::{DefinitionKind, FARMER_IDS},
+};
+use tbg_world_protocol::FarmNotice;
+
+#[derive(Component)]
+pub(super) struct FarmPanel;
+#[derive(Component)]
+pub(super) enum Caption {
+    Name,
+    Offer,
+    Inventory,
+    Status,
+    Trade,
+    Gather,
+}
+#[derive(Component)]
+pub(super) struct Choice(u8);
+#[derive(Resource, Default)]
+pub(super) struct InteractionState {
+    near: Option<u8>,
+    open: bool,
+    last_request: Option<f64>,
+}
+
+pub(super) fn setup(mut commands: Commands) {
+    commands.init_resource::<InteractionState>();
+    let panel = commands
+        .spawn((
+            FarmPanel,
+            super::map::GameplayHud,
+            GlobalZIndex(28),
+            Node {
+                position_type: PositionType::Absolute,
+                right: px(22),
+                bottom: px(104),
+                width: px(310),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(7),
+                padding: UiRect::all(px(13)),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(8)),
+                display: Display::None,
+                ..default()
+            },
+            BackgroundColor(theme::PANEL_BG),
+            BorderColor::all(theme::PANEL_BORDER),
+        ))
+        .id();
+    for (cap, size, tint) in [
+        (Caption::Name, 19., theme::TEXT_GOLD),
+        (Caption::Offer, 14., theme::TEXT_IVORY),
+        (Caption::Inventory, 13., theme::TEXT_IVORY),
+        (Caption::Status, 12., theme::TEXT_MUTED),
+    ] {
+        commands.spawn((
+            cap,
+            Text::new(""),
+            TextFont::from_font_size(size),
+            TextColor(tint),
+            ChildOf(panel),
+        ));
+    }
+    for (op, cap) in [(1, Caption::Trade), (2, Caption::Gather)] {
+        let button = commands
+            .spawn((
+                Button,
+                bevy::ui::RelativeCursorPosition::default(),
+                Choice(op),
+                ChildOf(panel),
+                Node {
+                    min_height: px(31),
+                    padding: UiRect::axes(px(10), px(4)),
+                    align_items: AlignItems::Center,
+                    border: UiRect::all(px(1)),
+                    border_radius: BorderRadius::all(px(4)),
+                    ..default()
+                },
+                BackgroundColor(theme::CARD_BG),
+                BorderColor::all(theme::PANEL_BORDER),
+            ))
+            .id();
+        commands.spawn((
+            cap,
+            Text::new(""),
+            TextFont::from_font_size(14.),
+            TextColor(theme::TEXT_IVORY),
+            ChildOf(button),
+        ));
+    }
+}
+
+fn nearby(frame: &GameFrame, catalog: &GameCatalog) -> Option<u8> {
+    let own = frame.entities.iter().find(|e| e.local && e.hp > 0)?;
+    let region = frame
+        .region_id
+        .and_then(tbg_world_core::preview_region_key)
+        .and_then(|s| catalog.0.region(s))?;
+    frame
+        .entities
+        .iter()
+        .filter_map(|e| {
+            let id = catalog.0.definition_id(e.content_ref)?;
+            if id.kind != DefinitionKind::Farmer {
+                return None;
+            }
+            let d = (e.x_cm - own.x_cm).powi(2) + (e.z_cm - own.z_cm).powi(2);
+            let p = Position::new(own.x_cm as i32, own.z_cm as i32);
+            let q = Position::new(e.x_cm as i32, e.z_cm as i32);
+            (d <= 350. * 350. && region.clear_attack_line(p, q))
+                .then(|| {
+                    FARMER_IDS
+                        .iter()
+                        .position(|k| *k == id.key)
+                        .map(|n| (d, n as u8 + 1))
+                })
+                .flatten()
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, id)| id)
+}
+
+struct Copy {
+    role: &'static str,
+    task: &'static str,
+    material: [&'static str; 3],
+    bag: &'static str,
+    stock: &'static str,
+    trade: &'static str,
+    gather: &'static str,
+    status: [&'static str; 6],
+}
+fn labels(pt: bool, id: usize) -> Copy {
+    if pt {
+        Copy {
+            role: ["Cultivadora", "Almoxarife", "Carroceira"][id],
+            task: [
+                "Trabalha nos canteiros",
+                "Separa as ervas na despensa",
+                "Transporta madeira para a fazenda",
+            ][id],
+            material: ["fibras", "madeiras", "ervas"],
+            bag: "Sua bolsa",
+            stock: "Em estoque",
+            trade: "Trocar",
+            gather: "Ajudar na colheita  ·  +2 fibras",
+            status: [
+                "",
+                "Troca concluída.",
+                "Colheita entregue.",
+                "Estoque atualizado. Confira a oferta.",
+                "Itens ou espaço insuficientes.",
+                "Aguarde o próximo feixe (20 s).",
+            ],
+        }
+    } else {
+        Copy {
+            role: ["Grower", "Storekeeper", "Carter"][id],
+            task: [
+                "Tends the growing beds",
+                "Sorts herbs in the storehouse",
+                "Hauls timber to the farm",
+            ][id],
+            material: ["fiber", "wood", "herbs"],
+            bag: "Your bag",
+            stock: "In stock",
+            trade: "Exchange",
+            gather: "Help harvest  ·  +2 fiber",
+            status: [
+                "",
+                "Exchange completed.",
+                "Harvest delivered.",
+                "Stock updated. Review the offer.",
+                "Insufficient items or capacity.",
+                "Wait for the next bundle (20 s).",
+            ],
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub(super) fn update(
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    settings: Res<SettingsState>,
+    map: Res<super::map::TacticalMap>,
+    keys: Res<ButtonInput<KeyCode>>,
+    time: Res<Time>,
+    mut state: ResMut<InteractionState>,
+    mut session: ResMut<Session>,
+    mut link: NonSendMut<Link>,
+    mut panel: Single<&mut Node, (With<FarmPanel>, Without<Choice>)>,
+    mut buttons: Query<(&Choice, Ref<Interaction>, &mut Node), Without<FarmPanel>>,
+    mut text: Query<(&Caption, &mut Text)>,
+) {
+    let near = if settings.open || map.open {
+        None
+    } else {
+        nearby(&frame, &catalog)
+    };
+    if state.near != near {
+        state.near = near;
+        state.open = false;
+        state.last_request = None;
+        session.sync.farm = None;
+    }
+    let Some(id) = near else {
+        panel.display = Display::None;
+        return;
+    };
+    let Some(role) = catalog
+        .0
+        .region("capital")
+        .and_then(|r| r.farmers().get(usize::from(id - 1)))
+    else {
+        return;
+    };
+    panel.display = Display::Flex;
+    let now = time.elapsed_secs_f64();
+    let snapshot = session.sync.farm.filter(|n| n.farmer == id);
+    let pt = settings.active_locale() == Locale::PtBr;
+    let c = labels(pt, usize::from(id - 1));
+    let busy = state.last_request.is_some_and(|t| now - t < 0.6);
+    let clicked = buttons
+        .iter()
+        .find(|(_, i, _)| i.is_changed() && **i == Interaction::Pressed)
+        .map(|(b, _, _)| b.0);
+    let mut operation = None;
+    if !busy && (clicked.is_some() || keys.just_pressed(KeyCode::KeyE)) {
+        if state.open {
+            if let Some(op) = clicked {
+                operation = snapshot.map(|_| op);
+            } else {
+                state.open = false;
+            }
+        } else {
+            state.open = true;
+            operation = Some(0);
+        }
+    }
+    if state.open && snapshot.is_none() && !busy {
+        operation = Some(0);
+    }
+    if let Some(op) = operation
+        && let Some(conn) = link.0.as_mut()
+    {
+        let at = session.clock.elapsed();
+        if let Some(msg) = session
+            .sync
+            .prepare_farm(id, op, snapshot.map_or(0, |n| n.revision), at)
+        {
+            send(&mut session.sync, &catalog.0, conn, &msg, at);
+            state.last_request = Some(now);
+        }
+    }
+    for (b, _, mut node) in &mut buttons {
+        node.display = if b.0 == 2 && (id != 1 || !state.open || snapshot.is_none()) {
+            Display::None
+        } else {
+            Display::Flex
+        };
+    }
+    let details = state.open.then_some(snapshot).flatten();
+    for (key, mut label) in &mut text {
+        let value = match key {
+            Caption::Name => format!("{}  ·  {}", role.name, c.role),
+            Caption::Offer => {
+                if state.open {
+                    format!(
+                        "{} {}  →  {} {}",
+                        role.take[1],
+                        c.material[role.take[0] as usize],
+                        role.give[1],
+                        c.material[role.give[0] as usize]
+                    )
+                } else {
+                    c.task.into()
+                }
+            }
+            Caption::Inventory => details.map_or_else(String::new, |n| {
+                format!(
+                    "{}  ·  {} {}  ·  {} {}  ·  {} {}\n{}  ·  {} {}",
+                    c.bag,
+                    n.bag[0],
+                    c.material[0],
+                    n.bag[1],
+                    c.material[1],
+                    n.bag[2],
+                    c.material[2],
+                    c.stock,
+                    n.stock[role.give[0] as usize],
+                    c.material[role.give[0] as usize]
+                )
+            }),
+            Caption::Status => details
+                .map_or("", |FarmNotice { result, .. }| c.status[result as usize])
+                .into(),
+            Caption::Trade => if !state.open {
+                if pt { "Conversar   [E]" } else { "Talk   [E]" }
+            } else {
+                c.trade
+            }
+            .into(),
+            Caption::Gather => c.gather.into(),
+        };
+        if label.0 != value {
+            label.0 = value;
+        }
+    }
+}

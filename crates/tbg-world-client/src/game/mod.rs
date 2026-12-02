@@ -9,6 +9,7 @@ pub(crate) mod catalog;
 mod combat_dispatch;
 mod diagnostics_overlay;
 mod effects;
+mod farmers;
 mod hud;
 mod hunter_bag;
 pub(crate) mod i18n;
@@ -253,6 +254,7 @@ pub fn run(
                 hunter_bag::setup,
                 autofarm::setup,
                 stable::setup,
+                farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
             ),
@@ -315,6 +317,7 @@ pub fn run(
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
                     stable::update.run_if(map::world_input_enabled),
+                    farmers::update,
                     settings::panel::update.run_if(map::world_input_enabled),
                     (
                         map::populate_places,

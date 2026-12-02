@@ -97,7 +97,7 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
             DefinitionKind::Mount => mounts += 1,
             DefinitionKind::Region => regions += 1,
             DefinitionKind::Reward => rewards += 1,
-            DefinitionKind::Rider => riders += 1,
+            DefinitionKind::Rider | DefinitionKind::Farmer => riders += 1,
         }
     }
     if attacks != 1 || creatures != 1 || mounts != 1 || regions < 2 || rewards != 1 || riders != 0 {

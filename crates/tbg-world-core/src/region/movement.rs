@@ -226,6 +226,7 @@ impl RegionState {
                         }
                     }
                 }
+                EntityKind::Farmer(_) => CollisionCategory::OnFootPlayer,
                 EntityKind::ParkedMount => CollisionCategory::ParkedMount,
                 EntityKind::Fauna(_) => CollisionCategory::FarmCreature,
                 EntityKind::Creature(_) => CollisionCategory::HostileCreature,

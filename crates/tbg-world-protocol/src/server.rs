@@ -15,6 +15,7 @@ const INTENT_RESULT: u8 = 0x84;
 const PING: u8 = 0x85;
 const PROTOCOL_ERROR: u8 = 0x86;
 const TRANSFER_NOTICE: u8 = 0x87;
+pub(crate) const FARM_NOTICE: u8 = 0x89;
 pub(crate) const REWARD_NOTICE: u8 = 0x88;
 
 // Each of a row's eleven fixed fields needs at least one encoded byte.
@@ -31,6 +32,18 @@ pub enum ServerMsg {
     ProtocolError(ProtocolErrorCode),
     TransferNotice(TransferNotice),
     RewardNotice(RewardNotice),
+    FarmNotice(FarmNotice),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct FarmNotice {
+    pub farmer: u8,
+    /// 0 quote, 1 exchange, 2 gathered, 3 revision changed, 4 insufficient stock, 5 gathering cooldown.
+    pub result: u8,
+    pub revision: u64,
+    /// Plant fiber, wood and healing herbs in that order.
+    pub bag: [u16; 3],
+    pub stock: [u16; 3],
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -242,6 +255,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Ping { .. } => (PING, MAX_CONTROL_FRAME),
         ServerMsg::ProtocolError(_) => (PROTOCOL_ERROR, MAX_CONTROL_FRAME),
         ServerMsg::TransferNotice(_) => (TRANSFER_NOTICE, MAX_CONTROL_FRAME),
+        ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
@@ -259,6 +273,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
             notice.destination_region_id,
             notice.phase as u8,
         ))?,
+        ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
     }
     Ok(writer.finish())
@@ -289,6 +304,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
                 phase: phase.try_into()?,
             })
         }
+        FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
@@ -307,6 +323,12 @@ impl ServerMsg {
                 require_nonzero(&[notice.source_epoch, notice.destination_region_id])
             }
             Self::RewardNotice(notice) => notice.validate(),
+            Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
+                && v.result <= 5
+                && v.revision <= i64::MAX as u64
+                && v.bag.iter().chain(&v.stock).all(|&q| q <= 999))
+            .then_some(())
+            .ok_or(WireError::InvalidEconomy),
             Self::IntentResult(result) if result.client_seq == 0 => Err(WireError::Sequence),
             Self::IntentResult(_) | Self::Ping { .. } | Self::ProtocolError(_) => Ok(()),
         }
@@ -377,7 +399,7 @@ impl Snapshot {
 /// 4 mounting and 5 dismounting were added in 1.5 (ADR-0027);
 /// 6 shoot and 7 reload were added in 1.6 (ADR-0028);
 /// 8 dual_attack was added for simultaneous mounted melee + ranged combat.
-pub const MAX_ACTION: u8 = 8;
+pub const MAX_ACTION: u8 = 9;
 
 impl EntityRow {
     fn validate(&self) -> Result<(), WireError> {

@@ -30,6 +30,10 @@ impl<T> Job<T> {
 }
 
 pub(super) enum IdentityRequest {
+    Farmer(
+        super::farmers::Request,
+        Completion<tbg_world_protocol::FarmNotice>,
+    ),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
@@ -39,7 +43,9 @@ pub(super) enum IdentityRequest {
 impl IdentityRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Account(..) | Self::Authenticate(..) => Operation::Authenticate,
+            Self::Farmer(..) | Self::Account(..) | Self::Authenticate(..) => {
+                Operation::Authenticate
+            }
             Self::Issue(..) => Operation::Issue,
             Self::Revoke(..) => Operation::Revoke,
         }
@@ -119,6 +125,15 @@ pub(super) async fn identity_worker(
             telemetry: &telemetry,
         };
         let needs_reset = match request {
+            IdentityRequest::Farmer(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::farmers::perform(&mut client, request),
+                    )
+                    .await
+            }
             IdentityRequest::Account(request, completion) => {
                 attempt
                     .finish(

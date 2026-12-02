@@ -183,6 +183,15 @@ impl SessionState {
                         epoch: self.epoch,
                     },
                 },
+                IntentKind::Farm {
+                    farmer,
+                    operation,
+                    revision,
+                } => Operation::Farm {
+                    farmer,
+                    operation,
+                    revision,
+                },
                 IntentKind::SelectAppearance { ordinal } => Operation::Appearance(ordinal),
                 IntentKind::SelectWeapon { weapon_id } => Operation::Loadout {
                     command: LoadoutCommand::SelectWeapon(weapon_id),
@@ -244,6 +253,14 @@ impl SessionState {
         reserve(&self.controls).ok()
     }
 
+    pub fn farm_notice(
+        &self,
+        notice: tbg_world_protocol::FarmNotice,
+        slot: OwnedSemaphorePermit,
+        now: Instant,
+    ) -> bool {
+        self.send(ServerMsg::FarmNotice(notice), slot, now)
+    }
     pub fn reward_notice(
         &self,
         notice: RewardNotice,
