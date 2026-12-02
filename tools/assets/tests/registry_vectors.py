@@ -80,6 +80,9 @@ def build():
         ("lods_not_from_zero", "registry.malformed",
          _mutated(lambda d: _entry(d).update(lods={"lod1": dict(lod(d), path="creatures/raptor_forest/lod1.glb")}))),
         ("empty_file", "asset.size_exceeded", _mutated(lambda d: lod(d).update(bytes=0))),
+        ("hd_creature_glb", "ok", _mutated(lambda d: lod(d).update(bytes=16 * 1024**2))),
+        ("external_glb_above_hard_bound", "asset.size_exceeded",
+         _mutated(lambda d: lod(d).update(bytes=32 * 1024**2 + 1))),
         ("missing_license", "license.missing", _mutated(lambda d: _entry(d).update(license=""))),
         ("equipment_without_attach", "registry.malformed", _equipment(False)),
     ]

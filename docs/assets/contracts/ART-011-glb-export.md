@@ -141,7 +141,7 @@ client reports marker positions after instancing.
 ## Limits and open decisions
 
 Proposed limits are 256 KiB and 1,024 assets for the registry, 16 KiB for a
-provenance record and 8 MiB for any single GLB. Budgets per asset type are
+provenance record and 32 MiB for any single GLB. Budgets per asset type are
 in ART-010.
 
 - The client checks registry structure and file paths. It does not hash

@@ -109,7 +109,8 @@ def _load_glb(path):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(path))
     added = [obj for obj in bpy.data.objects if obj not in before]
-    root = next(obj for obj in added if obj.parent is None)
+    root = max((obj for obj in added if obj.parent is None), key=lambda obj: len(obj.children_recursive))
+    added = [root, *root.children_recursive]
     armature = next((obj for obj in added if obj.type == "ARMATURE"), None)
     meshes = [obj for obj in added if obj.type == "MESH"]
     strips = {}

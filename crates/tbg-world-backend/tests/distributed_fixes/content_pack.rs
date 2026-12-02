@@ -232,6 +232,7 @@ fn frontier_species_settle_unique_lifetimes_and_deliver_alpha_trophies_once() {
     for (index, (species, region, xp, tokens, trophy)) in cases.into_iter().enumerate() {
         let profile = engine.characters.get_mut(&hunter).unwrap();
         profile.region_id = region.to_owned();
+        let xp_before = profile.xp;
         let location = KillPosition::new(region, profile.x_cm, profile.z_cm);
         let lifetime = KillRewardKey {
             world_id: 1,
@@ -258,6 +259,7 @@ fn frontier_species_settle_unique_lifetimes_and_deliver_alpha_trophies_once() {
         // operation ID must return its original drops without minting again.
         assert_eq!(outcome, settle(300 + index as u128));
         assert_eq!((outcome.xp_granted, outcome.tokens_granted), (xp, tokens));
+        assert_eq!(engine.characters[&hunter].xp, xp_before + xp);
         assert_eq!(
             engine.ledger.balance(hunter).available,
             wallet_before + tokens
