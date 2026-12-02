@@ -63,7 +63,7 @@ fn actor(
             .is_some_and(|r| {
                 r.is_safe_zone(Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32))
             });
-        let protected = safe || e.pvp_flags & 2 != 0;
+        let protected = (safe && e.pvp_flags & 1 == 0) || e.pvp_flags & 2 != 0;
         let size = if !protected && e.pvp_flags & 1 != 0 {
             21.
         } else {

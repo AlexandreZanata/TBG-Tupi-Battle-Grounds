@@ -10,6 +10,7 @@ use crate::assets::{AimBones, ResolvedSockets};
 
 pub(super) fn solve_offhand(
     bones: &AimBones,
+    palm: Entity,
     ik: &mut RiderIkState,
     sockets_q: &Query<&ResolvedSockets>,
     parents: &Query<&ChildOf>,
@@ -69,10 +70,11 @@ pub(super) fn solve_offhand(
     };
 
     ik.debug_grip_l = Some(target_pos);
+    // The authored grip is inside the palm, distal to the hand bone origin at the wrist.
     if apply_two_bone_chain(
         bones.upperarm_l,
         bones.forearm_l,
-        bones.hand_l,
+        palm,
         target_pos,
         elbow_pole,
         ik.offhand_weight,

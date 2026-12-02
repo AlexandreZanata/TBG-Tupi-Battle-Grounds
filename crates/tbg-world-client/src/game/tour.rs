@@ -294,6 +294,7 @@ pub(super) fn run(
     catalog: Res<GameCatalog>,
     props: Res<StaticProps>,
     instances: Query<&AssetInstance>,
+    pending_captures: Query<(), With<Screenshot>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
     mut camera: ResMut<CameraOverride>,
@@ -624,6 +625,14 @@ pub(super) fn run(
             &mut commands,
         ),
         Stage::Finish => {
+            // The render world sends asynchronous readbacks to the main world; exiting
+            // immediately after a request can leave the last PNG unwritten.
+            if !pending_captures.is_empty() {
+                if elapsed < 12.0 {
+                    return;
+                }
+                tour.missing.push("framebuffer-readback-timeout");
+            }
             tour.video.take();
             let frames = tour.frames.max(1);
             let avg_ms = (tour.dt_sum / frames as f64) * 1000.0;

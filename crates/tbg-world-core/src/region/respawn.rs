@@ -35,7 +35,8 @@ impl RegionState {
     }
 
     pub(crate) fn protect_pvp_respawn(&mut self, handle: EntityHandle) {
-        let until = crate::combat::after(self.tick, super::combat::RESPAWN_SHIELD_TICKS).unwrap_or(self.tick);
+        let until = crate::combat::after(self.tick, super::combat::RESPAWN_SHIELD_TICKS)
+            .unwrap_or(self.tick);
         if let Ok(entity) = self.entity_mut(handle) {
             entity.vitals.spawn_shield_until = until;
         }
@@ -100,7 +101,9 @@ impl RegionState {
         self.characters.insert(character, replacement);
         self.clear_threats(handle);
         self.remount(replacement);
-        if pvp { self.protect_pvp_respawn(replacement); }
+        if pvp {
+            self.protect_pvp_respawn(replacement);
+        }
         Ok((replacement, lease))
     }
 }

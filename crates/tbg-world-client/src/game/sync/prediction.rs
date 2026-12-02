@@ -90,9 +90,10 @@ impl ClientSync {
         self.attack_ready_tick = snapshot.self_attack_ready_tick;
         self.experience = snapshot.self_experience;
         self.replace_tracks(snapshot, now);
-        if self.target.is_some_and(|target| {
-            !self.can_target(catalog, target)
-        }) {
+        if self
+            .target
+            .is_some_and(|target| !self.can_target(catalog, target))
+        {
             self.target = None;
         }
         self.status = ClientStatus::Active;

@@ -68,11 +68,16 @@ impl RegionState {
         let mut defeats = Vec::new();
         let mut exchanges = Vec::new();
         for &action in actions {
-            let is_player = self.entity(action.candidate.target).is_ok_and(|entity| entity.character().is_ok());
+            let is_player = self
+                .entity(action.candidate.target)
+                .is_ok_and(|entity| entity.character().is_ok());
             let (outcome, defeat) = if is_player {
                 let result = self.prepare_player_hit(tick, action);
                 match result {
-                    Ok(hit) => { exchanges.push(hit); (AttackOutcome::Applied, None) }
+                    Ok(hit) => {
+                        exchanges.push(hit);
+                        (AttackOutcome::Applied, None)
+                    }
                     Err(outcome) => (outcome, None),
                 }
             } else {
@@ -86,7 +91,9 @@ impl RegionState {
         }
         // Each shooter spends its own cooldown immediately. Damage lands together so
         // two lethal shots on the same tick can defeat both players.
-        for hit in exchanges { self.commit_player_hit(hit); }
+        for hit in exchanges {
+            self.commit_player_hit(hit);
+        }
         self.creature_strike(tick);
         (results, defeats)
     }
@@ -289,7 +296,13 @@ impl RegionState {
         self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
     }
 
-    fn apply_attacker_plan(&mut self, hitter: EntityHandle, target: EntityHandle, plan: PlannedStrike, tick: Tick) {
+    fn apply_attacker_plan(
+        &mut self,
+        hitter: EntityHandle,
+        target: EntityHandle,
+        plan: PlannedStrike,
+        tick: Tick,
+    ) {
         if let Ok(entity) = self.entity_mut(hitter) {
             if let Some(next_melee) = plan.next_melee {
                 entity.vitals.next_melee = next_melee;

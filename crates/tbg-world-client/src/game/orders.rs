@@ -94,8 +94,14 @@ impl Orders {
             return (0, 0);
         };
         let remaining = distance(from, goal.at);
-        let blocked_shot = matches!(self.order, Order::Engage(_)) && !region.clear_attack_line(from, goal.at);
+        let blocked_shot =
+            matches!(self.order, Order::Engage(_)) && !region.clear_attack_line(from, goal.at);
         if remaining <= i64::from(goal.stop) && !blocked_shot {
+            if matches!(self.order, Order::Engage(_))
+                && sync.needs_turn_for_shot(&catalog.0, goal.at)
+            {
+                return Direction::toward(from, goal.at).components();
+            }
             if matches!(self.order, Order::MoveTo(_)) {
                 self.cancel();
                 return (0, 0);
@@ -109,7 +115,12 @@ impl Orders {
             // ADR-0025: run alongside fleeing prey instead of stopping and
             // starting again; the strike plays on the upper body meanwhile.
             return match goal.fleeing {
-                Some((x, z)) if remaining > i64::from(goal.stop - PACE_SLACK_CM) && (i64::from(x) * (i64::from(goal.at.x_cm) - i64::from(from.x_cm)) + i64::from(z) * (i64::from(goal.at.z_cm) - i64::from(from.z_cm))) > 0 => {
+                Some((x, z))
+                    if remaining > i64::from(goal.stop - PACE_SLACK_CM)
+                        && (i64::from(x) * (i64::from(goal.at.x_cm) - i64::from(from.x_cm))
+                            + i64::from(z) * (i64::from(goal.at.z_cm) - i64::from(from.z_cm)))
+                            > 0 =>
+                {
                     Direction::toward(Position::new(0, 0), Position::new(x, z)).components()
                 }
                 _ => (0, 0),
@@ -249,6 +260,9 @@ impl Orders {
         let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
         let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
         let to = Position::new(row.x_cm, row.z_cm);
+        if sync.needs_turn_for_shot(&catalog.0, to) {
+            return None;
+        }
         let reach = weapon_reach(catalog, weapon_id, profile.half_extent_cm(), other)
             - RANGED_SHOOT_MARGIN_CM;
         (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))

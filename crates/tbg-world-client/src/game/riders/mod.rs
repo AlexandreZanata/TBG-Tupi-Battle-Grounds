@@ -27,6 +27,7 @@ pub(super) struct Equipped {
     pub weapon: Option<Entity>,
     pub weapon_id: u8,
     pub appearance: usize,
+    pub stowed: bool,
 }
 
 impl Equipped {

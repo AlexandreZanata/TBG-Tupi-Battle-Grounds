@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 
 use super::{AimTracker, Equipped, Seat, SeatedRider};
-use crate::assets::{AssetId, AssetInstance, spawn_asset};
+use crate::assets::{AssetId, AssetInstance, AttachedTo, AttachmentPose, spawn_asset};
 use crate::game::{
     avatar::AvatarTarget,
     ik::RiderIkState,
@@ -160,7 +160,40 @@ pub(in crate::game) fn equip(
             after.weapon_id = target.weapon_id;
         }
 
-        if before.saddle != after.saddle
+        // A rider needs both hands to climb. The same equipped weapon goes on the
+        // back for the authored transition and returns to the grip at its endpoint.
+        let stowed = matches!(
+            target.action,
+            crate::game::sync::ACTION_MOUNTING | crate::game::sync::ACTION_DISMOUNTING
+        );
+        if (stowed != before.stowed || after.weapon != before.weapon)
+            && let Some(weapon) = after.weapon
+        {
+            let mut gear = commands.entity(weapon);
+            let weapon_owner = after.rider_human.unwrap_or(owner);
+            if stowed {
+                let pack_depth = if after.appearance == 1 { 0.18 } else { 0.085 };
+                let sling = Transform::from_xyz(-0.13, -0.23, -pack_depth).with_rotation(
+                    Quat::from_rotation_arc(Vec3::Z, Vec3::new(0.39, 0.92, 0.0).normalize()),
+                );
+                gear.insert((
+                    AttachedTo {
+                        owner: weapon_owner,
+                        socket: "back".into(),
+                    },
+                    AttachmentPose(sling),
+                ));
+            } else {
+                gear.remove::<AttachmentPose>().insert(AttachedTo {
+                    owner: weapon_owner,
+                    socket: "weapon_right".into(),
+                });
+            }
+        }
+        after.stowed = stowed;
+
+        if before.stowed != after.stowed
+            || before.saddle != after.saddle
             || before.seat != after.seat
             || before.rider_human != after.rider_human
             || before.weapon != after.weapon

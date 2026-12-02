@@ -163,15 +163,30 @@ impl WorldState {
     }
 
     /// PvP casualties return to the first active region with a protected arrival pad.
-    pub fn respawn_destination(&self, handle: EntityHandle) -> Option<(CharacterRevision, super::PassageDestination)> {
+    pub fn respawn_destination(
+        &self,
+        handle: EntityHandle,
+    ) -> Option<(CharacterRevision, super::PassageDestination)> {
         let source = self.region(handle.region)?;
         let (revision, local_pad) = source.respawn_plan(handle)?;
         if !source.is_pvp_defeat(handle) || source.definition().is_safe_zone(local_pad) {
-            return Some((revision, super::PassageDestination { region: handle.region, position: local_pad }));
+            return Some((
+                revision,
+                super::PassageDestination {
+                    region: handle.region,
+                    position: local_pad,
+                },
+            ));
         }
         self.regions().find_map(|region| {
             let position = region.definition().default_spawn_position();
-            region.definition().is_safe_zone(position).then_some((revision, super::PassageDestination {region: region.id(), position}))
+            region.definition().is_safe_zone(position).then_some((
+                revision,
+                super::PassageDestination {
+                    region: region.id(),
+                    position,
+                },
+            ))
         })
     }
 
@@ -182,7 +197,10 @@ impl WorldState {
         revision: CharacterRevision,
         position: Position,
     ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
-        if self.respawn_destination(handle).is_none_or(|(_, d)| d.region != handle.region || d.position != position) {
+        if self
+            .respawn_destination(handle)
+            .is_none_or(|(_, d)| d.region != handle.region || d.position != position)
+        {
             return Err(WorldError::InvalidPosition);
         }
         self.owning_region(handle)?
