@@ -110,3 +110,30 @@ fn import(source: &Path, destination: &Path) -> std::io::Result<()> {
     }
     stored
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_import_preserves_the_existing_session() {
+        let dir = std::env::temp_dir().join(format!("tbg-account-import-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let incoming = dir.join("download.token");
+        let saved = dir.join("credential.token");
+        fs::write(&incoming, "a".repeat(64)).unwrap();
+        import(&incoming, &saved).unwrap();
+        fs::write(&incoming, "bad input").unwrap();
+        assert!(import(&incoming, &saved).is_err());
+        assert_eq!(fs::read_to_string(&saved).unwrap().trim(), "a".repeat(64));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(&saved).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
