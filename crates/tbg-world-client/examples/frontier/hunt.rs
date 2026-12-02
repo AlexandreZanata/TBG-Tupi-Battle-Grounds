@@ -76,7 +76,11 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     ));
     for (habitat, key, base, at) in visits {
         if let Ok(filter) = std::env::var("TBG_FRONTIER_HUNT_FILTER")
-            && !filter.split(',').any(|f| f == key || f == habitat)
+            && !filter.split(',').any(|f| {
+                f == key
+                    || f == habitat
+                    || f.split_once('/') == Some((habitat.as_str(), key.as_str()))
+            })
         {
             continue;
         }
