@@ -68,20 +68,20 @@ def _paint_timber(params, rng, size, color, height, rough, metal, ao):
     # Fibrous vertical wood grain + dark weather checks along v.
     grain = 0.5 + 0.5 * np.sin((u * (0.48 * 512.0 / size) + macro * 7.5))
     check = np.clip((np.abs(np.sin(u * (0.16 * 512.0 / size) + macro * 4.5)) - 0.94) / 0.06, 0.0, 1.0)
-    # Subtle warm sun-fade at top and earthy base darkening near bottom.
-    grad = 0.84 + 0.24 * (v / max(h - 1, 1))
-    out = base[None, None, :] * (0.68 + 0.42 * grain[..., None]) * (0.86 + 0.22 * macro[..., None]) * grad[..., None]
-    out *= (1.0 - 0.55 * check[..., None])
-    # Faint mossy undertone near the base of posts.
-    moss_mask = np.clip((0.18 - v / max(h - 1, 1)) * 5.0, 0.0, 1.0) * np.clip((macro - 0.42) * 2.5, 0.0, 1.0)
-    moss_col = np.array([linear(0.24), linear(0.34), linear(0.14)])
-    out = out * (1.0 - 0.55 * moss_mask[..., None]) + moss_col[None, None, :] * (0.55 * moss_mask[..., None])
+    # Rich natural Brazilian hardwood brightness + mossy/earthy splash near post footing!
+    grad = 0.88 + 0.26 * (v / max(h - 1, 1))
+    out = base[None, None, :] * 1.18 * (0.68 + 0.44 * grain[..., None]) * (0.86 + 0.24 * macro[..., None]) * grad[..., None]
+    out *= (1.0 - 0.56 * check[..., None])
+    # Damp ground-splash darkening + velvety green moss climbing lower 24% of timber posts.
+    moss_mask = np.clip((0.24 - v / max(h - 1, 1)) * 4.2, 0.0, 1.0) * np.clip((macro - 0.36) * 2.6, 0.0, 1.0)
+    moss_col = np.array([linear(0.22), linear(0.36), linear(0.13)])
+    out = out * (1.0 - 0.62 * moss_mask[..., None]) + moss_col[None, None, :] * (0.62 * moss_mask[..., None])
 
     color[rows, cols] = out
-    height[rows, cols] = 0.34 * grain + 0.18 * fine - 0.65 * check
-    rough[rows, cols] = np.clip(0.84 - 0.10 * grain + 0.12 * check, 0.65, 0.96)
+    height[rows, cols] = 0.38 * grain + 0.22 * fine - 0.72 * check
+    rough[rows, cols] = np.clip(0.84 - 0.10 * grain + 0.12 * check + 0.06 * moss_mask, 0.64, 0.96)
     metal[rows, cols] = 0.0
-    ao[rows, cols] = np.clip(1.0 - 0.45 * check - 0.14 * (1.0 - grain), 0.45, 1.0)
+    ao[rows, cols] = np.clip(1.0 - 0.48 * check - 0.14 * (1.0 - grain), 0.42, 1.0)
 
 
 def _paint_planks(params, rng, size, color, height, rough, metal, ao):
@@ -111,8 +111,9 @@ def _paint_planks(params, rng, size, color, height, rough, metal, ao):
     nail_v = (np.abs(local_v - 0.28) < 0.055) | (np.abs(local_v - 0.72) < 0.055)
     nail = nail_u & nail_v & (~gap)
 
-    out = base[None, None, :] * tone[..., None] * (0.76 + 0.30 * grain[..., None]) * (0.88 + 0.20 * macro[..., None])
-    out = np.where(gap[..., None], out * 0.22, out * (0.82 + 0.18 * bevel_h[..., None]))
+    # Slightly warmer natural seasoned cedar midtone so shaded cabins stay readable and rich!
+    out = base[None, None, :] * 1.22 * tone[..., None] * (0.76 + 0.34 * grain[..., None]) * (0.86 + 0.24 * macro[..., None])
+    out = np.where(gap[..., None], out * 0.20, out * (0.82 + 0.20 * bevel_h[..., None]))
     out = np.where(nail[..., None], np.array([0.04, 0.038, 0.036])[None, None, :], out)
 
     color[rows, cols] = out
@@ -291,9 +292,10 @@ def _paint_sign(params, rng, size, color, height, rough, metal, ao):
     ao[rows, cols] = np.where(carved, 0.55, 0.92)
 
 
-def _normal(height):
-    dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * NORMAL_STRENGTH
-    dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * NORMAL_STRENGTH
+def _normal(height, scale_boost=1.0):
+    s = NORMAL_STRENGTH * scale_boost
+    dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * s
+    dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * s
     normal = np.stack((-dx, -dy, np.ones_like(height)), axis=-1)
     normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
     return normal * 0.5 + 0.5
@@ -330,4 +332,4 @@ def paint(params, seed, size=512, weathered=False):
     orm[..., 0] = ao.reshape(half, 2, half, 2).mean(axis=(1, 3))
     orm[..., 1] = rough.reshape(half, 2, half, 2).mean(axis=(1, 3))
     orm[..., 2] = metal.reshape(half, 2, half, 2).mean(axis=(1, 3))
-    return rgba(color), rgba(_normal(height_half)), rgba(orm)
+    return rgba(color), rgba(_normal(height_half, scale_boost=max(1.0, half / 384.0))), rgba(orm)

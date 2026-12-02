@@ -1,7 +1,8 @@
-// Analytical forest pond water (AAA Visual Polish): sky + soft cloud Fresnel
-// reflection, shallow-bank to deep-center water tint, calm dual-wave normal
-// ripples and soft bank feathering. Zero extra textures or render passes;
-// identical on Linux, Windows and WebGL2.
+// Analytical prehistoric forest lagoon & wallow water (ENV07):
+// Beer-Lambert depth absorption, sunlit shallow underwater caustics, 3-wave
+// capillary & swell ripples, overhanging emerald canopy + sky Fresnel reflection,
+// and organic shore meniscus. Zero extra textures or passes; identical across
+// Linux, Windows and Desktop WebGL2.
 
 import bevy_pbr::render::{
     mesh_view_bindings::globals,
@@ -53,47 +54,60 @@ fn fragment(
     depth = clamp(in.color.r, 0.0, 1.0);
 }
 
-    // Dual crossing capillary ripples in world space.
+    // Three crossing wave octaves: two gentle wind swells + crisp fine capillary shimmer.
     let a = vec2<f32>(0.82, 0.5724);
     let b = vec2<f32>(-0.41, 0.9121);
-    let phase = noise2(world * 0.34) * 2.6;
-    let first = dot(world, a) * 4.7 + t * 1.12 + phase;
-    let second = dot(world, b) * 7.1 - t * 1.46 + phase * 0.61;
-    let slope = a * cos(first) * 0.062 + b * cos(second) * 0.038;
-    let ripple = water.deep_color.a * (0.45 + depth * 0.55);
+    let c = vec2<f32>(0.24, -0.9708);
+    let phase = noise2(world * 0.36) * 2.8;
+    let first = dot(world, a) * 4.5 + t * 1.15 + phase;
+    let second = dot(world, b) * 7.4 - t * 1.52 + phase * 0.65;
+    let third = dot(world, c) * 14.5 + t * 2.18 - phase * 0.42;
+    let slope = a * cos(first) * 0.056 + b * cos(second) * 0.036 + c * cos(third) * 0.018;
+    let ripple = water.deep_color.a * (0.42 + depth * 0.58);
     let n = normalize(vec3<f32>(-slope.x * ripple, 1.0, -slope.y * ripple));
     pbr_input.N = n;
 
-    // Fresnel sky + soft sunlit cloud reflection + dark bank-foliage reflection near shore.
+    // Beer-Lambert depth absorption: warm olive-amber clear shallows -> rich Amazonian emerald-teal deep center!
+    let absorb = exp(-depth * vec3<f32>(3.3, 1.48, 1.92));
+    var body = mix(water.deep_color.rgb, water.shallow_color.rgb, absorb);
+
+    // Subtle sunlit underwater caustics shimmering across the shallow silt floor!
+    let c_uv = world * 1.65 + slope * 1.8;
+    let ca = sin(c_uv.x * 2.6 + sin(c_uv.y * 2.1 + t * 0.85) * 1.4 + t * 0.65);
+    let cb = cos(c_uv.y * 2.9 - cos(c_uv.x * 2.3 - t * 0.72) * 1.3 - t * 0.52);
+    let caustic_web = pow(clamp(1.0 - abs(ca + cb) * 0.52, 0.0, 1.0), 4.5);
+    let shallow_vis = smoothstep(0.02, 0.14, depth) * (1.0 - smoothstep(0.18, 0.66, depth));
+    body += vec3<f32>(0.24, 0.27, 0.13) * caustic_web * shallow_vis * 0.45;
+
+    // Fresnel sky + warm sunlit cumulus reflection + deep lush overhanging canopy reflection near shore.
     let v = normalize(pbr_input.V);
     let ndotv = max(dot(n, v), 0.0);
     let f = 1.0 - ndotv;
     let fresnel = 0.022 + 0.978 * f * f * f * f * f;
     let refl_dir = reflect(-v, n);
-    let sky_uv = world * 0.16 + refl_dir.xz * 2.4 + vec2<f32>(t * 0.03, t * 0.015);
-    let clouds = smoothstep(0.42, 0.78, noise2(sky_uv));
-    let sky_refl = mix(water.sky_color.rgb, vec3<f32>(0.84, 0.90, 0.96), clouds * water.sky_color.a);
-    let canopy_refl = vec3<f32>(0.04, 0.10, 0.06);
-    let shoreline = smoothstep(-0.03, 0.41, depth + 0.12 * noise2(world * 0.41 + refl_dir.xz));
+    let sky_uv = world * 0.15 + refl_dir.xz * 2.5 + vec2<f32>(t * 0.028, t * 0.014);
+    let clouds = smoothstep(0.42, 0.78, noise2(sky_uv) * 0.7 + noise2(sky_uv * 2.3) * 0.3);
+    let sky_refl = mix(water.sky_color.rgb, vec3<f32>(0.88, 0.91, 0.94), clouds * water.sky_color.a);
+    let canopy_refl = vec3<f32>(0.028, 0.088, 0.036);
+    let shoreline = smoothstep(-0.02, 0.44, depth + 0.14 * noise2(world * 0.45 + refl_dir.xz));
     let env_refl = mix(canopy_refl, sky_refl, shoreline);
 
-    // Shallow brown-clear margin blending into rich blue-teal pond center.
-    let body = mix(water.shallow_color.rgb, water.deep_color.rgb, smoothstep(0.06, 0.62, depth));
-    let edge = noise2(world * 2.6 + vec2<f32>(t * 0.09, -t * 0.055));
-    let swash = 0.11 + 0.035 * sin(first * 0.37 - t * 0.42) + (edge - 0.5) * 0.09;
-    let band = 1.0 - smoothstep(0.009, 0.040, abs(depth - swash));
-    let foam = band * smoothstep(0.36, 0.65, edge);
-    let surface_color = mix(mix(body, env_refl, fresnel * 0.78), vec3<f32>(0.44, 0.49, 0.37), foam * 0.47);
+    // Subtle organic wave swash & fine bank meniscus along water margin.
+    let edge = noise2(world * 2.8 + vec2<f32>(t * 0.09, -t * 0.055));
+    let swash = 0.095 + 0.030 * sin(first * 0.37 - t * 0.44) + (edge - 0.5) * 0.08;
+    let band = 1.0 - smoothstep(0.008, 0.036, abs(depth - swash));
+    let foam = band * smoothstep(0.38, 0.68, edge);
+    let surface_color = mix(mix(body, env_refl, fresnel * 0.72), vec3<f32>(0.46, 0.50, 0.38), foam * 0.38);
 
-    // Soft shore feathering so the pond merges naturally into the muddy wet_soil bank.
-    let alpha = smoothstep(0.0, 0.15, depth) * mix(0.82, 0.97, depth);
+    // Soft shore feathering so the lagoon merges organically into wet_soil mud & reeds.
+    let alpha = smoothstep(0.0, 0.14, depth) * mix(0.76, 0.96, depth);
 
-    // Local water absorption and a finite sun lobe avoid the white dielectric highlight
-    // that covers small ponds at camera grazing angles. The shared pass applies aerial fog.
+    // Crisp finite warm solar glint avoiding flat milky dielectric haze at grazing angles.
     let sun = normalize(vec3<f32>(-0.48, 0.73, 0.49));
-    let glint = pow(max(dot(refl_dir, sun), 0.0), 62.0) * (0.18 + depth * 0.24);
-    let bank_light = 0.66 + 0.31 * shoreline;
-    let radiance = surface_color * bank_light + vec3<f32>(1.0, 0.77, 0.43) * glint;
+    let glint = pow(max(dot(refl_dir, sun), 0.0), 86.0) * (0.22 + depth * 0.32);
+    let bank_light = 0.70 + 0.30 * shoreline;
+    let radiance = surface_color * bank_light + vec3<f32>(1.0, 0.80, 0.46) * glint;
+
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(radiance, alpha));
     return out;
