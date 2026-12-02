@@ -276,6 +276,7 @@ pub(super) struct Resident {
     pub(super) transfer: Option<Handoff>,
     pub(super) wallet: Wallet,
     pub(super) combat_retained_until: Option<Instant>,
+    pub(super) respawn_reservation: Option<tbg_world_core::CharacterReservation>,
     pub(super) respawn_control: Option<OwnedSemaphorePermit>,
     pub(super) progress: Progress,
 }

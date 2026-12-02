@@ -1,6 +1,7 @@
 //! Semantic validation of gameplay bounds, references, and portal geometry.
 
 mod entity;
+mod map;
 mod region;
 
 use std::collections::BTreeSet;

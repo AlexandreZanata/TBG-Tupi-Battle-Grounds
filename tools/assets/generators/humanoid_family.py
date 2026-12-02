@@ -17,7 +17,7 @@ LOOPS = ("Idle", "Walk", "Run", "RideIdle", "RideWalk", "RideRun", "Aim", "RideA
 WALK_SPEED_MM_PER_S = 1400
 RUN_SPEED_MM_PER_S = 3600
 SOCKETS = {"seat": "pelvis", "weapon_right": "hand_r", "weapon_left": "hand_l", "head": "head",
-           "back": "spine_03", "hip": "pelvis"}
+           "back": "spine_03", "hip": "pelvis", "saddle": "pelvis", "grip_left": "hand_l", "grip_right": "hand_r"}
 
 PARENTS = {
     "root": None,

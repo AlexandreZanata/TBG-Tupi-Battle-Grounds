@@ -74,7 +74,7 @@ pub(super) fn solve_legs(
             bones.foot_r,
             tread_pos + ankle_lift,
             pole_r,
-            ik.leg_weight,
+            ik.leg_weight * ik.right_leg_factor,
             bones.thigh_len,
             bones.shin_len,
             Some((cap_a, cap_b, cap_r, -1.0)),

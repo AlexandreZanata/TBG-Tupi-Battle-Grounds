@@ -1,7 +1,10 @@
 //! Speed-matched locomotion and one-shot actions for avatars (`ADR-0024`).
 
 mod actions;
+mod follow_through;
 mod gait;
+pub(super) use follow_through::apply as mount_follow_through;
+mod plant;
 mod weapon;
 
 use bevy::{
@@ -27,6 +30,7 @@ pub(super) const CHARGE: u8 = 3;
 #[derive(Component, Default)]
 pub(super) struct Locomotion {
     pub(super) phase: f32,
+    plant: plant::FootPlant,
     pub(super) idle_time: f32,
     pub(super) moving_blend: f32,
     pub(super) run_blend: f32,
@@ -118,6 +122,11 @@ pub(super) fn drive(
             .unwrap_or_default();
         let speed_of = |state: &str| speeds.get(state).map(|mm| *mm as f32 / 1000.0);
         let mut weights = Vec::with_capacity(6);
+        if state.discontinuity
+            || (locomotion.dead_time.is_some() && target.life != EntityLife::Defeated)
+        {
+            *locomotion = Locomotion::default();
+        }
         if target.action != WINDUP {
             locomotion.windup_time = None;
         }
@@ -130,7 +139,15 @@ pub(super) fn drive(
             && let Some(node) = binding.node("mount")
         {
             locomotion.one_shot = None;
-            climb(&mut locomotion, node, &clips, dt, &mut weights);
+            let progress =
+                1.0 - target.rider.ticks_left / f32::from(content.0.mount().rider().mount_ticks());
+            climb(
+                &mut locomotion,
+                node,
+                &clips,
+                progress.clamp(0.0, 1.0),
+                &mut weights,
+            );
         } else {
             locomotion.climb = None;
             locomotion.dead_time = None;
@@ -143,6 +160,7 @@ pub(super) fn drive(
                 rest: state.still_for,
                 speed: state.speed,
                 distance: state.step_distance,
+                reversed: state.reversed,
                 scale: state.scale.max(0.1),
                 walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
                 run_mps: speed_of(run_state),

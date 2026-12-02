@@ -62,6 +62,9 @@ pub(super) fn poll_network(
     if let Some(request) = session.sync.prepare_resync(now) {
         send(&mut session.sync, &catalog.0, connection, &request, now);
     }
+    if let Some(request) = session.sync.prepare_aim(now) {
+        send(&mut session.sync, &catalog.0, connection, &request, now);
+    }
     if matches!(session.sync.status(), ClientStatus::Closed(_)) {
         link.0 = None;
     }

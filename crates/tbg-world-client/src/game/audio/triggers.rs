@@ -24,7 +24,6 @@ use super::mixer::SharedMixer;
 use super::output_web::{WebAudioBackend, WebPlayKind, WebPlayRequest};
 
 const ACTION_STRIKE: u8 = 1;
-const CHARACTER_ID: &str = "explorer_default";
 const WILDLIFE_CALL_MAX_M: f32 = 24.0;
 const WILDLIFE_CALL_GAIN: f32 = 0.55;
 const WILDLIFE_CALL_MIN_S: f32 = 10.0;
@@ -44,6 +43,7 @@ struct SeenEntity {
 #[derive(Resource)]
 pub struct AudioTriggers {
     current_region: Option<String>,
+    voice_profile: &'static str,
     seen: HashMap<(u64, u64), SeenEntity>,
     last_locale_seq: u32,
     next_idle_bark_at: f32,
@@ -59,6 +59,7 @@ impl Default for AudioTriggers {
     fn default() -> Self {
         Self {
             current_region: None,
+            voice_profile: "explorer_default",
             seen: HashMap::new(),
             last_locale_seq: 0,
             next_idle_bark_at: 42.0,
@@ -291,8 +292,11 @@ fn drive_common(
         sink.play_ambient(bank, region_key);
     }
 
+    let profile = crate::game::roster::selected(&settings.appearance);
+    let changed = triggers.voice_profile != profile.voice;
+    triggers.voice_profile = &profile.voice;
     let locale_code = settings.active_locale().code();
-    if settings.locale_changed_seq != triggers.last_locale_seq {
+    if changed || settings.locale_changed_seq != triggers.last_locale_seq {
         triggers.last_locale_seq = settings.locale_changed_seq;
         trigger_voice_event("greeting", locale_code, now, bank, triggers, sink);
     }
@@ -502,7 +506,7 @@ fn trigger_voice_event(
         return false;
     }
     let candidates: Vec<(String, String)> = bank
-        .voices_for(CHARACTER_ID, locale_code, event)
+        .voices_for(triggers.voice_profile, locale_code, event)
         .into_iter()
         .map(|entry| (entry.id.clone(), entry.path.clone()))
         .collect();

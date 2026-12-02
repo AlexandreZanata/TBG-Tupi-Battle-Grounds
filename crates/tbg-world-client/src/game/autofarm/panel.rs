@@ -180,6 +180,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
         let card = commands
             .spawn((
                 AutoFarmSlotButton(index),
+                crate::game::hud::selector::Choice::Farm(index),
                 RelativeCursorPosition::default(),
                 Node {
                     width: px(75),

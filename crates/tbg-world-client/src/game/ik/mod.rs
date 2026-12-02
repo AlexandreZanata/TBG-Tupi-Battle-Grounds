@@ -4,6 +4,7 @@
 mod hand_ik;
 mod leg_ik;
 mod math;
+pub(in crate::game) use math::compose_to_world;
 
 #[cfg(test)]
 mod tests;
@@ -49,6 +50,9 @@ pub(in crate::game) struct RiderIkState {
     /// Target leg IK weight (1.0 when seated, 0.0 when dismounting/on foot).
     pub leg_target_weight: f32,
     pub leg_weight: f32,
+    pub right_leg_factor: f32,
+    cached_changes: Option<[Quat; 6]>,
+    detail: f32,
     /// Active off-hand target mode (`WeaponForend` vs `SaddleHorn`).
     pub offhand_target: OffhandTarget,
     /// Weapon id and normalized authoritative reload stroke.
@@ -100,13 +104,46 @@ pub(super) fn solve_rider_ik(
         ik.debug_stirrup_r = None;
         ik.debug_grip_l = None;
 
-        if !ik.lod.run_procedural(*frame_counter) {
+        let joints = [
+            bones.thigh_l,
+            bones.shin_l,
+            bones.thigh_r,
+            bones.shin_r,
+            bones.upperarm_l,
+            bones.forearm_l,
+        ];
+        let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
+        ik.detail += (goal - ik.detail) * blend;
+        if !ik.lod.run_procedural(*frame_counter) || ik.detail < 0.002 {
+            if let Some(cache) = ik.cached_changes
+                && ik.detail >= 0.002
+            {
+                for (joint, delta) in joints.into_iter().zip(cache) {
+                    if let Ok(mut tf) = transforms.get_mut(joint) {
+                        tf.rotation =
+                            (Quat::IDENTITY.slerp(delta, ik.detail) * tf.rotation).normalize();
+                    }
+                }
+            }
             continue;
         }
+        let original = joints.map(|bone| {
+            transforms
+                .get(bone)
+                .map_or(Quat::IDENTITY, |tf| tf.rotation)
+        });
         perf.active_leg_ik +=
             leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
         perf.active_hand_ik +=
             hand_ik::solve_offhand(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+        let mut changes = [Quat::IDENTITY; 6];
+        for (i, joint) in joints.into_iter().enumerate() {
+            if let Ok(mut tf) = transforms.get_mut(joint) {
+                changes[i] = (tf.rotation * original[i].inverse()).normalize();
+                tf.rotation = original[i].slerp(tf.rotation, ik.detail);
+            }
+        }
+        ik.cached_changes = Some(changes);
     }
 
     perf.ik_us = start.elapsed().as_micros() as u32;

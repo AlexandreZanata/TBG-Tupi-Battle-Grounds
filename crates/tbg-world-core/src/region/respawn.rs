@@ -30,6 +30,17 @@ impl RegionState {
         Ok(())
     }
 
+    pub(crate) fn is_pvp_defeat(&self, handle: EntityHandle) -> bool {
+        self.entity(handle).is_ok_and(|e| e.vitals.defeated_in_pvp)
+    }
+
+    pub(crate) fn protect_pvp_respawn(&mut self, handle: EntityHandle) {
+        let until = crate::combat::after(self.tick, super::combat::RESPAWN_SHIELD_TICKS).unwrap_or(self.tick);
+        if let Ok(entity) = self.entity_mut(handle) {
+            entity.vitals.spawn_shield_until = until;
+        }
+    }
+
     pub fn respawn_plan(&self, handle: EntityHandle) -> Option<(CharacterRevision, Position)> {
         let entity = self.entity(handle).ok()?;
         let character = entity.character().ok()?;
@@ -62,6 +73,7 @@ impl RegionState {
                 .ok_or(WorldError::CounterExhausted)?,
             ..handle
         };
+        let pvp = self.is_pvp_defeat(handle);
         let run = self.run;
         let entity = self.entity_mut(handle)?;
         let from = entity.pose.position;
@@ -88,6 +100,7 @@ impl RegionState {
         self.characters.insert(character, replacement);
         self.clear_threats(handle);
         self.remount(replacement);
+        if pvp { self.protect_pvp_respawn(replacement); }
         Ok((replacement, lease))
     }
 }

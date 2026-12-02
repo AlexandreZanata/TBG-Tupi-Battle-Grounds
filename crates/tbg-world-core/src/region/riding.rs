@@ -31,6 +31,7 @@ pub(crate) struct RiderRules {
     pub(crate) mount_ticks: u16,
     pub(crate) dismount_ticks: u16,
     pub(crate) offset_cm: i32,
+    pub(crate) mounted_aim_rear_permille: u16,
 }
 
 impl RegionState {
@@ -139,6 +140,32 @@ impl RegionState {
             entity.profile,
             entity.vitals.max_hp,
         );
+        let neighbors = self.blocking_neighbors(handle, pose.position, rules.offset_cm + 235);
+        if !crate::collision::point_clear_of_bodies(
+            landing,
+            rules.profile.half_extent_cm(),
+            crate::CollisionCategory::OnFootPlayer,
+            &neighbors,
+        ) {
+            if let Some(next) = self.landing(
+                handle,
+                pose,
+                rules.profile.half_extent_cm(),
+                rules.offset_cm,
+            ) {
+                // Give observers a fresh target before committing the alternative landing.
+                self.set_riding(
+                    handle,
+                    Riding::Dismounting {
+                        ticks_left: 3,
+                        landing: next,
+                    },
+                );
+            } else {
+                self.set_riding(handle, Riding::Mounted);
+            }
+            return;
+        }
         let parked = self.spawn(
             EntityKind::ParkedMount,
             pose.position,

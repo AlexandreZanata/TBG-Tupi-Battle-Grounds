@@ -153,5 +153,6 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
     obstacles(&mut builder);
     shores(&mut builder);
     cover_and_wall(&mut builder);
+    habitats::trackways(&mut builder);
     builder.layout
 }

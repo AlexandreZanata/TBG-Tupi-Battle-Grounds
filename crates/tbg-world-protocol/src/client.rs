@@ -26,6 +26,7 @@ const SHOOT_TARGET: u8 = 0x06;
 const SELECT_WEAPON: u8 = 0x07;
 /// ADR-0030: swap the active mount at Casa da Montaria by public mount ordinal.
 const SELECT_MOUNT: u8 = 0x08;
+const AIM: u8 = 0x09;
 /// Largest weapon slot ID admitted on the wire (0 Besta Tupi, 1 Bacamarte, 2 Carabina).
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -96,6 +97,9 @@ pub enum IntentKind {
         entity_generation: u64,
     },
     /// Equip a weapon from the Hunter's Bag (ADR-0030).
+    Aim {
+        target: Option<(u64, u64)>,
+    },
     SelectWeapon {
         weapon_id: u8,
     },
@@ -196,6 +200,9 @@ impl Intent {
                 }
             }
             IntentKind::Dismount | IntentKind::Mount => Ok(()),
+            IntentKind::Aim { target } => target.map_or(Ok(()), |(id, generation)| {
+                require_nonzero(&[id, generation])
+            }),
             IntentKind::SelectWeapon { weapon_id } => {
                 if weapon_id <= MAX_WEAPON_ID {
                     Ok(())
@@ -229,6 +236,9 @@ impl Resync {
 
 fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
     match intent.kind {
+        IntentKind::Aim { target } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, AIM, target))
+        }
         IntentKind::Move { dir_x, dir_z } => {
             writer.append(&(intent.client_seq, intent.region_epoch, MOVE, dir_x, dir_z))
         }
@@ -299,6 +309,9 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
                 entity_generation,
             }
         }
+        AIM => IntentKind::Aim {
+            target: reader.take()?,
+        },
         SELECT_WEAPON => {
             let weapon_id = reader.take()?;
             IntentKind::SelectWeapon { weapon_id }

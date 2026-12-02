@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 
-use super::{AimTracker, Equipped, RIDER, Seat, SeatedRider};
+use super::{AimTracker, Equipped, Seat, SeatedRider};
 use crate::assets::{AssetId, AssetInstance, spawn_asset};
 use crate::game::{
     avatar::AvatarTarget,
@@ -15,12 +15,25 @@ use crate::game::{
 /// Attach/remove per-family saddles, riders, and active Hunter's Bag weapons as lifetimes change.
 pub(in crate::game) fn equip(
     mut commands: Commands,
+    settings: Res<crate::game::settings::SettingsState>,
     avatars: Query<(Entity, &AvatarTarget, &AssetInstance, Option<&Equipped>), Without<Pooled>>,
 ) {
-    let Some(rider_id) = AssetId::parse(RIDER) else {
-        return;
-    };
+    let chosen = crate::game::roster::entries()
+        .iter()
+        .position(|look| look.id == settings.appearance)
+        .unwrap_or(0);
     for (owner, target, instance, equipped) in &avatars {
+        let remote = usize::from(target.appearance);
+        let choice = if target.local {
+            chosen
+        } else if remote < crate::game::roster::entries().len() {
+            remote
+        } else {
+            0
+        };
+        let Some(rider_id) = AssetId::parse(&crate::game::roster::entries()[choice].id) else {
+            continue;
+        };
         let profile = MountProfile::for_asset_id(instance.id.as_str());
         let weapon_cfg = weapon_profile(target.weapon_id);
         let (Some(saddle_id), Some(weapon_id_asset)) = (
@@ -32,6 +45,16 @@ pub(in crate::game) fn equip(
 
         let before = equipped.copied().unwrap_or_default();
         let mut after = before;
+        if target.ridden && after.appearance != choice {
+            if let Some(old) = after.weapon.take() {
+                commands.entity(old).despawn();
+            }
+            if let Some(seat) = after.seat.take() {
+                commands.entity(seat).despawn();
+            }
+            after.rider_human = None;
+        }
+        after.appearance = choice;
 
         // 1. Mount-specific fitted saddle on `socket_saddle`.
         match (target.saddled, after.saddle) {

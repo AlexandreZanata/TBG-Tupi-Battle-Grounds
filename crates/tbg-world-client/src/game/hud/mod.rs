@@ -5,6 +5,7 @@ mod crest_layout;
 mod crest_update;
 pub(super) mod identity;
 mod progress;
+pub(in crate::game) mod selector;
 mod target_plate;
 pub(in crate::game) mod theme;
 
@@ -34,6 +35,7 @@ pub(super) fn setup(
     settings: Res<SettingsState>,
 ) {
     commands.init_resource::<ControlsHelpOpen>();
+    commands.init_resource::<selector::KeyboardFocus>();
     let weapon_icons: Vec<Handle<Image>> = WEAPONS
         .iter()
         .map(|w| asset_server.load(w.icon_path))

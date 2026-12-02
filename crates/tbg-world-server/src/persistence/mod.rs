@@ -337,7 +337,15 @@ impl Database {
         &self,
         checkpoint: Checkpoint,
     ) -> Result<Received<CharacterRevision>, StorageError> {
-        let checkpoint = PreparedCheckpoint::new(checkpoint, &self.binding)?;
+        self.try_respawn_checkpoint(checkpoint, checkpoint.region)
+    }
+
+    pub(crate) fn try_respawn_checkpoint(
+        &self,
+        checkpoint: Checkpoint,
+        destination: tbg_world_core::RegionId,
+    ) -> Result<Received<CharacterRevision>, StorageError> {
+        let checkpoint = PreparedCheckpoint::new(checkpoint, destination, &self.binding)?;
         let (completion, result) = oneshot::channel();
         self.submit_checkpoint(CheckpointRequest::Write(checkpoint, completion))?;
         Ok(result)

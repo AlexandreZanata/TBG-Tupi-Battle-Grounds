@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::i18n::{LanguagePreference, Locale};
 
 pub mod panel;
+pub mod quality;
 pub mod storage;
 #[cfg(test)]
 mod tests;
@@ -15,6 +16,8 @@ mod tests;
 #[serde(default)]
 pub struct SettingsState {
     pub language: LanguagePreference,
+    pub appearance: String,
+    pub detail: quality::Detail,
     pub master_volume: f32,
     pub ambient_volume: f32,
     pub sfx_volume: f32,
@@ -32,6 +35,8 @@ impl Default for SettingsState {
     fn default() -> Self {
         Self {
             language: LanguagePreference::Auto,
+            appearance: "human_base".into(),
+            detail: quality::Detail::default(),
             master_volume: 0.85,
             ambient_volume: 0.65,
             sfx_volume: 0.90,
@@ -54,9 +59,18 @@ impl SettingsState {
     pub fn from_json_str(raw: &str) -> Self {
         let mut parsed: Self = serde_json::from_str(raw).unwrap_or_default();
         parsed.clamp_all();
+        parsed.appearance = super::roster::selected(&parsed.appearance).id.clone();
         parsed.open = false;
         parsed.locale_changed_seq = 0;
         parsed
+    }
+
+    pub(in crate::game) fn persist(&mut self, previous: Locale) {
+        self.clamp_all();
+        if self.active_locale() != previous {
+            self.locale_changed_seq = self.locale_changed_seq.wrapping_add(1);
+        }
+        storage::save(self);
     }
 
     pub fn clamp_all(&mut self) {

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "frontier_soldier",
+  "template": "humanoid_base_v1",
+  "seed": 2813,
+  "anatomy": {
+    "height_m": 1.75,
+    "shoulder_scale": 1.06,
+    "build": 1.1
+  },
+  "appearance": {
+    "skin_r": 0.75,
+    "skin_g": 0.59,
+    "skin_b": 0.47,
+    "hair_r": 0.065,
+    "hair_g": 0.052,
+    "hair_b": 0.044,
+    "tunic_r": 0.29,
+    "tunic_g": 0.32,
+    "tunic_b": 0.21,
+    "pattern_r": 0.49,
+    "pattern_g": 0.45,
+    "pattern_b": 0.3,
+    "pattern_dark_r": 0.17,
+    "pattern_dark_g": 0.19,
+    "pattern_dark_b": 0.13,
+    "leather_r": 0.24,
+    "leather_g": 0.2,
+    "leather_b": 0.14,
+    "paint_r": 0.48,
+    "paint_g": 0.41,
+    "paint_b": 0.31,
+    "lip_r": 0.46,
+    "lip_g": 0.25,
+    "lip_b": 0.19,
+    "eye_r": 0.16,
+    "eye_g": 0.09,
+    "eye_b": 0.04,
+    "outfit": 1
+  },
+  "placeholder": false
+}

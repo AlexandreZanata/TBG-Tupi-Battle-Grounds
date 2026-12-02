@@ -148,6 +148,7 @@ pub enum TextKey {
     AlertTravelingPrefix,
     DefeatedRespawning,
     ReloadingSuffix,
+    RosterButton,
     HelpButton,
     SettingsButton,
     BagButtonKey,
