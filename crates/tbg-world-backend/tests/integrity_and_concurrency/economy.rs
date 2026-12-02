@@ -24,13 +24,14 @@ fn scenario_04_spending_reserved_balance_is_rejected() {
         .unwrap();
 
     // Alice only has 10 available now; buying a 15-token healing herb must fail!
+    let price_revision = engine.catalog().shops["frontier_trader"].price_revision;
     let err = engine
         .npc_buy(
             alice,
             "frontier_trader",
             "healing_herb",
             1,
-            1,
+            price_revision,
             Uuid128::from_u128(30),
             2_010,
         )
@@ -179,6 +180,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
 
     // Retry after commit with lost response (NPC buy same op_id + same payload -> replay receipt).
     engine.characters.get_mut(&hunter).unwrap().region_id = "capital".into();
+    let price_revision = engine.catalog().shops["frontier_trader"].price_revision;
     let op_buy = Uuid128::from_u128(305);
     engine
         .ledger
@@ -190,7 +192,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
             "frontier_trader",
             "healing_herb",
             2,
-            1,
+            price_revision,
             op_buy,
             2_010,
         )
@@ -202,7 +204,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
             "frontier_trader",
             "healing_herb",
             2,
-            1,
+            price_revision,
             op_buy,
             2_011,
         )
@@ -217,7 +219,7 @@ fn scenario_06_duplicate_kill_reward_and_idempotent_retry_vs_payload_conflict() 
             "frontier_trader",
             "healing_herb",
             3,
-            1,
+            price_revision,
             op_buy,
             2_012,
         )
