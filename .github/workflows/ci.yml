@@ -6,7 +6,8 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    # Release branches need an eligible check on the commit being prepared for tagging.
+    branches: [main, 'codex/origins-survival-v*']
   workflow_dispatch:
 
 permissions:
