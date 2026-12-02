@@ -76,7 +76,9 @@ def describe(root):
         (prefix + "edge/", prefix + "bin/tbg-world-edge", prefix + "edge_wire"))]
     runtime_codec = (root / "crates/tbg-world-server/src/runtime/cutover/store.rs").read_text()
     runtime_magic = re.search(r'const MAGIC: &\[u8; 8\] = b"([A-Z0-9]{8})";', runtime_codec)[1]
-    return dict(format=1, wire=wire, checkpoint=magic, runtime=runtime_magic, edge_abi=1,
+    edge_codec = (root / "crates/tbg-world-server/src/edge_wire.rs").read_text()
+    edge_abi = int(re.search(r"EDGE_WIRE_VERSION: u16 = (\d+);", edge_codec)[1])
+    return dict(format=1, wire=wire, checkpoint=magic, runtime=runtime_magic, edge_abi=edge_abi,
                 authority=digest_entries(entries), edge=digest_entries(edge_files),
                 catalog=hashlib.sha256((root / "content/catalog.json").read_bytes()).hexdigest(),
                 schema=digest_entries(file_entries(root, (root / "migrations").rglob("*.sql"))))
@@ -86,7 +88,7 @@ def read(path):
     if path.stat().st_size > 4096:
         raise ValueError("oversized release contract")
     data = json.loads(path.read_text())
-    if (data.keys() != set(DIGESTS + CONTRACT + ("format",))
+    if (not isinstance(data, dict) or data.keys() != set(DIGESTS + CONTRACT + ("format",))
             or type(data["format"]) is not int or data["format"] != 1
             or any(not isinstance(data[k], str) or not re.fullmatch("[0-9a-f]{64}", data[k]) for k in DIGESTS)
             or not re.fullmatch(r"[0-9]+\.[0-9]+", data["wire"])

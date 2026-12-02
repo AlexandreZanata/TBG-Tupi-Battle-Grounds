@@ -4,7 +4,7 @@ The optional relay delivers registration and password recovery through the exist
 sendmail interface. The Debian host needs the `msmtp` package and system CA roots.
 Install `send-account-mail` as root with mode 0755 at
 `/usr/local/libexec/tbg-origins/send-account-mail`. Install `account-relay.conf`
-at `/etc/systemd/system/tbg-origins.service.d/account-relay.conf`.
+in `/etc/systemd/system/tbg-origins-authority@.service.d/` for the live slot authorities. The legacy bootstrap copies the existing `tbg-origins.service.d/account-relay.conf` into the template when present.
 
 Provision `/etc/tbg-origins/account-msmtprc` as mode 0640, owned by root and the game group.
 Store the password separately in the root-only mode-0600 file

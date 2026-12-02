@@ -62,25 +62,16 @@ GPU) runs only the server, PostgreSQL 19 and the shared Caddy.
 
 | Piece | Where |
 | --- | --- |
-| Server | `tbg-origins.service`: `/opt/tbg-origins/current/tbg-world-server serve --preview`, user `tbg-origins`, loopback 8787 (game) and 8788 (operations) |
+| Server | `tbg-origins-edge.service` owns loopback 8787 (game) and 8788 (operations). The selected `tbg-origins-authority@a` or `@b` unit holds the PostgreSQL lock. |
 | Farmers | Three native capital residents simulated by the gameplay server. They consume no credentials, sessions or synthetic player records. The separate load tool remains available for isolated tests. |
 | Database | PostgreSQL 19 (PGDG) on 127.0.0.1:5432, roles `tbg_origins_migrator` and `tbg_origins_runtime`; URLs in `/etc/tbg-origins/{migrator,server}.env` |
-| Public route | `/etc/caddy/tbg-origins.caddy`: only `wss://api.tupibg.com/ws`; `app` and `admin` redirect to the landing page |
+| Public route | `/etc/caddy/tbg-origins.caddy`: `wss://api.tupibg.com/ws` and the HTTPS account routes. The `app` and `admin` redirect to the landing page |
 | Releases | `/opt/tbg-origins/releases/<commit>`; `current` points at the active one |
 
-Build locally (never on the host), package and install:
+The GitHub release workflow publishes both official player archives and stages a separate dedicated Linux artifact. Use its authority, persistent edge and compatibility descriptor together with the tagged content and operations tree. Run the installer on this verified release directory. [Deployment and recovery procedure](backend/LIVE-ORIGINS.md)
 
 ```sh
-flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" env CARGO_BUILD_JOBS=2 \
-  cargo build --release --locked -p tbg-world-server --bin tbg-world-server \
-    -p tbg-world-loadtest --bin tbg-world-loadtest
-# Copy both binaries, content/ and ops/origins/* into origins-server-<commit>/
-# with a SHA256SUMS file, upload it to /opt/tbg-origins/releases/ and run it.
-# The script dumps the database to /var/backups/tbg-origins/, rebinds a changed
-# catalog from the previous release's digest (ADR-0024), then migrates; a
-# failed rebind leaves the previous release serving.
-sudo /opt/tbg-origins/releases/origins-server-<commit>/ops/install-release.sh \
-  /opt/tbg-origins/releases/origins-server-<commit>
+sudo /opt/tbg-origins/releases/<release>/ops/install-release.sh /opt/tbg-origins/releases/<release>
 ```
 
 Operator tasks on the host:
@@ -88,7 +79,8 @@ Operator tasks on the host:
 ```sh
 sudo /opt/tbg-origins/current/ops/issue-credential.sh   # print one 24-hour player credential
 curl -s 127.0.0.1:8788/metrics                           # private metrics (sessions, ticks, queues)
-journalctl -u tbg-origins -f
+sudo /opt/tbg-origins/current/ops/edge_ctl.py STATUS
+journalctl -u tbg-origins-edge -u "tbg-origins-authority@*" -f
 ```
 
 Linux beta client:
@@ -100,12 +92,9 @@ packaging/linux/package.sh target/release/tbg-world-client /tmp/tbg-beta
 /tmp/tbg-beta/tbg-origins-linux-beta-<commit>/install.sh   # menu entry and ~/.local/bin/tbg-origins
 ```
 
-The launcher reads the credential from
-`~/.config/tbg-origins/credential.token`. The owner renews it with
-`tbg-origins-credential`, which asks the host over SSH.
+The desktop launcher handles sign-in, enrollment and recovery and stores its session in the user profile. Test credentials issued by the operator remain available for scoped verification.
 
-Rollback of code: point `current` at the previous release directory and
-restart the services. Never restore an older database over newer data.
+To return to a compatible earlier build, submit its verified release directory to the same installer. The installer transfers the current world forward into that build and preserves committed player data.
 
 ## Release and recovery
 

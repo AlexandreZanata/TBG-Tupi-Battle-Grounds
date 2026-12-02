@@ -7,6 +7,9 @@ use std::{
 use tbg_world_protocol::{MAX_CLIENT_FRAME, MAX_SNAPSHOT_FRAME};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
+/// Increment on an incompatible framing or lifecycle change before publishing a release.
+pub const EDGE_WIRE_VERSION: u16 = 1;
+
 pub const MAX_FRAME: usize = MAX_SNAPSHOT_FRAME + 128;
 
 pub enum ToRuntime {
