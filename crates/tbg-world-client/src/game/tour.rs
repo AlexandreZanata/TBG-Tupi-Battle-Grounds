@@ -10,6 +10,8 @@
 //!   05. Ankylosaurus Ember mounted close-up (fitted saddle + Leg IK + Carabina)
 //!   06. Mounted Raptor shooting in the Hunting Farm (single muzzle shot + Target Bar)
 //!   07. F8 Physical Diagnostic Lab overlay (Space Blocking rings + IK + sockets + timings)
+//!   08. Settings modal in Portuguese (`Configurações` + `Português` + `Áudio`)
+//!   09. Live-switched Settings modal in English (`Settings` + `Language` + `Audio`)
 
 use std::path::PathBuf;
 
@@ -33,8 +35,10 @@ use super::{
     avatar::CameraOverride,
     diagnostics_overlay::DiagnosticLab,
     hunter_bag::HunterBagState,
+    i18n::LanguagePreference,
     ik::MotionPerfStats,
     orders::{Order, Orders},
+    settings::SettingsState,
     stable::StableUiState,
 };
 
@@ -61,6 +65,10 @@ enum Stage {
     CaptureFarmShooting,
     EnableDiagnosticLab,
     CaptureDiagnosticLab,
+    OpenSettingsPtBr,
+    CaptureSettingsPtBr,
+    SwitchSettingsEnUs,
+    CaptureSettingsEnUs,
     Finish,
 }
 
@@ -111,6 +119,7 @@ pub(super) struct TourUi<'w> {
     bag: ResMut<'w, HunterBagState>,
     autofarm: ResMut<'w, AutoFarmState>,
     stable: ResMut<'w, StableUiState>,
+    settings: ResMut<'w, SettingsState>,
     diag: ResMut<'w, DiagnosticLab>,
     perf: Res<'w, MotionPerfStats>,
 }
@@ -373,6 +382,37 @@ pub(super) fn run(
         }
         Stage::CaptureDiagnosticLab => {
             save(&mut commands, &tour.dir, "07-diagnostic-lab-f8.png");
+            tour.screenshot_wait = 6;
+            tour.enter(Stage::OpenSettingsPtBr, now);
+        }
+        Stage::OpenSettingsPtBr => {
+            if !ui.settings.open || ui.settings.language != LanguagePreference::PtBr {
+                ui.diag.enabled = false;
+                ui.settings.language = LanguagePreference::PtBr;
+                ui.settings.open = true;
+                ui.settings.locale_changed_seq = ui.settings.locale_changed_seq.wrapping_add(1);
+            }
+            if elapsed >= 0.6 {
+                tour.enter(Stage::CaptureSettingsPtBr, now);
+            }
+        }
+        Stage::CaptureSettingsPtBr => {
+            save(&mut commands, &tour.dir, "08-settings-pt-br.png");
+            tour.screenshot_wait = 6;
+            tour.enter(Stage::SwitchSettingsEnUs, now);
+        }
+        Stage::SwitchSettingsEnUs => {
+            if ui.settings.language != LanguagePreference::EnUs {
+                ui.settings.language = LanguagePreference::EnUs;
+                ui.settings.open = true;
+                ui.settings.locale_changed_seq = ui.settings.locale_changed_seq.wrapping_add(1);
+            }
+            if elapsed >= 0.6 {
+                tour.enter(Stage::CaptureSettingsEnUs, now);
+            }
+        }
+        Stage::CaptureSettingsEnUs => {
+            save(&mut commands, &tour.dir, "09-settings-en-us.png");
             tour.screenshot_wait = 8;
             tour.enter(Stage::Finish, now);
         }
