@@ -159,6 +159,9 @@ struct Binding {
 impl Drop for Binding {
     fn drop(&mut self) {
         self.session.input.close();
+        if let Some(attached) = &self.resumed {
+            attached.store(false, Ordering::Release);
+        }
     }
 }
 
@@ -217,6 +220,10 @@ async fn serve(mut socket: UnixStream, state: Arc<Ingress>) -> io::Result<()> {
     };
     let generation = binding.session.welcome.session_generation;
     let mut revocations = state.accounts.revocations.subscribe();
+    if let Some(attached) = &binding.resumed {
+        // The edge can request ACTIVATE the instant its read of Attached completes.
+        attached.store(true, Ordering::Release);
+    }
     bounded_write(
         &mut socket,
         &FromRuntime::Attached {
@@ -236,8 +243,7 @@ async fn serve(mut socket: UnixStream, state: Arc<Ingress>) -> io::Result<()> {
         }
     }
     let mut channel = Channel::new(socket);
-    if let Some(attached) = &binding.resumed {
-        attached.store(true, Ordering::Release);
+    if binding.resumed.is_some() {
         let mut health = state.world.health.clone();
         tokio::select! {
             biased;

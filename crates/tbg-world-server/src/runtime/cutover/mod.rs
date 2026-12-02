@@ -110,6 +110,11 @@ impl WorldHandle {
 
 impl Owner {
     pub(super) fn start_restored(&mut self, image: Image) -> Option<()> {
+        // An old reader may have enqueued a packet after the final tick was sealed.
+        // Its uncommitted suffix belongs to the edge. New channels on ABORT give the original
+        // process the same replay semantics as a newly started destination.
+        (self.ingress, self.input_rx) = mpsc::channel(super::INPUTS);
+        self.pending.clear();
         self.rebuild_sessions(image, Instant::now())?;
         self.hot.phase = Phase::Restoring;
         self.gate.hot_paused.store(true, Ordering::Release);
