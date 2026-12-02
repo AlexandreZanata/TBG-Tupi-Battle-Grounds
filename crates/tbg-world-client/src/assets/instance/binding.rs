@@ -97,7 +97,18 @@ pub(super) fn bind_scene(
                 .is_ok_and(|name| name.as_str() == target_name)
         })
     };
+    if let (Some(tail), Some(neck), Some(head)) = (
+        find_bone("tail_01"),
+        find_bone("neck_01").or_else(|| find_bone("neck")),
+        find_bone("head"),
+    ) {
+        commands
+            .entity(root)
+            .insert(super::AnimalChain { tail, neck, head });
+    }
     if let (
+        Some(clavicle_l),
+        Some(clavicle_r),
         Some(pelvis),
         Some(spine_01),
         Some(spine_02),
@@ -114,6 +125,8 @@ pub(super) fn bind_scene(
         Some(forearm_l),
         Some(hand_l),
     ) = (
+        find_bone("clavicle_l"),
+        find_bone("clavicle_r"),
         find_bone("pelvis"),
         find_bone("spine_01"),
         find_bone("spine_02"),
@@ -139,6 +152,8 @@ pub(super) fn bind_scene(
                 .unwrap_or(fallback)
         };
         commands.entity(root).insert(AimBones {
+            clavicle_l,
+            clavicle_r,
             pelvis,
             spine_01,
             spine_02,

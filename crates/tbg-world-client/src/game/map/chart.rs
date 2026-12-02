@@ -66,7 +66,11 @@ fn relief(p: Vec2) -> ([u8; 3], f32) {
     )
 }
 
-pub(super) fn paint(layout: &Layout, places: &[Landmark]) -> Image {
+pub(super) fn paint(
+    layout: &Layout,
+    places: &[Landmark],
+    region: &tbg_world_core::content::RegionDefinition,
+) -> Image {
     let size = (layout.bounds.size() * PIXELS_PER_M)
         .ceil()
         .as_uvec2()
@@ -77,6 +81,8 @@ pub(super) fn paint(layout: &Layout, places: &[Landmark]) -> Image {
         pixels: vec![255; (size.x * size.y * 4) as usize],
     };
     art.layer(layout.bounds, relief);
+    let overlay = super::zones::ZoneOverlay::new(region);
+    art.layer(layout.bounds, |at| overlay.ink(at));
     for place in places {
         let radius = place.radius;
         art.layer(
@@ -84,7 +90,7 @@ pub(super) fn paint(layout: &Layout, places: &[Landmark]) -> Image {
             |at| {
                 let d = (at - place.at).length() / radius;
                 (
-                    place.kind.ink(),
+                    place.data.ink,
                     if d < 0.96 {
                         0.16 + (1. - d) * 0.14
                     } else {
@@ -149,6 +155,21 @@ pub(super) fn paint(layout: &Layout, places: &[Landmark]) -> Image {
     for &area in &layout.fences {
         art.layer(area, |_| ([183, 148, 99], 1.));
     }
+    // An outlined shield distinguishes a sanctuary even without the green/red tint.
+    for zone in region.safe_zones() {
+        let center = crate::game::world_layout::rect(*zone).center();
+        art.layer(Rect::from_center_half_size(center, Vec2::splat(2.)), |at| {
+            let q = at - center;
+            let contour =
+                q.x.abs()
+                    .max(q.x.abs() * 0.65 + q.y * 0.72)
+                    .max(-q.y - 0.12);
+            (
+                [214, 230, 169],
+                (1. - ((contour - 1.05) / 0.22).abs()).clamp(0., 1.),
+            )
+        });
+    }
     // Permanent pin center lets a reader place an offset callout precisely on the chart.
     for place in places {
         art.layer(
@@ -157,7 +178,7 @@ pub(super) fn paint(layout: &Layout, places: &[Landmark]) -> Image {
                 let d = p.distance(place.at);
                 (
                     if d < 0.50 {
-                        place.kind.ink()
+                        place.data.ink
                     } else {
                         [35, 42, 35]
                     },

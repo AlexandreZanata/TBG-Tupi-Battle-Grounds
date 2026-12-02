@@ -2,6 +2,7 @@
 
 use super::{
     MapScale, MapSketch, TacticalMap,
+    landmarks::PlacePin,
     layout::{Sheet, Toggle},
     window_bounds,
 };
@@ -17,8 +18,26 @@ use crate::game::{
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use tbg_world_core::{Position, preview_region_key};
 
-pub(in crate::game) fn world_input_enabled(state: Res<TacticalMap>) -> bool {
-    !state.captures_input()
+pub(in crate::game) fn world_input_enabled(
+    state: Res<TacticalMap>,
+    roster: Res<crate::game::roster::RosterState>,
+) -> bool {
+    !state.captures_input() && !roster.open && !roster.consumed
+}
+
+#[derive(bevy::ecs::system::SystemParam)]
+pub(in crate::game) struct HitSurfaces<'w, 's> {
+    toggles: Query<'w, 's, (&'static Toggle, &'static RelativeCursorPosition)>,
+    sheets: Query<'w, 's, (&'static Sheet, &'static RelativeCursorPosition)>,
+    pins: Query<
+        'w,
+        's,
+        (
+            &'static PlacePin,
+            &'static RelativeCursorPosition,
+            &'static Node,
+        ),
+    >,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -26,8 +45,8 @@ pub(in crate::game) fn input(
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
-    toggles: Query<(&Toggle, &RelativeCursorPosition)>,
-    sheets: Query<(&Sheet, &RelativeCursorPosition)>,
+    surfaces: HitSurfaces,
+    roster: Res<crate::game::roster::RosterState>,
     mut state: ResMut<TacticalMap>,
     frame: Res<GameFrame>,
     sketch: Option<Res<MapSketch>>,
@@ -40,7 +59,7 @@ pub(in crate::game) fn input(
     mut help: ResMut<ControlsHelpOpen>,
 ) {
     state.consumed = false;
-    if !window.focused {
+    if !window.focused || roster.open || roster.consumed {
         return;
     }
     if sketch
@@ -58,8 +77,17 @@ pub(in crate::game) fn input(
     };
     if keys.just_pressed(KeyCode::KeyM)
         || (state.open && keys.just_pressed(KeyCode::Escape))
-        || (left && toggles.iter().any(|(t, c)| t.0 == scale && c.cursor_over()))
+        || (left
+            && surfaces
+                .toggles
+                .iter()
+                .any(|(t, c)| t.0 == scale && c.cursor_over()))
     {
+        if state.open && keys.just_pressed(KeyCode::Escape) {
+            orders.cancel();
+            farm.cancel();
+            session.sync.clear_target();
+        }
         state.open = !state.open;
         state.consumed = true;
         if state.open {
@@ -86,14 +114,21 @@ pub(in crate::game) fn input(
     {
         return;
     }
-    let Some(uv) = sheets.iter().find_map(|(s, c)| {
+    let Some(uv) = surfaces.sheets.iter().find_map(|(s, c)| {
         (s.0 == MapScale::Full && c.cursor_over())
             .then_some(c.normalized)
             .flatten()
     }) else {
         return;
     };
-    let pos = destination(bounds, uv);
+    let pos = surfaces
+        .pins
+        .iter()
+        .find(|(pin, c, n)| {
+            pin.scale == MapScale::Full && n.display != Display::None && c.cursor_over()
+        })
+        .and_then(|(p, _, _)| sketch.places.get(p.index))
+        .map_or_else(|| destination(bounds, uv), |place| place.data.position());
     farm.cancel();
     session.sync.clear_target();
     orders.give(Order::MoveTo(pos));

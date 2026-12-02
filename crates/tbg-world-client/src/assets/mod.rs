@@ -12,8 +12,8 @@ use bevy::prelude::*;
 
 pub use catalog::{AssetCatalog, CatalogState};
 pub use instance::{
-    AimBones, AnimationBinding, AnimationRequest, AssetInstance, AttachedTo, FallbackReason,
-    InstanceState, ResolvedSockets,
+    AimBones, AnimalChain, AnimationBinding, AnimationRequest, AssetInstance, AttachedTo,
+    FallbackReason, InstanceState, ResolvedSockets,
 };
 pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
 

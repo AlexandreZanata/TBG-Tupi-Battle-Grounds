@@ -59,6 +59,14 @@ impl SettingsState {
         parsed
     }
 
+    pub(in crate::game) fn persist(&mut self, previous: Locale) {
+        self.clamp_all();
+        if self.active_locale() != previous {
+            self.locale_changed_seq = self.locale_changed_seq.wrapping_add(1);
+        }
+        storage::save(self);
+    }
+
     pub fn clamp_all(&mut self) {
         self.master_volume = sanitize(self.master_volume, 0.85);
         self.ambient_volume = sanitize(self.ambient_volume, 0.65);

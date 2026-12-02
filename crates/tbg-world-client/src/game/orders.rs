@@ -62,6 +62,9 @@ pub(super) struct Orders {
 }
 
 impl Orders {
+    pub fn pilot_route(&self) -> &[Position] {
+        self.pilot.route()
+    }
     pub fn give(&mut self, order: Order) {
         self.order = order;
         self.melee_brawl = false;

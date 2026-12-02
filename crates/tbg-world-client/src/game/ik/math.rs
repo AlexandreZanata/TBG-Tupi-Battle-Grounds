@@ -66,23 +66,19 @@ pub(in crate::game) fn push_outside_capsule(
 }
 
 /// Compose an entity's full world transform from live `Transform` components up to root.
-pub(super) fn compose_to_world(
+pub(in crate::game) fn compose_to_world(
     entity: Entity,
     parents: &Query<&ChildOf>,
     transforms: &Query<&mut Transform>,
 ) -> Option<GlobalTransform> {
-    let mut chain = Vec::with_capacity(28);
+    let mut acc = GlobalTransform::IDENTITY;
     let mut current = entity;
     for _ in 0..48 {
-        chain.push(*transforms.get(current).ok()?);
+        acc = GlobalTransform::from(*transforms.get(current).ok()?) * acc;
         match parents.get(current) {
             Ok(parent) => current = parent.parent(),
             Err(_) => break,
         }
-    }
-    let mut acc = GlobalTransform::IDENTITY;
-    for tf in chain.into_iter().rev() {
-        acc = acc.mul_transform(tf);
     }
     Some(acc)
 }

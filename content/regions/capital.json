@@ -7,6 +7,15 @@
     "max_x_cm": 3500,
     "max_z_cm": 3500
   },
+  "safe_zones": [{"min_x_cm": -3500, "min_z_cm": -2250, "max_x_cm": 2250, "max_z_cm": 3500}],
+  "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
+  "map_places": [
+    {"id": "outpost-capybara-pen", "icon": "farm", "pt_br": "Fazenda de Caça", "en_us": "Hunting Farm", "x_cm": -2020, "z_cm": 2275, "radius_cm": 920, "ink": [176, 199, 134]},
+    {"id": "mount-stable", "icon": "stable", "pt_br": "Casa da Montaria", "en_us": "Mount Stable", "x_cm": 1550, "z_cm": -1190, "radius_cm": 280, "ink": [236, 203, 142]},
+    {"id": "explorer-lodge", "icon": "lodge", "pt_br": "Cabana do Explorador", "en_us": "Explorer Lodge", "x_cm": -1270, "z_cm": -1200, "radius_cm": 320, "ink": [224, 188, 139]},
+    {"id": "forest-gate", "icon": "passage", "pt_br": "Portão da Floresta", "en_us": "Forest Gate", "x_cm": 3200, "z_cm": 0, "radius_cm": 160, "ink": [120, 218, 233]},
+    {"id": "plaza", "icon": "trail", "pt_br": "Praça do Posto", "en_us": "Outpost Plaza", "x_cm": 0, "z_cm": 0, "radius_cm": 380, "ink": [208, 189, 143]}
+  ],
   "default_spawn_pad": "capital-arrival",
   "plaza": {
     "x_cm": 0,

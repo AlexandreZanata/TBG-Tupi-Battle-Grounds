@@ -12,6 +12,9 @@ use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
 #[derive(Component)]
+pub(in crate::game) struct RosterLabel;
+
+#[derive(Component)]
 pub(in crate::game) struct CrestPortrait;
 #[derive(Component)]
 pub(in crate::game) struct FootCaption;
@@ -73,11 +76,37 @@ pub(in crate::game) fn update(
     settings: Res<SettingsState>,
     assets: Res<AssetServer>,
     mut last_mount: Local<Option<&'static str>>,
+    mut roster_label: Single<
+        &mut Text,
+        (
+            With<RosterLabel>,
+            Without<FootCaption>,
+            Without<NearbyBadge>,
+        ),
+    >,
     mut portrait: Single<(&mut ImageNode, &mut Node), With<CrestPortrait>>,
-    mut foot: Single<&mut Text, (With<FootCaption>, Without<NearbyBadge>)>,
-    mut badge: Single<&mut Text, (With<NearbyBadge>, Without<FootCaption>)>,
+    mut foot: Single<
+        &mut Text,
+        (
+            With<FootCaption>,
+            Without<NearbyBadge>,
+            Without<RosterLabel>,
+        ),
+    >,
+    mut badge: Single<
+        &mut Text,
+        (
+            With<NearbyBadge>,
+            Without<FootCaption>,
+            Without<RosterLabel>,
+        ),
+    >,
 ) {
     let locale = settings.active_locale();
+    let roster_name = i18n::tr(locale, TextKey::RosterButton);
+    if roster_label.0 != roster_name {
+        roster_label.0 = roster_name.to_owned();
+    }
     let player = frame
         .entities
         .iter()

@@ -186,7 +186,16 @@ impl RegionState {
             && tick >= actor.vitals.next_melee
             && self.in_reach(actor, target, self.attack.range_cm);
         let weapon = self.active_weapon(weapon_id);
-        let ranged_ready = riding.moving()
+        let within_arc = riding != Riding::Mounted
+            || self.rider.as_ref().is_some_and(|rider| {
+                crate::mounted_shot_in_arc(
+                    actor.pose,
+                    target.pose.position,
+                    rider.mounted_aim_rear_permille,
+                )
+            });
+        let ranged_ready = within_arc
+            && riding.moving()
             && weapon.is_some_and(|w| {
                 tick >= actor.vitals.next_attack && self.in_reach(actor, target, w.range_cm)
             });
@@ -276,11 +285,11 @@ impl RegionState {
         plan: PlannedStrike,
         tick: Tick,
     ) {
-        self.apply_attacker_plan(hitter, plan, tick);
+        self.apply_attacker_plan(hitter, target, plan, tick);
         self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
     }
 
-    fn apply_attacker_plan(&mut self, hitter: EntityHandle, plan: PlannedStrike, tick: Tick) {
+    fn apply_attacker_plan(&mut self, hitter: EntityHandle, target: EntityHandle, plan: PlannedStrike, tick: Tick) {
         if let Ok(entity) = self.entity_mut(hitter) {
             if let Some(next_melee) = plan.next_melee {
                 entity.vitals.next_melee = next_melee;
@@ -288,10 +297,13 @@ impl RegionState {
             if let Some(next_attack) = plan.next_attack {
                 entity.vitals.next_attack = next_attack;
             }
-            entity.vitals.locked_until = plan.lock;
+            entity.vitals.locked_until = entity.vitals.locked_until.max(plan.lock);
         }
         self.act(hitter, plan.action, plan.shown_ticks, tick);
         if let Ok(entity) = self.entity_mut(hitter) {
+            if let Ok(c) = entity.character_mut() {
+                c.aim_target = Some(target);
+            }
             if let Some(reload_until) = plan.reload_until {
                 entity.reload_until = reload_until;
             }

@@ -28,6 +28,17 @@ impl ClockAnchor {
 pub(super) struct RemoteSample {
     pub server_ms: u128,
     pub row: EntityRow,
+    pub rider: crate::game::RiderFrame,
+}
+
+impl RemoteSample {
+    pub(super) fn rider_at(self, target_ms: u128) -> crate::game::RiderFrame {
+        let elapsed = target_ms.saturating_sub(self.server_ms) as f32 / TICK_DURATION_MS as f32;
+        crate::game::RiderFrame {
+            ticks_left: (self.rider.ticks_left - elapsed).max(0.0),
+            ..self.rider
+        }
+    }
 }
 
 #[derive(Default)]
@@ -51,26 +62,41 @@ impl RemoteTrack {
     }
 
     pub(super) fn render_at(&self, target_ms: u128) -> Option<RenderEntity> {
-        let latest = self.samples.back()?.row;
         let mut before = *self.samples.front()?;
         for &after in self.samples.iter().skip(1) {
             if target_ms <= after.server_ms {
                 let progress = target_ms.saturating_sub(before.server_ms) as f32
                     / (after.server_ms - before.server_ms) as f32;
-                return Some(interpolate(before.row, after.row, latest, progress));
+                return Some(interpolate(
+                    before,
+                    after,
+                    self.samples.back()?.row,
+                    progress,
+                    target_ms,
+                ));
             }
             before = after;
         }
-        Some(interpolate(before.row, before.row, latest, 0.0))
+        Some(interpolate(
+            before,
+            before,
+            self.samples.back()?.row,
+            0.0,
+            target_ms,
+        ))
     }
 }
 
 fn interpolate(
-    before: EntityRow,
-    after: EntityRow,
-    latest: EntityRow,
+    from: RemoteSample,
+    to: RemoteSample,
+    vitals: EntityRow,
     progress: f32,
+    target_ms: u128,
 ) -> RenderEntity {
+    let sample = if progress >= 1.0 { to } else { from };
+    let latest = sample.row;
+    let (before, after) = (from.row, to.row);
     let from_facing = f32::from(before.facing);
     let facing_delta = (f32::from(after.facing) - from_facing + 4.0).rem_euclid(8.0) - 4.0;
     let x_cm = before.x_cm as f32 + (after.x_cm as f32 - before.x_cm as f32) * progress;
@@ -78,19 +104,22 @@ fn interpolate(
     RenderEntity {
         id: before.entity_id,
         generation: before.entity_generation,
-        content_ref: after.content_ref,
+        content_ref: latest.content_ref,
         x_cm,
         z_cm,
         draw_x_cm: x_cm,
         draw_z_cm: z_cm,
         facing_radians: (from_facing + facing_delta * progress).rem_euclid(8.0) * FRAC_PI_4,
         local: false,
-        hp: latest.hp,
-        max_hp: latest.max_hp,
-        life: latest.life,
+        hp: vitals.hp,
+        max_hp: vitals.max_hp,
+        life: vitals.life,
         action: latest.action,
         weapon_id: latest.weapon_id,
         action_seq: latest.action_seq,
+        pvp_flags: latest.pvp_flags,
+        appearance: latest.appearance,
+        rider: sample.rider_at(target_ms),
     }
 }
 
@@ -126,13 +155,35 @@ impl ClientSync {
         });
         self.server_tick = Some(snapshot.server_tick);
         let mut old = std::mem::take(&mut self.tracks);
+        let key_of = |row: u8| {
+            let entity = snapshot.rows.get(usize::from(row).checked_sub(1)?)?;
+            Some((entity.entity_id, entity.entity_generation))
+        };
         self.tracks = snapshot
             .rows
-            .into_iter()
+            .iter()
+            .copied()
             .map(|row| {
                 let key = (row.entity_id, row.entity_generation);
                 let mut track = old.remove(&key).unwrap_or_default();
-                track.observe(RemoteSample { server_ms, row });
+                let hint = row.rider.unwrap_or_default();
+                let rider = crate::game::RiderFrame {
+                    aim: key_of(hint.aim_row),
+                    parked: key_of(hint.parked_row),
+                    ticks_left: f32::from(hint.ticks_left),
+                    landing: hint.landing_delta_cm.map(|(x, z)| {
+                        bevy::prelude::Vec3::new(
+                            (i64::from(row.x_cm) + i64::from(x)) as f32 * 0.01,
+                            0.0,
+                            (i64::from(row.z_cm) + i64::from(z)) as f32 * 0.01,
+                        )
+                    }),
+                };
+                track.observe(RemoteSample {
+                    server_ms,
+                    row,
+                    rider,
+                });
                 (key, track)
             })
             .collect();

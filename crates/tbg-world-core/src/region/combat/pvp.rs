@@ -43,7 +43,7 @@ impl RegionState {
         }
         let plan = self.resolve_player_plan(tick, action.kind, actor, target, shooter.riding, shooter.weapon_id)?;
         let tag = after(tick, COMBAT_TAG_TICKS).ok_or(AttackOutcome::RuleRejected)?;
-        self.apply_attacker_plan(hitter, plan, tick);
+        self.apply_attacker_plan(hitter, candidate.target, plan, tick);
         if let Ok(entity) = self.entity_mut(hitter) {
             entity.vitals.pvp_tag_until = tag;
             entity.vitals.locked_until = entity.vitals.locked_until.max(tag);

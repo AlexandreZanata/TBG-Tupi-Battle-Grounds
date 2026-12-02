@@ -95,6 +95,10 @@ pub struct EntityView<'a> {
     pub weapon_id: u8,
     /// Monotonic combat action sequence incremented per strike/shot (MOTION07).
     pub action_seq: u16,
+    pub aim_target: Option<EntityHandle>,
+    pub parked_mount: Option<EntityHandle>,
+    pub climb_ticks_left: u16,
+    pub landing: Option<crate::Position>,
 }
 
 pub(crate) enum EntityKind {
@@ -160,6 +164,7 @@ pub(crate) struct Character {
     pub(crate) weapon_id: u8,
     /// Selected dinosaur mount family key (`starter-mount` or Casa da Montaria key).
     pub(crate) mount_key: String,
+    pub(crate) aim_target: Option<EntityHandle>,
 }
 
 impl Character {
@@ -174,6 +179,7 @@ impl Character {
             retention_expired: false,
             experience: 0,
             riding: Riding::Mounted,
+            aim_target: None,
             weapon_id: 0,
             mount_key: "starter-mount".to_owned(),
         }
@@ -184,6 +190,7 @@ impl Character {
         self.retention_expired = false;
         self.held_direction = Direction::NEUTRAL;
         self.latest_enqueued = None;
+        self.aim_target = None;
     }
 
     pub(crate) fn verify(&self, lease: ControlLease) -> Result<(), WorldError> {
@@ -270,6 +277,18 @@ impl Entity {
             action,
             weapon_id: self.character().map_or(0, |character| character.weapon_id),
             action_seq: self.action_seq,
+            aim_target: self.character().ok().and_then(|c| c.aim_target),
+            parked_mount: riding.and_then(Riding::parked),
+            climb_ticks_left: match riding {
+                Some(
+                    Riding::Mounting { ticks_left, .. } | Riding::Dismounting { ticks_left, .. },
+                ) => ticks_left,
+                _ => 0,
+            },
+            landing: match riding {
+                Some(Riding::Dismounting { landing, .. }) => Some(landing),
+                _ => None,
+            },
         }
     }
 }

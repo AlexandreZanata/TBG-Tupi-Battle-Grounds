@@ -102,26 +102,16 @@ pub(in crate::game) fn update(
                             .places
                             .iter()
                             .find(|p| p.at.distance(at) <= p.radius)
-                            .map_or("", |p| p.kind.name(locale));
+                            .map_or("", |p| p.name(locale));
                         format!("X {:.0}   Z {:.0}   {}", at.x, at.y, place)
                     })
             }
             Caption::Hint => if pt {
-                "Clique no mapa para traçar uma rota.     M / Esc   Fechar"
+                "Clique no mapa para traçar uma rota.     M   Fechar  ·  Esc   Cancelar"
             } else {
-                "Click the map to set a route.     M / Esc   Close"
+                "Click the map to set a route.     M   Close  ·  Esc   Cancel route"
             }
             .to_owned(),
-            Caption::Legend => {
-                let mut entries = sketch
-                    .places
-                    .iter()
-                    .map(|p| format!("{}   {}", p.kind.symbol(), p.kind.name(locale)))
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                entries.push_str(if pt {"\n\n▲   Você\n●   Explorador\n•    Criatura\n♦   Elite\n□   Montaria parada\n◊   Alvo\n×    Destino"} else {"\n\n▲   You\n●   Explorer\n•    Creature\n♦   Elite\n□   Parked mount\n◊   Target\n×    Destination"});
-                entries
-            }
             Caption::East => if pt { "L" } else { "E" }.to_owned(),
             Caption::West => if pt { "O" } else { "W" }.to_owned(),
         };

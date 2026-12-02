@@ -19,6 +19,7 @@ pub use codec::{
 pub use reward::{RewardCommit, RewardNotice, RewardPhase};
 pub use server::{
     EntityLife, EntityRow, IntentResult, MAX_ACTION, ProtocolErrorCode, RegionBegin, ResultCode,
-    ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome, decode_server, encode_server,
+    RiderPose, ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome, decode_server,
+    encode_server,
 };
 pub use view::{ClientSequence, ClientView};

@@ -10,6 +10,7 @@ mod identity;
 mod movement;
 pub mod navigation;
 mod region;
+mod rider_aim;
 mod rng;
 mod spatial;
 mod world;
@@ -36,6 +37,7 @@ pub use region::{
     CharacterReservation, EncounterEvent, LoadoutCommand, MAX_CHARACTERS_PER_REGION,
     MAX_ENTITIES_PER_REGION, MovementResult, PassageEntry, RegionState, RideCommand, StepResult,
 };
+pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
 pub use world::{PassageDestination, RegionActivation, WorldError, WorldState, preview_region_key};

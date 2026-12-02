@@ -19,6 +19,8 @@ pub enum LoadoutCommand {
     SelectWeapon(u8),
     /// Swap the active mount at Casa da Montaria to a catalog-validated mount key.
     SelectMount(String),
+    /// Public selected target, independent of firing and cooldowns.
+    Aim(Option<EntityHandle>),
 }
 
 impl RegionState {
@@ -32,9 +34,33 @@ impl RegionState {
         command: LoadoutCommand,
     ) -> Result<(), WorldError> {
         match command {
+            LoadoutCommand::Aim(target) => self.select_aim(handle, target),
             LoadoutCommand::SelectWeapon(weapon_id) => self.select_weapon(handle, weapon_id),
             LoadoutCommand::SelectMount(mount_key) => self.select_mount(handle, &mount_key),
         }
+    }
+
+    fn select_aim(
+        &mut self,
+        actor: EntityHandle,
+        target: Option<EntityHandle>,
+    ) -> Result<(), WorldError> {
+        if let Some(target) = target {
+            let victim = self.entity(target)?;
+            if target == actor
+                || victim.vitals.hp == 0
+                || victim.vitals.returning
+                || !(victim.is_animal() || victim.character().is_ok_and(|c| c.lease.is_some()))
+            {
+                return Err(WorldError::InvalidContent);
+            }
+        }
+        let entity = self.entity_mut(actor)?;
+        if entity.vitals.hp == 0 || entity.character()?.passage_fenced {
+            return Err(WorldError::InvalidContent);
+        }
+        entity.character_mut()?.aim_target = target;
+        Ok(())
     }
 
     fn select_weapon(&mut self, handle: EntityHandle, weapon_id: u8) -> Result<(), WorldError> {

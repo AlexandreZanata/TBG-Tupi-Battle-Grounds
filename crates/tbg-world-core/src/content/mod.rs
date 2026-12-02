@@ -13,8 +13,9 @@ use serde::Deserialize;
 
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
-    MountDefinition, PassageDefinition, PlazaDefinition, RegionDefinition, RewardDefinition,
-    RiderDefinition, StableMountDefinition, StructureDefinition, StructureKind, WeaponDefinition,
+    MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PlazaDefinition,
+    RegionDefinition, RewardDefinition, RiderDefinition, StableMountDefinition,
+    StructureDefinition, StructureKind, WeaponDefinition,
 };
 pub use fauna::{
     FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,

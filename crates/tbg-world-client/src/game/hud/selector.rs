@@ -1,0 +1,196 @@
+//! Shared keyboard traversal, activation and brass focus ring for gameplay selectors.
+
+use super::theme::TEXT_GOLD;
+use crate::game::{
+    GameFrame,
+    autofarm::AutoFarmState,
+    hunter_bag::HunterBagState,
+    i18n::LanguagePreference,
+    map::TacticalMap,
+    orders::Orders,
+    roster::RosterState,
+    settings::{SettingsState, panel::VolumeBus},
+    stable::StableUiState,
+};
+use bevy::{
+    ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
+};
+
+#[derive(Component, Clone, Copy, PartialEq)]
+#[require(Outline)]
+pub(in crate::game) enum Choice {
+    Bag(u8),
+    Weapon(u8),
+    Mount(usize),
+    Farm(usize),
+    Language(usize),
+    Level(VolumeBus, i8),
+    Mute,
+    Barks,
+}
+#[derive(Clone, Copy, PartialEq)]
+enum Menu {
+    Bag,
+    Stable,
+    Farm,
+    Settings,
+}
+impl Choice {
+    fn index(self, menu: Menu) -> Option<usize> {
+        Some(match (menu, self) {
+            (Menu::Bag, Self::Bag(i)) => usize::from(i),
+            (Menu::Bag, Self::Weapon(i)) => 2 + usize::from(i),
+            (Menu::Stable, Self::Mount(i))
+            | (Menu::Farm, Self::Farm(i))
+            | (Menu::Settings, Self::Language(i)) => i,
+            (Menu::Settings, Self::Level(bus, step)) => {
+                3 + bus as usize * 2 + usize::from(step > 0)
+            }
+            (Menu::Settings, Self::Mute) => 11,
+            (Menu::Settings, Self::Barks) => 12,
+            _ => return None,
+        })
+    }
+}
+
+#[derive(Resource, Default)]
+pub(in crate::game) struct KeyboardFocus {
+    menu: Option<Menu>,
+    index: Option<usize>,
+    captured: bool,
+}
+pub(in crate::game) fn world_shortcuts(f: Res<KeyboardFocus>) -> bool {
+    !f.captured
+}
+
+#[derive(SystemParam)]
+pub(in crate::game) struct Menus<'w> {
+    bag: ResMut<'w, HunterBagState>,
+    stable: ResMut<'w, StableUiState>,
+    settings: ResMut<'w, SettingsState>,
+    farm: ResMut<'w, AutoFarmState>,
+    frame: Res<'w, GameFrame>,
+    orders: ResMut<'w, Orders>,
+}
+impl Menus<'_> {
+    fn accept(&mut self, choice: Choice) {
+        match choice {
+            Choice::Bag(i) => self.bag.active_bag = i,
+            Choice::Weapon(i) => self.bag.requested_weapon = Some(i),
+            Choice::Mount(i) => {
+                self.stable.requested_mount = crate::game::mount_profile::STABLE_MOUNTS
+                    .get(i)
+                    .map(|m| m.catalog_key)
+            }
+            Choice::Farm(i) => {
+                let target = self.farm.nearby.get(i).map(|s| s.key.clone());
+                if let (Some(key), Some(local)) =
+                    (target, self.frame.entities.iter().find(|e| e.local))
+                {
+                    let pos = Vec3::new(local.x_cm, 0., local.z_cm) * 0.01;
+                    if !self.farm.toggle(&key, pos) {
+                        self.orders.cancel();
+                    }
+                }
+            }
+            pref => {
+                let previous = self.settings.active_locale();
+                match pref {
+                    Choice::Language(i) => {
+                        self.settings.language = [
+                            LanguagePreference::Auto,
+                            LanguagePreference::PtBr,
+                            LanguagePreference::EnUs,
+                        ][i]
+                    }
+                    Choice::Level(bus, sign) => {
+                        *crate::game::settings::panel::volume_field_mut(&mut self.settings, bus) +=
+                            f32::from(sign) * 0.1
+                    }
+                    Choice::Mute => self.settings.muted = !self.settings.muted,
+                    Choice::Barks => self.settings.periodic_barks = !self.settings.periodic_barks,
+                    _ => return,
+                }
+                self.settings.persist(previous);
+            }
+        }
+    }
+}
+
+pub(in crate::game) fn update(
+    keys: Res<ButtonInput<KeyCode>>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    map: Res<TacticalMap>,
+    roster: Res<RosterState>,
+    mut f: ResMut<KeyboardFocus>,
+    mut menus: Menus,
+    mut targets: Query<(
+        &Choice,
+        &RelativeCursorPosition,
+        &ComputedNode,
+        &mut Outline,
+    )>,
+) {
+    let farm_mode = keys.just_pressed(KeyCode::F6) || f.menu == Some(Menu::Farm);
+    let menu = if !window.focused || map.open || roster.open {
+        None
+    } else if menus.settings.open {
+        Some(Menu::Settings)
+    } else if menus.stable.open {
+        Some(Menu::Stable)
+    } else if menus.bag.open {
+        Some(Menu::Bag)
+    } else if farm_mode && !menus.farm.nearby.is_empty() && !keys.just_pressed(KeyCode::Escape) {
+        Some(Menu::Farm)
+    } else {
+        None
+    };
+    if f.menu != menu || mouse.just_pressed(MouseButton::Left) {
+        f.index = None;
+    }
+    f.menu = menu;
+    f.captured = false;
+    if let Some(menu) = menu {
+        let change = keys.just_pressed(KeyCode::Tab) || keys.just_pressed(KeyCode::F6);
+        if change {
+            let count = targets
+                .iter()
+                .filter(|(c, _, n, _)| !n.is_empty() && c.index(menu).is_some())
+                .count();
+            if count > 0 {
+                let back = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+                f.index = Some(match f.index {
+                    None if back => count - 1,
+                    None => 0,
+                    Some(i) if back => (i + count - 1) % count,
+                    Some(i) => (i + 1) % count,
+                });
+                f.captured = true;
+            }
+        }
+        if keys.just_pressed(KeyCode::Enter)
+            && let Some(i) = f.index
+            && let Some((choice, _, _, _)) = targets
+                .iter()
+                .find(|(c, _, n, _)| !n.is_empty() && c.index(menu) == Some(i))
+        {
+            menus.accept(*choice);
+            f.captured = true;
+        }
+    }
+    for (c, cursor, node, mut outline) in &mut targets {
+        let focused = menu
+            .zip(f.index)
+            .is_some_and(|(m, i)| c.index(m) == Some(i));
+        let color = if !node.is_empty() && focused {
+            TEXT_GOLD
+        } else if !node.is_empty() && cursor.cursor_over() {
+            Color::srgba(0.90, 0.83, 0.57, 0.58)
+        } else {
+            Color::NONE
+        };
+        let v = Outline::new(px(1.5), px(1), color);
+        outline.set_if_neq(v);
+    }
+}

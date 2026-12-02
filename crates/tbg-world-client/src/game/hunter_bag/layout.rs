@@ -231,6 +231,7 @@ fn spawn_drawer(
         let btn = commands
             .spawn((
                 BagSelectButton(bag.id),
+                crate::game::hud::selector::Choice::Bag(bag.id),
                 RelativeCursorPosition::default(),
                 Node {
                     flex_grow: 1.0,
@@ -348,6 +349,7 @@ fn spawn_drawer(
             let slot = commands
                 .spawn((
                     WeaponSlotButton(weapon.id),
+                    crate::game::hud::selector::Choice::Weapon(weapon.id),
                     InventorySlotNode(slot_idx),
                     RelativeCursorPosition::default(),
                     Node {

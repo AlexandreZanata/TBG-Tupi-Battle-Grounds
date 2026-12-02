@@ -14,6 +14,7 @@
 //!   09. Live-switched Settings modal in English (`Settings` + `Language` + `Audio`)
 
 mod frontier;
+mod rider_audit;
 
 use std::{
     io::Write,
@@ -85,6 +86,7 @@ enum Stage {
     SwitchSettingsEnUs,
     CaptureSettingsEnUs,
     Frontier(frontier::Stop),
+    Rider(rider_audit::Step),
     Finish,
 }
 
@@ -92,6 +94,7 @@ enum Stage {
 pub(super) struct OutpostTour {
     dir: PathBuf,
     stage: Stage,
+    rider: rider_audit::Audit,
     stage_since: f32,
     frames: u64,
     dt_sum: f64,
@@ -241,6 +244,7 @@ impl OutpostTour {
         Self {
             dir,
             stage: Stage::WaitReady,
+            rider: Default::default(),
             stage_since: 0.0,
             frames: 0,
             dt_sum: 0.0,
@@ -273,6 +277,7 @@ impl OutpostTour {
 #[derive(SystemParam)]
 pub(super) struct TourUi<'w> {
     bag: ResMut<'w, HunterBagState>,
+    mounting: ResMut<'w, super::mounting::Mounting>,
     autofarm: ResMut<'w, AutoFarmState>,
     stable: ResMut<'w, StableUiState>,
     settings: ResMut<'w, SettingsState>,
@@ -339,7 +344,12 @@ pub(super) fn run(
             }
             if ready && tour.stage_since > 0.0 && now - tour.stage_since >= 3.2 {
                 let _ = std::fs::create_dir_all(&tour.dir);
-                tour.enter(Stage::CapturePlazaHud, now);
+                let next = if std::env::var_os("TBG_TOUR_RIDER_AUDIT").is_some() {
+                    Stage::Rider(rider_audit::Step::Walk)
+                } else {
+                    Stage::CapturePlazaHud
+                };
+                tour.enter(next, now);
             }
         }
         Stage::CapturePlazaHud => {
@@ -600,6 +610,19 @@ pub(super) fn run(
                 settled,
             );
         }
+        Stage::Rider(s) => rider_audit::step(
+            s,
+            now,
+            &frame,
+            local,
+            &catalog,
+            &mut session,
+            &mut orders,
+            &mut camera,
+            &mut ui,
+            &mut tour,
+            &mut commands,
+        ),
         Stage::Finish => {
             tour.video.take();
             let frames = tour.frames.max(1);

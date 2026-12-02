@@ -38,7 +38,7 @@ pub(super) fn setup(mut commands: Commands) {
         Node {
             position_type: PositionType::Absolute,
             right: px(16),
-            top: px(282),
+            top: px(306),
             width: px(238),
             padding: UiRect::axes(px(9), px(6)),
             border: UiRect::all(px(1.0)),
