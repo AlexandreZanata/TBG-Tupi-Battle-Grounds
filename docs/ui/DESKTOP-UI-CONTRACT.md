@@ -86,6 +86,13 @@ See the [P08 captures](../evidence/P08-MULTIPLAYER.md),
 
 [P11 platform observations](../evidence/P11-DESKTOP-PRESENTATION.md) · [P13 integrated desktop observations](../evidence/ORIGINS-FOUNDATION-REPORT.md#graphical-observations-by-target)
 
+## Peace and combat on the frontier
+
+| Case | Shared presentation | Linux evidence | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Crossing the Outpost boundary | The chart and minimap render a shield, translucent sanctuary green, a dashed edge and hatched red territory. The persistent badge and two-second crossing notice use the current language. | Outpost, outer forest, legends and the live passage are visible in the [atlas and route captures](../evidence/ROSTER-MOTION-AUDIT.md#desktop-selector-atlas-and-field-landmarks). Exact HUD notice timing awaits a frame-timed capture. | Pending | Pending |
+| Targeting another explorer | Markers use an outline for an exposed peer, cyan for protected peers and separate icons for the sanctuary and PvP. Server combat tags and respawn shields override geographic protection. Shift-click engages an eligible opponent. | Nine authoritative scenarios exercised on Linux with independent observers. Marker transitions for a tagged peer and respawn shield still need matched close-ups. | Pending | Pending |
+
 ## Frontier hunting grounds — catalog 8
 
 | Case | Shared presentation | Linux | Windows | Desktop web |
@@ -96,3 +103,15 @@ See the [P08 captures](../evidence/P08-MULTIPLAYER.md),
 | Explorer instruments and panels | A localized crest, player and elite plates, slender XP gauge and contextual panels surround a north-up minimap. The M overlay shows the whole region, hunting grounds, party-independent explorer positions and a legend. Either mouse button on the map issues a normal movement order. | Frames 01–03, 08–09, 13–14 and 19. Regional maps and PT/EN panel states inspected. Both mouse buttons moved the live character. | Pending | Pending |
 
 Measured Linux results are recorded in the [frontier hunting report](../evidence/FRONTIER-HUNTING-VISUALS.md).
+
+## Origins roster, mount transitions, field atlas and vegetation detail
+
+| Case | Shared presentation and motion | Linux reference | Desktop Chrome | Windows |
+| --- | --- | --- | --- | --- |
+| Three explorer appearances | The catalog selects the model, its eight-view standing and seated sheets, localized name/description and voice profile. J opens the roster. Pointer or keyboard selection updates the stored appearance. | PT/EN panels, both poses and mouse confirmation inspected at 1920 × 1080 and 1280 × 720. The missing return glyph in those captures prompted a text change to `[Enter]`. | Pending | Pending |
+| Foot and mounted weapon fit | The three humanoids share a rig with palm sockets. The rider solves the support palm to the equipped foregrip. Equipment follows the hand or back socket. | Twenty-seven seated and 27 on-foot combinations inspected on the integrated C client. Maximum palm error 17.687 mm seated, 0.162 mm on foot. Some opposite-side contacts remain occluded. | Pending | Pending |
+| Mount/dismount attachments | The weapon is slung behind the torso during authoritative climb/dismount. The support hand tracks the saddle. The soldier's backpack has additional sling clearance. | Thirty-six transition samples inspected across nine body/family pairs using Carabina. Besta and Bacamarte transitions and whole-clip clearance pending. | Pending | Pending |
+| Regional safe/PvP overlays and destinations | M opens the region chart. Protected and PvP areas, shield, legend and navigable destination use the same scene geometry and map records. | Live Outpost and Forest mapped at Full HD. A mouse click on Forest Gate produced a ground route and reached the forest. The forest view showed its PvP hatch, four named habitats and route to the roost. | Pending | Pending |
+| Vegetation detail and field traces | The same saved Medium, High and Ultra setting selects vegetation density, range and shared wind material. The rendered field contains a charred hearth and carved post, an egg clutch and the roost trackway. | Three quality values toggled in the live 720p panel. Hearth, trail post, all four habitats, nest and tracks inspected at Full HD. Wind motion and its isolated performance cost pending. | Pending | Pending |
+
+The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the window states, original and corrected contact sheets, field landmarks, measured socket residuals and unobserved cases.

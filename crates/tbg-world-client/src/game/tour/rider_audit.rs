@@ -75,7 +75,7 @@ pub(super) fn step(
     if t > 32.0 {
         capture("timeout", frame, local, ui, tour, commands);
         tour.missing.push("rider-audit-timeout");
-        finish(tour, ui, now);
+        tour.enter(Stage::Finish, now);
         return;
     }
     let enter = |tour: &mut OutpostTour, s| tour.enter(Stage::Rider(s), now);
@@ -232,17 +232,25 @@ pub(super) fn step(
         }
         Step::Stop if t > 0.45 => {
             capture("planted", frame, local, ui, tour, commands);
-            finish(tour, ui, now);
+            tour.enter(Stage::Finish, now);
         }
         _ => {}
     }
 }
 
-fn finish(tour: &mut OutpostTour, ui: &mut TourUi, now: f32) {
-    if let Some(prior) = tour.rider.prior.take() {
-        ui.settings.appearance = prior;
+impl Audit {
+    pub(super) fn begin(&mut self, tail: bool) {
+        if tail {
+            self.family = FAMILY.len() - 1;
+            self.skin = roster::entries().len() - 1;
+        }
     }
-    tour.enter(Stage::Finish, now);
+
+    pub(super) fn restore(&mut self, settings: &mut crate::game::settings::SettingsState) {
+        if let Some(prior) = self.prior.take() {
+            settings.appearance = prior;
+        }
+    }
 }
 
 fn capture(
