@@ -56,12 +56,19 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - name: Build matched Linux client and server
-        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client -p tbg-world-server --bin tbg-world-server
+        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client -p tbg-world-server --bin tbg-world-server --bin tbg-world-edge
+      - name: Test the desktop updater on Linux
+        run: cargo test --locked --release -p tbg-origins-updater
+      - name: Stage the dedicated authority, persistent edge and compatibility descriptor
+        run: |
+          mkdir dist-dedicated
+          install -m755 target/release/tbg-world-server target/release/tbg-world-edge dist-dedicated/
+          python3 ops/origins/release_contract.py build . > dist-dedicated/release-contract.json
       - name: Package Linux tar.gz
         run: |
           VERSION="${RELEASE_TAG#origins-v}"
           mkdir -p dist-linux
-          PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux target/release/tbg-world-server | tail -n 1)"
+          PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux | tail -n 1)"
           RAW_TAR="$(dirname "$PKG_DIR")/$(basename "$PKG_DIR").tar.gz"
           OUT_NAME="tbg-origins-${VERSION}-linux-x86_64.tar.gz"
           mv "$RAW_TAR" "dist-linux/${OUT_NAME}"
@@ -71,6 +78,11 @@ jobs:
         with:
           name: origins-linux
           path: dist-linux/*.tar.gz*
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: origins-dedicated-linux
+          path: dist-dedicated/
 
   windows:
     needs: source
@@ -89,6 +101,31 @@ jobs:
           key: origins-release-windows
       - name: Build Windows release binary
         run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client
+      - name: Test the desktop updater on Windows
+        run: cargo test --locked --release -p tbg-origins-updater
+      - name: Exercise native account navigation and session storage on Windows
+        run: "cargo test --locked --release -p tbg-world-client --lib launcher::"
+      - name: Inspect native launcher clicks on the available Windows desktop
+        id: launcher-visual
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python scripts/origins-windows-launcher-smoke.py target/release/tbg-world-client.exe launcher-visual
+      - name: Record Windows visual coverage
+        if: always() && steps.launcher-visual.outcome != 'skipped'
+        shell: pwsh
+        run: |
+          if ('${{ steps.launcher-visual.outcome }}' -eq 'success') {
+            'Windows verified account creation navigation and the desktop update button on the hosted display.' >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            'Windows visual coverage remains pending. See the launcher smoke output for the desktop, renderer or caption failure.' >> $env:GITHUB_STEP_SUMMARY
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && steps.launcher-visual.outcome != 'skipped'
+        with:
+          name: qa-native-launcher-windows
+          path: launcher-visual/*.bmp
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Package Windows zip
         shell: pwsh
         run: |
@@ -115,6 +152,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
+          pattern: origins-[lw]*
           path: release-assets
           merge-multiple: true
       - name: Verify both archives and prepare the release draft

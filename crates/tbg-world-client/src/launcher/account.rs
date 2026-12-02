@@ -1,8 +1,7 @@
 //! Import a short-lived game session dropped on the native launcher.
 
-use super::{Feedback, LauncherOptions};
-use crate::game::{i18n::Locale, parse_credential, settings::SettingsState};
-use bevy::{prelude::*, window::FileDragAndDrop};
+use crate::game::{i18n::Locale, parse_credential};
+
 use std::{
     fs,
     io::{Read, Write},
@@ -22,19 +21,10 @@ pub(super) fn wording(
 }
 
 pub(super) fn open(endpoint: &str) -> bool {
-    let Some(origin) = endpoint.strip_suffix("/ws") else {
+    let Some(origin) = super::api::origin(endpoint) else {
         return false;
     };
-    let url = if let Some(public) = origin.strip_prefix("wss://") {
-        format!("https://{public}/account/")
-    } else if let Some(local) = origin
-        .strip_prefix("ws://127.0.0.1:")
-        .filter(|port| port.parse::<u16>().ok().is_some_and(|p| p > 0))
-    {
-        format!("http://127.0.0.1:{local}/account/")
-    } else {
-        return false;
-    };
+    let url = format!("{origin}/account/");
     #[cfg(target_os = "windows")]
     let mut cmd = {
         let mut cmd = Command::new("rundll32");
@@ -46,35 +36,32 @@ pub(super) fn open(endpoint: &str) -> bool {
     cmd.arg(url).spawn().is_ok()
 }
 
-pub(super) fn dropped(
-    mut drops: MessageReader<FileDragAndDrop>,
-    options: Res<LauncherOptions>,
-    settings: Res<SettingsState>,
-    mut feedback: Single<&mut Text, With<Feedback>>,
-) {
-    for event in drops.read() {
-        let FileDragAndDrop::DroppedFile { path_buf, .. } = event else {
-            continue;
-        };
-        let locale = settings.active_locale();
-        feedback.0 = if import(path_buf, &options.token_file).is_ok() {
-            wording(
-                locale,
-                "Session loaded. Press Enter to enter the world.",
-                "Sessão carregada. Pressione Enter para entrar no mundo.",
-            )
-        } else {
-            wording(
-                locale,
-                "Choose the .token session downloaded from your account.",
-                "Escolha o arquivo de sessão .token baixado da sua conta.",
-            )
-        }
-        .to_owned();
-    }
+pub(super) fn valid_token(value: &str) -> bool {
+    value.len() == 64 && parse_credential(value).is_some()
 }
 
-fn import(source: &Path, destination: &Path) -> std::io::Result<()> {
+pub(super) fn read(path: &Path) -> Option<String> {
+    let mut text = String::new();
+    fs::File::open(path)
+        .ok()?
+        .take(67)
+        .read_to_string(&mut text)
+        .ok()?;
+    (text.len() <= 66 && valid_token(text.trim())).then(|| text.trim().to_ascii_lowercase())
+}
+
+pub(super) fn fresh_key() -> std::io::Result<String> {
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|_| std::io::Error::other("random source unavailable"))?;
+    use std::fmt::Write as _;
+    let mut value = String::with_capacity(64);
+    for byte in bytes {
+        let _ = write!(value, "{byte:02x}");
+    }
+    Ok(value)
+}
+
+pub(super) fn import(source: &Path, destination: &Path) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind};
     let invalid = || Error::new(ErrorKind::InvalidData, "invalid session file");
     if source.extension().and_then(|ext| ext.to_str()) != Some("token") {
@@ -91,6 +78,14 @@ fn import(source: &Path, destination: &Path) -> std::io::Result<()> {
     if parse_credential(value).is_none() {
         return Err(invalid());
     }
+    save(destination, value)
+}
+
+pub(super) fn save(destination: &Path, value: &str) -> std::io::Result<()> {
+    let invalid = || std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid session");
+    if !valid_token(value) {
+        return Err(invalid());
+    }
     let dir = destination.parent().ok_or_else(invalid)?;
     fs::create_dir_all(dir)?;
     let mut opts = fs::OpenOptions::new();
@@ -100,7 +95,7 @@ fn import(source: &Path, destination: &Path) -> std::io::Result<()> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    let temp = destination.with_extension(format!("{}.tmp", std::process::id()));
+    let temp = destination.with_extension(format!("{}.tmp", &fresh_key()?[..16]));
     let mut output = opts.open(&temp)?;
     let stored = writeln!(output, "{value}").and_then(|_| output.sync_all());
     drop(output);
@@ -123,9 +118,11 @@ mod tests {
         let saved = dir.join("credential.token");
         fs::write(&incoming, "a".repeat(64)).unwrap();
         import(&incoming, &saved).unwrap();
+        fs::write(&incoming, "b".repeat(64)).unwrap();
+        import(&incoming, &saved).unwrap();
         fs::write(&incoming, "bad input").unwrap();
         assert!(import(&incoming, &saved).is_err());
-        assert_eq!(fs::read_to_string(&saved).unwrap().trim(), "a".repeat(64));
+        assert_eq!(fs::read_to_string(&saved).unwrap().trim(), "b".repeat(64));
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;

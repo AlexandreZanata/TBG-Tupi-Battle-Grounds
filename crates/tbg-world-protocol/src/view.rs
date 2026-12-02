@@ -20,6 +20,11 @@ impl ClientSequence {
         Self { next: 1 }
     }
 
+    /// Continue an authenticated transport binding after its entire accepted prefix has settled.
+    pub fn after_committed(watermark: u64) -> Option<Self> {
+        watermark.checked_add(1).map(|next| Self { next })
+    }
+
     pub const fn next_expected(&self) -> u64 {
         self.next
     }

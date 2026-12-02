@@ -373,6 +373,8 @@ pub(in crate::game) fn setup(
         ChildOf(barks_btn),
     ));
 
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::desktop_update::widget(&mut commands, modal, &font, true);
     commands.spawn((
         SettingsTextLabel(TextKey::SettingsSavedHint),
         Text::new(tr(locale, TextKey::SettingsSavedHint)),

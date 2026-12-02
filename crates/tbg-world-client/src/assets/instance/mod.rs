@@ -67,6 +67,10 @@ pub struct AnimalChain {
     pub neck: Entity,
     pub head: Entity,
     pub tail: Entity,
+    pub tail_mid: Option<Entity>,
+    pub tail_tip: Option<Entity>,
+    /// Hind left/right followed by fore left/right. The distal joint is the support marker.
+    pub feet: [Option<[Entity; 3]>; 4],
 }
 
 /// Upper-body and limb bone entities resolved once after humanoid instancing

@@ -1,47 +1,17 @@
 //! P06 integration fixtures for the authoritative movement and AOI contracts.
 
-use tbg_world_core::content::{Catalog, ContentFile, DefinitionKind, FARMER_IDS};
+#[path = "support/regions.rs"]
+mod regions;
+
+use tbg_world_core::content::{Catalog, DefinitionKind, FARMER_IDS};
 use tbg_world_core::{
     CELL_SIDE_CM, Cell, CharacterId, CharacterRevision, ClientSeq, Direction, ENTER_RADIUS_CM,
-    EXIT_RADIUS_CM, Facing, MovePose, MoveProfile, Position, RegionActivation, RegionId,
-    RegionRunId, SimulationRng, TICK_DURATION_MS, TICKS_PER_SECOND, Tick, WorldError, WorldId,
-    WorldState, step_movement,
+    EXIT_RADIUS_CM, Facing, MovePose, MoveProfile, Position, RegionId, SimulationRng,
+    TICK_DURATION_MS, TICKS_PER_SECOND, Tick, WorldError, WorldId, WorldState, step_movement,
 };
 
-const BUNDLE: &[(&str, &[u8])] = &[
-    (
-        "attacks/contact-strike.json",
-        include_bytes!("../../../content/attacks/contact-strike.json"),
-    ),
-    (
-        "creatures/forest-creature.json",
-        include_bytes!("../../../content/creatures/forest-creature.json"),
-    ),
-    (
-        "mounts/starter-mount.json",
-        include_bytes!("../../../content/mounts/starter-mount.json"),
-    ),
-    (
-        "regions/capital.json",
-        include_bytes!("../../../content/regions/capital.json"),
-    ),
-    (
-        "regions/outer-forest.json",
-        include_bytes!("../../../content/regions/outer-forest.json"),
-    ),
-    (
-        "rewards/forest-encounter-reward.json",
-        include_bytes!("../../../content/rewards/forest-encounter-reward.json"),
-    ),
-];
-
 fn catalog() -> Catalog {
-    let files: Vec<_> = BUNDLE
-        .iter()
-        .map(|(path, bytes)| ContentFile { path, bytes })
-        .collect();
-    Catalog::load(include_bytes!("../../../content/catalog.json"), &files)
-        .expect("the authored preview catalog must be valid")
+    Catalog::shipped().expect("the authored catalog must be valid")
 }
 
 const CAPITAL: RegionId = RegionId::FIRST;
@@ -51,19 +21,8 @@ fn forest() -> RegionId {
 
 fn world() -> WorldState {
     let catalog = catalog();
-    let activations = [
-        RegionActivation {
-            region: CAPITAL,
-            catalog_key: "capital",
-            run: RegionRunId::new(11).unwrap(),
-        },
-        RegionActivation {
-            region: forest(),
-            catalog_key: "outer-forest",
-            run: RegionRunId::new(12).unwrap(),
-        },
-    ];
-    WorldState::new(WorldId::FIRST, &catalog, activations, 14).expect("both regions activate")
+
+    regions::world(&catalog, 11, 14)
 }
 
 // These Outpost viewpoints see all three residents inside the AOI entry radius.
@@ -502,7 +461,7 @@ fn c004_rng_and_c013_authored_creature_lifetimes_are_explicit() {
     assert_eq!(replay.next_u64(), 0xe220_a839_7b1d_cdaf);
     assert_eq!(replay.next_u64(), 0x6e78_9e6a_a1b9_65f4);
 
-    assert_eq!(a.regions().count(), 2);
+    assert_eq!(a.regions().count(), catalog().regions().len());
     let region = b.region(forest()).unwrap();
     let first = region.creature_handle().unwrap();
     let life = region.creature_lifetime(first).unwrap();

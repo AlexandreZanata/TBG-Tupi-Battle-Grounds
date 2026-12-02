@@ -81,9 +81,14 @@ def _fossil(mesh, rng):
 
 def build(recipe):
     kind = recipe["template"][4:-3]
+    if kind == "parana_pine":
+        return crowns.build_parana_pine(recipe)
+    if kind == "cecropia":
+        return crowns.build_cecropia(recipe)
+    if kind == "tree_fern":
+        return crowns.build_tree_fern(recipe)
     builder = OutpostBuilder()
-    {"roost_track": traces.track, "camp_hearth": traces.hearth, "roost_nest": _nest, "fossil_ribs": _fossil, "strata": specimens.strata,
-     "tree_fern": specimens.fern, "cecropia": crowns.pioneer, "parana_pine": crowns.conifer}[kind](builder, Random(recipe["seed"]))
+    {"roost_track": traces.track, "camp_hearth": traces.hearth, "roost_nest": _nest, "fossil_ribs": _fossil, "strata": specimens.strata}[kind](builder, Random(recipe["seed"]))
     data = builder.finish()
     mesh = bpy.data.meshes.new(recipe["id"])
     data.to_mesh(mesh)
@@ -91,7 +96,7 @@ def build(recipe):
     for polygon in mesh.polygons:
         polygon.use_smooth = kind != "strata"
     maps = {}
-    for name, pixels in relic_textures.paint(recipe["seed"], kind).items():
+    for name, pixels in relic_textures.paint(recipe["seed"], kind, size=1024).items():
         image = bake.new_image(name, pixels.shape[0], "sRGB" if name == "color" else "Non-Color")
         bake.store(image, pixels)
         maps[name] = image

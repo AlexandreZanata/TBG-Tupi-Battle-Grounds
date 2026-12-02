@@ -11,10 +11,11 @@ use tbg_world_protocol::{
 pub(in crate::game) fn fixture_catalog() -> Catalog {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let manifest = fs::read(root.join("catalog.json")).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
     let bytes = paths
-        .each_ref()
-        .map(|path| fs::read(root.join(path)).unwrap());
+        .iter()
+        .map(|path| fs::read(root.join(path)).unwrap())
+        .collect::<Vec<_>>();
     let files = paths
         .iter()
         .zip(&bytes)
@@ -111,12 +112,17 @@ fn send_movement(sync: &mut ClientSync, catalog: &Catalog, now: Duration) -> Cli
 }
 
 fn x(sync: &ClientSync, id: u64, time: Duration) -> f32 {
-    sync.frame(time)
+    let entity = sync
+        .frame(time)
         .entities
-        .iter()
+        .into_iter()
         .find(|entity| entity.id == id)
-        .unwrap()
-        .x_cm
+        .unwrap();
+    if entity.local {
+        entity.x_cm
+    } else {
+        entity.draw_x_cm
+    }
 }
 
 #[test]
@@ -437,4 +443,83 @@ fn c008_i05_client_does_not_send_a_ninth_unresolved_message() {
     }
     assert_eq!(sync.outstanding.len(), 8);
     assert!(sync.prepare_movement(1, 0, ms(450)).is_none());
+}
+
+#[test]
+fn c009_i03_capped_jitter_clock_resumes_at_the_held_position_without_rewinding() {
+    let catalog = fixture_catalog();
+    let local = row(1, 1, 0);
+    let mut sync = start(&catalog, &[local, row(2, 1, 0)]);
+    let arrivals = [
+        (2, 100, 100),
+        (4, 245, 200),
+        (6, 265, 300),
+        (8, 515, 400),
+        (10, 735, 500),
+    ];
+    let mut previous = (0.0, 0.0);
+    let mut underrun = false;
+    for ms_now in 1..=930_u64 {
+        let before = sync.frame(ms(ms_now));
+        if let Some(&(tick, _, x_cm)) = arrivals.iter().find(|(_, at, _)| *at == ms_now) {
+            sync.receive(
+                &catalog,
+                ServerMsg::Snapshot(snapshot(1, tick, tick, &[local, row(2, 1, x_cm)])),
+                ms(ms_now),
+            )
+            .unwrap();
+        }
+        let frame = sync.frame(ms(ms_now));
+        let e = frame.entities[1];
+        assert!((e.draw_x_cm - before.entities[1].draw_x_cm).abs() < 0.001);
+        assert!(e.draw_x_cm + 0.001 >= previous.0 && e.draw_x_cm <= e.x_cm + 0.001);
+        assert!(e.travel.distance_m + 0.000001 >= previous.1);
+        if frame.interpolation_underrun {
+            underrun = true;
+            assert_eq!(e.draw_x_cm, e.x_cm);
+            assert_eq!(e.travel.velocity_mps, bevy::prelude::Vec2::ZERO);
+        }
+        previous = (e.draw_x_cm, e.travel.distance_m);
+    }
+    assert!(underrun);
+}
+
+#[test]
+fn c009_i06_a_remote_discontinuity_does_not_interpolate_or_add_stride_distance() {
+    let catalog = fixture_catalog();
+    let local = row(1, 1, 0);
+    let mut sync = start(&catalog, &[local, row(2, 1, 0)]);
+    for (i, x_cm) in [30, 60, 560, 560].into_iter().enumerate() {
+        let tick = (i as u64 + 1) * 2;
+        sync.receive(
+            &catalog,
+            ServerMsg::Snapshot(snapshot(1, tick, tick, &[local, row(2, 1, x_cm)])),
+            ms(tick * 50),
+        )
+        .unwrap();
+    }
+    let before = sync.frame(ms(499)).entities[1];
+    let after = sync.frame(ms(500)).entities[1];
+    assert_eq!((before.draw_x_cm, after.draw_x_cm), (60.0, 560.0));
+    assert!(after.travel.cut > before.travel.cut);
+    assert_eq!(before.travel.distance_m, after.travel.distance_m);
+    assert_eq!(after.travel.velocity_mps, bevy::prelude::Vec2::ZERO);
+}
+
+#[test]
+fn c009_i05_reconciliation_can_move_the_visual_root_without_inventing_a_step() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    send_movement(&mut sync, &catalog, ms(50));
+    let before = sync.frame(ms(100)).entities[0];
+    let mut correction = snapshot(1, 2, 2, &[row(1, 1, 85)]);
+    correction.last_resolved_client_seq = 1;
+    sync.receive(&catalog, ServerMsg::Snapshot(correction), ms(100))
+        .unwrap();
+    let first = sync.frame(ms(100)).entities[0];
+    let last = sync.frame(ms(150)).entities[0];
+    assert_eq!(before.draw_x_cm, first.draw_x_cm);
+    assert_eq!(last.draw_x_cm, 85.0);
+    assert_eq!(last.travel.distance_m, before.travel.distance_m);
+    assert_eq!(last.travel.velocity_mps, bevy::prelude::Vec2::ZERO);
 }

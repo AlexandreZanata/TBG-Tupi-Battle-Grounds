@@ -122,6 +122,10 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                 if clear_of_solids(&b.solid_points, at, 1.3) {
                     b.solid_points.push((at, 1.3));
                     let (kind, scale) = match nearest {
+                        Some(HabitatKind::Highlands) if placed == 0 => (Kind::Strata, 1.62),
+                        Some(HabitatKind::Highlands) => (Kind::Tree, 1.28 + b.random.unit() * 0.55),
+                        Some(HabitatKind::Oxbow) if placed % 2 == 0 => (Kind::Rock, 1.45),
+                        Some(HabitatKind::Oxbow) => (Kind::TreeFern, 1.10),
                         Some(HabitatKind::Roost) => (Kind::Strata, 1.14),
                         Some(HabitatKind::Den) if placed == 0 => (Kind::Tree, 1.55),
                         Some(HabitatKind::Den | HabitatKind::Lagoon) if placed % 2 == 1 => {

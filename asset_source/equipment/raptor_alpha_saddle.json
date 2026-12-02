@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "raptor_alpha_saddle",
+  "template": "equipment_saddle_v1",
+  "seed": 7101,
+  "placeholder": false,
+  "definitions": [],
+  "fit": {
+    "tread_z": -0.378
+  }
+}

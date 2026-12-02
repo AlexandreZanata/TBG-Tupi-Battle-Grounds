@@ -38,7 +38,15 @@ pub enum Admission {
     Preview,
 }
 
+#[derive(Clone)]
+pub(crate) struct HotConfig {
+    pub socket: std::path::PathBuf,
+    pub image: std::path::PathBuf,
+    pub restore: bool,
+}
+
 pub struct ServerConfig {
+    pub(crate) hot: Option<HotConfig>,
     pub(crate) gameplay: SocketAddr,
     pub(crate) operations: SocketAddr,
     pub(crate) admission: Admission,
@@ -46,6 +54,24 @@ pub struct ServerConfig {
 }
 
 impl ServerConfig {
+    /// Private Unix edge and checkpoint file used only by the live handoff controller.
+    #[cfg(unix)]
+    pub fn with_handoff(
+        mut self,
+        socket: std::path::PathBuf,
+        image: std::path::PathBuf,
+        restore: bool,
+    ) -> Result<Self, ConfigError> {
+        if !socket.is_absolute() || !image.is_absolute() || socket == image {
+            return Err(ConfigError::InvalidListener);
+        }
+        self.hot = Some(HotConfig {
+            socket,
+            image,
+            restore,
+        });
+        Ok(self)
+    }
     pub fn new(
         gameplay: SocketAddr,
         operations: SocketAddr,
@@ -65,6 +91,7 @@ impl ServerConfig {
             return Err(ConfigError::InvalidBrowserOrigin);
         }
         Ok(Self {
+            hot: None,
             gameplay,
             operations,
             admission: if dev_enabled {

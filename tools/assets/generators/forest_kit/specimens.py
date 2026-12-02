@@ -34,23 +34,37 @@ def fern(mesh, rng):
 
 
 def strata(mesh, rng):
-    # Elongated fractured sandstone shelves with offset bedding planes.
-    for cx, cy, scale, heading in ((0, 0, 1.05, 0.15), (0.85, 0.36, 0.52, 0.52),
-                                   (-0.65, -0.43, 0.48, 0.32)):
-        edges = [rng.uniform(0.87, 1.12) for _ in range(9)]
-        profile = [(-0.12, 0.80), (0.04, 1.0), (0.18, 1.02), (0.22, 0.92),
-                   (0.26, 1.0), (0.44, 0.97), (0.49, 0.86), (0.52, 0.93),
-                   (0.69, 0.88), (0.82, 0.68)]
+    """Sharp fractured sedimentary sandstone & basalt stepped shelves with talus blocks."""
+    outcrops = (
+        (0.0, 0.0, 1.06, 0.14),
+        (0.88, 0.34, 0.56, 0.58),
+        (-0.68, -0.42, 0.52, 0.28),
+        (0.32, -0.58, 0.36, -0.42),
+    )
+    for cx, cy, scale, heading in outcrops:
+        # Irregular angular 11-sided rock slab perimeter (sharp broken stone edges, not smooth ovals!)
+        edges = [rng.uniform(0.76, 1.18) for _ in range(11)]
+        profile = [
+            (-0.16, 0.94), (0.04, 1.04), (0.19, 1.01), (0.22, 0.84),
+            (0.26, 0.98), (0.43, 0.94), (0.47, 0.78), (0.51, 0.90),
+            (0.66, 0.84), (0.71, 0.72), (0.82, 0.62), (0.86, 0.34),
+        ]
         rings = []
-        for height, breadth in profile:
+        for l_idx, (height, breadth) in enumerate(profile):
+            # Offset each sedimentary shelf slightly along bedding dip!
+            shelf_shift = ((l_idx // 3) % 2 - 0.5) * 0.08
             ring = []
             for k, edge in enumerate(edges):
                 a = tau * k / len(edges)
-                x, y = 1.32 * edge * cos(a), 0.68 * edge * sin(a)
+                notch = 0.88 if (k + l_idx // 3) % 4 == 0 else 1.0
+                x = (1.36 * edge * notch * cos(a) + shelf_shift)
+                y = (0.72 * edge * notch * sin(a))
                 dx = cos(heading) * x - sin(heading) * y
                 dy = sin(heading) * x + cos(heading) * y
-                ring.append((cx + scale * (dx * breadth + height * 0.11),
-                             cy + scale * dy * breadth,
-                             scale * (height + 0.08 * x + 0.03 * sin(a * 5))))
+                ring.append((
+                    cx + scale * (dx * breadth + height * 0.14),
+                    cy + scale * dy * breadth,
+                    scale * (height + 0.09 * x + 0.035 * sin(a * 5.0 + l_idx)),
+                ))
             rings.append(ring)
         mesh.tube(rings, "stone")

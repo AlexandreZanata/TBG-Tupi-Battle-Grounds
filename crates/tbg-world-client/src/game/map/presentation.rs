@@ -6,15 +6,16 @@ use super::{
     window_bounds,
 };
 use crate::game::{
-    GameFrame,
+    GameCatalog, GameFrame,
     i18n::{self, Locale},
-    settings::SettingsState,
+    settings::{MapButton, SettingsState},
 };
 use bevy::prelude::*;
 
 pub(in crate::game) fn update(
     frame: Res<GameFrame>,
     state: Res<TacticalMap>,
+    catalog: Res<GameCatalog>,
     sketch: Option<ResMut<MapSketch>>,
     mut images: ResMut<Assets<Image>>,
     mut roots: Query<(&MapRoot, &mut Node), Without<Sheet>>,
@@ -22,7 +23,15 @@ pub(in crate::game) fn update(
     settings: Res<SettingsState>,
     mut captions: Query<(&Readout, &mut Text)>,
     mut hud: Query<&mut Visibility, With<super::GameplayHud>>,
-    mut previous: Local<Option<(Option<tbg_world_core::RegionId>, Locale)>>,
+    mut previous: Local<
+        Option<(
+            Option<tbg_world_core::RegionId>,
+            tbg_world_core::RegionId,
+            Locale,
+            bool,
+            MapButton,
+        )>,
+    >,
 ) {
     let visibility = if state.open {
         Visibility::Hidden
@@ -35,17 +44,16 @@ pub(in crate::game) fn update(
     let Some(mut sketch) = sketch else {
         return;
     };
-    if sketch.art.is_some()
-        && let Some(art) = sketch.art.take()
-    {
-        sketch.handle = images.add(art);
+    if sketch.art.is_some() {
+        sketch.upload(&mut images);
     }
+    let sketch = state.chart(&sketch);
     let scale = if state.open {
         MapScale::Full
     } else {
         MapScale::Mini
     };
-    let bounds = window_bounds(scale, &frame, &sketch);
+    let bounds = window_bounds(scale, &frame, sketch, &catalog.0);
     for (root, mut node) in &mut roots {
         let display = if root.0 == scale && bounds.is_some() {
             Display::Flex
@@ -80,14 +88,17 @@ pub(in crate::game) fn update(
         }
     }
     let locale = settings.active_locale();
-    let current = (frame.region_id, locale);
+    let Some(shown) = catalog.0.region(&sketch.region) else {
+        return;
+    };
+    let Some(id) = catalog.0.region_id(shown.key()) else {
+        return;
+    };
+    let current = (frame.region_id, id, locale, state.open, settings.map_button);
     let relabel = *previous != Some(current);
     *previous = Some(current);
     let pt = locale == Locale::PtBr;
-    let region = frame
-        .region_id
-        .and_then(|id| i18n::region_name(locale, id))
-        .unwrap_or("");
+    let region = i18n::region_name(locale, shown);
     for (caption, mut text) in &mut captions {
         if !relabel && !matches!(caption.0, Caption::Location) {
             continue;
@@ -117,11 +128,40 @@ pub(in crate::game) fn update(
                     })
             }
             Caption::Hint => if pt {
-                "Clique no mapa para traçar uma rota.     M   Fechar  ·  Esc   Cancelar"
+                "‹ ›  Setores     Clique para traçar rota     M  Fechar  ·  Esc  Cancelar"
             } else {
-                "Click the map to set a route.     M   Close  ·  Esc   Cancel route"
+                "‹ ›  Sectors     Click to set a route     M  Close  ·  Esc  Cancel"
             }
             .to_owned(),
+            Caption::SectorTravel => if pt { "Viajar para cá" } else { "Travel here" }.to_owned(),
+            Caption::RouteButton => match (settings.map_button, pt) {
+                (MapButton::Both, true) => "Rota · ambos os botões",
+                (MapButton::Left, true) => "Rota · botão esquerdo",
+                (MapButton::Right, true) => "Rota · botão direito",
+                (MapButton::Both, false) => "Route · either button",
+                (MapButton::Left, false) => "Route · left button",
+                (MapButton::Right, false) => "Route · right button",
+            }
+            .to_owned(),
+            Caption::SectorInfo => {
+                let zone = match (shown.safe_zones().is_empty(), pt) {
+                    (true, true) => "Zona PvP",
+                    (true, false) => "PvP zone",
+                    (false, true) => "Refúgio e zona PvP",
+                    (false, false) => "Sanctuary and PvP zone",
+                };
+                let fauna = shown
+                    .species()
+                    .iter()
+                    .map(|species| i18n::display_name(locale, species.key()))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                if fauna.is_empty() {
+                    zone.to_owned()
+                } else {
+                    format!("{zone} · {fauna}")
+                }
+            }
             Caption::East => if pt { "L" } else { "E" }.to_owned(),
             Caption::West => if pt { "O" } else { "W" }.to_owned(),
         };

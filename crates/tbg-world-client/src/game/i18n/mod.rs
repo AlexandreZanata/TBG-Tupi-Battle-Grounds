@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use tbg_world_core::{RegionId, preview_region_key};
+use tbg_world_core::content::RegionDefinition;
 
 mod en_us;
 mod pt_br;
@@ -119,8 +119,6 @@ pub fn ui_text_font(font: &UiFont, size: f32) -> TextFont {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TextKey {
     GameTitle,
-    RegionCapital,
-    RegionOuterForest,
     CompassForest,
     CompassOutpost,
     StatusConnecting,
@@ -199,15 +197,6 @@ pub enum TextKey {
     OnFootTag,
     FollowingHint,
     NearbyPlayersSuffix,
-    LauncherSubtitle,
-    LauncherPlayOnline,
-    LauncherOfflineTraining,
-    LauncherQuit,
-    LauncherCredentialFound,
-    LauncherNoCredential,
-    LauncherNeedCredentialToPlay,
-    LauncherServerPrefix,
-    LauncherFailedStart,
 }
 
 /// Translate a compile-checked `TextKey` for `locale`.
@@ -218,16 +207,27 @@ pub const fn tr(locale: Locale, key: TextKey) -> &'static str {
     }
 }
 
-pub fn region_name(locale: Locale, region: RegionId) -> Option<&'static str> {
-    match preview_region_key(region)? {
-        "capital" => Some(tr(locale, TextKey::RegionCapital)),
-        "outer-forest" => Some(tr(locale, TextKey::RegionOuterForest)),
-        _ => None,
+pub fn region_name(locale: Locale, region: &RegionDefinition) -> &str {
+    match locale {
+        Locale::PtBr => region.name_pt_br(),
+        Locale::EnUs => region.name_en_us(),
     }
 }
 
 pub fn display_name(locale: Locale, key: &str) -> String {
     let translated = match (locale, key) {
+        (Locale::PtBr, "irritator") => Some("Irritator"),
+        (Locale::EnUs, "irritator") => Some("Irritator"),
+        (Locale::PtBr, "irritator-alpha") => Some("Irritator Alfa"),
+        (Locale::EnUs, "irritator-alpha") => Some("Alpha Irritator"),
+        (Locale::PtBr, "megatherium") => Some("Megatério"),
+        (Locale::EnUs, "megatherium") => Some("Megatherium"),
+        (Locale::PtBr, "megatherium-alpha") => Some("Megatério Alfa"),
+        (Locale::EnUs, "megatherium-alpha") => Some("Alpha Megatherium"),
+        (Locale::PtBr, "quest_oxbow_survey") => Some("Expedição à Lagoa"),
+        (Locale::EnUs, "quest_oxbow_survey") => Some("Oxbow Survey"),
+        (Locale::PtBr, "quest_fossil_watch") => Some("Vigília dos Fósseis"),
+        (Locale::EnUs, "quest_fossil_watch") => Some("Fossil Watch"),
         (Locale::PtBr, "starter-mount") => Some("Raptor da Floresta"),
         (Locale::PtBr, "starter-mount-adult") => Some("Raptor Adulto"),
         (Locale::PtBr, "starter-mount-alpha") => Some("Raptor Alfa"),
@@ -344,6 +344,14 @@ pub fn compass_dirs(locale: Locale) -> [&'static str; 8] {
 
 pub fn short_species_label<'a>(locale: Locale, key: &'a str) -> &'a str {
     match (locale, key) {
+        (Locale::PtBr, "irritator") => "Irritator",
+        (Locale::EnUs, "irritator") => "Irritator",
+        (Locale::PtBr, "irritator-alpha") => "Irritator Alfa",
+        (Locale::EnUs, "irritator-alpha") => "Alpha Irritator",
+        (Locale::PtBr, "megatherium") => "Megatério",
+        (Locale::EnUs, "megatherium") => "Megatherium",
+        (Locale::PtBr, "megatherium-alpha") => "Megatério Alfa",
+        (Locale::EnUs, "megatherium-alpha") => "Alpha Megatherium",
         (Locale::PtBr, "capybara-juvenile") => "Capivara Jr.",
         (Locale::EnUs, "capybara-juvenile") => "Capybara Jr.",
         (Locale::PtBr, "capybara") => "Capivara",

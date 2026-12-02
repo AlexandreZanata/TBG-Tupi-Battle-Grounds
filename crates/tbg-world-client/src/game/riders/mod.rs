@@ -22,6 +22,7 @@ pub(super) const MAX_AIM_PITCH: f32 = 0.42;
 #[derive(Component, Default, Clone, Copy)]
 pub(super) struct Equipped {
     pub saddle: Option<Entity>,
+    pub saddle_fit: Option<&'static str>,
     pub seat: Option<Entity>,
     pub rider_human: Option<Entity>,
     pub weapon: Option<Entity>,

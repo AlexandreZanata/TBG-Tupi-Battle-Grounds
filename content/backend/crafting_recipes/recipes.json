@@ -206,6 +206,54 @@
       "output_item_id": "ankylosaurus_saddle",
       "output_qty": 1,
       "upgrade_target_item_id": null
+    },
+    {
+      "id": "oxbow_inlay",
+      "name": "Inlay an Oxbow Tooth Amulet",
+      "required_level": 3,
+      "station_id": "capital_workbench",
+      "inputs": [
+        {
+          "item_id": "oxbow_alpha_tooth",
+          "qty": 1
+        },
+        {
+          "item_id": "irritator_scute",
+          "qty": 3
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 25,
+      "output_item_id": "bone_amulet",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "highland_hunter_cloak",
+      "name": "Sew a Highland Hunter Cloak",
+      "required_level": 4,
+      "station_id": "capital_workbench",
+      "inputs": [
+        {
+          "item_id": "megatherium_hide",
+          "qty": 3
+        },
+        {
+          "item_id": "highland_alpha_claw",
+          "qty": 1
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 4
+        }
+      ],
+      "cost_tokens": 35,
+      "output_item_id": "hunter_cloak",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
     }
   ]
 }

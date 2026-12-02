@@ -20,6 +20,17 @@ pub(super) async fn submit(
 ) -> Result<Response, Failure> {
     let params = AuthConfig::production().argon2_params();
     match form {
+        Form::CheckSession { session } => {
+            // Read-only admission check, including previously issued preview credentials.
+            // Do not attach a lease, renew expiry, or replace an active connection.
+            db.authenticate(&input::decode(&session)?)
+                .await
+                .map_err(|error| match error {
+                    crate::persistence::StorageError::RejectedCredential => Failure::Denied,
+                    _ => Failure::Unavailable,
+                })?;
+            Ok(StatusCode::NO_CONTENT.into_response())
+        }
         Form::Register {
             email,
             password,

@@ -16,10 +16,11 @@ use tbg_world_core::{
 fn catalog() -> Catalog {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let manifest = fs::read(root.join("catalog.json")).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
     let bytes = paths
-        .each_ref()
-        .map(|path| fs::read(root.join(path)).unwrap());
+        .iter()
+        .map(|path| fs::read(root.join(path)).unwrap())
+        .collect::<Vec<_>>();
     let files = paths
         .iter()
         .zip(&bytes)

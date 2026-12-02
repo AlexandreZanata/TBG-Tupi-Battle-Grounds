@@ -24,12 +24,12 @@
     "export_optimize_animation_keep_anim_armature": false,
     "export_optimize_animation_size": true,
     "export_skins": true,
-    "export_tangents": false,
+    "export_tangents": true,
     "export_texcoords": true,
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "914dc22dab4a779674a8c33e1aebdf28b2512e09ec539ff3c0b61d02878601d6",
+  "generator_sources_sha256": "2891db3046cfd2355718e2fa3a05628b666ec12ea38c83cffe60c5b9d73aac61",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {

@@ -16,10 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from exporters.gltf import export_glb  # noqa: E402
 from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, capybara_family,  # noqa: E402
                         carnotaurus, carnotaurus_family, equipment, forest_kit, humanoid,
-                        humanoid_family, outpost_kit, probes, terror_bird, terror_bird_family,
+                        humanoid_family, irritator, irritator_family, megatherium, megatherium_family,
+                        outpost_kit, probes, terror_bird, terror_bird_family,
                         theropod, theropod_sr, toxodon, toxodon_family)
+from generators.creature_realism import raptor as realism_raptor  # noqa: E402
 from generators.forest_kit import relics  # noqa: E402
-from generators.theropod_family import PILOT_TEMPLATE, SR_TEMPLATE  # noqa: E402
+from generators.theropod_family import PILOT_TEMPLATE, REALISM_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
 BUILDERS = {
@@ -37,9 +39,12 @@ BUILDERS = {
     "theropod_light_v1": theropod.build,
     PILOT_TEMPLATE: theropod.build_pilot,
     SR_TEMPLATE: theropod_sr.build,
+    REALISM_TEMPLATE: realism_raptor.build,
     carnotaurus_family.TEMPLATE: carnotaurus.build,
     ankylosaurus_family.TEMPLATE: ankylosaurus.build,
     terror_bird_family.TEMPLATE: terror_bird.build,
+    irritator_family.TEMPLATE: irritator.build,
+    megatherium_family.TEMPLATE: megatherium.build,
     capybara_family.TEMPLATE: capybara.build,
     toxodon_family.TEMPLATE: toxodon.build,
     "equipment_saddle_v1": equipment.build_saddle,
@@ -60,8 +65,9 @@ BUILDERS = {
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {template: {"export_tangents": True}
-                    for template in (SR_TEMPLATE, carnotaurus_family.TEMPLATE, ankylosaurus_family.TEMPLATE,
-                                     terror_bird_family.TEMPLATE, capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
+                    for template in (SR_TEMPLATE, REALISM_TEMPLATE, carnotaurus_family.TEMPLATE, ankylosaurus_family.TEMPLATE,
+                                     terror_bird_family.TEMPLATE, irritator_family.TEMPLATE,
+                                     megatherium_family.TEMPLATE, capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
                                      "equipment_saddle_v1", "equipment_carnotaurus_saddle_v1",
                                      "equipment_ankylosaurus_saddle_v1", "equipment_crossbow_v1",
                                      "equipment_blunderbuss_v1", "equipment_carbine_v1",

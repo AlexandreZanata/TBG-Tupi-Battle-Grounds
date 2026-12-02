@@ -5,7 +5,7 @@ use super::{
     Session, Stage, TourUi, save,
 };
 use bevy::prelude::*;
-use tbg_world_core::{Position, preview_region_key};
+use tbg_world_core::Position;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Stop {
@@ -199,7 +199,10 @@ pub(super) fn step(
         }
         Stop::Gate => {
             ui.map.open = false;
-            if frame.region_id.and_then(preview_region_key) == Some("outer-forest") {
+            if frame
+                .region_id
+                .is_some_and(|id| catalog.0.region_id("outer-forest") == Some(id))
+            {
                 orders.cancel();
                 Stop::ForestMap
             } else {

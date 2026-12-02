@@ -21,6 +21,8 @@ pub(in crate::game) fn finish(
         let reflectance = match category {
             "characters" => 0.37,
             "creatures" if model.starts_with("capybara") || model.starts_with("toxodon") => 0.31,
+            "creatures" if model.starts_with("irritator") => 0.45,
+            "creatures" if model.starts_with("megatherium") => 0.27,
             "creatures" if model.starts_with("terror_bird") => 0.44,
             "creatures" => 0.41,
             "equipment" if model.ends_with("_saddle") || model.starts_with("bag_") => 0.33,

@@ -1,5 +1,6 @@
 //! Assembly and ownership routing for the content-driven multi-region Origins world.
 
+mod checkpoint;
 mod lifecycle;
 mod simulation;
 
@@ -51,15 +52,6 @@ pub struct RegionActivation<'a> {
 pub struct PassageDestination {
     pub region: RegionId,
     pub position: Position,
-}
-
-/// The preview regions have the same durable identifiers on server and client.
-pub const fn preview_region_key(region: RegionId) -> Option<&'static str> {
-    match region.get() {
-        1 => Some("capital"),
-        2 => Some("outer-forest"),
-        _ => None,
-    }
 }
 
 pub(super) struct Profile {
@@ -115,7 +107,8 @@ impl WorldState {
         let mut seen_keys = BTreeSet::new();
         let mut seen_runs = BTreeSet::new();
         for activation in activations {
-            if !seen_ids.insert(activation.region)
+            if catalog.region_id(activation.catalog_key) != Some(activation.region)
+                || !seen_ids.insert(activation.region)
                 || !seen_keys.insert(activation.catalog_key)
                 || !seen_runs.insert(activation.run)
             {

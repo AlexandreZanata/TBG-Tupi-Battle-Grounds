@@ -97,10 +97,7 @@ pub(super) fn setup(mut commands: Commands) {
 
 fn nearby(frame: &GameFrame, catalog: &GameCatalog) -> Option<u8> {
     let own = frame.entities.iter().find(|e| e.local && e.hp > 0)?;
-    let region = frame
-        .region_id
-        .and_then(tbg_world_core::preview_region_key)
-        .and_then(|s| catalog.0.region(s))?;
+    let region = frame.region_id.and_then(|id| catalog.0.region_by_id(id))?;
     frame
         .entities
         .iter()

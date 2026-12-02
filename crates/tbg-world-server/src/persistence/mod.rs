@@ -292,11 +292,15 @@ impl Database {
         &self,
         token: &[u8; 32],
     ) -> Result<AuthenticatedCharacter, StorageError> {
+        self.authenticate_digest(credential_digest(token)).await
+    }
+
+    pub(crate) async fn authenticate_digest(
+        &self,
+        digest: [u8; 32],
+    ) -> Result<AuthenticatedCharacter, StorageError> {
         let (complete, result) = oneshot::channel();
-        self.submit_identity(IdentityRequest::Authenticate(
-            credential_digest(token),
-            complete,
-        ))?;
+        self.submit_identity(IdentityRequest::Authenticate(digest, complete))?;
         result.await.map_err(|_| StorageError::Unavailable)?
     }
 

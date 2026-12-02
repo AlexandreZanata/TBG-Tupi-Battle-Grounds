@@ -16,7 +16,7 @@ use crate::{
 };
 
 /// A request carried in the movement queue, in client order.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum RideCommand {
     Dismount,
     Mount,

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "megatherium",
+  "template": "megatherium_sloth_v1",
+  "seed": 4601,
+  "anatomy": {
+    "length_m": 3.30
+  },
+  "appearance": {
+    "back_r": 0.27,
+    "back_g": 0.17,
+    "back_b": 0.10,
+    "flank_r": 0.45,
+    "flank_g": 0.30,
+    "flank_b": 0.18,
+    "mane_r": 0.66,
+    "mane_g": 0.51,
+    "mane_b": 0.32,
+    "belly_r": 0.33,
+    "belly_g": 0.22,
+    "belly_b": 0.14,
+    "face_r": 0.60,
+    "face_g": 0.47,
+    "face_b": 0.32,
+    "nose_r": 0.17,
+    "nose_g": 0.12,
+    "nose_b": 0.09,
+    "claw_r": 0.84,
+    "claw_g": 0.77,
+    "claw_b": 0.61,
+    "eye_r": 0.46,
+    "eye_g": 0.28,
+    "eye_b": 0.10,
+    "scar_r": 0.74,
+    "scar_g": 0.58,
+    "scar_b": 0.46,
+    "mane_strength": 0.82,
+    "fur_relief": 0.94,
+    "scar": 0.0
+  },
+  "placeholder": false,
+  "definitions": [{"kind": "creature", "id": "megatherium"}]
+}

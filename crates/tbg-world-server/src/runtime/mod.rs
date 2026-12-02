@@ -2,6 +2,7 @@
 
 mod appearance;
 mod checkpoint;
+pub(crate) mod cutover;
 mod drain;
 mod farmers;
 mod handoff;
@@ -114,11 +115,14 @@ pub struct DrainReport {
 pub(super) struct AdmissionGate {
     draining: AtomicBool,
     overloaded: AtomicBool,
+    hot_paused: AtomicBool,
 }
 
 impl AdmissionGate {
     pub(super) fn accepting(&self) -> bool {
-        !self.draining.load(Ordering::Acquire) && !self.overloaded.load(Ordering::Acquire)
+        !self.draining.load(Ordering::Acquire)
+            && !self.overloaded.load(Ordering::Acquire)
+            && !self.hot_paused.load(Ordering::Acquire)
     }
 
     pub(super) fn set_draining(&self, draining: bool) {
@@ -152,19 +156,23 @@ impl CredentialExpiry {
 
 #[derive(Clone)]
 pub struct WorldHandle {
+    hot: mpsc::Sender<cutover::Request>,
     digest: [u8; 32],
     admissions: mpsc::Sender<Admission>,
     shutdown: watch::Sender<bool>,
-    health: watch::Receiver<RuntimeHealth>,
+    pub(crate) health: watch::Receiver<RuntimeHealth>,
     gate: Arc<AdmissionGate>,
 }
 
 impl WorldHandle {
-    pub fn spawn(
+    pub(crate) fn spawn_prepared(
         world: WorldState,
         catalog: Catalog,
         db: Database,
-    ) -> (Self, JoinHandle<DrainReport>) {
+        path: Option<std::path::PathBuf>,
+        image: Option<cutover::Image>,
+    ) -> Option<(Self, JoinHandle<DrainReport>)> {
+        let (hot_requests, hot_receiver) = mpsc::channel(32);
         let (admissions, admission_rx) = mpsc::channel(ADMISSIONS);
         let (ingress, input_rx) = mpsc::channel(INPUTS);
         let (shutdown, shutdown_rx) = watch::channel(false);
@@ -180,12 +188,13 @@ impl WorldHandle {
             })
             .collect();
         let (reporter, health) = watch::channel(RuntimeHealth {
-            accepting: true,
+            accepting: image.is_none(),
             region_timings: region_timings.clone(),
             ..RuntimeHealth::default()
         });
         let gate = Arc::new(AdmissionGate::default());
-        let owner = Owner {
+        let mut owner = Owner {
+            hot: cutover::Cutover::new(hot_receiver, path),
             db,
             world,
             catalog,
@@ -203,14 +212,18 @@ impl WorldHandle {
                 ..RuntimeHealth::default()
             },
         };
+        if let Some(image) = image {
+            owner.start_restored(image)?;
+        }
         let handle = Self {
+            hot: hot_requests,
             digest,
             admissions,
             shutdown,
             health,
             gate,
         };
-        (handle, tokio::spawn(owner.run(shutdown_rx)))
+        Some((handle, tokio::spawn(owner.run(shutdown_rx))))
     }
 
     pub const fn catalog_digest(&self) -> [u8; 32] {
@@ -233,6 +246,14 @@ impl WorldHandle {
         &self,
         authenticated: AuthenticatedCharacter,
     ) -> Result<Session, AdmitError> {
+        self.attach_with_peer(authenticated, None).await
+    }
+
+    pub(crate) async fn attach_with_peer(
+        &self,
+        authenticated: AuthenticatedCharacter,
+        peer: Option<cutover::Peer>,
+    ) -> Result<Session, AdmitError> {
         if !self.gate.accepting() {
             return Err(AdmitError::Busy);
         }
@@ -249,6 +270,7 @@ impl WorldHandle {
         let (reply, result) = oneshot::channel();
         self.admissions
             .try_send(Admission {
+                peer,
                 stored: authenticated.character,
                 appearance: authenticated.appearance,
                 account_session: authenticated.account_session,
@@ -265,6 +287,7 @@ impl WorldHandle {
 }
 
 pub(super) struct Admission {
+    pub peer: Option<cutover::Peer>,
     pub appearance: u8,
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
@@ -296,6 +319,7 @@ pub(super) struct Staged {
 }
 
 pub(super) struct Owner {
+    hot: cutover::Cutover,
     pub(super) world: WorldState,
     pub(super) catalog: Catalog,
     pub(super) regions: Vec<RegionId>,

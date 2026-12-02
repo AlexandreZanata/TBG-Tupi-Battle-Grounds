@@ -3,8 +3,11 @@
 mod accounts;
 mod active;
 mod connection;
-mod limits;
+#[cfg(unix)]
+pub(crate) mod hot_edge;
+pub(crate) mod limits;
 mod metrics;
+mod socket;
 
 use std::{
     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
@@ -104,6 +107,11 @@ pub fn router(transport: Transport) -> Router {
         .with_state(transport)
 }
 
+/// The stable edge owns all gameplay sockets when the Unix authority listener is enabled.
+pub(crate) fn account_router(transport: Transport) -> Router {
+    accounts::routes().with_state(transport)
+}
+
 async fn upgrade(
     State(transport): State<Transport>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
@@ -161,7 +169,7 @@ async fn upgrade(
 }
 
 /// The address that pays the handshake budget, or the status that refuses the request.
-fn admitted_client(
+pub(crate) fn admitted_client(
     admission: Admission,
     peer: IpAddr,
     headers: &HeaderMap,
@@ -198,7 +206,7 @@ fn loopback_budget(peer: IpAddr) -> IpAddr {
     }
 }
 
-fn origin_allowed(allowed: Option<&str>, headers: &HeaderMap) -> bool {
+pub(crate) fn origin_allowed(allowed: Option<&str>, headers: &HeaderMap) -> bool {
     let mut origins = headers.get_all(ORIGIN).iter();
     let Some(value) = origins.next() else {
         return true;

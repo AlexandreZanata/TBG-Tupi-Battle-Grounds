@@ -46,6 +46,15 @@ default-features = false
 features = ["webgl2"]
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Share the verified release installer across the native launcher and online settings.
+tbg-origins-updater = { path = "../tbg-origins-updater" }
+# Authenticated HTTPS requests use the same rustls trust roots on both desktop targets.
+ureq = { version = "=3.5.2", default-features = false, features = ["rustls"] }
+# Native text clipboard with X11 and Windows implementations, without image codecs.
+arboard = { version = "=3.7.0", default-features = false }
+# Generate account keys from the operating system and isolate credentials by origin.
+getrandom = "=0.4.3"
+sha2 = "=0.10.9"
 # Bounded local transport worker, separate from Bevy render and input.
 tokio = { version = "=1.54.1", default-features = false, features = ["rt", "net", "time", "sync", "macros"] }
 # Binary WebSocket adapter for native desktop; rustls with bundled web PKI

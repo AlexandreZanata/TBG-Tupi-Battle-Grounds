@@ -1,7 +1,9 @@
 //! The single mutation stream for a fixed-step region and its committed AOI.
 
 mod admission;
+mod checkpoint;
 mod combat;
+pub(crate) use checkpoint::RegionImage;
 mod encounter;
 mod farmers;
 mod fauna;
@@ -40,7 +42,7 @@ pub(super) const MAX_APPLIED_PER_LEASE: usize = 2;
 
 /// A destination slot held by one world and one run of its region.
 #[must_use = "release the slot or consume it by spawning the reserved character"]
-#[derive(Debug, Eq, PartialEq)]
+#[derive(Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CharacterReservation {
     pub(super) world: WorldId,
     pub(crate) region: RegionId,
@@ -67,13 +69,13 @@ pub struct StepResult {
     pub oldest_spawn_due_ticks: u64,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PassageEntry {
     pub lease: ControlLease,
     pub(super) passage: usize,
 }
 
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct PendingMove {
     pub(super) lease: ControlLease,
     pub(super) client_seq: ClientSeq,

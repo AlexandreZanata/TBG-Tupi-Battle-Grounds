@@ -19,6 +19,8 @@ mod input_orders;
 pub(crate) mod lab_motion;
 mod locomotion;
 mod map;
+#[cfg(not(target_arch = "wasm32"))]
+mod motion_trace;
 mod mount_profile;
 mod mounting;
 #[cfg(not(target_arch = "wasm32"))]
@@ -114,6 +116,14 @@ pub(super) struct ConfirmedShot {
     pub target: Option<(u64, u64)>,
 }
 
+/// Kinematics of the displayed path. Network corrections do not add to its travelled distance.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct PresentedTravel {
+    pub distance_m: f64,
+    pub velocity_mps: Vec2,
+    pub cut: u64,
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct RenderEntity {
     pub id: u64,
@@ -123,6 +133,7 @@ pub(super) struct RenderEntity {
     pub z_cm: f32,
     pub draw_x_cm: f32,
     pub draw_z_cm: f32,
+    pub travel: PresentedTravel,
     pub facing_radians: f32,
     pub local: bool,
     pub hp: u16,
@@ -144,6 +155,7 @@ pub(super) struct GameFrame {
     pub entities: Vec<RenderEntity>,
     pub status: ClientStatus,
     pub server_tick: Option<u64>,
+    pub interpolation_underrun: bool,
     pub passage: Option<TransferNotice>,
     pub target: Option<(u64, u64)>,
     pub attack_result: Option<ResultCode>,
@@ -389,6 +401,11 @@ pub fn run(
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        motion_trace::install(&mut app);
+        app.add_plugins(crate::desktop_update::Plugin);
     }
     app.run();
     Ok(())

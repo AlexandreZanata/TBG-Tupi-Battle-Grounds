@@ -80,6 +80,100 @@
         { "item_id": "arco_longo_ipe", "weight": 4, "min_qty": 1, "max_qty": 1 },
         { "item_id": "carabina_explorador", "weight": 16, "min_qty": 1, "max_qty": 1 }
       ]
+    },
+    {
+      "id": "irritator_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "irritator_scute",
+          "weight": 65,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "irritator_alpha_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [
+        {
+          "item_id": "oxbow_alpha_tooth",
+          "weight": 100,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ],
+      "entries": [
+        {
+          "item_id": "irritator_scute",
+          "weight": 65,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "megatherium_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "megatherium_hide",
+          "weight": 65,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "megatherium_alpha_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [
+        {
+          "item_id": "highland_alpha_claw",
+          "weight": 100,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ],
+      "entries": [
+        {
+          "item_id": "megatherium_hide",
+          "weight": 65,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
     }
   ]
 }

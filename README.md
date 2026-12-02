@@ -4,9 +4,11 @@
 
 Ride out from the Explorer Outpost into a forest of capybaras, toxodons and terror birds. Other players share the same trails and hunting grounds. In town, three farmers tend their workstations and trade the materials you collect.
 
-![The forest lagoon in TBG Origins v0.4.0](web/landing/media/frontier/lagoon.webp)
+[![Overhead view of two riders on green raptors at a dirt crossroads in the Explorer Outpost.](web/landing/media/frontier/outpost-raptors.webp)](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-mounted-motion.mp4)
 
-Choose the Explorer, Soldier or Adventurer when creating your account. Save your personal key, download the game session from the account page and drop the session file onto the game launcher. Press Enter to connect to the public world.
+[Watch the multiplayer mounted movement demo (MP4)](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-mounted-motion.mp4)
+
+Open TBG Origins on Linux or Windows to sign in or create an account. Choose the Explorer, Soldier or Adventurer during registration. The app accepts the verification link or code from your email and also handles password recovery. A personal key and the web account portal are available as alternatives.
 
 ![The three playable characters and the Outpost farmers in the game](docs/evidence/media/frontier-arsenal/final-roster.webp)
 
@@ -15,6 +17,8 @@ The Bevy client connects to the authoritative Rust server at `wss://api.tupibg.c
 In the Outpost, approach Iara, Bento or Rosa and press **E** to talk. Help Iara gather two fibers, then visit Bento to exchange them for a herb. [See the in-game trade panel](docs/evidence/media/homesteads/barter.webp)
 
 The Survival Frontier release adds the twin flintlock, ipê longbow and Alpha Hunter musket. Open the Hunter's Bag with **B** and use **1–6** to select a weapon. [Release notes](docs/releases/origins-v0.4.0.md)
+
+Open **Settings** during play or use **Update** in the launcher to download a new desktop release. The server can carry active sessions across compatible releases. [Live deployment guide](docs/backend/LIVE-ORIGINS.md) · [0.5.0 release notes](docs/releases/origins-v0.5.0.md)
 
 ## Project guides
 

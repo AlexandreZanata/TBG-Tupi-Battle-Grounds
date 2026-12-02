@@ -399,6 +399,50 @@
       "required_level": 1,
       "visual_asset_id": "forest_rock_a",
       "placeholder_visual": true
+    },
+    {
+      "id": "irritator_scute",
+      "name": "Irritator Scute",
+      "category": "Resource",
+      "stackable": true,
+      "max_stack": 100,
+      "base_value": 8,
+      "required_level": 1,
+      "visual_asset_id": "irritator",
+      "placeholder_visual": true
+    },
+    {
+      "id": "oxbow_alpha_tooth",
+      "name": "Oxbow Alpha Tooth",
+      "category": "RareCollectible",
+      "stackable": true,
+      "max_stack": 20,
+      "base_value": 36,
+      "required_level": 1,
+      "visual_asset_id": "irritator_alpha",
+      "placeholder_visual": true
+    },
+    {
+      "id": "megatherium_hide",
+      "name": "Megatherium Hide",
+      "category": "Resource",
+      "stackable": true,
+      "max_stack": 100,
+      "base_value": 11,
+      "required_level": 1,
+      "visual_asset_id": "megatherium",
+      "placeholder_visual": true
+    },
+    {
+      "id": "highland_alpha_claw",
+      "name": "Highland Alpha Claw",
+      "category": "RareCollectible",
+      "stackable": true,
+      "max_stack": 20,
+      "base_value": 45,
+      "required_level": 1,
+      "visual_asset_id": "megatherium_alpha",
+      "placeholder_visual": true
     }
   ]
 }

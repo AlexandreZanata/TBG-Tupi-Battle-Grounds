@@ -30,25 +30,28 @@ def paint(seed, kind, size=512):
         from . import traces
         color = traces.paint(kind, x, y, clouds, grain, noise)
     if kind == "strata":
-        fold = np.sin(x * 40 + y * 8) * 1.3 + np.cos(x * 20) * 2.0
-        grain = np.sin(y * 490 + fold) * 0.12 + np.sin(y * 89 + fold) * 0.14 + 1.0
-        color = np.array([0.63, 0.42, 0.29]) * (grain + 0.08 * clouds + noise)[..., None]
+        # Natural weathered South American gray-ochre sandstone & ironstone strata (NO bright orange!).
+        fold = np.sin(x * 36 + y * 9) * 1.4 + np.cos(x * 18 - y * 5) * 2.1
+        grain = np.sin(y * 520 + fold) * 0.14 + np.sin(y * 92 + fold) * 0.16 + 0.98
+        crack = np.exp(-np.abs(np.sin(x * 26 + y * 14 + fold * 0.6)) * 22.0)
+        color = np.array([0.46, 0.41, 0.35]) * (grain + 0.10 * clouds + noise)[..., None]
+        # Warm ironstone strata bands + dark weathered shale ledges + muted crevice moss!
+        band = 0.5 + 0.5 * np.sin(y * 58 + fold * 0.65)
+        color = color * (0.78 + 0.34 * band[..., None]) + (band ** 3)[..., None] * np.array([0.07, 0.035, 0.01])
+        color *= 1.0 - crack[..., None] * 0.58
+        moss = np.clip((clouds - 0.32) * 2.2, 0.0, 1.0) * np.clip((y - 0.55) * 2.4, 0.0, 1.0) * 0.48
+        color = color * (1.0 - moss[..., None]) + np.array([0.16, 0.25, 0.10])[None, None, :] * moss[..., None]
     height = np.where(shell, -pores * 0.22 + noise * 0.65, fibre * 0.48 + noise)
     if kind == "strata":
-        # Iron-rich bedding, pale quartz seams and dark recesses share one height field.
         seam = np.exp(-np.abs(np.sin(y * 43 + fold * 0.42)) * 14.0)
         ledge = 0.5 + 0.5 * np.sin(y * 89 + fold)
-        stain = np.clip(0.42 * clouds + 0.35 * np.sin(x * 22 - y * 5), 0, 0.7)
-        color *= (0.88 + 0.12 * ledge)[..., None]
-        color += seam[..., None] * np.array([0.14, 0.19, 0.18])
-        color *= 1.0 - stain[..., None] * np.array([0.04, 0.21, 0.26])
-        height = 0.30 * ledge + 0.21 * seam + 0.30 * grain + noise
+        height = 0.34 * ledge + 0.22 * seam + 0.28 * grain - 0.45 * crack + noise
     elif kind == "tree_fern":
         height = np.where(shell, 0.26 * veins + 0.50 * rib + noise * 0.30, height)
         lamina = np.clip(0.54 + 0.19 * np.sin(y * 16 + 2 * np.cos(x * 14)) + 0.23 * clouds, 0, 1)
         color += (shell * lamina)[..., None] * np.array([0.040, 0.056, 0.012])
     dy, dx = np.gradient(height)
-    normal = np.stack((-1.4 * dx, -1.4 * dy, np.ones_like(dx)), axis=-1)
+    normal = np.stack((-2.2 * dx, -2.2 * dy, np.ones_like(dx)), axis=-1)
     normal = normal / np.linalg.norm(normal, axis=-1, keepdims=True) * 0.5 + 0.5
     orm = np.stack((0.93 - 0.12 * pores, np.where(shell, 0.63 + 0.11 * pores, 0.89 - 0.07 * fibre),
                     np.zeros_like(x)), axis=-1)

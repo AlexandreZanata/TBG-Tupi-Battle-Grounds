@@ -5,8 +5,6 @@ use super::TextKey;
 pub(super) const fn str_for(key: TextKey) -> &'static str {
     match key {
         TextKey::GameTitle => "TBG Origins",
-        TextKey::RegionCapital => "Explorer Outpost",
-        TextKey::RegionOuterForest => "Outer Forest",
         TextKey::CompassForest => "Forest",
         TextKey::CompassOutpost => "Outpost",
         TextKey::StatusConnecting => "Connecting",
@@ -89,18 +87,5 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::OnFootTag => "On foot",
         TextKey::FollowingHint => "Following · WASD / Esc to stop",
         TextKey::NearbyPlayersSuffix => "online nearby",
-        TextKey::LauncherSubtitle => "Explorer Outpost · Ancestral Forest",
-        TextKey::LauncherPlayOnline => "Enter world",
-        TextKey::LauncherOfflineTraining => "Offline raptor training",
-        TextKey::LauncherQuit => "Quit",
-        TextKey::LauncherCredentialFound => "Game session found. Press Enter to play.",
-        TextKey::LauncherNoCredential => {
-            "Open Explorer account [A], download a game session and drop the file here."
-        }
-        TextKey::LauncherNeedCredentialToPlay => {
-            "Download a game session from Explorer account [A] and drop it here."
-        }
-        TextKey::LauncherServerPrefix => "Server",
-        TextKey::LauncherFailedStart => "Could not start the selected mode.",
     }
 }

@@ -136,7 +136,9 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
         .unwrap();
     let snap = engine.metrics_snapshot_at(2_001);
     assert_eq!(snap.active_sessions, 1);
-    assert_eq!(snap.active_regions, 2);
+    assert_eq!(snap.active_regions, 4);
+    assert_eq!(snap.region_players.get("river-basin"), Some(&0));
+    assert_eq!(snap.region_players.get("ancient-highlands"), Some(&0));
     assert_eq!(snap.region_players.get("capital"), Some(&1));
     assert_eq!(snap.region_players.get("outer-forest"), Some(&1));
     // Past session TTL -> active_sessions drops to 0.
@@ -204,7 +206,7 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
             "frontier_trader",
             "healing_herb",
             1,
-            engine.content.active_revision(),
+            engine.catalog().shops["frontier_trader"].price_revision,
             Uuid128::from_u128(2),
             3_101,
         )

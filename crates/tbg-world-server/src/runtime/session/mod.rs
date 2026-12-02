@@ -47,6 +47,7 @@ pub struct Reliable {
 }
 
 pub struct Session {
+    pub(crate) hot_frozen: watch::Receiver<Option<u64>>,
     pub welcome: Welcome,
     pub begin: RegionBegin,
     pub reliable: mpsc::Receiver<Reliable>,

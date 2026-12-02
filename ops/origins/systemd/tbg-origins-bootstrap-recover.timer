@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch the Origins legacy bootstrap journal
+
+[Timer]
+OnActiveSec=1s
+OnUnitInactiveSec=2s
+AccuracySec=200ms
+Unit=tbg-origins-bootstrap-recover.service
+
+[Install]
+WantedBy=timers.target

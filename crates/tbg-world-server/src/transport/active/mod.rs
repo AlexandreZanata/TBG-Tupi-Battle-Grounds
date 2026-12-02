@@ -5,7 +5,8 @@ mod tests;
 
 use std::sync::{Arc, atomic::Ordering::Relaxed};
 
-use axum::extract::ws::{Message, WebSocket};
+use super::socket::Socket;
+use axum::extract::ws::Message;
 use tbg_world_protocol::{
     ClientMsg, RegionBegin, ServerMsg, Snapshot, WireError, decode_client, encode_server,
 };
@@ -17,7 +18,7 @@ use tokio::{
 use crate::runtime::{CloseReason, Reliable, Session, SubmitError};
 
 use super::{
-    connection::{End, observed_close, write},
+    connection::{End, observed_close},
     limits::{
         Budget, HEARTBEAT_INTERVAL, HEARTBEAT_TIMEOUT, IDLE_TIMEOUT, RESYNC_INTERVAL,
         SNAPSHOT_INTERVAL, WRITE_TIMEOUT,
@@ -53,6 +54,7 @@ struct PendingControl {
 }
 
 enum AfterSend {
+    Receipt(u64),
     None,
     Begin(RegionBegin),
     Ping(u64),
@@ -83,7 +85,7 @@ impl Driver {
 
     pub(super) async fn run(
         &mut self,
-        socket: &mut WebSocket,
+        socket: &mut Socket<'_>,
         session: &mut Session,
         metrics: &Counters,
     ) -> End {
@@ -97,12 +99,20 @@ impl Driver {
 
     async fn drive(
         &mut self,
-        socket: &mut WebSocket,
+        socket: &mut Socket<'_>,
         session: &mut Session,
         metrics: &Counters,
     ) -> Result<(), End> {
         loop {
             let now = Instant::now();
+            let sealed = *session.hot_frozen.borrow();
+            if let Some(seq) = sealed
+                && self.control.is_none()
+                && session.reliable.is_empty()
+            {
+                socket.frozen(seq, now + WRITE_TIMEOUT).await?;
+                return Ok(());
+            }
             let schedule = self.write_schedule(session.snapshots.borrow().as_deref(), now);
             let (deadline, deadline_reason) = self.deadline(session.input.expires_at());
             if let Some(reason) = *session.revoked.borrow() {
@@ -113,6 +123,7 @@ impl Driver {
             tokio::select! {
                 biased;
                 _ = session.revoked.changed() => return Err(End::lease(observed_close(session))),
+                Ok(()) = session.hot_frozen.changed(), if sealed.is_none() => {},
                 _ = sleep_until(deadline) => return Err(deadline_reason),
                 control = session.reliable.recv(), if self.control.is_none() => {
                     self.queue_reliable(control.ok_or_else(|| End::lease(observed_close(session)))?)?;
@@ -194,6 +205,7 @@ impl Driver {
         let bytes = encode_server(&reliable.message).map_err(|_| End::Unavailable)?;
         let effect = match &reliable.message {
             ServerMsg::RegionBegin(begin) => AfterSend::Begin(*begin),
+            ServerMsg::IntentResult(result) => AfterSend::Receipt(result.client_seq),
             _ => AfterSend::None,
         };
         self.control = Some(PendingControl {
@@ -219,7 +231,7 @@ impl Driver {
 
     async fn send_reliable(
         &mut self,
-        socket: &mut WebSocket,
+        socket: &mut Socket<'_>,
         session: &mut Session,
         metrics: &Counters,
         deadline: Instant,
@@ -237,13 +249,16 @@ impl Driver {
             return Err(End::ControlTimeout);
         }
         owned_write(socket, session, metrics, bytes, deadline).await?;
+        if let AfterSend::Receipt(seq) = effect {
+            socket.committed(seq, deadline).await?;
+        }
         self.control_flushed(effect, Instant::now());
         Ok(())
     }
 
     fn control_flushed(&mut self, effect: AfterSend, now: Instant) {
         match effect {
-            AfterSend::None => {}
+            AfterSend::None | AfterSend::Receipt(_) => {}
             AfterSend::Ping(nonce) => {
                 self.heartbeat = Some(Heartbeat {
                     nonce,
@@ -260,7 +275,7 @@ impl Driver {
 
     async fn send_snapshot(
         &mut self,
-        socket: &mut WebSocket,
+        socket: &mut Socket<'_>,
         session: &mut Session,
         metrics: &Counters,
         deadline: Instant,
@@ -373,7 +388,7 @@ async fn wait_until(at: Instant) {
 }
 
 async fn owned_write(
-    socket: &mut WebSocket,
+    socket: &mut Socket<'_>,
     session: &mut Session,
     metrics: &Counters,
     bytes: Vec<u8>,
@@ -390,6 +405,6 @@ async fn owned_write(
         biased;
         _ = session.revoked.changed() => Err(End::interrupted(observed_close(session))),
         _ = sleep_until(expires_at) => Err(End::interrupted(CloseReason::CredentialExpired)),
-        result = write(socket, bytes, deadline, metrics) => result,
+        result = socket.write(bytes, deadline, metrics) => result,
     }
 }

@@ -250,7 +250,7 @@ def _pose(pose, clip, index, frames):
         feet = _death_feet(pose, roll)
     for limb, side in LIMBS:
         offset, sole, toes = feet[(limb, side)]
-        pose.leg(limb, side, offset, sole, toes)
+        pose.leg(limb, side, offset, sole, toes, stable_plane=clip in ("Walk", "Run"))
 
 
 def bake(armature, rest, scale):

@@ -4,9 +4,10 @@
 mod hand_ik;
 mod weapon_pose;
 pub(in crate::game) use weapon_pose::WeaponStroke;
+mod clearance;
 mod leg_ik;
 mod math;
-pub(in crate::game) use math::compose_to_world;
+pub(in crate::game) use math::{compose_to_world, solve_two_bone_positions};
 
 #[cfg(test)]
 mod tests;

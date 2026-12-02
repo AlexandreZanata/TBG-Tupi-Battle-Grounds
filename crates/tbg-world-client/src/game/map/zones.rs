@@ -8,7 +8,6 @@ use bevy::prelude::*;
 use tbg_world_core::{
     Position, RegionId,
     content::{MapPalette, RegionDefinition},
-    preview_region_key,
 };
 
 pub(super) struct ZoneOverlay {
@@ -144,11 +143,9 @@ pub(in crate::game) fn update_hud(
     mut notice: Single<&mut Text, (With<ZoneNotice>, Without<ZoneBadge>)>,
     mut panel: Single<&mut Node, With<ZoneTransition>>,
 ) {
-    let region = frame.region_id.and_then(|id| {
-        preview_region_key(id)
-            .and_then(|k| catalog.0.region(k))
-            .map(|r| (id, r))
-    });
+    let region = frame
+        .region_id
+        .and_then(|id| catalog.0.region_by_id(id).map(|r| (id, r)));
     let Some(((id, r), e)) = region.zip(frame.entities.iter().find(|e| e.local)) else {
         last.last = None;
         panel.display = Display::None;

@@ -14,10 +14,12 @@ pub(super) enum MountFamily {
     Ankylosaurus,
 }
 
+pub(super) const RAPTOR_ADULT_SADDLE: &str = "raptor_adult_saddle";
+pub(super) const RAPTOR_ALPHA_SADDLE: &str = "raptor_alpha_saddle";
+
 /// Declarative per-family physical/visual mount profile (MOTION01-04).
 #[derive(Clone, Copy, Debug)]
 pub(super) struct MountProfile {
-    #[cfg_attr(not(test), allow(dead_code))]
     pub family: MountFamily,
     /// Published saddle asset ID fitted to this mount family.
     pub saddle_asset: &'static str,
@@ -84,6 +86,16 @@ impl MountProfile {
             Self::ANKYLOSAURUS
         } else {
             Self::RAPTOR
+        }
+    }
+
+    pub fn fitted_saddle(self, scale: f32) -> &'static str {
+        // Evolution scales the 40 cm body to 46 cm or 52 cm. The human remains
+        // full-size, so the larger animals use progressively shorter leathers.
+        match self.family {
+            MountFamily::Raptor if scale >= 1.225 => RAPTOR_ALPHA_SADDLE,
+            MountFamily::Raptor if scale >= 1.075 => RAPTOR_ADULT_SADDLE,
+            _ => self.saddle_asset,
         }
     }
 }

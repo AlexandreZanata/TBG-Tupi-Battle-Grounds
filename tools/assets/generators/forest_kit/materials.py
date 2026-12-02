@@ -74,12 +74,14 @@ def _stone(n, coords, nz, params):
     crack = n.math("MULTIPLY", n.ramp(cracks.outputs["Distance"], 0.0, 0.045), 0.65)
     grain = _noise(n, coords, 18.0, 6.0)
     speck = _noise(n, coords, 55.0, 3.0)
-    base = color(params, "stone")
-    tone = n.mix(n.ramp(strata.outputs["Fac"], 0.25, 0.8), tuple(v * 0.72 for v in base[:3]) + (1.0,), base)
-    tone = n.mix(n.ramp(grain, 0.35, 0.8), tone, tuple(min(1.0, v * 1.22) for v in base[:3]) + (1.0,))
-    tone = n.mix(n.math("MULTIPLY", n.ramp(speck, 0.55, 0.85), 0.30), tone,
-                 tuple(min(1.0, v * 1.35) for v in base[:3]) + (1.0,))
-    tone = n.mix(n.math("SUBTRACT", 0.65, crack), tone, (0.04, 0.04, 0.038, 1.0))
+    raw_base = color(params, "stone")
+    # Rich darker river-basalt & mossy jungle granite stone tone (avoids chalky pale gray!)
+    base = (raw_base[0] * 0.62, raw_base[1] * 0.61, raw_base[2] * 0.57, 1.0)
+    tone = n.mix(n.ramp(strata.outputs["Fac"], 0.25, 0.8), tuple(v * 0.65 for v in base[:3]) + (1.0,), base)
+    tone = n.mix(n.ramp(grain, 0.35, 0.8), tone, tuple(min(1.0, v * 1.18) for v in base[:3]) + (1.0,))
+    tone = n.mix(n.math("MULTIPLY", n.ramp(speck, 0.58, 0.86), 0.24), tone,
+                 tuple(min(1.0, v * 1.28) for v in base[:3]) + (1.0,))
+    tone = n.mix(n.math("SUBTRACT", 0.65, crack), tone, (0.025, 0.023, 0.020, 1.0))
     height = n.math("ADD", n.math("MULTIPLY", crack, 0.95), n.math("MULTIPLY", grain, 0.45))
     return tone, height, n.math("MULTIPLY_ADD", grain, 0.10, 0.84)
 
@@ -128,21 +130,21 @@ def rock(params, landmarks):
     material, n, coords, _, (nx, ny, nz) = _setup("Forest kit rock")
     tone, height, rough = _stone(n, coords, nz, params)
     tone, rough, _ = _moss(n, coords, nz, tone, rough, params)
-    return _finish(n, material, tone, height, rough, 0.7)
+    return _finish(n, material, tone, height, rough, 1.15)
 
 
 def log(params, landmarks):
     material, n, coords, (x, y, z), (nx, ny, nz) = _setup("Forest kit log")
     tone, height, rough = _bark(n, coords, params)
     tone, rough, _ = _moss(n, coords, nz, tone, rough, params)
-    # End grain on the cut faces: rings around the log's axis.
+    # End grain on the jagged split faces: rings around the log's axis.
     radial = n.math("SQRT", n.math("ADD", n.math("POWER", y, 2.0),
                                     n.math("POWER", n.math("SUBTRACT", z, landmarks["radius"] * 0.7), 2.0)))
     rings = n.math("SINE", n.math("MULTIPLY", radial, 160.0))
     end = n.ramp(n.math("ABSOLUTE", nx), 0.6, 0.85)
-    wood = n.mix(n.ramp(rings, -0.4, 0.8), color(params, "bark"), (0.62, 0.45, 0.26, 1.0))
+    wood = n.mix(n.ramp(rings, -0.4, 0.8), color(params, "bark"), (0.58, 0.42, 0.24, 1.0))
     tone = n.mix(end, tone, wood)
-    return _finish(n, material, tone, height, rough, 0.7)
+    return _finish(n, material, tone, height, rough, 1.10)
 
 
 def shrub(params, landmarks):

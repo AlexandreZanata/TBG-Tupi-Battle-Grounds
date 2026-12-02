@@ -1,0 +1,10 @@
+[Unit]
+Description=Recover an interrupted Origins legacy bootstrap
+After=postgresql@19-main.service
+ConditionPathExists=/var/lib/tbg-origins-deployment/legacy-bootstrap
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/tbg-origins-bootstrap-recover
+UMask=0077
+TimeoutStartSec=5min

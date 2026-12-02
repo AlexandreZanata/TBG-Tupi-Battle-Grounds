@@ -28,6 +28,10 @@ impl Progress {
         }
     }
 
+    pub(super) fn settled(&self, experience: u32) -> bool {
+        self.flight.is_none() && self.saved == experience
+    }
+
     /// Settle a finished write, then start one if the region is ahead.
     pub fn sync(
         &mut self,

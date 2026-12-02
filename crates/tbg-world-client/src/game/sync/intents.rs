@@ -180,9 +180,8 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.pending_moves.push_back(PendingMove { seq, direction });
                 self.last_sample_step = Some(prediction_step(now));
-                motion.shown_from = motion.shown(now);
-                motion.stepped_at = now;
-                motion.predicted = step_movement(context.0, motion.predicted, context.1, direction);
+                let pose = step_movement(context.0, motion.predicted, context.1, direction);
+                motion.predicted_step(pose, now);
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::AttackTarget { .. },

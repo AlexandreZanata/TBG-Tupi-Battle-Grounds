@@ -36,8 +36,8 @@ Same pipeline, only recipe parameters differ (`asset_source/terrain/proposal_*.j
 ## Contract with the client
 
 Per proposal `P` in `assets/terrain/<P>/`, three PNG files, each the four
-512×512 layers stacked vertically in layer order (layer 0 at the top, so each
-file is 512×2048):
+1024×1024 layers stacked vertically in layer order (layer 0 at the top, so each
+file is 1024×4096, downsampled cleanly in linear light from 2048×2048 Cycles 3D bakes):
 
 | File | Format | Content |
 | --- | --- | --- |
@@ -50,8 +50,8 @@ the layer order, recommended tiling per layer in meters per repeat (grass
 3.0, forest soil 3.5, dirt path 2.5, wet soil 3.0), the height ranges, the
 blend constants, the recipe hash, the seed and the Blender version.
 
-The three files in `assets/terrain/STONE/` hold two shared 512×512 layers
-each. Their manifest records the seed, layer order and content hashes.
+The three files in `assets/terrain/STONE/` hold two shared 1024×1024 layers
+each (`bedded_rock`, `nest_gravel`). Their manifest records the seed, layer order and content hashes.
 
 Client guidance:
 
@@ -71,23 +71,25 @@ Client guidance:
   client in world space, for example a low-frequency tint, so a tile never
   carries a recognizable large blotch.
 
-The selected proposal with the shared geology occupies 18 MiB in three
-RGBA8 arrays at mip level zero, approximately 24 MiB with mipmaps.
+The selected proposal with the shared geology occupies 72 MiB in three
+1024×1024×6 RGBA8 arrays at mip level zero, approximately 96 MiB with mipmaps.
 
 ## How the layers are made
 
-`tools/assets/terrain/blender_bake.py` builds one Cycles emission material per
-layer from Noise (FBM and ridged multifractal), Voronoi (F1 and distance to
-edge) and Map Range nodes, and bakes two images per layer: linear albedo,
-then height and roughness. Every input point lies on a flat 4D torus,
-`(Ru cos 2πu, Ru sin 2πu, Rv cos 2πv, Rv sin 2πv)`, so each layer repeats
-exactly on both axes; integer shears of `(u, v)` keep that period while
-letting stretched features (blades, leaves, ripples) lie along diagonals.
-On the host, `build.py` stretches height between robust percentiles, maps it
-to the layer's range, derives the normal (wrapped central differences at the
-layer's real texel size and amplitude) and cavity occlusion (wrapped blurs),
-packs the channels and writes deterministic PNGs (fixed filters, zlib level
-9). `preview.py` renders review images.
+`tools/assets/terrain/cycles_3d_bake.py` constructs genuine 3D periodic
+botanical and geological ground patches in Blender 4.5 Cycles (OptiX GPU):
+~5,000 arched V-fold 3D grass blades & ground herbs (`grass`), ~960 curled
+tropical leaves, crooked twigs & buried stones (`forest_soil`), compacted earth
+with drying micro-cracks & angular faceted trail shards (`dirt_path`), muddy
+bank silt with flat mirror-wet standing puddles (`wet_soil`), stepped fractured
+sedimentary shelves (`bedded_rock`), and arid clay-loam with multi-scale angular
+scree (`nest_gravel`). Every 3D scatter instance wraps deterministically across
+`[0, tile]^2` and combines with per-pixel 4D-toroidal procedural micro-detail
+inside a padded interior Cycles bake (`2176 px` cropped to `2048 px`, then
+2× linear-box-downsampled to `1024 px`). On the host, `build.py` and `stone.py`
+stretch height into each layer's documented range, blend physical 3D tangent
+normals with macro slope normals, fuse raytraced Cycles AO with multi-radius
+cavity AO, and write deterministic maximally compressed PNGs.
 
 ## Commands
 

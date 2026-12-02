@@ -1,8 +1,11 @@
 //! Speed-matched locomotion and one-shot actions for avatars (`ADR-0024`).
 
 mod actions;
+mod contacts;
 mod follow_through;
+mod foot_contact;
 mod gait;
+mod ground;
 pub(super) use follow_through::apply as mount_follow_through;
 mod plant;
 mod weapon;
@@ -31,6 +34,10 @@ pub(super) const CHARGE: u8 = 3;
 pub(super) struct Locomotion {
     pub(super) phase: f32,
     plant: plant::FootPlant,
+    support: [f32; 4],
+    feet: [foot_contact::FootContact; 4],
+    rider_phases: [f32; 2],
+    follow: follow_through::Inertia,
     pub(super) idle_time: f32,
     pub(super) moving_blend: f32,
     pub(super) run_blend: f32,
@@ -52,6 +59,38 @@ impl Locomotion {
     /// Real stride phase `[0.0, 1.0)` driving synchronized mounted rider motion (MOTION04).
     pub const fn stride_phase(&self) -> f32 {
         self.phase
+    }
+
+    /// Current authored support strength for hind-left, hind-right, fore-left, fore-right.
+    pub fn foot_support(&self, index: usize) -> f32 {
+        if self.foot_repositioning(index) {
+            0.0
+        } else {
+            self.authored_support(index)
+        }
+    }
+
+    pub fn authored_support(&self, index: usize) -> f32 {
+        self.support.get(index).copied().unwrap_or_default()
+    }
+
+    pub fn foot_repositioning(&self, index: usize) -> bool {
+        self.feet
+            .get(index)
+            .is_some_and(|foot| foot.repositioning())
+    }
+
+    pub fn foot_landing(&self, index: usize) -> bool {
+        self.feet.get(index).is_some_and(|foot| foot.landing())
+    }
+
+    /// Acquired world-space support anchor (metres), valid during the near/local stance.
+    pub fn foot_anchor(&self, index: usize) -> Option<Vec3> {
+        self.feet.get(index).and_then(|foot| foot.anchor())
+    }
+
+    pub const fn rider_phases(&self) -> [f32; 2] {
+        self.rider_phases
     }
 
     pub const fn moving_blend(&self) -> f32 {
@@ -135,9 +174,13 @@ pub(super) fn drive(
         }
         if state.visual_life == EntityLife::Defeated {
             dead(&mut locomotion, binding, &clips, dt, &mut weights);
-        } else if target.action == WINDUP && binding.node("windup").is_some() {
+            apply(&mut player, binding, &weights);
+            continue;
+        }
+        let share = if target.action == WINDUP && binding.node("windup").is_some() {
             locomotion.one_shot = None;
             windup(&mut locomotion, binding, &clips, dt, &mut weights);
+            0.0
         } else if target.action == ACTION_MOUNTING
             && let Some(node) = binding.node("mount")
         {
@@ -151,34 +194,13 @@ pub(super) fn drive(
                 progress.clamp(0.0, 1.0),
                 &mut weights,
             );
+            0.0
         } else {
             locomotion.climb = None;
             locomotion.dead_time = None;
             locomotion.fallback_death = false;
             start_one_shots(&mut locomotion, &mut state, binding, &clips);
             let (one, layered) = advance_one_shot(&mut locomotion, dt, &mut weights);
-            let charging = target.action == CHARGE && binding.node("charge").is_some();
-            let run_state = if charging { "charge" } else { "run" };
-            let gait = Gait {
-                rest: state.still_for,
-                speed: state.speed,
-                distance: state.step_distance,
-                reversed: state.reversed,
-                scale: state.scale.max(0.1),
-                walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
-                run_mps: speed_of(run_state),
-                run_state,
-            };
-            let share = if layered { 1.0 } else { 1.0 - one };
-            move_cycle(
-                &mut locomotion,
-                binding,
-                &clips,
-                gait,
-                dt,
-                share,
-                &mut weights,
-            );
             if target.on_foot || target.ridden {
                 locomotion.weapon.advance(target, &frame, &content, dt);
                 if target.on_foot {
@@ -190,7 +212,59 @@ pub(super) fn drive(
                     );
                 }
             }
-        }
+            if layered { 1.0 } else { 1.0 - one }
+        };
+        // A windup or climb can mask the animal's gait. Its rider and the
+        // first frame after the action still need the current support phase.
+        let run_state = if target.action == CHARGE && binding.node("charge").is_some() {
+            "charge"
+        } else {
+            "run"
+        };
+        // A pivot covers ground at the feet even while the root stands still. When a mount
+        // is still facing across its new direction of travel it takes shorter, quicker steps.
+        let (distance, speed, stride_factor) = if target.saddled {
+            let turn_speed = state.yaw_rate.abs() * 0.28 * state.scale;
+            let forward = Vec2::new(state.yaw.sin(), state.yaw.cos());
+            let travel = target.travel.velocity_mps;
+            let across = if travel.length_squared() > 0.12 {
+                (1.0 - forward.dot(travel.normalize())).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            (
+                state.step_distance.hypot(turn_speed * dt),
+                state.speed.hypot(turn_speed),
+                1.0 - across * 0.38,
+            )
+        } else {
+            (state.step_distance, state.speed, 1.0)
+        };
+        let gait = Gait {
+            contacts: target.saddled.then(|| {
+                contacts::Contacts::for_family(
+                    super::mount_profile::MountProfile::for_asset_id(instance.id.as_str()).family,
+                )
+            }),
+            rest: state.still_for,
+            speed,
+            distance,
+            stride_factor,
+            reversed: state.reversed,
+            scale: state.scale.max(0.1),
+            walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
+            run_mps: speed_of(run_state),
+            run_state,
+        };
+        move_cycle(
+            &mut locomotion,
+            binding,
+            &clips,
+            gait,
+            dt,
+            share,
+            &mut weights,
+        );
         apply(&mut player, binding, &weights);
     }
 }

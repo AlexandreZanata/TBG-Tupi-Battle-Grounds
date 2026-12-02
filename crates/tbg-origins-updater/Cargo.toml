@@ -1,0 +1,21 @@
+[package]
+name = "tbg-origins-updater"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+
+[dependencies]
+# Read GitHub's bounded release metadata.
+serde.workspace = true
+serde_json = "=1.0.154"
+# Stream HTTPS using the same native trust roots as account login.
+ureq = { version = "=3.5.2", default-features = false, features = ["rustls"] }
+# Verify the authenticated release archive and its installed manifest.
+sha2 = "=0.10.9"
+# Create private same-filesystem staging directories with automatic error cleanup.
+tempfile = "=3.27.0"
+# Read the existing Linux tar.gz and Windows deflated ZIP without invoking downloaded tools.
+flate2 = "=1.1.11"
+tar = { version = "=0.4.46", default-features = false }
+zip = { version = "=9.8.2", default-features = false, features = ["deflate-flate2"] }

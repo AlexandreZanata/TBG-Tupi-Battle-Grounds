@@ -1,11 +1,11 @@
 //! Runtime updates for the top-left crest, controls drawer, compass, and transient alerts.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
-use tbg_world_core::{RegionId, preview_region_key};
+use tbg_world_core::RegionId;
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
 use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
-use super::theme::{READY_FILL, RELOAD_FILL, region_name, status_label};
+use super::theme::{READY_FILL, RELOAD_FILL, status_label};
 use super::{ControlsHelpOpen, HudWeaponIcons};
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
 use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n, mount_profile::weapon_profile};
@@ -49,7 +49,8 @@ pub(super) fn update_crest(
     let region_str = match frame.status {
         ClientStatus::Active => frame
             .region_id
-            .and_then(|id| region_name(locale, id))
+            .and_then(|id| gameplay.0.region_by_id(id))
+            .map(|region| i18n::region_name(locale, region))
             .unwrap_or("TBG Origins")
             .to_owned(),
         other => status_label(locale, other).to_owned(),
@@ -144,7 +145,7 @@ pub(super) fn update_crest(
         crest.tokens_label.0 = tok;
     }
 
-    let banner_msg = alert_message(frame, catalog, instances, locale);
+    let banner_msg = alert_message(frame, gameplay, catalog, instances, locale);
     if let Some(msg) = banner_msg {
         if crest.alert.0.0 != msg {
             crest.alert.0.0 = msg;
@@ -166,15 +167,17 @@ fn compact_compass(
     let player = frame.entities.iter().find(|e| e.local)?;
     let passage = frame
         .region_id
-        .and_then(preview_region_key)
-        .and_then(|key| gameplay.0.region(key))
+        .and_then(|id| gameplay.0.region_by_id(id))
         .and_then(|region| region.passages().first());
     let mut parts = Vec::with_capacity(1);
     if let Some(passage) = passage {
         let dest_short = match passage.destination_region() {
             "outer-forest" => i18n::tr(locale, i18n::TextKey::CompassForest),
             "capital" => i18n::tr(locale, i18n::TextKey::CompassOutpost),
-            _ => "",
+            key => gameplay
+                .0
+                .region(key)
+                .map_or("", |region| i18n::region_name(locale, region)),
         };
         if !dest_short.is_empty() {
             let b = passage.trigger();
@@ -196,6 +199,7 @@ fn compact_compass(
 
 fn alert_message(
     frame: &GameFrame,
+    gameplay: &GameCatalog,
     catalog: &AssetCatalog,
     instances: &Query<&AssetInstance>,
     locale: i18n::Locale,
@@ -204,7 +208,8 @@ fn alert_message(
         return Some(match notice.phase {
             TransferPhase::Pending => {
                 let dest = RegionId::new(notice.destination_region_id)
-                    .and_then(|id| region_name(locale, id))
+                    .and_then(|id| gameplay.0.region_by_id(id))
+                    .map(|region| i18n::region_name(locale, region))
                     .unwrap_or("...");
                 format!(
                     "{} {dest}...",

@@ -188,3 +188,92 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
     assert!(receipt.output_instance_id.is_some());
     engine.reconcile_economy().unwrap();
 }
+
+#[test]
+fn frontier_species_settle_unique_lifetimes_and_deliver_alpha_trophies_once() {
+    use tbg_world_backend::accounts::{AccountRole, AuthConfig};
+    use tbg_world_backend::engine::BackendEngine;
+    use tbg_world_backend::ids::SeededRng;
+    use tbg_world_backend::loot::{KillPosition, KillRewardKey};
+
+    let mut engine = BackendEngine::new(1, load_catalog(), AuthConfig::fast_test(), 1_000);
+    let account = engine
+        .accounts
+        .register(
+            "oxbow_ranger",
+            None,
+            "RangerFixture2026!",
+            AccountRole::Player,
+            "local",
+            1_000,
+        )
+        .unwrap();
+    let hunter = engine
+        .create_character(account, "Oxbow Ranger", "river-basin")
+        .unwrap();
+    let cases = [
+        ("irritator", "river-basin", 80, 14, None),
+        (
+            "irritator_alpha",
+            "river-basin",
+            218,
+            44,
+            Some("oxbow_alpha_tooth"),
+        ),
+        ("megatherium", "ancient-highlands", 110, 21, None),
+        (
+            "megatherium_alpha",
+            "ancient-highlands",
+            306,
+            59,
+            Some("highland_alpha_claw"),
+        ),
+    ];
+    for (index, (species, region, xp, tokens, trophy)) in cases.into_iter().enumerate() {
+        let profile = engine.characters.get_mut(&hunter).unwrap();
+        profile.region_id = region.to_owned();
+        let xp_before = profile.xp;
+        let location = KillPosition::new(region, profile.x_cm, profile.z_cm);
+        let lifetime = KillRewardKey {
+            world_id: 1,
+            region_run_id: Uuid128::from_u128(1),
+            spawn_ordinal: index as u64 + 1,
+        };
+        let mut rng = SeededRng::new(42);
+        let wallet_before = engine.ledger.balance(hunter).available;
+        let mut settle = |op| {
+            engine
+                .settle_creature_kill_reward(
+                    hunter,
+                    species,
+                    &location,
+                    lifetime,
+                    &mut rng,
+                    Uuid128::from_u128(op),
+                    2000,
+                )
+                .unwrap()
+        };
+        let outcome = settle(100 + index as u128);
+        // C016/BE009: retrying a server-observed death under a second
+        // operation ID must return its original drops without minting again.
+        assert_eq!(outcome, settle(300 + index as u128));
+        assert_eq!((outcome.xp_granted, outcome.tokens_granted), (xp, tokens));
+        assert_eq!(engine.characters[&hunter].xp, xp_before + xp);
+        assert_eq!(
+            engine.ledger.balance(hunter).available,
+            wallet_before + tokens
+        );
+        assert!(!outcome.dropped_items.is_empty());
+        if let Some(item) = trophy {
+            assert!(
+                outcome
+                    .dropped_items
+                    .iter()
+                    .any(|drop| drop.item_id == item && drop.qty == 1)
+            );
+            assert_eq!(engine.inventories[&hunter].count_available(item), 1);
+        }
+    }
+    engine.reconcile_economy().expect("frontier hunts balance");
+}

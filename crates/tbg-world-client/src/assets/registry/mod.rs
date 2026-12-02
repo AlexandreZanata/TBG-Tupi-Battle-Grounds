@@ -17,7 +17,8 @@ pub const SCHEMA_VERSION: u64 = 1;
 pub const MAX_REGISTRY_BYTES: usize = 256 * 1024;
 pub const MAX_ASSETS: usize = 1024;
 pub const MAX_PATH_BYTES: usize = 128;
-pub const MAX_GLB_BYTES: u64 = 8 * 1024 * 1024;
+// ART-010 limits any one GLB to the same 32 MiB in the factory and the runtime.
+pub const MAX_GLB_BYTES: u64 = 32 * 1024 * 1024;
 const MEDIA_TYPE: &str = "model/gltf-binary";
 const LOD_KEYS: [&str; 4] = ["lod0", "lod1", "lod2", "lod3"];
 /// `rider` is the character on foot (ADR-0027).

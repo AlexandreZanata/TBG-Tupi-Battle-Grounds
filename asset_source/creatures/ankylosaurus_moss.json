@@ -35,5 +35,11 @@
     "accent_strength": 0.64,
     "plate_relief": 0.95
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "ankylosaurus-moss"
+    }
+  ]
 }

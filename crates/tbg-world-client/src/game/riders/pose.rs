@@ -131,6 +131,11 @@ pub(in crate::game) fn pose(
         secondary.lod = lod;
         secondary.bob_gain = profile.bob_gain;
         secondary.turn_lean_gain = profile.turn_lean_gain;
+        secondary.response = match profile.family {
+            crate::game::mount_profile::MountFamily::Raptor => 16.0,
+            crate::game::mount_profile::MountFamily::Carnotaurus => 12.0,
+            crate::game::mount_profile::MountFamily::Ankylosaurus => 9.0,
+        };
         secondary.motion = MountMotionState {
             stride_phase: locomotion.stride_phase(),
             presented_speed: state.speed,
@@ -139,6 +144,7 @@ pub(in crate::game) fn pose(
             run_blend: locomotion.run_blend(),
             moving_blend: locomotion.moving_blend(),
             mount_scale: scale,
+            support_bias: locomotion.foot_support(0) - locomotion.foot_support(1),
         };
 
         ik.lod = lod;
@@ -281,7 +287,7 @@ fn drive_seated_layers(
         return 0.0;
     }
 
-    let phase = locomotion.stride_phase();
+    let [walk_phase, run_phase] = locomotion.rider_phases();
     let moving = locomotion.moving_blend();
     let run_blend = locomotion.run_blend();
     let idle_w = (1.0 - moving).clamp(0.0, 1.0);
@@ -298,18 +304,18 @@ fn drive_seated_layers(
         if let Some(node) = binding.node("ride_walk")
             && let Some(duration) = dur(node)
         {
-            weights.push((node, walk_w, phase * duration));
+            weights.push((node, walk_w, walk_phase * duration));
         } else if let Some(node) = binding.node("ride_run")
             && let Some(duration) = dur(node)
         {
-            weights.push((node, walk_w, phase * duration));
+            weights.push((node, walk_w, run_phase * duration));
         }
     }
     if run_w > 0.005
         && let Some(node) = binding.node("ride_run")
         && let Some(duration) = dur(node)
     {
-        weights.push((node, run_w, phase * duration));
+        weights.push((node, run_w, run_phase * duration));
     }
 
     locomotion.weapon.sample(true, binding, dur, weights);

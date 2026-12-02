@@ -62,10 +62,11 @@ pub(super) async fn run(
         Ok(mut attached) => {
             metrics.admitted_connections.fetch_add(1, Relaxed);
             let mut driver = Driver::new(attached.session.begin.region_epoch, Instant::now());
+            let mut public = super::socket::Socket::Public(&mut socket);
             let reason = tokio::select! {
                 biased;
                 _ = account_revoked(&mut account_changes, attached.credential) => End::Protocol(ProtocolErrorCode::AdmissionDenied),
-                reason = driver.run(&mut socket, &mut attached.session, &metrics) => reason,
+                reason = driver.run(&mut public, &mut attached.session, &metrics) => reason,
             };
             // Stop admissions from this generation before attempting a final wire close.
             drop(attached);
@@ -80,7 +81,10 @@ pub(super) async fn run(
     close(&mut socket, &metrics, reason).await;
 }
 
-async fn account_revoked(changes: &mut tokio::sync::broadcast::Receiver<[u8; 32]>, key: [u8; 32]) {
+pub(super) async fn account_revoked(
+    changes: &mut tokio::sync::broadcast::Receiver<[u8; 32]>,
+    key: [u8; 32],
+) {
     loop {
         match changes.recv().await {
             Ok(revoked) if revoked != key => continue,

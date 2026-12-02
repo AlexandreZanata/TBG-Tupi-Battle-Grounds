@@ -8,48 +8,23 @@ use tbg_world_core::content::{
     MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
 };
 
-const MANIFEST: &[u8] = include_bytes!("../../../content/catalog.json");
-const SOURCES: &[(&str, &[u8])] = &[
-    (
-        "attacks/contact-strike.json",
-        include_bytes!("../../../content/attacks/contact-strike.json"),
-    ),
-    (
-        "creatures/forest-creature.json",
-        include_bytes!("../../../content/creatures/forest-creature.json"),
-    ),
-    (
-        "mounts/starter-mount.json",
-        include_bytes!("../../../content/mounts/starter-mount.json"),
-    ),
-    (
-        "regions/capital.json",
-        include_bytes!("../../../content/regions/capital.json"),
-    ),
-    (
-        "regions/outer-forest.json",
-        include_bytes!("../../../content/regions/outer-forest.json"),
-    ),
-    (
-        "rewards/forest-encounter-reward.json",
-        include_bytes!("../../../content/rewards/forest-encounter-reward.json"),
-    ),
-];
+use tbg_world_core::content::{SHIPPED_DEFINITIONS, SHIPPED_MANIFEST as MANIFEST};
 
 fn manifest() -> Value {
     serde_json::from_slice(MANIFEST).unwrap()
 }
 
 fn files<'a>() -> Vec<ContentFile<'a>> {
-    SOURCES
-        .iter()
-        .map(|&(path, bytes)| ContentFile { path, bytes })
-        .collect()
+    SHIPPED_DEFINITIONS.to_vec()
 }
 
 fn load_changed(path: &str, edit: impl FnOnce(&mut Value)) -> Result<Catalog, CatalogError> {
     let mut catalog = manifest();
-    let (_, original) = SOURCES.iter().find(|(key, _)| *key == path).unwrap();
+    let original = SHIPPED_DEFINITIONS
+        .iter()
+        .find(|file| file.path == path)
+        .unwrap()
+        .bytes;
     let mut definition: Value = serde_json::from_slice(original).unwrap();
     edit(&mut definition);
     let bytes = serde_json::to_vec(&definition).unwrap();
@@ -86,21 +61,26 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Explorer Outpost lobby and adds the juvenile capybara starter farm;
     // ADR-0030 (revision 7) adds the Hunter's Bag arsenal and Casa da Montaria
     // stable mounts (appended after ordinal 10 so earlier ordinals never move).
-    assert_eq!(catalog.revision(), 10);
+    assert_eq!(catalog.revision(), 11);
     assert_eq!(
         catalog
             .regions()
             .iter()
             .map(|region| region.key())
             .collect::<Vec<_>>(),
-        ["capital", "outer-forest"]
+        [
+            "capital",
+            "outer-forest",
+            "river-basin",
+            "ancient-highlands"
+        ]
     );
 
     // C007 public rows reference the creature and the mount first, then
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 21);
+    assert_eq!(catalog.public_definition_count(), 25);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -123,6 +103,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Farmer, "farmer-grower", 19),
         (DefinitionKind::Farmer, "farmer-storekeeper", 20),
         (DefinitionKind::Farmer, "farmer-carter", 21),
+        (DefinitionKind::Creature, "irritator", 22),
+        (DefinitionKind::Creature, "irritator-alpha", 23),
+        (DefinitionKind::Creature, "megatherium", 24),
+        (DefinitionKind::Creature, "megatherium-alpha", 25),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -138,7 +122,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(22), None);
+    assert_eq!(catalog.definition_id(26), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);
@@ -165,7 +149,12 @@ fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
             .spawn_pad_position(passage.destination_pad())
             .unwrap();
         assert!(destination.is_walkable(spawn, extent));
-        assert_eq!(destination.passages()[0].destination_region(), region.key());
+        assert!(
+            destination
+                .passages()
+                .iter()
+                .any(|back| back.destination_region() == region.key())
+        );
     }
     let capital = catalog.region("capital").unwrap();
     assert!(capital.is_walkable(Position::new(3460, 0), extent));
@@ -223,7 +212,12 @@ fn c014_i01_i02_manifest_rejects_duplicate_keys_paths_and_traversal() {
         ),
     ] {
         let mut bad = manifest();
-        bad["entries"][4][field] = replacement;
+        bad["entries"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|entry| entry["id"] == "outer-forest")
+            .unwrap()[field] = replacement;
         let bytes = serde_json::to_vec(&bad).unwrap();
         assert_eq!(Catalog::load(&bytes, &files()).unwrap_err().class, expected);
     }

@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tbg_world_core::{RegionId, content::Catalog, preview_region_key};
+use tbg_world_core::{RegionId, content::Catalog};
 use tbg_world_protocol::{
     IntentResult, RegionBegin, ResultCode, RewardNotice, RewardPhase, TransferNotice,
     TransferPhase, WireError,
@@ -21,10 +21,10 @@ impl ClientSync {
         if matches!(self.status, ClientStatus::Connecting) {
             return Err(SyncError::UnexpectedControl);
         }
-        let Some(region) = RegionId::new(begin.region_id).and_then(preview_region_key) else {
-            return Err(SyncError::UnsupportedRegion);
-        };
-        if catalog.region(region).is_none() {
+        if RegionId::new(begin.region_id)
+            .and_then(|id| catalog.region_by_id(id))
+            .is_none()
+        {
             return Err(SyncError::UnsupportedRegion);
         }
         match self.view.begin(begin) {
@@ -55,13 +55,13 @@ impl ClientSync {
         &mut self,
         catalog: &Catalog,
         notice: TransferNotice,
+        now: Duration,
     ) -> Result<(), SyncError> {
         if self.view.region().map(|region| region.region_epoch) != Some(notice.source_epoch) {
             return Ok(());
         }
         if RegionId::new(notice.destination_region_id)
-            .and_then(preview_region_key)
-            .and_then(|key| catalog.region(key))
+            .and_then(|id| catalog.region_by_id(id))
             .is_none()
         {
             return Err(SyncError::UnsupportedRegion);
@@ -70,7 +70,10 @@ impl ClientSync {
         if notice.phase == TransferPhase::Pending {
             self.pending_moves.clear();
             if let Some(motion) = &mut self.motion {
+                let previous = *motion;
                 motion.predicted = motion.baseline;
+                motion.reconcile(&previous, now);
+                motion.stop_stride(now);
             }
         }
         Ok(())
@@ -96,6 +99,7 @@ impl ClientSync {
         &mut self,
         catalog: &Catalog,
         result: IntentResult,
+        now: Duration,
     ) -> Result<(), SyncError> {
         if result.client_seq <= self.last_receipt {
             return Ok(());
@@ -115,12 +119,19 @@ impl ClientSync {
             if self.outstanding_resync == Some(result.client_seq) {
                 self.outstanding_resync = None;
             }
+            let pending = self.pending_moves.len();
             self.pending_moves
                 .retain(|movement| movement.seq != result.client_seq);
-            if let (Some((geometry, profile)), Some(motion)) =
-                (self.movement_context(catalog), self.motion.as_mut())
+            if self.pending_moves.len() != pending
+                && let (Some((geometry, profile)), Some(motion)) =
+                    (self.movement_context(catalog), self.motion.as_mut())
             {
+                let previous = *motion;
                 motion.replay(&self.pending_moves, geometry, profile);
+                motion.reconcile(&previous, now);
+                if self.pending_moves.is_empty() {
+                    motion.stop_stride(now);
+                }
             }
         }
         Ok(())

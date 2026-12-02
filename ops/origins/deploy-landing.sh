@@ -1,34 +1,46 @@
 #!/usr/bin/env bash
-# Deploy static TBG Origins Dino Storm landing page and release metadata atomically to tupibg-vps.
-set -eu
+# Publish a complete website and its release download manifest while the game stays connected.
+set -euo pipefail
 
-HOST="${1:-tupibg-vps}"
-RELEASE_ID="${2:-origins-site-$(git rev-parse --short HEAD)}"
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-LANDING_SRC="$ROOT/web/landing"
-REMOTE_DIR="/srv/tbg/landing/releases/$RELEASE_ID"
-
-test -f "$LANDING_SRC/index.html"
-test -f "$LANDING_SRC/downloads.json"
-
-tar -C "$LANDING_SRC" -czf - . | ssh -o BatchMode=yes "$HOST" "
-set -eu
-mkdir -p '$REMOTE_DIR' /srv/tbg/downloads /srv/tbg/landing-runtime
-tar -C '$REMOTE_DIR' -xzf -
-chmod -R a+rX '$REMOTE_DIR'
-ln -sfn 'releases/$RELEASE_ID' /srv/tbg/landing/current
-cp '$REMOTE_DIR/downloads.json' /srv/tbg/downloads/current.json
-chmod 0644 /srv/tbg/downloads/current.json
-
-# Ensure CSP permits local self-hosted MP4 gameplay reels.
-if ! grep -q \"media-src 'self'\" /etc/caddy/tbg-web/sites.caddy; then
-  cp /etc/caddy/tbg-web/sites.caddy \"/etc/caddy/tbg-web/sites.caddy.bak-\$(date +%Y%m%d%H%M%S)\"
-  sed -i \"s|img-src 'self';|img-src 'self'; media-src 'self';|\" /etc/caddy/tbg-web/sites.caddy
-  caddy validate --config /etc/caddy/Caddyfile
-  systemctl reload caddy
+host=${1:-tupibg-vps}
+release_id=${2:-origins-site-$(git rev-parse --short HEAD)}
+[[ $release_id =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$ ]]
+root=$(cd "$(dirname "$0")/../.." && pwd)
+test -s "$root/web/landing/index.html"
+test -s "$root/web/landing/downloads.json"
+archive=$(mktemp)
+trap 'rm -f -- "$archive"' EXIT
+tar -C "$root/web/landing" -czf "$archive" .
+# Keep standard input available for the remote script over the same SSH connection.
+scratch=$(ssh -o BatchMode=yes "$host" 'umask 077; mktemp /var/tmp/tbg-site.XXXXXXXX')
+[[ $scratch =~ ^/var/tmp/tbg-site\.[a-zA-Z0-9]{8}$ ]]
+ssh -o BatchMode=yes "$host" "cat > '$scratch'" < "$archive"
+ssh -o BatchMode=yes "$host" bash -s -- "$release_id" "$scratch" <<'REMOTE'
+set -euo pipefail
+id=$1 file=$2
+site=/srv/tbg/landing
+downloads=/srv/tbg/downloads
+install -d "$site/releases" "$downloads" /srv/tbg/landing-runtime
+exec 9>"$site/.publish.lock"
+flock 9
+stage=$(mktemp -d "$site/releases/.site.XXXXXXXX")
+manifest=$(mktemp "$downloads/.manifest.XXXXXXXX")
+cleanup() { rm -rf -- "$stage"; rm -f -- "$manifest" "$file"; }
+trap cleanup EXIT
+grep -Fq "media-src 'self'" /etc/caddy/tbg-web/sites.caddy
+tar -C "$stage" -xzf "$file"
+test -s "$stage/index.html"
+python3 -m json.tool "$stage/downloads.json" >/dev/null
+install -m0644 "$stage/downloads.json" "$manifest"
+chmod -R a+rX "$stage"
+if [[ -d $site/releases/$id ]]; then
+    diff -qr "$stage" "$site/releases/$id" >/dev/null
+else
+    mv -T "$stage" "$site/releases/$id"
 fi
-
-ls -ld /srv/tbg/landing/current
-systemctl is-active tbg-origins.service caddy.service
-"
-echo "Deployed $RELEASE_ID cleanly to $HOST"
+ln -s "releases/$id" "$site/.current.$$"
+mv -Tf "$site/.current.$$" "$site/current"
+mv -Tf "$manifest" "$downloads/current.json"
+systemctl is-active --quiet caddy.service
+readlink -e "$site/current"
+REMOTE

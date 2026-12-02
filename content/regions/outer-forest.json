@@ -1,6 +1,9 @@
 {
   "schema_version": 1,
   "id": "outer-forest",
+  "online_id": 2,
+  "pt_br": "Floresta Exterior",
+  "en_us": "Outer Forest",
   "bounds": {
     "min_x_cm": -4200,
     "min_z_cm": -7000,
@@ -14,7 +17,8 @@
     {"id": "toxodon-wallow", "icon": "wallow", "pt_br": "Lamaçal dos Toxodontes", "en_us": "Toxodon Wallow", "x_cm": 5600, "z_cm": 3600, "radius_cm": 1100, "ink": [211, 167, 110]},
     {"id": "terror-bird-roost", "icon": "roost", "pt_br": "Clareira das Aves do Terror", "en_us": "Terror Bird Roost", "x_cm": 6050, "z_cm": -4575, "radius_cm": 740, "ink": [244, 169, 96]},
     {"id": "predator-den", "icon": "den", "pt_br": "Covil do Predador", "en_us": "Predator Den", "x_cm": 1800, "z_cm": 1000, "radius_cm": 800, "ink": [221, 132, 133]},
-    {"id": "capital-gate", "icon": "passage", "pt_br": "Passagem para o Posto", "en_us": "Outpost Passage", "x_cm": -3690, "z_cm": 0, "radius_cm": 220, "ink": [120, 218, 233]}
+    {"id": "capital-gate", "icon": "passage", "pt_br": "Passagem para o Posto", "en_us": "Outpost Passage", "x_cm": -3690, "z_cm": 0, "radius_cm": 220, "ink": [120, 218, 233]},
+    {"id": "basin-gate", "icon": "passage", "pt_br": "Trilha para a Bacia", "en_us": "River Basin Trail", "x_cm": -3000, "z_cm": -1550, "radius_cm": 220, "ink": [120, 218, 233]}
   ],
   "default_spawn_pad": "forest-arrival",
   "obstacles": [
@@ -141,7 +145,8 @@
         "max_x_cm": 6200,
         "max_z_cm": -4425
       }
-    }
+    },
+    {"id": "basin-arrival", "role": "arrival", "bounds": {"min_x_cm": -3150, "min_z_cm": -1000, "max_x_cm": -2850, "max_z_cm": -700}}
   ],
   "passages": [
     {
@@ -154,7 +159,8 @@
       },
       "destination_region": "capital",
       "destination_pad": "capital-arrival"
-    }
+    },
+    {"id": "basin-gate", "trigger": {"min_x_cm": -3160, "min_z_cm": -1710, "max_x_cm": -2840, "max_z_cm": -1390}, "destination_region": "river-basin", "destination_pad": "forest-arrival"}
   ],
   "water": [
     {

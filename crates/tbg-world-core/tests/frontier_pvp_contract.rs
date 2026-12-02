@@ -1,21 +1,24 @@
 //! Verify bilateral barriers, combat tags, fresh lifetimes, simultaneous damage and safe respawn.
 
+#[path = "support/regions.rs"]
+mod regions;
+
 use std::{fs, path::Path};
 
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, CharacterId, CharacterRevision, ClientSeq,
-    CombatAction, ControlLease, Direction, EntityHandle, Position, RegionActivation, RegionId,
-    RegionRunId, WorldId, WorldState,
+    CombatAction, ControlLease, Direction, EntityHandle, Position, RegionId, WorldState,
     content::{Catalog, ContentFile},
 };
 
 fn fixture() -> (Catalog, WorldState, RegionId) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let manifest = fs::read(root.join("catalog.json")).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
     let bytes = paths
-        .each_ref()
-        .map(|path| fs::read(root.join(path)).unwrap());
+        .iter()
+        .map(|path| fs::read(root.join(path)).unwrap())
+        .collect::<Vec<_>>();
     let files = paths
         .iter()
         .zip(&bytes)
@@ -23,24 +26,7 @@ fn fixture() -> (Catalog, WorldState, RegionId) {
         .collect::<Vec<_>>();
     let catalog = Catalog::load(&manifest, &files).unwrap();
     let forest = RegionId::new(2).unwrap();
-    let world = WorldState::new(
-        WorldId::FIRST,
-        &catalog,
-        [
-            RegionActivation {
-                region: RegionId::FIRST,
-                catalog_key: "capital",
-                run: RegionRunId::new(1).unwrap(),
-            },
-            RegionActivation {
-                region: forest,
-                catalog_key: "outer-forest",
-                run: RegionRunId::new(2).unwrap(),
-            },
-        ],
-        0,
-    )
-    .unwrap();
+    let world = regions::world(&catalog, 1, 0);
     (catalog, world, forest)
 }
 

@@ -2,6 +2,7 @@
 
 mod inbound;
 mod intents;
+mod playback;
 mod prediction;
 mod remote;
 mod types;
@@ -22,7 +23,6 @@ use std::{
 use tbg_world_core::{
     MoveProfile, Position, RegionId,
     content::{Catalog, DefinitionKind, RegionDefinition},
-    preview_region_key,
 };
 use tbg_world_protocol::{
     ClientSequence, ClientView, EntityLife, EntityRow, ResultCode, RewardNotice, ServerMsg,
@@ -30,9 +30,10 @@ use tbg_world_protocol::{
 };
 
 use super::{ClientStatus, GameFrame, RenderEntity};
+use playback::PlaybackClock;
 use prediction::LocalMotion;
-use remote::{ClockAnchor, RemoteTrack};
-use types::{EntityKey, INTERPOLATION_DELAY, PendingMove, SyncError, VIEW_DEADLINE};
+use remote::RemoteTrack;
+use types::{EntityKey, PendingMove, SyncError, VIEW_DEADLINE};
 
 pub(super) struct ClientSync {
     status: ClientStatus,
@@ -45,7 +46,7 @@ pub(super) struct ClientSync {
     last_sample_step: Option<u128>,
     motion: Option<LocalMotion>,
     tracks: BTreeMap<EntityKey, RemoteTrack>,
-    anchor: Option<ClockAnchor>,
+    anchor: Option<PlaybackClock>,
     server_tick: Option<u64>,
     not_ready_since: Option<Duration>,
     last_snapshot_at: Option<Duration>,
@@ -147,8 +148,8 @@ impl ClientSync {
             ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
             ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
-            ServerMsg::IntentResult(result) => self.receipt(catalog, result)?,
-            ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice)?,
+            ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
+            ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
@@ -271,11 +272,9 @@ impl ClientSync {
         } else {
             now
         };
-        let target_ms = self.anchor.map_or(0, |anchor| {
-            anchor
-                .at(sample_time)
-                .saturating_sub(INTERPOLATION_DELAY.as_millis())
-        });
+        let target_ms = self
+            .anchor
+            .map_or(0.0, |clock| clock.playback_ms(sample_time));
         let entities = self
             .tracks
             .iter()
@@ -302,6 +301,7 @@ impl ClientSync {
                         z_cm: pose.position.z_cm as f32,
                         draw_x_cm,
                         draw_z_cm,
+                        travel: motion.travel_at(sample_time),
                         facing_radians: pose.facing as u8 as f32 * FRAC_PI_4,
                         local: true,
                         hp: row.hp,
@@ -313,13 +313,19 @@ impl ClientSync {
                         confirmed_shot: sample.shot(),
                         pvp_flags: row.pvp_flags,
                         appearance: row.appearance,
-                        rider: track
-                            .samples
-                            .back()?
-                            .rider_at(self.anchor.map_or(0, |a| a.at(sample_time))),
+                        rider: track.samples.back()?.rider_at(
+                            self.anchor
+                                .map_or(0.0, |a| a.estimated_server_ms(sample_time)),
+                        ),
                     });
                 }
-                track.render_at(target_ms)
+                let mut rendered = track.render_at(target_ms)?;
+                rendered.travel.velocity_mps *= if matches!(self.status, ClientStatus::Active) {
+                    self.anchor.map_or(1.0, PlaybackClock::velocity_scale)
+                } else {
+                    0.0
+                };
+                Some(rendered)
             })
             .collect();
         GameFrame {
@@ -328,6 +334,9 @@ impl ClientSync {
             entities,
             status: self.status,
             server_tick: self.server_tick,
+            interpolation_underrun: matches!(self.status, ClientStatus::Active)
+                && self.tracks.len() > 1
+                && self.anchor.is_some_and(|clock| clock.starved(sample_time)),
             passage: self.passage,
             target: self.target,
             attack_result: self.attack_result,
@@ -351,7 +360,7 @@ impl ClientSync {
         row: Option<EntityRow>,
     ) -> Option<(&'a RegionDefinition, MoveProfile)> {
         let region = RegionId::new(self.view.region()?.region_id)?;
-        let geometry = catalog.region(preview_region_key(region)?)?;
+        let geometry = catalog.region_by_id(region)?;
         let mount = catalog.mount();
         let on_foot = row.is_some_and(|row| {
             catalog

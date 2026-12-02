@@ -31,6 +31,11 @@ install -m 0644 "$root/packaging/linux/retire-version.py" "$target/share/"
 # Owner-only helper: renews the preview credential over SSH (ADR-0023).
 install -m 0755 "$root/packaging/linux/tbg-origins-credential" "$target/share/tbg-origins-credential"
 printf 'version %s\nsource %s\n' "$version" "$(git -C "$root" rev-parse HEAD)" > "$target/VERSION"
+release_tag=${RELEASE_TAG:-$(git -C "$root" tag --points-at HEAD --list 'origins-v*' | sort -V | tail -n 1)}
+if [ -n "$release_tag" ]; then
+    printf '%s\n' "$release_tag" | grep -Eq '^origins-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || { echo "Invalid Origins release tag" >&2; exit 1; }
+    printf '%s\n' "${release_tag#origins-v}" > "$target/RELEASE"
+fi
 (cd "$target" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
 tar -C "$output" -czf "$output/$name.tar.gz" "$name"
 echo "$target"

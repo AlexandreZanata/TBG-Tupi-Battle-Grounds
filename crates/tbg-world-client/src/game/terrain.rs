@@ -1,6 +1,6 @@
 //! The splat-mapped terrain material (ADR-0025, docs/assets/TERRAIN-TEXTURES.md).
 //!
-//! Each proposal ships three images with four 512 px layers stacked
+//! Each proposal ships three images with four 1024 px layers stacked
 //! vertically (grass, forest soil, dirt path, wet soil), plus two shared
 //! bedrock and gravel layers. The three channels store color with height
 //! in alpha, a tangent-space normal map, and AO/roughness. They become 2D
@@ -10,7 +10,10 @@
 
 use bevy::{
     asset::RenderAssetUsages,
-    image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor},
+    image::{
+        ImageAddressMode, ImageFilterMode, ImageLoaderSettings, ImageSampler,
+        ImageSamplerDescriptor,
+    },
     pbr::{ExtendedMaterial, MaterialExtension},
     prelude::*,
     render::render_resource::{
@@ -62,6 +65,7 @@ impl MaterialExtension for TerrainLayers {
 #[derive(Resource)]
 pub(super) struct Terrain {
     pub proposal: usize,
+    load_requested: bool,
     sources: Option<[[Handle<Image>; 2]; 3]>,
     pub material: Option<Handle<TerrainMaterial>>,
     /// Bumped when the material changes, so the ground can follow.
@@ -72,6 +76,7 @@ impl Terrain {
     pub fn new(proposal: usize) -> Self {
         Self {
             proposal: proposal.min(PROPOSALS.len() - 1),
+            load_requested: false,
             sources: None,
             material: None,
             generation: 0,
@@ -87,13 +92,21 @@ pub(super) fn select(
 ) {
     if keys.just_pressed(KeyCode::F6) {
         terrain.proposal = (terrain.proposal + 1) % PROPOSALS.len();
-        terrain.sources = None;
+        terrain.load_requested = false;
     }
-    if terrain.sources.is_none() {
+    if !terrain.load_requested {
         let folder = PROPOSALS[terrain.proposal];
         terrain.sources = Some(["albedo_height", "normal", "orm"].map(|name| {
-            [folder, "STONE"].map(|dir| server.load(format!("terrain/{dir}/{name}.png")))
+            [folder, "STONE"].map(|dir| {
+                server
+                    .load_builder()
+                    .with_settings(|settings: &mut ImageLoaderSettings| {
+                        settings.asset_usage = RenderAssetUsages::MAIN_WORLD;
+                    })
+                    .load(format!("terrain/{dir}/{name}.png"))
+            })
         }));
+        terrain.load_requested = true;
     }
 }
 
@@ -102,11 +115,7 @@ pub(super) fn prepare(
     mut terrain: ResMut<Terrain>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<TerrainMaterial>>,
-    mut built: Local<Option<usize>>,
 ) {
-    if *built == Some(terrain.proposal) && terrain.material.is_some() {
-        return;
-    }
     let Some(sources) = terrain.sources.as_ref() else {
         return;
     };
@@ -126,9 +135,10 @@ pub(super) fn prepare(
         build(1, Channel::Normal),
         build(2, Channel::Linear),
     ];
+    // The material owns the completed GPU arrays. Drop the stacked PNG inputs.
+    terrain.sources = None;
     let [Some(albedo), Some(normal), Some(orm)] = arrays else {
         warn!("terrain textures do not hold {LAYERS} square layers; keeping painted ground");
-        *built = Some(terrain.proposal);
         return;
     };
     let extension = TerrainLayers {
@@ -150,7 +160,6 @@ pub(super) fn prepare(
         extension,
     }));
     terrain.generation = terrain.generation.wrapping_add(1);
-    *built = Some(terrain.proposal);
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -191,15 +200,13 @@ fn layered(source: &Image, stone: &Image, channel: Channel) -> Option<Image> {
     } else {
         TextureFormat::Rgba8Unorm
     };
-    // Image::new checks the base level only; the mip chain is attached after.
-    let mut image = Image::new(
+    let mut image = Image::new_uninit(
         Extent3d {
             width,
             height: width,
             depth_or_array_layers: LAYERS,
         },
         TextureDimension::D2,
-        vec![0; layer_bytes * LAYERS as usize],
         format,
         RenderAssetUsages::RENDER_WORLD,
     );

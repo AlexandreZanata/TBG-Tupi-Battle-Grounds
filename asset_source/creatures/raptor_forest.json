@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "raptor_forest",
-  "template": "theropod_light_pilot_v2",
+  "template": "theropod_creature_realism_v1",
   "seed": 1701,
   "anatomy": {
     "height_m": 1.8

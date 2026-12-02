@@ -174,7 +174,15 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
         engine.deploy.ownership["outer-forest"].owner_slot,
         WorkerSlot::B
     );
-    assert_eq!(recovered.len(), 2);
+    assert_eq!(
+        recovered,
+        vec![
+            ("ancient-highlands".into(), WorkerSlot::A, 1),
+            ("capital".into(), WorkerSlot::A, 2),
+            ("outer-forest".into(), WorkerSlot::B, 2),
+            ("river-basin".into(), WorkerSlot::A, 1),
+        ]
+    );
 
     // Forward-generation rollback from B -> A advances generation to 3 (NEVER reuses 1!).
     let rolled_gen = engine

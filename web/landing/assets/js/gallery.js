@@ -21,6 +21,7 @@ export function initGallery() {
     currentIndex = (idx + cards.length) % cards.length;
     const card = cards[currentIndex];
     img.src = card.dataset.shotSrc || "";
+    img.alt = card.querySelector("img")?.alt || "";
     const textEl = card.querySelector(".shot-caption");
     caption.textContent = textEl ? textEl.textContent : "";
     dialog.hidden = false;

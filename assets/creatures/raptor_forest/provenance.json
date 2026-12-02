@@ -29,15 +29,15 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "db674496c9049f7b12b8d3dbeebbf50949672cf0caa8f8026cc4411b92396115",
+  "generator_sources_sha256": "5d2ee027a5407d44280905e03e139742bd702e24b95c3bf103344875340ada8d",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/raptor_forest.json",
-    "sha256": "a4888cd468fe21ebedfe9cddb3fdfffc5149680f3dd87a03f0762b3242316236"
+    "sha256": "c384b2747c6fa69bddef1a80f8768efeab0d50c0b45a0b139e5c5deae19658c2"
   },
   "schema_version": 1,
   "seed": 1701,
-  "template": "theropod_light_pilot_v2",
+  "template": "theropod_creature_realism_v1",
   "third_party_inputs": []
 }

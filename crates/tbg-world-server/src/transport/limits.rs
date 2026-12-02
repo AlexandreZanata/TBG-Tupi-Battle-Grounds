@@ -4,23 +4,23 @@ use std::{collections::BTreeMap, time::Duration};
 
 use tokio::time::Instant;
 
-pub(super) const PENDING_HANDSHAKES: usize = 16;
-pub(super) const ACTIVE_CONNECTIONS: usize = 128;
-pub(super) const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
+pub(crate) const PENDING_HANDSHAKES: usize = 16;
+pub(crate) const ACTIVE_CONNECTIONS: usize = 128;
+pub(crate) const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 pub(super) const IDLE_TIMEOUT: Duration = Duration::from_secs(30);
-pub(super) const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
+pub(crate) const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 pub(super) const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(10);
 pub(super) const HEARTBEAT_TIMEOUT: Duration = Duration::from_secs(10);
 pub(super) const SNAPSHOT_INTERVAL: Duration = Duration::from_millis(100);
 pub(super) const RESYNC_INTERVAL: Duration = Duration::from_secs(1);
-pub(super) const READ_BUFFER: usize = 4 * 1024;
-pub(super) const MAX_WRITE_BUFFER: usize = 16 * 1024;
+pub(crate) const READ_BUFFER: usize = 4 * 1024;
+pub(crate) const MAX_WRITE_BUFFER: usize = 16 * 1024;
 
 const HANDSHAKE_ATTEMPTS: usize = PENDING_HANDSHAKES;
 const ATTEMPT_KEYS: usize = PENDING_HANDSHAKES + ACTIVE_CONNECTIONS;
 const SCALE: u128 = 1_000_000_000;
 
-pub(super) struct AttemptTable<Key> {
+pub(crate) struct AttemptTable<Key> {
     entries: BTreeMap<Key, Attempts>,
 }
 
@@ -38,7 +38,7 @@ impl<Key: Ord> Default for AttemptTable<Key> {
 }
 
 impl<Key: Ord> AttemptTable<Key> {
-    pub(super) fn acquire(&mut self, key: Key, now: Instant) -> bool {
+    pub(crate) fn acquire(&mut self, key: Key, now: Instant) -> bool {
         if let Some(entry) = self.entries.get_mut(&key) {
             if now >= entry.reset {
                 entry.reset = now + HANDSHAKE_TIMEOUT;

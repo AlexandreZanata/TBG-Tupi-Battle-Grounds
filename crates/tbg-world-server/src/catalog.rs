@@ -3,7 +3,7 @@
 use std::{fs::File, io::Read, path::Path};
 
 use tbg_world_core::content::{
-    Catalog, ContentFile, MANIFEST_PATH, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES, RegionDefinition,
+    Catalog, ContentFile, MANIFEST_PATH, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
 };
 
 use crate::ServerError;
@@ -33,24 +33,6 @@ fn read_catalog(root: &Path, historical_migration: bool) -> Result<Catalog, Serv
         Catalog::load(&manifest, &files)
     };
     result.map_err(|_| ServerError::Catalog)
-}
-
-/// Deterministic `RegionId` ordering: `capital` is always region 1,
-/// `outer-forest` (when present) stays region 2, and any additional catalog
-/// regions follow in manifest order (`3..=N`).
-pub(crate) fn ordered_regions(catalog: &Catalog) -> Option<Vec<&RegionDefinition>> {
-    let capital = catalog.region("capital")?;
-    let mut ordered = Vec::with_capacity(catalog.regions().len());
-    ordered.push(capital);
-    if let Some(forest) = catalog.region("outer-forest") {
-        ordered.push(forest);
-    }
-    for region in catalog.regions() {
-        if region.key() != "capital" && region.key() != "outer-forest" {
-            ordered.push(region);
-        }
-    }
-    Some(ordered)
 }
 
 fn read_file(root: &Path, path: &str, limit: usize) -> Result<Vec<u8>, ServerError> {

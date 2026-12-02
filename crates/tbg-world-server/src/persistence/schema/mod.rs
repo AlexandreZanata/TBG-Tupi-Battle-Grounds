@@ -10,7 +10,6 @@ use tokio::time::timeout;
 use tokio_postgres::Client;
 
 use super::StorageError;
-use crate::catalog::ordered_regions;
 
 pub(super) use migration::{migrate, rebind_catalog};
 
@@ -31,13 +30,13 @@ pub(in crate::persistence) struct CatalogBinding {
 
 impl CatalogBinding {
     pub(in crate::persistence) fn new(catalog: &Catalog) -> Result<Self, StorageError> {
-        let ordered = ordered_regions(catalog).ok_or(StorageError::Incompatible)?;
+        let ordered = catalog.ordered_regions();
         if ordered.len() < 2 {
             return Err(StorageError::Incompatible);
         }
         Ok(Self {
             digest: catalog.digest(),
-            regions: ordered.into_iter().cloned().collect(),
+            regions: ordered.to_vec(),
             mount_key: catalog.mount().key().to_owned(),
             footprint: catalog.mount().footprint_half_extent_cm(),
             reward_key: catalog.reward().key().to_owned(),

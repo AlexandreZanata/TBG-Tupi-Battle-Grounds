@@ -96,6 +96,7 @@ pub(in crate::game) fn update(
         let target = AvatarTarget {
             key,
             position: position(entity),
+            travel: entity.travel,
             server_yaw: entity.facing_radians,
             scale: catalog::presentation_scale(&game_catalog.0, entity.content_ref),
             life: entity.life,

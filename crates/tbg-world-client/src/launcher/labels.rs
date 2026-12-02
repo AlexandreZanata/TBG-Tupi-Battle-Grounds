@@ -1,0 +1,187 @@
+//! Portuguese and English text for the desktop account pages and account-service responses.
+
+use super::{
+    account::wording as w,
+    api::Problem,
+    form::{Field, Notice, Page},
+};
+use crate::game::i18n::Locale;
+
+pub(super) fn title(page: Page, l: Locale) -> &'static str {
+    match page {
+        Page::Home => w(l, "TBG Origins", "TBG Origins"),
+        Page::Login | Page::KeyLogin => w(l, "Sign in", "Entrar"),
+        Page::Register | Page::KeyRegister => w(l, "Create an explorer", "Criar explorador"),
+        Page::Verify => w(l, "Confirm your email", "Confirmar e-mail"),
+        Page::Forgot => w(l, "Recover your account", "Recuperar conta"),
+        Page::Reset => w(l, "Choose a new password", "Redefinir senha"),
+        Page::Session => w(l, "Explorer account", "Conta do explorador"),
+    }
+}
+pub(super) fn hint(page: Page, l: Locale) -> &'static str {
+    match page {
+        Page::Home => w(l, "Online world", "Mundo online"),
+        Page::Register => w(
+            l,
+            "Choose your character and a password of at least 12 characters.",
+            "Escolha seu personagem e uma senha de pelo menos 12 caracteres.",
+        ),
+        Page::KeyRegister => w(
+            l,
+            "Keep a private copy of this key. It is how you sign in and recover this account.",
+            "Guarde uma cópia privada desta chave. Ela dá acesso à conta e permite recuperá-la.",
+        ),
+        Page::Verify => w(
+            l,
+            "Paste the link or code from the message and enter your registration password.",
+            "Cole o link ou código da mensagem e digite a senha usada no cadastro.",
+        ),
+        Page::Forgot => w(
+            l,
+            "Enter the email you registered with to request a recovery link.",
+            "Informe o e-mail usado no cadastro para solicitar o link de recuperação.",
+        ),
+        Page::Reset => w(
+            l,
+            "Paste the recovery link or code and choose a password of at least 12 characters.",
+            "Cole o link ou código de recuperação e escolha uma senha com pelo menos 12 caracteres.",
+        ),
+        Page::Session => w(
+            l,
+            "This device has a saved game session.",
+            "Há uma sessão de jogo salva neste dispositivo.",
+        ),
+        _ => "",
+    }
+}
+pub(super) fn field(f: Field, l: Locale) -> &'static str {
+    match f {
+        Field::Email => w(l, "Email", "E-mail"),
+        Field::Password => w(l, "Password", "Senha"),
+        Field::Confirm => w(l, "Confirm password", "Confirmar senha"),
+        Field::Key => w(l, "Explorer key", "Chave do explorador"),
+        Field::Proof => w(l, "Link or code from the email", "Link ou código do e-mail"),
+    }
+}
+pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
+    match n {
+        Notice::None => "",
+        Notice::Enter => w(
+            l,
+            "Sign in to play online.",
+            "Entre na sua conta para jogar online.",
+        ),
+        Notice::Saved => w(
+            l,
+            "Session saved. Your explorer is ready to play.",
+            "Sessão salva. Seu explorador já pode entrar no mundo.",
+        ),
+        Notice::MailSent => w(
+            l,
+            "If this address is eligible, a link will arrive by email. It lasts 15 minutes.",
+            "Se esse endereço estiver apto, o link chegará por e-mail. Ele vale por 15 minutos.",
+        ),
+        Notice::Verified => w(
+            l,
+            "Email confirmed. Sign in to enter the world.",
+            "E-mail confirmado. Entre na conta para jogar.",
+        ),
+        Notice::Reset => w(
+            l,
+            "Password updated. Sign in with your new password.",
+            "Senha atualizada. Entre com a nova senha.",
+        ),
+        Notice::Out => w(
+            l,
+            "You have signed out on this device.",
+            "Você saiu da conta neste dispositivo.",
+        ),
+        Notice::Copied => w(
+            l,
+            "Key copied. Save it somewhere private.",
+            "Chave copiada. Guarde-a em local privado.",
+        ),
+        Notice::Imported => w(
+            l,
+            "Session imported. You can enter the world.",
+            "Sessão importada. Você já pode entrar no mundo.",
+        ),
+        Notice::BadImport => w(
+            l,
+            "Drop a valid .token session file.",
+            "Arraste um arquivo de sessão .token válido.",
+        ),
+        Notice::Expired => w(
+            l,
+            "This session has expired or was revoked. Sign in again.",
+            "A sessão expirou ou foi revogada. Entre novamente.",
+        ),
+        Notice::Web => w(
+            l,
+            "The web portal is open. You can also continue here.",
+            "O portal web foi aberto. Você também pode continuar aqui.",
+        ),
+        Notice::Failure(p) => match p {
+            Problem::Invalid => w(
+                l,
+                "Check the form and try again.",
+                "Confira os campos e tente novamente.",
+            ),
+            Problem::Denied => w(
+                l,
+                "The details or confirmation code were not accepted.",
+                "Os dados ou o código de confirmação não foram aceitos.",
+            ),
+            Problem::Rate => w(
+                l,
+                "Too many attempts. Wait a minute and try again.",
+                "Muitas tentativas. Aguarde um minuto e tente novamente.",
+            ),
+            Problem::Timeout => w(
+                l,
+                "The server took too long to respond. Try again.",
+                "O servidor demorou para responder. Tente novamente.",
+            ),
+            Problem::Offline => w(
+                l,
+                "Could not reach the account service. Try again.",
+                "Não foi possível acessar o serviço de contas. Tente novamente.",
+            ),
+            Problem::Storage => w(
+                l,
+                "Could not access the private session file.",
+                "Não foi possível acessar o arquivo privado da sessão.",
+            ),
+            Problem::Key => w(
+                l,
+                "The explorer key must contain 64 hexadecimal characters.",
+                "A chave do explorador deve conter 64 caracteres hexadecimais.",
+            ),
+            Problem::Proof => w(
+                l,
+                "Paste the complete link for this action, or its 64-character code.",
+                "Cole o link completo desta ação ou seu código de 64 caracteres.",
+            ),
+            Problem::Email => w(
+                l,
+                "Enter a valid email address.",
+                "Informe um endereço de e-mail válido.",
+            ),
+            Problem::Password => w(
+                l,
+                "Use at least 12 characters and at most 128 UTF-8 bytes.",
+                "Use pelo menos 12 caracteres e no máximo 128 bytes UTF-8.",
+            ),
+            Problem::Confirm => w(
+                l,
+                "The passwords do not match.",
+                "As senhas são diferentes.",
+            ),
+            Problem::Backup => w(
+                l,
+                "Save your key and confirm that you have a copy.",
+                "Guarde a chave e confirme que você tem uma cópia.",
+            ),
+        },
+    }
+}

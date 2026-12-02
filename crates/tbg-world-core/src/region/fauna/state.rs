@@ -98,7 +98,7 @@ pub(super) struct Population {
     pub(super) respawn_ticks: u16,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(super) enum Plan {
     Graze,
     Wander(Position),
@@ -110,7 +110,7 @@ pub(super) enum Plan {
     Return(Position),
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub(super) struct Member {
     pub(super) population: usize,
     pub(super) elite: bool,

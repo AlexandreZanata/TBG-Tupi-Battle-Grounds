@@ -45,6 +45,9 @@ pub(super) enum Form {
     KeyRevoke {
         session: String,
     },
+    CheckSession {
+        session: String,
+    },
     Logout {
         session: String,
     },
@@ -95,7 +98,9 @@ impl Form {
                     .ok_or(Failure::Invalid)?;
                 session_hash(session)
             }
-            Self::KeyRevoke { session } | Self::Logout { session } => session_hash(session),
+            Self::CheckSession { session }
+            | Self::KeyRevoke { session }
+            | Self::Logout { session } => session_hash(session),
         }
     }
 }
@@ -146,7 +151,7 @@ pub(super) fn proof(value: &str) -> Result<Hash, Failure> {
 pub(super) fn session_hash(value: &str) -> Result<Hash, Failure> {
     Ok(credential_digest(&decode(value)?))
 }
-fn decode(value: &str) -> Result<Hash, Failure> {
+pub(super) fn decode(value: &str) -> Result<Hash, Failure> {
     if value.len() != 64
         || !value
             .bytes()

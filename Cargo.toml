@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/tbg-origins-updater",
     "crates/tbg-world-backend",
     "crates/tbg-world-client",
     "crates/tbg-world-core",

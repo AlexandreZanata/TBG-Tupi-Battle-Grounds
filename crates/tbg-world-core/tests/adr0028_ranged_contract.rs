@@ -3,22 +3,26 @@
 //! enforce line of sight through obstacles (not water), and are refused while
 //! climbing or on cooldown.
 
+#[path = "support/regions.rs"]
+mod regions;
+
 use std::{fs, path::Path};
 
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, CharacterId, CharacterRevision, ClientSeq,
-    CombatAction, ControlLease, EntityAction, EntityHandle, EntityLife, Position, RegionActivation,
-    RegionId, RegionRunId, RideCommand, Tick, WorldId, WorldState,
+    CombatAction, ControlLease, EntityAction, EntityHandle, EntityLife, Position, RegionId,
+    RideCommand, Tick, WorldState,
     content::{Catalog, ContentFile},
 };
 
 fn catalog() -> Catalog {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     let manifest = fs::read(root.join("catalog.json")).unwrap();
-    let paths = Catalog::definition_paths(&manifest).unwrap();
+    let paths = Catalog::all_definition_paths(&manifest).unwrap();
     let bytes = paths
-        .each_ref()
-        .map(|path| fs::read(root.join(path)).unwrap());
+        .iter()
+        .map(|path| fs::read(root.join(path)).unwrap())
+        .collect::<Vec<_>>();
     let files = paths
         .iter()
         .zip(&bytes)
@@ -39,24 +43,7 @@ struct Rig {
 impl Rig {
     fn at(catalog: &Catalog, start: Position) -> Self {
         let forest = RegionId::new(2).unwrap();
-        let mut world = WorldState::new(
-            WorldId::FIRST,
-            catalog,
-            [
-                RegionActivation {
-                    region: RegionId::FIRST,
-                    catalog_key: "capital",
-                    run: RegionRunId::new(1).unwrap(),
-                },
-                RegionActivation {
-                    region: forest,
-                    catalog_key: "outer-forest",
-                    run: RegionRunId::new(2).unwrap(),
-                },
-            ],
-            19,
-        )
-        .unwrap();
+        let mut world = regions::world(catalog, 1, 19);
         let actor = world
             .spawn_character(
                 forest,

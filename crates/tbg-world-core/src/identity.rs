@@ -4,7 +4,7 @@ use core::num::{NonZeroU64, NonZeroU128};
 
 macro_rules! positive_id {
     ($($name:ident),+ $(,)?) => {$(
-        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize)]
         pub struct $name(NonZeroU64);
 
         impl $name {
@@ -62,7 +62,9 @@ advance_id!(
     IngressOrder,
 );
 
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(
+    Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
 pub struct RegionRunId(NonZeroU128);
 
 impl RegionRunId {
@@ -78,7 +80,9 @@ impl RegionRunId {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[derive(
+    Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
 pub struct EntityHandle {
     pub world: WorldId,
     pub region: RegionId,
@@ -86,7 +90,9 @@ pub struct EntityHandle {
     pub generation: EntityGeneration,
 }
 
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(
+    Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
 pub struct Tick(u64);
 
 impl Tick {

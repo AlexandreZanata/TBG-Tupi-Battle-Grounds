@@ -262,6 +262,7 @@ pub(in crate::game) fn update_panel(
                 && let Some(species) = state.nearby.get(idx).map(|s| s.key.clone())
             {
                 let pos = Vec3::new(player.draw_x_cm, 0.0, player.draw_z_cm) * 0.01;
+                orders.cancel_travel();
                 if !state.toggle(&species, pos) {
                     orders.cancel();
                 }

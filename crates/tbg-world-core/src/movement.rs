@@ -5,7 +5,7 @@ use crate::content::RegionDefinition;
 pub const TICKS_PER_SECOND: u32 = 20;
 pub const TICK_DURATION_MS: u32 = 50;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Position {
     pub x_cm: i32,
     pub z_cm: i32,
@@ -17,7 +17,7 @@ impl Position {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Direction {
     x: i8,
     z: i8,
@@ -66,7 +66,7 @@ impl Direction {
 }
 
 /// Facing uses clockwise eighth turns beginning at positive Z (C007).
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[repr(u8)]
 pub enum Facing {
     North = 0,
@@ -114,7 +114,7 @@ impl Facing {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MoveProfile {
     step_cm: u32,
     half_extent_cm: i32,
@@ -139,7 +139,7 @@ impl MoveProfile {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MovePose {
     pub position: Position,
     pub facing: Facing,

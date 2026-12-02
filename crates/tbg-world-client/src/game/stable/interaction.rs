@@ -4,7 +4,6 @@ use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use tbg_world_core::{
     Position,
     content::{ContentId, DefinitionKind},
-    preview_region_key,
 };
 
 use super::super::{
@@ -46,8 +45,7 @@ pub(in crate::game) fn update(
         .zip(
             frame
                 .region_id
-                .and_then(preview_region_key)
-                .and_then(|key| catalog.0.region(key))
+                .and_then(|id| catalog.0.region_by_id(id))
                 .and_then(|region| region.stable()),
         )
         .is_some_and(|(player, stable)| {

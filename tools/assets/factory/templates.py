@@ -4,10 +4,10 @@ A recipe can only select a template named here. Parameters are plain numbers
 checked against the listed range, so a recipe never carries code or paths.
 """
 
-from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
+from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, REALISM_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
-                        terror_bird_family, toxodon_family)
+                        irritator_family, megatherium_family, terror_bird_family, toxodon_family)
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -148,6 +148,16 @@ TEMPLATES[SR_TEMPLATE] = {
     "aabb": None,
 }
 
+# Canonical anatomical study at the original 1.8 m scale. Variants share its
+# topology, articulation and saddle fit and supply their own baked palettes.
+TEMPLATES[REALISM_TEMPLATE] = {
+    **TEMPLATES[SR_TEMPLATE],
+    "sections": {
+        **TEMPLATES[SR_TEMPLATE]["sections"],
+        "anatomy": {"height_m": (1.8, 1.8, 1.8)},
+    },
+}
+
 
 # Ancestral Forest kit (SR05): static environment models, no rig or clips.
 def _environment(shape):
@@ -200,7 +210,7 @@ _WEAPON_SOCKETS = {"grip_left": "asset_root", "grip_right": "asset_root", "proje
 TEMPLATES["equipment_saddle_v1"] = {
     "type": "equipment",
     "rig": None,
-    "sections": {"appearance": {
+    "sections": {"fit": {"tread_z": (-0.65, -0.35, -0.565)}, "appearance": {
         # Display (sRGB) colors.
         **_rgb("leather", 0.42, 0.26, 0.14),
         **_rgb("strap", 0.27, 0.16, 0.09),
@@ -373,6 +383,83 @@ TEMPLATES[terror_bird_family.TEMPLATE] = {
     "locomotion_mm_per_s": {
         "walk": terror_bird_family.WALK_SPEED_MM_PER_S,
         "run": terror_bird_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+}
+
+# Brazilian river spinosaurid (Irritator challengeri) shoreline predator.
+TEMPLATES[irritator_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": irritator_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "height_m": (1.6, 2.8, 2.05),
+            "body_width_scale": (0.85, 1.25, 1.0),
+            "head_scale": (0.88, 1.20, 1.0),
+            "neck_length_scale": (0.88, 1.18, 1.0),
+            "tail_length_scale": (0.88, 1.20, 1.0),
+            "leg_length_scale": (0.90, 1.14, 1.0),
+            "sail_height_scale": (0.75, 1.40, 1.05),
+        },
+        "appearance": {
+            **_rgb("dorsal", 0.16, 0.27, 0.20),
+            **_rgb("flank", 0.30, 0.44, 0.31),
+            **_rgb("belly", 0.78, 0.74, 0.58),
+            **_rgb("pattern", 0.10, 0.14, 0.11),
+            **_rgb("sail", 0.78, 0.44, 0.15),
+            **_rgb("eye", 0.96, 0.74, 0.14),
+            **_rgb("claw", 0.16, 0.15, 0.14),
+            "pattern_style": (0.0, 2.0, 1.0),
+            "pattern_strength": (0.0, 1.0, 0.74),
+            "accent_strength": (0.0, 1.0, 0.85),
+            "scale_size_mm": (6.0, 15.0, 8.2),
+            "scale_relief": (0.1, 1.5, 0.92),
+            "muscle_definition": (0.0, 1.0, 0.84),
+        },
+    },
+    "bones": list(irritator_family.PARENTS),
+    "animations": irritator_family.CLIPS,
+    "loops": list(irritator_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": irritator_family.WALK_SPEED_MM_PER_S,
+        "run": irritator_family.RUN_SPEED_MM_PER_S,
+    },
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+}
+
+# Brazilian Giant Ground Sloth (Megatherium americanum) colossal rearing mini-boss.
+TEMPLATES[megatherium_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": megatherium_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "length_m": (2.6, 4.4, 3.3),
+        },
+        "appearance": {
+            **_rgb("back", 0.28, 0.18, 0.11),
+            **_rgb("flank", 0.44, 0.30, 0.18),
+            **_rgb("mane", 0.62, 0.48, 0.31),
+            **_rgb("belly", 0.34, 0.24, 0.16),
+            **_rgb("face", 0.56, 0.44, 0.30),
+            **_rgb("nose", 0.18, 0.13, 0.10),
+            **_rgb("claw", 0.80, 0.73, 0.58),
+            **_rgb("eye", 0.15, 0.08, 0.04),
+            **_rgb("scar", 0.74, 0.58, 0.46),
+            "mane_strength": (0.0, 1.0, 0.78),
+            "fur_relief": (0.1, 1.5, 0.92),
+            "scar": (0.0, 1.0, 0.0),
+        },
+    },
+    "bones": list(megatherium_family.PARENTS),
+    "animations": megatherium_family.CLIPS,
+    "loops": list(megatherium_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": megatherium_family.WALK_SPEED_MM_PER_S,
+        "run": megatherium_family.RUN_SPEED_MM_PER_S,
     },
     "sockets": {},
     "markers": {},

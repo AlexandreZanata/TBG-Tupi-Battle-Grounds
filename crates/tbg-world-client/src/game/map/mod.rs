@@ -16,7 +16,10 @@ mod zones;
 use crate::game::{GameFrame, world_layout::Layout};
 use bevy::prelude::*;
 use places::Landmark;
-use tbg_world_core::{content::RegionDefinition, preview_region_key};
+use tbg_world_core::{
+    RegionId,
+    content::{Catalog, RegionDefinition},
+};
 
 pub(super) use interaction::{input, world_input_enabled};
 pub(super) use landmarks::{populate as populate_places, update as update_places};
@@ -80,6 +83,8 @@ pub(in crate::game) struct GameplayHud;
 pub(in crate::game) struct TacticalMap {
     pub open: bool,
     consumed: bool,
+    preview: Option<usize>,
+    charts: Vec<MapSketch>,
 }
 
 #[derive(Resource)]
@@ -92,6 +97,12 @@ pub(in crate::game) struct MapSketch {
 }
 
 impl MapSketch {
+    fn upload(&mut self, images: &mut Assets<Image>) {
+        if let Some(art) = self.art.take() {
+            self.handle = images.add(art);
+        }
+    }
+
     pub(in crate::game) fn new(layout: &Layout, region: &RegionDefinition) -> Self {
         let places = places::landmarks(region);
         let art = Some(chart::paint(layout, &places, region));
@@ -105,12 +116,22 @@ impl MapSketch {
     }
 }
 
-fn window_bounds(scale: MapScale, frame: &GameFrame, sketch: &MapSketch) -> Option<Rect> {
-    if frame.region_id.and_then(preview_region_key) != Some(sketch.region.as_str()) {
-        return None;
-    }
+fn window_bounds(
+    scale: MapScale,
+    frame: &GameFrame,
+    sketch: &MapSketch,
+    catalog: &Catalog,
+) -> Option<Rect> {
     if scale == MapScale::Full {
         return Some(sketch.bounds);
+    }
+    if frame
+        .region_id
+        .and_then(|id| catalog.region_by_id(id))
+        .map(|r| r.key())
+        != Some(sketch.region.as_str())
+    {
+        return None;
     }
     let local = frame.entities.iter().find(|e| e.local)?;
     let center = Vec2::new(local.draw_x_cm, local.draw_z_cm) * 0.01;
@@ -120,6 +141,39 @@ fn window_bounds(scale: MapScale, frame: &GameFrame, sketch: &MapSketch) -> Opti
 }
 
 impl TacticalMap {
+    fn chart<'a>(&'a self, local: &'a MapSketch) -> &'a MapSketch {
+        if self.open {
+            self.preview
+                .and_then(|index| self.charts.get(index))
+                .unwrap_or(local)
+        } else {
+            local
+        }
+    }
+
+    fn show(
+        &mut self,
+        id: RegionId,
+        local: RegionId,
+        catalog: &Catalog,
+        images: &mut Assets<Image>,
+    ) {
+        self.preview = if id == local {
+            None
+        } else {
+            catalog.region_by_id(id).map(|region| {
+                if let Some(index) = self.charts.iter().position(|s| s.region == region.key()) {
+                    return index;
+                }
+                let layout = crate::game::world_layout::build(region, catalog);
+                let mut sketch = MapSketch::new(&layout, region);
+                sketch.upload(images);
+                self.charts.push(sketch);
+                self.charts.len() - 1
+            })
+        };
+    }
+
     pub(in crate::game) fn captures_input(&self) -> bool {
         self.open || self.consumed
     }
