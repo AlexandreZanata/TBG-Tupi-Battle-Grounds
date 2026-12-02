@@ -322,10 +322,16 @@ a:hover {
   padding: 0.85rem;
 }
 
-.hero-preview-card img {
-  border-radius: var(--radius-sm);
+.hero-preview-card img,
+.shot-card img {
+  width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+}
+
+.hero-preview-card img {
+  border-radius: var(--radius-sm);
   border: 1px solid rgba(228, 171, 63, 0.25);
 }
 
@@ -700,12 +706,6 @@ a:hover {
 .shot-card:hover {
   transform: translateY(-2px);
   border-color: var(--brass-bright);
-}
-
-.shot-card img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
 }
 
 .shot-card figcaption,
