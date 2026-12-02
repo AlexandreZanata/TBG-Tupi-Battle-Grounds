@@ -13,13 +13,26 @@
 //!   08. Settings modal in Portuguese (`Configurações` + `Português` + `Áudio`)
 //!   09. Live-switched Settings modal in English (`Settings` + `Language` + `Audio`)
 
-use std::path::PathBuf;
+use std::{
+    io::Write,
+    path::PathBuf,
+    process::{Command, Stdio},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc::{SyncSender, sync_channel},
+    },
+    thread::{self, JoinHandle},
+};
 
 use bevy::{
     app::AppExit,
     ecs::system::SystemParam,
     prelude::*,
-    render::view::screenshot::{Screenshot, save_to_disk},
+    render::{
+        render_resource::TextureFormat,
+        view::screenshot::{Screenshot, ScreenshotCaptured, save_to_disk},
+    },
 };
 use tbg_world_core::{Position, RegionId};
 use tbg_world_protocol::EntityLife;
@@ -87,6 +100,132 @@ pub(super) struct OutpostTour {
     max_hand_ik: u16,
     engaged: bool,
     screenshot_wait: u8,
+    video: Option<TourVideo>,
+}
+
+struct TourVideo {
+    tx: Option<SyncSender<(u32, u32, &'static str, Vec<u8>)>>,
+    in_flight: Arc<AtomicBool>,
+    worker: Option<JoinHandle<()>>,
+    next_frame_at: f32,
+}
+
+impl TourVideo {
+    fn from_env() -> Option<Self> {
+        let out_path = std::env::var_os("TBG_TOUR_VIDEO_OUT")?;
+        if out_path.is_empty() {
+            return None;
+        }
+        let (tx, rx) = sync_channel::<(u32, u32, &'static str, Vec<u8>)>(8);
+        let worker = thread::Builder::new()
+            .name("tbg-tour-ffmpeg".to_owned())
+            .spawn(move || {
+                let mut child = None::<std::process::Child>;
+                let mut stdin = None::<std::process::ChildStdin>;
+                while let Ok((w, h, pix_fmt, bytes)) = rx.recv() {
+                    if child.is_none() {
+                        let size = format!("{w}x{h}");
+                        match Command::new("ffmpeg")
+                            .args([
+                                "-y",
+                                "-v",
+                                "warning",
+                                "-f",
+                                "rawvideo",
+                                "-pix_fmt",
+                                pix_fmt,
+                                "-s",
+                                &size,
+                                "-r",
+                                "24",
+                                "-i",
+                                "pipe:0",
+                                "-vf",
+                                "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                                "-c:v",
+                                "libx264",
+                                "-preset",
+                                "veryfast",
+                                "-crf",
+                                "19",
+                                "-pix_fmt",
+                                "yuv420p",
+                                "-movflags",
+                                "+faststart",
+                            ])
+                            .arg(&out_path)
+                            .stdin(Stdio::piped())
+                            .spawn()
+                        {
+                            Ok(mut proc) => {
+                                stdin = proc.stdin.take();
+                                child = Some(proc);
+                            }
+                            Err(err) => {
+                                warn!("Tour ffmpeg spawn failed: {err}");
+                                break;
+                            }
+                        }
+                    }
+                    if let Some(writer) = stdin.as_mut()
+                        && writer.write_all(&bytes).is_err()
+                    {
+                        break;
+                    }
+                }
+                if let Some(mut writer) = stdin.take() {
+                    let _ = writer.flush();
+                }
+                if let Some(mut proc) = child.take() {
+                    let _ = proc.wait();
+                }
+            })
+            .ok()?;
+        Some(Self {
+            tx: Some(tx),
+            in_flight: Arc::new(AtomicBool::new(false)),
+            worker: Some(worker),
+            next_frame_at: 0.0,
+        })
+    }
+
+    fn maybe_capture(&mut self, commands: &mut Commands, now: f32) {
+        if now < self.next_frame_at || self.in_flight.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let Some(tx) = self.tx.clone() else {
+            self.in_flight.store(false, Ordering::Release);
+            return;
+        };
+        self.next_frame_at = now + (1.0 / 24.0);
+        let in_flight = self.in_flight.clone();
+        commands.spawn(Screenshot::primary_window()).observe(
+            move |captured: On<ScreenshotCaptured>| {
+                let pix_fmt = match captured.image.texture_descriptor.format {
+                    TextureFormat::Bgra8Unorm | TextureFormat::Bgra8UnormSrgb => "bgra",
+                    _ => "rgba",
+                };
+                if let Some(bytes) = captured.image.data.clone() {
+                    let _ = tx.try_send((
+                        captured.image.width(),
+                        captured.image.height(),
+                        pix_fmt,
+                        bytes,
+                    ));
+                }
+                in_flight.store(false, Ordering::Release);
+            },
+        );
+    }
+}
+
+impl Drop for TourVideo {
+    fn drop(&mut self) {
+        self.tx.take();
+        if let Some(handle) = self.worker.take() {
+            let _ = handle.join();
+        }
+    }
 }
 
 impl OutpostTour {
@@ -105,6 +244,7 @@ impl OutpostTour {
             max_hand_ik: 0,
             engaged: false,
             screenshot_wait: 0,
+            video: TourVideo::from_env(),
         }
     }
 
@@ -154,6 +294,12 @@ pub(super) fn run(
     if tour.screenshot_wait > 0 {
         tour.screenshot_wait -= 1;
         return;
+    }
+    if tour.stage != Stage::WaitReady
+        && tour.stage != Stage::Finish
+        && let Some(video) = tour.video.as_mut()
+    {
+        video.maybe_capture(&mut commands, now);
     }
     let Some(local) = frame.entities.iter().find(|e| e.local) else {
         return;
@@ -417,6 +563,7 @@ pub(super) fn run(
             tour.enter(Stage::Finish, now);
         }
         Stage::Finish => {
+            tour.video.take();
             let frames = tour.frames.max(1);
             let avg_ms = (tour.dt_sum / frames as f64) * 1000.0;
             let avg_fps = if avg_ms > 0.0 { 1000.0 / avg_ms } else { 0.0 };
