@@ -3,6 +3,7 @@
 
 mod assets;
 mod contacts;
+mod destination;
 mod geometry;
 mod particles;
 mod plume;
@@ -18,7 +19,7 @@ use std::{collections::BTreeMap, time::Duration};
 
 use bevy::prelude::*;
 
-use assets::{Bolt, EffectAssets, Fading, Kind, Telegraph, spawn};
+use assets::{Bolt, EffectAssets, Fading, Telegraph, spawn_growth};
 use projectiles::update_projectiles;
 use telegraphs::{spawn_telegraph, update_telegraphs};
 
@@ -37,6 +38,11 @@ pub(super) struct ShotVisualsPlugin;
 impl Plugin for ShotVisualsPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<plume::Vapor>::default())
+            .add_systems(Startup, destination::setup)
+            .add_systems(
+                PostUpdate,
+                destination::update.before(TransformSystems::Propagate),
+            )
             .add_systems(Update, (particles::update, plume::update))
             .add_systems(
                 PostUpdate,
@@ -76,7 +82,6 @@ pub(in crate::game) struct PendingShots(pub(super) Vec<PendingShot>);
 
 #[derive(Default)]
 pub(in crate::game) struct Seen {
-    pub marker: Option<(tbg_world_core::Position, Duration)>,
     pub hits: BTreeMap<Entity, u32>,
     pub scales: BTreeMap<Entity, f32>,
     pub local_strike_at: f32,
@@ -110,13 +115,6 @@ pub(super) fn update(
     instances: Query<&AssetInstance>,
 ) {
     let now = time.elapsed_secs();
-    if orders.marker != seen.marker
-        && let Some((point, _)) = orders.marker
-    {
-        let at = Vec3::new(point.x_cm as f32, 0.0, point.z_cm as f32) * 0.01;
-        spawn(&mut commands, &assets, Kind::Order, at, now);
-    }
-    seen.marker = orders.marker;
     bodies_seen.clear();
     bodies_seen.extend(
         avatars
@@ -170,7 +168,7 @@ pub(super) fn update(
             .insert(entity, target.scale)
             .is_some_and(|old| target.scale > old + 0.01);
         if grew {
-            spawn(&mut commands, &assets, Kind::Growth, state.shown, now);
+            spawn_growth(&mut commands, &assets, state.shown, now);
         }
         if target.action == WINDUP && !seen.warned.contains(&entity) {
             if let Some((length, width)) = target.charge {

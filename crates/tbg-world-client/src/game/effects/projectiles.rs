@@ -2,7 +2,7 @@
 
 use super::{
     Body, ImpactTiming, PendingShot, PendingShots,
-    assets::{Bolt, EffectAssets, Fading, Kind, Telegraph},
+    assets::{Bolt, EffectAssets, Fading, Telegraph},
     contacts::{MAX_FLIGHT_S, MAX_POSE_WAIT_S, SOCKET_WAIT_S, aim_point},
     particles, plume,
     pool::EffectPool,
@@ -68,17 +68,12 @@ pub(super) fn update_projectiles(
     }
     for (entity, effect, mut tf) in fading.iter_mut() {
         let age = now - effect.born;
-        let scale = match effect.kind {
-            Kind::Order if age < 0.5 => 1.3 * (1.0 - age / 0.5).powi(3),
-            Kind::Growth if age < 1.1 => {
-                let t = age / 1.1;
-                (0.6 + 2.6 * (1.0 - (1.0 - t).powi(3))) * (1.0 - t.powi(3))
-            }
-            _ => {
-                commands.entity(entity).despawn();
-                continue;
-            }
-        };
+        if age >= 1.1 {
+            commands.entity(entity).despawn();
+            continue;
+        }
+        let t = age / 1.1;
+        let scale = (0.6 + 2.6 * (1.0 - (1.0 - t).powi(3))) * (1.0 - t.powi(3));
         tf.scale = Vec3::splat(scale.max(0.001));
     }
 }

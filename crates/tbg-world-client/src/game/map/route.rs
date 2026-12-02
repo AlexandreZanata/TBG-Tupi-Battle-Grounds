@@ -30,7 +30,6 @@ pub(in crate::game) fn draw(
     mut pool: Local<RoutePool>,
     sheets: Query<(Entity, &Sheet)>,
     mut legs: Query<(&mut Node, &mut UiTransform), With<RouteLeg>>,
-    mut gizmos: Gizmos,
 ) {
     let scale = if state.open {
         MapScale::Full
@@ -46,16 +45,6 @@ pub(in crate::game) fn draw(
     {
         let start = Vec2::new(local.draw_x_cm, local.draw_z_cm) * 0.01;
         let pilot = orders.pilot_route();
-        let mut at = start;
-        for waypoint in pilot {
-            let end = meters(*waypoint);
-            gizmos.line(
-                Vec3::new(at.x, 0.09, at.y),
-                Vec3::new(end.x, 0.09, end.y),
-                tint,
-            );
-            at = end;
-        }
         let shown = state.chart(&sketch);
         if let Some(id) = catalog.0.region_id(&shown.region)
             && let Some(bounds) = window_bounds(scale, &frame, shown, &catalog.0)

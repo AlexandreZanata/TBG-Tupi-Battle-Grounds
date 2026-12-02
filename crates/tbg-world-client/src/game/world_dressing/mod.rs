@@ -29,6 +29,12 @@ pub(super) struct Dressing {
     ground_generation: Option<u32>,
 }
 
+impl Dressing {
+    pub(in crate::game) fn height_at(&self, at: Vec2) -> Option<f32> {
+        self.layout.as_ref().map(|layout| layout.height(at))
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update(
     mut commands: Commands,

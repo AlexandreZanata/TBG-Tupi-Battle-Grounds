@@ -4,17 +4,10 @@ use super::geometry;
 use crate::game::mount_profile::weapon_profile;
 use bevy::prelude::*;
 
-#[derive(Clone, Copy)]
-pub(super) enum Kind {
-    Order,
-    Growth,
-}
-
 #[derive(Resource)]
 pub(in crate::game) struct EffectAssets {
     pub ring: Handle<Mesh>,
     pub strip: Handle<Mesh>,
-    pub order: Handle<StandardMaterial>,
     pub growth: Handle<StandardMaterial>,
     pub warning: Handle<StandardMaterial>,
     pub warning_fill: Handle<StandardMaterial>,
@@ -57,7 +50,6 @@ pub(super) const WINDUP_SECONDS: f32 = 0.8;
 #[derive(Component)]
 pub(in crate::game) struct Fading {
     pub born: f32,
-    pub(super) kind: Kind,
 }
 
 pub(in crate::game) fn setup(
@@ -113,7 +105,6 @@ pub(in crate::game) fn setup(
         sheet: meshes.add(Rectangle::new(1.0, 1.0)),
         shaft,
         tracer,
-        order: surface(Color::srgba(0.55, 0.98, 0.78, 0.85), AlphaMode::Blend),
         growth: surface(Color::srgba(1.0, 0.78, 0.30, 0.80), AlphaMode::Blend),
         warning: surface(Color::srgba(0.69, 0.20, 0.09, 0.30), AlphaMode::Blend),
         warning_fill: surface(Color::srgba(1.0, 0.52, 0.18, 0.58), AlphaMode::Blend),
@@ -127,23 +118,13 @@ pub(in crate::game) fn setup(
     commands.insert_resource(assets);
 }
 
-pub(super) fn spawn(
-    commands: &mut Commands,
-    assets: &EffectAssets,
-    kind: Kind,
-    at: Vec3,
-    now: f32,
-) {
-    let material = match kind {
-        Kind::Order => &assets.order,
-        Kind::Growth => &assets.growth,
-    };
+pub(super) fn spawn_growth(commands: &mut Commands, assets: &EffectAssets, at: Vec3, now: f32) {
     commands.spawn((
         Mesh3d(assets.ring.clone()),
-        MeshMaterial3d(material.clone()),
+        MeshMaterial3d(assets.growth.clone()),
         bevy::light::NotShadowCaster,
         Transform::from_translation(at + Vec3::Y * 0.03)
             .with_rotation(Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2)),
-        Fading { born: now, kind },
+        Fading { born: now },
     ));
 }
