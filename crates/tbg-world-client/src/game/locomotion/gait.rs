@@ -12,6 +12,7 @@ pub(super) struct Gait {
     pub speed: f32,
     pub distance: f32,
     pub reversed: bool,
+    pub stride_factor: f32,
     pub scale: f32,
     pub walk_mps: f32,
     pub run_mps: Option<f32>,
@@ -54,7 +55,7 @@ pub(super) fn move_cycle(
     if let Some((walk_node, walk_duration)) = walk {
         let walk_stride = walk_mps * walk_duration;
         let run_stride = run.map_or(walk_stride, |(_, duration)| run_mps * duration);
-        let stride = walk_stride + (run_stride - walk_stride) * run_share;
+        let stride = (walk_stride + (run_stride - walk_stride) * run_share) * gait.stride_factor;
         locomotion.plant.markers = gait
             .contacts
             .map_or([0.0, 0.5, 0.0, 0.5], |c| c.landing_markers(run_share));

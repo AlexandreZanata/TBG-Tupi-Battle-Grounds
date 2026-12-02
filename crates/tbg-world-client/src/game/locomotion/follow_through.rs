@@ -56,14 +56,14 @@ pub(in crate::game) fn apply(
     let eye = camera.single().ok().map(GlobalTransform::translation);
     for (target, state, chain, instance, mut gait) in &mut animals {
         if !target.saddled || state.visual_life == EntityLife::Defeated || state.discontinuity {
-            gait.anchors = [None; 4];
+            gait.feet = Default::default();
             gait.follow = Inertia::default();
             continue;
         }
         let distance = eye.map_or(f32::INFINITY, |eye| eye.distance(state.shown));
         let lod = AnimLodTier::classify(target.local, distance);
         if matches!(lod, AnimLodTier::Far) {
-            gait.anchors = [None; 4];
+            gait.feet = Default::default();
             gait.follow = Inertia::default();
             continue;
         }
@@ -75,12 +75,13 @@ pub(in crate::game) fn apply(
                 chain,
                 profile,
                 state.scale,
+                time.delta_secs(),
                 &ground,
                 &parents,
                 &mut transforms,
             );
         } else {
-            gait.anchors = [None; 4];
+            gait.feet = Default::default();
         }
 
         let dynamics = &mut gait.follow;

@@ -1,0 +1,117 @@
+//! Preserve a planted world point or lift through a visible repositioning step when it leaves reach.
+
+use bevy::prelude::*;
+
+#[derive(Clone, Copy, Default)]
+pub(super) enum FootContact {
+    #[default]
+    Free,
+    Planted(Vec3),
+    Reposition {
+        from: Vec3,
+        elapsed: f32,
+        // The next authored touchdown can acquire a new point only after a genuine swing.
+        released: Option<f32>,
+    },
+}
+
+impl FootContact {
+    pub fn anchor(self) -> Option<Vec3> {
+        match self {
+            Self::Planted(point) => Some(point),
+            _ => None,
+        }
+    }
+
+    pub fn repositioning(self) -> bool {
+        matches!(self, Self::Reposition { .. })
+    }
+
+    pub fn target(
+        &mut self,
+        toe: Vec3,
+        knee: Vec3,
+        leg: f32,
+        soil_y: f32,
+        weight: f32,
+        dt: f32,
+    ) -> Vec3 {
+        let floor = Vec3::new(toe.x, soil_y, toe.z);
+        if let Self::Reposition {
+            from,
+            elapsed,
+            released,
+        } = self
+        {
+            *elapsed += dt;
+            if weight < 0.015 || released.is_some() {
+                *released = Some(released.unwrap_or(0.0) + dt);
+            }
+            let progress = smooth(*elapsed / 0.14);
+            let blend_out = released.map_or(1.0, |time| 1.0 - smooth(time / 0.085));
+            let lift = leg * 0.12 * smooth(*elapsed / 0.075) * blend_out;
+            let mut aim = from.lerp(toe, progress);
+            aim.y = aim.y.max(soil_y) + lift;
+            if progress >= 1.0 && blend_out <= 0.0 {
+                *self = Self::Free;
+            }
+            return aim;
+        }
+        if weight < 0.015 {
+            *self = Self::Free;
+            return toe;
+        }
+        let anchor = self.anchor().unwrap_or(floor);
+        let offset = anchor.xz().distance(toe.xz());
+        let almost_extended = knee.distance(anchor) > leg * 0.97;
+        if offset > leg * 0.52 || (almost_extended && offset > leg * 0.10) {
+            // The authored swing faces the old direction in a pivot. Keeping this toe down would
+            // stretch the shin or drag it. Lift from the existing contact and skip this stance.
+            *self = Self::Reposition {
+                from: anchor,
+                elapsed: 0.0,
+                released: None,
+            };
+            return anchor;
+        }
+        *self = Self::Planted(anchor);
+        toe.lerp(anchor, smooth(weight / 0.75))
+    }
+}
+
+fn smooth(t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pivot_lifts_off_the_same_anchor_and_cannot_replant_before_the_next_swing() {
+        let mut step = FootContact::default();
+        let original = Vec3::ZERO;
+        let knee = Vec3::Y * 0.55;
+        let dt = 0.02;
+        assert_eq!(step.target(original, knee, 0.8, 0.0, 1.0, dt), original);
+        let behind = Vec3::X * 0.65;
+        assert_eq!(
+            step.target(behind, knee + behind, 0.8, 0.0, 1.0, dt),
+            original
+        );
+        let mut high = 0.0_f32;
+        for _ in 0..15 {
+            let airborne = step.target(behind, knee + behind, 0.8, 0.0, 1.0, dt);
+            high = high.max(airborne.y);
+            assert!(step.repositioning() && step.anchor().is_none());
+        }
+        assert!(high > 0.07);
+        for _ in 0..6 {
+            step.target(behind, knee + behind, 0.8, 0.0, 0.0, dt);
+        }
+        assert!(!step.repositioning());
+        step.target(behind, knee + behind, 0.8, 0.0, 0.8, dt);
+        assert_eq!(step.anchor(), Some(behind));
+    }
+}

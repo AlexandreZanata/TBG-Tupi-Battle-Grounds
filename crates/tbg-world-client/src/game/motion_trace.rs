@@ -25,7 +25,7 @@ pub(super) fn install(app: &mut App) {
         return;
     };
     let mut file = BufWriter::new(file);
-    if writeln!(file, "time,entity,generation,buffer_empty,discontinuity,root_x,root_z,speed,stride,foot,support,x,y,z,anchor_error_m").is_err() { return; }
+    if writeln!(file, "time,entity,generation,buffer_empty,discontinuity,root_x,root_z,speed,stride,foot,support,x,y,z,anchor_error_m,authored_support,reposition").is_err() { return; }
     app.insert_resource(MotionTrace(file))
         .add_systems(Last, record);
 }
@@ -51,7 +51,7 @@ fn record(
                 .map_or(-1., |anchor| pos.xz().distance(anchor.xz()));
             let _ = writeln!(
                 trace.0,
-                "{:.4},{},{},{},{},{:.4},{:.4},{:.4},{:.5},{},{:.3},{:.4},{:.4},{:.4},{:.4}",
+                "{:.4},{},{},{},{},{:.4},{:.4},{:.4},{:.5},{},{:.3},{:.4},{:.4},{:.4},{:.4},{:.3},{}",
                 time.elapsed_secs(),
                 target.key.0,
                 target.key.1,
@@ -66,7 +66,9 @@ fn record(
                 pos.x,
                 pos.y,
                 pos.z,
-                error
+                error,
+                gait.authored_support(index),
+                u8::from(gait.foot_repositioning(index)),
             );
         }
     }

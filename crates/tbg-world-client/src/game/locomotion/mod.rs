@@ -3,6 +3,7 @@
 mod actions;
 mod contacts;
 mod follow_through;
+mod foot_contact;
 mod gait;
 mod ground;
 pub(super) use follow_through::apply as mount_follow_through;
@@ -34,7 +35,7 @@ pub(super) struct Locomotion {
     pub(super) phase: f32,
     plant: plant::FootPlant,
     support: [f32; 4],
-    anchors: [Option<Vec3>; 4],
+    feet: [foot_contact::FootContact; 4],
     rider_phases: [f32; 2],
     follow: follow_through::Inertia,
     pub(super) idle_time: f32,
@@ -62,12 +63,26 @@ impl Locomotion {
 
     /// Current authored support strength for hind-left, hind-right, fore-left, fore-right.
     pub fn foot_support(&self, index: usize) -> f32 {
+        if self.foot_repositioning(index) {
+            0.0
+        } else {
+            self.authored_support(index)
+        }
+    }
+
+    pub fn authored_support(&self, index: usize) -> f32 {
         self.support.get(index).copied().unwrap_or_default()
+    }
+
+    pub fn foot_repositioning(&self, index: usize) -> bool {
+        self.feet
+            .get(index)
+            .is_some_and(|foot| foot.repositioning())
     }
 
     /// Acquired world-space support anchor (metres), valid during the near/local stance.
     pub fn foot_anchor(&self, index: usize) -> Option<Vec3> {
-        self.anchors.get(index).copied().flatten()
+        self.feet.get(index).and_then(|foot| foot.anchor())
     }
 
     pub const fn rider_phases(&self) -> [f32; 2] {
@@ -202,6 +217,25 @@ pub(super) fn drive(
         } else {
             "run"
         };
+        // A pivot covers ground at the feet even while the root stands still. When a mount
+        // is still facing across its new direction of travel it takes shorter, quicker steps.
+        let (distance, speed, stride_factor) = if target.saddled {
+            let turn_speed = state.yaw_rate.abs() * 0.28 * state.scale;
+            let forward = Vec2::new(state.yaw.sin(), state.yaw.cos());
+            let travel = target.travel.velocity_mps;
+            let across = if travel.length_squared() > 0.12 {
+                (1.0 - forward.dot(travel.normalize())).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            (
+                state.step_distance.hypot(turn_speed * dt),
+                state.speed.hypot(turn_speed),
+                1.0 - across * 0.38,
+            )
+        } else {
+            (state.step_distance, state.speed, 1.0)
+        };
         let gait = Gait {
             contacts: target.saddled.then(|| {
                 contacts::Contacts::for_family(
@@ -209,8 +243,9 @@ pub(super) fn drive(
                 )
             }),
             rest: state.still_for,
-            speed: state.speed,
-            distance: state.step_distance,
+            speed,
+            distance,
+            stride_factor,
             reversed: state.reversed,
             scale: state.scale.max(0.1),
             walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),

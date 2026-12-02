@@ -15,14 +15,15 @@ pub(super) fn plant(
     chain: &AnimalChain,
     contacts: Contacts,
     scale: f32,
+    dt: f32,
     ground: &Dressing,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) {
     for (i, chain) in chain.feet.iter().enumerate() {
         let weight = gait.support[i];
-        if weight < 0.015 || chain.is_none() {
-            gait.anchors[i] = None;
+        if weight < 0.015 && !gait.feet[i].repositioning() {
+            gait.feet[i] = Default::default();
             continue;
         }
         let Some([upper, lower, toe]) = *chain else {
@@ -47,25 +48,27 @@ pub(super) fn plant(
         let b = a * *b;
         let c = b * *c;
         let tip = c.translation();
-        let Some(anchor) = gait.anchors[i].or_else(|| {
-            let y = ground.height_at(tip.xz())? + contacts.toe_height * scale;
-            Some(Vec3::new(tip.x, y, tip.z))
-        }) else {
-            continue;
-        };
-        gait.anchors[i] = Some(anchor);
-        let correction = (anchor - tip).clamp_length_max(0.22 * scale) * weight;
-        if correction.length_squared() < 0.000_001 {
-            continue;
-        }
         let first = b.translation() - a.translation();
         let last = tip - b.translation();
         let (l1, l2) = (first.length(), last.length());
         if l1.min(l2) < 0.04 {
             continue;
         }
-        let (joint, end) =
-            solve_two_bone_positions(a.translation(), tip + correction, first, l1, l2);
+        let Some(soil_y) = ground.height_at(tip.xz()) else {
+            continue;
+        };
+        let target = gait.feet[i].target(
+            tip,
+            a.translation(),
+            l1 + l2,
+            soil_y + contacts.toe_height * scale,
+            weight,
+            dt,
+        );
+        if target.distance_squared(tip) < 0.000_001 {
+            continue;
+        }
+        let (joint, end) = solve_two_bone_positions(a.translation(), target, first, l1, l2);
         let upper_delta = Quat::from_rotation_arc(
             first / l1,
             (joint - a.translation()).normalize_or(first / l1),
