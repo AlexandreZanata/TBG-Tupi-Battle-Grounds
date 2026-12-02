@@ -29,6 +29,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+from .anatomy import rostrum_y
 from .topology import (
     REGION_EYELID,
     REGION_FOOT_L,
@@ -62,6 +63,39 @@ def _capsule_falloff(pts, a, b, radius):
     # Taper muscle belly smoothly toward origin (t=0) and insertion (t=1)!
     belly = np.sin(np.pi * np.clip(t, 0.0, 1.0)) ** 0.65
     return np.exp(-dist2 / (radius * radius)) * belly, t
+
+
+def _crown_and_nape_scutes(pts, normals, head_mask, outer_mask):
+    """Grow overlapping scale rows from the cranium down the nape."""
+    x, y, z = pts.T
+    surface_x = np.abs(x)
+    relief = np.zeros_like(x)
+
+    # The leading edge of each scale sits flush; its rear shoulder catches the light.
+    brow_centers = (
+        (-1.300, 0.036, 1.627), (-1.253, 0.044, 1.663), (-1.205, 0.052, 1.681),
+        (-1.156, 0.059, 1.698), (-1.106, 0.063, 1.718), (-1.058, 0.071, 1.739),
+        (-1.008, 0.081, 1.754), (-0.964, 0.087, 1.774), (-0.924, 0.087, 1.774),
+        (-0.883, 0.086, 1.757),
+    )
+    for sy, sx, sz in brow_centers:
+        along = (y - rostrum_y(sy)) / 0.027
+        radius = ((surface_x - sx) / 0.023) ** 2 + ((z - sz) / 0.023) ** 2 + along**2
+        lip = np.clip(1.0 - radius, 0.0, 1.0) ** 1.35
+        relief = np.maximum(relief, 0.011 * lip * (0.84 + 0.16 * along) * head_mask)
+    crown = head_mask * np.clip((z - 1.708) / 0.045, 0.0, 1.0)
+    nape = outer_mask * np.clip((z - 1.34) / 0.17, 0.0, 1.0)
+    nape *= np.clip((y + 0.88) / 0.07, 0.0, 1.0) * np.clip((-0.37 - y) / 0.12, 0.0, 1.0)
+    armor = np.maximum(crown, nape) * np.clip(normals[:, 2] + 0.45, 0.0, 1.0)
+    for rank in range(4):
+        sx = 0.019 + rank * 0.026
+        phase = (15.4 * (y - 0.37 * (z - 1.68)) + rank * 0.46 + 0.11 * np.sin(y * 29.0)) % 1.0
+        width = 0.022 * (1.12 - 0.80 * phase)
+        stripe = np.clip(1.0 - ((surface_x - sx) / width) ** 2, 0.0, 1.0)
+        # A long rise into a narrow rear tip gives each scale an overlapping shingle profile.
+        plate = (phase**0.85) * np.clip((1.0 - phase) / 0.18, 0.0, 1.0)
+        relief = np.maximum(relief, (0.019 - rank * 0.0025) * stripe * plate * armor)
+    return relief
 
 
 def _apply_subsurf(obj, levels=3):
@@ -147,12 +181,12 @@ def sculpt_highpoly(cage_obj, subsurf_levels=3, include_tertiary=True, name="Rap
 
     for side in (1.0, -1.0):
         # A broad, fleshed-over antorbital depression follows the upper jaw.
-        f_ant = _gauss3(pts, (side * 0.061, -1.110, 1.647), (0.042, 0.100, 0.044)) * head_mask
+        f_ant = _gauss3(pts, (side * 0.061, rostrum_y(-1.110), 1.647), (0.042, 0.100, 0.044)) * head_mask
         disp[:, 0] -= side * 0.0085 * f_ant
 
         # Sweep the nasal plane back into the orbital brow without an isolated hornlet.
-        w_crest, _ = _capsule_falloff(pts, (side * 0.039, -1.244, 1.678), (side * 0.077, -0.907, 1.773), 0.032)
-        disp += nrm * (0.0085 * w_crest * head_mask)[:, None]
+        w_crest, _ = _capsule_falloff(pts, (side * 0.044, rostrum_y(-1.244), 1.678), (side * 0.077, -0.907, 1.773), 0.032)
+        disp += nrm * (0.0120 * w_crest * head_mask)[:, None]
         f_lac = _gauss3(pts, (side * 0.078, -0.973, 1.764), (0.034, 0.062, 0.023)) * head_mask
         disp[:, 0] += side * 0.0065 * f_lac
         disp[:, 2] += 0.0040 * f_lac
@@ -165,18 +199,18 @@ def sculpt_highpoly(cage_obj, subsurf_levels=3, include_tertiary=True, name="Rap
 
         # Build an adductor pad below the temporal fossa and over the jaw hinge.
         f_cheek = _gauss3(pts, (side * 0.102, -0.872, 1.584), (0.043, 0.091, 0.070)) * (head_mask + 0.8 * jaw_mask)
-        disp[:, 0] += side * 0.0135 * f_cheek
+        disp[:, 0] += side * 0.0200 * f_cheek
         disp[:, 2] -= 0.0060 * f_cheek
 
         # 1e. Crisp MAXILLARY LABIAL RIDGE running cleanly above the upper teeth!
-        w_mlip, _ = _capsule_falloff(pts, (side * 0.047, -1.294, 1.553), (side * 0.106, -0.862, 1.576), 0.019)
+        w_mlip, _ = _capsule_falloff(pts, (side * 0.053, rostrum_y(-1.294), 1.535), (side * 0.106, -0.862, 1.576), 0.019)
         disp[:, 0] += side * 0.0045 * w_mlip * head_mask
 
         # 1f. Sculpted MANDIBULAR ANGULAR / SURANGULAR BONY RIDGE along lower jaw edge!
-        w_jridge, _ = _capsule_falloff(pts, (side * 0.038, -1.293, 1.519), (side * 0.081, -0.874, 1.475), 0.027)
+        w_jridge, _ = _capsule_falloff(pts, (side * 0.044, rostrum_y(-1.293), 1.492), (side * 0.081, -0.874, 1.475), 0.027)
         disp += nrm * (0.0072 * w_jridge * jaw_mask)[:, None]
         # Crisp sleek predator chin symphysis
-        f_chin = _gauss3(pts, (0.0, -1.300, 1.516), (0.020, 0.030, 0.016)) * jaw_mask
+        f_chin = _gauss3(pts, (0.0, rostrum_y(-1.300), 1.494), (0.020, 0.030, 0.016)) * jaw_mask
         disp[:, 2] -= 0.0035 * f_chin
 
     # Subtle cranial midline sagittal valley between the twin nasal crests!
@@ -333,6 +367,9 @@ def sculpt_highpoly(cage_obj, subsurf_levels=3, include_tertiary=True, name="Rap
             disp += nrm * (0.0030 * np.sin((y - z * 0.8) * 180.0) * f_groin)[:, None]
             f_pit = _gauss3(pts, (side * 0.145, -0.34, 1.02), (0.055, 0.065, 0.065)) * outer_mask
             disp += nrm * (0.0024 * np.sin((y + z * 0.6) * 210.0) * f_pit)[:, None]
+
+        # Larger overlapping plates interrupt the fine-scale field along the crown and nape.
+        disp += nrm * _crown_and_nape_scutes(pts, nrm, head_mask, outer_mask)[:, None]
 
         # 3d. SUBTLE CRANIAL BROW & SNOUT RUGOSITY (organic armored bosses above eyes & nasal bridge!)
         brow_zone = head_mask * np.clip((z - 1.64) / 0.05, 0.0, 1.0) * np.clip((-0.90 - y) / 0.08, 0.0, 1.0)

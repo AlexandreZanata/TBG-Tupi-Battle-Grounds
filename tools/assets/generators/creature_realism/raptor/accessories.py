@@ -12,6 +12,8 @@ import bmesh
 import bpy
 from mathutils import Quaternion, Vector
 
+from .anatomy import rostrum_y
+
 
 def _add_swept_tube(bm, rings, tip_pt=None, cap_base=True, cap_tip=True, uv_layer=None, uv_rect=(0, 0, 1, 1)):
     """Add a closed outward-wound swept shell into `bm` from a list of equal-length point rings."""
@@ -283,7 +285,8 @@ def build_keratin_and_tongue(landmarks, high_poly=False):
             asym = 1.0 + 0.07 * sin(idx * 2.3 + side * 1.1)
             tilt = 0.03 + 0.04 * cos(idx * 1.7 + side)
             # The revised maxilla overhangs the tooth row. Keep the tooth roots within the palate.
-            base = Vector((side * x, y, z + 0.008))
+            muzzle_drop = 0.019 * max(0.0, min(1.0, (-y - 1.05) / 0.17))
+            base = Vector((side * x * 1.09, y, z + 0.008 - muzzle_drop))
             rings, tip = _curved_tooth_rings(base, Vector((0.0, 0.0, -1.0)), side,
                                              ln * asym * 0.94, rap, rlat, rec, tilt, sides=t_sides)
             faces = _add_swept_tube(bm, rings, tip)
@@ -291,7 +294,8 @@ def build_keratin_and_tongue(landmarks, high_poly=False):
         for idx, (y, x, z, ln, rap, rlat, rec) in enumerate(lower_arcade):
             asym = 1.0 + 0.07 * cos(idx * 2.1 - side * 0.9)
             tilt = -0.02 + 0.03 * sin(idx * 1.9 + side)
-            base = Vector((side * x * 0.91, y, z - 0.008))
+            muzzle_drop = 0.011 * max(0.0, min(1.0, (-y - 1.10) / 0.16))
+            base = Vector((side * x * 0.95, y, z - 0.008 - muzzle_drop))
             rings, tip = _curved_tooth_rings(base, Vector((0.0, 0.0, 1.0)), side,
                                              ln * asym, rap, rlat, rec, tilt, sides=t_sides)
             faces = _add_swept_tube(bm, rings, tip)
@@ -315,7 +319,7 @@ def build_keratin_and_tongue(landmarks, high_poly=False):
         sickle_dir = Vector((-s * 0.06, -0.74, 0.67)).normalized()
         sickle_axis = Vector((1.0, -s * 0.06, 0.0)).normalized()
         rings, tip = _grooved_claw_rings(sickle_base, sickle_dir, sickle_axis,
-                                         length=0.142, curl_deg=132.0, base_r=0.0175,
+                                         length=0.174, curl_deg=146.0, base_r=0.0200,
                                          segs=c_segs, sides=c_sides)
         _tag_faces_and_verts(_add_swept_tube(bm, rings, tip), 2, t_bone)
 
@@ -388,6 +392,10 @@ def build_keratin_and_tongue(landmarks, high_poly=False):
         tg_rings.append(ring)
     tg_tip = Vector((0.0, -1.242, 1.529))
     _tag_faces_and_verts(_add_swept_tube(bm, tg_rings, tg_tip), 3, "jaw")
+
+    # Keep the tooth rows and oral tissue aligned to the stretched palate and dentary.
+    for vert in bm.verts:
+        vert.co.y = rostrum_y(vert.co.y, vert.co.x, vert.co.z)
 
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     non_m = [e for e in bm.edges if not e.is_manifold]

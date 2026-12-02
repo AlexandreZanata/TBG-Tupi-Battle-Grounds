@@ -158,28 +158,43 @@ def _voronoi_cell(n, vec, scale, rand=0.82):
     return dome, groove, f1.outputs["Color"]
 
 
-def _forest_pattern(n, coords, warped, y, head_mask, countershade, appearance):
-    """Blend broken facial and flank mottling into interrupted transverse tail bands."""
-    cloud = n.new("ShaderNodeTexNoise", Scale=8.2, Detail=2.2, Roughness=0.68)
-    n.link(_vec_scale(n, warped, 1.35, 0.82, 1.20), cloud.inputs["Vector"])
-    body_mottle = n.ramp(cloud.outputs["Fac"], 0.49, 0.63)
+def _forest_color(appearance, key, target):
+    """Keep recipe hue variation inside the charcoal, olive and taupe reference palette."""
+    recipe = _color(appearance, key)
+    return tuple(0.17 * source + 0.83 * _linear(reference)
+                 for source, reference in zip(recipe, target)) + (1.0,)
 
-    face_cloud = n.new("ShaderNodeTexNoise", Scale=27.0, Detail=2.3, Roughness=0.65)
-    n.link(_vec_scale(n, warped, 0.84, 1.0, 0.74), face_cloud.inputs["Vector"])
-    face_mottle = n.ramp(face_cloud.outputs["Fac"], 0.47, 0.64)
-    mottle = n.math("MAXIMUM", body_mottle, n.math("MULTIPLY", head_mask, face_mottle))
 
+def _moss_pigment(n, coords, warped, y, head, scale_variation):
+    """Pigment islands share diagonal body flow and separate into bands along the tail."""
+    body_noise = n.new("ShaderNodeTexNoise", Scale=5.7, Detail=2.1, Roughness=0.62)
+    flow = n.new("ShaderNodeVectorMath", _operation="MULTIPLY_ADD")
+    n.link(warped, flow.inputs[0])
+    flow.inputs[1].default_value = (1.2, 0.78, 1.35)
+    # Tilt the longitudinal sampling axis so the olive islands sweep over the ribs and thigh.
+    split = n.new("ShaderNodeSeparateXYZ")
+    n.link(warped, split.inputs[0])
+    tilt = n.new("ShaderNodeCombineXYZ")
+    n.link(n.math("MULTIPLY", split.outputs["Z"], -0.43), tilt.inputs["Y"])
+    n.link(tilt.outputs[0], flow.inputs[2])
+    n.link(flow.outputs[0], body_noise.inputs["Vector"])
+
+    face_noise = n.new("ShaderNodeTexNoise", Scale=32.0, Detail=1.7, Roughness=0.65)
+    n.link(_vec_scale(n, warped, 0.86, 1.0, 0.78), face_noise.inputs["Vector"])
+    mosaic = n.mix(head, body_noise.outputs["Color"], face_noise.outputs["Color"])
+    intensity = n.new("ShaderNodeRGBToBW")
+    n.link(mosaic, intensity.inputs["Color"])
+
+    # Color boundaries fragment at the scale level without resembling stamped spots.
+    threshold = n.math("MULTIPLY_ADD", scale_variation, 0.075, intensity.outputs[0])
+    island = n.ramp(threshold, 0.50, 0.61)
     bands = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y",
-                  Scale=3.1, Distortion=4.3, Detail=2.6)
+                  Scale=3.7, Distortion=4.2, Detail=2.6)
     n.link(_vec_scale(n, coords, 0.85, 1.0, 0.75), bands.inputs["Vector"])
-    band_weight = n.math("ADD", 0.21, n.math("MULTIPLY", 0.56, n.ramp(y, 0.48, 1.16)))
-    band_weight = n.math("MULTIPLY", band_weight, n.math("SUBTRACT", 1.0, head_mask))
-    band_weight = n.math("MULTIPLY", band_weight, n.ramp(cloud.outputs["Fac"], 0.28, 0.56))
-    band_mask = n.math("MULTIPLY", band_weight, n.ramp(bands.outputs["Fac"], 0.55, 0.86))
-    combined = n.math("MAXIMUM", mottle, band_mask)
-    strength = n.math("MULTIPLY", appearance.get("pattern_strength", 0.72),
-                      n.math("MULTIPLY_ADD", countershade, -0.75, 1.0))
-    return n.math("MULTIPLY", combined, strength)
+    bands = n.ramp(bands.outputs["Fac"], 0.31, 0.75)
+    tail = n.ramp(y, 0.39, 1.15)
+    tail_pigment = n.math("MULTIPLY", bands, n.math("MULTIPLY_ADD", island, 0.42, 0.56))
+    return n.math("MULTIPLY_ADD", tail, n.math("SUBTRACT", tail_pigment, island), island)
 
 
 def skin_material(appearance, landmarks, seed=1701):
@@ -224,37 +239,66 @@ def skin_material(appearance, landmarks, seed=1701):
 
     # --- ANATOMICAL REGION MASKS ---
     head_mask = n.ramp(y, -0.72, -0.88)
-    dorsal = n.ramp(nz, 0.10, 0.78)
-    ventral = n.ramp(nz, -0.18, -0.76)
+    dorsal = n.ramp(nz, 0.08, 0.74)
+    ventral = n.ramp(nz, -0.11, -0.74)
+    neck = n.math("MULTIPLY", n.ramp(y, -0.84, -0.66), n.ramp(y, -0.36, -0.55))
+    nape = n.math("MULTIPLY", neck, n.ramp(ny, 0.08, 0.69))
+    throat = n.math("MULTIPLY", neck, n.ramp(ny, -0.12, -0.76))
     spine_ridge = n.math("MULTIPLY", n.ramp(ax, 0.068, 0.008), n.ramp(nz, 0.30, 0.82))
     # Belly scales stay off the head snout/jaw (head gets labial/facial scales instead!)
     belly_zone = n.math("MULTIPLY", ventral, n.math("SUBTRACT", 1.0, head_mask))
+    throat_zone = n.math("MAXIMUM", belly_zone, throat)
+
+    lip_height = landmarks["mouth_corner"].z
+    brow_line = n.math("MULTIPLY_ADD", y, 0.32, lip_height + 0.465)
+    brow_distance = n.math("ABSOLUTE", n.math("SUBTRACT", z, brow_line))
+    brow_band = n.math("MULTIPLY", head_mask, n.ramp(brow_distance, 0.035, 0.014))
+    crest = n.math("MAXIMUM", nape, n.math("MULTIPLY", dorsal, n.ramp(z, 1.15, 1.30)))
 
     # --- 7 REGION-SPECIFIC BIOLOGICAL SCALE GENERATORS ---
     # Larger scales along the jaw and brow break up the fine irregular snout pebbles.
     cheek_scale, cheek_groove, cheek_id = _voronoi_cell(
-        n, _vec_scale(n, wcoords, 1.0, 0.74, 1.08, off), scale=104.0, rand=0.74
+        n, _vec_scale(n, wcoords, 1.0, 0.74, 1.08, off), scale=75.0, rand=0.76
     )
     snout_scale, snout_groove, snout_id = _voronoi_cell(
-        n, _vec_scale(n, wcoords, 1.0, 0.86, 1.10, off), scale=180.0, rand=0.82
+        n, _vec_scale(n, wcoords, 1.0, 0.86, 1.10, off), scale=156.0, rand=0.82
     )
     snout = n.ramp(y, -0.96, -1.20)
-    # 2. Larger directional dorsal armor scales (elongated subtly along Y body flow!)
+    # Coarse dorsal armor is swept back and narrow across the animal.
     dors_dome, dors_grv, dors_id = _voronoi_cell(
-        n, _vec_scale(n, wcoords, 1.15, 0.68, 1.0, off), scale=88.0, rand=0.80
+        n, _vec_scale(n, wcoords, 1.32, 0.51, 0.88, off), scale=81.0, rand=0.74
     )
+    brow_dome, brow_grv, brow_id = _voronoi_cell(
+        n, _vec_scale(n, wcoords, 0.72, 1.19, 0.69, off), scale=76.0, rand=0.58
+    )
+    sweep = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y",
+                  _wave_profile="SAW", Scale=17.0, Distortion=2.0, Detail=2.0)
+    n.link(_vec_scale(n, wcoords, 1.0, 0.86, 1.40), sweep.inputs["Vector"])
+    dors_dome = n.math("MULTIPLY", dors_dome,
+                       n.math("MULTIPLY_ADD", sweep.outputs["Fac"], 0.28, 0.74))
     # 3. Medium athletic flank scales (teardrop pebble flow!)
     flank_dome, flank_grv, flank_id = _voronoi_cell(
-        n, _vec_scale(n, wcoords, 1.0, 0.74, 1.08, off), scale=132.0, rand=0.84
+        n, _vec_scale(n, wcoords, 1.0, 0.74, 1.08, off), scale=94.0, rand=0.87
     )
     # 4. Broad transverse ventral throat & belly plates (clean reptile scute bands!)
     belly_wave = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y")
-    belly_wave.inputs["Scale"].default_value = 34.0
+    belly_wave.inputs["Scale"].default_value = 22.0
     belly_wave.inputs["Distortion"].default_value = 2.4
     belly_wave.inputs["Detail"].default_value = 2.0
-    n.link(_vec_scale(n, coords, 0.35, 1.0, 0.65, off), belly_wave.inputs["Vector"])
+    belly_axis = n.new("ShaderNodeCombineXYZ")
+    n.link(x, belly_axis.inputs["X"])
+    n.link(n.math("MULTIPLY_ADD", z, -0.76, y), belly_axis.inputs["Y"])
+    n.link(z, belly_axis.inputs["Z"])
+    n.link(belly_axis.outputs[0], belly_wave.inputs["Vector"])
     belly_dome = n.math("POWER", n.ramp(belly_wave.outputs["Fac"], 0.08, 0.72), 0.55)
     belly_grv = n.ramp(belly_wave.outputs["Fac"], 0.02, 0.22)
+    segment_dome, segment_grv, _ = _voronoi_cell(
+        n, _vec_scale(n, wcoords, 0.99, 0.91, 1.06, off), scale=69.0, rand=0.71
+    )
+    belly_dome = n.math("MULTIPLY", belly_dome,
+                        n.math("MULTIPLY_ADD", segment_dome, 0.36, 0.64))
+    belly_grv = n.math("MULTIPLY", belly_grv,
+                       n.math("MULTIPLY_ADD", segment_grv, 0.35, 0.65))
     # 5. Ultra-fine wrinkled joint & eyelid skin (granular micro-pebble + flexion creases!)
     fine_dome, fine_grv, _ = _voronoi_cell(
         n, _vec_scale(n, wcoords, 1.0, 1.0, 1.0, off), scale=265.0, rand=0.90
@@ -269,16 +313,17 @@ def skin_material(appearance, landmarks, seed=1701):
     # 6. Avian/reptilian transverse metatarsus (horizontal along Z on front of ankle) &
     # dorsal toe scutes (horizontal along Y on tops of toes) + pebbled lateral/plantar foot scales!
     toe_scute = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y")
-    toe_scute.inputs["Scale"].default_value = 46.0
+    toe_scute.inputs["Scale"].default_value = 34.0
     toe_scute.inputs["Distortion"].default_value = 1.1
     n.link(_vec_scale(n, coords, 0.15, 1.0, 0.20, off), toe_scute.inputs["Vector"])
     meta_scute = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Z")
-    meta_scute.inputs["Scale"].default_value = 42.0
+    meta_scute.inputs["Scale"].default_value = 28.0
     meta_scute.inputs["Distortion"].default_value = 1.0
     n.link(_vec_scale(n, coords, 0.15, 0.25, 1.0, off), meta_scute.inputs["Vector"])
 
     on_toes = n.math("MULTIPLY", foot_mask, n.math("MULTIPLY", n.ramp(z, 0.085, 0.045), n.ramp(nz, 0.20, 0.72)))
-    on_meta_front = n.math("MULTIPLY", foot_mask, n.math("MULTIPLY", n.ramp(z, 0.060, 0.110), n.ramp(ny, -0.25, -0.78)))
+    metatarsus = n.math("MULTIPLY", n.ramp(z, 0.056, 0.102), n.ramp(z, 0.345, 0.260))
+    on_meta_front = n.math("MULTIPLY", metatarsus, n.ramp(ny, -0.10, -0.68))
     sole_mask = n.math("MULTIPLY", foot_mask, n.ramp(nz, -0.10, -0.58))
     toe_band_h = n.math("POWER", n.ramp(toe_scute.outputs["Fac"], 0.08, 0.72), 0.50)
     meta_band_h = n.math("POWER", n.ramp(meta_scute.outputs["Fac"], 0.08, 0.72), 0.50)
@@ -295,15 +340,19 @@ def skin_material(appearance, landmarks, seed=1701):
     face_id = n.mix(snout, cheek_id, snout_id)
     h = flank_dome
     grv = flank_grv
-    h = _lerp_f(dorsal, h, dors_dome)
-    grv = _lerp_f(dorsal, grv, dors_grv)
     h = _lerp_f(head_mask, h, face_dome)
     grv = _lerp_f(head_mask, grv, face_grv)
-    h = _lerp_f(belly_zone, h, belly_dome)
-    grv = _lerp_f(belly_zone, grv, belly_grv)
+    h = _lerp_f(crest, h, dors_dome)
+    grv = _lerp_f(crest, grv, dors_grv)
+    h = _lerp_f(brow_band, h, brow_dome)
+    grv = _lerp_f(brow_band, grv, brow_grv)
+    h = _lerp_f(throat_zone, h, belly_dome)
+    grv = _lerp_f(throat_zone, grv, belly_grv)
     # Foot sides keep crisp pebbled reptile scales; front of metatarsus & dorsal toes get clean scute plates!
     h = _lerp_f(on_meta_front, h, meta_band_h)
+    grv = _lerp_f(on_meta_front, grv, n.ramp(meta_scute.outputs["Fac"], 0.03, 0.25))
     h = _lerp_f(on_toes, h, toe_band_h)
+    grv = _lerp_f(on_toes, grv, n.ramp(toe_scute.outputs["Fac"], 0.03, 0.25))
     h = _lerp_f(sole_mask, h, fine_dome)
     h = _lerp_f(n.math("MAXIMUM", joint_mask, eye_skin_mask), h, joint_h)
     grv = _lerp_f(n.math("MAXIMUM", joint_mask, eye_skin_mask), grv, fine_grv)
@@ -324,35 +373,39 @@ def skin_material(appearance, landmarks, seed=1701):
     n.link(coords, oral_noise.inputs["Vector"])
     h = _lerp_f(oral_mask, h, n.math("MULTIPLY", oral_noise.outputs["Fac"], 0.35))
 
-    # The reference cheek and throat share a pale countershaded band. Fading it through
-    # the lip height keeps the maxilla readable even when the face is seen in profile.
-    lip_height = landmarks["mouth_corner"].z
-    cheek = n.math("MULTIPLY", head_mask, n.ramp(z, lip_height + 0.105, lip_height + 0.012))
-    countershade = n.math("MAXIMUM", belly_zone, n.math("MULTIPLY", cheek, 0.86))
-    pattern = _forest_pattern(n, coords, wcoords, y, head_mask, countershade, appearance)
-    base = n.mix(dorsal, _color(appearance, "flank"), _color(appearance, "dorsal"))
-    base = n.mix(countershade, base, _color(appearance, "belly"))
-
-    brow = n.math("MULTIPLY", head_mask, n.ramp(z, lip_height + 0.12, lip_height + 0.20))
-    accent = n.math("MULTIPLY", brow, appearance.get("accent_strength", 0.38))
-    base = n.mix(accent, base, _color(appearance, "accent"))
-    pattern_color = tuple(0.64 * v + 0.36 * _linear(0.22)
-                          for v in _color(appearance, "pattern")[:3]) + (1.0,)
-    base = n.mix(pattern, base, pattern_color)
-
-    # Pigment crosses scale boundaries. Each region also varies a little within its own scales.
-    scale_id = n.mix(head_mask, n.mix(dorsal, flank_id, dors_id), face_id)
+    scale_id = n.mix(head_mask, flank_id, face_id)
+    scale_id = n.mix(crest, scale_id, dors_id)
+    scale_id = n.mix(brow_band, scale_id, brow_id)
     id_sep = n.new("ShaderNodeSeparateColor")
     n.link(scale_id, id_sep.inputs["Color"])
-    scale_var = n.math("MULTIPLY_ADD", id_sep.outputs["Red"], 0.12, 0.94)
-    crevice = n.math("MULTIPLY", n.math("SUBTRACT", 1.0, grv),
-                     n.math("SUBTRACT", 1.0, oral_mask))
-    base = n.mix(n.math("MULTIPLY", crevice, 0.18), base, (0.032, 0.036, 0.024, 1.0))
+    per_scale = id_sep.outputs["Red"]
+    scale_var = n.math("MULTIPLY_ADD", per_scale, 0.44, 0.79)
 
-    base = n.mix(n.math("MULTIPLY", spine_ridge, 0.28), base, (0.055, 0.060, 0.050, 1.0))
+    charcoal = _forest_color(appearance, "dorsal", (0.23, 0.23, 0.21))
+    olive = _forest_color(appearance, "flank", (0.44, 0.42, 0.30))
+    taupe = _forest_color(appearance, "belly", (0.50, 0.45, 0.37))
+    bone = _forest_color(appearance, "belly", (0.64, 0.58, 0.48))
+    olive_island = _moss_pigment(n, coords, wcoords, y, head_mask, per_scale)
+    base = n.mix(olive_island, charcoal, olive)
+
+    # Jaw, throat, lower flank and hocks share warm pigmentation independent of lighting.
+    cheek = n.math("MULTIPLY", head_mask, n.ramp(z, lip_height + 0.085, lip_height - 0.008))
+    low_flank = n.math("MULTIPLY", n.ramp(y, -0.50, -0.28), n.ramp(y, 0.71, 0.47))
+    low_flank = n.math("MULTIPLY", low_flank, n.ramp(z, 1.15, 0.88))
+    shank = n.ramp(z, 0.72, 0.50)
+    taupe_mask = n.math("MAXIMUM", n.math("MAXIMUM", low_flank, belly_zone), shank)
+    base = n.mix(taupe_mask, base, taupe)
+    bone_mask = n.math("MAXIMUM", n.math("MULTIPLY", cheek, 0.88), n.math("MULTIPLY", throat, 0.73))
+    base = n.mix(n.math("MAXIMUM", bone_mask, n.math("MULTIPLY", brow_band, 0.51)), base, bone)
+
+    # A narrow weathered rim around armor scales preserves the natural dark seam.
+    crevice = n.math("SUBTRACT", 1.0, grv)
+    base = n.mix(n.math("MULTIPLY", crevice, 0.38), base, (0.020, 0.018, 0.014, 1.0))
+    rim = n.math("MULTIPLY", n.ramp(grv, 0.06, 0.24), n.ramp(grv, 0.82, 0.41))
+    rim = n.math("MULTIPLY", rim, n.math("MAXIMUM", crest, brow_band))
+    base = n.mix(n.math("MULTIPLY", rim, 0.34), base, bone)
+    base = n.mix(n.math("MULTIPLY", eye_skin_mask, 0.51), base, (0.025, 0.023, 0.018, 1.0))
     dust = n.math("MULTIPLY", foot_mask, n.ramp(z, 0.14, 0.015))
-    base = n.mix(n.math("MULTIPLY", dust, 0.27), base, (0.19, 0.16, 0.11, 1.0))
-    base = n.mix(n.math("MULTIPLY", eye_skin_mask, 0.28), base, (0.027, 0.030, 0.020, 1.0))
 
     mult = n.new("ShaderNodeMix")
     mult.data_type = "RGBA"
@@ -375,14 +428,14 @@ def skin_material(appearance, landmarks, seed=1701):
 
     # --- BUMP / NORMAL HEIGHT ---
     bump = n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.75
-    bump.inputs["Distance"].default_value = 0.0023
+    bump.inputs["Strength"].default_value = 0.83
+    bump.inputs["Distance"].default_value = 0.0031
     n.link(h, bump.inputs["Height"])
     n.link(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
     # Drier scale caps frame the wetter mouth and eye surfaces.
-    rough = n.math("MULTIPLY_ADD", grv, -0.14, 0.81)
-    rough = n.math("MULTIPLY_ADD", dorsal, -0.04, rough)
+    rough = n.math("MULTIPLY_ADD", grv, -0.18, 0.80)
+    rough = n.math("MULTIPLY_ADD", crest, -0.035, rough)
     rough = n.math("MULTIPLY_ADD", dust, 0.18, rough)
     rough = _lerp_f(oral_mask, rough, 0.34)
     n.link(n.math("ADD", rough, 0.0, clamp=True), bsdf.inputs["Roughness"])
