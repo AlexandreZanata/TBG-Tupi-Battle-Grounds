@@ -25,3 +25,8 @@ dist/
 
 # Python script bytecode
 __pycache__/
+
+# Generated experimental CREATURE-REALISM binaries (reproducible via tools/assets/generators/creature_realism/)
+asset_source/creature_realism/**/*.blend
+asset_source/creature_realism/**/*.blend1
+asset_source/creature_realism/**/*.glb

@@ -150,6 +150,12 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 
 [Paired screenshots, timings and fixture records](../evidence/FRONTIER-HOMESTEADS-RELEASE.md)
 
+## Creature Realism CR00–CR03 (Experimental Raptor Pilot)
+
+| Case | Shared presentation and motion | Linux reference | Desktop Chrome | Windows |
+| --- | --- | --- | --- | --- |
+| 4x asset byte budget & 2048 px texture ceiling (`ART-010`, `factory.json`) | Raises `asset_bytes` 4x across all asset types (`16 MiB` bodies/environment, `1.5 MiB` equipment, `256 KiB` fixtures), `glb_bytes` to `32 MiB`, and `texture_edge_px` to `2048` so all three desktop targets consume identical higher-resolution baked PBR assets without shader or renderer divergence. | Applied in `tools/assets/config/factory.json` and `ART-010`; `test_glb.py` passed (`14/14`). Runtime memory/load profiling on integrated client pending owner approval. | Pending. | Pending. |
+| Experimental `raptor_forest_cr` canonical sculpt & Game Ready GLB (`CR01–CR03`) | Controlled quad-flow anatomical mesh (`<= 10,000` tris) projected from a 172k-quad 3-level High-Poly Blender sculpt (`raptor_highpoly.blend`), 2048 px region-specific reptilian skin/oral/keratin PBR + 512 px wet slit-pupil eye material, preserving exact `theropod_light_v1` 28-bone rig, 7 clips (`Idle`, `Walk`, `Run`, `Attack`, `AttackLow`, `Hit`, `Death`), unit-scale `socket_saddle`/`socket_rider` and clip-free `raptor_saddle` + `human_base` + `besta_tupi` mount fit. Published `assets/creatures/raptor_forest/lod0.glb` remains untouched until explicit owner approval. | Offline `validators/glb.py` structural pass, automated 7-clip deformation audit, and all 16 neutral-studio Blender Cycles renders (including side-by-side before/after and mounted `RideIdle`/`RideRun`/`RideAim`) recorded in `docs/creature-realism/CR01-CR03-RAPTOR-REPORT.md`. Live Bevy viewport capture pending promotion approval. | Pending. | Pending. |
 ## Frontier canopy, trails and river basin
 
 | Case | Shared presentation | Linux reference | Windows | Desktop web |

@@ -1,0 +1,254 @@
+{
+  "glb": "asset_source/creature_realism/raptor/raptor_forest_cr.glb",
+  "clips_found": [
+    "Attack",
+    "AttackLow",
+    "Death",
+    "Hit",
+    "Idle",
+    "Run",
+    "Walk"
+  ],
+  "sockets": {
+    "socket_saddle": {
+      "world_pos": [
+        -0.0,
+        0.1605,
+        1.4133
+      ],
+      "world_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "unit_scale_ok": true
+    },
+    "socket_rider": {
+      "world_pos": [
+        -0.0,
+        0.1605,
+        1.4683
+      ],
+      "world_scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "unit_scale_ok": true
+    }
+  },
+  "poses": {
+    "Rest@0": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.7966,
+      "length_m": 3.9108,
+      "half_width_m": 0.2667,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.217,
+      "jaw_open_deg": 0.0,
+      "saddle_socket_pos": [
+        -0.0,
+        0.1605,
+        1.4133
+      ]
+    },
+    "Idle@0": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.7964,
+      "length_m": 3.9037,
+      "half_width_m": 0.2723,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.217,
+      "jaw_open_deg": 2.0,
+      "saddle_socket_pos": [
+        -0.003,
+        0.1605,
+        1.4133
+      ]
+    },
+    "Idle@36": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.7964,
+      "length_m": 3.9009,
+      "half_width_m": 0.2723,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.217,
+      "jaw_open_deg": 2.0,
+      "saddle_socket_pos": [
+        0.003,
+        0.1605,
+        1.4133
+      ]
+    },
+    "Walk@0": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.7751,
+      "length_m": 3.8756,
+      "half_width_m": 0.2923,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2448,
+      "jaw_open_deg": 2.5,
+      "saddle_socket_pos": [
+        0.0021,
+        0.1605,
+        1.3825
+      ]
+    },
+    "Walk@7": {
+      "min_z_m": -0.0335,
+      "max_z_m": 1.7849,
+      "length_m": 3.9264,
+      "half_width_m": 0.2936,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2244,
+      "jaw_open_deg": 2.5,
+      "saddle_socket_pos": [
+        0.0155,
+        0.1599,
+        1.4131
+      ]
+    },
+    "Walk@15": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.7751,
+      "length_m": 3.869,
+      "half_width_m": 0.2923,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2107,
+      "jaw_open_deg": 2.5,
+      "saddle_socket_pos": [
+        -0.0021,
+        0.1605,
+        1.3825
+      ]
+    },
+    "Run@0": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.6555,
+      "length_m": 3.8976,
+      "half_width_m": 0.3784,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2479,
+      "jaw_open_deg": 7.0,
+      "saddle_socket_pos": [
+        0.0025,
+        0.1142,
+        1.3676
+      ]
+    },
+    "Run@5": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.5029,
+      "length_m": 4.0109,
+      "half_width_m": 0.2868,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2675,
+      "jaw_open_deg": 8.95,
+      "saddle_socket_pos": [
+        0.0096,
+        0.1025,
+        1.3002
+      ]
+    },
+    "Attack@5": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.7312,
+      "length_m": 3.8363,
+      "half_width_m": 0.3109,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2674,
+      "jaw_open_deg": 40.0,
+      "saddle_socket_pos": [
+        0.0166,
+        0.106,
+        1.3032
+      ]
+    },
+    "Attack@7": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.3346,
+      "length_m": 4.0093,
+      "half_width_m": 0.3151,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2695,
+      "jaw_open_deg": 1.0,
+      "saddle_socket_pos": [
+        0.0183,
+        0.094,
+        1.2928
+      ]
+    },
+    "AttackLow@7": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.3346,
+      "length_m": 3.91,
+      "half_width_m": 0.3115,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2695,
+      "jaw_open_deg": 44.0,
+      "saddle_socket_pos": [
+        0.0183,
+        0.094,
+        1.2928
+      ]
+    },
+    "AttackLow@9": {
+      "min_z_m": 0.0022,
+      "max_z_m": 1.3346,
+      "length_m": 3.7375,
+      "half_width_m": 0.313,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2702,
+      "jaw_open_deg": 1.0,
+      "saddle_socket_pos": [
+        0.0191,
+        0.0883,
+        1.2874
+      ]
+    },
+    "Hit@2": {
+      "min_z_m": 0.0023,
+      "max_z_m": 2.0568,
+      "length_m": 3.6476,
+      "half_width_m": 0.3274,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2276,
+      "jaw_open_deg": 22.0,
+      "saddle_socket_pos": [
+        -0.0029,
+        0.2646,
+        1.3936
+      ]
+    },
+    "Death@18": {
+      "min_z_m": -0.254,
+      "max_z_m": 0.6885,
+      "length_m": 3.7854,
+      "half_width_m": 0.4441,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2386,
+      "jaw_open_deg": 22.0,
+      "saddle_socket_pos": [
+        -0.1476,
+        0.0835,
+        0.6429
+      ]
+    },
+    "Death@33": {
+      "min_z_m": -0.0872,
+      "max_z_m": 0.519,
+      "length_m": 3.8953,
+      "half_width_m": 0.7411,
+      "degenerate_tris": 0,
+      "max_edge_m": 0.2395,
+      "jaw_open_deg": 14.0,
+      "saddle_socket_pos": [
+        -0.392,
+        0.0915,
+        0.3172
+      ]
+    }
+  },
+  "all_degenerate_zero": true,
+  "all_sockets_unit_scale": true
+}

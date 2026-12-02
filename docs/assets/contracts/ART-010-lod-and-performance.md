@@ -40,10 +40,10 @@ Proposed triangle ceilings after export, per LOD:
 | Influences per vertex | 4 |
 | Body materials | 1 or 2 |
 | Primitives per LOD | 2 for bodies, 1 for equipment |
-| Texture sides | 512, 1024, or 2048 (owner 4x budget rule, 2026-12-02) |
+| Texture sides | 512, 1024 or 2048 |
 | Lights per character | 0 |
-| Files per asset, LOD 0 to 2 together | 16 MiB for bodies/environments, 1.5 MiB for equipment (owner 4x rule, 2026-12-02) |
-| Any single GLB | 32 MiB hard bound (owner 4x rule, 2026-12-02) |
+| Files per asset, LOD 0 to 2 together | 16 MiB for bodies and environment, 1.5 MiB for equipment, 256 KiB for fixtures (4x owner-authorized visual quality increase, 2026-12-02) |
+| Any single GLB | 32 MiB hard bound (4x owner-authorized increase, 2026-12-02) |
 
 The values live in
 [`config/factory.json`](../../../tools/assets/config/factory.json).
