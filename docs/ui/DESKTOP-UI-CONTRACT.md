@@ -86,6 +86,13 @@ See the [P08 captures](../evidence/P08-MULTIPLAYER.md),
 
 [P11 platform observations](../evidence/P11-DESKTOP-PRESENTATION.md) · [P13 integrated desktop observations](../evidence/ORIGINS-FOUNDATION-REPORT.md#graphical-observations-by-target)
 
+## Explorer accounts and identity
+
+| Case | Shared presentation | Linux evidence | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Account portal | Registration, sign-in, personal keys, verification and recovery use one bilingual HTML interface. The signed-in explorer can save a catalog appearance or download a game session. | Chromium headless rendered Portuguese sign-in at 1280 × 720 and the English signed-in view at 1920 × 1080. Both images were inspected. Key registration, sign-out and return with the saved Adventurer completed with zero JavaScript errors. [Portuguese](../evidence/media/accounts/01-conta-1280.webp) · [English](../evidence/media/accounts/02-account-1920.webp) | Pending | Portal tested in Linux Chromium. Full WebGL2 game and session import pending. |
+| Appearance and session | The server broadcasts the chosen appearance to the own and remote rider or on-foot avatar and invalidates a rotated game session. The launcher accepts a downloaded session file. | Two independent WebSocket clients observed the chosen appearance and an active session closed on rotation. The portal and native in-world roster have separate visual captures. | Pending | Pending |
+
 ## Peace and combat on the frontier
 
 | Case | Shared presentation | Linux evidence | Windows | Desktop web |
