@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="meta.title">TBG Origins — Dino Storm Frontier | Montarias Dinossauro & Combate em Tempo Real</title>
-  <meta name="description" content="Domine dinossauros armados na fronteira de Explorer Outpost: combate duplo montado, Bolsa de Caçador, Casa da Montaria, Auto-Farm e áudio pré-histórico bilíngue para Linux e Windows." data-i18n-attr="content=meta.description">
+  <title data-i18n="meta.title">TBG Origins — Explore o Posto da Fronteira</title>
+  <meta name="description" content="Escolha seu personagem, negocie com os agricultores e atravesse a floresta em sua montaria. RPG multiplayer online para Linux e Windows." data-i18n-attr="content=meta.description">
   <meta name="theme-color" content="#0b0805">
   <link rel="canonical" href="https://tupibg.com/">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -13,12 +13,12 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TBG Origins">
-  <meta property="og:title" content="TBG Origins — Cavalgue Dinossauros Armados na Fronteira de Outpost">
-  <meta property="og:description" content="Combate duplo montado, Bolsa de Caçador, Casa da Montaria com 7 dinossauros, Auto-Farm e áudio 48 kHz bilíngue. Release para Linux e Windows.">
+  <meta property="og:title" content="TBG Origins — Explore o Posto da Fronteira">
+  <meta property="og:description" content="Escolha seu personagem, negocie com os agricultores e atravesse a floresta em sua montaria. RPG multiplayer online para Linux e Windows.">
   <meta property="og:url" content="https://tupibg.com/">
-  <meta property="og:image" content="https://tupibg.com/media/og-origins.jpg">
+  <meta property="og:image" content="https://tupibg.com/media/homesteads/social.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://tupibg.com/media/og-origins.jpg">
+  <meta name="twitter:image" content="https://tupibg.com/media/homesteads/social.jpg">
 
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/landing.css">
@@ -31,7 +31,7 @@
     <div class="header-inner">
       <a class="brand" href="/" aria-label="TBG Origins — início" data-i18n-attr="aria-label=nav.home">
         <img src="/media/wordmark-320.webp" width="160" height="44" alt="TBG Origins">
-        <span class="brand-tag" data-i18n="brand.badge">ORIGINS v0.2.1</span>
+        <span class="brand-tag" data-i18n="brand.badge">ORIGINS v0.3.0</span>
       </a>
 
       <nav class="nav-links" aria-label="Principal">
@@ -55,38 +55,42 @@
   <main id="main">
     <section class="hero">
       <div class="hero-backdrop" aria-hidden="true">
-        <video class="hero-video" autoplay muted loop playsinline poster="/media/video/hero-poster.webp" preload="metadata">
-          <source src="/media/video/hero-frontier.mp4" type="video/mp4">
-        </video>
+        <img class="hero-landscape" src="/media/homesteads/lagoon.webp" width="1920" height="1080" alt="" fetchpriority="high">
         <div class="hero-scrim"></div>
       </div>
 
       <div class="container hero-grid">
         <div>
-          <p class="frontier-pill"><span class="pill-dot"></span><span data-i18n="hero.badge">BETA ABERTO · LINUX &amp; WINDOWS RELEASE DISPONÍVEL</span></p>
-          <h1 data-i18n="hero.title" data-i18n-html>Cavalgue <span>Dinossauros Armados</span> na Fronteira de Outpost</h1>
-          <p class="hero-lead" data-i18n="hero.lead">TBG Origins coloca você na sela de Raptores, Carnotauros e Anquilossauros com combate duplo montado em tempo real, Bolsa de Caçador com armas de pederneira, Auto-Farm inteligente e trilha pré-histórica com falas em Português e Inglês.</p>
+          <h1 data-i18n="hero.title" data-i18n-html>Uma vida na <span>fronteira.</span></h1>
+          <p class="hero-lead" data-i18n="hero.lead">Escolha quem vai cruzar o portão. Na fazenda, há trabalho e trocas. Além da paliçada, a trilha leva sua montaria à lagoa das capivaras e aos ninhos das aves do terror.</p>
 
           <div class="hero-cta-row">
-            <a class="btn btn-gold" href="#downloads" data-primary-release-cta data-i18n="hero.cta.download">Baixar para Linux e Windows</a>
-            <a class="btn" href="#videos" data-i18n="hero.cta.video">Ver Vídeos Reais do Jogo</a>
-            <a class="btn" href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/origins-v0.2.1" target="_blank" rel="noopener noreferrer" data-all-releases-link data-i18n="hero.cta.github">Release no GitHub</a>
-          </div>
-
-          <div class="hero-meta">
-            <span data-i18n="hero.meta.server">Servidor Rust Autoritativo 20 Hz</span>
-            <span data-i18n="hero.meta.ik">Two-Bone IK em Pernas e Mãos</span>
-            <span data-i18n="hero.meta.audio">Áudio 48 kHz + Full PT-BR / EN</span>
+            <a class="btn btn-gold" href="#downloads" data-primary-release-cta data-i18n="hero.cta.download">Baixar o jogo</a>
+            <a class="btn" href="https://api.tupibg.com/account/?signup=1" data-i18n="hero.cta.account">Criar minha conta</a>
           </div>
         </div>
 
         <aside class="brass-frame hero-preview-card">
-          <img src="/media/shots/01-dino-storm-hud-plaza.webp" width="1280" height="636" alt="TBG Origins Explorer Outpost HUD">
+          <img src="/media/homesteads/roost.webp" width="1280" height="720" alt="Phorusrhacos">
           <div class="hero-preview-caption">
-            <span data-i18n="hero.card.caption">HUD estilo Dino Storm, Bolsa de Caçador 3D e Auto-Farm ao vivo em Vulkan.</span>
-            <span class="badge-spec" data-i18n="hero.card.spec">186 FPS · RTX 4060 Release</span>
+            <span data-i18n="hero.card.caption">Clareira das aves do terror · Floresta Exterior</span>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section class="homestead-roster section" id="explorers">
+      <div class="container roster-spread">
+        <div class="roster-intro">
+          <h2 data-i18n="hero.roster.title">Quem chega ao Posto?</h2>
+          <p data-i18n="hero.roster.copy">Seu personagem começa aqui. Escolha uma das três aparências ao criar a conta e entre com ela no mundo online.</p>
+          <a href="https://api.tupibg.com/account/?signup=1" class="btn" data-i18n="hero.roster.cta">Escolher meu personagem</a>
+        </div>
+        <div class="homestead-portraits">
+          <figure><img src="/media/homesteads/explorer.webp" alt="" width="256" height="256" loading="lazy"><figcaption data-i18n="hero.explorer">Explorador</figcaption></figure>
+          <figure><img src="/media/homesteads/soldier.webp" alt="" width="256" height="256" loading="lazy"><figcaption data-i18n="hero.soldier">Soldado</figcaption></figure>
+          <figure><img src="/media/homesteads/adventurer.webp" alt="" width="256" height="256" loading="lazy"><figcaption data-i18n="hero.adventurer">Aventureira</figcaption></figure>
+        </div>
       </div>
     </section>
 
@@ -141,9 +145,9 @@
     <section id="downloads" class="section">
       <div class="container">
         <header class="section-head">
-          <p class="section-kicker" data-i18n="dl.kicker">GITHUB RELEASE OFICIAL · ORIGINS-V0.2.1</p>
+          <p class="section-kicker" data-i18n="dl.kicker">RELEASE 0.3.0</p>
           <h2 data-i18n="dl.title">Baixe o Cliente Nativo (Linux &amp; Windows)</h2>
-          <p data-i18n="dl.subtitle">Pacotes completos verificados por SHA-256 no GitHub Releases com todos os modelos 3D, selas, ícones e 63 faixas de áudio.</p>
+          <p data-i18n="dl.subtitle">Instale o cliente do seu sistema e entre no mesmo mundo persistente.</p>
         </header>
 
         <div class="download-cards">
@@ -157,14 +161,14 @@
             </div>
 
             <div class="dl-meta">
-              <span data-asset-version>origins-v0.2.1</span>
+              <span data-asset-version>origins-v0.3.0</span>
               <span>•</span>
               <span data-asset-size>x86_64</span>
               <span>•</span>
               <span data-i18n="dl.badge.verified">Build Automatizado GitHub</span>
             </div>
 
-            <a class="btn btn-gold" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.2.1/tbg-origins-0.2.1-linux-x86_64.tar.gz" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-gold" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.3.0/tbg-origins-0.3.0-linux-x86_64.tar.gz" target="_blank" rel="noopener noreferrer">
               <img src="/assets/icons/linux.svg" width="18" height="18" alt="">
               <span data-i18n="dl.linux.btn">Baixar Linux (.tar.gz)</span>
             </a>
@@ -172,7 +176,7 @@
             <ol class="dl-steps">
               <li data-i18n="dl.linux.step1" data-i18n-html>Extraia o arquivo baixado e entre na pasta extraída.</li>
               <li data-i18n="dl.linux.step2" data-i18n-html>Execute <code>./install.sh</code> para verificar os hashes e instalar no menu.</li>
-              <li data-i18n="dl.linux.step3" data-i18n-html>Inicie com <code>tbg-origins</code> (Treino Offline ou Servidor Online).</li>
+              <li data-i18n="dl.linux.step3" data-i18n-html>Abra <strong>TBG Origins</strong>. Em Conta do explorador [A], escolha seu personagem e baixe a sessão. Solte o arquivo na janela e pressione Enter.</li>
             </ol>
 
             <div class="sha-box">
@@ -192,14 +196,14 @@
             </div>
 
             <div class="dl-meta">
-              <span data-asset-version>origins-v0.2.1</span>
+              <span data-asset-version>origins-v0.3.0</span>
               <span>•</span>
               <span data-asset-size>x86_64</span>
               <span>•</span>
               <span data-i18n="dl.badge.verified">Build Automatizado GitHub</span>
             </div>
 
-            <a class="btn btn-gold" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.2.1/tbg-origins-0.2.1-windows-x86_64.zip" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-gold" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.3.0/tbg-origins-0.3.0-windows-x86_64.zip" target="_blank" rel="noopener noreferrer">
               <img src="/assets/icons/windows.svg" width="18" height="18" alt="">
               <span data-i18n="dl.windows.btn">Baixar Windows (.zip)</span>
             </a>
@@ -207,7 +211,7 @@
             <ol class="dl-steps">
               <li data-i18n="dl.windows.step1" data-i18n-html>Extraia o arquivo <code>.zip</code> em qualquer pasta (ex: <code>C:\Jogos\TBG-Origins</code>).</li>
               <li data-i18n="dl.windows.step2" data-i18n-html>Dê duplo clique em <code>Play TBG Origins.bat</code>.</li>
-              <li data-i18n="dl.windows.step3" data-i18n-html>Escolha <strong>Treino Offline</strong> ou conecte ao servidor com áudio WinMM nativo.</li>
+              <li data-i18n="dl.windows.step3" data-i18n-html>Abra <strong>Conta do explorador [A]</strong>. Escolha seu personagem, baixe a sessão e solte o arquivo no launcher.</li>
             </ol>
 
             <div class="sha-box">
@@ -218,7 +222,7 @@
           </article>
         </div>
 
-        <p class="hero-meta"><a data-all-releases-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/origins-v0.2.1" target="_blank" rel="noopener noreferrer" data-i18n="dl.all_releases">Ver notas completas no GitHub Releases</a></p>
+        <p class="hero-meta"><a data-all-releases-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/origins-v0.3.0" target="_blank" rel="noopener noreferrer" data-i18n="dl.all_releases">Ver notas completas no GitHub Releases</a></p>
       </div>
     </section>
 
@@ -356,47 +360,35 @@
     <section id="gallery" class="section">
       <div class="container">
         <header class="section-head">
-          <p class="section-kicker" data-i18n="gallery.kicker">GALERIA IN-GAME RTX 4060</p>
-          <h2 data-i18n="gallery.title">Capturas Reais do Cliente Nativo (Clique para Ampliar)</h2>
-          <p data-i18n="gallery.subtitle">Todas as telas abaixo são capturas diretas do cliente Vulkan sem pós-produção externa.</p>
+          <p class="section-kicker" data-i18n="gallery.kicker">Galeria</p>
+          <h2 data-i18n="gallery.title">Do Posto à Floresta Exterior</h2>
+          <p data-i18n="gallery.subtitle">Cinco cenas do jogo no Linux e um estudo dos trajes originais dos fazendeiros no Blender. Selecione uma imagem para ampliá-la.</p>
         </header>
 
         <div class="gallery-grid">
-          <button type="button" class="shot-card" data-shot-src="/media/shots/01-dino-storm-hud-plaza.webp">
-            <img src="/media/shots/01-dino-storm-hud-plaza.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s1">Praça central de Explorer Outpost com HUD compacto Dino Storm e radar Auto-Farm.</div>
+          <button type="button" class="shot-card" data-shot-src="/media/homesteads/plaza.webp">
+            <img src="/media/homesteads/plaza.webp" width="1280" height="720" alt="" loading="lazy">
+            <span class="shot-caption" data-i18n="gallery.s1">O Posto do Explorador, ponto de partida do mundo online.</span>
           </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/02-hunter-bag-open-carbine.webp">
-            <img src="/media/shots/02-hunter-bag-open-carbine.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s2">Mochila de Explorador aberta com todas as 3 armas liberadas para troca imediata.</div>
+          <button type="button" class="shot-card" data-shot-src="/media/homesteads/lagoon.webp">
+            <img src="/media/homesteads/lagoon.webp" width="1280" height="720" alt="" loading="lazy">
+            <span class="shot-caption" data-i18n="gallery.s2">Lagoa das Capivaras, na Floresta Exterior.</span>
           </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/03-casa-da-montaria-panel.webp">
-            <img src="/media/shots/03-casa-da-montaria-panel.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s3">Casa da Montaria exibindo retratos 3D dos 7 dinossauros jogáveis.</div>
+          <button type="button" class="shot-card" data-shot-src="/media/homesteads/farmers.webp">
+            <img src="/media/homesteads/farmers.webp" width="1280" height="720" alt="" loading="lazy">
+            <span class="shot-caption" data-i18n="gallery.s3">Estudo no Blender dos trajes de Iara, Bento e Rosa.</span>
           </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/04-carnotaurus-mounted-close.webp">
-            <img src="/media/shots/04-carnotaurus-mounted-close.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s4">Carnotauro Carmesim com sela ajustada, Bacamarte de Sílex e estribos alinhados.</div>
+          <button type="button" class="shot-card" data-shot-src="/media/homesteads/rider.webp">
+            <img src="/media/homesteads/rider.webp" width="1280" height="720" alt="" loading="lazy">
+            <span class="shot-caption" data-i18n="gallery.s4">Carnotauro com sela ajustada e cavaleiro armado.</span>
           </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/05-ankylosaurus-mounted-close.webp">
-            <img src="/media/shots/05-ankylosaurus-mounted-close.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s5">Anquilossauro Brasa montado em close — folga zero de penetração na carapaça.</div>
+          <button type="button" class="shot-card" data-shot-src="/media/homesteads/atlas.webp">
+            <img src="/media/homesteads/atlas.webp" width="1280" height="720" alt="" loading="lazy">
+            <span class="shot-caption" data-i18n="gallery.s5">Localize as áreas de caça no mapa tático.</span>
           </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/06-raptor-shooting-farm-single-bolt.webp">
-            <img src="/media/shots/06-raptor-shooting-farm-single-bolt.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s6">Raptor da Floresta caçando Capivara Jovem com Auto-Farm ligado e barra de alvo.</div>
-          </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/07-diagnostic-lab-f8.webp">
-            <img src="/media/shots/07-diagnostic-lab-f8.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s7">Laboratório F8 em tempo real mostrando anéis de colisão Space Blocking e raios de IK.</div>
-          </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/08-settings-pt-br.webp">
-            <img src="/media/shots/08-settings-pt-br.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s8">Menu Configurações ([O]) em Português com controles de idioma e 4 buses de áudio.</div>
-          </button>
-          <button type="button" class="shot-card" data-shot-src="/media/shots/09-settings-en-us.webp">
-            <img src="/media/shots/09-settings-en-us.webp" width="640" height="318" alt="" loading="lazy">
-            <div class="shot-caption" data-i18n="gallery.s9">Troca instantânea para Inglês ao vivo sem reiniciar a partida.</div>
+          <button type="button" class="shot-card" data-shot-src="/media/homesteads/roost.webp">
+            <img src="/media/homesteads/roost.webp" width="1280" height="720" alt="" loading="lazy">
+            <span class="shot-caption" data-i18n="gallery.s6">Ninho e ovos na clareira das aves do terror.</span>
           </button>
         </div>
       </div>
