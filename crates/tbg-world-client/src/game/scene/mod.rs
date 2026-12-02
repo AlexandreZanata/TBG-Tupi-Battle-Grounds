@@ -25,7 +25,7 @@ use super::RenderEntity;
 use crate::assets::AssetId;
 
 pub(super) const CM_TO_METERS: f32 = 0.01;
-const HAZE: Color = Color::srgb(0.57, 0.68, 0.69);
+const HAZE: Color = Color::srgb(0.60, 0.72, 0.72);
 pub(super) const POOL_PER_ASSET: usize = 6;
 
 #[derive(Component)]
@@ -102,13 +102,13 @@ pub(super) fn setup(
         }),
     });
     // Sunlit Ancestral Forest lighting calibrated for LUT-free ACES on all
-    // desktop targets (Linux, Windows, WebGL2): warm golden sun key light
-    // paired with cool sky-bounce fill and a tight single shadow cascade
-    // (WebGL2 parity choice; 2048 px across 36 m keeps shadows crisp).
+    // desktop targets (Linux, Windows, WebGL2): warm late-morning tropical sun
+    // paired with balanced sky-and-canopy indirect fill (sky_fill IBL + ambient)
+    // so shadowed cabin timber, rock crevices and foliage stay rich and legible.
     commands.insert_resource(ClearColor(HAZE));
     commands.insert_resource(GlobalAmbientLight {
-        color: Color::srgb(0.74, 0.84, 0.94),
-        brightness: 1010.0,
+        color: Color::srgb(0.80, 0.88, 0.94),
+        brightness: 1_240.0,
         ..default()
     });
     commands.spawn((
@@ -118,16 +118,16 @@ pub(super) fn setup(
         sky_fill::environment(&mut images),
         Projection::Perspective(PerspectiveProjection {
             fov: 45.0_f32.to_radians(),
-            far: 150.0,
+            far: 155.0,
             ..default()
         }),
         DistanceFog {
             color: HAZE,
-            directional_light_color: Color::srgba(1.0, 0.79, 0.60, 0.40),
-            directional_light_exponent: 8.0,
+            directional_light_color: Color::srgba(1.0, 0.84, 0.64, 0.44),
+            directional_light_exponent: 7.5,
             falloff: FogFalloff::Linear {
-                start: 25.0,
-                end: 125.0,
+                start: 30.0,
+                end: 132.0,
             },
             ..default()
         },
@@ -138,11 +138,11 @@ pub(super) fn setup(
     commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
     commands.spawn((
         DirectionalLight {
-            color: Color::srgb(1.0, 0.90, 0.74),
-            illuminance: 9_600.0,
+            color: Color::srgb(1.0, 0.93, 0.80),
+            illuminance: 10_600.0,
             shadow_maps_enabled: true,
-            shadow_depth_bias: 0.014,
-            shadow_normal_bias: 1.12,
+            shadow_depth_bias: 0.013,
+            shadow_normal_bias: 1.08,
             ..default()
         },
         CascadeShadowConfigBuilder {
@@ -151,7 +151,7 @@ pub(super) fn setup(
             ..default()
         }
         .build(),
-        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.78, -0.82, 0.0)),
+        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.74, -0.80, 0.0)),
     ));
 }
 

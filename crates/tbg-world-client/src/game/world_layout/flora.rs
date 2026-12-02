@@ -12,7 +12,7 @@ use crate::{
 };
 
 const WALL_NEAR_M: f32 = 1.2;
-const WALL_FAR_M: f32 = 11.0;
+const WALL_FAR_M: f32 = 15.5;
 const GATE_GAP_M: f32 = 7.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -111,7 +111,7 @@ fn wall(b: &mut Builder<'_>) {
         b.layout.bounds.max + WALL_FAR_M,
     );
     let perimeter = 2.0 * (b.layout.bounds.width() + b.layout.bounds.height());
-    let attempts = (perimeter * (WALL_FAR_M - WALL_NEAR_M) / 4.0) as usize;
+    let attempts = (perimeter * (WALL_FAR_M - WALL_NEAR_M) / 2.2) as usize;
     for _ in 0..attempts {
         let at = b.random.within(outer);
         let outside = rect_distance(b.layout.bounds, at);
@@ -124,18 +124,28 @@ fn wall(b: &mut Builder<'_>) {
         }
         let roll = b.random.unit();
         let grove = crate::scenery::ground::fractal(at * 0.057);
-        let (kind, radius, scale) = if roll < 0.32 + grove * 0.36 {
+        let (kind, radius, scale) = if outside > 8.5 {
+            if roll < 0.72 {
+                (
+                    Kind::Tree,
+                    1.75,
+                    0.85 + b.random.unit() * 0.65 + grove * 0.30,
+                )
+            } else {
+                (Kind::Shrub, 0.80, 1.35 + b.random.unit() * 0.75)
+            }
+        } else if roll < 0.34 + grove * 0.28 {
             (
                 Kind::Tree,
-                1.85,
-                0.65 + b.random.unit() * 0.65 + grove * 0.30,
+                1.75,
+                0.78 + b.random.unit() * 0.62 + grove * 0.30,
             )
-        } else if roll < 0.70 && outside < 6.8 {
-            (Kind::TreeFern, 0.85, 1.0 + b.random.unit() * 1.30)
+        } else if roll < 0.64 {
+            (Kind::TreeFern, 0.78, 1.05 + b.random.unit() * 1.25)
         } else if roll < 0.90 {
-            (Kind::Shrub, 0.8, 0.9 + b.random.unit() * 0.5)
+            (Kind::Shrub, 0.72, 1.10 + b.random.unit() * 0.65)
         } else {
-            (Kind::Rock, 0.9, 0.8 + b.random.unit() * 0.8)
+            (Kind::Rock, 0.85, 0.82 + b.random.unit() * 0.85)
         };
         if b.solid_points
             .iter()
@@ -157,7 +167,7 @@ fn cover(b: &mut Builder<'_>) {
     ];
     for solid in b.layout.solids.clone() {
         let expanded = inset(solid, -0.55);
-        for _ in 0..14 {
+        for tuft in 0..18 {
             let side = (b.random.pick() % 4) as usize;
             let t = b.random.unit();
             let at = match side {
@@ -166,7 +176,14 @@ fn cover(b: &mut Builder<'_>) {
                 2 => Vec2::new(expanded.min.x, expanded.min.y + t * expanded.height()),
                 _ => Vec2::new(expanded.max.x, expanded.min.y + t * expanded.height()),
             };
-            cover_at(b, Kind::Grass, at, (0.80, 0.55));
+            let kind = if tuft % 5 == 0 {
+                Kind::Fern
+            } else if tuft % 7 == 0 {
+                Kind::Flower
+            } else {
+                Kind::Grass
+            };
+            cover_at(b, kind, at, (0.80, 0.55));
         }
     }
     for patch in b.layout.habitats.clone() {

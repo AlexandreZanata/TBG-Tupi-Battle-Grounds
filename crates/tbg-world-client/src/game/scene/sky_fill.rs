@@ -13,9 +13,9 @@ use bevy::{
 
 pub(super) fn environment(images: &mut Assets<Image>) -> EnvironmentMapLight {
     EnvironmentMapLight {
-        diffuse_map: images.add(cube(4, true)),
-        specular_map: images.add(cube(16, false)),
-        intensity: 230.0,
+        diffuse_map: images.add(cube(8, true)),
+        specular_map: images.add(cube(32, false)),
+        intensity: 390.0,
         ..default()
     }
 }
@@ -39,13 +39,13 @@ fn cube(edge: u32, diffuse: bool) -> Image {
                     ray.z = -ray.z;
                     let h = (ray.y / (0.12 + rough * 0.86) + 0.5).clamp(0.0, 1.0);
                     let t = h * h * (3.0 - 2.0 * h);
-                    let sky = Vec3::new(0.47, 0.63, 0.79);
-                    let ground = Vec3::new(0.31, 0.27, 0.19);
+                    let sky = Vec3::new(0.50, 0.68, 0.86);
+                    let ground = Vec3::new(0.32, 0.34, 0.22);
                     let sun = ray.dot(Vec3::new(-0.48, 0.73, 0.49)).max(0.0);
                     let light = ground.lerp(sky, t)
-                        + Vec3::new(0.36, 0.24, 0.10)
-                            * sun.powf(5.0 + (1.0 - rough) * 85.0)
-                            * (1.0 - 0.75 * rough);
+                        + Vec3::new(0.42, 0.29, 0.12)
+                            * sun.powf(4.5 + (1.0 - rough) * 85.0)
+                            * (1.0 - 0.70 * rough);
                     let rgb = light.clamp(Vec3::ZERO, Vec3::ONE) * 255.0;
                     pixels.extend_from_slice(&[rgb.x as u8, rgb.y as u8, rgb.z as u8, 255]);
                 }

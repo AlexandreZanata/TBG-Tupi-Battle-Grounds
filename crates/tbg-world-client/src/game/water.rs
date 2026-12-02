@@ -49,16 +49,16 @@ pub(super) fn pond_material(wallow: bool) -> WaterMaterial {
         extension: WaterSurface {
             params: WaterParams {
                 deep_color: if wallow {
-                    Vec4::new(0.077, 0.092, 0.044, 0.75)
+                    Vec4::new(0.058, 0.072, 0.036, 0.82)
                 } else {
-                    Vec4::new(0.009, 0.064, 0.047, 1.12)
+                    Vec4::new(0.008, 0.058, 0.052, 1.18)
                 },
                 shallow_color: if wallow {
-                    Vec4::new(0.13, 0.089, 0.044, 0.46)
+                    Vec4::new(0.125, 0.088, 0.044, 0.48)
                 } else {
-                    Vec4::new(0.135, 0.115, 0.060, 0.74)
+                    Vec4::new(0.140, 0.125, 0.062, 0.78)
                 },
-                sky_color: Vec4::new(0.23, 0.38, 0.50, 0.42),
+                sky_color: Vec4::new(0.26, 0.44, 0.58, 0.46),
             },
         },
     }
