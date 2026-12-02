@@ -197,7 +197,7 @@ fn asset_for<'a>(
 ) -> Option<&'a str> {
     let definition = catalog.0.definition_id(content_ref)?;
     if let Some(role) = super::farmers::Role::from_definition(definition.key) {
-        return AssetId::parse(role.asset());
+        return Some(role.asset());
     }
     let kind = match definition.kind {
         DefinitionKind::Creature => "creature",
