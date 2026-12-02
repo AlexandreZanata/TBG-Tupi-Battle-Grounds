@@ -19,6 +19,8 @@ mod locomotion;
 mod minimap;
 mod mount_profile;
 mod mounting;
+#[cfg(not(target_arch = "wasm32"))]
+mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
@@ -322,6 +324,11 @@ pub fn run(
         app.init_resource::<avatar::CameraOverride>()
             .insert_resource(tour::OutpostTour::new(dir))
             .add_systems(Update, tour::run.after(publish).before(avatar::present));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(cap) = mp_capture::LiveMpCapture::from_env() {
+        app.insert_resource(cap)
+            .add_systems(Update, mp_capture::run.after(publish).before(hud::update));
     }
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);

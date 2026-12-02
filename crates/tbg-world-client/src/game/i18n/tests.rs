@@ -94,6 +94,11 @@ fn all_text_keys_are_non_empty_in_both_locales() {
         TextKey::SettingsOn,
         TextKey::SettingsOff,
         TextKey::SettingsSavedHint,
+        TextKey::ExplorerPrefix,
+        TextKey::ParkedMountPrefix,
+        TextKey::OnFootTag,
+        TextKey::FollowingHint,
+        TextKey::NearbyPlayersSuffix,
         TextKey::LauncherSubtitle,
         TextKey::LauncherPlayOnline,
         TextKey::LauncherOfflineTraining,
@@ -120,5 +125,25 @@ fn all_text_keys_are_non_empty_in_both_locales() {
     assert_ne!(
         short_species_label(Locale::PtBr, "capybara"),
         short_species_label(Locale::EnUs, "capybara")
+    );
+    assert_ne!(
+        tr(Locale::PtBr, TextKey::ExplorerPrefix),
+        tr(Locale::EnUs, TextKey::ExplorerPrefix)
+    );
+    assert_ne!(
+        tr(Locale::PtBr, TextKey::FollowingHint),
+        tr(Locale::EnUs, TextKey::FollowingHint)
+    );
+    assert_ne!(
+        tr(Locale::PtBr, TextKey::NearbyPlayersSuffix),
+        tr(Locale::EnUs, TextKey::NearbyPlayersSuffix)
+    );
+    assert_eq!(
+        super::display_name(Locale::PtBr, "starter-mount"),
+        "Raptor da Floresta"
+    );
+    assert_eq!(
+        super::display_name(Locale::EnUs, "starter-mount"),
+        "Forest Raptor"
     );
 }

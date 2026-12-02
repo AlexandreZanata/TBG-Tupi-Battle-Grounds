@@ -38,7 +38,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::SettingsButton => "O",
         TextKey::BagButtonKey => "B",
         TextKey::ControlsHelpBody => {
-            "Controls\nWASD / Right Click: Move\nLeft Click / Tab: Target\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount\nB: Bag  |  1-3: Weapons\nG: Mount Stable  |  O: Settings\nF8: Motion Lab  |  F11: Fullscreen"
+            "Controls\nWASD / Right Click: Move\nLeft Click: Target / Follow Player  |  Tab: Target\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount\nB: Bag  |  1-3: Weapons\nG: Mount Stable  |  O: Settings\nF8: Motion Lab  |  F11: Fullscreen"
         }
         TextKey::TargetFallback => "Target",
         TextKey::FormJuvenile => "Juvenile",
@@ -83,6 +83,11 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::SettingsOn => "On",
         TextKey::SettingsOff => "Off",
         TextKey::SettingsSavedHint => "Saved automatically for future sessions.",
+        TextKey::ExplorerPrefix => "Explorer",
+        TextKey::ParkedMountPrefix => "Mount",
+        TextKey::OnFootTag => "On foot",
+        TextKey::FollowingHint => "Following · WASD / Esc to stop",
+        TextKey::NearbyPlayersSuffix => "online nearby",
         TextKey::LauncherSubtitle => "Closed beta - Ancestral Forest",
         TextKey::LauncherPlayOnline => "Play online",
         TextKey::LauncherOfflineTraining => "Offline raptor training",

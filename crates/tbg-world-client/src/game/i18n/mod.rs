@@ -193,6 +193,11 @@ pub enum TextKey {
     SettingsOn,
     SettingsOff,
     SettingsSavedHint,
+    ExplorerPrefix,
+    ParkedMountPrefix,
+    OnFootTag,
+    FollowingHint,
+    NearbyPlayersSuffix,
     LauncherSubtitle,
     LauncherPlayOnline,
     LauncherOfflineTraining,
@@ -222,6 +227,9 @@ pub fn region_name(locale: Locale, region: RegionId) -> Option<&'static str> {
 
 pub fn display_name(locale: Locale, key: &str) -> String {
     let translated = match (locale, key) {
+        (Locale::PtBr, "starter-mount") => Some("Raptor da Floresta"),
+        (Locale::PtBr, "starter-mount-adult") => Some("Raptor Adulto"),
+        (Locale::PtBr, "starter-mount-alpha") => Some("Raptor Alfa"),
         (Locale::PtBr, "forest-creature") => Some("Criatura da Floresta"),
         (Locale::PtBr, "capybara") => Some("Capivara"),
         (Locale::PtBr, "capybara-juvenile") => Some("Capivara Jovem"),
@@ -234,6 +242,9 @@ pub fn display_name(locale: Locale, key: &str) -> String {
         (Locale::PtBr, "ankylosaurus-moss") => Some("Anquilossauro Musgo"),
         (Locale::PtBr, "ankylosaurus-iron") => Some("Anquilossauro Ferro"),
         (Locale::PtBr, "ankylosaurus-ember") => Some("Anquilossauro Brasa"),
+        (Locale::EnUs, "starter-mount") => Some("Forest Raptor"),
+        (Locale::EnUs, "starter-mount-adult") => Some("Adult Raptor"),
+        (Locale::EnUs, "starter-mount-alpha") => Some("Alpha Raptor"),
         (Locale::EnUs, "forest-creature") => Some("Forest Predator"),
         (Locale::EnUs, "capybara") => Some("Capybara"),
         (Locale::EnUs, "capybara-juvenile") => Some("Young Capybara"),

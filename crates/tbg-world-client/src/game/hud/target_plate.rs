@@ -1,13 +1,24 @@
-//! Top-center target nameplate and live HP bar shown only while targeting.
+//! Top-center target & explorer-follow nameplate and live HP bar.
 
 use bevy::{ecs::system::SystemParam, prelude::*};
+use tbg_world_core::content::DefinitionKind;
+use tbg_world_protocol::EntityLife;
 
 use super::crest::{
-    AlertBanner, CompassLabel, CooldownFill, HpFill, HpText, RegionLabel, TokensLabel,
-    WeaponNameLabel,
+    AlertBanner, CompassLabel, ControlsHelpText, CooldownFill, HpFill, HpText, RegionLabel,
+    TokensLabel, WeaponNameLabel,
 };
 use super::theme::{HP_BG, PANEL_BG, TEXT_IVORY, display_name};
-use crate::game::{GameCatalog, GameFrame, i18n};
+use crate::game::{
+    GameCatalog, GameFrame,
+    i18n::{self, TextKey},
+    orders::{Order, Orders},
+};
+
+const CREATURE_BORDER: Color = Color::srgb(0.76, 0.34, 0.22);
+const CREATURE_FILL: Color = Color::srgb(0.86, 0.24, 0.18);
+const PEER_BORDER: Color = Color::srgb(0.24, 0.68, 0.96);
+const PEER_FILL: Color = Color::srgb(0.18, 0.56, 0.96);
 
 #[derive(Component)]
 pub(super) struct TargetPlate;
@@ -21,19 +32,23 @@ pub(super) struct TargetHpFill;
 #[derive(Component)]
 pub(super) struct TargetHpText;
 
+#[derive(Component)]
+pub(super) struct TargetSubLabel;
+
 #[derive(SystemParam)]
 #[allow(clippy::type_complexity)]
 pub(in crate::game) struct TargetNodes<'w, 's> {
     plate: Single<
         'w,
         's,
-        &'static mut Node,
+        (&'static mut Node, &'static mut BorderColor),
         (
             With<TargetPlate>,
             Without<HpFill>,
             Without<CooldownFill>,
             Without<AlertBanner>,
             Without<TargetHpFill>,
+            Without<TargetSubLabel>,
         ),
     >,
     name: Single<
@@ -49,18 +64,21 @@ pub(in crate::game) struct TargetNodes<'w, 's> {
             Without<TokensLabel>,
             Without<AlertBanner>,
             Without<TargetHpText>,
+            Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
         ),
     >,
     hp_fill: Single<
         'w,
         's,
-        &'static mut Node,
+        (&'static mut Node, &'static mut BackgroundColor),
         (
             With<TargetHpFill>,
             Without<HpFill>,
             Without<CooldownFill>,
             Without<AlertBanner>,
             Without<TargetPlate>,
+            Without<TargetSubLabel>,
         ),
     >,
     hp_text: Single<
@@ -76,6 +94,29 @@ pub(in crate::game) struct TargetNodes<'w, 's> {
             Without<TokensLabel>,
             Without<AlertBanner>,
             Without<TargetNameLabel>,
+            Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
+        ),
+    >,
+    sub_label: Single<
+        'w,
+        's,
+        (&'static mut Text, &'static mut Node),
+        (
+            With<TargetSubLabel>,
+            Without<RegionLabel>,
+            Without<CompassLabel>,
+            Without<HpText>,
+            Without<WeaponNameLabel>,
+            Without<TokensLabel>,
+            Without<AlertBanner>,
+            Without<TargetNameLabel>,
+            Without<TargetHpText>,
+            Without<ControlsHelpText>,
+            Without<HpFill>,
+            Without<CooldownFill>,
+            Without<TargetPlate>,
+            Without<TargetHpFill>,
         ),
     >,
 }
@@ -88,8 +129,8 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
                 position_type: PositionType::Absolute,
                 top: px(14),
                 left: percent(50),
-                margin: UiRect::left(px(-115)),
-                width: px(230),
+                margin: UiRect::left(px(-132)),
+                width: px(264),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(4),
                 padding: UiRect::axes(px(10), px(6)),
@@ -99,7 +140,7 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
                 ..default()
             },
             BackgroundColor(PANEL_BG),
-            BorderColor::all(Color::srgb(0.76, 0.34, 0.22)),
+            BorderColor::all(CREATURE_BORDER),
         ))
         .id();
 
@@ -136,7 +177,7 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
             width: percent(100),
             ..default()
         },
-        BackgroundColor(Color::srgb(0.86, 0.24, 0.18)),
+        BackgroundColor(CREATURE_FILL),
         ChildOf(target_track),
     ));
     commands.spawn((
@@ -146,11 +187,23 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
         TextColor(Color::WHITE),
         ChildOf(target_track),
     ));
+    commands.spawn((
+        TargetSubLabel,
+        Text::new(""),
+        TextFont::from_font_size(10.5),
+        TextColor(Color::srgb(0.68, 0.88, 1.0)),
+        Node {
+            display: Display::None,
+            ..default()
+        },
+        ChildOf(target_plate),
+    ));
 }
 
 pub(super) fn update_target_plate(
     frame: &GameFrame,
     gameplay: &GameCatalog,
+    orders: &Orders,
     locale: i18n::Locale,
     target_ui: &mut TargetNodes,
 ) {
@@ -160,7 +213,7 @@ pub(super) fn update_target_plate(
         .find(|e| frame.target == Some((e.id, e.generation)))
     {
         let name = gameplay.0.definition_id(target.content_ref).map_or_else(
-            || i18n::tr(locale, i18n::TextKey::TargetFallback).to_owned(),
+            || i18n::tr(locale, TextKey::TargetFallback).to_owned(),
             |id| display_name(locale, id.key),
         );
         if target_ui.name.0 != name {
@@ -171,13 +224,70 @@ pub(super) fn update_target_plate(
         } else {
             0.0
         };
-        target_ui.hp_fill.width = percent(ratio * 100.0);
+        target_ui.hp_fill.0.width = percent(ratio * 100.0);
+        target_ui.hp_fill.1.0 = CREATURE_FILL;
+        *target_ui.plate.1 = BorderColor::all(CREATURE_BORDER);
         let hp_str = format!("{} / {}", target.hp, target.max_hp);
         if target_ui.hp_text.0 != hp_str {
             target_ui.hp_text.0 = hp_str;
         }
-        target_ui.plate.display = Display::Flex;
-    } else if target_ui.plate.display != Display::None {
-        target_ui.plate.display = Display::None;
+        if target_ui.sub_label.1.display != Display::None {
+            target_ui.sub_label.1.display = Display::None;
+        }
+        target_ui.plate.0.display = Display::Flex;
+        return;
+    }
+
+    if let Order::Follow(key) = orders.order
+        && let Some(peer) = frame
+            .entities
+            .iter()
+            .find(|e| !e.local && e.life != EntityLife::Defeated && (e.id, e.generation) == key)
+    {
+        let mount_or_on_foot = gameplay.0.definition_id(peer.content_ref).map_or_else(
+            || i18n::tr(locale, TextKey::TargetFallback).to_owned(),
+            |id| match id.kind {
+                DefinitionKind::Rider => i18n::tr(locale, TextKey::OnFootTag).to_owned(),
+                _ => display_name(locale, id.key),
+            },
+        );
+        let title = format!(
+            "{} #{} · {}",
+            i18n::tr(locale, TextKey::ExplorerPrefix),
+            peer.id,
+            mount_or_on_foot
+        );
+        if target_ui.name.0 != title {
+            target_ui.name.0 = title;
+        }
+        let ratio = if peer.max_hp > 0 {
+            (peer.hp as f32 / peer.max_hp as f32).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        target_ui.hp_fill.0.width = percent(ratio * 100.0);
+        target_ui.hp_fill.1.0 = PEER_FILL;
+        *target_ui.plate.1 = BorderColor::all(PEER_BORDER);
+        let hp_str = format!("{} / {}", peer.hp, peer.max_hp);
+        if target_ui.hp_text.0 != hp_str {
+            target_ui.hp_text.0 = hp_str;
+        }
+        let sub = format!(
+            "{} · {}",
+            i18n::weapon_name(locale, peer.weapon_id),
+            i18n::tr(locale, TextKey::FollowingHint)
+        );
+        if target_ui.sub_label.0.0 != sub {
+            target_ui.sub_label.0.0 = sub;
+        }
+        if target_ui.sub_label.1.display != Display::Flex {
+            target_ui.sub_label.1.display = Display::Flex;
+        }
+        target_ui.plate.0.display = Display::Flex;
+        return;
+    }
+
+    if target_ui.plate.0.display != Display::None {
+        target_ui.plate.0.display = Display::None;
     }
 }

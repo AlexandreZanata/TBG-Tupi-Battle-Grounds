@@ -92,7 +92,10 @@ pub(super) fn mouse_orders(
                 orders.give(orders::Order::Engage(key));
             }
         }
-        Some((key, false)) => orders.give(orders::Order::Follow(key)),
+        Some((key, false)) => {
+            session.sync.clear_target();
+            orders.give(orders::Order::Follow(key));
+        }
         None => {}
     }
 }

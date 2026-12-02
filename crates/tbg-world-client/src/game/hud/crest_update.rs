@@ -1,7 +1,7 @@
 //! Runtime updates for the top-left crest, controls drawer, compass, and transient alerts.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
-use tbg_world_core::{RegionId, preview_region_key};
+use tbg_world_core::{RegionId, content::DefinitionKind, preview_region_key};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
 use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
@@ -153,28 +153,51 @@ fn compact_compass(
         return None;
     }
     let player = frame.entities.iter().find(|e| e.local)?;
+    let nearby_players = frame
+        .entities
+        .iter()
+        .filter(|e| {
+            !e.local
+                && e.life == EntityLife::Live
+                && gameplay.0.definition_id(e.content_ref).is_some_and(|id| {
+                    matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider)
+                })
+        })
+        .count();
     let passage = frame
         .region_id
         .and_then(preview_region_key)
         .and_then(|key| gameplay.0.region(key))
-        .and_then(|region| region.passages().first())?;
-    let dest_short = match passage.destination_region() {
-        "outer-forest" => i18n::tr(locale, i18n::TextKey::CompassForest),
-        "capital" => i18n::tr(locale, i18n::TextKey::CompassOutpost),
-        _ => return None,
-    };
-    let b = passage.trigger();
-    let offset = Vec2::new(
-        (b.min().x_cm as f32 + b.max().x_cm as f32) * 0.5 - player.x_cm,
-        (b.min().z_cm as f32 + b.max().z_cm as f32) * 0.5 - player.z_cm,
-    );
-    let dirs = i18n::compass_dirs(locale);
-    let dir = (offset.y.atan2(offset.x).to_degrees() / 45.0).round() as i32;
-    let dist_m = offset.length() * 0.01;
-    Some(format!(
-        "{dest_short} {dist_m:.0}m {}",
-        dirs[dir.rem_euclid(8) as usize]
-    ))
+        .and_then(|region| region.passages().first());
+    let mut parts = Vec::with_capacity(2);
+    if let Some(passage) = passage {
+        let dest_short = match passage.destination_region() {
+            "outer-forest" => i18n::tr(locale, i18n::TextKey::CompassForest),
+            "capital" => i18n::tr(locale, i18n::TextKey::CompassOutpost),
+            _ => "",
+        };
+        if !dest_short.is_empty() {
+            let b = passage.trigger();
+            let offset = Vec2::new(
+                (b.min().x_cm as f32 + b.max().x_cm as f32) * 0.5 - player.x_cm,
+                (b.min().z_cm as f32 + b.max().z_cm as f32) * 0.5 - player.z_cm,
+            );
+            let dirs = i18n::compass_dirs(locale);
+            let dir = (offset.y.atan2(offset.x).to_degrees() / 45.0).round() as i32;
+            let dist_m = offset.length() * 0.01;
+            parts.push(format!(
+                "{dest_short} {dist_m:.0}m {}",
+                dirs[dir.rem_euclid(8) as usize]
+            ));
+        }
+    }
+    if nearby_players > 0 {
+        parts.push(format!(
+            "{nearby_players} {}",
+            i18n::tr(locale, i18n::TextKey::NearbyPlayersSuffix)
+        ));
+    }
+    (!parts.is_empty()).then(|| parts.join(" · "))
 }
 
 fn alert_message(

@@ -29,6 +29,9 @@ pub(super) struct WorldCamera;
 #[derive(Component)]
 pub(super) struct TargetMarker;
 
+#[derive(Component)]
+pub(super) struct FollowMarker;
+
 #[derive(Resource)]
 pub(super) struct SceneAssets {
     pub(super) local_marker_mesh: Handle<Mesh>,
@@ -40,6 +43,7 @@ pub(super) struct Avatar {
     pub(super) entity: Entity,
     pub(super) asset: AssetId,
     pub(super) local: bool,
+    pub(super) poolable: bool,
 }
 
 /// A model kept hidden for reuse: respawning creatures skip scene
@@ -66,6 +70,17 @@ pub(super) fn setup(
         Mesh3d(meshes.add(Annulus::new(0.66, 0.74))),
         MeshMaterial3d(materials.add(StandardMaterial {
             base_color: Color::srgb(0.99, 0.68, 0.28),
+            unlit: true,
+            ..default()
+        })),
+        Transform::from_rotation(Quat::from_rotation_x(-FRAC_PI_2)),
+        Visibility::Hidden,
+    ));
+    commands.spawn((
+        FollowMarker,
+        Mesh3d(meshes.add(Annulus::new(0.72, 0.82))),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            base_color: Color::srgb(0.26, 0.78, 1.0),
             unlit: true,
             ..default()
         })),

@@ -38,7 +38,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::SettingsButton => "O",
         TextKey::BagButtonKey => "B",
         TextKey::ControlsHelpBody => {
-            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq. / Tab: Alvo\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1-3: Armas\nG: Casa da Montaria  |  O: Config.\nF8: Lab Físico  |  F11: Tela Cheia"
+            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir Jogador  |  Tab: Alvo\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1-3: Armas\nG: Casa da Montaria  |  O: Config.\nF8: Lab Físico  |  F11: Tela Cheia"
         }
         TextKey::TargetFallback => "Alvo",
         TextKey::FormJuvenile => "Jovem",
@@ -83,6 +83,11 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::SettingsOn => "Ligado",
         TextKey::SettingsOff => "Desligado",
         TextKey::SettingsSavedHint => "Salvo automaticamente para próximas sessões.",
+        TextKey::ExplorerPrefix => "Explorador",
+        TextKey::ParkedMountPrefix => "Montaria",
+        TextKey::OnFootTag => "A pé",
+        TextKey::FollowingHint => "Seguindo · WASD / Esc para soltar",
+        TextKey::NearbyPlayersSuffix => "online por perto",
         TextKey::LauncherSubtitle => "Beta fechado - Floresta Ancestral",
         TextKey::LauncherPlayOnline => "Jogar online",
         TextKey::LauncherOfflineTraining => "Treino offline de raptor",

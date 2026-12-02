@@ -3,7 +3,9 @@
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
-use super::target_plate::{TargetHpFill, TargetHpText, TargetNameLabel, TargetPlate};
+use super::target_plate::{
+    TargetHpFill, TargetHpText, TargetNameLabel, TargetPlate, TargetSubLabel,
+};
 
 pub(super) use super::crest_layout::{spawn_controls_drawer, spawn_crest};
 pub(in crate::game) use super::crest_update::toggle_help;
@@ -62,6 +64,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) compass_label: Single<
@@ -78,6 +81,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) hp_fill: Single<
@@ -90,6 +94,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetPlate>,
             Without<TargetHpFill>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) hp_text: Single<
@@ -106,6 +111,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) weapon_icon: Single<'w, 's, &'static mut ImageNode, With<WeaponIcon>>,
@@ -123,6 +129,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) cd_fill: Single<
@@ -135,6 +142,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetPlate>,
             Without<TargetHpFill>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) tokens_label: Single<
@@ -151,6 +159,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) help_text: Single<
@@ -167,6 +176,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
+            Without<TargetSubLabel>,
         ),
     >,
     pub(super) alert: Single<
@@ -187,6 +197,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
         ),
     >,
 }

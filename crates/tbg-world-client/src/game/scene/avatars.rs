@@ -48,7 +48,7 @@ pub(in crate::game) fn update(
         let stays = visible.contains(key);
         if !stays {
             let parked = pool.entry(avatar.asset.clone()).or_default();
-            if avatar.local || parked.len() >= POOL_PER_ASSET {
+            if !avatar.poolable || avatar.local || parked.len() >= POOL_PER_ASSET {
                 commands.entity(avatar.entity).despawn();
             } else {
                 commands
@@ -75,13 +75,13 @@ pub(in crate::game) fn update(
         let scale = catalog::presentation_scale(&game_catalog.0, target.content_ref);
         Some(position(target) + Vec3::Y * (0.55 * scale))
     });
-    let weapon_range_m = game_catalog.0.mount().weapon().range_cm() as f32 * 0.01 + 2.0;
     for entity in &frame.entities {
         let key = lifetime(entity);
         let kind = game_catalog
             .0
             .definition_id(entity.content_ref)
             .map(|id| id.kind);
+        let poolable = kind == Some(DefinitionKind::Creature);
         let saddled = kind == Some(DefinitionKind::Mount);
         let on_foot = kind == Some(DefinitionKind::Rider);
         let ridden = saddled && entity.life != EntityLife::Parked;
@@ -93,6 +93,14 @@ pub(in crate::game) fn update(
                 sync::ACTION_SHOOT | sync::ACTION_RELOAD | sync::ACTION_DUAL_ATTACK
             )
         {
+            let weapon_range_m = game_catalog
+                .0
+                .mount()
+                .weapon_by_id(entity.weapon_id)
+                .unwrap_or_else(|| game_catalog.0.mount().weapon())
+                .range_cm() as f32
+                * 0.01
+                + 2.0;
             let from = position(entity);
             frame
                 .entities
@@ -151,7 +159,7 @@ pub(in crate::game) fn update(
         }
         let pose = Transform::from_translation(target.position)
             .with_rotation(Quat::from_rotation_y(target.server_yaw));
-        let reused = (!entity.local)
+        let reused = (poolable && !entity.local)
             .then(|| scene.pool.get_mut(&asset).and_then(Vec::pop))
             .flatten();
         let root = match reused {
@@ -182,6 +190,7 @@ pub(in crate::game) fn update(
                 entity: root,
                 asset,
                 local: entity.local,
+                poolable,
             },
         );
     }

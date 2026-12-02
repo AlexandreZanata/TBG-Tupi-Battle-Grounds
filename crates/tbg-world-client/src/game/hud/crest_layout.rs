@@ -23,7 +23,7 @@ pub(super) fn spawn_crest(
                 position_type: PositionType::Absolute,
                 left: px(14),
                 top: px(14),
-                width: px(296),
+                width: px(390),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(6),
                 padding: UiRect::axes(px(10), px(8)),

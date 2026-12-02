@@ -142,10 +142,6 @@ pub(in crate::game) fn update(
     for (label, mut text) in &mut labels {
         let translated = match *label {
             StableLabel::Fixed(key) => i18n::tr(locale, key).to_owned(),
-            StableLabel::MountName("starter-mount") => match locale {
-                i18n::Locale::PtBr => "Raptor da Floresta".to_owned(),
-                i18n::Locale::EnUs => "Forest Raptor".to_owned(),
-            },
             StableLabel::MountName(key) => i18n::display_name(locale, key),
             StableLabel::MountRole(fam) => i18n::stable_role(locale, fam).to_owned(),
             StableLabel::MountSpeed(spd) => {

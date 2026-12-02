@@ -342,6 +342,7 @@ fn drive_common(
             handle_entity_transitions(
                 entity,
                 prev,
+                frame.target,
                 def_id.kind,
                 def_id.key,
                 gain,
@@ -404,6 +405,7 @@ fn drive_common(
 fn handle_entity_transitions(
     entity: &RenderEntity,
     prev: SeenEntity,
+    frame_target: Option<(u64, u64)>,
     kind: DefinitionKind,
     entity_key: &str,
     gain: f32,
@@ -438,7 +440,8 @@ fn handle_entity_transitions(
 
     if entity.life == EntityLife::Defeated && prev.life != EntityLife::Defeated {
         play_entity_sfx(bank, sink, entity_key, "death", gain, pan);
-        if kind == DefinitionKind::Creature && gain >= 0.15 {
+        if kind == DefinitionKind::Creature && frame_target == Some((entity.id, entity.generation))
+        {
             *pending_victory = true;
         }
     }

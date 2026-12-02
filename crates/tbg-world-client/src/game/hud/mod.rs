@@ -13,7 +13,9 @@ pub(super) use theme::display_name;
 
 use bevy::prelude::*;
 
-use super::{GameCatalog, GameFrame, mount_profile::WEAPONS, settings::SettingsState};
+use super::{
+    GameCatalog, GameFrame, mount_profile::WEAPONS, orders::Orders, settings::SettingsState,
+};
 use crate::assets::{AssetCatalog, AssetInstance};
 use crest::{CrestNodes, spawn_controls_drawer, spawn_crest, update_crest};
 use progress::spawn_progress_ribbon;
@@ -52,6 +54,7 @@ pub(super) fn update(
     catalog: Res<AssetCatalog>,
     gameplay: Res<GameCatalog>,
     icons: Res<HudWeaponIcons>,
+    orders: Res<Orders>,
     settings: Res<SettingsState>,
     instances: Query<&AssetInstance>,
     mut crest: CrestNodes,
@@ -61,5 +64,5 @@ pub(super) fn update(
     update_crest(
         &frame, &catalog, &gameplay, &icons, &instances, locale, &mut crest,
     );
-    update_target_plate(&frame, &gameplay, locale, &mut target_ui);
+    update_target_plate(&frame, &gameplay, &orders, locale, &mut target_ui);
 }

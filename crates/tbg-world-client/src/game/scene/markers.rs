@@ -1,17 +1,25 @@
-//! Target ring decal marker updates and screen-space viewport pointer picking.
+//! Target & follow ring decal marker updates and screen-space viewport pointer picking.
 
 use bevy::prelude::*;
 use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
-use super::super::{GameCatalog, GameFrame, catalog};
-use super::{TargetMarker, lifetime, position};
+use super::super::{
+    GameCatalog, GameFrame, catalog,
+    orders::{Order, Orders},
+};
+use super::{FollowMarker, TargetMarker, lifetime, position};
 
 const TARGET_PICK_RADIUS_PX: f32 = 42.0;
 
 pub(in crate::game) fn highlight(
     frame: Res<GameFrame>,
-    marker: Single<(&mut Transform, &mut Visibility), With<TargetMarker>>,
+    orders: Res<Orders>,
+    marker: Single<(&mut Transform, &mut Visibility), (With<TargetMarker>, Without<FollowMarker>)>,
+    follow_marker: Single<
+        (&mut Transform, &mut Visibility),
+        (With<FollowMarker>, Without<TargetMarker>),
+    >,
 ) {
     let (mut transform, mut visibility) = marker.into_inner();
     match frame
@@ -24,6 +32,21 @@ pub(in crate::game) fn highlight(
             *visibility = Visibility::Visible;
         }
         None => *visibility = Visibility::Hidden,
+    }
+
+    let (mut follow_tf, mut follow_vis) = follow_marker.into_inner();
+    let follow_target = match orders.order {
+        Order::Follow(key) => frame.entities.iter().find(|entity| {
+            !entity.local && entity.life != EntityLife::Defeated && lifetime(entity) == key
+        }),
+        _ => None,
+    };
+    match follow_target {
+        Some(peer) => {
+            follow_tf.translation = position(peer) + Vec3::Y * 0.025;
+            *follow_vis = Visibility::Visible;
+        }
+        None => *follow_vis = Visibility::Hidden,
     }
 }
 
