@@ -32,6 +32,7 @@ fn round(value: f32) -> f64 {
 pub(super) fn run(
     mut commands: Commands,
     options: Res<LabOptions>,
+    motion: Option<Res<crate::game::lab_motion::LabMotion>>,
     catalog: Res<AssetCatalog>,
     mut state: ResMut<LabState>,
     time: Res<Time>,
@@ -58,7 +59,10 @@ pub(super) fn run(
     match &*phase {
         Phase::Waiting if scripted && state.settled_seconds >= options.capture_after_seconds => {
             if let Some(path) = &options.report {
-                let report = observe(&options, &catalog, &state, &children, &named, &instances);
+                let mut report = observe(&options, &catalog, &state, &children, &named, &instances);
+                if let Some(motion) = motion.as_ref() {
+                    report["motion"] = motion.report();
+                }
                 write_report(path, &report);
             }
             *phase = match &options.capture {
@@ -133,6 +137,9 @@ fn observe(
             "frame_samples": state.frames.len(),
             "entities": state.observed.entities,
             "triangles": state.observed.triangles,
+            "vertices": state.observed.vertices,
+            "mesh_primitives": state.observed.mesh_primitives,
+            "frame_window": state.frames.summary(),
             "materials": state.observed.materials,
             "selection_ready_ms": state.selection_ready_ms,
             "static_wireframe": state.show_wireframe,

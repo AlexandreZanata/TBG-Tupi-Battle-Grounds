@@ -20,6 +20,7 @@ usage: tbg-world-client --asset-lab [options]
   --asset ID               asset selected at start
   --animation STATE        animation state selected at start
   --instances N            1, 10, 25, 50, 100, 200 or 500
+  --profile-grip           measure the gameplay solver on each attached weapon
   --allow-large-scenario   permit more than 50 instances (a capacity run)
   --skeleton --sockets     start with the overlays visible
   --wireframe              show the first static subject's wireframe
@@ -54,6 +55,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
         match flag.as_str() {
             "--asset-lab" => launch.asset_lab = true,
             "--allow-large-scenario" => launch.allow_large = true,
+            "--profile-grip" => options.profile_grip = true,
             "--skeleton" => options.show_skeleton = true,
             "--sockets" => options.show_sockets = true,
             "--wireframe" => options.show_wireframe = true,
@@ -86,6 +88,9 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
         }
     }
     let options = &launch.options;
+    if options.profile_grip && options.attach.is_none() {
+        return Err("--profile-grip requires --attach SOCKET=WEAPON".to_owned());
+    }
     if !SCENARIOS.contains(&options.instances) || options.facing > 7 {
         return Err("--instances must be a listed scenario and --facing 0..7".to_owned());
     }
@@ -173,6 +178,11 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
                     primary_window: Some(Window {
                         title: "TBG Origins Asset Lab".to_owned(),
                         resolution: (1280, 720).into(),
+                        present_mode: if launch.options.profile_grip {
+                            bevy::window::PresentMode::AutoNoVsync
+                        } else {
+                            default()
+                        },
                         ..default()
                     }),
                     ..default()

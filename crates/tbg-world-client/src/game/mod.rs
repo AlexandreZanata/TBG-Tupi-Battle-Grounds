@@ -16,6 +16,7 @@ pub(crate) mod i18n;
 mod ik;
 pub(crate) mod input;
 mod input_orders;
+pub(crate) mod lab_motion;
 mod locomotion;
 mod map;
 mod mount_profile;

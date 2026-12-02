@@ -28,6 +28,8 @@ pub struct LabOptions {
     pub asset: Option<AssetId>,
     pub animation: Option<String>,
     pub instances: usize,
+    /// Attach the selected weapon to every instance and measure the gameplay off-hand solver.
+    pub profile_grip: bool,
     pub show_skeleton: bool,
     pub show_sockets: bool,
     pub show_wireframe: bool,
@@ -53,6 +55,7 @@ impl Default for LabOptions {
             asset: None,
             animation: None,
             instances: 1,
+            profile_grip: false,
             show_skeleton: false,
             show_sockets: false,
             show_wireframe: false,
@@ -75,6 +78,9 @@ pub struct AssetLabPlugin {
 
 impl Plugin for AssetLabPlugin {
     fn build(&self, app: &mut App) {
+        if self.options.profile_grip {
+            crate::game::lab_motion::install(app, self.options.instances);
+        }
         app.insert_resource(self.options.clone())
             .insert_resource(subject::LabState::from_options(&self.options))
             .add_plugins(FrameTimeDiagnosticsPlugin::default())
