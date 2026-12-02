@@ -4,7 +4,15 @@
   "template": "humanoid_base_v1",
   "seed": 2701,
   "anatomy": {
-    "height_m": 1.75
+    "height_m": 1.75,
+    "survivor": 1,
+    "shoulder_scale": 1.015,
+    "hip_scale": 1.0,
+    "build": 1.0,
+    "muscularity": 0.56,
+    "face_width": 1.0,
+    "jaw_width": 1.035,
+    "nose_length": 1.03
   },
   "appearance": {
     "skin_r": 0.56,
@@ -13,9 +21,9 @@
     "hair_r": 0.065,
     "hair_g": 0.052,
     "hair_b": 0.044,
-    "tunic_r": 0.44,
-    "tunic_g": 0.33,
-    "tunic_b": 0.22,
+    "tunic_r": 0.24,
+    "tunic_g": 0.34,
+    "tunic_b": 0.28,
     "pattern_r": 0.68,
     "pattern_g": 0.21,
     "pattern_b": 0.11,
