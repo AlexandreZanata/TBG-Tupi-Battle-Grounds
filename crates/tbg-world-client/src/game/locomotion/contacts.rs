@@ -5,21 +5,29 @@ use super::super::mount_profile::MountFamily;
 #[derive(Clone, Copy)]
 pub(super) struct Contacts {
     pub duty: [f32; 2],
-    fore: bool,
+    fore_duty: Option<[f32; 2]>,
+    touchdown: [f32; 2],
     pub toe_height: f32,
     pub response: f32,
 }
 
 impl Contacts {
     pub fn for_family(family: MountFamily) -> Self {
-        let (duty, fore, toe_height, response) = match family {
-            MountFamily::Raptor => ([0.56, 0.42], false, 0.045, 16.0),
-            MountFamily::Carnotaurus => ([0.58, 0.45], false, 0.060, 11.0),
-            MountFamily::Ankylosaurus => ([0.70, 0.50], true, 0.119, 8.0),
+        let (duty, fore_duty, touchdown, toe_height, response) = match family {
+            MountFamily::Raptor => ([0.56, 0.42], None, [0.0; 2], 0.0456, 16.0),
+            MountFamily::Carnotaurus => ([0.58, 0.45], None, [0.0; 2], 0.0641, 11.0),
+            MountFamily::Ankylosaurus => (
+                [0.605, 0.36],
+                Some([0.495, 0.367]),
+                [0.075, 0.05],
+                0.119,
+                8.0,
+            ),
         };
         Self {
             duty,
-            fore,
+            fore_duty,
+            touchdown,
             toe_height,
             response,
         }
@@ -31,13 +39,22 @@ impl Contacts {
         target_duties.map(|dest| warp(phase, current, dest))
     }
 
+    /// Armored hind feet finish reaching the ground after the nominal first animation key.
+    /// The game clock and seated rider both count from actual touchdown.
+    pub fn source_phases(self, relative: [f32; 2]) -> [f32; 2] {
+        [
+            (relative[0] + self.touchdown[0]).fract(),
+            (relative[1] + self.touchdown[1]).fract(),
+        ]
+    }
+
     fn onsets(self, run: bool) -> [f32; 4] {
-        if !self.fore {
+        if self.fore_duty.is_none() {
             [0.0, 0.50, 0.0, 0.50]
         } else if run {
-            [0.0, 0.50, 0.56, 0.06]
+            [0.0, 0.50, 0.55, 0.05]
         } else {
-            [0.0, 0.50, 0.25, 0.75]
+            [0.0, 0.50, 0.265, 0.765]
         }
     }
 
@@ -53,11 +70,13 @@ impl Contacts {
         let walk_feet = self.onsets(false);
         let run_feet = self.onsets(true);
         std::array::from_fn(|i| {
-            if i >= 2 && !self.fore {
-                return 0.0;
-            }
-            let walk = stance((phases[0] - walk_feet[i]).rem_euclid(1.0), self.duty[0]);
-            let fast = stance((phases[1] - run_feet[i]).rem_euclid(1.0), self.duty[1]);
+            let duty = match (i >= 2, self.fore_duty) {
+                (true, Some(duty)) => duty,
+                (true, None) => return 0.0,
+                _ => self.duty,
+            };
+            let walk = stance((phases[0] - walk_feet[i]).rem_euclid(1.0), duty[0]);
+            let fast = stance((phases[1] - run_feet[i]).rem_euclid(1.0), duty[1]);
             walk + (fast - walk) * run
         })
     }
@@ -113,9 +132,10 @@ mod tests {
     #[test]
     fn armored_walk_has_four_contacts_and_run_changes_the_foreleg_sequence() {
         let contacts = Contacts::for_family(MountFamily::Ankylosaurus);
-        assert_eq!(contacts.landing_markers(0.0), [0.0, 0.5, 0.25, 0.75]);
-        assert_eq!(contacts.landing_markers(1.0), [0.0, 0.5, 0.56, 0.06]);
-        let feet = contacts.weights([0.3; 2], 0.0);
+        assert_eq!(contacts.landing_markers(0.0), [0.0, 0.5, 0.265, 0.765]);
+        assert_eq!(contacts.landing_markers(1.0), [0.0, 0.5, 0.55, 0.05]);
+        assert_eq!(contacts.source_phases([0.0; 2]), [0.075, 0.05]);
+        let feet = contacts.weights([0.32; 2], 0.0);
         assert!(feet[0] > 0.99 && feet[2] > 0.99);
         let raptor = Contacts::for_family(MountFamily::Raptor);
         assert_eq!(raptor.weights([0.46; 2], 1.0), [0.0; 4]);
