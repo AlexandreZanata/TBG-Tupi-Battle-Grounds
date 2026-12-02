@@ -160,11 +160,12 @@ pub(in crate::game) fn setup(
         ))
         .id();
 
-    for mount in STABLE_MOUNTS {
+    for (index, mount) in STABLE_MOUNTS.iter().enumerate() {
         let icon: Handle<Image> = asset_server.load(mount.icon_path);
         let card = commands
             .spawn((
                 StableMountButton(mount.catalog_key),
+                crate::game::hud::selector::Choice::Mount(index),
                 RelativeCursorPosition::default(),
                 Node {
                     width: px(140),

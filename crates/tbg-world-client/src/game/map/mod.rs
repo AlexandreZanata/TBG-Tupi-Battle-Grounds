@@ -1,11 +1,17 @@
 //! One north-up regional survey shared by the compact instrument and tactical route planner.
 
 mod chart;
+mod icons;
 mod interaction;
+mod landmarks;
+mod legend;
+pub(super) use legend::update as update_legend;
 mod layout;
 mod markers;
 mod places;
 mod presentation;
+mod route;
+mod zones;
 
 use crate::game::{GameFrame, world_layout::Layout};
 use bevy::prelude::*;
@@ -13,9 +19,12 @@ use places::Landmark;
 use tbg_world_core::{content::RegionDefinition, preview_region_key};
 
 pub(super) use interaction::{input, world_input_enabled};
+pub(super) use landmarks::{populate as populate_places, update as update_places};
 pub(super) use layout::setup;
 pub(super) use markers::update as update_markers;
 pub(super) use presentation::update;
+pub(super) use route::draw as draw_route;
+pub(super) use zones::update_hud as update_zone;
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum MapScale {
@@ -54,7 +63,7 @@ pub(in crate::game) struct MapSketch {
 impl MapSketch {
     pub(in crate::game) fn new(layout: &Layout, region: &RegionDefinition) -> Self {
         let places = places::landmarks(region);
-        let art = Some(chart::paint(layout, &places));
+        let art = Some(chart::paint(layout, &places, region));
         Self {
             region: region.key().into(),
             bounds: layout.bounds,

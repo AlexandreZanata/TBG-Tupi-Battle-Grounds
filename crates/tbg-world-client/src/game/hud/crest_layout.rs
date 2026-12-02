@@ -70,6 +70,29 @@ pub(super) fn spawn_crest(
         ))
         .id();
 
+    let roster_btn = commands
+        .spawn((
+            crate::game::roster::RosterToggle,
+            RelativeCursorPosition::default(),
+            Node {
+                padding: UiRect::axes(px(6), px(2)),
+                border: UiRect::all(px(1.0)),
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.18, 0.14, 0.10, 0.92)),
+            BorderColor::all(PANEL_BORDER),
+            ChildOf(right_pills),
+        ))
+        .id();
+    commands.spawn((
+        super::identity::RosterLabel,
+        Text::new(i18n::tr(locale, i18n::TextKey::RosterButton)),
+        TextFont::from_font_size(11.0),
+        TextColor(TEXT_GOLD),
+        ChildOf(roster_btn),
+    ));
+
     let help_btn = commands
         .spawn((
             HelpToggleButton,

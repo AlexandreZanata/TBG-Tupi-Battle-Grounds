@@ -96,6 +96,18 @@ pub struct RegionSource {
     pub(in crate::content) schema_version: u16,
     pub(in crate::content) id: String,
     pub(in crate::content) bounds: Bounds,
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, {super::MAX_SAFE_ZONES}>"
+    )]
+    pub(in crate::content) safe_zones: Vec<Bounds>,
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, {super::MAX_MAP_PLACES}>"
+    )]
+    pub(in crate::content) map_places: Vec<super::MapPlace>,
+    #[serde(default)]
+    pub(in crate::content) map_palette: super::MapPalette,
     pub(in crate::content) default_spawn_pad: String,
     #[serde(deserialize_with = "limited_vec::<_, _, MAX_OBSTACLES>")]
     pub(in crate::content) obstacles: Vec<Bounds>,

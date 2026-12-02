@@ -15,7 +15,6 @@ pub(in crate::game) struct Readout(pub(super) Caption);
 pub(super) enum Caption {
     Title(MapScale),
     Location,
-    Legend,
     Hint,
     East,
     West,
@@ -32,7 +31,9 @@ fn label(commands: &mut Commands, parent: Entity, value: &str, size: f32, color:
         .id()
 }
 
-pub(in crate::game) fn setup(mut commands: Commands) {
+pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
+    let icons = super::icons::MapIcons::new(&assets);
+    commands.init_resource::<super::landmarks::PinRegion>();
     let mini = commands
         .spawn((
             MapRoot(MapScale::Mini),
@@ -53,7 +54,7 @@ pub(in crate::game) fn setup(mut commands: Commands) {
         ))
         .id();
     header(&mut commands, mini, MapScale::Mini);
-    let sheet = chart(&mut commands, mini, MapScale::Mini);
+    let sheet = chart(&mut commands, mini, MapScale::Mini, &icons);
     rose(&mut commands, sheet);
     let coords = label(&mut commands, mini, "", 10., TEXT_IVORY);
     commands.entity(coords).insert(Readout(Caption::Location));
@@ -100,7 +101,7 @@ pub(in crate::game) fn setup(mut commands: Commands) {
             ChildOf(panel),
         ))
         .id();
-    chart(&mut commands, row, MapScale::Full);
+    chart(&mut commands, row, MapScale::Full, &icons);
     let side = commands
         .spawn((
             Node {
@@ -116,13 +117,11 @@ pub(in crate::game) fn setup(mut commands: Commands) {
             ChildOf(row),
         ))
         .id();
-    let legend = label(&mut commands, side, "", 13., TEXT_IVORY);
-    commands.entity(legend).insert((
-        Readout(Caption::Legend),
-        bevy::text::LineHeight::RelativeToFont(1.48),
-    ));
+    super::legend::setup(&mut commands, side, &icons);
     let hint = label(&mut commands, panel, "", 12., TEXT_GOLD);
     commands.entity(hint).insert(Readout(Caption::Hint));
+    super::zones::setup(&mut commands, mini, &icons);
+    commands.insert_resource(icons);
 }
 
 fn header(commands: &mut Commands, parent: Entity, scale: MapScale) {
@@ -179,7 +178,12 @@ fn header(commands: &mut Commands, parent: Entity, scale: MapScale) {
     );
 }
 
-fn chart(commands: &mut Commands, parent: Entity, scale: MapScale) -> Entity {
+fn chart(
+    commands: &mut Commands,
+    parent: Entity,
+    scale: MapScale,
+    icons: &super::icons::MapIcons,
+) -> Entity {
     let extent = scale.extent();
     let sheet = commands
         .spawn((
@@ -196,7 +200,7 @@ fn chart(commands: &mut Commands, parent: Entity, scale: MapScale) -> Entity {
             ChildOf(parent),
         ))
         .id();
-    markers::spawn(commands, sheet, scale);
+    markers::spawn(commands, sheet, scale, icons);
     sheet
 }
 

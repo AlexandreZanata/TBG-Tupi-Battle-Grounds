@@ -1,0 +1,171 @@
+//! Region-defined travel pins project clickable icons and localized labels onto each chart.
+
+use super::{MapScale, MapSketch, TacticalMap, icons::MapIcons, layout::Sheet, window_bounds};
+use crate::game::{GameFrame, settings::SettingsState};
+use bevy::{prelude::*, ui::RelativeCursorPosition};
+
+#[derive(Component)]
+pub(in crate::game) struct PlacePin {
+    pub scale: MapScale,
+    pub index: usize,
+}
+#[derive(Component)]
+pub(in crate::game) struct PlaceCaption;
+#[derive(Component)]
+pub(in crate::game) struct PlaceArt;
+#[derive(Resource, Default)]
+pub(in crate::game) struct PinRegion(Option<String>);
+
+pub(in crate::game) fn populate(
+    mut commands: Commands,
+    sketch: Option<Res<MapSketch>>,
+    mut current: ResMut<PinRegion>,
+    icons: Res<MapIcons>,
+    sheets: Query<(Entity, &Sheet)>,
+    old: Query<Entity, With<PlacePin>>,
+) {
+    let Some(sketch) = sketch else {
+        return;
+    };
+    if current.0.as_deref() == Some(&sketch.region) {
+        return;
+    }
+    for entity in &old {
+        commands.entity(entity).despawn();
+    }
+    current.0 = Some(sketch.region.clone());
+    for (sheet, scale) in &sheets {
+        let full = scale.0 == MapScale::Full;
+        for (index, place) in sketch.places.iter().enumerate() {
+            let tint = place.color();
+            let pin = commands
+                .spawn((
+                    PlacePin {
+                        scale: scale.0,
+                        index,
+                    },
+                    RelativeCursorPosition::default(),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        align_items: AlignItems::Center,
+                        column_gap: px(3),
+                        padding: if full {
+                            UiRect::right(px(4))
+                        } else {
+                            UiRect::ZERO
+                        },
+                        display: Display::None,
+                        ..default()
+                    },
+                    UiTransform::IDENTITY,
+                    ZIndex(3),
+                    ChildOf(sheet),
+                ))
+                .id();
+            if full {
+                commands
+                    .entity(pin)
+                    .insert(BackgroundColor(Color::srgba(0.055, 0.077, 0.063, 0.94)));
+            }
+            let size = if full { 24. } else { 17. };
+            commands.spawn((
+                PlaceArt,
+                icons.image(&place.data.icon),
+                Node {
+                    width: px(size),
+                    height: px(size),
+                    flex_shrink: 0.,
+                    ..default()
+                },
+                ChildOf(pin),
+            ));
+            if full {
+                commands.spawn((
+                    PlaceCaption,
+                    Text::new(""),
+                    TextLayout::default().with_no_wrap(),
+                    TextFont::from_font_size(12.),
+                    TextColor(tint),
+                    ChildOf(pin),
+                ));
+            }
+        }
+    }
+}
+
+pub(in crate::game) fn update(
+    frame: Res<GameFrame>,
+    state: Res<TacticalMap>,
+    sketch: Option<Res<MapSketch>>,
+    settings: Res<SettingsState>,
+    time: Res<Time>,
+    mut pins: Query<(
+        &PlacePin,
+        &Children,
+        &mut Node,
+        &mut UiTransform,
+        &RelativeCursorPosition,
+    )>,
+    mut labels: Query<&mut Text, With<PlaceCaption>>,
+    mut images: Query<&mut ImageNode, With<PlaceArt>>,
+) {
+    let Some(sketch) = sketch else {
+        return;
+    };
+    let scale = if state.open {
+        MapScale::Full
+    } else {
+        MapScale::Mini
+    };
+    let Some(window) = window_bounds(scale, &frame, &sketch) else {
+        return;
+    };
+    let locale = settings.active_locale();
+    for (pin, children, mut node, mut transform, cursor) in &mut pins {
+        if pin.scale != scale {
+            continue;
+        }
+        let Some(place) = sketch
+            .places
+            .get(pin.index)
+            .filter(|p| window.contains(p.at))
+        else {
+            node.display = Display::None;
+            continue;
+        };
+        let pos = (place.at - window.min) / window.size();
+        node.display = Display::Flex;
+        node.left = percent(pos.x * 100.);
+        node.top = percent(pos.y * 100.);
+        let full = scale == MapScale::Full;
+        let align = if !full {
+            -50.
+        } else if pos.x > 0.62 {
+            -92.
+        } else if pos.x < 0.34 {
+            -8.
+        } else {
+            -50.
+        };
+        *transform = UiTransform::from_xy(percent(align), percent(if full { -112. } else { -50. }));
+        for child in children.iter() {
+            if let Ok(mut label) = labels.get_mut(child) {
+                let v = place.name(locale);
+                if label.0 != v {
+                    label.0 = v.to_owned();
+                }
+            }
+            if let Ok(mut image) = images.get_mut(child) {
+                let alpha = if place.data.icon == "passage" && !cursor.cursor_over() {
+                    0.90 + 0.1 * (time.elapsed_secs() * 3.).sin()
+                } else {
+                    1.
+                };
+                let color = Color::WHITE.with_alpha(alpha);
+                if image.color != color {
+                    image.color = color;
+                }
+            }
+        }
+    }
+}

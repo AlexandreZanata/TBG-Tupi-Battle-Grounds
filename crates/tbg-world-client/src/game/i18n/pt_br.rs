@@ -34,11 +34,12 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::AlertTravelingPrefix => "Viajando para",
         TextKey::DefeatedRespawning => "Derrotado - Renascendo...",
         TextKey::ReloadingSuffix => "Recarregando",
+        TextKey::RosterButton => "Personagem [J]",
         TextKey::HelpButton => "H",
         TextKey::SettingsButton => "O",
         TextKey::BagButtonKey => "B",
         TextKey::ControlsHelpBody => {
-            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir Jogador  |  Tab: Alvo\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1-3: Armas\nM: Mapa tático  |  G: Casa da Montaria  |  O: Config.\nF8: Lab Físico  |  F11: Tela Cheia"
+            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir Jogador  |  Tab: Alvo\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1-3: Armas\nM: Mapa tático  |  G: Casa da Montaria  |  O: Config.\nTab / Shift+Tab: Foco do menu  |  Enter: Escolher\nF6: Foco do Auto-Farm\nF8: Lab Físico  |  F11: Tela Cheia"
         }
         TextKey::TargetFallback => "Alvo",
         TextKey::FormJuvenile => "Jovem",

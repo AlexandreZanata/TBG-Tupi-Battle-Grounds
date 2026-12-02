@@ -270,7 +270,13 @@ pub fn run(
                 (
                     map::input,
                     mouse_orders.run_if(map::world_input_enabled),
-                    combat_input.run_if(map::world_input_enabled),
+                    (
+                        hud::selector::update,
+                        combat_input
+                            .run_if(map::world_input_enabled)
+                            .run_if(hud::selector::world_shortcuts),
+                    )
+                        .chain(),
                     mounting::input.run_if(map::world_input_enabled),
                     auto_strike,
                     publish,
@@ -295,7 +301,16 @@ pub fn run(
                     autofarm::drive_autopilot,
                     stable::update.run_if(map::world_input_enabled),
                     settings::panel::update.run_if(map::world_input_enabled),
-                    (map::update, map::update_markers).chain(),
+                    (
+                        map::populate_places,
+                        map::update_legend,
+                        map::update,
+                        map::update_places,
+                        map::update_markers,
+                        map::draw_route,
+                        map::update_zone,
+                    )
+                        .chain(),
                     nameplates::update,
                     diagnostics_overlay::toggle,
                     diagnostics_overlay::draw,
