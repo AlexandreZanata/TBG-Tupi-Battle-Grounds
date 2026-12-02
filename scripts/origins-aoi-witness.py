@@ -111,8 +111,8 @@ async def actor(index, args, shared):
                         + b"\x03"
                         + bytes(
                             (
-                                2 * x if x >= 0 else -2 * x - 1,
-                                2 * z if z >= 0 else -2 * z - 1,
+                                x & 0xFF,
+                                z & 0xFF,
                             )
                         )
                     )
