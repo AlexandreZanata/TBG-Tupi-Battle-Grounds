@@ -1,6 +1,6 @@
 //! Short-lived directional sparks, dust splinters, air ribbons and muzzle lighting.
 
-use super::assets::EffectAssets;
+use super::{assets::EffectAssets, pool::EffectPool};
 use bevy::{light::NotShadowCaster, prelude::*};
 
 #[derive(Component)]
@@ -15,6 +15,7 @@ pub(super) struct Fleck {
 
 pub(super) fn streak(
     commands: &mut Commands,
+    pool: &EffectPool,
     mesh: &Handle<Mesh>,
     material: &Handle<StandardMaterial>,
     at: Vec3,
@@ -25,7 +26,8 @@ pub(super) fn streak(
     born: f32,
     life: f32,
 ) {
-    commands.spawn((
+    commands.entity(*pool.flecks.take()).insert((
+        Visibility::Inherited,
         Mesh3d(mesh.clone()),
         MeshMaterial3d(material.clone()),
         NotShadowCaster,
@@ -46,6 +48,7 @@ pub(super) fn streak(
 /// A stable angular sequence prevents a random generator or an emitter allocation per hit.
 pub(super) fn spray(
     commands: &mut Commands,
+    pool: &EffectPool,
     assets: &EffectAssets,
     at: Vec3,
     axis: Vec3,
@@ -68,6 +71,7 @@ pub(super) fn spray(
         };
         streak(
             commands,
+            pool,
             &assets.streak,
             material,
             at,
@@ -83,12 +87,15 @@ pub(super) fn spray(
 
 #[derive(Component)]
 pub(super) struct BurstLight {
+    socket: Option<Entity>,
+    length: f32,
     born: f32,
     life: f32,
 }
 
 pub(super) fn muzzle(
     commands: &mut Commands,
+    pool: &EffectPool,
     assets: &EffectAssets,
     socket: Option<(Entity, GlobalTransform)>,
     at: Vec3,
@@ -101,50 +108,19 @@ pub(super) fn muzzle(
     let fallback =
         Transform::from_translation(at).with_rotation(Quat::from_rotation_arc(Vec3::Z, dir));
     let world = socket.map_or_else(|| GlobalTransform::from(fallback), |(_, tf)| tf);
-    let mut burst = commands.spawn((
-        PointLight {
-            color: Color::srgb(1.0, 0.61, 0.26),
-            intensity: 16_000.0,
-            range: 3.1,
-            radius: 0.06,
-            shadow_maps_enabled: false,
-            ..default()
-        },
-        if socket.is_some() {
-            Transform::IDENTITY
-        } else {
-            fallback
-        },
-        world,
-        BurstLight { born: now, life },
-    ));
-    if let Some((node, _)) = socket {
-        burst.insert(ChildOf(node));
-    }
-    burst.with_children(|parent| {
-        for i in 0..4 {
-            let angle = i as f32 * 2.399_963 + now;
-            let bend = if i == 0 { 0.0 } else { 0.18 };
-            let ray = Vec3::new(bend * angle.cos(), bend * angle.sin(), 1.0).normalize();
-            let len = length / (1.0 + 0.19 * i as f32);
-            let width = 0.086 / (1.0 + 0.20 * i as f32);
-            let local = Transform::from_rotation(Quat::from_rotation_arc(Vec3::NEG_Z, ray))
-                .with_scale(Vec3::new(width, width, len));
-            parent.spawn((
-                Mesh3d(assets.flare.clone()),
-                MeshMaterial3d(if i == 0 {
-                    assets.core.clone()
-                } else {
-                    assets.amber.clone()
-                }),
-                NotShadowCaster,
-                local,
-                world.mul_transform(local),
-            ));
-        }
+    let mut transform = world.compute_transform();
+    transform.scale = Vec3::splat(length);
+    let flash = pool.flashes.take();
+    flash.place(commands, transform);
+    commands.entity(flash.root).insert(BurstLight {
+        socket: socket.map(|(node, _)| node),
+        length,
+        born: now,
+        life,
     });
     spray(
         commands,
+        pool,
         assets,
         at,
         dir,
@@ -158,6 +134,7 @@ pub(super) fn update(
     mut commands: Commands,
     time: Res<Time>,
     mut flecks: Query<(Entity, &Fleck, &mut Transform), Without<BurstLight>>,
+    sockets: Query<&GlobalTransform>,
     mut lights: Query<(Entity, &BurstLight, &mut PointLight, &mut Transform), Without<Fleck>>,
 ) {
     let now = time.elapsed_secs();
@@ -165,7 +142,10 @@ pub(super) fn update(
         let age = (now - p.born).max(0.0);
         let t = age / p.life;
         if t >= 1.0 {
-            commands.entity(entity).despawn();
+            commands
+                .entity(entity)
+                .remove::<Fleck>()
+                .insert(Visibility::Hidden);
             continue;
         }
         tf.translation = p.origin + p.velocity * age + Vec3::Y * (0.5 * p.gravity * age * age);
@@ -178,10 +158,18 @@ pub(super) fn update(
     for (entity, burst, mut light, mut tf) in &mut lights {
         let t = (now - burst.born) / burst.life;
         if t >= 1.0 {
-            commands.entity(entity).despawn();
+            light.intensity = 0.0;
+            commands
+                .entity(entity)
+                .remove::<BurstLight>()
+                .insert(Visibility::Hidden);
         } else {
+            if let Some(socket) = burst.socket.and_then(|node| sockets.get(node).ok()) {
+                tf.translation = socket.translation();
+                tf.rotation = socket.rotation();
+            }
             light.intensity = 16_000.0 * (1.0 - t).powi(2);
-            tf.scale = Vec3::splat((1.0 - t * t).max(0.001));
+            tf.scale = Vec3::splat(burst.length * (1.0 - t * t).max(0.001));
         }
     }
 }

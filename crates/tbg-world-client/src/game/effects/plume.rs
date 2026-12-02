@@ -1,9 +1,8 @@
 //! Camera-facing layers of rolling powder vapor with closed-form jet drag and buoyancy.
 
-use super::assets::EffectAssets;
+use super::pool::EffectPool;
 use crate::game::scene::WorldCamera;
 use bevy::{
-    light::NotShadowCaster,
     pbr::{ExtendedMaterial, MaterialExtension},
     prelude::*,
     render::render_resource::AsBindGroup,
@@ -12,7 +11,7 @@ use bevy::{
 
 pub(in crate::game) type Vapor = ExtendedMaterial<StandardMaterial, VaporSurface>;
 
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
 pub(in crate::game) struct VaporSurface {
     // Wrapped GPU birth time, lifetime, seed and GPU clock period.
     #[uniform(100)]
@@ -37,7 +36,7 @@ pub(super) struct Wisp {
 
 pub(super) fn emit(
     commands: &mut Commands,
-    assets: &EffectAssets,
+    pool: &EffectPool,
     materials: &mut Assets<Vapor>,
     time: &Time,
     at: Vec3,
@@ -49,30 +48,28 @@ pub(super) fn emit(
     let up = dir.cross(side);
     let now = time.elapsed_secs();
     let life = if heavy { 0.53 } else { 0.40 };
-    let material = materials.add(Vapor {
-        base: StandardMaterial {
-            alpha_mode: AlphaMode::Blend,
-            cull_mode: None,
-            unlit: true,
-            ..default()
-        },
-        extension: VaporSurface {
-            timing: Vec4::new(
-                time.elapsed_secs_wrapped(),
-                life,
-                (now * 3.81).rem_euclid(19.0),
-                time.wrap_period().as_secs_f32(),
-            ),
-        },
-    });
-    for i in 0..if heavy { 4 } else { 3 } {
+    let slot = pool.powder.take();
+    if let Some(mut material) = materials.get_mut(&slot.material) {
+        material.extension.timing = Vec4::new(
+            time.elapsed_secs_wrapped(),
+            life,
+            (now * 3.81).rem_euclid(19.0),
+            time.wrap_period().as_secs_f32(),
+        );
+    }
+    for (i, entity) in slot.wisps.iter().copied().enumerate() {
+        if i == 3 && !heavy {
+            commands
+                .entity(entity)
+                .remove::<Wisp>()
+                .insert(Visibility::Hidden);
+            continue;
+        }
         let seed = i as f32 * 2.39 + (now * 0.81).rem_euclid(6.0);
         let curl = side * seed.cos() + up * seed.sin();
         let origin = at + dir * (0.10 + 0.055 * i as f32) + curl * 0.026;
-        commands.spawn((
-            Mesh3d(assets.sheet.clone()),
-            MeshMaterial3d(material.clone()),
-            NotShadowCaster,
+        commands.entity(entity).insert((
+            Visibility::Inherited,
             Transform::from_translation(origin)
                 .with_rotation(view_rotation * Quat::from_rotation_z(seed))
                 .with_scale(Vec3::splat(0.095)),
@@ -102,7 +99,10 @@ pub(super) fn update(
         let age = (time.elapsed_secs() - w.born).max(0.0);
         let t = age / w.life;
         if t >= 1.0 {
-            commands.entity(entity).despawn();
+            commands
+                .entity(entity)
+                .remove::<Wisp>()
+                .insert(Visibility::Hidden);
             continue;
         }
         let drift = (1.0 - (-4.5 * age).exp()) / 4.5;
