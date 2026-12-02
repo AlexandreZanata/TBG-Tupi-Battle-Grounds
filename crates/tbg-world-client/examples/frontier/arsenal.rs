@@ -14,7 +14,7 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     c.travel(
         &[
             (0, Position::new(edge - 230, z)),
-            (1, Position::new(edge + 650, z)),
+            (1, Position::new(edge + 1140, z)),
         ],
         55,
         35,
@@ -23,7 +23,7 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     c.travel(
         &[
             (0, Position::new(edge + 130, z)),
-            (1, Position::new(edge + 470, z)),
+            (1, Position::new(edge + 1040, z)),
         ],
         36,
         14,
@@ -207,11 +207,22 @@ async fn observe_shot(c: &mut Crew<'_>, slot: u8, victim: EntityKey, on_foot: bo
         entity_id: victim.0,
         entity_generation: victim.1,
     };
+    let initial_position = Position::new(prior.x_cm, prior.z_cm);
+    if !on_foot {
+        // Each shot is fired while the mount is walking towards its controlled opponent.
+        c.command(0, IntentKind::Steer { dir_x: 1, dir_z: 0 })
+            .await?;
+        c.observe(Duration::from_millis(75)).await?;
+    }
     let code = c.command(0, shoot.clone()).await?;
     if code != ResultCode::Accepted {
         return Err(format!("shot rejected: {code:?}, slot {slot}, dist {dist}"));
     }
     let cooldown = c.command(0, shoot).await?;
+    if !on_foot {
+        c.command(0, IntentKind::Steer { dir_x: 0, dir_z: 0 })
+            .await?;
+    }
     if cooldown != ResultCode::RuleRejected {
         return Err(format!(
             "cooldown did not reject duplicate shot: {cooldown:?}"
@@ -246,7 +257,12 @@ async fn observe_shot(c: &mut Crew<'_>, slot: u8, victim: EntityKey, on_foot: bo
                 viewer.name
             ));
         }
-        observations.push(json!({"peer":viewer.name,"shot_tick":fire.server_tick,"reload_tick":reload.server_tick}));
+        let actor = view_row(fire, shooter).ok_or("missing shooter at fire")?;
+        let movement = dist_cm(initial_position, Position::new(actor.x_cm, actor.z_cm));
+        if !on_foot && movement == 0 {
+            return Err(format!("{} missed the mounted motion", viewer.name));
+        }
+        observations.push(json!({"peer":viewer.name,"shot_tick":fire.server_tick,"travel_to_shot_cm":movement,"reload_tick":reload.server_tick}));
     }
     let ready = c.actors[0]
         .snapshot

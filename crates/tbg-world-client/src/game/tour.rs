@@ -66,6 +66,8 @@ enum Stage {
     WaitBagAndCarbine,
     CaptureBagDrawer,
     ArsenalBag(bool),
+    ArsenalInspect(u8, bool),
+    ArsenalDismount,
     BeginWalkToStable,
     WalkToStable,
     OpenStableModal,
@@ -349,6 +351,8 @@ pub(super) fn run(
                 let next = if let Some(mode) = std::env::var_os("TBG_TOUR_RIDER_AUDIT") {
                     tour.rider.begin(mode == "tail", mode == "arsenal");
                     Stage::Rider(rider_audit::Step::Walk)
+                } else if std::env::var("TBG_TOUR_ARSENAL").as_deref() == Ok("foot") {
+                    Stage::BeginWalkFarm
                 } else if std::env::var_os("TBG_TOUR_ARSENAL").is_some() {
                     Stage::ArsenalBag(false)
                 } else {
@@ -390,11 +394,83 @@ pub(super) fn run(
             );
             tour.screenshot_wait = 6;
             let next = if english {
-                Stage::BeginWalkFarm
+                Stage::ArsenalInspect(3, false)
             } else {
                 Stage::ArsenalBag(true)
             };
             tour.enter(next, now);
+        }
+        Stage::ArsenalInspect(id, english) => {
+            ui.bag.open = false;
+            let language = if english {
+                LanguagePreference::EnUs
+            } else {
+                LanguagePreference::PtBr
+            };
+            if ui.settings.language != language {
+                ui.settings.language = language;
+                ui.settings.locale_changed_seq = ui.settings.locale_changed_seq.wrapping_add(1);
+            }
+            let peer = frame.entities.iter().find(|e| {
+                !e.local
+                    && e.weapon_id == id
+                    && e.life == EntityLife::Live
+                    && catalog.0.definition_id(e.content_ref).is_some_and(|d| {
+                        matches!(
+                            d.kind,
+                            tbg_world_core::content::DefinitionKind::Rider
+                                | tbg_world_core::content::DefinitionKind::Mount
+                        )
+                    })
+            });
+            if let Some(peer) = peer {
+                let key = (peer.id, peer.generation);
+                if orders.order != Order::Follow(key) {
+                    orders.give(Order::Follow(key));
+                }
+                let since = *tour.focus_since.get_or_insert(now);
+                if now - since < 0.32 {
+                    return;
+                }
+                let name = format!(
+                    "remote-w{id}-{}.png",
+                    if english { "en-US" } else { "pt-BR" }
+                );
+                save(&mut commands, &tour.dir, &name);
+                tour.screenshot_wait = 5;
+            } else {
+                tour.focus_since = None;
+                if elapsed < 12.0 {
+                    return;
+                }
+                tour.missing.push("arsenal remote inspect");
+            }
+            let next = if id < 5 {
+                Stage::ArsenalInspect(id + 1, english)
+            } else if !english {
+                Stage::ArsenalInspect(3, true)
+            } else {
+                Stage::BeginWalkFarm
+            };
+            tour.enter(next, now);
+        }
+        Stage::ArsenalDismount => {
+            if catalog
+                .0
+                .definition_id(local.content_ref)
+                .is_some_and(|d| d.kind == tbg_world_core::content::DefinitionKind::Rider)
+                && local.action != crate::game::sync::ACTION_DISMOUNTING
+            {
+                tour.enter(Stage::Frontier(frontier::Stop::Equip(3)), now);
+            } else if elapsed > 8.0 {
+                tour.missing.push("arsenal dismount");
+                tour.enter(Stage::Finish, now);
+            } else if elapsed >= tour.retry_at
+                && local.action != crate::game::sync::ACTION_DISMOUNTING
+            {
+                ui.mounting.requested = true;
+                tour.retry_at = elapsed + 1.2;
+            }
         }
         Stage::CapturePlazaHud => {
             // Pure closed-bag Dino Storm frontier HUD at Central Plaza.
@@ -527,7 +603,9 @@ pub(super) fn run(
             let dist = ((at.x_cm + 1940) as f32).hypot((at.z_cm - 1750) as f32);
             if dist < 200.0 || elapsed > 24.0 {
                 orders.give(Order::Idle);
-                let next = if std::env::var_os("TBG_TOUR_ARSENAL").is_some() {
+                let next = if std::env::var("TBG_TOUR_ARSENAL").as_deref() == Ok("foot") {
+                    Stage::ArsenalDismount
+                } else if std::env::var_os("TBG_TOUR_ARSENAL").is_some() {
                     Stage::Frontier(frontier::Stop::Equip(3))
                 } else {
                     Stage::EngageFarmShoot
