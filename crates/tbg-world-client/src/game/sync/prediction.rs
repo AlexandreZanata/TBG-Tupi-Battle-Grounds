@@ -8,7 +8,7 @@ use tbg_world_core::{
     content::{Catalog, DefinitionKind, RegionDefinition},
     step_movement,
 };
-use tbg_world_protocol::{EntityLife, EntityRow, Snapshot, WireError};
+use tbg_world_protocol::{EntityRow, Snapshot, WireError};
 
 use super::ClientSync;
 use super::types::{PendingMove, decode_facing};
@@ -90,10 +90,10 @@ impl ClientSync {
         self.attack_ready_tick = snapshot.self_attack_ready_tick;
         self.experience = snapshot.self_experience;
         self.replace_tracks(snapshot, now);
-        if self.target.is_some_and(|target| {
-            self.combat_row(target)
-                .is_none_or(|row| row.life != EntityLife::Live)
-        }) {
+        if self
+            .target
+            .is_some_and(|target| !self.can_target(catalog, target))
+        {
             self.target = None;
         }
         self.status = ClientStatus::Active;

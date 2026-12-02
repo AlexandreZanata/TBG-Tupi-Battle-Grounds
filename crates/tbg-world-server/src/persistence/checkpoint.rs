@@ -21,14 +21,19 @@ pub(super) struct PreparedCheckpoint {
     world: i64,
     character: i64,
     region: i64,
+    destination: i64,
     revision: i64,
     next_revision: i64,
     position: Position,
 }
 
 impl PreparedCheckpoint {
-    pub(super) fn new(value: Checkpoint, binding: &CatalogBinding) -> Result<Self, StorageError> {
-        binding.validate_placement(value.world, value.region, value.position)?;
+    pub(super) fn new(
+        value: Checkpoint,
+        destination: RegionId,
+        binding: &CatalogBinding,
+    ) -> Result<Self, StorageError> {
+        binding.validate_placement(value.world, destination, value.position)?;
         let next_revision = value
             .expected_revision
             .checked_next()
@@ -37,6 +42,7 @@ impl PreparedCheckpoint {
             world: bigint(value.world.get())?,
             character: bigint(value.character.get())?,
             region: bigint(value.region.get())?,
+            destination: bigint(destination.get())?,
             revision: bigint(value.expected_revision.get())?,
             next_revision: bigint(next_revision.get())?,
             position: value.position,
@@ -56,7 +62,7 @@ pub(super) async fn commit(
     let updated = tx
         .execute(
             "UPDATE tbg_origins.character_locations
-         SET x_cm = $5, z_cm = $6, character_revision = $7, checkpoint_at = clock_timestamp()
+         SET region_id = $8, x_cm = $5, z_cm = $6, character_revision = $7, checkpoint_at = clock_timestamp()
          WHERE world_id = $1 AND character_id = $2
            AND region_id = $3 AND character_revision = $4",
             &[
@@ -67,6 +73,7 @@ pub(super) async fn commit(
                 &value.position.x_cm,
                 &value.position.z_cm,
                 &value.next_revision,
+                &value.destination,
             ],
         )
         .await

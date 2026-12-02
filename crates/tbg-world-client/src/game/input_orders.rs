@@ -25,7 +25,7 @@ pub(super) fn send_movement(
     let focused = window.single().is_ok_and(|window| window.focused);
     let now = session.clock.elapsed();
     let keyed = input::direction(&keys, focused);
-    if keyed != (0, 0) {
+    if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
         orders.cancel();
     }
     let due = session.sync.movement_due(now);
@@ -51,6 +51,7 @@ pub(super) fn send_movement(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn mouse_orders(
     clicks: Res<ButtonInput<MouseButton>>,
+    keys: Res<ButtonInput<KeyCode>>,
     window: Single<&Window, With<PrimaryWindow>>,
     panels: Query<(&RelativeCursorPosition, &Node)>,
     camera: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
@@ -84,7 +85,9 @@ pub(super) fn mouse_orders(
         return;
     }
     match scene::pointer_target(&frame, &catalog, camera, transform, cursor) {
-        Some((key, true)) => {
+        Some((key, creature))
+            if creature || keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) =>
+        {
             session
                 .sync
                 .select_pointer_target(&catalog.0, Some(key), now);
@@ -96,6 +99,6 @@ pub(super) fn mouse_orders(
             session.sync.clear_target();
             orders.give(orders::Order::Follow(key));
         }
-        None => {}
+        _ => {}
     }
 }

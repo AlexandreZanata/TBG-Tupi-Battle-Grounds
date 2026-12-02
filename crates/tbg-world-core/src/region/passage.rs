@@ -59,7 +59,11 @@ impl RegionState {
         destination.check_reservation(reservation)?;
         let entity = self.entity(source)?;
         let actor = entity.character()?;
-        if actor.id != reservation.character || !actor.passage_fenced {
+        let returning_home = self.is_pvp_defeat(source)
+            && self.respawn_plan(source).is_some()
+            && destination.definition.default_spawn_position() == position
+            && destination.definition.is_safe_zone(position);
+        if actor.id != reservation.character || !(actor.passage_fenced || returning_home) {
             return Err(WorldError::InvalidPassage);
         }
         if actor.revision.checked_next() != Some(revision) {
@@ -74,7 +78,19 @@ impl RegionState {
         let profile = entity.profile;
         let content_key = entity.content_key.clone();
         let character = actor.id;
-        let mut vitals = entity.vitals;
+        let mut vitals = if returning_home {
+            crate::combat::Vitals::new(entity.vitals.max_hp)
+        } else {
+            entity.vitals
+        };
+        if !returning_home {
+            let remaining = vitals
+                .spawn_shield_until
+                .get()
+                .saturating_sub(self.tick.get());
+            vitals.spawn_shield_until = Tick::new(destination.tick.get().saturating_add(remaining));
+            vitals.pvp_tag_until = Tick::ZERO;
+        }
         vitals.next_attack = Tick::ZERO;
         vitals.next_melee = Tick::ZERO;
         vitals.locked_until = Tick::ZERO;
@@ -122,6 +138,10 @@ impl RegionState {
                 action_seq: 0,
             },
         );
+        if returning_home {
+            destination.remount(arrival);
+            destination.protect_pvp_respawn(arrival);
+        }
         Ok((arrival, lease))
     }
 }

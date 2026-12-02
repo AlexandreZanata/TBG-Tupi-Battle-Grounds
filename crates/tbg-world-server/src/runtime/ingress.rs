@@ -112,6 +112,7 @@ impl Owner {
                 wallet,
                 combat_retained_until: None,
                 respawn_control: None,
+                respawn_reservation: None,
                 progress: Progress::new(stored.experience, now),
             });
         if let Some(previous) = resident.session.replace(state) {
@@ -405,7 +406,7 @@ impl Owner {
             let defeated = entity.life == EntityLife::Defeated;
             let expired = resident.retired_at.is_some_and(|deadline| now >= deadline)
                 && !region.retained_combat(resident.handle);
-            if expired && !resident.location.unconfirmed(position) {
+            if expired && !defeated && !resident.location.unconfirmed(position) {
                 retired.push((character, resident.handle));
                 continue;
             }
@@ -435,7 +436,11 @@ impl Owner {
         }
         for (character, handle) in retired {
             if self.world.despawn(handle).is_ok() {
-                self.residents.remove(&character);
+                if let Some(mut removed) = self.residents.remove(&character)
+                    && let Some(slot) = removed.respawn_reservation.take()
+                {
+                    let _ = self.world.release_character_reservation(slot);
+                }
             }
         }
     }

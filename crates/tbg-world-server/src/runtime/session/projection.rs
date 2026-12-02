@@ -70,7 +70,7 @@ impl SessionState {
                     },
                     weapon_id: entity.weapon_id,
                     action_seq: entity.action_seq,
-                    pvp_flags: 0,
+                    pvp_flags: region.player_combat_flags(entity.handle),
                     appearance: 0,
                     rider: {
                         let hint = tbg_world_protocol::RiderPose {

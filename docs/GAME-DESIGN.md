@@ -93,3 +93,24 @@ positional audio share the public keys `terror-bird` and `terror-bird-alpha`.
 A seated explorer can fire about 110 degrees to either side of the mount's current server heading. The inclusive sector allows 364 units of rearward displacement per 1,000 units of lateral displacement. All mount families and all three ranged weapons share this catalog value. The server checks the actor and target on the resolution tick. Outside the sector the ranged component spends no cooldown and inflicts no damage. An already legal mount melee strike can resolve independently. On foot the explorer can turn the whole body and fire at any bearing.
 
 Wire 1.8 carries an optional selected target lifetime, verified against the authenticated connection's region and view. Recipient-local row indices, the reserved dismount landing and remaining transition ticks synchronize rider presentation. The public row reserves bounded appearance and PvP-state fields. [Rider aim and saddle transitions](decisions/ORIGINS-RIDER-ARC.md)
+
+## Proposed — Frontier player combat
+
+A region declares its protected rectangles in centimeters. The initial Explorer Outpost
+protects x −3500 through 2250 and z −2250 through 3500, including the edges. The Outer
+Forest has no protected ground. Shift-click a player to engage. A regular click follows.
+Movement keys steer an engaged explorer manually while the weapon continues to cycle.
+Escape disengages. Hunting and cooperative creature damage remain available inside the base.
+
+A connected, living player can attack another connected, living player in the same region
+only from outside a safe zone. The server checks both positions, the current lifetimes,
+line of sight, reach, mounted aim arc and the independent weapon and mount cooldowns
+when resolving the tick. A successful attacker remains vulnerable for 60 ticks (3 s),
+including after stepping inside the perimeter. A player inside may never initiate an
+outgoing hit. An unmarked player inside is always protected. Reconnecting cannot fire
+from inside, duplicate a shot, shorten a cooldown or cancel a live combat tag.
+Passages honor the combat lock. A same-tick exchange can defeat both participants.
+
+A PvP death returns the player to a protected regional arrival pad after the usual death
+delay. A respawned explorer has 80 ticks (4 s) of bilateral PvP immunity. Creature combat,
+experience and the current wallet rules apply as before. PvP awards no items, XP or cash.

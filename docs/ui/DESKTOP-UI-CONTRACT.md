@@ -86,6 +86,13 @@ See the [P08 captures](../evidence/P08-MULTIPLAYER.md),
 
 [P11 platform observations](../evidence/P11-DESKTOP-PRESENTATION.md) · [P13 integrated desktop observations](../evidence/ORIGINS-FOUNDATION-REPORT.md#graphical-observations-by-target)
 
+## Peace and combat on the frontier
+
+| Case | Shared presentation | Linux evidence | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Crossing the Outpost boundary | The chart and minimap render a shield, translucent sanctuary green, a dashed edge and hatched red territory. The persistent badge and two-second crossing notice use the current language. | Outpost, outer forest, legends and the live passage are visible in the [atlas and route captures](../evidence/ROSTER-MOTION-AUDIT.md#desktop-selector-atlas-and-field-landmarks). Exact HUD notice timing awaits a frame-timed capture. | Pending | Pending |
+| Targeting another explorer | Markers use an outline for an exposed peer, cyan for protected peers and separate icons for the sanctuary and PvP. Server combat tags and respawn shields override geographic protection. Shift-click engages an eligible opponent. | Nine authoritative scenarios exercised on Linux with independent observers. Marker transitions for a tagged peer and respawn shield still need matched close-ups. | Pending | Pending |
+
 ## Frontier hunting grounds — catalog 8
 
 | Case | Shared presentation | Linux | Windows | Desktop web |
