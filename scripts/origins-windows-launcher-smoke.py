@@ -50,7 +50,17 @@ def locate(bitmap, name):
             score = 2 * common / (ink + sum(v.bit_count() for v in actual))
             if score > best[0]:
                 best = score, (left + x + w // 2, top + y + len(rows) // 2)
-    return best
+    score, point = best
+    if point and name in ("update", "up-to-date"):
+        # Versions shift the centered text by a fraction of a pixel. Match ink on the same
+        # scanline within one pixel as well as exact ink, preserving glyph height and spacing.
+        x, y = point[0] - w // 2 - left, point[1] - len(rows) // 2 - top
+        actual = [(line >> x) & mask for line in strip[y:y + len(rows)]]
+        compatible = sum((a & (b | (b << 1) | (b >> 1))).bit_count()
+                         + (b & (a | (a << 1) | (a >> 1))).bit_count() for a, b in zip(rows, actual))
+        nearby = compatible / (ink + sum(v.bit_count() for v in actual))
+        score = (score + nearby) / 2
+    return score, point
 
 
 class Fixture(http.server.BaseHTTPRequestHandler):
