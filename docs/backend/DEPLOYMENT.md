@@ -1,13 +1,15 @@
 # TBG Origins — Single-VPS Deployment Guide (`BE020`, `C025`)
 
-What runs today is one `tbg-world-server serve --preview` process per host,
+For public desktop gameplay from the 0.5.0 bootstrap onward, follow the [Origins live deployment guide](LIVE-ORIGINS.md). The single-process layout below describes the 0.4.1 predecessor and the separate backend worker design.
+
+The legacy preview uses one `tbg-world-server serve --preview` process per host,
 installed by `ops/origins/install-release.sh` as described in
 [OPERATIONS](../OPERATIONS.md). Everything marked **Planned** is target
 design: it has no deployable implementation yet.
 
 ## 1. Runtime Layout on `tupibg-vps`
 
-Today:
+Legacy preview layout:
 
 ```text
 /opt/tbg-origins/
@@ -29,7 +31,7 @@ Today:
 
 ## 2. Services
 
-**Live** (installed and enabled by `install-release.sh`, documented in
+**Legacy preview** (installed and enabled by `install-release.sh`, documented in
 [OPERATIONS](../OPERATIONS.md)):
 
 - `tbg-origins.service`: `serve --preview`, game on `127.0.0.1:8787`

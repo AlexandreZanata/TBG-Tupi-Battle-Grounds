@@ -1,5 +1,7 @@
 # TBG Origins — Dual-Slot Rolling Deploy & Authority Handoff (`BE020`, `BE023`)
 
+For the public desktop game and its persistent WebSocket edge, follow the [Origins live deployment guide](LIVE-ORIGINS.md). This document covers the separate domain-envelope worker runtime.
+
 ## 0. Status Today (BE25 F5 & F7 — Verified in Disposable PG 19 Fixture; Pending VPS Cutover)
 
 Dual-slot rolling deploy is **implemented and verified end-to-end against PostgreSQL 19** (`crates/tbg-world-server/tests/be25_gateway_worker_pg/rolling_handoff_and_recovery.rs`), though not yet activated on `tupibg-vps` (which remains on `install-release.sh` until the owner's deploy window):

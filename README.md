@@ -16,6 +16,8 @@ In the Outpost, approach Iara, Bento or Rosa and press **E** to talk. Help Iara 
 
 The Survival Frontier release adds the twin flintlock, ipê longbow and Alpha Hunter musket. Open the Hunter's Bag with **B** and use **1–6** to select a weapon. [Release notes](docs/releases/origins-v0.4.0.md)
 
+Open **Settings** during play or use **Update** in the launcher to download a new desktop release. The server can carry active sessions across compatible releases. [Live deployment guide](docs/backend/LIVE-ORIGINS.md) · [0.5.0 release notes](docs/releases/origins-v0.5.0.md)
+
 ## Project guides
 
 - [Survival Frontier performance and visual comparisons](docs/evidence/FRONTIER-RIVER-BASIN-LOOKDEV.md)
