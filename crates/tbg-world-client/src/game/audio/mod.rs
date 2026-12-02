@@ -4,6 +4,8 @@ pub mod decode;
 pub mod mixer;
 pub mod triggers;
 
+#[cfg(not(target_arch = "wasm32"))]
+mod native_playback;
 #[cfg(target_os = "linux")]
 mod output_linux;
 #[cfg(target_arch = "wasm32")]
@@ -32,6 +34,12 @@ impl Plugin for AudioPlugin {
         let mut bank = decode::AudioBank::default();
         bank.load_from_asset_root(&asset_root);
         let mixer = mixer::SharedMixer::default();
+
+        #[cfg(not(target_arch = "wasm32"))]
+        app.insert_resource(native_playback::NativePlayback::start(
+            bank.clone(),
+            mixer.clone(),
+        ));
 
         app.insert_resource(bank)
             .insert_resource(mixer.clone())

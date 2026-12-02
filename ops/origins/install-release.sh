@@ -17,6 +17,8 @@ edge=/etc/caddy/tbg-origins.caddy
 cp -p "$unit" "$backup/server.service"
 cp -p "$edge" "$backup/origins.caddy"
 bots_were_active=0
+bots_were_enabled=0
+systemctl is-enabled --quiet tbg-origins-bots.service && bots_were_enabled=1
 systemctl is-active --quiet tbg-origins-bots.service && bots_were_active=1
 old_digest=$(sha256sum "$previous/content/catalog.json" | cut -d' ' -f1)
 new_digest=$(sha256sum "$release/content/catalog.json" | cut -d' ' -f1)
@@ -42,10 +44,16 @@ rollback() {
     install -m 0644 "$backup/server.service" "$unit"
     install -m 0644 "$backup/origins.caddy" "$edge"
     systemctl daemon-reload
-    caddy validate --config /etc/caddy/Caddyfile >/dev/null
-    systemctl reload caddy
     systemctl start tbg-origins.service
-    if (( bots_were_active )); then systemctl enable --now tbg-origins-bots.service; fi
+    if (( bots_were_enabled )); then
+        systemctl enable tbg-origins-bots.service || echo 'Previous companion enablement needs attention.' >&2
+    fi
+    if (( bots_were_active )); then
+        systemctl start tbg-origins-bots.service || echo 'Previous companion service needs attention.' >&2
+    fi
+    if ! caddy validate --config /etc/caddy/Caddyfile >/dev/null || ! systemctl reload caddy; then
+        echo 'Previous game service started; Caddy needs attention.' >&2
+    fi
     exit 1
 }
 trap rollback ERR INT TERM
