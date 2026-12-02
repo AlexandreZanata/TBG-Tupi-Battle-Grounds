@@ -88,7 +88,7 @@ async fn rebind_transaction(
 ) -> Result<(), StorageError> {
     let tx = offline_transaction(client).await?;
     require_current_schema(&tx).await?;
-    verify_catalog_mapping(&tx, binding, expected).await?;
+    sync_catalog_regions_for_rebind(&tx, binding, expected).await?;
     verify_stored_references(&tx, binding, reward).await?;
     verify_stored_placements(&tx, binding).await?;
     let updated = tx
@@ -180,12 +180,16 @@ async fn initialize(tx: &Transaction<'_>, binding: &CatalogBinding) -> Result<()
     )
     .await
     .map_err(|_| StorageError::Incompatible)?;
-    tx.execute(
-        "INSERT INTO tbg_origins.regions VALUES (1, 1, $1), (1, 2, $2)",
-        &[&binding.regions[0].key(), &binding.regions[1].key()],
-    )
-    .await
-    .map_err(|_| StorageError::Incompatible)?;
+    for (index, region) in binding.regions.iter().enumerate() {
+        let region_id = i64::try_from(index + 1).map_err(|_| StorageError::Incompatible)?;
+        tx.execute(
+            "INSERT INTO tbg_origins.regions (world_id, region_id, region_content_id)
+             VALUES (1, $1, $2)",
+            &[&region_id, &region.key()],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
+    }
     Ok(())
 }
 
@@ -302,11 +306,12 @@ async fn verify_catalog_mapping(
         return Err(StorageError::Incompatible);
     }
 
+    let limit = i64::try_from(binding.regions.len() + 1).map_err(|_| StorageError::Incompatible)?;
     let regions = client
         .query(
             "SELECT world_id, region_id, region_content_id FROM tbg_origins.regions
-             ORDER BY world_id, region_id LIMIT 3",
-            &[],
+             ORDER BY world_id, region_id LIMIT $1",
+            &[&limit],
         )
         .await
         .map_err(|_| StorageError::Incompatible)?;
@@ -320,6 +325,63 @@ async fn verify_catalog_mapping(
         {
             return Err(StorageError::Incompatible);
         }
+    }
+    Ok(())
+}
+
+/// Validates existing world/region rows and appends newly authored catalog regions
+/// without renumbering existing durable `region_id`s.
+async fn sync_catalog_regions_for_rebind(
+    tx: &Transaction<'_>,
+    binding: &CatalogBinding,
+    expected: CatalogDigest,
+) -> Result<(), StorageError> {
+    let worlds = tx
+        .query(
+            "SELECT world_id, catalog_digest FROM tbg_origins.worlds LIMIT 2",
+            &[],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
+    let [world] = worlds.as_slice() else {
+        return Err(StorageError::Incompatible);
+    };
+    if world.try_get::<_, i64>(0).ok() != Some(1)
+        || world.try_get::<_, &[u8]>(1).ok() != Some(&expected[..])
+    {
+        return Err(StorageError::Incompatible);
+    }
+
+    let limit = i64::try_from(binding.regions.len() + 1).map_err(|_| StorageError::Incompatible)?;
+    let existing = tx
+        .query(
+            "SELECT world_id, region_id, region_content_id FROM tbg_origins.regions
+             ORDER BY world_id, region_id LIMIT $1",
+            &[&limit],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
+    if existing.len() > binding.regions.len() {
+        return Err(StorageError::Incompatible);
+    }
+    for ((row, definition), region_id) in existing.iter().zip(&binding.regions).zip(1_i64..) {
+        if row.try_get::<_, i64>(0).ok() != Some(1)
+            || row.try_get::<_, i64>(1).ok() != Some(region_id)
+            || row.try_get::<_, &str>(2).ok() != Some(definition.key())
+        {
+            return Err(StorageError::Incompatible);
+        }
+    }
+    for (offset, definition) in binding.regions[existing.len()..].iter().enumerate() {
+        let region_id =
+            i64::try_from(existing.len() + offset + 1).map_err(|_| StorageError::Incompatible)?;
+        tx.execute(
+            "INSERT INTO tbg_origins.regions (world_id, region_id, region_content_id)
+             VALUES (1, $1, $2)",
+            &[&region_id, &definition.key()],
+        )
+        .await
+        .map_err(|_| StorageError::Incompatible)?;
     }
     Ok(())
 }

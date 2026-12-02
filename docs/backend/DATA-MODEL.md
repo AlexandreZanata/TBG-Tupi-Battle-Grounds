@@ -134,6 +134,16 @@ Trade tokens stay in `wallet_accounts.reserved` until commit and are never
 modelled as escrow-pool rows. Enumerated text columns use the Rust variant
 names (PascalCase).
 
+### 2.4b Tables and columns in `1006-be-wiring-runtime.sql` (BE25 Decision 5)
+
+| Object | Key columns and invariants |
+| --- | --- |
+| `operation_watermarks` | `actor_id PK`, `watermark_op_id uuid NOT NULL`, `updated_at` (per-actor 24 h `OperationId` expiry floor, `BE012-I04`) |
+| `account_recovery_tokens` | `token_hash bytea PK` (32-byte SHA-256 only, zero plaintext), `account_id FK`, `expires_at > created_at`, `used_at` |
+| `account_mutes` | `account_id PK FK`, `muted_until`, `reason` (`>= 3` chars), `updated_at` |
+| `item_definitions.bind_policy` | `text NOT NULL DEFAULT 'None' CHECK (bind_policy IN ('None','BindOnPickup','BindOnEquip'))` |
+| `idx_operation_receipts_actor_created` | Composite index `(actor_id, created_at)` accelerating watermark compaction |
+
 ### 2.5 Live-state uniqueness and indexes
 
 An item instance may appear in history rows many times but in at most one
@@ -207,28 +217,11 @@ UPDATE`) in strictly ascending order:
 sets `state = 'Active'` and renews `lease_expires_at`. It returns `NotFound`
 for a missing row and `StaleOwnerGeneration` for a generation mismatch.
 
-## 4. Pending Cutover Steps (Not Implemented)
+## 4. Cutover Decisions & Implementation (BE25 F1 & F4 — Verified in PG Fixture)
 
-The backend tables coexist with the preview tables. Before a backend SQL
-adapter goes live, the owner must decide and implement each step below; no
-backfill exists yet.
+All four owner cutover decisions are closed and implemented in `crates/tbg-world-backend/src/cutover.rs` (`tbg-backend-admin cutover --dry-run|--apply`) and `crates/tbg-world-server/src/persistence/{reward,checkpoint}.rs`:
 
-1. **Currency source of truth.** `wallet_accounts` (`available`,
-   `reserved`) and `character_balances` (`balance`, written by the server
-   reward path and referenced by `reward_receipts`) both hold
-   `reward_token`. Decide which table is authoritative, how preview
-   balances move to `wallet_accounts` (with ledger entries that keep
-   `SUM(delta_amount) = 0`), and when the server stops writing
-   `character_balances`.
-2. **Experience source of truth.** `character_progression.xp` and
-   `character_locations.experience` (`0003`, monotonic, `<= 4294967295`)
-   both hold experience. Decide the authoritative column and the one-time
-   copy rule.
-3. **Region registration.** Backend region FKs require the region's content
-   key in `tbg_origins.regions`. The live server admits a database only when
-   it holds exactly its two preview regions (`capital`, `outer-forest`), so
-   additional backend regions need a coordinated server change first.
-4. **Character ownership.** `account_characters` links backend accounts to
-   server `characters`; preview characters created through
-   `dev_credentials` have no account and need an explicit claim or
-   migration rule.
+1. **Currency source of truth (Decision 1).** `wallet_accounts` is authoritative. `cutover --apply` performs a one-time idempotent backfill from `character_balances` with balanced postings (`SUM(delta_amount) = 0`, `kind = 'preview_migration'`). When `wallet_accounts` is present, `tbg-world-server`'s reward path credits `wallet_accounts` in the same transaction as `reward_receipts`. `character_balances` stays frozen (no `DROP`).
+2. **Experience source of truth (Decision 2).** `character_progression.xp` is authoritative. `cutover --apply` copies `character_locations.experience` once, and `tbg-world-server`'s checkpoint path writes `character_progression.xp` when present. `migrations/0001–0003` remain untouched.
+3. **Content-driven region registration (Decision 3).** `tbg-world-server` admits every region declared in `content/catalog.json` (kebab-case keys such as `capital`, `outer-forest`, `serra-dourada`), registering them in `tbg_origins.regions` on `migrate`/`rebind-catalog`. `cutover --apply` seeds `region_ownership` for every registered region (`worker-a`, gen `1`). Adding a new map requires only JSON + migrate/cutover, zero Rust code.
+4. **Character ownership (Decision 4).** `DomainCommand::ClaimPreviewCharacter` (authenticated account + valid preview `dev_credential`, single-use, audited) links a preview character into `account_characters`. New characters are created solely via accounts; bots receive dedicated accounts via `--provision-bots`.

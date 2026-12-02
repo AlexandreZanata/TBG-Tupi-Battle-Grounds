@@ -218,18 +218,36 @@ impl BackendCatalog {
         Ok(())
     }
 
-    fn known_regions(&self) -> BTreeSet<&str> {
-        self.shops
-            .values()
-            .map(|s| s.region_id.as_str())
-            .chain(self.stations.values().map(|s| s.region_id.as_str()))
-            .chain(self.creatures.values().map(|c| c.region_id.as_str()))
-            .chain(self.events.values().map(|e| e.region_id.as_str()))
-            .chain(self.territories.values().map(|t| t.region_id.as_str()))
-            .collect()
+    /// All distinct canonical region IDs declared across shops, stations, creatures, events, and territories.
+    pub fn known_regions(&self) -> BTreeSet<String> {
+        let mut regions = BTreeSet::from(["capital".to_string()]);
+        regions.extend(self.shops.values().map(|s| s.region_id.clone()));
+        regions.extend(self.stations.values().map(|s| s.region_id.clone()));
+        regions.extend(self.creatures.values().map(|c| c.region_id.clone()));
+        regions.extend(self.events.values().map(|e| e.region_id.clone()));
+        regions.extend(self.territories.values().map(|t| t.region_id.clone()));
+        regions
+    }
+
+    fn validate_region_keys(&self) -> BackendResult<()> {
+        for rid in self.known_regions() {
+            let valid = !rid.is_empty()
+                && rid.len() <= 64
+                && rid.as_bytes()[0].is_ascii_lowercase()
+                && rid
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+            if !valid {
+                return Err(BackendError::ContentValidation(format!(
+                    "region_id {rid:?} must use canonical kebab-case (lowercase ASCII, digits, '-')"
+                )));
+            }
+        }
+        Ok(())
     }
 
     fn validate_quests(&self) -> BackendResult<()> {
+        self.validate_region_keys()?;
         let known_regions = self.known_regions();
         let craftable_items: BTreeSet<&str> = self
             .recipes
@@ -263,7 +281,7 @@ impl BackendCatalog {
         &self,
         quest_id: &str,
         obj: &QuestObjectiveDef,
-        known_regions: &BTreeSet<&str>,
+        known_regions: &BTreeSet<String>,
         craftable_items: &BTreeSet<&str>,
     ) -> BackendResult<()> {
         if obj.required_count == 0 {

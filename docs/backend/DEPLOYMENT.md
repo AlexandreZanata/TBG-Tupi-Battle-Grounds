@@ -39,35 +39,16 @@ Today:
 - `caddy.service`: TLS edge for `wss://api.tupibg.com/ws`.
 - `postgresql@19-main.service`: PostgreSQL 19 on localhost.
 
-**Planned templates — not deployable** (`ops/origins/systemd/`):
+**Deployable persistent backend units (BE25 F7 — verified in PG 19 fixture + `systemd-analyze verify`, pending owner VPS deploy window)** (`ops/origins/systemd/`):
 
-| Unit | Why it cannot run today | Fail-safe |
+| Unit | Command / Ports (Decision 8) | Notes |
 | --- | --- | --- |
-| `tbg-gateway.service` | `tbg-world-server` accepts only `migrate`, `rebind-catalog`, `serve --dev/--preview` and `issue`; `--role gateway` and its flags do not exist | `AssertPathExists=/etc/tbg-origins/NOT-DEPLOYABLE-gateway-role-not-implemented` |
-| `tbg-world-worker@.service` (`@a`, `@b`) | `--role worker` and its flags do not exist; no worker readiness endpoint exists | `AssertPathExists=/etc/tbg-origins/NOT-DEPLOYABLE-worker-role-not-implemented` |
-| `tbg-deploy-controller.service` | `rolling-deploy.sh` only runs a preflight and refuses; the unit passes no slot arguments and its user cannot manage units without a polkit rule | `AssertPathExists=/etc/tbg-origins/NOT-DEPLOYABLE-deploy-controller-not-implemented` |
+| `tbg-gateway.service` | `tbg-world-server --role gateway --listen 127.0.0.1:8797 --metrics-listen 127.0.0.1:8789 --uds-dir /run/tbg-origins` | Does not collide with live `8787`/`8788`; Caddy cutover is a separate owner-approved step |
+| `tbg-world-worker@.service` (`@a`, `@b`) | `tbg-world-server --role worker --slot %i --uds /run/tbg-origins/worker-%i.sock --content /opt/tbg-origins/current/content/backend` | Slot `a` admin/metrics on `127.0.0.1:8790`, slot `b` on `127.0.0.1:8791`; operator tokens loaded from `0640` `TBG_ORIGINS_ADMIN_TOKENS_FILE` |
+| `tbg-deploy-controller.service` | `ops/origins/rolling-deploy.sh` (`User=tbg-origins`) | Uses narrow polkit rule `ops/origins/polkit/50-tbg-origins-workers.rules` allowing start/stop/restart ONLY for `tbg-world-worker@{a,b}.service` |
+| `tbg-backup-verify.{service,timer}` | Daily `04:15 UTC` (`RandomizedDelaySec=15m`) running `ops/origins/backup-verify.sh` with 7-day retention | Off-host copy pulled from owner's PC via `ops/origins/pull-backups-offhost.sh` (SSH/rsync + SHA-256) |
 
-The marker files must never be created. With the marker absent,
-`systemctl start` fails with "Assertion failed" and runs no process, so a
-mistaken install cannot crash-loop or touch the live service.
-`install-release.sh` installs only `tbg-origins.service` and
-`tbg-origins-bots.service`; the templates ship in the release's `ops/` tree
-and are never installed by it.
-
-The templates already follow the live conventions: `server.env`,
-`postgresql@19-main.service`, and no listener on the live ports (the gateway
-plans `127.0.0.1:8797` for game traffic and `127.0.0.1:8789` for metrics;
-workers bind no TCP port). The gateway and both worker slots share
-`/run/tbg-origins` with `RuntimeDirectoryPreserve=yes`, so stopping one unit
-does not delete the other units' sockets.
-
-**Planned** before any template becomes deployable: implement the gateway and
-worker roles and a worker readiness endpoint in a binary, persist the deploy
-journal and fence region writes in PostgreSQL ([ROLLING-DEPLOY](ROLLING-DEPLOY.md)),
-add a polkit rule that lets only `tbg-origins` start and stop
-`tbg-world-worker@a.service` and `tbg-world-worker@b.service`, repoint Caddy
-at the gateway, then remove each guard in the change that verifies its unit
-on a test host.
+`install-release.sh` continues to install only `tbg-origins.service` and `tbg-origins-bots.service` until the owner-approved VPS cutover window. All `NOT-DEPLOYABLE` `AssertPathExists=` guards have been removed now that the roles, `/health/ready`, polkit rule, and disposable PG 19 rolling deploy suite pass.
 
 ## 3. TBG Classic Non-Interference Guarantee
 

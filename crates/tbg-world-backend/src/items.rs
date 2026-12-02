@@ -196,6 +196,11 @@ impl ItemStore {
         self.instances.get_mut(&id)
     }
 
+    /// Hydrates a durable `ItemInstance` loaded from PostgreSQL on restart (`BE25` F3).
+    pub fn hydrate_instance(&mut self, instance: ItemInstance) {
+        self.instances.insert(instance.instance_id, instance);
+    }
+
     /// Moves an instance atomically to a new location (enforcing single-occupancy invariant).
     pub fn move_instance(
         &mut self,

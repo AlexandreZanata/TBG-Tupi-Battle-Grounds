@@ -243,7 +243,7 @@ impl Owner {
             .max()
             .unwrap_or_default();
         self.health.oldest_dirty_checkpoint_ms = u64::try_from(age.as_millis()).unwrap_or(u64::MAX);
-        self.reporter.send_replace(self.health);
+        self.reporter.send_replace(self.health.clone());
     }
 
     fn stop_sessions(&mut self, now: Instant) {

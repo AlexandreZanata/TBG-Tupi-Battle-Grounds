@@ -32,6 +32,7 @@ pub const MANIFEST_PATH: &str = "catalog.json";
 
 const SCHEMA_VERSION: u16 = 1;
 const PREVIEW_DEFINITION_COUNT: usize = 6;
+pub const MAX_MANIFEST_ENTRIES: usize = 64;
 const MAX_PATH_BYTES: usize = 128;
 
 pub type CatalogDigest = [u8; 32];
@@ -134,23 +135,35 @@ pub struct Catalog {
 }
 
 impl Catalog {
-    /// Lets a trusted file adapter read only paths from a checked manifest.
+    /// Lets a trusted file adapter read only paths from a checked manifest (content-driven regions).
+    pub fn all_definition_paths(manifest_bytes: &[u8]) -> Result<Vec<String>, CatalogError> {
+        Ok(parse_manifest(manifest_bytes)?
+            .entries
+            .into_iter()
+            .map(|entry| entry.path)
+            .collect())
+    }
+
+    /// Fixed-size preview helper for the baseline 6-definition catalog.
     pub fn definition_paths(
         manifest_bytes: &[u8],
     ) -> Result<[String; PREVIEW_DEFINITION_COUNT], CatalogError> {
-        Ok(parse_manifest(manifest_bytes)?
-            .entries
-            .map(|entry| entry.path))
+        Self::all_definition_paths(manifest_bytes)?
+            .try_into()
+            .map_err(|_| CatalogError::new(CatalogErrorClass::InvalidTopology, "entries"))
     }
 
     pub fn load(manifest_bytes: &[u8], files: &[ContentFile<'_>]) -> Result<Self, CatalogError> {
-        if files.len() > PREVIEW_DEFINITION_COUNT {
+        if files.len() > MAX_MANIFEST_ENTRIES {
             return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "files"));
         }
         let manifest = parse_manifest(manifest_bytes)?;
+        if files.len() > manifest.entries.len() {
+            return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "files"));
+        }
         let verified = verify_files(&manifest, files)?;
 
-        let mut regions = Vec::with_capacity(2);
+        let mut regions = Vec::with_capacity(manifest.entries.len().saturating_sub(4));
         let mut mount = None;
         let mut creature = None;
         let mut attack = None;

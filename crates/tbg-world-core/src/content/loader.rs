@@ -13,8 +13,8 @@ use super::definition::{
 };
 use super::{
     CatalogDigest, CatalogError, CatalogErrorClass, ContentFile, ContentId, DefinitionKind,
-    MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES, MAX_PATH_BYTES, PREVIEW_DEFINITION_COUNT,
-    SCHEMA_VERSION, valid_key,
+    MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES, MAX_MANIFEST_ENTRIES, MAX_PATH_BYTES, SCHEMA_VERSION,
+    valid_key,
 };
 
 #[derive(Debug, Deserialize)]
@@ -22,7 +22,8 @@ use super::{
 pub(super) struct Manifest {
     pub(super) schema_version: u16,
     pub(super) revision: u32,
-    pub(super) entries: [ManifestEntry; PREVIEW_DEFINITION_COUNT],
+    #[serde(deserialize_with = "limited_vec::<_, _, MAX_MANIFEST_ENTRIES>")]
+    pub(super) entries: Vec<ManifestEntry>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -87,15 +88,19 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
         }
     }
 
-    let expected = [
-        DefinitionKind::Attack,
-        DefinitionKind::Creature,
-        DefinitionKind::Mount,
-        DefinitionKind::Region,
-        DefinitionKind::Region,
-        DefinitionKind::Reward,
-    ];
-    if !manifest.entries.iter().map(|entry| entry.kind).eq(expected) {
+    let (mut attacks, mut creatures, mut mounts, mut regions, mut rewards, mut riders) =
+        (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    for entry in &manifest.entries {
+        match entry.kind {
+            DefinitionKind::Attack => attacks += 1,
+            DefinitionKind::Creature => creatures += 1,
+            DefinitionKind::Mount => mounts += 1,
+            DefinitionKind::Region => regions += 1,
+            DefinitionKind::Reward => rewards += 1,
+            DefinitionKind::Rider => riders += 1,
+        }
+    }
+    if attacks != 1 || creatures != 1 || mounts != 1 || regions < 2 || rewards != 1 || riders != 0 {
         return Err(CatalogError::new(Error::InvalidTopology, "entries"));
     }
     if manifest

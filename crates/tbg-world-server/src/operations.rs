@@ -8,7 +8,7 @@ use tbg_world_core::EncounterEvent;
 use crate::{
     metrics::{Latency, StepTiming},
     persistence::Database,
-    runtime::{TIMED_REGIONS, WorldHandle},
+    runtime::WorldHandle,
     transport::Transport,
 };
 
@@ -143,7 +143,7 @@ async fn metrics(State(ops): State<Operations>) -> String {
         let _ = writeln!(report, "tbg_origins_closed_{reason}_total {count}");
     }
     write_step_timing(&mut report, "world", &world.owner_timing);
-    for (region, timing) in TIMED_REGIONS.into_iter().zip(&world.region_timings) {
+    for (region, timing) in &world.region_timings {
         write_step_timing(&mut report, region, timing);
     }
     write_latency(&mut report, "rtt", &transport.rtt);

@@ -3,7 +3,7 @@
     {
       "id": "ancestral_hunt",
       "name": "Ancestral Toxodon Surge",
-      "region_id": "outer_forest",
+      "region_id": "outer-forest",
       "duration_seconds": 900,
       "min_participation_points": 1,
       "reward_xp": 180,

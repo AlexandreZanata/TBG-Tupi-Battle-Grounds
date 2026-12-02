@@ -156,6 +156,18 @@ impl ReceiptStore {
         self.actor_watermarks.get(actor_id).copied()
     }
 
+    /// Hydrates a durable per-actor high watermark from `tbg_origins.operation_watermarks`.
+    pub fn set_actor_watermark(&mut self, actor_id: String, watermark: OperationId) {
+        self.actor_watermarks
+            .entry(actor_id)
+            .and_modify(|cur| {
+                if watermark > *cur {
+                    *cur = watermark;
+                }
+            })
+            .or_insert(watermark);
+    }
+
     /// Looks up a persisted receipt by ID.
     pub fn get(&self, operation_id: OperationId) -> Option<&OperationReceipt> {
         self.receipts.get(&operation_id)

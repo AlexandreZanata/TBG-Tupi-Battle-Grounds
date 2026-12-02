@@ -1,35 +1,12 @@
 # TBG Origins — Dual-Slot Rolling Deploy & Authority Handoff (`BE020`, `BE023`)
 
-## 0. Status Today
+## 0. Status Today (BE25 F5 & F7 — Verified in Disposable PG 19 Fixture; Pending VPS Cutover)
 
-No rolling deploy exists. Releases are installed by
-`ops/origins/install-release.sh`, which stops the live service, backs up,
-migrates and restarts it ([OPERATIONS](../OPERATIONS.md)); players are
-disconnected for that window.
+Dual-slot rolling deploy is **implemented and verified end-to-end against PostgreSQL 19** (`crates/tbg-world-server/tests/be25_gateway_worker_pg/rolling_handoff_and_recovery.rs`), though not yet activated on `tupibg-vps` (which remains on `install-release.sh` until the owner's deploy window):
 
-What exists:
-
-- `crates/tbg-world-backend/src/rolling_deploy.rs`: an **in-memory model** of
-  the controller, the deployment journal (a `BTreeMap`), region ownership,
-  `owner_generation` fencing and crash recovery, exercised by
-  `tests/integrity_and_concurrency.rs`. Nothing persists it; no binary runs it.
-- `crates/tbg-world-backend/src/persistence.rs`: `fenced_advance_region_owner`,
-  a fenced `UPDATE` of `tbg_origins.region_ownership`. It has **no caller**.
-- `migrations/backend/1005`: the `region_ownership`, `world_checkpoints` and
-  `deployment_journal` tables. No code writes `world_checkpoints` or
-  `deployment_journal`, so **no PostgreSQL write is fenced yet**.
-- `ops/origins/rolling-deploy.sh`: validates `ACTIVE CANDIDATE` (each exactly
-  `a` or `b`, and different), checks available RAM and free disk, then
-  **refuses** with exit code `3`. It starts and stops nothing, performs no
-  handoff and writes no journal row. `systemctl is-active` was removed as a
-  readiness signal: it only proves a process started.
-- `ops/origins/systemd/tbg-gateway.service`, `tbg-world-worker@.service` and
-  `tbg-deploy-controller.service`: **not deployable** templates guarded by
-  `AssertPathExists=` on markers that must never exist
-  ([DEPLOYMENT](DEPLOYMENT.md)). `tbg-world-server` has no gateway or worker
-  role and no binary serves a worker readiness endpoint.
-
-Everything below is **Planned** target design.
+- `crates/tbg-world-backend/src/runtime_wire/rolling_controller.rs` (`tbg-backend-admin rolling-deploy`): polls candidate loopback `/health/ready`, opens `tbg_origins.deployment_journal`, drains source regions over UDS, writes `tbg_origins.world_checkpoints`, advances ownership via `persistence::fenced_advance_region_owner` (`G -> G+1`), switches Gateway over `gateway-control.sock`, drops source regions, supports forward rollback (`--rollback`, `G+1 -> G+2`) and forward crash recovery (`--recover`).
+- `crates/tbg-world-server/src/roles_cli.rs`: implements `--role gateway` (`127.0.0.1:8797` game, `127.0.0.1:8789` metrics) and `--role worker --slot a|b` (`127.0.0.1:8790/8791` loopback admin/readiness, UDS `/run/tbg-origins/worker-{a,b}.sock`).
+- `ops/origins/rolling-deploy.sh`, `ops/origins/polkit/50-tbg-origins-workers.rules`, and deployable units in `ops/origins/systemd/` (`tbg-gateway.service`, `tbg-world-worker@.service`, `tbg-deploy-controller.service`) are validated with `shellcheck`, `bash -n`, and `systemd-analyze verify`.
 
 ## 1. Goal (Planned)
 

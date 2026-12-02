@@ -1,6 +1,6 @@
 //! Character lifecycle, session authorization, equipment loadouts, derived stats, and item repair (`BE004`, `BE014`, `C010`).
 
-use crate::accounts::IssuedSession;
+use crate::accounts::{AccountRole, IssuedSession};
 use crate::content::EquipSlot;
 use crate::equipment::{DerivedStats, EquipmentLoadout, repair_cost_tokens};
 use crate::error::{BackendError, BackendResult};
@@ -53,6 +53,119 @@ impl BackendEngine {
             .insert(character_id, EquipmentLoadout::new(character_id));
         self.ledger.ensure_wallet(character_id);
         Ok(character_id)
+    }
+
+    /// Single-use, audited claim linking an existing preview character (authenticated by a valid
+    /// preview `dev_credential` digest) to a logged-in persistent account (`BE25` Decision 4).
+    #[allow(clippy::too_many_arguments)]
+    pub fn claim_preview_character(
+        &mut self,
+        account_id: AccountId,
+        preview_character_id: CharacterId,
+        dev_credential_digest: [u8; 32],
+        display_name: &str,
+        region_id: &str,
+        operation_id: OperationId,
+        now_ms: TimestampMs,
+    ) -> BackendResult<CharacterId> {
+        self.ensure_db_available()?;
+        let actor = format!("acct:{account_id}");
+        let fp = fingerprint_payload(
+            "claim_preview_character",
+            &(account_id, preview_character_id, dev_credential_digest),
+        )?;
+        if let ReceiptCheck::Replay(r) =
+            self.receipts
+                .check_for_actor(&actor, operation_id, fp, now_ms)?
+        {
+            return serde_json::from_str(&r.response_json)
+                .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
+        }
+        if self
+            .claimed_preview_credentials
+            .contains(&dev_credential_digest)
+        {
+            return Err(BackendError::Expired(
+                "preview dev credential already claimed".into(),
+            ));
+        }
+        if let Some(existing_owner) = self.accounts.owner_of_character(preview_character_id) {
+            return Err(BackendError::AlreadyExists(format!(
+                "preview character {preview_character_id} already owned by account {existing_owner}"
+            )));
+        }
+        let trimmed = display_name.trim();
+        if !(3..=24).contains(&trimmed.len()) {
+            return Err(BackendError::InvalidInput(
+                "display_name must be 3..=24 chars".into(),
+            ));
+        }
+        self.accounts
+            .attach_character(account_id, preview_character_id)?;
+        self.claimed_preview_credentials
+            .insert(dev_credential_digest);
+        if self.next_character_id <= preview_character_id {
+            self.next_character_id = preview_character_id.saturating_add(1);
+        }
+        let catalog = self.content.active().clone();
+        self.characters
+            .entry(preview_character_id)
+            .or_insert_with(|| {
+                CharacterProfile::new(
+                    self.world_id,
+                    account_id,
+                    preview_character_id,
+                    trimmed.to_string(),
+                    region_id.to_string(),
+                    &catalog,
+                )
+            })
+            .account_id = account_id;
+        self.inventories
+            .entry(preview_character_id)
+            .or_insert_with(|| CharacterInventory::new(preview_character_id, &catalog));
+        self.storages
+            .entry(preview_character_id)
+            .or_insert_with(|| PersonalStorage::new(preview_character_id, &catalog));
+        self.equipment
+            .entry(preview_character_id)
+            .or_insert_with(|| EquipmentLoadout::new(preview_character_id));
+        self.ledger.ensure_wallet(preview_character_id);
+
+        self.append_audit(
+            &actor,
+            AccountRole::Moderator,
+            "claim_preview_character",
+            format!("char:{preview_character_id}"),
+            "preview character claimed with valid single-use dev credential",
+            operation_id,
+            r#"{"owner_account_id":null}"#.to_string(),
+            serde_json::json!({
+                "owner_account_id": account_id,
+                "character_id": preview_character_id
+            })
+            .to_string(),
+            now_ms,
+        );
+        self.record_committed_receipt(
+            operation_id,
+            actor,
+            "claim_preview_character",
+            fp,
+            &preview_character_id,
+            now_ms,
+        )?;
+        Ok(preview_character_id)
+    }
+
+    /// Switches `character_id`'s active mount to an already-owned mount (`BE014`, `BE25` F2).
+    pub fn switch_mount(&mut self, character_id: CharacterId, mount_id: &str) -> BackendResult<()> {
+        self.ensure_db_available()?;
+        let profile = self
+            .characters
+            .get_mut(&character_id)
+            .ok_or_else(|| BackendError::NotFound(format!("character {character_id}")))?;
+        profile.switch_mount(mount_id)
     }
 
     /// Authenticates and verifies `session_generation` + character ownership before executing player commands.

@@ -99,6 +99,20 @@ Never name a Rust module any of the following grab-bag identifiers:
 If a helper does not fit an explicit concern name, its responsibility is not yet
 clearly defined.
 
+### 2.4 Integration Test Suites (`tests/<suite>/main.rs`)
+
+The same no-god-file and AI-first naming policy applies to integration tests:
+
+- When a test file exceeds **~350 lines** or covers multiple distinct domain
+  concerns, convert `tests/<suite>.rs` into `tests/<suite>/main.rs` plus
+  semantic concern submodules (`support.rs` for fixture builders and one file
+  per domain slice, e.g. `commerce.rs`, `gateway.rs`, `argon2_pool.rs`).
+- Using `tests/<suite>/main.rs` preserves the exact Cargo `--test <suite>`
+  binary name and all test function names without spawning redundant test
+  crates or slowing compilation.
+- Every test submodule MUST begin on line 1 with a `//!` responsibility header
+  naming the covered domain and contract IDs.
+
 ---
 
 ## 3. Mandatory File Header & Documentation Standard

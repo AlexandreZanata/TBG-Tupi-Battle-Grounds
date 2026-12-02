@@ -1,0 +1,19 @@
+# Daily verified PostgreSQL backup service (`BE22`, BE25 Decision 9).
+#
+# Runs ops/origins/backup-verify.sh as root (0700 /var/backups/tbg-origins, peer auth to postgres)
+# with 7-day local retention. Off-host copies are pulled from the owner's PC via
+# ops/origins/pull-backups-offhost.sh.
+[Unit]
+Description=TBG Origins daily PostgreSQL backup and restore verification
+After=postgresql@19-main.service
+Requires=postgresql@19-main.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=TBG_BACKUP_RETENTION_DAYS=7
+ExecStart=/opt/tbg-origins/current/ops/backup-verify.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6

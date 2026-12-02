@@ -96,6 +96,7 @@ impl WriterReservation {
 /// Capacity for one location decision and its completion, held before fencing.
 pub struct TransferPermit {
     writer: WriterReservation,
+    binding: Arc<CatalogBinding>,
     completion: Completion<TransferReceipt>,
     result: Received<TransferReceipt>,
 }
@@ -108,7 +109,7 @@ impl TransferPermit {
         request: TransferRequest,
         decision: TransferDecision,
     ) -> Result<Received<TransferReceipt>, StorageError> {
-        let prepared = PreparedTransfer::new(request)?;
+        let prepared = PreparedTransfer::new(request, &self.binding)?;
         self.writer.dispatch(CheckpointRequest::Transfer(
             prepared,
             decision,
@@ -121,6 +122,7 @@ impl TransferPermit {
 /// Bounded writer and completion capacity reserved before a lethal hit.
 pub struct RewardPermit {
     writer: WriterReservation,
+    binding: Arc<CatalogBinding>,
     completion: Completion<RewardReceipt>,
     result: Received<RewardReceipt>,
 }
@@ -129,7 +131,7 @@ impl RewardPermit {
     /// After dispatch, a lost completion can only be retried with the same
     /// original reward request. Dropping an unused permit admits no work.
     pub fn dispatch(self, request: RewardRequest) -> Result<Received<RewardReceipt>, StorageError> {
-        let prepared = PreparedReward::new(request)?;
+        let prepared = PreparedReward::new(request, &self.binding)?;
         self.writer
             .dispatch(CheckpointRequest::Reward(prepared, self.completion))?;
         Ok(self.result)
@@ -370,6 +372,7 @@ impl Database {
         let (completion, result) = oneshot::channel();
         Ok(TransferPermit {
             writer,
+            binding: Arc::clone(&self.binding),
             completion,
             result,
         })
@@ -381,6 +384,7 @@ impl Database {
         let (completion, result) = oneshot::channel();
         Ok(RewardPermit {
             writer,
+            binding: Arc::clone(&self.binding),
             completion,
             result,
         })

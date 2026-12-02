@@ -4,6 +4,8 @@
 //! preview behind the host's TLS proxy (ADR-0023). Both admit only holders
 //! of a credential the operator issued on the host.
 
+mod roles_cli;
+
 use std::{
     env,
     error::Error,
@@ -22,7 +24,7 @@ use tbg_world_server::{
     start,
 };
 
-const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | serve [--dev | --preview] | issue --dev|--preview TOKEN_FILE";
+const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | serve [--dev | --preview] | issue --dev|--preview TOKEN_FILE | --role gateway|worker [OPTIONS]";
 const CREDENTIAL_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 type CommandResult = Result<(), Box<dyn Error>>;
 
@@ -44,6 +46,9 @@ async fn main() -> ExitCode {
 }
 
 async fn command(args: &[OsString]) -> CommandResult {
+    if args.first().is_some_and(|a| a == "--role") {
+        return roles_cli::run_role_command(args).await;
+    }
     match args {
         [command] if command == "migrate" => migrate().await,
         [command, expected] if command == "rebind-catalog" => rebind_catalog(expected).await,

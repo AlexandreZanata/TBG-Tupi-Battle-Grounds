@@ -3,7 +3,6 @@
 use sha2::{Digest, Sha256};
 use tbg_world_core::{
     CharacterId, RegionId, RegionRunId, SpawnOrdinal, WorldId, content::CatalogDigest,
-    preview_region_key,
 };
 use tokio_postgres::{Client, IsolationLevel, Row, Transaction};
 
@@ -56,9 +55,12 @@ pub(super) struct PreparedReward {
 }
 
 impl PreparedReward {
-    pub(super) fn new(request: RewardRequest) -> Result<Self, StorageError> {
+    pub(super) fn new(
+        request: RewardRequest,
+        binding: &CatalogBinding,
+    ) -> Result<Self, StorageError> {
         if request.world != WorldId::FIRST
-            || preview_region_key(request.origin).is_none()
+            || !binding.has_region(request.origin)
             || request.delta == 0
             || !valid_key(&request.reward_key)
             || !valid_key(&request.currency_key)
@@ -108,7 +110,8 @@ pub(super) async fn settle(
     // A contender on another wallet settled the world-scoped identity.
     // Re-read after rollback in a fresh snapshot and check the whole request.
     let tx = begin(client).await?;
-    let current = lock_wallet(&tx, binding, &prepared).await?;
+    let use_backend_wallet = has_backend_wallet(&tx).await?;
+    let current = lock_wallet(&tx, binding, &prepared, use_backend_wallet).await?;
     let known = find_receipt(&tx, &prepared, current)
         .await?
         .ok_or(StorageError::Incompatible)?;
@@ -122,7 +125,8 @@ async fn award(
     prepared: &PreparedReward,
 ) -> Result<Option<RewardReceipt>, StorageError> {
     let tx = begin(client).await?;
-    let current = lock_wallet(&tx, binding, prepared).await?;
+    let use_backend_wallet = has_backend_wallet(&tx).await?;
+    let current = lock_wallet(&tx, binding, prepared, use_backend_wallet).await?;
     // In Read Committed this separate statement sees the prior wallet
     // lock holder's receipt, rather than the earlier lock statement snapshot.
     if let Some(known) = find_receipt(&tx, prepared, current).await? {
@@ -144,9 +148,24 @@ async fn award(
         tx.rollback().await.map_err(statement_failure)?;
         return Ok(None);
     }
-    update_wallet(&tx, prepared, current, updated).await?;
+    if use_backend_wallet {
+        credit_backend_wallet(&tx, prepared, current, updated).await?;
+    } else {
+        update_wallet(&tx, prepared, current, updated).await?;
+    }
     tx.commit().await.map_err(commit_failure)?;
     Ok(Some(prepared.receipt(current, updated, updated)))
+}
+
+async fn has_backend_wallet(tx: &Transaction<'_>) -> Result<bool, StorageError> {
+    tx.query_one(
+        "SELECT to_regclass('tbg_origins.wallet_accounts') IS NOT NULL",
+        &[],
+    )
+    .await
+    .map_err(statement_failure)?
+    .try_get(0)
+    .map_err(|_| StorageError::Incompatible)
 }
 
 async fn begin(client: &mut Client) -> Result<Transaction<'_>, StorageError> {
@@ -162,7 +181,38 @@ async fn lock_wallet(
     tx: &Transaction<'_>,
     binding: &CatalogBinding,
     prepared: &PreparedReward,
+    use_backend_wallet: bool,
 ) -> Result<Wallet, StorageError> {
+    if use_backend_wallet {
+        tx.execute(
+            "INSERT INTO tbg_origins.wallet_accounts
+                 (world_id, character_id, currency_key, available, reserved, economy_revision)
+             VALUES ($1, $2, $3, 0, 0, 1)
+             ON CONFLICT (world_id, character_id, currency_key) DO NOTHING",
+            &[
+                &prepared.world,
+                &prepared.character,
+                &binding.currency_key(),
+            ],
+        )
+        .await
+        .map_err(statement_failure)?;
+        let row = tx
+            .query_opt(
+                "SELECT available AS balance, economy_revision FROM tbg_origins.wallet_accounts
+                 WHERE world_id = $1 AND character_id = $2 AND currency_key = $3
+                 FOR UPDATE",
+                &[
+                    &prepared.world,
+                    &prepared.character,
+                    &binding.currency_key(),
+                ],
+            )
+            .await
+            .map_err(statement_failure)?
+            .ok_or(StorageError::Conflict)?;
+        return read_wallet(&row);
+    }
     let row = tx
         .query_opt(
             "SELECT balance, economy_revision FROM tbg_origins.character_balances
@@ -263,6 +313,74 @@ async fn insert_receipt(
         .await
         .map_err(statement_failure)?;
     Ok(inserted == 1)
+}
+
+/// BE25 Decision 1: credits `wallet_accounts` with a balanced double-entry posting
+/// (`SystemMint -> Character`, `SUM(delta) = 0`) in the same transaction as `reward_receipts`,
+/// leaving `character_balances` frozen.
+async fn credit_backend_wallet(
+    tx: &Transaction<'_>,
+    prepared: &PreparedReward,
+    previous: Wallet,
+    settled: Wallet,
+) -> Result<(), StorageError> {
+    let op_uuid = deterministic_uuid(b"TBG-ORIGINS-REWARD-OP", &prepared.digest);
+    let tx_uuid = deterministic_uuid(b"TBG-ORIGINS-REWARD-TX", &prepared.digest);
+    let char_ref = format!("char:{}", prepared.character);
+    let neg_delta = prepared
+        .delta
+        .checked_neg()
+        .ok_or(StorageError::RejectedOperation)?;
+
+    tx.execute(
+        "INSERT INTO tbg_origins.wallet_transactions (tx_id, operation_id, kind)
+         VALUES ($1::text::uuid, $2::text::uuid, 'preview_reward')",
+        &[&tx_uuid, &op_uuid],
+    )
+    .await
+    .map_err(statement_failure)?;
+    tx.execute(
+        "INSERT INTO tbg_origins.wallet_entries (tx_id, account_kind, account_ref, delta_amount)
+         VALUES ($1::text::uuid, 'SystemMint', 'preview_reward', $2),
+                ($1::text::uuid, 'Character', $3, $4)",
+        &[&tx_uuid, &neg_delta, &char_ref, &prepared.delta],
+    )
+    .await
+    .map_err(statement_failure)?;
+    let updated = tx
+        .execute(
+            "UPDATE tbg_origins.wallet_accounts
+             SET available = $6, economy_revision = $7, updated_at = clock_timestamp()
+             WHERE world_id = $1 AND character_id = $2 AND currency_key = $3
+               AND available = $4 AND economy_revision = $5",
+            &[
+                &prepared.world,
+                &prepared.character,
+                &prepared.request.currency_key,
+                &signed(previous.balance)?,
+                &signed(previous.revision)?,
+                &signed(settled.balance)?,
+                &signed(settled.revision)?,
+            ],
+        )
+        .await
+        .map_err(statement_failure)?;
+    if updated != 1 {
+        return Err(StorageError::Conflict);
+    }
+    Ok(())
+}
+
+fn deterministic_uuid(domain: &[u8], seed: &[u8; 32]) -> String {
+    let mut hash = Sha256::new();
+    hash.update(domain);
+    hash.update(seed);
+    let digest = hash.finalize();
+    let mut raw = [0u8; 16];
+    raw.copy_from_slice(&digest[..16]);
+    raw[6] = (raw[6] & 0x0f) | 0x50;
+    raw[8] = (raw[8] & 0x3f) | 0x80;
+    uuid_text(u128::from_be_bytes(raw))
 }
 
 async fn update_wallet(

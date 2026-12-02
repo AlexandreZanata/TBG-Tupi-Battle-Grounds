@@ -14,3 +14,4 @@ mod transport;
 pub use application::{RunningServer, ServerError, ShutdownReport, start};
 pub use catalog::load_catalog;
 pub use config::{Admission, ConfigError, ServerConfig};
+pub use tbg_world_core::{RegionId, RegionRunId, SpawnOrdinal};

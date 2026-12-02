@@ -15,7 +15,7 @@
     {
       "path": "creatures/creatures.json",
       "bytes": 2469,
-      "sha256": "bd502024143b8ec6612226bd32eee7661912490f405cb9fad360c7d9ae55c5ce"
+      "sha256": "882a77bd7661d7bd51a2d9433e4521445b5a1fcaf665a521c901ca131f5e6466"
     },
     {
       "path": "loot_tables/loot_tables.json",
@@ -35,17 +35,17 @@
     {
       "path": "quests/starter_quests.json",
       "bytes": 1339,
-      "sha256": "3a76e595414bfad10841c0f6256149ba8b7281c8a784ee2efc1a1eb3aef7fdfa"
+      "sha256": "99849a3d22ad5a33c15e0a006ff1ebfaf728c118abadebf44bf81de5a7880c84"
     },
     {
       "path": "events/ancestral_hunt.json",
       "bytes": 338,
-      "sha256": "f4e924f13bd188acb23e4227e73522981dc61245828c43d9c829ca85e6a1a871"
+      "sha256": "95093a8b0b298c72ebdfbb98abfc1d24fb551488afcd9115a45bfe05e4f34df7"
     },
     {
       "path": "territories/outer_forest_outpost.json",
       "bytes": 299,
-      "sha256": "45d59064803b3dfcc7ba1dbc8a5b5bb44953812e4dc7eb094ac72024631d839c"
+      "sha256": "7efd7ae901cb095e84685d45a5cc2fce17e2d9fd3b7132ff1279a69211585135"
     },
     {
       "path": "progression/levels.json",

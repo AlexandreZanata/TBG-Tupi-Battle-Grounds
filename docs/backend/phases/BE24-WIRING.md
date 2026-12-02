@@ -1,8 +1,8 @@
 # BE24 — Network, Dispatcher, PostgreSQL Persistence, Fencing, Admin Loopback, and Systemd Wiring
 
-> **Status: Planned — Specification for Owner Review.**
-> **Do not implement any part of `BE24` until the owner reviews and approves this specification and the open decisions in §8.**
-> Nothing in this document touches `legacy/tbg-classic/`, `archive/`, `tupibg-vps`, or the live `tbg_origins` production database.
+> **Status: Implemented & Verified in Disposable PostgreSQL 19 Fixture (BE25, 2026-12-01).**
+> All 10 owner decisions in §8 were finalized and implemented across `BE25` phases F0–F9 on branch `phase/origins-be25-wiring` (PR #92).
+> Live production deploy to `tupibg-vps` remains **Pending owner deploy window**; nothing touched `legacy/tbg-classic/`, `archive/`, `tupibg-vps`, or the live `tbg_origins` database.
 
 ## 1. Objective, Prerequisites, and Non-Goals
 

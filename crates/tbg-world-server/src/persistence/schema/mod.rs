@@ -5,11 +5,12 @@ mod migration;
 use std::time::Duration;
 
 use tbg_world_core::content::{Catalog, CatalogDigest, RegionDefinition};
-use tbg_world_core::{Position, RegionId, WorldId, preview_region_key};
+use tbg_world_core::{Position, RegionId, WorldId};
 use tokio::time::timeout;
 use tokio_postgres::Client;
 
 use super::StorageError;
+use crate::catalog::ordered_regions;
 
 pub(super) use migration::{migrate, rebind_catalog};
 
@@ -19,7 +20,7 @@ pub(super) const MIGRATION_DEADLINE: Duration = Duration::from_secs(8);
 
 pub(in crate::persistence) struct CatalogBinding {
     pub(super) digest: CatalogDigest,
-    pub(super) regions: [RegionDefinition; 2],
+    pub(super) regions: Vec<RegionDefinition>,
     pub(in crate::persistence) mount_key: String,
     footprint: i32,
     reward_key: String,
@@ -30,15 +31,13 @@ pub(in crate::persistence) struct CatalogBinding {
 
 impl CatalogBinding {
     pub(in crate::persistence) fn new(catalog: &Catalog) -> Result<Self, StorageError> {
-        let capital = catalog
-            .region("capital")
-            .ok_or(StorageError::Incompatible)?;
-        let forest = catalog
-            .region("outer-forest")
-            .ok_or(StorageError::Incompatible)?;
+        let ordered = ordered_regions(catalog).ok_or(StorageError::Incompatible)?;
+        if ordered.len() < 2 {
+            return Err(StorageError::Incompatible);
+        }
         Ok(Self {
             digest: catalog.digest(),
-            regions: [capital.clone(), forest.clone()],
+            regions: ordered.into_iter().cloned().collect(),
             mount_key: catalog.mount().key().to_owned(),
             footprint: catalog.mount().footprint_half_extent_cm(),
             reward_key: catalog.reward().key().to_owned(),
@@ -52,6 +51,15 @@ impl CatalogBinding {
         &self.currency_key
     }
 
+    pub(in crate::persistence) fn region_key(&self, region: RegionId) -> Option<&str> {
+        let index = usize::try_from(region.get() - 1).ok()?;
+        self.regions.get(index).map(RegionDefinition::key)
+    }
+
+    pub(in crate::persistence) fn has_region(&self, region: RegionId) -> bool {
+        self.region_key(region).is_some()
+    }
+
     pub(in crate::persistence) fn matches_reward(
         &self,
         digest: CatalogDigest,
@@ -61,7 +69,7 @@ impl CatalogBinding {
         delta: i64,
     ) -> bool {
         self.digest == digest
-            && preview_region_key(origin) == Some(self.reward_origin.as_str())
+            && self.region_key(origin) == Some(self.reward_origin.as_str())
             && self.reward_key == reward
             && self.currency_key == currency
             && self.reward_delta == delta

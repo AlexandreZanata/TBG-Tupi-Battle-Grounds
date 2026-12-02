@@ -275,7 +275,7 @@ impl Owner {
                 };
                 results.insert((result.candidate.lease, result.candidate.seq), code);
             }
-            if let Some(timing) = self.health.region_timings.get_mut(index) {
+            if let Some((_, timing)) = self.health.region_timings.get_mut(index) {
                 timing.record(due, started, Instant::now());
             }
         }

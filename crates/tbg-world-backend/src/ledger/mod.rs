@@ -91,6 +91,21 @@ impl WalletLedger {
         self.wallets.get(&character_id).copied().unwrap_or_default()
     }
 
+    /// Hydrates a character wallet row loaded from PostgreSQL on restart (`BE25` F3).
+    pub fn hydrate_wallet(&mut self, character_id: CharacterId, balance: WalletBalance) {
+        self.wallets.insert(character_id, balance);
+    }
+
+    /// Hydrates the cumulative zero-sum checkpoint balance for one `LedgerAccount` from PostgreSQL.
+    pub fn hydrate_checkpoint_balance(&mut self, account: LedgerAccount, total_delta: i64) {
+        if total_delta != 0 {
+            self.checkpoint_balances.insert(account, total_delta);
+        }
+        if account == LedgerAccount::EscrowPool {
+            self.external_escrow_total = total_delta.max(0);
+        }
+    }
+
     /// Mints tokens from `SystemMint` into character `available`.
 
     pub(super) fn post_balanced(

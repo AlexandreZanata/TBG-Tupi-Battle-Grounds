@@ -1,285 +1,316 @@
-# TBG Origins — Backend Content Authoring Guide
+# TBG Origins — Unified Content Authoring Guide
 
-How to add or tune backend content without editing Rust, as long as the
-mechanic already exists in `crates/tbg-world-backend`. The backend catalog is
-not yet used by the live preview server or any player-facing binary
-([STATUS](STATUS.md)); edits here change what `tbg-backend-admin`, the tests
-and the capacity benchmark load. New values stay **Proposed** until measured
-in play.
+How to add or tune dinos/mounts, weapons, mobs, and maps/regions using **only
+JSON + migrations/publish**, with **zero Rust code changes** whenever the
+mechanic already exists in `tbg-world-core`, `tbg-world-server`, and
+`tbg-world-backend`. New gameplay values remain **Proposed** in
+`docs/GAME-DESIGN.md` until validated in play.
 
-## 0. Bundle Rules
+## 0. Unified Namespace & Bundle Rules
 
-- The bundle is `content/backend/`, described by `content/backend/manifest.json`
-  (`schema_version` must be `1`, `revision`, and one `{path, bytes, sha256}`
-  entry per file). The loader refuses a path with `..` or an absolute path, a
-  size or SHA-256 that differs from the manifest, and a missing file.
-- The loader parses exactly these files, so new content goes into them; a new
-  file name or a new mechanic needs a code change:
+TBG Origins uses **one logical ID namespace** across:
+
+1. **World simulation catalog** (`content/catalog.json` + `content/{regions,mounts,creatures,attacks,rewards}/*.json`)
+2. **Backend economy/progression catalog** (`content/backend/manifest.json` + `content/backend/**/*.json`)
+3. **3D visual asset registry** (`assets/registry.json`)
+
+Rules enforced automatically by `tbg-backend-admin validate-content --content content/backend --world-content content --assets assets/registry.json`:
+
+- **Regions are kebab-case everywhere** (for example `capital`, `outer-forest`, `serra-dourada`). Every `region_id` used in `content/backend/` (creatures, shops, stations, events, `VisitRegion` quests, territories) MUST exist as a `kind: "region"` entry in `content/catalog.json`.
+- **Canonical ID matching (`-` ↔ `_`)**: World simulation IDs (`besta-tupi`, `capybara-elder`) and backend economy/asset IDs (`besta_tupi`, `capybara_elder`) normalize via lowercase `-` → `_` so world fauna species and weapon blocks cross-validate deterministically against `content/backend/creatures/creatures.json` and `content/backend/items/items.json`.
+- **World species ↔ backend loot/XP**: Every `species[].id` and `species[].elite.id` in `content/regions/<region>.json` MUST have a matching entry in `content/backend/creatures/creatures.json` assigned to the same `region_id`.
+- **World weapon block ↔ backend weapon item**: Every `weapon` block in `content/mounts/*.json` (such as ADR-0028 `besta-tupi`) MUST match its backend `Weapon` entry in `items/items.json` (`damage_hp == attack_bonus`, `range_cm`, `cooldown_ticks`, `reload_ticks`).
+- **Every `visual_asset_id`** across items, creatures, mounts, and territories MUST exist in `assets/registry.json`.
+- **Backend manifest integrity**: `content/backend/manifest.json` records `schema_version: 1`, monotonically increasing `revision`, and `{path, bytes, sha256}` for all 10 bundle files:
   `items/items.json`, `abilities/abilities.json`, `creatures/creatures.json`,
   `loot_tables/loot_tables.json`, `shops/frontier_trader.json`,
   `crafting_recipes/recipes.json`, `quests/starter_quests.json`,
   `events/ancestral_hunt.json`, `territories/outer_forest_outpost.json`,
   `progression/levels.json`.
-- After editing a file, update its `bytes` (`wc -c`) and `sha256`
-  (`sha256sum`) in the manifest and raise `revision`. No script does this for
-  the backend bundle.
-- JSON keys are exactly the Rust field names; enum values are the Rust variant
-  names (`"Weapon"`, `"WeightedSingle"`, `"KillCreature"`, `"Accessory1"`).
-  Fields not listed below are ignored.
-- IDs must be unique per file. Region ids (`"capital"`, `"outer_forest"`) are
-  plain strings matched only inside the backend; they are not checked against
-  `content/regions/`.
+- **Never delete an `item_id`** that any live character, storage slot, market listing, or escrow still holds (`BE015-I01`); `publish-content` refuses it automatically.
 
-## 1. Item (`items/items.json`)
+---
+
+## 1. Quick Recipes & Checklists (Zero Rust Code)
+
+### A. Adding a New Dino / Mount
+
+1. **Visual asset** (`assets/registry.json`): Register the mount model (e.g. `estegossauro_serra`) and optional fitted saddle (`estegossauro_saddle`), then verify with `python3 tools/assets/cli.py registry --check`.
+2. **Backend mount species** (`content/backend/progression/levels.json` → `"mounts"`):
 
 ```json
 {
-  "id": "obsidian_spear",
-  "name": "Obsidian Spear",
+  "species_id": "estegossauro_serra",
+  "name": "Serra Stegosaurus",
+  "unlock_level": 6,
+  "evolution_xp_thresholds": [0, 600, 2000],
+  "visual_asset_id": "estegossauro_serra"
+}
+```
+
+3. **Optional mount saddle** (`content/backend/items/items.json` → `"items"`):
+
+```json
+{
+  "id": "estegossauro_saddle",
+  "name": "Serra Spiked Saddle",
+  "category": "MountGear",
+  "stackable": false,
+  "max_stack": 1,
+  "base_value": 260,
+  "required_level": 6,
+  "bind_policy": "BindOnEquip",
+  "equip_slot": "MountSaddle",
+  "max_durability": 220,
+  "attack_bonus": 4,
+  "defense_bonus": 14,
+  "hp_bonus": 45,
+  "speed_bonus_bps": 450,
+  "visual_asset_id": "estegossauro_saddle",
+  "placeholder_visual": false
+}
+```
+
+4. *(Optional)* Add a crafting recipe in `crafting_recipes/recipes.json` or shop offer in `shops/frontier_trader.json`.
+5. **Checklist**:
+   - [ ] `visual_asset_id` registered in `assets/registry.json`
+   - [ ] `species_id` unique and `evolution_xp_thresholds` strictly increasing (`[0, adult, alpha]`)
+   - [ ] New numbers added as **Proposed** in `docs/GAME-DESIGN.md`
+   - [ ] Backend `manifest.json` updated (`bytes`, `sha256`, bumped `revision`)
+   - [ ] `validate-content --world-content content --assets assets/registry.json` passes
+   - [ ] Published with `tbg-backend-admin publish-content`
+
+---
+
+### B. Adding a New Weapon
+
+1. **Visual asset** (`assets/registry.json`): Register the weapon model (e.g. `lanca_serra`) on `socket_weapon_right` and run `python3 tools/assets/cli.py registry --check`.
+2. **Backend weapon item** (`content/backend/items/items.json` → `"items"`):
+
+```json
+{
+  "id": "lanca_serra",
+  "name": "Lanca da Serra",
   "category": "Weapon",
   "stackable": false,
   "max_stack": 1,
-  "base_value": 120,
-  "required_level": 3,
+  "base_value": 150,
+  "required_level": 2,
+  "bind_policy": "BindOnEquip",
   "equip_slot": "Weapon",
-  "max_durability": 100,
-  "attack_bonus": 14,
-  "defense_bonus": 0,
+  "max_durability": 130,
+  "attack_bonus": 12,
+  "defense_bonus": 1,
   "hp_bonus": 0,
-  "speed_bonus_bps": 0,
-  "visual_asset_id": "fixture_orientation_probe",
-  "placeholder_visual": true
+  "speed_bonus_bps": 100,
+  "range_cm": 900,
+  "cooldown_ticks": 24,
+  "reload_ticks": 14,
+  "visual_asset_id": "lanca_serra",
+  "placeholder_visual": false
 }
 ```
 
-- Categories: `Resource`, `Consumable`, `Equipment`, `Weapon`, `MountGear`,
-  `QuestItem`, `CurrencyItem`, `RareCollectible`. Slots: `Weapon`, `Head`,
-  `Chest`, `Legs`, `Hands`, `Feet`, `Accessory1`, `Accessory2`,
-  `MountSaddle`, `MountArmor`.
-- Checked: `base_value >= 0`, `required_level >= 1`; a non-stackable item has
-  `max_stack = 1`, a stackable one `max_stack >= 1`; `Weapon`, `Equipment`
-  and `MountGear` must be non-stackable with an `equip_slot` and
-  `max_durability > 0`; `bind_policy` (`None`, `BindOnPickup`, `BindOnEquip`,
-  default `None`) is allowed only on non-stackable items and `BindOnEquip`
-  requires an `equip_slot`.
-- `equip_slot`, `max_durability`, the bonuses and `heal_amount` default to
-  empty or `0`. `placeholder_visual` is informational; nothing reads it.
-- `visual_asset_id` must be a key of `assets/registry.json` when you run
-  `validate-content --assets`. No prefix is special: the current weapons use
-  the registry entry `fixture_orientation_probe` as a placeholder.
-
-## 2. Ability (`abilities/abilities.json`)
+   *Note*: If this weapon is also referenced by a world mount's `"weapon"` block (like ADR-0028 `besta-tupi` in `content/mounts/starter-mount.json`), `damage_hp`, `range_cm`, `cooldown_ticks`, and `reload_ticks` MUST match identically.
+3. **Crafting recipe** (`content/backend/crafting_recipes/recipes.json` → `"recipes"`):
 
 ```json
 {
-  "id": "healing_draught",
-  "name": "Healing Draught",
-  "cooldown_ms": 8000,
-  "cast_time_ms": 0,
-  "range_cm": 0,
-  "damage_multiplier_bps": 0,
-  "heal_amount": 45,
-  "consumable_item_id": "healing_herb",
-  "requires_pvp_territory": false
-}
-```
-
-A `consumable_item_id` must be a `Consumable` item; one unit is consumed per
-use. Damage is `attack × damage_multiplier_bps / 10_000`. `cast_time_ms` and
-`range_cm` are stored but not enforced by the engine.
-
-## 3. Creature (`creatures/creatures.json`)
-
-```json
-{
-  "id": "forest_boar",
-  "name": "Forest Boar",
-  "region_id": "outer_forest",
-  "spawn_group": "forest_graze_pack",
-  "max_hp": 55,
-  "attack": 9,
-  "defense": 3,
-  "xp_reward": 28,
-  "token_reward": 4,
-  "loot_table_id": "capybara_common",
-  "is_mini_boss": false,
-  "respawn_seconds": 20,
-  "visual_asset_id": "capybara"
-}
-```
-
-Checked: `loot_table_id` exists, `max_hp > 0`, `token_reward >= 0`. Kill
-rewards use `xp_reward`, `token_reward` and the loot table. The backend does
-not spawn or simulate creatures: `spawn_group`, `max_hp`, `attack`,
-`defense`, `is_mini_boss` and `respawn_seconds` are stored but unused, and the
-live preview's creatures come from its own `content/creatures/`.
-
-## 4. Loot Table (`loot_tables/loot_tables.json`)
-
-```json
-{
-  "id": "boar_common",
-  "mode": "WeightedSingle",
-  "rolls": 1,
-  "guaranteed": [],
-  "entries": [
-    { "item_id": "toxodon_hide", "weight": 70, "min_qty": 1, "max_qty": 2 },
-    { "item_id": "animal_bone", "weight": 25, "min_qty": 1, "max_qty": 2 },
-    { "item_id": "rare_fossil", "weight": 5, "min_qty": 1, "max_qty": 1 }
-  ]
-}
-```
-
-- `WeightedSingle`: one pick by relative weight. `WeightedMulti`: `rolls`
-  picks (at least 1). `Independent`: each entry drops when a roll of 1..=100
-  is at most its `weight`, so `weight` is a percent chance (values above 100
-  act as 100).
-- `guaranteed` entries always drop. Every entry needs a known item,
-  `min_qty >= 1`, `max_qty >= min_qty` and `weight >= 1`.
-
-## 5. NPC Shop (`shops/frontier_trader.json`)
-
-```json
-{
-  "id": "frontier_trader",
-  "name": "Capital Frontier Quartermaster",
-  "region_id": "capital",
-  "x_cm": 1200,
-  "z_cm": 800,
-  "interaction_radius_cm": 600,
-  "price_revision": 1,
-  "sell_multiplier_bps": 5000,
-  "offers": [
-    { "item_id": "healing_herb", "buy_price": 15, "initial_stock": null },
-    { "item_id": "besta_tupi", "buy_price": 80, "initial_stock": 10 }
-  ]
-}
-```
-
-- `initial_stock: null` is unlimited. Republishing or rolling back never
-  refills limited stock that was sold.
-- Players sell stackable, non-quest items for
-  `max(1, floor(base_value × sell_multiplier_bps / 10_000))` each
-  (`sell_multiplier_bps <= 10_000`).
-- Raise `price_revision` (at least 1) whenever prices change, so a purchase
-  sent with the old revision fails with `PriceRevisionMismatch`.
-
-## 6. Crafting Stations & Recipes (`crafting_recipes/recipes.json`)
-
-The file holds both `"stations"` (`CraftingStationDef { id, name, region_id,
-x_cm, z_cm, interaction_radius_cm }`) and `"recipes"`:
-
-```json
-{
-  "id": "frontier_weapon_recipe",
-  "name": "Craft Frontier Bone Carbine",
-  "required_level": 1,
+  "id": "craft_lanca_serra",
+  "name": "Craft Lanca da Serra",
+  "required_level": 2,
   "station_id": "capital_workbench",
   "inputs": [
     { "item_id": "wood", "qty": 4 },
     { "item_id": "animal_bone", "qty": 3 }
   ],
-  "cost_tokens": 20,
-  "output_item_id": "frontier_weapon",
+  "cost_tokens": 30,
+  "output_item_id": "lanca_serra",
   "output_qty": 1,
   "upgrade_target_item_id": null
 }
 ```
 
-Inputs must be stackable items (at least one, `qty >= 1`); `cost_tokens >= 0`
-is burned. When `station_id` is set, it must reference an entry in `"stations"`,
-and the server verifies that the character is in that station's `region_id`
-within `interaction_radius_cm` (clients never send `station_id`). With
-`upgrade_target_item_id` set, it must reference an existing non-stackable item
-and the recipe raises the caller's chosen instance of that item by one upgrade
-level (maximum 15) instead of minting the output.
+4. *(Optional)* Add an NPC shop offer in `shops/frontier_trader.json` (and increment `price_revision`) or loot drop in `loot_tables/loot_tables.json`.
+5. **Checklist**:
+   - [ ] `stackable: false`, `max_stack: 1`, `equip_slot: "Weapon"`, `max_durability > 0`
+   - [ ] Positive `attack_bonus`, `range_cm`, `cooldown_ticks`, `reload_ticks` when `placeholder_visual: false`
+   - [ ] If bound to a world mount `weapon` block, stats match 1:1
+   - [ ] `visual_asset_id` exists in `assets/registry.json`
+   - [ ] New numbers marked **Proposed** in `docs/GAME-DESIGN.md`
+   - [ ] `manifest.json` refreshed & `validate-content --world-content content --assets assets/registry.json` passes
 
-## 7. Quest (`quests/starter_quests.json`)
+---
+
+### C. Adding a New Mob / Creature
+
+1. **Visual asset** (`assets/registry.json`): Register the mob asset (e.g. `serra_boar`) and verify with `python3 tools/assets/cli.py registry --check`.
+2. **World region spawn** (`content/regions/<region-id>.json` → `"species"` and `"territories"`):
 
 ```json
 {
-  "id": "hunt_meadow_toxodon",
-  "name": "Clear the Wallow",
-  "min_level": 1,
-  "objectives": [
-    { "kind": "KillCreature", "target_id": "toxodon", "required_count": 3 }
+  "id": "serra-boar",
+  "temperament": "defensive",
+  "step_cm": 7,
+  "run_step_cm": 15,
+  "footprint_half_extent_cm": 45,
+  "body_half_length_cm": 72,
+  "body_half_width_cm": 30,
+  "max_hp": 45,
+  "experience": 45,
+  "companions": [],
+  "attack": { "range_cm": 45, "damage_hp": 7, "cooldown_ticks": 30 },
+  "tuning": {
+    "graze_ticks": 80, "wander_ticks": 40, "flee_ticks": 0,
+    "alarm_cm": 900, "pursue_ticks": 100, "aggro_cm": 0, "corpse_ticks": 60
+  }
+}
+```
+
+   Then add `{ "species": "serra-boar", "count": 4, "respawn_ticks": 300 }` to a territory in the same region and run `python3 scripts/refresh-content-catalog.py`.
+3. **Backend loot table** (`content/backend/loot_tables/loot_tables.json` → `"loot_tables"`):
+
+```json
+{
+  "id": "serra_boar_common",
+  "mode": "WeightedSingle",
+  "rolls": 1,
+  "guaranteed": [{ "item_id": "animal_bone", "weight": 100, "min_qty": 1, "max_qty": 1 }],
+  "entries": [
+    { "item_id": "toxodon_hide", "weight": 70, "min_qty": 1, "max_qty": 2 },
+    { "item_id": "rare_fossil", "weight": 10, "min_qty": 1, "max_qty": 1 }
+  ]
+}
+```
+
+4. **Backend creature entry** (`content/backend/creatures/creatures.json` → `"creatures"`):
+
+```json
+{
+  "id": "serra_boar",
+  "name": "Serra Wild Boar",
+  "region_id": "serra-dourada",
+  "spawn_group": "serra_ridge_pack",
+  "max_hp": 95,
+  "attack": 12,
+  "defense": 5,
+  "xp_reward": 45,
+  "token_reward": 10,
+  "loot_table_id": "serra_boar_common",
+  "is_mini_boss": false,
+  "respawn_seconds": 25,
+  "visual_asset_id": "serra_boar"
+}
+```
+
+5. **Checklist**:
+   - [ ] World species ID (`serra-boar`) matches backend creature ID (`serra_boar`) under canonical normalization
+   - [ ] World region and backend `region_id` match identically (kebab-case)
+   - [ ] `loot_table_id` exists and every drop `item_id` exists in `items.json`
+   - [ ] `visual_asset_id` exists in `assets/registry.json`
+   - [ ] `python3 scripts/refresh-content-catalog.py --check` and `validate-content --world-content content --assets assets/registry.json` pass
+
+---
+
+### D. Adding a New Map / Region
+
+Adding a brand-new map requires **zero Rust code** (BE25 Decision 3).
+
+1. **Create world region JSON** (`content/regions/serra-dourada.json`):
+
+```json
+{
+  "schema_version": 1,
+  "id": "serra-dourada",
+  "bounds": { "min_x_cm": -4000, "min_z_cm": -4000, "max_x_cm": 4000, "max_z_cm": 4000 },
+  "default_spawn_pad": "serra-arrival",
+  "obstacles": [],
+  "spawn_pads": [
+    {
+      "id": "serra-arrival",
+      "role": "arrival",
+      "bounds": { "min_x_cm": -200, "min_z_cm": -200, "max_x_cm": 200, "max_z_cm": 200 }
+    },
+    {
+      "id": "serra-ridge",
+      "role": "herd_home",
+      "bounds": { "min_x_cm": 1200, "min_z_cm": 1000, "max_x_cm": 1600, "max_z_cm": 1400 }
+    }
   ],
-  "reward_xp": 120,
-  "reward_tokens": 25,
-  "reward_items": [{ "item_id": "healing_herb", "qty": 3 }]
+  "passages": [
+    {
+      "id": "capital-return",
+      "trigger": { "min_x_cm": -3800, "min_z_cm": -200, "max_x_cm": -3400, "max_z_cm": 200 },
+      "destination_region": "capital",
+      "destination_pad": "capital-arrival"
+    }
+  ],
+  "water": [],
+  "species": [],
+  "territories": []
 }
 ```
 
-Objective kinds: `KillCreature` (target must exist in `creatures.json`),
-`CollectItem` / `DeliverItem` (target must exist in `items.json`),
-`VisitRegion` (target must be a known catalog region), `InteractWithNpc`
-(target must exist in `shops`), `CraftItem` (target must exist in `items.json`
-and be produced by a recipe). Nothing emits the events for `DeliverItem` and
-`VisitRegion` yet, so avoid them in quests meant to be completable. At least
-one objective (`required_count >= 1`); `reward_tokens >= 0`; reward items must
-exist.
-
-## 8. World Event (`events/ancestral_hunt.json`) and Territory (`territories/outer_forest_outpost.json`)
-
-```json
-{
-  "id": "ancestral_hunt",
-  "name": "Ancestral Toxodon Surge",
-  "region_id": "outer_forest",
-  "duration_seconds": 900,
-  "min_participation_points": 1,
-  "reward_xp": 180,
-  "reward_tokens": 60,
-  "reward_items": [{ "item_id": "rare_fossil", "qty": 1 }]
-}
-```
-
-```json
-{
-  "id": "outer_forest_outpost",
-  "name": "Outer Forest Watchpoint",
-  "region_id": "outer_forest",
-  "control_points_required": 100,
-  "min_guild_members": 2,
-  "pvp_enabled_by_default": false,
-  "visual_asset_id": "forest_tree_a"
-}
-```
-
-Events need `duration_seconds > 0` and `reward_tokens >= 0`. Keep
-`pvp_enabled_by_default` `false` unless PvP in that region is a product
-decision.
-
-## 9. Progression and Balance (`progression/levels.json`)
-
-Holds `max_characters_per_account`, `default_inventory_slots`,
-`max_inventory_slots`, `default_storage_slots`, `max_pending_rewards`,
-`market_fee_bps` (at most `2_500`), `mounts` (`species_id`, `name`,
-`unlock_level`, `evolution_xp_thresholds`, `visual_asset_id`) and `levels`
-(`level`, `min_xp`, `base_hp`, `base_attack`, `base_defense`). Levels must
-start at 1, be consecutive and have strictly increasing `min_xp`. The first
-mount listed is every new character's starter mount. The account character
-limit actually enforced is `AuthConfig::max_characters_per_account`, not this
-field.
-
-## 10. Validate, Publish & Roll Back
+2. **Connect a passage** from an existing region (for example `content/regions/capital.json` → `"passages"`) targeting `"destination_region": "serra-dourada"`, `"destination_pad": "serra-arrival"`.
+3. **Refresh world catalog manifest**:
 
 ```bash
-# Schema, manifest digests, references and visual_asset_id links.
-cargo run -p tbg-world-backend --bin tbg-backend-admin -- validate-content \
-  --content content/backend --assets assets/registry.json
+python3 scripts/refresh-content-catalog.py
+python3 scripts/refresh-content-catalog.py --check
 ```
 
-`validate-content` prints the revision, the manifest SHA-256 and a count per
-table, and with `--assets` the number of visual references checked.
+4. **Reference the new kebab-case `region_id`** (`"serra-dourada"`) in any backend creatures, shops, crafting stations, events, quests, or territories, and update `content/backend/manifest.json`.
+5. **Validate & migrate** (registers the new region automatically in `tbg_origins.regions` and `tbg_origins.region_ownership`):
 
-Publishing and rolling back exist only as engine methods:
-`BackendEngine::admin_publish_content` (stages an in-memory candidate with a
-higher revision than any staged before, recomputes its digest, refuses to
-drop an item still held by any character, listing or escrow, and activates
-it) and `admin_rollback_content` (only to an older, previously active
-revision). Both need the Admin role and a reason, write an audit entry and a
-receipt, and are refused while operations are pinned to the active revision.
-They do not re-check `assets/registry.json`. **Planned**: an admin route or
-`tbg-backend-admin` command to call them; until then a content change reaches
-the backend only by editing the bundle and restarting whatever loads it.
+```bash
+cargo run --locked -p tbg-world-backend --bin tbg-backend-admin -- validate-content \
+  --content content/backend --world-content content --assets assets/registry.json
+
+# On the host (migrator role):
+# 1) Rebind updated world catalog digest (ADR-0024):
+tbg-world-server rebind-catalog <OLD_CATALOG_JSON_SHA256>
+# 2) Seed region_ownership & sync item_definitions (idempotent):
+tbg-backend-admin cutover --apply --content content/backend
+# 3) Publish backend revision & notify running workers over UDS:
+tbg-backend-admin publish-content --content content/backend --assets assets/registry.json \
+  --reason "add serra-dourada region" \
+  --worker-uds /run/tbg-origins/worker-a.sock
+```
+
+---
+
+## 2. Schema Reference (Backend Bundle)
+
+- **Items (`items/items.json`)**: Categories `Resource`, `Consumable`, `Equipment`, `Weapon`, `MountGear`, `QuestItem`, `CurrencyItem`, `RareCollectible`. Slots `Weapon`, `Head`, `Chest`, `Legs`, `Hands`, `Feet`, `Accessory1`, `Accessory2`, `MountSaddle`, `MountArmor`. `bind_policy`: `None` (default), `BindOnPickup`, `BindOnEquip` (only non-stackable; `BindOnEquip` requires `equip_slot`). Non-placeholder `Weapon` items require positive `attack_bonus`, `range_cm`, `cooldown_ticks`, `reload_ticks`, `max_durability`.
+- **Abilities (`abilities/abilities.json`)**: `consumable_item_id` (optional) must reference a `Consumable` item. Damage scales by `damage_multiplier_bps / 10_000`.
+- **Creatures (`creatures/creatures.json`)**: `region_id` (kebab-case), `loot_table_id` must exist, `max_hp > 0`, `token_reward >= 0`.
+- **Loot Tables (`loot_tables/loot_tables.json`)**: Modes `WeightedSingle`, `WeightedMulti` (`rolls >= 1`), `Independent` (percent roll `1..=100 <= weight`). Every item must exist in `items.json`.
+- **NPC Shops (`shops/frontier_trader.json`)**: `region_id` (kebab-case), `initial_stock: null` means unlimited, `sell_multiplier_bps <= 10_000`. Increment `price_revision` whenever prices change.
+- **Crafting (`crafting_recipes/recipes.json`)**: Holds `"stations"` (`region_id`, `x_cm`, `z_cm`, `interaction_radius_cm`) and `"recipes"`. The server derives station proximity from the character's authoritative position (clients never send `station_id`). `upgrade_target_item_id` (when set) must exist and be non-stackable.
+- **Quests (`quests/starter_quests.json`)**: Objective kinds `KillCreature`, `CollectItem`, `DeliverItem`, `VisitRegion`, `InteractWithNpc`, `CraftItem` — all target IDs validated at load time.
+- **Events & Territories (`events/ancestral_hunt.json`, `territories/outer_forest_outpost.json`)**: Kebab-case `region_id`, `duration_seconds > 0`, `pvp_enabled_by_default: false` unless PvP is explicitly desired.
+- **Progression (`progression/levels.json`)**: `market_fee_bps <= 2_500`, consecutive `levels` starting at 1 with strictly increasing `min_xp`, and `mounts` (first entry is the starter mount).
+
+## 3. Validate, Publish & Roll Back Commands
+
+```bash
+# 1. Cross-validate backend bundle + world catalog + 3D asset registry:
+tbg-backend-admin validate-content \
+  --content content/backend \
+  --world-content content \
+  --assets assets/registry.json
+
+# 2. Publish a higher revision (migrator role writes content_revisions + item_definitions + admin_audit_logs,
+#    then notifies active workers over UDS):
+TBG_ORIGINS_MIGRATOR_URL=... tbg-backend-admin publish-content \
+  --content content/backend \
+  --assets assets/registry.json \
+  --reason "balance update rev 2" \
+  --worker-uds /run/tbg-origins/worker-a.sock
+
+# 3. Roll back to an older previously-active revision (migrator role + worker UDS notify):
+TBG_ORIGINS_MIGRATOR_URL=... tbg-backend-admin rollback-content \
+  --to-revision 1 \
+  --reason "revert rev 2 tuning" \
+  --worker-uds /run/tbg-origins/worker-a.sock
+```

@@ -4,16 +4,18 @@ mod admin;
 mod characters;
 mod combat_loot;
 mod crafting;
+mod inventory_storage;
 mod mail_social;
 mod marketplace;
 mod metrics;
 mod npc_shop;
+mod party_guild_territory;
 mod quests_events;
 mod support;
 mod trade;
 mod trade_settlement;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 use serde::Serialize;
@@ -48,6 +50,9 @@ use crate::transactions::{
 use crate::world_events::WorldEventStore;
 
 pub use crate::reconciliation::EconomyReconciliation;
+pub use party_guild_territory::{
+    TERRITORY_CONTEST_COOLDOWN_MS, TERRITORY_CONTEST_POINTS, TerritoryContestResult,
+};
 
 /// Complete authoritative backend engine coordinating every domain across a single transaction boundary.
 #[derive(Debug, Clone)]
@@ -89,6 +94,10 @@ pub struct BackendEngine {
     pub(crate) last_observed_ms: TimestampMs,
     /// When `maintenance::run_maintenance` last swept.
     pub(crate) last_maintenance_ms: TimestampMs,
+    /// Single-use preview `dev_credential` digests already consumed by `claim_preview_character`.
+    pub(crate) claimed_preview_credentials: BTreeSet<[u8; 32]>,
+    /// Per-character cooldown timestamps for server-scored `territory_contest`.
+    pub(crate) territory_contest_cooldowns: BTreeMap<CharacterId, TimestampMs>,
 }
 
 impl BackendEngine {
@@ -103,14 +112,15 @@ impl BackendEngine {
         let active_rev = catalog.revision;
         let mut deploy = RollingDeployController::default();
         let mut gateway = GatewayRouter::new();
-        for rid in ["capital", "outer_forest"] {
+        let regions = catalog.known_regions();
+        for rid in &regions {
             deploy.register_region(rid, WorkerSlot::A, now_ms);
             let _ = gateway.update_route(rid, WorkerSlot::A, 1, false);
         }
         let metrics = BackendMetrics {
             db_available: true,
             content_active_revision: active_rev,
-            active_regions: 2,
+            active_regions: regions.len() as u64,
             ..BackendMetrics::default()
         };
 
@@ -146,12 +156,21 @@ impl BackendEngine {
             tx_started: None,
             last_observed_ms: now_ms,
             last_maintenance_ms: now_ms,
+            claimed_preview_credentials: BTreeSet::new(),
+            territory_contest_cooldowns: BTreeMap::new(),
             metrics,
         }
     }
 
     pub fn catalog(&self) -> &BackendCatalog {
         self.content.active()
+    }
+
+    /// Advances the internal character ID allocator above hydrated PostgreSQL IDs.
+    pub fn advance_next_character_id(&mut self, next: CharacterId) {
+        if self.next_character_id < next {
+            self.next_character_id = next;
+        }
     }
 
     pub fn set_db_available(&mut self, available: bool) {

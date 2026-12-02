@@ -4,7 +4,6 @@ use std::{fmt, future::Future, net::SocketAddr, time::Duration};
 
 use tbg_world_core::{
     RegionActivation, RegionId, RegionRunId, WorldId, WorldState, content::Catalog,
-    preview_region_key,
 };
 use tokio::{
     net::TcpListener,
@@ -228,24 +227,25 @@ async fn bind(addr: SocketAddr) -> Result<(TcpListener, SocketAddr), ServerError
 }
 
 fn activate_world(catalog: &Catalog) -> Result<WorldState, ServerError> {
-    let forest = RegionId::new(2).ok_or(ServerError::World)?;
     let mut seed = [0; 8];
     getrandom::fill(&mut seed).map_err(|_| ServerError::World)?;
-    WorldState::new(
+    let ordered = crate::catalog::ordered_regions(catalog).ok_or(ServerError::World)?;
+    let mut activations = Vec::with_capacity(ordered.len());
+    for (index, region) in ordered.into_iter().enumerate() {
+        let region_id = RegionId::new((index + 1) as u64).ok_or(ServerError::World)?;
+        activations.push(RegionActivation {
+            region: region_id,
+            catalog_key: region.key(),
+            run: new_run()?,
+        });
+    }
+    WorldState::with_regions(
         WorldId::FIRST,
         catalog,
-        [activate_region(RegionId::FIRST)?, activate_region(forest)?],
+        &activations,
         u64::from_le_bytes(seed),
     )
     .map_err(|_| ServerError::World)
-}
-
-fn activate_region(region: RegionId) -> Result<RegionActivation<'static>, ServerError> {
-    Ok(RegionActivation {
-        region,
-        catalog_key: preview_region_key(region).ok_or(ServerError::World)?,
-        run: new_run()?,
-    })
 }
 
 fn new_run() -> Result<RegionRunId, ServerError> {

@@ -106,13 +106,41 @@ pub(super) async fn load(
     read_character(&row, binding)
 }
 
-/// ADR-0024: experience only grows, so the newest value wins without a fence.
+/// ADR-0024 / BE25 Decision 2: writes to `character_progression.xp` when backend
+/// schema `1004+` is installed, keeping `character_locations.experience` for preview-only DBs.
 pub(super) async fn record_experience(
     client: &Client,
     world: i64,
     character: i64,
     experience: i64,
 ) -> Result<(), StorageError> {
+    let has_progression: bool = client
+        .query_one(
+            "SELECT to_regclass('tbg_origins.character_progression') IS NOT NULL",
+            &[],
+        )
+        .await
+        .map_err(statement_failure)?
+        .try_get(0)
+        .map_err(|_| StorageError::Incompatible)?;
+    if has_progression {
+        let updated = client
+            .execute(
+                "INSERT INTO tbg_origins.character_progression
+                     (world_id, character_id, level, xp, active_mount_id, respawn_region_content_id)
+                 VALUES ($1, $2, 1, $3, 'raptor_forest', 'capital')
+                 ON CONFLICT (world_id, character_id) DO UPDATE
+                   SET xp = GREATEST(tbg_origins.character_progression.xp, EXCLUDED.xp),
+                       updated_at = clock_timestamp()",
+                &[&world, &character, &experience],
+            )
+            .await
+            .map_err(statement_failure)?;
+        if updated != 1 {
+            return Err(StorageError::Conflict);
+        }
+        return Ok(());
+    }
     let updated = client
         .execute(
             "UPDATE tbg_origins.character_locations

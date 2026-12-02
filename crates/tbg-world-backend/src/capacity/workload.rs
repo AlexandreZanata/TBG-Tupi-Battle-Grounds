@@ -67,7 +67,7 @@ pub(super) fn execute_tick_workload(
             let reg = &mut regions[forest_r];
             let hunter = &reg.actors[forest_p];
             let hunter_cid = hunter.character_id;
-            let kill_pos = KillPosition::new("outer_forest", hunter.x_cm + 150, hunter.z_cm);
+            let kill_pos = KillPosition::new("outer-forest", hunter.x_cm + 150, hunter.z_cm);
             let key = KillRewardKey {
                 world_id: 1,
                 region_run_id: reg.region_run_id,

@@ -22,7 +22,7 @@ getrandom = "=0.4.3"
 # Loopback Admin HTTP API and health/metrics endpoints (BE019/BE025).
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 # Async runtime, auth semaphore, Unix Domain Socket transport, and PG adapter.
-tokio = { version = "=1.54.1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "=1.54.1", features = ["io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 # Authoritative PostgreSQL Expand-and-Contract migrations and fenced writes (BE022).
 tokio-postgres = "=0.7.18"
 # Sanitized structured operational and security logging.

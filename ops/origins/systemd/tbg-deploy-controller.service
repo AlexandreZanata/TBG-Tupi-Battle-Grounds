@@ -1,33 +1,25 @@
-# NOT DEPLOYABLE: planned template for the dual-slot rolling deployment controller
-# (docs/backend/ROLLING-DEPLOY.md).
+# Deployable oneshot unit for the dual-slot rolling deployment controller (`BE24` §6.1, `BE25` F7).
 #
-# Nothing it would orchestrate exists yet: tbg-world-server implements no gateway or worker
-# role, no binary serves a worker readiness endpoint, and the controller, deployment journal
-# and owner_generation fencing exist only as an in-memory model
-# (crates/tbg-world-backend/src/rolling_deploy.rs). rolling-deploy.sh runs a read-only
-# preflight and then refuses; it also requires `ACTIVE CANDIDATE` arguments that this unit
-# does not pass. The AssertPathExists= guard therefore makes `systemctl start` fail at once,
-# without running any process, if this file is ever installed by mistake.
-#
-# Privileges: as User=tbg-origins the script cannot `systemctl start/stop` worker units.
-# systemd asks polkit and, with no matching rule and no interactive agent, denies the call
-# ("Access denied"). Planned fix: a narrow polkit rule that lets only tbg-origins manage
-# tbg-world-worker@a.service and tbg-world-worker@b.service. Running this unit as root is
-# rejected because it would execute a script from the release tree with full privileges.
+# Runs unprivileged as User=tbg-origins. Requires ops/origins/polkit/50-tbg-origins-workers.rules
+# installed under /etc/polkit-1/rules.d/ so tbg-origins may start/stop ONLY
+# tbg-world-worker@a.service and tbg-world-worker@b.service.
+# Configure TBG_ROLLING_ACTIVE and TBG_ROLLING_CANDIDATE in /etc/tbg-origins/deploy-controller.env
+# (or invoke /opt/tbg-origins/current/ops/rolling-deploy.sh ACTIVE CANDIDATE directly).
 [Unit]
-Description=TBG Origins rolling deployment controller (planned template, not deployable)
+Description=TBG Origins dual-slot rolling deployment controller
 After=network-online.target postgresql@19-main.service
 Wants=network-online.target
-# Fail-safe guard: this marker must never exist while the controller is unimplemented.
-AssertPathExists=/etc/tbg-origins/NOT-DEPLOYABLE-deploy-controller-not-implemented
 
 [Service]
 Type=oneshot
 User=tbg-origins
 Group=tbg-origins
+WorkingDirectory=/opt/tbg-origins/current
 EnvironmentFile=/etc/tbg-origins/server.env
+EnvironmentFile=-/etc/tbg-origins/deploy-controller.env
 ExecStart=/opt/tbg-origins/current/ops/rolling-deploy.sh
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
