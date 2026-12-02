@@ -37,8 +37,8 @@ impl LauncherOptions {
     pub fn from_environment(asset_root: PathBuf) -> Self {
         let endpoint =
             env::var("TBG_ORIGINS_SERVER").unwrap_or_else(|_| PREVIEW_ENDPOINT.to_owned());
-        let config = env::var_os("XDG_CONFIG_HOME")
-            .map(PathBuf::from)
+        let config = windows_appdata_dir()
+            .or_else(|| env::var_os("XDG_CONFIG_HOME").map(PathBuf::from))
             .or_else(|| env::var_os("HOME").map(|home| Path::new(&home).join(".config")))
             .unwrap_or_else(|| PathBuf::from("."));
         Self {
@@ -51,6 +51,15 @@ impl LauncherOptions {
     fn has_credential(&self) -> bool {
         self.token_file.is_file()
     }
+}
+
+fn windows_appdata_dir() -> Option<PathBuf> {
+    #[cfg(target_os = "windows")]
+    {
+        return env::var_os("APPDATA").map(PathBuf::from);
+    }
+    #[cfg(not(target_os = "windows"))]
+    None
 }
 
 #[derive(Clone, Copy, Component, Debug, Eq, PartialEq)]

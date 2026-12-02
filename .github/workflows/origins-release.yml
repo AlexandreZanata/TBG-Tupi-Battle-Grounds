@@ -1,0 +1,121 @@
+name: origins-release
+
+on:
+  push:
+    tags:
+      - 'origins-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag name (e.g. origins-v0.2.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: 1.99.0
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: origins-release-linux
+      - name: Build Linux release binary
+        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client
+      - name: Package Linux tar.gz
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#origins-v}"
+          mkdir -p dist-linux
+          PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux | tail -n 1)"
+          RAW_TAR="$(dirname "$PKG_DIR")/$(basename "$PKG_DIR").tar.gz"
+          OUT_NAME="tbg-origins-${VERSION}-linux-x86_64.tar.gz"
+          mv "$RAW_TAR" "dist-linux/${OUT_NAME}"
+          (cd dist-linux && sha256sum "${OUT_NAME}" > "${OUT_NAME}.sha256")
+          ls -lh dist-linux
+      - uses: actions/upload-artifact@ea165f8d65b6e2a0e66f050cbcbbc9112b652020 # v4.6.2
+        with:
+          name: origins-linux
+          path: dist-linux/*.tar.gz*
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: origins-release-windows
+      - name: Build Windows release binary
+        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          $Tag = "${{ inputs.tag || github.ref_name }}"
+          $Version = $Tag -replace '^origins-v', ''
+          pwsh -NoProfile -ExecutionPolicy Bypass -File packaging/windows/package.ps1 `
+            -Binary target\release\tbg-world-client.exe `
+            -OutputDir dist-windows `
+            -VersionTag "$Version"
+      - uses: actions/upload-artifact@ea165f8d65b6e2a0e66f050cbcbbc9112b652020 # v4.6.2
+        with:
+          name: origins-windows
+          path: dist-windows/*.zip*
+
+  release:
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Verify checksums and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cd release-assets
+          sha256sum -c *.sha256
+          VERSION="${TAG#origins-v}"
+          NOTES_FILE="../release-notes.md"
+          cat > "$NOTES_FILE" <<EOF
+          # TBG Origins v${VERSION} — Explorer Outpost (Linux & Windows)
+
+          Lançamento oficial da nova geração **TBG Origins** com o assentamento inicial **Explorer Outpost**, montarias dinossauro completas com Two-Bone IK, combate duplo montado, **Bolsa de Caçador**, **Casa da Montaria**, **Auto-Farm**, idioma **Português / English** ao vivo e **Engine de Áudio Pré-Histórico** gerada com Gemini.
+
+          ## Novidades desta versão / What's New
+          - **3 Montarias jogáveis (7 variantes liberadas):** Raptor da Floresta, Carnotauro (Verde, Carmesim, Obsidiana) e Anquilossauro (Musgo, Ferro, Brasa) com selas ajustadas e Two-Bone IK nas pernas e mãos.
+          - **Arsenal da Bolsa de Caçador:** Besta Tupi, Bacamarte de Sílex e Carabina de Explorador com troca em tempo real (\`1\` / \`2\` / \`3\`) e ataque duplo montado (\`Espaço\`).
+          - **Auto-Farm & HUD Dino Storm:** radar de espécies próximas (\`28 m\`), barra de alvo e placas limpas.
+          - **Áudio & Full i18n (\`pt-BR\` / \`en-US\`):** 63 faixas em 48 kHz OGG Vorbis (ambientes pré-históricos, ataques/mortes/chamados dos dinos, tiros e falas bilíngues do explorador) com menu **Configurações (\`[O]\`)**.
+
+          ## Como instalar / Quick Install
+          - **Linux (\`x86_64\`):** baixe o \`.tar.gz\`, extraia e execute \`./install.sh\` (depois \`tbg-origins\`).
+          - **Windows (\`x86_64\`):** baixe o \`.zip\`, extraia e execute \`Play TBG Origins.bat\`.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" * --clobber
+            gh release edit "$TAG" --title "TBG Origins v${VERSION} — Explorer Outpost (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
+          else
+            gh release create "$TAG" * --title "TBG Origins v${VERSION} — Explorer Outpost (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
+          fi

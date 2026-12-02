@@ -33,7 +33,7 @@ bevy = { version = "=0.20.1", default-features = false, features = [
     "bevy_gizmos", "bevy_gizmos_render", "bevy_ui", "bevy_ui_render", "bevy_text", "default_font",
 ] }
 
-[target.'cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))'.dependencies.bevy]
+[target.'cfg(target_os = "linux")'.dependencies.bevy]
 version = "=0.20.1"
 default-features = false
 # X11 needs no development packages on the Linux reference host.

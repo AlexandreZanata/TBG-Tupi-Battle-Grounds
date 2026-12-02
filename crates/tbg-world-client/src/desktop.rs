@@ -112,11 +112,21 @@ fn number<T: std::str::FromStr>(value: &str, flag: &str) -> Result<T, String> {
         .map_err(|_| format!("{flag} has an invalid number {value:?}"))
 }
 
-/// The explicit option, then `TBG_ASSET_ROOT`, then `./assets`, then the repository copy.
+/// The explicit option, then `TBG_ASSET_ROOT`, exe-adjacent `assets`, `./assets`, then repo copy.
 fn asset_root(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
+    let exe_assets = std::env::current_exe().ok().and_then(|exe| {
+        let dir = exe.parent()?;
+        let direct = dir.join("assets");
+        if direct.join(REGISTRY_PATH).is_file() {
+            Some(direct)
+        } else {
+            dir.parent().map(|parent| parent.join("assets"))
+        }
+    });
     let candidates = [
         explicit,
         std::env::var_os("TBG_ASSET_ROOT").map(PathBuf::from),
+        exe_assets,
         Some(PathBuf::from("assets")),
         Some(PathBuf::from(concat!(
             env!("CARGO_MANIFEST_DIR"),
