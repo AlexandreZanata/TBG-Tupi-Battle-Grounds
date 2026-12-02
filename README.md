@@ -1,22 +1,22 @@
-# Tupi Battle Grounds
+# TBG Origins
 
-TBG Origins is an original multiplayer RPG built around mounted exploration
-and targeted combat in one persistent world. The local Technical Preview
-connects a small capital and a forest, with one mounted creature encounter
-and a durable reward. Linux and Chrome exercised the full play route.
+**[Play TBG Origins](https://tupibg.com/) · [Create your character](https://api.tupibg.com/account/?signup=1) · [Get the Linux or Windows client](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest)**
 
-The Origins workspace includes the authoritative Rust server, the Bevy
-client, the binary 1.2 protocol, and a loopback load client. A local preview
-connects to an isolated PostgreSQL instance. The Asset Factory produces
-original GLBs for offline inspection in the Asset Lab.
+Ride out from the Explorer Outpost into a forest of capybaras, toxodons and terror birds. Other players share the same trails and hunting grounds. In town, three farmers tend their workstations and trade the materials you collect.
 
-**TBG Origins is the active project.** A protected closed-beta preview runs
-at `wss://api.tupibg.com/ws`; players need an operator-issued credential
-and the Linux beta client. **TBG Classic is retired** from the VPS and kept
-whole, with its backups and recovery steps, in `legacy/tbg-classic/` and
-[ADR-0023](docs/decisions/ADR-0023-protected-preview-and-classic-retirement.md).
+![The forest lagoon in TBG Origins](web/landing/media/homesteads/lagoon.webp)
 
-- [Install the Linux beta and operate the preview](docs/OPERATIONS.md#protected-preview-on-tupibgcom)
+Choose the Explorer, Soldier or Adventurer when creating your account. Save your personal key, download the game session from the account page and drop the session file onto the game launcher. Press Enter to connect to the public world.
+
+![Three original farm outfits modeled in Blender](web/landing/media/homesteads/farmers.webp)
+
+The Bevy client connects to the authoritative Rust server at `wss://api.tupibg.com/ws` over the Origins 1.10 protocol. PostgreSQL stores accounts, character appearance, inventory and trade stock. The Asset Factory produces the original Blender models used in the game.
+
+In the Outpost, approach Iara, Bento or Rosa and press **E** to talk. Help Iara gather two fibers, then visit Bento to exchange them for a herb. [See the in-game trade panel](docs/evidence/media/homesteads/barter.webp)
+
+## Project guides
+
+- [Frontier Homesteads performance and visual comparisons](docs/evidence/FRONTIER-HOMESTEADS-RELEASE.md)
 - [Run the local preview](docs/DEVELOPMENT.md) and [see the verification report](docs/evidence/ORIGINS-FOUNDATION-REPORT.md)
 - [Origins phase status](docs/phases/STATUS.md) and [roadmap](docs/ROADMAP.md)
 - [Game design](docs/GAME-DESIGN.md), [world design](docs/WORLD-DESIGN.md), and [architecture](docs/ARCHITECTURE.md)

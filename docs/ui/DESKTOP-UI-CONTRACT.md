@@ -127,5 +127,15 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 
 | Case | Shared presentation | Linux | Windows | Desktop web |
 | --- | --- | --- | --- | --- |
-| A species enters the radar, the selection changes or the player crosses a distance label boundary | Update the same four cards, localized title, hover border, portrait and rounded metre readout when their displayed values change. | Native client checked. Post-change visual and timing comparison pending. | Pending | Pending |
-| First weapon shot, reload, creature death or localized bark during an encounter | Trigger the authored cue on the same gameplay edge, keeping event order, spatial gains and regional crossfades. Native playback decodes on one worker. | Native client checked. Cross-device onset and playback comparison pending. | Pending | Pending |
+| A species enters the radar, the selection changes or the player crosses a distance label boundary | Update the same four cards, localized title, hover border, portrait and rounded metre readout when their displayed values change. | Seven-session hunt completed at 264.60 FPS average and 130.24 FPS 1% low. Card-by-card hover and distance transitions on the final build await a matched capture. | Pending | Pending |
+| First weapon shot, reload, creature death or localized bark during an encounter | Trigger the authored cue on the same gameplay edge, keeping event order, spatial gains and regional crossfades. Native playback decodes on one worker. | Seven-session hunt profiled with the native decoder active. The isolated display had no PulseAudio output device. Audible onset and playback comparison pending. | Pending | Pending |
+
+## Frontier Homesteads
+
+| Case | Shared presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Outpost plaza, stable, forest lagoon and equipped rider | Six terrain layers with blended edges, hemispherical fill, a 2,048 px directional shadow cascade, dithered tree LOD, wind, water depth and calibrated body and equipment materials. | Four matched 1920 × 1080 views inspected. The release walk reached 303.54 FPS average and 123.42 FPS 1% low. The hunt reached 264.60 and 130.24. Both used seven sessions. | Pending | WebGL2 gameplay and timing pending |
+| First character selection | Portal displays three character portraits, a localized description and a preview of the active selection. The server preserves the selected identity on the first game connection, recovery and subsequent sign-in. | Linux Chromium portal, both locales and two desktop sizes inspected. Server fixtures verified all three appearances and an independent observer. | Pending | HTML portal inspected in Chromium on Linux. First-session WebGL2 avatar capture pending |
+| Iara, Bento and Rosa at the Outpost | Work clothing, walking and station gestures follow the replicated worker. The nearby panel shows the worker and their corresponding harvest or barter offer. | Three field panels inspected. Two-client test observed the workers, harvest, barter and the persisted private inventory. Field screenshots predate the final quantity-caption edit. | Pending | WebGL2 work gestures, panel and barter feedback pending |
+
+[Paired screenshots, timings and fixture records](../evidence/FRONTIER-HOMESTEADS-RELEASE.md)
