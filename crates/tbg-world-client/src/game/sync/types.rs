@@ -16,10 +16,6 @@ pub(super) const IN_FLIGHT_LIMIT: usize = 8;
 pub(super) const MOVEMENT_HISTORY_LIMIT: usize = 64;
 /// Twelve views (600 ms) cover the interpolation delay plus network jitter.
 pub(super) const REMOTE_SAMPLES: usize = 12;
-/// The view clock follows each arrival by a tenth of its error, so jitter
-/// averages out instead of ratcheting the render time forward (ADR-0024).
-pub(super) const CLOCK_GAIN_DIVISOR: i128 = 10;
-pub(super) const CLOCK_SNAP_MS: i128 = 250;
 pub(super) const INTERPOLATION_DELAY: Duration = Duration::from_millis(200);
 pub(super) const VIEW_STALE: Duration = Duration::from_millis(500);
 pub(super) const VIEW_DEADLINE: Duration = Duration::from_secs(2);

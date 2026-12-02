@@ -1,8 +1,10 @@
 //! Speed-matched locomotion and one-shot actions for avatars (`ADR-0024`).
 
 mod actions;
+mod contacts;
 mod follow_through;
 mod gait;
+mod ground;
 pub(super) use follow_through::apply as mount_follow_through;
 mod plant;
 mod weapon;
@@ -31,6 +33,10 @@ pub(super) const CHARGE: u8 = 3;
 pub(super) struct Locomotion {
     pub(super) phase: f32,
     plant: plant::FootPlant,
+    support: [f32; 4],
+    anchors: [Option<Vec3>; 4],
+    rider_phases: [f32; 2],
+    follow: follow_through::Inertia,
     pub(super) idle_time: f32,
     pub(super) moving_blend: f32,
     pub(super) run_blend: f32,
@@ -52,6 +58,20 @@ impl Locomotion {
     /// Real stride phase `[0.0, 1.0)` driving synchronized mounted rider motion (MOTION04).
     pub const fn stride_phase(&self) -> f32 {
         self.phase
+    }
+
+    /// Current authored support strength for hind-left, hind-right, fore-left, fore-right.
+    pub fn foot_support(&self, index: usize) -> f32 {
+        self.support.get(index).copied().unwrap_or_default()
+    }
+
+    /// Acquired world-space support anchor (metres), valid during the near/local stance.
+    pub fn foot_anchor(&self, index: usize) -> Option<Vec3> {
+        self.anchors.get(index).copied().flatten()
+    }
+
+    pub const fn rider_phases(&self) -> [f32; 2] {
+        self.rider_phases
     }
 
     pub const fn moving_blend(&self) -> f32 {
@@ -183,6 +203,11 @@ pub(super) fn drive(
             "run"
         };
         let gait = Gait {
+            contacts: target.saddled.then(|| {
+                contacts::Contacts::for_family(
+                    super::mount_profile::MountProfile::for_asset_id(instance.id.as_str()).family,
+                )
+            }),
             rest: state.still_for,
             speed: state.speed,
             distance: state.step_distance,

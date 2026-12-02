@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "6226d54cb44ba233f8e2a844a34f6d292bf9ba0bfa39eb896da5063ba465f52d",
+  "generator_sources_sha256": "fc27676a176809558c12d7714882ad433e272360b5c868dfd1bd40649be067fb",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/ankylosaurus_iron.json",
-    "sha256": "287eaa3f60b648a40380af7339ca3c573442ab6b967b17df1129fa7f38397d4e"
+    "sha256": "f904f103661a9cd3405586873d4202aa169476452f5a0747e935a9965fb0b73e"
   },
   "schema_version": 1,
   "seed": 4101,

@@ -27,14 +27,14 @@
           "bytes": 3327100,
           "media_type": "model/gltf-binary",
           "path": "creatures/ankylosaurus_ember/lod0.glb",
-          "sha256": "359e300af714cd38250229244cb9942fe784fce7d3afc233c82f284590e9d8ef",
+          "sha256": "adad08108f9f70fe37f5f1af4e4d55cc3dcbe9fb1ea1e54f1cc6a8a796d5210f",
           "triangles": 6500
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/ankylosaurus_ember/provenance.json",
-        "sha256": "4b50090ade19391ce2503031d9bb44243a6224974ef8eeda467c9a424265d6c7"
+        "sha256": "06e1cbcbdc21950c5fc4f69b0053ef587fe4ad5bb9db8861500fa963a6f9149a"
       },
       "rig": "ankylosaurus_tank_v1",
       "sockets": {
@@ -71,14 +71,14 @@
           "bytes": 3399100,
           "media_type": "model/gltf-binary",
           "path": "creatures/ankylosaurus_iron/lod0.glb",
-          "sha256": "73ca09951f34c4af475768022ef4f920b1b12dafe12d1753e958c7982fa44bb6",
+          "sha256": "46d57d6fe6688198a1e3d8345af7834d003c976f00eeda8c62184d2fa84f9bfd",
           "triangles": 6500
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/ankylosaurus_iron/provenance.json",
-        "sha256": "99eeab349e2484b70f0518369a94c86951933296e7df919dae5ed4831212c95a"
+        "sha256": "d6cb25a18660e8c5f54bd4585254c1997bfd8afd323fa1e48ea5e1e41b044c82"
       },
       "rig": "ankylosaurus_tank_v1",
       "sockets": {
@@ -115,14 +115,14 @@
           "bytes": 3413996,
           "media_type": "model/gltf-binary",
           "path": "creatures/ankylosaurus_moss/lod0.glb",
-          "sha256": "a55c6a4eb391cb56dd995f11cfd72918c93f7c487653f15b1f6002e969eb5f4d",
+          "sha256": "ce11bef8e3bf599a104a45a60d36590570c01a948272dbe7e793f180b29723c7",
           "triangles": 6500
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/ankylosaurus_moss/provenance.json",
-        "sha256": "ad052f0f12346af4f509f7a98d0fd0f6314058ec364c2898a2ccb951a8a116d6"
+        "sha256": "90536ad0bee6191621b1f079ccfaa8631621842b28eeed1df57beeb1fc5d2c88"
       },
       "rig": "ankylosaurus_tank_v1",
       "sockets": {
@@ -2253,6 +2253,6 @@
     }
   },
   "retired": [],
-  "revision": 279,
+  "revision": 285,
   "schema_version": 1
 }

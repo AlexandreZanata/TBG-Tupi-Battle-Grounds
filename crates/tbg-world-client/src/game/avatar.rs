@@ -9,7 +9,10 @@ use std::f32::consts::{PI, TAU};
 use bevy::prelude::*;
 use tbg_world_protocol::EntityLife;
 
-use super::{ConfirmedShot, effects::ImpactTiming, locomotion::Locomotion, scene::WorldCamera};
+use super::{
+    ConfirmedShot, PresentedTravel, effects::ImpactTiming, locomotion::Locomotion,
+    scene::WorldCamera,
+};
 
 /// Natural frequency of the turn spring: a 180-degree turn settles in about 0.3 s.
 const TURN_OMEGA: f32 = 13.0;
@@ -29,6 +32,7 @@ pub(super) struct AvatarTarget {
     /// The authoritative lifetime this avatar presents.
     pub key: (u64, u64),
     pub position: Vec3,
+    pub travel: PresentedTravel,
     pub server_yaw: f32,
     pub scale: f32,
     pub life: EntityLife,
@@ -66,6 +70,7 @@ pub(super) struct AvatarState {
     /// Actual planar travel this frame, excluding teleports, for foot placement.
     pub step_distance: f32,
     last_travel: Vec2,
+    sampled: PresentedTravel,
     pub reversed: bool,
     pub discontinuity: bool,
     load_spring: f32,
@@ -100,6 +105,7 @@ impl AvatarState {
             speed: 0.0,
             step_distance: 0.0,
             last_travel: Vec2::ZERO,
+            sampled: target.travel,
             reversed: false,
             discontinuity: false,
             load_spring: 0.0,
@@ -123,12 +129,12 @@ impl AvatarState {
     }
 
     fn follow(&mut self, target: &AvatarTarget, dt: f32, awaiting_impact: bool) {
-        let previous = self.shown;
         let prev_speed = self.speed;
-        self.discontinuity = previous.distance(target.position) > TELEPORT_M;
+        self.discontinuity = self.sampled.cut != target.travel.cut
+            || self.shown.distance(target.position) > TELEPORT_M;
+        self.shown = target.position;
         self.reversed = false;
         if self.discontinuity {
-            self.shown = target.position;
             self.velocity = Vec3::ZERO;
             self.last_travel = Vec2::ZERO;
             self.speed = 0.0;
@@ -138,26 +144,24 @@ impl AvatarState {
             self.yaw_rate = 0.0;
             self.lean = 0.0;
         } else {
-            // The frame is already smooth; this absorbs residual steps only.
-            self.shown = previous.lerp(target.position, 1.0 - (-dt / 0.03).exp());
-            let delta = self.shown - previous;
-            let planar = Vec2::new(delta.x, delta.z);
-            self.step_distance = planar.length();
-            let velocity = delta / dt;
-            let measured_speed = self.step_distance / dt;
+            self.step_distance =
+                (target.travel.distance_m - self.sampled.distance_m).max(0.0) as f32;
+            let planar = target.travel.velocity_mps;
+            let measured_speed = planar.length();
             if measured_speed > TRAVEL_FACING_SPEED {
-                let direction = planar / self.step_distance;
+                let direction = planar / measured_speed;
                 self.reversed = self.last_travel.dot(direction) < -0.35;
                 self.last_travel = direction;
             }
-            let response = 1.0 - (-dt / 0.08).exp();
-            self.velocity = self.velocity.lerp(velocity, response);
-            // A change of direction can cancel filtered velocity vectors
-            // while the feet and the root are still travelling at speed.
+            let response = 1.0 - (-dt / 0.065).exp();
+            self.velocity = self
+                .velocity
+                .lerp(Vec3::new(planar.x, 0.0, planar.y), response);
             self.speed += (measured_speed - self.speed) * response;
             let raw_acc = ((self.speed - prev_speed) / dt).clamp(-12.0, 12.0);
             self.acceleration += (raw_acc - self.acceleration) * (1.0 - (-dt * 8.0).exp());
         }
+        self.sampled = target.travel;
         self.still_for = if self.speed > TRAVEL_FACING_SPEED {
             0.0
         } else {
@@ -202,13 +206,26 @@ impl AvatarState {
 
     /// A critically damped spring on the heading: no snapping, no overshoot.
     fn turn(&mut self, desired: f32, dt: f32) {
-        let error = wrap(desired - self.yaw);
+        let mut error = wrap(desired - self.yaw);
+        if error.abs() > PI - 0.10 && self.yaw_rate.abs() > 0.3 {
+            error = error.abs().copysign(self.yaw_rate);
+        }
         let decay = (-TURN_OMEGA * dt).exp();
         let c = self.yaw_rate - TURN_OMEGA * error;
         let delta = error + (c * dt - error) * decay;
-        self.yaw = wrap(self.yaw + delta.clamp(-MAX_TURN_RATE * dt, MAX_TURN_RATE * dt));
-        self.yaw_rate =
-            ((self.yaw_rate - TURN_OMEGA * c * dt) * decay).clamp(-MAX_TURN_RATE, MAX_TURN_RATE);
+        // A running animal banks through a larger radius than one turning
+        // on the spot. Limit angular acceleration as well as angular speed.
+        let limit = MAX_TURN_RATE / (1.0 + 0.20 * self.speed.min(8.0));
+        let wanted_rate = (self.yaw_rate - TURN_OMEGA * c * dt) * decay;
+        let next = self.yaw_rate
+            + (wanted_rate.clamp(-limit, limit) - self.yaw_rate).clamp(-48.0 * dt, 48.0 * dt);
+        let integrated = if (next - wanted_rate).abs() < 0.0001 {
+            delta
+        } else {
+            0.5 * (next + self.yaw_rate) * dt
+        };
+        self.yaw = wrap(self.yaw + integrated);
+        self.yaw_rate = next;
         let lean = (-self.yaw_rate * self.speed * 0.035).clamp(-MAX_LEAN, MAX_LEAN);
         self.lean += (lean - self.lean) * (1.0 - (-dt * 8.0).exp());
     }
@@ -323,6 +340,7 @@ mod tests {
         AvatarTarget {
             key: (1, 1),
             position: Vec3::ZERO,
+            travel: PresentedTravel::default(),
             server_yaw: 0.0,
             scale: 1.0,
             life: EntityLife::Live,
@@ -351,6 +369,8 @@ mod tests {
             let mut state = AvatarState::new(&target);
             for _ in 0..hz {
                 target.position.x += 3.0 * dt;
+                target.travel.velocity_mps = Vec2::X * 3.0;
+                target.travel.distance_m += f64::from(3.0 * dt);
                 state.follow(&target, dt, false);
             }
             assert!((state.speed - 3.0).abs() < 0.01);
@@ -358,6 +378,8 @@ mod tests {
             let mut travelled = 0.0;
             for _ in 0..hz {
                 target.position.x -= 3.0 * dt;
+                target.travel.velocity_mps = Vec2::NEG_X * 3.0;
+                target.travel.distance_m += f64::from(3.0 * dt);
                 state.follow(&target, dt, false);
                 reversals += u32::from(state.reversed);
                 travelled += state.step_distance;
@@ -365,6 +387,7 @@ mod tests {
             assert_eq!(reversals, 1);
             assert!(travelled > 2.6);
             assert!((state.speed - 3.0).abs() < 0.01);
+            target.travel.velocity_mps = Vec2::ZERO;
             for _ in 0..hz {
                 state.follow(&target, dt, false);
             }

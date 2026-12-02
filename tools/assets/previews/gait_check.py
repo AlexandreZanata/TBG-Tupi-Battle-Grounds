@@ -5,7 +5,7 @@ and every stance is checked for slip: a planted ball of the foot must not move
 in the world. Reports JSON. Run:
 
 blender --background --factory-startup --python gait_check.py -- \
-    <report.json> <lod.glb> <Clip>:<mm_per_s>[,<Clip>:<mm_per_s>...] [--feet toe_l,toe_r]
+    <report.json> <lod.glb> <Clip>:<mm_per_s>[,<Clip>:<mm_per_s>...] [--feet toe_l,toe_r] [--markers]
 
 Speed 0 checks a clip in place (Idle, Hit, Death). For every clip the report
 lists the lowest skin vertex at the first and last frame, which shows a body
@@ -74,7 +74,46 @@ def _stances(track):
     return runs
 
 
-def _clip(armature, meshes, strip, speed, feet):
+def _subframe_contacts(armature, strip, speed, feet):
+    """Measure the cyclic support interval from ground height and published foot velocity."""
+    start, end = strip.action.frame_range
+    steps = max(120, round((end - start) * 4))
+    seconds = (end - start) / FPS
+    points = {name: [] for name in feet}
+    _play(armature, strip, 0)
+    for index in range(steps):
+        frame = start + (end - start) * index / steps
+        bpy.context.scene.frame_set(int(frame), subframe=frame - int(frame))
+        for name in feet:
+            points[name].append(armature.matrix_world @ armature.pose.bones[name].head)
+
+    result = {}
+    for name, path in points.items():
+        floor = min(p.z for p in path)
+        pairs = list(zip(path, path[1:] + path[:1]))
+        # A grounded foot travels backwards in model space at the registered ground speed.
+        support = [max(a.z, b.z) <= floor + 0.025
+                   and abs((b.y - a.y) * steps / seconds - speed) <= 0.15 * speed
+                   for a, b in pairs]
+        starts = [i for i in range(steps) if support[i] and not support[i - 1]]
+        spans = []
+        for i in starts:
+            length = 1
+            while length < steps and support[(i + length) % steps]:
+                length += 1
+            spans.append((length, i))
+        length, start_index = max(spans, default=(int(all(support)) * steps, 0))
+        result[name] = {
+            "touchdown_phase": round(start_index / steps, 4),
+            "liftoff_phase": round(((start_index + length) % steps) / steps, 4),
+            "stance_fraction": round(length / steps, 4),
+            "peak_marker_height_m": round(max(p.z for p in path), 5),
+            "max_neighbor_height_change_m": round(max(abs(a.z - b.z) for a, b in pairs), 5),
+        }
+    return {"samples_per_cycle": steps, "feet": result}
+
+
+def _clip(armature, meshes, strip, speed, feet, markers=False):
     first, last = (int(value) for value in strip.action.frame_range)
     count = last - first
     samples = {name: [] for name in feet}
@@ -102,6 +141,8 @@ def _clip(armature, meshes, strip, speed, feet):
     result["lowest_skin_last_m"] = _lowest(meshes)
     if speed == 0:
         result["lowest_by_joint_last_m"] = _lowest(meshes, parts=True)
+    if markers and speed > 0:
+        result["subframe_contacts"] = _subframe_contacts(armature, strip, speed, feet)
     return result
 
 
@@ -122,7 +163,7 @@ def main():
     for spec in specs.split(","):
         clip, speed = spec.split(":")
         if clip in strips:
-            results[clip] = _clip(armature, meshes, strips[clip], int(speed) / 1000, feet)
+            results[clip] = _clip(armature, meshes, strips[clip], int(speed) / 1000, feet, "--markers" in args)
         else:
             results[clip] = {"missing": True, "clips": sorted(strips)}
     report.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="ascii")

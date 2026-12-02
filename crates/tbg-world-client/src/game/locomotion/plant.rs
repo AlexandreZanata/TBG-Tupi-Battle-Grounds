@@ -1,12 +1,28 @@
 //! Carry the final swing into authored touchdown before blending out of the gait.
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub(super) struct FootPlant {
     remaining: f32,
     cadence: f32,
     release_rate: f32,
     travelling: bool,
     pub weight: f32,
+    pub markers: [f32; 4],
+    landing: f32,
+}
+
+impl Default for FootPlant {
+    fn default() -> Self {
+        Self {
+            remaining: 0.0,
+            cadence: 0.0,
+            release_rate: 0.0,
+            travelling: false,
+            weight: 0.0,
+            markers: [0.0, 0.5, 0.0, 0.5],
+            landing: 0.0,
+        }
+    }
 }
 
 impl FootPlant {
@@ -25,10 +41,16 @@ impl FootPlant {
         let travelling = distance > 0.08 * dt;
         let travel_step = distance / stride;
         if self.travelling && self.remaining <= 0.00001 && (!travelling || reverse) {
-            // Alternating left/right contacts occur every half-cycle in the
-            // biped and quadruped clips (the latter adds intermediate forefeet).
-            let next = (*phase * 2.0).ceil() * 0.5;
-            self.remaining = (next - *phase).max(0.0);
+            self.landing = self
+                .markers
+                .into_iter()
+                .min_by(|a, b| {
+                    (*a - *phase)
+                        .rem_euclid(1.0)
+                        .total_cmp(&(*b - *phase).rem_euclid(1.0))
+                })
+                .unwrap_or(0.0);
+            self.remaining = (self.landing - *phase).rem_euclid(1.0);
             // A paw just above the soil lands at its current cadence. A slow,
             // interrupted swing still finishes in at most 160 ms.
             self.release_rate = self.cadence.max(self.remaining / 0.16);
@@ -45,7 +67,7 @@ impl FootPlant {
             self.remaining -= step;
             *phase = (*phase + step).rem_euclid(1.0);
             if self.remaining <= 0.00001 {
-                *phase = ((*phase * 2.0).round() * 0.5).rem_euclid(1.0);
+                *phase = self.landing;
             }
         }
         // Keep the swing visible until touchdown; only then release to idle.

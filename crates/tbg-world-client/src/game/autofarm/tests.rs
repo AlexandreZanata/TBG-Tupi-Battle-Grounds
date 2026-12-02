@@ -16,6 +16,7 @@ fn entity(id: u64, content_ref: u16, x_cm: f32, z_cm: f32, local: bool) -> Rende
         z_cm,
         draw_x_cm: x_cm,
         draw_z_cm: z_cm,
+        travel: default(),
         facing_radians: 0.0,
         local,
         hp: 100,

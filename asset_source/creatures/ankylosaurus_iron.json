@@ -9,20 +9,20 @@
   "appearance": {
     "plate_r": 0.34,
     "plate_g": 0.36,
-    "plate_b": 0.40,
+    "plate_b": 0.4,
     "flank_r": 0.46,
     "flank_g": 0.44,
-    "flank_b": 0.40,
-    "belly_r": 0.70,
+    "flank_b": 0.4,
+    "belly_r": 0.7,
     "belly_g": 0.65,
     "belly_b": 0.56,
     "pattern_r": 0.14,
     "pattern_g": 0.16,
     "pattern_b": 0.19,
-    "accent_r": 0.60,
+    "accent_r": 0.6,
     "accent_g": 0.63,
     "accent_b": 0.68,
-    "spike_r": 0.80,
+    "spike_r": 0.8,
     "spike_g": 0.76,
     "spike_b": 0.66,
     "eye_r": 0.96,
@@ -30,10 +30,16 @@
     "eye_b": 0.12,
     "claw_r": 0.22,
     "claw_g": 0.21,
-    "claw_b": 0.20,
+    "claw_b": 0.2,
     "pattern_strength": 0.78,
     "accent_strength": 0.52,
     "plate_relief": 0.95
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "ankylosaurus-iron"
+    }
+  ]
 }

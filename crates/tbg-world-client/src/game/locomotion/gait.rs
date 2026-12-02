@@ -7,6 +7,7 @@ use crate::assets::AnimationBinding;
 
 #[derive(Clone, Copy)]
 pub(super) struct Gait {
+    pub contacts: Option<super::contacts::Contacts>,
     pub rest: f32,
     pub speed: f32,
     pub distance: f32,
@@ -41,12 +42,22 @@ pub(super) fn move_cycle(
         }
         _ => (0.0, walk_mps),
     };
+    // Small velocity changes at a network tick must not immediately replace one support pair
+    // with the other. Keep stride distance exact as the weights settle.
+    let run_share = if gait.contacts.is_some() {
+        locomotion.run_blend + (run_share - locomotion.run_blend) * (1.0 - (-dt * 17.0).exp())
+    } else {
+        run_share
+    };
     locomotion.run_blend = run_share;
     locomotion.idle_time += dt;
     if let Some((walk_node, walk_duration)) = walk {
         let walk_stride = walk_mps * walk_duration;
         let run_stride = run.map_or(walk_stride, |(_, duration)| run_mps * duration);
         let stride = walk_stride + (run_stride - walk_stride) * run_share;
+        locomotion.plant.markers = gait
+            .contacts
+            .map_or([0.0, 0.5, 0.0, 0.5], |c| c.landing_markers(run_share));
         locomotion.plant.advance(
             &mut locomotion.phase,
             gait.distance,
@@ -57,16 +68,29 @@ pub(super) fn move_cycle(
         );
         let moving = locomotion.plant.weight;
         locomotion.moving_blend = moving;
+        let phases = if let Some(contacts) = gait.contacts {
+            let phases = contacts.clip_phases(locomotion.phase, run_share, contacts.duty);
+            locomotion.support = contacts
+                .weights(phases, run_share)
+                .map(|w| w * moving * share);
+            // The human riding clips were keyed against the forest raptor.
+            locomotion.rider_phases =
+                contacts.clip_phases(locomotion.phase, run_share, [0.56, 0.42]);
+            phases
+        } else {
+            locomotion.rider_phases = [locomotion.phase; 2];
+            [locomotion.phase; 2]
+        };
         if share == 0.0 {
             return;
         }
         let walk_weight = share * moving * (1.0 - run_share);
-        weights.push((walk_node, walk_weight, locomotion.phase * walk_duration));
+        weights.push((walk_node, walk_weight, phases[0] * walk_duration));
         if let Some((run_node, run_duration)) = run {
             weights.push((
                 run_node,
                 share * moving * run_share,
-                locomotion.phase * run_duration,
+                phases[1] * run_duration,
             ));
         }
     }

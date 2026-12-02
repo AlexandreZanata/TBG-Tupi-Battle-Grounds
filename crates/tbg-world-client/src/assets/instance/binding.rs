@@ -130,9 +130,21 @@ pub(super) fn bind_scene(
         find_bone("neck_01").or_else(|| find_bone("neck")),
         find_bone("head"),
     ) {
-        commands
-            .entity(root)
-            .insert(super::AnimalChain { tail, neck, head });
+        let leg = |a, b, c| Some([find_bone(a)?, find_bone(b)?, find_bone(c)?]);
+        let long_tail = find_bone("tail_06").is_some();
+        commands.entity(root).insert(super::AnimalChain {
+            tail,
+            neck,
+            head,
+            tail_mid: find_bone(if long_tail { "tail_03" } else { "tail_02" }),
+            tail_tip: find_bone(if long_tail { "tail_06" } else { "tail_03" }),
+            feet: [
+                leg("shin_l", "foot_l", "toe_l"),
+                leg("shin_r", "foot_r", "toe_r"),
+                leg("forearm_l", "hand_l", "finger_l"),
+                leg("forearm_r", "hand_r", "finger_r"),
+            ],
+        });
     }
     if let (
         Some(clavicle_l),

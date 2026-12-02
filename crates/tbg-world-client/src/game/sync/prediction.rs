@@ -3,6 +3,8 @@
 use std::collections::VecDeque;
 use std::time::Duration;
 
+use crate::game::PresentedTravel;
+use bevy::prelude::Vec2;
 use tbg_world_core::{
     MovePose, MoveProfile, Position, TICK_DURATION_MS,
     content::{Catalog, DefinitionKind, RegionDefinition},
@@ -14,6 +16,7 @@ use super::ClientSync;
 use super::types::{PendingMove, decode_facing};
 use crate::game::ClientStatus;
 
+#[derive(Clone, Copy)]
 pub(super) struct LocalMotion {
     pub baseline: MovePose,
     pub predicted: MovePose,
@@ -21,6 +24,9 @@ pub(super) struct LocalMotion {
     /// to `predicted` over one tick instead of jumping at 20 Hz.
     pub shown_from: (f32, f32),
     pub stepped_at: Duration,
+    pub travel: PresentedTravel,
+    travel_from: f64,
+    travel_started: Duration,
 }
 
 impl LocalMotion {
@@ -35,6 +41,66 @@ impl LocalMotion {
             self.shown_from.0 + (to.0 - self.shown_from.0) * alpha,
             self.shown_from.1 + (to.1 - self.shown_from.1) * alpha,
         )
+    }
+
+    pub(super) fn travel_at(&self, now: Duration) -> PresentedTravel {
+        let tick = f64::from(TICK_DURATION_MS) * 0.001;
+        let t = (now.saturating_sub(self.travel_started).as_secs_f64() / tick).min(1.0);
+        PresentedTravel {
+            distance_m: self.travel_from + (self.travel.distance_m - self.travel_from) * t,
+            velocity_mps: if t < 1.0 {
+                self.travel.velocity_mps
+            } else {
+                Vec2::ZERO
+            },
+            cut: self.travel.cut,
+        }
+    }
+
+    pub(super) fn predicted_step(&mut self, pose: MovePose, now: Duration) {
+        let delta = Vec2::new(
+            (i64::from(pose.position.x_cm) - i64::from(self.predicted.position.x_cm)) as f32,
+            (i64::from(pose.position.z_cm) - i64::from(self.predicted.position.z_cm)) as f32,
+        ) * 0.01;
+        self.travel_from = self.travel_at(now).distance_m;
+        self.travel.distance_m += f64::from(delta.length());
+        self.travel.velocity_mps = delta / (TICK_DURATION_MS as f32 * 0.001);
+        self.travel_started = now;
+        self.shown_from = self.shown(now);
+        self.stepped_at = now;
+        self.predicted = pose;
+    }
+
+    pub(super) fn reconcile(&mut self, previous: &Self, now: Duration) {
+        self.travel = previous.travel;
+        self.travel_from = previous.travel_from;
+        self.travel_started = previous.travel_started;
+        if self.predicted.position == previous.predicted.position {
+            self.shown_from = previous.shown_from;
+            self.stepped_at = previous.stepped_at;
+            return;
+        }
+        let shown = previous.shown(now);
+        let at = (
+            self.predicted.position.x_cm as f32,
+            self.predicted.position.z_cm as f32,
+        );
+        if (at.0 - shown.0).hypot(at.1 - shown.1) > 300.0 {
+            self.shown_from = at;
+            self.travel.cut += 1;
+            self.travel.velocity_mps = Vec2::ZERO;
+            self.travel_from = self.travel.distance_m;
+        } else {
+            self.shown_from = shown;
+        }
+        self.stepped_at = now;
+    }
+
+    pub(super) fn stop_stride(&mut self, now: Duration) {
+        self.travel = self.travel_at(now);
+        self.travel.velocity_mps = Vec2::ZERO;
+        self.travel_from = self.travel.distance_m;
+        self.travel_started = now;
     }
 
     pub(super) fn replay(
@@ -74,16 +140,15 @@ impl ClientSync {
             self.request_recovery(now);
             return;
         };
-        if let Some(previous) = &self.motion {
-            motion.shown_from = previous.shown(now);
-            motion.stepped_at = previous.stepped_at;
-        }
         self.resolved_by_view = snapshot.last_resolved_client_seq;
         self.outstanding.retain(|seq| *seq > self.resolved_by_view);
         let covered = snapshot.last_applied_move_seq.max(self.resolved_by_view);
         self.pending_moves.retain(|movement| movement.seq > covered);
         if let Some((geometry, profile)) = self.movement_context(catalog) {
             motion.replay(&self.pending_moves, geometry, profile);
+        }
+        if let Some(previous) = &self.motion {
+            motion.reconcile(previous, now);
         }
         self.view = progress;
         self.motion = Some(motion);
@@ -128,6 +193,9 @@ impl ClientSync {
                 predicted: baseline,
                 shown_from: (baseline.position.x_cm as f32, baseline.position.z_cm as f32),
                 stepped_at: Duration::ZERO,
+                travel: PresentedTravel::default(),
+                travel_from: 0.0,
+                travel_started: Duration::ZERO,
             })
     }
 

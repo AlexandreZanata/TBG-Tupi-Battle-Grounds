@@ -62,7 +62,7 @@ class Pose:
     def hip(self, limb, side):
         return self.bones[f"{self.segments[limb][0]}_{side}"].head.copy()
 
-    def leg(self, limb, side, ball_offset, sole, toes):
+    def leg(self, limb, side, ball_offset, sole, toes, *, stable_plane=False):
         """Plant the ball at rest + offset; pitch the sole and toes in degrees."""
         upper, lower, foot, toe = (self.bones[f"{name}_{side}"] for name in self.segments[limb])
         hip_rest, knee_rest = (Vector(point) for point in self.rest[upper.name])
@@ -75,6 +75,11 @@ class Pose:
         direction = reach.normalized()
         distance = min(first + second - 1e-4, max(abs(first - second) + 1e-4, reach.length))
         pole = knee_rest - hip_rest
+        if stable_plane:
+            # The armored limbs pass through the resting upper-bone direction during travel.
+            # Transport the resting bend plane rather than letting the knee flip over its reach.
+            rest_axis = (ankle_rest - hip_rest).normalized()
+            pole -= rest_axis * pole.dot(rest_axis)
         bend = (pole - direction * pole.dot(direction)).normalized()
         along = (first * first - second * second + distance * distance) / (2 * distance)
         knee = hip + direction * along + bend * sqrt(max(0.0, first * first - along * along))

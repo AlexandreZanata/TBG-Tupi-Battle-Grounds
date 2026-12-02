@@ -55,6 +55,7 @@ impl ClientSync {
         &mut self,
         catalog: &Catalog,
         notice: TransferNotice,
+        now: Duration,
     ) -> Result<(), SyncError> {
         if self.view.region().map(|region| region.region_epoch) != Some(notice.source_epoch) {
             return Ok(());
@@ -69,7 +70,10 @@ impl ClientSync {
         if notice.phase == TransferPhase::Pending {
             self.pending_moves.clear();
             if let Some(motion) = &mut self.motion {
+                let previous = *motion;
                 motion.predicted = motion.baseline;
+                motion.reconcile(&previous, now);
+                motion.stop_stride(now);
             }
         }
         Ok(())
@@ -95,6 +99,7 @@ impl ClientSync {
         &mut self,
         catalog: &Catalog,
         result: IntentResult,
+        now: Duration,
     ) -> Result<(), SyncError> {
         if result.client_seq <= self.last_receipt {
             return Ok(());
@@ -114,12 +119,19 @@ impl ClientSync {
             if self.outstanding_resync == Some(result.client_seq) {
                 self.outstanding_resync = None;
             }
+            let pending = self.pending_moves.len();
             self.pending_moves
                 .retain(|movement| movement.seq != result.client_seq);
-            if let (Some((geometry, profile)), Some(motion)) =
-                (self.movement_context(catalog), self.motion.as_mut())
+            if self.pending_moves.len() != pending
+                && let (Some((geometry, profile)), Some(motion)) =
+                    (self.movement_context(catalog), self.motion.as_mut())
             {
+                let previous = *motion;
                 motion.replay(&self.pending_moves, geometry, profile);
+                motion.reconcile(&previous, now);
+                if self.pending_moves.is_empty() {
+                    motion.stop_stride(now);
+                }
             }
         }
         Ok(())

@@ -20,7 +20,7 @@
     "pattern_g": 0.06,
     "pattern_b": 0.07,
     "accent_r": 0.88,
-    "accent_g": 0.30,
+    "accent_g": 0.3,
     "accent_b": 0.09,
     "spike_r": 0.42,
     "spike_g": 0.26,
@@ -31,9 +31,15 @@
     "claw_r": 0.14,
     "claw_g": 0.12,
     "claw_b": 0.12,
-    "pattern_strength": 0.80,
+    "pattern_strength": 0.8,
     "accent_strength": 0.82,
     "plate_relief": 0.98
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "ankylosaurus-ember"
+    }
+  ]
 }

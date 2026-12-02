@@ -53,6 +53,7 @@ pub(super) struct MountMotionState {
     pub run_blend: f32,
     pub moving_blend: f32,
     pub mount_scale: f32,
+    pub support_bias: f32,
 }
 
 /// Frame-rate-independent spring-damper torso & head inertia on a seated human rider.
@@ -63,6 +64,7 @@ pub(super) struct SecondaryMotion {
     pub motion: MountMotionState,
     pub bob_gain: f32,
     pub turn_lean_gain: f32,
+    pub response: f32,
     pub pitch: f32,
     pub pitch_vel: f32,
     pub roll: f32,
@@ -89,7 +91,7 @@ impl SecondaryMotion {
 
     /// Critically damped spring update (dt clamped for frame-rate stability).
     pub fn step(&mut self, dt: f32) {
-        let dt = dt.clamp(0.0001, 1.0 / 30.0);
+        let dt = dt.clamp(0.0, 0.2);
         // Decay firearm recoil kick exponentially.
         self.recoil_impulse *= (-dt * 10.5).exp();
 
@@ -106,8 +108,10 @@ impl SecondaryMotion {
                 * 0.024
                 * self.turn_lean_gain)
                 .clamp(-0.13, 0.13);
-            let hip_sway =
-                phase.sin() * self.motion.moving_blend * gait_amp * 0.028 * self.bob_gain;
+            let hip_sway = (phase.sin() * self.motion.moving_blend * 0.018
+                + self.motion.support_bias * 0.012)
+                * gait_amp
+                * self.bob_gain;
             (
                 (stride_bob + accel_lean + recoil_lean).clamp(-0.16, 0.16),
                 (turn_roll + hip_sway).clamp(-0.15, 0.15),
@@ -116,16 +120,37 @@ impl SecondaryMotion {
             (0.0, 0.0)
         };
 
-        // Critically damped spring: omega = 14 rad/s (snappy, organic, zero overshoot).
-        let omega = 14.0_f32;
-        let p_acc = omega * omega * (target_pitch - self.pitch) - 2.0 * omega * self.pitch_vel;
-        self.pitch_vel = (self.pitch_vel + p_acc * dt).clamp(-3.5, 3.5);
-        self.pitch = (self.pitch + self.pitch_vel * dt).clamp(-0.18, 0.18);
-
-        let r_acc = omega * omega * (target_roll - self.roll) - 2.0 * omega * self.roll_vel;
-        self.roll_vel = (self.roll_vel + r_acc * dt).clamp(-3.5, 3.5);
-        self.roll = (self.roll + self.roll_vel * dt).clamp(-0.16, 0.16);
+        let omega = if self.response > 0.0 {
+            self.response
+        } else {
+            14.0
+        };
+        spring(
+            &mut self.pitch,
+            &mut self.pitch_vel,
+            target_pitch,
+            omega,
+            dt,
+            0.18,
+        );
+        spring(
+            &mut self.roll,
+            &mut self.roll_vel,
+            target_roll,
+            omega,
+            dt,
+            0.16,
+        );
     }
+}
+
+// Exact decay of a critically damped oscillator during a sample held for dt.
+fn spring(value: &mut f32, velocity: &mut f32, goal: f32, omega: f32, dt: f32, limit: f32) {
+    let offset = *value - goal;
+    let b = *velocity + omega * offset;
+    let decay = (-omega * dt).exp();
+    *value = (goal + (offset + b * dt) * decay).clamp(-limit, limit);
+    *velocity = ((*velocity - omega * b * dt) * decay).clamp(-3.5, 3.5);
 }
 
 /// Apply secondary motion after `AnimationSystems`, before `aim_upper_body` and `ik`.
@@ -136,7 +161,7 @@ pub(super) fn apply_secondary_motion(
     mut transforms: Query<&mut Transform>,
 ) {
     let start = web_time::Instant::now();
-    let dt = time.delta_secs().min(1.0 / 30.0);
+    let dt = time.delta_secs();
     if dt <= 0.0 {
         return;
     }
@@ -185,6 +210,7 @@ mod tests {
                 run_blend: 1.0,
                 moving_blend: 1.0,
                 mount_scale: 1.0,
+                support_bias: 0.0,
             },
             ..default()
         };
