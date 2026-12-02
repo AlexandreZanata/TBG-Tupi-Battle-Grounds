@@ -82,6 +82,30 @@ and occluded surfaces in the original-resolution crops. The transactional
 evidence is in `verification/farm-trade/farmers.json`. Windows and desktop
 browser framebuffer correspondence remains pending.
 
+## Mounted weapon pass after the CPU changes
+
+The optimized Linux client (SHA-256 prefix `d0969aaf`, code `c8e211df`)
+completed one muted native 1920 × 1080 arsenal pass. All 14 requested frames
+were written. Six show the explorer firing and reloading each weapon while
+mounted on the raptor. The private WebSocket server and observer finished
+cleanly. The capture checkout was `5994596e`.
+
+At native pixel size the pistol shows a short, pale burst at its barrel, and
+the musket shows a brighter, longer flash aligned with its muzzle. Some musket
+sparks and smoke remain closer to the handguard in that frame after the rider
+moves. The bow's fletched arrow crosses the foreground in its release frame.
+The nocking frame shows the bow and recovering hand. Both firearm reloads
+show clear muzzles. The alternate pulse of the pistol and the exact instant
+when pooled geometry becomes hidden occur between stills. The renderer's
+`delayed_flash_tracks_the_socket_and_releases_the_pool_slot` regression
+verified the delayed activation, socket position and expiration; the bow
+recovery regression also passed.
+
+The six full frames, a compact comparison, binary hash and capture manifest
+are under `verification/mounted-pool/` in the evidence root above. Reproduce
+the single pass with `TBG_ARSENAL_PASSES=1080p` and the `arsenal-visuals`
+fixture invocation below.
+
 ## Live authoritative combat
 
 `/tmp/tbg-ranged-qa/network-final/scenarios.json` recorded all seven cases
