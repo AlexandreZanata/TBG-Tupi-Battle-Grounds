@@ -299,7 +299,7 @@ def _normal(height):
     return normal * 0.5 + 0.5
 
 
-def paint(params, seed, size=512):
+def paint(params, seed, size=512, weathered=False):
     """Return (color, normal, orm) as RGBA float arrays (rows bottom-up)."""
     rng = np.random.default_rng(seed)
     color = np.zeros((size, size, 3))
@@ -316,6 +316,10 @@ def paint(params, seed, size=512):
     _paint_rope(params, rng, size, color, height, rough, metal, ao)
     _paint_iron(params, rng, size, color, height, rough, metal, ao)
     _paint_sign(params, rng, size, color, height, rough, metal, ao)
+
+    if weathered:
+        from . import weathering
+        weathering.apply(color, height, rough, ao, size, seed)
 
     def rgba(rgb):
         return np.concatenate((np.clip(rgb, 0.0, 1.0), np.ones((*rgb.shape[:2], 1))), axis=-1)

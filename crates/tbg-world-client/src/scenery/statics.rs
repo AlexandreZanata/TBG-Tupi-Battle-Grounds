@@ -42,8 +42,8 @@ struct Part {
 #[derive(Resource, Default)]
 pub(crate) struct StaticProps {
     pending: Vec<Placement>,
-    models: HashMap<AssetId, Handle<Gltf>>,
-    parts: HashMap<AssetId, Vec<Part>>,
+    models: HashMap<AssetId, (Handle<Gltf>, Option<Handle<Gltf>>)>,
+    parts: HashMap<AssetId, (Vec<Part>, Vec<Part>)>,
     wind_materials: HashMap<Handle<StandardMaterial>, Handle<super::wind::Foliage>>,
     pub(crate) wind: bool,
     /// Spawned parts become children of this entity, so a scene can be removed at once.
@@ -82,20 +82,23 @@ pub(crate) fn load(
     if props.pending.is_empty() {
         return;
     }
-    let ids: Vec<AssetId> = props
-        .pending
-        .iter()
-        .map(|placement| placement.id.clone())
-        .collect();
-    for id in ids {
-        if props.models.contains_key(&id) {
+    let StaticProps {
+        pending, models, ..
+    } = &mut *props;
+    for placement in pending.iter() {
+        if models.contains_key(&placement.id) {
             continue;
         }
-        match registry.get(&id).and_then(|entry| entry.lods.first()) {
-            Some(lod) => {
-                props.models.insert(id, server.load(lod.path.clone()));
-            }
-            None => warn!("Static prop {id} is not in the asset registry"),
+        let Some(entry) = registry.get(&placement.id) else {
+            warn!("Static prop {} is not in the asset registry", placement.id);
+            continue;
+        };
+        if let Some(lod) = entry.lods.first() {
+            let distant = entry.lods.get(1).map(|lod| server.load(lod.path.clone()));
+            models.insert(
+                placement.id.clone(),
+                (server.load(lod.path.clone()), distant),
+            );
         }
     }
 }
@@ -114,18 +117,33 @@ pub(crate) fn spawn(
     if props.pending.is_empty() {
         return;
     }
-    let models: Vec<(AssetId, Handle<Gltf>)> = props
-        .models
-        .iter()
-        .filter(|(id, _)| !props.parts.contains_key(*id))
-        .map(|(id, handle)| (id.clone(), handle.clone()))
-        .collect();
-    for (id, handle) in models {
-        if let Some(gltf) = gltfs.get(&handle)
-            && let Some(parts) = parts(gltf, &meshes, &nodes, &server)
-        {
-            props.parts.insert(id, parts);
+    let StaticProps {
+        models,
+        parts: resolved,
+        ..
+    } = &mut *props;
+    for (id, (high, low)) in models.iter() {
+        if resolved.contains_key(id) {
+            continue;
         }
+        let Some(near) = gltfs
+            .get(high)
+            .and_then(|g| parts(g, &meshes, &nodes, &server))
+        else {
+            continue;
+        };
+        let far = if let Some(low) = low {
+            let Some(parts) = gltfs
+                .get(low)
+                .and_then(|g| parts(g, &meshes, &nodes, &server))
+            else {
+                continue;
+            };
+            parts
+        } else {
+            Vec::new()
+        };
+        resolved.insert(id.clone(), (near, far));
     }
     let StaticProps {
         pending,
@@ -136,7 +154,7 @@ pub(crate) fn spawn(
         ..
     } = &mut *props;
     pending.retain(|placement| {
-        let Some(model) = parts.get(&placement.id) else {
+        let Some((near, far)) = parts.get(&placement.id) else {
             return true;
         };
         let flex = match placement.id.as_str() {
@@ -150,10 +168,19 @@ pub(crate) fn spawn(
             _ => None,
         };
         let sways = *wind && flex.is_some() && foliage.is_some();
-        if sways && model.iter().any(|part| !standards.contains(&part.material)) {
+        if sways
+            && near
+                .iter()
+                .chain(far)
+                .any(|part| !standards.contains(&part.material))
+        {
             return true;
         }
-        for part in model {
+        for (part, distant) in near
+            .iter()
+            .map(|p| (p, false))
+            .chain(far.iter().map(|p| (p, true)))
+        {
             let mut entity = commands.spawn((
                 Mesh3d(part.mesh.clone()),
                 placement.transform * part.transform,
@@ -181,7 +208,18 @@ pub(crate) fn spawn(
             if let Some(parent) = *parent {
                 entity.insert(ChildOf(parent));
             }
-            if let Some(end) = placement.presentation.visible_until {
+            if !far.is_empty() {
+                let cutoff = placement.presentation.visible_until.unwrap_or(134.0);
+                entity.insert(VisibilityRange {
+                    start_margin: if distant { 28.0..35.0 } else { 0.0..0.0 },
+                    end_margin: if distant {
+                        (cutoff - 6.0)..cutoff
+                    } else {
+                        28.0..35.0
+                    },
+                    use_aabb: false,
+                });
+            } else if let Some(end) = placement.presentation.visible_until {
                 entity.insert(VisibilityRange {
                     start_margin: 0.0..0.0,
                     end_margin: (end - 6.0)..end,
