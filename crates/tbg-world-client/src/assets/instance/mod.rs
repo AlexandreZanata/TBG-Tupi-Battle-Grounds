@@ -102,9 +102,14 @@ pub struct AnimationBinding {
     player: Entity,
     nodes: BTreeMap<String, AnimationNodeIndex>,
     current: Option<String>,
+    managed_nodes: Vec<AnimationNodeIndex>,
 }
 
 impl AnimationBinding {
+    pub(crate) fn managed_nodes(&self) -> impl Iterator<Item = AnimationNodeIndex> + '_ {
+        self.managed_nodes.iter().copied()
+    }
+
     pub fn states(&self) -> impl Iterator<Item = &str> {
         self.nodes.keys().map(String::as_str)
     }

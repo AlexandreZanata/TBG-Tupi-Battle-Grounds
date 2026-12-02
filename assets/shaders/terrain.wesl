@@ -5,6 +5,7 @@
 // shoreline roughness keep performance identical with rich organic realism.
 
 import bevy_pbr::render::{
+    mesh_view_bindings::{globals, view},
     pbr_fragment::pbr_input_from_standard_material,
     pbr_functions::alpha_discard,
 };
@@ -36,25 +37,19 @@ struct TerrainParams {
 @group(constants::MATERIAL_BIND_GROUP) @binding(105) var orm_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var<uniform> terrain: TerrainParams;
 
-fn hash(cell: vec2<f32>) -> f32 {
-    return fract(sin(dot(cell, vec2<f32>(127.1, 311.7))) * 43758.5453);
+// Continuous inexpensive cell field, used only for the small moving canopy shadows.
+fn hash(p: vec2<f32>) -> f32 {
+    let q = fract(p.xyx * vec3<f32>(0.1031, 0.1030, 0.0973));
+    let h = q + dot(q, q.yzx + 33.33);
+    return fract((h.x + h.y) * h.z);
 }
 
-fn value_noise(at: vec2<f32>) -> f32 {
-    let cell = floor(at);
-    let f = fract(at);
-    let s = f * f * (3.0 - 2.0 * f);
-    let a = hash(cell);
-    let b = hash(cell + vec2<f32>(1.0, 0.0));
-    let c = hash(cell + vec2<f32>(0.0, 1.0));
-    let d = hash(cell + vec2<f32>(1.0, 1.0));
-    return mix(mix(a, b, s.x), mix(c, d, s.x), s.y);
-}
-
-fn fbm3(at: vec2<f32>) -> f32 {
-    return value_noise(at) * 0.55
-        + value_noise(at * 2.13 + vec2<f32>(17.3, 9.1)) * 0.30
-        + value_noise(at * 4.41 + vec2<f32>(5.7, 23.8)) * 0.15;
+fn leaf_field(p: vec2<f32>) -> f32 {
+    let i = floor(p);
+    let f = fract(p);
+    let t = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2<f32>(1.0, 0.0)), t.x),
+               mix(hash(i + vec2<f32>(0.0, 1.0)), hash(i + 1.0), t.x), t.y);
 }
 
 @fragment
@@ -70,26 +65,33 @@ fn fragment(
     weights = in.color;
 }
 
-    let drift = vec2<f32>(value_noise(world * 0.13), value_noise(world * 0.096 + 51.0));
-    let warped = world + (drift - 0.5) * 2.4;
+    // Broad variation is interpolated from the continuous one-metre ground lattice.
+    var field = vec2<f32>(0.5);
+@if(VERTEX_UVS_B) { field = in.uv_b; }
+    let macro_warm = field.x;
+    let macro_patch = field.y;
+    let warped = world + (field - 0.5) * vec2<f32>(3.7, 3.1);
+    let dx = dpdx(warped);
+    let dy = dpdy(warped);
+    let axes = array<vec2<f32>, 4>(vec2<f32>(0.8, 0.6), vec2<f32>(0.6, -0.8),
+                                   vec2<f32>(0.96, -0.28), vec2<f32>(0.28, 0.96));
+    var uvs = array<vec2<f32>, 4>();
+    var us = array<vec2<f32>, 4>();
+    var vs = array<vec2<f32>, 4>();
     var albedo = array<vec4<f32>, 4>();
-    var normal = array<vec3<f32>, 4>();
-    var orm = array<vec3<f32>, 4>();
-    var height = vec4<f32>(0.0);
+    var height = vec4<f32>(-1.0);
+    let leading = max(max(weights.x, weights.y), max(weights.z, weights.w));
+    var dominant = 0u;
     for (var layer = 0u; layer < 4u; layer = layer + 1u) {
-        // A distinct grain direction for each substrate and continuous macro warping
-        // break the square repeat while keeping adjacent chunks seamless.
-        let axes = array<vec2<f32>, 4>(vec2<f32>(0.8, 0.6), vec2<f32>(0.6, -0.8),
-                                       vec2<f32>(0.96, -0.28), vec2<f32>(0.28, 0.96));
-        let axis = axes[layer];
-        let rotated = vec2<f32>(dot(warped, axis), dot(warped, vec2<f32>(-axis.y, axis.x)));
-        let uv = rotated / terrain.tiling[layer];
-        albedo[layer] = textureSample(albedo_array, terrain_sampler, uv, layer);
-        let detail_n = textureSample(normal_array, normal_sampler, uv, layer).xyz * 2.0 - 1.0;
-        normal[layer] = vec3<f32>(axis.x * detail_n.x + axis.y * detail_n.y,
-                                  -axis.y * detail_n.x + axis.x * detail_n.y, detail_n.z);
-        orm[layer] = textureSample(orm_array, orm_sampler, uv, layer).xyz;
-        height[layer] = select(-1.0, albedo[layer].a * terrain.settings.w + weights[layer], weights[layer] > 0.0);
+        if weights[layer] < 0.004 { continue; }
+        if weights[layer] == leading { dominant = layer; }
+        let axis = axes[layer] / terrain.tiling[layer];
+        let basis = mat2x2<f32>(vec2<f32>(axis.x, -axis.y), vec2<f32>(axis.y, axis.x));
+        uvs[layer] = basis * warped;
+        us[layer] = basis * dx;
+        vs[layer] = basis * dy;
+        albedo[layer] = textureSampleGrad(albedo_array, terrain_sampler, uvs[layer], layer, us[layer], vs[layer]);
+        height[layer] = albedo[layer].a * terrain.settings.w + weights[layer];
     }
 
     // Height blending: crisp organic grass-over-path and pebble-over-mud edges.
@@ -102,24 +104,34 @@ fn fragment(
     var surface = vec3<f32>(0.0);
     var pixel_height = 0.0;
     for (var layer = 0u; layer < 4u; layer = layer + 1u) {
-        color = color + albedo[layer].rgb * blend[layer];
-        tangent_normal = tangent_normal + normal[layer] * blend[layer];
-        surface = surface + orm[layer] * blend[layer];
-        pixel_height = pixel_height + albedo[layer].a * blend[layer];
+        if blend[layer] < 0.003 { continue; }
+        let n = textureSampleGrad(normal_array, normal_sampler, uvs[layer], layer, us[layer], vs[layer]).xyz * 2.0 - 1.0;
+        let axis = axes[layer];
+        let detail = vec3<f32>(axis.x * n.x - axis.y * n.y, axis.y * n.x + axis.x * n.y, n.z);
+        color += albedo[layer].rgb * blend[layer];
+        tangent_normal += detail * blend[layer];
+        surface += textureSampleGrad(orm_array, orm_sampler, uvs[layer], layer, us[layer], vs[layer]).xyz * blend[layer];
+        pixel_height += albedo[layer].a * blend[layer];
     }
 
-    // Multi-scale world-space color variation (warm sunlit meadow patches vs cool mossy patches).
-    let macro_warm = fbm3(world * 0.042);
-    let macro_patch = fbm3(world * 0.14 + vec2<f32>(41.2, 13.6));
-    let sunlit_tint = mix(vec3<f32>(0.80, 0.89, 0.80), vec3<f32>(1.14, 1.08, 0.90), macro_warm);
-    let patch_value = 0.86 + 0.28 * macro_patch;
-    color = color * mix(vec3<f32>(1.0), sunlit_tint * patch_value, terrain.settings.z);
-
-    // Subtle dappled canopy shadow near forest soil and grove borders (zero extra lights).
-    let canopy_zone = smoothstep(0.15, 0.80, weights.y + smoothstep(0.62, 0.85, macro_warm) * 0.18);
-    let leaf_dapple = smoothstep(0.32, 0.68, fbm3(world * 0.55 + vec2<f32>(7.1, 3.4)));
-    let dapple_shade = mix(1.0, 0.72 + 0.28 * leaf_dapple, canopy_zone * 0.65);
-    color = color * dapple_shade;
+    // A counter-rotated, eight-metre colour layer breaks repeated grass tufts and trail stones.
+    let broad_basis = mat2x2<f32>(vec2<f32>(0.094, -0.071), vec2<f32>(0.071, 0.094));
+    let broad = textureSampleGrad(albedo_array, terrain_sampler, broad_basis * world + field * 0.28,
+                                  dominant, broad_basis * dx, broad_basis * dy).rgb;
+    let luminance_axis = vec3<f32>(0.24, 0.64, 0.12);
+    let broad_value = dot(broad, luminance_axis);
+    let fine_value = dot(albedo[dominant].rgb, luminance_axis);
+    color *= clamp((0.19 + broad_value) / (0.19 + fine_value), 0.76, 1.24);
+    let sunlit_tint = mix(vec3<f32>(0.77, 0.88, 0.85), vec3<f32>(1.16, 1.07, 0.86), macro_warm);
+    let patch_value = 0.78 + 0.43 * macro_patch;
+    color *= mix(vec3<f32>(1.0), sunlit_tint * patch_value, terrain.settings.z);
+    let canopy = smoothstep(0.14, 0.79, weights.y + 0.14 * (1.0 - macro_patch));
+    if canopy > 0.015 {
+        let sway = vec2<f32>(sin(globals.time * 0.48 + world.y * 0.21), cos(globals.time * 0.38 + world.x * 0.16));
+        let freckle = leaf_field(world * vec2<f32>(0.95, 1.41) + sway * 0.11 + field * 2.6);
+        let shafts = smoothstep(0.47, 0.72, freckle);
+        color *= mix(vec3<f32>(1.0), mix(vec3<f32>(0.74, 0.81, 0.84), vec3<f32>(1.11, 1.045, 0.92), shafts), canopy);
+    }
     let turf_luma = dot(color, vec3<f32>(0.27, 0.62, 0.11));
     color = mix(color, vec3<f32>(turf_luma * 1.07, turf_luma, turf_luma * 0.93), 0.24 * blend.x);
 
@@ -154,11 +166,12 @@ fn fragment(
         surface = mix(surface, mix(bed_surface, gravel_surface, gravel), stone);
     }
     // Soil immediately below a trunk, stone, fence or building retains a soft contact foot.
-    color *= 1.0 - 0.15 * contact;
+    color *= 1.0 - 0.19 * contact;
+
 
     // Damp shoreline darkening and sheen along wet soil banks.
     let wetness = blend.w;
-    color = color * mix(1.0, 0.82, wetness * 0.65);
+    color = color * mix(1.0, 0.66, wetness * 0.83);
     let micro_rough = clamp(surface.g - (pixel_height - 0.5) * 0.06 - wetness * 0.26, 0.18, 0.98);
 
     pbr_input.material.base_color = vec4<f32>(color, 1.0);
@@ -184,6 +197,10 @@ fn fragment(
     out = deferred_output(in, pbr_input);
 } @else {
     out.color = apply_pbr_lighting(pbr_input);
+    let lowland = 1.0 - smoothstep(0.0, 2.8, in.world_position.y);
+    let valley_air = smoothstep(20.0, 90.0, distance(view.world_position, in.world_position.xyz));
+    out.color = vec4<f32>(mix(out.color.rgb, vec3<f32>(0.28, 0.37, 0.38),
+                              lowland * valley_air * (0.026 + 0.045 * blend.w)), out.color.a);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 }
     return out;

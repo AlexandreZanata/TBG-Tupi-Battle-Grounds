@@ -5,6 +5,7 @@ mod assets;
 mod geometry;
 mod particles;
 mod plume;
+mod pool;
 mod projectiles;
 mod telegraphs;
 
@@ -78,6 +79,7 @@ pub(super) fn update(
     mut commands: Commands,
     time: Res<Time>,
     assets: Res<EffectAssets>,
+    pool: Res<pool::EffectPool>,
     orders: Res<Orders>,
     bodies: Res<Bodies>,
     mut strikes: ResMut<Strikes>,
@@ -96,6 +98,8 @@ pub(super) fn update(
     mut telegraphs: Query<(Entity, &Telegraph, &mut Transform), (Without<Fading>, Without<Bolt>)>,
     mut bolts: Query<(Entity, &Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     mut seen: Local<Seen>,
+    mut bodies_seen: Local<Vec<(Entity, (u64, u64), Vec3)>>,
+    instances: Query<&AssetInstance>,
 ) {
     let now = time.elapsed_secs();
     if orders.marker != seen.marker
@@ -105,17 +109,12 @@ pub(super) fn update(
         spawn(&mut commands, &assets, Kind::Order, at, now);
     }
     seen.marker = orders.marker;
-    let bodies_seen: Vec<(Entity, (u64, u64), Vec3, String)> = avatars
-        .iter()
-        .map(|(entity, target, state, instance, _)| {
-            (
-                entity,
-                target.key,
-                state.shown,
-                instance.id.as_str().to_owned(),
-            )
-        })
-        .collect();
+    bodies_seen.clear();
+    bodies_seen.extend(
+        avatars
+            .iter()
+            .map(|(entity, target, state, ..)| (entity, target.key, state.shown)),
+    );
     seen.hits
         .retain(|entity, _| bodies_seen.iter().any(|body| body.0 == *entity));
     seen.scales
@@ -142,7 +141,9 @@ pub(super) fn update(
             state.attack_pending = Some(strike_state(
                 instance.id.as_str(),
                 bodies.shape(target.key),
-                aimed.map(|body| body.3.as_str()),
+                aimed
+                    .and_then(|body| instances.get(body.0).ok())
+                    .map(|instance| instance.id.as_str()),
                 aim.and_then(|key| bodies.shape(key)),
                 |name| binding.is_some_and(|binding| binding.node(name).is_some()),
             ));
@@ -176,7 +177,7 @@ pub(super) fn update(
         let previous = seen.hits.insert(entity, state.hits);
         if previous.is_some_and(|hits| hits != state.hits) {
             let at = state.shown + Vec3::Y * 0.6 * state.scale;
-            particles::spray(&mut commands, &assets, at, Vec3::Y, false, 3, now);
+            particles::spray(&mut commands, &pool, &assets, at, Vec3::Y, false, 3, now);
         }
         let grew = seen
             .scales
@@ -188,7 +189,7 @@ pub(super) fn update(
         if target.action == WINDUP && !seen.warned.contains(&entity) {
             if let Some((length, width)) = target.charge {
                 let heel = state.shown + Vec3::Y * 0.05;
-                particles::spray(&mut commands, &assets, heel, Vec3::Y, false, 5, now);
+                particles::spray(&mut commands, &pool, &assets, heel, Vec3::Y, false, 5, now);
                 for fill in [false, true] {
                     spawn_telegraph(&mut commands, &assets, entity, fill, now, (length, width));
                 }
@@ -198,17 +199,18 @@ pub(super) fn update(
     }
 
     update_telegraphs(&mut commands, &avatars, &mut telegraphs, &mut seen, now);
-    update_projectiles(&mut commands, &assets, &mut bolts, &mut fading, now);
+    update_projectiles(&mut commands, &pool, &assets, &mut bolts, &mut fading, now);
 }
 
-fn nearest(
-    bodies: &[(Entity, (u64, u64), Vec3, String)],
-    own: Entity,
-    at: Vec3,
-) -> Option<(u64, u64)> {
+fn nearest(bodies: &[(Entity, (u64, u64), Vec3)], own: Entity, at: Vec3) -> Option<(u64, u64)> {
     bodies
         .iter()
-        .filter(|body| body.0 != own && body.2.distance(at) <= TARGET_SEARCH_M)
-        .min_by(|a, b| a.2.distance(at).total_cmp(&b.2.distance(at)))
+        .filter(|body| {
+            body.0 != own && body.2.distance_squared(at) <= TARGET_SEARCH_M * TARGET_SEARCH_M
+        })
+        .min_by(|a, b| {
+            a.2.distance_squared(at)
+                .total_cmp(&b.2.distance_squared(at))
+        })
         .map(|body| body.1)
 }

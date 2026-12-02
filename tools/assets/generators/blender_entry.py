@@ -81,6 +81,11 @@ def main():
     scene.render.fps = 30
     BUILDERS[recipe["template"]](recipe)
     applied = export_glb(out_dir / "lod0.glb", EXPORT_OVERRIDES.get(recipe["template"]))
+    if recipe["template"] == "env_tree_v1":
+        from generators.forest_kit import broadleaf
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        broadleaf.build(recipe, distant=True)
+        export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])
     result = {"blender_version": bpy.app.version_string, "export_settings": applied}
     (out_dir / "blender_result.json").write_text(json.dumps(result, sort_keys=True), encoding="ascii")
 

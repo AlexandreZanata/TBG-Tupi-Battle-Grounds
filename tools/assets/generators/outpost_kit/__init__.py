@@ -46,7 +46,10 @@ def _build(kind, recipe):
     bpy.context.collection.objects.link(obj)
     obj.parent = root
 
-    color, normal, orm = textures.paint(params, recipe["seed"], size=tex_size)
+    color, normal, orm = textures.paint(
+        params, recipe["seed"], size=tex_size,
+        weathered=kind in ("outpost_stable", "outpost_lodge", "outpost_fence"),
+    )
     maps = {
         "color": baking.new_image("color", color.shape[0], "sRGB"),
         "normal": baking.new_image("normal", normal.shape[0], "Non-Color"),

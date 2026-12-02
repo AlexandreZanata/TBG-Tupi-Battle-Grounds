@@ -265,6 +265,9 @@ def build_blades(kind, recipe):
 
 
 def builder(kind):
+    if kind == "tree":
+        from . import broadleaf
+        return broadleaf.build
     if kind in SCULPTED:
         return lambda recipe: build_sculpted(kind, recipe)
     return lambda recipe: build_blades(kind, recipe)

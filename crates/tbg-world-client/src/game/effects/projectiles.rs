@@ -4,15 +4,17 @@ use super::{
     PendingShots,
     assets::{Bolt, EffectAssets, Fading, Kind, Telegraph},
     particles, plume,
+    pool::EffectPool,
 };
 use crate::{
     assets::ResolvedSockets,
     game::{mount_profile::weapon_profile, riders::Equipped, scene::WorldCamera},
 };
-use bevy::{light::NotShadowCaster, prelude::*};
+use bevy::prelude::*;
 
 pub(super) fn update_projectiles(
     commands: &mut Commands,
+    pool: &EffectPool,
     assets: &EffectAssets,
     bolts: &mut Query<(Entity, &Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     fading: &mut Query<(Entity, &Fading, &mut Transform), (Without<Telegraph>, Without<Bolt>)>,
@@ -23,11 +25,14 @@ pub(super) fn update_projectiles(
         let dir = (bolt.end - bolt.start + Vec3::Y * (4.0 * bolt.arc_m * (1.0 - 2.0 * t)))
             .normalize_or(Vec3::Z);
         if t >= 1.0 {
-            commands.entity(entity).despawn();
+            commands
+                .entity(entity)
+                .remove::<Bolt>()
+                .insert(Visibility::Hidden);
             if bolt.contact {
-                particles::spray(commands, assets, bolt.end, -dir, false, 3, now);
+                particles::spray(commands, pool, assets, bolt.end, -dir, false, 3, now);
                 if bolt.weapon > 0 {
-                    particles::spray(commands, assets, bolt.end, -dir, true, 2, now);
+                    particles::spray(commands, pool, assets, bolt.end, -dir, true, 2, now);
                 }
             }
         } else {
@@ -58,6 +63,7 @@ pub(super) fn update_projectiles(
 pub(in crate::game) fn spawn_from_muzzle_sockets(
     mut commands: Commands,
     assets: Res<EffectAssets>,
+    pool: Res<EffectPool>,
     mut pending: ResMut<PendingShots>,
     time: Res<Time>,
     mut vapor: ResMut<Assets<plume::Vapor>>,
@@ -99,6 +105,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         if profile.muzzle_flash {
             particles::muzzle(
                 &mut commands,
+                &pool,
                 &assets,
                 socket,
                 muzzle,
@@ -109,6 +116,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         } else {
             particles::streak(
                 &mut commands,
+                &pool,
                 &assets.snap,
                 &assets.air,
                 muzzle,
@@ -123,7 +131,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         if profile.smoke_puff {
             plume::emit(
                 &mut commands,
-                &assets,
+                &pool,
                 &mut vapor,
                 &time,
                 muzzle,
@@ -144,39 +152,21 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                     * 0.65;
             let flight_s = (muzzle.distance(end) / profile.projectile_speed_mps).clamp(0.05, 0.55);
             let direction = (end - muzzle).normalize_or(dir);
-            let mut projectile = commands.spawn((
+            let bolt = pool.projectiles[usize::from(profile.id)].take();
+            bolt.place(
+                &mut commands,
                 Transform::from_translation(muzzle)
                     .with_rotation(Quat::from_rotation_arc(Vec3::NEG_Z, direction)),
-                Visibility::default(),
-                Bolt {
-                    start: muzzle,
-                    end,
-                    born: shot.now,
-                    flight_s,
-                    arc_m: if profile.id == 0 { 0.07 } else { 0.012 },
-                    weapon: profile.id,
-                    contact: shot.contact,
-                },
-            ));
-            if profile.id == 0 {
-                projectile.insert((
-                    Mesh3d(assets.bolt.clone()),
-                    MeshMaterial3d(assets.shaft.clone()),
-                    NotShadowCaster,
-                ));
-            }
-            let size = profile.projectile_size;
-            let (material, size, offset) = if profile.id == 0 {
-                (&assets.air, Vec3::new(0.012, 0.012, 0.43), 0.36)
-            } else {
-                (&assets.tracer[usize::from(profile.id)], size, 0.0)
-            };
-            projectile.with_child((
-                Mesh3d(assets.streak.clone()),
-                MeshMaterial3d(material.clone()),
-                NotShadowCaster,
-                Transform::from_translation(Vec3::Z * offset).with_scale(size),
-            ));
+            );
+            commands.entity(bolt.root).insert(Bolt {
+                start: muzzle,
+                end,
+                born: shot.now,
+                flight_s,
+                arc_m: if profile.id == 0 { 0.07 } else { 0.012 },
+                weapon: profile.id,
+                contact: shot.contact,
+            });
         }
     }
 }

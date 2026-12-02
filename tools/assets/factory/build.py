@@ -183,7 +183,7 @@ def build(asset_id, force=False):
     current = registry.load()["assets"].get(asset_id)
     if not force and current and cache_path.exists():
         cached = json.loads(cache_path.read_text(encoding="ascii"))
-        has_levels = recipe["template"] != "humanoid_base_v1" or "lod1" in current["lods"]
+        has_levels = recipe["template"] not in ("humanoid_base_v1", "env_tree_v1") or "lod1" in current["lods"]
         files_valid = has_levels and all(
             (ASSETS / item["path"]).is_file() and registry.file_digest(ASSETS / item["path"]) == item["sha256"]
             for item in current["lods"].values()

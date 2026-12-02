@@ -71,8 +71,8 @@ pub(super) fn spawn_ground(
 fn splat(layout: &Layout, at: Vec2, biome: (f32, f32, f32), contact: f32) -> [f32; 4] {
     let ease = |value: f32| smoothstep(0.0, 1.0, value);
     let patches = fractal(at * 0.11);
-    let ragged = (fractal(at * 0.65) - 0.5) * 0.95;
-    let path = ease((1.62 - layout.path_distance(at) - ragged) / 0.85);
+    let ragged = (fractal(at * 0.57) - 0.5) * 0.90;
+    let path = ease((1.62 - layout.path_distance(at) - ragged) / 1.24);
     let (roost, wallow, den) = biome;
     let wet = layout
         .water
@@ -192,6 +192,7 @@ fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -
         Vec::with_capacity(count),
     );
     let mut fabric = Vec::with_capacity(count);
+    let mut variation = Vec::with_capacity(count);
     for row in 0..side {
         for column in 0..side {
             let at = origin + Vec2::new(column as f32, row as f32) * STEP_M;
@@ -205,6 +206,7 @@ fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -
                 .fold(0.0_f32, f32::max);
             // UV0 carries sediment/basalt exposure and the contact shadow across chunk seams.
             fabric.push([biome.0 - biome.2, contact]);
+            variation.push([fractal(at * 0.052 + 11.7), fractal(at * 0.172 + 53.2)]);
             colors.push(if layered {
                 splat(layout, at, biome, contact)
             } else {
@@ -232,6 +234,7 @@ fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, fabric)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, variation)
     .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
     .with_inserted_indices(Indices::U32(indices))
 }
