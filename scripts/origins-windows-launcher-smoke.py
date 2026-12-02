@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Click three recognized English captions on the release desktop. Uses a private loopback options fixture."""
+"""Inspect account navigation and read-only update checks on a disposable Windows desktop installation."""
 import ctypes
 from ctypes import wintypes as wt
 import http.server
@@ -17,7 +17,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 CAPTIONS = json.loads((ROOT / "scripts/origins-launcher-captions.json").read_text())
 # Logical centers relative to the middle of a desktop window in the Linux reference.
-CENTERS = {"account": (132, -26), "signup": (-101, 119), "signup-title": (-50, -231)}
+CENTERS = {"account": (132, -26), "signup": (-101, 119), "signup-title": (-50, -231), "update": (131, 50), "up-to-date": (131, 50)}
 
 
 def locate(bitmap, name):
@@ -98,7 +98,20 @@ def smoke(exe, evidence, cfg, httpd):
     user.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
     env = {**os.environ, "TBG_ASSET_ROOT": str(ROOT / "assets"), "APPDATA": cfg,
            "TBG_ORIGINS_SERVER": f"ws://127.0.0.1:{httpd.server_port}/ws", "TBG_LANG": "en_US"}
-    with subprocess.Popen([exe], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as app:
+    # Use the portable package layout without copying the artwork or touching the runner profile.
+    package=Path(cfg) / "test-package"
+    bin_dir=package / "bin"
+    bin_dir.mkdir(parents=True)
+    real_exe=bin_dir / "tbg-world-client.exe"
+    try:
+        os.link(exe,real_exe)
+    except OSError:
+        shutil.copyfile(exe,real_exe)
+    (package/"assets").mkdir()
+    shutil.copyfile(ROOT/"assets/registry.json",package/"assets/registry.json")
+    (package/"VERSION").write_text("version 999.0.0\nsource "+"1"*40+"\n")
+    (package/"RELEASE").write_text("999.0.0\n")
+    with subprocess.Popen([real_exe], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as app:
         try:
             window = None
             for _ in range(80):
@@ -123,9 +136,9 @@ def smoke(exe, evidence, cfg, httpd):
             if not dpi or rect.right / dpi < 960 or rect.bottom / dpi < 600:
                 raise RuntimeError("Desktop size or DPI does not fit the reference")
             time.sleep(2)
-            for name in ("account", "signup", "signup-title"):
+            for name in ("account", "signup", "signup-title", "update", "up-to-date"):
                 frame = Path(cfg) / "frame.bmp"
-                for _ in range(4):
+                for _ in range(10 if name=="up-to-date" else 4):
                     if user.GetForegroundWindow() != window:
                         raise RuntimeError("Game window is outside the interactive foreground")
                     capture(frame, origin.x, origin.y, rect.right, rect.bottom, dpi)
@@ -139,7 +152,13 @@ def smoke(exe, evidence, cfg, httpd):
                     raise RuntimeError("Game window lost foreground during capture")
                 shutil.copyfile(frame, evidence / (name + ".bmp"))
                 print(f"Recognized {name} ({score:.3f})", flush=True)
-                if name != "signup-title":
+                if name == "signup-title":
+                    for _ in range(2):
+                        user.keybd_event(0x1B,0,0,0)
+                        time.sleep(.08)
+                        user.keybd_event(0x1B,0,2,0)
+                        time.sleep(.23)
+                if name in ("account", "signup", "update"):
                     user.SetCursorPos(origin.x + round(point[0] * dpi), origin.y + round(point[1] * dpi))
                     time.sleep(.12)
                     user.mouse_event(2, 0, 0, 0, 0)
@@ -158,6 +177,6 @@ if __name__ == "__main__":
         threading.Thread(target=service.serve_forever, daemon=True).start()
         try:
             smoke(str(Path(sys.argv[1]).resolve()), evidence, cfg, service)
-            print("Windows native account navigation visually verified")
+            print("Windows native account navigation and read-only GitHub release check visually verified")
         finally:
             service.shutdown()
