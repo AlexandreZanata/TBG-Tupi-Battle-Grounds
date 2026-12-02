@@ -42,6 +42,7 @@ impl ClientSync {
         self.outstanding_resync = None;
         self.passage = None;
         self.target = None;
+        self.sent_aim = None;
         self.last_attack = None;
         self.attack_result = None;
         self.attack_ready_tick = 0;

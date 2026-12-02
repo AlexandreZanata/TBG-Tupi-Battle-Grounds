@@ -73,13 +73,13 @@ pub(super) fn climb(
     locomotion: &mut Locomotion,
     node: AnimationNodeIndex,
     clips: &Clips<'_>,
-    dt: f32,
+    progress: f32,
     weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
 ) {
     let Some(duration) = clips.duration(node) else {
         return;
     };
-    let elapsed = locomotion.climb.map_or(0.0, |(elapsed, _)| elapsed + dt);
+    let elapsed = progress * duration;
     locomotion.climb = Some((elapsed, duration));
     weights.push((node, 1.0, elapsed.min(duration)));
 }

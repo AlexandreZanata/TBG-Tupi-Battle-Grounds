@@ -29,6 +29,17 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_aim(&self, now: Duration) -> Option<ClientMsg> {
+        (self.can_act(now) && self.target != self.sent_aim).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Aim {
+                target: self.target,
+            },
+        }))
+    }
+
     pub(in crate::game) fn prepare_ride(&self, mount: bool, now: Duration) -> Option<ClientMsg> {
         self.can_act(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
@@ -182,6 +193,15 @@ impl ClientSync {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Aim { target },
+                ..
+            }) if self.prepare_aim(now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.sent_aim = *target;
             }
             ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
                 self.sequence

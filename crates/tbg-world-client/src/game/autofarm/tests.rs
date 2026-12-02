@@ -24,6 +24,9 @@ fn entity(id: u64, content_ref: u16, x_cm: f32, z_cm: f32, local: bool) -> Rende
         action: 0,
         weapon_id: 0,
         action_seq: 0,
+        rider: Default::default(),
+        pvp_flags: 0,
+        appearance: 0,
     }
 }
 
