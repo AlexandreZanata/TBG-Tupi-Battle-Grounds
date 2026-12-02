@@ -14,7 +14,7 @@ from creature_realism_studio import _aim_camera, _render, _setup_neutral_studio 
 
 # Keep the extended tail in frame with the same world-space scale for both assets.
 PROFILE_FRAME = ((0.0, 0.54, 0.90), (1.0, 0.0, 0.045), 4.85)
-REFERENCE_PITCH = {"neck_01": 12, "neck_02": 5, "head": -16}
+REFERENCE_PITCH = {"neck_01": 7, "neck_02": 3, "head": -10}
 
 
 def apply_named_pose(armature, scene):
@@ -77,7 +77,7 @@ def main():
     scene.render.threads_mode = "FIXED"
     scene.render.threads = 4
     target, direction, width = PROFILE_FRAME
-    _aim_camera(camera, target, direction, 15.0, ortho_scale=width)
+    _aim_camera(camera, target, direction, 18.0, ortho_scale=width)
     open_on_preview_camera()
 
     png = args.profile_png.resolve()
