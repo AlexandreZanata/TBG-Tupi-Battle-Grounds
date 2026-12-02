@@ -121,7 +121,7 @@ fn resample_interleaved(input: &[f32], channels: usize, src_rate: u32, dst_rate:
 }
 
 /// Client audio manifest index and lazy-decoded clip cache.
-#[derive(Resource, Default)]
+#[derive(Clone, Resource, Default)]
 pub struct AudioBank {
     root: PathBuf,
     entries: Vec<AudioManifestEntry>,

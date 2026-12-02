@@ -122,3 +122,10 @@ Measured Linux results are recorded in the [frontier hunting report](../evidence
 | Vegetation detail and field traces | The same saved Medium, High and Ultra setting selects vegetation density, range and shared wind material. The rendered field contains a charred hearth and carved post, an egg clutch and the roost trackway. | Three quality values toggled in the live 720p panel. Hearth, trail post, all four habitats, nest and tracks inspected at Full HD. Wind motion and its isolated performance cost pending. | Pending | Pending |
 
 The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the window states, original and corrected contact sheets, field landmarks, measured socket residuals and unobserved cases.
+
+## Hunting HUD and audio frame pacing
+
+| Case | Shared presentation | Linux | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| A species enters the radar, the selection changes or the player crosses a distance label boundary | Update the same four cards, localized title, hover border, portrait and rounded metre readout when their displayed values change. | Native client checked. Post-change visual and timing comparison pending. | Pending | Pending |
+| First weapon shot, reload, creature death or localized bark during an encounter | Trigger the authored cue on the same gameplay edge, keeping event order, spatial gains and regional crossfades. Native playback decodes on one worker. | Native client checked. Cross-device onset and playback comparison pending. | Pending | Pending |

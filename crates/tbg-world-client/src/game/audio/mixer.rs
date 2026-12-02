@@ -19,7 +19,7 @@ const DUCK_ATTACK_STEP: f32 = 1.0 / (0.12 * SAMPLE_RATE as f32);
 const DUCK_RELEASE_STEP: f32 = 1.0 / (0.35 * SAMPLE_RATE as f32);
 
 /// Effective normalized bus levels pushed from `SettingsState`.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BusGains {
     pub master: f32,
     pub ambient: f32,
