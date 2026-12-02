@@ -40,3 +40,19 @@ The [headless Blender fit script](../../tools/assets/previews/roster_fit.py) ren
 | Adventurer | 4,700 | 1,972 | 3,925,632 | 16 clips, 9 sockets |
 
 `python3 tools/assets/cli.py validate --all` passed all 58 recipes with zero findings. `python3 tools/assets/cli.py registry --check` passed registry revision 226, covering 58 entries. The saved command results are `/tmp/tbg-roster-qa/validate-all.json` and `/tmp/tbg-roster-qa/registry-check.json`. These results check file structure, rig, clips, sockets and budgets. Registry visual approval remains pending.
+
+## Desktop selector, atlas and field landmarks
+
+A separate Phase A Linux client used XTEST input on a private Xvfb display and a disposable loopback server. Both window geometries were measured using `xwininfo`. The 23 original window PNGs are in `/tmp/tbg-roster-qa/ui/`. Keyboard J opened the roster. Mouse presses on a portrait, pose tab and confirmation changed the displayed model and equipped the chosen appearance. The private preferences file subsequently contained `relic_scout`, `EnUs` and `Medium`.
+
+| Case | Inspected result | Evidence |
+| --- | --- | --- |
+| Portuguese, 1920 × 1080 | Explorer on foot, Soldier on a raptor and Adventurer on foot. Portraits, name, description and pose controls fit inside the panel. | [Explorer](media/roster-motion/pt-1080-explorer-foot.webp), `pt-1080-soldier-mounted.png`, `pt-1080-adventurer-foot.png` |
+| Portuguese, 1280 × 720 | Adventurer on foot, then mounted after a mouse press. The confirmation closed the panel and the selected Adventurer appeared on the live mount. | [Mounted preview](media/roster-motion/pt-720-adventurer-mounted.webp), `pt-720-adventurer-foot.png`, `pt-720-equipped.png` |
+| English, 1280 × 720 | Changed language by clicking English in Settings. Mounted Adventurer and Explorer on foot displayed English names, descriptions and buttons. | `en-720-adventurer-mounted.png`, `en-720-explorer-foot.png` |
+| English, 1920 × 1080 | Resized the native game window with the panel open. The centered panel kept the Explorer preview and subsequently showed Soldier mounted. | [Soldier](media/roster-motion/en-1080-soldier-mounted.webp), `en-1080-explorer-foot.png` |
+| Vegetation setting, 1280 × 720 | Mouse clicks cycled the setting through Alta, Ultra and Medium. The selected locale and value survived subsequent overlay changes. | [English Medium](media/roster-motion/en-720-settings-medium.webp), `pt-720-settings-high.png`, `pt-720-settings-ultra.png`, `en-720-settings-ultra.png` |
+| Atlas, 1920 × 1080 | Outpost shield and mint safe area appeared. Clicking Forest Gate drew a world route and the live character reached Outer Forest. Its atlas showed the contrasting hatched PvP field, four habitat labels and Outpost Passage. | [World route](media/roster-motion/en-1080-hud-route.webp), [forest](media/roster-motion/en-1080-forest-atlas.webp), [selected roost](media/roster-motion/en-1080-roost-route.webp), `en-1080-atlas.png` |
+| Dressed regions, 1920 × 1080 | The Adventurer passed fossil ribs, weathered rocks, exposed roots and ground cover in Outer Forest. Upon returning to Outpost, the stone hearth and lashed trail post stood together beside the plaza. | [Forest floor and fossil](media/roster-motion/en-1080-gate.webp), [hearth](media/roster-motion/en-1080-plaza-hearth.webp) |
+
+The shipped UI font rendered the return-arrow symbol as a missing-glyph square on the confirmation button. Commit `34c58655` spells out `[Enter]` in both languages and shortens the old audio-only Settings heading. The images in this section record the earlier labels. The roost route screenshot shows the selected destination and route. A close runtime view of the footprint marks, continuous wind motion, PvP combat and the unobserved Windows/Web targets require separate captures.
