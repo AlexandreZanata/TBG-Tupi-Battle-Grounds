@@ -144,7 +144,7 @@ fn labels(pt: bool, id: usize) -> Copy {
                 "Separa as ervas na despensa",
                 "Transporta madeira para a fazenda",
             ][id],
-            material: ["fibras", "madeiras", "ervas"],
+            material: ["Fibra", "Madeira", "Erva"],
             bag: "Sua bolsa",
             stock: "Em estoque",
             trade: "Trocar",
@@ -166,7 +166,7 @@ fn labels(pt: bool, id: usize) -> Copy {
                 "Sorts herbs in the storehouse",
                 "Hauls timber to the farm",
             ][id],
-            material: ["fiber", "wood", "herbs"],
+            material: ["Fiber", "Wood", "Herb"],
             bag: "Your bag",
             stock: "In stock",
             trade: "Exchange",
@@ -277,11 +277,11 @@ pub(super) fn update(
             Caption::Offer => {
                 if state.open {
                     format!(
-                        "{} {}  →  {} {}",
-                        role.take[1],
+                        "{} × {}  →  {} × {}",
                         c.material[role.take[0] as usize],
-                        role.give[1],
-                        c.material[role.give[0] as usize]
+                        role.take[1],
+                        c.material[role.give[0] as usize],
+                        role.give[1]
                     )
                 } else {
                     c.task.into()
@@ -289,17 +289,17 @@ pub(super) fn update(
             }
             Caption::Inventory => details.map_or_else(String::new, |n| {
                 format!(
-                    "{}  ·  {} {}  ·  {} {}  ·  {} {}\n{}  ·  {} {}",
+                    "{}  ·  {} × {}  ·  {} × {}  ·  {} × {}\n{}  ·  {} × {}",
                     c.bag,
-                    n.bag[0],
                     c.material[0],
-                    n.bag[1],
+                    n.bag[0],
                     c.material[1],
-                    n.bag[2],
+                    n.bag[1],
                     c.material[2],
+                    n.bag[2],
                     c.stock,
-                    n.stock[role.give[0] as usize],
-                    c.material[role.give[0] as usize]
+                    c.material[role.give[0] as usize],
+                    n.stock[role.give[0] as usize]
                 )
             }),
             Caption::Status => details
