@@ -1,5 +1,6 @@
 //! Assembly and ownership routing for the content-driven multi-region Origins world.
 
+mod checkpoint;
 mod lifecycle;
 mod simulation;
 

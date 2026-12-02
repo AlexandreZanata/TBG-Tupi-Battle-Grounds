@@ -9,7 +9,9 @@ use crate::{
 };
 
 /// The durable actor and generation authenticated for one connection.
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(
+    Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
 pub struct SessionBinding {
     world: WorldId,
     character: CharacterId,
@@ -31,7 +33,9 @@ impl SessionBinding {
 }
 
 /// The currently authorized entity and region run for a connection.
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(
+    Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize,
+)]
 pub struct ControlLease {
     entity: EntityHandle,
     binding: SessionBinding,
@@ -73,7 +77,7 @@ impl ControlLease {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CreatureLifetime {
     pub region_run: RegionRunId,
     pub ordinal: SpawnOrdinal,
@@ -101,6 +105,7 @@ pub struct EntityView<'a> {
     pub landing: Option<crate::Position>,
 }
 
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(crate) enum EntityKind {
     Farmer(u8),
     Character(Character),
@@ -112,7 +117,7 @@ pub(crate) enum EntityKind {
 
 /// Whether a character rides its mount (ADR-0027). On foot, the entity's
 /// content is the rider and the mount stands as its own parked entity.
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Riding {
     #[default]
     Mounted,
@@ -145,12 +150,13 @@ impl Riding {
 }
 
 /// A farm creature: its territory and its slot there (ADR-0024, ADR-0025).
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct FaunaMember {
     pub(crate) territory: usize,
     pub(crate) slot: usize,
 }
 
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Character {
     pub(crate) id: CharacterId,
     pub(crate) revision: CharacterRevision,
@@ -206,6 +212,7 @@ impl Character {
     }
 }
 
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Entity {
     pub(crate) handle: EntityHandle,
     pub(crate) kind: EntityKind,

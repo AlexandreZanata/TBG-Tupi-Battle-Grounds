@@ -1,5 +1,7 @@
 //! Farm fauna runtime orchestration (ADR-0024, ADR-0025).
 
+mod checkpoint;
+pub(in crate::region) use checkpoint::TerritoryImage;
 mod combat;
 mod respawn;
 mod state;

@@ -39,14 +39,42 @@ pub(crate) struct Encounter {
     respawn: Option<Tick>,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
 enum Mode {
     Idle,
     Pursuing { focus: EntityHandle, aim: Position },
     Returning,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct EncounterImage {
+    creature: Option<EntityHandle>,
+    mode: Mode,
+    planned: Tick,
+    progressed: Tick,
+    respawn: Option<Tick>,
+}
+
 impl Encounter {
+    pub(super) fn checkpoint(self) -> EncounterImage {
+        EncounterImage {
+            creature: self.creature,
+            mode: self.mode,
+            planned: self.planned,
+            progressed: self.progressed,
+            respawn: self.respawn,
+        }
+    }
+
+    pub(super) fn restore(&mut self, image: EncounterImage) {
+        self.creature = image.creature;
+        self.mode = image.mode;
+        self.planned = image.planned;
+        self.progressed = image.progressed;
+        self.respawn = image.respawn;
+    }
+
     pub fn new(home: Position, tuning: CreatureTuning, tick: Tick) -> Self {
         Self {
             home,

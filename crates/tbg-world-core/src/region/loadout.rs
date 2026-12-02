@@ -13,7 +13,7 @@ pub(crate) struct StableMountRule {
 }
 
 /// Ordered loadout change queued on the region stream alongside movement/ride commands.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum LoadoutCommand {
     /// Equip ranged weapon slot `weapon_id` from the catalog's ordered Hunter's Bag slots.
     SelectWeapon(u8),

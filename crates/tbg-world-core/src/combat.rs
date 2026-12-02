@@ -4,7 +4,7 @@ use crate::{ClientSeq, ControlLease, CreatureLifetime, EntityHandle, Tick};
 
 /// What an entity is visibly doing (ADR-0025), so every viewer animates the
 /// same strike, windup or charge at the same tick.
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum EntityAction {
     #[default]
     None,
@@ -75,7 +75,7 @@ pub struct DefeatEvent {
     pub lifetime: CreatureLifetime,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Vitals {
     pub hp: u16,
     pub max_hp: u16,
