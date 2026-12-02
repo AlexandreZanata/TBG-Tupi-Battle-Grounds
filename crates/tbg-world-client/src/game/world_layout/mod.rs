@@ -59,9 +59,11 @@ impl Layout {
                 .min_element();
             return mound * smoothstep(0.0, 1.0, interior);
         }
-        let rise = smoothstep(0.0, 15.0, outside);
-        let bumps = (crate::scenery::ground::fractal(at * 0.15) - 0.5) * 0.9;
-        rise * 0.92 + bumps * smoothstep(0.0, 7.0, outside)
+        // Broad foothills meet the baked distant ranges beyond the traversable boundary.
+        let rise = smoothstep(2.0, 20.0, outside);
+        let spurs = crate::scenery::ground::fractal(at * 0.045 + 13.3);
+        let bumps = (crate::scenery::ground::noise(at * 0.19) - 0.5) * 0.67;
+        rise * (1.10 + 3.25 * spurs) + bumps * smoothstep(1.0, 8.0, outside)
     }
 }
 

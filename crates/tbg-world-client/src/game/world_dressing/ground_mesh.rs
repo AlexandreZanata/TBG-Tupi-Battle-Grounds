@@ -66,13 +66,14 @@ pub(super) fn spawn_ground(
     chunks
 }
 
-/// Layer weights (grass, forest soil, dirt path, wet soil) at a point; the
-/// shader sharpens them with each layer's height.
+/// RGB stores three normalized soil weights. The fourth is their complement.
+/// Alpha carries the distance to the route centre for continuous wear across chunks.
 fn splat(layout: &Layout, at: Vec2, biome: (f32, f32, f32), contact: f32) -> [f32; 4] {
     let ease = |value: f32| smoothstep(0.0, 1.0, value);
     let patches = fractal(at * 0.11);
     let ragged = (fractal(at * 0.57) - 0.5) * 0.90;
-    let path = ease((1.62 - layout.path_distance(at) - ragged) / 1.24);
+    let route_distance = layout.path_distance(at);
+    let path = ease((1.62 - route_distance - ragged) / 1.24);
     let (roost, wallow, den) = biome;
     let wet = layout
         .water
@@ -105,7 +106,12 @@ fn splat(layout: &Layout, at: Vec2, biome: (f32, f32, f32), contact: f32) -> [f3
     let path = path.max(plaza * 0.88).max(roost * 0.82);
     let grass = (1.0_f32 - soil.max(path).max(wet)).max(0.0) + 0.05;
     let total = grass + soil + path + wet;
-    [grass / total, soil / total, path / total, wet / total]
+    [
+        grass / total,
+        soil / total,
+        path / total,
+        (route_distance / 3.0).min(1.0),
+    ]
 }
 
 struct Palette {

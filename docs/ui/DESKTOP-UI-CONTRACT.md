@@ -139,3 +139,10 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 | Iara, Bento and Rosa at the Outpost | Work clothing, walking and station gestures follow the replicated worker. The nearby panel shows the worker and their corresponding harvest or barter offer. | Three field panels inspected. Two-client test observed the workers, harvest, barter and the persisted private inventory. Field screenshots predate the final quantity-caption edit. | Pending | WebGL2 work gestures, panel and barter feedback pending |
 
 [Paired screenshots, timings and fixture records](../evidence/FRONTIER-HOMESTEADS-RELEASE.md)
+
+## Frontier canopy, trails and river basin
+
+| Case | Shared presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Broadleaf canopy and foothills in the Outpost and Outer Forest | Each broadleaf uses a one-material colour/coverage atlas. Overlapping blades leave small openings, with a dithered transition from 5,502 triangles to 1,982. Three distant ridges and cosmetic hills place the trees at different depths. | Both LODs exported as single-sided glTF MASK. Native 1080p lagoon and mounted tree lines inspected. | Pending | WebGL2 visual comparison pending |
+| Plaza, paths and shallow water | Travelled soil carries broken, compacted wheel marks and pockets of pale gravel. Camera-dependent water reflections and submerged ripples follow the shared shader. | Scoped native comparison in progress. | Pending | WebGL2 visual comparison pending |
