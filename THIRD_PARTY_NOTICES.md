@@ -13,6 +13,18 @@ The bundled Battleground font subsets and their upstream attribution/license
 are described in `assets/fonts/OFL.txt`; that OFL text ships in native assets.
 Do not substitute OS fonts when comparing desktop packages.
 
+## Experimental Blender human anatomy study
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution
+4.0 International. Selected atlas surfaces were repositioned, scaled, assigned
+study materials and fitted to an armature. [Official data license](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+· [Archive notice about old OBJ headers](https://dbarchive.biosciencedbc.jp/update_histories/180)
+
+The study uses the MPFB 2.0.17 GameEngine rig and weights by the MakeHuman
+Community. Upstream core graphical assets are CC0 1.0. MPFB executes as a
+separately installed GPLv3 Blender extension. [MPFB license](https://github.com/makehumancommunity/mpfb2/blob/v2.0.17/LICENSE.md)
+· [Source versions and hashes](docs/creature-realism/HUMAN-BODYPARTS3D-PROVENANCE.json)
+
 ## Native authentication dependencies (P68-A)
 
 The Linux candidate uses keyring-core 1.0.1 and
