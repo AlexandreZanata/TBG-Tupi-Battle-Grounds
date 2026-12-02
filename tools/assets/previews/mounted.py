@@ -107,7 +107,9 @@ def _load(path):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(path))
     added = [obj for obj in bpy.data.objects if obj not in before]
-    root = next(obj for obj in added if obj.parent is None)
+    # The glTF importer also creates a parentless bone-display icosphere. Its vertices are not asset geometry.
+    root = max((obj for obj in added if obj.parent is None), key=lambda obj: len(obj.children_recursive))
+    added = [root, *root.children_recursive]
     armature = next((obj for obj in added if obj.type == "ARMATURE"), None)
     strips = {}
     if armature and armature.animation_data:

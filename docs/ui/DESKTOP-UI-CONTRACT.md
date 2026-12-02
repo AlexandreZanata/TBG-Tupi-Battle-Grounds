@@ -139,3 +139,13 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 | Iara, Bento and Rosa at the Outpost | Work clothing, walking and station gestures follow the replicated worker. The nearby panel shows the worker and their corresponding harvest or barter offer. | Three field panels inspected. Two-client test observed the workers, harvest, barter and the persisted private inventory. Field screenshots predate the final quantity-caption edit. | Pending | WebGL2 work gestures, panel and barter feedback pending |
 
 [Paired screenshots, timings and fixture records](../evidence/FRONTIER-HOMESTEADS-RELEASE.md)
+
+## HUM00–HUM09 · Survival Stylized Realism
+
+| Case | Shared presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Player appearances at signup, in the in-game selector and on foot | The three catalog IDs load the approved Explorer anatomy, Soldier field kit or Scout braid. The account portraits and eight-angle foot/mounted sheets come from their shipped models. | CPU studio evidence for all three. Native character views and crowd runs are recorded in the performance report. | Matched visual capture pending | Matched visual capture pending |
+| LOD distance, digit silhouette, mounted or ranged pose | Use the same exported 27-joint family, two resource levels and sixteen clips. Preserve the detailed eye openings at distance, separate the five digits, oppose the support thumb, and attach rider/equipment to their established sockets. | Structural and CPU pose checks. Native ranged views and measured play-camera costs have separate evidence. | Matched visual capture pending | Matched visual capture pending |
+| Field, store and wagon workers | The authored sun hat, apron/bun and cap/yoke identify the three roles with the same authoritative motion and render assets on every client. | Six-model study and structural reports. | Matched visual capture pending | Matched visual capture pending |
+
+[Humanoid refinement and Blender evidence](../assets/evidence/HUMANOID-SURVIVOR.md) · [Native crowd performance](../evidence/SURVIVAL-HUMANOID-PERFORMANCE.md)
