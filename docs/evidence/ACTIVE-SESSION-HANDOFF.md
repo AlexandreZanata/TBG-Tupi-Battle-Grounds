@@ -26,3 +26,7 @@ bash ops/origins/tests/rehearse_controller.sh
 ```
 
 The second command killed a real lock-owning controller and ran the production recovery function against four journal states. It used recorded service and socket operations. After stopping A or partially staging B, the recovery chose A. After the durable B decision or after B had begun serving, it chose B. Separate PostgreSQL coverage exercises the runtime's consumed-image receipt and private channel reattachment. [Player fixture](../../ops/origins/tests/hot_handoff.py) · [Controller fixture](../../ops/origins/tests/rehearse_controller.sh) · [Runtime contract](../backend/LIVE-AUTHORITY-HANDOFF.md)
+
+## Isolated VPS check
+
+The same binaries ran on the public host in a separate, temporary PostgreSQL 19 cluster with three synthetic characters and loopback-only endpoints. Two existing connections retained their actor generation and epoch. Each received four distinct successful command results. A third connection received snapshots, and a queued account check returned HTTP 204. The partial restore returned to the original authority. During the subsequent switch, failure injection broke a private attachment and discarded the activation acknowledgement. The interval from sealing to the completion of the resumed checks was 774 ms. The largest intervals between published snapshots were 734.5 and 734.8 ms. The public database and game service were outside this drill. [Recorded results](fixtures/ACTIVE-SESSION-HANDOFF-VPS.json)

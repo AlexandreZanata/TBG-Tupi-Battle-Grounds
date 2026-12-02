@@ -1,0 +1,124 @@
+{
+  "partial_seal": "OK sealed a peers=2 frozen=2 attached=0",
+  "partial_refusal": "ERR a held ticket failed to attach; activation was not issued",
+  "partial_status": "OK restoring b peers=2 frozen=2 attached=1",
+  "partial_candidate_changed_checkpoint_rows": false,
+  "partial_rollback": "OK serving a peers=2 frozen=2 attached=2",
+  "before": "OK serving a peers=2 frozen=0 attached=2",
+  "sealed": "OK sealed a peers=2 frozen=2 attached=2",
+  "lost_ack": "ERR unexpected end of file",
+  "broken_attachment_replaced_before_activation": true,
+  "uncertain_status": "OK activating b peers=2 frozen=2 attached=2",
+  "stale_rollback_rejected": "ERR activation decision is already durable",
+  "activated": "OK serving b peers=2 frozen=2 attached=2",
+  "hold_to_resumed_s": 0.774,
+  "stable_actors": [
+    {
+      "epoch": 1,
+      "entity": [
+        11,
+        1
+      ],
+      "welcome": 1,
+      "region_begin": 1,
+      "receipts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "snapshots": 6,
+      "max_snapshot_gap_ms": 734.5,
+      "ticks": [
+        6,
+        12
+      ]
+    },
+    {
+      "epoch": 1,
+      "entity": [
+        10,
+        1
+      ],
+      "welcome": 1,
+      "region_begin": 1,
+      "receipts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "snapshots": 6,
+      "max_snapshot_gap_ms": 734.8,
+      "ticks": [
+        6,
+        12
+      ]
+    }
+  ],
+  "queued_new_login_received_snapshot": true,
+  "queued_auth_http": 204,
+  "location_checks": {
+    "sealed": [
+      [
+        1,
+        1,
+        15,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        1,
+        15,
+        -355,
+        2,
+        0
+      ],
+      [
+        3,
+        1,
+        -355,
+        -255,
+        1,
+        0
+      ]
+    ],
+    "post_handoff": [
+      [
+        1,
+        1,
+        45,
+        0,
+        3,
+        0
+      ],
+      [
+        2,
+        1,
+        45,
+        -355,
+        3,
+        0
+      ],
+      [
+        3,
+        1,
+        -355,
+        -255,
+        1,
+        0
+      ]
+    ],
+    "columns": [
+      "character",
+      "region",
+      "x_cm",
+      "z_cm",
+      "revision",
+      "xp"
+    ]
+  },
+  "durable_characters": 3
+}

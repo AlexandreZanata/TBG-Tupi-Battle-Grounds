@@ -115,7 +115,7 @@ jobs:
         shell: pwsh
         run: |
           if ('${{ steps.launcher-visual.outcome }}' -eq 'success') {
-            'Windows visually verified the Home → Account → Create account path.' >> $env:GITHUB_STEP_SUMMARY
+            'Windows verified account creation navigation and the desktop update button on the hosted display.' >> $env:GITHUB_STEP_SUMMARY
           } else {
             'Windows visual coverage remains pending. See the launcher smoke output for the desktop, renderer or caption failure.' >> $env:GITHUB_STEP_SUMMARY
           }
