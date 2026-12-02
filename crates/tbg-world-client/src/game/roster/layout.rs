@@ -236,7 +236,7 @@ pub(super) fn update(
             Caption::Card(i) => entries()[i].name(locale),
             Caption::Foot => text("A pé", "On foot"),
             Caption::Mount => text("Na sela", "Mounted"),
-            Caption::Equip => text("Escolher  ↵", "Choose  ↵"),
+            Caption::Equip => text("Escolher [Enter]", "Choose [Enter]"),
             Caption::Close => text("Fechar [Esc]", "Close [Esc]"),
         };
         if label.0 != value {
