@@ -94,7 +94,7 @@ async fn json_only_new_region_mob_weapon_end_to_end_with_postgres() {
         .validate_against_world_and_assets(&world_dir, Some(&assets_raw))
         .expect("world + backend + assets cross-validation passed");
     assert_eq!(cross.regions_verified, 3);
-    assert_eq!(cross.world_species_verified, 5);
+    assert_eq!(cross.world_species_verified, 8);
     assert_eq!(cross.world_weapons_verified, 6);
     assert!(cross.asset_refs_verified >= 41);
 

@@ -138,3 +138,5 @@ Catalog revision 10 appends three Hunter’s Bag slots. Shared public weapon IDs
 | 5 | Alpha Hunter Musket | Long-range burst | 1,950 cm | 21 HP | 44 ticks | 30 ticks |
 
 The quartermaster stocks 4 pistols at 175 tokens, 6 bows at 190 and 2 muskets at 350. The capital workbench recipes use 3 timber, 3 capybara pelts and 2 bones for the pistol, 5 timber, 4 plant fiber and 2 terror-bird feathers for the bow, and 6 timber, 5 bones, 2 pelts and 2 talons for the musket. Recipe costs are 30, 30 and 50 tokens at levels 3, 3 and 5. Toxodons supply the existing animal-bone material. Alpha terror birds and ancestral toxodons can also drop a bow or musket respectively. The older blunderbuss and carbine economy entries now follow the shipped simulation values for damage, range and timing.
+
+The backend entry for the juvenile in the outpost pen mirrors its existing 12 HP, 8 experience, 12-second return and one pelt. Its modeled kill grants no tokens (**Proposed**). This lets all ranged crafting materials resolve across region and economy catalogs.

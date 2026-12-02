@@ -1,6 +1,15 @@
 {
   "loot_tables": [
     {
+      "id": "outpost_capybara_pelt",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        { "item_id": "capybara_pelt", "weight": 100, "min_qty": 1, "max_qty": 1 }
+      ]
+    },
+    {
       "id": "capybara_common",
       "mode": "WeightedSingle",
       "rolls": 1,
