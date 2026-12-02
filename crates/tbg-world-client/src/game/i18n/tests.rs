@@ -97,15 +97,6 @@ fn all_text_keys_are_non_empty_in_both_locales() {
         TextKey::OnFootTag,
         TextKey::FollowingHint,
         TextKey::NearbyPlayersSuffix,
-        TextKey::LauncherSubtitle,
-        TextKey::LauncherPlayOnline,
-        TextKey::LauncherOfflineTraining,
-        TextKey::LauncherQuit,
-        TextKey::LauncherCredentialFound,
-        TextKey::LauncherNoCredential,
-        TextKey::LauncherNeedCredentialToPlay,
-        TextKey::LauncherServerPrefix,
-        TextKey::LauncherFailedStart,
     ];
     for key in all_keys {
         assert!(

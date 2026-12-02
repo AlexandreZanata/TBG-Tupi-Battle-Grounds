@@ -1,0 +1,374 @@
+//! Native account pages, bounded editable values and request validation shared by mouse and keyboard.
+
+use super::{
+    account,
+    api::{Job, Problem, origin},
+};
+use bevy::prelude::Resource;
+use serde_json::{Value, json};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Page {
+    Home,
+    Login,
+    KeyLogin,
+    Register,
+    KeyRegister,
+    Verify,
+    Forgot,
+    Reset,
+    Session,
+}
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Field {
+    Email,
+    Password,
+    Confirm,
+    Key,
+    Proof,
+}
+impl Field {
+    pub fn secret(self) -> bool {
+        matches!(
+            self,
+            Self::Password | Self::Confirm | Self::Key | Self::Proof
+        )
+    }
+    fn max_bytes(self) -> usize {
+        match self {
+            Self::Email => 254,
+            Self::Password | Self::Confirm => 128,
+            Self::Key => 64,
+            Self::Proof => 512,
+        }
+    }
+}
+impl Page {
+    pub fn fields(self) -> &'static [Field] {
+        use Field::*;
+        match self {
+            Self::Login => &[Email, Password],
+            Self::Register => &[Email, Password, Confirm],
+            Self::KeyLogin => &[Key],
+            Self::Verify => &[Proof, Password],
+            Self::Forgot => &[Email],
+            Self::Reset => &[Proof, Password, Confirm],
+            Self::KeyRegister | Self::Home | Self::Session => &[],
+        }
+    }
+    pub fn signup(self) -> bool {
+        matches!(self, Self::Register | Self::KeyRegister)
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Editor {
+    pub value: String,
+    pub caret: usize,
+    pub anchor: usize,
+}
+impl Editor {
+    fn selected(&self) -> std::ops::Range<usize> {
+        self.caret.min(self.anchor)..self.caret.max(self.anchor)
+    }
+    pub fn all(&mut self) {
+        self.anchor = 0;
+        self.caret = self.value.len();
+    }
+    fn before(&self) -> usize {
+        self.value[..self.caret]
+            .char_indices()
+            .next_back()
+            .map_or(0, |(i, _)| i)
+    }
+    fn after(&self) -> usize {
+        self.caret
+            + self.value[self.caret..]
+                .chars()
+                .next()
+                .map_or(0, char::len_utf8)
+    }
+    pub fn step(&mut self, right: bool, extend: bool) {
+        let range = self.selected();
+        let next = if !extend && !range.is_empty() {
+            if right { range.end } else { range.start }
+        } else if right {
+            self.after()
+        } else {
+            self.before()
+        };
+        self.move_to(next, extend);
+    }
+    pub fn move_to(&mut self, next: usize, extend: bool) {
+        self.caret = next;
+        if !extend {
+            self.anchor = next;
+        }
+    }
+    pub fn erase(&mut self, forward: bool) {
+        if self.anchor == self.caret {
+            self.anchor = if forward { self.after() } else { self.before() };
+        }
+        self.replace("", usize::MAX);
+    }
+    pub fn replace(&mut self, text: &str, limit: usize) -> bool {
+        let range = self.selected();
+        if text.chars().any(char::is_control) || self.value.len() - range.len() + text.len() > limit
+        {
+            return false;
+        }
+        self.value.replace_range(range.clone(), text);
+        self.move_to(range.start + text.len(), false);
+        true
+    }
+    pub fn insert(&mut self, text: &str, field: Field) -> bool {
+        self.replace(text, field.max_bytes())
+    }
+    pub fn shown(&self, field: Field, reveal: bool, focus: bool) -> String {
+        let display = |s: &str| {
+            if field.secret() && !reveal {
+                "•".repeat(s.chars().count())
+            } else {
+                s.to_owned()
+            }
+        };
+        if !focus {
+            return display(&self.value);
+        }
+        let selection = self.selected();
+        if selection.is_empty() {
+            format!(
+                "{}│{}",
+                display(&self.value[..self.caret]),
+                display(&self.value[self.caret..])
+            )
+        } else {
+            format!(
+                "{}[{}]{}",
+                display(&self.value[..selection.start]),
+                display(&self.value[selection.clone()]),
+                display(&self.value[selection.end..])
+            )
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Notice {
+    None,
+    Enter,
+    Saved,
+    MailSent,
+    Verified,
+    Reset,
+    Out,
+    Copied,
+    Imported,
+    BadImport,
+    Expired,
+    Web,
+    Failure(Problem),
+}
+#[derive(Resource)]
+pub(super) struct Form {
+    pub page: Page,
+    pub focus: Option<Field>,
+    pub editors: [Editor; 5],
+    pub appearance: usize,
+    pub generated: String,
+    pub backed_up: bool,
+    pub reveal: bool,
+    pub mail: Option<bool>,
+    pub notice: Notice,
+    pub version: u64,
+    pub play_after: bool,
+    pub signed_in: bool,
+}
+impl Form {
+    pub fn new(signed_in: bool) -> Self {
+        Self {
+            page: Page::Home,
+            focus: None,
+            editors: Default::default(),
+            appearance: 0,
+            generated: String::new(),
+            backed_up: false,
+            reveal: false,
+            mail: None,
+            notice: Notice::None,
+            version: 1,
+            play_after: false,
+            signed_in,
+        }
+    }
+    pub fn open(&mut self, page: Page) {
+        for field in [Field::Key, Field::Password, Field::Confirm, Field::Proof] {
+            self.editors[field as usize] = Editor::default();
+        }
+        self.generated.clear();
+        self.backed_up = false;
+        self.reveal = false;
+        self.notice = Notice::None;
+        self.page = page;
+        self.focus = page.fields().first().copied();
+        if page == Page::KeyRegister {
+            match account::fresh_key() {
+                Ok(key) => self.generated = key,
+                Err(_) => self.notice = Notice::Failure(Problem::Offline),
+            }
+        }
+        self.changed();
+    }
+    pub fn changed(&mut self) {
+        self.version = self.version.wrapping_add(1);
+    }
+    pub fn input(&mut self) -> Option<(&mut Editor, Field)> {
+        let f = self.focus?;
+        Some((&mut self.editors[f as usize], f))
+    }
+    pub fn field(&self, f: Field) -> &str {
+        &self.editors[f as usize].value
+    }
+    pub fn cycle(&mut self, backward: bool) {
+        let fields = self.page.fields();
+        if fields.is_empty() {
+            return;
+        }
+        let at = fields
+            .iter()
+            .position(|f| Some(*f) == self.focus)
+            .unwrap_or(0);
+        self.focus =
+            Some(fields[(at + if backward { fields.len() - 1 } else { 1 }) % fields.len()]);
+        self.changed();
+    }
+    pub fn request(&self, endpoint: &str) -> Result<(Job, Value), Problem> {
+        let email = self.field(Field::Email).trim();
+        let pass = self.field(Field::Password);
+        if self.page.fields().contains(&Field::Email) && !valid_email(email) {
+            return Err(Problem::Email);
+        }
+        if self.page.fields().contains(&Field::Password)
+            && (pass.chars().count() < 12 || pass.len() > 128)
+        {
+            return Err(Problem::Password);
+        }
+        if self.page.fields().contains(&Field::Confirm) && pass != self.field(Field::Confirm) {
+            return Err(Problem::Confirm);
+        }
+        let appearance = LOOKS.get(self.appearance).ok_or(Problem::Invalid)?.0;
+        Ok(match self.page {
+            Page::Register => (
+                Job::Register,
+                json!({"action":"register","email":email,"password":pass,"appearance":appearance}),
+            ),
+            Page::Login => (
+                Job::Login,
+                json!({"action":"login","email":email,"password":pass}),
+            ),
+            Page::Forgot => (Job::Forgot, json!({"action":"forgot","email":email})),
+            Page::Verify | Page::Reset => {
+                let (job, which) = if self.page == Page::Verify {
+                    (Job::Verify, "verify")
+                } else {
+                    (Job::Reset, "reset")
+                };
+                let token =
+                    proof(self.field(Field::Proof), which, endpoint).ok_or(Problem::Proof)?;
+                (job, json!({"action":which,"password":pass,"token":token}))
+            }
+            Page::KeyRegister => {
+                if !self.backed_up || !account::valid_token(&self.generated) {
+                    return Err(Problem::Backup);
+                }
+                (
+                    Job::KeyRegister,
+                    json!({"action":"key_register","key":self.generated,"appearance":appearance}),
+                )
+            }
+            Page::KeyLogin => {
+                let key = self.field(Field::Key).trim().to_ascii_lowercase();
+                if !account::valid_token(&key) {
+                    return Err(Problem::Key);
+                }
+                (Job::Login, json!({"action":"key_login","key":key}))
+            }
+            _ => return Err(Problem::Invalid),
+        })
+    }
+}
+pub(super) const LOOKS: [(&str, &str, &str); 3] = [
+    ("human_base", "Explorer", "Explorador"),
+    ("frontier_soldier", "Soldier", "Soldado"),
+    ("relic_scout", "Adventurer", "Aventureira"),
+];
+fn valid_email(s: &str) -> bool {
+    let Some((name, domain)) = s.split_once('@') else {
+        return false;
+    };
+    !name.is_empty()
+        && name.len() <= 64
+        && s.len() <= 254
+        && !name.starts_with('.')
+        && !name.ends_with('.')
+        && !name.contains("..")
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b".!#$%&'*+-/=?^_`{|}~".contains(&b))
+        && domain.contains('.')
+        && domain.split('.').all(|part| {
+            !part.is_empty()
+                && part.len() <= 63
+                && !part.starts_with('-')
+                && !part.ends_with('-')
+                && part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        })
+}
+fn proof(value: &str, action: &str, endpoint: &str) -> Option<String> {
+    let raw = value.trim();
+    let code = if raw.contains("://") {
+        raw.strip_prefix(&format!("{}/account/#{action}=", origin(endpoint)?))?
+    } else {
+        raw
+    };
+    let code = code.to_ascii_lowercase();
+    account::valid_token(&code).then_some(code)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn native_account_editing_preserves_unicode_and_bounds_on_paste() {
+        let mut e = Editor::default();
+        assert!(e.insert("Fronteira çá!", Field::Password));
+        e.step(false, false);
+        e.erase(false);
+        assert_eq!(e.value, "Fronteira ç!");
+        e.all();
+        assert!(!e.insert(&"x".repeat(129), Field::Password));
+        assert!(e.insert("válida @!#", Field::Password));
+        assert_eq!(e.value, "válida @!#");
+    }
+    #[test]
+    fn native_account_requires_a_saved_key_and_the_selected_character() {
+        let mut f = Form::new(false);
+        f.open(Page::KeyRegister);
+        f.appearance = 2;
+        assert!(matches!(f.request("wss://site/ws"), Err(Problem::Backup)));
+        f.backed_up = true;
+        assert_eq!(
+            f.request("wss://site/ws").unwrap().1["appearance"],
+            "relic_scout"
+        );
+    }
+    #[test]
+    fn native_account_recovery_accepts_only_the_matching_proof_and_origin() {
+        let code = "a".repeat(64);
+        let link = format!("https://world.test/account/#reset={code}");
+        assert_eq!(proof(&link, "reset", "wss://world.test/ws"), Some(code));
+        assert!(proof(&link, "verify", "wss://world.test/ws").is_none());
+        assert!(proof(&link, "reset", "wss://elsewhere.test/ws").is_none());
+        assert!(valid_email("ana+beta@example.invalid"));
+        assert!(!valid_email("ana..x@example.invalid"));
+    }
+}

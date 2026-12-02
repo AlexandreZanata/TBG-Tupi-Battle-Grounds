@@ -197,15 +197,6 @@ pub enum TextKey {
     OnFootTag,
     FollowingHint,
     NearbyPlayersSuffix,
-    LauncherSubtitle,
-    LauncherPlayOnline,
-    LauncherOfflineTraining,
-    LauncherQuit,
-    LauncherCredentialFound,
-    LauncherNoCredential,
-    LauncherNeedCredentialToPlay,
-    LauncherServerPrefix,
-    LauncherFailedStart,
 }
 
 /// Translate a compile-checked `TextKey` for `locale`.

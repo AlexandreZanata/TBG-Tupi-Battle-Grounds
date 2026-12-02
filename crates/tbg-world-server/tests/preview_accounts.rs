@@ -322,6 +322,8 @@ mod contract {
         host.post(json!({"action":"appearance","session":session,"character":"999999999","appearance":"relic_scout"}),401).await;
         host.post(json!({"action":"appearance","session":session,"character":character,"appearance":"missing"}),400).await;
         assert_eq!(login["appearance"], "relic_scout");
+        host.post(json!({"action":"check_session","session":session}), 204)
+            .await;
         let mut online = host.handshake(session, true).await;
         let ServerMsg::RegionBegin(begin) = next_binary(&mut online).await else {
             panic!("expected initial region")
@@ -380,6 +382,8 @@ mod contract {
         let session = fresh["session"].as_str().unwrap();
         sql.execute("UPDATE tbg_origins.preview_accounts SET session_expires=now()-interval '1 second' WHERE character_id=$1",&[&character.parse::<i64>().unwrap()]).await.unwrap();
         host.handshake(session, false).await;
+        host.post(json!({"action":"check_session","session":session}), 401)
+            .await;
         let fresh = host
             .post(json!({"action":"key_login","key":next}), 200)
             .await;
