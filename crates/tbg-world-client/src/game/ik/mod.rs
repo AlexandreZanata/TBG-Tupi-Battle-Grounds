@@ -26,6 +26,7 @@ pub(super) struct MotionPerfStats {
     pub lod_far: u16,
     pub active_leg_ik: u16,
     pub active_hand_ik: u16,
+    pub local_palm_error_mm: Option<f32>,
 }
 
 /// Which socket target drives the rider's left off-hand two-bone IK.
@@ -90,8 +91,9 @@ pub(super) fn solve_rider_ik(
     perf.lod_far = 0;
     perf.active_leg_ik = 0;
     perf.active_hand_ik = 0;
+    perf.local_palm_error_mm = None;
 
-    for (_rider_entity, bones, mut ik) in &mut riders {
+    for (rider_entity, bones, mut ik) in &mut riders {
         match ik.lod {
             AnimLodTier::Local => perf.lod_local += 1,
             AnimLodTier::Near => perf.lod_near += 1,
@@ -134,8 +136,20 @@ pub(super) fn solve_rider_ik(
         });
         perf.active_leg_ik +=
             leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+        let palm = sockets_q
+            .get(rider_entity)
+            .ok()
+            .and_then(|sockets| sockets.entities.get("grip_left").copied())
+            .unwrap_or(bones.hand_l);
         perf.active_hand_ik +=
-            hand_ik::solve_offhand(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+            hand_ik::solve_offhand(bones, palm, &mut ik, &sockets_q, &parents, &mut transforms);
+        if ik.lod == AnimLodTier::Local
+            && ik.offhand_target == OffhandTarget::WeaponForend
+            && let Some(goal) = ik.debug_grip_l
+            && let Some(reached) = math::compose_to_world(palm, &parents, &transforms)
+        {
+            perf.local_palm_error_mm = Some(1000.0 * reached.translation().distance(goal));
+        }
         let mut changes = [Quat::IDENTITY; 6];
         for (i, joint) in joints.into_iter().enumerate() {
             if let Ok(mut tf) = transforms.get_mut(joint) {

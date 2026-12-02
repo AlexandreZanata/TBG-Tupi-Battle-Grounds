@@ -13,7 +13,7 @@ use bevy::prelude::*;
 pub use catalog::{AssetCatalog, CatalogState};
 pub use instance::{
     AimBones, AnimalChain, AnimationBinding, AnimationRequest, AssetInstance, AttachedTo,
-    FallbackReason, InstanceState, ResolvedSockets,
+    AttachmentPose, FallbackReason, InstanceState, ResolvedSockets,
 };
 pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
 

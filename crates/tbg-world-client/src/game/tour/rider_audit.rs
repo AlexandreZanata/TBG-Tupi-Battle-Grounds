@@ -53,7 +53,25 @@ pub(super) fn step(
     let pos = Vec3::new(local.draw_x_cm * 0.01, 0.0, local.draw_z_cm * 0.01);
     let look = pos + Vec3::Y * 1.1;
     let side = Quat::from_rotation_y(local.facing_radians) * Vec3::new(4.1, 1.15, 2.8);
-    camera.0 = Some(Transform::from_translation(look + side).looking_at(look, Vec3::Y));
+    let aimed = local
+        .rider
+        .aim
+        .and_then(|key| frame.entities.iter().find(|e| (e.id, e.generation) == key));
+    let orbit = if matches!(step, Step::Prepare | Step::Inspect)
+        && let Some(prey) = aimed
+        && let Some(forward) = Vec3::new(
+            prey.draw_x_cm - local.draw_x_cm,
+            0.,
+            prey.draw_z_cm - local.draw_z_cm,
+        )
+        .try_normalize()
+    {
+        // The grip side stays visible when the rider aims behind the mount.
+        Vec3::Y.cross(forward) * 3.95 + forward * 2.35 + Vec3::Y * 1.2
+    } else {
+        side
+    };
+    camera.0 = Some(Transform::from_translation(look + orbit).looking_at(look, Vec3::Y));
     if t > 32.0 {
         capture("timeout", frame, local, ui, tour, commands);
         tour.missing.push("rider-audit-timeout");
@@ -245,7 +263,7 @@ fn capture(
         "aim":local.rider.aim,"parked":local.rider.parked,"remaining_ticks":local.rider.ticks_left,
         "facing_rad":local.facing_radians,"position_cm":[local.x_cm,local.z_cm],
         "landing_m":local.rider.landing.map(|p|[p.x,p.z]),
-        "active_leg_ik":ui.perf.active_leg_ik,"active_hand_ik":ui.perf.active_hand_ik});
+        "palm_error_mm":ui.perf.local_palm_error_mm, "active_leg_ik":ui.perf.active_leg_ik,"active_hand_ik":ui.perf.active_hand_ik});
     if let Ok(mut out) = OpenOptions::new()
         .create(true)
         .append(true)
