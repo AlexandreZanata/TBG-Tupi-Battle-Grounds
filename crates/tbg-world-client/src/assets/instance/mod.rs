@@ -147,6 +147,10 @@ impl AnimationRequest {
     }
 }
 
+/// Optional local pose for gear carried away from its usual grip socket.
+#[derive(Component, Clone, Copy)]
+pub struct AttachmentPose(pub Transform);
+
 #[derive(Component, Debug)]
 pub struct AttachedTo {
     pub owner: Entity,
@@ -235,10 +239,15 @@ pub(super) fn apply_animation_requests(
 /// Keeps each attachment parented to its socket; without one it waits hidden on the owner.
 pub(super) fn bind_attachments(
     mut commands: Commands,
-    attachments: Query<(Entity, &AttachedTo, Option<&ChildOf>)>,
+    attachments: Query<(
+        Entity,
+        &AttachedTo,
+        Option<&ChildOf>,
+        Option<&AttachmentPose>,
+    )>,
     owners: Query<(&AssetInstance, Option<&ResolvedSockets>)>,
 ) {
-    for (entity, attached, parent) in &attachments {
+    for (entity, attached, parent, pose) in &attachments {
         let Ok((owner, sockets)) = owners.get(attached.owner) else {
             commands.entity(entity).despawn();
             continue;
@@ -253,9 +262,11 @@ pub(super) fn bind_attachments(
             } else {
                 Visibility::Hidden
             };
-            commands
-                .entity(entity)
-                .insert((ChildOf(target), Transform::IDENTITY, visibility));
+            commands.entity(entity).insert((
+                ChildOf(target),
+                pose.map_or(Transform::IDENTITY, |p| p.0),
+                visibility,
+            ));
         }
     }
 }
