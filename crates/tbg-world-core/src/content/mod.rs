@@ -159,6 +159,22 @@ impl Catalog {
     }
 
     pub fn load(manifest_bytes: &[u8], files: &[ContentFile<'_>]) -> Result<Self, CatalogError> {
+        Self::decode(manifest_bytes, files, false)
+    }
+
+    /// Offline schema migration may bind an already-released pre-aim catalog by its original digest.
+    pub fn load_for_migration(
+        manifest_bytes: &[u8],
+        files: &[ContentFile<'_>],
+    ) -> Result<Self, CatalogError> {
+        Self::decode(manifest_bytes, files, true)
+    }
+
+    fn decode(
+        manifest_bytes: &[u8],
+        files: &[ContentFile<'_>],
+        historical_migration: bool,
+    ) -> Result<Self, CatalogError> {
         if files.len() > MAX_MANIFEST_ENTRIES {
             return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "files"));
         }
@@ -180,7 +196,16 @@ impl Catalog {
                     regions.push(read_definition::<RegionSource>(entry, bytes)?)
                 }
                 DefinitionKind::Mount => {
-                    mount = Some(read_definition::<MountDefinition>(entry, bytes)?)
+                    let mut definition = read_definition::<MountDefinition>(entry, bytes)?;
+                    if historical_migration
+                        && manifest.revision <= 7
+                        && definition.rider.mounted_aim_rear_permille.is_none()
+                    {
+                        // The database binding reads the historical geometry and mount key. This
+                        // value is used only for validation; live gameplay uses the current reader.
+                        definition.rider.mounted_aim_rear_permille = Some(364);
+                    }
+                    mount = Some(definition)
                 }
                 DefinitionKind::Creature => {
                     creature = Some(read_definition::<CreatureDefinition>(entry, bytes)?)

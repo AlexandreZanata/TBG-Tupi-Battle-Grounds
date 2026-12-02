@@ -68,7 +68,7 @@ async fn command(args: &[OsString]) -> CommandResult {
 
 async fn migrate() -> CommandResult {
     let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
-    let catalog = load_catalog(&content_root())?;
+    let catalog = tbg_world_server::load_catalog_for_migration(&content_root())?;
     Database::migrate(&database, &catalog).await?;
     tracing::info!("Origins migrations and catalog mapping confirmed");
     Ok(())

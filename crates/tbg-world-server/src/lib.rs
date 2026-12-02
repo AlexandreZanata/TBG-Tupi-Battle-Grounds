@@ -12,6 +12,6 @@ mod runtime;
 mod transport;
 
 pub use application::{RunningServer, ServerError, ShutdownReport, start};
-pub use catalog::load_catalog;
+pub use catalog::{load_catalog, load_catalog_for_migration};
 pub use config::{Admission, ConfigError, ServerConfig};
 pub use tbg_world_core::{RegionId, RegionRunId, SpawnOrdinal};
