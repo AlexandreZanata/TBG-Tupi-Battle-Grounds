@@ -87,3 +87,9 @@ Both detect intruders within 650 cm, sound the alarm within 750 cm,
 pursue for 70 ticks, pause for 30 ticks and wander for 50 ticks. Corpses
 persist for 80 ticks. The initial spread is 450 cm. Birds, portraits and
 positional audio share the public keys `terror-bird` and `terror-bird-alpha`.
+
+### ORIGIN-RIDER-ARC — Proposed mounted aim and rider view, wire 1.8
+
+A seated explorer can fire about 110 degrees to either side of the mount's current server heading. The inclusive sector allows 364 units of rearward displacement per 1,000 units of lateral displacement. All mount families and all three ranged weapons share this catalog value. The server checks the actor and target on the resolution tick. Outside the sector the ranged component spends no cooldown and inflicts no damage. An already legal mount melee strike can resolve independently. On foot the explorer can turn the whole body and fire at any bearing.
+
+Wire 1.8 carries an optional selected target lifetime, verified against the authenticated connection's region and view. Recipient-local row indices, the reserved dismount landing and remaining transition ticks synchronize rider presentation. The public row reserves bounded appearance and PvP-state fields. [Rider aim and saddle transitions](decisions/ORIGINS-RIDER-ARC.md)

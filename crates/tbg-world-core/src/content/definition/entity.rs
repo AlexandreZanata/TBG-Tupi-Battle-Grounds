@@ -99,6 +99,8 @@ pub struct RiderDefinition {
     pub(in crate::content) footprint_half_extent_cm: i32,
     /// Center distance within which the rider may mount its parked mount.
     pub(in crate::content) mount_range_cm: i32,
+    /// Allowed rearward distance per 1,000 units of lateral target displacement.
+    pub(in crate::content) mounted_aim_rear_permille: u16,
     pub(in crate::content) mount_ticks: u16,
     pub(in crate::content) dismount_ticks: u16,
     /// How far to the mount's left the rider lands when dismounting.
@@ -115,6 +117,14 @@ impl RiderDefinition {
     pub fn footprint_half_extent_cm(&self) -> i32 {
         self.footprint_half_extent_cm
     }
+    pub fn mounted_aim_rear_permille(&self) -> u16 {
+        self.mounted_aim_rear_permille
+    }
+
+    pub fn mounted_shot_in_arc(&self, pose: crate::MovePose, target: crate::Position) -> bool {
+        crate::mounted_shot_in_arc(pose, target, self.mounted_aim_rear_permille)
+    }
+
     pub fn mount_range_cm(&self) -> i32 {
         self.mount_range_cm
     }

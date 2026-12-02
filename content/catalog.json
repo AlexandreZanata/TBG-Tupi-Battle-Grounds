@@ -18,7 +18,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "42bf693a010d43bbcf32a077257528dbbb62d790913acb7324dd6cd1785e9a40"
+      "sha256": "68ebcdaa132d4bf1904474f3dca4fd3719793212cb34833ef729381e1a435d60"
     },
     {
       "path": "regions/capital.json",

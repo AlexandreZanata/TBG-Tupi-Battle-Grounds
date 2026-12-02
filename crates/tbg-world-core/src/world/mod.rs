@@ -270,6 +270,7 @@ fn rider_rules(catalog: &Catalog) -> Result<RiderRules, WorldError> {
         mount_ticks: rider.mount_ticks(),
         dismount_ticks: rider.dismount_ticks(),
         offset_cm: rider.dismount_offset_cm(),
+        mounted_aim_rear_permille: rider.mounted_aim_rear_permille(),
     })
 }
 
