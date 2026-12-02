@@ -30,6 +30,7 @@ impl Owner {
                 break;
             };
             let Admission {
+                peer,
                 appearance,
                 account_session,
                 stored,
@@ -41,7 +42,15 @@ impl Owner {
                 continue;
             }
             let result = if self.gate.accepting() && !expires_at.expired(now) {
-                self.admit(stored, wallet, expires_at, now, appearance, account_session)
+                self.admit(
+                    stored,
+                    wallet,
+                    expires_at,
+                    now,
+                    appearance,
+                    account_session,
+                    peer,
+                )
             } else {
                 Err(AdmitError::Busy)
             };
@@ -57,6 +66,7 @@ impl Owner {
         now: Instant,
         appearance: u8,
         account_session: Option<[u8; 32]>,
+        peer: Option<super::cutover::Peer>,
     ) -> Result<Session, AdmitError> {
         if stored.world != WorldId::FIRST || !self.db.is_available() {
             return Err(AdmitError::Unavailable);
@@ -95,7 +105,7 @@ impl Owner {
                 return Err(AdmitError::Unavailable);
             }
         };
-        let (state, session) = SessionState::open(
+        let (mut state, session) = SessionState::open(
             lease,
             wallet,
             expires_at,
@@ -103,6 +113,7 @@ impl Owner {
             Arc::clone(&self.gate),
             self.ingress.clone(),
         );
+        state.hot_peer = peer;
         let resident = self
             .residents
             .entry(stored.character)

@@ -110,6 +110,18 @@ async fn serve(mode: Mode) -> CommandResult {
     } else {
         config
     };
+    #[cfg(unix)]
+    let config = match (
+        std::env::var_os("TBG_EDGE_RUNTIME_SOCKET"),
+        std::env::var_os("TBG_HANDOFF_IMAGE"),
+        std::env::var("TBG_HANDOFF_RESTORE").ok().as_deref(),
+    ) {
+        (None, None, None) => config,
+        (Some(socket), Some(image), flag @ (None | Some("0") | Some("1"))) => {
+            config.with_handoff(socket.into(), image.into(), flag == Some("1"))?
+        }
+        _ => return Err("incomplete hot handoff configuration".into()),
+    };
     let database = database_config("TBG_ORIGINS_DB_URL", DatabasePurpose::Runtime)?;
     let catalog = load_catalog(&content_root())?;
     let service = start(config, &database, catalog).await?;

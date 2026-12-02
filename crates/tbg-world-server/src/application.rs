@@ -86,7 +86,8 @@ pub async fn start(
     database: &DatabaseConfig,
     catalog: Catalog,
 ) -> Result<RunningServer, ServerError> {
-    let world = activate_world(&catalog)?;
+    let mut world = activate_world(&catalog)?;
+    let mut restored = None;
     let database = Database::open_authority(database, &catalog)
         .await
         .map_err(|_| ServerError::Database)?;
@@ -96,19 +97,59 @@ pub async fn start(
     };
     let (gameplay, gameplay_addr) = bind(config.gameplay).await?;
     let (operations, operations_addr) = bind(config.operations).await?;
-    let (world, owner) = WorldHandle::spawn(world, catalog, database.clone());
+    #[cfg(unix)]
+    let edge = if let Some(hot) = &config.hot {
+        let gateway = crate::transport::hot_edge::Endpoint::bind(&hot.socket)
+            .await
+            .map_err(|_| ServerError::Bind)?;
+        if hot.restore {
+            let (meta, image) =
+                crate::runtime::cutover::read(&hot.image).ok_or(ServerError::World)?;
+            world
+                .restore_checkpoint_image(&image)
+                .map_err(|_| ServerError::World)?;
+            restored = Some(meta);
+        } else if hot.image.try_exists().map_err(|_| ServerError::World)? {
+            return Err(ServerError::World);
+        }
+        Some(gateway)
+    } else {
+        None
+    };
+    let (world, owner) = WorldHandle::spawn_prepared(
+        world,
+        catalog,
+        database.clone(),
+        config.hot.map(|hot| hot.image),
+        restored,
+    )
+    .ok_or(ServerError::World)?;
     let transport = Transport::new(
         config.admission,
         config.browser_origin,
         world.clone(),
         database.clone(),
     );
-    let public = transport::router(transport.clone());
+    #[cfg(unix)]
+    let edge_enabled = edge.is_some();
+    #[cfg(not(unix))]
+    let edge_enabled = false;
+    let public = if edge_enabled {
+        transport::account_router(transport.clone())
+    } else {
+        transport::router(transport.clone())
+    };
     let private = operations::router(world.clone(), transport.clone(), database);
     let (request_stop, requested) = oneshot::channel();
     let (http_stop, game_stop) = watch::channel(false);
     let ops_stop = http_stop.subscribe();
     let mut http = JoinSet::new();
+    #[cfg(unix)]
+    if let Some(edge) = edge {
+        let private = transport.clone();
+        let stop = http_stop.subscribe();
+        http.spawn(async move { edge.run(private, stop).await });
+    }
     http.spawn(async move {
         axum::serve(
             gameplay,

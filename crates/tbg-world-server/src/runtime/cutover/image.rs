@@ -1,0 +1,250 @@
+//! Runtime state coupled to the verified world image. Channel endpoints are rebound, never persisted.
+
+use super::super::{
+    CredentialExpiry, Owner, Resident, appearance::AppearanceState, checkpoint::Location,
+    progress::Progress, session::SessionState,
+};
+use super::{Peer, Ready};
+use crate::persistence::{StoredCharacter, Wallet};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+use tbg_world_core::{CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick};
+use tokio::time::Instant;
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Image {
+    pub version: u8,
+    nonce: [u8; 16],
+    pub digest: [u8; 32],
+    residents: Vec<ResidentImage>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ResidentImage {
+    character: CharacterId,
+    entity: EntityHandle,
+    revision: CharacterRevision,
+    experience: u32,
+    balance: u64,
+    wallet_revision: u64,
+    appearance: u8,
+    account: Option<[u8; 32]>,
+    appearance_cooldown_ms: u64,
+    retired_ms: Option<u64>,
+    combat_ms: Option<u64>,
+    session: Option<SessionImage>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::runtime) struct SessionImage {
+    pub peer: Peer,
+    pub generation: u64,
+    pub expires_unix_ms: u64,
+    pub epoch: u64,
+    pub view_seq: u64,
+    pub applied: u64,
+    pub resolved: u64,
+    pub previous: Vec<EntityHandle>,
+}
+
+impl Owner {
+    pub(super) fn snapshot_sessions(&self, now: Instant) -> Option<Image> {
+        let mut residents = Vec::with_capacity(self.residents.len());
+        for (&character, r) in &self.residents {
+            let region = self.world.region(r.handle.region)?;
+            let actor = region.entity_view(r.handle).ok()?;
+            let revision = r.location.settled_revision()?;
+            if r.location.unconfirmed(actor.pose.position)
+                || !r.progress.settled(actor.experience)
+                || region.character_revision(r.handle).ok()? != revision
+            {
+                return None;
+            }
+            let (appearance, account, appearance_cooldown_ms) = r.appearance.snapshot(now);
+            let remaining =
+                |t: Instant| u64::try_from(t.saturating_duration_since(now).as_millis()).ok();
+            let session = match &r.session {
+                Some(s) => Some(s.hot_image()?),
+                None => None,
+            };
+            residents.push(ResidentImage {
+                character,
+                entity: r.handle,
+                revision,
+                experience: actor.experience,
+                balance: r.wallet.balance,
+                wallet_revision: r.wallet.revision,
+                appearance,
+                account,
+                appearance_cooldown_ms,
+                retired_ms: r.retired_at.and_then(remaining),
+                combat_ms: r.combat_retained_until.and_then(remaining),
+                session,
+            });
+        }
+        let mut nonce = [0; 16];
+        getrandom::fill(&mut nonce).ok()?;
+        Some(Image {
+            version: 1,
+            nonce,
+            digest: self.world.catalog_digest(),
+            residents,
+        })
+    }
+
+    fn rebound_session(
+        &self,
+        saved: SessionImage,
+        lease: ControlLease,
+        wallet: Wallet,
+        tick: Tick,
+        now: Instant,
+    ) -> Option<(SessionState, Ready)> {
+        let wall = UNIX_EPOCH.checked_add(Duration::from_millis(saved.expires_unix_ms))?;
+        let until = wall.duration_since(SystemTime::now()).unwrap_or_default();
+        let expires = CredentialExpiry {
+            wall,
+            monotonic: now.checked_add(until)?,
+        };
+        let (mut state, mut socket) = SessionState::open(
+            lease,
+            wallet,
+            expires,
+            tick,
+            Arc::clone(&self.gate),
+            self.ingress.clone(),
+        );
+        let processed = saved.resolved;
+        let credential = saved.peer.credential;
+        state.continue_hot(saved, &mut socket)?;
+        let ready = Ready {
+            session: socket,
+            credential,
+            processed,
+            attached: Arc::clone(&state.hot_attached),
+        };
+        Some((state, ready))
+    }
+
+    /// Only a closed endpoint can be claimed again while the same simulation tick is held.
+    pub(super) fn retry_closed_peer(
+        &mut self,
+        ticket: [u8; 32],
+        generation: u64,
+        now: Instant,
+    ) -> Option<Ready> {
+        let (&character, resident) = self.residents.iter().find(|(_, r)| {
+            r.session.as_ref().is_some_and(|s| {
+                s.hot_peer.is_some_and(|peer| peer.ticket == ticket)
+                    && s.lease.generation().get() == generation
+            })
+        })?;
+        let old = resident.session.as_ref()?;
+        if old.close_reason(now) != Some(super::super::session::CloseReason::Detached) {
+            return None;
+        }
+        let tick = self.world.region(resident.handle.region)?.tick();
+        let (state, ready) =
+            self.rebound_session(old.hot_image()?, old.lease, resident.wallet, tick, now)?;
+        self.residents.get_mut(&character)?.session = Some(state);
+        Some(ready)
+    }
+
+    pub(super) fn rebuild_sessions(&mut self, image: Image, now: Instant) -> Option<()> {
+        if image.version != 1
+            || image.digest != self.world.catalog_digest()
+            || image.residents.len()
+                != self
+                    .world
+                    .regions()
+                    .map(|region| region.resident_character_count())
+                    .sum::<usize>()
+        {
+            return None;
+        }
+        let mut residents = BTreeMap::new();
+        let mut awaiting = BTreeMap::new();
+        let mut tickets = BTreeSet::new();
+        for row in image.residents {
+            let handle = row.entity;
+            let region = self.world.region(handle.region)?;
+            if self.world.resident_handle(row.character) != Some(handle)
+                || region.character_revision(handle).ok()? != row.revision
+                || region.character_experience(handle).ok()? != row.experience
+            {
+                return None;
+            }
+            let stored = StoredCharacter {
+                world: handle.world,
+                character: row.character,
+                region: handle.region,
+                revision: row.revision,
+                position: region.entity_view(handle).ok()?.pose.position,
+                experience: row.experience,
+            };
+            let wallet = Wallet {
+                balance: row.balance,
+                revision: row.wallet_revision,
+            };
+            let lease = region.character_control(handle).ok()?;
+            let session = match (row.session, lease) {
+                (None, None) => None,
+                (Some(saved), Some(lease)) => {
+                    if saved.generation != lease.generation().get()
+                        || saved.applied > saved.resolved
+                        || saved.previous.len() > tbg_world_protocol::MAX_SNAPSHOT_ROWS
+                        || !tickets.insert(saved.peer.ticket)
+                    {
+                        return None;
+                    }
+                    let ticket = saved.peer.ticket;
+                    let (state, ready) =
+                        self.rebound_session(saved, lease, wallet, region.tick(), now)?;
+                    awaiting.insert(ticket, ready);
+                    Some(state)
+                }
+                _ => return None,
+            };
+            let time = |ms: Option<u64>| -> Option<Option<Instant>> {
+                match ms {
+                    Some(val) if val <= 60_000 => Some(Some(now + Duration::from_millis(val))),
+                    None => Some(None),
+                    _ => None,
+                }
+            };
+            let r = Resident {
+                appearance: AppearanceState::restored(
+                    row.appearance,
+                    row.account,
+                    row.appearance_cooldown_ms,
+                    now,
+                )?,
+                farm: None,
+                handle,
+                location: Location::new(&stored, now),
+                session,
+                retired_at: time(row.retired_ms)?,
+                passage: None,
+                transfer: None,
+                wallet,
+                combat_retained_until: time(row.combat_ms)?,
+                respawn_reservation: None,
+                respawn_control: None,
+                progress: Progress::new(row.experience, now),
+            };
+            if residents.insert(row.character, r).is_some() {
+                return None;
+            }
+        }
+        self.residents = residents;
+        self.hot.awaiting = awaiting;
+        Some(())
+    }
+}

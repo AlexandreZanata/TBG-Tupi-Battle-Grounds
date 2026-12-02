@@ -22,6 +22,9 @@ use super::{
 use crate::persistence::Wallet;
 
 pub(crate) struct SessionState {
+    pub(in crate::runtime) hot_peer: Option<crate::runtime::cutover::Peer>,
+    pub(in crate::runtime) hot_attached: Arc<AtomicBool>,
+    hot_freeze: watch::Sender<Option<u64>>,
     pub lease: ControlLease,
     expires_at: CredentialExpiry,
     closed: Arc<AtomicBool>,
@@ -53,7 +56,11 @@ impl SessionState {
         let (revoked, revoked_rx) = watch::channel(None);
         let binding = lease.binding();
         let controls = Arc::new(Semaphore::new(CONTROL_RESERVE));
+        let (hot_freeze, hot_frozen) = watch::channel(None);
         let state = Self {
+            hot_peer: None,
+            hot_attached: Arc::new(AtomicBool::new(false)),
+            hot_freeze,
             lease,
             expires_at,
             closed: Arc::clone(&closed),
@@ -70,6 +77,7 @@ impl SessionState {
             force_view: true,
         };
         let session = Session {
+            hot_frozen,
             welcome: Welcome {
                 session_generation: binding.generation().get(),
                 world_id: binding.world().get(),
@@ -96,6 +104,49 @@ impl SessionState {
             },
         };
         (state, session)
+    }
+
+    pub(in crate::runtime) fn freeze_writer(&self) {
+        self.hot_freeze.send_replace(Some(self.last_resolved));
+    }
+
+    pub(in crate::runtime) fn hot_image(&self) -> Option<crate::runtime::cutover::SessionImage> {
+        if self.last_resolved.checked_add(1)? != self.next_request {
+            return None;
+        }
+        let expiry = self
+            .expires_at
+            .wall
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?;
+        Some(crate::runtime::cutover::SessionImage {
+            peer: self.hot_peer?,
+            generation: self.lease.generation().get(),
+            expires_unix_ms: u64::try_from(expiry.as_millis()).ok()?,
+            epoch: self.epoch.get(),
+            view_seq: self.view_seq,
+            applied: self.last_applied,
+            resolved: self.last_resolved,
+            previous: self.previous.clone(),
+        })
+    }
+
+    pub(in crate::runtime) fn continue_hot(
+        &mut self,
+        saved: crate::runtime::cutover::SessionImage,
+        socket: &mut Session,
+    ) -> Option<()> {
+        self.hot_peer = Some(saved.peer);
+        self.next_request = saved.resolved.checked_add(1)?;
+        self.epoch = RegionEpoch::new(saved.epoch)?;
+        self.view_seq = saved.view_seq;
+        self.last_applied = saved.applied;
+        self.last_resolved = saved.resolved;
+        self.previous = saved.previous;
+        socket.begin.region_epoch = self.epoch.get();
+        *socket.input.inner.sequence.lock().ok()? =
+            ClientSequence::after_committed(saved.resolved)?;
+        Some(())
     }
 
     pub fn close_reason(&self, now: Instant) -> Option<CloseReason> {

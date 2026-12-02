@@ -26,6 +26,9 @@ impl Owner {
                 tokio::select! {
                     biased;
                     _ = shutdown.changed() => {
+                        if self.sealed() {
+                            return DrainReport {clean:true,unconfirmed_checkpoints:0,unconfirmed_transfers:0,unconfirmed_rewards:0};
+                        }
                         self.start_drain();
                         drain = Drain::start(Instant::now());
                     }
@@ -36,6 +39,11 @@ impl Owner {
             }
 
             let now = Instant::now();
+            if drain.running() && self.poll_hot(now) {
+                self.publish_health(now);
+                next_tick = now + STEP;
+                continue;
+            }
             let debt = now.saturating_duration_since(next_tick).as_millis() / STEP.as_millis();
             if debt >= u128::from(OVERLOAD_TICKS) {
                 self.gate.set_overloaded(true);

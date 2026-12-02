@@ -44,6 +44,26 @@ impl AppearanceState {
         }
         self.credential = credential;
     }
+    pub(super) fn snapshot(&self, now: Instant) -> (u8, Option<[u8; 32]>, u64) {
+        (
+            self.slot,
+            self.credential,
+            self.next.saturating_duration_since(now).as_millis() as u64,
+        )
+    }
+    pub(super) fn restored(
+        slot: u8,
+        credential: Option<[u8; 32]>,
+        cooldown: u64,
+        now: Instant,
+    ) -> Option<Self> {
+        (slot < 3 && cooldown <= 1000).then_some(Self {
+            slot,
+            credential,
+            next: now + Duration::from_millis(cooldown),
+            pending: None,
+        })
+    }
     pub(super) fn wire(&self) -> u8 {
         self.slot
             | if self.credential.is_none() {
