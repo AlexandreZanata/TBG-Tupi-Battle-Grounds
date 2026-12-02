@@ -44,7 +44,7 @@ jobs:
           mv "$RAW_TAR" "dist-linux/${OUT_NAME}"
           (cd dist-linux && sha256sum "${OUT_NAME}" > "${OUT_NAME}.sha256")
           ls -lh dist-linux
-      - uses: actions/upload-artifact@ea165f8d65b6e2a0e66f050cbcbbc9112b652020 # v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: origins-linux
           path: dist-linux/*.tar.gz*
@@ -73,7 +73,7 @@ jobs:
             -Binary target\release\tbg-world-client.exe `
             -OutputDir dist-windows `
             -VersionTag "$Version"
-      - uses: actions/upload-artifact@ea165f8d65b6e2a0e66f050cbcbbc9112b652020 # v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: origins-windows
           path: dist-windows/*.zip*
