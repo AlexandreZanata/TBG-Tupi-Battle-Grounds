@@ -13,6 +13,8 @@ web-time = "=1.1.0"
 serde.workspace = true
 # Parses the bounded presentation registry defined by ART-011.
 serde_json = "=1.0.154"
+# Pure-Rust OGG Vorbis audio decoder with zero native development dependencies.
+lewton = "=0.10.2"
 # Shared Bevy presentation. Explicit features keep audio, gamepads, KTX2 and
 # the embedded tonemapping LUTs out until a contract needs them (C022, ART-009).
 bevy = { version = "=0.20.1", default-features = false, features = [
@@ -54,9 +56,13 @@ rustls = { version = "=0.23.46", default-features = false, features = ["std", "r
 # Sink and stream for the native WebSocket adapter.
 futures-util = { version = "=0.3.34", default-features = false, features = ["std", "sink"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# Runtime dlopen for PulseAudio simple playback with graceful silent fallback.
+libc = "=0.2.191"
+
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-# Browser socket API, linked against the same bindings already selected by Bevy.
-web-sys = { version = "=0.3.107", features = ["BinaryType", "CloseEvent", "Event", "MessageEvent", "WebSocket"] }
+# Browser socket, Web Audio playback, locale detection, and persistent settings APIs.
+web-sys = { version = "=0.3.107", features = ["AudioBuffer", "AudioBufferSourceNode", "AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "BinaryType", "CloseEvent", "Event", "GainNode", "MessageEvent", "Navigator", "Storage", "WebSocket"] }
 # Inspect ArrayBuffer bounds before transferring browser bytes into client memory.
 js-sys = "=0.3.107"
 # Browser bootstrap and callback ownership.

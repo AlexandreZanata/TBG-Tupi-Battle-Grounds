@@ -1,6 +1,7 @@
 //! Compose the shared desktop game view and its authoritative connection.
 
 mod attack_style;
+mod audio;
 mod autofarm;
 mod avatar;
 mod bodies;
@@ -192,127 +193,130 @@ pub fn run(
         canvas: Some("#tbg-origins".to_owned()),
         ..default()
     };
+    let audio_root = asset_root.clone();
     let mut app = App::new();
-    app.add_plugins(
-        DefaultPlugins
-            .set(AssetPlugin {
-                file_path: asset_root,
-                meta_check: AssetMetaCheck::Never,
-                ..default()
-            })
-            .set(WindowPlugin {
-                primary_window: Some(window),
-                ..default()
-            }),
-    )
-    .add_plugins(AssetRegistryPlugin)
-    .insert_resource(GameCatalog(Arc::new(catalog)))
-    .insert_resource(Session {
-        endpoint,
-        credential,
-        clock: Instant::now(),
-        sync: ClientSync::new(),
-    })
-    .insert_non_send(Link::default())
-    .init_resource::<GameFrame>()
-    .insert_resource(settings::storage::load())
-    .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
-    .add_systems(PreStartup, init_ui_font)
-    .add_systems(
-        Startup,
-        (
-            scene::setup,
-            hud::setup,
-            hunter_bag::setup,
-            autofarm::setup,
-            stable::setup,
-            settings::panel::setup,
-            diagnostics_overlay::setup,
-        ),
-    )
-    .add_systems(PreUpdate, poll_network)
-    .add_systems(Update, crate::display::toggle_fullscreen)
-    .add_systems(Last, open_connection)
-    .init_resource::<orders::Orders>()
-    .init_resource::<mounting::Mounting>()
-    .init_resource::<bodies::Bodies>()
-    .init_resource::<ik::MotionPerfStats>()
-    .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
-    .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
-    .insert_resource(terrain::Terrain::new(options.terrain))
-    .add_systems(Update, (terrain::select, terrain::prepare).chain())
-    .init_resource::<world_dressing::Dressing>()
-    .init_resource::<crate::scenery::statics::StaticProps>()
-    .add_systems(
-        Update,
-        (
-            crate::scenery::statics::load,
-            crate::scenery::statics::spawn,
+    app.insert_resource(audio::AudioAssetRoot(audio_root))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: asset_root,
+                    meta_check: AssetMetaCheck::Never,
+                    ..default()
+                })
+                .set(WindowPlugin {
+                    primary_window: Some(window),
+                    ..default()
+                }),
         )
-            .chain(),
-    )
-    .add_systems(FixedUpdate, send_movement)
-    .add_systems(
-        Update,
-        (
+        .add_plugins(AssetRegistryPlugin)
+        .add_plugins(audio::AudioPlugin)
+        .insert_resource(GameCatalog(Arc::new(catalog)))
+        .insert_resource(Session {
+            endpoint,
+            credential,
+            clock: Instant::now(),
+            sync: ClientSync::new(),
+        })
+        .insert_non_send(Link::default())
+        .init_resource::<GameFrame>()
+        .insert_resource(settings::storage::load())
+        .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
+        .add_systems(PreStartup, init_ui_font)
+        .add_systems(
+            Startup,
             (
-                mouse_orders,
-                combat_input,
-                mounting::input,
-                auto_strike,
-                publish,
-                scene::update,
-                riders::equip,
-                world_dressing::update,
-                avatar::present,
-                locomotion::drive,
-                riders::pose,
-                bodies::update,
-                effects::update,
-            )
-                .chain(),
+                scene::setup,
+                hud::setup,
+                hunter_bag::setup,
+                autofarm::setup,
+                stable::setup,
+                settings::panel::setup,
+                diagnostics_overlay::setup,
+            ),
+        )
+        .add_systems(PreUpdate, poll_network)
+        .add_systems(Update, crate::display::toggle_fullscreen)
+        .add_systems(Last, open_connection)
+        .init_resource::<orders::Orders>()
+        .init_resource::<mounting::Mounting>()
+        .init_resource::<bodies::Bodies>()
+        .init_resource::<ik::MotionPerfStats>()
+        .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
+        .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
+        .insert_resource(terrain::Terrain::new(options.terrain))
+        .add_systems(Update, (terrain::select, terrain::prepare).chain())
+        .init_resource::<world_dressing::Dressing>()
+        .init_resource::<crate::scenery::statics::StaticProps>()
+        .add_systems(
+            Update,
             (
-                scene::highlight,
-                hud::toggle_help,
-                hud::update,
-                hud::progress,
-                hunter_bag::update,
-                autofarm::scan_nearby,
-                autofarm::update_panel,
-                autofarm::drive_autopilot,
-                stable::update,
-                settings::panel::update,
-                minimap::update,
-                nameplates::update,
-                diagnostics_overlay::toggle,
-                diagnostics_overlay::draw,
-                apply_ui_font,
+                crate::scenery::statics::load,
+                crate::scenery::statics::spawn,
             )
                 .chain(),
         )
-            .chain(),
-    )
-    .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
-    .add_systems(
-        PostUpdate,
-        (
-            secondary_motion::apply_secondary_motion,
-            riders::aim_upper_body,
-            ik::solve_rider_ik,
+        .add_systems(FixedUpdate, send_movement)
+        .add_systems(
+            Update,
+            (
+                (
+                    mouse_orders,
+                    combat_input,
+                    mounting::input,
+                    auto_strike,
+                    publish,
+                    scene::update,
+                    riders::equip,
+                    world_dressing::update,
+                    avatar::present,
+                    locomotion::drive,
+                    riders::pose,
+                    bodies::update,
+                    effects::update,
+                )
+                    .chain(),
+                (
+                    scene::highlight,
+                    hud::toggle_help,
+                    hud::update,
+                    hud::progress,
+                    hunter_bag::update,
+                    autofarm::scan_nearby,
+                    autofarm::update_panel,
+                    autofarm::drive_autopilot,
+                    stable::update,
+                    settings::panel::update,
+                    minimap::update,
+                    nameplates::update,
+                    diagnostics_overlay::toggle,
+                    diagnostics_overlay::draw,
+                    apply_ui_font,
+                )
+                    .chain(),
+            )
+                .chain(),
         )
-            .chain()
-            .after(bevy::app::AnimationSystems)
-            .before(bevy::transform::TransformSystems::Propagate),
-    )
-    .add_systems(
-        PostUpdate,
-        effects::spawn_from_muzzle_sockets.after(bevy::transform::TransformSystems::Propagate),
-    )
-    .init_resource::<profiling::ScriptedWalk>()
-    .insert_resource(profiling::ScriptedFarm(options.farm))
-    .add_systems(Update, profiling::farm.before(mouse_orders))
-    .insert_resource(profiling::ScriptedRide(options.ride_demo))
-    .add_systems(Update, profiling::ride.before(mounting::input));
+        .add_systems(Startup, (effects::setup, minimap::setup, nameplates::setup))
+        .add_systems(
+            PostUpdate,
+            (
+                secondary_motion::apply_secondary_motion,
+                riders::aim_upper_body,
+                ik::solve_rider_ik,
+            )
+                .chain()
+                .after(bevy::app::AnimationSystems)
+                .before(bevy::transform::TransformSystems::Propagate),
+        )
+        .add_systems(
+            PostUpdate,
+            effects::spawn_from_muzzle_sockets.after(bevy::transform::TransformSystems::Propagate),
+        )
+        .init_resource::<profiling::ScriptedWalk>()
+        .insert_resource(profiling::ScriptedFarm(options.farm))
+        .add_systems(Update, profiling::farm.before(mouse_orders))
+        .insert_resource(profiling::ScriptedRide(options.ride_demo))
+        .add_systems(Update, profiling::ride.before(mounting::input));
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(dir) = options.outpost_tour {
         app.init_resource::<avatar::CameraOverride>()

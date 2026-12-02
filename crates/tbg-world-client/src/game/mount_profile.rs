@@ -92,7 +92,6 @@ impl MountProfile {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct WeaponVisualProfile {
     pub id: u8,
-    #[allow(dead_code)]
     pub key: &'static str,
     pub asset_id: &'static str,
     #[allow(dead_code)]

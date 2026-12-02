@@ -17,7 +17,6 @@ pub enum Locale {
 }
 
 impl Locale {
-    #[allow(dead_code)]
     pub const fn code(self) -> &'static str {
         match self {
             Self::PtBr => "pt-BR",
