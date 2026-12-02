@@ -4,7 +4,7 @@
 
 ## What changed in the four matched views
 
-The installed release and the integrated 64-asset catalog ran the same 19-stop native gameplay tour at 1920 × 1080. Each pair preserves the full frame. The right-side images use client SHA-256 prefix `25ad5930`. Wildlife advances independently between runs.
+The installed release and the integrated 64-asset catalog ran the same 19-stop native gameplay tour at 1920 × 1080. Each pair preserves the full frame. The right-side images use client SHA-256 prefix `25ad5930`. Wildlife advances independently between runs. The integrated tour also includes close mounted firing views. Frame 11 shows the blunderbuss flash against the shaded forest and frame 12 shows the carbine flash against the fence.
 
 | Camera and subject | Inspection |
 | --- | --- |
@@ -64,6 +64,47 @@ Client `25ad5930` and server `b07cfe81` ran with the complete 64-asset registry,
 All four timed windows cleared 120 mean FPS and 95 FPS at the 1% low. Integrated hunt mean FPS rose by 11.5%, while the integrated walk and hunt 1% lows fell by 28.1% and 12.1%. The preceding main-world update occupied 34.17 ms of the integrated hunt's longest 43.95 ms frame. The opaque GPU pass averaged 1.165 ms on installed hunt and 1.169 ms on integrated hunt. On the walk the corresponding timings were 1.322 and 1.446 ms. The update P99 changed from 4.78 to 5.86 ms on the walk and from 6.13 to 5.85 ms on the hunt. Per-pass values are averages. The probe records individual wall and main-world update times, but cannot attribute an individual slow frame to a particular ECS system or GPU pass.
 
 A preceding installed attempt under `baseline/` measured 144.98/26.71 FPS on the walk and 148.98/24.92 on the hunt. Read-only process sampling recorded Blender using up to 13.26 CPU cores during the fixture. The clean comparison above uses `integrated/` followed by `baseline-quiet/`. The process sampler recorded zero CPU use by Blender, Rust and the tracked C compilers/linkers in both clean runs. All attempts are retained.
+
+## Final integrated package, counterbalanced comparison
+
+Final client SHA-256 prefix `d0969aafbead` includes the equipment-ID, inactive right-arm and muzzle update changes. The two complete comparisons ran in opposite order. One started with the revised client, the other with the installed release. All four fixtures used the same private Vulkan display, one mounted game client, six independent WebSocket witnesses and the same 15-second route and hunting scripts. No tracked Blender or compiler process used CPU during any recorded scene. The table preserves both repetitions of this final executable. The preceding section covers the earlier integrated executable.
+
+| Pair | Build | Scene | Seconds | Frames | Mean FPS | Mean frame, ms | P95, ms | P99, ms | 1% low FPS | Maximum, ms | Frames >16.7 ms | ECS / meshes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BA | Final | Walk | 15.01 | 3,738 | 249.12 | 4.01 | 6.45 | 8.07 | 106.51 | 16.37 | 0 | 3,761 / 1,784 |
+| BA | Final | Hunt | 15.00 | 4,153 | 276.83 | 3.61 | 5.84 | 7.54 | 111.47 | 14.72 | 0 | 3,761 / 1,784 |
+| BA | Installed 0.3.0 | Walk | 15.00 | 3,967 | 264.39 | 3.78 | 5.96 | 7.31 | 113.33 | 17.67 | 1 | 3,738 / 1,767 |
+| BA | Installed 0.3.0 | Hunt | 15.01 | 3,969 | 264.47 | 3.78 | 5.72 | 7.24 | 114.94 | 16.18 | 0 | 3,738 / 1,767 |
+| AB | Installed 0.3.0 | Walk | 15.00 | 4,454 | 296.86 | 3.37 | 5.31 | 6.74 | 115.58 | 16.28 | 0 | 3,738 / 1,767 |
+| AB | Installed 0.3.0 | Hunt | 15.01 | 2,760 | 183.91 | 5.44 | 9.85 | 11.52 | 77.55 | 18.33 | 1 | 3,738 / 1,767 |
+| AB | Final | Walk | 15.00 | 3,178 | 211.82 | 4.72 | 7.85 | 10.28 | 87.01 | 14.15 | 0 | 3,761 / 1,784 |
+| AB | Final | Hunt | 15.00 | 3,994 | 266.20 | 3.76 | 5.67 | 6.96 | 119.94 | 16.54 | 0 | 3,761 / 1,784 |
+
+The table below pools the native frame-time arrays from both repetitions of each build and scene. Mean FPS is the frame count divided by the summed durations. The 1% low is 1,000 divided by the mean of the slowest `floor(N/100)` frame durations in milliseconds. This matches the in-game definition. The profile stores its raw arrays to 0.01 ms. The frame percentiles use nearest rank. The slow-frame count sums the two native counters. [Frame-window implementation](../../crates/tbg-world-client/src/diagnostics.rs)
+
+| Build | Scene | Frames | Mean FPS | Mean frame, ms | P95, ms | P99, ms | 1% low FPS | Maximum, ms | Frames >16.7 ms | Update P99, ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Installed 0.3.0 | Walk | 8,421 | 280.62 | 3.56 | 5.72 | 7.10 | 113.96 | 17.67 | 1 | 6.11 |
+| Installed 0.3.0 | Hunt | 6,729 | 224.19 | 4.46 | 8.45 | 10.82 | 83.65 | 18.33 | 1 | 8.95 |
+| Final | Walk | 6,916 | 230.47 | 4.34 | 7.18 | 9.24 | 92.63 | 16.37 | 0 | 7.84 |
+| Final | Hunt | 8,147 | 271.51 | 3.68 | 5.72 | 7.35 | 115.08 | 16.54 | 0 | 6.06 |
+
+The 30-second paired comparison meets the 120 FPS mean in both final scenes. The hunt exceeds the 95 FPS low target at 115.08. The walk measures 92.63, 2.37 FPS below target. The corresponding installed lows were 113.96 and 83.65 for walk and hunt. All 15,063 final frames across the balanced pairs finished in under 16.7 ms. The final walk and hunt maxima were 16.37 and 16.54 ms.
+
+The two individual low-FPS windows were an installed hunt and a final walk. Their median system-wide sampled clock readings were 1.68 and 2.17 GHz, versus 2.79 and 3.02 GHz in the opposite-order repetition of those same scenes. The game's median CPU consumption held between 3.58 and 3.69 logical cores in all four final windows. In the slower final walk, the main-world update P99 was 8.62 ms, versus 6.71 ms in the other final walk. The corresponding mean opaque GPU costs were 1.431 and 1.363 ms. These measurements are consistent with a CPU pacing contribution. A machine-wide mean clock cannot identify or attribute the frequency of a particular rendering thread. No system clock policy or affinity changed.
+
+The three corrected-client runs were themselves free of tracked build/bake use, including the run whose installed partner overlapped Blender. Pooling **all three corrected-client runs for descriptive coverage** yields 245.78 / 98.13 FPS for the walk (11,063 frames) and 265.15 / 115.48 FPS for the hunt (11,934 frames). There were zero frames above 16.7 ms. The two matched pairs above supply the before/after comparison.
+
+All eight individual native reports, physical-display settings, hardware traces, witness checks and immutable binary/registry digests are in `final-ba/`, `ref-ba/`, `ref-ab-quiet/` and `final-ab-quiet/`. `balanced-profile-summary.json` contains the pooled results and individual long frames, including the preceding main-world update time.
+
+An earlier installed-first pair overlaps a separate host Blender render (`creature_realism_studio.py`). The process log establishes the interference, and the controller repeated that entire order. The earlier measurements remain available in `ref-ab/`, `final-ab/` and `initial-balanced-summary.json`.
+
+| Initial pair | Mean FPS | 1% low FPS | P95, ms | P99, ms | Maximum, ms | Blender median / peak CPU cores during sample |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Installed 0.3.0 walk | 190.65 | 26.63 | 17.67 | 31.20 | 51.42 | 1.25 / 13.54 |
+| Installed 0.3.0 hunt | 212.69 | 26.97 | 13.24 | 30.55 | 59.96 | 1.01 / 14.43 |
+| Final walk | 276.40 | 119.98 | 5.57 | 7.18 | 14.17 | 0.00 / 0.00 |
+| Final hunt | 252.42 | 115.91 | 5.91 | 7.43 | 12.96 | 0.00 / 0.00 |
 
 ## Validation scope
 
