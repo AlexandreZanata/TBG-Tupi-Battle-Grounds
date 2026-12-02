@@ -5,7 +5,7 @@
 // shoreline roughness keep performance identical with rich organic realism.
 
 import bevy_pbr::render::{
-    mesh_view_bindings::globals,
+    mesh_view_bindings::{globals, view},
     pbr_fragment::pbr_input_from_standard_material,
     pbr_functions::alpha_discard,
 };
@@ -197,6 +197,10 @@ fn fragment(
     out = deferred_output(in, pbr_input);
 } @else {
     out.color = apply_pbr_lighting(pbr_input);
+    let lowland = 1.0 - smoothstep(0.0, 2.8, in.world_position.y);
+    let valley_air = smoothstep(20.0, 90.0, distance(view.world_position, in.world_position.xyz));
+    out.color = vec4<f32>(mix(out.color.rgb, vec3<f32>(0.28, 0.37, 0.38),
+                              lowland * valley_air * (0.026 + 0.045 * blend.w)), out.color.a);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 }
     return out;

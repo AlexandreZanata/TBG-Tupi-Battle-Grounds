@@ -21,15 +21,7 @@ pub(super) fn dawn(images: &mut Assets<Image>) -> Skybox {
             for x in 0..EDGE {
                 let u = (x as f32 + 0.5) * (2.0 / EDGE as f32) - 1.0;
                 let v = (y as f32 + 0.5) * (2.0 / EDGE as f32) - 1.0;
-                let direction = match face {
-                    0 => Vec3::new(1.0, -v, -u),
-                    1 => Vec3::new(-1.0, -v, u),
-                    2 => Vec3::new(u, 1.0, v),
-                    3 => Vec3::new(u, -1.0, -v),
-                    4 => Vec3::new(u, -v, 1.0),
-                    _ => Vec3::new(-u, -v, -1.0),
-                };
-                let rgb = sky_color(direction.normalize()).clamp(Vec3::ZERO, Vec3::ONE) * 255.0;
+                let rgb = sky_color(direction(face, u, v)).clamp(Vec3::ZERO, Vec3::ONE) * 255.0;
                 data.extend_from_slice(&[rgb.x as u8, rgb.y as u8, rgb.z as u8, 255]);
             }
         }
@@ -55,6 +47,18 @@ pub(super) fn dawn(images: &mut Assets<Image>) -> Skybox {
         brightness: 1250.0,
         ..default()
     }
+}
+
+pub(super) fn direction(face: u32, u: f32, v: f32) -> Vec3 {
+    match face {
+        0 => Vec3::new(1.0, -v, -u),
+        1 => Vec3::new(-1.0, -v, u),
+        2 => Vec3::new(u, 1.0, v),
+        3 => Vec3::new(u, -1.0, -v),
+        4 => Vec3::new(u, -v, 1.0),
+        _ => Vec3::new(-u, -v, -1.0),
+    }
+    .normalize()
 }
 
 fn sky_color(ray: Vec3) -> Vec3 {

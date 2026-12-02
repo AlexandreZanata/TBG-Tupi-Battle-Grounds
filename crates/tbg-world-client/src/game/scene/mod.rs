@@ -3,6 +3,9 @@
 mod avatars;
 mod markers;
 mod sky;
+mod sky_fill;
+mod surface;
+pub(super) use surface::finish as finish_surfaces;
 
 pub(super) use avatars::update;
 pub(super) use markers::{highlight, pointer_target};
@@ -111,6 +114,7 @@ pub(super) fn setup(
         WorldCamera,
         Camera3d::default(),
         sky::dawn(&mut images),
+        sky_fill::environment(&mut images),
         Projection::Perspective(PerspectiveProjection {
             fov: 45.0_f32.to_radians(),
             far: 150.0,

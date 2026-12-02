@@ -306,6 +306,7 @@ pub fn run(
                 )
                     .chain(),
                 (
+                    scene::finish_surfaces,
                     scene::highlight,
                     hud::toggle_help.run_if(map::world_input_enabled),
                     (hud::update, hud::identity::update).chain(),

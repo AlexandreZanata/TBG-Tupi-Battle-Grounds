@@ -76,12 +76,14 @@ pub(super) fn bind_scene(
     if let (Some(player), Some((graph, nodes))) =
         (player, catalog.graph(&instance.id, instance.lod))
     {
-        if let Some(graph) = graphs.get_mut(graph) {
+        if graphs.get(graph).is_some_and(|g| g.mask_groups.is_empty())
+            && let Some(graph) = graphs.get_mut(graph)
+        {
             let bones = children.iter_descendants(scene).filter_map(|entity| {
                 targets
                     .get(entity)
                     .ok()
-                    .map(|(name, target)| (name.as_str().to_owned(), *target))
+                    .map(|(name, target)| (name.as_str(), *target))
             });
             layers::mask_strikes(graph.into_inner(), nodes, bones);
         }

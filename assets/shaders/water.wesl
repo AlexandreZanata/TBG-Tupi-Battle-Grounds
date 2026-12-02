@@ -6,7 +6,7 @@
 import bevy_pbr::render::{
     mesh_view_bindings::globals,
     pbr_fragment::pbr_input_from_standard_material,
-    pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
+    pbr_functions::main_pass_post_lighting_processing,
     forward_io::{VertexOutput, FragmentOutput},
 };
 
@@ -88,15 +88,13 @@ fn fragment(
     // Soft shore feathering so the pond merges naturally into the muddy wet_soil bank.
     let alpha = smoothstep(0.0, 0.15, depth) * mix(0.82, 0.97, depth);
 
-    pbr_input.material.base_color = vec4<f32>(surface_color, alpha);
-    pbr_input.material.perceptual_roughness = mix(0.28, 0.16, smoothstep(0.0, 0.45, depth));
-    pbr_input.material.metallic = 0.0;
-    pbr_input.material.reflectance = vec3<f32>(0.34);
-
+    // Local water absorption and a finite sun lobe avoid the white dielectric highlight
+    // that covers small ponds at camera grazing angles. The shared pass applies aerial fog.
+    let sun = normalize(vec3<f32>(-0.48, 0.73, 0.49));
+    let glint = pow(max(dot(refl_dir, sun), 0.0), 62.0) * (0.18 + depth * 0.24);
+    let bank_light = 0.66 + 0.31 * shoreline;
+    let radiance = surface_color * bank_light + vec3<f32>(1.0, 0.77, 0.43) * glint;
     var out: FragmentOutput;
-    var lit = apply_pbr_lighting(pbr_input);
-    // Add crisp reflected sky/cloud luminance so the pond mirrors the open clearing sky.
-    lit = vec4<f32>(lit.rgb + env_refl * fresnel * 0.15 * alpha, alpha);
-    out.color = main_pass_post_lighting_processing(pbr_input, lit);
+    out.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(radiance, alpha));
     return out;
 }
