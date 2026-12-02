@@ -248,6 +248,11 @@ async fn hunt_species(
 }
 
 fn life_keys(c: &Crew<'_>, base: &str, elite: &str, home: Position) -> BTreeSet<EntityKey> {
+    let elite = c
+        .catalog
+        .species(base)
+        .and_then(|(_, species)| species.elite())
+        .map_or(elite, |species| species.key());
     c.actors
         .iter()
         .take(4)
