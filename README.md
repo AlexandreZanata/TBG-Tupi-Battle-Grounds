@@ -12,8 +12,11 @@ Choose the Explorer, Soldier or Adventurer when creating your account. Save your
 
 The Bevy client connects to the authoritative Rust server at `wss://api.tupibg.com/ws` over the Origins 1.10 protocol. PostgreSQL stores accounts, character appearance, inventory and trade stock. The Asset Factory produces the original Blender models used in the game.
 
+In the Outpost, approach Iara, Bento or Rosa and press **E** to talk. Help Iara gather two fibers, then visit Bento to exchange them for a herb. [See the in-game trade panel](docs/evidence/media/homesteads/barter.webp)
+
 ## Project guides
 
+- [Frontier Homesteads performance and visual comparisons](docs/evidence/FRONTIER-HOMESTEADS-RELEASE.md)
 - [Run the local preview](docs/DEVELOPMENT.md) and [see the verification report](docs/evidence/ORIGINS-FOUNDATION-REPORT.md)
 - [Origins phase status](docs/phases/STATUS.md) and [roadmap](docs/ROADMAP.md)
 - [Game design](docs/GAME-DESIGN.md), [world design](docs/WORLD-DESIGN.md), and [architecture](docs/ARCHITECTURE.md)

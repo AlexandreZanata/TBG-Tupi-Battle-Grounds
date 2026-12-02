@@ -862,6 +862,8 @@ a:hover {
   height: 100%;
   object-fit: cover;
   object-position: 50% 45%;
+  /* Keep the in-game corner HUD in the gallery and frame the landscape here. */
+  transform: scale(1.4);
 }
 
 .hero .hero-scrim {
