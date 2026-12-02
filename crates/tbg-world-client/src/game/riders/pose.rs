@@ -70,6 +70,7 @@ pub(in crate::game) fn pose(
         Without<Pooled>,
     >,
     globals: Query<&GlobalTransform>,
+    mut weights: Local<Vec<(AnimationNodeIndex, f32, f32)>>,
 ) {
     let dt = time.delta_secs().min(1.0 / 30.0);
     let cam_pos = camera
@@ -105,7 +106,15 @@ pub(in crate::game) fn pose(
                 .clamp(0.0, 1.0)
         });
         let dismount_progress = if let Some(binding) = binding {
-            drive_seated_layers(binding, &mut players, &graphs, &clips, locomotion, &rider)
+            drive_seated_layers(
+                binding,
+                &mut players,
+                &graphs,
+                &clips,
+                locomotion,
+                &rider,
+                &mut weights,
+            )
         } else {
             0.0
         };
@@ -237,6 +246,7 @@ fn drive_seated_layers(
     clips: &Assets<AnimationClip>,
     locomotion: &Locomotion,
     rider: &SeatedRider,
+    weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
 ) -> f32 {
     let Ok((mut player, graph_handle)) = players.get_mut(binding.player()) else {
         return 0.0;
@@ -251,7 +261,7 @@ fn drive_seated_layers(
         }
     };
 
-    let mut weights: Vec<(AnimationNodeIndex, f32, f32)> = Vec::with_capacity(5);
+    weights.clear();
 
     if let Some(progress) = rider.dismount {
         if let Some(node) = binding.node("dismount")
@@ -259,7 +269,7 @@ fn drive_seated_layers(
         {
             let seek = (progress * duration).min(duration - 0.001);
             weights.push((node, 1.0, seek));
-            apply(&mut player, binding, &weights);
+            apply(&mut player, binding, weights);
             return (seek / duration).clamp(0.0, 1.0);
         }
         return 0.0;
@@ -296,7 +306,7 @@ fn drive_seated_layers(
         weights.push((node, run_w, phase * duration));
     }
 
-    locomotion.weapon.sample(true, binding, dur, &mut weights);
-    apply(&mut player, binding, &weights);
+    locomotion.weapon.sample(true, binding, dur, weights);
+    apply(&mut player, binding, weights);
     0.0
 }
