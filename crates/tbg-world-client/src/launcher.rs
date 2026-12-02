@@ -338,11 +338,7 @@ fn choose(
         return;
     }
     if choice == Choice::Online && !options.has_credential() {
-        feedback.0 = format!(
-            "{} ({})",
-            i18n::tr(locale, i18n::TextKey::LauncherNeedCredentialToPlay),
-            options.token_file.display()
-        );
+        feedback.0 = i18n::tr(locale, i18n::TextKey::LauncherNeedCredentialToPlay).to_owned();
         return;
     }
     if choice != Choice::Quit {

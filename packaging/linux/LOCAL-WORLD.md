@@ -3,7 +3,7 @@
 Open **TBG Origins — Local World** (Portuguese **Mundo local**) from the Linux application menu. Docker with the Compose plugin must already be available to your user through a local Unix socket. The first launch downloads the pinned PostgreSQL 19 image if necessary. The server, database and account portal listen on loopback.
 
 1. Choose **Account** in the launcher. Select the key method, create your account and save the displayed key privately.
-2. Select a character, then download the game session from the account portal. Drop the downloaded session file on the local launcher and choose **Play online** to enter this world.
+2. Select a character, then download the game session from the account portal. Drop the downloaded session file on the local launcher and choose **Enter world** to enter this world.
 3. Closing the game stops the server and PostgreSQL container. Reopen **Local World** to continue the same character. A game session lasts eight hours. After it expires, use the saved key to sign in and download another session.
 
 This local launcher leaves mail delivery disabled. **Local Hunt** runs a separate temporary world. The public beta uses its own server and credential profile.

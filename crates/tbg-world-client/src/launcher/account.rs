@@ -60,8 +60,8 @@ pub(super) fn dropped(
         feedback.0 = if import(path_buf, &options.token_file).is_ok() {
             wording(
                 locale,
-                "Session loaded. Press Enter to play online.",
-                "Sessão carregada. Pressione Enter para jogar online.",
+                "Session loaded. Press Enter to enter the world.",
+                "Sessão carregada. Pressione Enter para entrar no mundo.",
             )
         } else {
             wording(
