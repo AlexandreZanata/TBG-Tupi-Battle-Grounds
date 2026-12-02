@@ -39,16 +39,21 @@ def layer(rng, size, stone):
     macro = cloud(rng, size, 4)
     fine = cloud(rng, size, 80) * 0.64 + cloud(rng, size, 154) * 0.36
     if stone:
-        phase = 2 * np.pi * (u * 3 + v * 5) + macro * 9 + 0.5 * cloud(rng, size, 12)
-        vein = (0.5 + np.cos(phase) * 0.5)**6
-        height = 0.6 * macro + 0.26 * vein + 0.14 * fine
-        color = np.array([0.58, 0.46, 0.34]) * (0.68 + 0.23 * macro + 0.24 * vein + 0.17 * fine)[..., None]
-        rough = 0.85 - vein * 0.17
+        warp = cloud(rng, size, 11)
+        phase = 2 * np.pi * (u * 2 + v * 3) + macro * 11 + warp * 3.1
+        # Short, discontinuous mineral seams embedded in chipped rock.
+        exposure = np.clip((cloud(rng, size, 9) - 0.49) * 3.7, 0, 1)
+        vein = (0.5 + np.cos(phase) * 0.5)**9 * exposure
+        grain = pebbles(rng, size, 15)
+        height = 0.43 * macro + 0.19 * warp + 0.10 * vein + 0.17 * fine + 0.11 * grain
+        color = np.array([0.54, 0.46, 0.365]) * (0.69 + 0.22 * macro + 0.08 * vein
+                                                  + 0.15 * fine + 0.07 * grain)[..., None]
+        rough = 0.85 - vein * 0.08
     else:
         chips = pebbles(rng, size, 23)
         height = 0.17 * macro + 0.19 * fine + 0.64 * chips
         loam = np.array([0.47, 0.32, 0.21]) * (0.75 + fine * 0.36)[..., None]
-        stones = np.array([0.64, 0.52, 0.39]) * (0.70 + macro * 0.35 + fine * 0.12)[..., None]
+        stones = np.array([0.59, 0.49, 0.39]) * (0.70 + macro * 0.35 + fine * 0.12)[..., None]
         coverage = np.clip(chips * 3, 0, 1)[..., None]
         color = loam * (1 - coverage) + stones * coverage
         rough = 0.92 - chips * 0.22

@@ -131,18 +131,28 @@ fn fragment(
 }
     // Broad exposed stone beds alternate with roost gravel; the same strata become
     // mineral-dark basalt beneath the den. A raised pebble survives at the transition.
-    let stone_index = select(4, 5, rock_field > 0.0 && macro_patch < 0.56);
     let stone_uv = warped / 2.75;
-    let stone_albedo = textureSample(albedo_array, terrain_sampler, stone_uv, stone_index);
-    let stone_normal = textureSample(normal_array, normal_sampler, stone_uv, stone_index).xyz * 2.0 - 1.0;
-    let stone_orm = textureSample(orm_array, orm_sampler, stone_uv, stone_index).xyz;
-    let exposure = abs(rock_field) * (0.62 + 0.65 * macro_patch);
-    let stone = smoothstep(0.16, 0.77, exposure + (stone_albedo.a - pixel_height) * 0.28)
-        * smoothstep(0.0, 0.17, abs(rock_field));
-    let patina = select(vec3<f32>(0.33, 0.39, 0.37), vec3<f32>(1.0, 0.96, 0.88), rock_field > 0.0);
-    color = mix(color, stone_albedo.rgb * patina * patch_value, stone * 0.90);
-    tangent_normal = mix(tangent_normal, vec3<f32>(stone_normal.xy * 0.56, stone_normal.z), stone);
-    surface = mix(surface, stone_orm, stone);
+    let du = dpdx(stone_uv);
+    let dv = dpdy(stone_uv);
+    if abs(rock_field) > 0.01 {
+        let gravel = smoothstep(0.37, 0.64, macro_patch + (pixel_height - 0.5) * 0.22)
+            * smoothstep(0.0, 0.44, rock_field);
+        let bed_color = textureSampleGrad(albedo_array, terrain_sampler, stone_uv, 4, du, dv);
+        let bed_n = textureSampleGrad(normal_array, normal_sampler, stone_uv, 4, du, dv).xyz;
+        let bed_surface = textureSampleGrad(orm_array, orm_sampler, stone_uv, 4, du, dv).xyz;
+        let gravel_color = textureSampleGrad(albedo_array, terrain_sampler, stone_uv, 5, du, dv);
+        let gravel_n = textureSampleGrad(normal_array, normal_sampler, stone_uv, 5, du, dv).xyz;
+        let gravel_surface = textureSampleGrad(orm_array, orm_sampler, stone_uv, 5, du, dv).xyz;
+        let geological = mix(bed_color, gravel_color, gravel);
+        let relief = mix(bed_n, gravel_n, gravel) * 2.0 - 1.0;
+        let exposure = abs(rock_field) * (0.55 + 0.65 * macro_patch);
+        let stone = smoothstep(0.16, 0.77, exposure + (geological.a - pixel_height) * 0.28)
+            * smoothstep(0.0, 0.17, abs(rock_field));
+        let patina = select(vec3<f32>(0.32, 0.38, 0.38), vec3<f32>(0.92, 0.98, 0.95), rock_field > 0.0);
+        color = mix(color, geological.rgb * patina * patch_value, stone * 0.84);
+        tangent_normal = mix(tangent_normal, vec3<f32>(relief.xy * 0.55, relief.z), stone);
+        surface = mix(surface, mix(bed_surface, gravel_surface, gravel), stone);
+    }
     // Soil immediately below a trunk, stone, fence or building retains a soft contact foot.
     color *= 1.0 - 0.15 * contact;
 
