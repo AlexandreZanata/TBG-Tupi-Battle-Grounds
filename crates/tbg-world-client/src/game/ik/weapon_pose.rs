@@ -1,9 +1,6 @@
 //! Upper-body strokes for the pistol, drawn bow and heavy musket on both locomotion rigs.
 
-use super::{
-    RiderIkState,
-    math::{apply_two_bone_chain, compose_to_world},
-};
+use super::math::{apply_two_bone_chain, compose_to_world};
 use crate::{
     assets::{AimBones, ResolvedSockets},
     game::riders::AimTracker,
@@ -58,45 +55,32 @@ fn stroke_pose(slot: u8, stroke: WeaponStroke) -> (Vec3, f32) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn apply(
     bones: &AimBones,
     sockets: &ResolvedSockets,
-    ik: &mut RiderIkState,
+    weapon: Entity,
+    slot: u8,
+    stroke: WeaponStroke,
     aim: &AimTracker,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
-) {
-    let Some(weapon) = ik.weapon_entity else {
-        return;
-    };
-    if ik.stowed {
-        ik.adjusted_weapon = false;
-        return;
-    }
-    let Some(stroke) = ik.stroke.filter(|_| matches!(ik.weapon_id, 3..=5)) else {
-        if ik.adjusted_weapon
-            && let Ok(mut tf) = transforms.get_mut(weapon)
-        {
-            *tf = Transform::IDENTITY;
-        }
-        ik.adjusted_weapon = false;
-        return;
-    };
+) -> bool {
     let Some(&palm) = sockets.entities.get("weapon_right") else {
-        return;
+        return false;
     };
     if !parents
         .get(weapon)
         .is_ok_and(|parent| parent.parent() == palm)
     {
-        return;
+        return false;
     }
     let Some(shoulder) = compose_to_world(bones.upperarm_r, parents, transforms) else {
-        return;
+        return false;
     };
     let rotation =
         Quat::from_rotation_y(aim.owner_yaw + aim.yaw) * Quat::from_rotation_x(-aim.pitch);
-    let (offset, roll) = stroke_pose(ik.weapon_id, stroke);
+    let (offset, roll) = stroke_pose(slot, stroke);
     let reach = shoulder.translation() + rotation * offset;
     apply_two_bone_chain(
         bones.upperarm_r,
@@ -112,10 +96,10 @@ pub(super) fn apply(
         transforms,
     );
     let Some(hand) = compose_to_world(palm, parents, transforms) else {
-        return;
+        return false;
     };
     // The warbow's riser stays up as the string hand releases and retrieves the next arrow.
-    let grip = if ik.weapon_id == 4 {
+    let grip = if slot == 4 {
         shoulder.translation() + rotation * stroke_pose(4, WeaponStroke::Aim).0
     } else {
         hand.translation()
@@ -127,8 +111,9 @@ pub(super) fn apply(
     );
     if let Ok(mut tf) = transforms.get_mut(weapon) {
         *tf = world.reparented_to(&hand);
-        ik.adjusted_weapon = true;
+        return true;
     }
+    false
 }
 
 #[cfg(test)]
