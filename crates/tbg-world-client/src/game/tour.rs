@@ -13,6 +13,8 @@
 //!   08. Settings modal in Portuguese (`Configurações` + `Português` + `Áudio`)
 //!   09. Live-switched Settings modal in English (`Settings` + `Language` + `Audio`)
 
+mod frontier;
+
 use std::{
     io::Write,
     path::PathBuf,
@@ -82,6 +84,7 @@ enum Stage {
     CaptureSettingsPtBr,
     SwitchSettingsEnUs,
     CaptureSettingsEnUs,
+    Frontier(frontier::Stop),
     Finish,
 }
 
@@ -93,6 +96,11 @@ pub(super) struct OutpostTour {
     frames: u64,
     dt_sum: f64,
     dt_max: f32,
+    frame_times: Vec<f32>,
+    missing: Vec<&'static str>,
+    focus_since: Option<f32>,
+    retry_at: f32,
+    shot_seq: u16,
     ik_us_sum: u64,
     aim_us_sum: u64,
     sec_us_sum: u64,
@@ -237,6 +245,11 @@ impl OutpostTour {
             frames: 0,
             dt_sum: 0.0,
             dt_max: 0.0,
+            frame_times: Vec::new(),
+            missing: Vec::new(),
+            focus_since: None,
+            retry_at: 0.0,
+            shot_seq: 0,
             ik_us_sum: 0,
             aim_us_sum: 0,
             sec_us_sum: 0,
@@ -249,6 +262,9 @@ impl OutpostTour {
     }
 
     fn enter(&mut self, next: Stage, now: f32) {
+        info!("Visual tour stage {next:?}");
+        self.focus_since = None;
+        self.retry_at = 0.0;
         self.stage = next;
         self.stage_since = now;
     }
@@ -262,6 +278,7 @@ pub(super) struct TourUi<'w> {
     settings: ResMut<'w, SettingsState>,
     diag: ResMut<'w, DiagnosticLab>,
     perf: Res<'w, MotionPerfStats>,
+    map: ResMut<'w, super::map::TacticalMap>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -284,6 +301,7 @@ pub(super) fn run(
     if tour.stage != Stage::WaitReady && dt > 0.0 {
         tour.frames += 1;
         tour.dt_sum += f64::from(dt);
+        tour.frame_times.push(dt);
         tour.dt_max = tour.dt_max.max(dt);
         tour.ik_us_sum += u64::from(ui.perf.ik_us);
         tour.aim_us_sum += u64::from(ui.perf.aim_us);
@@ -560,27 +578,54 @@ pub(super) fn run(
         Stage::CaptureSettingsEnUs => {
             save(&mut commands, &tour.dir, "09-settings-en-us.png");
             tour.screenshot_wait = 8;
-            tour.enter(Stage::Finish, now);
+            tour.enter(Stage::Frontier(frontier::Stop::Equip(0)), now);
+        }
+        Stage::Frontier(stop) => {
+            let settled = props.settled()
+                && instances
+                    .iter()
+                    .all(|i| !matches!(i.state, InstanceState::Loading | InstanceState::Spawning));
+            frontier::step(
+                stop,
+                &mut commands,
+                now,
+                &frame,
+                &catalog,
+                &mut session,
+                &mut orders,
+                &mut camera,
+                &mut ui,
+                &mut tour,
+                pos_m,
+                settled,
+            );
         }
         Stage::Finish => {
             tour.video.take();
             let frames = tour.frames.max(1);
             let avg_ms = (tour.dt_sum / frames as f64) * 1000.0;
             let avg_fps = if avg_ms > 0.0 { 1000.0 / avg_ms } else { 0.0 };
-            let report = format!(
-                "{{\n  \"frames\": {},\n  \"avg_frame_ms\": {:.2},\n  \"max_frame_ms\": {:.2},\n  \"avg_fps\": {:.1},\n  \"avg_ik_us\": {:.1},\n  \"avg_aim_us\": {:.1},\n  \"avg_secondary_us\": {:.1},\n  \"max_active_leg_ik\": {},\n  \"max_active_hand_ik\": {},\n  \"final_region\": {:?}\n}}\n",
-                tour.frames,
-                avg_ms,
-                tour.dt_max * 1000.0,
-                avg_fps,
-                tour.ik_us_sum as f64 / frames as f64,
-                tour.aim_us_sum as f64 / frames as f64,
-                tour.sec_us_sum as f64 / frames as f64,
-                tour.max_leg_ik,
-                tour.max_hand_ik,
-                frame.region_id.map(RegionId::get)
-            );
-            let _ = std::fs::write(tour.dir.join("motion-tour-metrics.json"), report);
+            tour.frame_times.sort_unstable_by(|a, b| b.total_cmp(a));
+            let slow = &tour.frame_times[..tour.frame_times.len().div_ceil(100)];
+            let low_fps = slow.len() as f64
+                / slow
+                    .iter()
+                    .map(|t| f64::from(*t))
+                    .sum::<f64>()
+                    .max(f64::EPSILON);
+            let report = serde_json::json!({
+                "frames": tour.frames, "avg_frame_ms": avg_ms,
+                "max_frame_ms": tour.dt_max * 1000.0, "avg_fps": avg_fps, "fps_1pct_low": low_fps,
+                "avg_ik_us": tour.ik_us_sum as f64 / frames as f64, "avg_aim_us": tour.aim_us_sum as f64 / frames as f64,
+                "avg_secondary_us": tour.sec_us_sum as f64 / frames as f64, "max_active_leg_ik": tour.max_leg_ik,
+                "max_active_hand_ik": tour.max_hand_ik, "final_region": frame.region_id.map(RegionId::get), "missing_captures": tour.missing
+            });
+            if let Err(error) = std::fs::write(
+                tour.dir.join("motion-tour-metrics.json"),
+                report.to_string(),
+            ) {
+                error!("Could not write visual tour metrics: {error}");
+            }
             exit.write(AppExit::Success);
         }
     }
