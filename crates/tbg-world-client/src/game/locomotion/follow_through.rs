@@ -9,6 +9,7 @@ use crate::{
     },
 };
 use bevy::prelude::*;
+use tbg_world_protocol::EntityLife;
 
 pub(in crate::game) fn apply(
     animals: Query<(&AvatarTarget, &AvatarState, &AnimalChain), Without<Pooled>>,
@@ -16,7 +17,7 @@ pub(in crate::game) fn apply(
     mut transforms: Query<&mut Transform>,
 ) {
     for (target, state, chain) in &animals {
-        if !target.saddled || target.hp == 0 {
+        if !target.saddled || state.visual_life == EntityLife::Defeated {
             continue;
         }
         let pitch = (state.acceleration * 0.013).clamp(-0.085, 0.085);

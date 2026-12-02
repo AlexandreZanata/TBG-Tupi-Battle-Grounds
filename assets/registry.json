@@ -573,14 +573,14 @@
           "bytes": 93348,
           "media_type": "model/gltf-binary",
           "path": "equipment/carnotaurus_saddle/lod0.glb",
-          "sha256": "e7a9f138a30f31c3bc8ae52cdd1f46ae35b743accf90def956cd6cbe15786d9a",
+          "sha256": "24ce057746447c978e9ffac08f0bd29894823f5bd4e82010a724ca37783063a0",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/carnotaurus_saddle/provenance.json",
-        "sha256": "077e7742b1beda77a92c324457e1c3dfd01c746b2c48a7c787c8fa605becf7fb"
+        "sha256": "adc371716fd710f9542262bd506033bff356401c16d9322b6fa17a8cf0b493c9"
       },
       "sockets": {
         "saddle_horn": "socket_saddle_horn",
@@ -1735,6 +1735,39 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "raptor_adult_saddle": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "theropod_light_v1"
+        ],
+        "socket": "saddle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 96340,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/raptor_adult_saddle/lod0.glb",
+          "sha256": "aaa24cf658de2d610daed9e232e51859dc3a17dd2a44169093c0774190de5d99",
+          "triangles": 648
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/raptor_adult_saddle/provenance.json",
+        "sha256": "3ff2b7bda85e74a55fbb87ff4704ab9209ed4c895c1cf87d34425cbd3e124407"
+      },
+      "sockets": {
+        "saddle_horn": "socket_saddle_horn",
+        "seat": "socket_seat",
+        "stirrup_left": "socket_stirrup_left",
+        "stirrup_right": "socket_stirrup_right"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "raptor_agile": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -1753,6 +1786,39 @@
         "sha256": "974c0b1f99c2b8080f338f55e7aa4141ca4044230be62b5e74751eceb8127a68"
       },
       "type": "creature",
+      "visual_review": "pending"
+    },
+    "raptor_alpha_saddle": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "theropod_light_v1"
+        ],
+        "socket": "saddle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 96340,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/raptor_alpha_saddle/lod0.glb",
+          "sha256": "f7ac1248f8c038b4ebf83758d08a8efc881355916e14ef668a73e3e6e124c09f",
+          "triangles": 648
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/raptor_alpha_saddle/provenance.json",
+        "sha256": "6e35ddcbf2d091335d14fbae7865c2e32382fb3781f50bac2e467a8e3b20346b"
+      },
+      "sockets": {
+        "saddle_horn": "socket_saddle_horn",
+        "seat": "socket_seat",
+        "stirrup_left": "socket_stirrup_left",
+        "stirrup_right": "socket_stirrup_right"
+      },
+      "type": "equipment",
       "visual_review": "pending"
     },
     "raptor_forest": {
@@ -1786,17 +1852,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 4126500,
+          "bytes": 15765480,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest/lod0.glb",
-          "sha256": "5d3d0dc5ed60f3b4e14ac4ffadb964713ed18de4489fcf0270d4812357db82d8",
-          "triangles": 8020
+          "sha256": "38c76c9ae6cdc633d609e27e716c95925e35eef0fb2996a50d5b19d428f1db10",
+          "triangles": 8798
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "4298e0eeaac053105186e68230c9de40671205e9a62b751018d39b51fc417b7e"
+        "sha256": "8fff1bb7bd9f18a4efc397fa8a186860727cb1e12af29883799e9d9e139c725e"
       },
       "rig": "theropod_light_v1",
       "sockets": {
@@ -1824,17 +1890,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3597104,
+          "bytes": 16005236,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_a/lod0.glb",
-          "sha256": "601ddc49be252139c94ca0dba387b8c8e2fb21eb2d93b742d84b0e6509e76e9f",
-          "triangles": 7418
+          "sha256": "5d79ee8a4c3e61644b40da72969d1e552cd46d34b238065f7d4046a4c280fdf6",
+          "triangles": 8798
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_a/provenance.json",
-        "sha256": "f986ca8d7a166806ac6070413924dddc88e166c9a77f2d356550c9188dcec295"
+        "sha256": "d4761b647b0366f33f8477bdb4322193e0dd5435a6f186bcb1afb71968623101"
       },
       "rig": "theropod_light_v1",
       "sockets": {
@@ -1867,17 +1933,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3932668,
+          "bytes": 16371064,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_c/lod0.glb",
-          "sha256": "c8c8eb29ae220441cc142ce7a02303ab711954149447784c9a1b548ba9fe19d9",
-          "triangles": 7418
+          "sha256": "b85046b3587834154bb5bcf79c58333277adee5adce6cfb89bbfff5030be7e16",
+          "triangles": 8798
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_c/provenance.json",
-        "sha256": "97e51efe1da3102bc126a4f530cac5663931edeacc00331c57cbbe7b81079dbe"
+        "sha256": "9b86b7f82abb0ff0f31454ccc3e95342dccb324fcb5421ae9d40fc54ecf3988d"
       },
       "rig": "theropod_light_v1",
       "sockets": {
@@ -1919,17 +1985,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 96336,
+          "bytes": 96332,
           "media_type": "model/gltf-binary",
           "path": "equipment/raptor_saddle/lod0.glb",
-          "sha256": "d8d842d0fb2a3b231337213d4ae83b99734e6fcfaff921cef191faf29285967f",
+          "sha256": "62a8ee0094ce5f64624c2a61b4850944206ce351ff83d2abc65113874c136507",
           "triangles": 648
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/raptor_saddle/provenance.json",
-        "sha256": "cf4b1d1b3ce653b7a2a4d97beeb617a78724aaaae5da258750d8ddf6a5d26187"
+        "sha256": "fc2d6bc757dfe6bf1eededbd5cfde18bb0e3d4bfef75cd82feaa4c07b4aabefb"
       },
       "sockets": {
         "saddle_horn": "socket_saddle_horn",
@@ -2167,6 +2233,6 @@
     }
   },
   "retired": [],
-  "revision": 270,
+  "revision": 278,
   "schema_version": 1
 }

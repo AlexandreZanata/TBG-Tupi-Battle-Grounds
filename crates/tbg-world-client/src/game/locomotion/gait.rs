@@ -26,12 +26,12 @@ pub(super) fn move_cycle(
     share: f32,
     weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
 ) {
-    let walk = binding
-        .node("walk")
-        .zip(binding.node("walk").and_then(|n| clips.duration(n)));
-    let run = binding
-        .node(gait.run_state)
-        .zip(binding.node(gait.run_state).and_then(|n| clips.duration(n)));
+    let clip = |state| {
+        let node = binding.node(state)?;
+        Some((node, clips.duration(node)?))
+    };
+    let walk = clip("walk");
+    let run = clip(gait.run_state);
     let speed_weight = smoothstep(0.12, 0.55, gait.speed);
     let walk_mps = gait.walk_mps * gait.scale;
     let (run_share, run_mps) = match (run, gait.run_mps) {
@@ -42,6 +42,7 @@ pub(super) fn move_cycle(
         _ => (0.0, walk_mps),
     };
     locomotion.run_blend = run_share;
+    locomotion.idle_time += dt;
     if let Some((walk_node, walk_duration)) = walk {
         let walk_stride = walk_mps * walk_duration;
         let run_stride = run.map_or(walk_stride, |(_, duration)| run_mps * duration);
@@ -56,6 +57,9 @@ pub(super) fn move_cycle(
         );
         let moving = locomotion.plant.weight;
         locomotion.moving_blend = moving;
+        if share == 0.0 {
+            return;
+        }
         let walk_weight = share * moving * (1.0 - run_share);
         weights.push((walk_node, walk_weight, locomotion.phase * walk_duration));
         if let Some((run_node, run_duration)) = run {
@@ -71,11 +75,8 @@ pub(super) fn move_cycle(
     } else {
         1.0
     };
-    let graze = binding
-        .node("graze")
-        .zip(binding.node("graze").and_then(|n| clips.duration(n)));
+    let graze = clip("graze");
     let grazing = graze.map_or(0.0, |_| smoothstep(1.0, 1.8, gait.rest));
-    locomotion.idle_time += dt;
     if let Some((node, duration)) = graze {
         weights.push((
             node,

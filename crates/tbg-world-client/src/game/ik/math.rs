@@ -2,6 +2,8 @@
 
 use bevy::prelude::*;
 
+use super::clearance::Flank;
+
 /// Pure analytical two-bone IK solver in a common coordinate space.
 pub(in crate::game) fn solve_two_bone_positions(
     root: Vec3,
@@ -36,35 +38,6 @@ pub(in crate::game) fn solve_two_bone_positions(
     (joint, clamped_target)
 }
 
-/// Push a point strictly outside a segment capsule `(a, b, radius)`.
-pub(in crate::game) fn push_outside_capsule(
-    point: Vec3,
-    a: Vec3,
-    b: Vec3,
-    radius: f32,
-    side_sign: f32,
-) -> Vec3 {
-    let ab = b - a;
-    let ab_len_sq = ab.length_squared();
-    let t = if ab_len_sq > 1e-6 {
-        ((point - a).dot(ab) / ab_len_sq).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    let closest = a + ab * t;
-    let delta = point - closest;
-    let dist = delta.length();
-    if dist >= radius {
-        return point;
-    }
-    let outward = if dist > 1e-4 {
-        delta / dist
-    } else {
-        Vec3::new(side_sign, 0.0, 0.2).normalize()
-    };
-    closest + outward * (radius + 0.012)
-}
-
 /// Compose an entity's full world transform from live `Transform` components up to root.
 pub(in crate::game) fn compose_to_world(
     entity: Entity,
@@ -94,7 +67,7 @@ pub(super) fn apply_two_bone_chain(
     weight: f32,
     fallback_l1: f32,
     fallback_l2: f32,
-    capsule_world: Option<(Vec3, Vec3, f32, f32)>,
+    flank: Option<Flank>,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) -> bool {
@@ -121,38 +94,10 @@ pub(super) fn apply_two_bone_chain(
         if d > 0.05 { d } else { fallback_l2 }
     };
 
-    let mut desired_pole = pole_world;
-    if let Some((cap_a, cap_b, cap_r, side_sign)) = capsule_world {
-        let test_mid = p_root + (desired_pole.normalize_or(Vec3::X) * l1 * 0.5);
-        let pushed = push_outside_capsule(test_mid, cap_a, cap_b, cap_r, side_sign);
-        if pushed.distance_squared(test_mid) > 1e-6 {
-            desired_pole = (pushed - p_root).normalize_or(desired_pole);
-        }
-    }
-
-    let (mut solved_mid, solved_tip) =
-        solve_two_bone_positions(p_root, target_world, desired_pole, l1, l2);
-
-    if let Some((cap_a, cap_b, cap_r, side_sign)) = capsule_world {
-        let mut adjusted_mid = solved_mid;
-        // Check knee, thigh midpoint, and shin midpoint so neither thigh nor calf penetrates the mount.
-        for candidate in [
-            solved_mid,
-            p_root.lerp(solved_mid, 0.48),
-            solved_mid.lerp(solved_tip, 0.45),
-        ] {
-            let cleared = push_outside_capsule(candidate, cap_a, cap_b, cap_r, side_sign);
-            let push = cleared - candidate;
-            if push.length_squared() > 1e-6 {
-                adjusted_mid += push;
-            }
-        }
-        if adjusted_mid.distance_squared(solved_mid) > 1e-6 {
-            let new_pole = (adjusted_mid - p_root).normalize_or(desired_pole);
-            let (re_mid, _) = solve_two_bone_positions(p_root, target_world, new_pole, l1, l2);
-            solved_mid = re_mid;
-        }
-    }
+    let (solved_mid, solved_tip) = match flank {
+        Some(flank) => flank.place_leg(p_root, target_world, pole_world, l1, l2),
+        None => solve_two_bone_positions(p_root, target_world, pole_world, l1, l2),
+    };
 
     let cur_u = (p_mid - p_root).normalize_or(Vec3::NEG_Y);
     let des_u = (solved_mid - p_root).normalize_or(cur_u);

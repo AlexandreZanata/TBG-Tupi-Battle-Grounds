@@ -135,9 +135,13 @@ pub(super) fn drive(
         }
         if state.visual_life == EntityLife::Defeated {
             dead(&mut locomotion, binding, &clips, dt, &mut weights);
-        } else if target.action == WINDUP && binding.node("windup").is_some() {
+            apply(&mut player, binding, &weights);
+            continue;
+        }
+        let share = if target.action == WINDUP && binding.node("windup").is_some() {
             locomotion.one_shot = None;
             windup(&mut locomotion, binding, &clips, dt, &mut weights);
+            0.0
         } else if target.action == ACTION_MOUNTING
             && let Some(node) = binding.node("mount")
         {
@@ -151,34 +155,13 @@ pub(super) fn drive(
                 progress.clamp(0.0, 1.0),
                 &mut weights,
             );
+            0.0
         } else {
             locomotion.climb = None;
             locomotion.dead_time = None;
             locomotion.fallback_death = false;
             start_one_shots(&mut locomotion, &mut state, binding, &clips);
             let (one, layered) = advance_one_shot(&mut locomotion, dt, &mut weights);
-            let charging = target.action == CHARGE && binding.node("charge").is_some();
-            let run_state = if charging { "charge" } else { "run" };
-            let gait = Gait {
-                rest: state.still_for,
-                speed: state.speed,
-                distance: state.step_distance,
-                reversed: state.reversed,
-                scale: state.scale.max(0.1),
-                walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
-                run_mps: speed_of(run_state),
-                run_state,
-            };
-            let share = if layered { 1.0 } else { 1.0 - one };
-            move_cycle(
-                &mut locomotion,
-                binding,
-                &clips,
-                gait,
-                dt,
-                share,
-                &mut weights,
-            );
             if target.on_foot || target.ridden {
                 locomotion.weapon.advance(target, &frame, &content, dt);
                 if target.on_foot {
@@ -190,7 +173,34 @@ pub(super) fn drive(
                     );
                 }
             }
-        }
+            if layered { 1.0 } else { 1.0 - one }
+        };
+        // A windup or climb can mask the animal's gait. Its rider and the
+        // first frame after the action still need the current support phase.
+        let run_state = if target.action == CHARGE && binding.node("charge").is_some() {
+            "charge"
+        } else {
+            "run"
+        };
+        let gait = Gait {
+            rest: state.still_for,
+            speed: state.speed,
+            distance: state.step_distance,
+            reversed: state.reversed,
+            scale: state.scale.max(0.1),
+            walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
+            run_mps: speed_of(run_state),
+            run_state,
+        };
+        move_cycle(
+            &mut locomotion,
+            binding,
+            &clips,
+            gait,
+            dt,
+            share,
+            &mut weights,
+        );
         apply(&mut player, binding, &weights);
     }
 }

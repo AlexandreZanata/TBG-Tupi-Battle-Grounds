@@ -26,6 +26,10 @@ static EQUIPMENT_IDS: LazyLock<BTreeMap<&'static str, AssetId>> = LazyLock::new(
         .map(|look| look.id.as_str())
         .chain(WEAPONS.iter().map(|weapon| weapon.asset_id))
         .chain(saddles.map(|mount| mount.saddle_asset))
+        .chain([
+            crate::game::mount_profile::RAPTOR_ADULT_SADDLE,
+            crate::game::mount_profile::RAPTOR_ALPHA_SADDLE,
+        ])
         .filter_map(|key| AssetId::parse(key).map(|id| (key, id)))
         .collect()
 });
@@ -44,10 +48,11 @@ pub(in crate::game) fn equip(
             .position(|e| e.id == look.id)
             .unwrap_or(0);
         let profile = MountProfile::for_asset_id(instance.id.as_str());
+        let fit = profile.fitted_saddle(target.scale);
         let weapon_cfg = weapon_profile(target.weapon_id);
         let (Some(rider_id), Some(saddle_id), Some(weapon_id_asset)) = (
             ids.get(look.id.as_str()),
-            ids.get(profile.saddle_asset),
+            ids.get(fit),
             ids.get(weapon_cfg.asset_id),
         ) else {
             continue;
@@ -67,6 +72,11 @@ pub(in crate::game) fn equip(
         after.appearance = choice;
 
         // 1. Mount-specific fitted saddle on `socket_saddle`.
+        if after.saddle_fit != Some(fit)
+            && let Some(old) = after.saddle.take()
+        {
+            commands.entity(old).despawn();
+        }
         match (target.saddled, after.saddle) {
             (true, None) => {
                 let item = spawn_asset(&mut commands, saddle_id.clone(), Transform::IDENTITY);
@@ -75,10 +85,12 @@ pub(in crate::game) fn equip(
                     socket: "saddle".to_owned(),
                 });
                 after.saddle = Some(item);
+                after.saddle_fit = Some(fit);
             }
             (false, Some(item)) => {
                 commands.entity(item).despawn();
                 after.saddle = None;
+                after.saddle_fit = None;
             }
             _ => {}
         }

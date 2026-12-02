@@ -65,6 +65,7 @@ pub(super) struct AvatarState {
     pub speed: f32,
     /// Actual planar travel this frame, excluding teleports, for foot placement.
     pub step_distance: f32,
+    last_travel: Vec2,
     pub reversed: bool,
     pub discontinuity: bool,
     load_spring: f32,
@@ -98,6 +99,7 @@ impl AvatarState {
             velocity: Vec3::ZERO,
             speed: 0.0,
             step_distance: 0.0,
+            last_travel: Vec2::ZERO,
             reversed: false,
             discontinuity: false,
             load_spring: 0.0,
@@ -128,21 +130,34 @@ impl AvatarState {
         if self.discontinuity {
             self.shown = target.position;
             self.velocity = Vec3::ZERO;
+            self.last_travel = Vec2::ZERO;
+            self.speed = 0.0;
             self.step_distance = 0.0;
             self.acceleration = 0.0;
+            self.yaw = target.server_yaw;
+            self.yaw_rate = 0.0;
+            self.lean = 0.0;
         } else {
             // The frame is already smooth; this absorbs residual steps only.
             self.shown = previous.lerp(target.position, 1.0 - (-dt / 0.03).exp());
             let delta = self.shown - previous;
-            self.step_distance = delta.x.hypot(delta.z);
+            let planar = Vec2::new(delta.x, delta.z);
+            self.step_distance = planar.length();
             let velocity = delta / dt;
-            self.reversed =
-                self.velocity.length_squared() > 0.1 && velocity.dot(self.velocity) < -0.15;
-            self.velocity = self.velocity.lerp(velocity, 1.0 - (-dt / 0.08).exp());
+            let measured_speed = self.step_distance / dt;
+            if measured_speed > TRAVEL_FACING_SPEED {
+                let direction = planar / self.step_distance;
+                self.reversed = self.last_travel.dot(direction) < -0.35;
+                self.last_travel = direction;
+            }
+            let response = 1.0 - (-dt / 0.08).exp();
+            self.velocity = self.velocity.lerp(velocity, response);
+            // A change of direction can cancel filtered velocity vectors
+            // while the feet and the root are still travelling at speed.
+            self.speed += (measured_speed - self.speed) * response;
+            let raw_acc = ((self.speed - prev_speed) / dt).clamp(-12.0, 12.0);
+            self.acceleration += (raw_acc - self.acceleration) * (1.0 - (-dt * 8.0).exp());
         }
-        self.speed = Vec2::new(self.velocity.x, self.velocity.z).length();
-        let raw_acc = ((self.speed - prev_speed) / dt).clamp(-12.0, 12.0);
-        self.acceleration += (raw_acc - self.acceleration) * (1.0 - (-dt * 8.0).exp());
         self.still_for = if self.speed > TRAVEL_FACING_SPEED {
             0.0
         } else {
@@ -171,7 +186,7 @@ impl AvatarState {
                 return toward.x.atan2(toward.z);
             }
         }
-        if self.speed > TRAVEL_FACING_SPEED {
+        if self.velocity.x.hypot(self.velocity.z) > TRAVEL_FACING_SPEED {
             return self.velocity.x.atan2(self.velocity.z);
         }
         if target.ridden && self.still_for > 0.08 {
@@ -188,9 +203,12 @@ impl AvatarState {
     /// A critically damped spring on the heading: no snapping, no overshoot.
     fn turn(&mut self, desired: f32, dt: f32) {
         let error = wrap(desired - self.yaw);
-        let accel = TURN_OMEGA * TURN_OMEGA * error - 2.0 * TURN_OMEGA * self.yaw_rate;
-        self.yaw_rate = (self.yaw_rate + accel * dt).clamp(-MAX_TURN_RATE, MAX_TURN_RATE);
-        self.yaw = wrap(self.yaw + self.yaw_rate * dt);
+        let decay = (-TURN_OMEGA * dt).exp();
+        let c = self.yaw_rate - TURN_OMEGA * error;
+        let delta = error + (c * dt - error) * decay;
+        self.yaw = wrap(self.yaw + delta.clamp(-MAX_TURN_RATE * dt, MAX_TURN_RATE * dt));
+        self.yaw_rate =
+            ((self.yaw_rate - TURN_OMEGA * c * dt) * decay).clamp(-MAX_TURN_RATE, MAX_TURN_RATE);
         let lean = (-self.yaw_rate * self.speed * 0.035).clamp(-MAX_LEAN, MAX_LEAN);
         self.lean += (lean - self.lean) * (1.0 - (-dt * 8.0).exp());
     }
@@ -218,8 +236,8 @@ pub(super) fn present(
     override_cam: Option<Res<CameraOverride>>,
     mut focus: Local<Option<Vec3>>,
 ) {
-    // Long frames (window drags) would destabilize the springs.
-    let dt = time.delta_secs().min(1.0 / 30.0);
+    // Measure travel over the same render interval as the gait sampler.
+    let dt = time.delta_secs();
     if dt <= 0.0 {
         return;
     }
@@ -301,9 +319,8 @@ fn wrap(angle: f32) -> f32 {
 mod tests {
     use super::*;
 
-    #[test]
-    fn the_visible_hit_and_death_wait_but_an_existing_death_never_rewinds() {
-        let mut target = AvatarTarget {
+    fn living_target() -> AvatarTarget {
+        AvatarTarget {
             key: (1, 1),
             position: Vec3::ZERO,
             server_yaw: 0.0,
@@ -323,7 +340,50 @@ mod tests {
             confirmed_shot: None,
             appearance: 0,
             rider: Default::default(),
-        };
+        }
+    }
+
+    #[test]
+    fn physical_speed_tracks_travel_through_reversals_and_stays_still_after_landing() {
+        for hz in [20, 60, 144] {
+            let dt = 1.0 / hz as f32;
+            let mut target = living_target();
+            let mut state = AvatarState::new(&target);
+            for _ in 0..hz {
+                target.position.x += 3.0 * dt;
+                state.follow(&target, dt, false);
+            }
+            assert!((state.speed - 3.0).abs() < 0.01);
+            let mut reversals = 0;
+            let mut travelled = 0.0;
+            for _ in 0..hz {
+                target.position.x -= 3.0 * dt;
+                state.follow(&target, dt, false);
+                reversals += u32::from(state.reversed);
+                travelled += state.step_distance;
+            }
+            assert_eq!(reversals, 1);
+            assert!(travelled > 2.6);
+            assert!((state.speed - 3.0).abs() < 0.01);
+            for _ in 0..hz {
+                state.follow(&target, dt, false);
+            }
+            assert!(state.speed < 0.001);
+            assert!(state.step_distance < 0.00001);
+            assert!(state.shown.distance(target.position) < 0.0001);
+            // C009-I06: a discontinuity supplies a new pose and must not
+            // produce a braking impulse or any gait travel on that frame.
+            target.position.x += TELEPORT_M + 1.0;
+            state.follow(&target, dt, false);
+            assert!(state.discontinuity);
+            assert_eq!(state.step_distance, 0.0);
+            assert_eq!(state.acceleration, 0.0);
+        }
+    }
+
+    #[test]
+    fn the_visible_hit_and_death_wait_but_an_existing_death_never_rewinds() {
+        let mut target = living_target();
         let mut state = AvatarState::new(&target);
         target.hp = 4;
         state.follow(&target, 0.01, true);

@@ -335,9 +335,13 @@ def build_raptor_cr(out_dir, recipe_path=None):
     """Run full CR01-CR03 Raptor pipeline: High-Poly .blend, Game Ready .blend & experimental GLB."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    recipe = _load_recipe(recipe_path)
-    appearance = recipe["appearance"]
-    seed = recipe.get("seed", 1701)
+    return build(_load_recipe(recipe_path), out_dir)
+
+
+def build(recipe, source_dir=None):
+    """Build the runtime scene and optionally save the editable Blender sources."""
+    appearance = recipe.get("sections", recipe)["appearance"]
+    seed = recipe["seed"]
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -402,8 +406,9 @@ def build_raptor_cr(out_dir, recipe_path=None):
     for o in (cage, gr_acc, gr_eyes):
         o.hide_render = True
         o.hide_viewport = True
-    hp_blend_path = out_dir / "raptor_highpoly.blend"
-    bpy.ops.wm.save_as_mainfile(filepath=str(hp_blend_path), compress=True)
+    if source_dir is not None:
+        hp_blend_path = source_dir / "raptor_highpoly.blend"
+        bpy.ops.wm.save_as_mainfile(filepath=str(hp_blend_path), compress=True)
     for o in (cage, gr_acc, gr_eyes):
         o.hide_render = False
         o.hide_viewport = False
@@ -471,21 +476,13 @@ def build_raptor_cr(out_dir, recipe_path=None):
     # Purge unused datablocks so .blend and .glb stay spotless and lean!
     bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
 
-    # Save canonical editable Game Ready .blend (compressed)!
-    gr_blend_path = out_dir / "raptor_canonical_gameready.blend"
-    bpy.ops.wm.save_as_mainfile(filepath=str(gr_blend_path), compress=True)
-
-    # 9. Export experimental Game Ready GLB with MikkTSpace tangents (`ART-011`)!
-    glb_path = out_dir / "raptor_forest_cr.glb"
-    export_glb(glb_path, {"export_tangents": True})
-
-    # Print exact metrics summary!
-    tris = len(cage.data.polygons)
-    verts = len(cage.data.vertices)
-    print(f"CR03 EXPORT COMPLETE: {glb_path} ({glb_path.stat().st_size:,} bytes)")
-    print(f"  verts={verts}, tris={tris}, materials={len(cage.data.materials)}, bones={len(armature.data.bones)}")
-    print(f"  sockets={ {k: tuple(round(c, 4) for c in v) for k, v in sockets.items()} }")
-    return glb_path
+    if source_dir is not None:
+        bpy.ops.wm.save_as_mainfile(
+            filepath=str(source_dir / "raptor_canonical_gameready.blend"), compress=True
+        )
+        glb_path = source_dir / "raptor_forest_cr.glb"
+        export_glb(glb_path, {"export_tangents": True})
+        print(f"Raptor GLB: {glb_path} ({glb_path.stat().st_size:,} bytes)")
 
 
 def main():

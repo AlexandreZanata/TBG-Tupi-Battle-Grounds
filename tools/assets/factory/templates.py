@@ -4,7 +4,7 @@ A recipe can only select a template named here. Parameters are plain numbers
 checked against the listed range, so a recipe never carries code or paths.
 """
 
-from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
+from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, REALISM_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
                         irritator_family, megatherium_family, terror_bird_family, toxodon_family)
@@ -148,6 +148,16 @@ TEMPLATES[SR_TEMPLATE] = {
     "aabb": None,
 }
 
+# Canonical anatomical study at the original 1.8 m scale. Variants share its
+# topology, articulation and saddle fit and supply their own baked palettes.
+TEMPLATES[REALISM_TEMPLATE] = {
+    **TEMPLATES[SR_TEMPLATE],
+    "sections": {
+        **TEMPLATES[SR_TEMPLATE]["sections"],
+        "anatomy": {"height_m": (1.8, 1.8, 1.8)},
+    },
+}
+
 
 # Ancestral Forest kit (SR05): static environment models, no rig or clips.
 def _environment(shape):
@@ -200,7 +210,7 @@ _WEAPON_SOCKETS = {"grip_left": "asset_root", "grip_right": "asset_root", "proje
 TEMPLATES["equipment_saddle_v1"] = {
     "type": "equipment",
     "rig": None,
-    "sections": {"appearance": {
+    "sections": {"fit": {"tread_z": (-0.65, -0.35, -0.565)}, "appearance": {
         # Display (sRGB) colors.
         **_rgb("leather", 0.42, 0.26, 0.14),
         **_rgb("strap", 0.27, 0.16, 0.09),

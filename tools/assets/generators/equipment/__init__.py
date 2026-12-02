@@ -90,30 +90,41 @@ def _build_rigid(mesh_fn, paint_fn, tex_size, obj_name, mesh_name, mat_name, rec
 
 def build_saddle(recipe):
     """The raptor saddle: one rigid mesh, one material, origin at `socket_saddle`."""
+    # Leave room for the forward thigh at the peak of the run and low strike.
+    fitting = {
+        "width": saddle.WIDTH,
+        "stirrup_x": 0.490,
+        "tread_z": recipe["sections"]["fit"]["tread_z"],
+        "seat_lift": 0.015,
+    }
+
     def raptor_mesh():
-        return saddle.mesh(width=saddle.WIDTH, stirrup_x=0.365, tread_z=-0.640, seat_lift=0.015)
+        return saddle.mesh(**fitting)
+
     _build_rigid(raptor_mesh, texture.paint, texture.SIZE,
-                 "raptor_saddle", "Raptor saddle", "Raptor saddle", recipe,
-                 sockets=saddle.sockets(saddle.WIDTH, stirrup_x=0.365, tread_z=-0.640, seat_lift=0.015))
+                 recipe["id"], "Raptor saddle", "Raptor saddle", recipe,
+                 sockets=saddle.sockets(**fitting))
 
 
 def build_carnotaurus_saddle(recipe):
     """Heavy Carnotaurus saddle: fitted to Carnotaurus's deep vertical chest & rider straddle."""
-    width = carnotaurus_family.SADDLE_BARREL_HALF_WIDTH_M + 0.032
+    fitting = {
+        "width": carnotaurus_family.SADDLE_BARREL_HALF_WIDTH_M + 0.032,
+        "stirrup_x": 0.560,
+        "tread_z": -0.540,
+        "seat_lift": 0.035,
+    }
 
     def carno_mesh():
         return saddle.mesh(
-            width=width,
+            **fitting,
             upper=carnotaurus_family.SADDLE_BARREL_UPPER_M + 0.022,
             lower=carnotaurus_family.SADDLE_BARREL_LOWER_M,
             girth_y=carnotaurus_family.SADDLE_GIRTH_Y,
-            stirrup_x=0.435,
-            tread_z=-0.620,
-            seat_lift=0.035,
         )
     _build_rigid(carno_mesh, texture.paint, texture.SIZE,
                  "carnotaurus_saddle", "Carnotaurus saddle", "Carnotaurus saddle", recipe,
-                 sockets=saddle.sockets(width, stirrup_x=0.435, tread_z=-0.620, seat_lift=0.035))
+                 sockets=saddle.sockets(**fitting))
 
 
 def build_ankylosaurus_saddle(recipe):
