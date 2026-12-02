@@ -70,3 +70,9 @@ The integrated C client and server repeated the matrix in a private 1920 × 1080
 | Final stop | 1 | The file was successfully written. Inspection revealed an empty saddle in this final image although the preceding telemetry had a rider. The harness restored the prior appearance in the frame it queued readback. Commit `ffc24d62` defers restoration until the readback is complete and adds a final-family replay via `TBG_TOUR_RIDER_AUDIT=tail`. |
 
 The separate full Outpost/Forest tour also wrote all 19 requested frames. In frames 15–19, the capybara lagoon, wet toxodon pasture, predator fossil clearing, stratified rock nest, clutch of eggs and a staggered three-toed trackway were identifiable. [Habitat views](media/roster-motion/habitats-d3.webp), [trackway crop](media/roster-motion/roost-trackway.webp). Originals are in `/tmp/tbg-roster-qa/scenery/`. These stills confirm foliage placement and the new props. They do not measure wind period or temporal continuity.
+
+### Final-frame and UI retest
+
+The final executable containing `ffc24d62` repeated the Adventurer/Ankylosaurus sequence at 1920 × 1080. All 13 requested frames have a matching PNG and telemetry row in `/tmp/tbg-roster-qa/tail/`. Inspection shows the Adventurer still seated in the last stopped frame, with the Carabina equipped and both feet at the saddle. The final pose reported two active leg chains, one active hand chain and a 5.40 mm palm residual. [Corrected final stop](media/roster-motion/ankylosaurus-final-stop.webp).
+
+The same disposable fixture also opened both Portuguese panels at 1280 × 720. The confirmation now displays `Escolher [Enter]` with all characters visible, and `CONFIGURAÇÕES` heads the panel containing the vegetation setting. [Confirmation](media/roster-motion/pt-720-final-enter.webp), [settings](media/roster-motion/pt-720-final-settings.webp).
