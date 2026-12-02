@@ -1251,24 +1251,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3286104,
+          "bytes": 3421216,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod0.glb",
-          "sha256": "cd7cd493e9a7fe17bd1d3e6853a97f6beabfc139051dadad25f47bad487d8352",
-          "triangles": 4700
+          "sha256": "121fd712a0a960a5a77ceb741cd4ddb3bf73742a78c8ab58d97ee6dd8ab89c0e",
+          "triangles": 4900
         },
         "lod1": {
-          "bytes": 675480,
+          "bytes": 702832,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod1.glb",
-          "sha256": "cd45d6aa90dbf73a4441332321c27d104fb37b6f1a97f946e850310c3a6aaa15",
-          "triangles": 1972
+          "sha256": "7cfa991cb74c8ceb3befc7482db2e74d51f31142f8257a82ed3c15483291225c",
+          "triangles": 2024
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/frontier_soldier/provenance.json",
-        "sha256": "5178191939c78a82019caf447adc577f4290ccfeadcf57d590f8881db052c296"
+        "sha256": "6c7382eb66eb7e88fd2362edb28a70cd5ccc473dad35d7613366a9f693bf9e8d"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -1320,21 +1320,21 @@
           "bytes": 3321100,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "b199430441b95b19383e2c88dec059fe25ab6e6e8eecf456697a1e6855bad39b",
+          "sha256": "f04b46ae087244ff0c8e3410bb90fde874c58fda4dca409cd31aa69af1bd3c41",
           "triangles": 4898
         },
         "lod1": {
-          "bytes": 692848,
+          "bytes": 689448,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod1.glb",
-          "sha256": "34a6d081f56b27cf88900c1b30759d37f6dee323c2ba13a4d5be05571c01e6eb",
+          "sha256": "4c863ec1ab99c59d9fc54d4038e79ffc8e236fdf62775238207a4d0194dafa7d",
           "triangles": 2022
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "a745dba6c8a1e9ca34d7276ae145f1f10090bf60653ff9aff516985c55c82e6a"
+        "sha256": "8b43c86b10e4f77ca8dea6995bbc4196d5c7b2242c0a8cb65368de29b1edf9f4"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -1827,24 +1827,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3254452,
+          "bytes": 3331412,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod0.glb",
-          "sha256": "e80dfc69d59c77f0dbbb4364e8c08e661917350f4e720124f6066b317db11aae",
-          "triangles": 4700
+          "sha256": "38b3685256fb7a575f74cc0002233aacdcd09b979d17c001954f6ca69ae199db",
+          "triangles": 4898
         },
         "lod1": {
-          "bytes": 671180,
+          "bytes": 684572,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod1.glb",
-          "sha256": "a66f2979e255c9ed0f1486519cc9c64381ff3c93cda9ff00971772bba604ac35",
-          "triangles": 1972
+          "sha256": "2d20239ba8eb1326582ef98441191b30c2b8931319aecdd66b76a97dfcec1659",
+          "triangles": 2022
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/relic_scout/provenance.json",
-        "sha256": "0a26beaed10a1f263aa5b3a289543824b9dee8da4fd465441ae6756423d9a98f"
+        "sha256": "aebca2da97756c35c6943f3a38bd73330699a1122ae04ac5142772d18c306e36"
       },
       "rig": "humanoid_v1",
       "sockets": {

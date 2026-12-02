@@ -168,7 +168,7 @@ def build(recipe, study_triangles=None, study_sculpt_path=None):
     if pilot:
         from . import survivor
 
-        patch = survivor.geometry(anatomy, detail=2 if study_triangles else 1)
+        patch = survivor.geometry(anatomy, detail=2 if study_triangles else 1, outfit=int(appearance["outfit"]))
         triangles = (study_triangles or 4900) - sum(len(face) - 2 for face in patch.faces)
         if triangles < 850:
             raise ValueError("The articulated patches leave too few triangles for the body")

@@ -624,6 +624,7 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "face_width": (0.92, 1.08, 1.0),
             "jaw_width": (0.88, 1.14, 1.0),
             "nose_length": (0.85, 1.18, 1.0),
+            "stubble": (0.0, 2.5, 1.0),
         },
         "appearance": {
             "outfit": (0, 5, 0),

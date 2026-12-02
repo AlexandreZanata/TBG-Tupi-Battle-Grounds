@@ -33,7 +33,7 @@ class Patches:
         return len(self.vertices) - 1
 
     def polygon(self, indices, tex, uv):
-        x0, y0, x1, y1 = TILES[tex]
+        x0, y0, x1, y1 = TILES["lips" if tex in ("field_canvas", "straw") else tex]
         self.faces.append(indices)
         self.uv.append([(x0 + u * (x1 - x0), y0 + v * (y1 - y0)) for u, v in uv])
 

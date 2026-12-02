@@ -63,7 +63,7 @@ def pigment(tile, u, v, a, anatomy, style, seed):
                 0.72 * front * corner * np.exp(-(((z - lip_z) / 0.00095) ** 2)),
                 skin * np.array([0.42, 0.29, 0.27]),
             )
-            density = (0.13, 0.35, 0.10)[style]
+            density = (0.13, 0.35, 0.10)[style] * anatomy.get("stubble", 1.0)
             grain = np.maximum(0, stipple - 0.12) * 1.8
             base = tint(base, np.clip(density * beard * (0.36 + grain), 0, 0.8), rgb("hair") * 1.1)
             # Pigment follows the cheekbone, narrower and less saturated near the nose.
@@ -109,6 +109,23 @@ def pigment(tile, u, v, a, anatomy, style, seed):
         base = np.array([0.57, 0.42, 0.24]) * (0.86 + 0.14 * stipple[..., None])
         rough = 0.48 + 0.09 * broad
         relief = 0.15 * stipple
+    elif tile == "straw":
+        braid = (
+            0.45 * bands(3 * u + v, 5)
+            + 0.32 * bands(u - v * 0.14, 45)
+            + 0.13 * bands(v, 8)
+            + 0.10 * stipple
+        )
+        base = np.array([0.65, 0.48, 0.27]) * (0.79 + 0.49 * braid[..., None])
+        relief = braid
+        rough = 0.78 + 0.15 * braid
+    elif tile == "field_canvas":
+        weave = 0.48 * bands(u, 56) + 0.38 * bands(v, 74) + 0.14 * stipple
+        base = rgb("tunic") * (0.72 + 0.29 * weave[..., None])
+        seams = np.clip(1 - np.minimum(abs(u - 0.04), abs(u - 0.96)) / 0.015, 0, 1) * (bands(v, 20) > 0.22)
+        base = tint(base, 0.40 * seams, rgb("pattern"))
+        rough = 0.79 + 0.10 * weave
+        relief = 0.62 * weave + 0.46 * seams
     elif tile == "cloth":
         warp = bands(u, 39, bands(v, 7)) * 0.52 + bands(v, 78) * 0.37 + 0.11 * stipple
         base = rgb("tunic") * (0.73 + 0.45 * warp[..., None])
@@ -155,6 +172,8 @@ def integrate(maps, appearance, anatomy, style, seed):
     for k, im in buffers.items():
         im[:, : size // 2] = im[:, ::2]
     for idx, (tile, (x0, y0, x1, y1)) in enumerate(TILES.items()):
+        if tile == "lips":
+            tile = {1: "field_canvas", 3: "straw"}.get(int(appearance["outfit"]), tile)
         lo_x, lo_y, hi_x, hi_y = [round(k * size) for k in (x0, y0, x1, y1)]
         pad = 2
         xs = (np.arange(lo_x - pad, hi_x + pad) + 0.5 - lo_x) / (hi_x - lo_x)

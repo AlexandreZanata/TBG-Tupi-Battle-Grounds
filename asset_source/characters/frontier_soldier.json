@@ -6,7 +6,13 @@
   "anatomy": {
     "height_m": 1.75,
     "shoulder_scale": 1.06,
-    "build": 1.1
+    "build": 1.1,
+    "survivor": 1,
+    "muscularity": 0.7,
+    "face_width": 1.035,
+    "jaw_width": 1.075,
+    "nose_length": 1.03,
+    "stubble": 1.55
   },
   "appearance": {
     "skin_r": 0.75,

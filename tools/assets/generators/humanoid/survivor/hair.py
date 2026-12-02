@@ -24,7 +24,10 @@ def point(theta, t, face_width, raised=0, style=0):
     )
 
 
-def build(p, a, style):
+def build(p, a, style, outfit):
+    # Helmet, sun hat and visor carry the crown silhouette. The braid and granary bun already belong to their outfits.
+    if outfit in (1, 3, 5):
+        return
     n = 36 * p.detail
     rings = []
     for t in (0, 0.23, 0.51, 0.77, 0.92, 1):
@@ -44,7 +47,7 @@ def build(p, a, style):
             "hair",
             6,
         )
-    if style in (0, 2):
+    if style in (0, 2) and outfit == 0:
         p.tube(
             [
                 ((0, 0.090, 1.687), 0.025, 0.024, "head"),

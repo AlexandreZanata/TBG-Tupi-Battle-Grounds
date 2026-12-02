@@ -5,7 +5,7 @@ from mathutils import Vector
 from ..skeleton import ARM
 
 
-def build(p, style):
+def explorer_layers(p, style):
     def waist(rings, tex, n=14):
         sections = []
         for z, x, y, cy, bone in rings:
@@ -88,6 +88,59 @@ def build(p, style):
         "trim",
         8,
     )
+
+
+def field_vest(p):
+    """Cut and sew the scout-webbing silhouette over the uniform, with three shallow gusseted pockets."""
+    rows = []
+    for z, w, depth, neck, bone in [
+        (1.138, 0.126, 0.104, 0, "spine_01"),
+        (1.157, 0.135, 0.114, 0, "spine_02"),
+        (1.24, 0.146, 0.124, 0, "spine_02"),
+        (1.324, 0.157, 0.125, 0, "spine_03"),
+        (1.405, 0.130, 0.100, 0.058, "spine_03"),
+    ]:
+        profile = []
+        for q in (-1, -0.76, -0.43, 0, 0.43, 0.76, 1):
+            profile.append(p.point((w * q, -depth + 0.049 * q * q, z - neck * (1 - q * q)), bone))
+        rows.append(profile)
+    p.grid(rows, "field_canvas", wrap=False)
+    corners = (
+        (-1, -0.62),
+        (-0.78, -1),
+        (0.78, -1),
+        (1, -0.62),
+        (1, 0.65),
+        (0.76, 1),
+        (-0.76, 1),
+        (-1, 0.65),
+    )
+    for q in (-1, 0, 1):
+        x = 0.073 * q
+        y = -0.132 + 0.014 * abs(q)
+        for layers, tex in (
+            (
+                [(1.15, 0.030, 0.009), (1.156, 0.034, 0.016), (1.219, 0.034, 0.018), (1.226, 0.031, 0.015)],
+                "field_canvas",
+            ),
+            ([(1.198, 0.030, 0.016), (1.208, 0.036, 0.020), (1.232, 0.034, 0.018)], "trim"),
+        ):
+            rings = [
+                [p.point((x + cx * w, y + cy * d, z), "spine_02") for cx, cy in corners]
+                for z, w, d in layers
+            ]
+            p.grid(rings, tex)
+            p.cap(rings[0], tex, True)
+            p.cap(rings[-1], tex, False)
+
+
+def build(p, style, outfit):
+    if outfit == 0:
+        explorer_layers(p, style)
+    if outfit == 1:
+        field_vest(p)
+    if outfit not in (0, 1, 2, 5):
+        return
     for side, s in (("l", 1), ("r", -1)):
         wrist = Vector(ARM["wrist"])
         wrist.x *= s

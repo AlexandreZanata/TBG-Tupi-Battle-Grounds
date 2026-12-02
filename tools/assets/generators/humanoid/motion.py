@@ -219,6 +219,11 @@ class Rig:
         for side in SIDES:
             self.leg(side, body.feet[side], 0.0 if clip in ("Walk", "Run") else body.yaw)
             self.arm(side, body.hands[side])
+        if self.survivor and clip in ("Aim", "Shoot", "Reload", "RideAim", "RideShoot", "RideReload"):
+            # Oppose the separate support thumb around the forend without moving the palm or its IK socket.
+            self.turn("thumb_l", ACROSS, -15.0)
+            self.turn("thumb_l", FORWARD, 35.0)
+            self.turn("thumb_l", UP, -15.0)
 
 
 # ---- on foot (ground space) ------------------------------------------------

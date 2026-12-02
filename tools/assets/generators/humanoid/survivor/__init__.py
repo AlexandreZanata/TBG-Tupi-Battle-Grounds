@@ -1,20 +1,24 @@
 """An opt-in human_base pilot: joint-owned volumes, anatomically placed rings, and one baked draw primitive."""
 
 from mathutils import Vector
-from . import face, garments, hair, hands
+from . import face, field_hat, garments, hair, hands
 from .patches import Patches
 from .. import flesh, wardrobe
 from ..skeleton import landmarks
 
 
-def geometry(anatomy, detail=1):
+def geometry(anatomy, detail=1, outfit=0):
     style = int(anatomy["survivor"]) - 1
     patch = Patches(detail)
     face.details(patch, anatomy)
-    hair.build(patch, anatomy, style)
+    hair.build(patch, anatomy, style, outfit)
     for side, s in (("l", 1), ("r", -1)):
         hands.build(patch, side, s)
-    garments.build(patch, style)
+    garments.build(patch, style, outfit)
+    if outfit == 3:
+        field_hat.build(patch)
+    elif outfit == 5:
+        field_hat.driver_cap(patch)
     patch.close_boundaries()
     return patch
 
@@ -77,4 +81,4 @@ def masses(appearance, anatomy):
                 ),
             ]
         )
-    return body + wardrobe.masses(int(appearance["outfit"]))
+    return body + wardrobe.masses(int(appearance["outfit"]), tailored=True)
