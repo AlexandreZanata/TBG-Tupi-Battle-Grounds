@@ -65,7 +65,7 @@ All four timed windows cleared 120 mean FPS and 95 FPS at the 1% low. Integrated
 
 A preceding installed attempt under `baseline/` measured 144.98/26.71 FPS on the walk and 148.98/24.92 on the hunt. Read-only process sampling recorded Blender using up to 13.26 CPU cores during the fixture. The clean comparison above uses `integrated/` followed by `baseline-quiet/`. The process sampler recorded zero CPU use by Blender, Rust and the tracked C compilers/linkers in both clean runs. All attempts are retained.
 
-## Final integrated package, counterbalanced comparison
+## Equipment update, counterbalanced comparison
 
 Final client SHA-256 prefix `d0969aafbead` includes the equipment-ID, inactive right-arm and muzzle update changes. The two complete comparisons ran in opposite order. One started with the revised client, the other with the installed release. All four fixtures used the same private Vulkan display, one mounted game client, six independent WebSocket witnesses and the same 15-second route and hunting scripts. No tracked Blender or compiler process used CPU during any recorded scene. The table preserves both repetitions of this final executable. The preceding section covers the earlier integrated executable.
 
@@ -118,6 +118,51 @@ The Linux hybrid CPU exposes logical CPUs 0–11 as its six performance cores wi
 | `d0969aaf` | Hunt | 254.45 | 65.06 | 5.53 | 10.68 | 25.58 | 13 | 1.787 | 1.02 / 8.61 |
 
 A separate Blender render began during the `d0969aaf` diagnostic. The different background workloads prevent a causal comparison of affinity. The default-affinity game profile above remains the field measurement. `ref-ab-pcores/`, `final-ab-pcores/` and `affinity-diagnostic.json` preserve all observations. The archive's `method/` directory contains the CPU, GPU and staging drivers, the sample aggregation code, and the private affinity harness.
+
+## Map update, final default-affinity comparison
+
+Build `cfa6fd29`, release client SHA-256 prefix `2ef07f283f84`, moves radar markers without invalidating the desktop layout at each frame. The pair order was installed–candidate, then candidate–installed, each against its corresponding server build and asset set. The native Vulkan presentation, default Linux CPU affinity, tour, six WebSocket witnesses, viewport, warm-up and 15-second sample periods match the preceding field comparisons.
+
+| Pair | Build | Scene | Seconds | Frames | Mean FPS | Mean frame, ms | P95, ms | P99, ms | 1% low FPS | Maximum, ms | Frames >16.7 ms | ECS / meshes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| AB | Installed 0.3.0 | Walk | 15.00 | 3,671 | 244.69 | 4.09 | 6.97 | 8.80 | 96.76 | 24.41 | 2 | 3,738 / 1,767 |
+| AB | Installed 0.3.0 | Hunt | 15.00 | 3,960 | 263.97 | 3.79 | 6.75 | 8.49 | 106.18 | 11.66 | 0 | 3,738 / 1,767 |
+| AB | Map revision | Walk | 15.01 | 3,774 | 251.51 | 3.98 | 7.34 | 9.35 | 95.24 | 14.76 | 0 | 3,761 / 1,784 |
+| AB | Map revision | Hunt | 15.00 | 3,471 | 231.37 | 4.32 | 7.69 | 9.55 | 93.44 | 16.46 | 0 | 3,761 / 1,784 |
+| BA | Map revision | Walk | 15.00 | 3,470 | 231.31 | 4.32 | 8.08 | 9.96 | 89.42 | 17.55 | 1 | 3,761 / 1,784 |
+| BA | Map revision | Hunt | 15.01 | 3,716 | 247.65 | 4.04 | 7.41 | 9.54 | 92.31 | 14.77 | 0 | 3,761 / 1,784 |
+| BA | Installed 0.3.0 | Walk | 15.01 | 3,835 | 255.54 | 3.91 | 7.31 | 9.40 | 93.99 | 21.49 | 1 | 3,738 / 1,767 |
+| BA | Installed 0.3.0 | Hunt | 15.01 | 3,492 | 232.71 | 4.30 | 7.90 | 9.73 | 95.16 | 13.06 | 0 | 3,738 / 1,767 |
+
+The two raw arrays per build and scene were joined using the same frame-window definition described above. Every recorded frame contributes to the pooled mean and the slowest 1% is selected across both repetitions.
+
+| Build | Scene | Frames | Mean FPS | Mean frame, ms | P95, ms | P99, ms | 1% low FPS | Maximum, ms | Frames >16.7 ms | Update P99, ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Installed 0.3.0 | Walk | 7,506 | 250.11 | 4.00 | 7.13 | 9.24 | 95.06 | 24.41 | 3 | 7.80 |
+| Installed 0.3.0 | Hunt | 7,452 | 248.34 | 4.03 | 7.38 | 9.23 | 98.80 | 13.06 | 0 | 7.75 |
+| Map revision | Walk | 7,244 | 241.41 | 4.14 | 7.71 | 9.68 | 92.12 | 17.55 | 1 | 8.16 |
+| Map revision | Hunt | 7,187 | 239.51 | 4.17 | 7.54 | 9.55 | 92.85 | 16.46 | 0 | 7.86 |
+
+The corrected 64-asset package exceeds 120 mean FPS in both scenes. The pooled 1% lows are **92.12 FPS on the walk** (2.88 below 95) and **92.85 FPS in the hunt** (2.15 below 95). The corresponding installed lows are 95.06 and 98.80 FPS. The corrected package had one frame above 16.7 ms across 14,431 frames. Its maximum frame times were 17.55 ms and 16.46 ms. The full four-fixture controller recorded 236 host samples with AC online, battery outside the discharging state and zero tracked Blender/compiler CPU use. No CPU affinity or system power policy was changed.
+
+The six witnesses saw the mounted participant in at least 411 snapshots each. The native JSONs, startup digests, host clocks, tracked background CPU use and compositor geometry appear under `ref-ab-map-ac/`, `final-ab-map-ac/`, `final-ba-map-ac/`, `ref-ba-map-ac/`. The pooled result is `map-balanced-summary.json`.
+
+### Earlier run interrupted by power loss
+
+The adapter was disconnected during an earlier four-fixture series. Before the series the kernel reported AC online. During the second pair the kernel reported AC offline and the battery discharging. The final hunt read a median 780 MHz and 18.35 W on the GPU during discharge, versus 2,175 MHz and 59.82 W on its first hunt. The installed release also slowed in the second pair. These rows remain part of the record. The controlled comparison above began after the adapter was reconnected. Its power trace covers each individual game window.
+
+| Original series | Build | Scene | Mean FPS | 1% low FPS | P95, ms | P99, ms | Maximum, ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| AB | Installed 0.3.0 | Walk | 323.19 | 133.77 | 4.58 | 6.49 | 14.41 |
+| AB | Installed 0.3.0 | Hunt | 296.86 | 114.25 | 4.51 | 5.67 | 42.26 |
+| AB | Map revision | Walk | 285.37 | 93.03 | 4.88 | 6.84 | 25.96 |
+| AB | Map revision | Hunt | 309.21 | 136.55 | 4.40 | 5.56 | 15.39 |
+| BA | Map revision | Walk | 147.63 | 20.21 | 16.74 | 30.30 | 190.53 |
+| BA | Map revision | Hunt | 91.53 | 39.78 | 16.24 | 22.04 | 30.47 |
+| BA | Installed 0.3.0 | Walk | 146.14 | 37.65 | 8.94 | 10.51 | 167.12 |
+| BA | Installed 0.3.0 | Hunt | 153.02 | 27.00 | 9.68 | 13.51 | 170.66 |
+
+The `*-map/` folders and `map-during-unplug-summary.json` retain all eight native measurements. `power-during-map-ba.json` and `power-restoration.csv` document the physical power state change.
 
 ## Validation scope
 
