@@ -10,7 +10,7 @@ from validators import glb as glb_validator
 
 from . import blender, recipes, registry
 from .log import EXIT_DEFERRED, EXIT_REJECTED, FactoryError, emit
-from .paths import ASSETS, CONFIG, LIMITS, TOOLS_ROOT, TYPE_DIRECTORIES, WORK
+from .paths import ASSET_SOURCE, ASSETS, CONFIG, LIMITS, TOOLS_ROOT, TYPE_DIRECTORIES, WORK
 from .templates import TEMPLATES, expectation
 
 LICENSE = "LicenseRef-TBG-Visible-Attribution-1.0"
@@ -68,8 +68,18 @@ def asset_size_findings(recipe, total_bytes):
              "message": f"the asset's files total {total_bytes} bytes, above the limit {limit}"}]
 
 
-def _cache_key(recipe, blender_version):
+def _authored_digests(recipe):
+    directory = TYPE_DIRECTORIES[recipe["type"]]
+    return {
+        f"asset_source/{directory}/{name}": registry.file_digest(ASSET_SOURCE / directory / name)
+        for name in TEMPLATES[recipe["template"]].get("authored_files", ())
+    }
+
+
+def _cache_key(recipe, blender_version, authored):
     material = "|".join((recipe["source"]["sha256"], generator_digest(), blender_version, CONFIG["generator_version"]))
+    for digest in authored.values():
+        material += "|" + digest
     return hashlib.sha256(material.encode()).hexdigest()
 
 
@@ -178,12 +188,13 @@ def build(asset_id, force=False):
     """Return (status, report). Status is 'built' or 'up_to_date'; failures raise."""
     recipe = recipes.load(asset_id)
     blender_version = blender.version(blender.locate())
-    key = _cache_key(recipe, blender_version)
+    authored = _authored_digests(recipe)
+    key = _cache_key(recipe, blender_version, authored)
     cache_path = WORK / "cache" / f"{asset_id}.json"
     current = registry.load()["assets"].get(asset_id)
     if not force and current and cache_path.exists():
         cached = json.loads(cache_path.read_text(encoding="ascii"))
-        has_levels = recipe["template"] not in ("humanoid_base_v1", "env_tree_v1") or "lod1" in current["lods"]
+        has_levels = recipe["template"] not in ("humanoid_base_v1", "env_tree_v1", "env_ancestral_gateway_ruin") or "lod1" in current["lods"]
         files_valid = has_levels and all(
             (ASSETS / item["path"]).is_file() and registry.file_digest(ASSETS / item["path"]) == item["sha256"]
             for item in current["lods"].values()
@@ -208,6 +219,8 @@ def build(asset_id, force=False):
             "blender_version": result["blender_version"],
             "export_settings": result["export_settings"],
         }
+        if authored:
+            generated["authored_sources_sha256"] = authored
         report, lod_record = publish_generated(recipe, out_dir, generated, work)
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps({"key": key, "sha256": lod_record["sha256"]}), encoding="ascii")

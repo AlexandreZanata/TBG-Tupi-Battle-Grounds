@@ -1,0 +1,77 @@
+{
+  "asset_id": "ancestral_gateway_ruin",
+  "master": "ancestral_gateway_ruin.blend",
+  "units": "metres",
+  "source_axes": {
+    "width": "+X",
+    "up": "+Z",
+    "facade": "-Y"
+  },
+  "gltf_axes": {
+    "width": "+X",
+    "up": "+Y",
+    "facade": "+Z"
+  },
+  "lods": {
+    "lod0": {
+      "collection": "Gateway near",
+      "atlas_px": 1024,
+      "texture_suffix": ""
+    },
+    "lod1": {
+      "collection": "Gateway distant",
+      "atlas_px": 256,
+      "texture_suffix": "_distant"
+    }
+  },
+  "atlas": {
+    "basecolor": "ancestral_basecolor{texture_suffix}.png",
+    "normal": "ancestral_normal{texture_suffix}.png",
+    "orm": "ancestral_orm{texture_suffix}.png",
+    "channels": {
+      "red": "ambient occlusion",
+      "green": "roughness",
+      "blue": "metallic"
+    },
+    "bake": "Mineral striation, carved and inlaid motifs, timber fibres, patina and lichen are sampled at twice the near atlas resolution in each direction. Distant tangent-space normals are renormalized."
+  },
+  "socket_collection": "Gateway sockets",
+  "sockets_gltf_m": {
+    "socket_energy": [
+      0,
+      0.1,
+      0
+    ],
+    "socket_core_l": [
+      -5.35,
+      3.24,
+      0.92
+    ],
+    "socket_core_r": [
+      5.5,
+      2.78,
+      0.92
+    ],
+    "socket_destination": [
+      5.66,
+      1.39,
+      1.3
+    ]
+  },
+  "destination_plaque": {
+    "usable_width_m": 2.4,
+    "usable_height_m": 0.44
+  },
+  "authoring": "Edit the master collections and their six neighbouring textures, then publish through the factory. The procedural regeneration command replaces the editable master and both sets of atlases.",
+  "commands_from_project_root": {
+    "publish_edits": "python3 tools/assets/cli.py build ancestral_gateway_ruin",
+    "photograph_master": "blender -b -t 2 -P tools/assets/generators/ancestral_gateway/workshop.py -- --render-existing /tmp/gateway.png",
+    "regenerate_master": "blender -b -t 2 -P tools/assets/generators/ancestral_gateway/workshop.py",
+    "validate_asset": "python3 tools/assets/cli.py validate ancestral_gateway_ruin"
+  },
+  "archived_study": "ancestral_portal_v1.blend",
+  "roadway": {
+    "open_to_sky": true,
+    "minimum_clear_width_m": 8.1
+  }
+}

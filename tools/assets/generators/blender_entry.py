@@ -19,12 +19,14 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         humanoid_family, irritator, irritator_family, megatherium, megatherium_family,
                         outpost_kit, probes, terror_bird, terror_bird_family,
                         theropod, theropod_sr, toxodon, toxodon_family)
+from generators import ancestral_gateway  # noqa: E402
 from generators.creature_realism import raptor as realism_raptor  # noqa: E402
 from generators.forest_kit import relics  # noqa: E402
 from generators.theropod_family import PILOT_TEMPLATE, REALISM_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
 BUILDERS = {
+    "env_ancestral_gateway_ruin": ancestral_gateway.build,
     "env_cecropia_v1": relics.build,
     "env_parana_pine_v1": relics.build,
     "env_tree_fern_v1": relics.build,
@@ -76,7 +78,7 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      "equipment_bag_satchel_v1", "equipment_bag_pack_v1",
                                      humanoid_family.TEMPLATE,
                                      "env_camp_hearth_v1", "env_roost_track_v1", "env_fossil_ribs_v1", "env_roost_nest_v1", "env_tree_fern_v1", "env_strata_v1",
-                                     "env_cecropia_v1", "env_parana_pine_v1",
+                                     "env_cecropia_v1", "env_parana_pine_v1", "env_ancestral_gateway_ruin",
                                      "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1",
                                      *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
 
@@ -92,6 +94,10 @@ def main():
     scene.render.fps = 30
     BUILDERS[recipe["template"]](recipe)
     applied = export_glb(out_dir / "lod0.glb", EXPORT_OVERRIDES.get(recipe["template"]))
+    if recipe["template"] == "env_ancestral_gateway_ruin":
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        ancestral_gateway.build(recipe, distant=True)
+        export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])
     if recipe["template"] == "env_tree_v1":
         from generators.forest_kit import broadleaf
         bpy.ops.wm.read_factory_settings(use_empty=True)

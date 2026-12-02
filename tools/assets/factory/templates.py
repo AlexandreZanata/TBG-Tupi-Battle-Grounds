@@ -750,3 +750,20 @@ _OUTPOST_PALETTE = {
 
 for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost"):
     TEMPLATES[f"env_outpost_{_outpost_kind}_v1"] = _environment(dict(_OUTPOST_PALETTE))
+
+
+# Static, verified glTF-space attachment points for the runtime field and localized plaque.
+TEMPLATES["env_ancestral_gateway_ruin"] = {
+    **_environment({}),
+    "authored_files": [
+        "ancestral_gateway_ruin/ancestral_gateway_ruin.blend",
+        *(f"ancestral_gateway_ruin/ancestral_{role}{suffix}.png"
+          for role in ("basecolor", "normal", "orm") for suffix in ("", "_distant")),
+    ],
+    "markers": {
+        "socket_energy": (0, 0.10, 0),
+        "socket_core_l": (-5.35, 3.24, 0.92),
+        "socket_core_r": (5.50, 2.78, 0.92),
+        "socket_destination": (5.66, 1.39, 1.30),
+    },
+}

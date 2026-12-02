@@ -1,5 +1,32 @@
 {
   "assets": {
+    "ancestral_gateway_ruin": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 5623408,
+          "media_type": "model/gltf-binary",
+          "path": "environment/ancestral_gateway_ruin/lod0.glb",
+          "sha256": "190ed15d10f1643b22ee2da7479fefe48e8de2f065eb8fd31d2870cc0b0473ef",
+          "triangles": 4766
+        },
+        "lod1": {
+          "bytes": 570708,
+          "media_type": "model/gltf-binary",
+          "path": "environment/ancestral_gateway_ruin/lod1.glb",
+          "sha256": "b0f67fc30ab47dce4e3b4557ab1bfb6abd54bef5219ab08e2ca7dbf93a33658c",
+          "triangles": 3258
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/ancestral_gateway_ruin/provenance.json",
+        "sha256": "84ce605b6383fecde0c4027965ec1d25b3015b3ec121e3f30fc65680960a7856"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "ankylosaurus_ember": {
       "animations": {
         "attack": "Attack",
@@ -2253,6 +2280,6 @@
     }
   },
   "retired": [],
-  "revision": 285,
+  "revision": 290,
   "schema_version": 1
 }

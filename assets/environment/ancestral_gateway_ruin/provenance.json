@@ -1,0 +1,52 @@
+{
+  "asset_id": "ancestral_gateway_ruin",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "authored_sources_sha256": {
+    "asset_source/environment/ancestral_gateway_ruin/ancestral_basecolor.png": "8481b1ee0ae0c153b580aa8d21a91af8367348b44aa680fe7e397028b054cbd2",
+    "asset_source/environment/ancestral_gateway_ruin/ancestral_basecolor_distant.png": "604d24d9a83dec702f895c81866a64883e3da3a42a63169556abafe00c7ea4c3",
+    "asset_source/environment/ancestral_gateway_ruin/ancestral_gateway_ruin.blend": "2690a49894072b729d9042030cafc2de3dde913818c4eec419e0047d80c2d690",
+    "asset_source/environment/ancestral_gateway_ruin/ancestral_normal.png": "d95bad8c3bd77fcbbb950bdbafae738719be32c7ed3d1cd399cb30c0da9b4628",
+    "asset_source/environment/ancestral_gateway_ruin/ancestral_normal_distant.png": "a3a6dfd6c2cdffab38150d4b6d9f14c93ec5bd1894faf4938703444fc427f8f5",
+    "asset_source/environment/ancestral_gateway_ruin/ancestral_orm.png": "99985068c42a50de33aacea858d07530e1fec1fbe0f13320007db0506caa4400",
+    "asset_source/environment/ancestral_gateway_ruin/ancestral_orm_distant.png": "f19cc255be78931ae76a4287eef7fab9543e4f9fa686de98d6b19a8cda7e4c4a"
+  },
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "f757b5f47c5a24b4f1899546267e19b6efe39841563bb3ab9edb2be30bf1e8e1",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/environment/ancestral_gateway_ruin.json",
+    "sha256": "b1e95b3ec910eefca80d4d0d57b72c9736bbf60dc22414bf74885dfdc2a318b8"
+  },
+  "schema_version": 1,
+  "seed": 14052,
+  "template": "env_ancestral_gateway_ruin",
+  "third_party_inputs": []
+}
