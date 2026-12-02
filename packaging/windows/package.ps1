@@ -38,7 +38,7 @@ PT-BR - Inicio rapido
    Espaco                : Atirar (arma equipada + mordida dupla montado)
    E                     : Golpe corpo a corpo da montaria
    F                     : Montar / Desmontar
-   B                     : Abrir/Fechar Bolsa de Cacador (troca armas com 1 / 2 / 3)
+   B                     : Abrir/Fechar Bolsa de Cacador (troca armas com 1 a 6)
    G                     : Abrir Casa da Montaria (proximo ao estabulo do Explorer Outpost)
    O                     : Configuracoes (Idioma Portugues/English e Volumes de Audio)
    H                     : Ajuda rapida no jogo
@@ -46,7 +46,7 @@ PT-BR - Inicio rapido
 EN-US - Quick start
 1. Launch "Play TBG Origins.bat" to open the starter screen (Offline Training or Play Online).
 2. Open Explorer account [A], choose a character and register. Download the game session, drop it onto the launcher and press Enter.
-3. Keys: WASD/Right-click Move | Space Shoot/Dual Attack | E Melee | F Mount | B Hunter Bag | G Stable | O Settings | H Help.
+3. Keys: WASD/Right-click Move | Space Shoot/Dual Attack | E Melee | F Mount | B Hunter Bag, 1-6 equip | G Stable | O Settings | H Help.
 "@
 Set-Content -Path (Join-Path $StageDir "README.txt") -Value $ReadmeContent -Encoding UTF8
 

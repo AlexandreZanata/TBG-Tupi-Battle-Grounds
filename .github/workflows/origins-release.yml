@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag name (e.g. origins-v0.2.0)
+        description: Release tag name (e.g. origins-v0.4.0)
         required: true
         type: string
 
@@ -16,14 +16,34 @@ permissions:
 
 env:
   RUST_TOOLCHAIN: 1.99.0
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
+  source:
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - name: Validate the release tag
+        run: '[[ "$RELEASE_TAG" =~ ^origins-v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - id: source
+        name: Pin both builds to the tagged source and notes
+        run: |
+          test -s "docs/releases/$RELEASE_TAG.md"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   linux:
+    needs: source
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ needs.source.outputs.commit }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
@@ -31,12 +51,15 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: origins-release-linux
+      - name: Install native audio and display build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - name: Build matched Linux client and server
         run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client -p tbg-world-server --bin tbg-world-server
       - name: Package Linux tar.gz
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
-          VERSION="${TAG#origins-v}"
+          VERSION="${RELEASE_TAG#origins-v}"
           mkdir -p dist-linux
           PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux target/release/tbg-world-server | tail -n 1)"
           RAW_TAR="$(dirname "$PKG_DIR")/$(basename "$PKG_DIR").tar.gz"
@@ -50,11 +73,13 @@ jobs:
           path: dist-linux/*.tar.gz*
 
   windows:
+    needs: source
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ needs.source.outputs.commit }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
@@ -67,8 +92,7 @@ jobs:
       - name: Package Windows zip
         shell: pwsh
         run: |
-          $Tag = "${{ inputs.tag || github.ref_name }}"
-          $Version = $Tag -replace '^origins-v', ''
+          $Version = $env:RELEASE_TAG -replace '^origins-v', ''
           pwsh -NoProfile -ExecutionPolicy Bypass -File packaging/windows/package.ps1 `
             -Binary target\release\tbg-world-client.exe `
             -OutputDir dist-windows `
@@ -79,40 +103,46 @@ jobs:
           path: dist-windows/*.zip*
 
   release:
-    needs: [linux, windows]
+    needs: [source, linux, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: release-assets
           merge-multiple: true
-      - name: Verify checksums and publish GitHub Release
+      - name: Verify both archives and prepare the release draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#origins-v}"
+          notes="$GITHUB_WORKSPACE/docs/releases/$RELEASE_TAG.md"
           cd release-assets
-          sha256sum -c *.sha256
-          VERSION="${TAG#origins-v}"
-          NOTES_FILE="../release-notes.md"
-          cat > "$NOTES_FILE" <<EOF
-          # TBG Origins v${VERSION} — Frontier Homesteads
-
-          Choose the Explorer, Soldier or Adventurer when you create your account. Meet the three farmers at the Outpost, help with their tasks and exchange materials. Explore the forest, ride with other players and hunt with three ranged weapons.
-
-          [Play and download](https://tupibg.com/) · [Explorer account](https://api.tupibg.com/account/)
-
-          **Linux x86_64** — extract the tarball and run \`./install.sh\`. Open TBG Origins from the application menu.
-          **Windows x86_64** — extract the ZIP and run \`Play TBG Origins.bat\`.
-          Open **Explorer account [A]**, choose your character, download the game session and drop it on the launcher. Press Enter to join the public world.
-          EOF
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" * --clobber
-            gh release edit "$TAG" --title "TBG Origins v${VERSION} — Frontier Homesteads (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
+          linux="tbg-origins-$version-linux-x86_64.tar.gz"
+          windows="tbg-origins-$version-windows-x86_64.zip"
+          files=("$linux" "$linux.sha256" "$windows" "$windows.sha256")
+          for archive in "$linux" "$windows"; do
+            test -s "$archive"
+            digest=$(sha256sum "$archive")
+            [[ "$(tr -d '\r' < "$archive.sha256")" == "$digest" ]]
+          done
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == true ]]; then
+              gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+              gh release edit "$RELEASE_TAG" --notes-file "$notes"
+            else
+              diff -u <(sed 's/\r$//' "$notes") <(gh release view "$RELEASE_TAG" --json body --jq .body | sed 's/\r$//' | sed '${/^$/d;}')
+              echo "Existing public release kept intact."
+            fi
           else
-            gh release create "$TAG" * --title "TBG Origins v${VERSION} — Frontier Homesteads (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
+            gh release create "$RELEASE_TAG" "${files[@]}" --draft --verify-tag \
+              --title "TBG Origins v$version — Survival Frontier (Linux & Windows)" --notes-file "$notes"
           fi
