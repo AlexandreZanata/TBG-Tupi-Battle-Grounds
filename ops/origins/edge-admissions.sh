@@ -72,7 +72,8 @@ gate_close() {
 gate_probe() {
     # Test the actual kernel owner match without asking Caddy to discard any configuration.
     local rc=0
-    sudo -u caddy curl --noproxy '*' -s -o /dev/null --max-time .25         http://127.0.0.1:8787/account/options || rc=$?
+    sudo -u caddy curl --noproxy '*' -s -o /dev/null --max-time 0.25 \
+        http://127.0.0.1:8787/account/options || rc=$?
     [[ $rc == 28 ]]
 }
 

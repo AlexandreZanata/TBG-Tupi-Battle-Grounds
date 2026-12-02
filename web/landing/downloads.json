@@ -1,52 +1,52 @@
 {
   "schema": 1,
-  "tag": "origins-v0.4.1",
-  "releaseUrl": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/origins-v0.4.1",
+  "tag": "origins-v0.5.0",
+  "releaseUrl": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/tag/origins-v0.5.0",
   "server": {
     "contract": "origins-v1.10-farmers",
     "protocol": 10
   },
   "linux": {
     "state": "available",
-    "tag": "origins-v0.4.1",
-    "version": "0.4.1",
+    "tag": "origins-v0.5.0",
+    "version": "0.5.0",
     "protocol": 10,
     "visual_acceptance": "verified-linux",
     "assets": [
       {
         "kind": "tarball",
-        "name": "tbg-origins-0.4.1-linux-x86_64.tar.gz",
-        "bytes": 146432756,
-        "sha256": "f705bbd9ad2de3b1fa3e6846a6d22e7dcdcbaade81070376adddaa721ffa5e41",
-        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.4.1/tbg-origins-0.4.1-linux-x86_64.tar.gz"
+        "name": "tbg-origins-0.5.0-linux-x86_64.tar.gz",
+        "bytes": 293265968,
+        "sha256": "eac81830d0b10433bdb0aa9449d2958e81aa28d1b3fd33c82e17f6021856157f",
+        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-linux-x86_64.tar.gz"
       },
       {
         "kind": "sha256",
-        "name": "tbg-origins-0.4.1-linux-x86_64.tar.gz.sha256",
+        "name": "tbg-origins-0.5.0-linux-x86_64.tar.gz.sha256",
         "bytes": 104,
-        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.4.1/tbg-origins-0.4.1-linux-x86_64.tar.gz.sha256"
+        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-linux-x86_64.tar.gz.sha256"
       }
     ]
   },
   "windows": {
     "state": "available",
-    "tag": "origins-v0.4.1",
-    "version": "0.4.1",
+    "tag": "origins-v0.5.0",
+    "version": "0.5.0",
     "protocol": 10,
     "visual_acceptance": "ci-built-pending-hardware-run",
     "assets": [
       {
         "kind": "zip",
-        "name": "tbg-origins-0.4.1-windows-x86_64.zip",
-        "bytes": 140546946,
-        "sha256": "13dfc7c64e2b98c19e0d54d50a80ac646f38c12e97c83fad06d427ba02004289",
-        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.4.1/tbg-origins-0.4.1-windows-x86_64.zip"
+        "name": "tbg-origins-0.5.0-windows-x86_64.zip",
+        "bytes": 291438786,
+        "sha256": "4578ccf3aa3dbad7dc750827370363a91611b2af7a852392c031cd4813c30f56",
+        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-windows-x86_64.zip"
       },
       {
         "kind": "sha256",
-        "name": "tbg-origins-0.4.1-windows-x86_64.zip.sha256",
+        "name": "tbg-origins-0.5.0-windows-x86_64.zip.sha256",
         "bytes": 104,
-        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.4.1/tbg-origins-0.4.1-windows-x86_64.zip.sha256"
+        "url": "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-windows-x86_64.zip.sha256"
       }
     ]
   }
