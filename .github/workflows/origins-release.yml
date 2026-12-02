@@ -31,14 +31,14 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: origins-release-linux
-      - name: Build Linux release binary
-        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client
+      - name: Build matched Linux client and server
+        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client -p tbg-world-server --bin tbg-world-server
       - name: Package Linux tar.gz
         run: |
           TAG="${{ inputs.tag || github.ref_name }}"
           VERSION="${TAG#origins-v}"
           mkdir -p dist-linux
-          PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux | tail -n 1)"
+          PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux target/release/tbg-world-server | tail -n 1)"
           RAW_TAR="$(dirname "$PKG_DIR")/$(basename "$PKG_DIR").tar.gz"
           OUT_NAME="tbg-origins-${VERSION}-linux-x86_64.tar.gz"
           mv "$RAW_TAR" "dist-linux/${OUT_NAME}"
@@ -100,23 +100,19 @@ jobs:
           VERSION="${TAG#origins-v}"
           NOTES_FILE="../release-notes.md"
           cat > "$NOTES_FILE" <<EOF
-          # TBG Origins v${VERSION} — Explorer Outpost (Linux & Windows)
+          # TBG Origins v${VERSION} — Frontier Homesteads
 
-          Lançamento oficial da nova geração **TBG Origins** com o assentamento inicial **Explorer Outpost**, montarias dinossauro completas com Two-Bone IK, combate duplo montado, **Bolsa de Caçador**, **Casa da Montaria**, **Auto-Farm**, idioma **Português / English** ao vivo e **Engine de Áudio Pré-Histórico** gerada com Gemini.
+          Choose the Explorer, Soldier or Adventurer when you create your account. Meet the three farmers at the Outpost, help with their tasks and exchange materials. Explore the forest, ride with other players and hunt with three ranged weapons.
 
-          ## Novidades desta versão / What's New
-          - **3 Montarias jogáveis (7 variantes liberadas):** Raptor da Floresta, Carnotauro (Verde, Carmesim, Obsidiana) e Anquilossauro (Musgo, Ferro, Brasa) com selas ajustadas e Two-Bone IK nas pernas e mãos.
-          - **Arsenal da Bolsa de Caçador:** Besta Tupi, Bacamarte de Sílex e Carabina de Explorador com troca em tempo real (\`1\` / \`2\` / \`3\`) e ataque duplo montado (\`Espaço\`).
-          - **Auto-Farm & HUD Dino Storm:** radar de espécies próximas (\`28 m\`), barra de alvo e placas limpas.
-          - **Áudio & Full i18n (\`pt-BR\` / \`en-US\`):** 63 faixas em 48 kHz OGG Vorbis (ambientes pré-históricos, ataques/mortes/chamados dos dinos, tiros e falas bilíngues do explorador) com menu **Configurações (\`[O]\`)**.
+          [Play and download](https://tupibg.com/) · [Explorer account](https://api.tupibg.com/account/)
 
-          ## Como instalar / Quick Install
-          - **Linux (\`x86_64\`):** baixe o \`.tar.gz\`, extraia e execute \`./install.sh\` (depois \`tbg-origins\`).
-          - **Windows (\`x86_64\`):** baixe o \`.zip\`, extraia e execute \`Play TBG Origins.bat\`.
+          **Linux x86_64** — extract the tarball and run \`./install.sh\`. Open TBG Origins from the application menu.
+          **Windows x86_64** — extract the ZIP and run \`Play TBG Origins.bat\`.
+          Open **Explorer account [A]**, choose your character, download the game session and drop it on the launcher. Press Enter to join the public world.
           EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" * --clobber
-            gh release edit "$TAG" --title "TBG Origins v${VERSION} — Explorer Outpost (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
+            gh release edit "$TAG" --title "TBG Origins v${VERSION} — Frontier Homesteads (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
           else
-            gh release create "$TAG" * --title "TBG Origins v${VERSION} — Explorer Outpost (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
+            gh release create "$TAG" * --title "TBG Origins v${VERSION} — Frontier Homesteads (Linux & Windows)" --notes-file "$NOTES_FILE" --latest
           fi

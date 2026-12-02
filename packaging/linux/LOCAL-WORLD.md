@@ -12,4 +12,4 @@ The local world directory is `$XDG_DATA_HOME/tbg-origins-local-world`, or `~/.lo
 
 The launch script applies additive schema migrations and rebinds changed catalogs through the server's normal validation. If saved positions or content references are incompatible, startup stops and preserves the database. Inspect `service.log` for server startup and use `play-world.sh` from a terminal to see migration or Docker messages.
 
-The main TBG Origins menu entry and the unqualified `tbg-origins` command start this world when the package includes its server. Set `TBG_ORIGINS_SERVER` to launch a compatible custom endpoint.
+The main TBG Origins menu entry and the unqualified `tbg-origins` command open the online launcher. Use the separate Local World entry to play with your private save. Set `TBG_ORIGINS_SERVER` to launch a compatible custom endpoint.
