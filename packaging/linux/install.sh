@@ -13,7 +13,11 @@ cp -r "$source" "$home/versions/$version"
 ln -sfn "$home/versions/$version" "$home/current"
 cat > "$HOME/.local/bin/tbg-origins" <<LAUNCH
 #!/bin/sh
-cd "$home/current" && exec ./bin/tbg-world-client --launcher "\$@"
+cd "$home/current" || exit 1
+if [ "\$#" -eq 0 ] && [ -z "\${TBG_ORIGINS_SERVER:-}" ] && [ -x ./play-world.sh ]; then
+    exec ./play-world.sh
+fi
+exec ./bin/tbg-world-client --launcher "\$@"
 LAUNCH
 chmod 755 "$HOME/.local/bin/tbg-origins"
 install -m 0755 "$source/share/tbg-origins-credential" "$HOME/.local/bin/tbg-origins-credential"
@@ -22,6 +26,11 @@ if [ -x "$source/play-local.sh" ]; then
     sed "s|^Exec=.*|Exec=\"$home/current/play-local.sh\"|" "$source/share/tbg-origins-local.desktop" > "$data/applications/tbg-origins-local.desktop"
 elif [ -f "$data/applications/tbg-origins-local.desktop" ]; then
     rm -f "$data/applications/tbg-origins-local.desktop"
+fi
+if [ -x "$source/play-world.sh" ]; then
+    sed "s|^Exec=.*|Exec=\"$home/current/play-world.sh\"|" "$source/share/tbg-origins-world.desktop" > "$data/applications/tbg-origins-world.desktop"
+elif [ -f "$data/applications/tbg-origins-world.desktop" ]; then
+    rm -f "$data/applications/tbg-origins-world.desktop"
 fi
 install -m 0644 "$source/share/tbg-origins.png" "$data/icons/hicolor/256x256/apps/tbg-origins.png"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" >/dev/null 2>&1 || true

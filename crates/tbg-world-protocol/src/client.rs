@@ -27,6 +27,7 @@ const SELECT_WEAPON: u8 = 0x07;
 /// ADR-0030: swap the active mount at Casa da Montaria by public mount ordinal.
 const SELECT_MOUNT: u8 = 0x08;
 const AIM: u8 = 0x09;
+const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire (0 Besta Tupi, 1 Bacamarte, 2 Carabina).
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -99,6 +100,9 @@ pub enum IntentKind {
     /// Equip a weapon from the Hunter's Bag (ADR-0030).
     Aim {
         target: Option<(u64, u64)>,
+    },
+    SelectAppearance {
+        ordinal: u8,
     },
     SelectWeapon {
         weapon_id: u8,
@@ -203,6 +207,9 @@ impl Intent {
             IntentKind::Aim { target } => target.map_or(Ok(()), |(id, generation)| {
                 require_nonzero(&[id, generation])
             }),
+            IntentKind::SelectAppearance { ordinal } => (ordinal <= 2)
+                .then_some(())
+                .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectWeapon { weapon_id } => {
                 if weapon_id <= MAX_WEAPON_ID {
                     Ok(())
@@ -267,6 +274,12 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             entity_id,
             entity_generation,
         )),
+        IntentKind::SelectAppearance { ordinal } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            SELECT_APPEARANCE,
+            ordinal,
+        )),
         IntentKind::SelectWeapon { weapon_id } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
@@ -311,6 +324,9 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         }
         AIM => IntentKind::Aim {
             target: reader.take()?,
+        },
+        SELECT_APPEARANCE => IntentKind::SelectAppearance {
+            ordinal: reader.take()?,
         },
         SELECT_WEAPON => {
             let weapon_id = reader.take()?;

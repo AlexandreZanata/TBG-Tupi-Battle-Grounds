@@ -36,11 +36,24 @@ export TBG_ORIGINS_CONTENT_DIR="$content" TBG_ORIGINS_DB_URL="$TBG_ORIGINS_TEST_
 export TBG_ORIGINS_MIGRATOR_URL="$TBG_ORIGINS_TEST_MIGRATOR_URL"
 "$server" migrate >"$evidence/migrate.log" 2>&1
 for n in {0..6}; do "$server" issue --dev "$run_dir/$n.key" >/dev/null 2>&1; done
+if [[ ${TBG_FRONTIER_ACCOUNT_QA:-0} == 1 ]];then
+    [[ ${TBG_STAGE_COORD:-} == /tmp/tbg-staging.*/control ]] || exit 2
+    export TBG_ORIGINS_ACCOUNT_ORIGIN="http://127.0.0.1:$game"
+    export TBG_ORIGINS_SENDMAIL="$run_dir/test-mail"
+    export TBG_FIXTURE_MAIL="$TBG_STAGE_COORD/test-mail"
+    cat >"$TBG_ORIGINS_SENDMAIL" <<'MAIL'
+#!/bin/sh
+umask 077
+cat >"$TBG_FIXTURE_MAIL.part" && mv "$TBG_FIXTURE_MAIL.part" "$TBG_FIXTURE_MAIL"
+MAIL
+    chmod 700 "$TBG_ORIGINS_SENDMAIL"
+fi
 "$server" serve --dev >"$evidence/server.log" 2>&1 & children+=("$!")
 for _ in {1..100}; do
     if curl -fsS "http://127.0.0.1:$ops/health" >/dev/null 2>&1;then break;fi
     sleep 0.12
 done
+curl -fsS "http://127.0.0.1:$ops/health" >"$evidence/health.txt"
 curl -fsS "http://127.0.0.1:$ops/metrics" >"$evidence/metrics-before.txt"
 endpoint="ws://127.0.0.1:$game/ws"
 status=0

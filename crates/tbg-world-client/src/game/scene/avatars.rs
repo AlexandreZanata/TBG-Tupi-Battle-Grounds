@@ -118,14 +118,7 @@ pub(in crate::game) fn update(
             rider: entity.rider,
         };
         let asset = if on_foot {
-            let roster = crate::game::roster::entries();
-            let look = if entity.local {
-                crate::game::roster::selected(&settings.appearance)
-            } else {
-                roster
-                    .get(usize::from(entity.appearance))
-                    .unwrap_or(&roster[0])
-            };
+            let look = crate::game::roster::visible(entity.appearance, entity.local, &settings);
             AssetId::parse(&look.id)
         } else {
             asset_for(registry, &game_catalog, entity.content_ref)

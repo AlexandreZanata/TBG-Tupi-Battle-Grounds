@@ -5492,6 +5492,7 @@ dependencies = [
  "axum",
  "futures-util",
  "getrandom 0.4.3",
+ "serde",
  "serde_json",
  "sha2 0.10.9",
  "tbg-world-backend",

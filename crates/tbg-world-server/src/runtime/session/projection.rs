@@ -12,6 +12,7 @@ impl SessionState {
         &mut self,
         region: &RegionState,
         catalog: &Catalog,
+        appearances: &std::collections::BTreeMap<tbg_world_core::EntityHandle, u8>,
     ) -> Projection {
         let tick = region.tick().get();
         if !self.force_view && !tick.is_multiple_of(2) {
@@ -71,7 +72,7 @@ impl SessionState {
                     weapon_id: entity.weapon_id,
                     action_seq: entity.action_seq,
                     pvp_flags: region.player_combat_flags(entity.handle),
-                    appearance: 0,
+                    appearance: appearances.get(&entity.handle).copied().unwrap_or(0),
                     rider: {
                         let hint = tbg_world_protocol::RiderPose {
                             aim_row: entity.aim_target.map_or(0, index),

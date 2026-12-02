@@ -1,0 +1,210 @@
+{
+  "sample_seconds": 15,
+  "viewport": [
+    1920,
+    1080
+  ],
+  "virtual_output_hz": 144,
+  "application_vsync": false,
+  "renderer": "NVIDIA GeForce RTX 4060 Laptop GPU, Vulkan 595.104.02",
+  "sessions": 7,
+  "low_method": "1000 / mean of the slowest ceil(0.01 * N) frame milliseconds",
+  "runs": {
+    "baseline/vps-144hz": {
+      "revision": "098c5961",
+      "vegetation": "original",
+      "observers": {
+        "independent_sessions": 6,
+        "six_mutually_visible_snapshots": [
+          420,
+          420,
+          420,
+          420,
+          420,
+          421
+        ],
+        "same_view_with_additional_mounted_player": [
+          410,
+          410,
+          410,
+          410,
+          410,
+          410
+        ],
+        "last_ticks": [
+          986,
+          988,
+          986,
+          986,
+          986,
+          988
+        ],
+        "unique_shoot_or_dual_actions_observed": 2
+      },
+      "staging_cleaned": true,
+      "walk": {
+        "mean_fps": 183.2,
+        "one_percent_low_fps": 58.69,
+        "median_ms": 5.0,
+        "p99_ms": 14.89,
+        "frames": 2749,
+        "entities": 3224
+      },
+      "farm": {
+        "mean_fps": 249.67,
+        "one_percent_low_fps": 68.51,
+        "median_ms": 3.32,
+        "p99_ms": 10.59,
+        "frames": 3746,
+        "entities": 3224
+      }
+    },
+    "c-vps/installed-144hz": {
+      "revision": "94c175b4",
+      "vegetation": "High",
+      "observers": {
+        "independent_sessions": 6,
+        "six_mutually_visible_snapshots": [
+          421,
+          421,
+          421,
+          421,
+          421,
+          422
+        ],
+        "same_view_with_additional_mounted_player": [
+          411,
+          411,
+          411,
+          411,
+          411,
+          411
+        ],
+        "last_ticks": [
+          990,
+          990,
+          990,
+          990,
+          990,
+          990
+        ],
+        "unique_shoot_or_dual_actions_observed": 9
+      },
+      "staging_cleaned": true,
+      "walk": {
+        "mean_fps": 230.98,
+        "one_percent_low_fps": 62.07,
+        "median_ms": 3.75,
+        "p99_ms": 14.95,
+        "frames": 3466,
+        "entities": 3333
+      },
+      "farm": {
+        "mean_fps": 221.81,
+        "one_percent_low_fps": 76.01,
+        "median_ms": 3.91,
+        "p99_ms": 10.44,
+        "frames": 3328,
+        "entities": 3335
+      }
+    },
+    "c-vps/installed-medium-144hz": {
+      "revision": "94c175b4",
+      "vegetation": "Medium",
+      "observers": {
+        "independent_sessions": 6,
+        "six_mutually_visible_snapshots": [
+          423,
+          423,
+          423,
+          423,
+          423,
+          424
+        ],
+        "same_view_with_additional_mounted_player": [
+          413,
+          413,
+          413,
+          413,
+          413,
+          413
+        ],
+        "last_ticks": [
+          986,
+          986,
+          986,
+          986,
+          986,
+          986
+        ],
+        "unique_shoot_or_dual_actions_observed": 8
+      },
+      "staging_cleaned": true,
+      "walk": {
+        "mean_fps": 240.35,
+        "one_percent_low_fps": 64.54,
+        "median_ms": 3.52,
+        "p99_ms": 13.74,
+        "frames": 3606,
+        "entities": 3026
+      },
+      "farm": {
+        "mean_fps": 233.77,
+        "one_percent_low_fps": 63.65,
+        "median_ms": 3.71,
+        "p99_ms": 13.85,
+        "frames": 3508,
+        "entities": 3026
+      }
+    },
+    "c-vps/release-3c83-144hz": {
+      "revision": "3c83b152",
+      "vegetation": "High",
+      "observers": {
+        "independent_sessions": 6,
+        "six_mutually_visible_snapshots": [
+          422,
+          422,
+          422,
+          422,
+          422,
+          423
+        ],
+        "same_view_with_additional_mounted_player": [
+          412,
+          412,
+          412,
+          412,
+          412,
+          412
+        ],
+        "last_ticks": [
+          988,
+          988,
+          988,
+          988,
+          988,
+          988
+        ],
+        "unique_shoot_or_dual_actions_observed": 9
+      },
+      "staging_cleaned": true,
+      "walk": {
+        "mean_fps": 285.99,
+        "one_percent_low_fps": 61.86,
+        "median_ms": 2.92,
+        "p99_ms": 14.81,
+        "frames": 4291,
+        "entities": 3333
+      },
+      "farm": {
+        "mean_fps": 242.61,
+        "one_percent_low_fps": 72.37,
+        "median_ms": 3.63,
+        "p99_ms": 9.94,
+        "frames": 3640,
+        "entities": 3335
+      }
+    }
+  }
+}

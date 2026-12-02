@@ -12,7 +12,8 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.6 adds ShootTarget and Shoot/Reload actions for Besta Tupi (ADR-0028);
 /// 1.7 adds SelectWeapon, SelectMount, and per-row weapon_id & action_seq (ADR-0030).
 /// 1.8 adds selected aim targets and timed, server-placed rider transitions.
-pub const VERSION_MINOR: u8 = 8;
+/// 1.9 adds account-bound character appearance selection.
+pub const VERSION_MINOR: u8 = 9;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;

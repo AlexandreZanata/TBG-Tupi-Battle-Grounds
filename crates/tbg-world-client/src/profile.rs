@@ -7,6 +7,8 @@
 //! includes presentation), the main-world ECS update (First to Last) and
 //! the GPU and CPU time of each render pass from Vulkan timestamp queries.
 
+mod images;
+
 use std::{fs, path::PathBuf};
 
 use bevy::{diagnostic::DiagnosticsStore, prelude::*, window::PrimaryWindow};
@@ -58,6 +60,7 @@ impl ProfileRun {
 
 /// Add the profiler to an app whose DefaultPlugins are already installed.
 pub fn install(app: &mut App, scene: &'static str, options: ProfileOptions) {
+    images::install(app);
     app.insert_resource(ProfileRun {
         scene,
         options,
@@ -98,6 +101,7 @@ fn record(
     time: Res<Time<Real>>,
     store: Res<DiagnosticsStore>,
     ready: Res<ProfileReady>,
+    image_probe: Res<images::ImageProbe>,
     mut run: ResMut<ProfileRun>,
     entities: Query<Entity>,
     meshes: Query<(), With<Mesh3d>>,
@@ -115,27 +119,32 @@ fn record(
     if elapsed < WARMUP_SECONDS || run.written {
         return;
     }
-    let frame = time.delta_secs() * 1000.0;
-    run.window.push(frame);
-    let update = run
-        .update_started
-        .map(|started| started.elapsed().as_secs_f32() * 1000.0);
-    if let Some(update) = update {
-        run.update.push(update);
-    }
-    // Slow frames are logged with the scene size so a hitch can be traced to
-    // what entered or left the view.
-    if frame > SLOW_FRAME_MS && run.slow_logged < SLOW_FRAME_LOGS {
-        run.slow_logged += 1;
-        warn!(
-            "Profile slow frame {frame:.2} ms (update {:.2} ms) at {elapsed:.2} s, {} entities",
-            update.unwrap_or_default(),
-            entities.iter().count()
-        );
+    if !image_probe.requested() {
+        let frame = time.delta_secs() * 1000.0;
+        run.window.push(frame);
+        let update = run
+            .update_started
+            .map(|started| started.elapsed().as_secs_f32() * 1000.0);
+        if let Some(update) = update {
+            run.update.push(update);
+        }
+        // Slow frames are logged with the scene size so a hitch can be traced to
+        // what entered or left the view.
+        if frame > SLOW_FRAME_MS && run.slow_logged < SLOW_FRAME_LOGS {
+            run.slow_logged += 1;
+            warn!(
+                "Profile slow frame {frame:.2} ms (update {:.2} ms) at {elapsed:.2} s, {} entities",
+                update.unwrap_or_default(),
+                entities.iter().count()
+            );
+        }
     }
     if elapsed < WARMUP_SECONDS + run.options.seconds {
         return;
     }
+    let Some(images) = image_probe.result() else {
+        return;
+    };
     let report = serde_json::json!({
         "scene": run.scene,
         "build": if cfg!(debug_assertions) { "debug" } else { "release" },
@@ -145,6 +154,7 @@ fn record(
         "ready_after_seconds": (ready_at * 100.0).round() / 100.0,
         "entities": entities.iter().count(),
         "mesh_entities": meshes.iter().count(),
+        "gpu_image_assets": images,
         "frames": run.window.summary(),
         "main_world_update": run.update.summary(),
         "render_passes": render_passes(&store),

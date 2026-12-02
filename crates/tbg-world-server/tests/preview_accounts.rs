@@ -1,0 +1,373 @@
+//! Exercise the hosted monolith's public accounts, mail proof and game socket on disposable PostgreSQL.
+
+#[cfg(unix)]
+mod contract {
+    use futures_util::{SinkExt, StreamExt};
+    use serde_json::{Value, json};
+    use std::{
+        env, fs,
+        net::TcpListener,
+        os::unix::fs::PermissionsExt,
+        path::PathBuf,
+        process::{Child, Command, Stdio},
+        time::Duration,
+    };
+    use tbg_world_protocol::{ClientMsg, Hello, ServerMsg, decode_server, encode_client};
+    use tbg_world_server::{
+        load_catalog,
+        persistence::{DatabaseConfig, DatabasePurpose},
+    };
+    use tokio::{
+        io::{AsyncReadExt, AsyncWriteExt},
+        net::TcpStream,
+        time::{sleep, timeout},
+    };
+    use tokio_postgres::{Client, NoTls};
+    use tokio_tungstenite::{connect_async, tungstenite::Message};
+
+    struct Host {
+        process: Child,
+        root: PathBuf,
+        port: u16,
+        digest: [u8; 32],
+    }
+    impl Drop for Host {
+        fn drop(&mut self) {
+            let _ = self.process.kill();
+            let _ = self.process.wait();
+            let _ = fs::remove_dir_all(&self.root);
+        }
+    }
+    fn secret() -> String {
+        let mut b = [0u8; 32];
+        getrandom::fill(&mut b).unwrap();
+        b.iter().map(|v| format!("{v:02x}")).collect()
+    }
+    fn token(text: &str) -> [u8; 32] {
+        let mut out = [0; 32];
+        for (n, b) in out.iter_mut().enumerate() {
+            *b = u8::from_str_radix(&text[2 * n..2 * n + 2], 16).unwrap()
+        }
+        out
+    }
+    impl Host {
+        async fn start() -> (Self, Client) {
+            let migrator =
+                env::var("TBG_ORIGINS_TEST_MIGRATOR_URL").expect("disposable PostgreSQL required");
+            let runtime =
+                env::var("TBG_ORIGINS_TEST_RUNTIME_URL").expect("disposable PostgreSQL required");
+            assert!(DatabaseConfig::parse_test(&migrator, DatabasePurpose::Migrate).is_ok());
+            assert!(DatabaseConfig::parse_test(&runtime, DatabasePurpose::Runtime).is_ok());
+            let (sql, connection) = tokio_postgres::connect(&migrator, NoTls).await.unwrap();
+            tokio::spawn(connection);
+            let content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content");
+            let digest = load_catalog(&content).unwrap().digest();
+            let root = env::temp_dir().join(format!("tbg-account-test-{}", secret()));
+            fs::create_dir(&root).unwrap();
+            fs::set_permissions(&root, fs::Permissions::from_mode(0o700)).unwrap();
+            let relay = root.join("test-mail");
+            fs::write(&relay,"#!/bin/sh\numask 077\ncat > \"$TEST_ACCOUNT_MAIL.tmp\" && mv \"$TEST_ACCOUNT_MAIL.tmp\" \"$TEST_ACCOUNT_MAIL\"\n").unwrap();
+            fs::set_permissions(&relay, fs::Permissions::from_mode(0o700)).unwrap();
+            let a = TcpListener::bind("127.0.0.1:0").unwrap();
+            let port = a.local_addr().unwrap().port();
+            let b = TcpListener::bind("127.0.0.1:0").unwrap();
+            let ops = b.local_addr().unwrap();
+            drop((a, b));
+            let command = || {
+                let mut c = Command::new(env!("CARGO_BIN_EXE_tbg-world-server"));
+                c.env("TBG_ORIGINS_DB_URL", &runtime)
+                    .env("TBG_ORIGINS_MIGRATOR_URL", &migrator)
+                    .env("TBG_ORIGINS_CONTENT_DIR", &content)
+                    .env("TBG_ORIGINS_GAME_BIND", format!("127.0.0.1:{port}"))
+                    .env("TBG_ORIGINS_OPS_BIND", ops.to_string())
+                    .env(
+                        "TBG_ORIGINS_ACCOUNT_ORIGIN",
+                        format!("http://127.0.0.1:{port}"),
+                    )
+                    .env("TBG_ORIGINS_SENDMAIL", &relay)
+                    .env("TEST_ACCOUNT_MAIL", root.join("mail"))
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null());
+                c
+            };
+            assert!(command().arg("migrate").status().unwrap().success());
+            let process = command().args(["serve", "--dev"]).spawn().unwrap();
+            let host = Self {
+                process,
+                root,
+                port,
+                digest,
+            };
+            timeout(Duration::from_secs(8), async {
+                while TcpStream::connect(("127.0.0.1", port)).await.is_err() {
+                    sleep(Duration::from_millis(25)).await
+                }
+            })
+            .await
+            .unwrap();
+            (host, sql)
+        }
+        async fn post(&self, form: Value, wanted: u16) -> Value {
+            let body = form.to_string();
+            let mut socket = TcpStream::connect(("127.0.0.1", self.port)).await.unwrap();
+            let header = format!(
+                "POST /account/api HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nOrigin: http://127.0.0.1:{}\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: {}\r\n\r\n",
+                self.port,
+                self.port,
+                body.len()
+            );
+            socket.write_all(header.as_bytes()).await.unwrap();
+            socket.write_all(body.as_bytes()).await.unwrap();
+            let mut data = String::new();
+            timeout(Duration::from_secs(5), socket.read_to_string(&mut data))
+                .await
+                .unwrap()
+                .unwrap();
+            let (headers, body) = data.split_once("\r\n\r\n").unwrap();
+            let status: u16 = headers.split_whitespace().nth(1).unwrap().parse().unwrap();
+            assert_eq!(status, wanted, "account action {}", form["action"]);
+            serde_json::from_str(body).unwrap_or(Value::Null)
+        }
+        async fn proof(&self, kind: &str) -> String {
+            timeout(Duration::from_secs(4), async {
+                loop {
+                    if let Ok(mail) = fs::read_to_string(self.root.join("mail")) {
+                        if let Some((_, value)) = mail.split_once(&format!("#{kind}=")) {
+                            return value.trim().to_owned();
+                        }
+                    }
+                    sleep(Duration::from_millis(20)).await;
+                }
+            })
+            .await
+            .unwrap()
+        }
+        async fn handshake(
+            &self,
+            session: &str,
+            accepted: bool,
+        ) -> tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<TcpStream>>
+        {
+            let (mut ws, _) = connect_async(format!("ws://127.0.0.1:{}/ws", self.port))
+                .await
+                .unwrap();
+            let hello = encode_client(&ClientMsg::Hello(Hello {
+                catalog_digest: self.digest,
+                dev_credential: token(session),
+            }))
+            .unwrap();
+            ws.send(Message::Binary(hello.into())).await.unwrap();
+            let message = timeout(Duration::from_secs(4), ws.next())
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+            match message {
+                Message::Binary(bytes) => assert_eq!(
+                    matches!(decode_server(&bytes), Ok(ServerMsg::Welcome(_))),
+                    accepted
+                ),
+                Message::Close(_) => assert!(!accepted),
+                _ => panic!("unexpected handshake response"),
+            }
+            ws
+        }
+    }
+    type Socket = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<TcpStream>>;
+    async fn next_binary(socket: &mut Socket) -> ServerMsg {
+        timeout(Duration::from_secs(5), async {
+            loop {
+                match socket.next().await {
+                    Some(Ok(Message::Binary(bytes))) => return decode_server(&bytes).unwrap(),
+                    Some(Ok(Message::Ping(_) | Message::Pong(_))) => continue,
+                    _ => panic!("game socket ended before replication"),
+                }
+            }
+        })
+        .await
+        .unwrap()
+    }
+    async fn observe_skin(socket: &mut Socket, actor: u64, appearance: u8) {
+        timeout(Duration::from_secs(5), async {
+            loop {
+                if let ServerMsg::Snapshot(view) = next_binary(socket).await
+                    && view
+                        .rows
+                        .iter()
+                        .any(|row| row.entity_id == actor && row.appearance == appearance)
+                {
+                    return;
+                }
+            }
+        })
+        .await
+        .unwrap()
+    }
+    #[tokio::test]
+    #[ignore = "requires scripts/origins-db-fixture.sh and disposable local mail"]
+    async fn account_proof_key_sessions_and_real_game_admission() {
+        let (host, sql) = Host::start().await;
+        let email = format!("field-{}@example.invalid", &secret()[..12]);
+        let password = secret();
+        let new_password = secret();
+        let registration = json!({"action":"register","email":email,"password":password});
+        host.post(registration.clone(), 202).await;
+        let proof = host.proof("verify").await;
+        host.post(registration, 202).await;
+        host.post(
+            json!({"action":"login","email":email,"password":password}),
+            401,
+        )
+        .await;
+        host.post(
+            json!({"action":"verify","token":proof,"password":password}),
+            204,
+        )
+        .await;
+        host.post(
+            json!({"action":"verify","token":proof,"password":password}),
+            401,
+        )
+        .await;
+        let unknown = host
+            .post(
+                json!({"action":"login","email":"unknown@example.invalid","password":password}),
+                401,
+            )
+            .await;
+        let wrong = host
+            .post(
+                json!({"action":"login","email":email,"password":new_password}),
+                401,
+            )
+            .await;
+        assert_eq!(unknown, wrong);
+        let login = host
+            .post(
+                json!({"action":"login","email":email,"password":password}),
+                200,
+            )
+            .await;
+        let first = login["session"].as_str().unwrap();
+        let row=sql.query_one("SELECT password_phc,session_digest FROM tbg_origins.preview_accounts WHERE email=$1",&[&email]).await.unwrap();
+        assert!(
+            row.get::<_, &str>(0)
+                .starts_with("$argon2id$v=19$m=19456,t=2,p=1$")
+        );
+        assert!(row.get::<_, &[u8]>(1) != token(first));
+        host.handshake(first, true).await.close(None).await.ok();
+        host.post(
+            json!({"action":"forgot","email":"unknown@example.invalid"}),
+            202,
+        )
+        .await;
+        host.post(json!({"action":"forgot","email":email}), 202)
+            .await;
+        let reset = host.proof("reset").await;
+        host.post(
+            json!({"action":"reset","token":reset,"password":new_password}),
+            204,
+        )
+        .await;
+        host.post(
+            json!({"action":"reset","token":reset,"password":password}),
+            401,
+        )
+        .await;
+        host.handshake(first, false).await;
+        host.post(
+            json!({"action":"login","email":email,"password":password}),
+            401,
+        )
+        .await;
+        host.post(
+            json!({"action":"login","email":email,"password":new_password}),
+            200,
+        )
+        .await;
+        let expired_email = format!("expired-{}@example.invalid", &secret()[..10]);
+        host.post(
+            json!({"action":"register","email":expired_email,"password":password}),
+            202,
+        )
+        .await;
+        let expired_proof = host.proof("verify").await;
+        sql.execute("UPDATE tbg_origins.preview_pending SET expires_at=now()-interval '1 second' WHERE email=$1",&[&expired_email]).await.unwrap();
+        host.post(
+            json!({"action":"verify","token":expired_proof,"password":password}),
+            401,
+        )
+        .await;
+        let key = secret();
+        let next = secret();
+        let login = host
+            .post(json!({"action":"key_register","key":key}), 200)
+            .await;
+        let session = login["session"].as_str().unwrap();
+        let character = login["character"].as_str().unwrap();
+        host.post(json!({"action":"appearance","session":session,"character":"999999999","appearance":"relic_scout"}),401).await;
+        host.post(json!({"action":"appearance","session":session,"character":character,"appearance":"missing"}),400).await;
+        host.post(json!({"action":"appearance","session":session,"character":character,"appearance":"relic_scout"}),204).await;
+        let mut online = host.handshake(session, true).await;
+        let ServerMsg::RegionBegin(begin) = next_binary(&mut online).await else {
+            panic!("expected initial region")
+        };
+        observe_skin(&mut online, begin.self_entity_id, 2).await;
+        let observer = host
+            .post(json!({"action":"key_register","key":secret()}), 200)
+            .await;
+        let mut peer = host
+            .handshake(observer["session"].as_str().unwrap(), true)
+            .await;
+        observe_skin(&mut peer, begin.self_entity_id, 2).await;
+        let change = ClientMsg::Intent(tbg_world_protocol::Intent {
+            client_seq: 1,
+            region_epoch: begin.region_epoch,
+            kind: tbg_world_protocol::IntentKind::SelectAppearance { ordinal: 1 },
+        });
+        online
+            .send(Message::Binary(encode_client(&change).unwrap().into()))
+            .await
+            .unwrap();
+        observe_skin(&mut online, begin.self_entity_id, 1).await;
+        observe_skin(&mut peer, begin.self_entity_id, 1).await;
+        peer.close(None).await.ok();
+
+        host.post(
+            json!({"action":"key_rotate","session":session,"key":next}),
+            204,
+        )
+        .await;
+        timeout(Duration::from_secs(4), async {
+            while let Some(Ok(message)) = online.next().await {
+                if matches!(message, Message::Close(_)) {
+                    break;
+                }
+            }
+        })
+        .await
+        .unwrap();
+        host.post(json!({"action":"key_login","key":key}), 401)
+            .await;
+        host.post(json!({"action":"key_register","key":key}), 401)
+            .await;
+        let fresh = host
+            .post(json!({"action":"key_login","key":next}), 200)
+            .await;
+        assert_eq!(fresh["appearance"], "frontier_soldier");
+        assert_eq!(fresh["character"], character);
+        let session = fresh["session"].as_str().unwrap();
+        sql.execute("UPDATE tbg_origins.preview_accounts SET session_expires=now()-interval '1 second' WHERE character_id=$1",&[&character.parse::<i64>().unwrap()]).await.unwrap();
+        host.handshake(session, false).await;
+        let fresh = host
+            .post(json!({"action":"key_login","key":next}), 200)
+            .await;
+        host.post(
+            json!({"action":"key_revoke","session":fresh["session"]}),
+            204,
+        )
+        .await;
+        host.post(json!({"action":"key_login","key":next}), 401)
+            .await;
+    }
+}

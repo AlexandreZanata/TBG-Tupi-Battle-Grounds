@@ -9,7 +9,8 @@ import sys
 import time
 
 display = os.environ["DISPLAY"]
-if not re.fullmatch(r":(?:9\d|[1-9]\d{2,})(?:\.\d+)?", display):
+private_sway = display == os.environ.get("TBG_PRIVATE_SWAY_DISPLAY")
+if not private_sway and not re.fullmatch(r":(?:9\d|[1-9]\d{2,})(?:\.\d+)?", display):
     sys.exit("a private local Xvfb display numbered 90 or above is required")
 
 x11 = ctypes.CDLL("libX11.so.6")

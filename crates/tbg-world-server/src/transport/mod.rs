@@ -1,5 +1,6 @@
 //! Serve bounded v1.0 binary WebSockets on the explicit local gameplay listener.
 
+mod accounts;
 mod active;
 mod connection;
 mod limits;
@@ -44,6 +45,7 @@ pub struct Transport {
 const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
 
 struct Ingress {
+    accounts: accounts::Accounts,
     admission: Admission,
     allowed_origin: Option<String>,
     world: WorldHandle,
@@ -65,6 +67,7 @@ impl Transport {
     ) -> Self {
         Self {
             state: Arc::new(Ingress {
+                accounts: accounts::Accounts::new(admission),
                 admission,
                 allowed_origin,
                 world,
@@ -97,6 +100,7 @@ impl Transport {
 pub fn router(transport: Transport) -> Router {
     Router::new()
         .route("/ws", get(upgrade))
+        .merge(accounts::routes())
         .with_state(transport)
 }
 

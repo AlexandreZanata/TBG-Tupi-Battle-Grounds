@@ -30,6 +30,7 @@ impl<T> Job<T> {
 }
 
 pub(super) enum IdentityRequest {
+    Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
     Revoke(CredentialDigest, Completion<()>),
@@ -38,7 +39,7 @@ pub(super) enum IdentityRequest {
 impl IdentityRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Authenticate(..) => Operation::Authenticate,
+            Self::Account(..) | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
             Self::Revoke(..) => Operation::Revoke,
         }
@@ -118,6 +119,15 @@ pub(super) async fn identity_worker(
             telemetry: &telemetry,
         };
         let needs_reset = match request {
+            IdentityRequest::Account(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::accounts::perform(&mut client, &binding, request),
+                    )
+                    .await
+            }
             IdentityRequest::Authenticate(digest, completion) => {
                 attempt
                     .finish(

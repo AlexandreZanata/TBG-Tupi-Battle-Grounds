@@ -63,15 +63,13 @@ fn actor(
             .is_some_and(|r| {
                 r.is_safe_zone(Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32))
             });
-        (
-            if (safe && e.pvp_flags & 1 == 0) || e.pvp_flags & 2 != 0 {
-                "peer"
-            } else {
-                "peer-pvp"
-            },
-            17.,
-            7,
-        )
+        let protected = (safe && e.pvp_flags & 1 == 0) || e.pvp_flags & 2 != 0;
+        let size = if !protected && e.pvp_flags & 1 != 0 {
+            21.
+        } else {
+            17.
+        };
+        (if protected { "peer" } else { "peer-pvp" }, size, 7)
     } else if catalog
         .0
         .species(id.key)

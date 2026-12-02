@@ -157,6 +157,7 @@ pub(in crate::runtime) enum Projection {
 }
 
 pub(crate) enum Operation {
+    Appearance(u8),
     Move {
         direction: Direction,
         epoch: RegionEpoch,

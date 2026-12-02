@@ -292,7 +292,10 @@ fn drive_common(
         sink.play_ambient(bank, region_key);
     }
 
-    let profile = crate::game::roster::selected(&settings.appearance);
+    let profile = frame.entities.iter().find(|row| row.local).map_or_else(
+        || crate::game::roster::selected(&settings.appearance),
+        |row| crate::game::roster::visible(row.appearance, true, settings),
+    );
     let changed = triggers.voice_profile != profile.voice;
     triggers.voice_profile = &profile.voice;
     let locale_code = settings.active_locale().code();

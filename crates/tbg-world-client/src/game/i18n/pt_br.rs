@@ -89,15 +89,17 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::OnFootTag => "A pé",
         TextKey::FollowingHint => "Seguindo · WASD / Esc para soltar",
         TextKey::NearbyPlayersSuffix => "online por perto",
-        TextKey::LauncherSubtitle => "Beta fechado - Floresta Ancestral",
-        TextKey::LauncherPlayOnline => "Jogar online",
+        TextKey::LauncherSubtitle => "Posto do Explorador · Floresta Ancestral",
+        TextKey::LauncherPlayOnline => "Entrar no mundo",
         TextKey::LauncherOfflineTraining => "Treino offline de raptor",
         TextKey::LauncherQuit => "Sair",
-        TextKey::LauncherCredentialFound => "Credencial beta encontrada. Válida por 24 horas.",
+        TextKey::LauncherCredentialFound => "Sessão encontrada. Pressione Enter para jogar.",
         TextKey::LauncherNoCredential => {
-            "Sem credencial beta ainda. Execute tbg-origins-credential."
+            "Abra Conta do explorador [A], baixe a sessão e solte o arquivo aqui."
         }
-        TextKey::LauncherNeedCredentialToPlay => "Obtenha uma credencial para jogar online.",
+        TextKey::LauncherNeedCredentialToPlay => {
+            "Baixe a sessão em Conta do explorador [A] e solte o arquivo aqui."
+        }
         TextKey::LauncherServerPrefix => "Servidor",
         TextKey::LauncherFailedStart => "Não foi possível iniciar o modo escolhido.",
     }
