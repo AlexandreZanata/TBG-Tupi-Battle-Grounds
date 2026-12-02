@@ -1,0 +1,209 @@
+{
+  "human_base": {
+    "recipe": "d0eecba864a4da035c55168c4cdf66bd070b72c46dcc87d3744404f234e5d45a",
+    "outfit": 0.0,
+    "clips": 16,
+    "sockets": 9,
+    "joint_parents_unchanged": true,
+    "durations_unchanged": true,
+    "lod0": {
+      "bytes": 3321100,
+      "triangles": 4898,
+      "vertices": 3903,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "f04b46ae087244ff0c8e3410bb90fde874c58fda4dca409cd31aa69af1bd3c41"
+    },
+    "lod1": {
+      "bytes": 689448,
+      "triangles": 2022,
+      "vertices": 1842,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "4c863ec1ab99c59d9fc54d4038e79ffc8e236fdf62775238207a4d0194dafa7d"
+    },
+    "selection_images": {
+      "portrait": {
+        "sha256": "dd1e0ffe0ec9bb1ee6c10b26c6e9976c49c52f29fcda9c27b4a1e620bf5e6679",
+        "width": 224,
+        "height": 256
+      },
+      "foot": {
+        "sha256": "e2a3cdeb249631e3d438a7ce5a032fb78300b7b34fc87059ab7c29c149bb46bb",
+        "width": 1792,
+        "height": 256
+      },
+      "mounted": {
+        "sha256": "ba1d11a6495fd26330ac400c9556f3c45e221c36fdb427e31fa65b540b691e9f",
+        "width": 1792,
+        "height": 256
+      }
+    }
+  },
+  "frontier_soldier": {
+    "recipe": "1d7afe582893c2e8275516c84819fdda6a43a6a4da77ecac1a9c4f578f62fd72",
+    "outfit": 1.0,
+    "clips": 16,
+    "sockets": 9,
+    "joint_parents_unchanged": true,
+    "durations_unchanged": true,
+    "lod0": {
+      "bytes": 3421216,
+      "triangles": 4900,
+      "vertices": 3747,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "121fd712a0a960a5a77ceb741cd4ddb3bf73742a78c8ab58d97ee6dd8ab89c0e"
+    },
+    "lod1": {
+      "bytes": 702832,
+      "triangles": 2024,
+      "vertices": 1803,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "7cfa991cb74c8ceb3befc7482db2e74d51f31142f8257a82ed3c15483291225c"
+    },
+    "selection_images": {
+      "portrait": {
+        "sha256": "23cadc38475533edfc96456a2620b8de181b0c1e98a44622e7215d41e953adc2",
+        "width": 224,
+        "height": 256
+      },
+      "foot": {
+        "sha256": "fee360ccf6260a76cb52622cbb0acd0999693cc352c950f7de511eecd5d53e40",
+        "width": 1792,
+        "height": 256
+      },
+      "mounted": {
+        "sha256": "f6fffc5a1d8c0792c3d14a45d8fd225a755c25f9f195a5929a3669ab7e30ac39",
+        "width": 1792,
+        "height": 256
+      }
+    }
+  },
+  "relic_scout": {
+    "recipe": "99eff089537ef34e61a1bf57ec959e2c94d8844188313f87ee3b5c600e461447",
+    "outfit": 2.0,
+    "clips": 16,
+    "sockets": 9,
+    "joint_parents_unchanged": true,
+    "durations_unchanged": true,
+    "lod0": {
+      "bytes": 3331412,
+      "triangles": 4898,
+      "vertices": 3768,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "38b3685256fb7a575f74cc0002233aacdcd09b979d17c001954f6ca69ae199db"
+    },
+    "lod1": {
+      "bytes": 684572,
+      "triangles": 2022,
+      "vertices": 1754,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "2d20239ba8eb1326582ef98441191b30c2b8931319aecdd66b76a97dfcec1659"
+    },
+    "selection_images": {
+      "portrait": {
+        "sha256": "c191a544ff257110b2ea9ab2684dc55c3de4ce9b18124c90d3c28d1144268108",
+        "width": 224,
+        "height": 256
+      },
+      "foot": {
+        "sha256": "e677289c91593ebdf95f4995807751405067e9387f7aa4d6946453f839c7ef78",
+        "width": 1792,
+        "height": 256
+      },
+      "mounted": {
+        "sha256": "6c45a4a958c156a39a72012e85c11f1801851f17497fb7107d3eff373b5022f5",
+        "width": 1792,
+        "height": 256
+      }
+    }
+  },
+  "farmer_grower": {
+    "recipe": "8ad25cfb67776fa9141505e97ac0618196019edfa7a2511ac2134e94709cb761",
+    "outfit": 3.0,
+    "clips": 16,
+    "sockets": 9,
+    "joint_parents_unchanged": true,
+    "durations_unchanged": true,
+    "lod0": {
+      "bytes": 3307216,
+      "triangles": 4898,
+      "vertices": 3947,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "5c3365d10c33116d43fb4625aeb41dafb66f71ab2fe8cfc11ec21ba42b6c390a"
+    },
+    "lod1": {
+      "bytes": 688424,
+      "triangles": 2022,
+      "vertices": 1855,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "f7f9cf1d9263311870af9f7b66c0fd9c097d94e5f76778d8e1cf334c62cf5b8d"
+    }
+  },
+  "farmer_storekeeper": {
+    "recipe": "83b6dd0f1bf8cab2abb5d13b512777b90bde62dae1082c9f83fe5e8c3905c870",
+    "outfit": 4.0,
+    "clips": 16,
+    "sockets": 9,
+    "joint_parents_unchanged": true,
+    "durations_unchanged": true,
+    "lod0": {
+      "bytes": 3310120,
+      "triangles": 4898,
+      "vertices": 3692,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "98d735c6f937910cdd70fd296933722850aa1bc2543d02dbe107e6b715a47f57"
+    },
+    "lod1": {
+      "bytes": 679692,
+      "triangles": 2022,
+      "vertices": 1696,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "7c1abc2fa84c7c59aa771508ffd6b490144469938a7d2b8c41e172e14f2d2783"
+    }
+  },
+  "farmer_carter": {
+    "recipe": "c4325a0a10054616451c5b90e2f5b4db0c7b8fc77e98e5cfdc717cb6b07d577b",
+    "outfit": 5.0,
+    "clips": 16,
+    "sockets": 9,
+    "joint_parents_unchanged": true,
+    "durations_unchanged": true,
+    "lod0": {
+      "bytes": 3320360,
+      "triangles": 4900,
+      "vertices": 3674,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "328abae491809656cd42b0ec403e599b69709023bcc12dc2902801f3cc2b91e2"
+    },
+    "lod1": {
+      "bytes": 683548,
+      "triangles": 2024,
+      "vertices": 1749,
+      "bones": 27,
+      "materials": 1,
+      "primitives": 1,
+      "sha256": "a87f4b977b5c4a379986d6f87081c646c30f515c792ba3699def702a759bb4b1"
+    }
+  }
+}

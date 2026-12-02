@@ -1,0 +1,291 @@
+{
+  "Aim_0": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 3,
+      "nearest_absolute_mm": 0.06,
+      "deepest_signed_mm": -0.51,
+      "median_signed_mm": 30.68
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.36,
+      "deepest_signed_mm": -3.88,
+      "median_signed_mm": 18.7
+    }
+  },
+  "Aim_24": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 3,
+      "nearest_absolute_mm": 0.06,
+      "deepest_signed_mm": -0.51,
+      "median_signed_mm": 30.68
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.36,
+      "deepest_signed_mm": -3.88,
+      "median_signed_mm": 18.7
+    }
+  },
+  "Shoot_0": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 3,
+      "nearest_absolute_mm": 0.06,
+      "deepest_signed_mm": -0.51,
+      "median_signed_mm": 30.68
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.36,
+      "deepest_signed_mm": -3.88,
+      "median_signed_mm": 18.7
+    }
+  },
+  "Shoot_3": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 2,
+      "nearest_absolute_mm": 0.05,
+      "deepest_signed_mm": -0.11,
+      "median_signed_mm": 29.19
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 3,
+      "nearest_absolute_mm": 0.78,
+      "deepest_signed_mm": -2.46,
+      "median_signed_mm": 16.64
+    }
+  },
+  "Shoot_8": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 3,
+      "nearest_absolute_mm": 0.08,
+      "deepest_signed_mm": -1.92,
+      "median_signed_mm": 29.91
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.11,
+      "deepest_signed_mm": -3.57,
+      "median_signed_mm": 18.2
+    }
+  },
+  "Reload_0": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 3,
+      "nearest_absolute_mm": 0.06,
+      "deepest_signed_mm": -0.51,
+      "median_signed_mm": 30.68
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.36,
+      "deepest_signed_mm": -3.88,
+      "median_signed_mm": 18.7
+    }
+  },
+  "Reload_9": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 11,
+      "nearest_absolute_mm": 0.28,
+      "deepest_signed_mm": -10.89,
+      "median_signed_mm": 17.13
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.17,
+      "deepest_signed_mm": -3.64,
+      "median_signed_mm": 18.31
+    }
+  },
+  "Reload_18": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 0,
+      "nearest_absolute_mm": 1.42,
+      "deepest_signed_mm": 1.42,
+      "median_signed_mm": 23.11
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.17,
+      "deepest_signed_mm": -3.64,
+      "median_signed_mm": 18.31
+    }
+  },
+  "Reload_26": {
+    "l": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 0,
+      "nearest_absolute_mm": 2.38,
+      "deepest_signed_mm": 2.38,
+      "median_signed_mm": 38.75
+    },
+    "r": {
+      "sampled_vertices": 195,
+      "penetrating_vertices": 4,
+      "nearest_absolute_mm": 0.17,
+      "deepest_signed_mm": -3.64,
+      "median_signed_mm": 18.31
+    }
+  },
+  "rest_seat_registration_mm": 0.0,
+  "RideIdle_leg_to_raptor": {
+    "l": {
+      "deepest_pair": {
+        "rider_joint": "shin_l",
+        "mount_joint": "thigh_l",
+        "point_m": [
+          0.2765,
+          0.2258,
+          1.0754
+        ],
+        "nearest_m": [
+          0.277,
+          0.2257,
+          1.0755
+        ]
+      },
+      "sampled_vertices": 133,
+      "penetrating_vertices": 1,
+      "nearest_absolute_mm": 0.51,
+      "deepest_signed_mm": -0.51,
+      "median_signed_mm": 91.61
+    },
+    "r": {
+      "deepest_pair": {
+        "rider_joint": "shin_r",
+        "mount_joint": "thigh_r",
+        "point_m": [
+          -0.2913,
+          0.2216,
+          1.079
+        ],
+        "nearest_m": [
+          -0.2804,
+          0.2231,
+          1.0781
+        ]
+      },
+      "sampled_vertices": 133,
+      "penetrating_vertices": 0,
+      "nearest_absolute_mm": 11.02,
+      "deepest_signed_mm": 11.02,
+      "median_signed_mm": 106.65
+    }
+  },
+  "RideIdle_ball_to_saddle_surface_mm": {
+    "l": 14.61,
+    "r": 14.61
+  },
+  "RideWalk_leg_to_raptor": {
+    "l": {
+      "deepest_pair": {
+        "rider_joint": "shin_l",
+        "mount_joint": "thigh_l",
+        "point_m": [
+          0.3117,
+          0.2308,
+          1.0879
+        ],
+        "nearest_m": [
+          0.3012,
+          0.2323,
+          1.0871
+        ]
+      },
+      "sampled_vertices": 133,
+      "penetrating_vertices": 0,
+      "nearest_absolute_mm": 10.63,
+      "deepest_signed_mm": 10.63,
+      "median_signed_mm": 99.51
+    },
+    "r": {
+      "deepest_pair": {
+        "rider_joint": "shin_r",
+        "mount_joint": "thigh_r",
+        "point_m": [
+          -0.2519,
+          0.1685,
+          1.1178
+        ],
+        "nearest_m": [
+          -0.2482,
+          0.1689,
+          1.117
+        ]
+      },
+      "sampled_vertices": 133,
+      "penetrating_vertices": 0,
+      "nearest_absolute_mm": 3.85,
+      "deepest_signed_mm": 3.85,
+      "median_signed_mm": 108.08
+    }
+  },
+  "RideWalk_ball_to_saddle_surface_mm": {
+    "l": 14.61,
+    "r": 14.61
+  },
+  "RideRun_leg_to_raptor": {
+    "l": {
+      "deepest_pair": {
+        "rider_joint": "shin_l",
+        "mount_joint": "thigh_l",
+        "point_m": [
+          0.3066,
+          0.2164,
+          0.996
+        ],
+        "nearest_m": [
+          0.2965,
+          0.2179,
+          0.9954
+        ]
+      },
+      "sampled_vertices": 133,
+      "penetrating_vertices": 0,
+      "nearest_absolute_mm": 10.32,
+      "deepest_signed_mm": 10.32,
+      "median_signed_mm": 96.87
+    },
+    "r": {
+      "deepest_pair": {
+        "rider_joint": "shin_r",
+        "mount_joint": "thigh_r",
+        "point_m": [
+          -0.2548,
+          0.1426,
+          1.0138
+        ],
+        "nearest_m": [
+          -0.2571,
+          0.1426,
+          1.0137
+        ]
+      },
+      "sampled_vertices": 133,
+      "penetrating_vertices": 1,
+      "nearest_absolute_mm": 2.34,
+      "deepest_signed_mm": -2.34,
+      "median_signed_mm": 100.17
+    }
+  },
+  "RideRun_ball_to_saddle_surface_mm": {
+    "l": 14.61,
+    "r": 14.61
+  }
+}

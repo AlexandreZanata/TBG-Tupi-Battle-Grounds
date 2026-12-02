@@ -18,7 +18,7 @@ def attach(child, socket, offset=None):
     child["root"].matrix_basis = offset if offset is not None else Matrix()
 
 
-def surfaces(objects):
+def surfaces(objects, labels=None):
     graph = bpy.context.evaluated_depsgraph_get()
     verts = []
     triangles = []
@@ -31,6 +31,14 @@ def surfaces(objects):
         base = len(verts)
         verts.extend(skin.matrix_world @ v.co for v in mesh.vertices)
         triangles.extend(tuple(base + i for i in tri.vertices) for tri in mesh.loop_triangles)
+        if labels is not None:
+            for triangle in mesh.loop_triangles:
+                weights = {}
+                for index in triangle.vertices:
+                    for item in mesh.vertices[index].groups:
+                        name = obj.vertex_groups[item.group].name
+                        weights[name] = weights.get(name, 0.0) + item.weight
+                labels.append(max(weights, key=weights.get) if weights else obj.name)
         skin.to_mesh_clear()
     return BVHTree.FromPolygons(verts, triangles, all_triangles=True)
 
@@ -52,23 +60,32 @@ def inside(surface, point):
     return votes >= 2
 
 
-def fingers(model, side, other):
+def vertex_contacts(model, group_names, other, other_labels=None):
     graph = bpy.context.evaluated_depsgraph_get()
     obj = next(o for o in model["objects"] if o.type == "MESH" and o.vertex_groups)
-    groups = {obj.vertex_groups[name + "_" + side].index for name in ("thumb", "fingers")}
+    groups = {obj.vertex_groups[name].index for name in group_names}
     skin = obj.evaluated_get(graph)
     mesh = skin.to_mesh()
     dist = []
+    deepest = None
     for v in mesh.vertices:
         if not any(g.group in groups and g.weight > 0.5 for g in v.groups):
             continue
         point = skin.matrix_world @ v.co
-        _, _, _, d = other.find_nearest(point)
-        dist.append(-d if inside(other, point) else d)
+        nearest, _, face, d = other.find_nearest(point)
+        signed = -d if inside(other, point) else d
+        if other_labels is not None and (deepest is None or signed < deepest[0]):
+            own_group = obj.vertex_groups[max(v.groups, key=lambda item: item.weight).group].name
+            deepest = (signed, {"rider_joint": own_group, "mount_joint": other_labels[face],
+                                "point_m": [round(value, 4) for value in point],
+                                "nearest_m": [round(value, 4) for value in nearest]})
+        dist.append(signed)
     skin.to_mesh_clear()
     dist.sort()
     return {
+        **({"deepest_pair": deepest[1]} if deepest is not None else {}),
         "sampled_vertices": len(dist),
+        "penetrating_vertices": sum(value < -0.0001 for value in dist),
         "nearest_absolute_mm": round(min(abs(v) for v in dist) * 1000, 2),
         "deepest_signed_mm": round(dist[0] * 1000, 2),
         "median_signed_mm": round(dist[len(dist) // 2] * 1000, 2),
@@ -89,7 +106,10 @@ def sample(source):
             _play(model, clip, frame)
             bpy.context.view_layer.update()
             weapon_surface = surfaces(weapon["objects"])
-            record[f"{clip}_{frame}"] = {side: fingers(model, side, weapon_surface) for side in ("l", "r")}
+            record[f"{clip}_{frame}"] = {
+                side: vertex_contacts(model, ("thumb_" + side, "fingers_" + side), weapon_surface)
+                for side in ("l", "r")
+            }
     mount = _load(assets / "creatures/raptor_forest/lod0.glb")
     saddle = _load(assets / "equipment/raptor_saddle/lod0.glb")
     attach(saddle, mount["sockets"]["socket_saddle"])
@@ -110,6 +130,12 @@ def sample(source):
         _play(model, clip, frame)
         bpy.context.view_layer.update()
         saddle_surface = surfaces(saddle["objects"])
+        mount_parts = []
+        mount_surface = surfaces(mount["objects"], mount_parts)
+        record[clip + "_leg_to_raptor"] = {
+            side: vertex_contacts(model, ("thigh_" + side, "shin_" + side), mount_surface, mount_parts)
+            for side in ("l", "r")
+        }
         leg = {}
         for side in ("l", "r"):
             b = model["armature"].pose.bones["toe_" + side]

@@ -159,3 +159,13 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 | Shot and reload | The right-hand model supplies the shot socket. Double compact powder flash, fletched arrow with no flash or powder, or directional heavy flash and tracer follow the equipped slot. Shot and reload each resolve their own mono spatial sound. | Native RTX 4060 Vulkan captures for each of the three mounted shots and reloads at both sizes and each on-foot shot and reload at 1080p. Audio decoder, cue resolution and stereo panner covered by automated tests. | Pending | Pending |
 
 The native captures and protocol results are listed in [the Frontier arsenal evidence](../evidence/FRONTIER-ARSENAL.md).
+
+## HUM00–HUM09 · Survival Stylized Realism
+
+| Case | Shared presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Player appearances at signup, in the in-game selector and on foot | The three catalog IDs load the approved Explorer anatomy, Soldier field kit or Scout braid. The account portraits and eight-angle foot/mounted sheets come from their shipped models. | CPU studio evidence for all three. Native character views and crowd runs are recorded in the performance report. | Matched visual capture pending | Matched visual capture pending |
+| LOD distance, digit silhouette, mounted or ranged pose | Use the same exported 27-joint family, two resource levels and sixteen clips. Preserve the detailed eye openings at distance, separate the five digits, oppose the support thumb, and attach rider/equipment to their established sockets. | Structural and CPU pose checks. Native ranged views and measured play-camera costs have separate evidence. | Matched visual capture pending | Matched visual capture pending |
+| Field, store and wagon workers | The authored sun hat, apron/bun and cap/yoke identify the three roles with the same authoritative motion and render assets on every client. | Six-model study and structural reports. | Matched visual capture pending | Matched visual capture pending |
+
+[Humanoid refinement and Blender evidence](../assets/evidence/HUMANOID-SURVIVOR.md) · [Native crowd performance](../evidence/SURVIVAL-HUMANOID-PERFORMANCE.md)
