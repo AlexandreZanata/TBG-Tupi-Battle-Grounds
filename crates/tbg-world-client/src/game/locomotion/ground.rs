@@ -4,6 +4,7 @@ use super::{Locomotion, contacts::Contacts};
 use crate::{
     assets::AnimalChain,
     game::{
+        avatar::AvatarState,
         ik::{compose_to_world, solve_two_bone_positions},
         world_dressing::Dressing,
     },
@@ -14,7 +15,7 @@ pub(super) fn plant(
     gait: &mut Locomotion,
     chain: &AnimalChain,
     contacts: Contacts,
-    scale: f32,
+    state: &AvatarState,
     dt: f32,
     ground: &Dressing,
     parents: &Query<&ChildOf>,
@@ -61,8 +62,9 @@ pub(super) fn plant(
             tip,
             a.translation(),
             l1 + l2,
-            soil_y + contacts.toe_height * scale,
+            soil_y + contacts.toe_height * state.scale,
             weight,
+            state.speed,
             dt,
         );
         if target.distance_squared(tip) < 0.000_001 {

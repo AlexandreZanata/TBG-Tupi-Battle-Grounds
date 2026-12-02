@@ -80,6 +80,10 @@ impl Locomotion {
             .is_some_and(|foot| foot.repositioning())
     }
 
+    pub fn foot_landing(&self, index: usize) -> bool {
+        self.feet.get(index).is_some_and(|foot| foot.landing())
+    }
+
     /// Acquired world-space support anchor (metres), valid during the near/local stance.
     pub fn foot_anchor(&self, index: usize) -> Option<Vec3> {
         self.feet.get(index).and_then(|foot| foot.anchor())

@@ -74,7 +74,7 @@ pub(in crate::game) fn apply(
                 &mut gait,
                 chain,
                 profile,
-                state.scale,
+                state,
                 time.delta_secs(),
                 &ground,
                 &parents,
