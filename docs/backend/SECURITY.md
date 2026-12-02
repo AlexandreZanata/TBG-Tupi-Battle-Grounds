@@ -57,3 +57,15 @@ preview's own controls are in [OPERATIONS](../OPERATIONS.md) and `C023`.
   (`wss://api.tupibg.com/ws` serves only the preview protocol today), and
   gateway-to-worker Unix sockets in a service-owned runtime directory
   ([ROLLING-DEPLOY](ROLLING-DEPLOY.md)).
+
+## Hosted gameplay accounts
+
+The monolithic world server serves the bilingual `/account/` portal and `POST /account/api` next to its existing binary `/ws` listener. Caddy terminates TLS on the public game origin. Operators set `TBG_ORIGINS_ACCOUNT_ORIGIN` to that exact HTTPS origin. Local development can use its loopback HTTP origin. The portal uses same-origin JSON requests, a strict content security policy, no cookies and no cache. Its game credential fits the existing 32-byte hello field.
+
+Passwords require 12 Unicode characters and at most 128 UTF-8 bytes. The shared production Argon2id implementation uses version 19, 19,456 KiB, two iterations, parallelism one and independent salts. Two blocking workers serve at most eight concurrent account requests. An unknown account costs a dummy password verification. The public accepts at most 2,048 body bytes, 30 attempts per client address and 10 per canonical identity in each minute. Both tables are bounded to 4,096 live keys. The preview charges the IP supplied by its trusted loopback proxy.
+
+Set `TBG_ORIGINS_SENDMAIL` to the absolute path of a sendmail-compatible executable with an authorized delivery relay. The service supplies its message over stdin with `-i -t`. Verify that the daemon's systemd sandbox can reach the relay. The verification and password-reset links carry a random 256-bit, 15-minute single-use proof in a URL fragment. Verification requires the registration password too. Registration and forgotten-password requests return the same response for existing and unknown addresses. Without a relay the two mail-request endpoints return 503. Key enrollment remains available. Relay failures emit a generic diagnostic. An operator can test delivery with a local sink and a disposable mailbox before enabling the public path.
+
+A key account is created with 32 random bytes from the client's operating system or Web Crypto. Durable storage holds domain-separated key and mail-proof digests. Session tokens use the existing wire credential digest. A successful login replaces the prior session. Password reset, key rotation, revocation and logout fence old sessions and active game sockets. Key rotation requires the current session and a new client-generated key. Revoking the only key is permanent. Development credentials continue to use the operator's existing issuance flow.
+
+The disposable contract starts the real server binary, captures mail locally, calls the public HTTP routes and exchanges a binary hello on a real WebSocket. To run it on an isolated PostgreSQL instance use `scripts/origins-db-fixture.sh cargo test -p tbg-world-server --test preview_accounts -- --ignored` under the project validation lock. Its generated credentials and email proofs stay inside a mode-0700 temporary directory local to the test host.

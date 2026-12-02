@@ -34,6 +34,7 @@ pub struct AuthenticatedCharacter {
     pub character: StoredCharacter,
     pub expires_at: SystemTime,
     pub wallet: Wallet,
+    pub appearance: u8,
 }
 
 pub(super) async fn authenticate(
@@ -45,14 +46,18 @@ pub(super) async fn authenticate(
         .query_opt(
             "SELECT d.world_id, d.character_id, location.region_id, location.character_revision,
                     location.x_cm, location.z_cm, c.mount_content_id, d.expires_at,
-                    w.balance, w.economy_revision, location.experience
-             FROM tbg_origins.dev_credentials d
+                    w.balance, w.economy_revision, location.experience, d.appearance_id
+             FROM (
+                SELECT world_id, character_id, expires_at, 'human_base' AS appearance_id
+                FROM tbg_origins.dev_credentials WHERE token_digest = $1 AND revoked_at IS NULL
+                UNION ALL
+                SELECT world_id, character_id, session_expires, appearance_id
+                FROM tbg_origins.preview_accounts WHERE session_digest = $1
+             ) d
              JOIN tbg_origins.characters c USING (world_id, character_id)
              JOIN tbg_origins.character_locations location USING (world_id, character_id)
              JOIN tbg_origins.character_balances w USING (world_id, character_id)
-             WHERE d.token_digest = $1
-               AND d.revoked_at IS NULL
-               AND d.expires_at > clock_timestamp()
+             WHERE d.expires_at > clock_timestamp()
                AND w.currency_key = $2",
             &[&&digest[..], &binding.currency_key()],
         )
@@ -68,6 +73,11 @@ pub(super) async fn authenticate(
         character,
         expires_at,
         wallet: read_wallet(&row)?,
+        appearance: super::accounts::appearance_index(
+            row.try_get("appearance_id")
+                .map_err(|_| StorageError::Incompatible)?,
+        )
+        .ok_or(StorageError::Incompatible)?,
     })
 }
 
@@ -152,7 +162,7 @@ pub(super) async fn issue(
     })
 }
 
-async fn initialize_character(
+pub(super) async fn initialize_character(
     tx: &Transaction<'_>,
     id: i64,
     position: Position,

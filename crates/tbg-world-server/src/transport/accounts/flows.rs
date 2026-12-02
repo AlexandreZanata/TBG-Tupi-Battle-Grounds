@@ -1,0 +1,205 @@
+//! Orchestrate Argon2 jobs, transactional account operations, delivery and public replies.
+
+use super::{
+    Accounts, Database, Failure,
+    input::{self, Form},
+    json,
+    mail::Letter,
+};
+use crate::persistence::accounts::{Reply, Request};
+use axum::{
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
+use tbg_world_backend::accounts::AuthConfig;
+
+pub(super) async fn submit(
+    state: &Accounts,
+    db: &Database,
+    form: Form,
+) -> Result<Response, Failure> {
+    let params = AuthConfig::production().argon2_params();
+    match form {
+        Form::Register { email, password } => {
+            let mail = state.mail.reserve()?;
+            let phc = state
+                .hashes
+                .hash_password(params, password)
+                .await
+                .map_err(|_| Failure::Unavailable)?;
+            let token = input::fresh()?;
+            let reply = run(
+                db,
+                Request::Register {
+                    email: email.clone(),
+                    phc,
+                    proof: input::proof(&token)?,
+                },
+            )
+            .await?;
+            send(mail, email, token, "verify", reply)
+        }
+        Form::Verify { token, password } => {
+            let proof = input::proof(&token)?;
+            let phc = password_check(state, db, Request::PendingHash(proof), password).await?;
+            finish(state, run(db, Request::Verify { proof, phc }).await?, None)
+        }
+        Form::Forgot { email } => {
+            let mail = state.mail.reserve()?;
+            let token = input::fresh()?;
+            let reply = run(
+                db,
+                Request::Forgot {
+                    email: email.clone(),
+                    proof: input::proof(&token)?,
+                },
+            )
+            .await?;
+            send(mail, email, token, "reset", reply)
+        }
+        Form::Reset { token, password } => {
+            let phc = state
+                .hashes
+                .hash_password(params, password)
+                .await
+                .map_err(|_| Failure::Unavailable)?;
+            finish(
+                state,
+                run(
+                    db,
+                    Request::Reset {
+                        proof: input::proof(&token)?,
+                        phc,
+                    },
+                )
+                .await?,
+                None,
+            )
+        }
+        Form::Login { email, password } => {
+            let phc =
+                password_check(state, db, Request::LoginHash(email.clone()), password).await?;
+            let token = input::fresh()?;
+            let reply = run(
+                db,
+                Request::Login {
+                    email,
+                    phc,
+                    session: input::session_hash(&token)?,
+                },
+            )
+            .await?;
+            finish(state, reply, Some(token))
+        }
+        other => key_or_session(state, db, other).await,
+    }
+}
+async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<Response, Failure> {
+    let mut secret = None;
+    let request = match form {
+        Form::KeyRegister { key } => {
+            let token = input::fresh()?;
+            let session = input::session_hash(&token)?;
+            secret = Some(token);
+            Request::KeyRegister {
+                key: input::key_hash(&key)?,
+                session,
+            }
+        }
+        Form::KeyLogin { key } => {
+            let token = input::fresh()?;
+            let session = input::session_hash(&token)?;
+            secret = Some(token);
+            Request::KeyLogin {
+                key: input::key_hash(&key)?,
+                session,
+            }
+        }
+        Form::KeyRotate { session, key } => Request::KeyRotate {
+            session: input::session_hash(&session)?,
+            key: input::key_hash(&key)?,
+        },
+        Form::KeyRevoke { session } => Request::KeyRevoke(input::session_hash(&session)?),
+        Form::Logout { session } => Request::Logout(input::session_hash(&session)?),
+        Form::Appearance {
+            session,
+            character,
+            appearance,
+        } => Request::Appearance {
+            session: input::session_hash(&session)?,
+            character: character.parse().map_err(|_| Failure::Invalid)?,
+            appearance,
+        },
+        _ => return Err(Failure::Invalid),
+    };
+    finish(state, run(db, request).await?, secret)
+}
+async fn run(db: &Database, operation: Request) -> Result<Reply, Failure> {
+    db.account(operation)
+        .await
+        .map_err(|_| Failure::Unavailable)
+}
+async fn password_check(
+    state: &Accounts,
+    db: &Database,
+    operation: Request,
+    password: String,
+) -> Result<String, Failure> {
+    let Reply::Password(phc) = run(db, operation).await? else {
+        return Err(Failure::Unavailable);
+    };
+    let valid = state
+        .hashes
+        .verify_password(
+            AuthConfig::production().argon2_params(),
+            password,
+            phc.clone(),
+        )
+        .await
+        .map_err(|_| Failure::Unavailable)?;
+    phc.filter(|_| valid).ok_or(Failure::Denied)
+}
+fn send(
+    mail: tokio::sync::mpsc::OwnedPermit<Letter>,
+    email: String,
+    token: String,
+    kind: &'static str,
+    reply: Reply,
+) -> Result<Response, Failure> {
+    let Reply::Mail(send) = reply else {
+        return Err(Failure::Unavailable);
+    };
+    mail.send(Letter {
+        email,
+        token,
+        kind,
+        send,
+    });
+    Ok(StatusCode::ACCEPTED.into_response())
+}
+fn finish(state: &Accounts, reply: Reply, session: Option<String>) -> Result<Response, Failure> {
+    let (response, previous) = match reply {
+        Reply::Done => (StatusCode::NO_CONTENT.into_response(), None),
+        Reply::Revoked(old) => (StatusCode::NO_CONTENT.into_response(), old),
+        Reply::SignedIn {
+            character,
+            appearance,
+            previous,
+        } => {
+            let session = session.ok_or(Failure::Unavailable)?;
+            (
+                json(
+                    StatusCode::OK,
+                    serde_json::json!({"session":session,"appearance":appearance,"character":character.to_string()}),
+                ),
+                previous,
+            )
+        }
+        Reply::Denied => return Err(Failure::Denied),
+        _ => return Err(Failure::Unavailable),
+    };
+    if let Some(hash) = previous {
+        let _ = state.revocations.send(hash);
+    }
+    Ok(response)
+}

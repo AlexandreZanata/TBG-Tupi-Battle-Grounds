@@ -3,8 +3,9 @@
 # there keeps the Cloudflare client-IP trust that {client_ip} relies on.
 api.tupibg.com {
 	encode zstd gzip
-	# Only the gameplay socket is public; operations and metrics stay on loopback.
-	handle /ws {
+	# Accounts and the gameplay socket share this TLS origin.
+	@gameplay path /ws /account /account/*
+	handle @gameplay {
 		reverse_proxy 127.0.0.1:8787 {
 			header_up X-Forwarded-For {client_ip}
 		}

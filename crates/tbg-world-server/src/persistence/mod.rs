@@ -1,5 +1,6 @@
 //! Bounded asynchronous PostgreSQL storage for the Origins authority.
 
+pub(crate) mod accounts;
 mod checkpoint;
 mod config;
 mod identity;
@@ -296,6 +297,15 @@ impl Database {
             complete,
         ))?;
         result.await.map_err(|_| StorageError::Unavailable)?
+    }
+
+    pub(crate) async fn account(
+        &self,
+        operation: accounts::Request,
+    ) -> Result<accounts::Reply, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Account(operation, complete))?;
+        result.await.map_err(|_| StorageError::UnknownOutcome)?
     }
 
     pub async fn issue_credential(

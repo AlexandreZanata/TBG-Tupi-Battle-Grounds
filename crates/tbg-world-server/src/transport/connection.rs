@@ -25,6 +25,7 @@ use super::{
 };
 
 struct Attached {
+    credential: [u8; 32],
     session: Session,
     _active: OwnedSemaphorePermit,
 }
@@ -43,6 +44,7 @@ pub(super) async fn run(
 ) {
     let metrics = Arc::clone(&state.metrics);
     let mut shutdown = state.shutdown.subscribe();
+    let mut account_changes = state.accounts.revocations.subscribe();
     let opened = tokio::select! {
         biased;
         _ = shutdown.wait_for(|stopping| *stopping) => Err(End::ShuttingDown),
@@ -60,9 +62,11 @@ pub(super) async fn run(
         Ok(mut attached) => {
             metrics.admitted_connections.fetch_add(1, Relaxed);
             let mut driver = Driver::new(attached.session.begin.region_epoch, Instant::now());
-            let reason = driver
-                .run(&mut socket, &mut attached.session, &metrics)
-                .await;
+            let reason = tokio::select! {
+                biased;
+                _ = account_revoked(&mut account_changes, attached.credential) => End::Protocol(ProtocolErrorCode::AdmissionDenied),
+                reason = driver.run(&mut socket, &mut attached.session, &metrics) => reason,
+            };
             // Stop admissions from this generation before attempting a final wire close.
             drop(attached);
             reason
@@ -74,6 +78,18 @@ pub(super) async fn run(
     };
     metrics.finished(reason);
     close(&mut socket, &metrics, reason).await;
+}
+
+async fn account_revoked(changes: &mut tokio::sync::broadcast::Receiver<[u8; 32]>, key: [u8; 32]) {
+    loop {
+        match changes.recv().await {
+            Ok(revoked) if revoked != key => continue,
+            Err(tokio::sync::broadcast::error::RecvError::Closed) => {
+                std::future::pending::<()>().await
+            }
+            _ => return,
+        }
+    }
 }
 
 async fn authenticate(socket: &mut WebSocket, state: &Ingress) -> Result<Attached, End> {
@@ -125,6 +141,7 @@ async fn authenticate(socket: &mut WebSocket, state: &Ingress) -> Result<Attache
             AdmitError::Unavailable | AdmitError::InvalidLocation => End::Unavailable,
         })?;
     Ok(Attached {
+        credential: key,
         session,
         _active: active,
     })

@@ -1,0 +1,161 @@
+//! Validate and canonicalize account requests before spending database or Argon2 capacity.
+
+use super::Failure;
+use crate::persistence::credential_digest;
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+pub(super) type Hash = [u8; 32];
+
+#[derive(Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+pub(super) enum Form {
+    Register {
+        email: String,
+        password: String,
+    },
+    Verify {
+        token: String,
+        password: String,
+    },
+    Forgot {
+        email: String,
+    },
+    Reset {
+        token: String,
+        password: String,
+    },
+    Login {
+        email: String,
+        password: String,
+    },
+    KeyRegister {
+        key: String,
+    },
+    KeyLogin {
+        key: String,
+    },
+    KeyRotate {
+        session: String,
+        key: String,
+    },
+    KeyRevoke {
+        session: String,
+    },
+    Logout {
+        session: String,
+    },
+    Appearance {
+        session: String,
+        character: String,
+        appearance: String,
+    },
+}
+impl Form {
+    pub(super) fn validate(&mut self) -> Result<Hash, Failure> {
+        match self {
+            Self::Login { email, password } | Self::Register { email, password } => {
+                validate_password(password)?;
+                canonical_email(email)
+            }
+            Self::Forgot { email } => canonical_email(email),
+            Self::Verify { token, password } | Self::Reset { token, password } => {
+                validate_password(password)?;
+                proof(token)
+            }
+            Self::KeyRegister { key } | Self::KeyLogin { key } => key_hash(key),
+            Self::KeyRotate { session, key } => {
+                key_hash(key)?;
+                session_hash(session)
+            }
+            Self::Appearance {
+                session,
+                character,
+                appearance,
+            } => {
+                character
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|id| *id > 0)
+                    .ok_or(Failure::Invalid)?;
+                crate::persistence::accounts::appearance_index(appearance)
+                    .ok_or(Failure::Invalid)?;
+                session_hash(session)
+            }
+            Self::KeyRevoke { session } | Self::Logout { session } => session_hash(session),
+        }
+    }
+}
+fn validate_password(password: &str) -> Result<(), Failure> {
+    (password.chars().count() >= 12 && password.len() <= 128 && !password.contains('\0'))
+        .then_some(())
+        .ok_or(Failure::Invalid)
+}
+fn canonical_email(email: &mut String) -> Result<Hash, Failure> {
+    let value = email.trim();
+    let (local, domain) = value.split_once('@').ok_or(Failure::Invalid)?;
+    let local_ok = !local.is_empty()
+        && local.len() <= 64
+        && !local.starts_with('.')
+        && !local.ends_with('.')
+        && !local.contains("..")
+        && local
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b".!#$%&'*+-/=?^_`{|}~".contains(&b));
+    let domain_ok = domain.contains('.')
+        && domain.split('.').all(|s| {
+            !s.is_empty()
+                && s.len() <= 63
+                && !s.starts_with('-')
+                && !s.ends_with('-')
+                && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        });
+    if value.len() > 254 || !local_ok || !domain_ok {
+        return Err(Failure::Invalid);
+    }
+    *email = value.to_ascii_lowercase();
+    Ok(digest(b"email", email.as_bytes()))
+}
+pub(super) fn digest(label: &[u8], value: &[u8]) -> Hash {
+    let mut hash = Sha256::new();
+    hash.update(b"TBG-ORIGINS-ACCOUNT-v1\0");
+    hash.update(label);
+    hash.update([0]);
+    hash.update(value);
+    hash.finalize().into()
+}
+pub(super) fn key_hash(value: &str) -> Result<Hash, Failure> {
+    Ok(digest(b"key", &decode(value)?))
+}
+pub(super) fn proof(value: &str) -> Result<Hash, Failure> {
+    Ok(digest(b"proof", &decode(value)?))
+}
+pub(super) fn session_hash(value: &str) -> Result<Hash, Failure> {
+    Ok(credential_digest(&decode(value)?))
+}
+fn decode(value: &str) -> Result<Hash, Failure> {
+    if value.len() != 64
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(Failure::Invalid);
+    }
+    let mut bytes = [0; 32];
+    for (out, pair) in bytes.iter_mut().zip(value.as_bytes().chunks_exact(2)) {
+        *out = (nibble(pair[0]) << 4) | nibble(pair[1]);
+    }
+    Ok(bytes)
+}
+fn nibble(b: u8) -> u8 {
+    if b <= b'9' { b - b'0' } else { b - b'a' + 10 }
+}
+pub(super) fn fresh() -> Result<String, Failure> {
+    let mut random = [0u8; 32];
+    getrandom::fill(&mut random).map_err(|_| Failure::Unavailable)?;
+    use std::fmt::Write;
+    let mut value = String::with_capacity(64);
+    for b in random {
+        write!(&mut value, "{b:02x}").map_err(|_| Failure::Unavailable)?;
+    }
+    Ok(value)
+}
