@@ -40,7 +40,9 @@ pub(crate) fn enable_grip(commands: &mut Commands, subject: Entity, weapon: Enti
     state.weapon_entity = Some(weapon);
     state.offhand_target = OffhandTarget::WeaponForend;
     state.offhand_target_weight = 1.0;
-    commands.entity(subject).insert(state);
+    commands
+        .entity(subject)
+        .insert((state, super::riders::AimTracker::default()));
 }
 
 fn start(mut motion: ResMut<LabMotion>) {
