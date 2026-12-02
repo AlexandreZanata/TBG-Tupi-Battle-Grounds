@@ -280,6 +280,7 @@ pub(super) fn spawn_crest(
     let token_pill = commands
         .spawn((
             Node {
+                flex_shrink: 0.,
                 padding: UiRect::axes(px(7), px(3)),
                 border: UiRect::all(px(1.0)),
                 border_radius: BorderRadius::all(px(4)),
@@ -292,6 +293,7 @@ pub(super) fn spawn_crest(
         .id();
     commands.spawn((
         TokensLabel,
+        TextLayout::default().with_no_wrap(),
         Text::new("0"),
         TextFont::from_font_size(12.0),
         TextColor(TEXT_GOLD),
