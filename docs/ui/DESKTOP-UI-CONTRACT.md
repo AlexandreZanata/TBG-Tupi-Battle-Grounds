@@ -146,7 +146,9 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 | Case | Shared presentation | Linux reference | Windows | Desktop web |
 | --- | --- | --- | --- | --- |
 | Broadleaf canopy and foothills in the Outpost and Outer Forest | Each broadleaf uses a one-material colour/coverage atlas. Overlapping blades leave small openings, with a dithered transition from 5,502 triangles to 1,982. Three distant ridges and cosmetic hills place the trees at different depths. | Both LODs exported as single-sided glTF MASK. Native 1080p lagoon and mounted tree lines inspected. | Pending | WebGL2 visual comparison pending |
-| Plaza, paths and shallow water | Travelled soil carries broken, compacted wheel marks and pockets of pale gravel. Camera-dependent water reflections and submerged ripples follow the shared shader. | Scoped native comparison in progress. | Pending | WebGL2 visual comparison pending |
+| Plaza, paths and shallow water | Travelled soil carries broken, compacted wheel marks and pockets of pale gravel. Camera-dependent water reflections and submerged ripples follow the shared shader. | The final 1080p plaza and the lagoon wide shot were inspected. The lagoon covers a small part of that frame. | Pending | WebGL2 visual comparison pending |
+
+[Matched Linux views, geometry, materials and shadow measurements](../evidence/FRONTIER-RIVER-BASIN-LOOKDEV.md)
 
 ### Frontier arsenal of six ranged slots
 
