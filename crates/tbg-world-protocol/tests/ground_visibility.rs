@@ -4,6 +4,23 @@ use tbg_world_protocol::{
     ServerMsg, decode_server, encode_server,
 };
 
+mod fixtures;
+
+#[test]
+fn empty_ground_and_bag_match_the_initial_epoch_frame() {
+    let bytes = fixtures::section(include_str!("fixtures/v1_11.hex"), "forage_min");
+    let message = ServerMsg::Forage(ForageView {
+        epoch: 1,
+        inventory: InventoryView {
+            capacity: 30,
+            ..Default::default()
+        },
+        drops: vec![],
+    });
+    assert_eq!(encode_server(&message), Ok(bytes.clone()));
+    assert_eq!(decode_server(&bytes), Ok(message));
+}
+
 #[test]
 fn crowded_ground_and_inventory_share_an_epoch_without_exceeding_frame_budget() {
     let item = "h".repeat(63);
