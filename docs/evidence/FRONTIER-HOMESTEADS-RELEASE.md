@@ -22,7 +22,16 @@ The values come from the native profiler's `frames` summaries in `before/profile
 | Hunt, baseline | 3,335 | 1,555 | 122 | 152,173,080 | 6.98 / 10.25 |
 | Hunt, Homesteads | 3,738 | 1,767 | 141 | 195,173,264 | 4.30 / 5.44 |
 
-Mesh entity counts include hidden pool members. Texture descriptor bytes cover prepared image assets with known layouts. The final client reuses rig and animation buffers, pools shot effects, decodes native combat audio on a worker and updates species labels when their displayed values change. The benchmarks measure these changes together. PulseAudio reported no output device in the isolated display. Audible onset and cross-device sound timing remain open.
+Mesh entity counts include hidden pool members. Texture descriptor bytes cover prepared image assets with known layouts. The final client reuses rig and animation buffers, pools shot effects, decodes native combat audio on a worker and updates species labels when their displayed values change. The benchmarks measure these changes together. The performance display ran without a PulseAudio output device. A separate Linux run captured 20.46 seconds of 48 kHz stereo game audio on a private virtual sink. The strongest continuous four seconds measured −13.26 dBFS RMS and −1.10 dBFS peak with zero clipped samples. This measurement covers the mixed output. Per-cue onset and cross-device timing remain open.
+
+### Official Linux package
+
+The installed public artifact was measured independently against its bundled server and the same six peers on the isolated VPS. Both 1920 × 1080 Vulkan windows ran for 15 seconds and observed 3,738 entities and 1,767 mesh entities. The six observers each saw 413 snapshots with the additional mounted player in view. All 331 package files passed SHA-256 verification.
+
+| Installed scene | Mean FPS | Mean frame, ms | P95, ms | P99, ms | 1% low FPS | Maximum, ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Outpost walk | 316.45 | 3.16 | 4.24 | 5.16 | 175.16 | 7.30 |
+| Hunt | 304.87 | 3.28 | 4.20 | 5.08 | 162.69 | 15.25 |
 
 ### Submitted draw commands
 
@@ -54,6 +63,7 @@ The archive on the Linux reference host is `/data/tbg-origins-beta-builds/homest
 | Evidence | Files below the archive root |
 | --- | --- |
 | Seven-session timing | `before/profile/{walk,farm}-profile.json`, `after/final-profile/{walk,farm}-profile.json`, with the corresponding `aoi.json`, renderer logs and window geometry |
+| Installed package timing | `after/installed-profile/{walk,farm}-profile.json`, `aoi.json` and window geometry |
 | Draw probe | `after/draw/draw-summary.json`, `after/draw/draws.csv`, `after/draw/render.json` |
 | Full-size visual comparison | `{before,after}/frames/`, tour frames 01, 03, 15 and 04 |
 | Accounts and farm | `after/accounts/accounts.json`, `after/farmers-vps/farmers.json`, `after/final-farm-panels/{01-iara,02-bento,03-rosa}.png` |
