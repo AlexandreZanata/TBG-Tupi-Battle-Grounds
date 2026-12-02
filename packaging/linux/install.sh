@@ -8,16 +8,30 @@ version="$(sed -n 's/^version //p' "$source/VERSION")"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 home="$data/tbg-origins"
 mkdir -p "$home/versions" "$HOME/.local/bin" "$data/applications" "$data/icons/hicolor/256x256/apps"
-rm -rf "$home/versions/$version"
-cp -r "$source" "$home/versions/$version"
-ln -sfn "$home/versions/$version" "$home/current"
+case "$version" in ''|*[!0-9a-f]*) echo "Invalid Origins version" >&2; exit 1;; esac
+exec 9>"$home/install.lock"
+flock -x 9
+stage=$(mktemp -d "$home/versions/.install.XXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+cp -a "$source/." "$stage/"
+(cd "$stage" && sha256sum -c --quiet SHA256SUMS)
+target="$home/versions/$version"
+if [ -d "$target" ]; then
+    if ! cmp -s "$stage/SHA256SUMS" "$target/SHA256SUMS" || ! (cd "$target" && sha256sum -c --quiet SHA256SUMS); then
+        mv "$target" "$stage.previous"
+        if ! mv -T "$stage" "$target"; then mv -T "$stage.previous" "$target"; exit 1; fi
+        rm -rf -- "$stage.previous"
+    fi
+else
+    mv -T "$stage" "$target"
+fi
+ln -sfnT "$target" "$home/current"
+source="$target"
 cat > "$HOME/.local/bin/tbg-origins" <<LAUNCH
 #!/bin/sh
 cd "$home/current" || exit 1
-if [ "\$#" -eq 0 ] && [ -z "\${TBG_ORIGINS_SERVER:-}" ] && [ -x ./play-world.sh ]; then
-    exec ./play-world.sh
-fi
-exec ./bin/tbg-world-client --launcher "\$@"
+if [ "\$#" -eq 0 ]; then set -- --launcher; fi
+exec ./bin/tbg-world-client "\$@"
 LAUNCH
 chmod 755 "$HOME/.local/bin/tbg-origins"
 install -m 0755 "$source/share/tbg-origins-credential" "$HOME/.local/bin/tbg-origins-credential"
@@ -34,6 +48,17 @@ elif [ -f "$data/applications/tbg-origins-world.desktop" ]; then
 fi
 install -m 0644 "$source/share/tbg-origins.png" "$data/icons/hicolor/256x256/apps/tbg-origins.png"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" >/dev/null 2>&1 || true
-# Keep the three newest versions.
-ls -1t "$home/versions" | tail -n +4 | while read -r old; do rm -rf "$home/versions/$old"; done
+# The signed-in player and private world's data live outside this version directory.
+for old in "$home"/versions/*; do
+    [ -d "$old" ] && [ ! -L "$old" ] && [ "$old" != "$target" ] || continue
+    old_version=${old##*/}
+    case "$old_version" in ''|*[!0-9a-f]*) continue;; esac
+    [ -x "$old/bin/tbg-world-client" ] && [ -f "$old/VERSION" ] || continue
+    grep -Fxq "version $old_version" "$old/VERSION" && rm -rf -- "$old"
+done
+# The main launcher now connects directly to the same public server.
+old_shortcut="$data/applications/tbg-origins-public.desktop"
+if [ -f "$old_shortcut" ] && grep -q 'prior-installations/.*tbg-world-client' "$old_shortcut"; then
+    rm -f -- "$old_shortcut"
+fi
 echo "TBG Origins $version installed. Start it from the menu or run: tbg-origins"

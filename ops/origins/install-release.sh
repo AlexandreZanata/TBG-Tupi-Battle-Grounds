@@ -1,48 +1,78 @@
-#!/bin/sh
-# Install an uploaded Origins release directory and switch the service to it.
-# Usage on the host: sudo ops/install-release.sh /opt/tbg-origins/releases/<release>
-set -eu
-release="$1"
-test -x "$release/tbg-world-server" && test -x "$release/tbg-world-loadtest" && test -f "$release/content/catalog.json"
-(cd "$release" && sha256sum -c SHA256SUMS >/dev/null)
-previous="$(readlink /opt/tbg-origins/current || true)"
-# Run the release's server as the migrator role against a chosen content directory.
-migrator() {
-	env $(grep -v '^#' /etc/tbg-origins/migrator.env | xargs) \
-		TBG_ORIGINS_CONTENT_DIR="$1" "$release/tbg-world-server" "$2" ${3:+"$3"}
+#!/usr/bin/env bash
+# Promote a verified Origins release on the single-listener host with a recoverable database.
+set -Eeuo pipefail
+umask 077
+release=$(realpath "${1:?provide the uploaded release directory}")
+[[ $(dirname "$release") == /opt/tbg-origins/releases && -x $release/tbg-world-server ]]
+(cd "$release" && sha256sum -c --quiet SHA256SUMS)
+previous=$(readlink -e /opt/tbg-origins/current)
+[[ -x $previous/tbg-world-server && -f $previous/content/catalog.json ]]
+exec 9>/run/lock/tbg-origins-promote.lock
+flock -n 9 || { echo 'Another promotion is active.' >&2; exit 1; }
+stamp=$(date -u +%Y%m%d%H%M%S)
+backup="/var/backups/tbg-origins/$(basename "$release")-$stamp"
+install -d -m 0700 "$backup"
+unit=/etc/systemd/system/tbg-origins.service
+edge=/etc/caddy/tbg-origins.caddy
+cp -p "$unit" "$backup/server.service"
+cp -p "$edge" "$backup/origins.caddy"
+bots_were_active=0
+systemctl is-active --quiet tbg-origins-bots.service && bots_were_active=1
+old_digest=$(sha256sum "$previous/content/catalog.json" | cut -d' ' -f1)
+new_digest=$(sha256sum "$release/content/catalog.json" | cut -d' ' -f1)
+migrations_started=0
+migrate() (
+    set -a
+    . /etc/tbg-origins/migrator.env
+    export TBG_ORIGINS_CONTENT_DIR="$1"
+    shift
+    exec "$release/tbg-world-server" "$@"
+)
+rollback() {
+    trap - ERR INT TERM
+    echo 'Restoring the prior Origins release.' >&2
+    systemctl stop tbg-origins.service
+    if (( migrations_started )); then
+        # Keep the failed database intact. The custom dump carries database grants and ownership.
+        local failed="tbg_origins_failed_$stamp"
+        sudo -u postgres psql -Xq -v ON_ERROR_STOP=1 -d postgres -c "ALTER DATABASE tbg_origins RENAME TO $failed"
+        sudo -u postgres pg_restore --exit-on-error --create -d postgres < "$backup/world.dump"
+    fi
+    ln -sfnT "$previous" /opt/tbg-origins/current
+    install -m 0644 "$backup/server.service" "$unit"
+    install -m 0644 "$backup/origins.caddy" "$edge"
+    systemctl daemon-reload
+    caddy validate --config /etc/caddy/Caddyfile >/dev/null
+    systemctl reload caddy
+    systemctl start tbg-origins.service
+    if (( bots_were_active )); then systemctl enable --now tbg-origins-bots.service; fi
+    exit 1
 }
-resume_previous() {
-	systemctl start tbg-origins.service tbg-origins-bots.service
-	echo "$1; the previous release keeps serving" >&2
-	exit 1
-}
-# A changed gameplay catalog is rebound from the old digest (ADR-0024).
-old_digest=""
-if [ -n "$previous" ] && ! cmp -s "$previous/content/catalog.json" "$release/content/catalog.json"; then
-	old_digest="$(sha256sum "$previous/content/catalog.json" | cut -d' ' -f1)"
+trap rollback ERR INT TERM
+if (( bots_were_active )); then systemctl stop tbg-origins-bots.service; fi
+systemctl stop tbg-origins.service
+sudo -u postgres pg_dump --create -Fc tbg_origins > "$backup/world.dump"
+pg_restore --list "$backup/world.dump" >/dev/null
+migrations_started=1
+if [[ $new_digest != "$old_digest" ]]; then
+    migrate "$previous/content" migrate
+    migrate "$release/content" rebind-catalog "$old_digest"
 fi
-install -m 0644 "$release/ops/systemd/tbg-origins.service" /etc/systemd/system/tbg-origins.service
-install -m 0644 "$release/ops/systemd/tbg-origins-bots.service" /etc/systemd/system/tbg-origins-bots.service
+migrate "$release/content" migrate
+ln -sfnT "$release" /opt/tbg-origins/current
+install -m 0644 "$release/ops/systemd/tbg-origins.service" "$unit"
+install -m 0644 "$release/ops/caddy/origins.caddy" "$edge"
+caddy validate --config /etc/caddy/Caddyfile >/dev/null
 systemctl daemon-reload
-systemctl stop tbg-origins-bots.service 2>/dev/null || true
-systemctl stop tbg-origins.service 2>/dev/null || true
-# A consistent dump before any schema or catalog change.
-install -d -m 0700 /var/backups/tbg-origins
-dump="/var/backups/tbg-origins/$(basename "$release")-$(date -u +%Y%m%dT%H%M%SZ).dump"
-sudo -u postgres pg_dump -Fc tbg_origins >"$dump"
-if [ -n "$old_digest" ] && ! migrator "$release/content" rebind-catalog "$old_digest"; then
-	# A rebind needs the current schema and a migration verifies the stored
-	# catalog: when the schema is behind, migrate under the previous catalog
-	# first (the new server must still read it), then rebind.
-	migrator "$previous/content" migrate || resume_previous "catalog rebind and migration failed"
-	if ! migrator "$release/content" rebind-catalog "$old_digest"; then
-		sudo -u postgres pg_restore --clean --if-exists -d tbg_origins "$dump"
-		resume_previous "catalog rebind failed and the database was restored"
-	fi
-fi
-ln -sfn "$release" /opt/tbg-origins/current
-# Migrations run with the separate migrator role, never the runtime role.
-migrator /opt/tbg-origins/current/content migrate
-systemctl enable --now tbg-origins.service
-systemctl enable --now tbg-origins-bots.service
-systemctl --no-pager --lines=0 status tbg-origins.service tbg-origins-bots.service | grep -E "Active|Loaded"
+systemctl start tbg-origins.service
+for ((i=0;i<80;i++)); do
+    if curl -fsS --max-time 1 http://127.0.0.1:8788/health 2>/dev/null | grep -qx ready; then break; fi
+    sleep .2
+done
+curl -fsS --max-time 2 http://127.0.0.1:8788/health | grep -qx ready
+curl -fsS --max-time 2 http://127.0.0.1:8787/account/ >/dev/null
+systemctl reload caddy
+if systemctl cat tbg-origins-bots.service >/dev/null 2>&1; then systemctl disable --now tbg-origins-bots.service; fi
+systemctl is-active --quiet tbg-origins.service
+trap - ERR INT TERM
+echo "Origins is ready at $(readlink -e /opt/tbg-origins/current). Verified backup: $backup/world.dump"
