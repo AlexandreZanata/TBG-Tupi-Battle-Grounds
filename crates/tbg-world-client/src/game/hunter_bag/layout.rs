@@ -3,7 +3,11 @@
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::{BagUiIcons, HunterBagState};
-use crate::game::mount_profile::{HUNTER_BAGS, WEAPONS};
+use crate::game::{
+    i18n,
+    mount_profile::{HUNTER_BAGS, WEAPONS},
+    settings::SettingsState,
+};
 
 pub(super) const PANEL_BG: Color = Color::srgba(0.08, 0.06, 0.05, 0.92);
 pub(super) const SLOT_BG: Color = Color::srgba(0.21, 0.16, 0.12, 0.96);
@@ -44,8 +48,22 @@ pub(super) struct WeaponSlotButton(pub(super) u8);
 #[derive(Component)]
 pub(super) struct InventorySlotNode(pub(super) usize);
 
-pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
+#[derive(Component)]
+pub(super) enum BagLabel {
+    SelectName(u8),
+    SelectSlots(usize),
+    WeaponsPrompt,
+    WeaponSlot(u8),
+    EmptySlot,
+}
+
+pub(in crate::game) fn setup(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    settings: Res<SettingsState>,
+) {
     commands.init_resource::<HunterBagState>();
+    let locale = settings.active_locale();
     let bag_icons: Vec<Handle<Image>> = HUNTER_BAGS
         .iter()
         .map(|b| asset_server.load(b.icon_path))
@@ -58,12 +76,13 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
     let initial_bag_icon = bag_icons[0].clone();
     let initial_weapon_icon = weapon_icons[0].clone();
 
-    spawn_hud_button(&mut commands, initial_bag_icon);
+    spawn_hud_button(&mut commands, initial_bag_icon, locale);
     spawn_drawer(
         &mut commands,
         &bag_icons,
         &weapon_icons,
         initial_weapon_icon,
+        locale,
     );
 
     commands.insert_resource(BagUiIcons {
@@ -72,7 +91,11 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
     });
 }
 
-fn spawn_hud_button(commands: &mut Commands, initial_bag_icon: Handle<Image>) {
+fn spawn_hud_button(
+    commands: &mut Commands,
+    initial_bag_icon: Handle<Image>,
+    locale: i18n::Locale,
+) {
     let hud_btn = commands
         .spawn((
             BagHudButton,
@@ -121,7 +144,10 @@ fn spawn_hud_button(commands: &mut Commands, initial_bag_icon: Handle<Image>) {
         ))
         .id();
     commands.spawn((
-        Text::new("B"),
+        Text::new(crate::game::i18n::tr(
+            locale,
+            crate::game::i18n::TextKey::BagButtonKey,
+        )),
         TextFont::from_font_size(11.0),
         TextColor(TEXT_GOLD),
         ChildOf(key_badge),
@@ -155,6 +181,7 @@ fn spawn_drawer(
     bag_icons: &[Handle<Image>],
     weapon_icons: &[Handle<Image>],
     initial_weapon_icon: Handle<Image>,
+    locale: i18n::Locale,
 ) {
     let drawer = commands
         .spawn((
@@ -238,13 +265,19 @@ fn spawn_drawer(
             ))
             .id();
         commands.spawn((
-            Text::new(bag.display_name),
+            BagLabel::SelectName(bag.id),
+            Text::new(i18n::bag_name(locale, bag.id)),
             TextFont::from_font_size(11.0),
             TextColor(TEXT_IVORY),
             ChildOf(col),
         ));
         commands.spawn((
-            Text::new(format!("{} espacos", bag.capacity)),
+            BagLabel::SelectSlots(bag.capacity),
+            Text::new(format!(
+                "{} {}",
+                bag.capacity,
+                i18n::tr(locale, i18n::TextKey::BagSlotsSuffix)
+            )),
             TextFont::from_font_size(10.0),
             TextColor(TEXT_MUTED),
             ChildOf(col),
@@ -286,7 +319,8 @@ fn spawn_drawer(
     ));
 
     commands.spawn((
-        Text::new("Armas na Bolsa (clique ou 1 / 2 / 3 para equipar)"),
+        BagLabel::WeaponsPrompt,
+        Text::new(i18n::tr(locale, i18n::TextKey::BagWeaponsPrompt)),
         TextFont::from_font_size(11.0),
         TextColor(TEXT_MUTED),
         ChildOf(drawer),
@@ -338,7 +372,8 @@ fn spawn_drawer(
                 ChildOf(slot),
             ));
             commands.spawn((
-                Text::new(short_weapon_label(weapon.id)),
+                BagLabel::WeaponSlot(weapon.id),
+                Text::new(i18n::short_weapon_name(locale, weapon.id)),
                 TextFont::from_font_size(9.5),
                 TextColor(TEXT_IVORY),
                 ChildOf(slot),
@@ -362,20 +397,12 @@ fn spawn_drawer(
                 ))
                 .id();
             commands.spawn((
-                Text::new("Vazio"),
+                BagLabel::EmptySlot,
+                Text::new(i18n::tr(locale, i18n::TextKey::BagEmptySlot)),
                 TextFont::from_font_size(10.0),
                 TextColor(Color::srgba(0.55, 0.50, 0.42, 0.60)),
                 ChildOf(empty),
             ));
         }
-    }
-}
-
-fn short_weapon_label(id: u8) -> &'static str {
-    match id {
-        0 => "[1] Besta Tupi",
-        1 => "[2] Bacamarte",
-        2 => "[3] Carabina",
-        _ => "Arma",
     }
 }

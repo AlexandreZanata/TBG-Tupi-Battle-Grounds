@@ -42,6 +42,9 @@ pub(in crate::game) struct HelpToggleButton;
 #[derive(Component)]
 pub(in crate::game) struct ControlsDrawer;
 
+#[derive(Component)]
+pub(super) struct ControlsHelpText;
+
 #[derive(SystemParam)]
 #[allow(clippy::type_complexity)]
 pub(in crate::game) struct CrestNodes<'w, 's> {
@@ -58,6 +61,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
+            Without<ControlsHelpText>,
         ),
     >,
     pub(super) compass_label: Single<
@@ -73,6 +77,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
+            Without<ControlsHelpText>,
         ),
     >,
     pub(super) hp_fill: Single<
@@ -100,6 +105,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
+            Without<ControlsHelpText>,
         ),
     >,
     pub(super) weapon_icon: Single<'w, 's, &'static mut ImageNode, With<WeaponIcon>>,
@@ -116,6 +122,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
+            Without<ControlsHelpText>,
         ),
     >,
     pub(super) cd_fill: Single<
@@ -143,6 +150,23 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
+            Without<ControlsHelpText>,
+        ),
+    >,
+    pub(super) help_text: Single<
+        'w,
+        's,
+        &'static mut Text,
+        (
+            With<ControlsHelpText>,
+            Without<RegionLabel>,
+            Without<CompassLabel>,
+            Without<HpText>,
+            Without<WeaponNameLabel>,
+            Without<TokensLabel>,
+            Without<AlertBanner>,
+            Without<TargetNameLabel>,
+            Without<TargetHpText>,
         ),
     >,
     pub(super) alert: Single<
@@ -162,6 +186,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
             Without<TargetHpFill>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
+            Without<ControlsHelpText>,
         ),
     >,
 }

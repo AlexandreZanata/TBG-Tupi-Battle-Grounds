@@ -5,7 +5,10 @@
 use bevy::prelude::*;
 use tbg_world_protocol::EntityLife;
 
-use super::{GameCatalog, GameFrame, bodies::Bodies, hud::display_name, scene::WorldCamera};
+use super::{
+    GameCatalog, GameFrame, bodies::Bodies, hud::display_name, scene::WorldCamera,
+    settings::SettingsState,
+};
 
 const PLATES: usize = 6;
 const WIDTH_PX: f32 = 120.0;
@@ -73,12 +76,14 @@ pub(super) fn update(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     bodies: Res<Bodies>,
+    settings: Res<SettingsState>,
     camera: Single<(&Camera, &GlobalTransform), With<WorldCamera>>,
     mut plates: Query<(&Plate, &mut Node, &Children)>,
     mut names: Query<&mut Text, With<PlateName>>,
     mut fills: Query<&mut Node, (With<PlateFill>, Without<Plate>)>,
     tracks: Query<&Children, Without<Plate>>,
 ) {
+    let locale = settings.active_locale();
     let (camera, transform) = camera.into_inner();
     let shown: Vec<_> = frame
         .entities
@@ -114,7 +119,7 @@ pub(super) fn update(
         node.top = px(screen.y - 24.0);
         for child in children.iter() {
             if let Ok(mut text) = names.get_mut(child) {
-                let name = display_name(key);
+                let name = display_name(locale, key);
                 let label = if elite {
                     format!("{name} (mini-boss)")
                 } else {

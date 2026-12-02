@@ -92,9 +92,10 @@ impl MountProfile {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct WeaponVisualProfile {
     pub id: u8,
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[allow(dead_code)]
     pub key: &'static str,
     pub asset_id: &'static str,
+    #[allow(dead_code)]
     pub display_name: &'static str,
     pub subtitle: &'static str,
     pub icon_path: &'static str,
@@ -174,10 +175,11 @@ pub(super) fn weapon_profile(weapon_id: u8) -> &'static WeaponVisualProfile {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct HunterBagDef {
     pub id: u8,
+    #[allow(dead_code)]
     pub display_name: &'static str,
     pub capacity: usize,
     pub icon_path: &'static str,
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[allow(dead_code)]
     pub description: &'static str,
 }
 
@@ -202,10 +204,13 @@ pub(super) const HUNTER_BAGS: &[HunterBagDef] = &[
 #[derive(Clone, Copy, Debug)]
 pub(super) struct StableMountCard {
     pub catalog_key: &'static str,
+    #[allow(dead_code)]
     pub display_name: &'static str,
+    #[allow(dead_code)]
     pub role: &'static str,
     pub icon_path: &'static str,
     pub speed_label: &'static str,
+    #[allow(dead_code)]
     pub hp_label: &'static str,
 }
 

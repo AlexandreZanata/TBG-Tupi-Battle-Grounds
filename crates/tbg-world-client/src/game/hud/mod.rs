@@ -13,7 +13,7 @@ pub(super) use theme::display_name;
 
 use bevy::prelude::*;
 
-use super::{GameCatalog, GameFrame, mount_profile::WEAPONS};
+use super::{GameCatalog, GameFrame, mount_profile::WEAPONS, settings::SettingsState};
 use crate::assets::{AssetCatalog, AssetInstance};
 use crest::{CrestNodes, spawn_controls_drawer, spawn_crest, update_crest};
 use progress::spawn_progress_ribbon;
@@ -25,7 +25,11 @@ pub(super) struct ControlsHelpOpen(pub bool);
 #[derive(Resource)]
 pub(super) struct HudWeaponIcons(pub(super) Vec<Handle<Image>>);
 
-pub(super) fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
+pub(super) fn setup(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    settings: Res<SettingsState>,
+) {
     commands.init_resource::<ControlsHelpOpen>();
     let weapon_icons: Vec<Handle<Image>> = WEAPONS
         .iter()
@@ -34,22 +38,28 @@ pub(super) fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
     let initial_icon = weapon_icons[0].clone();
     commands.insert_resource(HudWeaponIcons(weapon_icons));
 
-    spawn_crest(&mut commands, initial_icon);
-    spawn_controls_drawer(&mut commands);
+    let locale = settings.active_locale();
+    spawn_crest(&mut commands, initial_icon, locale);
+    spawn_controls_drawer(&mut commands, locale);
     spawn_target_plate(&mut commands);
     spawn_progress_ribbon(&mut commands);
 }
 
 /// Update top-left Dino Storm crest, active weapon gauge, and top-center target plate.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn update(
     frame: Res<GameFrame>,
     catalog: Res<AssetCatalog>,
     gameplay: Res<GameCatalog>,
     icons: Res<HudWeaponIcons>,
+    settings: Res<SettingsState>,
     instances: Query<&AssetInstance>,
     mut crest: CrestNodes,
     mut target_ui: TargetNodes,
 ) {
-    update_crest(&frame, &catalog, &gameplay, &icons, &instances, &mut crest);
-    update_target_plate(&frame, &gameplay, &mut target_ui);
+    let locale = settings.active_locale();
+    update_crest(
+        &frame, &catalog, &gameplay, &icons, &instances, locale, &mut crest,
+    );
+    update_target_plate(&frame, &gameplay, locale, &mut target_ui);
 }

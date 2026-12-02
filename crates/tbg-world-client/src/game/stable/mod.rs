@@ -38,3 +38,11 @@ pub(super) struct StableCloseButton;
 
 #[derive(Component)]
 pub(super) struct StableMountButton(pub(super) &'static str);
+
+#[derive(Component)]
+pub(super) enum StableLabel {
+    Fixed(crate::game::i18n::TextKey),
+    MountName(&'static str),
+    MountRole(u8),
+    MountSpeed(&'static str),
+}

@@ -3,14 +3,19 @@
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::crest::{
-    AlertBanner, CompassLabel, ControlsDrawer, CooldownFill, HelpToggleButton, HpFill, HpText,
-    RegionLabel, TokensLabel, WeaponIcon, WeaponNameLabel,
+    AlertBanner, CompassLabel, ControlsDrawer, ControlsHelpText, CooldownFill, HelpToggleButton,
+    HpFill, HpText, RegionLabel, TokensLabel, WeaponIcon, WeaponNameLabel,
 };
 use super::theme::{
     HP_BG, HP_FILL, PANEL_BG, PANEL_BORDER, READY_FILL, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
 };
+use crate::game::{i18n, settings::panel::SettingsToggleButton};
 
-pub(super) fn spawn_crest(commands: &mut Commands, initial_icon: Handle<Image>) {
+pub(super) fn spawn_crest(
+    commands: &mut Commands,
+    initial_icon: Handle<Image>,
+    locale: i18n::Locale,
+) {
     let root = commands
         .spawn((
             RelativeCursorPosition::default(),
@@ -87,10 +92,32 @@ pub(super) fn spawn_crest(commands: &mut Commands, initial_icon: Handle<Image>) 
         ))
         .id();
     commands.spawn((
-        Text::new("H"),
+        Text::new(i18n::tr(locale, i18n::TextKey::HelpButton)),
         TextFont::from_font_size(11.0),
         TextColor(TEXT_GOLD),
         ChildOf(help_btn),
+    ));
+
+    let settings_btn = commands
+        .spawn((
+            SettingsToggleButton,
+            RelativeCursorPosition::default(),
+            Node {
+                padding: UiRect::axes(px(6), px(2)),
+                border: UiRect::all(px(1.0)),
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.18, 0.14, 0.10, 0.92)),
+            BorderColor::all(PANEL_BORDER),
+            ChildOf(right_pills),
+        ))
+        .id();
+    commands.spawn((
+        Text::new(i18n::tr(locale, i18n::TextKey::SettingsButton)),
+        TextFont::from_font_size(11.0),
+        TextColor(TEXT_GOLD),
+        ChildOf(settings_btn),
     ));
 
     let hp_track = commands
@@ -262,7 +289,7 @@ pub(super) fn spawn_crest(commands: &mut Commands, initial_icon: Handle<Image>) 
     ));
 }
 
-pub(super) fn spawn_controls_drawer(commands: &mut Commands) {
+pub(super) fn spawn_controls_drawer(commands: &mut Commands, locale: i18n::Locale) {
     let help = commands
         .spawn((
             ControlsDrawer,
@@ -285,16 +312,8 @@ pub(super) fn spawn_controls_drawer(commands: &mut Commands) {
         ))
         .id();
     commands.spawn((
-        Text::new(
-            "Controles\n\
-             WASD / Botao Dir.: Mover\n\
-             Botao Esq. / Tab: Alvo\n\
-             Espaco: Atirar  |  E: Morder\n\
-             F: Montar / Desmontar\n\
-             B: Bolsa  |  1-3: Armas\n\
-             G: Casa da Montaria\n\
-             F8: Lab Fisico  |  F11: Tela Cheia",
-        ),
+        ControlsHelpText,
+        Text::new(i18n::tr(locale, i18n::TextKey::ControlsHelpBody)),
         TextFont::from_font_size(11.5),
         TextColor(TEXT_MUTED),
         ChildOf(help),

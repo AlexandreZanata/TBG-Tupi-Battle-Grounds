@@ -7,7 +7,7 @@ use super::crest::{
     WeaponNameLabel,
 };
 use super::theme::{HP_BG, PANEL_BG, TEXT_IVORY, display_name};
-use crate::game::{GameCatalog, GameFrame};
+use crate::game::{GameCatalog, GameFrame, i18n};
 
 #[derive(Component)]
 pub(super) struct TargetPlate;
@@ -151,6 +151,7 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
 pub(super) fn update_target_plate(
     frame: &GameFrame,
     gameplay: &GameCatalog,
+    locale: i18n::Locale,
     target_ui: &mut TargetNodes,
 ) {
     if let Some(target) = frame
@@ -158,10 +159,10 @@ pub(super) fn update_target_plate(
         .iter()
         .find(|e| frame.target == Some((e.id, e.generation)))
     {
-        let name = gameplay
-            .0
-            .definition_id(target.content_ref)
-            .map_or_else(|| "Alvo".to_owned(), |id| display_name(id.key));
+        let name = gameplay.0.definition_id(target.content_ref).map_or_else(
+            || i18n::tr(locale, i18n::TextKey::TargetFallback).to_owned(),
+            |id| display_name(locale, id.key),
+        );
         if target_ui.name.0 != name {
             target_ui.name.0 = name;
         }

@@ -5,10 +5,10 @@ use tbg_world_core::{RegionId, preview_region_key};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
 use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
-use super::theme::{READY_FILL, RELOAD_FILL, region_name};
+use super::theme::{READY_FILL, RELOAD_FILL, region_name, status_label};
 use super::{ControlsHelpOpen, HudWeaponIcons};
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
-use crate::game::{ClientStatus, GameCatalog, GameFrame, mount_profile::weapon_profile};
+use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n, mount_profile::weapon_profile};
 
 /// Toggle the collapsible `[H]` controls reference card via button or `H` key.
 pub(in crate::game) fn toggle_help(
@@ -42,23 +42,29 @@ pub(super) fn update_crest(
     gameplay: &GameCatalog,
     icons: &HudWeaponIcons,
     instances: &Query<&AssetInstance>,
+    locale: i18n::Locale,
     crest: &mut CrestNodes,
 ) {
     let region_str = match frame.status {
         ClientStatus::Active => frame
             .region_id
-            .and_then(region_name)
+            .and_then(|id| region_name(locale, id))
             .unwrap_or("TBG Origins")
             .to_owned(),
-        other => other.label().to_owned(),
+        other => status_label(locale, other).to_owned(),
     };
     if crest.region_label.0 != region_str {
         crest.region_label.0 = region_str;
     }
 
-    let compass = compact_compass(frame, gameplay).unwrap_or_default();
+    let compass = compact_compass(frame, gameplay, locale).unwrap_or_default();
     if crest.compass_label.0 != compass {
         crest.compass_label.0 = compass;
+    }
+
+    let help_body = i18n::tr(locale, i18n::TextKey::ControlsHelpBody);
+    if crest.help_text.0 != help_body {
+        crest.help_text.0 = help_body.to_owned();
     }
 
     if let Some(player) = frame.entities.iter().find(|e| e.local) {
@@ -69,7 +75,7 @@ pub(super) fn update_crest(
         };
         crest.hp_fill.width = percent(ratio * 100.0);
         let hp_str = if player.life == EntityLife::Defeated {
-            "Derrotado - Renascendo...".to_owned()
+            i18n::tr(locale, i18n::TextKey::DefeatedRespawning).to_owned()
         } else {
             format!("HP {} / {}", player.hp, player.max_hp)
         };
@@ -103,10 +109,14 @@ pub(super) fn update_crest(
         } else {
             READY_FILL
         };
+        let wp_title = i18n::weapon_name(locale, player.weapon_id);
         let label_str = if player.action == crate::game::sync::ACTION_RELOAD {
-            format!("{} | Recarregando", wp.display_name)
+            format!(
+                "{wp_title} | {}",
+                i18n::tr(locale, i18n::TextKey::ReloadingSuffix)
+            )
         } else {
-            wp.display_name.to_owned()
+            wp_title.to_owned()
         };
         if crest.weapon_name.0 != label_str {
             crest.weapon_name.0 = label_str;
@@ -123,7 +133,7 @@ pub(super) fn update_crest(
         crest.tokens_label.0 = tok;
     }
 
-    let banner_msg = alert_message(frame, catalog, instances);
+    let banner_msg = alert_message(frame, catalog, instances, locale);
     if let Some(msg) = banner_msg {
         if crest.alert.0.0 != msg {
             crest.alert.0.0 = msg;
@@ -134,7 +144,11 @@ pub(super) fn update_crest(
     }
 }
 
-fn compact_compass(frame: &GameFrame, gameplay: &GameCatalog) -> Option<String> {
+fn compact_compass(
+    frame: &GameFrame,
+    gameplay: &GameCatalog,
+    locale: i18n::Locale,
+) -> Option<String> {
     if !matches!(frame.status, ClientStatus::Active) {
         return None;
     }
@@ -145,8 +159,8 @@ fn compact_compass(frame: &GameFrame, gameplay: &GameCatalog) -> Option<String> 
         .and_then(|key| gameplay.0.region(key))
         .and_then(|region| region.passages().first())?;
     let dest_short = match passage.destination_region() {
-        "outer-forest" => "Floresta",
-        "capital" => "Outpost",
+        "outer-forest" => i18n::tr(locale, i18n::TextKey::CompassForest),
+        "capital" => i18n::tr(locale, i18n::TextKey::CompassOutpost),
         _ => return None,
     };
     let b = passage.trigger();
@@ -154,7 +168,7 @@ fn compact_compass(frame: &GameFrame, gameplay: &GameCatalog) -> Option<String> 
         (b.min().x_cm as f32 + b.max().x_cm as f32) * 0.5 - player.x_cm,
         (b.min().z_cm as f32 + b.max().z_cm as f32) * 0.5 - player.z_cm,
     );
-    let dirs = ["L", "SE", "S", "SO", "O", "NO", "N", "NE"];
+    let dirs = i18n::compass_dirs(locale);
     let dir = (offset.y.atan2(offset.x).to_degrees() / 45.0).round() as i32;
     let dist_m = offset.length() * 0.01;
     Some(format!(
@@ -167,34 +181,46 @@ fn alert_message(
     frame: &GameFrame,
     catalog: &AssetCatalog,
     instances: &Query<&AssetInstance>,
+    locale: i18n::Locale,
 ) -> Option<String> {
     if let Some(notice) = frame.passage {
         return Some(match notice.phase {
             TransferPhase::Pending => {
                 let dest = RegionId::new(notice.destination_region_id)
-                    .and_then(region_name)
-                    .unwrap_or("destino");
-                format!("Viajando para {dest}...")
+                    .and_then(|id| region_name(locale, id))
+                    .unwrap_or("...");
+                format!(
+                    "{} {dest}...",
+                    i18n::tr(locale, i18n::TextKey::AlertTravelingPrefix)
+                )
             }
-            TransferPhase::Rejected => "Passagem indisponivel".to_owned(),
-            TransferPhase::Aborted => "Passagem interrompida".to_owned(),
+            TransferPhase::Rejected => {
+                i18n::tr(locale, i18n::TextKey::AlertPassageUnavailable).to_owned()
+            }
+            TransferPhase::Aborted => {
+                i18n::tr(locale, i18n::TextKey::AlertPassageAborted).to_owned()
+            }
         });
     }
     if matches!(frame.status, ClientStatus::Closed(_)) {
-        return Some("Pressione R para reconectar".to_owned());
+        return Some(i18n::tr(locale, i18n::TextKey::AlertReconnect).to_owned());
     }
     if let Some(ResultCode::StaleView | ResultCode::UnknownTarget) = frame.attack_result {
-        return Some("Alvo fora de alcance".to_owned());
+        return Some(i18n::tr(locale, i18n::TextKey::AlertOutOfRange).to_owned());
     }
     match catalog.state() {
-        CatalogState::Loading => Some("Carregando modelos 3D...".to_owned()),
-        CatalogState::Failed => Some("Registro de assets indisponivel".to_owned()),
+        CatalogState::Loading => {
+            Some(i18n::tr(locale, i18n::TextKey::AlertLoadingModels).to_owned())
+        }
+        CatalogState::Failed => {
+            Some(i18n::tr(locale, i18n::TextKey::AlertRegistryFailed).to_owned())
+        }
         CatalogState::Ready
             if instances
                 .iter()
                 .any(|i| matches!(i.state, InstanceState::Fallback(_))) =>
         {
-            Some("Aviso: modelo substituto ativo".to_owned())
+            Some(i18n::tr(locale, i18n::TextKey::AlertFallbackActive).to_owned())
         }
         CatalogState::Ready => None,
     }

@@ -5,7 +5,9 @@ use bevy::{
 };
 
 use super::{AutoFarmState, MAX_SPECIES_CARDS, radar::SPECIES_ICON_PATHS};
-use crate::game::{GameFrame, hunter_bag::HunterBagState, orders::Orders};
+use crate::game::{
+    GameFrame, hunter_bag::HunterBagState, i18n, orders::Orders, settings::SettingsState,
+};
 
 const PANEL_BG: Color = Color::srgba(0.08, 0.06, 0.05, 0.92);
 const CARD_BG: Color = Color::srgba(0.16, 0.12, 0.09, 0.95);
@@ -226,6 +228,7 @@ pub(in crate::game) fn update_panel(
     window: Query<&Window, With<PrimaryWindow>>,
     frame: Res<GameFrame>,
     bag: Res<HunterBagState>,
+    settings: Res<SettingsState>,
     icons: Res<AutoFarmIcons>,
     mut state: ResMut<AutoFarmState>,
     mut orders: ResMut<Orders>,
@@ -267,17 +270,17 @@ pub(in crate::game) fn update_panel(
     ui.panel.left = if bag.open { px(448) } else { px(16) };
     ui.panel.bottom = px(102);
 
+    let locale = settings.active_locale();
     let active_key = state.active_species.as_deref();
     ui.title.0.0 = match active_key {
         Some(key) => {
-            let label = state
-                .nearby
-                .iter()
-                .find(|s| s.key == key)
-                .map_or(key, |s| s.label.as_str());
-            format!("AUTO: {label}")
+            let label = i18n::short_species_label(locale, key);
+            format!(
+                "{} {label}",
+                i18n::tr(locale, i18n::TextKey::AutoFarmActivePrefix)
+            )
         }
-        None => "AUTO FARM".to_owned(),
+        None => i18n::tr(locale, i18n::TextKey::AutoFarmHeader).to_owned(),
     };
     ui.title.1.0 = if active_key.is_some() {
         TEXT_GOLD
@@ -311,10 +314,9 @@ pub(in crate::game) fn update_panel(
         }
     }
     for (slot, mut text) in &mut ui.slot_names {
-        text.0 = state
-            .nearby
-            .get(slot.0)
-            .map_or_else(String::new, |e| e.label.clone());
+        text.0 = state.nearby.get(slot.0).map_or_else(String::new, |e| {
+            i18n::short_species_label(locale, &e.key).to_owned()
+        });
     }
     for (slot, mut text) in &mut ui.slot_dists {
         text.0 = state

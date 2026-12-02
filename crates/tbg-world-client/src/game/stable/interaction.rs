@@ -7,9 +7,11 @@ use tbg_world_core::{
     preview_region_key,
 };
 
-use super::super::{GameCatalog, GameFrame, Link, Session, hunter_bag, send};
+use super::super::{
+    GameCatalog, GameFrame, Link, Session, hunter_bag, i18n, send, settings::SettingsState,
+};
 use super::{
-    BORDER_ACTIVE, BORDER_BRASS, StableCloseButton, StableModal, StableMountButton,
+    BORDER_ACTIVE, BORDER_BRASS, StableCloseButton, StableLabel, StableModal, StableMountButton,
     StablePromptButton, StableUiState,
 };
 
@@ -20,6 +22,7 @@ pub(in crate::game) fn update(
     window: Query<&Window, With<PrimaryWindow>>,
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
+    settings: Res<SettingsState>,
     mut state: ResMut<StableUiState>,
     mut bag: ResMut<hunter_bag::HunterBagState>,
     mut session: ResMut<Session>,
@@ -31,6 +34,7 @@ pub(in crate::game) fn update(
         &StableMountButton,
         &mut BorderColor,
     )>,
+    mut labels: Query<(&StableLabel, &mut Text)>,
     mut prompt_node: Single<&mut Node, (With<StablePromptButton>, Without<StableModal>)>,
     mut modal_node: Single<&mut Node, (With<StableModal>, Without<StablePromptButton>)>,
 ) {
@@ -133,6 +137,25 @@ pub(in crate::game) fn update(
         .find(|e| e.local)
         .and_then(|e| catalog.0.definition_id(e.content_ref))
         .map(|id| id.key);
+
+    let locale = settings.active_locale();
+    for (label, mut text) in &mut labels {
+        let translated = match *label {
+            StableLabel::Fixed(key) => i18n::tr(locale, key).to_owned(),
+            StableLabel::MountName("starter-mount") => match locale {
+                i18n::Locale::PtBr => "Raptor da Floresta".to_owned(),
+                i18n::Locale::EnUs => "Forest Raptor".to_owned(),
+            },
+            StableLabel::MountName(key) => i18n::display_name(locale, key),
+            StableLabel::MountRole(fam) => i18n::stable_role(locale, fam).to_owned(),
+            StableLabel::MountSpeed(spd) => {
+                spd.replace("Vel.", i18n::tr(locale, i18n::TextKey::StableSpeedPrefix))
+            }
+        };
+        if text.0 != translated {
+            text.0 = translated;
+        }
+    }
 
     for (cursor, btn, mut border) in &mut mount_btns {
         let is_current = active_mount_key.is_some_and(|key| {

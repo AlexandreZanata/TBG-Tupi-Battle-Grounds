@@ -2,8 +2,8 @@
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
-use super::theme::{FORM_NAMES, PANEL_BG, PANEL_BORDER, TEXT_IVORY};
-use crate::game::{GameCatalog, GameFrame};
+use super::theme::{PANEL_BG, PANEL_BORDER, TEXT_IVORY};
+use crate::game::{GameCatalog, GameFrame, i18n, settings::SettingsState};
 
 #[derive(Component)]
 pub(in crate::game) struct ProgressLabel;
@@ -68,9 +68,11 @@ pub(super) fn spawn_progress_ribbon(commands: &mut Commands) {
 pub(in crate::game) fn progress(
     frame: Res<GameFrame>,
     gameplay: Res<GameCatalog>,
+    settings: Res<SettingsState>,
     mut label: Single<&mut Text, With<ProgressLabel>>,
     mut fill: Single<&mut Node, With<ProgressFill>>,
 ) {
+    let locale = settings.active_locale();
     let Some(local) = frame.entities.iter().find(|entity| entity.local) else {
         return;
     };
@@ -81,12 +83,8 @@ pub(in crate::game) fn progress(
         def_id.is_some_and(|id| id.kind == tbg_world_core::content::DefinitionKind::Rider);
     let stable_mount_name = def_id
         .filter(|id| id.kind == tbg_world_core::content::DefinitionKind::Mount)
-        .and_then(|id| {
-            crate::game::mount_profile::STABLE_MOUNTS
-                .iter()
-                .find(|card| card.catalog_key == id.key && id.key != catalog.mount().key())
-                .map(|card| card.display_name)
-        });
+        .filter(|id| id.key != catalog.mount().key())
+        .map(|id| i18n::display_name(locale, id.key));
 
     let form = crate::game::catalog::form_index(catalog, local.content_ref).unwrap_or_else(|| {
         stages
@@ -98,11 +96,11 @@ pub(in crate::game) fn progress(
         .checked_sub(1)
         .and_then(|index| stages.get(index))
         .map_or(0, |stage| stage.experience());
-    let form_name = FORM_NAMES.get(form).copied().unwrap_or("Elder");
+    let form_name = i18n::form_name(locale, form);
     let name = if on_foot {
-        format!("A pe ({form_name} aguardando)")
+        i18n::tr(locale, i18n::TextKey::ProgressOnFoot).to_owned()
     } else if let Some(custom) = stable_mount_name {
-        custom.to_owned()
+        custom
     } else {
         format!("Raptor {form_name}")
     };
@@ -110,7 +108,7 @@ pub(in crate::game) fn progress(
         Some(next) => {
             let span = next.experience().saturating_sub(floor).max(1);
             let into = frame.experience.saturating_sub(floor).min(span);
-            let next_name = FORM_NAMES.get(form + 1).copied().unwrap_or("Proximo");
+            let next_name = i18n::form_name(locale, form + 1);
             (
                 format!(
                     "{name}  |  XP {} / {}  ({next_name})",
@@ -121,7 +119,11 @@ pub(in crate::game) fn progress(
             )
         }
         None => (
-            format!("{name}  |  XP {}  (Forma Maxima)", frame.experience),
+            format!(
+                "{name}  |  XP {}  ({})",
+                frame.experience,
+                i18n::tr(locale, i18n::TextKey::FormMax)
+            ),
             1.0,
         ),
     };

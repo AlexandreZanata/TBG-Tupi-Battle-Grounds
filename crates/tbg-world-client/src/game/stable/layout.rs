@@ -2,14 +2,29 @@
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
-use super::super::mount_profile::STABLE_MOUNTS;
+use super::super::{i18n, mount_profile::STABLE_MOUNTS, settings::SettingsState};
 use super::{
-    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, PANEL_BG, StableCloseButton, StableModal,
+    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, PANEL_BG, StableCloseButton, StableLabel, StableModal,
     StableMountButton, StablePromptButton, StableUiState, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
 };
 
-pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
+pub(super) fn family_index(catalog_key: &str) -> u8 {
+    if catalog_key == "starter-mount" {
+        0
+    } else if catalog_key.starts_with("carnotaurus") {
+        1
+    } else {
+        2
+    }
+}
+
+pub(in crate::game) fn setup(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    settings: Res<SettingsState>,
+) {
     commands.init_resource::<StableUiState>();
+    let locale = settings.active_locale();
 
     // 1. Proximity Prompt Banner above XP Ribbon (visible only inside Casa da Montaria yard!)
     let prompt = commands
@@ -35,7 +50,8 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
         ))
         .id();
     commands.spawn((
-        Text::new("[G] Casa da Montaria - Trocar Dinossauro"),
+        StableLabel::Fixed(i18n::TextKey::StablePrompt),
+        Text::new(i18n::tr(locale, i18n::TextKey::StablePrompt)),
         TextFont::from_font_size(13.5),
         TextColor(TEXT_GOLD),
         ChildOf(prompt),
@@ -88,13 +104,15 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
         ))
         .id();
     commands.spawn((
-        Text::new("CASA DA MONTARIA - ESTABULO DO OUTPOST"),
+        StableLabel::Fixed(i18n::TextKey::StableTitle),
+        Text::new(i18n::tr(locale, i18n::TextKey::StableTitle)),
         TextFont::from_font_size(16.0),
         TextColor(TEXT_GOLD),
         ChildOf(title_col),
     ));
     commands.spawn((
-        Text::new("Deixe sua montaria atual no cercado e escolha qualquer dinossauro liberado para teste."),
+        StableLabel::Fixed(i18n::TextKey::StableSubtitle),
+        Text::new(i18n::tr(locale, i18n::TextKey::StableSubtitle)),
         TextFont::from_font_size(11.5),
         TextColor(TEXT_MUTED),
         ChildOf(title_col),
@@ -116,7 +134,8 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
         ))
         .id();
     commands.spawn((
-        Text::new("Fechar [G]"),
+        StableLabel::Fixed(i18n::TextKey::StableCloseButton),
+        Text::new(i18n::tr(locale, i18n::TextKey::StableCloseButton)),
         TextFont::from_font_size(11.5),
         TextColor(TEXT_IVORY),
         ChildOf(close_btn),
@@ -170,19 +189,34 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
             ChildOf(card),
         ));
         commands.spawn((
-            Text::new(mount.display_name),
+            StableLabel::MountName(mount.catalog_key),
+            Text::new(if mount.catalog_key == "starter-mount" {
+                match locale {
+                    i18n::Locale::PtBr => "Raptor da Floresta".to_owned(),
+                    i18n::Locale::EnUs => "Forest Raptor".to_owned(),
+                }
+            } else {
+                i18n::display_name(locale, mount.catalog_key)
+            }),
             TextFont::from_font_size(11.5),
             TextColor(TEXT_IVORY),
             ChildOf(card),
         ));
+        let fam = family_index(mount.catalog_key);
         commands.spawn((
-            Text::new(format!("{} | {}", mount.role, mount.hp_label)),
+            StableLabel::MountRole(fam),
+            Text::new(i18n::stable_role(locale, fam)),
             TextFont::from_font_size(9.5),
             TextColor(TEXT_MUTED),
             ChildOf(card),
         ));
         commands.spawn((
-            Text::new(mount.speed_label),
+            StableLabel::MountSpeed(mount.speed_label),
+            Text::new(
+                mount
+                    .speed_label
+                    .replace("Vel.", i18n::tr(locale, i18n::TextKey::StableSpeedPrefix)),
+            ),
             TextFont::from_font_size(9.0),
             TextColor(TEXT_GOLD),
             ChildOf(card),

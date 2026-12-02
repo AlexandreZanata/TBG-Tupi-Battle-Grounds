@@ -6,13 +6,15 @@ use bevy::{
 
 use super::layout::{
     BORDER_ACTIVE, BORDER_BRASS, BagDrawer, BagDrawerTitle, BagHudButton, BagHudCount, BagHudIcon,
-    BagSelectButton, EquippedWeaponIcon, EquippedWeaponInfo, InventorySlotNode, WeaponSlotButton,
+    BagLabel, BagSelectButton, EquippedWeaponIcon, EquippedWeaponInfo, InventorySlotNode,
+    WeaponSlotButton,
 };
 use super::{BagUiIcons, HunterBagState};
 use crate::game::{
-    GameCatalog, GameFrame, Link, Session,
+    GameCatalog, GameFrame, Link, Session, i18n,
     mount_profile::{HUNTER_BAGS, WEAPONS, weapon_profile},
     send,
+    settings::SettingsState,
 };
 
 #[derive(SystemParam)]
@@ -56,6 +58,7 @@ pub(in crate::game) struct BagViews<'w, 's> {
             With<BagHudCount>,
             Without<BagDrawerTitle>,
             Without<EquippedWeaponInfo>,
+            Without<BagLabel>,
         ),
     >,
     drawer_title: Single<
@@ -66,6 +69,7 @@ pub(in crate::game) struct BagViews<'w, 's> {
             With<BagDrawerTitle>,
             Without<BagHudCount>,
             Without<EquippedWeaponInfo>,
+            Without<BagLabel>,
         ),
     >,
     eq_icon:
@@ -78,6 +82,17 @@ pub(in crate::game) struct BagViews<'w, 's> {
             With<EquippedWeaponInfo>,
             Without<BagHudCount>,
             Without<BagDrawerTitle>,
+            Without<BagLabel>,
+        ),
+    >,
+    static_labels: Query<
+        'w,
+        's,
+        (&'static BagLabel, &'static mut Text),
+        (
+            Without<BagHudCount>,
+            Without<BagDrawerTitle>,
+            Without<EquippedWeaponInfo>,
         ),
     >,
 }
@@ -91,6 +106,7 @@ pub(in crate::game) fn update(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     icons: Res<BagUiIcons>,
+    settings: Res<SettingsState>,
     mut state: ResMut<HunterBagState>,
     mut session: ResMut<Session>,
     mut link: NonSendMut<Link>,
@@ -152,6 +168,7 @@ pub(in crate::game) fn update(
         views.drawer.display = desired_display;
     }
 
+    let locale = settings.active_locale();
     let bag_idx = usize::from(state.active_bag).min(HUNTER_BAGS.len() - 1);
     let bag = &HUNTER_BAGS[bag_idx];
     if views.hud_icon.image != icons.bags[bag_idx] {
@@ -163,12 +180,26 @@ pub(in crate::game) fn update(
     }
     let title_str = format!(
         "{}  ({} / {})",
-        bag.display_name,
+        i18n::bag_name(locale, bag.id),
         WEAPONS.len(),
         bag.capacity
     );
     if views.drawer_title.0 != title_str {
         views.drawer_title.0 = title_str;
+    }
+    for (label, mut text) in &mut views.static_labels {
+        let translated = match *label {
+            BagLabel::SelectName(id) => i18n::bag_name(locale, id).to_owned(),
+            BagLabel::SelectSlots(cap) => {
+                format!("{cap} {}", i18n::tr(locale, i18n::TextKey::BagSlotsSuffix))
+            }
+            BagLabel::WeaponsPrompt => i18n::tr(locale, i18n::TextKey::BagWeaponsPrompt).to_owned(),
+            BagLabel::WeaponSlot(id) => i18n::short_weapon_name(locale, id).to_owned(),
+            BagLabel::EmptySlot => i18n::tr(locale, i18n::TextKey::BagEmptySlot).to_owned(),
+        };
+        if text.0 != translated {
+            text.0 = translated;
+        }
     }
 
     for (cursor, btn, mut border) in &mut buttons.bags {
@@ -204,14 +235,21 @@ pub(in crate::game) fn update(
         .weapon_by_id(active_weapon_id)
         .map(|w| {
             format!(
-                "Dano {} | Alcance {:.1}m | Recarga {:.1}s",
+                "{} {} | {} {:.1}m | {} {:.1}s",
+                i18n::tr(locale, i18n::TextKey::BagDamageLabel),
                 w.damage_hp(),
+                i18n::tr(locale, i18n::TextKey::BagRangeLabel),
                 w.range_cm() as f32 * 0.01,
+                i18n::tr(locale, i18n::TextKey::BagReloadLabel),
                 f32::from(w.reload_ticks()) * 0.05
             )
         })
         .unwrap_or_else(|| wp.subtitle.to_owned());
-    let eq_str = format!("ARMA EQUIPADA (1/1)\n{}\n{stats_line}", wp.display_name);
+    let eq_str = format!(
+        "{}\n{}\n{stats_line}",
+        i18n::tr(locale, i18n::TextKey::BagEquippedHeader),
+        i18n::weapon_name(locale, active_weapon_id)
+    );
     if views.eq_info.0 != eq_str {
         views.eq_info.0 = eq_str;
     }

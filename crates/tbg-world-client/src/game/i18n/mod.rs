@@ -1,0 +1,334 @@
+//! Full bilingual i18n (`pt-BR` and `en-US`) with OS/browser locale auto-detection.
+
+use bevy::prelude::*;
+use serde::{Deserialize, Serialize};
+use tbg_world_core::{RegionId, preview_region_key};
+
+mod en_us;
+mod pt_br;
+#[cfg(test)]
+mod tests;
+
+/// Active display and voice language.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Locale {
+    PtBr,
+    EnUs,
+}
+
+impl Locale {
+    #[allow(dead_code)]
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::PtBr => "pt-BR",
+            Self::EnUs => "en-US",
+        }
+    }
+
+    #[allow(dead_code)]
+    pub const fn asset_dir(self) -> &'static str {
+        match self {
+            Self::PtBr => "pt_br",
+            Self::EnUs => "en_us",
+        }
+    }
+}
+
+/// User preference allowing automatic OS/browser detection or explicit override.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LanguagePreference {
+    #[default]
+    Auto,
+    PtBr,
+    EnUs,
+}
+
+impl LanguagePreference {
+    pub fn resolve(self) -> Locale {
+        match self {
+            Self::Auto => detect_system_locale(),
+            Self::PtBr => Locale::PtBr,
+            Self::EnUs => Locale::EnUs,
+        }
+    }
+}
+
+/// Parse BCP-47 / POSIX locale tag (e.g. `pt_BR.UTF-8`, `pt-PT`, `en-US`) into `Locale`.
+pub fn parse_locale_tag(tag: &str) -> Locale {
+    let trimmed = tag.trim().to_ascii_lowercase();
+    if trimmed == "pt" || trimmed.starts_with("pt_") || trimmed.starts_with("pt-") {
+        Locale::PtBr
+    } else {
+        Locale::EnUs
+    }
+}
+
+/// Detect the device language on Linux, Windows, or Web browsers.
+pub fn detect_system_locale() -> Locale {
+    #[cfg(target_arch = "wasm32")]
+    {
+        if let Some(lang) = web_sys::window().and_then(|w| w.navigator().language()) {
+            return parse_locale_tag(&lang);
+        }
+        return Locale::EnUs;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        for var in ["TBG_LANG", "LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"] {
+            if let Ok(val) = std::env::var(var)
+                && !val.trim().is_empty()
+                && val != "C"
+                && val != "POSIX"
+            {
+                return parse_locale_tag(&val);
+            }
+        }
+        #[cfg(target_os = "windows")]
+        if let Some(tag) = detect_windows_locale() {
+            return parse_locale_tag(&tag);
+        }
+        Locale::EnUs
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn detect_windows_locale() -> Option<String> {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetUserDefaultLocaleName(lp_locale_name: *mut u16, cch_locale_name: i32) -> i32;
+    }
+    let mut buf = [0u16; 85];
+    // SAFETY: Stack buffer of 85 UTF-16 code units meets Windows LOCALE_NAME_MAX_LENGTH.
+    let len = unsafe { GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32) };
+    if len > 1 {
+        Some(String::from_utf16_lossy(&buf[..(len as usize - 1)]))
+    } else {
+        None
+    }
+}
+
+/// Shared OFL Unicode UI font handle supporting all Portuguese diacritics cleanly across platforms.
+#[derive(Clone, Resource)]
+pub struct UiFont(pub Handle<Font>);
+
+/// Build a `TextFont` backed by our bundled OFL sans-serif Unicode font.
+pub fn ui_text_font(font: &UiFont, size: f32) -> TextFont {
+    TextFont::from_font_size(size).with_font(font.0.clone())
+}
+
+/// Exhaustive compile-checked UI text keys.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextKey {
+    GameTitle,
+    RegionCapital,
+    RegionOuterForest,
+    CompassForest,
+    CompassOutpost,
+    StatusConnecting,
+    StatusAwaitingRegion,
+    StatusAwaitingBaseline,
+    StatusConnected,
+    StatusRecovering,
+    ClosePeerClosed,
+    CloseSuperseded,
+    CloseCredentialExpired,
+    CloseDetached,
+    CloseDraining,
+    CloseTimedOut,
+    CloseVersionMismatch,
+    CloseProtocol,
+    CloseBufferFull,
+    CloseUnavailable,
+    AlertReconnect,
+    AlertOutOfRange,
+    AlertLoadingModels,
+    AlertRegistryFailed,
+    AlertFallbackActive,
+    AlertPassageUnavailable,
+    AlertPassageAborted,
+    AlertTravelingPrefix,
+    DefeatedRespawning,
+    ReloadingSuffix,
+    HelpButton,
+    SettingsButton,
+    BagButtonKey,
+    ControlsHelpBody,
+    TargetFallback,
+    FormJuvenile,
+    FormAdult,
+    FormAlpha,
+    FormElder,
+    FormMax,
+    ProgressOnFoot,
+    BagTitleHunter,
+    BagTitleExplorer,
+    BagSlotsSuffix,
+    BagEquippedHeader,
+    BagWeaponsPrompt,
+    BagEmptySlot,
+    BagDamageLabel,
+    BagRangeLabel,
+    BagReloadLabel,
+    StablePrompt,
+    StableTitle,
+    StableSubtitle,
+    StableCloseButton,
+    StableRoleAgile,
+    StableRoleHeavy,
+    StableRoleTank,
+    StableSpeedPrefix,
+    AutoFarmHeader,
+    AutoFarmActivePrefix,
+    SettingsTitle,
+    SettingsClose,
+    SettingsLanguage,
+    SettingsLangAuto,
+    SettingsLangPt,
+    SettingsLangEn,
+    SettingsMasterVolume,
+    SettingsAmbientVolume,
+    SettingsSfxVolume,
+    SettingsVoiceVolume,
+    SettingsMuted,
+    SettingsPeriodicBarks,
+    SettingsOn,
+    SettingsOff,
+    SettingsSavedHint,
+    LauncherSubtitle,
+    LauncherPlayOnline,
+    LauncherOfflineTraining,
+    LauncherQuit,
+    LauncherCredentialFound,
+    LauncherNoCredential,
+    LauncherNeedCredentialToPlay,
+    LauncherServerPrefix,
+    LauncherFailedStart,
+}
+
+/// Translate a compile-checked `TextKey` for `locale`.
+pub const fn tr(locale: Locale, key: TextKey) -> &'static str {
+    match locale {
+        Locale::PtBr => pt_br::str_for(key),
+        Locale::EnUs => en_us::str_for(key),
+    }
+}
+
+pub fn region_name(locale: Locale, region: RegionId) -> Option<&'static str> {
+    match preview_region_key(region)? {
+        "capital" => Some(tr(locale, TextKey::RegionCapital)),
+        "outer-forest" => Some(tr(locale, TextKey::RegionOuterForest)),
+        _ => None,
+    }
+}
+
+pub fn display_name(locale: Locale, key: &str) -> String {
+    let translated = match (locale, key) {
+        (Locale::PtBr, "forest-creature") => Some("Criatura da Floresta"),
+        (Locale::PtBr, "capybara") => Some("Capivara"),
+        (Locale::PtBr, "capybara-juvenile") => Some("Capivara Jovem"),
+        (Locale::PtBr, "capybara-elder") => Some("Capivara Anciã"),
+        (Locale::PtBr, "toxodon") => Some("Toxodonte"),
+        (Locale::PtBr, "toxodon-ancestral") => Some("Toxodonte Ancestral"),
+        (Locale::PtBr, "carnotaurus-forest") => Some("Carnotauro Verde"),
+        (Locale::PtBr, "carnotaurus-crimson") => Some("Carnotauro Carmesim"),
+        (Locale::PtBr, "carnotaurus-obsidian") => Some("Carnotauro Obsidiana"),
+        (Locale::PtBr, "ankylosaurus-moss") => Some("Anquilossauro Musgo"),
+        (Locale::PtBr, "ankylosaurus-iron") => Some("Anquilossauro Ferro"),
+        (Locale::PtBr, "ankylosaurus-ember") => Some("Anquilossauro Brasa"),
+        (Locale::EnUs, "forest-creature") => Some("Forest Predator"),
+        (Locale::EnUs, "capybara") => Some("Capybara"),
+        (Locale::EnUs, "capybara-juvenile") => Some("Young Capybara"),
+        (Locale::EnUs, "capybara-elder") => Some("Elder Capybara"),
+        (Locale::EnUs, "toxodon") => Some("Toxodon"),
+        (Locale::EnUs, "toxodon-ancestral") => Some("Ancestral Toxodon"),
+        (Locale::EnUs, "carnotaurus-forest") => Some("Forest Carnotaurus"),
+        (Locale::EnUs, "carnotaurus-crimson") => Some("Crimson Carnotaurus"),
+        (Locale::EnUs, "carnotaurus-obsidian") => Some("Obsidian Carnotaurus"),
+        (Locale::EnUs, "ankylosaurus-moss") => Some("Moss Ankylosaurus"),
+        (Locale::EnUs, "ankylosaurus-iron") => Some("Iron Ankylosaurus"),
+        (Locale::EnUs, "ankylosaurus-ember") => Some("Ember Ankylosaurus"),
+        _ => None,
+    };
+    if let Some(name) = translated {
+        return name.to_owned();
+    }
+    let words = key.replace('-', " ");
+    let mut letters = words.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
+}
+
+pub fn weapon_name(locale: Locale, id: u8) -> &'static str {
+    match (locale, id) {
+        (Locale::PtBr, 0) | (Locale::EnUs, 0) => "Besta Tupi",
+        (Locale::PtBr, 1) => "Bacamarte de Sílex",
+        (Locale::EnUs, 1) => "Flintlock Blunderbuss",
+        (Locale::PtBr, 2) => "Carabina de Explorador",
+        (Locale::EnUs, 2) => "Explorer Carbine",
+        (Locale::PtBr, _) => "Arma",
+        (Locale::EnUs, _) => "Weapon",
+    }
+}
+
+pub fn short_weapon_name(locale: Locale, id: u8) -> &'static str {
+    match (locale, id) {
+        (Locale::PtBr, 0) | (Locale::EnUs, 0) => "[1] Besta Tupi",
+        (Locale::PtBr, 1) => "[2] Bacamarte",
+        (Locale::EnUs, 1) => "[2] Blunderbuss",
+        (Locale::PtBr, 2) => "[3] Carabina",
+        (Locale::EnUs, 2) => "[3] Carbine",
+        (Locale::PtBr, _) => "Arma",
+        (Locale::EnUs, _) => "Weapon",
+    }
+}
+
+pub fn bag_name(locale: Locale, id: u8) -> &'static str {
+    match id {
+        0 => tr(locale, TextKey::BagTitleHunter),
+        _ => tr(locale, TextKey::BagTitleExplorer),
+    }
+}
+
+pub fn stable_role(locale: Locale, family_index: u8) -> &'static str {
+    match family_index {
+        0 => tr(locale, TextKey::StableRoleAgile),
+        1 => tr(locale, TextKey::StableRoleHeavy),
+        _ => tr(locale, TextKey::StableRoleTank),
+    }
+}
+
+pub fn form_name(locale: Locale, index: usize) -> &'static str {
+    let key = match index {
+        0 => TextKey::FormJuvenile,
+        1 => TextKey::FormAdult,
+        2 => TextKey::FormAlpha,
+        _ => TextKey::FormElder,
+    };
+    tr(locale, key)
+}
+
+pub fn compass_dirs(locale: Locale) -> [&'static str; 8] {
+    match locale {
+        Locale::PtBr => ["L", "SE", "S", "SO", "O", "NO", "N", "NE"],
+        Locale::EnUs => ["E", "SE", "S", "SW", "W", "NW", "N", "NE"],
+    }
+}
+
+pub fn short_species_label<'a>(locale: Locale, key: &'a str) -> &'a str {
+    match (locale, key) {
+        (Locale::PtBr, "capybara-juvenile") => "Capivara Jr.",
+        (Locale::EnUs, "capybara-juvenile") => "Capybara Jr.",
+        (Locale::PtBr, "capybara") => "Capivara",
+        (Locale::EnUs, "capybara") => "Capybara",
+        (Locale::PtBr, "capybara-elder") => "Capivara Anc.",
+        (Locale::EnUs, "capybara-elder") => "Elder Capy",
+        (Locale::PtBr, "toxodon") => "Toxodonte",
+        (Locale::EnUs, "toxodon") => "Toxodon",
+        (Locale::PtBr, "toxodon-ancestral") => "Tox. Ancestral",
+        (Locale::EnUs, "toxodon-ancestral") => "Anc. Toxodon",
+        (Locale::PtBr, "forest-creature") => "Predador",
+        (Locale::EnUs, "forest-creature") => "Predator",
+        _ => key,
+    }
+}

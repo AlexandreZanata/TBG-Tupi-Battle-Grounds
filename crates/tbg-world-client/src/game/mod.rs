@@ -10,6 +10,7 @@ mod diagnostics_overlay;
 mod effects;
 mod hud;
 mod hunter_bag;
+pub(crate) mod i18n;
 mod ik;
 pub(crate) mod input;
 mod input_orders;
@@ -25,6 +26,7 @@ mod riders;
 mod scene;
 mod secondary_motion;
 mod session_loop;
+pub(crate) mod settings;
 mod stable;
 mod sync;
 mod terrain;
@@ -64,6 +66,7 @@ pub(super) enum ClientStatus {
 }
 
 impl ClientStatus {
+    #[allow(dead_code)]
     pub(super) const fn label(self) -> &'static str {
         match self {
             Self::Connecting => "Connecting",
@@ -72,6 +75,19 @@ impl ClientStatus {
             Self::Active => "Connected",
             Self::ResyncPending => "Recovering view",
             Self::Closed(reason) => reason,
+        }
+    }
+
+    pub(super) fn localized_label(self, locale: i18n::Locale) -> &'static str {
+        use i18n::TextKey;
+        match self {
+            Self::Connecting => i18n::tr(locale, TextKey::StatusConnecting),
+            Self::AwaitingRegion => i18n::tr(locale, TextKey::StatusAwaitingRegion),
+            Self::AwaitingBaseline => i18n::tr(locale, TextKey::StatusAwaitingBaseline),
+            Self::Active => i18n::tr(locale, TextKey::StatusConnected),
+            Self::ResyncPending => i18n::tr(locale, TextKey::StatusRecovering),
+            Self::Closed(reason) => transport::CloseCause::all_from_label(reason)
+                .map_or(reason, |cause| cause.localized_label(locale)),
         }
     }
 }
@@ -199,7 +215,9 @@ pub fn run(
     })
     .insert_non_send(Link::default())
     .init_resource::<GameFrame>()
+    .insert_resource(settings::storage::load())
     .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
+    .add_systems(PreStartup, init_ui_font)
     .add_systems(
         Startup,
         (
@@ -208,6 +226,7 @@ pub fn run(
             hunter_bag::setup,
             autofarm::setup,
             stable::setup,
+            settings::panel::setup,
             diagnostics_overlay::setup,
         ),
     )
@@ -262,10 +281,12 @@ pub fn run(
                 autofarm::update_panel,
                 autofarm::drive_autopilot,
                 stable::update,
+                settings::panel::update,
                 minimap::update,
                 nameplates::update,
                 diagnostics_overlay::toggle,
                 diagnostics_overlay::draw,
+                apply_ui_font,
             )
                 .chain(),
         )
@@ -304,4 +325,17 @@ pub fn run(
     }
     app.run();
     Ok(())
+}
+
+fn init_ui_font(mut commands: Commands, asset_server: Res<AssetServer>) {
+    let font = asset_server.load("ui/fonts/ui_sans.ttf");
+    commands.insert_resource(i18n::UiFont(font));
+}
+
+fn apply_ui_font(ui_font: Res<i18n::UiFont>, mut query: Query<&mut TextFont, Added<TextFont>>) {
+    for mut tf in &mut query {
+        if tf.font == Default::default() {
+            tf.font = ui_font.0.clone().into();
+        }
+    }
 }

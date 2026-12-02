@@ -51,6 +51,43 @@ impl CloseCause {
         }
     }
 
+    pub(crate) const fn text_key(self) -> crate::game::i18n::TextKey {
+        use crate::game::i18n::TextKey;
+        match self {
+            Self::PeerClosed => TextKey::ClosePeerClosed,
+            Self::Superseded => TextKey::CloseSuperseded,
+            Self::CredentialExpired => TextKey::CloseCredentialExpired,
+            Self::Detached => TextKey::CloseDetached,
+            Self::Draining => TextKey::CloseDraining,
+            Self::TimedOut => TextKey::CloseTimedOut,
+            Self::VersionMismatch => TextKey::CloseVersionMismatch,
+            Self::Protocol => TextKey::CloseProtocol,
+            Self::BufferFull => TextKey::CloseBufferFull,
+            Self::Unavailable => TextKey::CloseUnavailable,
+        }
+    }
+
+    pub(crate) fn localized_label(self, locale: crate::game::i18n::Locale) -> &'static str {
+        crate::game::i18n::tr(locale, self.text_key())
+    }
+
+    pub(crate) fn all_from_label(label: &str) -> Option<Self> {
+        [
+            Self::PeerClosed,
+            Self::Superseded,
+            Self::CredentialExpired,
+            Self::Detached,
+            Self::Draining,
+            Self::TimedOut,
+            Self::VersionMismatch,
+            Self::Protocol,
+            Self::BufferFull,
+            Self::Unavailable,
+        ]
+        .into_iter()
+        .find(|cause| cause.label() == label)
+    }
+
     pub(crate) fn label(self) -> &'static str {
         match self {
             Self::PeerClosed => "Connection closed",
