@@ -24,6 +24,12 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
         .expect("all new animals, mounts, saddles, and weapons resolve in assets/registry.json");
     assert!(checked >= 35, "expected >= 35 visual refs, got {checked}");
 
+    let world_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let summary = catalog
+        .validate_against_world_and_assets(&world_dir, Some(&registry_json))
+        .unwrap();
+    assert_eq!(summary.world_weapons_verified, 6);
+
     // 2. Besta Tupi is aligned to ADR-0028.
     let besta = catalog.items.get("besta_tupi").expect("besta_tupi");
     assert_eq!(besta.attack_bonus, 8);

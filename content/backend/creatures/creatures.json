@@ -1,6 +1,21 @@
 {
   "creatures": [
     {
+      "id": "capybara_juvenile",
+      "name": "Young Outpost Capybara",
+      "region_id": "capital",
+      "spawn_group": "outpost_capybara_pen",
+      "max_hp": 12,
+      "attack": 0,
+      "defense": 0,
+      "xp_reward": 8,
+      "token_reward": 0,
+      "loot_table_id": "outpost_capybara_pelt",
+      "is_mini_boss": false,
+      "respawn_seconds": 12,
+      "visual_asset_id": "capybara"
+    },
+    {
       "id": "capybara",
       "name": "Forest Capybara",
       "region_id": "outer-forest",

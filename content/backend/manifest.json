@@ -14,13 +14,13 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 2469,
-      "sha256": "882a77bd7661d7bd51a2d9433e4521445b5a1fcaf665a521c901ca131f5e6466"
+      "bytes": 2878,
+      "sha256": "112e7ef63f18fd0a3fdc4af8710d403b9dfdeb95900e97cbb63f1656b64570af"
     },
     {
       "path": "loot_tables/loot_tables.json",
-      "bytes": 2735,
-      "sha256": "b5c9dae87e4fd79fa177854197cc46ec24f8fdf151ecb888ef1fe97bc82d2697"
+      "bytes": 2968,
+      "sha256": "637edf2107ed711df908905ddd1be589867350417b195ac0439aa660d47e9b9b"
     },
     {
       "path": "shops/frontier_trader.json",

@@ -54,3 +54,6 @@ The host lock and two build jobs were used for Rust compilation. Results are in
 - `cargo test -p tbg-world-protocol --test adr0030_wire_contract`: 4 passed.
 - `cargo test -p tbg-world-backend --test distributed_fixes content_pack`: 1 passed. All six weapons matched world statistics, backend items and registry.
 - `cargo test -p tbg-world-client --lib`: 59 passed, including decoding all six distinct mono 48 kHz cues, the class-specific draw stroke and the spatial mixer.
+- `cargo test -p tbg-world-core --test p06_content_contract`: 7 passed.
+- `scripts/origins-db-fixture.sh cargo test -p tbg-world-server --test p10_combat_reward_contract -- --test-threads=1`: 3 passed. The fixture shares a persistent database between cases and the serial invocation avoids competing leases.
+- `scripts/origins-db-fixture.sh cargo test -p tbg-world-backend --test be25_content_extensibility_pg -- --test-threads=1`: 2 passed. The complete shipped catalog resolves the juvenile outpost pelt used by crafting and rejects mismatched weapon statistics.
