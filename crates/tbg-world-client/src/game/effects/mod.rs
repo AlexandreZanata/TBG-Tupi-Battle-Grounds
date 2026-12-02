@@ -38,7 +38,9 @@ impl Plugin for ShotVisualsPlugin {
             .add_systems(Update, (particles::update, plume::update))
             .add_systems(
                 PostUpdate,
-                particles::follow_flashes.after(spawn_from_muzzle_sockets),
+                particles::follow_flashes
+                    .after(spawn_from_muzzle_sockets)
+                    .run_if(any_with_component::<particles::BurstLight>),
             );
     }
 }

@@ -87,3 +87,105 @@ fn thigh_and_shin_midpoints_stay_outside_mount_torso_capsule() {
         "left-side push moves thigh outward laterally"
     );
 }
+
+#[test]
+fn switching_to_a_clip_authored_weapon_discards_right_arm_cache_on_a_skipped_lod_frame() {
+    use super::{MotionPerfStats, RiderIkState, WeaponStroke, solve_rider_ik};
+    use crate::{
+        assets::AimBones,
+        game::{riders::AimTracker, secondary_motion::AnimLodTier},
+    };
+    use bevy::prelude::*;
+
+    let mut app = App::new();
+    app.init_resource::<Time>()
+        .init_resource::<MotionPerfStats>()
+        .add_systems(Update, solve_rider_ik);
+
+    let left = app.world_mut().spawn(Transform::IDENTITY).id();
+    let authored = Quat::from_rotation_x(0.18);
+    let right = app
+        .world_mut()
+        .spawn(Transform::from_rotation(authored))
+        .id();
+    let weapon = app
+        .world_mut()
+        .spawn(Transform::from_xyz(0.05, 0.0, 0.0))
+        .id();
+    let unused = Entity::PLACEHOLDER;
+    let bones = AimBones {
+        pelvis: unused,
+        spine_01: unused,
+        spine_02: unused,
+        spine_03: unused,
+        clavicle_l: unused,
+        clavicle_r: unused,
+        neck: unused,
+        head: unused,
+        thigh_l: unused,
+        shin_l: unused,
+        foot_l: unused,
+        thigh_r: unused,
+        shin_r: unused,
+        foot_r: unused,
+        upperarm_l: left,
+        forearm_l: unused,
+        hand_l: unused,
+        upperarm_r: right,
+        forearm_r: unused,
+        hand_r: unused,
+        thigh_len: 0.4,
+        shin_len: 0.4,
+        upperarm_len: 0.3,
+        forearm_len: 0.25,
+    };
+    let offset = Quat::from_rotation_z(0.36);
+    let rider = app
+        .world_mut()
+        .spawn((
+            bones,
+            AimTracker::default(),
+            RiderIkState {
+                lod: AnimLodTier::Mid,
+                detail: 1.0,
+                weapon_id: 0,
+                weapon_entity: Some(weapon),
+                stroke: Some(WeaponStroke::Aim),
+                cached_changes: Some([offset; 8]),
+                cached_right_weapon: Some((weapon, 3)),
+                adjusted_weapon: Some(weapon),
+                ..default()
+            },
+        ))
+        .id();
+
+    // Mid LOD alternates procedural and cached frames. The unaffected left hand still uses the cache.
+    app.update();
+    assert!(
+        app.world()
+            .get::<Transform>(left)
+            .unwrap()
+            .rotation
+            .abs_diff_eq(offset, 1e-6)
+    );
+    assert_eq!(
+        app.world().get::<Transform>(right).unwrap().rotation,
+        authored
+    );
+    assert_eq!(
+        *app.world().get::<Transform>(weapon).unwrap(),
+        Transform::IDENTITY
+    );
+    assert!(
+        app.world()
+            .get::<RiderIkState>(rider)
+            .unwrap()
+            .cached_right_weapon
+            .is_none()
+    );
+    app.update();
+    assert_eq!(
+        app.world().get::<Transform>(right).unwrap().rotation,
+        authored
+    );
+}
