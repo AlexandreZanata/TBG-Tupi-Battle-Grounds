@@ -10,7 +10,7 @@ pub(super) fn world(catalog: &Catalog, first_run: u64, seed: u64) -> WorldState 
             RegionActivation {
                 region,
                 catalog_key: definition.key(),
-                run: RegionRunId::new(first_run + region.get() - 1).unwrap(),
+                run: RegionRunId::new(u128::from(first_run + region.get() - 1)).unwrap(),
             }
         })
         .collect();

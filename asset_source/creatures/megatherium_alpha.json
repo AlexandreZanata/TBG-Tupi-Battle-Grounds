@@ -38,5 +38,6 @@
     "fur_relief": 0.62,
     "scar": 0.42
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [{"kind": "creature", "id": "megatherium-alpha"}]
 }

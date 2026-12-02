@@ -34,7 +34,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/irritator_alpha.json",
-    "sha256": "cbbb79a2f8ad891ae8c11cbe0b492adc6bf6a266e7d2155494ccd461b8bc7837"
+    "sha256": "5ea7fbbfa89afd6a09d1d24bd395351d7c7d6cc68881b7da04d32e132b312536"
   },
   "schema_version": 1,
   "seed": 4502,

@@ -34,7 +34,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/megatherium.json",
-    "sha256": "a11c16dfb127b8287c428419068eb261d99306768b61ad97526f43ad6d01c29c"
+    "sha256": "57497b8bd670bfa9f24b8cc89b9160b1353ec4d3a0fcb041d386490c979c8ffb"
   },
   "schema_version": 1,
   "seed": 4601,
