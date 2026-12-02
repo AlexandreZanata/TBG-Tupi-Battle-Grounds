@@ -11,11 +11,11 @@ from factory.log import FactoryError
 
 
 class RecipeContract(unittest.TestCase):
-    def load(self, recipe, name="fixture_rig_probe"):
+    def load(self, recipe, name="fixture_rig_probe", directory="fixtures"):
         with tempfile.TemporaryDirectory() as scratch:
             source = Path(scratch) / "asset_source"
-            (source / "fixtures").mkdir(parents=True)
-            (source / "fixtures" / f"{name}.json").write_text(json.dumps(recipe), encoding="ascii")
+            (source / directory).mkdir(parents=True)
+            (source / directory / f"{name}.json").write_text(json.dumps(recipe), encoding="ascii")
             with mock.patch.object(recipes, "ASSET_SOURCE", source):
                 return recipes.load(name)
 
@@ -47,6 +47,20 @@ class RecipeContract(unittest.TestCase):
         self.assertIn("fixture_orientation_probe", recipes.all_ids())
         for asset_id in recipes.all_ids():
             self.assertEqual(recipes.load(asset_id)["id"], asset_id)
+
+    def test_survivor_styles_preserve_the_original_and_reject_ambiguous_variants(self):
+        name = "study_rider"
+        recipe = self.base(id=name, template="humanoid_base_v1")
+        original = self.load(recipe, name, "characters")
+        self.assertEqual(original["sections"]["anatomy"]["survivor"], 0)
+        for style in (1, 2, 3):
+            with self.subTest(style=style):
+                variant = self.load(dict(recipe, anatomy={"survivor": style}), name, "characters")
+                self.assertEqual(variant["sections"]["anatomy"]["survivor"], style)
+        for anatomy in ({"survivor": 1.5}, {"survivor": 4}, {"face_width": 1.5}):
+            with self.subTest(anatomy=anatomy), self.assertRaises(FactoryError) as caught:
+                self.load(dict(recipe, anatomy=anatomy), name, "characters")
+            self.assertEqual(caught.exception.code, "recipe.invalid")
 
 
 if __name__ == "__main__":
