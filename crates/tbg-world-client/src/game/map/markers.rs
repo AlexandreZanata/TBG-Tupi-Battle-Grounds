@@ -24,6 +24,8 @@ pub(super) fn spawn(commands: &mut Commands, parent: Entity, scale: MapScale, ic
             icons.image("creature"),
             Node {
                 position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
                 display: Display::None,
                 ..default()
             },
@@ -34,7 +36,7 @@ pub(super) fn spawn(commands: &mut Commands, parent: Entity, scale: MapScale, ic
     }
 }
 
-struct Symbol {
+pub(in crate::game) struct Symbol {
     at: Vec2,
     key: &'static str,
     angle: f32,
@@ -105,8 +107,10 @@ pub(in crate::game) fn update(
     orders: Res<Orders>,
     bodies: Res<Bodies>,
     icons: Res<MapIcons>,
+    mut actors: Local<Vec<Symbol>>,
     mut marks: Query<(
         &Mark,
+        &ComputedNode,
         &mut Node,
         &mut ImageNode,
         &mut UiTransform,
@@ -124,13 +128,15 @@ pub(in crate::game) fn update(
     else {
         return;
     };
-    let mut actors: Vec<_> = frame
-        .entities
-        .iter()
-        .filter(|e| e.life != EntityLife::Defeated)
-        .filter_map(|e| actor(e, &frame, &catalog, &bodies))
-        .filter(|a| window.contains(a.at))
-        .collect();
+    actors.clear();
+    actors.extend(
+        frame
+            .entities
+            .iter()
+            .filter(|e| e.life != EntityLife::Defeated)
+            .filter_map(|e| actor(e, &frame, &catalog, &bodies))
+            .filter(|a| window.contains(a.at)),
+    );
     actors.sort_by_key(|a| std::cmp::Reverse(a.priority));
     actors.truncate(ACTORS);
     let goal = match orders.order {
@@ -143,7 +149,7 @@ pub(in crate::game) fn update(
         }),
         _ => None,
     };
-    for (mark, mut node, mut image, mut transform, mut z) in &mut marks {
+    for (mark, computed, mut node, mut image, transform, mut z) in &mut marks {
         if mark.scale != active {
             continue;
         }
@@ -159,20 +165,94 @@ pub(in crate::game) fn update(
             continue;
         };
         let at = (a.at - window.min) / window.size();
-        node.display = Display::Flex;
-        node.left = percent(at.x * 100.);
-        node.top = percent(at.y * 100.);
-        node.width = px(a.size);
-        node.height = px(a.size);
+        place(active, window, at, a, computed, node, transform);
         let rect = icons.tile(a.key);
         if image.rect != rect {
             image.rect = rect;
         }
-        *transform = UiTransform {
-            translation: Val2::percent(-50., -50.),
-            rotation: Rot2::radians(a.angle),
-            ..default()
+        z.set_if_neq(ZIndex(i32::from(a.priority) + 3));
+    }
+}
+
+fn place(
+    scale: MapScale,
+    window: Rect,
+    at: Vec2,
+    symbol: &Symbol,
+    computed: &ComputedNode,
+    mut node: Mut<Node>,
+    mut transform: Mut<UiTransform>,
+) {
+    let size = px(symbol.size);
+    if node.display != Display::Flex || node.width != size || node.height != size {
+        node.display = Display::Flex;
+        node.width = size;
+        node.height = size;
+    }
+    transform.set_if_neq(scale.centered_icon(window, at, symbol.size, symbol.angle, computed));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn moving_a_map_marker_preserves_its_layout_and_center_on_both_scales() {
+        let region = Rect::new(-20.0, -40.0, 60.0, 0.0);
+        let mut world = World::new();
+        let id = world
+            .spawn((
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+                UiTransform::IDENTITY,
+            ))
+            .id();
+        let mut query = world.query::<(&mut Node, &mut UiTransform)>();
+        let mut actor = Symbol {
+            at: Vec2::ZERO,
+            size: 21.0,
+            angle: 0.0,
+            key: "player",
+            priority: 9,
         };
-        z.0 = i32::from(a.priority) + 3;
+        for scale in [MapScale::Mini, MapScale::Full] {
+            for dpi in [1.0_f32, 1.5, 2.0] {
+                let diameter = Vec2::splat((actor.size * dpi).round());
+                let computed = ComputedNode {
+                    size: diameter,
+                    inverse_scale_factor: dpi.recip(),
+                    ..default()
+                };
+                let (node, xform) = query.get_mut(&mut world, id).unwrap();
+                place(
+                    scale,
+                    region,
+                    Vec2::splat(0.5),
+                    &actor,
+                    &computed,
+                    node,
+                    xform,
+                );
+                world.clear_trackers();
+                let at = Vec2::new(0.725, 0.3);
+                actor.angle = 0.87;
+                let (node, xform) = query.get_mut(&mut world, id).unwrap();
+                place(scale, region, at, &actor, &computed, node, xform);
+                assert!(!world.get_mut::<Node>(id).unwrap().is_changed());
+                let transform = world.get::<UiTransform>(id).unwrap();
+                assert_eq!(transform.rotation, Rot2::radians(actor.angle));
+                let offset = transform.translation.resolve(
+                    dpi,
+                    diameter,
+                    Vec2::new(1920., 1080.),
+                    default(),
+                    default(),
+                );
+                let sheet = Vec2::new(scale.extent(), scale.extent() * 0.5) * dpi;
+                assert!((offset + diameter * 0.5).distance((at * sheet).round()) < 1e-4);
+            }
+        }
     }
 }
