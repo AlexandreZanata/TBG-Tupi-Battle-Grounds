@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Connect six local actors through SSH to a user-owned PostgreSQL 19 and gameplay server.
-# Usage: origins-frontier-staging.sh SSH_HOST SERVER CONTENT EXAMPLE LOCAL_REPORT_DIR all|pvp|hunt|load|profile|accounts [CLIENT ASSETS MINOR]
+# Usage: origins-frontier-staging.sh SSH_HOST SERVER CONTENT EXAMPLE LOCAL_REPORT_DIR all|pvp|hunt|load|profile|accounts|pair [CLIENT ASSETS MINOR]
 set -euo pipefail
 umask 077
 host=$1; server=$(realpath "$2"); content=$(realpath "$3"); example=$(realpath "$4")
 mkdir -p "$5"; evidence=$(realpath "$5"); scenario=$6
-case "$scenario" in pvp|hunt|load|all|profile|accounts) ;; *) exit 2;; esac
+case "$scenario" in pvp|hunt|load|all|profile|accounts|pair) ;; *) exit 2;; esac
 [[ $host =~ ^[a-zA-Z0-9][a-zA-Z0-9._@-]*$ ]] || exit 2
 src=$(cd "$(dirname "$0")/.." && pwd)
 remote=$(ssh -o BatchMode=yes "$host" 'umask 077; mktemp -d /tmp/tbg-staging.XXXXXXXX')
@@ -62,6 +62,8 @@ for _ in {1..50};do
 done
 if [[ $scenario == profile ]];then
     "$src/scripts/origins-frontier-profile.sh" "ws://127.0.0.1:$localport/ws" "$content" "$keys" "$evidence" "$7" "$8" "$9"
+elif [[ $scenario == pair ]];then
+    xvfb-run -a -n 116 -s '-screen 0 1920x1080x24' python3 "$src/scripts/origins-frontier-pair.py" "ws://127.0.0.1:$localport/ws" "$content" "$keys" "$evidence" "$7" "$8"
 elif [[ $scenario == accounts ]];then
     python3 "$src/scripts/origins-frontier-accounts.py" "http://127.0.0.1:$localport" "$content" "$host" "$remote/control" "$evidence/accounts.json"
 else
