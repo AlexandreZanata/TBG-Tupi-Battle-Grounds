@@ -64,43 +64,87 @@ def tree(params, seed):
 
 
 def rock(params, seed):
+    """Angular fractured South American basalt/sandstone boulder outcrop with crisp cleavage planes."""
     rng = _rng(seed)
     size = params["size_m"]
     prims = []
-    for index in range(4):
-        radii = tuple(rng.uniform(0.38, 0.62) * size * f for f in (1.0, 0.85, 0.55))
-        angle = rng.uniform(0, tau)
-        offset = rng.uniform(0.0, 0.28) * size
-        prims.append(Prim("ellipsoid", (offset * cos(angle), offset * sin(angle), radii[2] * 0.55),
-                          radii=radii, axis=(cos(angle + 1.2), sin(angle + 1.2), 0.0), k=0.12 * size))
-    for index in range(5):
-        angle = rng.uniform(0, tau)
-        slope = rng.uniform(0.35, 0.95)
-        normal = (cos(angle) * slope, sin(angle) * slope, (1 - slope * slope) ** 0.5)
-        distance = rng.uniform(0.30, 0.42) * size
-        prims.append(Prim("plane", tuple(n * distance for n in normal), axis=normal, k=0.05 * size,
-                          subtract=True))
-    prims.append(Prim("plane", (0.0, 0.0, -0.08 * size), axis=(0.0, 0.0, -1.0), k=0.02 * size, subtract=True))
+    # Main heavy angular boulder core + 3 interlocking shoulder/talus stones embedded in the earth.
+    cores = (
+        (0.0, 0.0, 0.34, 0.62, 0.48, 0.44),
+        (0.32, 0.14, 0.24, 0.44, 0.38, 0.32),
+        (-0.28, -0.16, 0.22, 0.42, 0.36, 0.28),
+        (0.08, -0.30, 0.16, 0.36, 0.30, 0.22),
+    )
+    rot0 = rng.uniform(0, tau)
+    for cx, cy, cz, rx, ry, rz in cores:
+        a = rot0 + rng.uniform(-0.35, 0.35)
+        ca, sa = cos(rot0), sin(rot0)
+        wx = (cx * ca - cy * sa) * size
+        wy = (cx * sa + cy * ca) * size
+        prims.append(Prim(
+            "ellipsoid",
+            (wx, wy, cz * size),
+            radii=(rx * size * rng.uniform(0.90, 1.12), ry * size * rng.uniform(0.90, 1.12), rz * size * rng.uniform(0.92, 1.10)),
+            axis=(cos(a), sin(a), rng.uniform(-0.18, 0.18)),
+            k=0.045 * size,
+        ))
+    # 11 crisp geological cleavage & fracture planes (sharp chiseled edges, ZERO smooth pillow look!)
+    for index in range(11):
+        angle = rot0 + index * tau / 11 + rng.uniform(-0.22, 0.22)
+        slope = rng.uniform(0.28, 0.96) if index < 8 else rng.uniform(0.08, 0.34)
+        normal = (cos(angle) * slope, sin(angle) * slope, (1.0 - slope * slope) ** 0.5)
+        distance = rng.uniform(0.30, 0.50) * size if index < 8 else rng.uniform(0.42, 0.58) * size
+        prims.append(Prim("plane", tuple(n * distance for n in normal), axis=normal, k=0.026 * size, subtract=True))
+    # Flat embedded base sunk slightly below grade so rocks sit grounded on slopes.
+    prims.append(Prim("plane", (0.0, 0.0, -0.10 * size), axis=(0.0, 0.0, -1.0), k=0.015 * size, subtract=True))
     return prims, {}
 
 
 def log(params, seed):
+    """Gnarled weathered fallen rainforest trunk with root flare, jagged split end & broken stubs."""
     rng = _rng(seed)
     length = params["length_m"]
-    radius = 0.26 * length / 3.2
-    half = length / 2
-    prims = [Prim("cone", (-half, 0.0, radius * 0.75), (half, 0.0, radius * 0.62), radius, radius * 0.82,
-                  k=0.03, tags={"bark": True})]
-    for index in range(2):
-        x = rng.uniform(-0.5, 0.6) * half
-        angle = rng.uniform(0.6, 2.4)
-        tip = (x + 0.2, 0.42 * cos(angle) * length / 3.2, radius + 0.42 * sin(angle) * length / 3.2)
-        prims.append(Prim("cone", (x, 0.0, radius * 0.75), tip, radius * 0.32, radius * 0.18, k=0.05,
-                          tags={"bark": True}))
-    for sign in (1, -1):
-        normal = (sign, 0.0, rng.uniform(-0.25, 0.25))
-        prims.append(Prim("plane", (sign * (half - 0.05), 0.0, 0.0), axis=normal, k=0.01, subtract=True))
-    prims.append(Prim("plane", (0.0, 0.0, -0.02), axis=(0.0, 0.0, -1.0), k=0.02, subtract=True))
+    s = length / 3.2
+    radius = 0.27 * s
+    half = length * 0.5
+    # Gently crooked 3-segment fallen trunk with flared buttress end at -X and tapered crown at +X.
+    p0 = (-half, -0.06 * s, radius * 0.80)
+    p1 = (-half * 0.25, 0.05 * s, radius * 0.74)
+    p2 = (half * 0.40, -0.04 * s, radius * 0.68)
+    p3 = (half, 0.03 * s, radius * 0.58)
+    prims = [
+        Prim("cone", p0, p1, radius * 1.18, radius * 0.96, k=0.03 * s, tags={"bark": True}),
+        Prim("cone", p1, p2, radius * 0.96, radius * 0.86, k=0.03 * s, tags={"bark": True}),
+        Prim("cone", p2, p3, radius * 0.86, radius * 0.72, k=0.03 * s, tags={"bark": True}),
+    ]
+    # 2 gnarled root-flare spurs hugging the dirt at the fallen base end (-X)
+    for sign in (-1.0, 1.0):
+        prims.append(Prim(
+            "cone",
+            (-half * 0.82, -0.04 * s, radius * 0.85),
+            (-half * 1.06, sign * 0.34 * s, radius * 0.22),
+            radius * 0.42, radius * 0.16, k=0.06 * s, tags={"bark": True},
+        ))
+    # 3 broken crooked limb stubs jutting organically along the fallen trunk
+    stub_specs = ((-0.42, 0.85, 0.46), (0.12, 2.25, 0.38), (0.55, 1.15, 0.34))
+    for xf, ang, reach in stub_specs:
+        x = xf * half
+        tip = (x + 0.18 * s, reach * cos(ang) * s, radius * 0.78 + reach * sin(ang) * s)
+        prims.append(Prim("cone", (x, 0.0, radius * 0.72), tip, radius * 0.30, radius * 0.14, k=0.045 * s, tags={"bark": True}))
+    # 4 flattened polypore shelf fungi sprouting along the damp shaded side!
+    for f_i in range(4):
+        fx = (-0.35 + f_i * 0.24) * half
+        prims.append(Prim(
+            "ellipsoid",
+            (fx, radius * 0.88, radius * (0.68 + 0.16 * (f_i % 2))),
+            radii=(0.11 * s, 0.13 * s, 0.028 * s),
+            axis=(0.0, 1.0, 0.0), k=0.012 * s, tags={"bark": True},
+        ))
+    # Jagged angled split cuts on both ends + grounded lower flat base
+    prims.append(Prim("plane", (half - 0.06 * s, 0.0, 0.0), axis=(0.94, 0.18, 0.28), k=0.008 * s, subtract=True))
+    prims.append(Prim("plane", (half - 0.09 * s, 0.0, 0.0), axis=(0.88, -0.35, -0.32), k=0.008 * s, subtract=True))
+    prims.append(Prim("plane", (-half - 0.04 * s, 0.0, 0.0), axis=(-0.96, -0.15, 0.22), k=0.010 * s, subtract=True))
+    prims.append(Prim("plane", (0.0, 0.0, -0.05 * s), axis=(0.0, 0.0, -1.0), k=0.015 * s, subtract=True))
     return prims, {"radius": radius}
 
 
@@ -156,90 +200,95 @@ def fern(params, seed):
 
 
 def grass(params, seed):
-    """Lush 14-blade 2-segment arching meadow grass clump (closed shells)."""
+    """Lush 22-blade 3-segment arching tropical meadow grass clump (closed shells)."""
     rng = _rng(seed)
     height = params["height_m"]
     blades = []
-    for index in range(14):
-        angle = index * tau / 14 + rng.uniform(-0.22, 0.22)
-        offset = rng.uniform(0.01, 0.14)
-        lean = rng.uniform(0.22, 0.68)
+    for index in range(22):
+        angle = index * tau / 22 + rng.uniform(-0.22, 0.22)
+        offset = rng.uniform(0.01, 0.22)
+        lean = rng.uniform(0.24, 0.78)
         direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
         side = (-sin(angle), cos(angle), 0.0)
-        base = (offset * cos(angle), offset * sin(angle), -0.025)
-        blades.append(_blade(base, direction, side, height * rng.uniform(0.62, 1.08),
-                             rng.uniform(0.018, 0.026), 2, rng.uniform(0.45, 1.05),
-                             sides=3, thickness=0.45))
+        base = (offset * cos(angle), offset * sin(angle), -0.03)
+        blades.append(_blade(base, direction, side, height * rng.uniform(0.55, 1.16),
+                             rng.uniform(0.015, 0.025), 3, rng.uniform(0.55, 1.25),
+                             sides=3, thickness=0.38))
     return blades
 
 
 def flower(params, seed):
-    """Compact grass tuft topped with 5 tiny meadow wildflowers (white & buttercup)."""
+    """Lush 12-blade grass tuft topped with 6 graceful multi-petal wildflowers."""
     rng = _rng(seed)
     height = params["height_m"]
     blades = []
-    for index in range(8):
-        angle = index * tau / 8 + rng.uniform(-0.25, 0.25)
-        offset = rng.uniform(0.01, 0.10)
-        lean = rng.uniform(0.28, 0.65)
+    for index in range(12):
+        angle = index * tau / 12 + rng.uniform(-0.24, 0.24)
+        offset = rng.uniform(0.01, 0.14)
+        lean = rng.uniform(0.30, 0.72)
         direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
         side = (-sin(angle), cos(angle), 0.0)
-        base = (offset * cos(angle), offset * sin(angle), -0.02)
-        blades.append(_blade(base, direction, side, height * rng.uniform(0.55, 0.85),
-                             0.018, 2, rng.uniform(0.5, 0.95), sides=3, thickness=0.45))
+        base = (offset * cos(angle), offset * sin(angle), -0.025)
+        blades.append(_blade(base, direction, side, height * rng.uniform(0.52, 0.88),
+                             0.016, 3, rng.uniform(0.55, 1.05), sides=3, thickness=0.40))
     blossoms = []
-    for index in range(5):
-        angle = index * tau / 5 + rng.uniform(-0.35, 0.35)
-        offset = rng.uniform(0.02, 0.11)
-        lean = rng.uniform(0.18, 0.45)
+    for index in range(6):
+        angle = index * tau / 6 + rng.uniform(-0.32, 0.32)
+        offset = rng.uniform(0.02, 0.14)
+        lean = rng.uniform(0.16, 0.44)
         direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
         side = (-sin(angle), cos(angle), 0.0)
-        base = (offset * cos(angle), offset * sin(angle), -0.02)
-        stem = _blade(base, direction, side, height * rng.uniform(0.75, 1.12),
-                      0.010, 2, rng.uniform(0.25, 0.55), sides=3, thickness=0.8)
+        base = (offset * cos(angle), offset * sin(angle), -0.025)
+        stem = _blade(base, direction, side, height * rng.uniform(0.76, 1.18),
+                      0.008, 3, rng.uniform(0.28, 0.58), sides=3, thickness=0.75)
         blades.append(stem)
         tip = stem[1]
-        blossoms.append((tuple(tip), rng.uniform(0.022, 0.032), index % 2 == 0))
+        blossoms.append((tuple(tip), rng.uniform(0.032, 0.046), index % 2 == 0, angle))
     return blades, blossoms
 
 
 def reed(params, seed):
-    """Shoreline pond reeds: tall slender sedge blades + 2 dark-brown cattail spikes."""
+    """Shoreline pond reeds: 16 tall slender sedge blades + 3 dark-brown cattail spikes."""
     rng = _rng(seed)
     height = params["height_m"]
     blades = []
-    for index in range(11):
-        angle = index * tau / 11 + rng.uniform(-0.2, 0.2)
-        offset = rng.uniform(0.01, 0.12)
-        lean = rng.uniform(0.08, 0.38)
+    for index in range(16):
+        angle = index * tau / 16 + rng.uniform(-0.20, 0.20)
+        offset = rng.uniform(0.01, 0.17)
+        lean = rng.uniform(0.08, 0.42)
         direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
         side = (-sin(angle), cos(angle), 0.0)
-        base = (offset * cos(angle), offset * sin(angle), -0.03)
-        blades.append(_blade(base, direction, side, height * rng.uniform(0.65, 1.05),
-                             0.020, 2, rng.uniform(0.25, 0.85), sides=3, thickness=0.45))
+        base = (offset * cos(angle), offset * sin(angle), -0.035)
+        blades.append(_blade(base, direction, side, height * rng.uniform(0.62, 1.10),
+                             0.018, 3, rng.uniform(0.30, 0.95), sides=3, thickness=0.40))
     cattails = []
-    for index in range(2):
-        angle = rng.uniform(0, tau)
-        offset = rng.uniform(0.02, 0.06)
-        lean = rng.uniform(0.04, 0.14)
+    for index in range(3):
+        angle = index * tau / 3 + rng.uniform(-0.35, 0.35)
+        offset = rng.uniform(0.02, 0.09)
+        lean = rng.uniform(0.04, 0.16)
         direction = (cos(angle) * lean, sin(angle) * lean, 1.0)
         side = (-sin(angle), cos(angle), 0.0)
-        base = (offset * cos(angle), offset * sin(angle), -0.03)
-        stalk_h = height * rng.uniform(0.92, 1.15)
-        stalk = _blade(base, direction, side, stalk_h, 0.011, 2, rng.uniform(0.08, 0.22),
+        base = (offset * cos(angle), offset * sin(angle), -0.035)
+        stalk_h = height * rng.uniform(0.88, 1.16)
+        stalk = _blade(base, direction, side, stalk_h, 0.010, 3, rng.uniform(0.08, 0.24),
                        sides=4, thickness=1.0)
         blades.append(stalk)
         top = stalk[1]
-        cattails.append((tuple(top), (cos(angle) * lean, sin(angle) * lean, 1.0), 0.024, 0.14))
+        cattails.append((tuple(top), (cos(angle) * lean, sin(angle) * lean, 1.0), 0.024, 0.15))
     return blades, cattails
 
 
 def lilypad(params, seed):
-    """Cluster of 3 floating notched lily pads (closed beveled thin discs)."""
+    """Cluster of 4 varied floating notched lily pads (largest bears a water-lily bloom)."""
     rng = _rng(seed)
     radius = params["radius_m"]
     pads = []
-    offsets = ((0.0, 0.0, 1.0), (radius * 1.45, radius * 0.55, 0.78), (-radius * 1.15, radius * 0.95, 0.66))
+    offsets = (
+        (0.0, 0.0, 1.05),
+        (radius * 1.48, radius * 0.52, 0.80),
+        (-radius * 1.18, radius * 0.96, 0.68),
+        (-radius * 0.62, -radius * 1.18, 0.54),
+    )
     for ox, oy, scale in offsets:
         pads.append((ox + rng.uniform(-0.03, 0.03), oy + rng.uniform(-0.03, 0.03),
                      radius * scale, rng.uniform(0.0, tau)))
