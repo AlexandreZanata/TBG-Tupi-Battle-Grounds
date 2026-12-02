@@ -1,0 +1,5 @@
+#!/bin/sh
+# Only the account service supplies messages and receives the systemd credential.
+set -eu
+exec /usr/bin/msmtp --file=/etc/tbg-origins/account-msmtprc --account=default \
+    --passwordeval='cat "$CREDENTIALS_DIRECTORY/account-password"' -i -t
