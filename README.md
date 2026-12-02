@@ -4,7 +4,9 @@
 
 Ride out from the Explorer Outpost into a forest of capybaras, toxodons and terror birds. Other players share the same trails and hunting grounds. In town, three farmers tend their workstations and trade the materials you collect.
 
-![The forest lagoon in TBG Origins v0.4.0](web/landing/media/frontier/lagoon.webp)
+[![Overhead view of two riders on green raptors at a dirt crossroads in the Explorer Outpost.](web/landing/media/frontier/outpost-raptors.webp)](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-mounted-motion.mp4)
+
+[Watch the multiplayer mounted movement demo (MP4)](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/download/origins-v0.5.0/tbg-origins-0.5.0-mounted-motion.mp4)
 
 Open TBG Origins on Linux or Windows to sign in or create an account. Choose the Explorer, Soldier or Adventurer during registration. The app accepts the verification link or code from your email and also handles password recovery. A personal key and the web account portal are available as alternatives.
 
