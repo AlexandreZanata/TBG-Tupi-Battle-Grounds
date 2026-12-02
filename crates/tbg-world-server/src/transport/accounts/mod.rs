@@ -96,18 +96,16 @@ pub(super) fn routes() -> Router<Transport> {
                 )
             }),
         )
+        .route("/account/options", get(portal_options))
         .route(
             "/account/portrait.png",
-            get(|| async {
-                let mut response = (
-                    [(header::CONTENT_TYPE, "image/png")],
-                    include_bytes!("../../../../../assets/ui/roster/relic_scout_portrait.png")
-                        .as_slice(),
-                )
-                    .into_response();
-                secure(&mut response);
-                response
-            }),
+            get(|| async { portrait("relic_scout") }),
+        )
+        .route(
+            "/account/portraits/{id}",
+            get(
+                |axum::extract::Path(id): axum::extract::Path<String>| async move { portrait(&id) },
+            ),
         )
         .route(
             "/account/portal.css",
@@ -120,6 +118,28 @@ pub(super) fn routes() -> Router<Transport> {
         )
         .route("/account/api", post(api))
         .layer(DefaultBodyLimit::max(2048))
+}
+async fn portal_options(State(transport): State<Transport>) -> Response {
+    let mut r = json(
+        StatusCode::OK,
+        serde_json::json!({"mail_available":transport.state.accounts.mail.available(),
+        "appearances":crate::persistence::accounts::portal_roster()}),
+    );
+    secure(&mut r);
+    r
+}
+fn portrait(id: &str) -> Response {
+    let bytes: &'static [u8] = match id {
+        "human_base" => include_bytes!("../../../../../assets/ui/roster/human_base_portrait.png"),
+        "frontier_soldier" => {
+            include_bytes!("../../../../../assets/ui/roster/frontier_soldier_portrait.png")
+        }
+        "relic_scout" => include_bytes!("../../../../../assets/ui/roster/relic_scout_portrait.png"),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    let mut r = ([(header::CONTENT_TYPE, "image/png")], bytes).into_response();
+    secure(&mut r);
+    r
 }
 fn asset(mime: &'static str, body: &'static str) -> Response {
     let mut r = ([(header::CONTENT_TYPE, mime)], body).into_response();
