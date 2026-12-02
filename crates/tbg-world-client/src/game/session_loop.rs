@@ -9,6 +9,33 @@ use super::transport::{Connection, Event, SendError};
 use super::{ClientStatus, GameCatalog, GameFrame, Link, Session};
 use crate::assets::{AssetCatalog, CatalogState};
 
+#[cfg(any(test, target_arch = "wasm32"))]
+#[derive(Default)]
+pub(super) struct BrowserWarmup {
+    first: Option<std::time::Duration>,
+    previous: Option<std::time::Duration>,
+    responsive: u8,
+}
+
+#[cfg(any(test, target_arch = "wasm32"))]
+impl BrowserWarmup {
+    fn ready(&mut self, now: std::time::Duration) -> bool {
+        use std::time::Duration;
+        let first = *self.first.get_or_insert(now);
+        let previous = self.previous.replace(now);
+        // Last precedes WebGL extraction and presentation. Two short wall-clock gaps
+        // mean that the browser actually returned through its event loop twice.
+        self.responsive = if previous
+            .is_some_and(|last| now.saturating_sub(last) <= Duration::from_millis(250))
+        {
+            self.responsive.saturating_add(1)
+        } else {
+            0
+        };
+        self.responsive >= 2 || now.saturating_sub(first) >= Duration::from_secs(4)
+    }
+}
+
 pub(super) fn open_connection(
     keys: Res<ButtonInput<KeyCode>>,
     assets: Res<AssetCatalog>,
@@ -16,11 +43,15 @@ pub(super) fn open_connection(
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
     mut initial_attempted: Local<bool>,
+    #[cfg(target_arch = "wasm32")] mut warmup: Local<BrowserWarmup>,
 ) {
     let requested = if *initial_attempted {
         keys.just_pressed(KeyCode::KeyR)
     } else {
-        !matches!(assets.state(), CatalogState::Loading)
+        let ready = !matches!(assets.state(), CatalogState::Loading);
+        #[cfg(target_arch = "wasm32")]
+        let ready = ready && warmup.ready(session.clock.elapsed());
+        ready
     };
     if requested && link.0.is_none() {
         *initial_attempted = true;
@@ -49,11 +80,25 @@ pub(super) fn poll_network(
         return;
     };
     let now = session.clock.elapsed();
-    for _ in 0..17 {
-        let Some(event) = connection.poll() else {
+    // A browser render may leave both an epoch's baseline and its newest view pending.
+    let budget = 17 + usize::from(cfg!(target_arch = "wasm32"));
+    for _ in 0..budget {
+        #[cfg(target_arch = "wasm32")]
+        let incoming = connection
+            .poll()
+            .map(|(event, at)| (event, at.saturating_duration_since(session.clock)));
+        #[cfg(not(target_arch = "wasm32"))]
+        let incoming = connection.poll().map(|event| (event, now));
+        let Some((event, received_at)) = incoming else {
             break;
         };
-        if let Err(reason) = accept(event, &mut session.sync, &catalog.0, connection, now) {
+        if let Err(reason) = accept(
+            event,
+            &mut session.sync,
+            &catalog.0,
+            connection,
+            received_at,
+        ) {
             session.sync.close(reason);
             break;
         }
@@ -120,4 +165,23 @@ pub(in crate::game) fn send(
 
 pub(super) fn publish(session: Res<Session>, mut frame: ResMut<GameFrame>) {
     *frame = session.sync.frame(session.clock.elapsed());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::BrowserWarmup;
+    use std::time::Duration;
+    #[test]
+    fn browser_admission_waits_for_presentation_but_also_opens_at_low_frame_rates() {
+        let mut normal = BrowserWarmup::default();
+        for ms in [0, 1200, 1240] {
+            assert!(!normal.ready(Duration::from_millis(ms)));
+        }
+        assert!(normal.ready(Duration::from_millis(1280)));
+        let mut slow = BrowserWarmup::default();
+        for ms in [10, 1010, 2010, 3010] {
+            assert!(!slow.ready(Duration::from_millis(ms)));
+        }
+        assert!(slow.ready(Duration::from_millis(4010)));
+    }
 }

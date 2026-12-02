@@ -4,6 +4,8 @@ use std::{collections::VecDeque, fmt, net::SocketAddr, time::Duration};
 
 use tbg_world_protocol::{ClientMsg, Hello, ServerMsg, Snapshot, decode_server, encode_client};
 
+#[cfg(any(test, target_arch = "wasm32"))]
+mod browser_inbox;
 #[cfg(not(target_arch = "wasm32"))]
 mod native;
 #[cfg(target_arch = "wasm32")]
