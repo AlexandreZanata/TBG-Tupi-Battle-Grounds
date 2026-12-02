@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "mosquete_cacador_alfa",
+  "template": "equipment_alpha_musket_v1",
+  "seed": 3305,
+  "appearance": {
+    "wood_r": 0.32,
+    "wood_g": 0.18,
+    "wood_b": 0.10,
+    "leather_r": 0.36,
+    "leather_g": 0.18,
+    "leather_b": 0.09,
+    "bone_r": 0.90,
+    "bone_g": 0.84,
+    "bone_b": 0.68,
+    "metal_r": 0.40,
+    "metal_g": 0.42,
+    "metal_b": 0.46,
+    "brass_r": 0.86,
+    "brass_g": 0.68,
+    "brass_b": 0.28,
+    "feather_r": 0.84,
+    "feather_g": 0.22,
+    "feather_b": 0.11
+  },
+  "placeholder": false
+}

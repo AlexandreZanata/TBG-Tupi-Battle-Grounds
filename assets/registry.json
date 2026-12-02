@@ -165,6 +165,38 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "arco_longo_ipe": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 375884,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/arco_longo_ipe/lod0.glb",
+          "sha256": "acc3f134d2a69e3ab67b1c82159e157e1730f99dfc997508b3f5171269fcac38",
+          "triangles": 720
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/arco_longo_ipe/provenance.json",
+        "sha256": "483195da58170b253509dac2a1b4c720ff10e43265abbe56675e05a9118ec558"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "projectile_origin": "socket_projectile_origin"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "bacamarte_silex": {
       "attach": {
         "mode": "socket",
@@ -1319,6 +1351,38 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "mosquete_cacador_alfa": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 373296,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/mosquete_cacador_alfa/lod0.glb",
+          "sha256": "9d41526fbf495c5226271a1a15e931b6b803de36ea1fd6bb2a569d181087e1aa",
+          "triangles": 800
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/mosquete_cacador_alfa/provenance.json",
+        "sha256": "127bfa0ba42d4dfaec2716395003c4a50f4aa50a64a095a3c90646da60ef4b48"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "projectile_origin": "socket_projectile_origin"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "outpost_camp_hearth_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -1457,6 +1521,38 @@
         "sha256": "e6739b1e8c1f0f2125578f24decbd7f6b3d8520cff6b29aa23ca62206aa40f09"
       },
       "type": "environment",
+      "visual_review": "pending"
+    },
+    "pistola_silex_dupla": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 379736,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/pistola_silex_dupla/lod0.glb",
+          "sha256": "a0274783a8276c22cb08f5dcae2dccacfd0ab27170b46cfe12b99177c7ed7a22",
+          "triangles": 764
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/pistola_silex_dupla/provenance.json",
+        "sha256": "039afae2f61b369045d79a98be4adc34f4204309ee50eab343e2f5dee590a27c"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "projectile_origin": "socket_projectile_origin"
+      },
+      "type": "equipment",
       "visual_review": "pending"
     },
     "placeholder_forest_creature": {
@@ -1931,6 +2027,6 @@
     }
   },
   "retired": [],
-  "revision": 246,
+  "revision": 248,
   "schema_version": 1
 }

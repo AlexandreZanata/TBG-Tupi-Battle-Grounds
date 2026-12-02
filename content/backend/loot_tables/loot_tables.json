@@ -32,7 +32,8 @@
       "entries": [
         { "item_id": "toxodon_hide", "weight": 45, "min_qty": 2, "max_qty": 4 },
         { "item_id": "rare_fossil", "weight": 35, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "frontier_armor", "weight": 20, "min_qty": 1, "max_qty": 1 }
+        { "item_id": "mosquete_cacador_alfa", "weight": 3, "min_qty": 1, "max_qty": 1 },
+        { "item_id": "frontier_armor", "weight": 17, "min_qty": 1, "max_qty": 1 }
       ]
     },
     {
@@ -67,7 +68,8 @@
       "entries": [
         { "item_id": "terror_bird_feather", "weight": 50, "min_qty": 2, "max_qty": 4 },
         { "item_id": "rare_fossil", "weight": 30, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "carabina_explorador", "weight": 20, "min_qty": 1, "max_qty": 1 }
+        { "item_id": "arco_longo_ipe", "weight": 4, "min_qty": 1, "max_qty": 1 },
+        { "item_id": "carabina_explorador", "weight": 16, "min_qty": 1, "max_qty": 1 }
       ]
     }
   ]

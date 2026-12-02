@@ -101,6 +101,82 @@
       "upgrade_target_item_id": null
     },
     {
+      "id": "pistola_silex_dupla_recipe",
+      "name": "Craft Twin-Barrel Flintlock",
+      "required_level": 3,
+      "station_id": "capital_workbench",
+      "inputs": [
+        {
+          "item_id": "wood",
+          "qty": 3
+        },
+        {
+          "item_id": "capybara_pelt",
+          "qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 30,
+      "output_item_id": "pistola_silex_dupla",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "arco_longo_ipe_recipe",
+      "name": "Craft Ipê Warbow",
+      "required_level": 3,
+      "station_id": "capital_workbench",
+      "inputs": [
+        {
+          "item_id": "wood",
+          "qty": 5
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 4
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 30,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "mosquete_cacador_alfa_recipe",
+      "name": "Craft Alpha Hunter Musket",
+      "required_level": 5,
+      "station_id": "capital_workbench",
+      "inputs": [
+        {
+          "item_id": "wood",
+          "qty": 6
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 5
+        },
+        {
+          "item_id": "capybara_pelt",
+          "qty": 2
+        },
+        {
+          "item_id": "terror_bird_talon",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 50,
+      "output_item_id": "mosquete_cacador_alfa",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
       "id": "carnotaurus_saddle_recipe",
       "name": "Craft Carnotaurus War Saddle",
       "required_level": 4,

@@ -96,7 +96,6 @@ pub(super) struct WeaponVisualProfile {
     pub asset_id: &'static str,
     #[allow(dead_code)]
     pub display_name: &'static str,
-    pub subtitle: &'static str,
     pub icon_path: &'static str,
     pub pellets: u8,
     pub spread_rad: f32,
@@ -109,13 +108,12 @@ pub(super) struct WeaponVisualProfile {
     pub projectile_size: Vec3,
 }
 
-pub(super) const WEAPONS: &[WeaponVisualProfile] = &[
+pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
     WeaponVisualProfile {
         id: 0,
         key: "besta-tupi",
         asset_id: "besta_tupi",
         display_name: "Besta Tupi",
-        subtitle: "Besta-carabina equilibrada (12 m)",
         icon_path: "ui/icons/besta_tupi.png",
         pellets: 1,
         spread_rad: 0.0,
@@ -132,7 +130,6 @@ pub(super) const WEAPONS: &[WeaponVisualProfile] = &[
         key: "bacamarte-silex",
         asset_id: "bacamarte_silex",
         display_name: "Bacamarte de Silex",
-        subtitle: "Disparo pesado de curto alcance (7.8 m)",
         icon_path: "ui/icons/bacamarte_silex.png",
         pellets: 4,
         spread_rad: 0.085,
@@ -149,7 +146,6 @@ pub(super) const WEAPONS: &[WeaponVisualProfile] = &[
         key: "carabina-explorador",
         asset_id: "carabina_explorador",
         display_name: "Carabina de Explorador",
-        subtitle: "Precisao de longo alcance (16.5 m)",
         icon_path: "ui/icons/carabina_explorador.png",
         pellets: 1,
         spread_rad: 0.0,
@@ -160,6 +156,54 @@ pub(super) const WEAPONS: &[WeaponVisualProfile] = &[
         projectile_color: Color::srgb(1.0, 0.94, 0.68),
         projectile_emissive: LinearRgba::rgb(2.6, 1.8, 0.45),
         projectile_size: Vec3::new(0.020, 0.020, 0.62),
+    },
+    WeaponVisualProfile {
+        id: 3,
+        key: "pistola-silex-dupla",
+        asset_id: "pistola_silex_dupla",
+        display_name: "Twin-Barrel Flintlock",
+        icon_path: "ui/icons/pistola_silex_dupla.png",
+        pellets: 2,
+        spread_rad: 0.011,
+        projectile_speed_mps: 48.0,
+        muzzle_flash: true,
+        smoke_puff: true,
+        recoil_kick: 0.59,
+        projectile_color: Color::srgb(1.0, 0.71, 0.38),
+        projectile_emissive: LinearRgba::rgb(2.2, 0.9, 0.22),
+        projectile_size: Vec3::new(0.012, 0.012, 0.24),
+    },
+    WeaponVisualProfile {
+        id: 4,
+        key: "arco-longo-ipe",
+        asset_id: "arco_longo_ipe",
+        display_name: "Ipê Warbow",
+        icon_path: "ui/icons/arco_longo_ipe.png",
+        pellets: 1,
+        spread_rad: 0.0,
+        projectile_speed_mps: 35.0,
+        muzzle_flash: false,
+        smoke_puff: false,
+        recoil_kick: 0.28,
+        projectile_color: Color::srgb(0.58, 0.82, 0.75),
+        projectile_emissive: LinearRgba::rgb(0.16, 0.3, 0.21),
+        projectile_size: Vec3::new(0.013, 0.013, 0.47),
+    },
+    WeaponVisualProfile {
+        id: 5,
+        key: "mosquete-cacador-alfa",
+        asset_id: "mosquete_cacador_alfa",
+        display_name: "Alpha Hunter Musket",
+        icon_path: "ui/icons/mosquete_cacador_alfa.png",
+        pellets: 1,
+        spread_rad: 0.0,
+        projectile_speed_mps: 91.0,
+        muzzle_flash: true,
+        smoke_puff: true,
+        recoil_kick: 1.72,
+        projectile_color: Color::srgb(1.0, 0.86, 0.54),
+        projectile_emissive: LinearRgba::rgb(4.0, 2.8, 1.1),
+        projectile_size: Vec3::new(0.018, 0.018, 0.92),
     },
 ];
 
@@ -292,7 +336,7 @@ mod tests {
             MountFamily::Ankylosaurus
         );
         assert_eq!(HUNTER_BAGS.len(), 2);
-        assert_eq!(WEAPONS.len(), 3);
+        assert_eq!(WEAPONS.len(), 6);
         assert_eq!(STABLE_MOUNTS.len(), 7);
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");

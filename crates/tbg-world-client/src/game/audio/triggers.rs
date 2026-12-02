@@ -425,7 +425,7 @@ fn handle_entity_transitions(
         if entity.local {
             trigger_voice_event("combat", locale_code, now, bank, triggers, sink);
         }
-    } else if seq_advanced && entity.action == ACTION_RELOAD {
+    } else if entity.action == ACTION_RELOAD && (prev.action != ACTION_RELOAD || seq_advanced) {
         let wp = weapon_profile(entity.weapon_id);
         play_weapon_sfx(bank, sink, wp.key, "reload", gain, pan);
     } else if entity.action == ACTION_STRIKE && prev.action != ACTION_STRIKE {

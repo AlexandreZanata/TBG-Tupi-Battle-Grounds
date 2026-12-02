@@ -39,7 +39,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::SettingsButton => "O",
         TextKey::BagButtonKey => "B",
         TextKey::ControlsHelpBody => {
-            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir  |  Shift+clique: PvP\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1-3: Armas\nM: Mapa tático  |  G: Casa da Montaria  |  O: Config.\nTab / Shift+Tab: Foco do menu  |  Enter: Escolher\nF6: Foco do Auto-Farm\nF8: Lab Físico  |  F11: Tela Cheia"
+            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir  |  Shift+clique: PvP\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar\nB: Bolsa  |  1–6: Armas\nM: Mapa tático  |  G: Casa da Montaria  |  O: Config.\nTab / Shift+Tab: Foco do menu  |  Enter: Escolher\nF6: Foco do Auto-Farm\nF8: Lab Físico  |  F11: Tela Cheia"
         }
         TextKey::TargetFallback => "Alvo",
         TextKey::FormJuvenile => "Jovem",
@@ -52,7 +52,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::BagTitleExplorer => "Mochila de Explorador",
         TextKey::BagSlotsSuffix => "espaços",
         TextKey::BagEquippedHeader => "ARMA EQUIPADA (1/1)",
-        TextKey::BagWeaponsPrompt => "Armas na Bolsa (clique ou 1 / 2 / 3 para equipar)",
+        TextKey::BagWeaponsPrompt => "Armas na Bolsa (clique ou 1–6 para equipar)",
         TextKey::BagEmptySlot => "Vazio",
         TextKey::BagDamageLabel => "Dano",
         TextKey::BagRangeLabel => "Alcance",

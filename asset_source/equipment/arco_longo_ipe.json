@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "arco_longo_ipe",
+  "template": "equipment_warbow_v1",
+  "seed": 3304,
+  "appearance": {
+    "wood_r": 0.72,
+    "wood_g": 0.48,
+    "wood_b": 0.18,
+    "leather_r": 0.38,
+    "leather_g": 0.19,
+    "leather_b": 0.09,
+    "bone_r": 0.88,
+    "bone_g": 0.82,
+    "bone_b": 0.67,
+    "metal_r": 0.44,
+    "metal_g": 0.46,
+    "metal_b": 0.50,
+    "fiber_r": 0.80,
+    "fiber_g": 0.69,
+    "fiber_b": 0.46,
+    "feather_r": 0.88,
+    "feather_g": 0.24,
+    "feather_b": 0.11
+  },
+  "placeholder": false
+}

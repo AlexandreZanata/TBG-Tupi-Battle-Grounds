@@ -2,6 +2,8 @@
 //! (`MOTION03`, `MOTION06`, `MOTION12`).
 
 mod hand_ik;
+mod weapon_pose;
+pub(in crate::game) use weapon_pose::WeaponStroke;
 mod leg_ik;
 mod math;
 pub(in crate::game) use math::compose_to_world;
@@ -48,11 +50,15 @@ pub(in crate::game) struct RiderIkState {
     pub saddle_entity: Option<Entity>,
     /// Rendered active weapon entity whose `ResolvedSockets` provide live `grip_left`.
     pub weapon_entity: Option<Entity>,
+    pub weapon_id: u8,
+    pub stroke: Option<WeaponStroke>,
+    pub stowed: bool,
+    adjusted_weapon: bool,
     /// Target leg IK weight (1.0 when seated, 0.0 when dismounting/on foot).
     pub leg_target_weight: f32,
     pub leg_weight: f32,
     pub right_leg_factor: f32,
-    cached_changes: Option<[Quat; 6]>,
+    cached_changes: Option<[Quat; 8]>,
     detail: f32,
     /// Active off-hand target mode (`WeaponForend` vs `SaddleHorn`).
     pub offhand_target: OffhandTarget,
@@ -75,7 +81,12 @@ pub(super) fn solve_rider_ik(
     time: Res<Time>,
     mut frame_counter: Local<u64>,
     mut perf: ResMut<MotionPerfStats>,
-    mut riders: Query<(Entity, &AimBones, &mut RiderIkState)>,
+    mut riders: Query<(
+        Entity,
+        &AimBones,
+        &mut RiderIkState,
+        &crate::game::riders::AimTracker,
+    )>,
     sockets_q: Query<&ResolvedSockets>,
     parents: Query<&ChildOf>,
     mut transforms: Query<&mut Transform>,
@@ -93,7 +104,7 @@ pub(super) fn solve_rider_ik(
     perf.active_hand_ik = 0;
     perf.local_palm_error_mm = None;
 
-    for (rider_entity, bones, mut ik) in &mut riders {
+    for (rider_entity, bones, mut ik, aim) in &mut riders {
         match ik.lod {
             AnimLodTier::Local => perf.lod_local += 1,
             AnimLodTier::Near => perf.lod_near += 1,
@@ -113,6 +124,8 @@ pub(super) fn solve_rider_ik(
             bones.shin_r,
             bones.upperarm_l,
             bones.forearm_l,
+            bones.upperarm_r,
+            bones.forearm_r,
         ];
         let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
         ik.detail += (goal - ik.detail) * blend;
@@ -136,6 +149,9 @@ pub(super) fn solve_rider_ik(
         });
         perf.active_leg_ik +=
             leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+        if let Ok(sockets) = sockets_q.get(rider_entity) {
+            weapon_pose::apply(bones, sockets, &mut ik, aim, &parents, &mut transforms);
+        }
         let palm = sockets_q
             .get(rider_entity)
             .ok()
@@ -150,7 +166,7 @@ pub(super) fn solve_rider_ik(
         {
             perf.local_palm_error_mm = Some(1000.0 * reached.translation().distance(goal));
         }
-        let mut changes = [Quat::IDENTITY; 6];
+        let mut changes = [Quat::IDENTITY; 8];
         for (i, joint) in joints.into_iter().enumerate() {
             if let Ok(mut tf) = transforms.get_mut(joint) {
                 changes[i] = (tf.rotation * original[i].inverse()).normalize();

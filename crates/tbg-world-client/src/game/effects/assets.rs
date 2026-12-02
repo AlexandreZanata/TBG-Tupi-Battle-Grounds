@@ -21,10 +21,11 @@ pub(in crate::game) struct EffectAssets {
     pub streak: Handle<Mesh>,
     pub flare: Handle<Mesh>,
     pub bolt: Handle<Mesh>,
+    pub arrow: Handle<Mesh>,
     pub snap: Handle<Mesh>,
     pub sheet: Handle<Mesh>,
     pub shaft: Handle<StandardMaterial>,
-    pub tracer: [Handle<StandardMaterial>; 3],
+    pub tracer: [Handle<StandardMaterial>; crate::game::mount_profile::WEAPONS.len()],
     pub amber: Handle<StandardMaterial>,
     pub core: Handle<StandardMaterial>,
     pub dust: Handle<StandardMaterial>,
@@ -40,6 +41,7 @@ pub(in crate::game) struct Bolt {
     pub arc_m: f32,
     pub weapon: u8,
     pub contact: bool,
+    pub attached_hit: Option<(Entity, Vec3)>,
 }
 
 #[derive(Component)]
@@ -102,7 +104,8 @@ pub(in crate::game) fn setup(
                 .build()
                 .translated_by(Vec3::Z * 0.5),
         ),
-        bolt: meshes.add(geometry::bolt()),
+        bolt: meshes.add(geometry::bolt(false)),
+        arrow: meshes.add(geometry::bolt(true)),
         streak: meshes.add(geometry::streak()),
         flare: meshes.add(geometry::flare()),
         snap: meshes.add(geometry::snap()),

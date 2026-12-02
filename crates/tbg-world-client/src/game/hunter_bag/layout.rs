@@ -171,7 +171,7 @@ fn spawn_hud_button(
         .id();
     commands.spawn((
         BagHudCount,
-        Text::new("3/6"),
+        Text::new(format!("{}/{}", WEAPONS.len(), HUNTER_BAGS[0].capacity)),
         TextFont::from_font_size(10.5),
         TextColor(TEXT_IVORY),
         ChildOf(count_badge),
@@ -211,7 +211,7 @@ fn spawn_drawer(
 
     commands.spawn((
         BagDrawerTitle,
-        Text::new("Bolsa de Cacador  (3 / 6)"),
+        Text::new(i18n::bag_name(locale, 0)),
         TextFont::from_font_size(15.0),
         TextColor(TEXT_GOLD),
         ChildOf(drawer),
@@ -317,7 +317,7 @@ fn spawn_drawer(
     ));
     commands.spawn((
         EquippedWeaponInfo,
-        Text::new("ARMA EQUIPADA (1/1)\nBesta Tupi\nDano 8 | Alcance 12m"),
+        Text::new(i18n::weapon_name(locale, 0)),
         TextFont::from_font_size(11.5),
         TextColor(TEXT_IVORY),
         ChildOf(eq_box),
