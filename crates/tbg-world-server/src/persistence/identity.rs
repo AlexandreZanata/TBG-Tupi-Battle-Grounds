@@ -35,6 +35,7 @@ pub struct AuthenticatedCharacter {
     pub expires_at: SystemTime,
     pub wallet: Wallet,
     pub appearance: u8,
+    pub(crate) account_session: Option<CredentialDigest>,
 }
 
 pub(super) async fn authenticate(
@@ -46,12 +47,12 @@ pub(super) async fn authenticate(
         .query_opt(
             "SELECT d.world_id, d.character_id, location.region_id, location.character_revision,
                     location.x_cm, location.z_cm, c.mount_content_id, d.expires_at,
-                    w.balance, w.economy_revision, location.experience, d.appearance_id
+                    w.balance, w.economy_revision, location.experience, d.appearance_id, d.managed
              FROM (
-                SELECT world_id, character_id, expires_at, 'human_base' AS appearance_id
+                SELECT world_id, character_id, expires_at, 'human_base' AS appearance_id, false AS managed
                 FROM tbg_origins.dev_credentials WHERE token_digest = $1 AND revoked_at IS NULL
                 UNION ALL
-                SELECT world_id, character_id, session_expires, appearance_id
+                SELECT world_id, character_id, session_expires, appearance_id, true AS managed
                 FROM tbg_origins.preview_accounts WHERE session_digest = $1
              ) d
              JOIN tbg_origins.characters c USING (world_id, character_id)
@@ -73,6 +74,10 @@ pub(super) async fn authenticate(
         character,
         expires_at,
         wallet: read_wallet(&row)?,
+        account_session: row
+            .try_get::<_, bool>("managed")
+            .map_err(|_| StorageError::Incompatible)?
+            .then_some(digest),
         appearance: super::accounts::appearance_index(
             row.try_get("appearance_id")
                 .map_err(|_| StorageError::Incompatible)?,

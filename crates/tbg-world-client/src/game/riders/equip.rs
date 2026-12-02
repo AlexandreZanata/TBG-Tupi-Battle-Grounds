@@ -18,19 +18,12 @@ pub(in crate::game) fn equip(
     settings: Res<crate::game::settings::SettingsState>,
     avatars: Query<(Entity, &AvatarTarget, &AssetInstance, Option<&Equipped>), Without<Pooled>>,
 ) {
-    let chosen = crate::game::roster::entries()
-        .iter()
-        .position(|look| look.id == settings.appearance)
-        .unwrap_or(0);
     for (owner, target, instance, equipped) in &avatars {
-        let remote = usize::from(target.appearance);
-        let choice = if target.local {
-            chosen
-        } else if remote < crate::game::roster::entries().len() {
-            remote
-        } else {
-            0
-        };
+        let look = crate::game::roster::visible(target.appearance, target.local, &settings);
+        let choice = crate::game::roster::entries()
+            .iter()
+            .position(|e| e.id == look.id)
+            .unwrap_or(0);
         let Some(rider_id) = AssetId::parse(&crate::game::roster::entries()[choice].id) else {
             continue;
         };

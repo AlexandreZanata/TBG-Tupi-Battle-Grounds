@@ -1,5 +1,6 @@
 //! The Tokio owner for both authoritative regions and their bounded ingress.
 
+mod appearance;
 mod checkpoint;
 mod drain;
 mod handoff;
@@ -248,6 +249,8 @@ impl WorldHandle {
         self.admissions
             .try_send(Admission {
                 stored: authenticated.character,
+                appearance: authenticated.appearance,
+                account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
                 expires_at,
                 reply,
@@ -261,6 +264,8 @@ impl WorldHandle {
 }
 
 pub(super) struct Admission {
+    pub appearance: u8,
+    pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     pub(super) wallet: Wallet,
     pub(super) expires_at: CredentialExpiry,
@@ -268,6 +273,7 @@ pub(super) struct Admission {
 }
 
 pub(super) struct Resident {
+    appearance: appearance::AppearanceState,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
     pub(super) session: Option<SessionState>,

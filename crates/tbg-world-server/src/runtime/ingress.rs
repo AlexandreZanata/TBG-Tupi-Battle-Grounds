@@ -30,6 +30,8 @@ impl Owner {
                 break;
             };
             let Admission {
+                appearance,
+                account_session,
                 stored,
                 wallet,
                 expires_at,
@@ -39,7 +41,7 @@ impl Owner {
                 continue;
             }
             let result = if self.gate.accepting() && !expires_at.expired(now) {
-                self.admit(stored, wallet, expires_at, now)
+                self.admit(stored, wallet, expires_at, now, appearance, account_session)
             } else {
                 Err(AdmitError::Busy)
             };
@@ -53,6 +55,8 @@ impl Owner {
         wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
+        appearance: u8,
+        account_session: Option<[u8; 32]>,
     ) -> Result<Session, AdmitError> {
         if stored.world != WorldId::FIRST || !self.db.is_available() {
             return Err(AdmitError::Unavailable);
@@ -103,6 +107,7 @@ impl Owner {
             .residents
             .entry(stored.character)
             .or_insert_with(|| Resident {
+                appearance: super::appearance::AppearanceState::new(now),
                 handle,
                 location: Location::new(&stored, now),
                 session: None,
@@ -118,6 +123,7 @@ impl Owner {
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
         }
+        resident.appearance.attach(appearance, account_session);
         resident.retired_at = None;
         resident.wallet = wallet;
         resident.combat_retained_until = None;
@@ -147,6 +153,7 @@ impl Owner {
     }
 
     pub(super) fn stage_inputs(&mut self, now: Instant) -> Vec<Staged> {
+        self.finish_appearances(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -165,7 +172,7 @@ impl Owner {
                 continue;
             }
             let count = counts.entry(character).or_insert(0);
-            if *count >= APPLICATIONS_PER_SESSION {
+            if resident.appearance.pending() || *count >= APPLICATIONS_PER_SESSION {
                 self.pending.push_back(input);
                 continue;
             }
@@ -177,7 +184,28 @@ impl Owner {
                 session.prepare(&input, &self.catalog, tick, resident.transfer.is_some())
             });
             if let Some(operation) = operation {
-                let operation = queue_movement(&mut self.world, route, input.seq, operation);
+                let operation = if let Operation::Appearance(slot) = operation {
+                    match resident
+                        .appearance
+                        .select(&self.db, character, slot, now, input)
+                    {
+                        super::appearance::Started::Pending => {
+                            *count += 1;
+                            continue;
+                        }
+                        super::appearance::Started::Immediate(input, result) => {
+                            staged.push(Staged {
+                                input,
+                                operation: Operation::Resolve(result),
+                                route,
+                            });
+                            *count += 1;
+                            continue;
+                        }
+                    }
+                } else {
+                    queue_movement(&mut self.world, route, input.seq, operation)
+                };
                 staged.push(Staged {
                     input,
                     operation,
@@ -309,6 +337,7 @@ impl Owner {
                 | Operation::Loadout { .. }
                 | Operation::Attack(_)
                 | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
+                Operation::Appearance(_) => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
@@ -325,12 +354,17 @@ impl Owner {
     }
 
     pub(super) fn project(&mut self, now: Instant) {
+        let appearances = self
+            .residents
+            .values()
+            .map(|r| (r.handle, r.appearance.wire()))
+            .collect();
         for resident in self.residents.values_mut() {
             let Some(session) = resident.session.as_mut() else {
                 continue;
             };
             let projection = match self.world.region(resident.handle.region) {
-                Some(region) => session.publish(region, &self.catalog),
+                Some(region) => session.publish(region, &self.catalog, &appearances),
                 None => Projection::Failed,
             };
             match projection {
@@ -437,7 +471,8 @@ impl Owner {
         for (character, handle) in retired {
             if self.world.despawn(handle).is_ok() {
                 if let Some(mut removed) = self.residents.remove(&character)
-                    && let Some(slot) = removed.respawn_reservation.take() {
+                    && let Some(slot) = removed.respawn_reservation.take()
+                {
                     let _ = self.world.release_character_reservation(slot);
                 }
             }

@@ -21,6 +21,17 @@ static ROSTER: LazyLock<Option<Roster>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../../../content/appearances.json")).ok()
 });
 
+pub(crate) fn appearance_id(ordinal: u8) -> Option<&'static str> {
+    Some(
+        ROSTER
+            .as_ref()?
+            .appearances
+            .get(usize::from(ordinal))?
+            .id
+            .as_str(),
+    )
+}
+
 pub(crate) fn appearance_index(id: &str) -> Option<u8> {
     ROSTER
         .as_ref()?

@@ -183,6 +183,7 @@ impl SessionState {
                         epoch: self.epoch,
                     },
                 },
+                IntentKind::SelectAppearance { ordinal } => Operation::Appearance(ordinal),
                 IntentKind::SelectWeapon { weapon_id } => Operation::Loadout {
                     command: LoadoutCommand::SelectWeapon(weapon_id),
                     epoch: self.epoch,

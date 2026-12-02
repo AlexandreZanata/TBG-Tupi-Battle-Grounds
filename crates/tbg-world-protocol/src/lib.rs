@@ -23,3 +23,6 @@ pub use server::{
     encode_server,
 };
 pub use view::{ClientSequence, ClientView};
+
+/// Development characters can use their saved local appearance; lower bits always identify the actor to peers.
+pub const LOCAL_APPEARANCE_PREFERENCE: u8 = 0x80;

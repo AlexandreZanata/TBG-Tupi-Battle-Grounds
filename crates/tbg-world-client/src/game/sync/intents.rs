@@ -101,6 +101,21 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_appearance(
+        &self,
+        ordinal: u8,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        if !self.can_act(now) || ordinal > 2 {
+            return None;
+        }
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::SelectAppearance { ordinal },
+        }))
+    }
+
     pub(in crate::game) fn prepare_select_mount(
         &self,
         mount_ordinal: u16,
@@ -182,6 +197,14 @@ impl ClientSync {
                 kind: IntentKind::SelectWeapon { weapon_id },
                 ..
             }) if self.prepare_select_weapon(*weapon_id, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::SelectAppearance { ordinal },
+                ..
+            }) if self.prepare_appearance(*ordinal, now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;

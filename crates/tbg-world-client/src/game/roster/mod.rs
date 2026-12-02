@@ -18,6 +18,7 @@ pub(in crate::game) struct RosterState {
     pub open: bool,
     pub consumed: bool,
     choice: usize,
+    requested: Option<u8>,
     mounted: bool,
 }
 
@@ -27,6 +28,7 @@ impl Plugin for RosterPlugin {
         app.init_resource::<RosterState>()
             .add_systems(Startup, layout::setup)
             .add_systems(Update, input.before(map::input))
+            .add_systems(Update, dispatch.after(input))
             .add_systems(Update, mesh_lod::select)
             .add_systems(Update, layout::update.after(input));
     }
@@ -37,6 +39,7 @@ fn input(
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     map: Res<map::TacticalMap>,
+    frame: Res<super::GameFrame>,
     mut state: ResMut<RosterState>,
     mut settings: ResMut<settings::SettingsState>,
     mut bag: ResMut<HunterBagState>,
@@ -54,9 +57,13 @@ fn input(
         state.open = !state.open;
         state.consumed = true;
         if state.open {
+            let current = frame.entities.iter().find(|row| row.local).map_or_else(
+                || selected(&settings.appearance),
+                |row| visible(row.appearance, true, &settings),
+            );
             state.choice = entries()
                 .iter()
-                .position(|look| look.id == settings.appearance)
+                .position(|look| look.id == current.id)
                 .unwrap_or(0);
             bag.open = false;
             stable.open = false;
@@ -93,11 +100,59 @@ fn input(
         Some(layout::Action::Select(choice)) => state.choice = choice,
         Some(layout::Action::Mounted(mounted)) => state.mounted = mounted,
         Some(layout::Action::Equip) => {
-            settings.appearance.clone_from(&entries()[state.choice].id);
-            settings::storage::save(&settings);
+            let local = frame.entities.iter().find(|row| row.local);
+            state.requested = local.and_then(|_| u8::try_from(state.choice).ok());
+            if frame
+                .entities
+                .iter()
+                .find(|row| row.local)
+                .is_none_or(|row| uses_preference(row.appearance))
+            {
+                settings.appearance.clone_from(&entries()[state.choice].id);
+                settings::storage::save(&settings);
+            }
             state.open = false;
         }
         None => return,
     }
     state.consumed = true;
+}
+
+pub(in crate::game) fn uses_preference(raw: u8) -> bool {
+    raw & tbg_world_protocol::LOCAL_APPEARANCE_PREFERENCE != 0
+}
+
+pub(in crate::game) fn visible(
+    raw: u8,
+    local: bool,
+    settings: &settings::SettingsState,
+) -> &'static catalog::Appearance {
+    if local && uses_preference(raw) {
+        return selected(&settings.appearance);
+    }
+    entries()
+        .get(usize::from(
+            raw & !tbg_world_protocol::LOCAL_APPEARANCE_PREFERENCE,
+        ))
+        .unwrap_or(&entries()[0])
+}
+fn dispatch(
+    mut state: ResMut<RosterState>,
+    mut session: ResMut<super::Session>,
+    mut link: NonSendMut<super::Link>,
+    catalog: Res<super::GameCatalog>,
+) {
+    let Some(ordinal) = state.requested else {
+        return;
+    };
+    let now = session.clock.elapsed();
+    let Some(message) = session.sync.prepare_appearance(ordinal, now) else {
+        return;
+    };
+    if let Some(connection) = link.0.as_mut() {
+        super::send(&mut session.sync, &catalog.0, connection, &message, now);
+        if session.sync.prepare_appearance(ordinal, now).as_ref() != Some(&message) {
+            state.requested = None;
+        }
+    }
 }

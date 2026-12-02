@@ -22,13 +22,13 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_8.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_9.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
     // requires 1.7 (ADR-0030) on all inherited client and server opcodes.
-    bytes[5] = 8;
+    bytes[5] = tbg_world_protocol::VERSION_MINOR;
     bytes
 }
 
@@ -289,7 +289,7 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     for (offset, invalid, error) in [
         (0, b'X', WireError::Magic),
         (4, 2, WireError::Version),
-        (5, 9, WireError::Version),
+        (5, u8::MAX, WireError::Version),
         (6, 0x7f, WireError::UnknownOpcode),
         (6, 0x85, WireError::WrongDirection),
         (7, 1, WireError::Flags),
@@ -306,8 +306,8 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
 
     let mut intent = fixture("move_min");
     // 3 is Steer (ADR-0024), 4/5 Dismount/Mount (ADR-0027), 6 ShootTarget
-    // (ADR-0028), 7/8 SelectWeapon/SelectMount (ADR-0030); 9 selects aim; 10 is unassigned.
-    intent[HEADER_LEN + 2] = 10;
+    // (ADR-0028), 7/8 SelectWeapon/SelectMount (ADR-0030), 9 aims and 10 selects appearance.
+    intent[HEADER_LEN + 2] = 0xff;
     assert_eq!(decode_client(&intent), Err(WireError::UnknownOpcode));
     let mut outcome = fixture("intent_result_min");
     let outcome_code = outcome.last_mut().expect("fixture includes a result code");

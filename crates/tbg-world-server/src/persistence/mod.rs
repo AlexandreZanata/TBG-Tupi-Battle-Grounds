@@ -299,13 +299,21 @@ impl Database {
         result.await.map_err(|_| StorageError::Unavailable)?
     }
 
+    pub(crate) fn try_account(
+        &self,
+        operation: accounts::Request,
+    ) -> Result<oneshot::Receiver<Result<accounts::Reply, StorageError>>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Account(operation, complete))?;
+        Ok(result)
+    }
     pub(crate) async fn account(
         &self,
         operation: accounts::Request,
     ) -> Result<accounts::Reply, StorageError> {
-        let (complete, result) = oneshot::channel();
-        self.submit_identity(IdentityRequest::Account(operation, complete))?;
-        result.await.map_err(|_| StorageError::UnknownOutcome)?
+        self.try_account(operation)?
+            .await
+            .map_err(|_| StorageError::UnknownOutcome)?
     }
 
     pub async fn issue_credential(

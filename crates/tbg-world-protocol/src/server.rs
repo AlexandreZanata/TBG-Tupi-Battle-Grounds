@@ -392,7 +392,7 @@ impl EntityRow {
             return Err(WireError::InvalidAction);
         }
         if self.pvp_flags > 3
-            || self.appearance > 2
+            || (self.appearance & 0x7f) > 2
             || self.weapon_id > crate::client::MAX_WEAPON_ID
         {
             return Err(WireError::InvalidOrdinal);

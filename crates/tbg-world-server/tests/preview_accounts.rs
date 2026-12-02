@@ -173,6 +173,36 @@ mod contract {
             ws
         }
     }
+    type Socket = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<TcpStream>>;
+    async fn next_binary(socket: &mut Socket) -> ServerMsg {
+        timeout(Duration::from_secs(5), async {
+            loop {
+                match socket.next().await {
+                    Some(Ok(Message::Binary(bytes))) => return decode_server(&bytes).unwrap(),
+                    Some(Ok(Message::Ping(_) | Message::Pong(_))) => continue,
+                    _ => panic!("game socket ended before replication"),
+                }
+            }
+        })
+        .await
+        .unwrap()
+    }
+    async fn observe_skin(socket: &mut Socket, actor: u64, appearance: u8) {
+        timeout(Duration::from_secs(5), async {
+            loop {
+                if let ServerMsg::Snapshot(view) = next_binary(socket).await
+                    && view
+                        .rows
+                        .iter()
+                        .any(|row| row.entity_id == actor && row.appearance == appearance)
+                {
+                    return;
+                }
+            }
+        })
+        .await
+        .unwrap()
+    }
     #[tokio::test]
     #[ignore = "requires scripts/origins-db-fixture.sh and disposable local mail"]
     async fn account_proof_key_sessions_and_real_game_admission() {
@@ -279,6 +309,30 @@ mod contract {
         host.post(json!({"action":"appearance","session":session,"character":character,"appearance":"missing"}),400).await;
         host.post(json!({"action":"appearance","session":session,"character":character,"appearance":"relic_scout"}),204).await;
         let mut online = host.handshake(session, true).await;
+        let ServerMsg::RegionBegin(begin) = next_binary(&mut online).await else {
+            panic!("expected initial region")
+        };
+        observe_skin(&mut online, begin.self_entity_id, 2).await;
+        let observer = host
+            .post(json!({"action":"key_register","key":secret()}), 200)
+            .await;
+        let mut peer = host
+            .handshake(observer["session"].as_str().unwrap(), true)
+            .await;
+        observe_skin(&mut peer, begin.self_entity_id, 2).await;
+        let change = ClientMsg::Intent(tbg_world_protocol::Intent {
+            client_seq: 1,
+            region_epoch: begin.region_epoch,
+            kind: tbg_world_protocol::IntentKind::SelectAppearance { ordinal: 1 },
+        });
+        online
+            .send(Message::Binary(encode_client(&change).unwrap().into()))
+            .await
+            .unwrap();
+        observe_skin(&mut online, begin.self_entity_id, 1).await;
+        observe_skin(&mut peer, begin.self_entity_id, 1).await;
+        peer.close(None).await.ok();
+
         host.post(
             json!({"action":"key_rotate","session":session,"key":next}),
             204,
@@ -300,7 +354,7 @@ mod contract {
         let fresh = host
             .post(json!({"action":"key_login","key":next}), 200)
             .await;
-        assert_eq!(fresh["appearance"], "relic_scout");
+        assert_eq!(fresh["appearance"], "frontier_soldier");
         assert_eq!(fresh["character"], character);
         let session = fresh["session"].as_str().unwrap();
         sql.execute("UPDATE tbg_origins.preview_accounts SET session_expires=now()-interval '1 second' WHERE character_id=$1",&[&character.parse::<i64>().unwrap()]).await.unwrap();

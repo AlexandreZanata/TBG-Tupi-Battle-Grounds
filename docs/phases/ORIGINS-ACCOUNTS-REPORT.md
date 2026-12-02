@@ -10,4 +10,10 @@ The monolithic game listener now accepts email/password and client-generated key
 
 Both Cargo commands used the shared nonblocking validation lock and two build jobs. The integration test migrated the real database, started the game server, submitted public HTTP requests, consumed emailed verification/reset proofs and exchanged binary game WebSocket messages. It checked password hashing, uniform denial for wrong and unknown accounts, expired and replayed proofs, session expiry, key rotation and retirement, disconnecting a live player after rotation, ownership checks and persistence of the selected catalog appearance.
 
-Browser, Windows and native launcher presentation, visible appearance replication, hosted mail delivery and installation require their respective consolidation evidence.
+## Integrated character selection
+
+The integrated Linux server and client compiled with `cargo check --locked --offline -p tbg-world-client --bin tbg-world-client -p tbg-world-server --bin tbg-world-server` in 2.69 seconds with no warnings. The extended PostgreSQL contract passed in 6.28 seconds. Two active game sockets received the same new appearance after the authenticated player issued `SelectAppearance`. Logging back in returned the newly selected identifier. The server retains that appearance on the character resident during passage and respawn. The renderer selects the same catalog entry for on-foot characters, mounted riders and voices.
+
+The ten affected wire contract targets passed under the project lock, covering appearance, rider poses, ADR-0024, ADR-0025, ADR-0027, ADR-0028, ADR-0030 and the P06, P09 and P10 fixtures. The negative fixtures now use reserved opcode and version values. Protocol v1.9 requires the matching client and server.
+
+Browser, Windows and native launcher presentation, hosted mail delivery and installation require their respective consolidation evidence.
