@@ -13,13 +13,21 @@ type Hash = [u8; 32];
 struct Roster {
     appearances: Vec<Appearance>,
 }
-#[derive(Deserialize)]
-struct Appearance {
+#[derive(serde::Serialize, Deserialize)]
+pub(crate) struct Appearance {
     id: String,
+    name: std::collections::BTreeMap<String, String>,
+    description: std::collections::BTreeMap<String, String>,
 }
 static ROSTER: LazyLock<Option<Roster>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../../../content/appearances.json")).ok()
 });
+
+pub(crate) fn portal_roster() -> &'static [Appearance] {
+    ROSTER
+        .as_ref()
+        .map_or(&[], |roster| roster.appearances.as_slice())
+}
 
 pub(crate) fn appearance_id(ordinal: u8) -> Option<&'static str> {
     Some(
@@ -44,6 +52,7 @@ pub(crate) fn appearance_index(id: &str) -> Option<u8> {
 
 pub(crate) enum Request {
     Register {
+        appearance: String,
         email: String,
         phc: String,
         proof: Hash,
@@ -68,6 +77,7 @@ pub(crate) enum Request {
         session: Hash,
     },
     KeyRegister {
+        appearance: String,
         key: Hash,
         session: Hash,
     },
@@ -106,14 +116,21 @@ pub(super) async fn perform(
 ) -> Result<Reply, StorageError> {
     let tx = client.transaction().await.map_err(db)?;
     let reply = match request {
-        Request::Register { email, phc, proof } => {
-            enroll::register(&tx, &email, &phc, proof).await?
-        }
+        Request::Register {
+            email,
+            phc,
+            proof,
+            appearance,
+        } => enroll::register(&tx, &email, &phc, proof, &appearance).await?,
         Request::PendingHash(proof) => enroll::pending(&tx, proof).await?,
         Request::Verify { proof, phc } => enroll::verify(&tx, binding, proof, &phc).await?,
         Request::Forgot { email, proof } => enroll::forgot(&tx, &email, proof).await?,
         Request::Reset { proof, phc } => enroll::reset(&tx, proof, &phc).await?,
-        Request::KeyRegister { key, session } => enroll::key(&tx, binding, key, session).await?,
+        Request::KeyRegister {
+            key,
+            session,
+            appearance,
+        } => enroll::key(&tx, binding, key, session, &appearance).await?,
         operation => sessions::apply(&tx, operation).await?,
     };
     // Roll back all side effects of a rejected operation, including a provisional character.

@@ -1,11 +1,13 @@
 "use strict";
 const words = {
   en: {
-    login:"Explorer account",register:"Create an account",forgot:"Recover access",verify:"Verify your email",reset:"Set a new password",home:"Expedition ready",key_register:"Create a personal key",key_rotate:"Replace your key",key_revoke:"Revoke your key",
+    reveal:"Show key",hidekey:"Hide key",copykey:"Copy key",copied:"Key copied.",pick:"Choose your character",outpost:"Explorer Outpost",localkey:"New accounts in this world use a personal key.",loadRoster:"Loading characters…",retry:"Load characters again",signup:"Create a new account",
+    login:"Explorer account",register:"Create an account",forgot:"Recover access",verify:"Verify your email",reset:"Set a new password",home:"Expedition ready",key_register:"Create your account",key_rotate:"Replace your key",key_revoke:"Revoke your key",
     email:"Email",password:"Password",newpass:"Password · at least 12 characters",key:"Personal key",shown:"Save this private key now. You will need it to return.",saved:"I saved my key",keylogin:"Sign in with a key",signin:"Sign in",new:"Create account",recover:"Forgot password",back:"Back to sign in",send:"Send email",confirm:"Confirm",keynew:"Generate a key instead",wait:"Working…",accepted:"If this address is eligible, an email will arrive with the next step.",done:"Complete. You can now sign in.",rate:"Too many attempts. Try again later.",denied:"These credentials could not be accepted.",invalid:"Check the fields and try again.",unavailable:"This service is unavailable. Try again later.",choose:"Character",save:"Save appearance",applied:"Appearance saved.",file:"Download game session",drop:"Drag the downloaded .token file into the game launcher, or choose it in the web client.",rotate:"Replace personal key",revoke:"Revoke personal key",risk:"Revoking this key ends access to this key-only account.",out:"Sign out",scout:"Adventurer",soldier:"Soldier",explorer:"Explorer",verifybutton:"Verify",resetbutton:"Save password",account:"Account",ek:"Personal key",regbutton:"Register",usekey:"Use my saved key",mailtab:"Email and password"
   },
   pt: {
-    login:"Conta do explorador",register:"Criar uma conta",forgot:"Recuperar acesso",verify:"Verificar seu e-mail",reset:"Criar nova senha",home:"Tudo pronto para a expedição",key_register:"Criar chave pessoal",key_rotate:"Substituir sua chave",key_revoke:"Revogar sua chave",
+    reveal:"Mostrar chave",hidekey:"Ocultar chave",copykey:"Copiar chave",copied:"Chave copiada.",pick:"Escolha seu personagem",outpost:"Posto do Explorador",localkey:"As novas contas deste mundo usam uma chave pessoal.",loadRoster:"Carregando personagens…",retry:"Carregar os personagens novamente",signup:"Criar nova conta",
+    login:"Conta do explorador",register:"Criar uma conta",forgot:"Recuperar acesso",verify:"Verificar seu e-mail",reset:"Criar nova senha",home:"Tudo pronto para a expedição",key_register:"Crie sua conta",key_rotate:"Substituir sua chave",key_revoke:"Revogar sua chave",
     email:"E-mail",password:"Senha",newpass:"Senha · pelo menos 12 caracteres",key:"Chave pessoal",shown:"Guarde esta chave privada agora. Você precisará dela para voltar.",saved:"Guardei minha chave",keylogin:"Entrar com chave",signin:"Entrar",new:"Criar conta",recover:"Esqueci minha senha",back:"Voltar para entrar",send:"Enviar e-mail",confirm:"Confirmar",keynew:"Gerar chave pessoal",wait:"Aguarde…",accepted:"Se este endereço puder receber a mensagem, chegará um e-mail com o próximo passo.",done:"Concluído. Você já pode entrar.",rate:"Muitas tentativas. Tente novamente mais tarde.",denied:"As credenciais não foram aceitas.",invalid:"Confira os campos e tente de novo.",unavailable:"Serviço indisponível. Tente novamente mais tarde.",choose:"Personagem",save:"Salvar aparência",applied:"Aparência salva.",file:"Baixar sessão de jogo",drop:"Arraste o arquivo .token baixado para o inicializador do jogo ou selecione-o no cliente web.",rotate:"Substituir chave pessoal",revoke:"Revogar chave pessoal",risk:"Revogar a chave encerra o acesso a esta conta criada por chave.",out:"Sair",scout:"Aventureira",soldier:"Soldado",explorer:"Explorador",verifybutton:"Verificar",resetbutton:"Salvar senha",account:"Conta",ek:"Chave pessoal",regbutton:"Cadastrar",usekey:"Usar minha chave",mailtab:"E-mail e senha"
   }
 };
@@ -16,12 +18,15 @@ const t = name => words[language.value][name];
 const form = byId("form");
 const tokenPattern = /^[0-9a-f]{64}$/;
 const fragment = new URLSearchParams(location.hash.slice(1));
-let action = "login", proof = "", freshKey = "", session = null, keyMode = false, busy = false;
+const firstVisit = new URLSearchParams(location.search).get("signup") === "1";
+let roster = [], mailAvailable = null, chosen = "human_base", rosterFailed = false;
+let action = firstVisit ? "key_register" : "login", proof = "", freshKey = "", session = null, keyMode = false, busy = false;
 for (const mode of ["verify","reset"]) {
   if (tokenPattern.test(fragment.get(mode) || "")) {
     action = mode; proof = fragment.get(mode);
   }
 }
+if (action === "key_register") freshKey = key();
 if (location.hash) history.replaceState(null, "", location.pathname);
 function key() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2,"0")).join("");
@@ -36,7 +41,7 @@ function button(parent,name,callback,active) {
   const el = document.createElement("button");
   el.type = "button"; el.textContent = t(name); el.onclick = callback;
   if (typeof active === "boolean") el.setAttribute("aria-pressed", String(active));
-  el.disabled = busy; parent.append(el);
+  el.disabled = busy; parent.append(el); return el;
 }
 function field(name,label,type,autocomplete) {
   const title = document.createElement("label"), input = document.createElement("input");
@@ -44,16 +49,71 @@ function field(name,label,type,autocomplete) {
   input.id = name; input.name = name; input.type = type; input.required = true;
   input.autocomplete = autocomplete; byId("fields").append(title,input); return input;
 }
+function presentCharacter(showDossier) {
+  const role = roster.find(look => look.id === chosen);
+  const locale = language.value === "pt" ? "pt-BR" : "en-US";
+  byId("outpost").textContent = t("outpost");
+  byId("portrait").src = showDossier && role ? "portraits/" + role.id : "portrait.png";
+  byId("hero-name").hidden = byId("hero-description").hidden = !(showDossier && role);
+  if (role && showDossier) {
+    byId("hero-name").textContent = role.name[locale];
+    byId("hero-description").textContent = role.description[locale];
+  }
+}
+function characterCards(fields) {
+  const list = document.createElement("fieldset");
+  list.className = "character-picker";
+  const legend = document.createElement("legend");
+  legend.textContent = t("pick"); list.append(legend);
+  const cards = document.createElement("div"); cards.className = "character-cards";
+  const locale = language.value === "pt" ? "pt-BR" : "en-US";
+  for (const role of roster) {
+    const card = document.createElement("label"), image = document.createElement("img");
+    const input = document.createElement("input"), name = document.createElement("span");
+    input.type = "radio"; input.name = "appearance"; input.value = role.id;
+    input.checked = role.id === chosen; input.required = true;
+    image.src = "portraits/" + role.id; image.alt = ""; image.width = 224; image.height = 256;
+    name.textContent = role.name[locale];
+    input.onchange = () => { chosen = role.id; presentCharacter(true); };
+    card.append(input,image,name); cards.append(card);
+  }
+  list.append(cards); fields.append(list);
+}
+async function loadOptions() {
+  try {
+    const response = await fetch("options", {cache:"no-store",credentials:"omit"});
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (!Array.isArray(data.appearances) || !data.appearances.length) throw new Error();
+    roster = data.appearances; mailAvailable = data.mail_available; rosterFailed = false;
+    if (action === "login" && !mailAvailable) action = "key_login";
+    if (firstVisit && action === "key_register" && mailAvailable) { action = "register"; freshKey = ""; }
+  } catch { rosterFailed = true; }
+  render();
+}
 function render() {
   document.documentElement.lang = language.value === "pt" ? "pt-BR" : "en";
   const tabs = byId("tabs"), actions = byId("actions"), fields = byId("fields"), submit = byId("submit");
   tabs.replaceChildren(); actions.replaceChildren(); fields.replaceChildren(); byId("status").textContent = "";
+  const picker = ["register","key_register","home"].includes(action);
+  document.body.classList.toggle("with-roster",picker);
+  presentCharacter(picker);
+  const note=byId("signup-note");
+  note.textContent=t("localkey");
+  note.hidden=mailAvailable!==false || !["key_register","login","key_login"].includes(action);
   byId("title").textContent = t(action === "key_login" ? "keylogin" : action);
   if (action === "login" || action === "key_login") {
     for (const [label,next] of [["mailtab","login"],["ek","key_login"]]) button(tabs,label,()=>switchTo(next),next===action);
-    button(actions,"new",()=>switchTo("register")); button(actions,"recover",()=>switchTo("forgot"));
+    button(actions,"signup",()=>switchTo(mailAvailable ? "register" : "key_register")); if(mailAvailable) button(actions,"recover",()=>switchTo("forgot"));
   } else if (!session) {
     button(actions,"back",()=>switchTo("login"));
+  }
+  if (picker) {
+    characterCards(fields);
+    if (!roster.length) {
+      byId("status").textContent = t(rosterFailed?"unavailable":"loadRoster");
+      if (rosterFailed) button(actions,"retry",loadOptions);
+    }
   }
   if (["register","login","forgot"].includes(action)) field("email","email","email","email").maxLength=254;
   if (["register","login","verify","reset"].includes(action)) {
@@ -62,25 +122,29 @@ function render() {
     password.minLength=12; password.maxLength=128;
   }
   if (action === "register") button(actions,"keynew",()=>switchTo("key_register"));
+  if (action === "key_register" && mailAvailable) button(actions,"mailtab",()=>switchTo("register"));
   if (action === "key_login") {
     const input=field("key","key","password","off"); input.minLength=64; input.maxLength=64; input.pattern="[0-9a-f]{64}";
-    button(actions,"keynew",()=>switchTo("key_register"));
   }
   if (freshKey) {
-    const input=field("generated","shown","text","off"); input.readOnly = true; input.value=freshKey;
-    const saved=field("saved","saved","checkbox","off"); saved.style.width="auto";
+    const input=field("generated","shown","password","off"); input.readOnly = true; input.value=freshKey;
+    const tools=document.createElement("div"); tools.className="key-tools"; fields.append(tools);
+    const reveal=button(tools,"reveal",()=>{
+      input.type=input.type==="password"?"text":"password";
+      reveal.textContent=t(input.type==="password"?"reveal":"hidekey");
+    });
+    button(tools,"copykey",async()=>{
+      try { await navigator.clipboard.writeText(input.value); byId("status").textContent=t("copied"); }
+      catch { input.type="text"; reveal.textContent=t("hidekey"); input.select(); }
+    });
+    const saved=field("saved","saved","checkbox","off"), label=saved.previousElementSibling;
+    label.className="key-confirm"; label.prepend(saved);
   }
   if (action === "key_revoke") {
     const message=document.createElement("p"); message.textContent=t("risk"); fields.append(message);
     button(actions,"back",()=>switchTo("home"));
   }
   if (action === "home") {
-    const label=document.createElement("label"), choice=document.createElement("select");
-    label.textContent=t("choose"); label.htmlFor="appearance"; choice.name="appearance"; choice.id="appearance";
-    for (const [id,word] of [["human_base","explorer"],["frontier_soldier","soldier"],["relic_scout","scout"]]) {
-      choice.add(new Option(t(word),id,false,id===session.appearance));
-    }
-    fields.append(label,choice);
     button(actions,"file",downloadSession);
     if (keyMode) {
       button(actions,"rotate",()=>switchTo("key_rotate")); button(actions,"revoke",()=>switchTo("key_revoke"));
@@ -89,8 +153,8 @@ function render() {
   } else if (session && action === "key_rotate") {
     button(actions,"back",()=>switchTo("home"));
   }
-  const verbs={login:"signin",key_login:"signin",register:"regbutton",forgot:"send",verify:"verifybutton",reset:"resetbutton",home:"save"};
-  submit.textContent=t(verbs[action] || "confirm"); submit.disabled=busy;
+  const verbs={login:"signin",key_login:"signin",register:"regbutton",key_register:"new",forgot:"send",verify:"verifybutton",reset:"resetbutton",home:"save"};
+  submit.textContent=t(verbs[action] || "confirm"); submit.disabled=busy || (picker && !roster.length);
 }
 function downloadSession() {
   if (!session) return;
@@ -111,7 +175,7 @@ async function submitRequest(request) {
     if (["login","key_login","key_register"].includes(request.action)) {
       const reply=await response.json();
       if (!tokenPattern.test(reply.session)) throw new Error("unavailable");
-      session=reply; keyMode=request.action!=="login"; action="home"; message="drop";
+      session=reply; chosen=reply.appearance; keyMode=request.action!=="login"; action="home"; message="drop";
     } else if (request.action==="appearance") {
       session.appearance=request.appearance; message="applied";
     } else {
@@ -140,3 +204,4 @@ form.onsubmit=event=>{
 language.onchange=render;
 window.addEventListener("pagehide",()=>{session=null;freshKey="";proof="";form.reset()});
 render();
+loadOptions();

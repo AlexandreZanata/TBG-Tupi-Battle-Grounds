@@ -207,10 +207,15 @@ mod contract {
     #[ignore = "requires scripts/origins-db-fixture.sh and disposable local mail"]
     async fn account_proof_key_sessions_and_real_game_admission() {
         let (host, sql) = Host::start().await;
+        host.post(
+            json!({"action":"key_register","key":secret(),"appearance":"unpublished"}),
+            400,
+        )
+        .await;
         let email = format!("field-{}@example.invalid", &secret()[..12]);
         let password = secret();
         let new_password = secret();
-        let registration = json!({"action":"register","email":email,"password":password});
+        let registration = json!({"action":"register","email":email,"password":password,"appearance":"frontier_soldier"});
         host.post(registration.clone(), 202).await;
         let proof = host.proof("verify").await;
         host.post(registration, 202).await;
@@ -255,7 +260,13 @@ mod contract {
                 .starts_with("$argon2id$v=19$m=19456,t=2,p=1$")
         );
         assert!(row.get::<_, &[u8]>(1) != token(first));
-        host.handshake(first, true).await.close(None).await.ok();
+        assert_eq!(login["appearance"], "frontier_soldier");
+        let mut initial = host.handshake(first, true).await;
+        let ServerMsg::RegionBegin(begin) = next_binary(&mut initial).await else {
+            panic!("missing first login region")
+        };
+        observe_skin(&mut initial, begin.self_entity_id, 1).await;
+        initial.close(None).await.ok();
         host.post(
             json!({"action":"forgot","email":"unknown@example.invalid"}),
             202,
@@ -301,24 +312,34 @@ mod contract {
         let key = secret();
         let next = secret();
         let login = host
-            .post(json!({"action":"key_register","key":key}), 200)
+            .post(
+                json!({"action":"key_register","key":key,"appearance":"relic_scout"}),
+                200,
+            )
             .await;
         let session = login["session"].as_str().unwrap();
         let character = login["character"].as_str().unwrap();
         host.post(json!({"action":"appearance","session":session,"character":"999999999","appearance":"relic_scout"}),401).await;
         host.post(json!({"action":"appearance","session":session,"character":character,"appearance":"missing"}),400).await;
-        host.post(json!({"action":"appearance","session":session,"character":character,"appearance":"relic_scout"}),204).await;
+        assert_eq!(login["appearance"], "relic_scout");
         let mut online = host.handshake(session, true).await;
         let ServerMsg::RegionBegin(begin) = next_binary(&mut online).await else {
             panic!("expected initial region")
         };
         observe_skin(&mut online, begin.self_entity_id, 2).await;
         let observer = host
-            .post(json!({"action":"key_register","key":secret()}), 200)
+            .post(
+                json!({"action":"key_register","key":secret(),"appearance":"human_base"}),
+                200,
+            )
             .await;
         let mut peer = host
             .handshake(observer["session"].as_str().unwrap(), true)
             .await;
+        let ServerMsg::RegionBegin(peer_begin) = next_binary(&mut peer).await else {
+            panic!("expected initial region for the explorer")
+        };
+        observe_skin(&mut peer, peer_begin.self_entity_id, 0).await;
         observe_skin(&mut peer, begin.self_entity_id, 2).await;
         let change = ClientMsg::Intent(tbg_world_protocol::Intent {
             client_seq: 1,

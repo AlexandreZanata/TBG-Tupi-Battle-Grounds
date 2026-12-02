@@ -1,6 +1,7 @@
 //! Shared region, mounted entities and camera presentation for C022.
 
 mod avatars;
+pub(super) mod farmers;
 mod markers;
 mod sky;
 

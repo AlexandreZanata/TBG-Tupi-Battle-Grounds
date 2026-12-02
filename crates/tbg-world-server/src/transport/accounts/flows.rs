@@ -20,7 +20,11 @@ pub(super) async fn submit(
 ) -> Result<Response, Failure> {
     let params = AuthConfig::production().argon2_params();
     match form {
-        Form::Register { email, password } => {
+        Form::Register {
+            email,
+            password,
+            appearance,
+        } => {
             let mail = state.mail.reserve()?;
             let phc = state
                 .hashes
@@ -31,6 +35,7 @@ pub(super) async fn submit(
             let reply = run(
                 db,
                 Request::Register {
+                    appearance,
                     email: email.clone(),
                     phc,
                     proof: input::proof(&token)?,
@@ -97,11 +102,12 @@ pub(super) async fn submit(
 async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<Response, Failure> {
     let mut secret = None;
     let request = match form {
-        Form::KeyRegister { key } => {
+        Form::KeyRegister { key, appearance } => {
             let token = input::fresh()?;
             let session = input::session_hash(&token)?;
             secret = Some(token);
             Request::KeyRegister {
+                appearance,
                 key: input::key_hash(&key)?,
                 session,
             }

@@ -38,6 +38,9 @@ impl Mail {
             sender: Some(sender),
         }
     }
+    pub(super) fn available(&self) -> bool {
+        self.sender.is_some()
+    }
     pub(super) fn reserve(&self) -> Result<mpsc::OwnedPermit<Letter>, Failure> {
         self.sender
             .clone()
