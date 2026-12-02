@@ -10,6 +10,7 @@ User=tbg-origins
 Group=tbg-origins
 WorkingDirectory=/var/lib/tbg-origins
 # Runtime database URL, listeners and content directory; no other secrets.
+Environment=TBG_ORIGINS_ACCOUNT_ORIGIN=https://api.tupibg.com
 EnvironmentFile=/etc/tbg-origins/server.env
 ExecStart=/opt/tbg-origins/current/tbg-world-server serve --preview
 Restart=on-failure

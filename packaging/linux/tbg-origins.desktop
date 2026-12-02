@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=TBG Origins
-Comment=Play in your persistent Origins world
-Comment[pt_BR]=Jogue no seu mundo persistente de TBG Origins
+Comment=Play online in the Explorer Outpost
+Comment[pt_BR]=Jogue online no Posto do Explorador
 Exec=tbg-origins
 Icon=tbg-origins
 Terminal=false
