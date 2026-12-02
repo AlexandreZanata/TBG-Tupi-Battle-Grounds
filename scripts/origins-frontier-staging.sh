@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Connect six local actors through SSH to a user-owned PostgreSQL 19 and gameplay server.
-# Usage: origins-frontier-staging.sh SSH_HOST SERVER CONTENT EXAMPLE LOCAL_REPORT_DIR all|pvp|hunt|load|profile [CLIENT ASSETS MINOR]
+# Usage: origins-frontier-staging.sh SSH_HOST SERVER CONTENT EXAMPLE LOCAL_REPORT_DIR all|pvp|hunt|load|profile|accounts [CLIENT ASSETS MINOR]
 set -euo pipefail
 umask 077
 host=$1; server=$(realpath "$2"); content=$(realpath "$3"); example=$(realpath "$4")
 mkdir -p "$5"; evidence=$(realpath "$5"); scenario=$6
-case "$scenario" in pvp|hunt|load|all|profile) ;; *) exit 2;; esac
+case "$scenario" in pvp|hunt|load|all|profile|accounts) ;; *) exit 2;; esac
 [[ $host =~ ^[a-zA-Z0-9][a-zA-Z0-9._@-]*$ ]] || exit 2
 src=$(cd "$(dirname "$0")/.." && pwd)
 remote=$(ssh -o BatchMode=yes "$host" 'umask 077; mktemp -d /tmp/tbg-staging.XXXXXXXX')
@@ -15,7 +15,9 @@ cleanup(){
     if [[ -n $tunnel ]];then kill "$tunnel" 2>/dev/null || true;wait "$tunnel" 2>/dev/null || true;fi
     if [[ -n $worker ]];then ssh -o BatchMode=yes "$host" touch "$remote/control/stop" >/dev/null || true;wait "$worker" || true;fi
     scp -qr "$host:$remote/evidence/." "$evidence/" || true
-    ssh -o BatchMode=yes "$host" rm -rf -- "$remote" >/dev/null || true
+    if ssh -o BatchMode=yes "$host" rm -rf -- "$remote" && ssh -o BatchMode=yes "$host" test ! -e "$remote";then
+        echo 'temporary staging directory removed' >"$evidence/staging-cleanup.txt"
+    fi
     rm -rf -- "$keys"
 }
 trap cleanup EXIT
@@ -24,6 +26,13 @@ ssh -o BatchMode=yes "$host" mkdir -p "$remote/scripts" "$remote/content" "$remo
 scp -q "$src/scripts/origins-postgres-init.sh" "$src/scripts/origins-frontier-pg.sh" "$src/scripts/origins-frontier-fixture.sh" "$host:$remote/scripts/"
 scp -q "$server" "$host:$remote/server"
 tar -C "$content" -cf - . | ssh -o BatchMode=yes "$host" tar -C "$remote/content" -xf -
+candidate_hash=$(sha256sum "$server" | cut -d' ' -f1)
+uploaded_hash=$(ssh -o BatchMode=yes "$host" sha256sum "$remote/server" | cut -d' ' -f1)
+[[ $candidate_hash == "$uploaded_hash" ]] || { echo 'server upload checksum mismatch' >&2;exit 1; }
+echo "$uploaded_hash" >"$evidence/server.sha256"
+git -C "$src" rev-parse HEAD >"$evidence/driver-revision.txt"
+account_qa=0
+[[ $scenario != accounts ]] || account_qa=1
 remote_user=$(ssh -o BatchMode=yes "$host" id -u)
 unprivileged=()
 if [[ $remote_user == 0 ]]; then
@@ -31,7 +40,7 @@ if [[ $remote_user == 0 ]]; then
     ssh -o BatchMode=yes "$host" chown -R nobody -- "$remote"
     unprivileged=(runuser -u nobody --)
 fi
-ssh -o BatchMode=yes "$host" "${unprivileged[@]}" env "TBG_STAGE_COORD=$remote/control" "$remote/scripts/origins-frontier-pg.sh" "$remote/scripts/origins-frontier-fixture.sh" "$remote/server" "$remote/content" "$remote/server" "$remote/evidence" tunnel >"$evidence/staging.log" 2>&1 & worker=$!
+ssh -o BatchMode=yes "$host" "${unprivileged[@]}" env "TBG_STAGE_COORD=$remote/control" "TBG_FRONTIER_ACCOUNT_QA=$account_qa" "$remote/scripts/origins-frontier-pg.sh" "$remote/scripts/origins-frontier-fixture.sh" "$remote/server" "$remote/content" "$remote/server" "$remote/evidence" tunnel >"$evidence/staging.log" 2>&1 & worker=$!
 for _ in {1..60}; do
     if ssh -o BatchMode=yes "$host" test -f "$remote/control/ready";then break;fi
     kill -0 "$worker" 2>/dev/null || { echo 'isolated service failed to start' >&2;exit 1; }
@@ -53,6 +62,8 @@ for _ in {1..50};do
 done
 if [[ $scenario == profile ]];then
     "$src/scripts/origins-frontier-profile.sh" "ws://127.0.0.1:$localport/ws" "$content" "$keys" "$evidence" "$7" "$8" "$9"
+elif [[ $scenario == accounts ]];then
+    python3 "$src/scripts/origins-frontier-accounts.py" "http://127.0.0.1:$localport" "$content" "$host" "$remote/control" "$evidence/accounts.json"
 else
 creds=$(IFS=,; paths=("$keys"/{0..5}.key);echo "${paths[*]}")
 "$example" --mode frontier --endpoint "ws://127.0.0.1:$localport/ws" --credentials "$creds" --report "$evidence/scenarios.json" --scenario "$scenario" >"$evidence/actors.log" 2>&1
