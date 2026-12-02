@@ -2,6 +2,7 @@
 """Compare humanoid art profiles with the same renderer, animation and gameplay hand IK."""
 
 import argparse
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
@@ -91,19 +92,35 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("client", "assets", "model", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--compare", action="append", default=[], metavar="NAME=DIRECTORY",
+                        help="interleave an additional geometry profile for the same camera and instance count")
     args = parser.parse_args()
     if not os.environ.get("TBG_PRIVATE_SWAY_DISPLAY") or os.environ["TBG_PRIVATE_SWAY_DISPLAY"] != os.environ.get("DISPLAY"):
         parser.error("launch with scripts/origins-private-display.py on its private output")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    summary = {"asset": model_info(args.model / "lod0.glb"), "runs": []}
-    with tempfile.TemporaryDirectory(prefix="tbg-humanoid-profile-") as directory:
-        root = Path(directory)
-        override_model(args.assets.resolve(), args.model.resolve(), root)
-        for count in COUNTS:
-            summary["runs"].append(profile(args.client.resolve(), root, count, output))
-            (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-            print(f"{output.name}: {count} active grip chains", flush=True)
+    models = {"reference": args.model.resolve()}
+    for option in args.compare:
+        name, separator, directory = option.partition("=")
+        if not separator or not name.isascii() or not name.isalnum() or name in models:
+            parser.error("--compare needs a unique alphanumeric NAME=DIRECTORY")
+        models[name] = Path(directory).resolve()
+    with ExitStack() as context:
+        profiles = []
+        for name, model in models.items():
+            root = Path(context.enter_context(tempfile.TemporaryDirectory(prefix="tbg-humanoid-profile-")))
+            override_model(args.assets.resolve(), model, root)
+            target = output / name if args.compare else output
+            target.mkdir(parents=True, exist_ok=True)
+            profiles.append((root, target, {"asset": model_info(model / "lod0.glb"), "runs": []}))
+        for index, count in enumerate(COUNTS):
+            # Rotate which model starts each size so time-dependent host load does not
+            # systematically favor the last geometry variant in a long series.
+            turn = index % len(profiles)
+            for root, target, summary in profiles[turn:] + profiles[:turn]:
+                summary["runs"].append(profile(args.client.resolve(), root, count, target))
+                (target / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+                print(f"{target.name}: {count} active grip chains", flush=True)
 
 
 if __name__ == "__main__":

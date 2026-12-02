@@ -169,8 +169,9 @@ blender --background --factory-startup -t 2 --python-exit-code 1 \
   --assets assets --characters assets/characters --output /tmp/origins-grip-review
 ```
 
-Compare a proposed GLB directory and the current one in separate runs of the
-same private-display benchmark. Each run uses the same camera, clip, weapon
+Compare a proposed GLB directory and the current one with the same
+private-display benchmark. Pass `--compare study=/path/to/study` to interleave
+profiles within each crowd size and rotate their order across the series. Each run uses the same camera, clip, weapon
 and spacing for the same number of characters. The JSON distinguishes model
 geometry from visible mesh instances, process memory from file size, and the
 CPU off-hand solver from elapsed wall time around Bevy's animation schedule.
