@@ -42,6 +42,10 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     if c.actors.iter().take(4).any(|p| p.region_id() != Some(2)) {
         return Err("hunters did not enter outer forest".into());
     }
+    for i in 0..4 {
+        c.command(i, IntentKind::SelectWeapon { weapon_id: 2 })
+            .await?;
+    }
     let forest = c.catalog.region("outer-forest").ok_or("missing forest")?;
     let mut visits = Vec::new();
     for t in forest.territories() {
@@ -71,6 +75,11 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
             .ok_or("predator missing home")?,
     ));
     for (habitat, key, base, at) in visits {
+        if let Ok(filter) = std::env::var("TBG_FRONTIER_HUNT_FILTER")
+            && !filter.split(',').any(|f| f == key || f == habitat)
+        {
+            continue;
+        }
         let result = match stage(c, at).await {
             Ok(()) => hunt_species(c, &key, &base, at, if key == base { 85 } else { 260 }).await,
             Err(err) => Err(err),
@@ -183,9 +192,10 @@ async fn transfer(c: &mut Crew<'_>, dest: u64) -> Check {
 }
 
 fn animal(c: &Crew<'_>, name: &str, home: Position) -> Option<EntityRow> {
-    c.actors[0]
-        .rows()
+    c.actors
         .iter()
+        .take(4)
+        .flat_map(|p| p.rows())
         .filter(|r| {
             r.life == EntityLife::Live
                 && c.catalog
@@ -231,9 +241,10 @@ async fn hunt_species(
 }
 
 fn life_keys(c: &Crew<'_>, base: &str, elite: &str, home: Position) -> BTreeSet<EntityKey> {
-    c.actors[0]
-        .rows()
+    c.actors
         .iter()
+        .take(4)
+        .flat_map(|p| p.rows())
         .filter(|r| {
             r.life == EntityLife::Live
                 && dist_cm(Position::new(r.x_cm, r.z_cm), home) < 1850
@@ -291,6 +302,7 @@ async fn chase(c: &mut Crew<'_>, prey: EntityRow, until: Instant) -> Check {
     let start = Position::new(prey.x_cm, prey.z_cm);
     let mut defeated = false;
     let mut absent_since = None;
+    let long_range = c.actors[0].region_id() == Some(2) && !species.key.starts_with("capybara");
     while Instant::now() < until {
         c.observe(Duration::from_millis(70)).await?;
         let observed = c
@@ -320,20 +332,20 @@ async fn chase(c: &mut Crew<'_>, prey: EntityRow, until: Instant) -> Check {
         let pos = Position::new(row.x_cm, row.z_cm);
         fleeing |= dist_cm(start, pos) > 90;
         for i in 0..4 {
-            let own = c.own(i)?;
+            let Some(own) = c.actors[i].self_row() else {
+                // A new RegionBegin precedes the first snapshot of a respawned lifetime.
+                continue;
+            };
             if own.life != EntityLife::Live || c.actors[i].region_id() != c.actors[0].region_id() {
                 continue;
             }
             let mypos = Position::new(own.x_cm, own.z_cm);
             let distance = dist_cm(mypos, pos);
-            let via = c.actors[i].rows().iter().find(|r| {
+            let visible = c.actors[i].rows().iter().any(|r| {
                 (r.entity_id, r.entity_generation) == k
                     && r.content_ref == prey.content_ref
                     && r.life == EntityLife::Live
             });
-            if via.is_none() {
-                continue;
-            }
             let isfoot = is_foot(c, i)?;
             let axes = [
                 (0, 1),
@@ -353,7 +365,14 @@ async fn chase(c: &mut Crew<'_>, prey: EntityRow, until: Instant) -> Check {
             let rear = i32::from(c.catalog.mount().rider().mounted_aim_rear_permille());
             let behind = !isfoot && forward * 1000 < -left.abs() * rear;
             let line = c.region(i)?.clear_attack_line(mypos, pos);
-            let step = if distance > if i == 0 { 155 } else { 800 } || behind || !line {
+            let approach_distance = if long_range {
+                1220
+            } else if i == 0 {
+                155
+            } else {
+                800
+            };
+            let step = if distance > approach_distance || behind || !line {
                 c.actors[i]
                     .steer_toward(c.catalog, pos)
                     .unwrap_or_else(|| (dx.signum() as i8, dz.signum() as i8))
@@ -369,7 +388,12 @@ async fn chase(c: &mut Crew<'_>, prey: EntityRow, until: Instant) -> Check {
                     .await?;
                 last[i] = Some(step);
             }
-            if distance < 1150 && !behind && line && Instant::now() >= next[i] {
+            if visible
+                && distance < if long_range { 1620 } else { 1150 }
+                && !behind
+                && line
+                && Instant::now() >= next[i]
+            {
                 let seq = c.actors[i]
                     .send_intent(IntentKind::ShootTarget {
                         entity_id: k.0,
