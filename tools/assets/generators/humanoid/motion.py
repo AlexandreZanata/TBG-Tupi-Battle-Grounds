@@ -36,7 +36,7 @@ FORWARD = Vector((0.0, -1.0, 0.0))
 SIDES = ("l", "r")
 SIGN = {"l": 1.0, "r": -1.0}
 FRAMES = {
-    "Idle": 72, "Walk": 32, "Run": 22, "Hit": 12, "Death": 48,
+    "Idle": 72, "Walk": 28, "Run": 18, "Hit": 12, "Death": 48,
     "Mount": 42, "Dismount": 33, "RideIdle": 60, "RideWalk": 30, "RideRun": 22,
     "Aim": 48, "Shoot": 16, "Reload": 32,
     "RideAim": 60, "RideShoot": 16, "RideReload": 32,
@@ -216,7 +216,7 @@ class Rig:
             self.turn(f"clavicle_{side}", FORWARD, SIGN[side] * elevate)
         bpy.context.view_layer.update()
         for side in SIDES:
-            self.leg(side, body.feet[side], body.yaw)
+            self.leg(side, body.feet[side], 0.0 if clip in ("Walk", "Run") else body.yaw)
             self.arm(side, body.hands[side])
 
 
@@ -256,8 +256,10 @@ def _foot(phase, travel, duty, clearance):
     if stance is not None:
         strike = max(0.0, 1.0 - stance / 0.15)
         heel = ease((stance - 0.62) / 0.38)
-        return back, 0.045 * heel, 12.0 * strike - 34.0 * heel, 28.0 * heel
-    return back, up, -34.0 * (1.0 - ease(swing / 0.55)) + 14.0 * ease((swing - 0.55) / 0.45), 10.0 * (1.0 - swing)
+        return back, 0.009 * strike, 5.0 * strike - 31.0 * heel, 25.0 * heel
+    landing = ease((swing - 0.55) / 0.45)
+    pitch = -31.0 * (1.0 - ease(swing / 0.55)) + 5.0 * landing
+    return back, up + 0.009 * landing, pitch, 25.0 * (1.0 - swing)
 
 
 def _gait(rig, phase, frames, speed_mm, duty, clearance):
@@ -265,14 +267,18 @@ def _gait(rig, phase, frames, speed_mm, duty, clearance):
     feet = {}
     for side, offset in (("l", 0.0), ("r", 0.5)):
         back, up, pitch, toes = _foot((phase - offset) % 1.0, travel, duty, clearance)
-        feet[side] = Limb(rig.ankle(side) + Vector((0.0, back, up)), Vector((0.0, -1.0, -0.2)).normalized(), pitch,
-                          toes)
+        # Roll around the planted ball, compensating the ankle as the heel lifts.
+        ball = rig.rest[f"toe_{side}"][0]
+        ankle = rig.ankle(side)
+        rolled = Quaternion(ACROSS, radians(-pitch)) @ (ball - ankle)
+        target = ball + Vector((0.0, back, up)) - rolled
+        feet[side] = Limb(target, Vector((0.0, -1.0, -0.2)).normalized(), pitch, toes)
     return feet
 
 
 def walk(rig, phase):
     beat = tau * phase
-    body = Body(shift=Vector((0.014 * sin(beat + 0.4), 0.0, -0.022 + 0.014 * cos(2 * beat))),
+    body = Body(shift=Vector((0.014 * sin(beat + 0.4), 0.0, -0.062 + 0.012 * cos(2 * beat - pi))),
                 yaw=-5.0 * sin(beat), tilt=2.0, lean=3.0, roll=2.5 * sin(beat + 0.4), twist=9.0 * sin(beat),
                 head=(-1.0, 4.0 * sin(beat)),
                 feet=_gait(rig, phase, FRAMES["Walk"], WALK_SPEED_MM_PER_S, WALK_DUTY, 0.10))
@@ -290,7 +296,7 @@ def walk(rig, phase):
 
 def run(rig, phase):
     beat = tau * phase
-    body = Body(shift=Vector((0.010 * sin(beat + 0.4), 0.0, -0.045 + 0.030 * cos(2 * beat - 0.9))),
+    body = Body(shift=Vector((0.010 * sin(beat + 0.4), 0.0, -0.080 + 0.035 * cos(2 * beat - pi))),
                 yaw=-7.0 * sin(beat), tilt=6.0, lean=12.0, roll=2.0 * sin(beat + 0.4), twist=14.0 * sin(beat),
                 head=(-9.0, 3.0 * sin(beat)),
                 feet=_gait(rig, phase, FRAMES["Run"], RUN_SPEED_MM_PER_S, RUN_DUTY, 0.26))

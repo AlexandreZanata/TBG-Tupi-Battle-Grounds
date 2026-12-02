@@ -1007,17 +1007,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 2646364,
+          "bytes": 2644476,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "b8a681e3389cc7b43596cf5a3db71839e0538377fccde68c8598276be2a8bec4",
+          "sha256": "8d8a3728084aa0fa7c41da7e0c5726cac6f30a0344bc95bc9072d16a19503499",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "cdce2baa1951d465f272e06814e5d3489ede146be68ece7428692bc107bd5c0d"
+        "sha256": "0009df63550dfe9f5daa6555e939b5e16641d4a2303373a6c55868282a8bafa4"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -1562,6 +1562,6 @@
     }
   },
   "retired": [],
-  "revision": 218,
+  "revision": 219,
   "schema_version": 1
 }
