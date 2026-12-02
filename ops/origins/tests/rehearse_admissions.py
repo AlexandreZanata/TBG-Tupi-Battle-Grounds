@@ -20,7 +20,7 @@ import aiohttp
 import psycopg
 import websockets
 
-PREFIX = b"TBGO\x01\x0a"
+PREFIX = b"TBGO\x01\x0b"
 HERE = Path(__file__).resolve().parents[1]
 
 

@@ -112,6 +112,26 @@ fn validate_species(species: &SpeciesDefinition, elite: bool) -> Result<(), Cata
         "tuning.aggro_cm",
         (0..=5_000).contains(&params.aggro_cm),
     )?;
+    tuning(
+        key,
+        "tuning.leash_margin_cm",
+        (0..=3_000).contains(&params.leash_margin_cm),
+    )?;
+    tuning(
+        key,
+        "tuning.flee_distance_cm",
+        (50..=3_000).contains(&params.flee_distance_cm),
+    )?;
+    tuning(
+        key,
+        "tuning.threat_memory_ticks",
+        (1..=1_200).contains(&params.threat_memory_ticks),
+    )?;
+    tuning(
+        key,
+        "tuning.home_recovery_ticks",
+        (1..=1_200).contains(&params.home_recovery_ticks),
+    )?;
     validate_temperament(species)?;
     if let Some(attack) = species.attack {
         tuning(key, "attack.range_cm", (1..=500).contains(&attack.range_cm))?;

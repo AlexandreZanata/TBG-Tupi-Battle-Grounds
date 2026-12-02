@@ -19,22 +19,21 @@ impl WorldState {
         if handle.world != self.id {
             return Err(WorldError::WrongRegion);
         }
-        let passage = self
+        let source = self
             .region(handle.region)
-            .ok_or(WorldError::UnknownRegion)?
-            .passage_for(entry)?;
+            .ok_or(WorldError::UnknownRegion)?;
+        let passage = source.passage_for(entry)?;
+        let at = source.entity_view(handle)?.pose.position;
+        let extent = self.mount.movement.half_extent_cm();
         let destination = self
             .regions()
             .find(|region| region.definition().key() == passage.destination_region())
             .ok_or(WorldError::InvalidPassage)?;
         let position = destination
             .definition()
-            .spawn_pad_position(passage.destination_pad())
-            .filter(|position| {
-                destination
-                    .definition()
-                    .is_walkable(*position, self.mount.movement.half_extent_cm())
-            })
+            .spawn_pad_bounds(passage.destination_pad())
+            .map(|pad| passage.arrival(at, pad, extent))
+            .filter(|position| destination.definition().is_walkable(*position, extent))
             .ok_or(WorldError::InvalidPosition)?;
         Ok(PassageDestination {
             region: destination.id(),
@@ -134,6 +133,21 @@ impl WorldState {
 
     /// Resolve ordered melee strikes and ranged weapon shots on one region tick (ADR-0028).
     pub fn step_with_combat(
+        &mut self,
+        region: RegionId,
+        tick: Tick,
+        actions: &[CombatAction],
+        reserve: &mut dyn FnMut(DefeatEvent) -> bool,
+    ) -> Result<StepResult, WorldError> {
+        let mut result = self.step_with_hunting(region, tick, actions, &mut |event| {
+            !event.encounter || reserve(event)
+        })?;
+        result.defeats.retain(|event| event.encounter);
+        Ok(result)
+    }
+
+    /// Include physical hunting drops in the same lethal-strike admission decision.
+    pub fn step_with_hunting(
         &mut self,
         region: RegionId,
         tick: Tick,

@@ -59,6 +59,12 @@ impl RegionState {
             let member = &mut state.members[slot];
             member.handle = Some(handle);
             member.elite = elite;
+            member.nest = Some(position);
+            member.waypoint = None;
+            member.replan_at = None;
+            member.blocked_since = None;
+            member.chase_until = Tick::ZERO;
+            member.next_charge = Tick::ZERO;
             member.respawn_at = None;
             member.plan = Plan::Graze;
             self.graze(territory, slot, tick);

@@ -6,6 +6,7 @@ pub(crate) mod cutover;
 mod drain;
 mod farmers;
 mod handoff;
+mod hunting;
 mod ingress;
 mod life;
 mod loop_tick;
@@ -89,6 +90,7 @@ pub struct RuntimeHealth {
     pub transfers_aborted: u64,
     pub rewards_pending: usize,
     pub rewards_committed: u64,
+    pub ground_store_retries: u64,
     pub rewards_unavailable: u64,
     pub player_respawns: u64,
     pub creature_oldest_spawn_due_ticks: u64,
@@ -201,6 +203,7 @@ impl WorldHandle {
             regions,
             residents: BTreeMap::new(),
             rewards: Vec::new(),
+            ground: hunting::GroundState::new()?,
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             ingress,
@@ -326,6 +329,7 @@ pub(super) struct Owner {
     pub(super) db: Database,
     pub(super) residents: BTreeMap<CharacterId, Resident>,
     rewards: Vec<PendingReward>,
+    ground: hunting::GroundState,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
     pub(super) ingress: mpsc::Sender<QueuedInput>,

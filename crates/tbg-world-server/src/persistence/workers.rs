@@ -68,6 +68,7 @@ pub(super) enum CheckpointRequest {
         Completion<TransferReceipt>,
     ),
     Reward(PreparedReward, Completion<RewardReceipt>),
+    Ground(super::ground::Round, Completion<super::ground::ResultView>),
     Experience {
         world: i64,
         character: i64,
@@ -82,7 +83,7 @@ impl CheckpointRequest {
             Self::Write(..) | Self::Experience { .. } => Operation::Checkpoint,
             Self::Reconcile { .. } => Operation::Reconcile,
             Self::Transfer(..) => Operation::Transfer,
-            Self::Reward(..) => Operation::Reward,
+            Self::Ground(..) | Self::Reward(..) => Operation::Reward,
         }
     }
 }
@@ -228,6 +229,15 @@ pub(super) async fn checkpoint_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         transfer::settle(&mut client, &binding, transfer, decision),
+                    )
+                    .await
+            }
+            CheckpointRequest::Ground(round, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::ground::perform(&mut client, round),
                     )
                     .await
             }

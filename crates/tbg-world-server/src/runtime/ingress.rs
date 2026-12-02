@@ -304,7 +304,13 @@ impl Owner {
                 .collect::<Vec<_>>();
             let step = self
                 .world
-                .step_with_combat(region, tick, &actions, &mut |event| {
+                .step_with_hunting(region, tick, &actions, &mut |event| {
+                    if self.ground.queued.len() + reserved.len() * 4 >= 192 {
+                        return false;
+                    }
+                    if !event.encounter {
+                        return true;
+                    }
                     if self.rewards.len() + reserved.len() >= MAX_PENDING_REWARDS {
                         return false;
                     }
@@ -328,6 +334,9 @@ impl Owner {
             }
             oldest_spawn_due_ticks = oldest_spawn_due_ticks.max(step.oldest_spawn_due_ticks);
             passages.extend(step.passage_entries);
+            for event in &step.defeats {
+                self.ground.queued.extend(self.ground.hunting.roll(event));
+            }
             defeats.extend(step.defeats);
             self.health.ticks = self.health.ticks.saturating_add(1);
             for item in step.movement_results {

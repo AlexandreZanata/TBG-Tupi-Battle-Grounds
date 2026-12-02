@@ -143,6 +143,7 @@ impl Owner {
         if !self.pending.is_empty()
             || !self.input_rx.is_empty()
             || !self.admissions.is_empty()
+            || self.ground.busy()
             || !self.rewards.is_empty()
             || self.residents.values().any(|r| {
                 r.passage.is_some()

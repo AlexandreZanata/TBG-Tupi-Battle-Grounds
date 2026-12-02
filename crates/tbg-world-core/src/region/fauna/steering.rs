@@ -9,9 +9,6 @@ use super::super::RegionState;
 use super::combat::AGGRO_PERIOD_TICKS;
 use super::state::{Plan, facing_toward};
 
-/// How far ahead a frightened member aims while it runs.
-const FLEE_REACH_CM: i64 = 600;
-
 impl RegionState {
     pub(super) fn plan_step(
         &mut self,
@@ -31,6 +28,19 @@ impl RegionState {
             self.chase(territory, slot, intruder, tick);
         }
         let member = self.territories[territory].members[slot];
+        let engaged = match member.plan {
+            Plan::Pursue(t) | Plan::Windup(t, _) | Plan::Charge(t, _) | Plan::Recover(t) => Some(t),
+            _ => None,
+        };
+        if let Some(target) = engaged
+            && (tick >= member.chase_until
+                || !self.live_threat(target).is_some_and(|(at, _)| {
+                    self.territories[territory].inside_leash(at, species.tuning.leash_margin_cm)
+                }))
+        {
+            self.retreat(territory, slot, handle);
+            return pose;
+        }
         match member.plan {
             Plan::Graze => {
                 if tick >= member.until {
@@ -38,12 +48,28 @@ impl RegionState {
                 }
                 pose
             }
-            Plan::Wander(to) | Plan::Return(to) => {
+            Plan::Wander(to) => {
                 let moved = self.body_step(handle, pose, species.walk, to);
                 if moved.position == to || moved.position == pose.position || tick >= member.until {
                     self.graze(territory, slot, tick);
                 }
                 moved
+            }
+            Plan::Alert(threat) => {
+                if tick >= member.until || self.live_threat(threat).is_none() {
+                    self.graze(territory, slot, tick);
+                    return pose;
+                }
+                let facing = self
+                    .live_threat(threat)
+                    .and_then(|(at, _)| facing_toward(pose.position, at))
+                    .unwrap_or(pose.facing);
+                self.turn_in_place(handle, pose, facing)
+            }
+            Plan::Return(to) => self.return_step(territory, slot, handle, pose, to, tick),
+            Plan::RestAtHome => {
+                self.recover_at_home(territory, slot, handle, tick);
+                pose
             }
             Plan::Flee(threat) => self.flee_step(territory, slot, handle, pose, threat, tick),
             Plan::Pursue(target) => self.pursue_step(territory, slot, handle, pose, target, tick),
@@ -53,7 +79,7 @@ impl RegionState {
                 } else {
                     self.act(handle, EntityAction::Windup, 2, tick);
                 }
-                MovePose { facing, ..pose }
+                self.turn_in_place(handle, pose, facing)
             }
             Plan::Charge(target, facing) => {
                 self.charge_step(territory, slot, handle, pose, (target, facing), tick)
@@ -61,42 +87,11 @@ impl RegionState {
             Plan::Recover(target) => {
                 if tick >= member.until {
                     let state = &mut self.territories[territory].members[slot];
-                    state.plan = if tick < state.chase_until {
-                        Plan::Pursue(target)
-                    } else {
-                        Plan::Graze
-                    };
+                    state.plan = Plan::Pursue(target);
                 }
                 pose
             }
         }
-    }
-
-    fn flee_step(
-        &mut self,
-        territory: usize,
-        slot: usize,
-        handle: EntityHandle,
-        pose: MovePose,
-        threat: EntityHandle,
-        tick: Tick,
-    ) -> MovePose {
-        let member = self.territories[territory].members[slot];
-        let threat_position = self.entity(threat).ok().map(|entity| entity.pose.position);
-        let Some(from) = threat_position.filter(|_| tick < member.until) else {
-            self.graze(territory, slot, tick);
-            return pose;
-        };
-        let away_x = i64::from(pose.position.x_cm) - i64::from(from.x_cm);
-        let away_z = i64::from(pose.position.z_cm) - i64::from(from.z_cm);
-        let length = (away_x * away_x + away_z * away_z).isqrt().max(1);
-        let aim = Position::new(
-            (i64::from(pose.position.x_cm) + away_x * FLEE_REACH_CM / length) as i32,
-            (i64::from(pose.position.z_cm) + away_z * FLEE_REACH_CM / length) as i32,
-        );
-        let species = self.territories[territory].species(&member).clone();
-        let aim = self.territories[territory].clamp(aim, species.run.half_extent_cm());
-        self.body_step(handle, pose, species.run, aim)
     }
 
     fn pursue_step(
@@ -110,19 +105,7 @@ impl RegionState {
     ) -> MovePose {
         let member = self.territories[territory].members[slot];
         let species = self.territories[territory].species(&member).clone();
-        let target_state = self.entity(target).ok().and_then(|entity| {
-            let character = entity.character().ok()?;
-            (entity.vitals.hp > 0 && !character.passage_fenced)
-                .then_some((entity.pose.position, entity.profile.half_extent_cm()))
-        });
-        // The leash: a chase ends with time or when the target leaves the habitat.
-        let Some((at, extent)) = target_state.filter(|(at, _)| {
-            tick < member.chase_until && self.territories[territory].contains(*at)
-        }) else {
-            let home = self.territories[territory].home;
-            let member = &mut self.territories[territory].members[slot];
-            member.plan = Plan::Return(home);
-            member.until = after(tick, 400).unwrap_or(tick);
+        let Some((at, extent)) = self.live_threat(target) else {
             return pose;
         };
         if let Some(charge) = species.charge
@@ -135,7 +118,7 @@ impl RegionState {
             member.until = after(tick, charge.windup_ticks).unwrap_or(tick);
             member.next_charge = after(tick, charge.cooldown_ticks).unwrap_or(tick);
             self.act(handle, EntityAction::Windup, 2, tick);
-            return MovePose { facing, ..pose };
+            return self.turn_in_place(handle, pose, facing);
         }
         let Some(attack) = species.attack else {
             return pose;
@@ -148,12 +131,23 @@ impl RegionState {
         let reach = i64::from(attack.range_cm + front + extent);
         if edge <= reach * reach && self.definition.clear_attack_line(pose.position, at) {
             self.fauna_strike(handle, target, attack, tick);
-            return MovePose {
-                facing: facing_toward(pose.position, at).unwrap_or(pose.facing),
-                ..pose
-            };
+            let facing = facing_toward(pose.position, at).unwrap_or(pose.facing);
+            return self.turn_in_place(handle, pose, facing);
         }
-        self.body_step(handle, pose, species.run, at)
+        let moved = self.navigate(territory, slot, handle, pose, species.run, at, tick);
+        let blocked = &mut self.territories[territory].members[slot].blocked_since;
+        if moved.position != pose.position
+            && super::super::encounter::squared_distance(moved.position, at)
+                < super::super::encounter::squared_distance(pose.position, at)
+        {
+            *blocked = None;
+        } else {
+            let since = *blocked.get_or_insert(tick);
+            if crate::combat::elapsed(tick, since, species.tuning.threat_memory_ticks) {
+                self.retreat(territory, slot, handle);
+            }
+        }
+        moved
     }
 
     /// One step toward `to` that never enters another animal's body:
@@ -169,14 +163,15 @@ impl RegionState {
         let Some(species) = self.species_of(handle) else {
             return moved;
         };
-        if !self.overlaps_animal(Some(handle), species.body(moved.position, moved.facing)) {
+        let before = species.body(pose.position, pose.facing);
+        if !self.blocks_fauna_step(handle, before, species.body(moved.position, moved.facing)) {
             return moved;
         }
         let along_x = Position::new(moved.position.x_cm, pose.position.z_cm);
         let along_z = Position::new(pose.position.x_cm, moved.position.z_cm);
         for slide in [along_x, along_z] {
             if slide != pose.position
-                && !self.overlaps_animal(Some(handle), species.body(slide, moved.facing))
+                && !self.blocks_fauna_step(handle, before, species.body(slide, moved.facing))
             {
                 return MovePose {
                     position: slide,

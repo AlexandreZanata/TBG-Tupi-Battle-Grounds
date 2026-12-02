@@ -69,10 +69,13 @@ pub struct AttackResult {
     pub outcome: AttackOutcome,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct DefeatEvent {
     pub lease: ControlLease,
     pub lifetime: CreatureLifetime,
+    pub species: String,
+    pub position: crate::Position,
+    pub encounter: bool,
 }
 
 #[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]

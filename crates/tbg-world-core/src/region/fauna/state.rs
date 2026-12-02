@@ -78,6 +78,17 @@ impl BodyBox {
         (dot(forward) * self.half_length + dot(side) * self.half_width) / (AXIS * AXIS)
     }
 
+    /// Squared separation from an upright circular rider footprint to the edge of this box.
+    fn distance_to_point(self, point: Position) -> i64 {
+        let (dx, dz) = (
+            i64::from(point.x_cm) - i64::from(self.center.x_cm),
+            i64::from(point.z_cm) - i64::from(self.center.z_cm),
+        );
+        let [forward, side] = self.axes();
+        let gap = |(x, z): (i64, i64), half: i64| (((dx * x + dz * z).abs() / AXIS) - half).max(0);
+        gap(forward, self.half_length).pow(2) + gap(side, self.half_width).pow(2)
+    }
+
     /// True when the boxes, grown by `gap`, overlap on every separating axis.
     pub(super) fn overlaps(self, other: Self, gap: i64) -> bool {
         let dx = i64::from(other.center.x_cm) - i64::from(self.center.x_cm);
@@ -108,6 +119,8 @@ pub(super) enum Plan {
     Charge(EntityHandle, Facing),
     Recover(EntityHandle),
     Return(Position),
+    Alert(EntityHandle),
+    RestAtHome,
 }
 
 #[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
@@ -117,6 +130,16 @@ pub(super) struct Member {
     pub(super) handle: Option<EntityHandle>,
     pub(super) plan: Plan,
     pub(super) until: Tick,
+    /// Spawn position, also the preferred quiet spot after a chase.
+    #[serde(default)]
+    pub(super) nest: Option<Position>,
+    /// Stable destination during flight or a short detour around another body.
+    #[serde(default)]
+    pub(super) waypoint: Option<Position>,
+    #[serde(default)]
+    pub(super) replan_at: Option<Tick>,
+    #[serde(default)]
+    pub(super) blocked_since: Option<Tick>,
     /// The end of the current chase, if any.
     pub(super) chase_until: Tick,
     pub(super) next_charge: Tick,
@@ -138,7 +161,10 @@ pub(crate) struct Territory {
 
 impl Territory {
     pub(super) fn contains(&self, position: Position) -> bool {
-        let half = i64::from(self.habitat);
+        self.inside_leash(position, 0)
+    }
+    pub(super) fn inside_leash(&self, position: Position, margin: i32) -> bool {
+        let half = i64::from(self.habitat + margin);
         (i64::from(position.x_cm) - i64::from(self.home.x_cm)).abs() <= half
             && (i64::from(position.z_cm) - i64::from(self.home.z_cm)).abs() <= half
     }
@@ -199,6 +225,10 @@ impl RegionState {
                     handle: None,
                     plan: Plan::Graze,
                     until: Tick::ZERO,
+                    nest: None,
+                    waypoint: None,
+                    replan_at: None,
+                    blocked_since: None,
                     chase_until: Tick::ZERO,
                     next_charge: Tick::ZERO,
                     remove_at: None,
@@ -234,12 +264,46 @@ impl RegionState {
         })
     }
 
+    /// The same player/parked-mount colliders used by owner movement, with oriented animal bodies.
+    pub(super) fn blocks_fauna_step(
+        &self,
+        own: EntityHandle,
+        before: BodyBox,
+        next: BodyBox,
+    ) -> bool {
+        // Authored animal half-axes are <=300 cm each. Their sum bounds any orientation,
+        // including the larger, diagonal neighbor; rider footprints are <=200 cm.
+        let reach = (next.half_length + next.half_width) as i32 + 600 + BODY_GAP_CM;
+        self.spatial.nearby(next.center, reach).any(|other| {
+            if other == own {
+                return false;
+            }
+            if let Some(body) = self.animal_body(other) {
+                return next.overlaps(body, i64::from(BODY_GAP_CM));
+            }
+            let Some(collider) = self.blocking_collider(other) else {
+                return false;
+            };
+            let radius = i64::from(collider.radius_cm + crate::collision::BODY_MARGIN_CM);
+            let separation = next.distance_to_point(collider.center);
+            if separation > radius * radius {
+                return false;
+            }
+            // Newly attached riders can already overlap a herd member. Allow only steps that
+            // separate the centres without deepening penetration, so both can get out.
+            let previous = before.distance_to_point(collider.center);
+            let apart = super::super::encounter::squared_distance(next.center, collider.center)
+                > super::super::encounter::squared_distance(before.center, collider.center);
+            !(apart && previous <= radius * radius && separation >= previous)
+        })
+    }
+
     /// The species of a farm member.
-    pub(super) fn species_of(&self, handle: EntityHandle) -> Option<Species> {
+    pub(super) fn species_of(&self, handle: EntityHandle) -> Option<&Species> {
         let member = self.entity(handle).ok()?.fauna_member()?;
         let territory = self.territories.get(member.territory)?;
         let state = territory.members.get(member.slot)?;
-        Some(territory.species(state).clone())
+        Some(territory.species(state))
     }
 
     /// An animal's body box; the forest creature is a square of its footprint.

@@ -66,6 +66,7 @@ async fn metrics(State(ops): State<Operations>) -> String {
         ("transfers_committed_total", world.transfers_committed),
         ("transfers_rejected_total", world.transfers_rejected),
         ("transfers_aborted_total", world.transfers_aborted),
+        ("ground_store_retries_total", world.ground_store_retries),
         ("rewards_pending", world.rewards_pending as u64),
         ("rewards_committed_total", world.rewards_committed),
         ("rewards_unavailable_total", world.rewards_unavailable),

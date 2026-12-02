@@ -65,6 +65,7 @@ impl Owner {
                 self.confirm_checkpoints(now);
                 self.advance_transfers(now);
                 self.advance_rewards(now);
+                self.advance_ground(now, drain.running() && self.gate.accepting());
                 self.expire_combat_retention(now);
                 self.dispatch_respawns(now);
                 self.freeze_for_checkpoints(&mut drain, now);
@@ -80,7 +81,8 @@ impl Owner {
                 if drain.checkpointing() {
                     let confirmed = self.unconfirmed_count() == 0
                         && self.unconfirmed_transfers() == 0
-                        && self.rewards.is_empty();
+                        && self.rewards.is_empty()
+                        && !self.ground.busy();
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {
@@ -112,7 +114,7 @@ impl Owner {
             clean,
             unconfirmed_checkpoints: self.unconfirmed_count(),
             unconfirmed_transfers: self.unconfirmed_transfers(),
-            unconfirmed_rewards: self.rewards.len(),
+            unconfirmed_rewards: self.rewards.len() + self.ground.unsettled_spawns(),
         }
     }
 
@@ -168,7 +170,8 @@ impl Owner {
 
     fn checkpoints_can_progress(&self) -> bool {
         self.db.checkpoint_authority_available()
-            && (self.rewards.iter().any(PendingReward::can_progress)
+            && (self.ground.busy()
+                || self.rewards.iter().any(PendingReward::can_progress)
                 || self.residents.values().any(|resident| {
                     if let Some(transfer) = &resident.transfer {
                         transfer.can_progress()

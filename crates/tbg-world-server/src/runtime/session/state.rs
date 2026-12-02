@@ -409,7 +409,16 @@ impl SessionState {
         true
     }
 
-    fn send(&self, message: ServerMsg, slot: OwnedSemaphorePermit, queued_at: Instant) -> bool {
+    pub(in crate::runtime) fn ground_epoch(&self) -> u64 {
+        self.epoch.get()
+    }
+
+    pub(in crate::runtime) fn send(
+        &self,
+        message: ServerMsg,
+        slot: OwnedSemaphorePermit,
+        queued_at: Instant,
+    ) -> bool {
         self.reliable
             .try_send(Reliable {
                 message,

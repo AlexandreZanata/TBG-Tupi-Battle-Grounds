@@ -45,20 +45,42 @@ impl RegionState {
         self.alarm(territory, slot, position, hitter, tick);
     }
 
+    /// A passive herbivore may be frightened again on its way home; combatants disengage fully.
+    pub(in crate::region) fn flees_when_struck(&self, handle: EntityHandle) -> bool {
+        self.species_of(handle)
+            .is_some_and(|species| species.temperament == Temperament::Passive)
+    }
+
     /// Passive members flee; the others chase the striker.
-    fn react(&mut self, territory: usize, slot: usize, threat: EntityHandle, tick: Tick) {
+    pub(super) fn react(
+        &mut self,
+        territory: usize,
+        slot: usize,
+        threat: EntityHandle,
+        tick: Tick,
+    ) {
         let member = self.territories[territory].members[slot];
-        if matches!(member.plan, Plan::Windup(..) | Plan::Charge(..)) {
+        let species = self.territories[territory].species(&member).clone();
+        if matches!(member.plan, Plan::Windup(..) | Plan::Charge(..))
+            || (matches!(member.plan, Plan::Return(_) | Plan::RestAtHome)
+                && species.temperament != Temperament::Passive)
+        {
             return;
         }
-        let species = self.territories[territory].species(&member).clone();
+        if let Some(handle) = member.handle
+            && let Ok(entity) = self.entity_mut(handle)
+        {
+            entity.vitals.returning = false;
+        }
         match species.temperament {
             Temperament::Passive => {
                 let member = &mut self.territories[territory].members[slot];
+                if member.plan != Plan::Flee(threat) {
+                    member.waypoint = None;
+                    member.replan_at = None;
+                }
                 member.plan = Plan::Flee(threat);
-                member.until = member
-                    .until
-                    .max(after(tick, species.tuning.flee_ticks).unwrap_or(tick));
+                member.until = after(tick, species.tuning.flee_ticks).unwrap_or(tick);
             }
             Temperament::Defensive | Temperament::Territorial => {
                 self.chase(territory, slot, threat, tick);
@@ -79,8 +101,16 @@ impl RegionState {
             .tuning
             .pursue_ticks;
         let member = &mut self.territories[territory].members[slot];
+        // Repeated hits cannot extend the original deadline indefinitely.
+        if !matches!(member.plan, Plan::Pursue(_) | Plan::Recover(_)) {
+            member.chase_until = after(tick, pursue).unwrap_or(tick);
+        }
+        if member.plan != Plan::Pursue(target) {
+            member.waypoint = None;
+            member.replan_at = None;
+            member.blocked_since = None;
+        }
         member.plan = Plan::Pursue(target);
-        member.chase_until = after(tick, pursue).unwrap_or(tick);
     }
 
     /// Live members near the struck one react to the same striker.
@@ -94,7 +124,19 @@ impl RegionState {
     ) {
         for slot in 0..self.territories[territory].members.len() {
             let member = self.territories[territory].members[slot];
-            let radius = self.territories[territory].species(&member).tuning.alarm_cm;
+            let species = self.territories[territory].species(&member);
+            let radius = species.tuning.alarm_cm;
+            let response = species.tuning.herd;
+            let kin = member.population == self.territories[territory].members[struck].population;
+            if (!kin && !response.assist_companions)
+                || !matches!(member.plan, Plan::Graze | Plan::Wander(_) | Plan::Alert(_))
+            {
+                continue;
+            }
+            let joins = match species.temperament {
+                Temperament::Passive => response.flee_together,
+                _ => (kin && response.defend_kin) || (!kin && response.assist_companions),
+            };
             let Some(handle) = member.handle.filter(|_| member.remove_at.is_none()) else {
                 continue;
             };
@@ -103,7 +145,13 @@ impl RegionState {
                     .entity(handle)
                     .is_ok_and(|entity| in_radius(origin, entity.pose.position, radius))
             {
-                self.react(territory, slot, threat, tick);
+                if joins {
+                    self.react(territory, slot, threat, tick);
+                } else if response.alert_together {
+                    let member = &mut self.territories[territory].members[slot];
+                    member.plan = Plan::Alert(threat);
+                    member.until = after(tick, AGGRO_PERIOD_TICKS as u16 * 2).unwrap_or(tick);
+                }
             }
         }
     }
@@ -157,7 +205,7 @@ impl RegionState {
         let direction = Direction::new(x, z).unwrap_or(Direction::NEUTRAL);
         let mut next = step_movement(&self.definition, pose, profile, direction);
         let territory_state = &self.territories[territory];
-        if !territory_state.contains(next.position)
+        if !territory_state.inside_leash(next.position, species.tuning.leash_margin_cm)
             || self.overlaps_animal(Some(handle), species.body(next.position, facing))
         {
             next = pose;
@@ -196,10 +244,9 @@ impl RegionState {
             .candidates(at)
             .filter(|other| {
                 self.entity(*other).is_ok_and(|entity| {
-                    entity
-                        .character()
-                        .is_ok_and(|character| !character.passage_fenced)
-                        && entity.vitals.hp > 0
+                    entity.character().is_ok_and(|character| {
+                        !character.passage_fenced && character.lease.is_some()
+                    }) && entity.vitals.hp > 0
                         && in_radius(
                             at,
                             entity.pose.position,

@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location(
 )
 wire = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wire)
-prefix = b"TBGO\x01\x0a"
+prefix = b"TBGO\x01\x0b"
 
 
 def position(row):
@@ -47,7 +47,7 @@ class Peer:
             elif op == 0x85:
                 await self.ws.send(prefix + b"\x04\x00" + body)
             elif op == 0x83:
-                self.tick, self.rows = wire.view(body, 10)
+                self.tick, self.rows = wire.view(body, 11)
                 return
             elif op == 0x86:
                 raise RuntimeError("gameplay session rejected")
