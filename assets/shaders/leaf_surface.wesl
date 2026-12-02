@@ -1,4 +1,6 @@
-// Broad leaf tissue transmits a little warm daylight at grazing back-lit angles.
+// Prehistoric botanical foliage lighting (ENV04/ENV09): alpha-cutout discard,
+// warm sunlit golden-emerald subsurface backlight transmission, and soft sky/ground
+// canopy bounce so shaded foliage crowns stay lush and never crush to dark gray.
 import bevy_pbr::render::{
     forward_io::{VertexOutput, FragmentOutput},
     pbr_fragment::pbr_input_from_standard_material,
@@ -14,12 +16,18 @@ fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOut
     var pbr = pbr_input_from_standard_material(in, front);
     pbr.material.base_color = alpha_discard(pbr.material.flags, pbr.material.alpha_cutoff, pbr.material.base_color);
     let color = pbr.material.base_color.rgb;
-    let chlorophyll = smoothstep(0.012, 0.085, color.g - 0.80 * color.r);
-    let sun = vec3<f32>(-0.48, 0.73, 0.49);
+    let chlorophyll = smoothstep(0.008, 0.068, color.g - 0.76 * color.r);
+    let sun = normalize(vec3<f32>(-0.48, 0.73, 0.49));
+    // Warm translucent sunlight streaming through thin backlit leaves + grazing rim glow!
     let rim = 1.0 - clamp(dot(pbr.N, pbr.V), 0.0, 1.0);
-    let transmit = smoothstep(-0.40, 0.86, dot(-pbr.V, sun)) * rim * rim;
+    let back_view = smoothstep(-0.35, 0.85, dot(-pbr.V, sun));
+    let sun_wrap = smoothstep(-0.45, 0.65, -dot(pbr.N, sun)) * 0.45 + 0.55;
+    let transmit = (back_view * (0.28 + 0.72 * rim * rim) + 0.14 * sun_wrap) * chlorophyll;
     var lit = apply_pbr_lighting(pbr);
-    lit = vec4<f32>(lit.rgb + color * vec3<f32>(0.70, 0.55, 0.18) * transmit * chlorophyll, lit.a);
+    // Subtle sunlit golden-emerald subsurface scattering + soft upward canopy bounce
+    let sss = color * vec3<f32>(0.82, 0.72, 0.22) * transmit * 0.72;
+    let bounce = color * vec3<f32>(0.10, 0.16, 0.08) * chlorophyll * (0.5 - 0.5 * pbr.N.y);
+    lit = vec4<f32>(lit.rgb + sss + bounce, lit.a);
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr, lit);
     return out;

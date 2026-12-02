@@ -18,7 +18,7 @@ try:
 except ImportError:  # pragma: no cover - the published checks need Pillow
     Image = None
 
-SIZE = 512
+SIZE = 1024
 
 
 def periodic_field(seed, size=128):

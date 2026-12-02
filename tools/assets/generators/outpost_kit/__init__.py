@@ -18,12 +18,12 @@ from . import lodge, props, stable, textures
 SHARP_DEG = 42.0
 
 KINDS = {
-    "outpost_lodge": (lodge.mesh, 1024, "outpost_lodge", "Explorer Lodge", "Explorer Outpost Lodge"),
-    "outpost_stable": (stable.mesh, 1024, "outpost_stable", "Mount Stable", "Explorer Outpost Stable"),
-    "outpost_fence": (props.fence_mesh, 512, "outpost_fence", "Outpost Fence", "Explorer Outpost Wood"),
-    "outpost_gate_post": (props.gate_post_mesh, 512, "outpost_gate_post", "Outpost Gatepost", "Explorer Outpost Gate"),
-    "outpost_crates": (props.crates_mesh, 512, "outpost_crates", "Outpost Crates", "Explorer Outpost Supplies"),
-    "outpost_signpost": (props.signpost_mesh, 512, "outpost_signpost", "Outpost Signpost", "Explorer Outpost Sign"),
+    "outpost_lodge": (lodge.mesh, 2048, "outpost_lodge", "Explorer Lodge", "Explorer Outpost Lodge"),
+    "outpost_stable": (stable.mesh, 2048, "outpost_stable", "Mount Stable", "Explorer Outpost Stable"),
+    "outpost_fence": (props.fence_mesh, 1024, "outpost_fence", "Outpost Fence", "Explorer Outpost Wood"),
+    "outpost_gate_post": (props.gate_post_mesh, 1024, "outpost_gate_post", "Outpost Gatepost", "Explorer Outpost Gate"),
+    "outpost_crates": (props.crates_mesh, 1024, "outpost_crates", "Outpost Crates", "Explorer Outpost Supplies"),
+    "outpost_signpost": (props.signpost_mesh, 1024, "outpost_signpost", "Outpost Signpost", "Explorer Outpost Sign"),
 }
 
 
