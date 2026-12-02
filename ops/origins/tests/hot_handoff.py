@@ -72,7 +72,7 @@ class Peer:
 
     async def open(self, url, hello):
         self.ws = await websockets.connect(
-            url, max_size=9216, ping_interval=None, origin="https://fixture.invalid"
+            url, max_size=9216, ping_interval=None, origin="https://fixture.invalid:443"
         )
         await self.ws.send(PREFIX + b"\x01\x00" + hello)
         self.reader = asyncio.create_task(self.receive())
@@ -145,7 +145,7 @@ async def main():
         base = dict(
             os.environ,
             TBG_ORIGINS_CONTENT_DIR=str(content),
-            TBG_ORIGINS_BROWSER_ORIGIN="https://fixture.invalid",
+            TBG_ORIGINS_BROWSER_ORIGIN="https://fixture.invalid:443",
             TBG_ORIGINS_DB_URL=runtime,
             TBG_ORIGINS_MIGRATOR_URL=migrator,
             TBG_HANDOFF_IMAGE=str(root / "world.handoff"),
