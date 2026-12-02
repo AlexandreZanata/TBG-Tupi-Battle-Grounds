@@ -13,11 +13,18 @@ trap 'kill "$witness" 2>/dev/null || true;wait "$witness" 2>/dev/null || true' E
 for _ in {1..100};do [[ -f $run_dir/ready ]] && break;sleep .1;done
 [[ -f $run_dir/ready ]] || { echo 'six-client AOI readiness failed' >&2;exit 1; }
 profile_window=${TBG_PROFILE_WINDOW:-$script_dir/origins-profile-window.py}
+display=(xvfb-run -a -n 116 -s '-screen 0 1920x1080x24')
+if [[ ${TBG_PROFILE_DISPLAY:-xvfb} == sway-144 ]]; then
+    display=(python3 "$script_dir/origins-private-display.py")
+fi
 for mode in walk farm;do
     flags=(--profile-walk);[[ $mode != farm ]] || flags=(--farm)
     mkdir -p "$run_dir/config"
+    if [[ -n ${TBG_PROFILE_SETTINGS:-} ]]; then
+        install -D -m 600 "$TBG_PROFILE_SETTINGS" "$run_dir/config/tbg-origins/settings.json"
+    fi
     export XDG_CONFIG_HOME="$run_dir/config" WGPU_BACKEND=vulkan WGPU_ADAPTER_NAME=NVIDIA RUST_LOG=bevy_render::renderer=info,tbg_world_client::profile=info
-    xvfb-run -a -n 116 -s '-screen 0 1920x1080x24' bash -c '
+    "${display[@]}" bash -c '
         python3 "$1" >"$4/$5-geometry.txt" & resizer=$!
         "$2" --connect "$6" --asset-root "$3" --token-file "$7" --profile 15 --profile-report "$4/$5-profile.json" "$8" >"$4/$5-render.log" 2>&1 &
         renderer=$!
