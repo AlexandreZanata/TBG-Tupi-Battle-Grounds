@@ -9,7 +9,7 @@ use std::f32::consts::{PI, TAU};
 use bevy::prelude::*;
 use tbg_world_protocol::EntityLife;
 
-use super::{locomotion::Locomotion, scene::WorldCamera};
+use super::{ConfirmedShot, effects::ImpactTiming, locomotion::Locomotion, scene::WorldCamera};
 
 /// Natural frequency of the turn spring: a 180-degree turn settles in about 0.3 s.
 const TURN_OMEGA: f32 = 13.0;
@@ -52,6 +52,7 @@ pub(super) struct AvatarTarget {
     pub weapon_id: u8,
     /// Monotonic server combat action counter for shot deduplication (MOTION07).
     pub action_seq: u16,
+    pub confirmed_shot: Option<ConfirmedShot>,
     pub appearance: u8,
     pub rider: super::RiderFrame,
 }
@@ -85,6 +86,9 @@ pub(super) struct AvatarState {
     pub last_action: u8,
     /// Last seen monotonic combat action sequence (MOTION07).
     pub last_action_seq: u16,
+    pub last_shot_seq: u16,
+    /// The visible defeat starts when the projectile reaches this lifetime.
+    pub visual_life: EntityLife,
 }
 
 impl AvatarState {
@@ -109,10 +113,14 @@ impl AvatarState {
             attack_pending: None,
             last_action: target.action,
             last_action_seq: target.action_seq,
+            last_shot_seq: target
+                .confirmed_shot
+                .map_or(target.action_seq, |shot| shot.seq),
+            visual_life: target.life,
         }
     }
 
-    fn follow(&mut self, target: &AvatarTarget, dt: f32) {
+    fn follow(&mut self, target: &AvatarTarget, dt: f32, awaiting_impact: bool) {
         let previous = self.shown;
         let prev_speed = self.speed;
         self.discontinuity = previous.distance(target.position) > TELEPORT_M;
@@ -140,11 +148,16 @@ impl AvatarState {
         } else {
             self.still_for + dt
         };
-        if target.hp < self.last_hp {
-            self.hit_pending = target.life != EntityLife::Defeated;
-            self.hits = self.hits.wrapping_add(1);
+        if !awaiting_impact || self.visual_life == EntityLife::Defeated {
+            self.visual_life = target.life;
+            if target.hp < self.last_hp {
+                self.hit_pending = self.visual_life != EntityLife::Defeated;
+                self.hits = self.hits.wrapping_add(1);
+            }
+            self.last_hp = target.hp;
+        } else if target.life != EntityLife::Defeated {
+            self.visual_life = target.life;
         }
-        self.last_hp = target.hp;
     }
 
     fn desired_yaw(&self, target: &AvatarTarget) -> f32 {
@@ -191,6 +204,7 @@ pub(super) fn present(
     time: Res<Time>,
     frame: Res<super::GameFrame>,
     catalog: Res<super::GameCatalog>,
+    impacts: Res<ImpactTiming>,
     mut avatars: Query<
         (
             &AvatarTarget,
@@ -210,16 +224,22 @@ pub(super) fn present(
         return;
     }
     let mut local = None;
+    let now = time.elapsed_secs();
     for (target, mut state, mut transform, locomotion) in &mut avatars {
-        state.follow(target, dt);
-        if target.life != EntityLife::Defeated {
+        let was_defeated = state.visual_life == EntityLife::Defeated;
+        state.follow(target, dt, impacts.waiting(target.key, now));
+        if !was_defeated && state.visual_life == EntityLife::Defeated {
+            debug!(victim = ?target.key, frame_time = now, "Visible defeat began");
+        }
+        if state.visual_life != EntityLife::Defeated {
             let desired = state.desired_yaw(target);
             state.turn(desired, dt);
         }
         state.scale += (target.scale - state.scale) * (1.0 - (-dt * 2.5).exp());
         let mut rotation = Quat::from_rotation_y(state.yaw) * Quat::from_rotation_z(state.lean);
         // Without an authored Death clip the body still lies down.
-        if target.life == EntityLife::Defeated && locomotion.is_some_and(|l| l.fallback_death) {
+        if state.visual_life == EntityLife::Defeated && locomotion.is_some_and(|l| l.fallback_death)
+        {
             rotation *= Quat::from_rotation_z(PI / 2.0);
         }
         *transform = Transform::from_translation(state.shown)
@@ -275,4 +295,56 @@ pub(super) fn follow_transform(local: Vec3) -> Transform {
 
 fn wrap(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_visible_hit_and_death_wait_but_an_existing_death_never_rewinds() {
+        let mut target = AvatarTarget {
+            key: (1, 1),
+            position: Vec3::ZERO,
+            server_yaw: 0.0,
+            scale: 1.0,
+            life: EntityLife::Live,
+            hp: 12,
+            local: false,
+            face: None,
+            action: 0,
+            charge: None,
+            ridden: false,
+            saddled: false,
+            on_foot: false,
+            aim_at: None,
+            weapon_id: 0,
+            action_seq: 0,
+            confirmed_shot: None,
+            appearance: 0,
+            rider: Default::default(),
+        };
+        let mut state = AvatarState::new(&target);
+        target.hp = 4;
+        state.follow(&target, 0.01, true);
+        assert!(!state.hit_pending);
+        state.follow(&target, 0.01, false);
+        assert!(state.hit_pending);
+        assert_eq!(state.hits, 1);
+
+        target.hp = 0;
+        target.life = EntityLife::Defeated;
+        state.follow(&target, 0.01, true);
+        assert_eq!(state.visual_life, EntityLife::Live);
+        state.follow(&target, 0.01, false);
+        assert_eq!(state.visual_life, EntityLife::Defeated);
+        assert!(!state.hit_pending);
+        state.follow(&target, 0.01, true);
+        assert_eq!(state.visual_life, EntityLife::Defeated);
+
+        target.hp = 12;
+        target.life = EntityLife::Live;
+        state.follow(&target, 0.01, false);
+        assert_eq!(state.visual_life, EntityLife::Live);
+    }
 }

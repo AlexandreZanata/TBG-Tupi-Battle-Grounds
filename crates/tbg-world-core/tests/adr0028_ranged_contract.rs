@@ -255,3 +255,66 @@ fn adr0028_shot_rejects_out_of_range_targets() {
         AttackOutcome::RuleRejected
     );
 }
+
+#[test]
+fn a_lethal_shot_keeps_its_target_and_weapon_in_the_recipient_view() {
+    use tbg_world_core::LoadoutCommand;
+
+    let catalog = catalog();
+    let home = catalog
+        .region("outer-forest")
+        .unwrap()
+        .spawn_pad_position("creature-home")
+        .unwrap();
+    let mut rig = Rig::at(&catalog, Position::new(home.x_cm - 200, home.z_cm));
+    let region = rig.world.region(rig.forest).unwrap();
+    let victim = region.creature_handle().unwrap();
+
+    for _ in 0..5 {
+        assert_eq!(
+            rig.combat(victim, AttackKind::Ranged),
+            AttackOutcome::Applied
+        );
+        let region = rig.world.region(rig.forest).unwrap();
+        if region.entity_view(victim).is_err() {
+            break;
+        }
+        let cooldown = catalog.mount().weapon().cooldown_ticks();
+        for _ in 0..cooldown {
+            rig.step();
+        }
+    }
+    let region = rig.world.region(rig.forest).unwrap();
+    assert!(region.entity_view(victim).is_err());
+    assert!(region.creature_handle().is_none());
+    let shot = region.entity_view(rig.actor).unwrap();
+    let shot_sequence = shot.action_seq;
+    assert!(matches!(
+        shot.action,
+        EntityAction::Shoot | EntityAction::DualAttack
+    ));
+
+    for command in [LoadoutCommand::Aim(None), LoadoutCommand::SelectWeapon(4)] {
+        rig.seq += 1;
+        rig.world
+            .enqueue_loadout(rig.lease, ClientSeq::new(rig.seq).unwrap(), command)
+            .unwrap();
+    }
+    rig.step();
+    let region = rig.world.region(rig.forest).unwrap();
+    let view = region.project_view(rig.actor, &[victim], &[]).unwrap();
+    let shooter = view.iter().find(|row| row.handle == rig.actor).unwrap();
+    assert_eq!(shooter.action_seq, shot_sequence);
+    assert_eq!(shooter.aim_target, Some(victim));
+    assert_eq!(shooter.weapon_id, 0);
+    let corpse = view.iter().find(|row| row.handle == victim).unwrap();
+    assert_eq!((corpse.life, corpse.hp), (EntityLife::Defeated, 0));
+
+    for _ in 0..80 {
+        rig.step();
+    }
+    let region = rig.world.region(rig.forest).unwrap();
+    let view = region.project_view(rig.actor, &[victim], &[]).unwrap();
+    assert!(view.iter().all(|row| row.handle != victim));
+    assert_eq!(region.entity_view(rig.actor).unwrap().weapon_id, 4);
+}

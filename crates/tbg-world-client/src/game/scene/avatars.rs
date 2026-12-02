@@ -12,6 +12,7 @@ use super::super::{
     catalog,
     locomotion::Locomotion,
     orders::{Order, Orders},
+    sync::{ACTION_DUAL_ATTACK, ACTION_SHOOT},
 };
 use super::{
     Avatar, CM_TO_METERS, POOL_PER_ASSET, Pooled, RegionScene, SceneAssets, lifetime, position,
@@ -69,14 +70,6 @@ pub(in crate::game) fn update(
             .map(position),
         _ => None,
     };
-    let selected_aim = frame.target.and_then(|key| {
-        let target = frame
-            .entities
-            .iter()
-            .find(|entity| lifetime(entity) == key && entity.life == EntityLife::Live)?;
-        let scale = catalog::presentation_scale(&game_catalog.0, target.content_ref);
-        Some(position(target) + Vec3::Y * (0.55 * scale))
-    });
     for entity in &frame.entities {
         let key = lifetime(entity);
         let kind = game_catalog
@@ -87,18 +80,19 @@ pub(in crate::game) fn update(
         let saddled = kind == Some(DefinitionKind::Mount);
         let on_foot = kind == Some(DefinitionKind::Rider);
         let ridden = saddled && entity.life != EntityLife::Parked;
-        let aim_at = if entity.local {
-            selected_aim
+        let is_shooting = matches!(entity.action, ACTION_SHOOT | ACTION_DUAL_ATTACK);
+        let aim_key = if is_shooting || !entity.local {
+            entity.rider.aim
         } else {
-            entity.rider.aim.and_then(|aimed| {
-                let other = frame
-                    .entities
-                    .iter()
-                    .find(|other| lifetime(other) == aimed && other.life == EntityLife::Live)?;
-                let scale = catalog::presentation_scale(&game_catalog.0, other.content_ref);
-                Some(position(other) + Vec3::Y * (0.55 * scale))
-            })
+            frame.target
         };
+        let aim_at = aim_key.and_then(|aimed| {
+            let other = frame.entities.iter().find(|other| {
+                lifetime(other) == aimed && (is_shooting || other.life == EntityLife::Live)
+            })?;
+            let scale = catalog::presentation_scale(&game_catalog.0, other.content_ref);
+            Some(position(other) + Vec3::Y * (0.55 * scale))
+        });
         let target = AvatarTarget {
             key,
             position: position(entity),
@@ -116,6 +110,7 @@ pub(in crate::game) fn update(
             aim_at,
             weapon_id: entity.weapon_id,
             action_seq: entity.action_seq,
+            confirmed_shot: entity.confirmed_shot,
             appearance: entity.appearance,
             rider: entity.rider,
         };

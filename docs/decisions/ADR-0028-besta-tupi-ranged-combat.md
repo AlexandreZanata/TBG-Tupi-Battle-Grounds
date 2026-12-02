@@ -60,3 +60,9 @@ visible bolt flight.
   protocol `v1_6.hex` fixtures and version/unknown-code probes (`p06`, `p09`,
   `p10`, `adr0024`, `adr0025`, `adr0027`). New: `adr0028_ranged_contract` and
   `adr0028_wire_contract`.
+
+### Projectile contact and defeat presentation
+
+The snapshot points to the accepted ranged action's original target and weapon while Shoot or DualAttack is visible. Target selection and loadout input can advance while the snapshot presents that action. An encounter defeat briefly projects the defeated lifetime inside the existing AOI budget. The simulation still removes it at the established tick.
+
+The client reads the accepted shot from the newest snapshot before running avatar presentation. Projectile launch uses the interpolated muzzle pose when it becomes available. Hit and Death animation wait for the visual contact deadline for that lifetime. Eligibility, health, collision, rewards and respawn still use the authoritative view.

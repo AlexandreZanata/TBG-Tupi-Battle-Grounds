@@ -126,14 +126,14 @@ pub(super) fn drive(
         };
         weights.clear();
         if state.discontinuity
-            || (locomotion.dead_time.is_some() && target.life != EntityLife::Defeated)
+            || (locomotion.dead_time.is_some() && state.visual_life != EntityLife::Defeated)
         {
             *locomotion = Locomotion::default();
         }
         if target.action != WINDUP {
             locomotion.windup_time = None;
         }
-        if target.life == EntityLife::Defeated {
+        if state.visual_life == EntityLife::Defeated {
             dead(&mut locomotion, binding, &clips, dt, &mut weights);
         } else if target.action == WINDUP && binding.node("windup").is_some() {
             locomotion.one_shot = None;

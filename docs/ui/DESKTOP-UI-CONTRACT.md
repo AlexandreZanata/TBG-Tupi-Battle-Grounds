@@ -170,3 +170,10 @@ The native captures and protocol results are listed in [the Frontier arsenal evi
 | Field, store and wagon workers | The authored sun hat, apron/bun and cap/yoke identify the three roles with the same authoritative motion and render assets on every client. | Six-model study and structural reports. | Matched visual capture pending | Matched visual capture pending |
 
 [Humanoid refinement and Blender evidence](../assets/evidence/HUMANOID-SURVIVOR.md) · [Native crowd performance](../evidence/SURVIVAL-HUMANOID-PERFORMANCE.md)
+
+### Projectile contact and defeat
+
+| Case | Shared desktop presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Accepted shot, nonlethal or lethal, on foot or mounted | The projectile follows the accepted target lifetime, using the weapon socket and the selected slot's flight duration. The visible reaction and the impact share the same deadline. The death clip and fallback pose observe that deadline. | See [last-hit evidence](../evidence/ORIGINS-LAST-HIT-HOTFIX.md). | Pending framebuffer comparison. | Pending framebuffer comparison. |
+| Re-aim or switch while a shot is buffered | Use the confirmed target and weapon. Region changes clear queued and active projectiles. Returning and respawn continue to use the authoritative lifetime. | Covered by the focused projection and presentation checks. | Pending framebuffer comparison. | Pending framebuffer comparison. |

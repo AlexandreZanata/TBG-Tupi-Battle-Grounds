@@ -292,7 +292,8 @@ impl ClientSync {
                                 (position.x_cm as f32, position.z_cm as f32),
                             )
                         };
-                    let row = track.samples.back()?.row;
+                    let sample = track.samples.back()?;
+                    let row = sample.row;
                     return Some(RenderEntity {
                         id: key.0,
                         generation: key.1,
@@ -309,6 +310,7 @@ impl ClientSync {
                         action: row.action,
                         weapon_id: row.weapon_id,
                         action_seq: row.action_seq,
+                        confirmed_shot: sample.shot(),
                         pvp_flags: row.pvp_flags,
                         appearance: row.appearance,
                         rider: track

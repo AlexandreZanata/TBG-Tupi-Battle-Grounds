@@ -41,7 +41,8 @@ pub(in crate::game) struct Bolt {
     pub arc_m: f32,
     pub weapon: u8,
     pub contact: bool,
-    pub attached_hit: Option<(Entity, Vec3)>,
+    pub first_contact: bool,
+    pub attached_hit: Option<((u64, u64), Vec3)>,
 }
 
 #[derive(Component)]

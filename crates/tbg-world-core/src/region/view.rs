@@ -71,9 +71,24 @@ impl RegionState {
         if visible.len() > MAX_ENTITIES_PER_REGION {
             return Err(WorldError::ViewCapacity);
         }
-        visible
+        let mut rows: Vec<_> = visible
             .into_iter()
             .map(|handle| self.entity_view(handle))
-            .collect()
+            .collect::<Result<_, _>>()?;
+        if let Some((corpse, until)) = &self.encounter_corpse
+            && self.tick < *until
+            && rows.len() < MAX_ENTITIES_PER_REGION
+        {
+            let radius = if retained.contains(&corpse.handle) {
+                EXIT_RADIUS_CM
+            } else {
+                ENTER_RADIUS_CM
+            };
+            if in_radius(center, corpse.pose.position, radius) {
+                let index = rows.partition_point(|row| row.handle < corpse.handle);
+                rows.insert(index, corpse.view(self.tick));
+            }
+        }
+        Ok(rows)
     }
 }

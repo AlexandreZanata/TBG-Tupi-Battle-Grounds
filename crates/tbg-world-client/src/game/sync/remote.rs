@@ -7,9 +7,9 @@ use std::time::Duration;
 use tbg_world_core::TICK_DURATION_MS;
 use tbg_world_protocol::{EntityRow, Snapshot};
 
-use super::ClientSync;
 use super::types::{CLOCK_GAIN_DIVISOR, CLOCK_SNAP_MS, EntityKey, REMOTE_SAMPLES};
-use crate::game::RenderEntity;
+use super::{ACTION_DUAL_ATTACK, ACTION_SHOOT, ClientSync};
+use crate::game::{ConfirmedShot, RenderEntity};
 
 #[derive(Clone, Copy)]
 pub(super) struct ClockAnchor {
@@ -32,6 +32,14 @@ pub(super) struct RemoteSample {
 }
 
 impl RemoteSample {
+    pub(super) fn shot(self) -> Option<ConfirmedShot> {
+        matches!(self.row.action, ACTION_SHOOT | ACTION_DUAL_ATTACK).then_some(ConfirmedShot {
+            seq: self.row.action_seq,
+            weapon_id: self.row.weapon_id,
+            target: self.rider.aim,
+        })
+    }
+
     pub(super) fn rider_at(self, target_ms: u128) -> crate::game::RiderFrame {
         let elapsed = target_ms.saturating_sub(self.server_ms) as f32 / TICK_DURATION_MS as f32;
         crate::game::RiderFrame {
@@ -70,7 +78,7 @@ impl RemoteTrack {
                 return Some(interpolate(
                     before,
                     after,
-                    self.samples.back()?.row,
+                    *self.samples.back()?,
                     progress,
                     target_ms,
                 ));
@@ -80,7 +88,7 @@ impl RemoteTrack {
         Some(interpolate(
             before,
             before,
-            self.samples.back()?.row,
+            *self.samples.back()?,
             0.0,
             target_ms,
         ))
@@ -90,7 +98,7 @@ impl RemoteTrack {
 fn interpolate(
     from: RemoteSample,
     to: RemoteSample,
-    vitals: EntityRow,
+    newest: RemoteSample,
     progress: f32,
     target_ms: u128,
 ) -> RenderEntity {
@@ -111,12 +119,13 @@ fn interpolate(
         draw_z_cm: z_cm,
         facing_radians: (from_facing + facing_delta * progress).rem_euclid(8.0) * FRAC_PI_4,
         local: false,
-        hp: vitals.hp,
-        max_hp: vitals.max_hp,
-        life: vitals.life,
+        hp: newest.row.hp,
+        max_hp: newest.row.max_hp,
+        life: newest.row.life,
         action: latest.action,
         weapon_id: latest.weapon_id,
         action_seq: latest.action_seq,
+        confirmed_shot: newest.shot(),
         pvp_flags: latest.pvp_flags,
         appearance: latest.appearance,
         rider: sample.rider_at(target_ms),

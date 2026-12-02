@@ -166,6 +166,7 @@ pub(crate) struct Character {
     /// Selected dinosaur mount family key (`starter-mount` or Casa da Montaria key).
     pub(crate) mount_key: String,
     pub(crate) aim_target: Option<EntityHandle>,
+    pub(crate) shot: Option<(EntityHandle, u8)>,
 }
 
 impl Character {
@@ -181,6 +182,7 @@ impl Character {
             experience: 0,
             riding: Riding::Mounted,
             aim_target: None,
+            shot: None,
             weapon_id: 0,
             mount_key: "starter-mount".to_owned(),
         }
@@ -192,6 +194,7 @@ impl Character {
         self.held_direction = Direction::NEUTRAL;
         self.latest_enqueued = None;
         self.aim_target = None;
+        self.shot = None;
     }
 
     pub(crate) fn verify(&self, lease: ControlLease) -> Result<(), WorldError> {
@@ -262,6 +265,10 @@ impl Entity {
             _ if tick < self.reload_until => EntityAction::Reload,
             _ => EntityAction::None,
         };
+        let character = self.character().ok();
+        let shot = character
+            .filter(|_| matches!(action, EntityAction::Shoot | EntityAction::DualAttack))
+            .and_then(|c| c.shot);
         EntityView {
             handle: self.handle,
             content: ContentId {
@@ -277,9 +284,11 @@ impl Entity {
             },
             experience: self.character().map_or(0, |character| character.experience),
             action,
-            weapon_id: self.character().map_or(0, |character| character.weapon_id),
+            weapon_id: shot.map_or_else(|| character.map_or(0, |c| c.weapon_id), |shot| shot.1),
             action_seq: self.action_seq,
-            aim_target: self.character().ok().and_then(|c| c.aim_target),
+            aim_target: shot
+                .map(|shot| shot.0)
+                .or_else(|| character.and_then(|c| c.aim_target)),
             parked_mount: riding.and_then(Riding::parked),
             climb_ticks_left: match riding {
                 Some(
