@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 9,
+  "revision": 10,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -18,7 +18,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "68ebcdaa132d4bf1904474f3dca4fd3719793212cb34833ef729381e1a435d60"
+      "sha256": "b7c2566889ba903a70918810fb872db8d6d55da7fd1b0440739505158ef38f57"
     },
     {
       "path": "regions/capital.json",

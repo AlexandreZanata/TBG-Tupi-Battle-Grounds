@@ -192,7 +192,7 @@ impl MountDefinition {
     }
 
     /// All ranged weapons in slot order: slot 0 is the starter weapon (`besta-tupi`),
-    /// followed by `arsenal` entries (`bacamarte-silex`, `carabina-explorador`).
+    /// followed by the catalog's ordered `arsenal` entries.
     pub fn weapons(&self) -> Vec<&WeaponDefinition> {
         let mut all = Vec::with_capacity(1 + self.arsenal.len());
         all.push(&self.weapon);

@@ -270,78 +270,89 @@ fn motion10_dismount_uses_alternate_ring_slot_when_left_side_is_occupied() {
 
 #[test]
 fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_seq() {
-    let catalog = catalog();
-    let mut world = world(&catalog);
-    let (player, lease) = spawn_actor(&mut world, CAPITAL, 30, Position::new(-1400, 2275));
-    world.step(CAPITAL, Tick::new(1)).unwrap();
+    for slot in 2..=5 {
+        let catalog = catalog();
+        let mut world = world(&catalog);
+        let (observer, _) = spawn_actor(&mut world, CAPITAL, 30, Position::new(-1400, 2275));
+        world.step(CAPITAL, Tick::new(1)).unwrap();
 
-    // Find a live capybara in the starter farm visible from the player's spot.
-    let farm_target = world
-        .region(CAPITAL)
-        .unwrap()
-        .project_view(player, &[], &[])
-        .unwrap()
-        .into_iter()
-        .find(|v| v.handle != player && v.life == EntityLife::Live)
-        .map(|v| v.handle)
-        .expect("capital starter farm spawns capybara");
+        // Find a live capybara in the starter farm visible from the player's spot.
+        let farm_target = world
+            .region(CAPITAL)
+            .unwrap()
+            .project_view(observer, &[], &[])
+            .unwrap()
+            .into_iter()
+            .find(|v| v.content.key == "capybara-juvenile" && v.life == EntityLife::Live)
+            .map(|v| v.handle)
+            .expect("capital starter farm spawns capybara");
+        let p = world
+            .region(CAPITAL)
+            .unwrap()
+            .entity_view(farm_target)
+            .unwrap()
+            .pose
+            .position;
+        let (player, lease) =
+            spawn_actor(&mut world, CAPITAL, 31, Position::new(p.x_cm - 260, p.z_cm));
 
-    // 1. Switch to Bacamarte de Silex (weapon_id = 1) -> accepted.
-    world
-        .enqueue_loadout(
-            lease,
-            ClientSeq::new(1).unwrap(),
-            LoadoutCommand::SelectWeapon(1),
-        )
-        .unwrap();
-    world.step(CAPITAL, Tick::new(2)).unwrap();
-    let self_view = world.region(CAPITAL).unwrap().entity_view(player).unwrap();
-    assert_eq!(self_view.weapon_id, 1, "Bacamarte de Silex equipped");
-    assert_eq!(self_view.action_seq, 0);
+        // 1. Switch to Bacamarte de Silex (weapon_id = 1) -> accepted.
+        world
+            .enqueue_loadout(
+                lease,
+                ClientSeq::new(1).unwrap(),
+                LoadoutCommand::SelectWeapon(1),
+            )
+            .unwrap();
+        world.step(CAPITAL, Tick::new(2)).unwrap();
+        let self_view = world.region(CAPITAL).unwrap().entity_view(player).unwrap();
+        assert_eq!(self_view.weapon_id, 1, "Bacamarte de Silex equipped");
+        assert_eq!(self_view.action_seq, 0);
 
-    // 2. Switch to Carabina de Explorador (weapon_id = 2, range 16.5 m, damage 11) and fire!
-    world
-        .enqueue_loadout(
-            lease,
-            ClientSeq::new(2).unwrap(),
-            LoadoutCommand::SelectWeapon(2),
-        )
-        .unwrap();
-    world.step(CAPITAL, Tick::new(3)).unwrap();
+        // 2. Switch to Carabina de Explorador (weapon_id = 2, range 16.5 m, damage 11) and fire!
+        world
+            .enqueue_loadout(
+                lease,
+                ClientSeq::new(2).unwrap(),
+                LoadoutCommand::SelectWeapon(slot),
+            )
+            .unwrap();
+        world.step(CAPITAL, Tick::new(3)).unwrap();
 
-    let before_hp = world
-        .region(CAPITAL)
-        .unwrap()
-        .entity_view(farm_target)
-        .unwrap()
-        .hp;
+        let before_hp = world
+            .region(CAPITAL)
+            .unwrap()
+            .entity_view(farm_target)
+            .unwrap()
+            .hp;
 
-    let shot = CombatAction {
-        candidate: AttackCandidate {
-            lease,
-            target: farm_target,
-            seq: ClientSeq::new(3).unwrap(),
-        },
-        kind: AttackKind::Ranged,
-    };
-    world
-        .step_with_combat(CAPITAL, Tick::new(4), &[shot], &mut |_| false)
-        .unwrap();
-    let region = world.region(CAPITAL).unwrap();
-    let self_after = region.entity_view(player).unwrap();
-    let target_after = region.entity_view(farm_target).unwrap();
+        let shot = CombatAction {
+            candidate: AttackCandidate {
+                lease,
+                target: farm_target,
+                seq: ClientSeq::new(3).unwrap(),
+            },
+            kind: AttackKind::Ranged,
+        };
+        world
+            .step_with_combat(CAPITAL, Tick::new(4), &[shot], &mut |_| false)
+            .unwrap();
+        let region = world.region(CAPITAL).unwrap();
+        let self_after = region.entity_view(player).unwrap();
+        let target_after = region.entity_view(farm_target).unwrap();
 
-    assert_eq!(self_after.weapon_id, 2);
-    assert_eq!(
-        self_after.action_seq, 1,
-        "shooting must increment monotonic action_seq for zero-duplication VFX sync"
-    );
-    let carbine_dmg = catalog.mount().weapon_by_id(2).unwrap().damage_hp();
-    assert_eq!(
-        before_hp.saturating_sub(target_after.hp),
-        carbine_dmg,
-        "Carabina de Explorador deals its authoritative damage ({carbine_dmg})"
-    );
+        assert_eq!(self_after.weapon_id, slot);
+        assert_eq!(
+            self_after.action_seq, 1,
+            "shooting must increment monotonic action_seq for zero-duplication VFX sync"
+        );
+        let carbine_dmg = catalog.mount().weapon_by_id(slot).unwrap().damage_hp();
+        assert_eq!(
+            before_hp.saturating_sub(target_after.hp),
+            carbine_dmg.min(before_hp),
+            "Slot {slot} deals its authoritative damage ({carbine_dmg})"
+        );
+    }
 }
 
 #[test]

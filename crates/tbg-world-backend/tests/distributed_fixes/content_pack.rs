@@ -36,8 +36,11 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
 
     // 3. Primitive frontier firearms & fitted saddles are real non-placeholder assets.
     for (id, expected_range, expected_bind) in [
-        ("bacamarte_silex", 650, BindPolicy::BindOnEquip),
-        ("carabina_explorador", 1_600, BindPolicy::BindOnEquip),
+        ("pistola_silex_dupla", 1_050, BindPolicy::BindOnEquip),
+        ("arco_longo_ipe", 1_400, BindPolicy::BindOnEquip),
+        ("mosquete_cacador_alfa", 1_950, BindPolicy::BindOnEquip),
+        ("bacamarte_silex", 780, BindPolicy::BindOnEquip),
+        ("carabina_explorador", 1_650, BindPolicy::BindOnEquip),
         ("carnotaurus_saddle", 0, BindPolicy::BindOnEquip),
         ("ankylosaurus_saddle", 0, BindPolicy::BindOnEquip),
     ] {

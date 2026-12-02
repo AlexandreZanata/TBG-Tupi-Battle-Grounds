@@ -7,7 +7,7 @@
       "x_cm": 1200,
       "z_cm": 800,
       "interaction_radius_cm": 600,
-      "price_revision": 1,
+      "price_revision": 2,
       "sell_multiplier_bps": 5000,
       "offers": [
         { "item_id": "healing_herb", "buy_price": 15, "initial_stock": null },
@@ -15,6 +15,9 @@
         { "item_id": "besta_tupi", "buy_price": 80, "initial_stock": 10 },
         { "item_id": "bacamarte_silex", "buy_price": 195, "initial_stock": 6 },
         { "item_id": "carabina_explorador", "buy_price": 245, "initial_stock": 4 },
+        {"item_id": "pistola_silex_dupla", "buy_price": 175, "initial_stock": 4},
+        {"item_id": "arco_longo_ipe", "buy_price": 190, "initial_stock": 6},
+        {"item_id": "mosquete_cacador_alfa", "buy_price": 350, "initial_stock": 2},
         { "item_id": "raptor_saddle", "buy_price": 130, "initial_stock": 5 },
         { "item_id": "carnotaurus_saddle", "buy_price": 250, "initial_stock": 4 },
         { "item_id": "ankylosaurus_saddle", "buy_price": 290, "initial_stock": 4 },

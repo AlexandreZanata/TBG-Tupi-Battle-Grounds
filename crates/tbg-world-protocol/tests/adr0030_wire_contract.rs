@@ -23,6 +23,18 @@ fn adr0030_select_weapon_round_trips_and_rejects_out_of_range_ids() {
     assert_eq!(decode_client(&bytes), Ok(message.clone()));
     assert_eq!(encode_client(&message).unwrap(), bytes);
 
+    for weapon_id in 0..=5 {
+        let selected = ClientMsg::Intent(Intent {
+            client_seq: 1,
+            region_epoch: 1,
+            kind: IntentKind::SelectWeapon { weapon_id },
+        });
+        assert_eq!(
+            decode_client(&encode_client(&selected).unwrap()),
+            Ok(selected)
+        );
+    }
+
     let invalid = ClientMsg::Intent(Intent {
         client_seq: 1,
         region_epoch: 1,
