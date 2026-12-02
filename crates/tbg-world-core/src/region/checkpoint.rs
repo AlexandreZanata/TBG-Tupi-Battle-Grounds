@@ -35,6 +35,11 @@ pub(crate) struct RegionImage {
 }
 
 impl RegionState {
+    /// Count durable character lifetimes, including disconnected residents awaiting expiry.
+    pub fn resident_character_count(&self) -> usize {
+        self.characters.len()
+    }
+
     pub fn character_control(
         &self,
         handle: EntityHandle,
