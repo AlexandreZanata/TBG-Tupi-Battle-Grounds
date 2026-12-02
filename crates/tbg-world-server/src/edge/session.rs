@@ -249,9 +249,17 @@ async fn hold(
     let until = Instant::now() + BARRIER * 3;
     loop {
         let current = route.borrow_and_update().clone();
-        if current.phase == Phase::Restoring && attempted != Some(current.generation) {
+        if matches!(current.phase, Phase::Restoring | Phase::Reattaching)
+            && attempted != Some(current.generation)
+        {
             attempted = Some(current.generation);
             // The old ticket remains available for an abort until all peers have been resumed.
+            if current.phase == Phase::Reattaching {
+                // Release any surviving private binding in this selected generation.
+                // The public socket and its uncommitted suffix remain owned here.
+                staged.take();
+                tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+            }
             let candidate = attach(
                 &edge.slots[current.active].socket,
                 ToRuntime::Resume {

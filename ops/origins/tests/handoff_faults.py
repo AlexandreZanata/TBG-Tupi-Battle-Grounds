@@ -10,6 +10,8 @@ class FaultLink:
         self.discard_activate_ack = False
         self.first_resume = asyncio.Event()
         self.accepted = 0
+        self.drop_attached = False
+        self.rejected_activation = False
 
     async def handle(self, src, write_src):
         other = None
@@ -31,8 +33,26 @@ class FaultLink:
             other.write(header + frame)
             await other.drain()
             if frame[0] == 0x13 and self.discard_activate_ack:
-                self.discard_activate_ack = False
-                assert await dst.readexactly(5) == b"\0\0\0\1\x92"
+                length = await dst.readexactly(4)
+                body = await dst.readexactly(int.from_bytes(length, "big"))
+                if body == bytes([0x92]):
+                    self.discard_activate_ack = False
+                else:
+                    assert body[0] == 0x84
+                    self.rejected_activation = True
+                    write_src.write(length + body)
+                    await write_src.drain()
+                return
+            if frame[0] == 2 and self.drop_attached:
+                self.drop_attached = False
+                length = await dst.readexactly(4)
+                body = await dst.readexactly(int.from_bytes(length, "big"))
+                assert body[0] == 0x81
+                other.close()
+                await other.wait_closed()
+                await asyncio.sleep(0.05)
+                write_src.write(length + body)
+                await write_src.drain()
                 return
             if frame[0] == 2 and self.reject_second_resume:
                 length = await dst.readexactly(4)

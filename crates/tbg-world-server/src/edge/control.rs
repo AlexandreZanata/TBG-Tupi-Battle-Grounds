@@ -97,7 +97,7 @@ fn status(edge: &Shared) -> String {
         Phase::Holding => "holding",
         Phase::Sealed => "sealed",
         Phase::Restoring => "restoring",
-        Phase::Activating => "activating",
+        Phase::Activating | Phase::Reattaching => "activating",
     };
     format!(
         "OK {phase} {} peers={} frozen={} attached={}",
@@ -185,13 +185,53 @@ fn serving(edge: &Shared, target: usize) {
     });
 }
 
+async fn attach_all(edge: &Shared, target: usize, phase: Phase) -> io::Result<()> {
+    let before = edge.route.borrow().clone();
+    let next = Route {
+        active: target,
+        origin: before.origin,
+        generation: before
+            .generation
+            .checked_add(1)
+            .ok_or(bad("edge generation exhausted"))?,
+        phase,
+        attached: Arc::new(AtomicUsize::new(0)),
+        attach_failed: Arc::new(AtomicBool::new(false)),
+    };
+    edge.route.send_replace(next.clone());
+    while next.attached.load(Ordering::SeqCst) != edge.peers.load(Ordering::SeqCst) {
+        if next.attach_failed.load(Ordering::SeqCst) {
+            return Err(bad(
+                "a held ticket failed to attach; activation was not issued",
+            ));
+        }
+        sleep(Duration::from_millis(10)).await;
+    }
+    Ok(())
+}
+
 async fn activate(edge: &Shared, target: usize, file: &Path) -> io::Result<()> {
     sync_decision(file)?;
-    if !matches!(
-        internal(&edge.slots[target].socket, ToRuntime::Activate).await?,
-        FromRuntime::Running
-    ) {
-        return Err(bad("activation decision pending; retry the same target"));
+    let socket = &edge.slots[target].socket;
+    match internal(socket, ToRuntime::Activate).await? {
+        FromRuntime::Running => {}
+        FromRuntime::Rejected(_)
+            if matches!(
+                internal(socket, ToRuntime::Status).await?,
+                FromRuntime::RestorePending
+            ) =>
+        {
+            // A private attachment may have closed between its ACK and the commit.
+            // The durable destination remains the only permitted writer.
+            attach_all(edge, target, Phase::Reattaching).await?;
+            if !matches!(
+                internal(socket, ToRuntime::Activate).await?,
+                FromRuntime::Running
+            ) {
+                return Err(bad("destination is still awaiting its ticket set"));
+            }
+        }
+        _ => return Err(bad("activation decision pending; retry the same target")),
     }
     serving(edge, target);
     Ok(())
@@ -225,7 +265,7 @@ async fn restore(edge: &Shared, target: usize, abort: bool, file: &Path) -> io::
             Err(bad("seal the active authority first"))
         };
     }
-    if before.phase == Phase::Activating {
+    if matches!(before.phase, Phase::Activating | Phase::Reattaching) {
         return if target == before.active {
             activate(edge, target, file).await
         } else {
@@ -251,26 +291,7 @@ async fn restore(edge: &Shared, target: usize, abort: bool, file: &Path) -> io::
     // Probe the database-backed service before the commit point. Every individual
     // resume is still read-only, and the authority verifies the full ticket set.
     ready(edge, target).await?;
-    let next = Route {
-        active: target,
-        origin: before.origin,
-        generation: before
-            .generation
-            .checked_add(1)
-            .ok_or(bad("edge generation exhausted"))?,
-        phase: Phase::Restoring,
-        attached: Arc::new(AtomicUsize::new(0)),
-        attach_failed: Arc::new(AtomicBool::new(false)),
-    };
-    edge.route.send_replace(next.clone());
-    while next.attached.load(Ordering::SeqCst) != edge.peers.load(Ordering::SeqCst) {
-        if next.attach_failed.load(Ordering::SeqCst) {
-            return Err(bad(
-                "a held ticket failed to attach; activation was not issued",
-            ));
-        }
-        sleep(Duration::from_millis(10)).await;
-    }
+    attach_all(edge, target, Phase::Restoring).await?;
     select(file, target)?;
     edge.route.send_modify(|r| r.phase = Phase::Activating);
     activate(edge, target, file).await

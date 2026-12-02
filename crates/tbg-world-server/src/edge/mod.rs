@@ -47,6 +47,7 @@ enum Phase {
     Sealed,
     Restoring,
     Activating,
+    Reattaching,
 }
 #[derive(Clone)]
 struct Route {

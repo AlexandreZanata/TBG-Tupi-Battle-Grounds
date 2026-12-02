@@ -259,6 +259,7 @@ promote() {
     fi
     finish "$new" "$dest" "$old"
 }
+[[ ${BASH_SOURCE[0]} == "$0" ]] || return 0
 case ${1:-} in
     bootstrap) bootstrap_live "$2" ;;
     promote) promote "$2" "$3" "$4" ;;

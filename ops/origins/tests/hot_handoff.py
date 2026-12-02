@@ -71,7 +71,9 @@ class Peer:
         self.changed = asyncio.Event()
 
     async def open(self, url, hello):
-        self.ws = await websockets.connect(url, max_size=9216, ping_interval=None)
+        self.ws = await websockets.connect(
+            url, max_size=9216, ping_interval=None, origin="https://fixture.invalid"
+        )
         await self.ws.send(PREFIX + b"\x01\x00" + hello)
         self.reader = asyncio.create_task(self.receive())
         await self.until(lambda: self.views >= 2 and self.welcome == self.epochs == 1)
@@ -143,6 +145,7 @@ async def main():
         base = dict(
             os.environ,
             TBG_ORIGINS_CONTENT_DIR=str(content),
+            TBG_ORIGINS_BROWSER_ORIGIN="https://fixture.invalid",
             TBG_ORIGINS_DB_URL=runtime,
             TBG_ORIGINS_MIGRATOR_URL=migrator,
             TBG_HANDOFF_IMAGE=str(root / "world.handoff"),
@@ -205,7 +208,7 @@ async def main():
                     token = root / f"{n}.key"
                     await finite(world, conf_a, "issue", "--dev", token)
                     tokens.append(bytes.fromhex(token.read_text().strip()))
-                a = await spawn(world, conf_a, "serve", "--dev")
+                a = await spawn(world, conf_a, "serve", "--preview")
                 await sock(root / "a.sock", a)
                 proxy = await spawn(edge, conf_edge)
                 await sock(root / "admin.sock", proxy)
@@ -226,7 +229,7 @@ async def main():
                 sealed_rows = locations(migrator)
                 a.terminate()
                 assert await asyncio.wait_for(a.wait(), 8) == 0
-                b = await spawn(world, conf_b, "serve", "--dev")
+                b = await spawn(world, conf_b, "serve", "--preview")
                 await sock(root / "b-worker.sock", b)
                 link.reject_second_resume = True
                 trace["partial_refusal"] = await command(
@@ -247,7 +250,7 @@ async def main():
                 b.terminate()
                 assert await asyncio.wait_for(b.wait(), 8) == 0
                 a = await spawn(
-                    world, dict(conf_a, TBG_HANDOFF_RESTORE="1"), "serve", "--dev"
+                    world, dict(conf_a, TBG_HANDOFF_RESTORE="1"), "serve", "--preview"
                 )
                 await sock(root / "a.sock", a)
                 trace["partial_rollback"] = await command(admin, "ABORT")
@@ -281,12 +284,15 @@ async def main():
                 )
                 a.terminate()
                 assert await asyncio.wait_for(a.wait(), 8) == 0
-                b = await spawn(world, conf_b, "serve", "--dev")
+                b = await spawn(world, conf_b, "serve", "--preview")
                 await sock(root / "b-worker.sock", b)
                 # B consumes and durably acknowledges the image, but the relay drops
                 # that first reply. The gateway can only finish this exact B decision.
+                link.drop_attached = True
                 link.discard_activate_ack = True
                 trace["lost_ack"] = await command(admin, "SWITCH b", refused=True)
+                assert link.rejected_activation and not link.discard_activate_ack
+                trace["broken_attachment_replaced_before_activation"] = True
                 trace["uncertain_status"] = await command(admin, "STATUS")
                 assert (
                     "activating b" in trace["uncertain_status"]
