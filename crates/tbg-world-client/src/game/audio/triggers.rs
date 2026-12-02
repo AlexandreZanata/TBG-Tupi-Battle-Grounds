@@ -18,10 +18,13 @@ use super::{
     mixer::{BusGains, spatial_gain_and_pan},
 };
 
-#[cfg(not(target_arch = "wasm32"))]
-use super::mixer::SharedMixer;
 #[cfg(target_arch = "wasm32")]
 use super::output_web::{WebAudioBackend, WebPlayKind, WebPlayRequest};
+#[cfg(not(target_arch = "wasm32"))]
+use super::{
+    mixer::SharedMixer,
+    native_playback::{Cue, NativePlayback},
+};
 
 const ACTION_STRIKE: u8 = 1;
 const WILDLIFE_CALL_MAX_M: f32 = 24.0;
@@ -116,40 +119,22 @@ impl AudioTriggers {
 
 enum PlaySink<'a> {
     #[cfg(not(target_arch = "wasm32"))]
-    Native { mixer: &'a SharedMixer },
+    Native {
+        mixer: &'a SharedMixer,
+        playback: &'a NativePlayback,
+    },
     #[cfg(target_arch = "wasm32")]
     Web { backend: &'a mut WebAudioBackend },
 }
 
 impl PlaySink<'_> {
-    fn sync_gains(&self, gains: BusGains) {
-        match self {
-            #[cfg(not(target_arch = "wasm32"))]
-            Self::Native { mixer } => {
-                if let Ok(mut guard) = mixer.0.lock() {
-                    guard.set_gains(gains);
-                }
-            }
-            #[cfg(target_arch = "wasm32")]
-            Self::Web { .. } => {
-                let _ = gains;
-            }
-        }
-    }
-
     fn play_ambient(&mut self, bank: &mut AudioBank, region_key: &str) {
         let Some(entry) = bank.ambient_for_region(region_key).cloned() else {
             return;
         };
         match self {
             #[cfg(not(target_arch = "wasm32"))]
-            Self::Native { mixer } => {
-                if let Some(clip) = bank.load_clip(&entry.id)
-                    && let Ok(mut guard) = mixer.0.lock()
-                {
-                    guard.set_ambient(&entry.id, clip);
-                }
-            }
+            Self::Native { mixer, playback } => playback.play(&entry.id, Cue::Ambient, bank, mixer),
             #[cfg(target_arch = "wasm32")]
             Self::Web { backend } => backend.queue(WebPlayRequest {
                 id: entry.id,
@@ -163,12 +148,8 @@ impl PlaySink<'_> {
     fn play_sfx(&mut self, bank: &mut AudioBank, id: &str, path: &str, gain: f32, pan: f32) {
         match self {
             #[cfg(not(target_arch = "wasm32"))]
-            Self::Native { mixer } => {
-                if let Some(clip) = bank.load_clip(id)
-                    && let Ok(mut guard) = mixer.0.lock()
-                {
-                    guard.play_sfx(clip, gain, pan);
-                }
+            Self::Native { mixer, playback } => {
+                playback.play(id, Cue::Sfx { gain, pan }, bank, mixer)
             }
             #[cfg(target_arch = "wasm32")]
             Self::Web { backend } => {
@@ -187,13 +168,7 @@ impl PlaySink<'_> {
     fn play_voice(&mut self, bank: &mut AudioBank, id: &str, path: &str) {
         match self {
             #[cfg(not(target_arch = "wasm32"))]
-            Self::Native { mixer } => {
-                if let Some(clip) = bank.load_clip(id)
-                    && let Ok(mut guard) = mixer.0.lock()
-                {
-                    guard.play_voice(clip);
-                }
-            }
+            Self::Native { mixer, playback } => playback.play(id, Cue::Voice, bank, mixer),
             #[cfg(target_arch = "wasm32")]
             Self::Web { backend } => backend.queue(WebPlayRequest {
                 id: id.to_owned(),
@@ -215,10 +190,22 @@ pub fn drive_native_audio(
     catalog: Res<GameCatalog>,
     settings: Res<SettingsState>,
     mixer: Res<SharedMixer>,
+    playback: Res<NativePlayback>,
+    mut last_gains: Local<Option<BusGains>>,
     mut bank: ResMut<AudioBank>,
     mut triggers: ResMut<AudioTriggers>,
 ) {
-    let mut sink = PlaySink::Native { mixer: &mixer };
+    let gains = gains_from_settings(&settings);
+    if *last_gains != Some(gains)
+        && let Ok(mut guard) = mixer.0.lock()
+    {
+        guard.set_gains(gains);
+        *last_gains = Some(gains);
+    }
+    let mut sink = PlaySink::Native {
+        mixer: &mixer,
+        playback: &playback,
+    };
     drive_common(
         time.elapsed_secs(),
         &frame,
@@ -283,8 +270,6 @@ fn drive_common(
     triggers: &mut AudioTriggers,
     sink: &mut PlaySink<'_>,
 ) {
-    sink.sync_gains(gains_from_settings(settings));
-
     if let Some(region_key) = frame.region_id.and_then(preview_region_key)
         && triggers.current_region.as_deref() != Some(region_key)
     {
@@ -315,7 +300,8 @@ fn drive_common(
     let mut pending_victory = frame.experience > triggers.last_experience;
     triggers.last_experience = frame.experience;
 
-    let mut wildlife_candidates: Vec<(String, f32, f32)> = Vec::new();
+    let wildlife_call_due = now >= triggers.next_wildlife_call_at;
+    let mut wildlife_candidates = Vec::new();
     let active_keys: Vec<(u64, u64)> = frame
         .entities
         .iter()
@@ -363,14 +349,15 @@ fn drive_common(
             );
         }
 
-        if def_id.kind == DefinitionKind::Creature
+        if wildlife_call_due
+            && def_id.kind == DefinitionKind::Creature
             && entity.life == EntityLife::Live
             && !entity.local
         {
             let dx_m = (entity.draw_x_cm - listener_x_cm) * 0.01;
             let dz_m = (entity.draw_z_cm - listener_z_cm) * 0.01;
             if dx_m.hypot(dz_m) <= WILDLIFE_CALL_MAX_M && gain > 0.02 {
-                wildlife_candidates.push((def_id.key.to_owned(), gain, pan));
+                wildlife_candidates.push((def_id.key, gain, pan));
             }
         }
     }
@@ -379,10 +366,10 @@ fn drive_common(
         trigger_voice_event("victory", locale_code, now, bank, triggers, sink);
     }
 
-    if !wildlife_candidates.is_empty() && now >= triggers.next_wildlife_call_at {
+    if !wildlife_candidates.is_empty() {
         let idx = ((triggers.next_unit_f32() * wildlife_candidates.len() as f32) as usize)
             % wildlife_candidates.len();
-        let (ref species_key, gain, pan) = wildlife_candidates[idx];
+        let (species_key, gain, pan) = wildlife_candidates[idx];
         play_entity_sfx(
             bank,
             sink,
