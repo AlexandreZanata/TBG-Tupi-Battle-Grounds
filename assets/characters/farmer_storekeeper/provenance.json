@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "6a0ab92f700bdd21cd189004e9c0d0385182b73b523a909e94e3473fecd05287",
+  "generator_sources_sha256": "87302e43a9670563c68c58b35414f18d089572b85c0e5b4100b7721ec1d04c61",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/characters/farmer_storekeeper.json",
-    "sha256": "962b0f983b3c48ce9b387027a0d2dff89bfe1b7950532e49c4cd6034d44f37a5"
+    "sha256": "83b6dd0f1bf8cab2abb5d13b512777b90bde62dae1082c9f83fe5e8c3905c870"
   },
   "schema_version": 1,
   "seed": 8728,
