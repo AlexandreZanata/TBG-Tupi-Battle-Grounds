@@ -70,7 +70,8 @@ fn fragment(
     let f = 1.0 - ndotv;
     let fresnel = 0.022 + 0.978 * f * f * f * f * f;
     let refl_dir = reflect(-v, n);
-    let sky_uv = world * 0.16 + refl_dir.xz * 2.4 + vec2<f32>(t * 0.03, t * 0.015);
+    // Distant clouds remain on the reflected sky as the viewer crosses the bank.
+    let sky_uv = refl_dir.xz * 2.9 / (0.28 + max(refl_dir.y, 0.0)) + vec2<f32>(t * 0.014, 0.0);
     let clouds = smoothstep(0.42, 0.78, noise2(sky_uv));
     let sky_refl = mix(water.sky_color.rgb, vec3<f32>(0.84, 0.90, 0.96), clouds * water.sky_color.a);
     let canopy_refl = vec3<f32>(0.04, 0.10, 0.06);
@@ -83,7 +84,13 @@ fn fragment(
     let swash = 0.11 + 0.035 * sin(first * 0.37 - t * 0.42) + (edge - 0.5) * 0.09;
     let band = 1.0 - smoothstep(0.009, 0.040, abs(depth - swash));
     let foam = band * smoothstep(0.36, 0.65, edge);
-    let surface_color = mix(mix(body, env_refl, fresnel * 0.78), vec3<f32>(0.44, 0.49, 0.37), foam * 0.47);
+    // Sand furrows and a few submerged pebble edges fade with optical depth.
+    let shoal = (1.0 - smoothstep(0.06, 0.52, depth)) * (1.0 - fresnel);
+    let sand_ridges = 0.5 + 0.5 * sin(dot(world, b) * 19.0 + phase * 1.7 + slope.x * 4.5);
+    let cobble = smoothstep(0.63, 0.78, edge) * smoothstep(0.23, 0.65, sand_ridges);
+    let bed = body * (1.0 + shoal * (0.18 * sand_ridges - 0.09))
+                  + vec3<f32>(0.090, 0.079, 0.049) * cobble * shoal;
+    let surface_color = mix(mix(bed, env_refl, fresnel * 0.78), vec3<f32>(0.44, 0.49, 0.37), foam * 0.47);
 
     // Soft shore feathering so the pond merges naturally into the muddy wet_soil bank.
     let alpha = smoothstep(0.0, 0.15, depth) * mix(0.82, 0.97, depth);

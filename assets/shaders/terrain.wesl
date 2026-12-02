@@ -61,8 +61,10 @@ fn fragment(
     let world = in.world_position.xz;
 
     var weights = vec4<f32>(1.0, 0.0, 0.0, 0.0);
+    var route_distance = 3.0;
 @if(VERTEX_COLORS) {
-    weights = in.color;
+    weights = vec4<f32>(in.color.rgb, max(0.0, 1.0 - dot(in.color.rgb, vec3<f32>(1.0))));
+    route_distance = in.color.a * 3.0;
 }
 
     // Broad variation is interpolated from the continuous one-metre ground lattice.
@@ -164,6 +166,24 @@ fn fragment(
         color = mix(color, geological.rgb * patina * patch_value, stone * 0.84);
         tangent_normal = mix(tangent_normal, vec3<f32>(relief.xy * 0.55, relief.z), stone);
         surface = mix(surface, mix(bed_surface, gravel_surface, gravel), stone);
+    }
+    // Along travelled routes, loose gravel gathers outside the compacted wheel beds.
+    if blend.z > 0.025 {
+        let sediment = clamp(macro_warm * 0.63 + macro_patch * 0.37, 0.0, 1.0);
+        let scuff = leaf_field(world * 0.68 + field * 0.49);
+        let crossfall = route_distance + (sediment - 0.5) * 0.35 + (scuff - 0.5) * 0.22;
+        let rut = (1.0 - smoothstep(0.05, 0.25, abs(crossfall - 0.71)))
+                  * smoothstep(0.27, 0.67, scuff);
+        let compact = (0.15 * (1.0 - smoothstep(0.0, 1.30, crossfall)) + 0.85 * rut) * blend.z;
+        let gravel_scale = 0.49;
+        let grit = textureSampleGrad(albedo_array, terrain_sampler, warped * gravel_scale, 5,
+                                     dx * gravel_scale, dy * gravel_scale);
+        let pockets = smoothstep(0.41, 0.66, sediment);
+        let stone_tip = smoothstep(0.48, 0.80, grit.a) * pockets * blend.z * (1.0 - compact);
+        color = mix(color, grit.rgb * vec3<f32>(1.15, 0.98, 0.73), stone_tip * 0.32);
+        color *= mix(vec3<f32>(1.0), vec3<f32>(0.80, 0.83, 0.86), compact);
+        tangent_normal = vec3<f32>(tangent_normal.xy * (1.0 - 0.33 * compact), tangent_normal.z);
+        surface.g -= 0.085 * compact;
     }
     // Soil immediately below a trunk, stone, fence or building retains a soft contact foot.
     color *= 1.0 - 0.19 * contact;
