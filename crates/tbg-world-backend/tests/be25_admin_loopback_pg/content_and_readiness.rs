@@ -4,6 +4,7 @@ use std::path::Path;
 use std::sync::atomic::Ordering;
 
 use tbg_world_backend::accounts::AuthConfig;
+use tbg_world_backend::content::BackendCatalog;
 use tbg_world_backend::content_ops::{publish_content_migrator, rollback_content_migrator};
 use tbg_world_backend::ids::{hex_encode, sha256_bytes};
 use tbg_world_backend::rolling_deploy::WorkerSlot;
@@ -74,14 +75,19 @@ async fn live_readiness_and_migrator_content_publish_rollback() {
         .await
         .unwrap();
 
-    // 2. Start live Worker A at revision 1.
+    // 2. Start Worker A from the packaged content used by the migrator.
+    let content_dir = content_backend_dir();
+    let baseline = BackendCatalog::load_from_dir(&content_dir)
+        .unwrap()
+        .revision;
+    let next = baseline + 1;
     let dir = unique_temp_dir("content-ops");
     let worker_uds = dir.join("worker-a.sock");
     let worker = start_worker(WorkerConfig {
         slot: WorkerSlot::A,
         uds_path: worker_uds.clone(),
         admin_listen: "127.0.0.1:0".parse().unwrap(),
-        content_dir: content_backend_dir(),
+        content_dir: content_dir.clone(),
         world_id: 1,
         db_dsn: runtime_dsn.clone(),
         auth_config: AuthConfig::fast_test(),
@@ -90,67 +96,67 @@ async fn live_readiness_and_migrator_content_publish_rollback() {
     .await
     .expect("start worker");
 
-    // /health/ready -> 200 with content_revision = 1.
+    // Readiness reports the revision loaded from disk.
     let (code, body) = http_request(worker.admin_addr, "GET", "/health/ready", None, None).await;
     assert_eq!(code, 200);
     let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(parsed["ready"], true);
-    assert_eq!(parsed["content_revision"], 1);
+    assert_eq!(parsed["content_revision"], baseline);
 
-    // 3. Publish revision 1 baseline (no worker reload needed since worker booted on rev 1), then publish rev 2!
-    let pub1 = publish_content_migrator(
+    // 3. Record the running revision before publishing a newer bundle and notifying the worker.
+    let published_baseline = publish_content_migrator(
         &mut mig_pg,
-        &content_backend_dir(),
+        &content_dir,
         &assets_registry_path(),
         "admin_cli",
-        "record initial baseline revision 1",
+        "record initial baseline revision",
         &[],
     )
     .await
-    .expect("publish rev 1");
-    assert_eq!(pub1.active_revision, 1);
+    .expect("publish baseline");
+    assert_eq!(published_baseline.active_revision, baseline);
 
-    let rev2_dir = dir.join("content-rev2");
-    copy_dir_recursive(&content_backend_dir(), &rev2_dir);
-    bump_bundle_revision(&rev2_dir, 2);
+    let next_dir = dir.join("next-content");
+    copy_dir_recursive(&content_dir, &next_dir);
+    bump_bundle_revision(&next_dir, next);
 
-    let pub2 = publish_content_migrator(
+    let published_next = publish_content_migrator(
         &mut mig_pg,
-        &rev2_dir,
+        &next_dir,
         &assets_registry_path(),
         "admin_cli",
-        "publish validated revision 2",
+        "publish validated successor",
         std::slice::from_ref(&worker_uds),
     )
     .await
-    .expect("publish rev 2");
-    assert_eq!(pub2.previous_revision, Some(1));
-    assert_eq!(pub2.active_revision, 2);
-    assert_eq!(pub2.worker_notifications.len(), 1);
+    .expect("publish successor");
+    assert_eq!(published_next.previous_revision, Some(baseline));
+    assert_eq!(published_next.active_revision, next);
+    assert_eq!(published_next.worker_notifications.len(), 1);
     assert!(
-        pub2.worker_notifications[0].1,
+        published_next.worker_notifications[0].1,
         "worker reload ack failed: {:?}",
-        pub2.worker_notifications
+        published_next.worker_notifications
     );
 
-    // Verify Worker /health/ready now reports content_revision = 2!
+    // Readiness reflects the successor after the worker acknowledges reload.
     let (code, body) = http_request(worker.admin_addr, "GET", "/health/ready", None, None).await;
     assert_eq!(code, 200);
     let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
-    assert_eq!(parsed["content_revision"], 2);
+    assert_eq!(parsed["content_revision"], next);
 
-    // 4. Rollback to revision 1 via migrator + notify worker over UDS!
+    // 4. Restore the packaged revision and notify the worker over UDS.
     let rb = rollback_content_migrator(
         &mut mig_pg,
-        1,
+        baseline,
         "admin_cli",
-        "rollback to baseline rev 1",
+        "rollback to baseline",
         std::slice::from_ref(&worker_uds),
     )
     .await
-    .expect("rollback to rev 1");
-    assert_eq!(rb.previous_revision, Some(2));
-    assert_eq!(rb.active_revision, 1);
+    .expect("rollback to baseline");
+    assert_eq!(rb.previous_revision, Some(next));
+    assert_eq!(rb.active_revision, baseline);
     assert!(
         rb.worker_notifications[0].1,
         "worker rollback ack failed: {:?}",
@@ -160,7 +166,7 @@ async fn live_readiness_and_migrator_content_publish_rollback() {
     let (code, body) = http_request(worker.admin_addr, "GET", "/health/ready", None, None).await;
     assert_eq!(code, 200);
     let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
-    assert_eq!(parsed["content_revision"], 1);
+    assert_eq!(parsed["content_revision"], baseline);
 
     // 5. Flip shutting_down -> /health/ready MUST return 503 ("shutting_down")!
     worker
