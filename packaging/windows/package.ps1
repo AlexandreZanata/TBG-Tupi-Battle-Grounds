@@ -31,8 +31,8 @@ $ReadmeContent = @"
 TBG Origins $VersionTag - Windows x86_64
 
 PT-BR - Inicio rapido
-1. Execute "Play TBG Origins.bat" para abrir o launcher e escolher Treino Offline ou Jogar Online.
-2. Abra Conta do explorador [A], escolha seu personagem e crie sua conta. Baixe a sessao, solte o arquivo no launcher e pressione Enter.
+1. Execute "Play TBG Origins.bat" para jogar online.
+2. Entre ou crie sua conta no aplicativo. Escolha um personagem durante o cadastro. Use o link ou o codigo recebido por e-mail para verificar a conta ou redefinir a senha.
 3. Controles principais:
    WASD / Clique direito : Mover
    Espaco                : Atirar (arma equipada + mordida dupla montado)
@@ -44,8 +44,8 @@ PT-BR - Inicio rapido
    H                     : Ajuda rapida no jogo
 
 EN-US - Quick start
-1. Launch "Play TBG Origins.bat" to open the starter screen (Offline Training or Play Online).
-2. Open Explorer account [A], choose a character and register. Download the game session, drop it onto the launcher and press Enter.
+1. Launch "Play TBG Origins.bat" to play online.
+2. Sign in or create an account in the app. Choose your character at registration. Paste the emailed link or code to verify your address or reset your password.
 3. Keys: WASD/Right-click Move | Space Shoot/Dual Attack | E Melee | F Mount | B Hunter Bag, 1-6 equip | G Stable | O Settings | H Help.
 "@
 Set-Content -Path (Join-Path $StageDir "README.txt") -Value $ReadmeContent -Encoding UTF8

@@ -61,7 +61,7 @@ jobs:
         run: |
           VERSION="${RELEASE_TAG#origins-v}"
           mkdir -p dist-linux
-          PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux target/release/tbg-world-server | tail -n 1)"
+          PKG_DIR="$(packaging/linux/package.sh target/release/tbg-world-client dist-linux | tail -n 1)"
           RAW_TAR="$(dirname "$PKG_DIR")/$(basename "$PKG_DIR").tar.gz"
           OUT_NAME="tbg-origins-${VERSION}-linux-x86_64.tar.gz"
           mv "$RAW_TAR" "dist-linux/${OUT_NAME}"
@@ -71,6 +71,11 @@ jobs:
         with:
           name: origins-linux
           path: dist-linux/*.tar.gz*
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: origins-dedicated-linux
+          path: target/release/tbg-world-server
 
   windows:
     needs: source
@@ -89,6 +94,8 @@ jobs:
           key: origins-release-windows
       - name: Build Windows release binary
         run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client
+      - name: Exercise native account navigation and session storage on Windows
+        run: cargo test --locked --release -p tbg-world-client --lib launcher::
       - name: Package Windows zip
         shell: pwsh
         run: |
@@ -115,6 +122,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
+          pattern: origins-[lw]*
           path: release-assets
           merge-multiple: true
       - name: Verify both archives and prepare the release draft

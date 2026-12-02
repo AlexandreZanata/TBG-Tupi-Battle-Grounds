@@ -204,3 +204,11 @@ The native captures and protocol results are listed in [the Frontier arsenal evi
 | Stop, turn and resume | The camera and actors follow presented travel with critically damped facing. Feet complete the active support step before settling. Rider, mount and on-foot animation use that same phase during movement and pursuit, and combat layers keep the confirmed projectile timing. | Mounted reversal, restart, stop and on-foot stop exercised in the packaged Linux binary. | Pending. | Pending. |
 
 [Linux captures, wire results and local candidate evidence](../evidence/ORIGINS-V050-CONSOLIDATION.md)
+
+## Origins 0.5.0 desktop account entry and movement feedback
+
+On both desktop operating systems the installed game opens the online launcher. The account screen owns sign-in, enrollment, appearance selection, email confirmation, recovery and sign-out. Opening the web portal is an explicit secondary action. A failed account request leaves its form visible and explains the result. The browser portal continues to support the same accounts.
+
+A ground order from the world view, minimap or atlas shows four inward-facing green leaves at the destination for 440 ms. Another click moves that single marker immediately. The chart retains its navigational route and the 3D world shows only the destination. Keyboard steering still cancels travel.
+
+For a mounted peer, compare the camera-facing root, stride, planted toes, turn, rider, shot and stop across a straight, an arc and a reversal. Check delayed snapshots, a region change, life transitions and local prediction separately. Linux is the visual reference. Windows launcher regression tests and a platform build are separate from a filmed Windows account or motion acceptance. Desktop WebGL2 movement and marker footage remains pending.

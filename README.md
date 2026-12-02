@@ -6,7 +6,7 @@ Ride out from the Explorer Outpost into a forest of capybaras, toxodons and terr
 
 ![The forest lagoon in TBG Origins v0.4.0](web/landing/media/frontier/lagoon.webp)
 
-Choose the Explorer, Soldier or Adventurer when creating your account. Save your personal key, download the game session from the account page and drop the session file onto the game launcher. Press Enter to connect to the public world.
+Open TBG Origins on Linux or Windows to sign in or create an account. Choose the Explorer, Soldier or Adventurer during registration. The app accepts the verification link or code from your email and also handles password recovery. A personal key and the web account portal are available as alternatives.
 
 ![The three playable characters and the Outpost farmers in the game](docs/evidence/media/frontier-arsenal/final-roster.webp)
 
