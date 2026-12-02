@@ -50,7 +50,7 @@ PYTHON
 
 ## Verification
 
-Blender 4.5.17 LTS produced a neutral clay sculpt with 167,328 body faces. The clay body measures 1.789 m high in rest pose. The shaded high-poly head and flank were also inspected under the studio lights. The lip seam retains a visible rear opening in the close-up. The extreme eye macro shows slight faceting around the upper eyelid.
+Blender 4.5.17 LTS produced a neutral clay sculpt with 167,328 body faces. The clay body measures 1.789 m high in rest pose. The shaded high-poly head and flank were also inspected under the studio lights. The lip seam retains a visible rear opening in the close-up. The extreme eye macro shows slight faceting around the upper eyelid. The attack macro shows a few pale texels around the inner gum near the hinge.
 
 The first textured review exposed a flat patch where the angle-based unwrap pinched the shoulder collar. The Game Ready UV pass now projects those folded faces by surface angle independently of the torso and forearm. The corrected dry atlas had one shoulder triangle under one texel out of 372 examined across both sides. The re-baked final GLB removes the angular shoulder patch in the same studio view and fits the existing texture and material budgets.
 
