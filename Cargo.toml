@@ -9,7 +9,7 @@ members = [
     "crates/tbg-world-protocol",
     "crates/tbg-world-server",
 ]
-exclude = ["legacy", "legacy/tbg-classic", "legacy/tbg-classic/moba"]
+exclude = ["legacy", "legacy/tbg-classic", "legacy/tbg-classic/moba", "third_party/bevy_pbr"]
 
 [workspace.package]
 version = "0.1.0"
@@ -20,3 +20,7 @@ license-file = "LICENSE"
 [workspace.dependencies]
 # Shared derives for bounded content and wire data.
 serde = { version = "=1.0.229", features = ["derive"] }
+
+[patch.crates-io]
+# Match the WebGL visibility-range uniform layout to the fixed array read by the PBR shader.
+bevy_pbr = { path = "third_party/bevy_pbr" }

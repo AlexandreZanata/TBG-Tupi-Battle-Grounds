@@ -27,6 +27,9 @@ pub(super) type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainLaye
 
 const SHADER: &str = "shaders/terrain.wesl";
 const LAYERS: u32 = 6;
+// GLES selects TEXTURE_CUBE_MAP for six square layers before seeing the D2Array view.
+// A spare layer keeps all six authored mip chains bit-identical across renderers.
+const STORAGE_LAYERS: u32 = LAYERS + cfg!(target_arch = "wasm32") as u32;
 /// Meters per repeat: grass, forest soil, dirt path, wet soil.
 const TILING_M: Vec4 = Vec4::new(3.0, 3.5, 2.5, 3.0);
 /// Height-blend depth, normal strength, macro tint strength and the height
@@ -184,7 +187,11 @@ fn layered(source: &Image, stone: &Image, channel: Channel) -> Option<Image> {
     rgba.extend(to_rgba8(stone)?);
     let levels = width.trailing_zeros() + 1;
     let layer_bytes = (width * width * 4) as usize;
-    let mut data = Vec::with_capacity(rgba.len() * 4 / 3 + 64);
+    let mip_bytes: usize = (0..levels)
+        .map(|mip| ((width >> mip) as usize).pow(2) * 4)
+        .sum();
+    let storage_bytes = mip_bytes * STORAGE_LAYERS as usize;
+    let mut data = Vec::with_capacity(storage_bytes);
     for layer in 0..LAYERS as usize {
         let mut level = rgba[layer * layer_bytes..(layer + 1) * layer_bytes].to_vec();
         let mut size = width;
@@ -195,6 +202,7 @@ fn layered(source: &Image, stone: &Image, channel: Channel) -> Option<Image> {
             data.extend_from_slice(&level);
         }
     }
+    data.resize(storage_bytes, 0);
     let format = if channel == Channel::Srgb {
         TextureFormat::Rgba8UnormSrgb
     } else {
@@ -204,7 +212,7 @@ fn layered(source: &Image, stone: &Image, channel: Channel) -> Option<Image> {
         Extent3d {
             width,
             height: width,
-            depth_or_array_layers: LAYERS,
+            depth_or_array_layers: STORAGE_LAYERS,
         },
         TextureDimension::D2,
         format,
@@ -315,10 +323,15 @@ mod tests {
             )
         };
         let array = layered(&source(4), &source(2), Channel::Srgb).unwrap();
-        assert_eq!(array.texture_descriptor.size.depth_or_array_layers, LAYERS);
+        assert_eq!(
+            array.texture_descriptor.size.depth_or_array_layers,
+            STORAGE_LAYERS
+        );
         assert_eq!(array.texture_descriptor.mip_level_count, 4);
         // 8x8 + 4x4 + 2x2 + 1x1 texels per layer.
         let per_layer = (64 + 16 + 4 + 1) * 4;
-        assert_eq!(array.data.unwrap().len(), per_layer * LAYERS as usize);
+        let data = array.data.unwrap();
+        assert_eq!(data.len(), per_layer * STORAGE_LAYERS as usize);
+        assert!(data[per_layer * LAYERS as usize..].iter().all(|&v| v == 0));
     }
 }

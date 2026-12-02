@@ -10,3 +10,8 @@ archive/** -text
 # Published models are byte-for-byte runtime assets (ART-011).
 *.glb binary
 *.png binary
+
+# Retain the published engine shaders and packed lookup texture verbatim.
+third_party/bevy_pbr/** linguist-vendored
+third_party/bevy_pbr/**/*.wesl whitespace=-blank-at-eol
+third_party/bevy_pbr/**/*.ktx2 binary
