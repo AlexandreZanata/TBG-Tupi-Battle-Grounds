@@ -619,6 +619,11 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "shoulder_scale": (0.85, 1.15, 1.0),
             "hip_scale": (0.85, 1.20, 1.0),
             "build": (0.80, 1.25, 1.0),
+            "survivor": (0, 3, 0),
+            "muscularity": (0.20, 0.85, 0.55),
+            "face_width": (0.92, 1.08, 1.0),
+            "jaw_width": (0.88, 1.14, 1.0),
+            "nose_length": (0.85, 1.18, 1.0),
         },
         "appearance": {
             "outfit": (0, 5, 0),
