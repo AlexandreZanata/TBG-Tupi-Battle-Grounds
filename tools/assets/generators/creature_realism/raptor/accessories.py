@@ -282,15 +282,16 @@ def build_keratin_and_tongue(landmarks, high_poly=False):
             # Subtle organic variation so teeth never look robotically cloned!
             asym = 1.0 + 0.07 * sin(idx * 2.3 + side * 1.1)
             tilt = 0.03 + 0.04 * cos(idx * 1.7 + side)
-            base = Vector((side * x, y, z + 0.005))  # rooted 5mm up inside gum socket!
+            # The revised maxilla overhangs the tooth row. Keep the tooth roots within the palate.
+            base = Vector((side * x, y, z + 0.008))
             rings, tip = _curved_tooth_rings(base, Vector((0.0, 0.0, -1.0)), side,
-                                             ln * asym, rap, rlat, rec, tilt, sides=t_sides)
+                                             ln * asym * 0.94, rap, rlat, rec, tilt, sides=t_sides)
             faces = _add_swept_tube(bm, rings, tip)
             _tag_faces_and_verts(faces, 1, "head")
         for idx, (y, x, z, ln, rap, rlat, rec) in enumerate(lower_arcade):
             asym = 1.0 + 0.07 * cos(idx * 2.1 - side * 0.9)
             tilt = -0.02 + 0.03 * sin(idx * 1.9 + side)
-            base = Vector((side * x, y, z - 0.005))  # rooted 5mm down inside dentary gum!
+            base = Vector((side * x * 0.91, y, z - 0.008))
             rings, tip = _curved_tooth_rings(base, Vector((0.0, 0.0, 1.0)), side,
                                              ln * asym, rap, rlat, rec, tilt, sides=t_sides)
             faces = _add_swept_tube(bm, rings, tip)

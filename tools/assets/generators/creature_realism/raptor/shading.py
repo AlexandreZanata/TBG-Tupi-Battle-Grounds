@@ -16,7 +16,7 @@ wet multi-layered reptilian eyes each receive calibrated biological PBR roughnes
 with zero baked directional lighting and zero plastic/metallic sheen.
 """
 
-from math import atan2, cos, exp, pi, sin, sqrt
+from math import exp
 import bmesh
 import bpy
 import numpy as np
@@ -158,6 +158,30 @@ def _voronoi_cell(n, vec, scale, rand=0.82):
     return dome, groove, f1.outputs["Color"]
 
 
+def _forest_pattern(n, coords, warped, y, head_mask, countershade, appearance):
+    """Blend broken facial and flank mottling into interrupted transverse tail bands."""
+    cloud = n.new("ShaderNodeTexNoise", Scale=8.2, Detail=2.2, Roughness=0.68)
+    n.link(_vec_scale(n, warped, 1.35, 0.82, 1.20), cloud.inputs["Vector"])
+    body_mottle = n.ramp(cloud.outputs["Fac"], 0.49, 0.63)
+
+    face_cloud = n.new("ShaderNodeTexNoise", Scale=27.0, Detail=2.3, Roughness=0.65)
+    n.link(_vec_scale(n, warped, 0.84, 1.0, 0.74), face_cloud.inputs["Vector"])
+    face_mottle = n.ramp(face_cloud.outputs["Fac"], 0.47, 0.64)
+    mottle = n.math("MAXIMUM", body_mottle, n.math("MULTIPLY", head_mask, face_mottle))
+
+    bands = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y",
+                  Scale=3.1, Distortion=4.3, Detail=2.6)
+    n.link(_vec_scale(n, coords, 0.85, 1.0, 0.75), bands.inputs["Vector"])
+    band_weight = n.math("ADD", 0.21, n.math("MULTIPLY", 0.56, n.ramp(y, 0.48, 1.16)))
+    band_weight = n.math("MULTIPLY", band_weight, n.math("SUBTRACT", 1.0, head_mask))
+    band_weight = n.math("MULTIPLY", band_weight, n.ramp(cloud.outputs["Fac"], 0.28, 0.56))
+    band_mask = n.math("MULTIPLY", band_weight, n.ramp(bands.outputs["Fac"], 0.55, 0.86))
+    combined = n.math("MAXIMUM", mottle, band_mask)
+    strength = n.math("MULTIPLY", appearance.get("pattern_strength", 0.72),
+                      n.math("MULTIPLY_ADD", countershade, -0.75, 1.0))
+    return n.math("MULTIPLY", combined, strength)
+
+
 def skin_material(appearance, landmarks, seed=1701):
     """Multi-zone biological reptilian skin & oral mucosa shader for Cycles 2048 px baking."""
     mat = bpy.data.materials.new("Raptor_CR_HighPoly_Skin")
@@ -172,7 +196,7 @@ def skin_material(appearance, landmarks, seed=1701):
     x, y, z = xyz.outputs
     nrm_xyz = n.new("ShaderNodeSeparateXYZ")
     n.link(geom.outputs["Normal"], nrm_xyz.inputs[0])
-    nx, ny, nz = nrm_xyz.outputs
+    _, ny, nz = nrm_xyz.outputs
 
     # Read exact semantic masks (`R`=oral, `G`=eyelid/nostril, `B`=foot/toe, `A`=joints)
     zones = n.new("ShaderNodeAttribute", _attribute_name="CR_Zones")
@@ -207,10 +231,14 @@ def skin_material(appearance, landmarks, seed=1701):
     belly_zone = n.math("MULTIPLY", ventral, n.math("SUBTRACT", 1.0, head_mask))
 
     # --- 7 REGION-SPECIFIC BIOLOGICAL SCALE GENERATORS ---
-    # 1. Fine polygonal facial/snout/labial scales (tight, crisp reptilian armor plates!)
-    face_dome, face_grv, face_id = _voronoi_cell(
-        n, _vec_scale(n, wcoords, 1.0, 0.78, 1.15, off), scale=175.0, rand=0.68
+    # Larger scales along the jaw and brow break up the fine irregular snout pebbles.
+    cheek_scale, cheek_groove, cheek_id = _voronoi_cell(
+        n, _vec_scale(n, wcoords, 1.0, 0.74, 1.08, off), scale=104.0, rand=0.74
     )
+    snout_scale, snout_groove, snout_id = _voronoi_cell(
+        n, _vec_scale(n, wcoords, 1.0, 0.86, 1.10, off), scale=180.0, rand=0.82
+    )
+    snout = n.ramp(y, -0.96, -1.20)
     # 2. Larger directional dorsal armor scales (elongated subtly along Y body flow!)
     dors_dome, dors_grv, dors_id = _voronoi_cell(
         n, _vec_scale(n, wcoords, 1.15, 0.68, 1.0, off), scale=88.0, rand=0.80
@@ -262,6 +290,9 @@ def skin_material(appearance, landmarks, seed=1701):
         return n.math("ADD", n.math("MULTIPLY", a, n.math("SUBTRACT", 1.0, fac)),
                       n.math("MULTIPLY", b, fac))
 
+    face_dome = _lerp_f(snout, cheek_scale, snout_scale)
+    face_grv = _lerp_f(snout, cheek_groove, snout_groove)
+    face_id = n.mix(snout, cheek_id, snout_id)
     h = flank_dome
     grv = flank_grv
     h = _lerp_f(dorsal, h, dors_dome)
@@ -277,14 +308,14 @@ def skin_material(appearance, landmarks, seed=1701):
     h = _lerp_f(n.math("MAXIMUM", joint_mask, eye_skin_mask), h, joint_h)
     grv = _lerp_f(n.math("MAXIMUM", joint_mask, eye_skin_mask), grv, fine_grv)
     # Emphasize raised osteoderm scute caps along dorsal ridge!
-    h = n.math("ADD", h, n.math("MULTIPLY", n.math("MULTIPLY", spine_ridge, osteo_dome), 0.55))
+    h = n.math("ADD", h, n.math("MULTIPLY", n.math("MULTIPLY", spine_ridge, osteo_dome), 0.31))
 
     # Micro-skin grain pores on top of scales so nothing ever reads smooth/plastic!
     micro_grain = n.new("ShaderNodeTexNoise")
     micro_grain.inputs["Scale"].default_value = 340.0
     micro_grain.inputs["Detail"].default_value = 4.0
     n.link(coords, micro_grain.inputs["Vector"])
-    h = n.math("ADD", h, n.math("MULTIPLY", micro_grain.outputs["Fac"], 0.14))
+    h = n.math("ADD", h, n.math("MULTIPLY", micro_grain.outputs["Fac"], 0.07))
 
     # Oral mucosa relief (soft fleshy ridges on palate, smooth wet gums — ZERO reptile scales!)
     oral_noise = n.new("ShaderNodeTexNoise")
@@ -293,99 +324,65 @@ def skin_material(appearance, landmarks, seed=1701):
     n.link(coords, oral_noise.inputs["Vector"])
     h = _lerp_f(oral_mask, h, n.math("MULTIPLY", oral_noise.outputs["Fac"], 0.35))
 
-    # --- NATURAL FOREST PREDATOR PIGMENTATION (NO BAKED DIRECTIONAL SHADOWS!) ---
-    c_dorsal = _color(appearance, "dorsal")
-    c_flank = _color(appearance, "flank")
-    c_belly = _color(appearance, "belly")
-    c_pattern = _color(appearance, "pattern")
-    c_accent = _color(appearance, "accent")
+    # The reference cheek and throat share a pale countershaded band. Fading it through
+    # the lip height keeps the maxilla readable even when the face is seen in profile.
+    lip_height = landmarks["mouth_corner"].z
+    cheek = n.math("MULTIPLY", head_mask, n.ramp(z, lip_height + 0.105, lip_height + 0.012))
+    countershade = n.math("MAXIMUM", belly_zone, n.math("MULTIPLY", cheek, 0.86))
+    pattern = _forest_pattern(n, coords, wcoords, y, head_mask, countershade, appearance)
+    base = n.mix(dorsal, _color(appearance, "flank"), _color(appearance, "dorsal"))
+    base = n.mix(countershade, base, _color(appearance, "belly"))
 
-    # Organic broken tiger/forest-predator saddle stripes & tail bands!
-    p_warp = n.new("ShaderNodeTexNoise")
-    p_warp.inputs["Scale"].default_value = 2.6
-    p_warp.inputs["Detail"].default_value = 4.5
-    n.link(coords, p_warp.inputs["Vector"])
-    stripes_wave = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y")
-    stripes_wave.inputs["Scale"].default_value = 4.5
-    stripes_wave.inputs["Distortion"].default_value = 5.8
-    stripes_wave.inputs["Detail"].default_value = 3.5
-    n.link(coords, stripes_wave.inputs["Vector"])
-    stripes = n.math("MULTIPLY", n.ramp(stripes_wave.outputs["Fac"], 0.56, 0.84),
-                     n.ramp(p_warp.outputs["Fac"], 0.28, 0.62))
-    # Add organic mottled leopard-like rosette flecks on haunches & flanks!
-    mottle_n = n.new("ShaderNodeTexVoronoi", _feature="F1", _voronoi_dimensions="3D")
-    mottle_n.inputs["Scale"].default_value = 11.5
-    mottle_n.inputs["Randomness"].default_value = 0.95
-    n.link(wcoords, mottle_n.inputs["Vector"])
-    mottle = n.math("MULTIPLY", n.ramp(mottle_n.outputs["Distance"], 0.36, 0.16),
-                    n.ramp(p_warp.outputs["Fac"], 0.36, 0.66))
-    pattern_f = n.math("MULTIPLY",
-                       n.math("MAXIMUM", stripes, n.math("MULTIPLY", mottle, 0.55)),
-                       n.math("MULTIPLY", appearance.get("pattern_strength", 0.72), n.ramp(nz, -0.32, 0.28)))
+    brow = n.math("MULTIPLY", head_mask, n.ramp(z, lip_height + 0.12, lip_height + 0.20))
+    accent = n.math("MULTIPLY", brow, appearance.get("accent_strength", 0.38))
+    base = n.mix(accent, base, _color(appearance, "accent"))
+    pattern_color = tuple(0.64 * v + 0.36 * _linear(0.22)
+                          for v in _color(appearance, "pattern")[:3]) + (1.0,)
+    base = n.mix(pattern, base, pattern_color)
 
-    # Macro organic mottling so dorsal/flank colors breathe naturally!
-    macro = n.new("ShaderNodeTexNoise")
-    macro.inputs["Scale"].default_value = 3.8
-    macro.inputs["Detail"].default_value = 5.0
-    n.link(coords, macro.inputs["Vector"])
-
-    base = n.mix(dorsal, c_flank, c_dorsal)
-    base = n.mix(n.math("MULTIPLY", n.ramp(macro.outputs["Fac"], 0.32, 0.72), 0.38), base, c_dorsal)
-    base = n.mix(belly_zone, base, c_belly)
-    # Warm golden-ochre predator accent along brow crests, nasal ridge, upper flank & tail stripe edge!
-    brow_acc = n.math("MULTIPLY", head_mask, n.ramp(z, 1.67, 1.76))
-    flank_acc = n.math("MULTIPLY", n.ramp(nz, -0.25, 0.12), n.ramp(nz, 0.42, 0.08))
-    accent_m = n.math("MAXIMUM", n.math("MULTIPLY", brow_acc, 0.85), n.math("MULTIPLY", flank_acc, 0.45))
-    base = n.mix(n.math("MULTIPLY", accent_m, appearance.get("accent_strength", 0.38)), base, c_accent)
-    base = n.mix(pattern_f, base, c_pattern)
-
-    # Rich per-scale organic micro-tonal variation (each individual scale shifts slightly warm/cool!)
+    # Pigment crosses scale boundaries. Each region also varies a little within its own scales.
+    scale_id = n.mix(head_mask, n.mix(dorsal, flank_id, dors_id), face_id)
     id_sep = n.new("ShaderNodeSeparateColor")
-    n.link(flank_id, id_sep.inputs["Color"])
-    scale_var = n.math("MULTIPLY_ADD", id_sep.outputs["Red"], 0.16, 0.91)
-    # Subtle natural dark crevice depth between individual scales (pure micro-albedo, not directional shadow!)
-    crevice = n.math("MULTIPLY", n.math("SUBTRACT", 1.0, grv), n.math("SUBTRACT", 1.0, oral_mask))
-    base = n.mix(n.math("MULTIPLY", crevice, 0.36), base, (0.032, 0.036, 0.024, 1.0))
+    n.link(scale_id, id_sep.inputs["Color"])
+    scale_var = n.math("MULTIPLY_ADD", id_sep.outputs["Red"], 0.12, 0.94)
+    crevice = n.math("MULTIPLY", n.math("SUBTRACT", 1.0, grv),
+                     n.math("SUBTRACT", 1.0, oral_mask))
+    base = n.mix(n.math("MULTIPLY", crevice, 0.18), base, (0.032, 0.036, 0.024, 1.0))
 
-    # Darker weathered slate-olive armored osteoderm tips & subtle dusty earth near soles!
-    base = n.mix(n.math("MULTIPLY", spine_ridge, 0.40), base, (0.075, 0.085, 0.055, 1.0))
+    base = n.mix(n.math("MULTIPLY", spine_ridge, 0.28), base, (0.055, 0.060, 0.050, 1.0))
     dust = n.math("MULTIPLY", foot_mask, n.ramp(z, 0.14, 0.015))
-    base = n.mix(n.math("MULTIPLY", dust, 0.32), base, (0.19, 0.16, 0.11, 1.0))
-    # Subtle dusky orbital skin framing around recessed eyelids & dark inside nostrils!
-    base = n.mix(n.math("MULTIPLY", eye_skin_mask, 0.45), base, (0.045, 0.050, 0.032, 1.0))
+    base = n.mix(n.math("MULTIPLY", dust, 0.27), base, (0.19, 0.16, 0.11, 1.0))
+    base = n.mix(n.math("MULTIPLY", eye_skin_mask, 0.28), base, (0.027, 0.030, 0.020, 1.0))
 
-    # Apply per-scale organic luminance jitter
     mult = n.new("ShaderNodeMix")
     mult.data_type = "RGBA"
     mult.blend_type = "MULTIPLY"
     mult.inputs[0].default_value = 1.0
     n.link(base, mult.inputs[6])
     comb = n.new("ShaderNodeCombineColor")
-    for s_in in comb.inputs[:3]:
-        n.link(scale_var, s_in)
+    for channel in comb.inputs[:3]:
+        n.link(scale_var, channel)
     n.link(comb.outputs[0], mult.inputs[7])
     skin_col = mult.outputs[2]
 
     # --- ORAL CAVITY MUCOSA (100% strictly inside mouth via `oral_mask`!) ---
     # Deep pharynx gets darker burgundy; gums & palate are rich fleshy rose-terracotta!
     deep_throat = n.ramp(y, -0.96, -0.82)
-    gum_col = n.mix(deep_throat, (0.36, 0.105, 0.095, 1.0), (0.14, 0.032, 0.034, 1.0))
-    gum_col = n.mix(n.math("MULTIPLY", oral_noise.outputs["Fac"], 0.25), gum_col, (0.44, 0.15, 0.13, 1.0))
+    gum_col = n.mix(deep_throat, (0.22, 0.072, 0.060, 1.0), (0.076, 0.025, 0.026, 1.0))
+    gum_col = n.mix(n.math("MULTIPLY", oral_noise.outputs["Fac"], 0.25), gum_col, (0.29, 0.095, 0.080, 1.0))
     final_col = n.mix(oral_mask, skin_col, gum_col)
     n.link(final_col, bsdf.inputs["Base Color"])
 
     # --- BUMP / NORMAL HEIGHT ---
     bump = n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.82
-    bump.inputs["Distance"].default_value = 0.0038
+    bump.inputs["Strength"].default_value = 0.75
+    bump.inputs["Distance"].default_value = 0.0023
     n.link(h, bump.inputs["Height"])
     n.link(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # --- CALIBRATED BIOLOGICAL PBR ROUGHNESS (ZERO PLASTIC!) ---
-    # Inter-scale crevices matte (0.76), scale domes leathery-satin (0.56), dorsal armor (0.48),
-    # belly scutes (0.60), dusty soles (0.80), damp organic oral mucosa (0.34).
-    rough = n.math("MULTIPLY_ADD", grv, -0.18, 0.76)
-    rough = n.math("MULTIPLY_ADD", dorsal, -0.06, rough)
+    # Drier scale caps frame the wetter mouth and eye surfaces.
+    rough = n.math("MULTIPLY_ADD", grv, -0.14, 0.81)
+    rough = n.math("MULTIPLY_ADD", dorsal, -0.04, rough)
     rough = n.math("MULTIPLY_ADD", dust, 0.18, rough)
     rough = _lerp_f(oral_mask, rough, 0.34)
     n.link(n.math("ADD", rough, 0.0, clamp=True), bsdf.inputs["Roughness"])
@@ -490,7 +487,7 @@ def build_eye_runtime_material(appearance, size=EYE_TEX_SIZE):
       - Warm burnt-amber inner collarette ring
       - Radial golden-amber fibrous iris stroma with organic dark crypt flecks
       - Crisp dark smoky-umber outer limbal ring & dark recessed sclera
-      - Subtle iris-fiber normal map beneath ultra-glossy wet cornea (`roughness = 0.055`)
+      - Subtle iris-fiber normal map beneath moist cornea (`roughness = 0.092`)
     """
     yy, xx = np.mgrid[0:size, 0:size].astype(np.float64)
     u = (xx + 0.5) / size - 0.5  # horizontal (-0.5 .. +0.5)
@@ -543,9 +540,6 @@ def build_eye_runtime_material(appearance, size=EYE_TEX_SIZE):
     rgb = rgb * (1.0 - limbal[..., None] * 0.82) + limbal_col[None, None, :] * (limbal[..., None] * 0.82)
     rgb = rgb * (1.0 - sclera[..., None]) + sclera_col[None, None, :] * sclera[..., None]
     rgb = rgb * (1.0 - pupil_edge[..., None]) + pupil_col[None, None, :] * pupil_edge[..., None]
-    # Subtle natural dark vignette under upper brow lid (very gentle — not a hard directional shadow!)
-    lid_ao = 0.84 + 0.16 * np.clip((0.36 - v) / 0.28, 0.0, 1.0)
-    rgb *= lid_ao[..., None]
 
     # Convert linear -> display sRGB because `pack()` writes raw image pixel floats directly to 8-bit PNG!
     def _to_srgb(arr):
@@ -567,12 +561,12 @@ def build_eye_runtime_material(appearance, size=EYE_TEX_SIZE):
     nrm_rgba[..., 1] = np.clip(ny_m * inv_l * 0.5 + 0.5, 0.0, 1.0)
     nrm_rgba[..., 2] = np.clip(nz_m * inv_l * 0.5 + 0.5, 0.0, 1.0)
 
-    # ORM (half-res 256 px): R=AO (~0.92), G=ultra-glossy wet cornea roughness (0.055 on cornea, 0.18 on sclera), B=0.0
+    # ORM (half-res 256 px): R=AO (~0.92), G=roughness (0.092 on cornea, 0.23 on sclera), B=0.0
     osize = size // 2
     orm_rgba = np.ones((osize, osize, 4), dtype=np.float32)
     sclera_dn = sclera.reshape(osize, 2, osize, 2).mean(axis=(1, 3))
     orm_rgba[..., 0] = 0.94 - 0.12 * sclera_dn
-    orm_rgba[..., 1] = 0.055 + 0.14 * sclera_dn
+    orm_rgba[..., 1] = 0.092 + 0.14 * sclera_dn
     orm_rgba[..., 2] = 0.0
 
     imgs = {

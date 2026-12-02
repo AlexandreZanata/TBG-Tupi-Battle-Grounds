@@ -145,43 +145,44 @@ def exp_falloff(val, center, width):
 #   rx       = 0.228 -> total half-width <= 0.236 m (safely inside saddle WIDTH = 0.284 m!)
 # ---------------------------------------------------------------------------
 AXIAL_STATIONS = [
-    # --- TAIL TIP TO TAIL ROOT (14 rings: organic non-uniform taper, subtle S-sweep!) ---
-    ("tail_tip_0",  2.540, 1.078, 0.008, 0.010, 0.009, -4.0, {"top_keel": 0.12, "bot_keel": 0.10}),
-    ("tail_tip_1",  2.420, 1.064, 0.015, 0.020, 0.018, -3.5, {"top_keel": 0.14, "bot_keel": 0.12}),
-    ("tail_06_a",   2.260, 1.056, 0.024, 0.033, 0.029, -2.0, {"top_keel": 0.14, "bot_keel": 0.12, "flank_bulge": 0.06}),
-    ("tail_05_b",   2.080, 1.060, 0.034, 0.047, 0.042,  1.0, {"top_keel": 0.13, "bot_keel": 0.12, "flank_bulge": 0.07}),
-    ("tail_05_a",   1.890, 1.072, 0.046, 0.063, 0.056,  3.0, {"top_keel": 0.12, "bot_keel": 0.12, "flank_bulge": 0.08}),
-    ("tail_04_b",   1.700, 1.090, 0.059, 0.080, 0.072,  4.0, {"top_keel": 0.11, "bot_keel": 0.10, "flank_bulge": 0.08, "dorsal_groove": 0.05}),
-    ("tail_04_a",   1.500, 1.112, 0.074, 0.098, 0.089,  4.5, {"top_keel": 0.10, "bot_keel": 0.09, "flank_bulge": 0.09, "dorsal_groove": 0.07}),
-    ("tail_03_b",   1.310, 1.136, 0.090, 0.118, 0.108,  4.5, {"top_keel": 0.08, "bot_keel": 0.08, "flank_bulge": 0.10, "dorsal_groove": 0.09}),
-    ("tail_03_a",   1.120, 1.160, 0.108, 0.138, 0.126,  4.0, {"top_keel": 0.07, "bot_keel": 0.07, "flank_bulge": 0.12, "dorsal_groove": 0.10}),
-    ("tail_02_b",   0.940, 1.182, 0.128, 0.158, 0.145,  3.5, {"top_keel": 0.06, "bot_keel": 0.06, "flank_bulge": 0.14, "dorsal_groove": 0.12}),
-    ("tail_02_a",   0.770, 1.200, 0.148, 0.178, 0.168,  2.5, {"top_keel": 0.05, "bot_keel": 0.05, "flank_bulge": 0.15, "lower_tuck": 0.05, "dorsal_groove": 0.12}),
-    # Robust muscular caudofemoralis tail root flowing seamlessly into the pelvis (ZERO pinch!)
-    ("tail_root_b", 0.610, 1.208, 0.168, 0.198, 0.196,  1.0, {"flank_bulge": 0.14, "lower_tuck": 0.06, "upper_shelf": 0.06, "dorsal_groove": 0.13}),
-    ("tail_root_a", 0.470, 1.202, 0.184, 0.214, 0.222,  0.0, {"flank_bulge": 0.12, "lower_tuck": 0.08, "upper_shelf": 0.09, "dorsal_groove": 0.13}),
+    # The first third carries the caudofemoral mass. Distal taper is more gradual,
+    # with a small downturn at the tip while preserving the existing tail joints.
+    ("tail_tip_0",  2.540, 1.035, 0.006, 0.008, 0.007, 12.0, {"top_keel": 0.07}),
+    ("tail_tip_1",  2.420, 1.056, 0.010, 0.013, 0.011,  8.0, {"top_keel": 0.08, "bot_keel": 0.08}),
+    ("tail_06_a",   2.260, 1.071, 0.015, 0.019, 0.016,  4.0, {"top_keel": 0.09, "bot_keel": 0.08}),
+    ("tail_05_b",   2.080, 1.080, 0.022, 0.027, 0.023,  2.0, {"top_keel": 0.10, "bot_keel": 0.08, "flank_bulge": 0.06}),
+    ("tail_05_a",   1.890, 1.087, 0.030, 0.039, 0.033,  2.0, {"top_keel": 0.10, "bot_keel": 0.08, "flank_bulge": 0.07}),
+    ("tail_04_b",   1.700, 1.096, 0.041, 0.052, 0.044,  4.0, {"top_keel": 0.10, "bot_keel": 0.09, "flank_bulge": 0.08}),
+    ("tail_04_a",   1.500, 1.113, 0.057, 0.069, 0.059,  4.5, {"top_keel": 0.10, "bot_keel": 0.09, "flank_bulge": 0.09, "dorsal_groove": 0.06}),
+    ("tail_03_b",   1.310, 1.135, 0.077, 0.090, 0.082,  4.5, {"top_keel": 0.09, "bot_keel": 0.09, "flank_bulge": 0.11, "dorsal_groove": 0.08}),
+    ("tail_03_a",   1.120, 1.159, 0.103, 0.120, 0.113,  4.0, {"top_keel": 0.07, "bot_keel": 0.07, "flank_bulge": 0.13, "dorsal_groove": 0.10}),
+    ("tail_02_b",   0.940, 1.179, 0.130, 0.150, 0.149,  3.5, {"top_keel": 0.06, "bot_keel": 0.06, "flank_bulge": 0.16, "dorsal_groove": 0.12}),
+    ("tail_02_a",   0.770, 1.194, 0.155, 0.180, 0.183,  2.5, {"top_keel": 0.04, "flank_bulge": 0.17, "lower_tuck": 0.04, "dorsal_groove": 0.13}),
+    ("tail_root_b", 0.610, 1.196, 0.174, 0.210, 0.215,  1.0, {"flank_bulge": 0.16, "lower_tuck": 0.05, "upper_shelf": 0.07, "dorsal_groove": 0.14}),
+    ("tail_root_a", 0.470, 1.187, 0.190, 0.236, 0.239,  0.0, {"flank_bulge": 0.12, "lower_tuck": 0.08, "upper_shelf": 0.11, "dorsal_groove": 0.14}),
 
-    # --- PELVIS & HIP SOCKET ZONE (indices 13..16 -> hip socket patch sits cleanly across rings 13..16!) ---
-    ("pelvis_post", 0.365, 1.186, 0.198, 0.232, 0.244, -2.0, {"upper_shelf": 0.10, "lower_tuck": 0.09, "dorsal_groove": 0.14}),
-    ("pelvis_mid",  0.275, 1.160, 0.212, 0.264, 0.264, -3.5, {"upper_shelf": 0.08, "lower_tuck": 0.10, "dorsal_groove": 0.12}),
+    # The hip socket spans this pelvic crest and the unchanged saddle stations.
+    ("pelvis_post", 0.365, 1.179, 0.201, 0.254, 0.252, -2.0, {"upper_shelf": 0.15, "lower_tuck": 0.12, "dorsal_groove": 0.15}),
+    ("pelvis_mid",  0.275, 1.158, 0.212, 0.275, 0.268, -3.5, {"upper_shelf": 0.10, "lower_tuck": 0.12, "dorsal_groove": 0.12}),
     ("saddle_rear", 0.205, 1.132, 0.222, 0.292, 0.282, -3.0, {"upper_shelf": 0.04, "lower_tuck": 0.10, "dorsal_groove": 0.09}),
     # Exact saddle seat station (`y = +0.160`, back top = 1.423 m, half-width = 0.228 m)
     ("saddle_mid",  0.145, 1.116, 0.228, 0.307, 0.292, -2.0, {"lower_tuck": 0.11, "dorsal_groove": 0.07}),
     ("saddle_fore", 0.045, 1.110, 0.232, 0.312, 0.300, -1.5, {"flank_bulge": 0.05, "lower_tuck": 0.12, "dorsal_groove": 0.08}),
 
-    # --- DEEP RIBCAGE & THORACIC ARCH ---
-    ("ribs_post",  -0.065, 1.112, 0.238, 0.312, 0.312, -2.5, {"flank_bulge": 0.08, "lower_tuck": 0.12, "bot_keel": 0.07, "dorsal_groove": 0.09}),
-    ("ribs_mid",   -0.185, 1.120, 0.232, 0.302, 0.310, -4.0, {"flank_bulge": 0.08, "lower_tuck": 0.10, "bot_keel": 0.10, "dorsal_groove": 0.10}),
-    # --- SHOULDER & ARM SOCKET ZONE (rings 20..22 -> arm socket sits cleanly across rings 20..22!) ---
-    ("chest_post", -0.295, 1.138, 0.204, 0.280, 0.272, -8.0, {"upper_shelf": 0.08, "bot_keel": 0.16, "lower_tuck": 0.12, "dorsal_groove": 0.12}),
-    ("chest_mid",  -0.390, 1.168, 0.172, 0.250, 0.232, -18.0, {"upper_shelf": 0.08, "bot_keel": 0.16, "lower_tuck": 0.14, "dorsal_groove": 0.11}),
-    ("chest_fore", -0.468, 1.222, 0.142, 0.212, 0.184, -32.0, {"upper_shelf": 0.06, "bot_keel": 0.12, "lower_tuck": 0.14, "dorsal_groove": 0.10}),
+    # Rib depth under the scapula and a rising belly line towards the saddle
+    # separate the bony thorax from the softer flank.
+    ("ribs_post",  -0.065, 1.109, 0.233, 0.313, 0.324, -2.5, {"flank_bulge": 0.10, "lower_tuck": 0.18, "bot_keel": 0.06, "dorsal_groove": 0.09}),
+    ("ribs_mid",   -0.185, 1.116, 0.231, 0.307, 0.337, -4.0, {"flank_bulge": 0.12, "lower_tuck": 0.15, "bot_keel": 0.08, "dorsal_groove": 0.10}),
+    ("chest_post", -0.295, 1.133, 0.208, 0.288, 0.296, -8.0, {"upper_shelf": 0.12, "flank_bulge": 0.04, "bot_keel": 0.14, "lower_tuck": 0.15, "dorsal_groove": 0.12}),
+    ("chest_mid",  -0.390, 1.162, 0.177, 0.257, 0.253, -18.0, {"upper_shelf": 0.12, "bot_keel": 0.17, "lower_tuck": 0.19, "dorsal_groove": 0.11}),
+    ("chest_fore", -0.468, 1.214, 0.150, 0.217, 0.204, -32.0, {"upper_shelf": 0.09, "bot_keel": 0.15, "lower_tuck": 0.20, "dorsal_groove": 0.10}),
 
-    # --- SINUOUS MUSCULAR S-CURVE NECK (6 rings for smooth flexion & athletic V-throat) ---
-    ("neck_base",  -0.528, 1.288, 0.116, 0.172, 0.142, -42.0, {"top_keel": 0.13, "bot_keel": 0.10, "lower_tuck": 0.14, "dorsal_groove": 0.10}),
-    ("neck_low",   -0.578, 1.366, 0.098, 0.146, 0.118, -48.0, {"top_keel": 0.14, "bot_keel": 0.10, "lower_tuck": 0.16, "dorsal_groove": 0.09}),
-    ("neck_mid",   -0.625, 1.446, 0.090, 0.130, 0.106, -46.0, {"top_keel": 0.14, "bot_keel": 0.09, "lower_tuck": 0.16, "dorsal_groove": 0.08}),
-    ("neck_high",  -0.668, 1.524, 0.086, 0.120, 0.098, -38.0, {"top_keel": 0.12, "bot_keel": 0.08, "lower_tuck": 0.15, "dorsal_groove": 0.07}),
+    # The broad cervical base carries the nape and narrows around the trachea
+    # before recovering volume at the occiput.
+    ("neck_base",  -0.528, 1.280, 0.126, 0.175, 0.157, -42.0, {"top_keel": 0.13, "upper_shelf": 0.06, "bot_keel": 0.12, "lower_tuck": 0.18, "dorsal_groove": 0.10}),
+    ("neck_low",   -0.578, 1.360, 0.105, 0.146, 0.123, -48.0, {"top_keel": 0.15, "upper_shelf": 0.07, "bot_keel": 0.11, "lower_tuck": 0.20, "dorsal_groove": 0.09}),
+    ("neck_mid",   -0.625, 1.443, 0.087, 0.131, 0.102, -46.0, {"top_keel": 0.16, "upper_shelf": 0.08, "bot_keel": 0.10, "lower_tuck": 0.20, "dorsal_groove": 0.08}),
+    ("neck_high",  -0.668, 1.525, 0.082, 0.119, 0.092, -38.0, {"top_keel": 0.13, "upper_shelf": 0.07, "bot_keel": 0.08, "lower_tuck": 0.17, "dorsal_groove": 0.07}),
     ("neck_top",   -0.708, 1.592, 0.086, 0.118, 0.096, -22.0, {"top_keel": 0.10, "lower_tuck": 0.12}),
     # --- OCCIPUT / SKULL-NECK JUNCTION (seamless into cranium + jaw hinge!) ---
     ("occiput",    -0.748, 1.638, 0.092, 0.126, 0.100, -8.0, {"upper_shelf": 0.10, "flank_bulge": 0.10, "lower_tuck": 0.10}),
@@ -194,29 +195,30 @@ AXIAL_STATIONS = [
 # Every hinge (knee, ankle) has 3 tightly spaced rings so flexion never pinches!
 # ---------------------------------------------------------------------------
 def leg_stations(side=1):
-    """Return list of (tag, center, axis_dir, rx_lat, ry_ap, shape) for one hindlimb."""
+    """Return hindlimb rings with lateral radius and anterior/posterior shape."""
     s = float(side)
     # Follows exact `theropod_light_v1` leg chain:
     # hip_joint (0.1425, 0.3167, 1.1041) -> knee (0.1847, 0.0633, 0.7083)
     # -> ankle (0.1742, 0.4539, 0.2755) -> ball (0.1668, 0.3325, 0.0591)
     raw = [
         # tag,         (x,      y,      z),     rx_lat, ry_ap, front_ridge, rear_bulge
-        ("thigh_0",  (0.155,  0.295, 1.040),   0.112, 0.205, 0.14, 0.22),
-        ("thigh_1",  (0.172,  0.225, 0.935),   0.104, 0.182, 0.18, 0.18),
-        ("thigh_2",  (0.180,  0.160, 0.835),   0.090, 0.144, 0.16, 0.14),
-        ("knee_up",  (0.184,  0.106, 0.754),   0.074, 0.102, 0.14, 0.08),
-        ("knee_mid", (0.185,  0.092, 0.706),   0.068, 0.088, 0.16, 0.06),
-        ("knee_dn",  (0.184,  0.128, 0.654),   0.066, 0.088, 0.10, 0.12),
-        # Muscular gastrocnemius calf belly tapering cleanly into taut Achilles tendon!
-        ("calf_hi",  (0.182,  0.188, 0.568),   0.064, 0.096, 0.08, 0.24),
-        ("calf_lo",  (0.180,  0.275, 0.472),   0.052, 0.078, 0.06, 0.18),
-        ("achilles", (0.177,  0.365, 0.372),   0.041, 0.058, 0.04, 0.14),
-        ("ankle_up", (0.175,  0.422, 0.312),   0.040, 0.052, 0.04, 0.10),
-        ("ankle_md", (0.174,  0.452, 0.274),   0.044, 0.054, 0.06, 0.16),  # calcaneus heel knob!
-        ("ankle_dn", (0.173,  0.432, 0.232),   0.039, 0.048, 0.05, 0.08),
-        # Slender avian-dromaeosaurid metatarsus with taut extensor & flexor tendons!
-        ("meta_hi",  (0.171,  0.398, 0.172),   0.037, 0.044, 0.06, 0.06),
-        ("meta_lo",  (0.168,  0.362, 0.112),   0.040, 0.045, 0.06, 0.04),
+        ("thigh_0",  (0.155,  0.295, 1.040),   0.112, 0.205, 0.20, 0.24),
+        ("thigh_1",  (0.172,  0.225, 0.935),   0.107, 0.181, 0.27, 0.20),
+        ("thigh_2",  (0.180,  0.160, 0.835),   0.090, 0.133, 0.24, 0.14),
+        ("knee_up",  (0.184,  0.106, 0.754),   0.070, 0.095, 0.18, 0.08),
+        ("knee_mid", (0.185,  0.092, 0.706),   0.068, 0.081, 0.29, 0.05),
+        ("knee_dn",  (0.184,  0.128, 0.654),   0.060, 0.080, 0.13, 0.14),
+        # The calf swells behind the tibia, then feeds the narrow Achilles
+        # tendon. The heel projects separately at the hock.
+        ("calf_hi",  (0.182,  0.188, 0.568),   0.068, 0.093, 0.10, 0.34),
+        ("calf_lo",  (0.180,  0.275, 0.472),   0.050, 0.075, 0.13, 0.25),
+        ("achilles", (0.177,  0.365, 0.372),   0.036, 0.055, 0.15, 0.18),
+        ("ankle_up", (0.175,  0.422, 0.312),   0.035, 0.050, 0.14, 0.14),
+        ("ankle_md", (0.174,  0.452, 0.274),   0.043, 0.054, 0.14, 0.24),
+        ("ankle_dn", (0.173,  0.432, 0.232),   0.036, 0.047, 0.15, 0.09),
+        # The tarsometatarsus shows a narrow extensor ridge above the foot pad.
+        ("meta_hi",  (0.171,  0.398, 0.172),   0.032, 0.042, 0.16, 0.07),
+        ("meta_lo",  (0.168,  0.362, 0.112),   0.036, 0.043, 0.14, 0.04),
         ("ball_top", (0.167,  0.332, 0.068),   0.048, 0.054, 0.04, 0.04),
     ]
     out = []
@@ -233,14 +235,14 @@ def leg_stations(side=1):
 def arm_stations(side=1):
     s = float(side)
     raw = [
-        ("deltoid",   (0.156, -0.390, 1.055), 0.056, 0.068),
-        ("biceps",    (0.174, -0.332, 0.968), 0.046, 0.056),
-        ("elbow_up",  (0.186, -0.285, 0.900), 0.038, 0.044),
-        ("elbow_mid", (0.190, -0.266, 0.867), 0.035, 0.042),
-        ("elbow_dn",  (0.188, -0.312, 0.858), 0.034, 0.040),
-        ("forearm_m", (0.184, -0.392, 0.856), 0.031, 0.036),
-        ("wrist_up",  (0.181, -0.460, 0.854), 0.025, 0.029),
-        ("wrist",     (0.179, -0.498, 0.848), 0.024, 0.028),
+        ("deltoid",   (0.156, -0.390, 1.055), 0.057, 0.072),
+        ("biceps",    (0.174, -0.332, 0.968), 0.042, 0.056),
+        ("elbow_up",  (0.186, -0.285, 0.900), 0.031, 0.037),
+        ("elbow_mid", (0.190, -0.266, 0.867), 0.035, 0.043),
+        ("elbow_dn",  (0.188, -0.312, 0.858), 0.036, 0.044),
+        ("forearm_m", (0.184, -0.392, 0.856), 0.032, 0.038),
+        ("wrist_up",  (0.181, -0.460, 0.854), 0.022, 0.029),
+        ("wrist",     (0.179, -0.498, 0.848), 0.022, 0.027),
         ("palm",      (0.172, -0.548, 0.808), 0.022, 0.030),
     ]
     return [(tag, Vector((s * x, y, z)), rx, ry) for tag, (x, y, z), rx, ry in raw]
