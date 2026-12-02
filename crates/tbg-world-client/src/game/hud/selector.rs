@@ -27,6 +27,7 @@ pub(in crate::game) enum Choice {
     Level(VolumeBus, i8),
     Mute,
     Barks,
+    Detail,
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Menu {
@@ -48,6 +49,7 @@ impl Choice {
             }
             (Menu::Settings, Self::Mute) => 11,
             (Menu::Settings, Self::Barks) => 12,
+            (Menu::Settings, Self::Detail) => 13,
             _ => return None,
         })
     }
@@ -107,6 +109,7 @@ impl Menus<'_> {
                         *crate::game::settings::panel::volume_field_mut(&mut self.settings, bus) +=
                             f32::from(sign) * 0.1
                     }
+                    Choice::Detail => self.settings.detail = self.settings.detail.next(),
                     Choice::Mute => self.settings.muted = !self.settings.muted,
                     Choice::Barks => self.settings.periodic_barks = !self.settings.periodic_barks,
                     _ => return,

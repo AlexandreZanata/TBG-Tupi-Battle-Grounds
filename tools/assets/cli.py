@@ -167,6 +167,16 @@ def cmd_preview(args):
     return EXIT_OK
 
 
+def cmd_roster(args):
+    """Create matching portraits and turntables from the registered appearance."""
+    from previews.roster_atlas import render
+    recipe = recipes.load(args.id)
+    if recipe["type"] != "character":
+        raise FactoryError("usage", "a character recipe is required", exit_code=EXIT_USAGE)
+    render(args.id)
+    return EXIT_OK
+
+
 def cmd_terrain(args):
     """Seamless terrain layers: bake, process and publish, or render review images."""
     from terrain import build as terrain_build
@@ -210,6 +220,7 @@ def main():
     preview_parser = commands.add_parser("preview", help="render the published GLB from fixed views")
     preview_parser.add_argument("id")
     preview_parser.add_argument("--view", choices=PREVIEW_VIEWS)
+    commands.add_parser("roster", help="render a character portrait and turntables").add_argument("id")
     terrain_parser = commands.add_parser("terrain", help="seamless terrain layers (docs/assets/TERRAIN-TEXTURES.md)")
     terrain_parser.add_argument("action", choices=("build", "preview"))
     terrain_parser.add_argument("--proposal", choices=("A", "B", "C", "a", "b", "c", "all"), default="all")

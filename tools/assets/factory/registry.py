@@ -216,7 +216,7 @@ def public_definitions(content_root=CONTENT):
     for item in catalog["entries"]:
         if item["kind"] not in ("mount", "region"):
             continue
-        definition = json.loads((content_root / item["path"]).read_text(encoding="ascii"))
+        definition = json.loads((content_root / item["path"]).read_text(encoding="utf-8"))
         known.update(("mount", stage["id"]) for stage in definition.get("evolution", []))
         known.update(("mount", stable["id"]) for stable in definition.get("stable_mounts", []))
         # ADR-0027: the character on foot, nested in its mount.

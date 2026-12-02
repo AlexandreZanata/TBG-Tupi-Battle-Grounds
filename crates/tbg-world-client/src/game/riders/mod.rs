@@ -4,6 +4,7 @@
 mod aim;
 mod equip;
 mod pose;
+mod transition;
 
 pub(super) use aim::aim_upper_body;
 pub(super) use equip::equip;
@@ -11,13 +12,8 @@ pub(super) use pose::pose;
 
 use bevy::prelude::*;
 
-pub(super) const RIDER: &str = "human_base";
 /// The human's rest `socket_seat` relative to its feet (AF06 evidence).
 pub(super) const SEAT: Vec3 = Vec3::new(-0.006, 0.835, -0.014);
-/// A climbing rider looks for its parked mount this close (m).
-pub(super) const MOUNT_SEARCH_M: f32 = 4.0;
-/// Maximum procedural upper-body aim twist left/right (radians, ~75 deg).
-pub(super) const MAX_AIM_YAW: f32 = 1.31;
 /// Maximum procedural aim pitch down/up (radians).
 pub(super) const MIN_AIM_PITCH: f32 = -0.56;
 pub(super) const MAX_AIM_PITCH: f32 = 0.42;
@@ -30,6 +26,7 @@ pub(super) struct Equipped {
     pub rider_human: Option<Entity>,
     pub weapon: Option<Entity>,
     pub weapon_id: u8,
+    pub appearance: usize,
 }
 
 impl Equipped {
@@ -55,7 +52,6 @@ pub(super) struct SeatedRider {
 pub(super) struct AimTracker {
     pub active: bool,
     pub mounted: bool,
-    pub lod: super::secondary_motion::AnimLodTier,
     pub target: Option<Vec3>,
     pub origin: Vec3,
     pub owner_yaw: f32,

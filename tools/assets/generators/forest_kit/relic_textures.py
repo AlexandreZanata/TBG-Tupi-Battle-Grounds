@@ -26,6 +26,9 @@ def paint(seed, kind, size=512):
             [0.37, 0.52, 0.24] if kind == "cecropia" else [0.20, 0.37, 0.26])
         lamina = np.array(leaf) * (0.77 + 0.28 * clouds + 0.27 * veins + noise)[..., None]
         color = np.where(shell[..., None], lamina + rib[..., None] * [0.09, 0.13, 0.035], color)
+    if kind in ("roost_track", "camp_hearth"):
+        from . import traces
+        color = traces.paint(kind, x, y, clouds, grain, noise)
     if kind == "strata":
         fold = np.sin(x * 40 + y * 8) * 1.3 + np.cos(x * 20) * 2.0
         grain = np.sin(y * 490 + fold) * 0.12 + np.sin(y * 89 + fold) * 0.14 + 1.0

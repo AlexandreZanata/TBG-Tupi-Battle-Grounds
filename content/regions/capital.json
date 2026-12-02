@@ -192,7 +192,7 @@
     { "id": "forest-gate-north", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": -340, "yaw_deg": -90 },
     { "id": "forest-gate-south", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": 340, "yaw_deg": 90 },
     { "id": "plaza-signpost", "asset_id": "outpost_signpost_a", "kind": "prop", "x_cm": 680, "z_cm": -480, "yaw_deg": 0 },
-    { "id": "plaza-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 640, "z_cm": 560, "yaw_deg": -18 },
+    { "id": "plaza-hearth", "asset_id": "outpost_camp_hearth_a", "kind": "prop", "x_cm": 640, "z_cm": 560, "yaw_deg": -18 },
     { "id": "lodge-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": -2020, "z_cm": -1480, "yaw_deg": 14 },
     { "id": "trailhead-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 2680, "z_cm": -460, "yaw_deg": -25 }
   ]

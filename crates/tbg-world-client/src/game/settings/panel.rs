@@ -293,6 +293,7 @@ pub(in crate::game) fn setup(
         spawn_volume_row(&mut commands, modal, &font, tr(locale, key), key, bus);
     }
 
+    super::quality::row(&mut commands, modal, &font, &settings);
     let toggles = commands
         .spawn((
             Node {

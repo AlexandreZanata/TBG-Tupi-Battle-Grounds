@@ -875,6 +875,26 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "forest_roost_track_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 704972,
+          "media_type": "model/gltf-binary",
+          "path": "environment/forest_roost_track_a/lod0.glb",
+          "sha256": "2f96f449b16bd854ad5cbaa4a7b22431ca6cb53465ddabf937bcdfce112f1d33",
+          "triangles": 368
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/forest_roost_track_a/provenance.json",
+        "sha256": "e0722a103fd988ff5bcee1235ba15d1d529333ef2cbc7ffc0948f6445bc65dbf"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "forest_shrub_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -975,6 +995,67 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "frontier_soldier": {
+      "animations": {
+        "aim": "Aim",
+        "death": "Death",
+        "dismount": "Dismount",
+        "hit": "Hit",
+        "idle": "Idle",
+        "mount": "Mount",
+        "reload": "Reload",
+        "ride_aim": "RideAim",
+        "ride_idle": "RideIdle",
+        "ride_reload": "RideReload",
+        "ride_run": "RideRun",
+        "ride_shoot": "RideShoot",
+        "ride_walk": "RideWalk",
+        "run": "Run",
+        "shoot": "Shoot",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3600,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3286104,
+          "media_type": "model/gltf-binary",
+          "path": "characters/frontier_soldier/lod0.glb",
+          "sha256": "cd7cd493e9a7fe17bd1d3e6853a97f6beabfc139051dadad25f47bad487d8352",
+          "triangles": 4700
+        },
+        "lod1": {
+          "bytes": 675480,
+          "media_type": "model/gltf-binary",
+          "path": "characters/frontier_soldier/lod1.glb",
+          "sha256": "cd45d6aa90dbf73a4441332321c27d104fb37b6f1a97f946e850310c3a6aaa15",
+          "triangles": 1972
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "characters/frontier_soldier/provenance.json",
+        "sha256": "5178191939c78a82019caf447adc577f4290ccfeadcf57d590f8881db052c296"
+      },
+      "rig": "humanoid_v1",
+      "sockets": {
+        "back": "socket_back",
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "head": "socket_head",
+        "hip": "socket_hip",
+        "saddle": "socket_saddle",
+        "seat": "socket_seat",
+        "weapon_left": "socket_weapon_left",
+        "weapon_right": "socket_weapon_right"
+      },
+      "type": "character",
+      "visual_review": "pending"
+    },
     "human_base": {
       "animations": {
         "aim": "Aim",
@@ -1007,28 +1088,58 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 2644476,
+          "bytes": 3408560,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "8d8a3728084aa0fa7c41da7e0c5726cac6f30a0344bc95bc9072d16a19503499",
-          "triangles": 4700
+          "sha256": "a09b3c8a677bf6ff0bf9cb202791c5fc5253f65e5c7bca63f65a6913f3ea3f9a",
+          "triangles": 4698
+        },
+        "lod1": {
+          "bytes": 677948,
+          "media_type": "model/gltf-binary",
+          "path": "characters/human_base/lod1.glb",
+          "sha256": "37b898104605d42cf6b2b1880e347680d8a2b6463c0bf65955a008d79f988fcd",
+          "triangles": 1972
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "0009df63550dfe9f5daa6555e939b5e16641d4a2303373a6c55868282a8bafa4"
+        "sha256": "db7f70aaff11918728813a211baa4ea8a17b6ab03490747340c357bd2c519023"
       },
       "rig": "humanoid_v1",
       "sockets": {
         "back": "socket_back",
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
         "weapon_right": "socket_weapon_right"
       },
       "type": "character",
+      "visual_review": "pending"
+    },
+    "outpost_camp_hearth_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 884896,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_camp_hearth_a/lod0.glb",
+          "sha256": "1495435800575027a9ae373c36d5dd6411c03049cb79591647f6eb31f9811759",
+          "triangles": 2112
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_camp_hearth_a/provenance.json",
+        "sha256": "b7f8f7f3acd252f456d506442c0a937b258c442ec145cc2e05c6e08d74fb52ff"
+      },
+      "type": "environment",
       "visual_review": "pending"
     },
     "outpost_crates_a": {
@@ -1396,6 +1507,67 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "relic_scout": {
+      "animations": {
+        "aim": "Aim",
+        "death": "Death",
+        "dismount": "Dismount",
+        "hit": "Hit",
+        "idle": "Idle",
+        "mount": "Mount",
+        "reload": "Reload",
+        "ride_aim": "RideAim",
+        "ride_idle": "RideIdle",
+        "ride_reload": "RideReload",
+        "ride_run": "RideRun",
+        "ride_shoot": "RideShoot",
+        "ride_walk": "RideWalk",
+        "run": "Run",
+        "shoot": "Shoot",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3600,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3254452,
+          "media_type": "model/gltf-binary",
+          "path": "characters/relic_scout/lod0.glb",
+          "sha256": "e80dfc69d59c77f0dbbb4364e8c08e661917350f4e720124f6066b317db11aae",
+          "triangles": 4700
+        },
+        "lod1": {
+          "bytes": 671180,
+          "media_type": "model/gltf-binary",
+          "path": "characters/relic_scout/lod1.glb",
+          "sha256": "a66f2979e255c9ed0f1486519cc9c64381ff3c93cda9ff00971772bba604ac35",
+          "triangles": 1972
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "characters/relic_scout/provenance.json",
+        "sha256": "0a26beaed10a1f263aa5b3a289543824b9dee8da4fd465441ae6756423d9a98f"
+      },
+      "rig": "humanoid_v1",
+      "sockets": {
+        "back": "socket_back",
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "head": "socket_head",
+        "hip": "socket_hip",
+        "saddle": "socket_saddle",
+        "seat": "socket_seat",
+        "weapon_left": "socket_weapon_left",
+        "weapon_right": "socket_weapon_right"
+      },
+      "type": "character",
+      "visual_review": "pending"
+    },
     "terror_bird": {
       "animations": {
         "attack": "Attack",
@@ -1562,6 +1734,6 @@
     }
   },
   "retired": [],
-  "revision": 219,
+  "revision": 226,
   "schema_version": 1
 }

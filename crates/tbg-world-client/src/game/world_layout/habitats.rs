@@ -114,3 +114,47 @@ pub(super) fn landmarks(b: &mut Builder<'_>) {
         }
     }
 }
+
+/// A three-toed bird crosses the gravel in alternating, gradually turning strides.
+pub(super) fn trackways(b: &mut Builder<'_>) {
+    use crate::{
+        assets::AssetId,
+        scenery::statics::{Placement, PropPresentation},
+    };
+    let Some(id) = AssetId::parse("forest_roost_track_a") else {
+        return;
+    };
+    for patch in b
+        .layout
+        .habitats
+        .iter()
+        .filter(|area| area.kind == HabitatKind::Roost)
+    {
+        let base = patch.center + Vec2::new(-0.55, 0.48) * patch.radius;
+        for i in 0..12 {
+            let step = i as f32;
+            let angle = 0.50 + 0.026 * step;
+            let along = Vec2::new(angle.sin(), angle.cos());
+            let lateral = Vec2::new(along.y, -along.x) * if i % 2 == 0 { 0.095 } else { -0.095 };
+            let at = base + along * (0.51 * step) + lateral;
+            if b.layout
+                .solids
+                .iter()
+                .chain(&b.layout.water)
+                .any(|area| area.contains(at))
+            {
+                continue;
+            }
+            b.layout.placements.push(Placement {
+                id: id.clone(),
+                transform: Transform::from_xyz(at.x, b.layout.height(at) + 0.014, at.y)
+                    .with_rotation(Quat::from_rotation_y(angle + std::f32::consts::PI))
+                    .with_scale(Vec3::splat(0.78 + 0.04 * (i % 3) as f32)),
+                presentation: PropPresentation {
+                    shadows: false,
+                    visible_until: Some(24.0),
+                },
+            });
+        }
+    }
+}
