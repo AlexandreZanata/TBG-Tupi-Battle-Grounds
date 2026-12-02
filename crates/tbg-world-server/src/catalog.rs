@@ -9,6 +9,12 @@ use tbg_world_core::content::{
 use crate::ServerError;
 
 pub fn load_catalog(root: &Path) -> Result<Catalog, ServerError> {
+    read_catalog(root, false)
+}
+pub fn load_catalog_for_migration(root: &Path) -> Result<Catalog, ServerError> {
+    read_catalog(root, true)
+}
+fn read_catalog(root: &Path, historical_migration: bool) -> Result<Catalog, ServerError> {
     let root = root.canonicalize().map_err(|_| ServerError::Catalog)?;
     let manifest = read_file(&root, MANIFEST_PATH, MAX_MANIFEST_BYTES)?;
     let paths = Catalog::all_definition_paths(&manifest).map_err(|_| ServerError::Catalog)?;
@@ -21,7 +27,12 @@ pub fn load_catalog(root: &Path) -> Result<Catalog, ServerError> {
         .zip(&definitions)
         .map(|(path, bytes)| ContentFile { path, bytes })
         .collect();
-    Catalog::load(&manifest, &files).map_err(|_| ServerError::Catalog)
+    let result = if historical_migration {
+        Catalog::load_for_migration(&manifest, &files)
+    } else {
+        Catalog::load(&manifest, &files)
+    };
+    result.map_err(|_| ServerError::Catalog)
 }
 
 /// Deterministic `RegionId` ordering: `capital` is always region 1,

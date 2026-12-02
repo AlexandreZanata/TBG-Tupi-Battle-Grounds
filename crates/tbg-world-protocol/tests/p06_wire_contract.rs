@@ -22,12 +22,12 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_9.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_10.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
-    // requires 1.7 (ADR-0030) on all inherited client and server opcodes.
+    // requires 1.10 on all inherited client and server opcodes.
     bytes[5] = tbg_world_protocol::VERSION_MINOR;
     bytes
 }

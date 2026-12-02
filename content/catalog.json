@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 8,
+  "revision": 9,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -24,7 +24,7 @@
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "643aeca968d573e19d1087ee6e43c7d93a358a2c0cc5692da2b5d5aa31a63ea2"
+      "sha256": "a1c2bfa8f302144d9f3706329d4ebe25570d2436537c16f33ea986feae1abc42"
     },
     {
       "path": "regions/outer-forest.json",

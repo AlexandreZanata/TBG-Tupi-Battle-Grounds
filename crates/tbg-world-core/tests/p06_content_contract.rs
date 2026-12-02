@@ -86,7 +86,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Explorer Outpost lobby and adds the juvenile capybara starter farm;
     // ADR-0030 (revision 7) adds the Hunter's Bag arsenal and Casa da Montaria
     // stable mounts (appended after ordinal 10 so earlier ordinals never move).
-    assert_eq!(catalog.revision(), 8);
+    assert_eq!(catalog.revision(), 9);
     assert_eq!(
         catalog
             .regions()
@@ -100,7 +100,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 18);
+    assert_eq!(catalog.public_definition_count(), 21);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -120,6 +120,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Mount, "ankylosaurus-ember", 16),
         (DefinitionKind::Creature, "terror-bird", 17),
         (DefinitionKind::Creature, "terror-bird-alpha", 18),
+        (DefinitionKind::Farmer, "farmer-grower", 19),
+        (DefinitionKind::Farmer, "farmer-storekeeper", 20),
+        (DefinitionKind::Farmer, "farmer-carter", 21),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -135,7 +138,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(19), None);
+    assert_eq!(catalog.definition_id(22), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

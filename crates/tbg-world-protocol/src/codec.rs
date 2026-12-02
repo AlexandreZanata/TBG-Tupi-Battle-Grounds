@@ -13,7 +13,8 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.7 adds SelectWeapon, SelectMount, and per-row weapon_id & action_seq (ADR-0030).
 /// 1.8 adds selected aim targets and timed, server-placed rider transitions.
 /// 1.9 adds account-bound character appearance selection.
-pub const VERSION_MINOR: u8 = 9;
+/// 1.10 adds farmer services and private item-barter receipts.
+pub const VERSION_MINOR: u8 = 10;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -135,9 +136,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::REWARD_NOTICE) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::FARM_NOTICE) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::REWARD_NOTICE) => {
+        | (_, crate::server::WELCOME..=crate::server::FARM_NOTICE) => {
             Err(WireError::WrongDirection)
         }
         _ => Err(WireError::UnknownOpcode),

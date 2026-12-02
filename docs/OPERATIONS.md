@@ -63,7 +63,7 @@ GPU) runs only the server, PostgreSQL 19 and the shared Caddy.
 | Piece | Where |
 | --- | --- |
 | Server | `tbg-origins.service`: `/opt/tbg-origins/current/tbg-world-server serve --preview`, user `tbg-origins`, loopback 8787 (game) and 8788 (operations) |
-| Bots | `tbg-origins-bots.service`: six companion bots, fresh credentials per run |
+| Farmers | Three native capital residents simulated by the gameplay server. They consume no credentials, sessions or synthetic player records. The separate load tool remains available for isolated tests. |
 | Database | PostgreSQL 19 (PGDG) on 127.0.0.1:5432, roles `tbg_origins_migrator` and `tbg_origins_runtime`; URLs in `/etc/tbg-origins/{migrator,server}.env` |
 | Public route | `/etc/caddy/tbg-origins.caddy`: only `wss://api.tupibg.com/ws`; `app` and `admin` redirect to the landing page |
 | Releases | `/opt/tbg-origins/releases/<commit>`; `current` points at the active one |
@@ -87,9 +87,8 @@ Operator tasks on the host:
 
 ```sh
 sudo /opt/tbg-origins/current/ops/issue-credential.sh   # print one 24-hour player credential
-sudo systemctl restart tbg-origins-bots                  # new bot run with fresh credentials
 curl -s 127.0.0.1:8788/metrics                           # private metrics (sessions, ticks, queues)
-journalctl -u tbg-origins -u tbg-origins-bots -f
+journalctl -u tbg-origins -f
 ```
 
 Linux beta client:

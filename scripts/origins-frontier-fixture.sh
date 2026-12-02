@@ -64,6 +64,10 @@ if [[ $scenario == tunnel ]]; then
     echo "$game" >"$coord/game_port"; touch "$coord/ready"
     for _ in {1..5400}; do [[ ! -f $coord/stop ]] || break; sleep 1; done
     for n in {0..6};do rm -f "$coord/$n.key";done
+elif [[ $scenario == farmer-panel ]]; then
+    python3 "$script_dir/origins-private-display.py" python3 "$script_dir/origins-farm-panel.py" "$endpoint" "$content" "$run_dir/0.key" "$evidence" "$6" "$7" >"$evidence/capture.log" 2>&1 || status=1
+elif [[ $scenario == farmers ]]; then
+    python3 "$script_dir/origins-farmer-contract.py" "$endpoint" "$content" "$run_dir" "$evidence/farmers.json" >"$evidence/farmers.log" 2>&1 || status=1
 elif [[ $scenario == profile ]]; then
     "$script_dir/origins-frontier-profile.sh" "$endpoint" "$content" "$run_dir" "$evidence" "$6" "$7" "$8" || status=1
 else

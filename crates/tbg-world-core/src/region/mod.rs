@@ -3,6 +3,7 @@
 mod admission;
 mod combat;
 mod encounter;
+mod farmers;
 mod fauna;
 mod loadout;
 mod movement;
@@ -95,6 +96,7 @@ pub struct RegionState {
     pub(super) next_ingress: Option<IngressOrder>,
     pub(super) next_spawn: Option<SpawnOrdinal>,
     pub(super) entities: BTreeMap<EntityId, Entity>,
+    farmers: Vec<EntityHandle>,
     pub(super) reusable_generations: BTreeMap<EntityId, EntityGeneration>,
     pub(super) spatial: SpatialIndex,
     pub(super) characters: BTreeMap<CharacterId, EntityHandle>,
@@ -130,6 +132,7 @@ impl RegionState {
             next_ingress: Some(IngressOrder::FIRST),
             next_spawn: Some(SpawnOrdinal::FIRST),
             entities: BTreeMap::new(),
+            farmers: Vec::new(),
             reusable_generations: BTreeMap::new(),
             spatial: SpatialIndex::default(),
             characters: BTreeMap::new(),
@@ -216,6 +219,7 @@ impl RegionState {
         self.advance_riding();
         let encounter_event = self.advance_creature(tick);
         self.advance_fauna(tick);
+        self.advance_farmers(tick);
         let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
         self.evolve_characters();
         self.tick = tick;

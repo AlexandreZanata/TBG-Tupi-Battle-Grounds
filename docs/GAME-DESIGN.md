@@ -114,3 +114,15 @@ Passages honor the combat lock. A same-tick exchange can defeat both participant
 A PvP death returns the player to a protected regional arrival pad after the usual death
 delay. A respawned explorer has 80 ticks (4 s) of bilateral PvP immunity. Creature combat,
 experience and the current wallet rules apply as before. PvP awards no items, XP or cash.
+
+## Proposed — Frontier farmstead identities and private barter
+
+The Outpost supports three working farmers and direct barter with explorers. Catalog revision 9 appends grower, storekeeper and carter at public ordinals 19 through 21. Existing creature, rider and mount ordinals retain their values. Wire 1.10 reserves public action 9 for farm work. The authenticated farm intention and private farm notice carry the trade revision. The server confirms inventory changes after the database commits the exchange. Nearby explorers receive the visible work animation. Their snapshots omit the trader's private inventory.
+
+### Proposed farmer work and barter values
+
+Iara tends the growing beds, Bento sorts supplies and Rosa hauls timber in the Outpost. They follow their two authored stations at 5 cm per tick and work for 145, 190 and 115 ticks respectively. Each character can help Iara gather two plant fibers every 20 seconds. Her stockroom supplies the fibers. Iara offers two plant fibers for one wood, Bento offers one healing herb for two plant fibers, and Rosa offers one wood for two plant fibers. These are the existing `plant_fiber`, `wood` and `healing_herb` stackable materials.
+
+Merchant interaction requires a live, controlled character within 350 cm and a clear line to the worker. At opening, each worker holds 48 output units and 12 input units. The worker produces one output unit per two minutes of elapsed time up to 48 stored units. Player and merchant material stacks cap at 999. A private quote shows the player's material bag and the merchant's available output. The accepted revision atomically updates both inventories and records opposing quantities for the same materials. A matching replay returns the committed receipt. A stale conflicting proposal returns a fresh quote.
+
+The three working residents occupy normal visible entity rows within range and use no character seats. All 64 controlled characters can still share the same Outpost view with the farmers.

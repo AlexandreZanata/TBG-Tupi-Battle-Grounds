@@ -68,6 +68,7 @@ impl SessionState {
                         tbg_world_core::EntityAction::Shoot => 6,
                         tbg_world_core::EntityAction::Reload => 7,
                         tbg_world_core::EntityAction::DualAttack => 8,
+                        tbg_world_core::EntityAction::Working => 9,
                     },
                     weapon_id: entity.weapon_id,
                     action_seq: entity.action_seq,

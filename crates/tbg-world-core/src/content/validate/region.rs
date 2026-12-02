@@ -58,10 +58,12 @@ pub(super) fn validate_region(
         .filter(|pad| pad.role == PadRole::Arrival)
         .ok_or_else(|| error(Error::InvalidReference, "default_spawn_pad"))?;
     let default_spawn_position = default_pad.bounds.center();
-    Ok(RegionDefinition {
+    let region = RegionDefinition {
         source: region,
         default_spawn_position,
-    })
+    };
+    super::super::farmers::validate(&region)?;
+    Ok(region)
 }
 
 fn validate_structures(region: &RegionSource) -> Result<(), CatalogError> {

@@ -3,6 +3,7 @@
 pub(crate) mod accounts;
 mod checkpoint;
 mod config;
+pub(crate) mod farmers;
 mod identity;
 mod reward;
 mod schema;
@@ -299,6 +300,15 @@ impl Database {
         result.await.map_err(|_| StorageError::Unavailable)?
     }
 
+    pub(crate) fn try_farmer(
+        &self,
+        request: farmers::Request,
+    ) -> Result<oneshot::Receiver<Result<tbg_world_protocol::FarmNotice, StorageError>>, StorageError>
+    {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Farmer(request, complete))?;
+        Ok(result)
+    }
     pub(crate) fn try_account(
         &self,
         operation: accounts::Request,

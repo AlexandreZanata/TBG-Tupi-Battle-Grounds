@@ -1,6 +1,6 @@
 //! P06 integration fixtures for the authoritative movement and AOI contracts.
 
-use tbg_world_core::content::{Catalog, ContentFile, DefinitionKind};
+use tbg_world_core::content::{Catalog, ContentFile, DefinitionKind, FARMER_IDS};
 use tbg_world_core::{
     CELL_SIDE_CM, Cell, CharacterId, CharacterRevision, ClientSeq, Direction, ENTER_RADIUS_CM,
     EXIT_RADIUS_CM, Facing, MovePose, MoveProfile, Position, RegionActivation, RegionId,
@@ -64,6 +64,28 @@ fn world() -> WorldState {
         },
     ];
     WorldState::new(WorldId::FIRST, &catalog, activations, 14).expect("both regions activate")
+}
+
+// These Outpost viewpoints see all three residents inside the AOI entry radius.
+fn visible_mounted_players(
+    view: Vec<tbg_world_core::EntityView<'_>>,
+) -> Vec<tbg_world_core::EntityHandle> {
+    let (farmers, players): (Vec<_>, Vec<_>) = view
+        .into_iter()
+        .partition(|row| row.content.kind == DefinitionKind::Farmer);
+    assert_eq!(
+        farmers
+            .iter()
+            .map(|row| row.content.key)
+            .collect::<Vec<_>>(),
+        FARMER_IDS
+    );
+    assert!(
+        players
+            .iter()
+            .all(|row| row.content.kind == DefinitionKind::Mount)
+    );
+    players.into_iter().map(|row| row.handle).collect()
 }
 
 fn direction(x: i8, z: i8) -> Direction {
@@ -327,19 +349,17 @@ fn c006_aoi_is_complete_and_generation_aware_with_hysteresis() {
     let previous = [retained, expired];
     let required = [distant_relevant];
     let region = world.region(CAPITAL).unwrap();
-    let handles = |view: Vec<tbg_world_core::EntityView<'_>>| {
-        view.into_iter()
-            .map(|entity| entity.handle)
-            .collect::<Vec<_>>()
-    };
     assert_eq!(
-        handles(region.project_view(viewer, &previous, &required).unwrap()),
+        visible_mounted_players(region.project_view(viewer, &previous, &required).unwrap()),
         [viewer, enter, retained, distant_relevant]
     );
-    assert!(!handles(region.project_view(viewer, &[], &[]).unwrap()).contains(&unretained));
+    assert!(
+        !visible_mounted_players(region.project_view(viewer, &[], &[]).unwrap())
+            .contains(&unretained)
+    );
     world.despawn(retained).unwrap();
     assert_eq!(
-        handles(
+        visible_mounted_players(
             world
                 .region(CAPITAL)
                 .unwrap()
@@ -377,14 +397,7 @@ fn c006_admission_does_not_truncate_a_concentrated_view() {
     );
     let region = world.region(CAPITAL).unwrap();
     let view = region.project_view(occupants[0], &[], &[]).unwrap();
-    assert_eq!(
-        view.iter().map(|row| row.handle).collect::<Vec<_>>(),
-        occupants
-    );
-    assert!(
-        view.iter()
-            .all(|row| row.content.kind == DefinitionKind::Mount)
-    );
+    assert_eq!(visible_mounted_players(view), occupants);
 }
 
 #[test]
@@ -407,7 +420,7 @@ fn c006_i06_reservation_and_live_slot_share_the_same_concentration_budget() {
         .unwrap();
     let capital = world.region(CAPITAL).unwrap();
     assert_eq!(capital.reserved_character_count(), 1);
-    assert_eq!(capital.entity_count(), 63);
+    assert_eq!(capital.entity_count(), 63 + FARMER_IDS.len());
     assert_eq!(
         world.reserve_character(CAPITAL, other_character),
         Err(WorldError::CharacterCapacity)
@@ -429,7 +442,7 @@ fn c006_i06_reservation_and_live_slot_share_the_same_concentration_budget() {
         .unwrap();
     let capital = world.region(CAPITAL).unwrap();
     assert_eq!(capital.reserved_character_count(), 0);
-    assert_eq!(capital.entity_count(), 64);
+    assert_eq!(capital.entity_count(), 64 + FARMER_IDS.len());
     assert_eq!(
         world.reserve_character(CAPITAL, reserved_character),
         Err(WorldError::CharacterCapacity)
@@ -454,12 +467,11 @@ fn c006_i02_effective_threats_outside_the_band_are_fenced_on_despawn() {
     let threat = spawn(&mut world, 2, far_x);
     let current_view = |world: &WorldState| {
         let capital = world.region(CAPITAL).unwrap();
-        capital
-            .project_view(viewer, &[], capital.effective_threats(viewer))
-            .unwrap()
-            .into_iter()
-            .map(|row| row.handle)
-            .collect::<Vec<_>>()
+        visible_mounted_players(
+            capital
+                .project_view(viewer, &[], capital.effective_threats(viewer))
+                .unwrap(),
+        )
     };
     assert_eq!(current_view(&world), [viewer]);
     world
@@ -590,7 +602,7 @@ fn c018_i02_rehydration_replaces_only_the_detached_location_lifetime() {
     assert_eq!(handle.id, recovered.id);
     assert_ne!(handle.generation, recovered.generation);
     let region = world.region(CAPITAL).unwrap();
-    assert_eq!(region.entity_count(), 1);
+    assert_eq!(region.entity_count(), 1 + FARMER_IDS.len());
     assert_eq!(region.character_revision(recovered), Ok(confirmed));
     assert_eq!(
         region.entity_view(recovered).unwrap().pose.position,

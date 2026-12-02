@@ -3,6 +3,7 @@
 mod appearance;
 mod checkpoint;
 mod drain;
+mod farmers;
 mod handoff;
 mod ingress;
 mod life;
@@ -274,6 +275,7 @@ pub(super) struct Admission {
 
 pub(super) struct Resident {
     appearance: appearance::AppearanceState,
+    farm: Option<farmers::Pending>,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
     pub(super) session: Option<SessionState>,

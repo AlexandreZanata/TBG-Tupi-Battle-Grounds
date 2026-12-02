@@ -7,6 +7,11 @@
     "max_x_cm": 3500,
     "max_z_cm": 3500
   },
+  "farmers": [
+    {"id":"farmer-grower","name":"Iara","path":[[-2620,1730],[-2620,2110]],"work_ticks":145,"give":[0,2],"take":[1,1]},
+    {"id":"farmer-storekeeper","name":"Bento","path":[[-1520,1430],[-1150,1430]],"work_ticks":190,"give":[2,1],"take":[0,2]},
+    {"id":"farmer-carter","name":"Rosa","path":[[-1870,800],[-1530,800]],"work_ticks":115,"give":[1,1],"take":[0,2]}
+  ],
   "safe_zones": [{"min_x_cm": -3500, "min_z_cm": -2250, "max_x_cm": 2250, "max_z_cm": 3500}],
   "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
   "map_places": [
