@@ -76,7 +76,7 @@ pub(super) fn move_cycle(
             // The human riding clips were keyed against the forest raptor.
             locomotion.rider_phases =
                 contacts.clip_phases(locomotion.phase, run_share, [0.56, 0.42]);
-            phases
+            contacts.source_phases(phases)
         } else {
             locomotion.rider_phases = [locomotion.phase; 2];
             [locomotion.phase; 2]
