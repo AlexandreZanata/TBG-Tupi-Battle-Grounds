@@ -2,7 +2,7 @@
 use super::{
     GameCatalog, GameFrame, Link, Session, hud::theme, i18n::Locale, send, settings::SettingsState,
 };
-use bevy::prelude::*;
+use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{
     Position,
     content::{DefinitionKind, FARMER_IDS},
@@ -70,8 +70,7 @@ pub(super) fn setup(mut commands: Commands) {
     for (op, cap) in [(1, Caption::Trade), (2, Caption::Gather)] {
         let button = commands
             .spawn((
-                Button,
-                bevy::ui::RelativeCursorPosition::default(),
+                RelativeCursorPosition::default(),
                 Choice(op),
                 ChildOf(panel),
                 Node {
@@ -191,12 +190,13 @@ pub(super) fn update(
     settings: Res<SettingsState>,
     map: Res<super::map::TacticalMap>,
     keys: Res<ButtonInput<KeyCode>>,
+    mouse: Res<ButtonInput<MouseButton>>,
     time: Res<Time>,
     mut state: ResMut<InteractionState>,
     mut session: ResMut<Session>,
     mut link: NonSendMut<Link>,
     mut panel: Single<&mut Node, (With<FarmPanel>, Without<Choice>)>,
-    mut buttons: Query<(&Choice, Ref<Interaction>, &mut Node), Without<FarmPanel>>,
+    mut buttons: Query<(&Choice, &RelativeCursorPosition, &mut Node), Without<FarmPanel>>,
     mut text: Query<(&Caption, &mut Text)>,
 ) {
     let near = if settings.open || map.open {
@@ -229,7 +229,11 @@ pub(super) fn update(
     let busy = state.last_request.is_some_and(|t| now - t < 0.6);
     let clicked = buttons
         .iter()
-        .find(|(_, i, _)| i.is_changed() && **i == Interaction::Pressed)
+        .find(|(_, cursor, node)| {
+            mouse.just_pressed(MouseButton::Left)
+                && node.display != Display::None
+                && cursor.cursor_over()
+        })
         .map(|(b, _, _)| b.0);
     let mut operation = None;
     if !busy && (clicked.is_some() || keys.just_pressed(KeyCode::KeyE)) {
