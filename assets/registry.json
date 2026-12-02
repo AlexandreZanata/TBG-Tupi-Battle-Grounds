@@ -1287,7 +1287,12 @@
         "walk": "Walk",
         "windup": "Windup"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "terror-bird",
+          "kind": "creature"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 3800,
@@ -1305,7 +1310,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/terror_bird/provenance.json",
-        "sha256": "79a60d773ef13cbcd5f6cef5b485a8398bd099654ccea07c8c223f4d1a9f7e10"
+        "sha256": "0761d770031d38a8c7386f7aa77194d0c26d2399a86f2861ac4b8d2a2175e7fb"
       },
       "rig": "terror_bird_v1",
       "type": "creature",
@@ -1322,7 +1327,12 @@
         "walk": "Walk",
         "windup": "Windup"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "terror-bird-alpha",
+          "kind": "creature"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 3800,
@@ -1340,7 +1350,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/terror_bird_alpha/provenance.json",
-        "sha256": "91b55ca75d2f79cc643ea790a057dae48fbb2c5b39a11a599b58deffa84e34af"
+        "sha256": "a142cb36056c108bb2ba464a6278d140196e5ecf03e577bb8f3f87e46d4b075e"
       },
       "rig": "terror_bird_v1",
       "type": "creature",
@@ -1432,6 +1442,6 @@
     }
   },
   "retired": [],
-  "revision": 207,
+  "revision": 209,
   "schema_version": 1
 }

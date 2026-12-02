@@ -85,3 +85,9 @@ See the [P08 captures](../evidence/P08-MULTIPLAYER.md),
 [P10 combat evidence](../evidence/P10-COMBAT-REWARD.md).
 
 [P11 platform observations](../evidence/P11-DESKTOP-PRESENTATION.md) · [P13 integrated desktop observations](../evidence/ORIGINS-FOUNDATION-REPORT.md#graphical-observations-by-target)
+
+## Frontier hunting grounds — catalog 8
+
+| Case | Shared presentation | Linux | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Fauna identity | The terror bird and its alpha bind to separate animated models, directional calls, cries and deaths, translated names and rendered Auto-Farm portraits. The forest predator portrait depicts its striped raptor model. | Final capture pending. | Pending | Pending |

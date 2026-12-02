@@ -122,6 +122,16 @@
         "max_x_cm": 5750,
         "max_z_cm": 3750
       }
+    },
+    {
+      "id": "terror-bird-roost",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 5900,
+        "min_z_cm": -4725,
+        "max_x_cm": 6200,
+        "max_z_cm": -4425
+      }
     }
   ],
   "passages": [
@@ -263,6 +273,57 @@
         }
       },
       "elite_every_spawns": 12
+    },
+    {
+      "id": "terror-bird",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 19,
+      "footprint_half_extent_cm": 50,
+      "body_half_length_cm": 66,
+      "body_half_width_cm": 29,
+      "max_hp": 155,
+      "experience": 58,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 22,
+        "cooldown_ticks": 32
+      },
+      "tuning": {
+        "graze_ticks": 30,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 750,
+        "pursue_ticks": 70,
+        "aggro_cm": 650,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "terror-bird-alpha",
+        "temperament": "territorial",
+        "step_cm": 8,
+        "run_step_cm": 21,
+        "footprint_half_extent_cm": 65,
+        "body_half_length_cm": 77,
+        "body_half_width_cm": 37,
+        "max_hp": 420,
+        "experience": 185,
+        "attack": {
+          "range_cm": 55,
+          "damage_hp": 36,
+          "cooldown_ticks": 36
+        },
+        "tuning": {
+          "graze_ticks": 30,
+          "wander_ticks": 50,
+          "flee_ticks": 0,
+          "alarm_cm": 750,
+          "pursue_ticks": 70,
+          "aggro_cm": 650,
+          "corpse_ticks": 80
+        }
+      },
+      "elite_every_spawns": 3
     }
   ],
   "territories": [
@@ -297,6 +358,21 @@
           "species": "toxodon",
           "count": 4,
           "respawn_ticks": 600
+        }
+      ]
+    },
+    {
+      "id": "terror-bird-roost",
+      "home_pad": "terror-bird-roost",
+      "habitat_half_extent_cm": 740,
+      "spread_cm": 450,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "terror-bird",
+          "count": 4,
+          "respawn_ticks": 700
         }
       ]
     }

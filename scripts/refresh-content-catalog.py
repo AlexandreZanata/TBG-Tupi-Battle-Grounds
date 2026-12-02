@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 MAX_MANIFEST_BYTES = 256 * 1024
 
 
-def render_catalog(content_dir):
+def render_catalog(content_dir, revision=None):
     manifest = content_dir / "catalog.json"
     with manifest.open("rb") as source:
         raw_catalog = source.read(MAX_MANIFEST_BYTES + 1)
@@ -43,7 +43,7 @@ def render_catalog(content_dir):
 
     canonical = {
         "schema_version": catalog["schema_version"],
-        "revision": catalog["revision"],
+        "revision": catalog["revision"] if revision is None else revision,
         "entries": entries,
     }
     return (json.dumps(canonical, indent=2, ensure_ascii=True) + "\n").encode("ascii")
@@ -52,11 +52,14 @@ def render_catalog(content_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify without writing")
+    parser.add_argument("--revision", type=int, help="set the authored content revision when refreshing")
     args = parser.parse_args()
+    if args.revision is not None and not 1 <= args.revision <= 0xFFFF_FFFF:
+        parser.error("--revision must be a positive u32")
     content_dir = Path(__file__).resolve().parents[1] / "content"
     manifest = content_dir / "catalog.json"
     try:
-        expected = render_catalog(content_dir)
+        expected = render_catalog(content_dir, args.revision)
         with manifest.open("rb") as source:
             original = source.read(MAX_MANIFEST_BYTES + 1)
         if original == expected:

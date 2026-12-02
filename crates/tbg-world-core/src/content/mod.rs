@@ -290,22 +290,26 @@ fn public_definitions(
             .iter()
             .map(|stage| (DefinitionKind::Mount, stage.key().to_owned())),
     );
-    let push_region_species = |public: &mut Vec<(DefinitionKind, String)>,
-                               region: &RegionDefinition| {
-        for species in region.species() {
-            public.push((DefinitionKind::Creature, species.key().to_owned()));
-            if let Some(elite) = species.elite() {
-                public.push((DefinitionKind::Creature, elite.key().to_owned()));
-            }
-        }
-    };
-    for region in regions.iter().filter(|r| r.key() == "outer-forest") {
-        push_region_species(&mut public, region);
-    }
+    // The rider and stable predate the roost. Preserve the released order
+    // even when a new species is inserted earlier in a region's JSON.
+    let forms = regions.iter().flat_map(|region| {
+        region.species().iter().flat_map(|species| {
+            std::iter::once(species).chain(species.elite()).map(|form| {
+                (
+                    species.key(),
+                    (DefinitionKind::Creature, form.key().to_owned()),
+                )
+            })
+        })
+    });
+    let (forest, later): (Vec<_>, Vec<_>) =
+        forms.partition(|(family, _)| matches!(*family, "capybara" | "toxodon"));
+    let (farm, later): (Vec<_>, Vec<_>) = later
+        .into_iter()
+        .partition(|(family, _)| *family == "capybara-juvenile");
+    public.extend(forest.into_iter().map(|(_, row)| row));
     public.push((DefinitionKind::Rider, mount.rider().key().to_owned()));
-    for region in regions.iter().filter(|r| r.key() != "outer-forest") {
-        push_region_species(&mut public, region);
-    }
+    public.extend(farm.into_iter().map(|(_, row)| row));
     // ADR-0030: Casa da Montaria unlocked dinosaur mounts append after all
     // earlier ordinals (1..=10) so existing public ordinals never shift.
     public.extend(
@@ -314,6 +318,7 @@ fn public_definitions(
             .iter()
             .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
     );
+    public.extend(later.into_iter().map(|(_, row)| row));
     public
 }
 
