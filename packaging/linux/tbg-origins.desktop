@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=TBG Origins (beta)
-Comment=TBG Origins closed beta: online preview and offline raptor training
+Name=TBG Origins
+Comment=Play in your persistent Origins world
+Comment[pt_BR]=Jogue no seu mundo persistente de TBG Origins
 Exec=tbg-origins
 Icon=tbg-origins
 Terminal=false

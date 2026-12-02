@@ -13,7 +13,11 @@ cp -r "$source" "$home/versions/$version"
 ln -sfn "$home/versions/$version" "$home/current"
 cat > "$HOME/.local/bin/tbg-origins" <<LAUNCH
 #!/bin/sh
-cd "$home/current" && exec ./bin/tbg-world-client --launcher "\$@"
+cd "$home/current" || exit 1
+if [ "\$#" -eq 0 ] && [ -z "\${TBG_ORIGINS_SERVER:-}" ] && [ -x ./play-world.sh ]; then
+    exec ./play-world.sh
+fi
+exec ./bin/tbg-world-client --launcher "\$@"
 LAUNCH
 chmod 755 "$HOME/.local/bin/tbg-origins"
 install -m 0755 "$source/share/tbg-origins-credential" "$HOME/.local/bin/tbg-origins-credential"
