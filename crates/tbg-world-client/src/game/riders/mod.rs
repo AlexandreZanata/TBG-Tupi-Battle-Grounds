@@ -21,8 +21,6 @@ pub(super) const MAX_AIM_YAW: f32 = 1.31;
 /// Maximum procedural aim pitch down/up (radians).
 pub(super) const MIN_AIM_PITCH: f32 = -0.56;
 pub(super) const MAX_AIM_PITCH: f32 = 0.42;
-/// Upper-body masked layer weight matching `locomotion::LAYERED_WEIGHT`.
-pub(super) const LAYERED_WEIGHT: f32 = 8.0;
 
 /// What one mount or on-foot rider avatar wears.
 #[derive(Component, Default, Clone, Copy)]
@@ -48,16 +46,15 @@ pub(super) struct Seat;
 #[derive(Component, Default)]
 pub(super) struct SeatedRider {
     pub(super) dismount: Option<f32>,
-    pub(super) shoot: Option<f32>,
-    pub(super) reload: Option<f32>,
+
     pub(super) idle_time: f32,
-    pub(super) last_shot_seq: u16,
 }
 
 /// Smoothly tracked procedural multi-bone upper-body Aim Offset applied post-animation (MOTION06).
 #[derive(Component, Default)]
 pub(super) struct AimTracker {
     pub active: bool,
+    pub mounted: bool,
     pub lod: super::secondary_motion::AnimLodTier,
     pub target: Option<Vec3>,
     pub origin: Vec3,

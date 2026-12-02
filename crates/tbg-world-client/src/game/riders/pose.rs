@@ -5,16 +5,16 @@ use bevy::{
     prelude::*,
 };
 
-use super::{AimTracker, Equipped, LAYERED_WEIGHT, MOUNT_SEARCH_M, SEAT, SeatedRider};
+use super::{AimTracker, Equipped, MOUNT_SEARCH_M, SEAT, SeatedRider};
 use crate::assets::{AnimationBinding, AssetInstance, ResolvedSockets};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
     ik::{OffhandTarget, RiderIkState},
     locomotion::{Locomotion, apply},
-    mount_profile::{MountProfile, weapon_profile},
+    mount_profile::MountProfile,
     scene::{Pooled, WorldCamera},
     secondary_motion::{AnimLodTier, MountMotionState, SecondaryMotion},
-    sync::{ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT},
+    sync::{ACTION_DISMOUNTING, ACTION_MOUNTING, ACTION_RELOAD},
 };
 
 /// Drive stride-phase-synchronized layered riding, secondary motion, IK inputs, and climb alignment.
@@ -98,41 +98,23 @@ pub(in crate::game) fn pose(
         }
         secondary.last_world_pos = Some(state.shown);
 
-        if target.action_seq != rider.last_shot_seq
-            && matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK)
-        {
-            secondary.kick(weapon_profile(target.weapon_id).recoil_kick);
-        }
-        rider.last_shot_seq = target.action_seq;
-
         rider.dismount = (target.action == ACTION_DISMOUNTING)
             .then(|| rider.dismount.map_or(0.0, |elapsed| elapsed + dt));
-        rider.shoot = matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK)
-            .then(|| rider.shoot.map_or(0.0, |elapsed| elapsed + dt));
-        rider.reload = (target.action == ACTION_RELOAD)
-            .then(|| rider.reload.map_or(0.0, |elapsed| elapsed + dt));
-
         let dismount_progress = if let Some(binding) = binding {
-            drive_seated_layers(
-                binding,
-                &mut players,
-                &graphs,
-                &clips,
-                locomotion,
-                &rider,
-                target.aim_at.is_some(),
-            )
+            drive_seated_layers(binding, &mut players, &graphs, &clips, locomotion, &rider)
         } else {
             0.0
         };
 
         let aiming_or_shooting =
-            target.aim_at.is_some() && rider.dismount.is_none() && rider.reload.is_none();
+            target.aim_at.is_some() && rider.dismount.is_none() && target.action != ACTION_RELOAD;
         aim.active = aiming_or_shooting;
+        aim.mounted = true;
         aim.lod = lod;
         aim.target = target.aim_at;
         aim.owner_yaw = state.yaw;
-        aim.origin = state.shown + (Vec3::Y * profile.base_seat_m + profile.seat_offset) * scale;
+        aim.origin =
+            state.shown + (Vec3::Y * (profile.base_seat_m + 0.47) + profile.seat_offset) * scale;
 
         secondary.active = rider.dismount.is_none();
         secondary.lod = lod;
@@ -153,10 +135,14 @@ pub(in crate::game) fn pose(
         ik.weapon_entity = equipped.weapon;
         ik.profile = Some(profile);
         ik.leg_target_weight = if rider.dismount.is_none() { 1.0 } else { 0.0 };
-        if aiming_or_shooting {
+        ik.reload = locomotion
+            .weapon
+            .reload_phase()
+            .map(|phase| (target.weapon_id, phase));
+        if aiming_or_shooting || ik.reload.is_some() {
             ik.offhand_target = OffhandTarget::WeaponForend;
             ik.offhand_target_weight = 1.0;
-        } else if rider.dismount.is_none() && rider.reload.is_none() {
+        } else if rider.dismount.is_none() && target.action != ACTION_RELOAD {
             ik.offhand_target = OffhandTarget::SaddleHorn;
             ik.offhand_target_weight = 0.85;
         } else {
@@ -194,12 +180,17 @@ pub(in crate::game) fn pose(
             ik.weapon_entity = equipped.and_then(|eq| eq.weapon);
             ik.profile = None;
             ik.leg_target_weight = 0.0;
-            ik.offhand_target = if aiming_on_foot {
+            ik.reload = locomotion
+                .weapon
+                .reload_phase()
+                .map(|phase| (target.weapon_id, phase));
+            let on_weapon = aiming_on_foot || ik.reload.is_some();
+            ik.offhand_target = if on_weapon {
                 OffhandTarget::WeaponForend
             } else {
                 OffhandTarget::None
             };
-            ik.offhand_target_weight = if aiming_on_foot { 1.0 } else { 0.0 };
+            ik.offhand_target_weight = if on_weapon { 1.0 } else { 0.0 };
         }
         if target.action != ACTION_MOUNTING {
             continue;
@@ -222,7 +213,6 @@ fn drive_seated_layers(
     clips: &Assets<AnimationClip>,
     locomotion: &Locomotion,
     rider: &SeatedRider,
-    aiming: bool,
 ) -> f32 {
     let Ok((mut player, graph_handle)) = players.get_mut(binding.player()) else {
         return 0.0;
@@ -282,27 +272,7 @@ fn drive_seated_layers(
         weights.push((node, run_w, phase * duration));
     }
 
-    let upper = if let Some(elapsed) = rider.shoot {
-        Some(("ride_shoot", elapsed, false))
-    } else if let Some(elapsed) = rider.reload {
-        Some(("ride_reload", elapsed, false))
-    } else if aiming {
-        Some(("ride_aim", rider.idle_time, true))
-    } else {
-        None
-    };
-    if let Some((clip_name, elapsed, looping)) = upper
-        && let Some(node) = binding.node(clip_name)
-        && let Some(duration) = dur(node)
-    {
-        let seek = if looping {
-            elapsed % duration
-        } else {
-            elapsed.min(duration - 0.001)
-        };
-        weights.push((node, LAYERED_WEIGHT, seek));
-    }
-
+    locomotion.weapon.sample(true, binding, dur, &mut weights);
     apply(&mut player, binding, &weights);
     0.0
 }

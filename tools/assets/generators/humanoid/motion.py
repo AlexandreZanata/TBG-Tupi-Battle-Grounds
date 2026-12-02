@@ -27,6 +27,8 @@ from generators import gait, mounting
 from generators.equipment.saddle import HORN, SEAT_ALONG, STIRRUP
 from generators.humanoid_family import RUN_SPEED_MM_PER_S, WALK_SPEED_MM_PER_S
 
+from . import shoulders
+
 FPS = 30
 ACROSS = Vector((1.0, 0.0, 0.0))  # +rotation pitches a forward-pointing bone down
 UP = Vector((0.0, 0.0, 1.0))
@@ -189,7 +191,7 @@ class Rig:
         self.turn(f"fingers_{side}", axis, 78.0 * limb.curl)
         self.turn(f"thumb_{side}", axis, 40.0 * limb.curl)
 
-    def apply(self, body):
+    def apply(self, body, clip, phase):
         for bone in self.bones:
             bone.rotation_quaternion = Quaternion()
             bone.location = Vector()
@@ -206,6 +208,12 @@ class Rig:
         self.turn("head", ACROSS, body.head[0] * 0.6)
         self.turn("neck", UP, body.head[1] * 0.4)
         self.turn("head", UP, body.head[1] * 0.6)
+        # Move the arm roots before solving either wrist, preserving grip and stirrup contacts.
+        for side in SIDES:
+            reach = (body.shift.y - body.hands[side].target.y) / self.scale_body
+            protract, elevate = shoulders.sample(clip, phase, side, reach)
+            self.turn(f"clavicle_{side}", UP, -SIGN[side] * protract)
+            self.turn(f"clavicle_{side}", FORWARD, SIGN[side] * elevate)
         bpy.context.view_layer.update()
         for side in SIDES:
             self.leg(side, body.feet[side], body.yaw)
@@ -673,8 +681,8 @@ def bake(armature, rest, seat, scale):
         state.action = action
         state.use_nla = False
         for index in range(count + 1):
-            rig.apply(CLIP_POSES[clip](rig, index % count if clip in loop_clips
-                                       else index, count))
+            sample = index % count if clip in loop_clips else index
+            rig.apply(CLIP_POSES[clip](rig, sample, count), clip, sample / count)
             for bone in rig.bones:
                 if bone.name != "root":
                     bone.keyframe_insert("rotation_quaternion", frame=index + 1, group=bone.name)

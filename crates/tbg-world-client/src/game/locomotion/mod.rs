@@ -2,6 +2,7 @@
 
 mod actions;
 mod gait;
+mod weapon;
 
 use bevy::{
     animation::graph::{AnimationNodeIndex, AnimationNodeType},
@@ -9,7 +10,7 @@ use bevy::{
 };
 use tbg_world_protocol::EntityLife;
 
-use actions::{OneShot, advance_one_shot, climb, dead, start_one_shots, weapon_upper, windup};
+use actions::{OneShot, advance_one_shot, climb, dead, start_one_shots, windup};
 use gait::{Gait, move_cycle};
 
 use super::avatar::{AvatarState, AvatarTarget};
@@ -33,8 +34,8 @@ pub(super) struct Locomotion {
     pub(super) dead_time: Option<f32>,
     pub fallback_death: bool,
     pub(super) climb: Option<(f32, f32)>,
-    pub(super) weapon_shoot: Option<f32>,
-    pub(super) weapon_reload: Option<f32>,
+    pub(in crate::game) weapon: weapon::WeaponLayers,
+    pub(super) windup_time: Option<f32>,
 }
 
 impl Locomotion {
@@ -79,6 +80,8 @@ impl Clips<'_> {
 pub(super) fn drive(
     time: Res<Time>,
     catalog: Res<AssetCatalog>,
+    content: Res<super::GameCatalog>,
+    frame: Res<super::GameFrame>,
     graphs: Res<Assets<AnimationGraph>>,
     clips: Res<Assets<AnimationClip>>,
     mut avatars: Query<(
@@ -115,6 +118,9 @@ pub(super) fn drive(
             .unwrap_or_default();
         let speed_of = |state: &str| speeds.get(state).map(|mm| *mm as f32 / 1000.0);
         let mut weights = Vec::with_capacity(6);
+        if target.action != WINDUP {
+            locomotion.windup_time = None;
+        }
         if target.life == EntityLife::Defeated {
             dead(&mut locomotion, binding, &clips, dt, &mut weights);
         } else if target.action == WINDUP && binding.node("windup").is_some() {
@@ -136,6 +142,7 @@ pub(super) fn drive(
             let gait = Gait {
                 rest: state.still_for,
                 speed: state.speed,
+                distance: state.step_distance,
                 scale: state.scale.max(0.1),
                 walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
                 run_mps: speed_of(run_state),
@@ -151,11 +158,16 @@ pub(super) fn drive(
                 share,
                 &mut weights,
             );
-            if target.on_foot {
-                weapon_upper(&mut locomotion, target, binding, &clips, dt, &mut weights);
-            } else {
-                locomotion.weapon_shoot = None;
-                locomotion.weapon_reload = None;
+            if target.on_foot || target.ridden {
+                locomotion.weapon.advance(target, &frame, &content, dt);
+                if target.on_foot {
+                    locomotion.weapon.sample(
+                        false,
+                        binding,
+                        |node| clips.duration(node),
+                        &mut weights,
+                    );
+                }
             }
         }
         apply(&mut player, binding, &weights);

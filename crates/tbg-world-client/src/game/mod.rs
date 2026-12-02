@@ -212,6 +212,7 @@ pub fn run(
         )
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(audio::AudioPlugin)
+        .add_plugins(effects::ShotVisualsPlugin)
         .insert_resource(GameCatalog(Arc::new(catalog)))
         .insert_resource(Session {
             endpoint,

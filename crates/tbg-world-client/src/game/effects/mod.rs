@@ -2,6 +2,9 @@
 //! (`ADR-0024`, `ADR-0028`, `ADR-0030`, `MOTION07`). Presentation only.
 
 mod assets;
+mod geometry;
+mod particles;
+mod plume;
 mod projectiles;
 mod telegraphs;
 
@@ -26,16 +29,24 @@ use crate::game::{
     sync::{ACTION_DUAL_ATTACK, ACTION_SHOOT},
 };
 
+pub(super) struct ShotVisualsPlugin;
+
+impl Plugin for ShotVisualsPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins(MaterialPlugin::<plume::Vapor>::default())
+            .add_systems(Update, (particles::update, plume::update));
+    }
+}
+
 const TARGET_SEARCH_M: f32 = 5.0;
 const OWN_STRIKE_ECHO_S: f32 = 0.6;
 const STRIKE: u8 = 1;
 pub(super) const WINDUP: u8 = 2;
 
-/// Strikes and shots the local player just requested for instant response.
+/// Locally requested close strikes used to anticipate the melee pose.
 #[derive(Resource, Default)]
 pub(super) struct Strikes {
     pub local_started: Option<Duration>,
-    pub local_shot: Option<Duration>,
 }
 
 /// Pending shot queued during `Update` and materialized in `PostUpdate`.
@@ -44,6 +55,7 @@ pub(super) struct PendingShot {
     pub shooter: Entity,
     pub weapon_id: u8,
     pub dest: Vec3,
+    pub contact: bool,
     pub fallback_origin: Vec3,
     pub forward: Vec3,
     pub now: f32,
@@ -58,8 +70,6 @@ pub(in crate::game) struct Seen {
     pub hits: BTreeMap<Entity, u32>,
     pub scales: BTreeMap<Entity, f32>,
     pub local_strike_at: f32,
-    pub local_optimistic_pending: bool,
-    pub local_optimistic_at: f32,
     pub warned: Vec<Entity>,
 }
 
@@ -88,12 +98,11 @@ pub(super) fn update(
     mut seen: Local<Seen>,
 ) {
     let now = time.elapsed_secs();
-    let dt = time.delta_secs().min(1.0 / 30.0);
     if orders.marker != seen.marker
         && let Some((point, _)) = orders.marker
     {
         let at = Vec3::new(point.x_cm as f32, 0.0, point.z_cm as f32) * 0.01;
-        spawn(&mut commands, &assets, Kind::Order, at, Vec3::ZERO, now);
+        spawn(&mut commands, &assets, Kind::Order, at, now);
     }
     seen.marker = orders.marker;
     let bodies_seen: Vec<(Entity, (u64, u64), Vec3, String)> = avatars
@@ -116,11 +125,6 @@ pub(super) fn update(
     if local_requested {
         seen.local_strike_at = now;
     }
-    let local_shot = strikes.local_shot.take().is_some();
-    if seen.local_optimistic_pending && now - seen.local_optimistic_at > 1.2 {
-        seen.local_optimistic_pending = false;
-    }
-
     let engaged = match orders.order {
         Order::Engage(key) => Some(key),
         _ => None,
@@ -142,33 +146,10 @@ pub(super) fn update(
                 aim.and_then(|key| bodies.shape(key)),
                 |name| binding.is_some_and(|binding| binding.node(name).is_some()),
             ));
-            if target.action == ACTION_DUAL_ATTACK {
-                let melee_at = target.aim_at.unwrap_or_else(|| {
-                    state.shown + Quat::from_rotation_y(state.yaw) * Vec3::Z * (1.2 * state.scale)
-                });
-                spawn(
-                    &mut commands,
-                    &assets,
-                    Kind::Impact,
-                    melee_at,
-                    Vec3::ZERO,
-                    now,
-                );
-            }
         }
 
-        let mut fire_now = false;
-        if target.local && local_shot {
-            fire_now = true;
-            seen.local_optimistic_pending = true;
-            seen.local_optimistic_at = now;
-        } else if seq_advanced && matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK) {
-            if target.local && seen.local_optimistic_pending {
-                seen.local_optimistic_pending = false;
-            } else {
-                fire_now = true;
-            }
-        }
+        // A rejected intention must never produce powder, recoil, or a projectile during reload.
+        let fire_now = seq_advanced && matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK);
         state.last_action_seq = target.action_seq;
         state.last_action = target.action;
 
@@ -185,6 +166,7 @@ pub(super) fn update(
                 shooter: entity,
                 weapon_id: target.weapon_id,
                 dest,
+                contact: target.aim_at.is_some(),
                 fallback_origin,
                 forward,
                 now,
@@ -194,24 +176,19 @@ pub(super) fn update(
         let previous = seen.hits.insert(entity, state.hits);
         if previous.is_some_and(|hits| hits != state.hits) {
             let at = state.shown + Vec3::Y * 0.6 * state.scale;
-            spawn(&mut commands, &assets, Kind::Impact, at, Vec3::ZERO, now);
+            particles::spray(&mut commands, &assets, at, Vec3::Y, false, 3, now);
         }
         let grew = seen
             .scales
             .insert(entity, target.scale)
             .is_some_and(|old| target.scale > old + 0.01);
         if grew {
-            spawn(
-                &mut commands,
-                &assets,
-                Kind::Growth,
-                state.shown,
-                Vec3::ZERO,
-                now,
-            );
+            spawn(&mut commands, &assets, Kind::Growth, state.shown, now);
         }
         if target.action == WINDUP && !seen.warned.contains(&entity) {
             if let Some((length, width)) = target.charge {
+                let heel = state.shown + Vec3::Y * 0.05;
+                particles::spray(&mut commands, &assets, heel, Vec3::Y, false, 5, now);
                 for fill in [false, true] {
                     spawn_telegraph(&mut commands, &assets, entity, fill, now, (length, width));
                 }
@@ -221,7 +198,7 @@ pub(super) fn update(
     }
 
     update_telegraphs(&mut commands, &avatars, &mut telegraphs, &mut seen, now);
-    update_projectiles(&mut commands, &assets, &mut bolts, &mut fading, now, dt);
+    update_projectiles(&mut commands, &assets, &mut bolts, &mut fading, now);
 }
 
 fn nearest(

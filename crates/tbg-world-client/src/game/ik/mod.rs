@@ -51,6 +51,8 @@ pub(in crate::game) struct RiderIkState {
     pub leg_weight: f32,
     /// Active off-hand target mode (`WeaponForend` vs `SaddleHorn`).
     pub offhand_target: OffhandTarget,
+    /// Weapon id and normalized authoritative reload stroke.
+    pub reload: Option<(u8, f32)>,
     /// Target off-hand IK weight.
     pub offhand_target_weight: f32,
     pub offhand_weight: f32,

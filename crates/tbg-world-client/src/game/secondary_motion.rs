@@ -83,6 +83,8 @@ impl SecondaryMotion {
     /// Add an instantaneous backward shoulder impulse when firing a weapon (MOTION07).
     pub fn kick(&mut self, strength: f32) {
         self.recoil_impulse = (self.recoil_impulse + strength).clamp(0.0, 1.8);
+        self.pitch = (self.pitch - strength * 0.060).max(-0.18);
+        self.pitch_vel = (self.pitch_vel - strength * 0.58).max(-3.5);
     }
 
     /// Critically damped spring update (dt clamped for frame-rate stability).

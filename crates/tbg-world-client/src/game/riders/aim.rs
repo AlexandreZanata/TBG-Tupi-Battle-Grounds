@@ -31,7 +31,14 @@ pub(in crate::game) fn aim_upper_body(
             if planar > 0.25 {
                 let world_yaw = delta.x.atan2(delta.z);
                 let rel_yaw = wrap(world_yaw - tracker.owner_yaw).clamp(-MAX_AIM_YAW, MAX_AIM_YAW);
-                let pitch = delta.y.atan2(planar).clamp(MIN_AIM_PITCH, MAX_AIM_PITCH);
+                // Hold the line above the animal's head directly in front of the saddle;
+                // off the flank the rider can safely track a much lower target.
+                let pitch_floor = if tracker.mounted {
+                    MIN_AIM_PITCH + (0.51 * rel_yaw.cos().max(0.0).powi(3))
+                } else {
+                    MIN_AIM_PITCH
+                };
+                let pitch = delta.y.atan2(planar).clamp(pitch_floor, MAX_AIM_PITCH);
                 (rel_yaw, pitch)
             } else {
                 (0.0, 0.0)

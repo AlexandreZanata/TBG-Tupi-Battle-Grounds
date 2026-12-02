@@ -66,10 +66,7 @@ pub(in crate::game) fn equip(
                     .id();
                 let human = spawn_asset(&mut commands, rider_id.clone(), Transform::IDENTITY);
                 commands.entity(human).insert((
-                    SeatedRider {
-                        last_shot_seq: target.action_seq,
-                        ..default()
-                    },
+                    SeatedRider::default(),
                     AimTracker::default(),
                     SecondaryMotion::default(),
                     RiderIkState::default(),
@@ -108,7 +105,10 @@ pub(in crate::game) fn equip(
                 });
                 commands.entity(owner).insert((
                     AimTracker::default(),
-                    SecondaryMotion::default(),
+                    SecondaryMotion {
+                        active: true,
+                        ..default()
+                    },
                     RiderIkState::default(),
                 ));
                 after.weapon = Some(weapon);

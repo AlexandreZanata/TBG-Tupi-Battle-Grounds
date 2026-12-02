@@ -60,6 +60,8 @@ pub(super) struct AvatarState {
     pub shown: Vec3,
     pub velocity: Vec3,
     pub speed: f32,
+    /// Actual planar travel this frame, excluding teleports, for foot placement.
+    pub step_distance: f32,
     pub acceleration: f32,
     pub yaw: f32,
     pub yaw_rate: f32,
@@ -86,6 +88,7 @@ impl AvatarState {
             shown: target.position,
             velocity: Vec3::ZERO,
             speed: 0.0,
+            step_distance: 0.0,
             acceleration: 0.0,
             yaw: target.server_yaw,
             yaw_rate: 0.0,
@@ -107,11 +110,14 @@ impl AvatarState {
         if previous.distance(target.position) > TELEPORT_M {
             self.shown = target.position;
             self.velocity = Vec3::ZERO;
+            self.step_distance = 0.0;
             self.acceleration = 0.0;
         } else {
             // The frame is already smooth; this absorbs residual steps only.
             self.shown = previous.lerp(target.position, 1.0 - (-dt / 0.03).exp());
-            let velocity = (self.shown - previous) / dt;
+            let delta = self.shown - previous;
+            self.step_distance = delta.x.hypot(delta.z);
+            let velocity = delta / dt;
             self.velocity = self.velocity.lerp(velocity, 1.0 - (-dt / 0.08).exp());
         }
         self.speed = Vec2::new(self.velocity.x, self.velocity.z).length();

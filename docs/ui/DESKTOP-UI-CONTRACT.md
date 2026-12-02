@@ -91,3 +91,4 @@ See the [P08 captures](../evidence/P08-MULTIPLAYER.md),
 | Case | Shared presentation | Linux | Windows | Desktop web |
 | --- | --- | --- | --- | --- |
 | Fauna identity | The terror bird and its alpha bind to separate animated models, directional calls, cries and deaths, translated names and rendered Auto-Farm portraits. The forest predator portrait depicts its striped raptor model. | Final capture pending. | Pending | Pending |
+| Shots and rider | Every authoritative shot originates at the equipped socket. The bolt has fletching and an air trail. Firearms show distinct directional flashes, short-lived light, sparks and eroding powder wisps. Authored shoulder motion and hand IK follow the equipped weapon and its reload clock. | Final capture pending. | Pending | Pending |
