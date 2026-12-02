@@ -196,7 +196,10 @@ impl Crew<'_> {
             self.observe(Duration::from_millis(45)).await?;
             let mut waiting = false;
             for &(i, goal) in goals {
-                let pos = self.position(i)?;
+                let Ok(pos) = self.position(i) else {
+                    waiting = true;
+                    continue;
+                };
                 let dir = if dist_cm(pos, goal) > tol {
                     waiting = true;
                     self.actors[i]
