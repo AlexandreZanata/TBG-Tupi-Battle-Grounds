@@ -136,3 +136,47 @@ Never trust code or compilation alone for visual quality. Every visual change mu
 1. Pass `python3 tools/assets/cli.py validate` and the unit tests in `tools/assets/`.
 2. Render headless Blender inspection sheets (closeups of faces/mouths/pelage, weapon turnarounds, mounted + on-foot animation keyframe strips, terrain game-camera view) and visually inspect every PNG.
 3. Update `docs/ui/DESKTOP-UI-CONTRACT.md` in the same change, listing Linux evidence and marking unverified Windows and desktop web targets as `Pending`.
+
+## Extending the survival roster and equipment
+
+Start a humanoid variation in `asset_source/characters/` with the existing
+`humanoid_base_v1` template. Keep the body, authored clips and equipment sockets
+in the shared family. Change anatomical proportions, colors and garments in
+the recipe. A new silhouette can then use the same saddle, held weapon and
+multiplayer appearance path. Build one character while reviewing a design.
+
+```sh
+python3 tools/assets/cli.py build human_base
+python3 tools/assets/cli.py inspect human_base
+python3 tools/assets/cli.py validate --all
+python3 tools/assets/cli.py registry --check
+```
+
+For a weapon, the recipe and icon supply its appearance. The ordered definition
+in `content/mounts/starter-mount.json` supplies its simulation slot, range,
+damage and timing. The client resolves the slot to an asset, localized text,
+a grip pose, audio and pooled effects. Keep the authoritative numbers in the
+catalog. Use the existing item, recipe and trader documents to grant the item
+through the economy.
+
+Inspect authored grip alignment and sling clearance with the Blender roster
+matrix. Its images show the exported clips and socket transforms. The client
+tour adds the runtime off-hand solver, release stroke and live projectile.
+
+```sh
+blender --background --factory-startup -t 2 --python-exit-code 1 \
+  --python tools/assets/previews/ranged_fit.py -- \
+  --assets assets --characters assets/characters --output /tmp/origins-grip-review
+```
+
+Compare a proposed GLB directory and the current one in separate runs of the
+same private-display benchmark. Each run uses the same camera, clip, weapon
+and spacing for the same number of characters. The JSON distinguishes model
+geometry from visible mesh instances, process memory from file size, and the
+CPU off-hand solver from elapsed wall time around Bevy's animation schedule.
+
+```sh
+python3 scripts/origins-private-display.py \
+  python3 scripts/origins-humanoid-profile.py --client /path/to/release/tbg-world-client \
+  --assets assets --model assets/characters/human_base --output /tmp/origins-crowd-review
+```
