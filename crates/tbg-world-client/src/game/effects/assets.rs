@@ -40,9 +40,9 @@ pub(in crate::game) struct Bolt {
     pub flight_s: f32,
     pub arc_m: f32,
     pub weapon: u8,
-    pub contact: bool,
     pub first_contact: bool,
-    pub attached_hit: Option<((u64, u64), Vec3)>,
+    pub target: (u64, u64),
+    pub offset: Vec3,
 }
 
 #[derive(Component)]

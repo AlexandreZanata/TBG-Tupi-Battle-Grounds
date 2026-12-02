@@ -34,20 +34,18 @@ pub(super) fn update_projectiles(
         } else {
             ((now - bolt.born) / bolt.flight_s).max(0.0)
         };
-        if let Some((victim, offset)) = bolt.attached_hit
-            && let Some(body) = bodies.iter().find(|body| body.1 == victim)
-        {
-            bolt.end = aim_point(body.2, body.3) + offset;
+        if let Some(body) = bodies.iter().find(|body| body.1 == bolt.target) {
+            bolt.end = aim_point(body.2, body.3) + bolt.offset;
         }
         let dir = (bolt.end - bolt.start + Vec3::Y * (4.0 * bolt.arc_m * (1.0 - 2.0 * t)))
             .normalize_or(Vec3::Z);
         if t >= 1.0 {
             if bolt.first_contact {
                 bolt.first_contact = false;
-                debug!(victim = ?bolt.attached_hit.map(|(victim, _)| victim), weapon = bolt.weapon,
+                debug!(victim = ?bolt.target, weapon = bolt.weapon,
                     ?arrival, frame_time = now, endpoint = ?bolt.end, "Confirmed projectile arrived");
             }
-            if bolt.weapon == 4 && bolt.contact && now < arrival + 0.24 {
+            if bolt.weapon == 4 && now < arrival + 0.24 {
                 tf.translation = bolt.end + dir * 0.07;
                 tf.rotation = Quat::from_rotation_arc(Vec3::NEG_Z, dir);
                 continue;
@@ -56,7 +54,7 @@ pub(super) fn update_projectiles(
                 .entity(entity)
                 .remove::<Bolt>()
                 .insert(Visibility::Hidden);
-            if bolt.contact && bolt.weapon != 4 {
+            if bolt.weapon != 4 {
                 particles::spray(commands, pool, assets, bolt.end, -dir, false, 3, now);
                 if !matches!(bolt.weapon, 0 | 4) {
                     particles::spray(commands, pool, assets, bolt.end, -dir, true, 2, now);
@@ -135,15 +133,6 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         let (muzzle, bore) = socket.map_or((shot.origin, shot.forward), |(_, transform)| {
             (transform.translation(), transform.rotation() * Vec3::Z)
         });
-        let dest = shot
-            .contact
-            .map_or(muzzle + bore * 10.0, |(victim, snapshot)| {
-                avatars
-                    .iter()
-                    .find(|(target, _)| target.key == victim)
-                    .map_or(snapshot, |(_, state)| aim_point(state.shown, state.scale))
-            });
-        let dir = (dest - muzzle).normalize_or(bore);
         let profile = weapon_profile(shot.weapon_id);
         let rider = equipped_q
             .get(shot.shooter)
@@ -191,11 +180,21 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 view,
             );
         }
+        // An observer can see a muzzle at the edge of the interest area while
+        // the hit target is outside it. The snapshot has no trajectory to draw.
+        let Some((victim, snapshot)) = shot.contact else {
+            continue;
+        };
+        let dest = avatars
+            .iter()
+            .find(|(target, _)| target.key == victim)
+            .map_or(snapshot, |(_, state)| aim_point(state.shown, state.scale));
+        let dir = (dest - muzzle).normalize_or(bore);
         let dist = muzzle.distance(dest);
         let flight_s = (dist / profile.projectile_speed_mps).clamp(0.05, MAX_FLIGHT_S);
         impacts.launched(shot.key, launch_time + flight_s);
         debug!(shooter = ?shot.key.0, sequence = shot.key.1, weapon = profile.id,
-            victim = ?shot.contact.map(|(key, _)| key), flight_s, ?muzzle, ?dest,
+            ?victim, flight_s, ?muzzle, ?dest,
             "Confirmed projectile launched");
         for i in 0..profile.pellets {
             let offset = spread(profile, dir, dist, i);
@@ -218,9 +217,9 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                     _ => 0.012,
                 },
                 weapon: profile.id,
-                contact: shot.contact.is_some(),
-                first_contact: i == 0 && shot.contact.is_some(),
-                attached_hit: shot.contact.map(|(victim, _)| (victim, offset)),
+                first_contact: i == 0,
+                target: victim,
+                offset,
             });
         }
     }
