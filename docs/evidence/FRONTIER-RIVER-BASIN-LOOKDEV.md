@@ -106,6 +106,19 @@ An earlier installed-first pair overlaps a separate host Blender render (`creatu
 | Final walk | 276.40 | 119.98 | 5.57 | 7.18 | 14.17 | 0.00 / 0.00 |
 | Final hunt | 252.42 | 115.91 | 5.91 | 7.43 | 12.96 | 0.00 / 0.00 |
 
+## Private CPU-affinity diagnostic
+
+The Linux hybrid CPU exposes logical CPUs 0–11 as its six performance cores with SMT and 12–15 as efficiency cores. The game normally has access to all 16 logical CPUs. One additional installed/final pair used `taskset -c 0-11` only when starting the game client. Each client process confirmed its effective CPU list through `/proc`. Other processes kept their original affinity. The engine may size worker pools according to the number of visible CPUs.
+
+| Restricted client | Scene | Mean FPS | 1% low FPS | P95, ms | P99, ms | Maximum, ms | Frames >16.7 ms | Mean opaque GPU, ms | Blender median / peak CPU cores |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Installed | Walk | 325.94 | 117.56 | 4.51 | 6.49 | 15.32 | 0 | 1.432 | 0.00 / 0.00 |
+| Installed | Hunt | 310.56 | 83.56 | 4.52 | 6.80 | 25.94 | 8 | 1.217 | 0.00 / 0.00 |
+| `d0969aaf` | Walk | 276.18 | 71.50 | 4.94 | 9.96 | 28.80 | 10 | 1.474 | 1.02 / 10.07 |
+| `d0969aaf` | Hunt | 254.45 | 65.06 | 5.53 | 10.68 | 25.58 | 13 | 1.787 | 1.02 / 8.61 |
+
+A separate Blender render began during the `d0969aaf` diagnostic. The different background workloads prevent a causal comparison of affinity. The default-affinity game profile above remains the field measurement. `ref-ab-pcores/`, `final-ab-pcores/` and `affinity-diagnostic.json` preserve all observations. The archive's `method/` directory contains the CPU, GPU and staging drivers, the sample aggregation code, and the private affinity harness.
+
 ## Validation scope
 
 Asset Factory published both near and far tree models with Blender 4.5.17, and `python3 tools/assets/cli.py validate --all` returned 61 assets with zero findings. `python3 tools/assets/cli.py registry --check`, `python3 scripts/refresh-content-catalog.py --check` and `cargo fmt --all -- --check` passed. The Linux client library check and release client build passed under the shared two-job lock. The final native tour rendered all 19 frames without a shader compilation error. The new terrain, canopy and water have pending matched Windows and WebGL2 visual captures. [Desktop correspondence](../ui/DESKTOP-UI-CONTRACT.md)
