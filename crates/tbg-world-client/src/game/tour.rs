@@ -345,7 +345,8 @@ pub(super) fn run(
             }
             if ready && tour.stage_since > 0.0 && now - tour.stage_since >= 3.2 {
                 let _ = std::fs::create_dir_all(&tour.dir);
-                let next = if std::env::var_os("TBG_TOUR_RIDER_AUDIT").is_some() {
+                let next = if let Some(mode) = std::env::var_os("TBG_TOUR_RIDER_AUDIT") {
+                    tour.rider.begin(mode == "tail");
                     Stage::Rider(rider_audit::Step::Walk)
                 } else {
                     Stage::CapturePlazaHud
@@ -634,6 +635,8 @@ pub(super) fn run(
                 tour.missing.push("framebuffer-readback-timeout");
             }
             tour.video.take();
+            // Restoring the previous skin would otherwise despawn the photographed rider.
+            tour.rider.restore(&mut ui.settings);
             let frames = tour.frames.max(1);
             let avg_ms = (tour.dt_sum / frames as f64) * 1000.0;
             let avg_fps = if avg_ms > 0.0 { 1000.0 / avg_ms } else { 0.0 };
