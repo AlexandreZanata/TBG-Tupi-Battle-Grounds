@@ -34,5 +34,59 @@
     "damage_hp": 8,
     "cooldown_ticks": 28,
     "reload_ticks": 18
-  }
+  },
+  "arsenal": [
+    {
+      "id": "bacamarte-silex",
+      "range_cm": 780,
+      "damage_hp": 15,
+      "cooldown_ticks": 34,
+      "reload_ticks": 24
+    },
+    {
+      "id": "carabina-explorador",
+      "range_cm": 1650,
+      "damage_hp": 11,
+      "cooldown_ticks": 30,
+      "reload_ticks": 20
+    }
+  ],
+  "stable_mounts": [
+    {
+      "id": "carnotaurus-forest",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 48,
+      "max_hp": 145
+    },
+    {
+      "id": "carnotaurus-crimson",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 48,
+      "max_hp": 145
+    },
+    {
+      "id": "carnotaurus-obsidian",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 48,
+      "max_hp": 145
+    },
+    {
+      "id": "ankylosaurus-moss",
+      "step_cm": 11,
+      "footprint_half_extent_cm": 54,
+      "max_hp": 185
+    },
+    {
+      "id": "ankylosaurus-iron",
+      "step_cm": 11,
+      "footprint_half_extent_cm": 54,
+      "max_hp": 185
+    },
+    {
+      "id": "ankylosaurus-ember",
+      "step_cm": 11,
+      "footprint_half_extent_cm": 54,
+      "max_hp": 185
+    }
+  ]
 }

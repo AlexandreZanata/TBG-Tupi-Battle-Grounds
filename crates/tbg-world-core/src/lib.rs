@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod collision;
 mod combat;
 pub mod content;
 mod entity;
@@ -13,6 +14,10 @@ mod rng;
 mod spatial;
 mod world;
 
+pub use collision::{
+    BODY_MARGIN_CM, BodyCollider, CollisionCategory, clear_of_bodies, point_clear_of_bodies,
+    sweep_and_slide,
+};
 pub use combat::{
     AttackCandidate, AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent,
     EntityAction, EntityLife,
@@ -28,8 +33,8 @@ pub use movement::{
     step_movement, step_movement_with,
 };
 pub use region::{
-    CharacterReservation, EncounterEvent, MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION,
-    MovementResult, PassageEntry, RegionState, RideCommand, StepResult,
+    CharacterReservation, EncounterEvent, LoadoutCommand, MAX_CHARACTERS_PER_REGION,
+    MAX_ENTITIES_PER_REGION, MovementResult, PassageEntry, RegionState, RideCommand, StepResult,
 };
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};

@@ -1,0 +1,442 @@
+//! Runtime session admission, input staging, region stepping, snapshot fanout, and checkpoint dispatch.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use tbg_world_core::{
+    AttackCandidate, AttackKind, AttackOutcome, CombatAction, EntityLife, WorldId,
+};
+use tbg_world_protocol::ResultCode;
+use tokio::time::Instant;
+
+use crate::persistence::{StoredCharacter, Wallet};
+
+use super::checkpoint::{Completion, Dispatch, Location};
+use super::life::finish_respawn;
+use super::progress::Progress;
+use super::reward::{MAX_PENDING_REWARDS, ReservedReward};
+use super::session::{CloseReason, Operation, Projection, Session, SessionState};
+use super::{
+    ADMISSIONS, Admission, AdmitError, Applied, CredentialExpiry, DISCONNECT_GRACE, INPUTS, Owner,
+    Resident, Staged, detach, queue_movement, spawn_admitted,
+};
+
+const APPLICATIONS_PER_SESSION: usize = 2;
+
+impl Owner {
+    pub(super) fn admit_ready(&mut self, now: Instant) {
+        for _ in 0..ADMISSIONS {
+            let Ok(admission) = self.admissions.try_recv() else {
+                break;
+            };
+            let Admission {
+                stored,
+                wallet,
+                expires_at,
+                reply,
+            } = admission;
+            if reply.is_closed() {
+                continue;
+            }
+            let result = if self.gate.accepting() && !expires_at.expired(now) {
+                self.admit(stored, wallet, expires_at, now)
+            } else {
+                Err(AdmitError::Busy)
+            };
+            let _ = reply.send(result);
+        }
+    }
+
+    fn admit(
+        &mut self,
+        stored: StoredCharacter,
+        wallet: Wallet,
+        expires_at: CredentialExpiry,
+        now: Instant,
+    ) -> Result<Session, AdmitError> {
+        if stored.world != WorldId::FIRST || !self.db.is_available() {
+            return Err(AdmitError::Unavailable);
+        }
+        self.rebuild_landing(&stored, now)?;
+        let already_resident = self.residents.get(&stored.character);
+        let wallet = already_resident.map_or(wallet, |resident| {
+            if resident.wallet.revision > wallet.revision {
+                resident.wallet
+            } else {
+                wallet
+            }
+        });
+        let handle = match already_resident {
+            Some(resident) => {
+                if stored.region != resident.handle.region
+                    || !resident.location.can_reattach(stored.revision)
+                {
+                    return Err(AdmitError::InvalidLocation);
+                }
+                resident.handle
+            }
+            None => spawn_admitted(&mut self.world, &stored)?,
+        };
+        let tick = self
+            .world
+            .region(handle.region)
+            .ok_or(AdmitError::InvalidLocation)?
+            .tick();
+        let lease = match self.world.attach_control(handle) {
+            Ok(lease) => lease,
+            Err(_) => {
+                if already_resident.is_none() {
+                    let _ = self.world.despawn(handle);
+                }
+                return Err(AdmitError::Unavailable);
+            }
+        };
+        let (state, session) = SessionState::open(
+            lease,
+            wallet,
+            expires_at,
+            tick,
+            Arc::clone(&self.gate),
+            self.ingress.clone(),
+        );
+        let resident = self
+            .residents
+            .entry(stored.character)
+            .or_insert_with(|| Resident {
+                handle,
+                location: Location::new(&stored, now),
+                session: None,
+                retired_at: None,
+                passage: None,
+                transfer: None,
+                wallet,
+                combat_retained_until: None,
+                respawn_control: None,
+                progress: Progress::new(stored.experience, now),
+            });
+        if let Some(previous) = resident.session.replace(state) {
+            previous.revoke(CloseReason::Superseded);
+        }
+        resident.retired_at = None;
+        resident.wallet = wallet;
+        resident.combat_retained_until = None;
+        Ok(session)
+    }
+
+    pub(super) fn revoke_closed(&mut self, now: Instant) {
+        for resident in self.residents.values_mut() {
+            if let Some(reason) = resident
+                .session
+                .as_ref()
+                .and_then(|session| session.close_reason(now))
+            {
+                detach(&mut self.world, resident, now, reason);
+            }
+        }
+    }
+
+    pub(super) fn take_inputs(&mut self) {
+        for _ in self.pending.len()..INPUTS {
+            let Ok(input) = self.input_rx.try_recv() else {
+                break;
+            };
+            self.pending.push_back(input);
+        }
+        self.record_input_backlog();
+    }
+
+    pub(super) fn stage_inputs(&mut self, now: Instant) -> Vec<Staged> {
+        let mut staged = Vec::new();
+        let mut counts = BTreeMap::new();
+        for _ in 0..self.pending.len() {
+            let Some(input) = self.pending.pop_front() else {
+                break;
+            };
+            let character = input.session.character();
+            let Some(resident) = self.residents.get_mut(&character) else {
+                continue;
+            };
+            let Some(session) = resident.session.as_mut() else {
+                continue;
+            };
+            let route = session.lease;
+            if route.binding() != input.session {
+                continue;
+            }
+            let count = counts.entry(character).or_insert(0);
+            if *count >= APPLICATIONS_PER_SESSION {
+                self.pending.push_back(input);
+                continue;
+            }
+            let tick = self
+                .world
+                .region(resident.handle.region)
+                .and_then(|region| region.tick().checked_next());
+            let operation = tick.and_then(|tick| {
+                session.prepare(&input, &self.catalog, tick, resident.transfer.is_some())
+            });
+            if let Some(operation) = operation {
+                let operation = queue_movement(&mut self.world, route, input.seq, operation);
+                staged.push(Staged {
+                    input,
+                    operation,
+                    route,
+                });
+                *count += 1;
+            } else {
+                self.health.rejected_commands = self.health.rejected_commands.saturating_add(1);
+                detach(&mut self.world, resident, now, CloseReason::Detached);
+            }
+        }
+        staged
+    }
+
+    pub(super) fn advance_regions(
+        &mut self,
+        staged: &[Staged],
+        due: Instant,
+    ) -> Option<(Applied, Vec<ReservedReward>)> {
+        let mut results = BTreeMap::new();
+        let mut passages = Vec::new();
+        let mut reserved = Vec::new();
+        let mut defeats = Vec::new();
+        let mut oldest_spawn_due_ticks = 0;
+        for (index, &region) in self.regions.iter().enumerate() {
+            let started = Instant::now();
+            let tick = self.world.region(region)?.tick().checked_next()?;
+            let actions = staged
+                .iter()
+                .filter_map(|item| match item.operation {
+                    Operation::Attack(target) if item.route.entity().region == region => {
+                        Some(CombatAction {
+                            candidate: AttackCandidate {
+                                lease: item.route,
+                                seq: item.input.seq,
+                                target,
+                            },
+                            kind: AttackKind::Melee,
+                        })
+                    }
+                    Operation::Shoot(target) if item.route.entity().region == region => {
+                        Some(CombatAction {
+                            candidate: AttackCandidate {
+                                lease: item.route,
+                                seq: item.input.seq,
+                                target,
+                            },
+                            kind: AttackKind::Ranged,
+                        })
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            let step = self
+                .world
+                .step_with_combat(region, tick, &actions, &mut |event| {
+                    if self.rewards.len() + reserved.len() >= MAX_PENDING_REWARDS {
+                        return false;
+                    }
+                    let Some(job) = self
+                        .residents
+                        .get(&event.lease.character())
+                        .and_then(|resident| resident.session.as_ref())
+                        .and_then(|session| {
+                            ReservedReward::reserve(&self.db, &self.catalog, session, event)
+                        })
+                    else {
+                        return false;
+                    };
+                    reserved.push(job);
+                    true
+                })
+                .ok()?;
+            if let Some(event) = step.encounter_event {
+                let counter = &mut self.health.encounter_events[event as usize];
+                *counter = counter.saturating_add(1);
+            }
+            oldest_spawn_due_ticks = oldest_spawn_due_ticks.max(step.oldest_spawn_due_ticks);
+            passages.extend(step.passage_entries);
+            defeats.extend(step.defeats);
+            self.health.ticks = self.health.ticks.saturating_add(1);
+            for item in step.movement_results {
+                let result = if item.resolution.is_ok() {
+                    ResultCode::Accepted
+                } else {
+                    ResultCode::RuleRejected
+                };
+                results.insert((item.lease, item.client_seq), result);
+            }
+            for result in step.attack_results {
+                let code = match result.outcome {
+                    AttackOutcome::Applied => ResultCode::Accepted,
+                    AttackOutcome::Busy => ResultCode::Busy,
+                    AttackOutcome::UnknownTarget => ResultCode::UnknownTarget,
+                    AttackOutcome::RuleRejected => ResultCode::RuleRejected,
+                };
+                results.insert((result.candidate.lease, result.candidate.seq), code);
+            }
+            if let Some((_, timing)) = self.health.region_timings.get_mut(index) {
+                timing.record(due, started, Instant::now());
+            }
+        }
+        self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
+        self.collect_passages(passages);
+        reserved.retain(|job| defeats.contains(&job.event));
+        Some((results, reserved))
+    }
+
+    pub(super) fn resolve(&mut self, staged: Vec<Staged>, applied: &Applied, now: Instant) {
+        for Staged {
+            input,
+            operation,
+            route,
+        } in staged
+        {
+            let character = input.session.character();
+            let Some(resident) = self.residents.get_mut(&character) else {
+                continue;
+            };
+            let Some(session) = resident.session.as_mut() else {
+                continue;
+            };
+            if session.lease != route {
+                continue;
+            }
+            let result = match operation {
+                Operation::Move { .. }
+                | Operation::Ride { .. }
+                | Operation::Loadout { .. }
+                | Operation::Attack(_)
+                | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
+                Operation::Resolve(result) => Some(result),
+                Operation::Resync(_) => Some(ResultCode::Accepted),
+            };
+            if result != Some(ResultCode::Accepted) {
+                self.health.rejected_commands = self.health.rejected_commands.saturating_add(1);
+            }
+            if input.overloaded && result == Some(ResultCode::Busy) {
+                self.health.overload_rejections = self.health.overload_rejections.saturating_add(1);
+            }
+            if !result.is_some_and(|result| session.resolve(input, operation, result, now)) {
+                detach(&mut self.world, resident, now, CloseReason::Detached);
+            }
+        }
+    }
+
+    pub(super) fn project(&mut self, now: Instant) {
+        for resident in self.residents.values_mut() {
+            let Some(session) = resident.session.as_mut() else {
+                continue;
+            };
+            let projection = match self.world.region(resident.handle.region) {
+                Some(region) => session.publish(region, &self.catalog),
+                None => Projection::Failed,
+            };
+            match projection {
+                Projection::Idle => {}
+                Projection::Published(rows) => {
+                    self.health.views_projected = self.health.views_projected.saturating_add(1);
+                    self.health.view_rows_total =
+                        self.health.view_rows_total.saturating_add(rows as u64);
+                    self.health.view_rows_max = self.health.view_rows_max.max(rows);
+                }
+                // C006-I07: never send a partial set. Close and report the fault.
+                Projection::Failed => {
+                    self.health.view_failures = self.health.view_failures.saturating_add(1);
+                    detach(&mut self.world, resident, now, CloseReason::Detached);
+                }
+            }
+        }
+    }
+
+    pub(super) fn confirm_checkpoints(&mut self, now: Instant) {
+        for (&character, resident) in &mut self.residents {
+            match resident
+                .location
+                .poll(&mut self.world, character, resident.handle, now)
+            {
+                Completion::Idle => {}
+                Completion::Committed => {
+                    if resident.retired_at.is_some() {
+                        resident.retired_at = Some(now + DISCONNECT_GRACE);
+                    }
+                }
+                Completion::Recovered(entity) => {
+                    resident.handle = entity;
+                    resident.retired_at = Some(now + DISCONNECT_GRACE);
+                    self.health.checkpoint_recoveries =
+                        self.health.checkpoint_recoveries.saturating_add(1);
+                }
+                Completion::Respawned(stored) => {
+                    if finish_respawn(&mut self.world, resident, stored, now) {
+                        self.health.player_respawns = self.health.player_respawns.saturating_add(1);
+                    } else {
+                        self.health.checkpoint_failures =
+                            self.health.checkpoint_failures.saturating_add(1);
+                    }
+                }
+                Completion::Failed => {
+                    self.health.checkpoint_failures =
+                        self.health.checkpoint_failures.saturating_add(1);
+                }
+            }
+            if resident.location.fenced() {
+                detach(&mut self.world, resident, now, CloseReason::Detached);
+            }
+        }
+    }
+
+    pub(super) fn dispatch_checkpoints(&mut self, now: Instant, final_checkpoint: bool) {
+        let mut retired = Vec::new();
+        for (&character, resident) in &mut self.residents {
+            if resident.transfer.is_some() {
+                continue;
+            }
+            let Some(region) = self.world.region(resident.handle.region) else {
+                continue;
+            };
+            let Ok(entity) = region.entity_view(resident.handle) else {
+                continue;
+            };
+            resident
+                .progress
+                .sync(&self.db, character, resident.handle, entity.experience, now);
+            let position = entity.pose.position;
+            let defeated = entity.life == EntityLife::Defeated;
+            let expired = resident.retired_at.is_some_and(|deadline| now >= deadline)
+                && !region.retained_combat(resident.handle);
+            if expired && !resident.location.unconfirmed(position) {
+                retired.push((character, resident.handle));
+                continue;
+            }
+            if defeated && !final_checkpoint && !resident.location.fenced() {
+                continue;
+            }
+            let mode = if final_checkpoint {
+                Dispatch::Drain
+            } else if expired {
+                Dispatch::Departure
+            } else {
+                Dispatch::Periodic
+            };
+            if !resident.location.dispatch(
+                &self.db,
+                character,
+                resident.handle,
+                position,
+                now,
+                mode,
+            ) {
+                self.health.checkpoint_failures = self.health.checkpoint_failures.saturating_add(1);
+            }
+            if resident.location.fenced() {
+                detach(&mut self.world, resident, now, CloseReason::Detached);
+            }
+        }
+        for (character, handle) in retired {
+            if self.world.despawn(handle).is_ok() {
+                self.residents.remove(&character);
+            }
+        }
+    }
+}

@@ -1,47 +1,50 @@
-# TBG Origins game design
+# TBG Origins — Game Design Proposed Additions (ADR-0030)
 
-## Foundation pillars
+This file tracks **Proposed** gameplay rules and tuning parameters introduced alongside Origins architectural decisions until promoted into full canon.
 
-- **One shared world.** Players enter the same logical world with persistent characters. Regions partition simulation work while concurrent players in the same encounter observe one authoritative outcome.
-- **Mounted exploration.** The first character rides one prehistoric mount through a capital and an exterior forest. The relaxed capital and the more hazardous forest give movement a purpose beyond reaching a target.
-- **Readable target combat.** Select an in-range creature and send an attack intention. The server resolves validity, movement, damage, and defeat. Preserve clear target, feedback, and disengagement states from an elevated camera.
-- **Persistent progress.** A qualifying initial creature defeat produces a small durable reward once for the eligible entitlement. Retry shows the recorded outcome without issuing another grant.
-- **Compact desktop foundation.** Establish a short playable loop, use Linux as the presentation reference, and validate Windows and desktop web separately. Prefer a small art and systems footprint while targeting a polished original presentation.
+## Proposed — Hunter's Bag Arsenal (ADR-0030)
 
-## First journey
+Players carry weapons inside their equipped Hunter's Bag (1 equipped weapon slot active at a time; bags determine inventory capacity) and switch weapons authoritatively via `IntentKind::SelectWeapon`:
 
-1. Enter the capital on the initial mount. The first safe area teaches movement and makes the forest passage visible.
-2. Cross into the outer forest and locate the initial PvE creature. Select a target before issuing an attack. Motion and attack feedback communicate what the server accepted.
-3. The creature may disengage and return to its home area when combat eligibility ends. A qualifying defeat opens the reward result. Persistence confirms the reward before it is presented as final.
-4. Travel back through the connecting passage or reconnect to the same character. The capital remains the legible point of return.
+| Weapon ID | Key | Display Name | Damage (HP) | Range (cm) | Cooldown (ticks) | Reload (ticks) | Shot Profile |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `0` | `besta-tupi` | Besta Tupi | 8 | 1200 (12.0 m) | 28 (1.40 s) | 18 (0.90 s) | Single crossbow bolt (28 m/s) |
+| `1` | `bacamarte-silex` | Bacamarte de Silex | 15 | 780 (7.8 m) | 34 (1.70 s) | 24 (1.20 s) | 4-pellet black-powder blast (34 m/s) + flash & smoke |
+| `2` | `carabina-explorador` | Carabina de Explorador | 11 | 1650 (16.5 m) | 30 (1.50 s) | 20 (1.00 s) | Precision brass slug (44 m/s) + flash & smoke |
 
-The current preview has a connected pair of regions, one mount and one creature species. The [observed route](evidence/ORIGINS-FOUNDATION-REPORT.md) records the paired-client movement, passage, mounted encounter and durable wallet. The proposed preview behavior and values live in [C011](contracts/C011-characters-and-mounts.md), [C012](contracts/C012-combat-and-life-cycle.md) and [C013](contracts/C013-creatures-and-ai.md). Reward eligibility and durability follow those rules and [C016](contracts/C016-inventory-and-economy.md).
+### Proposed — Hunter's Bag Tiers
 
-## Identity and presentation
+- `bag_hunter_satchel` (`Bolsa de Cacador`): **6** inventory slots (starter test tier).
+- `bag_explorer_pack` (`Mochila de Explorador`): **12** inventory slots (expanded frontier pack, unlocked for testing).
 
-Propose original South American fantasy and nature through broad silhouettes, forest canopies, waterways, and a settlement whose materials read clearly from an elevated camera. Establish value and color contrast for the mounted character, target, obstacles and passage. Use original assets and identities. AAA is an ambition for polish. Judge asset approval and platform behavior on observed evidence.
+## Proposed — Casa da Montaria Stable Mounts (ADR-0030)
 
-Six regions, three creature species, PvP, trading, clans, events, and a content editor are roadmap scope. Mobile follows the desktop foundation.
+Inside the `capital` Explorer Outpost `stable` zone (`[920..2180, -1520..-860] cm`), players may swap mounts authoritatively via `IntentKind::SelectMount`. All 7 playable mounts are unlocked for testing; `starter-mount` retains its Evolution progression while Carnotaurus and Ankylosaurus variants use their family stats:
 
-[C001](contracts/C001-product-and-scope.md) sets foundation scope, [C003](contracts/C003-identity-and-authority.md) defines authority, and [the contract index](contracts/INDEX.md) tracks the dependent gameplay and economy rules. See [world design](WORLD-DESIGN.md) and the [roadmap](ROADMAP.md).
+| Public Ordinal | Key | Family | Step (cm/tick) | Footprint Half-Extent (cm) | Max HP |
+| ---: | --- | --- | ---: | ---: | ---: |
+| `2..4` | `starter-mount` (+ Evolution forms) | Raptor | 15 (3.0 m/s) | 40 / 46 / 52 | 100 / 130 / 160 |
+| `11..13` | `carnotaurus-{forest,crimson,obsidian}` | Carnotaurus | 14 (2.8 m/s) | 48 | 145 |
+| `14..16` | `ankylosaurus-{moss,iron,ember}` | Ankylosaurus | 11 (2.2 m/s) | 54 | 185 |
 
-## Farm, experience and Evolution (Proposed, ADR-0024)
+## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
-- **Movement.** Right click walks to the clicked ground point along a planned route; left click on a creature targets it, closes to striking reach and strikes whenever the cooldown allows; left click on another player follows them. WASD or arrows move at any time and cancel the order; Esc stops.
-- **Capybara Meadow.** The first farm lies beside a pond in the Outer Forest. A herd of six capybaras grazes and wanders near home. A struck capybara bites back once if its attacker is in contact, and the herd runs together from the attacker, slower than a mount. A defeated capybara stays down for 3 s, then the herd regrows one 15 s later.
-- **Experience.** Each defeated capybara grants **20** experience to the character that defeated it. Experience is durable and never decreases.
-- **Evolution.** The mount grows through forms: **Juvenile** (start), **Adult** at **100** experience (larger, 130 HP) and **Alpha** at **300** (largest, 160 HP). A larger body also reaches further, because strike reach is measured between body edges.
+- **Body separation margin (`BODY_MARGIN_CM`)**: `4 cm` minimum horizontal clearance between blocking body colliders (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature`). `DecorativeEntity` never blocks.
+- **Sweep-and-Slide**: Deterministic integer displacement tries full step -> tangential circular slide (`82%` speed) -> axis-aligned slide, guaranteeing zero penetration, zero tunneling, and zero jitter.
+- **Anti-blocking safeguards**: Passage triggers, arrival spawn pads, Casa da Montaria yard, and disconnected characters in disconnect grace never deadlock live player movement.
+- **Multi-ring dismount landing**: Evaluates 8 deterministic directions across two rings (`dismount_offset_cm` and `dismount_offset_cm + 55 cm`), requiring both static walkability and `point_clear_of_bodies` so a dismounting rider never lands inside another player, mount, creature, or obstacle.
 
-Values are proposals for the preview; balance evidence comes later.
+## Proposed — Dual Mounted Combat & Auto-Farm (ADR-0030)
 
-## Territories, mini-bosses and the Toxodon (Proposed, ADR-0025)
+- **Simultaneous Mounted Dual Attack (`EntityAction::DualAttack = 8`)**: When mounted and issuing an attack (`AttackKind::Ranged`) against a target inside melee bite reach (`attack.range_cm`) while both mount melee (`Vitals::next_melee`) and equipped ranged weapon (`Vitals::next_attack`) cooldowns are ready, the authoritative server executes both hits simultaneously (`melee.damage_hp + weapon.damage_hp`) and broadcasts `EntityAction::DualAttack` (`action_seq` incremented once). Independent cooldowns (`next_melee` vs `next_attack`) allow the mount to bite (`EntityAction::Strike`) inside melee reach while the ranged weapon is reloading, and fire `EntityAction::Shoot` outside melee reach or while dismounted. Explicit `AttackKind::Melee` (`KeyE`) remains melee-only.
+- **Auto-Farm Species Panel (`game/autofarm/`)**: Scans nearby living wild/farm species within **28 m**, sorts unique species by nearest distance (up to 4 cards), and displays species 3D portraits directly above the bottom-left Hunter's Bag button (`left: 16 px, bottom: 102 px` when Bag closed; `left: 448 px, bottom: 102 px` when Bag open). Selecting a species locks `Orders` into continuous autonomous hunt inside the active `28 m` anchor radius (`melee_brawl = true` to close into simultaneous `DualAttack` melee + firearm range). Manual movement/combat keys (`WASD`, arrows, right-click move, `Esc`) or clicking `[X]` cancels Auto-Farm cleanly.
 
-- **Territories.** Farm animals live in territories. Friendly species share one (capybaras and toxodons in the Capybara Meadow); an exclusive territory holds one species (the Toxodon Wallow). Animals never stand inside each other.
-- **Spawning.** A territory fills at once, then respawns one animal at a time on its interval. After every **12** regular spawns of a species, the next one is its mini-boss, at most one alive per territory.
-- **Capybara** — passive, 20 HP, 20 XP; flees with its group. **Capybara Elder** (mini-boss) — 60 HP, bites back for 6, 100 XP.
-- **Toxodon** — defensive, 60 HP, headbutt 8, 60 XP; chases and strikes back at whoever struck it or its group, for up to 6 s inside its territory.
-- **Ancestral Toxodon** (mini-boss) — territorial, 180 HP, headbutt 18, 200 XP; attacks characters within 9 m and, from 3–7 m, winds up for 0.8 s and charges 6 m for 26. A red strip on the ground shows the charge; stepping out of it avoids it.
-- **Map.** The Outer Forest is 132 × 140 m. A minimap shows the area around the player and the creatures in view.
+## Proposed — Game Audio Mix, Spatial Cutoff & Bilingual i18n (`pt-BR` / `en-US`)
+
+- **Default mixer buses (`SettingsState`)**: `master_volume = 0.85` (85%), `ambient_volume = 0.65` (65%), `sfx_volume = 0.90` (90%), `voice_volume = 0.95` (95%), `muted = false`, `periodic_barks = true`.
+- **Ambient loop & ducking**: Region-driven prehistoric stereo ambient loops (`capital`: `outpost_prehistoric.ogg` ~-21.0 LUFS; `outer-forest`: `forest_creepy.ogg` ~-20.5 LUFS) with a **2.0 s** smooth region crossfade and ambient voice ducking toward **55%** gain whenever character speech plays.
+- **Spatial audio & wildlife**: **28 m** maximum hearing cutoff with quadratic distance rolloff and bounded stereo pan `[-0.85, 0.85]`; living nearby creatures (`<= 24 m`) emit sparse wildlife `call` cues every `10–22 s` alongside rising-edge attack, dual-attack, weapon shot, reload, and defeat SFX.
+- **Bilingual i18n & periodic character barks**: Full UI localization (`pt-BR` and `en-US`) defaulting to `Auto` OS/browser locale detection (`TBG_LANG`, POSIX `LC_*`/`LANG`, Windows `GetUserDefaultLocaleName`, Web `navigator.language`) with live switching via the `[O]` / `KeyO` Settings modal; `explorer_default` voices play `idle` lines every `35–65 s` (when `periodic_barks` is enabled), event barks on cooldown (`combat >= 14 s`, `victory >= 10 s`, `mount >= 8 s`, `hurt >= 10 s`), and an immediate `greeting` on explicit locale change.
 
 ## Riding and walking on foot (Proposed, ADR-0027)
 

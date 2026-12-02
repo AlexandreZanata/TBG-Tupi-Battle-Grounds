@@ -1,0 +1,175 @@
+//! Character reservation, spawning, control binding, rehydration, and respawn across regions.
+
+use crate::{
+    CharacterId, CharacterReservation, CharacterRevision, ControlLease, EntityHandle, Position,
+    RegionId,
+};
+
+use super::{WorldError, WorldState};
+
+impl WorldState {
+    /// Charge a destination against both occupancy limits before publishing it.
+    pub fn reserve_character(
+        &mut self,
+        region: RegionId,
+        character: CharacterId,
+    ) -> Result<CharacterReservation, WorldError> {
+        self.regions
+            .get_mut(&region)
+            .ok_or(WorldError::UnknownRegion)?
+            .reserve_character(character)
+    }
+
+    pub fn release_character_reservation(
+        &mut self,
+        reservation: CharacterReservation,
+    ) -> Result<(), WorldError> {
+        self.regions
+            .get_mut(&reservation.region)
+            .ok_or(WorldError::UnknownRegion)?
+            .release_reservation(reservation)
+    }
+
+    /// Consume the reservation and publish the character on the same mutation stream.
+    pub fn spawn_reserved_character(
+        &mut self,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        self.spawn_reserved_experienced(reservation, revision, position, 0)
+    }
+
+    /// As `spawn_reserved_character`, with stored experience (ADR-0024).
+    pub fn spawn_reserved_experienced(
+        &mut self,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
+    ) -> Result<EntityHandle, WorldError> {
+        let region = reservation.region;
+        let character = reservation.character;
+        self.release_character_reservation(reservation)?;
+        self.spawn_experienced_character(region, character, revision, position, experience)
+    }
+
+    pub fn set_effective_threats(
+        &mut self,
+        recipient: EntityHandle,
+        threats: &[EntityHandle],
+    ) -> Result<(), WorldError> {
+        self.owning_region(recipient)?
+            .set_effective_threats(recipient, threats)
+    }
+
+    pub fn spawn_character(
+        &mut self,
+        region: RegionId,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        self.spawn_experienced_character(region, character, revision, position, 0)
+    }
+
+    /// Spawn with stored experience; the matching Evolution form applies at once.
+    pub fn spawn_experienced_character(
+        &mut self,
+        region: RegionId,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
+    ) -> Result<EntityHandle, WorldError> {
+        if self
+            .regions
+            .values()
+            .any(|other| other.character_handle(character).is_some())
+        {
+            return Err(WorldError::DuplicateCharacter);
+        }
+        let owner = self
+            .regions
+            .get_mut(&region)
+            .ok_or(WorldError::UnknownRegion)?;
+        owner.spawn_character(
+            character,
+            revision,
+            position,
+            &self.mount.catalog_key,
+            self.mount.movement,
+            self.mount.max_hp,
+            experience,
+        )
+    }
+
+    pub fn spawn_creature(&mut self) -> Result<EntityHandle, WorldError> {
+        let owner = self
+            .regions
+            .get_mut(&self.creature_region)
+            .ok_or(WorldError::UnknownRegion)?;
+        owner.spawn_creature(
+            self.creature_home,
+            &self.creature.catalog_key,
+            self.creature.movement,
+            self.creature.max_hp,
+        )
+    }
+
+    pub fn despawn(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        self.owning_region(handle)?.despawn(handle)
+    }
+
+    /// Call only after the runtime validates the new connection's durable identity.
+    pub fn attach_control(&mut self, handle: EntityHandle) -> Result<ControlLease, WorldError> {
+        let generation = self.next_session.ok_or(WorldError::CounterExhausted)?;
+        let lease = self.owning_region(handle)?.attach(handle, generation)?;
+        self.next_session = generation.checked_next();
+        Ok(lease)
+    }
+
+    /// A stale close fails without detaching the current controller.
+    pub fn detach_control(&mut self, lease: ControlLease) -> Result<(), WorldError> {
+        self.owning_region(lease.entity())?.detach(lease)
+    }
+
+    /// C015-I03. Record a confirmed location revision after the storage worker commits it.
+    pub fn confirm_checkpoint(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        expected: CharacterRevision,
+        committed: CharacterRevision,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .confirm_checkpoint(handle, character, expected, committed)
+    }
+
+    /// Replace a detached lifetime using an authoritative, reconciled location.
+    pub fn rehydrate_character(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<EntityHandle, WorldError> {
+        self.owning_region(handle)?
+            .rehydrate_character(handle, character, revision, position)
+    }
+
+    pub fn expire_detached_combat(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        self.owning_region(handle)?.expire_detached_combat(handle)
+    }
+
+    pub fn respawn_character(
+        &mut self,
+        handle: EntityHandle,
+        character: CharacterId,
+        revision: CharacterRevision,
+        position: Position,
+    ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
+        self.owning_region(handle)?
+            .respawn_character(handle, character, revision, position)
+    }
+}

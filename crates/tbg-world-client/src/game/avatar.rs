@@ -44,10 +44,14 @@ pub(super) struct AvatarTarget {
     pub ridden: bool,
     /// A mount of any kind, ridden or parked: it carries a saddle.
     pub saddled: bool,
-    /// A human rider walking on foot: wears Besta Tupi directly (ADR-0027, ADR-0028).
+    /// A human rider walking on foot: wears equipped ranged weapon directly (ADR-0027, ADR-0028).
     pub on_foot: bool,
-    /// World-space torso point the hunter aims the Besta Tupi toward (ADR-0028).
+    /// World-space torso point the hunter aims toward (ADR-0028).
     pub aim_at: Option<Vec3>,
+    /// Equipped ranged weapon slot (0 Besta Tupi, 1 Bacamarte, 2 Carabina; ADR-0030).
+    pub weapon_id: u8,
+    /// Monotonic server combat action counter for shot deduplication (MOTION07).
+    pub action_seq: u16,
 }
 
 /// The presented motion of one avatar.
@@ -56,8 +60,9 @@ pub(super) struct AvatarState {
     pub shown: Vec3,
     pub velocity: Vec3,
     pub speed: f32,
+    pub acceleration: f32,
     pub yaw: f32,
-    yaw_rate: f32,
+    pub yaw_rate: f32,
     lean: f32,
     pub scale: f32,
     /// Seconds spent below travelling speed; long rests switch to Graze.
@@ -71,6 +76,8 @@ pub(super) struct AvatarState {
     pub attack_pending: Option<&'static str>,
     /// The last authoritative action seen, to start strikes on its edge.
     pub last_action: u8,
+    /// Last seen monotonic combat action sequence (MOTION07).
+    pub last_action_seq: u16,
 }
 
 impl AvatarState {
@@ -79,6 +86,7 @@ impl AvatarState {
             shown: target.position,
             velocity: Vec3::ZERO,
             speed: 0.0,
+            acceleration: 0.0,
             yaw: target.server_yaw,
             yaw_rate: 0.0,
             lean: 0.0,
@@ -89,14 +97,17 @@ impl AvatarState {
             hit_pending: false,
             attack_pending: None,
             last_action: target.action,
+            last_action_seq: target.action_seq,
         }
     }
 
     fn follow(&mut self, target: &AvatarTarget, dt: f32) {
         let previous = self.shown;
+        let prev_speed = self.speed;
         if previous.distance(target.position) > TELEPORT_M {
             self.shown = target.position;
             self.velocity = Vec3::ZERO;
+            self.acceleration = 0.0;
         } else {
             // The frame is already smooth; this absorbs residual steps only.
             self.shown = previous.lerp(target.position, 1.0 - (-dt / 0.03).exp());
@@ -104,6 +115,8 @@ impl AvatarState {
             self.velocity = self.velocity.lerp(velocity, 1.0 - (-dt / 0.08).exp());
         }
         self.speed = Vec2::new(self.velocity.x, self.velocity.z).length();
+        let raw_acc = ((self.speed - prev_speed) / dt).clamp(-12.0, 12.0);
+        self.acceleration += (raw_acc - self.acceleration) * (1.0 - (-dt * 8.0).exp());
         self.still_for = if self.speed > TRAVEL_FACING_SPEED {
             0.0
         } else {
@@ -145,6 +158,10 @@ impl AvatarState {
     }
 }
 
+/// Optional camera override used exclusively by the automated visual-review tour.
+#[derive(Resource, Default)]
+pub(super) struct CameraOverride(pub(super) Option<Transform>);
+
 pub(super) fn present(
     time: Res<Time>,
     mut avatars: Query<
@@ -157,6 +174,7 @@ pub(super) fn present(
         (Without<WorldCamera>, Without<super::scene::Pooled>),
     >,
     camera: Single<&mut Transform, With<WorldCamera>>,
+    override_cam: Option<Res<CameraOverride>>,
     mut focus: Local<Option<Vec3>>,
 ) {
     // Long frames (window drags) would destabilize the springs.
@@ -183,6 +201,10 @@ pub(super) fn present(
         if target.local {
             local = Some(state.shown);
         }
+    }
+    if let Some(custom) = override_cam.and_then(|res| res.0) {
+        *camera.into_inner() = custom;
+        return;
     }
     let goal = local.unwrap_or(Vec3::ZERO);
     let smoothed = match *focus {

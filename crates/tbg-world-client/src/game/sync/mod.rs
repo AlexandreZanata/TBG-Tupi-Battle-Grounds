@@ -1,0 +1,322 @@
+//! Ordered view application, local prediction, and delayed remote projection.
+
+mod inbound;
+mod intents;
+mod prediction;
+mod remote;
+mod types;
+
+#[cfg(test)]
+pub(super) mod tests;
+
+pub(super) use types::{
+    ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
+};
+
+use std::{
+    collections::{BTreeMap, VecDeque},
+    f32::consts::FRAC_PI_4,
+    time::Duration,
+};
+
+use tbg_world_core::{
+    MoveProfile, Position, RegionId,
+    content::{Catalog, DefinitionKind, RegionDefinition},
+    preview_region_key,
+};
+use tbg_world_protocol::{
+    ClientSequence, ClientView, EntityLife, EntityRow, ResultCode, RewardNotice, ServerMsg,
+    TransferNotice,
+};
+
+use super::{ClientStatus, GameFrame, RenderEntity};
+use prediction::LocalMotion;
+use remote::{ClockAnchor, RemoteTrack};
+use types::{EntityKey, INTERPOLATION_DELAY, PendingMove, SyncError, VIEW_DEADLINE};
+
+pub(super) struct ClientSync {
+    status: ClientStatus,
+    view: ClientView,
+    sequence: ClientSequence,
+    last_receipt: u64,
+    resolved_by_view: u64,
+    outstanding: VecDeque<u64>,
+    pending_moves: VecDeque<PendingMove>,
+    last_sample_step: Option<u128>,
+    motion: Option<LocalMotion>,
+    tracks: BTreeMap<EntityKey, RemoteTrack>,
+    anchor: Option<ClockAnchor>,
+    server_tick: Option<u64>,
+    not_ready_since: Option<Duration>,
+    last_snapshot_at: Option<Duration>,
+    last_resync_at: Option<Duration>,
+    outstanding_resync: Option<u64>,
+    passage: Option<TransferNotice>,
+    target: Option<EntityKey>,
+    last_attack: Option<u64>,
+    attack_result: Option<ResultCode>,
+    attack_ready_tick: u64,
+    wallet: Option<(u64, u64)>,
+    reward: Option<RewardNotice>,
+    experience: u32,
+}
+
+impl Default for ClientSync {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ClientSync {
+    pub(super) fn new() -> Self {
+        Self {
+            status: ClientStatus::Connecting,
+            view: ClientView::default(),
+            sequence: ClientSequence::new(),
+            last_receipt: 0,
+            resolved_by_view: 0,
+            outstanding: VecDeque::new(),
+            pending_moves: VecDeque::new(),
+            last_sample_step: None,
+            motion: None,
+            tracks: BTreeMap::new(),
+            anchor: None,
+            server_tick: None,
+            not_ready_since: None,
+            last_snapshot_at: None,
+            last_resync_at: None,
+            outstanding_resync: None,
+            passage: None,
+            target: None,
+            last_attack: None,
+            attack_result: None,
+            attack_ready_tick: 0,
+            wallet: None,
+            reward: None,
+            experience: 0,
+        }
+    }
+
+    pub(super) const fn status(&self) -> ClientStatus {
+        self.status
+    }
+
+    pub(super) fn close(&mut self, reason: &'static str) {
+        *self = Self {
+            status: ClientStatus::Closed(reason),
+            ..Self::new()
+        };
+    }
+
+    pub(super) fn advance(&mut self, now: Duration) {
+        self.expire_readiness(now);
+        if self.view_stalled(now) {
+            self.request_recovery(now);
+        }
+    }
+
+    fn expire_readiness(&mut self, now: Duration) {
+        if self
+            .not_ready_since
+            .is_some_and(|since| now.saturating_sub(since) >= VIEW_DEADLINE)
+        {
+            self.close("Server view did not become ready");
+        }
+    }
+
+    pub(super) fn receive(
+        &mut self,
+        catalog: &Catalog,
+        message: ServerMsg,
+        now: Duration,
+    ) -> Result<(), SyncError> {
+        self.expire_readiness(now);
+        if matches!(self.status, ClientStatus::Closed(_)) {
+            return Ok(());
+        }
+        match message {
+            ServerMsg::Welcome(welcome) if matches!(self.status, ClientStatus::Connecting) => {
+                self.wallet = Some((welcome.wallet_balance, welcome.wallet_revision));
+                self.status = ClientStatus::AwaitingRegion;
+                self.not_ready_since = Some(now);
+            }
+            ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
+            ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
+            ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
+            ServerMsg::IntentResult(result) => self.receipt(catalog, result)?,
+            ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice)?,
+            ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
+            ServerMsg::Ping { .. } => {}
+            ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
+        }
+        Ok(())
+    }
+
+    pub(super) fn local_position(&self) -> Option<Position> {
+        self.motion.as_ref().map(|motion| motion.predicted.position)
+    }
+
+    pub(super) const fn target(&self) -> Option<EntityKey> {
+        self.target
+    }
+
+    pub(super) fn clear_target(&mut self) {
+        self.target = None;
+    }
+
+    pub(super) fn row(&self, key: EntityKey) -> Option<EntityRow> {
+        self.combat_row(key)
+    }
+
+    pub(super) fn rows(&self) -> impl Iterator<Item = EntityRow> + '_ {
+        self.tracks
+            .values()
+            .filter_map(|track| track.samples.back().map(|sample| sample.row))
+    }
+
+    pub(super) fn local_key(&self) -> Option<EntityKey> {
+        let region = self.view.region()?;
+        Some((region.self_entity_id, region.self_entity_generation))
+    }
+
+    pub(super) fn attack_ready(&self) -> bool {
+        self.server_tick
+            .is_some_and(|tick| tick >= self.attack_ready_tick)
+            && self.last_attack.is_none_or(|seq| self.last_receipt >= seq)
+    }
+
+    pub(super) fn select_target(&mut self, catalog: &Catalog, now: Duration) {
+        if !self.can_act(now) {
+            return;
+        }
+        self.target = self.tracks.iter().find_map(|(&key, track)| {
+            let row = track.samples.back()?.row;
+            (row.life == EntityLife::Live
+                && catalog.definition_id(row.content_ref)?.kind == DefinitionKind::Creature)
+                .then_some(key)
+        });
+    }
+
+    pub(super) fn select_pointer_target(
+        &mut self,
+        catalog: &Catalog,
+        target: Option<EntityKey>,
+        now: Duration,
+    ) {
+        if self.can_act(now) {
+            self.target = target.filter(|&key| {
+                self.combat_row(key).is_some_and(|row| {
+                    row.life == EntityLife::Live
+                        && catalog
+                            .definition_id(row.content_ref)
+                            .is_some_and(|definition| definition.kind == DefinitionKind::Creature)
+                })
+            });
+        }
+    }
+
+    pub(super) fn frame(&self, now: Duration) -> GameFrame {
+        let region = self.view.region();
+        let local_key = region.map(|begin| (begin.self_entity_id, begin.self_entity_generation));
+        let sample_time = if matches!(self.status, ClientStatus::ResyncPending) {
+            self.not_ready_since.unwrap_or(now)
+        } else {
+            now
+        };
+        let target_ms = self.anchor.map_or(0, |anchor| {
+            anchor
+                .at(sample_time)
+                .saturating_sub(INTERPOLATION_DELAY.as_millis())
+        });
+        let entities = self
+            .tracks
+            .iter()
+            .filter_map(|(&key, track)| {
+                if Some(key) == local_key {
+                    let motion = self.motion.as_ref()?;
+                    let (pose, (draw_x_cm, draw_z_cm)) =
+                        if matches!(self.status, ClientStatus::Active) {
+                            (motion.predicted, motion.shown(now))
+                        } else {
+                            let position = motion.baseline.position;
+                            (
+                                motion.baseline,
+                                (position.x_cm as f32, position.z_cm as f32),
+                            )
+                        };
+                    let row = track.samples.back()?.row;
+                    return Some(RenderEntity {
+                        id: key.0,
+                        generation: key.1,
+                        content_ref: row.content_ref,
+                        x_cm: pose.position.x_cm as f32,
+                        z_cm: pose.position.z_cm as f32,
+                        draw_x_cm,
+                        draw_z_cm,
+                        facing_radians: pose.facing as u8 as f32 * FRAC_PI_4,
+                        local: true,
+                        hp: row.hp,
+                        max_hp: row.max_hp,
+                        life: row.life,
+                        action: row.action,
+                        weapon_id: row.weapon_id,
+                        action_seq: row.action_seq,
+                    });
+                }
+                track.render_at(target_ms)
+            })
+            .collect();
+        GameFrame {
+            region_id: region.and_then(|begin| RegionId::new(begin.region_id)),
+            epoch: region.map_or(0, |begin| begin.region_epoch),
+            entities,
+            status: self.status,
+            server_tick: self.server_tick,
+            passage: self.passage,
+            target: self.target,
+            attack_result: self.attack_result,
+            attack_ready_tick: self.attack_ready_tick,
+            wallet_balance: self.wallet.map(|wallet| wallet.0),
+            reward: self.reward,
+            experience: self.experience,
+        }
+    }
+
+    pub(super) fn movement_context<'a>(
+        &self,
+        catalog: &'a Catalog,
+    ) -> Option<(&'a RegionDefinition, MoveProfile)> {
+        self.context_for(catalog, self.local_row())
+    }
+
+    fn context_for<'a>(
+        &self,
+        catalog: &'a Catalog,
+        row: Option<EntityRow>,
+    ) -> Option<(&'a RegionDefinition, MoveProfile)> {
+        let region = RegionId::new(self.view.region()?.region_id)?;
+        let geometry = catalog.region(preview_region_key(region)?)?;
+        let mount = catalog.mount();
+        let on_foot = row.is_some_and(|row| {
+            catalog
+                .definition_id(row.content_ref)
+                .is_some_and(|id| id.kind == DefinitionKind::Rider)
+        });
+        let profile = if on_foot {
+            let rider = mount.rider();
+            MoveProfile::new(rider.step_cm(), rider.footprint_half_extent_cm())?
+        } else if let Some(stable) = row
+            .and_then(|r| catalog.definition_id(r.content_ref))
+            .filter(|id| id.kind == DefinitionKind::Mount)
+            .and_then(|id| mount.stable_mount(id.key))
+        {
+            MoveProfile::new(stable.step_cm(), stable.footprint_half_extent_cm())?
+        } else {
+            let extent = row
+                .and_then(|row| super::catalog::footprint(catalog, row.content_ref))
+                .unwrap_or(mount.footprint_half_extent_cm());
+            MoveProfile::new(mount.step_cm(), extent)?
+        };
+        Some((geometry, profile))
+    }
+}

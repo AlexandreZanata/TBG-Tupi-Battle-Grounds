@@ -91,6 +91,10 @@ pub struct EntityView<'a> {
     pub experience: u32,
     /// The visible action at the projected tick (ADR-0025).
     pub action: EntityAction,
+    /// Equipped ranged weapon slot (0 Besta Tupi, 1 Bacamarte, 2 Carabina; ADR-0030).
+    pub weapon_id: u8,
+    /// Monotonic combat action sequence incremented per strike/shot (MOTION07).
+    pub action_seq: u16,
 }
 
 pub(crate) enum EntityKind {
@@ -152,6 +156,10 @@ pub(crate) struct Character {
     pub(crate) retention_expired: bool,
     pub(crate) experience: u32,
     pub(crate) riding: Riding,
+    /// Equipped ranged weapon slot index (0 = starter Besta Tupi; ADR-0030).
+    pub(crate) weapon_id: u8,
+    /// Selected dinosaur mount family key (`starter-mount` or Casa da Montaria key).
+    pub(crate) mount_key: String,
 }
 
 impl Character {
@@ -166,6 +174,8 @@ impl Character {
             retention_expired: false,
             experience: 0,
             riding: Riding::Mounted,
+            weapon_id: 0,
+            mount_key: "starter-mount".to_owned(),
         }
     }
 
@@ -194,8 +204,10 @@ pub(crate) struct Entity {
     pub(crate) vitals: Vitals,
     pub(crate) action: EntityAction,
     pub(crate) action_until: Tick,
-    /// Tick when the Besta Tupi reload phase finishes (ADR-0028).
+    /// Tick when the equipped ranged weapon reload phase finishes (ADR-0028).
     pub(crate) reload_until: Tick,
+    /// Monotonic counter incremented whenever this entity fires a shot or melee strike (MOTION07).
+    pub(crate) action_seq: u16,
 }
 
 impl Entity {
@@ -256,6 +268,8 @@ impl Entity {
             },
             experience: self.character().map_or(0, |character| character.experience),
             action,
+            weapon_id: self.character().map_or(0, |character| character.weapon_id),
+            action_seq: self.action_seq,
         }
     }
 }

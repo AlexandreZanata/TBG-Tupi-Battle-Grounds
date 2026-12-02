@@ -1,0 +1,261 @@
+//! The single mutation stream for a fixed-step region and its committed AOI.
+
+mod admission;
+mod combat;
+mod encounter;
+mod fauna;
+mod loadout;
+mod movement;
+mod passage;
+mod progression;
+mod respawn;
+mod riding;
+mod view;
+
+pub(crate) use combat::WeaponRules;
+pub use encounter::EncounterEvent;
+pub use loadout::LoadoutCommand;
+pub(crate) use loadout::StableMountRule;
+pub(crate) use progression::Form;
+pub use riding::RideCommand;
+pub(crate) use riding::RiderRules;
+
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+use crate::content::{AttackTuning, CreatureTuning, RegionDefinition};
+use crate::entity::{Character, Entity, EntityKind};
+use crate::spatial::SpatialIndex;
+use crate::{
+    AttackResult, CharacterId, CharacterRevision, ClientSeq, CombatAction, ControlLease,
+    CreatureLifetime, DefeatEvent, Direction, EntityGeneration, EntityHandle, EntityId,
+    IngressOrder, RegionId, RegionRunId, SimulationRng, SpawnOrdinal, Tick, WorldError, WorldId,
+};
+
+pub const MAX_CHARACTERS_PER_REGION: usize = 64;
+pub const MAX_ENTITIES_PER_REGION: usize = 128;
+pub(super) const MAX_PENDING_PER_LEASE: usize = 8;
+pub(super) const MAX_PENDING_PER_REGION: usize = MAX_CHARACTERS_PER_REGION * MAX_PENDING_PER_LEASE;
+pub(super) const MAX_APPLIED_PER_LEASE: usize = 2;
+
+/// A destination slot held by one world and one run of its region.
+#[must_use = "release the slot or consume it by spawning the reserved character"]
+#[derive(Debug, Eq, PartialEq)]
+pub struct CharacterReservation {
+    pub(super) world: WorldId,
+    pub(crate) region: RegionId,
+    pub(super) run: RegionRunId,
+    pub(crate) character: CharacterId,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct MovementResult {
+    pub lease: ControlLease,
+    pub client_seq: ClientSeq,
+    pub ingress: IngressOrder,
+    pub resolution: Result<(), WorldError>,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct StepResult {
+    pub tick: Tick,
+    pub movement_results: Vec<MovementResult>,
+    pub passage_entries: Vec<PassageEntry>,
+    pub attack_results: Vec<AttackResult>,
+    pub defeats: Vec<DefeatEvent>,
+    pub encounter_event: Option<EncounterEvent>,
+    pub oldest_spawn_due_ticks: u64,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PassageEntry {
+    pub lease: ControlLease,
+    pub(super) passage: usize,
+}
+
+#[derive(Clone)]
+pub(super) struct PendingMove {
+    pub(super) lease: ControlLease,
+    pub(super) client_seq: ClientSeq,
+    pub(super) ingress: IngressOrder,
+    pub(super) direction: Direction,
+    /// A mount or dismount request rides the same ordered queue (ADR-0027).
+    pub(super) ride: Option<RideCommand>,
+    /// A weapon or stable-mount loadout switch rides the same ordered queue (ADR-0030).
+    pub(super) loadout: Option<LoadoutCommand>,
+}
+
+pub struct RegionState {
+    pub(super) world: WorldId,
+    pub(super) id: RegionId,
+    pub(super) run: RegionRunId,
+    pub(super) definition: RegionDefinition,
+    pub(super) tick: Tick,
+    pub(super) rng: SimulationRng,
+    pub(super) next_entity: Option<EntityId>,
+    pub(super) next_ingress: Option<IngressOrder>,
+    pub(super) next_spawn: Option<SpawnOrdinal>,
+    pub(super) entities: BTreeMap<EntityId, Entity>,
+    pub(super) reusable_generations: BTreeMap<EntityId, EntityGeneration>,
+    pub(super) spatial: SpatialIndex,
+    pub(super) characters: BTreeMap<CharacterId, EntityHandle>,
+    pub(super) reservations: BTreeSet<CharacterId>,
+    pub(super) threats: BTreeMap<EntityHandle, Vec<EntityHandle>>,
+    pub(super) pending: VecDeque<PendingMove>,
+    pub(super) attack: AttackTuning,
+    pub(super) encounter: Option<encounter::Encounter>,
+    pub(super) territories: Vec<fauna::Territory>,
+    pub(super) forms: Vec<Form>,
+    pub(super) rider: Option<RiderRules>,
+    pub(super) weapons: Vec<WeaponRules>,
+    pub(super) stable_mounts: Vec<StableMountRule>,
+}
+
+impl RegionState {
+    pub(crate) fn new(
+        world: WorldId,
+        id: RegionId,
+        run: RegionRunId,
+        definition: RegionDefinition,
+        seed: u64,
+        attack: AttackTuning,
+    ) -> Self {
+        Self {
+            world,
+            id,
+            run,
+            definition,
+            tick: Tick::ZERO,
+            rng: SimulationRng::new(seed),
+            next_entity: Some(EntityId::FIRST),
+            next_ingress: Some(IngressOrder::FIRST),
+            next_spawn: Some(SpawnOrdinal::FIRST),
+            entities: BTreeMap::new(),
+            reusable_generations: BTreeMap::new(),
+            spatial: SpatialIndex::default(),
+            characters: BTreeMap::new(),
+            reservations: BTreeSet::new(),
+            threats: BTreeMap::new(),
+            pending: VecDeque::new(),
+            attack,
+            encounter: None,
+            territories: Vec::new(),
+            forms: Vec::new(),
+            rider: None,
+            weapons: Vec::new(),
+            stable_mounts: Vec::new(),
+        }
+    }
+
+    pub(crate) fn configure_encounter(&mut self, home: crate::Position, tuning: CreatureTuning) {
+        self.encounter = Some(encounter::Encounter::new(home, tuning, self.tick));
+    }
+
+    pub const fn id(&self) -> RegionId {
+        self.id
+    }
+
+    pub const fn tick(&self) -> Tick {
+        self.tick
+    }
+
+    pub const fn rng_state(&self) -> u64 {
+        self.rng.state()
+    }
+
+    pub fn definition(&self) -> &RegionDefinition {
+        &self.definition
+    }
+
+    pub fn entity_count(&self) -> usize {
+        self.entities.len()
+    }
+
+    pub fn reserved_character_count(&self) -> usize {
+        self.reservations.len()
+    }
+
+    pub fn creature_handle(&self) -> Option<EntityHandle> {
+        self.entities.values().find_map(|entity| {
+            matches!(entity.kind, EntityKind::Creature(_)).then_some(entity.handle)
+        })
+    }
+
+    pub fn occupants(&self, cell: crate::Cell) -> impl Iterator<Item = EntityHandle> + '_ {
+        self.spatial.occupants(cell)
+    }
+
+    pub fn character_handle(&self, character: CharacterId) -> Option<EntityHandle> {
+        self.characters.get(&character).copied()
+    }
+
+    pub fn character_revision(&self, actor: EntityHandle) -> Result<CharacterRevision, WorldError> {
+        Ok(self.entity(actor)?.character()?.revision)
+    }
+
+    pub fn creature_lifetime(&self, actor: EntityHandle) -> Result<CreatureLifetime, WorldError> {
+        match self.entity(actor)?.kind {
+            EntityKind::Creature(lifetime) => Ok(lifetime),
+            _ => Err(WorldError::NotCreature),
+        }
+    }
+
+    pub(crate) fn step(
+        &mut self,
+        tick: Tick,
+        actions: &[CombatAction],
+        reserve: &mut dyn FnMut(DefeatEvent) -> bool,
+    ) -> Result<StepResult, WorldError> {
+        if self.tick.checked_next() != Some(tick) {
+            return Err(WorldError::UnexpectedTick);
+        }
+        if actions.len() > MAX_PENDING_PER_REGION {
+            return Err(WorldError::CommandCapacity);
+        }
+        let movement_results = self.apply_movement_inputs();
+        let passage_entries = self.integrate_movement();
+        self.advance_riding();
+        let encounter_event = self.advance_creature(tick);
+        self.advance_fauna(tick);
+        let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
+        self.evolve_characters();
+        self.tick = tick;
+        Ok(StepResult {
+            tick,
+            movement_results,
+            passage_entries,
+            attack_results,
+            defeats,
+            encounter_event,
+            oldest_spawn_due_ticks: 0,
+        })
+    }
+
+    pub(super) fn current_actor(
+        &mut self,
+        lease: ControlLease,
+    ) -> Result<&mut Character, WorldError> {
+        let actor = self.entity_mut(lease.entity())?.character_mut()?;
+        actor.verify(lease)?;
+        Ok(actor)
+    }
+
+    pub(super) fn entity(&self, handle: EntityHandle) -> Result<&Entity, WorldError> {
+        if handle.world != self.world || handle.region != self.id {
+            return Err(WorldError::WrongRegion);
+        }
+        self.entities
+            .get(&handle.id)
+            .filter(|entity| entity.handle == handle)
+            .ok_or(WorldError::StaleEntity)
+    }
+
+    pub(super) fn entity_mut(&mut self, handle: EntityHandle) -> Result<&mut Entity, WorldError> {
+        if handle.world != self.world || handle.region != self.id {
+            return Err(WorldError::WrongRegion);
+        }
+        self.entities
+            .get_mut(&handle.id)
+            .filter(|entity| entity.handle == handle)
+            .ok_or(WorldError::StaleEntity)
+    }
+}

@@ -27,6 +27,9 @@ const DOTS: usize = 48;
 pub(super) struct MapSketch {
     bounds: Rect,
     solids: Vec<Rect>,
+    buildings: Vec<Rect>,
+    fences: Vec<Rect>,
+    plaza: Option<(Vec2, f32)>,
     water: Vec<Rect>,
     paths: Vec<Vec<Vec2>>,
     meadows: Vec<Rect>,
@@ -39,6 +42,9 @@ impl MapSketch {
         Self {
             bounds: layout.bounds,
             solids: layout.solids.clone(),
+            buildings: layout.buildings.clone(),
+            fences: layout.fences.clone(),
+            plaza: layout.plaza,
             water: layout.water.clone(),
             paths: layout.paths.clone(),
             meadows: layout.meadows.clone(),
@@ -173,7 +179,9 @@ fn style(catalog: &GameCatalog, content_ref: u16, local: bool) -> (Color, f32, &
         return (Color::srgb(0.7, 0.7, 0.7), 6.0, "unknown");
     };
     match id.kind {
-        DefinitionKind::Mount => (Color::srgb(0.36, 0.66, 1.0), 7.0, "player"),
+        DefinitionKind::Mount | DefinitionKind::Rider => {
+            (Color::srgb(0.36, 0.66, 1.0), 7.0, "player")
+        }
         _ if catalog.0.species(id.key).is_some_and(|(region, species)| {
             region
                 .species()
@@ -221,11 +229,32 @@ fn color_at(sketch: &MapSketch, at: Vec2) -> [u8; 4] {
     if inside(&sketch.water) {
         return [58, 104, 128, 255];
     }
+    // Buildings stand out with a warm thatch roof and crisp timber border.
+    if let Some(building) = sketch.buildings.iter().find(|area| area.contains(at)) {
+        let margin = (at.x - building.min.x)
+            .min(building.max.x - at.x)
+            .min(at.y - building.min.y)
+            .min(building.max.y - at.y);
+        return if margin < 0.55 {
+            [74, 48, 28, 255]
+        } else {
+            [188, 138, 70, 255]
+        };
+    }
+    // Wooden pasture fences outline the starter hunting farm.
+    if inside(&sketch.fences) {
+        return [136, 92, 52, 255];
+    }
     if inside(&sketch.solids) {
         return [44, 58, 40, 255];
     }
     if inside(&sketch.passages) {
         return [92, 210, 228, 255];
+    }
+    if let Some((center, radius)) = sketch.plaza
+        && at.distance(center) < radius
+    {
+        return [184, 154, 110, 255];
     }
     let on_path = sketch
         .paths

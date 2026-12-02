@@ -7,9 +7,9 @@ mod reward;
 mod schema;
 mod telemetry;
 mod transfer;
+mod workers;
 
 use std::fmt;
-use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -18,8 +18,7 @@ use tbg_world_core::{
     content::{Catalog, CatalogDigest},
 };
 use tokio::sync::{Mutex, mpsc, oneshot, watch};
-use tokio::time::{Instant, timeout, timeout_at};
-use tokio_postgres::{Client, error::SqlState};
+use tokio_postgres::error::SqlState;
 
 pub use checkpoint::Checkpoint;
 pub use config::{DatabaseConfig, DatabasePurpose};
@@ -30,12 +29,16 @@ pub use transfer::{TransferDecision, TransferReceipt, TransferRequest};
 use checkpoint::PreparedCheckpoint;
 use reward::PreparedReward;
 use schema::CatalogBinding;
-use telemetry::{DatabaseMetrics, Operation, Telemetry};
+use telemetry::{DatabaseMetrics, Telemetry};
 use transfer::PreparedTransfer;
+use workers::{
+    CheckpointRequest, IdentityRequest, Job, checkpoint_worker, driver_is_live, identity_worker,
+    runtime_client,
+};
 
 const IDENTITY_QUEUE: usize = 16;
 const CHECKPOINT_QUEUE: usize = 48;
-const OPERATION_DEADLINE: Duration = Duration::from_secs(3);
+pub(super) const OPERATION_DEADLINE: Duration = Duration::from_secs(3);
 const MAX_CREDENTIAL_LIFETIME_MICROS: i64 = 24 * 60 * 60 * 1_000_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,70 +75,8 @@ impl fmt::Display for StorageError {
 impl std::error::Error for StorageError {}
 
 /// Every accepted job owns a single completion slot before reaching a worker.
-type Completion<T> = oneshot::Sender<Result<T, StorageError>>;
+pub(super) type Completion<T> = oneshot::Sender<Result<T, StorageError>>;
 type Received<T> = oneshot::Receiver<Result<T, StorageError>>;
-
-struct Job<T> {
-    queued_at: Instant,
-    request: T,
-}
-
-impl<T> Job<T> {
-    fn new(request: T) -> Self {
-        Self {
-            queued_at: Instant::now(),
-            request,
-        }
-    }
-}
-
-enum IdentityRequest {
-    Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
-    Issue(CredentialDigest, i64, Completion<StoredCharacter>),
-    Revoke(CredentialDigest, Completion<()>),
-}
-
-impl IdentityRequest {
-    fn operation(&self) -> Operation {
-        match self {
-            Self::Authenticate(..) => Operation::Authenticate,
-            Self::Issue(..) => Operation::Issue,
-            Self::Revoke(..) => Operation::Revoke,
-        }
-    }
-}
-
-enum CheckpointRequest {
-    Write(PreparedCheckpoint, Completion<CharacterRevision>),
-    Reconcile {
-        world: i64,
-        character: i64,
-        completion: Completion<StoredCharacter>,
-    },
-    Transfer(
-        PreparedTransfer,
-        TransferDecision,
-        Completion<TransferReceipt>,
-    ),
-    Reward(PreparedReward, Completion<RewardReceipt>),
-    Experience {
-        world: i64,
-        character: i64,
-        experience: i64,
-        completion: Completion<()>,
-    },
-}
-
-impl CheckpointRequest {
-    fn operation(&self) -> Operation {
-        match self {
-            Self::Write(..) | Self::Experience { .. } => Operation::Checkpoint,
-            Self::Reconcile { .. } => Operation::Reconcile,
-            Self::Transfer(..) => Operation::Transfer,
-            Self::Reward(..) => Operation::Reward,
-        }
-    }
-}
 
 struct WriterReservation {
     queue: mpsc::OwnedPermit<Job<CheckpointRequest>>,
@@ -486,10 +427,6 @@ impl Database {
     }
 }
 
-fn driver_is_live(driver_exit: &watch::Receiver<bool>) -> bool {
-    !*driver_exit.borrow() && driver_exit.has_changed().is_ok()
-}
-
 fn submit<T>(sender: &mpsc::Sender<Job<T>>, request: T) -> Result<(), StorageError> {
     sender.try_send(Job::new(request)).map_err(queue_error)
 }
@@ -501,216 +438,7 @@ fn queue_error<T>(error: mpsc::error::TrySendError<T>) -> StorageError {
     }
 }
 
-async fn runtime_client(
-    config: &DatabaseConfig,
-    binding: &CatalogBinding,
-    driver_exit: watch::Sender<bool>,
-) -> Result<Client, StorageError> {
-    let client = config
-        .connect(DatabasePurpose::Runtime, Some(driver_exit))
-        .await?;
-    schema::admit_runtime(&client, binding).await?;
-    Ok(client)
-}
-
-async fn identity_worker(
-    mut client: Client,
-    binding: Arc<CatalogBinding>,
-    mut driver_exit: watch::Receiver<bool>,
-    receiver: Arc<Mutex<mpsc::Receiver<Job<IdentityRequest>>>>,
-    telemetry: Arc<Telemetry>,
-) {
-    loop {
-        let job = tokio::select! {
-            biased;
-            _ = driver_exit.wait_for(|lost| *lost) => break,
-            job = async { receiver.lock().await.recv().await } => job,
-        };
-        let Some(Job { queued_at, request }) = job else {
-            break;
-        };
-        let attempt = Attempt {
-            queued_at,
-            operation: request.operation(),
-            telemetry: &telemetry,
-        };
-        let needs_reset = match request {
-            IdentityRequest::Authenticate(digest, completion) => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::Unavailable,
-                        identity::authenticate(&client, &binding, digest),
-                    )
-                    .await
-            }
-            IdentityRequest::Issue(digest, lifetime, completion) => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::UnknownOutcome,
-                        identity::issue(&mut client, &binding, digest, lifetime),
-                    )
-                    .await
-            }
-            IdentityRequest::Revoke(digest, completion) => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::UnknownOutcome,
-                        identity::revoke(&mut client, digest),
-                    )
-                    .await
-            }
-        };
-        if needs_reset && !reset_transaction(&client).await {
-            break;
-        }
-    }
-}
-
-async fn checkpoint_worker(
-    mut client: Client,
-    binding: Arc<CatalogBinding>,
-    mut driver_exit: watch::Receiver<bool>,
-    mut receiver: mpsc::Receiver<Job<CheckpointRequest>>,
-    released: watch::Sender<bool>,
-    telemetry: Arc<Telemetry>,
-) {
-    let drained = loop {
-        let job = tokio::select! {
-            biased;
-            _ = driver_exit.wait_for(|lost| *lost) => break false,
-            job = receiver.recv() => job,
-        };
-        let Some(Job { queued_at, request }) = job else {
-            break true;
-        };
-        let attempt = Attempt {
-            queued_at,
-            operation: request.operation(),
-            telemetry: &telemetry,
-        };
-        let needs_reset = match request {
-            CheckpointRequest::Write(checkpoint, completion) => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::UnknownOutcome,
-                        checkpoint::commit(&mut client, checkpoint),
-                    )
-                    .await
-            }
-            CheckpointRequest::Reconcile {
-                world,
-                character,
-                completion,
-            } => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::Unavailable,
-                        checkpoint::load(&client, &binding, world, character),
-                    )
-                    .await
-            }
-            CheckpointRequest::Transfer(transfer, decision, completion) => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::UnknownOutcome,
-                        transfer::settle(&mut client, &binding, transfer, decision),
-                    )
-                    .await
-            }
-            CheckpointRequest::Reward(reward, completion) => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::UnknownOutcome,
-                        reward::settle(&mut client, &binding, reward),
-                    )
-                    .await
-            }
-            CheckpointRequest::Experience {
-                world,
-                character,
-                experience,
-                completion,
-            } => {
-                attempt
-                    .finish(
-                        completion,
-                        StorageError::UnknownOutcome,
-                        checkpoint::record_experience(&client, world, character, experience),
-                    )
-                    .await
-            }
-        };
-        if needs_reset && !reset_transaction(&client).await {
-            break false;
-        }
-    };
-    let unlocked = drained
-        && timeout(OPERATION_DEADLINE, schema::release_authority(&client))
-            .await
-            .unwrap_or(false);
-    drop(client);
-    released.send_replace(unlocked);
-}
-
-struct Attempt<'a> {
-    queued_at: Instant,
-    operation: Operation,
-    telemetry: &'a Telemetry,
-}
-
-impl Attempt<'_> {
-    async fn finish<T>(
-        self,
-        completion: Completion<T>,
-        timeout_error: StorageError,
-        operation: impl Future<Output = Result<T, StorageError>>,
-    ) -> bool {
-        let started = Instant::now();
-        let deadline = self.queued_at + OPERATION_DEADLINE;
-        let wait = started.saturating_duration_since(self.queued_at);
-        let (result, run, timed_out) = if deadline <= started {
-            (Err(StorageError::Busy), None, false)
-        } else {
-            let finished = timeout_at(deadline, operation).await;
-            let elapsed = Instant::now().saturating_duration_since(started);
-            let timed_out = finished.is_err();
-            (
-                finished.unwrap_or(Err(timeout_error)),
-                Some(elapsed),
-                timed_out,
-            )
-        };
-        self.telemetry.completed(
-            self.operation,
-            wait,
-            run,
-            result.as_ref().err().copied(),
-            timed_out,
-        );
-        let needs_reset = matches!(result, Err(StorageError::UnknownOutcome));
-        let _ = completion.send(result);
-        needs_reset
-    }
-}
-
-async fn reset_transaction(client: &Client) -> bool {
-    // A cancelled BEGIN can leave a transaction without a local guard.
-    // ROLLBACK follows the previously dispatched SQL on this connection;
-    // it clears a still-open transaction and cannot undo a completed COMMIT.
-    matches!(
-        timeout(OPERATION_DEADLINE, client.batch_execute("ROLLBACK")).await,
-        Ok(Ok(()))
-    )
-}
-
-fn statement_failure(error: tokio_postgres::Error) -> StorageError {
+pub(super) fn statement_failure(error: tokio_postgres::Error) -> StorageError {
     match error.as_db_error().map(|failure| failure.code()) {
         Some(code)
             if *code == SqlState::INSUFFICIENT_PRIVILEGE || code.code().starts_with("23") =>
@@ -721,7 +449,7 @@ fn statement_failure(error: tokio_postgres::Error) -> StorageError {
     }
 }
 
-fn commit_failure(error: tokio_postgres::Error) -> StorageError {
+pub(super) fn commit_failure(error: tokio_postgres::Error) -> StorageError {
     if error
         .as_db_error()
         .is_none_or(|failure| *failure.code() == SqlState::T_R_STATEMENT_COMPLETION_UNKNOWN)
@@ -732,7 +460,7 @@ fn commit_failure(error: tokio_postgres::Error) -> StorageError {
     }
 }
 
-fn uuid_text(id: u128) -> String {
+pub(super) fn uuid_text(id: u128) -> String {
     format!(
         "{:08x}-{:04x}-{:04x}-{:04x}-{:012x}",
         id >> 96,

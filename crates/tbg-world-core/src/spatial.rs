@@ -58,13 +58,22 @@ impl SpatialIndex {
     }
 
     pub(crate) fn candidates(&self, center: Position) -> impl Iterator<Item = EntityHandle> + '_ {
+        self.nearby(center, EXIT_RADIUS_CM)
+    }
+
+    /// Bounded spatial broad-phase within `radius_cm` (used by Space Blocking collision).
+    pub(crate) fn nearby(
+        &self,
+        center: Position,
+        radius_cm: i32,
+    ) -> impl Iterator<Item = EntityHandle> + '_ {
         let min = Cell::at(Position::new(
-            center.x_cm.saturating_sub(EXIT_RADIUS_CM),
-            center.z_cm.saturating_sub(EXIT_RADIUS_CM),
+            center.x_cm.saturating_sub(radius_cm),
+            center.z_cm.saturating_sub(radius_cm),
         ));
         let max = Cell::at(Position::new(
-            center.x_cm.saturating_add(EXIT_RADIUS_CM),
-            center.z_cm.saturating_add(EXIT_RADIUS_CM),
+            center.x_cm.saturating_add(radius_cm),
+            center.z_cm.saturating_add(radius_cm),
         ));
         (min.x..=max.x)
             .flat_map(move |x| (min.z..=max.z).flat_map(move |z| self.occupants(Cell { x, z })))

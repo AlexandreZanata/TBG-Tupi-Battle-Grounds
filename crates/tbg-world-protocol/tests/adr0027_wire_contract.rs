@@ -10,7 +10,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_6.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_7.hex"), name)
 }
 
 #[test]
@@ -35,8 +35,9 @@ fn adr0027_ride_intents_round_trip_without_a_payload() {
         );
     }
     let mut unknown = fixture("mount");
-    // 0x06 is ADR-0028 ShootTarget; 0x07 is the first unknown intent kind.
-    *unknown.last_mut().unwrap() = 0x07;
+    // 0x06 is ShootTarget (ADR-0028); 0x07/0x08 are SelectWeapon/SelectMount (ADR-0030);
+    // 0x09 is the first unknown intent kind.
+    *unknown.last_mut().unwrap() = 0x09;
     assert_eq!(decode_client(&unknown), Err(WireError::UnknownOpcode));
 }
 
@@ -45,8 +46,8 @@ fn adr0027_rows_show_climbs_and_parked_mounts() {
     let decode = |life: u8, action: u8| {
         let mut bytes = fixture("snapshot_min");
         let last = bytes.len() - 1;
-        bytes[last - 1] = life;
-        bytes[last] = action;
+        bytes[last - 3] = life;
+        bytes[last - 2] = action;
         decode_server(&bytes)
     };
     for action in [4, 5] {

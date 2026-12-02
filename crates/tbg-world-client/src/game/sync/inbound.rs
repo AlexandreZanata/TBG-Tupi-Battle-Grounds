@@ -1,0 +1,139 @@
+//! Server control-plane message handlers, receipt accounting, and stalled-view recovery.
+
+use std::time::Duration;
+
+use tbg_world_core::{RegionId, content::Catalog, preview_region_key};
+use tbg_world_protocol::{
+    IntentResult, RegionBegin, ResultCode, RewardNotice, RewardPhase, TransferNotice,
+    TransferPhase, WireError,
+};
+
+use super::types::{SyncError, VIEW_STALE};
+use super::{ClientStatus, ClientSync};
+
+impl ClientSync {
+    pub(super) fn begin(
+        &mut self,
+        catalog: &Catalog,
+        begin: RegionBegin,
+        now: Duration,
+    ) -> Result<(), SyncError> {
+        if matches!(self.status, ClientStatus::Connecting) {
+            return Err(SyncError::UnexpectedControl);
+        }
+        let Some(region) = RegionId::new(begin.region_id).and_then(preview_region_key) else {
+            return Err(SyncError::UnsupportedRegion);
+        };
+        if catalog.region(region).is_none() {
+            return Err(SyncError::UnsupportedRegion);
+        }
+        match self.view.begin(begin) {
+            Ok(()) => {}
+            Err(WireError::StaleView) => return Ok(()),
+            Err(_) => return Err(SyncError::UnexpectedControl),
+        }
+        self.pending_moves.clear();
+        self.last_sample_step = None;
+        self.motion = None;
+        self.tracks.clear();
+        self.anchor = None;
+        self.server_tick = None;
+        self.last_snapshot_at = None;
+        self.outstanding_resync = None;
+        self.passage = None;
+        self.target = None;
+        self.last_attack = None;
+        self.attack_result = None;
+        self.attack_ready_tick = 0;
+        self.not_ready_since.get_or_insert(now);
+        self.status = ClientStatus::AwaitingBaseline;
+        Ok(())
+    }
+
+    pub(super) fn passage_notice(
+        &mut self,
+        catalog: &Catalog,
+        notice: TransferNotice,
+    ) -> Result<(), SyncError> {
+        if self.view.region().map(|region| region.region_epoch) != Some(notice.source_epoch) {
+            return Ok(());
+        }
+        if RegionId::new(notice.destination_region_id)
+            .and_then(preview_region_key)
+            .and_then(|key| catalog.region(key))
+            .is_none()
+        {
+            return Err(SyncError::UnsupportedRegion);
+        }
+        self.passage = Some(notice);
+        if notice.phase == TransferPhase::Pending {
+            self.pending_moves.clear();
+            if let Some(motion) = &mut self.motion {
+                motion.predicted = motion.baseline;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn reward_notice(&mut self, notice: RewardNotice) -> Result<(), SyncError> {
+        let Some((balance, revision)) = self.wallet else {
+            return Err(SyncError::UnexpectedControl);
+        };
+        if let RewardPhase::Committed(receipt) = notice.phase {
+            if receipt.revision_after == revision && receipt.balance_after != balance {
+                return Err(SyncError::UnexpectedControl);
+            }
+            if receipt.revision_after > revision {
+                self.wallet = Some((receipt.balance_after, receipt.revision_after));
+            }
+        }
+        self.reward = Some(notice);
+        Ok(())
+    }
+
+    pub(super) fn receipt(
+        &mut self,
+        catalog: &Catalog,
+        result: IntentResult,
+    ) -> Result<(), SyncError> {
+        if result.client_seq <= self.last_receipt {
+            return Ok(());
+        }
+        let covered = self.last_receipt.max(self.resolved_by_view);
+        if result.client_seq >= self.sequence.next_expected()
+            || result.client_seq > covered.saturating_add(1)
+        {
+            return Err(SyncError::InvalidSequence);
+        }
+        self.last_receipt = result.client_seq;
+        if self.last_attack == Some(result.client_seq) {
+            self.attack_result = Some(result.result_code);
+        }
+        self.outstanding.retain(|seq| *seq != result.client_seq);
+        if result.result_code != ResultCode::Accepted {
+            if self.outstanding_resync == Some(result.client_seq) {
+                self.outstanding_resync = None;
+            }
+            self.pending_moves
+                .retain(|movement| movement.seq != result.client_seq);
+            if let (Some((geometry, profile)), Some(motion)) =
+                (self.movement_context(catalog), self.motion.as_mut())
+            {
+                motion.replay(&self.pending_moves, geometry, profile);
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn view_stalled(&self, now: Duration) -> bool {
+        matches!(self.status, ClientStatus::Active)
+            && self
+                .last_snapshot_at
+                .is_some_and(|since| now.saturating_sub(since) >= VIEW_STALE)
+    }
+
+    pub(super) fn request_recovery(&mut self, now: Duration) {
+        self.not_ready_since.get_or_insert(now);
+        self.status = ClientStatus::ResyncPending;
+    }
+}

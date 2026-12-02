@@ -22,13 +22,13 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_6.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_7.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
-    // requires 1.6 (ADR-0028) on all inherited client and server opcodes.
-    bytes[5] = 6;
+    // requires 1.7 (ADR-0030) on all inherited client and server opcodes.
+    bytes[5] = 7;
     bytes
 }
 
@@ -80,6 +80,8 @@ fn complete_view(region_epoch: u64, view_seq: u64) -> Snapshot {
             max_hp: 1,
             life: EntityLife::Live,
             action: 0,
+            weapon_id: 0,
+            action_seq: 0,
         }],
     }
 }
@@ -179,6 +181,8 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             max_hp: 10_000,
             life: EntityLife::Returning,
             action: 3,
+            weapon_id: 2,
+            action_seq: u16::MAX,
         })
         .collect();
     let samples = [
@@ -220,7 +224,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             }),
             58,
         ),
-        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 26),
+        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 28),
         (
             "snapshot_max",
             ServerMsg::Snapshot(Snapshot {
@@ -233,7 +237,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 self_experience: u32::MAX,
                 rows,
             }),
-            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 40,
+            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 44,
         ),
         (
             "intent_result_min",
@@ -279,7 +283,7 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
     for (offset, invalid, error) in [
         (0, b'X', WireError::Magic),
         (4, 2, WireError::Version),
-        (5, 7, WireError::Version),
+        (5, 8, WireError::Version),
         (6, 0x7f, WireError::UnknownOpcode),
         (6, 0x85, WireError::WrongDirection),
         (7, 1, WireError::Flags),
@@ -296,8 +300,8 @@ fn unstable_opcode_and_code_values_do_not_become_v1_variants() {
 
     let mut intent = fixture("move_min");
     // 3 is Steer (ADR-0024), 4/5 Dismount/Mount (ADR-0027), 6 ShootTarget
-    // (ADR-0028); 7 is the next unassigned kind.
-    intent[HEADER_LEN + 2] = 7;
+    // (ADR-0028), 7/8 SelectWeapon/SelectMount (ADR-0030); 9 is unassigned.
+    intent[HEADER_LEN + 2] = 9;
     assert_eq!(decode_client(&intent), Err(WireError::UnknownOpcode));
     let mut outcome = fixture("intent_result_min");
     let outcome_code = outcome.last_mut().expect("fixture includes a result code");
@@ -376,8 +380,8 @@ fn codec_rejects_noncanonical_values_trailing_bytes_and_invalid_scalars() {
     bytes[HEADER_LEN] = 0;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidIdentity));
     let mut bytes = fixture("snapshot_min");
-    // hp, max_hp, life and the 1.4 action follow the facing byte.
-    let facing = bytes.len() - 5;
+    // hp, max_hp, life, action, weapon_id and action_seq follow the facing byte.
+    let facing = bytes.len() - 7;
     bytes[facing] = 8;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidFacing));
     let mut bytes = fixture("snapshot_min");

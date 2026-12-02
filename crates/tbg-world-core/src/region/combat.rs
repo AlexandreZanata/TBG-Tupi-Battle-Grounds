@@ -1,15 +1,14 @@
-//! Resolve ordered player strikes and ranged shots, the creature strike, and character life resets.
+//! Resolve ordered player strikes, simultaneous mounted dual attacks, ranged shots, and creature strikes.
 
 use crate::{
-    AttackKind, AttackOutcome, AttackResult, CharacterId, CharacterRevision, CombatAction,
-    ControlLease, DefeatEvent, EntityAction, EntityHandle, Facing, MovePose, Position, Tick,
-    WorldError,
-    combat::{Vitals, after},
+    AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent, EntityAction, EntityHandle,
+    Position, Tick, WorldError, combat::after, entity::Entity,
 };
 
-use super::{EntityKind, RegionState, Riding, fauna::STRIKE_SHOWN_TICKS};
+use super::{EntityKind, RegionState, fauna::STRIKE_SHOWN_TICKS};
+use crate::entity::Riding;
 
-/// Authoritative tuning for the starter ranged weapon (ADR-0028).
+/// Authoritative tuning for an equipped ranged weapon (ADR-0028, ADR-0030).
 #[derive(Clone, Copy)]
 pub(crate) struct WeaponRules {
     pub(crate) range_cm: i32,
@@ -19,7 +18,7 @@ pub(crate) struct WeaponRules {
 }
 
 impl WeaponRules {
-    /// Ticks spent showing recoil (`EntityAction::Shoot`) before reload starts.
+    /// Ticks spent showing recoil (`EntityAction::Shoot` / `DualAttack`) before reload starts.
     fn shoot_ticks(self) -> u16 {
         self.cooldown_ticks.saturating_sub(self.reload_ticks).max(1)
     }
@@ -32,9 +31,28 @@ pub(super) struct StrikeTimes {
     respawn: Tick,
 }
 
+#[derive(Clone, Copy)]
+struct PlannedStrike {
+    action: EntityAction,
+    damage: u16,
+    next_melee: Option<Tick>,
+    next_attack: Option<Tick>,
+    reload_until: Option<Tick>,
+    lock: Tick,
+    respawn: Tick,
+    shown_ticks: u16,
+}
+
 impl RegionState {
-    pub(crate) fn configure_weapon(&mut self, rules: WeaponRules) {
-        self.weapon = Some(rules);
+    pub(crate) fn configure_weapons(&mut self, rules: Vec<WeaponRules>) {
+        self.weapons = rules;
+    }
+
+    fn active_weapon(&self, weapon_id: u8) -> Option<WeaponRules> {
+        self.weapons
+            .get(usize::from(weapon_id))
+            .or_else(|| self.weapons.first())
+            .copied()
     }
 
     pub(super) fn resolve_combat(
@@ -71,7 +89,7 @@ impl RegionState {
             return (self.strike_fauna(tick, action), None);
         }
         let prepared = self.prepare_player_action(tick, action);
-        let (times, damage, defeat, hitter_position) = match prepared {
+        let (plan, defeat, hitter_position) = match prepared {
             Ok(value) => value,
             Err(outcome) => return (outcome, None),
         };
@@ -80,8 +98,7 @@ impl RegionState {
         }
 
         let hitter = candidate.lease.entity();
-        self.apply_damage(hitter, candidate.target, times, damage);
-        self.record_player_action(hitter, action.kind, times.ready, tick);
+        self.apply_planned_strike(hitter, candidate.target, plan, tick);
         if defeat.is_some() {
             // Remove the defeated entity before another candidate can resolve.
             let _ = self.despawn(candidate.target);
@@ -98,7 +115,7 @@ impl RegionState {
         &self,
         tick: Tick,
         action: CombatAction,
-    ) -> Result<(StrikeTimes, u16, Option<DefeatEvent>, Position), AttackOutcome> {
+    ) -> Result<(PlannedStrike, Option<DefeatEvent>, Position), AttackOutcome> {
         let candidate = action.candidate;
         let target = self
             .entity(candidate.target)
@@ -114,76 +131,169 @@ impl RegionState {
             .verify(candidate.lease)
             .map_err(|_| AttackOutcome::RuleRejected)?;
         let encounter = self.encounter.ok_or(AttackOutcome::RuleRejected)?;
-        let (range_cm, damage, cooldown) =
-            self.player_attack_params(action.kind, character.riding)?;
         if character.passage_fenced
             || actor.vitals.hp == 0
             || target.vitals.hp == 0
             || target.vitals.returning
-            || tick < actor.vitals.next_attack
             || encounter.creature != Some(candidate.target)
             || !encounter.contains(actor.pose.position)
             || !encounter.contains(target.pose.position)
-            || !self.in_reach(actor, target, range_cm)
         {
             return Err(AttackOutcome::RuleRejected);
         }
-        let times = self
-            .action_times(tick, cooldown)
-            .ok_or(AttackOutcome::RuleRejected)?;
-        let defeat = (target.vitals.hp <= damage).then_some(DefeatEvent {
+        let plan = self.resolve_player_plan(
+            tick,
+            action.kind,
+            actor,
+            target,
+            character.riding,
+            character.weapon_id,
+        )?;
+        let defeat = (target.vitals.hp <= plan.damage).then_some(DefeatEvent {
             lease: candidate.lease,
             lifetime,
         });
-        Ok((times, damage, defeat, actor.pose.position))
+        Ok((plan, defeat, actor.pose.position))
     }
 
-    fn player_attack_params(
+    /// Resolve whether an attack fires mount melee, ranged shot, or both together (`DualAttack`).
+    fn resolve_player_plan(
         &self,
+        tick: Tick,
         kind: AttackKind,
+        actor: &Entity,
+        target: &Entity,
         riding: Riding,
-    ) -> Result<(i32, u16, u16), AttackOutcome> {
+        weapon_id: u8,
+    ) -> Result<PlannedStrike, AttackOutcome> {
+        let melee_ready = riding == Riding::Mounted
+            && tick >= actor.vitals.next_melee
+            && self.in_reach(actor, target, self.attack.range_cm);
+        let weapon = self.active_weapon(weapon_id);
+        let ranged_ready = riding.moving()
+            && weapon.is_some_and(|w| {
+                tick >= actor.vitals.next_attack && self.in_reach(actor, target, w.range_cm)
+            });
+
         match kind {
             AttackKind::Melee => {
-                if riding != Riding::Mounted {
+                if !melee_ready {
                     return Err(AttackOutcome::RuleRejected);
                 }
-                Ok((
-                    self.attack.range_cm,
-                    self.attack.damage_hp,
-                    self.attack.cooldown_ticks,
-                ))
+                let times = self
+                    .action_times(tick, self.attack.cooldown_ticks)
+                    .ok_or(AttackOutcome::RuleRejected)?;
+                Ok(PlannedStrike {
+                    action: EntityAction::Strike,
+                    damage: self.attack.damage_hp,
+                    next_melee: Some(times.ready),
+                    next_attack: None,
+                    reload_until: None,
+                    lock: times.lock,
+                    respawn: times.respawn,
+                    shown_ticks: STRIKE_SHOWN_TICKS,
+                })
             }
             AttackKind::Ranged => {
-                let weapon = self.weapon.ok_or(AttackOutcome::RuleRejected)?;
-                // ADR-0028: Besta Tupi fires both mounted and on foot, never while climbing.
                 if !riding.moving() {
                     return Err(AttackOutcome::RuleRejected);
                 }
-                Ok((weapon.range_cm, weapon.damage_hp, weapon.cooldown_ticks))
+                if melee_ready && ranged_ready {
+                    let w = weapon.ok_or(AttackOutcome::RuleRejected)?;
+                    let melee_t = self
+                        .action_times(tick, self.attack.cooldown_ticks)
+                        .ok_or(AttackOutcome::RuleRejected)?;
+                    let ranged_t = self
+                        .action_times(tick, w.cooldown_ticks)
+                        .ok_or(AttackOutcome::RuleRejected)?;
+                    return Ok(PlannedStrike {
+                        action: EntityAction::DualAttack,
+                        damage: self.attack.damage_hp.saturating_add(w.damage_hp),
+                        next_melee: Some(melee_t.ready),
+                        next_attack: Some(ranged_t.ready),
+                        reload_until: Some(ranged_t.ready),
+                        lock: melee_t.lock.max(ranged_t.lock),
+                        respawn: melee_t.respawn.max(ranged_t.respawn),
+                        shown_ticks: w.shoot_ticks().max(STRIKE_SHOWN_TICKS),
+                    });
+                }
+                if ranged_ready {
+                    let w = weapon.ok_or(AttackOutcome::RuleRejected)?;
+                    let ranged_t = self
+                        .action_times(tick, w.cooldown_ticks)
+                        .ok_or(AttackOutcome::RuleRejected)?;
+                    return Ok(PlannedStrike {
+                        action: EntityAction::Shoot,
+                        damage: w.damage_hp,
+                        next_melee: None,
+                        next_attack: Some(ranged_t.ready),
+                        reload_until: Some(ranged_t.ready),
+                        lock: ranged_t.lock,
+                        respawn: ranged_t.respawn,
+                        shown_ticks: w.shoot_ticks(),
+                    });
+                }
+                if melee_ready {
+                    let melee_t = self
+                        .action_times(tick, self.attack.cooldown_ticks)
+                        .ok_or(AttackOutcome::RuleRejected)?;
+                    return Ok(PlannedStrike {
+                        action: EntityAction::Strike,
+                        damage: self.attack.damage_hp,
+                        next_melee: Some(melee_t.ready),
+                        next_attack: None,
+                        reload_until: None,
+                        lock: melee_t.lock,
+                        respawn: melee_t.respawn,
+                        shown_ticks: STRIKE_SHOWN_TICKS,
+                    });
+                }
+                Err(AttackOutcome::RuleRejected)
             }
         }
     }
 
-    fn record_player_action(
+    fn apply_planned_strike(
         &mut self,
         hitter: EntityHandle,
-        kind: AttackKind,
-        ready: Tick,
+        target: EntityHandle,
+        plan: PlannedStrike,
         tick: Tick,
     ) {
-        match kind {
-            AttackKind::Melee => {
-                self.act(hitter, EntityAction::Strike, STRIKE_SHOWN_TICKS, tick);
+        if let Ok(entity) = self.entity_mut(hitter) {
+            if let Some(next_melee) = plan.next_melee {
+                entity.vitals.next_melee = next_melee;
             }
-            AttackKind::Ranged => {
-                let shoot_ticks = self
-                    .weapon
-                    .map_or(STRIKE_SHOWN_TICKS, WeaponRules::shoot_ticks);
-                self.act(hitter, EntityAction::Shoot, shoot_ticks, tick);
-                if let Ok(entity) = self.entity_mut(hitter) {
-                    entity.reload_until = ready;
-                }
+            if let Some(next_attack) = plan.next_attack {
+                entity.vitals.next_attack = next_attack;
+            }
+            entity.vitals.locked_until = plan.lock;
+        }
+        self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
+        self.act(hitter, plan.action, plan.shown_ticks, tick);
+        if let Ok(entity) = self.entity_mut(hitter) {
+            if let Some(reload_until) = plan.reload_until {
+                entity.reload_until = reload_until;
+            }
+            entity.action_seq = entity.action_seq.wrapping_add(1);
+        }
+    }
+
+    fn apply_target_damage(
+        &mut self,
+        target: EntityHandle,
+        damage: u16,
+        lock: Tick,
+        respawn: Tick,
+    ) {
+        if let Ok(entity) = self.entity_mut(target) {
+            entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
+            entity.vitals.locked_until = lock;
+            if entity.vitals.hp == 0
+                && let Ok(character) = entity.character_mut()
+            {
+                character.held_direction = crate::Direction::NEUTRAL;
+                entity.vitals.respawn_at = Some(respawn);
             }
         }
     }
@@ -250,22 +360,24 @@ impl RegionState {
         let Ok(character) = actor.character() else {
             return AttackOutcome::RuleRejected;
         };
-        let Ok((range_cm, damage, cooldown)) =
-            self.player_attack_params(action.kind, character.riding)
-        else {
+        if character.verify(candidate.lease).is_err()
+            || character.passage_fenced
+            || actor.vitals.hp == 0
+            || target.vitals.hp == 0
+        {
+            return AttackOutcome::RuleRejected;
+        }
+        let Ok(plan) = self.resolve_player_plan(
+            tick,
+            action.kind,
+            actor,
+            target,
+            character.riding,
+            character.weapon_id,
+        ) else {
             return AttackOutcome::RuleRejected;
         };
-        let allowed = character.verify(candidate.lease).is_ok()
-            && !character.passage_fenced
-            && actor.vitals.hp > 0
-            && target.vitals.hp > 0
-            && tick >= actor.vitals.next_attack
-            && self.in_reach(actor, target, range_cm);
-        let Some(times) = allowed.then(|| self.action_times(tick, cooldown)).flatten() else {
-            return AttackOutcome::RuleRejected;
-        };
-        self.apply_damage(hitter, candidate.target, times, damage);
-        self.record_player_action(hitter, action.kind, times.ready, tick);
+        self.apply_planned_strike(hitter, candidate.target, plan, tick);
         self.fauna_struck(candidate.target, hitter, tick);
         AttackOutcome::Applied
     }
@@ -285,104 +397,21 @@ impl RegionState {
             entity.vitals.next_attack = times.ready;
             entity.vitals.locked_until = times.lock;
         }
-        if let Ok(entity) = self.entity_mut(target) {
-            entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
-            entity.vitals.locked_until = times.lock;
-            if entity.vitals.hp == 0
-                && let Ok(character) = entity.character_mut()
-            {
-                character.held_direction = crate::Direction::NEUTRAL;
-                entity.vitals.respawn_at = Some(times.respawn);
-            }
-        }
+        self.apply_target_damage(target, damage, times.lock, times.respawn);
     }
 
     pub fn attack_ready_tick(&self, handle: EntityHandle) -> Result<Tick, WorldError> {
         let entity = self.entity(handle)?;
-        entity.character()?;
-        Ok(entity.vitals.next_attack)
-    }
-
-    pub fn retained_combat(&self, handle: EntityHandle) -> bool {
-        self.entity(handle).is_ok_and(|entity| {
-            entity.character().is_ok_and(|character| {
-                character.lease.is_none()
-                    && !character.retention_expired
-                    && entity.vitals.hp > 0
-                    && self.tick < entity.vitals.locked_until
-            })
-        })
-    }
-
-    pub(crate) fn expire_detached_combat(
-        &mut self,
-        handle: EntityHandle,
-    ) -> Result<(), WorldError> {
-        let character = self.entity_mut(handle)?.character_mut()?;
-        if character.lease.is_none() {
-            character.retention_expired = true;
-        }
-        Ok(())
-    }
-
-    pub fn respawn_plan(&self, handle: EntityHandle) -> Option<(CharacterRevision, Position)> {
-        let entity = self.entity(handle).ok()?;
-        let character = entity.character().ok()?;
-        let pad = self.definition.default_spawn_position();
-        (entity.vitals.hp == 0
-            && entity.vitals.respawn_at.is_some_and(|due| self.tick >= due)
-            && self
-                .definition
-                .is_walkable(pad, entity.profile.half_extent_cm()))
-        .then_some((character.revision, pad))
-    }
-
-    pub(crate) fn respawn_character(
-        &mut self,
-        handle: EntityHandle,
-        character: CharacterId,
-        revision: CharacterRevision,
-        position: Position,
-    ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
-        let Some((expected, pad)) = self.respawn_plan(handle) else {
-            return Err(WorldError::InvalidPosition);
+        let character = entity.character()?;
+        let ready = if character.riding == Riding::Mounted {
+            match (entity.vitals.next_melee, entity.vitals.next_attack) {
+                (m, r) if m == Tick::ZERO => r,
+                (m, r) if r == Tick::ZERO => m,
+                (m, r) => m.min(r),
+            }
+        } else {
+            entity.vitals.next_attack
         };
-        if position != pad || expected.checked_next() != Some(revision) {
-            return Err(WorldError::StaleRevision);
-        }
-        let replacement = EntityHandle {
-            generation: handle
-                .generation
-                .checked_next()
-                .ok_or(WorldError::CounterExhausted)?,
-            ..handle
-        };
-        let run = self.run;
-        let entity = self.entity_mut(handle)?;
-        let from = entity.pose.position;
-        let actor = entity.character_mut()?;
-        if actor.id != character {
-            return Err(WorldError::StaleEntity);
-        }
-        let lease = actor
-            .lease
-            .map(|old| ControlLease::new(replacement, character, old.generation(), run));
-        actor.revision = revision;
-        actor.replace_control(lease);
-        entity.handle = replacement;
-        entity.pose = MovePose {
-            position,
-            facing: Facing::North,
-        };
-        entity.vitals = Vitals::new(entity.vitals.max_hp);
-        entity.action = EntityAction::None;
-        entity.action_until = Tick::ZERO;
-        entity.reload_until = Tick::ZERO;
-        self.spatial.remove(handle, from);
-        self.spatial.insert(replacement, position);
-        self.characters.insert(character, replacement);
-        self.clear_threats(handle);
-        self.remount(replacement);
-        Ok((replacement, lease))
+        Ok(ready)
     }
 }

@@ -2,61 +2,189 @@
   "schema_version": 1,
   "id": "capital",
   "bounds": {
-    "min_x_cm": -4000,
-    "min_z_cm": -3000,
-    "max_x_cm": 4000,
-    "max_z_cm": 3000
+    "min_x_cm": -3500,
+    "min_z_cm": -3500,
+    "max_x_cm": 3500,
+    "max_z_cm": 3500
   },
   "default_spawn_pad": "capital-arrival",
+  "plaza": {
+    "x_cm": 0,
+    "z_cm": 0,
+    "radius_cm": 820
+  },
+  "stable": {
+    "min_x_cm": 920,
+    "min_z_cm": -1520,
+    "max_x_cm": 2180,
+    "max_z_cm": -860
+  },
+  "expansion_plots": [
+    { "min_x_cm": 900, "min_z_cm": 1000, "max_x_cm": 2200, "max_z_cm": 2100 },
+    { "min_x_cm": -2900, "min_z_cm": -900, "max_x_cm": -1700, "max_z_cm": 300 }
+  ],
   "obstacles": [
-    {
-      "min_x_cm": -1900,
-      "min_z_cm": 750,
-      "max_x_cm": -750,
-      "max_z_cm": 1450
-    },
-    {
-      "min_x_cm": -1500,
-      "min_z_cm": -1500,
-      "max_x_cm": -500,
-      "max_z_cm": -700
-    },
-    {
-      "min_x_cm": 900,
-      "min_z_cm": 620,
-      "max_x_cm": 1900,
-      "max_z_cm": 1320
-    },
-    {
-      "min_x_cm": 800,
-      "min_z_cm": -1220,
-      "max_x_cm": 1620,
-      "max_z_cm": -580
-    }
+    { "min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240 },
+    { "min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520 },
+    { "min_x_cm": 2450, "min_z_cm": -3050, "max_x_cm": 3100, "max_z_cm": -2400 },
+    { "min_x_cm": 2400, "min_z_cm": 2250, "max_x_cm": 3000, "max_z_cm": 2900 },
+    { "min_x_cm": -3150, "min_z_cm": -3050, "max_x_cm": -2450, "max_z_cm": -2300 },
+    { "min_x_cm": -3500, "min_z_cm": 1060, "max_x_cm": -2220, "max_z_cm": 1140 },
+    { "min_x_cm": -1660, "min_z_cm": 1060, "max_x_cm": -580, "max_z_cm": 1140 },
+    { "min_x_cm": -660, "min_z_cm": 1060, "max_x_cm": -580, "max_z_cm": 1960 },
+    { "min_x_cm": -660, "min_z_cm": 2540, "max_x_cm": -580, "max_z_cm": 3500 },
+    { "min_x_cm": 620, "min_z_cm": -540, "max_x_cm": 740, "max_z_cm": -420 },
+    { "min_x_cm": 540, "min_z_cm": 490, "max_x_cm": 740, "max_z_cm": 630 },
+    { "min_x_cm": -2120, "min_z_cm": -1560, "max_x_cm": -1920, "max_z_cm": -1400 },
+    { "min_x_cm": 3090, "min_z_cm": -400, "max_x_cm": 3210, "max_z_cm": -280 },
+    { "min_x_cm": 3090, "min_z_cm": 280, "max_x_cm": 3210, "max_z_cm": 400 },
+    { "min_x_cm": 2580, "min_z_cm": -540, "max_x_cm": 2780, "max_z_cm": -380 }
   ],
   "spawn_pads": [
     {
       "id": "capital-arrival",
       "role": "arrival",
-      "bounds": {
-        "min_x_cm": -125,
-        "min_z_cm": -125,
-        "max_x_cm": 125,
-        "max_z_cm": 125
-      }
+      "bounds": { "min_x_cm": -125, "min_z_cm": -125, "max_x_cm": 125, "max_z_cm": 125 }
+    },
+    {
+      "id": "plaza-spawn-n",
+      "role": "arrival",
+      "bounds": { "min_x_cm": -125, "min_z_cm": -480, "max_x_cm": 125, "max_z_cm": -230 }
+    },
+    {
+      "id": "plaza-spawn-nw",
+      "role": "arrival",
+      "bounds": { "min_x_cm": -480, "min_z_cm": -380, "max_x_cm": -230, "max_z_cm": -130 }
+    },
+    {
+      "id": "plaza-spawn-ne",
+      "role": "arrival",
+      "bounds": { "min_x_cm": 230, "min_z_cm": -380, "max_x_cm": 480, "max_z_cm": -130 }
+    },
+    {
+      "id": "plaza-spawn-sw",
+      "role": "arrival",
+      "bounds": { "min_x_cm": -480, "min_z_cm": 180, "max_x_cm": -230, "max_z_cm": 430 }
+    },
+    {
+      "id": "plaza-spawn-se",
+      "role": "arrival",
+      "bounds": { "min_x_cm": 230, "min_z_cm": 180, "max_x_cm": 480, "max_z_cm": 430 }
+    },
+    {
+      "id": "outpost-farm-home",
+      "role": "herd_home",
+      "bounds": { "min_x_cm": -2170, "min_z_cm": 2125, "max_x_cm": -1870, "max_z_cm": 2425 }
     }
   ],
   "passages": [
     {
       "id": "forest-gate",
       "trigger": {
-        "min_x_cm": 3400,
+        "min_x_cm": 3050,
         "min_z_cm": -180,
-        "max_x_cm": 3700,
+        "max_x_cm": 3350,
         "max_z_cm": 180
       },
       "destination_region": "outer-forest",
       "destination_pad": "forest-arrival"
     }
+  ],
+  "species": [
+    {
+      "id": "capybara-juvenile",
+      "temperament": "passive",
+      "step_cm": 5,
+      "run_step_cm": 12,
+      "footprint_half_extent_cm": 28,
+      "body_half_length_cm": 44,
+      "body_half_width_cm": 18,
+      "max_hp": 12,
+      "experience": 8,
+      "tuning": {
+        "graze_ticks": 90,
+        "wander_ticks": 45,
+        "flee_ticks": 70,
+        "alarm_cm": 600,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 60
+      }
+    }
+  ],
+  "territories": [
+    {
+      "id": "outpost-capybara-pen",
+      "home_pad": "outpost-farm-home",
+      "habitat_half_extent_cm": 920,
+      "spread_cm": 620,
+      "spawn_interval_ticks": 40,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "capybara-juvenile",
+          "count": 6,
+          "respawn_ticks": 240
+        }
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "explorer-lodge",
+      "asset_id": "outpost_lodge_a",
+      "kind": "building",
+      "x_cm": -1250,
+      "z_cm": -1620,
+      "yaw_deg": 0,
+      "footprint": { "min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240 }
+    },
+    {
+      "id": "mount-stable",
+      "asset_id": "outpost_stable_a",
+      "kind": "building",
+      "x_cm": 1550,
+      "z_cm": -1820,
+      "yaw_deg": 0,
+      "footprint": { "min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520 }
+    },
+    { "id": "farm-fence-nw-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3280, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-fence-nw-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2980, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-fence-nw-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2680, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-fence-nw-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2380, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-fence-ne-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1480, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-fence-ne-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1180, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-fence-ne-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -880, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-fence-w-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1250, "yaw_deg": 90 },
+    { "id": "farm-fence-w-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1550, "yaw_deg": 90 },
+    { "id": "farm-fence-w-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1850, "yaw_deg": 90 },
+    { "id": "farm-fence-w-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2150, "yaw_deg": 90 },
+    { "id": "farm-fence-w-5", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2450, "yaw_deg": 90 },
+    { "id": "farm-fence-w-6", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2750, "yaw_deg": 90 },
+    { "id": "farm-fence-w-7", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 3050, "yaw_deg": 90 },
+    { "id": "farm-fence-w-8", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 3350, "yaw_deg": 90 },
+    { "id": "farm-fence-en-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1210, "yaw_deg": 90 },
+    { "id": "farm-fence-en-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1510, "yaw_deg": 90 },
+    { "id": "farm-fence-en-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1810, "yaw_deg": 90 },
+    { "id": "farm-fence-es-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 2700, "yaw_deg": 90 },
+    { "id": "farm-fence-es-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 3000, "yaw_deg": 90 },
+    { "id": "farm-fence-es-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 3300, "yaw_deg": 90 },
+    { "id": "farm-fence-s-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3350, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3050, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2750, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2450, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-5", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2150, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-6", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1850, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-7", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1550, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-8", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1250, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-fence-s-9", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -950, "z_cm": 3515, "yaw_deg": 0 },
+    { "id": "farm-gate-west", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": -2250, "z_cm": 1100, "yaw_deg": 0 },
+    { "id": "farm-gate-east", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": -1630, "z_cm": 1100, "yaw_deg": 180 },
+    { "id": "forest-gate-north", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": -340, "yaw_deg": -90 },
+    { "id": "forest-gate-south", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": 340, "yaw_deg": 90 },
+    { "id": "plaza-signpost", "asset_id": "outpost_signpost_a", "kind": "prop", "x_cm": 680, "z_cm": -480, "yaw_deg": 0 },
+    { "id": "plaza-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 640, "z_cm": 560, "yaw_deg": -18 },
+    { "id": "lodge-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": -2020, "z_cm": -1480, "yaw_deg": 14 },
+    { "id": "trailhead-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 2680, "z_cm": -460, "yaw_deg": -25 }
   ]
 }

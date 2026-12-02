@@ -11,7 +11,7 @@ use crate::persistence::{Checkpoint, Database, StorageError, StoredCharacter};
 const CHECKPOINT_PERIOD: Duration = Duration::from_secs(5);
 const RETRY_PERIOD: Duration = Duration::from_secs(1);
 
-pub(super) struct Location {
+pub(crate) struct Location {
     pub position: Position,
     revision: CharacterRevision,
     sample: Instant,
@@ -103,7 +103,7 @@ impl Location {
                 || (self.in_flight() && self.revision.checked_next() == Some(revision)))
     }
 
-    pub fn poll(
+    pub(super) fn poll(
         &mut self,
         world: &mut WorldState,
         character: CharacterId,
@@ -291,7 +291,7 @@ impl Location {
         Some(entity)
     }
 
-    pub fn dispatch(
+    pub(super) fn dispatch(
         &mut self,
         db: &Database,
         character: CharacterId,

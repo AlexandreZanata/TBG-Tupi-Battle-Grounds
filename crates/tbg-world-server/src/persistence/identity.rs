@@ -138,7 +138,7 @@ pub(super) async fn issue(
     let character = positive(&row, 0)
         .and_then(CharacterId::new)
         .ok_or(StorageError::Incompatible)?;
-    let position = binding.capital_spawn();
+    let position = binding.capital_spawn_for(character);
     initialize_character(&tx, id, position).await?;
     insert_credential(&tx, id, digest, ttl_micros).await?;
     tx.commit().await.map_err(commit_failure)?;

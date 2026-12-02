@@ -1,0 +1,234 @@
+//! Critically damped spring-damper secondary motion & 4-tier Animation LOD (MOTION04, MOTION12).
+//!
+//! Reacts cleanly to mount gait impulse, linear acceleration/braking, turn banking,
+//! and shot recoil kick with strict clamping and instant reset on teleports,
+//! region switches, mount/dismount, or entity pool reuse.
+
+use std::f32::consts::TAU;
+
+use bevy::prelude::*;
+
+use crate::assets::AimBones;
+
+/// Four-tier distance-based Animation LOD preserving visual quality up close
+/// while bounding CPU cost in dense crowds (MOTION12).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(super) enum AnimLodTier {
+    #[default]
+    Local,
+    Near,
+    Mid,
+    Far,
+}
+
+impl AnimLodTier {
+    pub fn classify(local: bool, distance_m: f32) -> Self {
+        if local {
+            Self::Local
+        } else if distance_m <= 18.0 {
+            Self::Near
+        } else if distance_m <= 36.0 {
+            Self::Mid
+        } else {
+            Self::Far
+        }
+    }
+
+    pub const fn run_procedural(self, frame_index: u64) -> bool {
+        match self {
+            Self::Local | Self::Near => true,
+            Self::Mid => frame_index.is_multiple_of(2),
+            Self::Far => false,
+        }
+    }
+}
+
+/// Mount kinematics snapshot fed each frame from `locomotion.rs` + `avatar.rs` to the rider.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct MountMotionState {
+    pub stride_phase: f32,
+    pub presented_speed: f32,
+    pub angular_velocity: f32,
+    pub acceleration: f32,
+    pub run_blend: f32,
+    pub moving_blend: f32,
+    pub mount_scale: f32,
+}
+
+/// Frame-rate-independent spring-damper torso & head inertia on a seated human rider.
+#[derive(Component, Default, Clone, Copy, Debug)]
+pub(super) struct SecondaryMotion {
+    pub active: bool,
+    pub lod: AnimLodTier,
+    pub motion: MountMotionState,
+    pub bob_gain: f32,
+    pub turn_lean_gain: f32,
+    pub pitch: f32,
+    pub pitch_vel: f32,
+    pub roll: f32,
+    pub roll_vel: f32,
+    pub recoil_impulse: f32,
+    pub last_world_pos: Option<Vec3>,
+}
+
+impl SecondaryMotion {
+    pub fn reset(&mut self) {
+        self.pitch = 0.0;
+        self.pitch_vel = 0.0;
+        self.roll = 0.0;
+        self.roll_vel = 0.0;
+        self.recoil_impulse = 0.0;
+    }
+
+    /// Add an instantaneous backward shoulder impulse when firing a weapon (MOTION07).
+    pub fn kick(&mut self, strength: f32) {
+        self.recoil_impulse = (self.recoil_impulse + strength).clamp(0.0, 1.8);
+    }
+
+    /// Critically damped spring update (dt clamped for frame-rate stability).
+    pub fn step(&mut self, dt: f32) {
+        let dt = dt.clamp(0.0001, 1.0 / 30.0);
+        // Decay firearm recoil kick exponentially.
+        self.recoil_impulse *= (-dt * 10.5).exp();
+
+        let (target_pitch, target_roll) = if self.active {
+            let phase = self.motion.stride_phase * TAU;
+            let gait_amp =
+                (0.65 + 0.35 * self.motion.run_blend) * self.motion.mount_scale.clamp(0.75, 1.5);
+            let stride_bob =
+                (phase * 2.0).sin() * self.motion.moving_blend * gait_amp * 0.042 * self.bob_gain;
+            let accel_lean = (-self.motion.acceleration * 0.022).clamp(-0.11, 0.11);
+            let recoil_lean = -self.recoil_impulse * 0.085;
+            let turn_roll = (-self.motion.angular_velocity
+                * self.motion.presented_speed
+                * 0.024
+                * self.turn_lean_gain)
+                .clamp(-0.13, 0.13);
+            let hip_sway =
+                phase.sin() * self.motion.moving_blend * gait_amp * 0.028 * self.bob_gain;
+            (
+                (stride_bob + accel_lean + recoil_lean).clamp(-0.16, 0.16),
+                (turn_roll + hip_sway).clamp(-0.15, 0.15),
+            )
+        } else {
+            (0.0, 0.0)
+        };
+
+        // Critically damped spring: omega = 14 rad/s (snappy, organic, zero overshoot).
+        let omega = 14.0_f32;
+        let p_acc = omega * omega * (target_pitch - self.pitch) - 2.0 * omega * self.pitch_vel;
+        self.pitch_vel = (self.pitch_vel + p_acc * dt).clamp(-3.5, 3.5);
+        self.pitch = (self.pitch + self.pitch_vel * dt).clamp(-0.18, 0.18);
+
+        let r_acc = omega * omega * (target_roll - self.roll) - 2.0 * omega * self.roll_vel;
+        self.roll_vel = (self.roll_vel + r_acc * dt).clamp(-3.5, 3.5);
+        self.roll = (self.roll + self.roll_vel * dt).clamp(-0.16, 0.16);
+    }
+}
+
+/// Apply secondary motion after `AnimationSystems`, before `aim_upper_body` and `ik`.
+pub(super) fn apply_secondary_motion(
+    time: Res<Time>,
+    mut frame_counter: Local<u64>,
+    mut perf: ResMut<super::ik::MotionPerfStats>,
+    mut riders: Query<(&AimBones, &mut SecondaryMotion)>,
+    mut transforms: Query<&mut Transform>,
+) {
+    let start = web_time::Instant::now();
+    *frame_counter = frame_counter.wrapping_add(1);
+    let dt = time.delta_secs().min(1.0 / 30.0);
+    if dt <= 0.0 {
+        return;
+    }
+
+    for (bones, mut secondary) in &mut riders {
+        if !secondary.lod.run_procedural(*frame_counter) {
+            continue;
+        }
+        secondary.step(dt);
+        if secondary.pitch.abs() + secondary.roll.abs() < 0.001 {
+            continue;
+        }
+        // Distribute organic flex up the spine and counter-stabilize the head so
+        // the rider's gaze stays calm and readable while the mount gallops!
+        let spine_weights = [
+            (bones.spine_01, 0.30, 0.35),
+            (bones.spine_02, 0.40, 0.40),
+            (bones.spine_03, 0.30, 0.25),
+            (bones.neck, -0.32, -0.30),
+            (bones.head, -0.45, -0.40),
+        ];
+        for (bone, wp, wr) in spine_weights {
+            if let Ok(mut tf) = transforms.get_mut(bone) {
+                // In humanoid_v1 glTF local bone space: +Z pitches forward/down, +X rolls.
+                let delta = Quat::from_rotation_z(secondary.pitch * wp)
+                    * Quat::from_rotation_x(secondary.roll * wr);
+                tf.rotation = (tf.rotation * delta).normalize();
+            }
+        }
+    }
+    perf.secondary_us = start.elapsed().as_micros() as u32;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn secondary_motion_is_bounded_and_converges_across_frame_rates() {
+        let mut s_high = SecondaryMotion {
+            active: true,
+            bob_gain: 1.0,
+            turn_lean_gain: 1.0,
+            motion: MountMotionState {
+                stride_phase: 0.25,
+                presented_speed: 3.0,
+                angular_velocity: 2.5,
+                acceleration: 4.0,
+                run_blend: 1.0,
+                moving_blend: 1.0,
+                mount_scale: 1.0,
+            },
+            ..default()
+        };
+        s_high.kick(1.35);
+        for _ in 0..120 {
+            s_high.step(1.0 / 144.0);
+            assert!(s_high.pitch.is_finite() && s_high.pitch.abs() <= 0.181);
+            assert!(s_high.roll.is_finite() && s_high.roll.abs() <= 0.161);
+        }
+        assert!(
+            s_high.recoil_impulse < 0.01,
+            "recoil impulse decays cleanly"
+        );
+
+        let mut s_low = SecondaryMotion {
+            active: true,
+            bob_gain: 1.0,
+            turn_lean_gain: 1.0,
+            motion: s_high.motion,
+            ..default()
+        };
+        for _ in 0..25 {
+            s_low.step(1.0 / 30.0);
+            assert!(s_low.pitch.is_finite() && s_low.pitch.abs() <= 0.181);
+            assert!(s_low.roll.is_finite() && s_low.roll.abs() <= 0.161);
+        }
+        s_low.reset();
+        assert_eq!(s_low.pitch, 0.0);
+        assert_eq!(s_low.roll, 0.0);
+    }
+
+    #[test]
+    fn anim_lod_tiers_respect_distance_and_local_override() {
+        assert_eq!(AnimLodTier::classify(true, 100.0), AnimLodTier::Local);
+        assert_eq!(AnimLodTier::classify(false, 12.0), AnimLodTier::Near);
+        assert_eq!(AnimLodTier::classify(false, 28.0), AnimLodTier::Mid);
+        assert_eq!(AnimLodTier::classify(false, 60.0), AnimLodTier::Far);
+        assert!(AnimLodTier::Local.run_procedural(1));
+        assert!(AnimLodTier::Near.run_procedural(1));
+        assert!(AnimLodTier::Mid.run_procedural(2));
+        assert!(!AnimLodTier::Mid.run_procedural(1));
+        assert!(!AnimLodTier::Far.run_procedural(2));
+    }
+}

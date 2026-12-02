@@ -46,7 +46,12 @@ pub(crate) fn footprint(catalog: &Catalog, content_ref: u16) -> Option<i32> {
             .evolution()
             .iter()
             .find(|stage| stage.key() == id.key)
-            .map(|stage| stage.footprint_half_extent_cm()),
+            .map(|stage| stage.footprint_half_extent_cm())
+            .or_else(|| {
+                mount
+                    .stable_mount(id.key)
+                    .map(|stable| stable.footprint_half_extent_cm())
+            }),
         DefinitionKind::Creature if id.key == catalog.creature().key() => {
             Some(catalog.creature().footprint_half_extent_cm())
         }
@@ -58,14 +63,30 @@ pub(crate) fn footprint(catalog: &Catalog, content_ref: u16) -> Option<i32> {
     }
 }
 
-/// Evolution forms grow the base model by their footprint ratio (ADR-0024).
+/// Evolution forms and juvenile variants scale the shared model by their
+/// authoritative footprint ratio (ADR-0024, ADR-0029).
 pub(crate) fn presentation_scale(catalog: &Catalog, content_ref: u16) -> f32 {
     let mount = catalog.mount();
     match catalog.definition_id(content_ref) {
-        Some(id) if id.kind == DefinitionKind::Mount => footprint(catalog, content_ref)
-            .map_or(1.0, |extent| {
+        Some(id) if id.kind == DefinitionKind::Mount => {
+            // Stable mounts (Carnotaurus, Ankylosaurus) are authored at exact 1:1 scale.
+            if mount.stable_mount(id.key).is_some() {
+                return 1.0;
+            }
+            footprint(catalog, content_ref).map_or(1.0, |extent| {
                 extent as f32 / mount.footprint_half_extent_cm() as f32
-            }),
+            })
+        }
+        Some(id) if id.kind == DefinitionKind::Creature => {
+            if let Some((_, variant)) = catalog.species(id.key)
+                && let Some(base_key) = id.key.strip_suffix("-juvenile")
+                && let Some((_, adult)) = catalog.species(base_key)
+            {
+                variant.footprint_half_extent_cm() as f32 / adult.footprint_half_extent_cm() as f32
+            } else {
+                1.0
+            }
+        }
         _ => 1.0,
     }
 }

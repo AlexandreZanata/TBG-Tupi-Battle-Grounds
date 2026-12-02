@@ -3,21 +3,18 @@
 mod definition;
 mod fauna;
 mod geometry;
+mod loader;
 mod validate;
 mod validate_fauna;
 
-use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::marker::PhantomData;
 
-use serde::de::{self, IgnoredAny, SeqAccess, Visitor};
-use serde::{Deserialize, Deserializer};
-use sha2::{Digest, Sha256};
+use serde::Deserialize;
 
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
-    MountDefinition, PassageDefinition, RegionDefinition, RewardDefinition, RiderDefinition,
-    WeaponDefinition,
+    MountDefinition, PassageDefinition, PlazaDefinition, RegionDefinition, RewardDefinition,
+    RiderDefinition, StableMountDefinition, StructureDefinition, StructureKind, WeaponDefinition,
 };
 pub use fauna::{
     FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,
@@ -26,6 +23,7 @@ pub use fauna::{
 pub use geometry::Bounds;
 
 use definition::RegionSource;
+use loader::{limited_vec, parse_manifest, read_definition, sha256, verify_files};
 use validate::validate_definitions;
 
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
@@ -122,37 +120,6 @@ impl fmt::Display for CatalogError {
 }
 
 impl std::error::Error for CatalogError {}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Manifest {
-    schema_version: u16,
-    revision: u32,
-    #[serde(deserialize_with = "limited_vec::<_, _, MAX_MANIFEST_ENTRIES>")]
-    entries: Vec<ManifestEntry>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct ManifestEntry {
-    path: String,
-    kind: DefinitionKind,
-    id: String,
-    sha256: String,
-}
-
-impl ManifestEntry {
-    fn id(&self) -> ContentId<'_> {
-        ContentId {
-            kind: self.kind,
-            key: &self.id,
-        }
-    }
-
-    fn error(&self, class: CatalogErrorClass, field: &'static str) -> CatalogError {
-        CatalogError::for_definition(class, field, &self.id)
-    }
-}
 
 /// An immutable, fully validated schema-1 Preview registry.
 #[derive(Debug)]
@@ -251,31 +218,24 @@ impl Catalog {
     pub fn digest(&self) -> CatalogDigest {
         self.digest
     }
-
     pub fn revision(&self) -> u32 {
         self.revision
     }
-
     pub fn regions(&self) -> &[RegionDefinition] {
         &self.regions
     }
-
     pub fn region(&self, key: &str) -> Option<&RegionDefinition> {
         self.regions.iter().find(|region| region.key() == key)
     }
-
     pub fn mount(&self) -> &MountDefinition {
         &self.mount
     }
-
     pub fn creature(&self) -> &CreatureDefinition {
         &self.creature
     }
-
     pub fn attack(&self) -> &AttackDefinition {
         &self.attack
     }
-
     pub fn reward(&self) -> &RewardDefinition {
         &self.reward
     }
@@ -311,8 +271,10 @@ impl Catalog {
 }
 
 /// The first creature and the mount keep ordinals 1 and 2 (C007); Evolution
-/// forms and herd species follow in catalog order (ADR-0024), then the rider
-/// on foot (ADR-0027), so earlier ordinals never move.
+/// forms and Outer Forest herd species keep ordinals 3..=8 (ADR-0024/0025),
+/// followed by the rider on foot at 9 (ADR-0027), and species from other
+/// regions (such as Explorer Outpost juvenile fauna, ADR-0029) append after 9
+/// so earlier ordinals never move.
 fn public_definitions(
     creature: &CreatureDefinition,
     mount: &MountDefinition,
@@ -328,139 +290,31 @@ fn public_definitions(
             .iter()
             .map(|stage| (DefinitionKind::Mount, stage.key().to_owned())),
     );
-    for species in regions.iter().flat_map(|region| region.species()) {
-        public.push((DefinitionKind::Creature, species.key().to_owned()));
-        if let Some(elite) = species.elite() {
-            public.push((DefinitionKind::Creature, elite.key().to_owned()));
+    let push_region_species = |public: &mut Vec<(DefinitionKind, String)>,
+                               region: &RegionDefinition| {
+        for species in region.species() {
+            public.push((DefinitionKind::Creature, species.key().to_owned()));
+            if let Some(elite) = species.elite() {
+                public.push((DefinitionKind::Creature, elite.key().to_owned()));
+            }
         }
+    };
+    for region in regions.iter().filter(|r| r.key() == "outer-forest") {
+        push_region_species(&mut public, region);
     }
     public.push((DefinitionKind::Rider, mount.rider().key().to_owned()));
+    for region in regions.iter().filter(|r| r.key() != "outer-forest") {
+        push_region_species(&mut public, region);
+    }
+    // ADR-0030: Casa da Montaria unlocked dinosaur mounts append after all
+    // earlier ordinals (1..=10) so existing public ordinals never shift.
+    public.extend(
+        mount
+            .stable_mounts()
+            .iter()
+            .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
+    );
     public
-}
-
-fn parse_manifest(bytes: &[u8]) -> Result<Manifest, CatalogError> {
-    if bytes.len() > MAX_MANIFEST_BYTES {
-        return Err(CatalogError::new(CatalogErrorClass::SizeLimit, "catalog"));
-    }
-    let manifest = serde_json::from_slice(bytes)
-        .map_err(|_| CatalogError::new(CatalogErrorClass::InvalidJson, "catalog"))?;
-    validate_manifest(&manifest)?;
-    Ok(manifest)
-}
-
-fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
-    use CatalogErrorClass as Error;
-
-    if manifest.schema_version != SCHEMA_VERSION {
-        return Err(CatalogError::new(
-            Error::UnsupportedSchema,
-            "schema_version",
-        ));
-    }
-    if manifest.revision == 0 {
-        return Err(CatalogError::new(Error::InvalidDefinition, "revision"));
-    }
-
-    let mut paths = BTreeSet::new();
-    let mut ids = BTreeSet::new();
-    for entry in &manifest.entries {
-        if !valid_key(&entry.id) {
-            return Err(CatalogError::new(Error::InvalidKey, "id"));
-        }
-        if !valid_relative_path(&entry.path) {
-            return Err(entry.error(Error::UnsafePath, "path"));
-        }
-        if !paths.insert(entry.path.as_str()) {
-            return Err(entry.error(Error::DuplicatePath, "path"));
-        }
-        if !ids.insert(entry.id()) {
-            return Err(entry.error(Error::DuplicateDefinition, "id"));
-        }
-    }
-
-    let (mut attacks, mut creatures, mut mounts, mut regions, mut rewards, mut riders) =
-        (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
-    for entry in &manifest.entries {
-        match entry.kind {
-            DefinitionKind::Attack => attacks += 1,
-            DefinitionKind::Creature => creatures += 1,
-            DefinitionKind::Mount => mounts += 1,
-            DefinitionKind::Region => regions += 1,
-            DefinitionKind::Reward => rewards += 1,
-            DefinitionKind::Rider => riders += 1,
-        }
-    }
-    if attacks != 1 || creatures != 1 || mounts != 1 || regions < 2 || rewards != 1 || riders != 0 {
-        return Err(CatalogError::new(Error::InvalidTopology, "entries"));
-    }
-    if manifest
-        .entries
-        .windows(2)
-        .any(|pair| pair[0].id() >= pair[1].id())
-    {
-        return Err(CatalogError::new(Error::InvalidManifestOrder, "entries"));
-    }
-    Ok(())
-}
-
-fn verify_files<'a>(
-    manifest: &Manifest,
-    files: &[ContentFile<'a>],
-) -> Result<Vec<&'a [u8]>, CatalogError> {
-    use CatalogErrorClass as Error;
-
-    let mut supplied = BTreeMap::new();
-    for file in files {
-        if !valid_relative_path(file.path) {
-            return Err(CatalogError::new(Error::UnsafePath, "files.path"));
-        }
-        if file.bytes.len() > MAX_DEFINITION_BYTES {
-            return Err(CatalogError::new(Error::SizeLimit, "files.bytes"));
-        }
-        if supplied.insert(file.path, file.bytes).is_some() {
-            return Err(CatalogError::new(Error::DuplicatePath, "files.path"));
-        }
-    }
-
-    manifest
-        .entries
-        .iter()
-        .map(|entry| {
-            let bytes = supplied
-                .get(entry.path.as_str())
-                .copied()
-                .ok_or_else(|| entry.error(Error::MissingFile, "path"))?;
-            let expected = parse_digest(&entry.sha256)
-                .ok_or_else(|| entry.error(Error::InvalidDefinition, "sha256"))?;
-            if sha256(bytes) != expected {
-                return Err(entry.error(Error::HashMismatch, "sha256"));
-            }
-            Ok(bytes)
-        })
-        .collect()
-}
-
-fn sha256(bytes: &[u8]) -> CatalogDigest {
-    Sha256::digest(bytes).into()
-}
-
-fn parse_digest(hex: &str) -> Option<CatalogDigest> {
-    fn nibble(byte: u8) -> Option<u8> {
-        match byte {
-            b'0'..=b'9' => Some(byte - b'0'),
-            b'a'..=b'f' => Some(byte - b'a' + 10),
-            _ => None,
-        }
-    }
-
-    if hex.len() != 64 {
-        return None;
-    }
-    let mut digest = [0; 32];
-    for (index, pair) in hex.as_bytes().chunks_exact(2).enumerate() {
-        digest[index] = nibble(pair[0])? * 16 + nibble(pair[1])?;
-    }
-    Some(digest)
 }
 
 fn valid_key(key: &str) -> bool {
@@ -470,91 +324,4 @@ fn valid_key(key: &str) -> bool {
         && bytes.all(|byte| {
             byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'_' | b'-')
         })
-}
-
-fn valid_relative_path(path: &str) -> bool {
-    path.len() <= MAX_PATH_BYTES
-        && path.ends_with(".json")
-        && path.split('/').all(|component| {
-            !component.is_empty()
-                && component != "."
-                && component != ".."
-                && component.bytes().all(|byte| {
-                    byte.is_ascii_lowercase()
-                        || byte.is_ascii_digit()
-                        || matches!(byte, b'.' | b'_' | b'-')
-                })
-        })
-}
-
-trait DefinitionHeader {
-    fn schema_version(&self) -> u16;
-    fn definition_key(&self) -> &str;
-}
-
-macro_rules! definition_headers {
-    ($($definition:ty),+ $(,)?) => {
-        $(impl DefinitionHeader for $definition {
-            fn schema_version(&self) -> u16 {
-                self.schema_version
-            }
-            fn definition_key(&self) -> &str {
-                &self.id
-            }
-        })+
-    };
-}
-
-definition_headers!(
-    RegionSource,
-    MountDefinition,
-    CreatureDefinition,
-    AttackDefinition,
-    RewardDefinition
-);
-
-fn read_definition<T: for<'de> Deserialize<'de> + DefinitionHeader>(
-    entry: &ManifestEntry,
-    bytes: &[u8],
-) -> Result<T, CatalogError> {
-    let definition: T = serde_json::from_slice(bytes)
-        .map_err(|_| entry.error(CatalogErrorClass::InvalidJson, "definition"))?;
-    if definition.schema_version() != SCHEMA_VERSION {
-        return Err(entry.error(CatalogErrorClass::UnsupportedSchema, "schema_version"));
-    }
-    if definition.definition_key() != entry.id {
-        return Err(entry.error(CatalogErrorClass::InvalidDefinition, "id"));
-    }
-    Ok(definition)
-}
-
-fn limited_vec<'de, D, T, const LIMIT: usize>(deserializer: D) -> Result<Vec<T>, D::Error>
-where
-    D: Deserializer<'de>,
-    T: Deserialize<'de>,
-{
-    struct Limited<T, const LIMIT: usize>(PhantomData<T>);
-    impl<'de, T: Deserialize<'de>, const LIMIT: usize> Visitor<'de> for Limited<T, LIMIT> {
-        type Value = Vec<T>;
-
-        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-            write!(formatter, "an array with at most {LIMIT} elements")
-        }
-
-        fn visit_seq<S: SeqAccess<'de>>(self, mut sequence: S) -> Result<Vec<T>, S::Error> {
-            let mut values = Vec::new();
-            while values.len() < LIMIT {
-                let Some(value) = sequence.next_element()? else {
-                    return Ok(values);
-                };
-                values.push(value);
-            }
-            if sequence.next_element::<IgnoredAny>()?.is_some() {
-                return Err(de::Error::invalid_length(LIMIT + 1, &self));
-            }
-            Ok(values)
-        }
-    }
-
-    deserializer.deserialize_seq(Limited::<T, LIMIT>(PhantomData))
 }
