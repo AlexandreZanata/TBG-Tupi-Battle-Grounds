@@ -24,3 +24,5 @@ A second player's native client observed the crossbow hit and the subsequent def
 The final native client passed 64 library tests. The scoped core suites passed 3 ranged, 7 mount/loadout, and 2 combat scenarios. The ranged suite confirms that the forest encounter's corpse is visible while the real entity is already gone, that it ages out, and that an aim clear and weapon switch preserve the confirmed shot.
 
 The final client also compiled for `wasm32-unknown-unknown`.
+
+The complete 12-case matrix was repeated on the final source. The separately packaged GitHub Linux artifact reproduced the verified bow result on foot and mounted. In both official-package runs the target went 12 → 2 → 0 HP and the visual death started on the same frame as the arrow reached that target.
