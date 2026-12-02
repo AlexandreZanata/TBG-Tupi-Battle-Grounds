@@ -1,0 +1,96 @@
+//! Two camera perspectives over the same local actor, rig, AOI and authoritative controls.
+
+mod body;
+mod controls;
+mod preferences;
+#[cfg(not(target_arch = "wasm32"))]
+mod trace;
+pub(in crate::game) mod tuning;
+mod view;
+
+use super::{avatar, scene};
+use bevy::prelude::*;
+pub(in crate::game) use preferences::button;
+pub use preferences::{CameraMode, CameraPreferences};
+
+pub(super) struct CameraModePlugin;
+impl Plugin for CameraModePlugin {
+    fn build(&self, app: &mut App) {
+        #[cfg(not(target_arch = "wasm32"))]
+        trace::install(app);
+        app.init_resource::<Look>()
+            .add_systems(Startup, controls::reticle)
+            .add_systems(PreUpdate, controls::sample.after(bevy::input::InputSystems))
+            .add_systems(Update, (preferences::update, tuning::update))
+            .add_systems(Update, view::canopies.after(view::place))
+            .add_systems(
+                Update,
+                controls::fire
+                    .before(super::combat_input)
+                    .after(super::map::input),
+            )
+            .add_systems(Update, (body::mask, view::place).after(avatar::present))
+            .add_systems(Update, controls::show_reticle.after(controls::fire));
+    }
+}
+
+#[derive(Resource, Default)]
+pub(in crate::game) struct Look {
+    pub first: bool,
+    pub captured: bool,
+    pub fire: bool,
+    yaw: f32,
+    pitch: f32,
+    desired_yaw: f32,
+    desired_pitch: f32,
+    pub eye: Vec3,
+    pub human: Option<Entity>,
+}
+impl Look {
+    pub(in crate::game) fn rotation(&self) -> Quat {
+        Quat::from_euler(EulerRot::YXZ, self.yaw, self.pitch, 0.)
+    }
+    pub(in crate::game) fn sight(&self) -> Vec3 {
+        self.eye + self.rotation() * Vec3::NEG_Z * 18.
+    }
+    pub(in crate::game) fn steering(&self, keys: (i8, i8)) -> (i8, i8) {
+        if !self.first {
+            return keys;
+        }
+        if !self.captured || keys == (0, 0) {
+            return (0, 0);
+        }
+        let world =
+            Quat::from_rotation_y(self.yaw) * Vec3::new(f32::from(keys.0), 0., f32::from(keys.1));
+        let max = world.x.abs().max(world.z.abs()).max(0.001);
+        (
+            (world.x / max * 127.).round() as i8,
+            (world.z / max * 127.).round() as i8,
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn center_ray_and_authoritative_steer_agree_in_four_headings() {
+        for angle in [0., 0.86, -2.1, 3.12] {
+            let mut l = Look {
+                first: true,
+                captured: true,
+                yaw: angle,
+                pitch: 0.4,
+                ..default()
+            };
+            let (x, z) = l.steering((0, -1));
+            assert!(tbg_world_core::Direction::steer(x, z).is_some());
+            let forward = (l.rotation() * Vec3::NEG_Z).xz().normalize();
+            assert!(forward.dot(Vec2::new(x as f32, z as f32).normalize()) > 0.999);
+            l.captured = false;
+            assert_eq!(l.steering((0, -1)), (0, 0));
+            l.first = false;
+            assert_eq!(l.steering((0, -1)), (0, -1));
+        }
+    }
+}

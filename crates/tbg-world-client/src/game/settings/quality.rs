@@ -48,6 +48,17 @@ pub(super) fn row(
     font: &UiFont,
     settings: &SettingsState,
 ) {
+    let controls = commands
+        .spawn((
+            Node {
+                column_gap: px(8),
+                ..default()
+            },
+            ChildOf(parent),
+        ))
+        .id();
+    super::super::camera_mode::button(commands, controls, font, settings);
+    super::super::gateway::preference::button(commands, controls, font, settings);
     commands
         .spawn((
             DetailButton,
@@ -62,7 +73,7 @@ pub(super) fn row(
             },
             BackgroundColor(theme::CARD_BG),
             BorderColor::all(theme::PANEL_BORDER),
-            ChildOf(parent),
+            ChildOf(controls),
         ))
         .with_children(|p| {
             p.spawn((

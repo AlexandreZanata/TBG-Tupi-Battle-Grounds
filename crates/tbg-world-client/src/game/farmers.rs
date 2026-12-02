@@ -25,7 +25,7 @@ pub(super) struct Choice(u8);
 #[derive(Resource, Default)]
 pub(super) struct InteractionState {
     near: Option<u8>,
-    open: bool,
+    pub(super) open: bool,
     last_request: Option<f64>,
 }
 

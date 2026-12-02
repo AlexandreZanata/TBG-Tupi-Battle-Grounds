@@ -13,6 +13,8 @@ pub(crate) type Foliage = ExtendedMaterial<StandardMaterial, Breeze>;
 pub(crate) struct Breeze {
     #[uniform(100)]
     pub(crate) flex: Vec4,
+    #[uniform(101)]
+    pub(crate) camera_fade: Vec4,
 }
 
 impl MaterialExtension for Breeze {

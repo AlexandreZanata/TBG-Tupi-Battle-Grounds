@@ -6,37 +6,35 @@ use super::crest::{
     AlertBanner, CompassLabel, ControlsDrawer, ControlsHelpText, CooldownFill, HelpToggleButton,
     HpFill, HpText, RegionLabel, TokensLabel, WeaponIcon, WeaponNameLabel,
 };
-use super::theme::{
-    HP_BG, HP_FILL, PANEL_BG, PANEL_BORDER, READY_FILL, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
-};
+use super::theme::{HP_BG, HP_FILL, PANEL_BORDER, READY_FILL, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED};
 use crate::game::{i18n, settings::panel::SettingsToggleButton};
 
 pub(super) fn spawn_crest(
     commands: &mut Commands,
     initial_icon: Handle<Image>,
     locale: i18n::Locale,
+    assets: &AssetServer,
 ) {
     let root = commands
         .spawn((
+            crate::game::hud::viewport::HudDock::TopLeft,
             RelativeCursorPosition::default(),
             crate::game::map::GameplayHud,
             Node {
                 position_type: PositionType::Absolute,
-                left: px(14),
-                top: px(14),
+                left: vw(1.65),
+                top: vh(2.4),
                 width: px(334),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(6),
-                padding: UiRect::axes(px(10), px(8)),
+                padding: UiRect::axes(px(14), px(10)),
                 border: UiRect::all(px(1.5)),
                 border_radius: BorderRadius::all(px(6)),
                 ..default()
             },
-            BackgroundColor(PANEL_BG),
-            super::theme::panel_finish(),
-            BorderColor::all(PANEL_BORDER),
         ))
         .id();
+    crate::game::hud::viewport::metal_frame(commands, root, assets, "ui/field-kit/crest.png");
 
     let top_row = commands
         .spawn((
@@ -364,8 +362,8 @@ pub(super) fn spawn_controls_drawer(commands: &mut Commands, locale: i18n::Local
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
-                left: px(14),
-                top: px(162),
+                left: vw(1.65),
+                top: vh(22.0),
                 width: px(266),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(3),

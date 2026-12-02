@@ -35,9 +35,8 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::RosterButton => "Character [J]",
         TextKey::HelpButton => "H",
         TextKey::SettingsButton => "O",
-        TextKey::BagButtonKey => "B",
         TextKey::ControlsHelpBody => {
-            "Controls\nWASD / Right Click: Move\nLeft Click: Target / Follow Player  |  Shift+Click: PvP\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount\nB: Bag  |  1–6: Weapons\nM: Tactical map  |  G: Mount Stable  |  O: Settings\nTab / Shift+Tab: Menu focus  |  Enter: Choose\nF6: Auto-Farm focus\nF8: Motion Lab  |  F11: Fullscreen"
+            "Controls\nWASD / Right Click: Move\nLeft Click: Target / Follow Player  |  Shift+Click: PvP\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount  |  V: Camera\nFirst person: click to aim and shoot  |  Esc: release cursor\nB: Bag  |  1–6: Weapons\nM: Tactical map  |  G: Mount Stable  |  O: Settings\nTab / Shift+Tab: Menu focus  |  Enter: Choose\nF6: Auto-Farm focus\nF8: Motion Lab  |  F11: Fullscreen"
         }
         TextKey::TargetFallback => "Target",
         TextKey::FormJuvenile => "Juvenile",
@@ -48,13 +47,6 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::ProgressOnFoot => "On foot (mount waits)",
         TextKey::BagTitleHunter => "Hunter's Bag",
         TextKey::BagTitleExplorer => "Explorer's Pack",
-        TextKey::BagSlotsSuffix => "slots",
-        TextKey::BagEquippedHeader => "EQUIPPED WEAPON (1/1)",
-        TextKey::BagWeaponsPrompt => "Bag Arsenal (click or 1–6 to equip)",
-        TextKey::BagEmptySlot => "Empty",
-        TextKey::BagDamageLabel => "Damage",
-        TextKey::BagRangeLabel => "Range",
-        TextKey::BagReloadLabel => "Reload",
         TextKey::StablePrompt => "[G] Mount Stable - Swap Dinosaur",
         TextKey::StableTitle => "MOUNT STABLE - OUTPOST PADDOCK",
         TextKey::StableSubtitle => {

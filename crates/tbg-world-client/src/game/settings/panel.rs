@@ -294,6 +294,7 @@ pub(in crate::game) fn setup(
     }
 
     super::quality::row(&mut commands, modal, &font, &settings);
+    crate::game::camera_mode::tuning::row(&mut commands, modal, &font, &settings);
     let toggles = commands
         .spawn((
             Node {

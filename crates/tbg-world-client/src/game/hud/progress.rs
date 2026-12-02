@@ -2,7 +2,7 @@
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
-use super::theme::{PANEL_BG, PANEL_BORDER, TEXT_IVORY};
+use super::theme::TEXT_IVORY;
 use crate::game::{GameCatalog, GameFrame, i18n, settings::SettingsState};
 
 #[derive(Component)]
@@ -11,14 +11,15 @@ pub(in crate::game) struct ProgressLabel;
 #[derive(Component)]
 pub(in crate::game) struct ProgressFill;
 
-pub(super) fn spawn_progress_ribbon(commands: &mut Commands) {
+pub(super) fn spawn_progress_ribbon(commands: &mut Commands, assets: &AssetServer) {
     let panel = commands
         .spawn((
+            crate::game::hud::viewport::HudDock::BottomCentre,
             RelativeCursorPosition::default(),
             crate::game::map::GameplayHud,
             Node {
                 position_type: PositionType::Absolute,
-                bottom: px(9),
+                bottom: vh(2.1),
                 left: percent(50),
                 margin: UiRect::left(px(-175)),
                 width: px(350),
@@ -29,10 +30,9 @@ pub(super) fn spawn_progress_ribbon(commands: &mut Commands) {
                 border_radius: BorderRadius::all(px(3)),
                 ..default()
             },
-            BackgroundColor(PANEL_BG),
-            BorderColor::all(PANEL_BORDER),
         ))
         .id();
+    crate::game::hud::viewport::metal_frame(commands, panel, assets, "ui/field-kit/xp.png");
     commands.spawn((
         ProgressLabel,
         Text::new(""),
@@ -44,7 +44,7 @@ pub(super) fn spawn_progress_ribbon(commands: &mut Commands) {
         .spawn((
             Node {
                 width: percent(100),
-                height: px(3),
+                height: px(5),
                 border_radius: BorderRadius::all(px(3)),
                 overflow: Overflow::clip(),
                 ..default()

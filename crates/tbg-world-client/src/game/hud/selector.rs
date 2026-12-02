@@ -19,8 +19,7 @@ use bevy::{
 #[derive(Component, Clone, Copy, PartialEq)]
 #[require(Outline)]
 pub(in crate::game) enum Choice {
-    Bag(u8),
-    Weapon(u8),
+    Satchel(usize, crate::game::hunter_bag::Action),
     Mount(usize),
     Farm(usize),
     Language(usize),
@@ -28,6 +27,9 @@ pub(in crate::game) enum Choice {
     Mute,
     Barks,
     Detail,
+    PassageEnergy,
+    CameraMode,
+    CameraAdjust(i8),
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Menu {
@@ -39,8 +41,7 @@ enum Menu {
 impl Choice {
     fn index(self, menu: Menu) -> Option<usize> {
         Some(match (menu, self) {
-            (Menu::Bag, Self::Bag(i)) => usize::from(i),
-            (Menu::Bag, Self::Weapon(i)) => 2 + usize::from(i),
+            (Menu::Bag, Self::Satchel(i, _)) => i,
             (Menu::Stable, Self::Mount(i))
             | (Menu::Farm, Self::Farm(i))
             | (Menu::Settings, Self::Language(i)) => i,
@@ -50,6 +51,13 @@ impl Choice {
             (Menu::Settings, Self::Mute) => 11,
             (Menu::Settings, Self::Barks) => 12,
             (Menu::Settings, Self::Detail) => 13,
+            (Menu::Settings, Self::PassageEnergy) => 14,
+            (Menu::Settings, Self::CameraMode) => 15,
+            (Menu::Settings, Self::CameraAdjust(action)) => match action {
+                0 => 16,
+                -1 => 17,
+                _ => 18,
+            },
             _ => return None,
         })
     }
@@ -77,8 +85,7 @@ pub(in crate::game) struct Menus<'w> {
 impl Menus<'_> {
     fn accept(&mut self, choice: Choice) {
         match choice {
-            Choice::Bag(i) => self.bag.active_bag = i,
-            Choice::Weapon(i) => self.bag.requested_weapon = Some(i),
+            Choice::Satchel(_, action) => self.bag.action = Some(action),
             Choice::Mount(i) => {
                 self.stable.requested_mount = crate::game::mount_profile::STABLE_MOUNTS
                     .get(i)
@@ -108,6 +115,13 @@ impl Menus<'_> {
                     Choice::Level(bus, sign) => {
                         *crate::game::settings::panel::volume_field_mut(&mut self.settings, bus) +=
                             f32::from(sign) * 0.1
+                    }
+                    Choice::PassageEnergy => {
+                        self.settings.passage_energy = !self.settings.passage_energy
+                    }
+                    Choice::CameraMode => self.settings.camera.toggle(),
+                    Choice::CameraAdjust(action) => {
+                        crate::game::camera_mode::tuning::adjust(&mut self.settings, action)
                     }
                     Choice::Detail => self.settings.detail = self.settings.detail.next(),
                     Choice::Mute => self.settings.muted = !self.settings.muted,

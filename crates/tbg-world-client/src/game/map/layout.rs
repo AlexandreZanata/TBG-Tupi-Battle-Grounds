@@ -46,23 +46,23 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
     commands.init_resource::<super::landmarks::PinRegion>();
     let mini = commands
         .spawn((
+            crate::game::hud::viewport::HudDock::TopRight,
             MapRoot(MapScale::Mini),
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
-                top: px(14),
-                right: px(14),
+                top: vh(2.4),
+                right: vw(1.1),
                 width: px(214),
                 flex_direction: FlexDirection::Column,
-                padding: UiRect::all(px(5)),
+                padding: UiRect::all(px(8)),
                 row_gap: px(4),
                 border: UiRect::all(px(1.)),
                 ..default()
             },
-            BackgroundColor(PANEL_BG),
-            BorderColor::all(PANEL_BORDER),
         ))
         .id();
+    crate::game::hud::viewport::metal_frame(&mut commands, mini, &assets, "ui/field-kit/map.png");
     header(&mut commands, mini, MapScale::Mini);
     let sheet = chart(&mut commands, mini, MapScale::Mini, &icons);
     rose(&mut commands, sheet);

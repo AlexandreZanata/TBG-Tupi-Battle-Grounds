@@ -81,6 +81,7 @@ pub(in crate::game) struct RiderIkState {
 #[allow(clippy::too_many_arguments)]
 pub(super) fn solve_rider_ik(
     time: Res<Time>,
+    look: Option<Res<crate::game::camera_mode::Look>>,
     mut frame_counter: Local<u64>,
     mut perf: ResMut<MotionPerfStats>,
     mut riders: Query<(
@@ -129,9 +130,12 @@ pub(super) fn solve_rider_ik(
             bones.upperarm_r,
             bones.forearm_r,
         ];
+        let eye = look
+            .as_deref()
+            .filter(|v| v.first && v.human == Some(rider_entity));
         let pose = ik
             .stroke
-            .filter(|_| !ik.stowed && matches!(ik.weapon_id, 3..=5));
+            .filter(|_| !ik.stowed && (eye.is_some() || matches!(ik.weapon_id, 3..=5)));
         let right_weapon = ik
             .weapon_entity
             .zip(pose)
@@ -189,6 +193,7 @@ pub(super) fn solve_rider_ik(
                 weapon,
                 slot,
                 stroke,
+                eye,
                 aim,
                 &parents,
                 &mut transforms,

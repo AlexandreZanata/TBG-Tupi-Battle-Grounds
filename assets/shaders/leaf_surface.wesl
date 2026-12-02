@@ -10,9 +10,16 @@ import bevy_pbr::render::{
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
+@group(constants::MATERIAL_BIND_GROUP) @binding(101) var<uniform> camera_fade: vec4<f32>;
+
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOutput {
 @if(VISIBILITY_RANGE_DITHER) { visibility_range_dither(in.position, in.visibility_range_dither); }
+    if camera_fade.x > 0.0 {
+        // Interleaved-gradient dither is screen-stable, with no transparency sorting pass.
+        let threshold = fract(52.9829189 * fract(dot(floor(in.position.xy),vec2<f32>(0.06711056,0.00583715))));
+        if threshold < camera_fade.x { discard; }
+    }
     var pbr = pbr_input_from_standard_material(in, front);
     pbr.material.base_color = alpha_discard(pbr.material.flags, pbr.material.alpha_cutoff, pbr.material.base_color);
     let color = pbr.material.base_color.rgb;
