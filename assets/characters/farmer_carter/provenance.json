@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "6a0ab92f700bdd21cd189004e9c0d0385182b73b523a909e94e3473fecd05287",
+  "generator_sources_sha256": "87302e43a9670563c68c58b35414f18d089572b85c0e5b4100b7721ec1d04c61",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/characters/farmer_carter.json",
-    "sha256": "1655feb7aab46eff8ceb3e975fce3059bd0b56ddea58395be5541e14f9d4a7b8"
+    "sha256": "c4325a0a10054616451c5b90e2f5b4db0c7b8fc77e98e5cfdc717cb6b07d577b"
   },
   "schema_version": 1,
   "seed": 8729,

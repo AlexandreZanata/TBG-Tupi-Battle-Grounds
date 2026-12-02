@@ -618,24 +618,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3327384,
+          "bytes": 3320360,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod0.glb",
-          "sha256": "022741a04dc4ddea1acf236b8be6526fd42dc92043e4be2f3c35700ae48c35ee",
-          "triangles": 4700
+          "sha256": "328abae491809656cd42b0ec403e599b69709023bcc12dc2902801f3cc2b91e2",
+          "triangles": 4900
         },
         "lod1": {
-          "bytes": 671292,
+          "bytes": 683548,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod1.glb",
-          "sha256": "d705193531ba267d91f2a040f138e8d5271c1da72569b9be21d3ce488594007e",
-          "triangles": 1972
+          "sha256": "a87f4b977b5c4a379986d6f87081c646c30f515c792ba3699def702a759bb4b1",
+          "triangles": 2024
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_carter/provenance.json",
-        "sha256": "0fb04719f4e90f7e2c8ae07d8097c1ea49ea65345f221a433ba77a43e06eb5c8"
+        "sha256": "b8fc66371a0664e2f799d93a0ec7e1f1c0b5b40c0a2c8195de4d1d0fa501a702"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -679,24 +679,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3480664,
+          "bytes": 3307216,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod0.glb",
-          "sha256": "e794f261e8894a1702e5f253819a882f9e54f629ab6a8a9eb2ad221fe1839cce",
-          "triangles": 4698
+          "sha256": "5c3365d10c33116d43fb4625aeb41dafb66f71ab2fe8cfc11ec21ba42b6c390a",
+          "triangles": 4898
         },
         "lod1": {
-          "bytes": 689680,
+          "bytes": 688424,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod1.glb",
-          "sha256": "ff767cacd180932314d05dce4343039d6ee0a1a6124d990df72d10661bf65028",
-          "triangles": 1972
+          "sha256": "f7f9cf1d9263311870af9f7b66c0fd9c097d94e5f76778d8e1cf334c62cf5b8d",
+          "triangles": 2022
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_grower/provenance.json",
-        "sha256": "cecb1b53ad263037c01dcfc118b0c86e2ae6fa492ccb539bc953538f3c0b702c"
+        "sha256": "4efbc8fbbfcc85b101c094e6cf3832ca0127d02318089b36e59b8580630a7ff0"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -740,24 +740,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3404120,
+          "bytes": 3310120,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod0.glb",
-          "sha256": "8f15ff25f75fe1345f10195aa2811f64862ea0cf616b5233460cd4bcd2576cda",
-          "triangles": 4698
+          "sha256": "98d735c6f937910cdd70fd296933722850aa1bc2543d02dbe107e6b715a47f57",
+          "triangles": 4898
         },
         "lod1": {
-          "bytes": 676528,
+          "bytes": 679692,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod1.glb",
-          "sha256": "961b9bc2b10e0871ef26e5aa17da07ca63d99c3885a1adb90181c417ab43d52c",
-          "triangles": 1972
+          "sha256": "7c1abc2fa84c7c59aa771508ffd6b490144469938a7d2b8c41e172e14f2d2783",
+          "triangles": 2022
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_storekeeper/provenance.json",
-        "sha256": "1bdb0429f0881ab010a3ffd4ea2e69764080be173f58083f70eca03cd1671366"
+        "sha256": "716e7dd4dc77e9484b88549f3ea6ec12601aec729a4c9a6ccfe0d94cb11c928e"
       },
       "rig": "humanoid_v1",
       "sockets": {

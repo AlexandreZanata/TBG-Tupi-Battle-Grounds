@@ -7,7 +7,13 @@
     "height_m": 1.75,
     "shoulder_scale": 0.93,
     "hip_scale": 1.11,
-    "build": 0.9
+    "build": 0.9,
+    "survivor": 1,
+    "muscularity": 0.37,
+    "face_width": 1.005,
+    "jaw_width": 0.94,
+    "nose_length": 1.03,
+    "stubble": 0
   },
   "appearance": {
     "skin_r": 0.44,

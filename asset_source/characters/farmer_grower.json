@@ -4,7 +4,13 @@
   "template": "humanoid_base_v1",
   "seed": 8727,
   "anatomy": {
-    "height_m": 1.75
+    "height_m": 1.75,
+    "survivor": 1,
+    "muscularity": 0.63,
+    "face_width": 1.035,
+    "jaw_width": 1.04,
+    "nose_length": 1.13,
+    "stubble": 1.95
   },
   "appearance": {
     "skin_r": 0.51,
