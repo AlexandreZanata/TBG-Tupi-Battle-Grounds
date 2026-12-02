@@ -2027,10 +2027,6 @@
     }
   },
   "retired": [],
-<<<<<<< HEAD
-  "revision": 240,
-=======
-  "revision": 233,
->>>>>>> 411a17b5 (Add high-quality 3D visual assets for twin flintlock, Ipe warbow, and alpha musket)
+  "revision": 247,
   "schema_version": 1
 }
