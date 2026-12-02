@@ -56,7 +56,14 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - name: Build matched Linux client and server
-        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client -p tbg-world-server --bin tbg-world-server
+        run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client -p tbg-world-server --bin tbg-world-server --bin tbg-world-edge
+      - name: Test the desktop updater on Linux
+        run: cargo test --locked --release -p tbg-origins-updater
+      - name: Stage the dedicated authority, persistent edge and compatibility descriptor
+        run: |
+          mkdir dist-dedicated
+          install -m755 target/release/tbg-world-server target/release/tbg-world-edge dist-dedicated/
+          python3 ops/origins/release_contract.py build . > dist-dedicated/release-contract.json
       - name: Package Linux tar.gz
         run: |
           VERSION="${RELEASE_TAG#origins-v}"
@@ -75,7 +82,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: origins-dedicated-linux
-          path: target/release/tbg-world-server
+          path: dist-dedicated/
 
   windows:
     needs: source
@@ -94,6 +101,8 @@ jobs:
           key: origins-release-windows
       - name: Build Windows release binary
         run: cargo build --locked --release -p tbg-world-client --bin tbg-world-client
+      - name: Test the desktop updater on Windows
+        run: cargo test --locked --release -p tbg-origins-updater
       - name: Exercise native account navigation and session storage on Windows
         run: "cargo test --locked --release -p tbg-world-client --lib launcher::"
       - name: Inspect native launcher clicks on the available Windows desktop

@@ -68,7 +68,7 @@ jobs:
         run: |
           cargo test --locked -p tbg-world-core --test p06_core_contract --test p06_content_contract
           # ADR-0026: click-to-move orders end, never tremble and are never cut (C005-N1-N8).
-          cargo test --locked -p tbg-world-core --test adr0026_navigation_contract
+          cargo test --locked -p tbg-world-core --test adr0026_navigation_contract --test live_handoff
           cargo test --locked -p tbg-world-protocol --test p06_wire_contract
 
   # Check the headless server, admin CLI, load client, and in-memory backend suites.
@@ -88,7 +88,7 @@ jobs:
           key: origins-server-check
       - name: Check server, admin CLI, and load client binaries
         run: >-
-          cargo check --locked -p tbg-world-server --bin tbg-world-server
+          cargo check --locked -p tbg-world-server --bin tbg-world-server --bin tbg-world-edge
           -p tbg-world-backend --bin tbg-backend-admin
           -p tbg-world-loadtest --bin tbg-world-loadtest
       - name: Run tbg-world-backend in-memory suites
