@@ -12,18 +12,26 @@ from generators.sculpt import bake
 
 
 def _foliage(mesh, center, axis, side, size, rng):
-    # Overlapping crowns taper downwind; uneven leaf fans break the sky-facing edge.
-    outline = [rng.uniform(0.74, 1.20) * (1.0 if i % 2 else 0.70) for i in range(12)]
-    rings = []
-    for scale, elevation in ((0.29, -0.17), (1.0, 0.00), (0.61, 0.22)):
-        ring = []
-        for n, spread in enumerate(outline):
-            a = n * tau / len(outline)
-            offset = axis * (cos(a) * spread + 0.08) + side * (sin(a) * spread * 0.70)
-            z = elevation + 0.16 * cos(a) - 0.13 * abs(sin(a))
-            ring.append(center + size * (scale * offset + Vector((0, 0, z))))
-        rings.append(ring)
-    mesh.tube(rings, "stone")
+    # Broken outer sprays leave small gaps of sky between sunlit and shaded foliage.
+    for spray in range(3):
+        angle = (spray - 1) * 0.93 + rng.uniform(-0.32, 0.32)
+        ray = axis * cos(angle) + side * sin(angle)
+        cross = Vector((-ray.y, ray.x, 0))
+        radius = size * rng.uniform(0.46, 0.65)
+        origin = center + ray * (size * 0.42) + cross * rng.uniform(-0.14, 0.14)
+        origin.z += radius * (0.32 if spray == 1 else rng.uniform(-0.16, 0.08))
+        lobes = [rng.uniform(0.66, 1.22) for _ in range(10)]
+        ripples = [rng.uniform(-0.16, 0.14) for _ in lobes]
+        rings = []
+        for scale, level in ((0.18,-0.34),(0.86,-0.07),(1.0,0.13),(0.47,0.49)):
+            ring = []
+            for n, spread in enumerate(lobes):
+                a = n * tau / len(lobes)
+                off = ray * (cos(a) * 1.08) + cross * (sin(a) * 0.85)
+                z = level + scale * (ripples[n] - 0.14 * cos(a))
+                ring.append(origin + radius * (off * scale * spread + Vector((0,0,z))))
+            rings.append(ring)
+        mesh.tube(rings,"stone")
 
 
 def _geometry(builder, shape, rng):
@@ -72,8 +80,8 @@ def _maps(shape, seed):
     fiber = np.sin(x*740 + 4.2*np.sin(y*32 + x*7))
     crack = np.maximum(0, fiber-0.72)
     bark = np.array(bake.color(shape,"bark")[:3])
-    leaf = np.array(bake.color(shape,"leaf")[:3])
-    tip = np.array(bake.color(shape,"leaf_alt")[:3]) * np.array([1.15,1.07,0.88])
+    leaf = np.array(bake.color(shape,"leaf")[:3]) * 1.12 + np.array([0.013, 0.024, 0.008])
+    tip = np.array(bake.color(shape,"leaf_alt")[:3]) * np.array([1.23,1.18,0.98]) + np.array([0.021,0.030,0.005])
     leafy = y < 0.50
     blend = np.clip(crown*0.60 + shape_mask*0.42 + grain,0,1)[...,None]
     foliage = leaf*(1-blend) + tip*blend
@@ -95,7 +103,7 @@ class DistantCrown(OutpostBuilder):
     def tube(self, rings, region, closed_loop=False):
         sides = len(rings[0])
         if region == "stone":
-            rings = [[ring[j] for j in range(1,sides,2)] for ring in rings]
+            rings = [[ring[j] for j in range(0,sides,2)] for ring in (rings[0], rings[2], rings[-1])]
         else:
             rings = [rings[0],rings[-1]]
             wanted = max(3,sides//2)
