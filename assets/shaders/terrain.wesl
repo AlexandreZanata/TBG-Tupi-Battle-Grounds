@@ -82,6 +82,9 @@ fn fragment(
     var height = vec4<f32>(-1.0);
     let leading = max(max(weights.x, weights.y), max(weights.z, weights.w));
     var dominant = 0u;
+    // Sub-metre organic boundary breakup eliminates 1 m vertex-lattice sawtooth edges
+    // along dirt paths, plaza rims and shorelines while preserving pure layer interiors.
+    let edge_noise = (leaf_field(world * 1.45) - 0.5) * 0.22 + (leaf_field(world * 3.70) - 0.5) * 0.09;
     for (var layer = 0u; layer < 4u; layer = layer + 1u) {
         if weights[layer] < 0.004 { continue; }
         if weights[layer] == leading { dominant = layer; }
@@ -91,7 +94,9 @@ fn fragment(
         us[layer] = basis * dx;
         vs[layer] = basis * dy;
         albedo[layer] = textureSampleGrad(albedo_array, terrain_sampler, uvs[layer], layer, us[layer], vs[layer]);
-        height[layer] = albedo[layer].a * terrain.settings.w + weights[layer];
+        let boundary = weights[layer] * (1.0 - weights[layer]) * 4.0;
+        let layer_jit = (leaf_field(world * 1.65 + vec2<f32>(f32(layer) * 17.3, f32(layer) * 9.1)) - 0.5) * 0.18;
+        height[layer] = albedo[layer].a * terrain.settings.w + weights[layer] + (edge_noise + layer_jit) * boundary * 0.42;
     }
 
     // Height blending: crisp organic grass-over-path and pebble-over-mud edges.
@@ -122,18 +127,20 @@ fn fragment(
     let broad_value = dot(broad, luminance_axis);
     let fine_value = dot(albedo[dominant].rgb, luminance_axis);
     color *= clamp((0.19 + broad_value) / (0.19 + fine_value), 0.76, 1.24);
-    let sunlit_tint = mix(vec3<f32>(0.77, 0.88, 0.85), vec3<f32>(1.16, 1.07, 0.86), macro_warm);
-    let patch_value = 0.78 + 0.43 * macro_patch;
-    color *= mix(vec3<f32>(1.0), sunlit_tint * patch_value, terrain.settings.z);
+    let sunlit_tint = mix(vec3<f32>(0.78, 0.89, 0.86), vec3<f32>(1.15, 1.07, 0.88), macro_warm);
+    let patch_value = 0.80 + 0.40 * macro_patch;
+    let biome_drift = leaf_field(world * 0.055 + vec2<f32>(13.4, 7.1));
+    let macro_drift = mix(vec3<f32>(0.91, 0.96, 0.94), vec3<f32>(1.08, 1.03, 0.93), biome_drift);
+    color *= mix(vec3<f32>(1.0), sunlit_tint * patch_value * macro_drift, terrain.settings.z);
     let canopy = smoothstep(0.14, 0.79, weights.y + 0.14 * (1.0 - macro_patch));
     if canopy > 0.015 {
         let sway = vec2<f32>(sin(globals.time * 0.48 + world.y * 0.21), cos(globals.time * 0.38 + world.x * 0.16));
         let freckle = leaf_field(world * vec2<f32>(0.95, 1.41) + sway * 0.11 + field * 2.6);
-        let shafts = smoothstep(0.47, 0.72, freckle);
-        color *= mix(vec3<f32>(1.0), mix(vec3<f32>(0.74, 0.81, 0.84), vec3<f32>(1.11, 1.045, 0.92), shafts), canopy);
+        let shafts = smoothstep(0.45, 0.72, freckle);
+        color *= mix(vec3<f32>(1.0), mix(vec3<f32>(0.76, 0.83, 0.85), vec3<f32>(1.13, 1.055, 0.92), shafts), canopy);
     }
     let turf_luma = dot(color, vec3<f32>(0.27, 0.62, 0.11));
-    color = mix(color, vec3<f32>(turf_luma * 1.07, turf_luma, turf_luma * 0.93), 0.24 * blend.x);
+    color = mix(color, vec3<f32>(turf_luma * 1.05, turf_luma, turf_luma * 0.94), 0.10 * blend.x);
 
     var rock_field = 0.0;
     var contact = 0.0;
@@ -166,24 +173,26 @@ fn fragment(
         surface = mix(surface, mix(bed_surface, gravel_surface, gravel), stone);
     }
     // Soil immediately below a trunk, stone, fence or building retains a soft contact foot.
-    color *= 1.0 - 0.19 * contact;
+    color *= 1.0 - 0.23 * contact;
 
-
-    // Damp shoreline darkening and sheen along wet soil banks.
+    // Damp shoreline darkening and genuine flat mirror-wet standing puddles in wet_soil basins.
     let wetness = blend.w;
-    color = color * mix(1.0, 0.66, wetness * 0.83);
-    let micro_rough = clamp(surface.g - (pixel_height - 0.5) * 0.06 - wetness * 0.26, 0.18, 0.98);
+    let puddle = smoothstep(0.28, 0.14, surface.g) * smoothstep(0.10, 0.45, wetness);
+    color = color * mix(1.0, 0.64, wetness * 0.82);
+    tangent_normal = mix(tangent_normal, vec3<f32>(0.0, 0.0, 1.0), puddle * 0.88);
+    let base_rough = clamp(surface.g - (pixel_height - 0.5) * 0.06 - wetness * 0.22, 0.18, 0.97);
+    let micro_rough = mix(base_rough, 0.08, puddle);
 
     pbr_input.material.base_color = vec4<f32>(color, 1.0);
     pbr_input.material.perceptual_roughness = micro_rough;
     pbr_input.material.metallic = 0.0;
-    pbr_input.diffuse_occlusion = pbr_input.diffuse_occlusion * mix(0.32, 1.0, surface.r) * (1.0 - 0.25 * contact);
+    pbr_input.diffuse_occlusion = pbr_input.diffuse_occlusion * mix(0.30, 1.0, surface.r) * (1.0 - 0.28 * contact);
 
-    // World-aligned tangent frame (OpenGL normal convention).
+    // World-aligned tangent frame (OpenGL normal convention), slightly boosted for crisp 1024 px micro-relief.
     let n = normalize(pbr_input.world_normal);
     let t = normalize(vec3<f32>(1.0, 0.0, 0.0) - n * n.x);
     let b = cross(n, t);
-    let strength = terrain.settings.y;
+    let strength = terrain.settings.y * 1.15;
     pbr_input.N = normalize(t * tangent_normal.x * strength + b * tangent_normal.y * strength + n * max(tangent_normal.z, 0.12));
 
     pbr_input.material.base_color = alpha_discard(

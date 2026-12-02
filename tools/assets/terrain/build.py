@@ -18,8 +18,9 @@ OUTPUT = REPO / "assets" / "terrain"
 WORK = REPO / ".local" / "asset-factory" / "terrain"
 LAYERS = ("grass", "forest_soil", "dirt_path", "wet_soil")
 PROPOSALS = ("a", "b", "c")
-GENERATOR_VERSION = "0.1.0"
+GENERATOR_VERSION = "0.2.0"
 SCHEMA_VERSION = 1
+LAYER_SIZE_PX = 1024
 # The client blends layers by weight plus scaled height (height blending);
 # these defaults reproduce the previews.
 BLEND = {"height_scale": 0.55, "depth": 0.18}
@@ -32,14 +33,14 @@ def recipe(proposal):
 
 
 def bake(proposal, blender_run=None):
-    """Run the Blender bake for one proposal; returns the raw field arrays."""
+    """Run the headless Blender Cycles 3D-scattered bake for one proposal."""
     WORK.mkdir(parents=True, exist_ok=True)
     path, _ = recipe(proposal)
     out = WORK / f"{proposal}.npz"
     if blender_run is None:
         from factory import blender
         blender_run = blender.run
-    blender_run(TOOLS / "terrain" / "blender_bake.py", [path, out], WORK / f"bake-{proposal}.log", 1500)
+    blender_run(TOOLS / "terrain" / "cycles_3d_bake.py", [path, out], WORK / f"bake-{proposal}.log", 1500)
     with np.load(out) as data:
         return {key: data[key].astype(np.float64) for key in data.files}
 
@@ -53,14 +54,27 @@ def levels(field, low=0.5, high=99.5):
 def process_layer(layer, params, raw, size):
     """One layer's (albedo_height RGBA, normal RGB, orm RGB) as uint8 arrays."""
     albedo = maps.linear_to_srgb(raw[f"{layer}_albedo"])
-    fields = raw[f"{layer}_fields"]
-    height = levels(fields[..., 0])
     low, high = params["height"]
-    stored_height = low + (high - low) * height
     pixel_m = params["tiling_m"] / size
-    normal = maps.normal_from_height(height * params["amplitude_m"], pixel_m)
-    occlusion = maps.occlusion_from_height(height)
-    roughness = np.clip(fields[..., 1], 0.0, 1.0)
+    if f"{layer}_height" in raw:
+        height = levels(raw[f"{layer}_height"])
+        stored_height = low + (high - low) * height
+        n_macro = maps.normal_from_height(height * params["amplitude_m"], pixel_m)
+        n_3d = raw[f"{layer}_normal"] * 2.0 - 1.0
+        normal = n_3d * 0.78 + n_macro * 0.22
+        normal[..., 2] = np.maximum(normal[..., 2], 0.12)
+        normal /= np.maximum(np.linalg.norm(normal, axis=-1, keepdims=True), 1e-8)
+        ao_3d = np.clip(raw[f"{layer}_ao"], 0.25, 1.0)
+        ao_h = maps.occlusion_from_height(height)
+        occlusion = np.clip(ao_3d * 0.68 + ao_h * 0.32, 0.38, 1.0)
+        roughness = np.clip(raw[f"{layer}_roughness"], 0.08, 0.98)
+    else:
+        fields = raw[f"{layer}_fields"]
+        height = levels(fields[..., 0])
+        stored_height = low + (high - low) * height
+        normal = maps.normal_from_height(height * params["amplitude_m"], pixel_m)
+        occlusion = maps.occlusion_from_height(height)
+        roughness = np.clip(fields[..., 1], 0.0, 1.0)
     albedo_height = np.concatenate((maps.to_bytes(albedo), maps.to_bytes(stored_height)[..., None]), axis=-1)
     normal_bytes = maps.to_bytes(normal * 0.5 + 0.5)
     orm = maps.to_bytes(np.stack((occlusion, roughness, np.zeros_like(roughness)), axis=-1))
@@ -129,7 +143,7 @@ def write_manifest(entries):
         "generator": {"name": "tools/assets/terrain", "version": GENERATOR_VERSION,
                       "blender": blender_version()},
         "layer_order": list(LAYERS),
-        "layer_size_px": 512,
+        "layer_size_px": LAYER_SIZE_PX,
         "stacking": "vertical, layer 0 at the top of the image",
         "normal_convention": "OpenGL: +X image right, +Y image top (green up), +Z out of the surface",
         "channels": {
@@ -157,5 +171,5 @@ def build(proposals=PROPOSALS, reuse_bake=False):
         images = process(proposal, raw)
         entries[proposal.upper()] = manifest_entry(proposal, publish(proposal, images))
     from . import stone
-    stone.publish()
+    stone.publish(reuse_bake=reuse_bake)
     return write_manifest(entries), entries
