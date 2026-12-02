@@ -27,6 +27,7 @@ if [ -n "${3:-}" ]; then
 fi
 install -m 0644 "$root/packaging/linux/tbg-origins.desktop" "$root/packaging/linux/tbg-origins.png" "$target/share/"
 install -m 0755 "$root/packaging/linux/install.sh" "$target/install.sh"
+install -m 0644 "$root/packaging/linux/retire-version.py" "$target/share/"
 # Owner-only helper: renews the preview credential over SSH (ADR-0023).
 install -m 0755 "$root/packaging/linux/tbg-origins-credential" "$target/share/tbg-origins-credential"
 printf 'version %s\nsource %s\n' "$version" "$(git -C "$root" rev-parse HEAD)" > "$target/VERSION"
