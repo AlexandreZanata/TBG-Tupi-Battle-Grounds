@@ -41,6 +41,10 @@ ICONS = [
     ("species_toxodon_ancestral", "creatures/toxodon_ancestral/lod0.glb", (0.86, -0.86, 0.30), 1.92, 0.04),
     ("species_terror_bird", "creatures/terror_bird/lod0.glb", (0.82, -0.92, 0.20), 1.82, 0.01),
     ("species_terror_bird_alpha", "creatures/terror_bird_alpha/lod0.glb", (0.82, -0.92, 0.20), 1.82, 0.01),
+    ("species_irritator", "creatures/irritator/lod0.glb", (0.84, -0.84, 0.22), 1.88, 0.03),
+    ("species_irritator_alpha", "creatures/irritator_alpha/lod0.glb", (0.84, -0.84, 0.22), 1.88, 0.03),
+    ("species_megatherium", "creatures/megatherium/lod0.glb", (0.86, -0.86, 0.26), 1.90, 0.04),
+    ("species_megatherium_alpha", "creatures/megatherium_alpha/lod0.glb", (0.86, -0.86, 0.26), 1.90, 0.04),
     ("species_forest_creature", "creatures/raptor_forest_c/lod0.glb", (0.85, -0.85, 0.30), 1.90, 0.03),
 ]
 

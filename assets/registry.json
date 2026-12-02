@@ -1351,6 +1351,146 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "irritator": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3400,
+        "walk": 1500
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 4011664,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/irritator/lod0.glb",
+          "sha256": "c29514258a26243895efe14d1e6af302e18a611992828ce11f73806e37f884f4",
+          "triangles": 6420
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/irritator/provenance.json",
+        "sha256": "b36d12e8b29304d3ded4de90dc98483ec232ad190c4e206f4896c3860f03aa19"
+      },
+      "rig": "irritator_spinosaur_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "irritator_alpha": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3400,
+        "walk": 1500
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 4042688,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/irritator_alpha/lod0.glb",
+          "sha256": "891c1df3c755f922be6aa65e278a2e9e7ec6e3f760829bb034773bf0eae2db46",
+          "triangles": 6420
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/irritator_alpha/provenance.json",
+        "sha256": "28a230de23ac49dbfdf3022947b53ff69f5cc0e30bbf494686a879102d6962f1"
+      },
+      "rig": "irritator_spinosaur_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "megatherium": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2100,
+        "walk": 950
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 4113968,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/megatherium/lod0.glb",
+          "sha256": "10ff657c9bd78bda4a6834da1eed58c9ae791a0817ed9647e9932c6cdbdfd457",
+          "triangles": 6096
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/megatherium/provenance.json",
+        "sha256": "a60b93c031538b510c45cc6fc8e52e5b83b73652e00404a1bc82121f8757177c"
+      },
+      "rig": "megatherium_sloth_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "megatherium_alpha": {
+      "animations": {
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "hit": "Hit",
+        "idle": "Idle",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2100,
+        "walk": 950
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 4179444,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/megatherium_alpha/lod0.glb",
+          "sha256": "394cda5fe1283d8c0c5663f452829f05af62e66521419ea892473c3dfe4d52a9",
+          "triangles": 6096
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/megatherium_alpha/provenance.json",
+        "sha256": "d1ae6dd8c9dd8ec57a5ab84e8a7e21e78d516a033feb36b68314068b82ad34ed"
+      },
+      "rig": "megatherium_sloth_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "mosquete_cacador_alfa": {
       "attach": {
         "mode": "socket",
@@ -2027,6 +2167,6 @@
     }
   },
   "retired": [],
-  "revision": 269,
+  "revision": 270,
   "schema_version": 1
 }
