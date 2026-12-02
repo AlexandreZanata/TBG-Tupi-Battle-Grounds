@@ -1,0 +1,9 @@
+# Instalação Linux e recuperação do serviço público
+
+Em 2 de dezembro de 2026, a revisão do Linux verificou por leitura os manifestos de três instalações existentes. As versões `098c5961`, `3c83b152` e `94c175b4` continham 249, 318 e 318 arquivos listados, respectivamente. Todos os SHA-256 conferiram. Nenhuma delas tinha arquivos ausentes ou extras.
+
+Um diretório pessoal descartável recebeu o pacote de distribuição completo com dois executáveis simulados. O instalador ativou a versão nova, rejeitou um pacote corrompido mantendo a versão anterior e reparou um executável instalado que havia sido alterado. O atalho preservou o caminho com espaço e o launcher repassou os argumentos inteiros. As sentinelas para credencial, configurações e mundo local conservaram conteúdo e permissões.
+
+A limpeza removeu uma versão antiga com manifesto verificado. Uma pasta manual com nome hexadecimal, um `VERSION`, um executável e um arquivo pessoal sobreviveu à atualização. O reparo da mesma versão preservou um arquivo pessoal com seu modo `0640` na pasta de recuperação indicada pelo instalador. O teste local `python3 packaging/linux/tests/retire-version.py` também confirmou a preservação de arquivos modificados e de um diretório pessoal referenciado por um link simbólico.
+
+Uma simulação da promoção em um sistema de arquivos temporário exercitou sucesso, falha de inicialização do novo servidor e falha persistente na recarga do Caddy. Nos dois cenários de falha, o script pediu a restauração da base, recuperou os arquivos de configuração e iniciou o serviço de jogo anterior. A falha persistente de Caddy foi comunicada ao operador. O ensaio simulou os comandos de PostgreSQL, systemd e Caddy. A integridade da migração real do banco foi verificada separadamente no [ensaio do personagem 1.7](OUTPOST-FARMER-TRADE.md).
