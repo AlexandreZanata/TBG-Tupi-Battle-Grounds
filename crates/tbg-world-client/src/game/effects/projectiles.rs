@@ -1,14 +1,20 @@
 //! Socket-aligned launches, fletched bolt flight, tracer ribbons, and target contact.
 
 use super::{
-    PendingShots,
+    Body, ImpactTiming, PendingShot, PendingShots,
     assets::{Bolt, EffectAssets, Fading, Kind, Telegraph},
+    contacts::{MAX_FLIGHT_S, MAX_POSE_WAIT_S, SOCKET_WAIT_S, aim_point},
     particles, plume,
     pool::EffectPool,
 };
 use crate::{
     assets::ResolvedSockets,
-    game::{mount_profile::weapon_profile, riders::Equipped, scene::WorldCamera},
+    game::{
+        avatar::{AvatarState, AvatarTarget},
+        mount_profile::{WeaponVisualProfile, weapon_profile},
+        riders::Equipped,
+        scene::{Pooled, WorldCamera},
+    },
 };
 use bevy::prelude::*;
 
@@ -16,27 +22,31 @@ pub(super) fn update_projectiles(
     commands: &mut Commands,
     pool: &EffectPool,
     assets: &EffectAssets,
-    bolts: &mut Query<(Entity, &Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
+    bolts: &mut Query<(Entity, &mut Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     fading: &mut Query<(Entity, &Fading, &mut Transform), (Without<Telegraph>, Without<Bolt>)>,
-    bodies: &[(Entity, (u64, u64), Vec3)],
+    bodies: &[Body],
     now: f32,
 ) {
-    for (entity, bolt, mut tf) in bolts.iter_mut() {
-        let t = ((now - bolt.born) / bolt.flight_s).clamp(0.0, 1.0);
+    for (entity, mut bolt, mut tf) in bolts.iter_mut() {
+        let arrival = bolt.born + bolt.flight_s;
+        let t = if now >= arrival {
+            1.0
+        } else {
+            ((now - bolt.born) / bolt.flight_s).max(0.0)
+        };
+        if let Some(body) = bodies.iter().find(|body| body.1 == bolt.target) {
+            bolt.end = aim_point(body.2, body.3) + bolt.offset;
+        }
         let dir = (bolt.end - bolt.start + Vec3::Y * (4.0 * bolt.arc_m * (1.0 - 2.0 * t)))
             .normalize_or(Vec3::Z);
         if t >= 1.0 {
-            if bolt.weapon == 4 && bolt.contact && now < bolt.born + bolt.flight_s + 0.24 {
-                let anchor = bolt
-                    .attached_hit
-                    .and_then(|(target, offset)| {
-                        bodies
-                            .iter()
-                            .find(|body| body.0 == target)
-                            .map(|body| body.2 + offset)
-                    })
-                    .unwrap_or(bolt.end);
-                tf.translation = anchor + dir * 0.07;
+            if bolt.first_contact {
+                bolt.first_contact = false;
+                debug!(victim = ?bolt.target, weapon = bolt.weapon,
+                    ?arrival, frame_time = now, endpoint = ?bolt.end, "Confirmed projectile arrived");
+            }
+            if bolt.weapon == 4 && now < arrival + 0.24 {
+                tf.translation = bolt.end + dir * 0.07;
                 tf.rotation = Quat::from_rotation_arc(Vec3::NEG_Z, dir);
                 continue;
             }
@@ -44,7 +54,7 @@ pub(super) fn update_projectiles(
                 .entity(entity)
                 .remove::<Bolt>()
                 .insert(Visibility::Hidden);
-            if bolt.contact && bolt.weapon != 4 {
+            if bolt.weapon != 4 {
                 particles::spray(commands, pool, assets, bolt.end, -dir, false, 3, now);
                 if !matches!(bolt.weapon, 0 | 4) {
                     particles::spray(commands, pool, assets, bolt.end, -dir, true, 2, now);
@@ -80,6 +90,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
     assets: Res<EffectAssets>,
     pool: Res<EffectPool>,
     mut pending: ResMut<PendingShots>,
+    mut impacts: ResMut<ImpactTiming>,
     time: Res<Time>,
     mut vapor: ResMut<Assets<plume::Vapor>>,
     equipped_q: Query<&Equipped>,
@@ -87,6 +98,8 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
     globals: Query<&GlobalTransform>,
     camera: Query<&GlobalTransform, With<WorldCamera>>,
     mut motion: Query<&mut crate::game::secondary_motion::SecondaryMotion>,
+    avatars: Query<(&AvatarTarget, &AvatarState), Without<Pooled>>,
+    mut waiting: Local<Vec<PendingShot>>,
 ) {
     if pending.0.is_empty() {
         return;
@@ -95,8 +108,16 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         .single()
         .map(GlobalTransform::rotation)
         .unwrap_or(Quat::IDENTITY);
-    let mut waiting = Vec::new();
-    for shot in pending.0.drain(..) {
+    let launch_time = time.elapsed_secs();
+    for mut shot in pending.0.drain(..) {
+        let has_pose = avatars
+            .get(shot.shooter)
+            .is_ok_and(|(target, _)| target.action_seq == shot.key.1);
+        if shot.pose_ready_at.is_none() && !has_pose && launch_time - shot.now < MAX_POSE_WAIT_S {
+            waiting.push(shot);
+            continue;
+        }
+        let ready_at = *shot.pose_ready_at.get_or_insert(launch_time);
         let socket = equipped_q
             .get(shot.shooter)
             .ok()
@@ -105,17 +126,13 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
             .and_then(|weapon| sockets_q.get(weapon).ok())
             .and_then(|sockets| sockets.entities.get("projectile_origin"))
             .and_then(|node| Some((*node, *globals.get(*node).ok()?)));
-        let Some((node, transform)) = socket else {
-            // A late-loading model may appear just after the replicated shot.
-            if time.elapsed_secs() - shot.now < 0.18 {
-                waiting.push(shot);
-            }
+        if socket.is_none() && launch_time - ready_at < SOCKET_WAIT_S {
+            waiting.push(shot);
             continue;
-        };
-        let launch_time = time.elapsed_secs();
-        let muzzle = transform.translation();
-        let bore = transform.rotation() * Vec3::Z;
-        let dir = (shot.dest - muzzle).normalize_or(bore);
+        }
+        let (muzzle, bore) = socket.map_or((shot.origin, shot.forward), |(_, transform)| {
+            (transform.translation(), transform.rotation() * Vec3::Z)
+        });
         let profile = weapon_profile(shot.weapon_id);
         let rider = equipped_q
             .get(shot.shooter)
@@ -125,7 +142,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         if let Ok(mut spring) = motion.get_mut(rider) {
             spring.kick(profile.recoil_kick);
         }
-        if profile.muzzle_flash {
+        if let Some((node, transform)) = socket.filter(|_| profile.muzzle_flash) {
             particles::muzzle(
                 &mut commands,
                 &pool,
@@ -136,7 +153,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 profile.id,
                 launch_time,
             );
-        } else {
+        } else if socket.is_some() && !profile.muzzle_flash {
             particles::streak(
                 &mut commands,
                 &pool,
@@ -151,7 +168,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 0.085,
             );
         }
-        if profile.smoke_puff {
+        if socket.is_some() && profile.smoke_puff {
             plume::emit(
                 &mut commands,
                 &pool,
@@ -163,17 +180,25 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 view,
             );
         }
-        let dist = muzzle.distance(shot.dest);
-        let right = dir.cross(Vec3::Y).normalize_or(Vec3::X);
-        let up = right.cross(dir).normalize_or(Vec3::Y);
+        // An observer can see a muzzle at the edge of the interest area while
+        // the hit target is outside it. The snapshot has no trajectory to draw.
+        let Some((victim, snapshot)) = shot.contact else {
+            continue;
+        };
+        let dest = avatars
+            .iter()
+            .find(|(target, _)| target.key == victim)
+            .map_or(snapshot, |(_, state)| aim_point(state.shown, state.scale));
+        let dir = (dest - muzzle).normalize_or(bore);
+        let dist = muzzle.distance(dest);
+        let flight_s = (dist / profile.projectile_speed_mps).clamp(0.05, MAX_FLIGHT_S);
+        impacts.launched(shot.key, launch_time + flight_s);
+        debug!(shooter = ?shot.key.0, sequence = shot.key.1, weapon = profile.id,
+            ?victim, flight_s, ?muzzle, ?dest,
+            "Confirmed projectile launched");
         for i in 0..profile.pellets {
-            let angle = f32::from(i) * std::f32::consts::TAU / f32::from(profile.pellets) + 0.35;
-            let end = shot.dest
-                + (right * angle.cos() + up * angle.sin() * 0.55)
-                    * dist
-                    * profile.spread_rad
-                    * 0.65;
-            let flight_s = (muzzle.distance(end) / profile.projectile_speed_mps).clamp(0.05, 0.55);
+            let offset = spread(profile, dir, dist, i);
+            let end = dest + offset;
             let direction = (end - muzzle).normalize_or(dir);
             let bolt = pool.projectiles[usize::from(profile.id)].take();
             bolt.place(
@@ -192,10 +217,22 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                     _ => 0.012,
                 },
                 weapon: profile.id,
-                contact: shot.contact,
-                attached_hit: shot.attached_hit,
+                first_contact: i == 0,
+                target: victim,
+                offset,
             });
         }
     }
-    pending.0.extend(waiting);
+    std::mem::swap(&mut pending.0, &mut *waiting);
+}
+
+fn spread(profile: &WeaponVisualProfile, dir: Vec3, distance: f32, pellet: u8) -> Vec3 {
+    // Even a scattered volley carries one projectile through the confirmed contact point.
+    if pellet == 0 {
+        return Vec3::ZERO;
+    }
+    let right = dir.cross(Vec3::Y).normalize_or(Vec3::X);
+    let up = right.cross(dir).normalize_or(Vec3::Y);
+    let angle = f32::from(pellet) * std::f32::consts::TAU / f32::from(profile.pellets) + 0.35;
+    (right * angle.cos() + up * angle.sin() * 0.55) * distance * profile.spread_rad * 0.65
 }

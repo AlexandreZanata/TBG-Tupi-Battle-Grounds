@@ -11,6 +11,9 @@ use crate::{
 use super::{EntityKind, RegionState, fauna::STRIKE_SHOWN_TICKS};
 use crate::entity::Riding;
 
+// Give the terminal snapshot and Death clip time to play after authoritative removal.
+const ENCOUNTER_CORPSE_TICKS: u16 = 60;
+
 /// Authoritative tuning for an equipped ranged weapon (ADR-0028, ADR-0030).
 #[derive(Clone, Copy)]
 pub(crate) struct WeaponRules {
@@ -124,7 +127,12 @@ impl RegionState {
         self.apply_planned_strike(hitter, candidate.target, plan, tick);
         if defeat.is_some() {
             // Remove the defeated entity before another candidate can resolve.
-            let _ = self.despawn(candidate.target);
+            if let (Ok(corpse), Some(until)) = (
+                self.remove_entity(candidate.target),
+                after(tick, ENCOUNTER_CORPSE_TICKS),
+            ) {
+                self.encounter_corpse = Some((corpse, until));
+            }
             if let Some(encounter) = self.encounter.as_mut() {
                 encounter.defeated(tick);
             }
@@ -316,6 +324,9 @@ impl RegionState {
         if let Ok(entity) = self.entity_mut(hitter) {
             if let Ok(c) = entity.character_mut() {
                 c.aim_target = Some(target);
+                if plan.next_attack.is_some() {
+                    c.shot = Some((target, c.weapon_id));
+                }
             }
             if let Some(reload_until) = plan.reload_until {
                 entity.reload_until = reload_until;

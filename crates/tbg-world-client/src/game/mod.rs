@@ -106,6 +106,14 @@ pub(super) struct RiderFrame {
     pub ticks_left: f32,
 }
 
+/// The accepted shot from the newest snapshot, independent of interpolated poses.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct ConfirmedShot {
+    pub seq: u16,
+    pub weapon_id: u8,
+    pub target: Option<(u64, u64)>,
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct RenderEntity {
     pub id: u64,
@@ -123,6 +131,7 @@ pub(super) struct RenderEntity {
     pub action: u8,
     pub weapon_id: u8,
     pub action_seq: u16,
+    pub confirmed_shot: Option<ConfirmedShot>,
     pub rider: RiderFrame,
     pub pvp_flags: u8,
     pub appearance: u8,
@@ -266,6 +275,7 @@ pub fn run(
         .init_resource::<orders::Orders>()
         .init_resource::<mounting::Mounting>()
         .init_resource::<bodies::Bodies>()
+        .init_resource::<effects::ImpactTiming>()
         .init_resource::<ik::MotionPerfStats>()
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
         .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
@@ -301,6 +311,7 @@ pub fn run(
                     scene::update,
                     riders::equip,
                     world_dressing::update,
+                    effects::prepare_shots,
                     avatar::present,
                     locomotion::drive,
                     riders::pose,

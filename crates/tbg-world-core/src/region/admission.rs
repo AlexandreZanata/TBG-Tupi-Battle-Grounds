@@ -182,6 +182,10 @@ impl RegionState {
     }
 
     pub(crate) fn despawn(&mut self, handle: EntityHandle) -> Result<(), WorldError> {
+        self.remove_entity(handle).map(drop)
+    }
+
+    pub(super) fn remove_entity(&mut self, handle: EntityHandle) -> Result<Entity, WorldError> {
         let entity = self.entity(handle)?;
         let character = entity.character().ok().map(|actor| actor.id);
         // A rider's parked mount leaves with it (ADR-0027).
@@ -194,7 +198,10 @@ impl RegionState {
         }
         let entity = self.entity(handle)?;
         self.spatial.remove(handle, entity.pose.position);
-        self.entities.remove(&handle.id);
+        let removed = self
+            .entities
+            .remove(&handle.id)
+            .ok_or(WorldError::StaleEntity)?;
         if let Some(character) = character {
             self.characters.remove(&character);
         }
@@ -202,7 +209,7 @@ impl RegionState {
         if let Some(generation) = handle.generation.checked_next() {
             self.reusable_generations.insert(handle.id, generation);
         }
-        Ok(())
+        Ok(removed)
     }
 
     pub(super) fn clear_threats(&mut self, handle: EntityHandle) {

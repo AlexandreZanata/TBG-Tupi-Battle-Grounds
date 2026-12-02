@@ -2,6 +2,7 @@
 //! (`ADR-0024`, `ADR-0028`, `ADR-0030`, `MOTION07`). Presentation only.
 
 mod assets;
+mod contacts;
 mod geometry;
 mod particles;
 mod plume;
@@ -10,6 +11,7 @@ mod projectiles;
 mod telegraphs;
 
 pub(super) use assets::setup;
+pub(super) use contacts::{ImpactTiming, prepare_shots};
 pub(super) use projectiles::spawn_from_muzzle_sockets;
 
 use std::{collections::BTreeMap, time::Duration};
@@ -27,7 +29,7 @@ use crate::game::{
     bodies::Bodies,
     orders::{Order, Orders},
     scene::Pooled,
-    sync::{ACTION_DUAL_ATTACK, ACTION_SHOOT},
+    sync::ACTION_DUAL_ATTACK,
 };
 
 pub(super) struct ShotVisualsPlugin;
@@ -59,12 +61,14 @@ pub(super) struct Strikes {
 /// Pending shot queued during `Update` and materialized in `PostUpdate`.
 #[derive(Clone, Copy)]
 pub(super) struct PendingShot {
+    pub key: ((u64, u64), u16),
     pub shooter: Entity,
     pub weapon_id: u8,
-    pub dest: Vec3,
-    pub attached_hit: Option<(Entity, Vec3)>,
-    pub contact: bool,
+    pub origin: Vec3,
+    pub forward: Vec3,
+    pub contact: Option<((u64, u64), Vec3)>,
     pub now: f32,
+    pub pose_ready_at: Option<f32>,
 }
 
 #[derive(Resource, Default)]
@@ -88,7 +92,6 @@ pub(super) fn update(
     orders: Res<Orders>,
     bodies: Res<Bodies>,
     mut strikes: ResMut<Strikes>,
-    mut pending_shots: ResMut<PendingShots>,
     mut avatars: Query<
         (
             Entity,
@@ -101,9 +104,9 @@ pub(super) fn update(
     >,
     mut fading: Query<(Entity, &Fading, &mut Transform), (Without<Telegraph>, Without<Bolt>)>,
     mut telegraphs: Query<(Entity, &Telegraph, &mut Transform), (Without<Fading>, Without<Bolt>)>,
-    mut bolts: Query<(Entity, &Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
+    mut bolts: Query<(Entity, &mut Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     mut seen: Local<Seen>,
-    mut bodies_seen: Local<Vec<(Entity, (u64, u64), Vec3)>>,
+    mut bodies_seen: Local<Vec<Body>>,
     instances: Query<&AssetInstance>,
 ) {
     let now = time.elapsed_secs();
@@ -118,7 +121,7 @@ pub(super) fn update(
     bodies_seen.extend(
         avatars
             .iter()
-            .map(|(entity, target, state, ..)| (entity, target.key, state.shown)),
+            .map(|(entity, target, state, ..)| (entity, target.key, state.shown, state.scale)),
     );
     seen.hits
         .retain(|entity, _| bodies_seen.iter().any(|body| body.0 == *entity));
@@ -154,36 +157,8 @@ pub(super) fn update(
             ));
         }
 
-        // A rejected intention must never produce powder, recoil, or a projectile during reload.
-        let fire_now = seq_advanced && matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK);
         state.last_action_seq = target.action_seq;
         state.last_action = target.action;
-
-        if fire_now {
-            let muzzle_y = if target.ridden {
-                1.48 * state.scale
-            } else {
-                1.36
-            };
-            let forward = Quat::from_rotation_y(state.yaw) * Vec3::Z;
-            let fallback_origin = state.shown + Vec3::Y * muzzle_y + forward * 0.55;
-            let hit = target
-                .rider
-                .aim
-                .and_then(|key| bodies_seen.iter().find(|body| body.1 == key));
-            let aimed_point = target
-                .aim_at
-                .or_else(|| hit.map(|body| body.2 + Vec3::Y * 0.55));
-            let dest = aimed_point.unwrap_or(fallback_origin + forward * 10.0);
-            pending_shots.0.push(PendingShot {
-                shooter: entity,
-                weapon_id: target.weapon_id,
-                dest,
-                attached_hit: hit.map(|body| (body.0, dest - body.2)),
-                contact: aimed_point.is_some(),
-                now,
-            });
-        }
 
         let previous = seen.hits.insert(entity, state.hits);
         if previous.is_some_and(|hits| hits != state.hits) {
@@ -221,7 +196,9 @@ pub(super) fn update(
     );
 }
 
-fn nearest(bodies: &[(Entity, (u64, u64), Vec3)], own: Entity, at: Vec3) -> Option<(u64, u64)> {
+type Body = (Entity, (u64, u64), Vec3, f32);
+
+fn nearest(bodies: &[Body], own: Entity, at: Vec3) -> Option<(u64, u64)> {
     bodies
         .iter()
         .filter(|body| {

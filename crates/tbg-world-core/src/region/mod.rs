@@ -105,6 +105,8 @@ pub struct RegionState {
     pub(super) pending: VecDeque<PendingMove>,
     pub(super) attack: AttackTuning,
     pub(super) encounter: Option<encounter::Encounter>,
+    /// The encounter's last defeated model, retained only for client presentation.
+    encounter_corpse: Option<(Entity, Tick)>,
     pub(super) territories: Vec<fauna::Territory>,
     pub(super) forms: Vec<Form>,
     pub(super) rider: Option<RiderRules>,
@@ -141,6 +143,7 @@ impl RegionState {
             pending: VecDeque::new(),
             attack,
             encounter: None,
+            encounter_corpse: None,
             territories: Vec::new(),
             forms: Vec::new(),
             rider: None,
