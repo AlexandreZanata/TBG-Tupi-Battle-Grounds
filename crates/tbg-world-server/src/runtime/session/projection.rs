@@ -28,6 +28,11 @@ impl SessionState {
         let Some(view_seq) = self.view_seq.checked_add(1) else {
             return Projection::Failed;
         };
+        let index = |handle| {
+            view.iter()
+                .position(|e| e.handle == handle)
+                .map_or(0, |i| (i + 1) as u8)
+        };
         let rows = view
             .iter()
             .map(|entity| {
@@ -65,6 +70,24 @@ impl SessionState {
                     },
                     weapon_id: entity.weapon_id,
                     action_seq: entity.action_seq,
+                    pvp_flags: 0,
+                    appearance: 0,
+                    rider: {
+                        let hint = tbg_world_protocol::RiderPose {
+                            aim_row: entity.aim_target.map_or(0, index),
+                            parked_row: entity.parked_mount.map_or(0, index),
+                            ticks_left: u8::try_from(entity.climb_ticks_left).ok()?,
+                            landing_delta_cm: entity.landing.and_then(|p| {
+                                Some((
+                                    i16::try_from(p.x_cm.checked_sub(entity.pose.position.x_cm)?)
+                                        .ok()?,
+                                    i16::try_from(p.z_cm.checked_sub(entity.pose.position.z_cm)?)
+                                        .ok()?,
+                                ))
+                            }),
+                        };
+                        (hint != Default::default()).then_some(hint)
+                    },
                 })
             })
             .collect::<Option<Vec<_>>>();

@@ -83,6 +83,8 @@ impl SecondaryMotion {
     /// Add an instantaneous backward shoulder impulse when firing a weapon (MOTION07).
     pub fn kick(&mut self, strength: f32) {
         self.recoil_impulse = (self.recoil_impulse + strength).clamp(0.0, 1.8);
+        self.pitch = (self.pitch - strength * 0.060).max(-0.18);
+        self.pitch_vel = (self.pitch_vel - strength * 0.58).max(-3.5);
     }
 
     /// Critically damped spring update (dt clamped for frame-rate stability).
@@ -91,7 +93,7 @@ impl SecondaryMotion {
         // Decay firearm recoil kick exponentially.
         self.recoil_impulse *= (-dt * 10.5).exp();
 
-        let (target_pitch, target_roll) = if self.active {
+        let (target_pitch, target_roll) = if self.active && self.lod != AnimLodTier::Far {
             let phase = self.motion.stride_phase * TAU;
             let gait_amp =
                 (0.65 + 0.35 * self.motion.run_blend) * self.motion.mount_scale.clamp(0.75, 1.5);
@@ -129,22 +131,17 @@ impl SecondaryMotion {
 /// Apply secondary motion after `AnimationSystems`, before `aim_upper_body` and `ik`.
 pub(super) fn apply_secondary_motion(
     time: Res<Time>,
-    mut frame_counter: Local<u64>,
     mut perf: ResMut<super::ik::MotionPerfStats>,
     mut riders: Query<(&AimBones, &mut SecondaryMotion)>,
     mut transforms: Query<&mut Transform>,
 ) {
     let start = web_time::Instant::now();
-    *frame_counter = frame_counter.wrapping_add(1);
     let dt = time.delta_secs().min(1.0 / 30.0);
     if dt <= 0.0 {
         return;
     }
 
     for (bones, mut secondary) in &mut riders {
-        if !secondary.lod.run_procedural(*frame_counter) {
-            continue;
-        }
         secondary.step(dt);
         if secondary.pitch.abs() + secondary.roll.abs() < 0.001 {
             continue;

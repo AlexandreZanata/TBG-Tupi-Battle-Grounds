@@ -7,6 +7,15 @@
     "max_x_cm": 3500,
     "max_z_cm": 3500
   },
+  "safe_zones": [{"min_x_cm": -3500, "min_z_cm": -2250, "max_x_cm": 2250, "max_z_cm": 3500}],
+  "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
+  "map_places": [
+    {"id": "outpost-capybara-pen", "icon": "farm", "pt_br": "Fazenda de Caça", "en_us": "Hunting Farm", "x_cm": -2020, "z_cm": 2275, "radius_cm": 920, "ink": [176, 199, 134]},
+    {"id": "mount-stable", "icon": "stable", "pt_br": "Casa da Montaria", "en_us": "Mount Stable", "x_cm": 1550, "z_cm": -1190, "radius_cm": 280, "ink": [236, 203, 142]},
+    {"id": "explorer-lodge", "icon": "lodge", "pt_br": "Cabana do Explorador", "en_us": "Explorer Lodge", "x_cm": -1270, "z_cm": -1200, "radius_cm": 320, "ink": [224, 188, 139]},
+    {"id": "forest-gate", "icon": "passage", "pt_br": "Portão da Floresta", "en_us": "Forest Gate", "x_cm": 3200, "z_cm": 0, "radius_cm": 160, "ink": [120, 218, 233]},
+    {"id": "plaza", "icon": "trail", "pt_br": "Praça do Posto", "en_us": "Outpost Plaza", "x_cm": 0, "z_cm": 0, "radius_cm": 380, "ink": [208, 189, 143]}
+  ],
   "default_spawn_pad": "capital-arrival",
   "plaza": {
     "x_cm": 0,
@@ -183,7 +192,7 @@
     { "id": "forest-gate-north", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": -340, "yaw_deg": -90 },
     { "id": "forest-gate-south", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": 340, "yaw_deg": 90 },
     { "id": "plaza-signpost", "asset_id": "outpost_signpost_a", "kind": "prop", "x_cm": 680, "z_cm": -480, "yaw_deg": 0 },
-    { "id": "plaza-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 640, "z_cm": 560, "yaw_deg": -18 },
+    { "id": "plaza-hearth", "asset_id": "outpost_camp_hearth_a", "kind": "prop", "x_cm": 640, "z_cm": 560, "yaw_deg": -18 },
     { "id": "lodge-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": -2020, "z_cm": -1480, "yaw_deg": 14 },
     { "id": "trailhead-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 2680, "z_cm": -460, "yaw_deg": -25 }
   ]

@@ -20,7 +20,7 @@ from generators.quadruped import body as body_parts
 from generators.sculpt import bake as baking, rigging, skinning, surface, unwrap as unwrapping
 from generators.sculpt.sdf import Prim
 
-from . import flesh, motion, shading
+from . import flesh, motion, shading, wardrobe
 from .skeleton import BODY_BONES, Warp, bones as reference_bones, landmarks as reference_landmarks, warped_bones
 
 SCULPT_VOXEL = 0.003
@@ -145,6 +145,9 @@ def _sockets(armature, rest, seat):
         "socket_back": ("spine_03", rest["spine_03"][0] + Vector((0.0, 0.11, 0.06))),
         "socket_hip": ("pelvis", rest["thigh_l"][0] + Vector((0.08, 0.0, 0.07))),
     }
+    points["socket_saddle"] = points["socket_seat"]
+    points["socket_grip_left"] = points["socket_weapon_left"]
+    points["socket_grip_right"] = points["socket_weapon_right"]
     bpy.context.view_layer.update()
     for name, (bone, point) in points.items():
         socket = bpy.data.objects.new(name, None)
@@ -159,7 +162,7 @@ def build(recipe):
     anatomy = recipe["sections"]["anatomy"]
     appearance = recipe["sections"]["appearance"]
     warp = Warp(anatomy)
-    prims = flesh.primitives()
+    prims = flesh.primitives() + wardrobe.masses(int(appearance["outfit"]))
     rest_reference = reference_bones()
 
     body = body_parts.runtime(prims, "human_body", "Human runtime", RUNTIME_SOURCE_VOXEL, BODY_TRIANGLES)
@@ -196,10 +199,12 @@ def build(recipe):
     cage = body_parts.cage(body, set(), {k: v for k, v in final_bones.items() if k != "root"}, Matrix(),
                            marks["mouth"], largest=0.012, lip=(0.02, 0.012))
     maps = baking.images(shading.COLOR_SIZE)
+    bpy.data.images.remove(maps["orm"])
+    maps["orm"] = baking.new_image("orm", shading.COLOR_SIZE, "Non-Color")
     body.data.materials.clear()
     body.data.materials.append(baking.runtime_material(maps))
     body.active_material.name = "Human skin"
-    baking.bake_maps(body, [sculpt], cage, maps, ao_distance=0.12 * warp.scale, ao_size=AO_SIZE)
+    baking.bake_maps(body, [sculpt], cage, maps, ao_distance=0.12 * warp.scale, ao_size=shading.COLOR_SIZE)
     for obj in (sculpt, cage):
         bpy.data.objects.remove(obj)
 

@@ -35,9 +35,6 @@ pub(super) fn auto_strike(
         && let Some(shot) = session.sync.prepare_shoot(now)
     {
         send(&mut session.sync, &catalog.0, connection, &shot, now);
-        if want_shoot {
-            strikes.local_shot = Some(now);
-        }
         if want_melee {
             strikes.local_started = Some(now);
         }
@@ -75,7 +72,6 @@ pub(super) fn combat_input(
         && let Some(shot) = session.sync.prepare_shoot(now)
     {
         send(&mut session.sync, &catalog.0, connection, &shot, now);
-        strikes.local_shot = Some(now);
     }
     if keys.just_pressed(KeyCode::KeyE)
         && let Some(connection) = link.0.as_mut()

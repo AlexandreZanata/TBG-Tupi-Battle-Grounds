@@ -1,0 +1,43 @@
+"""Produce the distant humanoid with a reduced weighted mesh and a 256 px atlas."""
+
+from pathlib import Path
+import sys
+
+import bmesh
+import bpy
+
+
+def main():
+    high, low = map(Path, sys.argv[sys.argv.index("--") + 1:])
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from exporters.gltf import export_glb
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    # Re-sample on the same 30 Hz grid as the authored actions.
+    bpy.context.scene.render.fps = 30
+    bpy.ops.import_scene.gltf(filepath=str(high), merge_vertices=True)
+    for obj in list(bpy.data.objects):
+        if obj.type != "MESH" or not obj.vertex_groups:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0000005)
+        bm.to_mesh(obj.data)
+        bm.free()
+        bpy.context.view_layer.objects.active = obj
+        modifier = obj.modifiers.new("Distant mesh", "DECIMATE")
+        modifier.ratio = 0.42
+        modifier.use_collapse_triangulate = True
+        bpy.ops.object.modifier_move_to_index(modifier=modifier.name, index=0)
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
+        # Simplification interpolates/deletes weights. Keep normalized four-joint skinning.
+        bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+        bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+    for image in bpy.data.images:
+        if image.type == "IMAGE" and min(image.size) > 256:
+            image.scale(256, 256)
+            image.pack()
+    export_glb(low, {"export_tangents": True})
+
+
+if __name__ == "__main__":
+    main()

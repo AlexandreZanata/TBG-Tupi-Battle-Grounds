@@ -4,8 +4,8 @@ use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
-use super::Builder;
 use super::geometry::{PATH_HALF_WIDTH_M, gates, inset, rect_distance};
+use super::{Builder, habitats::HabitatKind};
 use crate::{
     assets::AssetId,
     scenery::statics::{Placement, PropPresentation},
@@ -26,12 +26,27 @@ pub(super) enum Kind {
     Reed,
     LilyPad,
     Log,
+    Nest,
+    Fossil,
+    TreeFern,
+    Strata,
 }
 
 impl Kind {
     fn asset(self, pick: u64) -> &'static str {
         let choices: &[&str] = match self {
-            Self::Tree => &["forest_tree_a", "forest_tree_b"],
+            Self::Nest => &["forest_roost_nest_a"],
+            Self::Fossil => &["forest_fossil_ribs_a"],
+            Self::TreeFern => &["forest_tree_fern_a"],
+            Self::Strata => &["forest_strata_a"],
+            Self::Tree => &[
+                "forest_cecropia_a",
+                "forest_parana_pine_a",
+                "forest_tree_a",
+                "forest_cecropia_a",
+                "forest_tree_b",
+                "forest_parana_pine_a",
+            ],
             Self::Rock => &["forest_rock_a", "forest_rock_b"],
             Self::Shrub => &["forest_shrub_a"],
             Self::Fern => &["forest_fern_a"],
@@ -53,6 +68,10 @@ impl Kind {
             Self::Fern | Self::Reed | Self::LilyPad => PropPresentation {
                 shadows: false,
                 visible_until: Some(58.0),
+            },
+            Self::Nest | Self::Fossil | Self::TreeFern | Self::Strata => PropPresentation {
+                shadows: true,
+                visible_until: Some(72.0),
             },
             _ => PropPresentation {
                 shadows: true,
@@ -104,9 +123,16 @@ fn wall(b: &mut Builder<'_>) {
             continue;
         }
         let roll = b.random.unit();
-        let (kind, radius, scale) = if roll < 0.62 {
-            (Kind::Tree, 1.6, 0.9 + b.random.unit() * 0.55)
-        } else if roll < 0.88 {
+        let grove = crate::scenery::ground::fractal(at * 0.057);
+        let (kind, radius, scale) = if roll < 0.32 + grove * 0.36 {
+            (
+                Kind::Tree,
+                1.85,
+                0.65 + b.random.unit() * 0.65 + grove * 0.30,
+            )
+        } else if roll < 0.70 && outside < 6.8 {
+            (Kind::TreeFern, 0.85, 1.0 + b.random.unit() * 1.30)
+        } else if roll < 0.90 {
             (Kind::Shrub, 0.8, 0.9 + b.random.unit() * 0.5)
         } else {
             (Kind::Rock, 0.9, 0.8 + b.random.unit() * 0.8)
@@ -143,16 +169,24 @@ fn cover(b: &mut Builder<'_>) {
             cover_at(b, Kind::Grass, at, (0.80, 0.55));
         }
     }
-    for meadow in b.layout.meadows.clone() {
-        let count = (meadow.width() * meadow.height() / 1.9) as usize;
-        for _ in 0..count {
-            let at = b.random.within(meadow);
-            let kind = if b.random.unit() < 0.16 {
-                Kind::Flower
-            } else {
-                Kind::Grass
-            };
-            cover_at(b, kind, at, (0.75, 0.62));
+    for patch in b.layout.habitats.clone() {
+        // Loose groups with open gaps frame the encounter and keep its center readable.
+        let groups = (patch.radius * 1.7) as usize;
+        for _ in 0..groups {
+            let heading = b.random.unit() * TAU;
+            let distance = (0.65 + 0.58 * b.random.unit()) * patch.radius;
+            let center = patch.center + Vec2::from_angle(heading) * distance;
+            for _ in 0..7 {
+                let at = center + Vec2::new(b.random.unit() - 0.5, b.random.unit() - 0.5) * 3.1;
+                let choice = b.random.unit();
+                let kind = match patch.kind {
+                    HabitatKind::Farm | HabitatKind::Lagoon if choice < 0.44 => Kind::Flower,
+                    HabitatKind::Wallow if choice < 0.54 => Kind::Reed,
+                    HabitatKind::Den | HabitatKind::Roost if choice < 0.70 => Kind::Fern,
+                    _ => Kind::Grass,
+                };
+                cover_at(b, kind, at, (0.72, 0.62));
+            }
         }
     }
     for (kind, count, size) in plants.drain(..) {
@@ -164,6 +198,14 @@ fn cover(b: &mut Builder<'_>) {
 }
 
 fn cover_at(b: &mut Builder<'_>, kind: Kind, at: Vec2, (base, spread): (f32, f32)) {
+    if !b.layout.bounds.contains(at) {
+        return;
+    }
+    if matches!(b.layout.habitat_at(at), Some((HabitatKind::Roost, w)) if w > 0.45)
+        && (kind == Kind::Flower || b.random.unit() < 0.72)
+    {
+        return;
+    }
     let blocked = b
         .layout
         .solids

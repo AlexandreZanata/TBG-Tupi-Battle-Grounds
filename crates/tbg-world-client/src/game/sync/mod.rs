@@ -53,6 +53,7 @@ pub(super) struct ClientSync {
     outstanding_resync: Option<u64>,
     passage: Option<TransferNotice>,
     target: Option<EntityKey>,
+    sent_aim: Option<EntityKey>,
     last_attack: Option<u64>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
@@ -88,6 +89,7 @@ impl ClientSync {
             outstanding_resync: None,
             passage: None,
             target: None,
+            sent_aim: None,
             last_attack: None,
             attack_result: None,
             attack_ready_tick: 0,
@@ -172,6 +174,15 @@ impl ClientSync {
         self.tracks
             .values()
             .filter_map(|track| track.samples.back().map(|sample| sample.row))
+    }
+
+    pub(super) fn own_parked(&self) -> Option<EntityKey> {
+        self.tracks
+            .get(&self.local_key()?)?
+            .samples
+            .back()?
+            .rider
+            .parked
     }
 
     pub(super) fn local_key(&self) -> Option<EntityKey> {
@@ -261,6 +272,12 @@ impl ClientSync {
                         action: row.action,
                         weapon_id: row.weapon_id,
                         action_seq: row.action_seq,
+                        pvp_flags: row.pvp_flags,
+                        appearance: row.appearance,
+                        rider: track
+                            .samples
+                            .back()?
+                            .rider_at(self.anchor.map_or(0, |a| a.at(sample_time))),
                     });
                 }
                 track.render_at(target_ms)

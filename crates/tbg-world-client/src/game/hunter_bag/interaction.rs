@@ -224,7 +224,18 @@ pub(in crate::game) fn update(
         .iter()
         .find(|e| e.local)
         .map_or(0, |e| e.weapon_id);
-    let wp = weapon_profile(active_weapon_id);
+    let inspected_id = state
+        .open
+        .then(|| {
+            buttons
+                .weapons
+                .iter()
+                .find(|(cursor, _, _)| cursor.cursor_over())
+                .map(|(_, b, _)| b.0)
+        })
+        .flatten()
+        .unwrap_or(active_weapon_id);
+    let wp = weapon_profile(inspected_id);
     let wp_idx = usize::from(wp.id).min(icons.weapons.len() - 1);
     if views.eq_icon.image != icons.weapons[wp_idx] {
         views.eq_icon.image = icons.weapons[wp_idx].clone();
@@ -232,7 +243,7 @@ pub(in crate::game) fn update(
     let stats_line = catalog
         .0
         .mount()
-        .weapon_by_id(active_weapon_id)
+        .weapon_by_id(inspected_id)
         .map(|w| {
             format!(
                 "{} {} | {} {:.1}m | {} {:.1}s",
@@ -247,8 +258,15 @@ pub(in crate::game) fn update(
         .unwrap_or_else(|| wp.subtitle.to_owned());
     let eq_str = format!(
         "{}\n{}\n{stats_line}",
-        i18n::tr(locale, i18n::TextKey::BagEquippedHeader),
-        i18n::weapon_name(locale, active_weapon_id)
+        if inspected_id == active_weapon_id {
+            i18n::tr(locale, i18n::TextKey::BagEquippedHeader)
+        } else {
+            match locale {
+                i18n::Locale::PtBr => "Atributos",
+                i18n::Locale::EnUs => "Attributes",
+            }
+        },
+        i18n::weapon_name(locale, inspected_id)
     );
     if views.eq_info.0 != eq_str {
         views.eq_info.0 = eq_str;

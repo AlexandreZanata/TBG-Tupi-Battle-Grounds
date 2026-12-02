@@ -10,6 +10,7 @@ use crate::assets::{AimBones, ResolvedSockets};
 
 pub(super) fn solve_offhand(
     bones: &AimBones,
+    palm: Entity,
     ik: &mut RiderIkState,
     sockets_q: &Query<&ResolvedSockets>,
     parents: &Query<&ChildOf>,
@@ -40,7 +41,10 @@ pub(super) fn solve_offhand(
             };
             // Cradle forend cleanly from below (elbow inward-downward).
             (
-                grip_g.translation(),
+                grip_g.transform_point(
+                    ik.reload
+                        .map_or(Vec3::ZERO, |(id, phase)| reload_offset(id, phase)),
+                ),
                 chest_rot * Vec3::new(0.45, -0.82, -0.35),
             )
         }
@@ -66,10 +70,11 @@ pub(super) fn solve_offhand(
     };
 
     ik.debug_grip_l = Some(target_pos);
+    // The authored grip is inside the palm, distal to the hand bone origin at the wrist.
     if apply_two_bone_chain(
         bones.upperarm_l,
         bones.forearm_l,
-        bones.hand_l,
+        palm,
         target_pos,
         elbow_pole,
         ik.offhand_weight,
@@ -83,4 +88,30 @@ pub(super) fn solve_offhand(
     } else {
         0
     }
+}
+
+/// The palm follows a closed path relative to the live foregrip and settles on it at both ends.
+fn reload_offset(weapon: u8, phase: f32) -> Vec3 {
+    let knots = match weapon {
+        0 => [
+            Vec3::new(0.015, 0.085, 0.11),
+            Vec3::new(0.02, 0.09, -0.17),
+            Vec3::new(0.045, 0.13, -0.07),
+        ],
+        1 => [
+            Vec3::new(0.04, 0.075, -0.09),
+            Vec3::new(0.03, 0.11, 0.21),
+            Vec3::new(0.045, 0.07, 0.025),
+        ],
+        _ => [
+            Vec3::new(0.05, 0.065, -0.14),
+            Vec3::new(0.035, 0.12, -0.07),
+            Vec3::new(0.015, 0.08, 0.14),
+        ],
+    };
+    let path = [Vec3::ZERO, knots[0], knots[1], knots[2], Vec3::ZERO];
+    let pos = phase.clamp(0.0, 1.0) * 4.0;
+    let i = (pos as usize).min(3);
+    let t = pos - i as f32;
+    path[i].lerp(path[i + 1], t * t * (3.0 - 2.0 * t))
 }

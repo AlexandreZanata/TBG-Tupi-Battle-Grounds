@@ -7,6 +7,8 @@ use crate::game::i18n::LanguagePreference;
 fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     let original = SettingsState {
         language: LanguagePreference::PtBr,
+        appearance: "relic_scout".into(),
+        detail: super::quality::Detail::Ultra,
         master_volume: 0.5,
         ambient_volume: 0.4,
         sfx_volume: 0.8,
@@ -19,6 +21,8 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     let json = serde_json::to_string(&original).expect("serialize settings");
     let loaded = SettingsState::from_json_str(&json);
     assert_eq!(loaded.language, LanguagePreference::PtBr);
+    assert_eq!(loaded.appearance, "relic_scout");
+    assert_eq!(loaded.detail, super::quality::Detail::Ultra);
     assert!((loaded.master_volume - 0.5).abs() < 1e-6);
     assert!((loaded.ambient_volume - 0.4).abs() < 1e-6);
     assert!(loaded.muted);

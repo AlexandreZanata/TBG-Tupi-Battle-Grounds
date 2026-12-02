@@ -170,7 +170,16 @@ impl RegionState {
             && tick >= actor.vitals.next_melee
             && self.in_reach(actor, target, self.attack.range_cm);
         let weapon = self.active_weapon(weapon_id);
-        let ranged_ready = riding.moving()
+        let within_arc = riding != Riding::Mounted
+            || self.rider.as_ref().is_some_and(|rider| {
+                crate::mounted_shot_in_arc(
+                    actor.pose,
+                    target.pose.position,
+                    rider.mounted_aim_rear_permille,
+                )
+            });
+        let ranged_ready = within_arc
+            && riding.moving()
             && weapon.is_some_and(|w| {
                 tick >= actor.vitals.next_attack && self.in_reach(actor, target, w.range_cm)
             });
@@ -272,6 +281,9 @@ impl RegionState {
         self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
         self.act(hitter, plan.action, plan.shown_ticks, tick);
         if let Ok(entity) = self.entity_mut(hitter) {
+            if let Ok(c) = entity.character_mut() {
+                c.aim_target = Some(target);
+            }
             if let Some(reload_until) = plan.reload_until {
                 entity.reload_until = reload_until;
             }

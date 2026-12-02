@@ -3,9 +3,11 @@
 mod crest;
 mod crest_layout;
 mod crest_update;
+pub(super) mod identity;
 mod progress;
+pub(in crate::game) mod selector;
 mod target_plate;
-mod theme;
+pub(in crate::game) mod theme;
 
 pub(super) use crest::toggle_help;
 pub(super) use progress::progress;
@@ -33,6 +35,7 @@ pub(super) fn setup(
     settings: Res<SettingsState>,
 ) {
     commands.init_resource::<ControlsHelpOpen>();
+    commands.init_resource::<selector::KeyboardFocus>();
     let weapon_icons: Vec<Handle<Image>> = WEAPONS
         .iter()
         .map(|w| asset_server.load(w.icon_path))
@@ -57,12 +60,20 @@ pub(super) fn update(
     orders: Res<Orders>,
     settings: Res<SettingsState>,
     instances: Query<&AssetInstance>,
+    time: Res<Time>,
     mut crest: CrestNodes,
     mut target_ui: TargetNodes,
 ) {
     let locale = settings.active_locale();
     update_crest(
-        &frame, &catalog, &gameplay, &icons, &instances, locale, &mut crest,
+        &frame,
+        &catalog,
+        &gameplay,
+        &icons,
+        &instances,
+        locale,
+        time.delta_secs(),
+        &mut crest,
     );
     update_target_plate(&frame, &gameplay, &orders, locale, &mut target_ui);
 }

@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "fd6af6b0deb21e7409751c36ad93e1930c20b37e799231867ca10cb0ab5c9de2",
+  "generator_sources_sha256": "d527da6f7c30d36010ba10697d312b30cebf91ba3095217d250cd98bc1759b81",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/terror_bird.json",
-    "sha256": "b155544d60bdb3c9d9c90fcfd9e087e61256bf56710ab48d2d61e8b3b8249b6d"
+    "sha256": "7314417026bf479052fb3c8b08ebeab4609ab0ccf2ad5aacf0d46970e2ae86f2"
   },
   "schema_version": 1,
   "seed": 4201,

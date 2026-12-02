@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 7,
+  "revision": 8,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -18,19 +18,19 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "42bf693a010d43bbcf32a077257528dbbb62d790913acb7324dd6cd1785e9a40"
+      "sha256": "68ebcdaa132d4bf1904474f3dca4fd3719793212cb34833ef729381e1a435d60"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "07a1d9e3709a08d6b0deb4372180093a6727b88acba0c872ffe14355f25c4040"
+      "sha256": "643aeca968d573e19d1087ee6e43c7d93a358a2c0cc5692da2b5d5aa31a63ea2"
     },
     {
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "e2c1d2898ad2f964bd345d6c848d7f270bbcbfda09fb044e57f7f7e34cdcafb1"
+      "sha256": "adb88e2c1e79e3bcb21a9a22258a312cd80fe68cf0b6b7fc921c777ea83b048d"
     },
     {
       "path": "rewards/forest-encounter-reward.json",

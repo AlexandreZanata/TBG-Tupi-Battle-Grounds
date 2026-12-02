@@ -67,3 +67,29 @@ Inside the `capital` Explorer Outpost `stable` zone (`[920..2180, -1520..-860] c
 - **Primitive frontier firearms.** `bacamarte_silex` (level 3, `BindOnEquip`, attack **18**, HP **+15**, range **650 cm**, cooldown **36 ticks**, reload **24 ticks**, durability **140**, close-range Carnotaurus synergy) and `carabina_explorador` (level 4, `BindOnEquip`, attack **15**, defense **+2**, speed **+150 bps**, range **1,600 cm**, cooldown **32 ticks**, reload **20 ticks**, durability **160**, long-range Raptor kiting). Both are craftable at `capital_workbench` and stocked by `frontier_trader`.
 - **Terror Bird fauna (`outer-forest`).** `terror_bird` (155 HP, attack 22, defense 6, 58 XP, 11 tokens, respawn 35 s) and mini-boss `terror_bird_alpha` (420 HP, attack 36, defense 14, 185 XP, 38 tokens, respawn 240 s) drop stackable crafting materials `terror_bird_feather` and `terror_bird_talon` (with `terror_bird_alpha_boss` also able to drop `carabina_explorador`).
 - **Carnotaurus & Ankylosaurus mount families and saddles.** Six mount palettes added to `progression/levels.json` while preserving `raptor_forest` as starter mount: `carnotaurus_forest` (lv 4), `ankylosaurus_moss` (lv 5), `carnotaurus_crimson` (lv 6), `ankylosaurus_iron` (lv 7), `carnotaurus_obsidian` (lv 8), and `ankylosaurus_ember` (lv 9), paired with craftable/purchasable `BindOnEquip` mount gear `carnotaurus_saddle` (lv 4, +8 atk / +10 def / +40 HP / +500 speed bps) and `ankylosaurus_saddle` (lv 5, +4 atk / +20 def / +85 HP / +250 speed bps).
+
+## Proposed — Terror Bird Roost (content revision 8)
+
+The Outer Forest roost is an exclusive territorial hunting ground northeast
+of the meadow, centered at (6050, −4575) cm. Its half extent is 740 cm.
+Four birds patrol within the habitat. The first flock fills on arrival.
+Vacant slots respawn after 700 ticks, spaced at least 45 ticks apart.
+After three regular arrivals the next bird is an alpha if no alpha lives. The existing predator lives at
+`creature-home`, separately from the herds. The Outpost farm, mixed
+capybara meadow and exclusive toxodon wallow retain their resident lists.
+
+| Proposed form | Public ordinal | Walk / run cm per tick | HP | XP | Attack damage / reach / cooldown | Footprint / body half length / width (cm) |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Terror Bird | 17 | 8 / 19 | 155 | 58 | 22 HP / 45 cm / 32 ticks | 50 / 66 / 29 |
+| Alpha Terror Bird | 18 | 8 / 21 | 420 | 185 | 36 HP / 55 cm / 36 ticks | 65 / 77 / 37 |
+
+Both detect intruders within 650 cm, sound the alarm within 750 cm,
+pursue for 70 ticks, pause for 30 ticks and wander for 50 ticks. Corpses
+persist for 80 ticks. The initial spread is 450 cm. Birds, portraits and
+positional audio share the public keys `terror-bird` and `terror-bird-alpha`.
+
+### ORIGIN-RIDER-ARC — Proposed mounted aim and rider view, wire 1.8
+
+A seated explorer can fire about 110 degrees to either side of the mount's current server heading. The inclusive sector allows 364 units of rearward displacement per 1,000 units of lateral displacement. All mount families and all three ranged weapons share this catalog value. The server checks the actor and target on the resolution tick. Outside the sector the ranged component spends no cooldown and inflicts no damage. An already legal mount melee strike can resolve independently. On foot the explorer can turn the whole body and fire at any bearing.
+
+Wire 1.8 carries an optional selected target lifetime, verified against the authenticated connection's region and view. Recipient-local row indices, the reserved dismount landing and remaining transition ticks synchronize rider presentation. The public row reserves bounded appearance and PvP-state fields. [Rider aim and saddle transitions](decisions/ORIGINS-RIDER-ARC.md)

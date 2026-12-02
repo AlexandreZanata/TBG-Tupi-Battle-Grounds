@@ -48,6 +48,7 @@ pub(super) fn validate_region(
     {
         return Err(error(Error::InvalidGeometry, "obstacles"));
     }
+    super::map::validate(&region)?;
     validate_spawn_pads(&region, mount_extent_cm)?;
     validate_passages(&region, mount_extent_cm)?;
     validate_structures(&region)?;

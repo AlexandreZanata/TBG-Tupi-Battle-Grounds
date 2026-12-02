@@ -53,6 +53,11 @@ pub(super) fn validate_rider(mount: &MountDefinition) -> Result<(), CatalogError
         rider.footprint_half_extent_cm,
         mount.max_hp,
     )?;
+    tuning(
+        key,
+        "rider.mounted_aim_rear_permille",
+        rider.mounted_aim_rear_permille <= 1_000,
+    )?;
     let largest = mount
         .evolution
         .iter()

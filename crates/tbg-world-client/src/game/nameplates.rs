@@ -33,6 +33,7 @@ pub(super) fn setup(mut commands: Commands) {
         let plate = commands
             .spawn((
                 Plate(index),
+                crate::game::map::GameplayHud,
                 GlobalZIndex(-10),
                 Node {
                     position_type: PositionType::Absolute,
@@ -48,16 +49,19 @@ pub(super) fn setup(mut commands: Commands) {
         commands.spawn((
             PlateName,
             Text::new(""),
-            TextFont::from_font_size(13.0),
+            TextFont::from_font_size(12.5),
             TextColor(Color::srgb(1.0, 0.86, 0.6)),
-            TextShadow::default(),
+            TextShadow {
+                offset: Vec2::splat(1.),
+                color: Color::srgba(0., 0., 0., 0.7),
+            },
             ChildOf(plate),
         ));
         let track = commands
             .spawn((
                 Node {
-                    width: px(WIDTH_PX * 0.62),
-                    height: px(5),
+                    width: px(WIDTH_PX * 0.54),
+                    height: px(4),
                     ..default()
                 },
                 BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.55)),
@@ -135,7 +139,7 @@ pub(super) fn update(
             if targeted {
                 let mut label = display_name(locale, id.key);
                 if elite {
-                    label.push_str(" (mini-boss)");
+                    label.push_str("  ♦");
                 }
                 Some(Candidate {
                     entity,
@@ -151,7 +155,7 @@ pub(super) fn update(
                     priority: 1,
                     dist_sq,
                     label: format!(
-                        "* {} #{}",
+                        "› {} #{}",
                         i18n::tr(locale, TextKey::ExplorerPrefix),
                         entity.id
                     ),
@@ -176,7 +180,7 @@ pub(super) fn update(
                     entity,
                     priority: 3,
                     dist_sq,
-                    label: format!("{} (mini-boss)", display_name(locale, id.key)),
+                    label: format!("♦  {}", display_name(locale, id.key)),
                     text_color: Color::srgb(1.0, 0.78, 0.42),
                     bar_color: Color::srgb(0.90, 0.34, 0.16),
                 })

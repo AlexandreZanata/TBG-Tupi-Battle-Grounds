@@ -19,7 +19,7 @@ fn fixtures() -> impl Iterator<Item = Vec<u8>> {
 fn current_fixtures() -> impl Iterator<Item = Vec<u8>> {
     fixtures().map(|mut frame| {
         assert_eq!(&frame[..HEADER_LEN], b"TBGO\x01\x01\x87\x00");
-        frame[5] = 7;
+        frame[5] = 8;
         frame
     })
 }
@@ -44,7 +44,7 @@ fn transfer_notice_keeps_stable_phase_bytes_and_postcard_field_order() {
     let fixtures: Vec<_> = current_fixtures().collect();
     assert_eq!(fixtures.len(), samples.len());
     for (expected, message) in fixtures.into_iter().zip(samples) {
-        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x07\x87\x00");
+        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x08\x87\x00");
         assert_eq!(encode_server(&message), Ok(expected.clone()));
         assert_eq!(decode_server(&expected), Ok(message));
     }

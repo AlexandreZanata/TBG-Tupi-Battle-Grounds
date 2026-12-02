@@ -24,6 +24,8 @@ const PEER_FILL: Color = Color::srgb(0.18, 0.56, 0.96);
 pub(super) struct TargetPlate;
 
 #[derive(Component)]
+pub(super) struct EliteCrown;
+#[derive(Component)]
 pub(super) struct TargetNameLabel;
 
 #[derive(Component)]
@@ -38,6 +40,7 @@ pub(super) struct TargetSubLabel;
 #[derive(SystemParam)]
 #[allow(clippy::type_complexity)]
 pub(in crate::game) struct TargetNodes<'w, 's> {
+    crown: Single<'w, 's, &'static mut Visibility, With<EliteCrown>>,
     plate: Single<
         'w,
         's,
@@ -125,6 +128,7 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
     let target_plate = commands
         .spawn((
             TargetPlate,
+            crate::game::map::GameplayHud,
             Node {
                 position_type: PositionType::Absolute,
                 top: px(14),
@@ -144,6 +148,47 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
         ))
         .id();
 
+    let crown = commands
+        .spawn((
+            EliteCrown,
+            Visibility::Hidden,
+            Node {
+                position_type: PositionType::Absolute,
+                top: px(8),
+                right: px(12),
+                width: px(15),
+                height: px(9),
+                ..default()
+            },
+            ChildOf(target_plate),
+        ))
+        .id();
+    for (x, y, height, rotation) in [(0., 1., 6., -22.), (6., 0., 8., 0.), (12., 1., 6., 22.)] {
+        commands.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(x),
+                top: px(y),
+                width: px(3.),
+                height: px(height),
+                ..default()
+            },
+            UiTransform::from_rotation(Rot2::degrees(rotation)),
+            BackgroundColor(super::theme::TEXT_GOLD),
+            ChildOf(crown),
+        ));
+    }
+    commands.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            bottom: px(0),
+            width: px(15),
+            height: px(3),
+            ..default()
+        },
+        BackgroundColor(super::theme::TEXT_GOLD),
+        ChildOf(crown),
+    ));
     commands.spawn((
         TargetNameLabel,
         Text::new("Target"),
@@ -212,7 +257,21 @@ pub(super) fn update_target_plate(
         .iter()
         .find(|e| frame.target == Some((e.id, e.generation)))
     {
-        let name = gameplay.0.definition_id(target.content_ref).map_or_else(
+        let id = gameplay.0.definition_id(target.content_ref);
+        let elite =
+            id.and_then(|id| gameplay.0.species(id.key))
+                .is_some_and(|(region, species)| {
+                    region
+                        .species()
+                        .iter()
+                        .all(|regular| regular.key() != species.key())
+                });
+        **target_ui.crown = if elite {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        let name = id.map_or_else(
             || i18n::tr(locale, TextKey::TargetFallback).to_owned(),
             |id| display_name(locale, id.key),
         );
@@ -225,8 +284,16 @@ pub(super) fn update_target_plate(
             0.0
         };
         target_ui.hp_fill.0.width = percent(ratio * 100.0);
-        target_ui.hp_fill.1.0 = CREATURE_FILL;
-        *target_ui.plate.1 = BorderColor::all(CREATURE_BORDER);
+        target_ui.hp_fill.1.0 = if elite {
+            Color::srgb(0.66, 0.16, 0.24)
+        } else {
+            CREATURE_FILL
+        };
+        *target_ui.plate.1 = BorderColor::all(if elite {
+            super::theme::TEXT_GOLD
+        } else {
+            CREATURE_BORDER
+        });
         let hp_str = format!("{} / {}", target.hp, target.max_hp);
         if target_ui.hp_text.0 != hp_str {
             target_ui.hp_text.0 = hp_str;
@@ -244,6 +311,7 @@ pub(super) fn update_target_plate(
             .iter()
             .find(|e| !e.local && e.life != EntityLife::Defeated && (e.id, e.generation) == key)
     {
+        **target_ui.crown = Visibility::Hidden;
         let mount_or_on_foot = gameplay.0.definition_id(peer.content_ref).map_or_else(
             || i18n::tr(locale, TextKey::TargetFallback).to_owned(),
             |id| match id.kind {

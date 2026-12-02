@@ -26,7 +26,8 @@
     "mount_range_cm": 300,
     "mount_ticks": 28,
     "dismount_ticks": 22,
-    "dismount_offset_cm": 85
+    "dismount_offset_cm": 85,
+    "mounted_aim_rear_permille": 364
   },
   "weapon": {
     "id": "besta-tupi",

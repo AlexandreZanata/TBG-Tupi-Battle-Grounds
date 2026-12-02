@@ -18,10 +18,19 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         carnotaurus, carnotaurus_family, equipment, forest_kit, humanoid,
                         humanoid_family, outpost_kit, probes, terror_bird, terror_bird_family,
                         theropod, theropod_sr, toxodon, toxodon_family)
+from generators.forest_kit import relics  # noqa: E402
 from generators.theropod_family import PILOT_TEMPLATE, SR_TEMPLATE  # noqa: E402
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
 BUILDERS = {
+    "env_cecropia_v1": relics.build,
+    "env_parana_pine_v1": relics.build,
+    "env_tree_fern_v1": relics.build,
+    "env_strata_v1": relics.build,
+    "env_roost_track_v1": relics.build,
+    "env_camp_hearth_v1": relics.build,
+    "env_fossil_ribs_v1": relics.build,
+    "env_roost_nest_v1": relics.build,
     "blockout_biped_v1": blockout.build_biped,
     "probe_orientation_v1": probes.build_orientation_probe,
     "probe_rig_v1": probes.build_rig_probe,
@@ -55,6 +64,8 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      "equipment_blunderbuss_v1", "equipment_carbine_v1",
                                      "equipment_bag_satchel_v1", "equipment_bag_pack_v1",
                                      humanoid_family.TEMPLATE,
+                                     "env_camp_hearth_v1", "env_roost_track_v1", "env_fossil_ribs_v1", "env_roost_nest_v1", "env_tree_fern_v1", "env_strata_v1",
+                                     "env_cecropia_v1", "env_parana_pine_v1",
                                      "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1",
                                      *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
 

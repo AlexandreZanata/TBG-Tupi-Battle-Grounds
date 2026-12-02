@@ -34,11 +34,12 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::AlertTravelingPrefix => "Traveling to",
         TextKey::DefeatedRespawning => "Defeated - Respawning...",
         TextKey::ReloadingSuffix => "Reloading",
+        TextKey::RosterButton => "Character [J]",
         TextKey::HelpButton => "H",
         TextKey::SettingsButton => "O",
         TextKey::BagButtonKey => "B",
         TextKey::ControlsHelpBody => {
-            "Controls\nWASD / Right Click: Move\nLeft Click: Target / Follow Player  |  Tab: Target\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount\nB: Bag  |  1-3: Weapons\nG: Mount Stable  |  O: Settings\nF8: Motion Lab  |  F11: Fullscreen"
+            "Controls\nWASD / Right Click: Move\nLeft Click: Target / Follow Player  |  Tab: Target\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount\nB: Bag  |  1-3: Weapons\nM: Tactical map  |  G: Mount Stable  |  O: Settings\nTab / Shift+Tab: Menu focus  |  Enter: Choose\nF6: Auto-Farm focus\nF8: Motion Lab  |  F11: Fullscreen"
         }
         TextKey::TargetFallback => "Target",
         TextKey::FormJuvenile => "Juvenile",
@@ -62,13 +63,13 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
             "Park your current mount in the paddock and pick any unlocked dinosaur for testing."
         }
         TextKey::StableCloseButton => "Close [G]",
-        TextKey::StableRoleAgile => "Agile | Evolves | 100-160 HP",
-        TextKey::StableRoleHeavy => "Heavy Brawler | 145 HP",
-        TextKey::StableRoleTank => "Armored Tank | 185 HP",
+        TextKey::StableRoleAgile => "Agile | Evolves",
+        TextKey::StableRoleHeavy => "Heavy Brawler",
+        TextKey::StableRoleTank => "Armored Tank",
         TextKey::StableSpeedPrefix => "Spd",
         TextKey::AutoFarmHeader => "AUTO FARM",
         TextKey::AutoFarmActivePrefix => "AUTO:",
-        TextKey::SettingsTitle => "SETTINGS (AUDIO & LANGUAGE)",
+        TextKey::SettingsTitle => "SETTINGS",
         TextKey::SettingsClose => "Close [Esc]",
         TextKey::SettingsLanguage => "Language / Idioma",
         TextKey::SettingsLangAuto => "Auto",

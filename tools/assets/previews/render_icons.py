@@ -30,13 +30,15 @@ ICONS = [
     ("ankylosaurus_moss", "creatures/ankylosaurus_moss/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
     ("ankylosaurus_iron", "creatures/ankylosaurus_iron/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
     ("ankylosaurus_ember", "creatures/ankylosaurus_ember/lod0.glb", (0.88, -0.88, 0.32), 2.00, 0.02),
-    # 6 Auto-Farm Species 3D Portraits
+    # Auto-Farm species portraits
     ("species_capybara_juvenile", "creatures/capybara/lod0.glb", (0.78, -0.92, 0.24), 1.65, 0.04),
     ("species_capybara", "creatures/capybara/lod0.glb", (0.84, -0.88, 0.26), 1.85, 0.03),
     ("species_capybara_elder", "creatures/capybara_elder/lod0.glb", (0.84, -0.88, 0.28), 1.88, 0.03),
     ("species_toxodon", "creatures/toxodon/lod0.glb", (0.86, -0.86, 0.28), 1.92, 0.04),
     ("species_toxodon_ancestral", "creatures/toxodon_ancestral/lod0.glb", (0.86, -0.86, 0.30), 1.92, 0.04),
-    ("species_forest_creature", "creatures/placeholder_forest_creature/lod0.glb", (0.85, -0.85, 0.30), 1.90, 0.03),
+    ("species_terror_bird", "creatures/terror_bird/lod0.glb", (0.82, -0.92, 0.20), 1.82, 0.01),
+    ("species_terror_bird_alpha", "creatures/terror_bird_alpha/lod0.glb", (0.82, -0.92, 0.20), 1.82, 0.01),
+    ("species_forest_creature", "creatures/raptor_forest_c/lod0.glb", (0.85, -0.85, 0.30), 1.90, 0.03),
 ]
 
 
@@ -131,14 +133,19 @@ def main():
     if "--size" in args:
         size = int(args[args.index("--size") + 1])
 
+    selected = set(args[args.index("--only") + 1:]) if "--only" in args else set()
+    if selected.difference(icon[0] for icon in ICONS):
+        raise ValueError("unknown icon name")
+    icons = [icon for icon in ICONS if not selected or icon[0] in selected]
+
     OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     cam = _setup_studio(scene, use_gpu, size)
-    for name, rel_path, direction, zoom, z_bias in ICONS:
+    for name, rel_path, direction, zoom, z_bias in icons:
         print(f"Rendering icon {name} from {rel_path}...")
         _render_one(scene, cam, name, rel_path, direction, zoom, z_bias)
-    print(f"Rendered {len(ICONS)} UI icons into {OUT}")
+    print(f"Rendered {len(icons)} UI icons into {OUT}")
 
 
 main()

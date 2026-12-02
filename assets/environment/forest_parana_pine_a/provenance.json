@@ -1,0 +1,43 @@
+{
+  "asset_id": "forest_parana_pine_a",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "18da4e3a049b9cb8e18564eeca7b88d090419aa0062c84c49b7bf664f21ec8e0",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/environment/forest_parana_pine_a.json",
+    "sha256": "1ffee5f0c8937ee61ef297987fdc7d7cef4d26a8ebb21f09ce8f9e07196f15c6"
+  },
+  "schema_version": 1,
+  "seed": 61962,
+  "template": "env_parana_pine_v1",
+  "third_party_inputs": []
+}

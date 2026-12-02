@@ -1,0 +1,203 @@
+//! Shaded survey relief, waterlines, buildings and anti-aliased trail ink.
+
+use super::places::Landmark;
+use crate::game::world_layout::{Layout, pond_signed_distance};
+use bevy::{
+    asset::RenderAssetUsages,
+    image::ImageSampler,
+    prelude::*,
+    render::render_resource::{Extent3d, TextureDimension, TextureFormat},
+};
+
+pub(super) const PIXELS_PER_M: f32 = 5.;
+struct Canvas {
+    origin: Vec2,
+    size: UVec2,
+    pixels: Vec<u8>,
+}
+
+impl Canvas {
+    /// Restrict each ink layer to its world bounds, including a small feather.
+    fn layer(&mut self, bounds: Rect, f: impl Fn(Vec2) -> ([u8; 3], f32)) {
+        let start = ((bounds.min - self.origin) * PIXELS_PER_M)
+            .floor()
+            .max(Vec2::ZERO)
+            .as_uvec2()
+            .min(self.size);
+        let end = ((bounds.max - self.origin) * PIXELS_PER_M)
+            .ceil()
+            .max(Vec2::ZERO)
+            .as_uvec2()
+            .min(self.size);
+        for y in start.y..end.y {
+            for x in start.x..end.x {
+                let at = self.origin + (Vec2::new(x as f32, y as f32) + 0.5) / PIXELS_PER_M;
+                let (ink, alpha) = f(at);
+                let i = ((y * self.size.x + x) * 4) as usize;
+                for (base, ink) in self.pixels[i..i + 3].iter_mut().zip(ink) {
+                    *base = (f32::from(*base)
+                        + (f32::from(ink) - f32::from(*base)) * alpha.clamp(0., 1.))
+                        as u8;
+                }
+            }
+        }
+    }
+}
+
+fn relief(p: Vec2) -> ([u8; 3], f32) {
+    let ridge = (p.x * 0.049 + (p.y * 0.047).sin() * 1.85).sin()
+        + (p.y * 0.086 + p.x * 0.035).sin() * 0.57
+        + ((p.x - p.y) * 0.24).cos() * 0.12;
+    let contour = ((ridge * 4.6).fract().abs() - 0.5).abs();
+    let grid = (p / 10.).round() * 10. - p;
+    let shade = ridge * 8. - (1. - contour / 0.065).max(0.) * 14.
+        + if grid.abs().min_element() < 0.10 {
+            5.
+        } else {
+            0.
+        };
+    (
+        [
+            (55. + shade) as u8,
+            (78. + shade) as u8,
+            (65. + shade) as u8,
+        ],
+        1.,
+    )
+}
+
+pub(super) fn paint(
+    layout: &Layout,
+    places: &[Landmark],
+    region: &tbg_world_core::content::RegionDefinition,
+) -> Image {
+    let size = (layout.bounds.size() * PIXELS_PER_M)
+        .ceil()
+        .as_uvec2()
+        .max(UVec2::ONE);
+    let mut art = Canvas {
+        origin: layout.bounds.min,
+        size,
+        pixels: vec![255; (size.x * size.y * 4) as usize],
+    };
+    art.layer(layout.bounds, relief);
+    let overlay = super::zones::ZoneOverlay::new(region);
+    art.layer(layout.bounds, |at| overlay.ink(at));
+    for place in places {
+        let radius = place.radius;
+        art.layer(
+            Rect::from_center_half_size(place.at, Vec2::splat(radius + 1.)),
+            |at| {
+                let d = (at - place.at).length() / radius;
+                (
+                    place.data.ink,
+                    if d < 0.96 {
+                        0.16 + (1. - d) * 0.14
+                    } else {
+                        ((1.02 - d) / 0.06).clamp(0., 1.) * 0.65
+                    },
+                )
+            },
+        );
+    }
+    if let Some((c, r)) = layout.plaza {
+        art.layer(Rect::from_center_half_size(c, Vec2::splat(r + 0.5)), |at| {
+            ([174, 145, 98], (r + 0.25 - at.distance(c)) * 2.)
+        });
+    }
+    for path in &layout.paths {
+        for leg in path.windows(2) {
+            let delta = leg[1] - leg[0];
+            art.layer(Rect::from_corners(leg[0], leg[1]).inflate(1.25), |at| {
+                let t = ((at - leg[0]).dot(delta) / delta.length_squared().max(1e-6)).clamp(0., 1.);
+                let d = at.distance(leg[0] + delta * t);
+                let col = if d < 0.66 {
+                    [202, 174, 125]
+                } else {
+                    [146, 127, 92]
+                };
+                (col, (1.25 - d) * 3.)
+            });
+        }
+    }
+    for &water in &layout.water {
+        art.layer(water.inflate(0.7), |at| {
+            let d = pond_signed_distance(water, at);
+            let color = if d > -0.42 {
+                [131, 186, 173]
+            } else if d > -1. {
+                [78, 143, 143]
+            } else {
+                [49, 110, 122]
+            };
+            (color, (0.35 - d) * 3.)
+        });
+    }
+    for &area in &layout.solids {
+        art.layer(area, |at| {
+            let h = ((at.x * 0.8 - at.y * 0.42).sin() * 7.) as i16;
+            ([(48 + h) as u8, (59 + h) as u8, (52 + h) as u8], 0.94)
+        });
+    }
+    for &area in &layout.buildings {
+        art.layer(area, |at| {
+            let edge = (at - area.min).min(area.max - at).min_element();
+            let color = if edge < 0.30 {
+                [63, 50, 35]
+            } else if at.y < area.center().y {
+                [207, 167, 107]
+            } else {
+                [148, 108, 68]
+            };
+            (color, 1.)
+        });
+    }
+    for &area in &layout.fences {
+        art.layer(area, |_| ([183, 148, 99], 1.));
+    }
+    // An outlined shield distinguishes a sanctuary even without the green/red tint.
+    for zone in region.safe_zones() {
+        let center = crate::game::world_layout::rect(*zone).center();
+        art.layer(Rect::from_center_half_size(center, Vec2::splat(2.)), |at| {
+            let q = at - center;
+            let contour =
+                q.x.abs()
+                    .max(q.x.abs() * 0.65 + q.y * 0.72)
+                    .max(-q.y - 0.12);
+            (
+                [214, 230, 169],
+                (1. - ((contour - 1.05) / 0.22).abs()).clamp(0., 1.),
+            )
+        });
+    }
+    // Permanent pin center lets a reader place an offset callout precisely on the chart.
+    for place in places {
+        art.layer(
+            Rect::from_center_half_size(place.at, Vec2::splat(1.15)),
+            |p| {
+                let d = p.distance(place.at);
+                (
+                    if d < 0.50 {
+                        place.data.ink
+                    } else {
+                        [35, 42, 35]
+                    },
+                    (1.02 - d) * 5.,
+                )
+            },
+        );
+    }
+    let mut image = Image::new(
+        Extent3d {
+            width: size.x,
+            height: size.y,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        art.pixels,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::linear();
+    image
+}

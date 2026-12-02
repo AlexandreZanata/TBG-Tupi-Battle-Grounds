@@ -1,7 +1,7 @@
 //! Runtime updates for the top-left crest, controls drawer, compass, and transient alerts.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
-use tbg_world_core::{RegionId, content::DefinitionKind, preview_region_key};
+use tbg_world_core::{RegionId, preview_region_key};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
 use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
@@ -43,6 +43,7 @@ pub(super) fn update_crest(
     icons: &HudWeaponIcons,
     instances: &Query<&AssetInstance>,
     locale: i18n::Locale,
+    delta: f32,
     crest: &mut CrestNodes,
 ) {
     let region_str = match frame.status {
@@ -73,7 +74,17 @@ pub(super) fn update_crest(
         } else {
             0.0
         };
-        crest.hp_fill.width = percent(ratio * 100.0);
+        let wanted = ratio * 100.0;
+        let previous = match crest.hp_fill.width {
+            Val::Percent(value) => value,
+            _ => wanted,
+        };
+        let shown = if (previous - wanted).abs() < 0.1 {
+            wanted
+        } else {
+            previous + (wanted - previous) * (1. - (-12. * delta).exp())
+        };
+        crest.hp_fill.width = percent(shown);
         let hp_str = if player.life == EntityLife::Defeated {
             i18n::tr(locale, i18n::TextKey::DefeatedRespawning).to_owned()
         } else {
@@ -88,11 +99,11 @@ pub(super) fn update_crest(
         if crest.weapon_icon.image != icons.0[w_idx] {
             crest.weapon_icon.image = icons.0[w_idx].clone();
         }
-        let cd_ticks = gameplay
+        let reload_ticks = gameplay
             .0
             .mount()
             .weapon_by_id(player.weapon_id)
-            .map_or(28, |w| w.cooldown_ticks())
+            .map_or(1, |w| w.reload_ticks())
             .max(1);
         let remaining = frame
             .server_tick
@@ -100,7 +111,7 @@ pub(super) fn update_crest(
         let ready_ratio = if remaining == 0 {
             1.0
         } else {
-            (1.0 - remaining as f32 / f32::from(cd_ticks)).clamp(0.05, 1.0)
+            (1.0 - remaining as f32 / f32::from(reload_ticks)).clamp(0.0, 1.0)
         };
         crest.cd_fill.0.width = percent(ready_ratio * 100.0);
         let is_reloading = player.action == crate::game::sync::ACTION_RELOAD || remaining > 0;
@@ -153,23 +164,12 @@ fn compact_compass(
         return None;
     }
     let player = frame.entities.iter().find(|e| e.local)?;
-    let nearby_players = frame
-        .entities
-        .iter()
-        .filter(|e| {
-            !e.local
-                && e.life == EntityLife::Live
-                && gameplay.0.definition_id(e.content_ref).is_some_and(|id| {
-                    matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider)
-                })
-        })
-        .count();
     let passage = frame
         .region_id
         .and_then(preview_region_key)
         .and_then(|key| gameplay.0.region(key))
         .and_then(|region| region.passages().first());
-    let mut parts = Vec::with_capacity(2);
+    let mut parts = Vec::with_capacity(1);
     if let Some(passage) = passage {
         let dest_short = match passage.destination_region() {
             "outer-forest" => i18n::tr(locale, i18n::TextKey::CompassForest),
@@ -190,12 +190,6 @@ fn compact_compass(
                 dirs[dir.rem_euclid(8) as usize]
             ));
         }
-    }
-    if nearby_players > 0 {
-        parts.push(format!(
-            "{nearby_players} {}",
-            i18n::tr(locale, i18n::TextKey::NearbyPlayersSuffix)
-        ));
     }
     (!parts.is_empty()).then(|| parts.join(" · "))
 }

@@ -170,6 +170,19 @@ impl SessionState {
                     Operation::Resolve(ResultCode::UnknownTarget),
                     Operation::Shoot,
                 ),
+                IntentKind::Aim { target } => match target {
+                    Some((id, generation)) => self.target(id, generation).map_or(
+                        Operation::Resolve(ResultCode::UnknownTarget),
+                        |handle| Operation::Loadout {
+                            command: LoadoutCommand::Aim(Some(handle)),
+                            epoch: self.epoch,
+                        },
+                    ),
+                    None => Operation::Loadout {
+                        command: LoadoutCommand::Aim(None),
+                        epoch: self.epoch,
+                    },
+                },
                 IntentKind::SelectWeapon { weapon_id } => Operation::Loadout {
                     command: LoadoutCommand::SelectWeapon(weapon_id),
                     epoch: self.epoch,

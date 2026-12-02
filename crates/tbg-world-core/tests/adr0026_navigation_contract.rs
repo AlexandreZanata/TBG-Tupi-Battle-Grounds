@@ -619,3 +619,29 @@ fn pilot_is_deterministic() {
     let second = world.drive(start, 3_000, |_| goal, |_| animals.clone());
     assert_eq!(first.directions, second.directions);
 }
+
+#[test]
+fn c005_hunting_grounds_are_reachable_from_the_arrival_pad() {
+    let catalog = catalog();
+    for region in catalog.regions() {
+        let homes = region
+            .territories()
+            .iter()
+            .map(|territory| territory.home_pad_key());
+        let predator = (region.key() == "outer-forest").then_some("creature-home");
+        for home in homes.chain(predator) {
+            let goal = region.spawn_pad_position(home).unwrap();
+            for profile in profiles(&catalog) {
+                let world = World { region, profile };
+                let route = world.drive(
+                    region.default_spawn_position(),
+                    2000,
+                    |_| goal,
+                    |_| Vec::new(),
+                );
+                assert_eq!(route.outcome, Outcome::Arrived, "{home}");
+                assert_eq!(route.cut_steps, 0, "{home}");
+            }
+        }
+    }
+}

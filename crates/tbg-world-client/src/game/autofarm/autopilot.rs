@@ -86,6 +86,7 @@ pub(in crate::game) fn drive_autopilot(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     stable: Res<StableUiState>,
+    map: Res<crate::game::map::TacticalMap>,
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
     mut state: ResMut<AutoFarmState>,
@@ -103,11 +104,12 @@ pub(in crate::game) fn drive_autopilot(
 
     let focused = window.single().is_ok_and(|w| w.focused);
     let manual_wasd = input::direction(&keys, focused) != (0, 0);
-    let manual_esc = focused && keys.just_pressed(KeyCode::Escape);
+    let manual_esc = focused && !map.captures_input() && keys.just_pressed(KeyCode::Escape);
     let over_ui = panels
         .iter()
         .any(|(cursor, node)| node.display != Display::None && cursor.cursor_over());
-    let manual_right_click = focused && clicks.just_pressed(MouseButton::Right) && !over_ui;
+    let manual_right_click =
+        focused && !map.captures_input() && clicks.just_pressed(MouseButton::Right) && !over_ui;
     let dead = frame
         .entities
         .iter()

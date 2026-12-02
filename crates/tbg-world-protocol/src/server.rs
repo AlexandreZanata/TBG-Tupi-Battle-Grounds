@@ -82,6 +82,19 @@ pub struct EntityRow {
     pub weapon_id: u8,
     /// Monotonic combat action counter incremented on each authoritative shot/strike (MOTION07).
     pub action_seq: u16,
+    pub rider: Option<RiderPose>,
+    pub pvp_flags: u8,
+    pub appearance: u8,
+}
+
+/// Recipient-local, one-based snapshot row references. Zero denotes absent.
+/// Landing is a small displacement in centimeters from the mount's current position.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct RiderPose {
+    pub aim_row: u8,
+    pub parked_row: u8,
+    pub ticks_left: u8,
+    pub landing_delta_cm: Option<(i16, i16)>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -332,6 +345,14 @@ impl Snapshot {
         let mut previous_id = 0;
         for row in &self.rows {
             row.validate()?;
+            if let Some(hint) = row.rider
+                && (usize::from(hint.aim_row) > self.rows.len()
+                    || usize::from(hint.parked_row) > self.rows.len()
+                    || hint.ticks_left > 200
+                    || (hint.landing_delta_cm.is_some() && row.action != 5))
+            {
+                return Err(WireError::InvalidAction);
+            }
             if row.entity_id <= previous_id {
                 return Err(WireError::UnorderedEntities);
             }
@@ -370,7 +391,10 @@ impl EntityRow {
         if self.action > MAX_ACTION {
             return Err(WireError::InvalidAction);
         }
-        if self.weapon_id > crate::client::MAX_WEAPON_ID {
+        if self.pvp_flags > 3
+            || self.appearance > 2
+            || self.weapon_id > crate::client::MAX_WEAPON_ID
+        {
             return Err(WireError::InvalidOrdinal);
         }
         if !(1..=MAX_HP).contains(&self.max_hp)

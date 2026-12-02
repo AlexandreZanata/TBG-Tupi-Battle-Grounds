@@ -11,13 +11,13 @@ pub(super) use layout::setup;
 
 use bevy::prelude::*;
 
-pub(super) const PANEL_BG: Color = Color::srgba(0.08, 0.06, 0.05, 0.92);
-pub(super) const CARD_BG: Color = Color::srgba(0.14, 0.10, 0.07, 0.95);
-pub(super) const BORDER_BRASS: Color = Color::srgb(0.68, 0.52, 0.25);
-pub(super) const BORDER_ACTIVE: Color = Color::srgb(0.98, 0.78, 0.30);
-pub(super) const TEXT_IVORY: Color = Color::srgb(0.96, 0.91, 0.78);
-pub(super) const TEXT_MUTED: Color = Color::srgb(0.75, 0.70, 0.60);
-pub(super) const TEXT_GOLD: Color = Color::srgb(0.98, 0.78, 0.30);
+pub(super) const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
+pub(super) const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
+pub(super) const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
+pub(super) const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
+pub(super) const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
+pub(super) const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
+pub(super) const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
 
 #[derive(Resource, Default)]
 pub(super) struct StableUiState {

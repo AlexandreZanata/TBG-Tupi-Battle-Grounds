@@ -5,22 +5,23 @@ use bevy::{
     prelude::*,
 };
 
-use super::{AimTracker, Equipped, LAYERED_WEIGHT, MOUNT_SEARCH_M, SEAT, SeatedRider};
+use super::{AimTracker, Equipped, SEAT, SeatedRider};
 use crate::assets::{AnimationBinding, AssetInstance, ResolvedSockets};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
     ik::{OffhandTarget, RiderIkState},
     locomotion::{Locomotion, apply},
-    mount_profile::{MountProfile, weapon_profile},
+    mount_profile::MountProfile,
     scene::{Pooled, WorldCamera},
     secondary_motion::{AnimLodTier, MountMotionState, SecondaryMotion},
-    sync::{ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT},
+    sync::{ACTION_DISMOUNTING, ACTION_MOUNTING, ACTION_RELOAD},
 };
 
 /// Drive stride-phase-synchronized layered riding, secondary motion, IK inputs, and climb alignment.
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(in crate::game) fn pose(
     time: Res<Time>,
+    catalog: Res<crate::game::GameCatalog>,
     graphs: Res<Assets<AnimationGraph>>,
     clips: Res<Assets<AnimationClip>>,
     camera: Query<&GlobalTransform, With<WorldCamera>>,
@@ -64,6 +65,7 @@ pub(in crate::game) fn pose(
             &AvatarState,
             &AssetInstance,
             &ResolvedSockets,
+            &Equipped,
         ),
         Without<Pooled>,
     >,
@@ -98,41 +100,23 @@ pub(in crate::game) fn pose(
         }
         secondary.last_world_pos = Some(state.shown);
 
-        if target.action_seq != rider.last_shot_seq
-            && matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK)
-        {
-            secondary.kick(weapon_profile(target.weapon_id).recoil_kick);
-        }
-        rider.last_shot_seq = target.action_seq;
-
-        rider.dismount = (target.action == ACTION_DISMOUNTING)
-            .then(|| rider.dismount.map_or(0.0, |elapsed| elapsed + dt));
-        rider.shoot = matches!(target.action, ACTION_SHOOT | ACTION_DUAL_ATTACK)
-            .then(|| rider.shoot.map_or(0.0, |elapsed| elapsed + dt));
-        rider.reload = (target.action == ACTION_RELOAD)
-            .then(|| rider.reload.map_or(0.0, |elapsed| elapsed + dt));
-
+        rider.dismount = (target.action == ACTION_DISMOUNTING).then(|| {
+            (1.0 - target.rider.ticks_left / f32::from(catalog.0.mount().rider().dismount_ticks()))
+                .clamp(0.0, 1.0)
+        });
         let dismount_progress = if let Some(binding) = binding {
-            drive_seated_layers(
-                binding,
-                &mut players,
-                &graphs,
-                &clips,
-                locomotion,
-                &rider,
-                target.aim_at.is_some(),
-            )
+            drive_seated_layers(binding, &mut players, &graphs, &clips, locomotion, &rider)
         } else {
             0.0
         };
 
-        let aiming_or_shooting =
-            target.aim_at.is_some() && rider.dismount.is_none() && rider.reload.is_none();
+        let aiming_or_shooting = target.aim_at.is_some() && rider.dismount.is_none();
         aim.active = aiming_or_shooting;
-        aim.lod = lod;
+        aim.mounted = true;
         aim.target = target.aim_at;
         aim.owner_yaw = state.yaw;
-        aim.origin = state.shown + (Vec3::Y * profile.base_seat_m + profile.seat_offset) * scale;
+        aim.origin =
+            state.shown + (Vec3::Y * (profile.base_seat_m + 0.47) + profile.seat_offset) * scale;
 
         secondary.active = rider.dismount.is_none();
         secondary.lod = lod;
@@ -152,66 +136,97 @@ pub(in crate::game) fn pose(
         ik.saddle_entity = equipped.saddle;
         ik.weapon_entity = equipped.weapon;
         ik.profile = Some(profile);
-        ik.leg_target_weight = if rider.dismount.is_none() { 1.0 } else { 0.0 };
-        if aiming_or_shooting {
+        ik.leg_target_weight = rider
+            .dismount
+            .map_or(1.0, |p| 1.0 - super::transition::smooth((p - 0.55) / 0.22));
+        ik.right_leg_factor = rider
+            .dismount
+            .map_or(1.0, |p| 1.0 - super::transition::smooth(p / 0.15));
+        ik.reload = locomotion
+            .weapon
+            .reload_phase()
+            .map(|phase| (target.weapon_id, phase));
+        if aiming_or_shooting || ik.reload.is_some() {
             ik.offhand_target = OffhandTarget::WeaponForend;
             ik.offhand_target_weight = 1.0;
-        } else if rider.dismount.is_none() && rider.reload.is_none() {
+        } else if target.action != ACTION_RELOAD {
             ik.offhand_target = OffhandTarget::SaddleHorn;
-            ik.offhand_target_weight = 0.85;
+            ik.offhand_target_weight = rider
+                .dismount
+                .map_or(0.85, |p| 1.0 - super::transition::smooth((p - 0.68) / 0.25));
         } else {
             ik.offhand_target = OffhandTarget::None;
             ik.offhand_target_weight = 0.0;
         }
 
-        let lower = if rider.dismount.is_some() {
-            dismount_progress
-        } else {
-            0.0
-        };
-        let seat_shift = profile.seat_offset * (1.0 - lower);
-        let lowered = SEAT - seat_shift + Vec3::Y * profile.base_seat_m * (scale - 1.0) * lower;
-        *transform =
-            Transform::from_translation(-lowered / scale).with_scale(Vec3::splat(1.0 / scale));
+        *transform = Transform::from_translation((profile.seat_offset - SEAT) / scale)
+            .with_scale(Vec3::splat(1.0 / scale));
+        if rider.dismount.is_some()
+            && let Some(ground) = target.rider.landing
+            && let Some(seat) = equipped.seat.and_then(|e| globals.get(e).ok())
+        {
+            let local =
+                super::transition::root(seat, profile.seat_offset, ground, dismount_progress);
+            transform.translation = seat.affine().inverse().transform_point3(local.translation);
+        }
     }
 
     for (target, state, locomotion, equipped, mut transform, aim, ik) in &mut climbers {
         let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
-        let aiming_on_foot = target.on_foot
-            && target.aim_at.is_some()
-            && target.action != ACTION_MOUNTING
-            && target.action != ACTION_RELOAD;
+        let aiming_on_foot =
+            target.on_foot && target.aim_at.is_some() && target.action != ACTION_MOUNTING;
         if let Some(mut aim) = aim {
             aim.active = aiming_on_foot;
-            aim.lod = lod;
             aim.target = target.aim_at;
             aim.owner_yaw = state.yaw;
             aim.origin = state.shown + Vec3::Y * 1.38;
         }
-        if let Some(mut ik) = ik {
+        let mut ik = ik;
+        if let Some(ref mut ik) = ik {
             ik.lod = lod;
             ik.saddle_entity = None;
             ik.weapon_entity = equipped.and_then(|eq| eq.weapon);
             ik.profile = None;
             ik.leg_target_weight = 0.0;
-            ik.offhand_target = if aiming_on_foot {
+            ik.reload = locomotion
+                .weapon
+                .reload_phase()
+                .map(|phase| (target.weapon_id, phase));
+            let on_weapon = aiming_on_foot || ik.reload.is_some();
+            ik.offhand_target = if on_weapon {
                 OffhandTarget::WeaponForend
             } else {
                 OffhandTarget::None
             };
-            ik.offhand_target_weight = if aiming_on_foot { 1.0 } else { 0.0 };
+            ik.offhand_target_weight = if on_weapon { 1.0 } else { 0.0 };
         }
         if target.action != ACTION_MOUNTING {
             continue;
         }
-        let Some((seat, scale, base_seat_m)) = nearest_seat(state.shown, &parked, &globals) else {
+        let Some(key) = target.rider.parked else {
             continue;
         };
-        let progress = locomotion.climb_progress().unwrap_or(0.0);
-        let lowered = SEAT + Vec3::Y * base_seat_m * (scale - 1.0) * (1.0 - progress);
-        let (_, rotation, translation) = seat.to_scale_rotation_translation();
-        *transform =
-            Transform::from_translation(translation - rotation * lowered).with_rotation(rotation);
+        let Some((_, _, mount, sockets, tack)) = parked.iter().find(|(t, ..)| t.key == key) else {
+            continue;
+        };
+        let Some(seat) = sockets
+            .entities
+            .get("rider")
+            .and_then(|e| globals.get(*e).ok())
+        else {
+            continue;
+        };
+        let profile = MountProfile::for_asset_id(mount.id.as_str());
+        let p = locomotion.climb_progress().unwrap_or(0.0);
+        *transform = super::transition::root(seat, profile.seat_offset, state.shown, 1.0 - p);
+        if let Some(mut ik) = ik {
+            ik.saddle_entity = tack.saddle;
+            ik.profile = Some(profile);
+            ik.offhand_target = OffhandTarget::SaddleHorn;
+            ik.offhand_target_weight = super::transition::smooth(p / 0.22);
+            ik.leg_target_weight = super::transition::smooth((p - 0.18) / 0.18);
+            ik.right_leg_factor = super::transition::smooth((p - 0.70) / 0.22);
+        }
     }
 }
 
@@ -222,7 +237,6 @@ fn drive_seated_layers(
     clips: &Assets<AnimationClip>,
     locomotion: &Locomotion,
     rider: &SeatedRider,
-    aiming: bool,
 ) -> f32 {
     let Ok((mut player, graph_handle)) = players.get_mut(binding.player()) else {
         return 0.0;
@@ -239,11 +253,11 @@ fn drive_seated_layers(
 
     let mut weights: Vec<(AnimationNodeIndex, f32, f32)> = Vec::with_capacity(5);
 
-    if let Some(elapsed) = rider.dismount {
+    if let Some(progress) = rider.dismount {
         if let Some(node) = binding.node("dismount")
             && let Some(duration) = dur(node)
         {
-            let seek = elapsed.min(duration - 0.001);
+            let seek = (progress * duration).min(duration - 0.001);
             weights.push((node, 1.0, seek));
             apply(&mut player, binding, &weights);
             return (seek / duration).clamp(0.0, 1.0);
@@ -282,52 +296,7 @@ fn drive_seated_layers(
         weights.push((node, run_w, phase * duration));
     }
 
-    let upper = if let Some(elapsed) = rider.shoot {
-        Some(("ride_shoot", elapsed, false))
-    } else if let Some(elapsed) = rider.reload {
-        Some(("ride_reload", elapsed, false))
-    } else if aiming {
-        Some(("ride_aim", rider.idle_time, true))
-    } else {
-        None
-    };
-    if let Some((clip_name, elapsed, looping)) = upper
-        && let Some(node) = binding.node(clip_name)
-        && let Some(duration) = dur(node)
-    {
-        let seek = if looping {
-            elapsed % duration
-        } else {
-            elapsed.min(duration - 0.001)
-        };
-        weights.push((node, LAYERED_WEIGHT, seek));
-    }
-
+    locomotion.weapon.sample(true, binding, dur, &mut weights);
     apply(&mut player, binding, &weights);
     0.0
-}
-
-fn nearest_seat(
-    at: Vec3,
-    parked: &Query<
-        (
-            &AvatarTarget,
-            &AvatarState,
-            &AssetInstance,
-            &ResolvedSockets,
-        ),
-        Without<Pooled>,
-    >,
-    globals: &Query<&GlobalTransform>,
-) -> Option<(GlobalTransform, f32, f32)> {
-    parked
-        .iter()
-        .filter(|(target, _, _, _)| target.saddled && !target.ridden)
-        .filter(|(_, state, _, _)| state.shown.distance(at) <= MOUNT_SEARCH_M)
-        .min_by(|a, b| a.1.shown.distance(at).total_cmp(&b.1.shown.distance(at)))
-        .and_then(|(_, state, instance, sockets)| {
-            let seat = *sockets.entities.get("rider")?;
-            let profile = MountProfile::for_asset_id(instance.id.as_str());
-            Some((*globals.get(seat).ok()?, state.scale, profile.base_seat_m))
-        })
 }

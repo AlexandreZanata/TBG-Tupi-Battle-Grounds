@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build the Linux beta folder from a release binary and the published assets.
-# Usage: packaging/linux/package.sh <release tbg-world-client> <output directory>
+# Usage: packaging/linux/package.sh <release tbg-world-client> <output directory> [matching release server for local sessions]
 set -eu
 binary="$1"
 output="$2"
@@ -14,6 +14,16 @@ install -m 0755 "$binary" "$target/bin/tbg-world-client"
 strip "$target/bin/tbg-world-client"
 # The registry and every published model; Blender sources stay in the repository.
 cp -r "$root/assets" "$target/assets"
+if [ -n "${3:-}" ]; then
+    install -m 0755 "$3" "$target/bin/tbg-world-server"
+    strip "$target/bin/tbg-world-server"
+    install -m 0755 "$root/packaging/linux/play-local.sh" "$target/play-local.sh"
+    install -m 0644 "$root/packaging/linux/tbg-origins-local.desktop" "$target/share/"
+    install -m 0644 "$root/compose.origins.yaml" "$target/"
+    mkdir -p "$target/scripts"
+    install -m 0755 "$root/scripts/origins-db-fixture.sh" "$root/scripts/origins-postgres-init.sh" "$target/scripts/"
+    cp -r "$root/content" "$target/content"
+fi
 install -m 0644 "$root/packaging/linux/tbg-origins.desktop" "$root/packaging/linux/tbg-origins.png" "$target/share/"
 install -m 0755 "$root/packaging/linux/install.sh" "$target/install.sh"
 # Owner-only helper: renews the preview credential over SSH (ADR-0023).

@@ -155,6 +155,14 @@ def _environment(shape):
             "loops": [], "sockets": {}, "markers": {}, "aabb": None}
 
 
+TEMPLATES["env_cecropia_v1"] = _environment({})
+TEMPLATES["env_parana_pine_v1"] = _environment({})
+TEMPLATES["env_tree_fern_v1"] = _environment({})
+TEMPLATES["env_roost_track_v1"] = _environment({})
+TEMPLATES["env_camp_hearth_v1"] = _environment({})
+TEMPLATES["env_strata_v1"] = _environment({})
+TEMPLATES["env_fossil_ribs_v1"] = _environment({})
+TEMPLATES["env_roost_nest_v1"] = _environment({})
 TEMPLATES["env_tree_v1"] = _environment({
     "height_m": (6.0, 14.0, 10.0), "canopy_scale": (0.7, 1.3, 1.0), "lean_deg": (0.0, 12.0, 3.0),
     **_rgb("bark", 0.36, 0.28, 0.21), **_rgb("leaf", 0.20, 0.36, 0.14), **_rgb("leaf_alt", 0.34, 0.48, 0.18)})
@@ -550,6 +558,7 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "build": (0.80, 1.25, 1.0),
         },
         "appearance": {
+            "outfit": (0, 2, 0),
             # Display (sRGB) colors.
             **_rgb("skin", 0.55, 0.37, 0.25),
             **_rgb("hair", 0.06, 0.05, 0.045),

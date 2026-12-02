@@ -4,6 +4,7 @@
 mod hand_ik;
 mod leg_ik;
 mod math;
+pub(in crate::game) use math::compose_to_world;
 
 #[cfg(test)]
 mod tests;
@@ -25,6 +26,7 @@ pub(super) struct MotionPerfStats {
     pub lod_far: u16,
     pub active_leg_ik: u16,
     pub active_hand_ik: u16,
+    pub local_palm_error_mm: Option<f32>,
 }
 
 /// Which socket target drives the rider's left off-hand two-bone IK.
@@ -49,8 +51,13 @@ pub(in crate::game) struct RiderIkState {
     /// Target leg IK weight (1.0 when seated, 0.0 when dismounting/on foot).
     pub leg_target_weight: f32,
     pub leg_weight: f32,
+    pub right_leg_factor: f32,
+    cached_changes: Option<[Quat; 6]>,
+    detail: f32,
     /// Active off-hand target mode (`WeaponForend` vs `SaddleHorn`).
     pub offhand_target: OffhandTarget,
+    /// Weapon id and normalized authoritative reload stroke.
+    pub reload: Option<(u8, f32)>,
     /// Target off-hand IK weight.
     pub offhand_target_weight: f32,
     pub offhand_weight: f32,
@@ -84,8 +91,9 @@ pub(super) fn solve_rider_ik(
     perf.lod_far = 0;
     perf.active_leg_ik = 0;
     perf.active_hand_ik = 0;
+    perf.local_palm_error_mm = None;
 
-    for (_rider_entity, bones, mut ik) in &mut riders {
+    for (rider_entity, bones, mut ik) in &mut riders {
         match ik.lod {
             AnimLodTier::Local => perf.lod_local += 1,
             AnimLodTier::Near => perf.lod_near += 1,
@@ -98,13 +106,58 @@ pub(super) fn solve_rider_ik(
         ik.debug_stirrup_r = None;
         ik.debug_grip_l = None;
 
-        if !ik.lod.run_procedural(*frame_counter) {
+        let joints = [
+            bones.thigh_l,
+            bones.shin_l,
+            bones.thigh_r,
+            bones.shin_r,
+            bones.upperarm_l,
+            bones.forearm_l,
+        ];
+        let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
+        ik.detail += (goal - ik.detail) * blend;
+        if !ik.lod.run_procedural(*frame_counter) || ik.detail < 0.002 {
+            if let Some(cache) = ik.cached_changes
+                && ik.detail >= 0.002
+            {
+                for (joint, delta) in joints.into_iter().zip(cache) {
+                    if let Ok(mut tf) = transforms.get_mut(joint) {
+                        tf.rotation =
+                            (Quat::IDENTITY.slerp(delta, ik.detail) * tf.rotation).normalize();
+                    }
+                }
+            }
             continue;
         }
+        let original = joints.map(|bone| {
+            transforms
+                .get(bone)
+                .map_or(Quat::IDENTITY, |tf| tf.rotation)
+        });
         perf.active_leg_ik +=
             leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+        let palm = sockets_q
+            .get(rider_entity)
+            .ok()
+            .and_then(|sockets| sockets.entities.get("grip_left").copied())
+            .unwrap_or(bones.hand_l);
         perf.active_hand_ik +=
-            hand_ik::solve_offhand(bones, &mut ik, &sockets_q, &parents, &mut transforms);
+            hand_ik::solve_offhand(bones, palm, &mut ik, &sockets_q, &parents, &mut transforms);
+        if ik.lod == AnimLodTier::Local
+            && ik.offhand_target == OffhandTarget::WeaponForend
+            && let Some(goal) = ik.debug_grip_l
+            && let Some(reached) = math::compose_to_world(palm, &parents, &transforms)
+        {
+            perf.local_palm_error_mm = Some(1000.0 * reached.translation().distance(goal));
+        }
+        let mut changes = [Quat::IDENTITY; 6];
+        for (i, joint) in joints.into_iter().enumerate() {
+            if let Ok(mut tf) = transforms.get_mut(joint) {
+                changes[i] = (tf.rotation * original[i].inverse()).normalize();
+                tf.rotation = original[i].slerp(tf.rotation, ik.detail);
+            }
+        }
+        ik.cached_changes = Some(changes);
     }
 
     perf.ik_us = start.elapsed().as_micros() as u32;

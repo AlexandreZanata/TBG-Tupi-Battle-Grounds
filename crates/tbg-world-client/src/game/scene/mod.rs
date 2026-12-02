@@ -2,6 +2,7 @@
 
 mod avatars;
 mod markers;
+mod sky;
 
 pub(super) use avatars::update;
 pub(super) use markers::{highlight, pointer_target};
@@ -20,7 +21,7 @@ use super::RenderEntity;
 use crate::assets::AssetId;
 
 pub(super) const CM_TO_METERS: f32 = 0.01;
-const HAZE: Color = Color::srgb(0.56, 0.69, 0.68);
+const HAZE: Color = Color::srgb(0.59, 0.70, 0.71);
 pub(super) const POOL_PER_ASSET: usize = 6;
 
 #[derive(Component)]
@@ -62,6 +63,7 @@ pub(super) struct RegionScene {
 pub(super) fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
+    mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.init_resource::<RegionScene>();
@@ -102,12 +104,13 @@ pub(super) fn setup(
     commands.insert_resource(ClearColor(HAZE));
     commands.insert_resource(GlobalAmbientLight {
         color: Color::srgb(0.64, 0.78, 0.95),
-        brightness: 620.0,
+        brightness: 810.0,
         ..default()
     });
     commands.spawn((
         WorldCamera,
         Camera3d::default(),
+        sky::dawn(&mut images),
         Projection::Perspective(PerspectiveProjection {
             fov: 45.0_f32.to_radians(),
             far: 150.0,
@@ -115,9 +118,11 @@ pub(super) fn setup(
         }),
         DistanceFog {
             color: HAZE,
+            directional_light_color: Color::srgba(0.94, 0.71, 0.48, 0.30),
+            directional_light_exponent: 5.5,
             falloff: FogFalloff::Linear {
-                start: 46.0,
-                end: 132.0,
+                start: 31.0,
+                end: 111.0,
             },
             ..default()
         },
@@ -139,7 +144,7 @@ pub(super) fn setup(
             ..default()
         }
         .build(),
-        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.78, -0.92, 0.0)),
+        Transform::from_rotation(Quat::from_euler(EulerRot::YXZ, -0.78, -0.82, 0.0)),
     ));
 }
 

@@ -18,6 +18,11 @@ LAUNCH
 chmod 755 "$HOME/.local/bin/tbg-origins"
 install -m 0755 "$source/share/tbg-origins-credential" "$HOME/.local/bin/tbg-origins-credential"
 sed "s|^Exec=.*|Exec=$HOME/.local/bin/tbg-origins|" "$source/share/tbg-origins.desktop" > "$data/applications/tbg-origins.desktop"
+if [ -x "$source/play-local.sh" ]; then
+    sed "s|^Exec=.*|Exec=\"$home/current/play-local.sh\"|" "$source/share/tbg-origins-local.desktop" > "$data/applications/tbg-origins-local.desktop"
+elif [ -f "$data/applications/tbg-origins-local.desktop" ]; then
+    rm -f "$data/applications/tbg-origins-local.desktop"
+fi
 install -m 0644 "$source/share/tbg-origins.png" "$data/icons/hicolor/256x256/apps/tbg-origins.png"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" >/dev/null 2>&1 || true
 # Keep the three newest versions.

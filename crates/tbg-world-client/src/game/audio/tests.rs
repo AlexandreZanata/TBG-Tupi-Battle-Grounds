@@ -150,3 +150,20 @@ fn ogg_decoder_handles_corrupt_bytes_without_panicking() {
     assert!(decode_ogg_bytes(b"not a valid ogg vorbis payload").is_none());
     assert!(decode_ogg_bytes(&[]).is_none());
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn registered_roost_cues_decode_for_both_variants() {
+    let mut bank = AudioBank::default();
+    bank.load_from_asset_root(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets"));
+    for key in ["terror-bird", "terror-bird-alpha"] {
+        for event in ["attack", "call", "death"] {
+            let cue = bank.sfx_for_entity(key, event).unwrap();
+            assert_eq!(cue.entity_key, key);
+            let id = cue.id.clone();
+            let clip = bank.load_clip(&id).unwrap();
+            assert_eq!(clip.sample_rate, TARGET_SAMPLE_RATE);
+            assert!(clip.samples.iter().any(|sample| sample.abs() > 0.01));
+        }
+    }
+}

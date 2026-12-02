@@ -9,13 +9,15 @@ use tbg_world_protocol::EntityLife;
 use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies};
 use crate::game::{GameCatalog, GameFrame};
 
-pub(super) const SPECIES_ICON_PATHS: [&str; 6] = [
+pub(super) const SPECIES_ICON_PATHS: [&str; 8] = [
     "ui/icons/species_capybara_juvenile.png",
     "ui/icons/species_capybara.png",
     "ui/icons/species_capybara_elder.png",
     "ui/icons/species_toxodon.png",
     "ui/icons/species_toxodon_ancestral.png",
     "ui/icons/species_forest_creature.png",
+    "ui/icons/species_terror_bird.png",
+    "ui/icons/species_terror_bird_alpha.png",
 ];
 
 pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
@@ -25,6 +27,8 @@ pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
         "capybara-elder" => ("Elder Capy", 2),
         "toxodon" => ("Toxodon", 3),
         "toxodon-ancestral" => ("Ancestral", 4),
+        "terror-bird" => ("Terror Bird", 6),
+        "terror-bird-alpha" => ("Alpha Bird", 7),
         _ => ("Creature", 5),
     }
 }

@@ -120,7 +120,11 @@ pub(in crate::game) fn pond_signed_distance(area: Rect, at: Vec2) -> f32 {
     let rx = (area.width() * 0.5 - 0.16).max(0.4);
     let rz = (area.height() * 0.5 - 0.16).max(0.4);
     let delta = at - center;
-    let angle = delta.y.atan2(delta.x);
+    // Invert the same superellipse used to build the mesh. Polar angle in
+    // world space alone puts the wet margin metres away on elongated ponds.
+    let scaled = delta / Vec2::new(rx, rz);
+    let angle = (scaled.y.signum() * scaled.y.abs().powf(1.0 / 0.86))
+        .atan2(scaled.x.signum() * scaled.x.abs().powf(1.0 / 0.86));
     let rim = pond_rim_offset(center, rx, rz, angle);
     let rim_len = rim.length().max(0.1);
     delta.length() - rim_len

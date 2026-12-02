@@ -5,9 +5,9 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 use tbg_world_core::content::StructureKind;
 
-use super::Builder;
 use super::flora::{Kind, place};
 use super::geometry::{inset, meters, pond_rim_offset, rect};
+use super::{Builder, habitats::HabitatKind};
 use crate::{
     assets::AssetId,
     scenery::statics::{Placement, PropPresentation},
@@ -97,6 +97,17 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
         {
             continue;
         }
+        let nearest = b
+            .layout
+            .habitats
+            .iter()
+            .min_by(|a, c| {
+                obstacle
+                    .center()
+                    .distance_squared(a.center)
+                    .total_cmp(&obstacle.center().distance_squared(c.center))
+            })
+            .map(|patch| patch.kind);
         let inner = inset(obstacle, 0.15);
         let area = inner.width() * inner.height();
         let trunks = inset(obstacle, 0.9);
@@ -110,8 +121,15 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                 let at = b.random.within(trunks);
                 if clear_of_solids(&b.solid_points, at, 1.3) {
                     b.solid_points.push((at, 1.3));
-                    let scale = 0.85 + b.random.unit() * 0.45;
-                    place(b, Kind::Tree, at, scale);
+                    let (kind, scale) = match nearest {
+                        Some(HabitatKind::Roost) => (Kind::Strata, 1.14),
+                        Some(HabitatKind::Den) if placed == 0 => (Kind::Tree, 1.55),
+                        Some(HabitatKind::Den | HabitatKind::Lagoon) if placed % 2 == 1 => {
+                            (Kind::TreeFern, 1.34)
+                        }
+                        _ => (Kind::Tree, 0.85 + b.random.unit() * 0.45),
+                    };
+                    place(b, kind, at, scale);
                     placed += 1;
                 }
             }
@@ -133,8 +151,10 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
         }
         rim(b, inner, Kind::Shrub, 2.4, 0.35, (0.8, 0.4));
         if area > 8.0 {
-            let at = b.random.within(inset(obstacle, 0.6));
-            place(b, Kind::Log, at, 1.0);
+            let at = b.random.within(inset(obstacle, 1.8));
+            if clear_of_solids(&b.solid_points, at, 0.6) {
+                place(b, Kind::Log, at, 1.0);
+            }
         }
     }
 }

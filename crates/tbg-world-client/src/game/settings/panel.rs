@@ -5,22 +5,21 @@ use bevy::{
 };
 
 use super::SettingsState;
-use super::storage;
 use crate::game::{
     hunter_bag::HunterBagState,
     i18n::{LanguagePreference, TextKey, UiFont, tr, ui_text_font},
     stable::StableUiState,
 };
 
-const PANEL_BG: Color = Color::srgba(0.08, 0.06, 0.05, 0.95);
-const CARD_BG: Color = Color::srgba(0.16, 0.12, 0.09, 0.95);
-const BORDER_BRASS: Color = Color::srgb(0.68, 0.52, 0.25);
-const BORDER_ACTIVE: Color = Color::srgb(0.98, 0.78, 0.30);
+const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
+const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
+const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
+const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
 const FILL_GOLD: Color = Color::srgb(0.94, 0.68, 0.22);
 const TRACK_BG: Color = Color::srgba(1.0, 1.0, 1.0, 0.12);
-const TEXT_IVORY: Color = Color::srgb(0.96, 0.91, 0.78);
-const TEXT_MUTED: Color = Color::srgb(0.76, 0.72, 0.63);
-const TEXT_GOLD: Color = Color::srgb(0.98, 0.78, 0.32);
+const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
+const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
+const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::game) enum VolumeBus {
@@ -167,6 +166,7 @@ pub(in crate::game) fn setup(
     let modal = commands
         .spawn((
             SettingsModal,
+            crate::game::map::GameplayHud,
             GlobalZIndex(30),
             RelativeCursorPosition::default(),
             Node {
@@ -184,6 +184,7 @@ pub(in crate::game) fn setup(
                 ..default()
             },
             BackgroundColor(PANEL_BG),
+            crate::game::hud::theme::panel_finish(),
             BorderColor::all(BORDER_BRASS),
         ))
         .id();
@@ -255,6 +256,11 @@ pub(in crate::game) fn setup(
         let btn = commands
             .spawn((
                 SettingsLangButton(pref),
+                crate::game::hud::selector::Choice::Language(match pref {
+                    LanguagePreference::Auto => 0,
+                    LanguagePreference::PtBr => 1,
+                    LanguagePreference::EnUs => 2,
+                }),
                 RelativeCursorPosition::default(),
                 Node {
                     flex_grow: 1.0,
@@ -287,6 +293,7 @@ pub(in crate::game) fn setup(
         spawn_volume_row(&mut commands, modal, &font, tr(locale, key), key, bus);
     }
 
+    super::quality::row(&mut commands, modal, &font, &settings);
     let toggles = commands
         .spawn((
             Node {
@@ -301,6 +308,7 @@ pub(in crate::game) fn setup(
     let mute_btn = commands
         .spawn((
             SettingsMuteButton,
+            crate::game::hud::selector::Choice::Mute,
             RelativeCursorPosition::default(),
             Node {
                 flex_grow: 1.0,
@@ -334,6 +342,7 @@ pub(in crate::game) fn setup(
     let barks_btn = commands
         .spawn((
             SettingsBarksButton,
+            crate::game::hud::selector::Choice::Barks,
             RelativeCursorPosition::default(),
             Node {
                 flex_grow: 1.0,
@@ -406,6 +415,7 @@ fn spawn_volume_row(
     let minus = commands
         .spawn((
             SettingsVolumeStep(bus, -0.10),
+            crate::game::hud::selector::Choice::Level(bus, -1),
             RelativeCursorPosition::default(),
             Node {
                 width: px(24),
@@ -453,6 +463,7 @@ fn spawn_volume_row(
     let plus = commands
         .spawn((
             SettingsVolumeStep(bus, 0.10),
+            crate::game::hud::selector::Choice::Level(bus, 1),
             RelativeCursorPosition::default(),
             Node {
                 width: px(24),
@@ -554,11 +565,7 @@ pub(in crate::game) fn update(
         }
     }
     if dirty {
-        settings.clamp_all();
-        if settings.active_locale() != prev_locale {
-            settings.locale_changed_seq = settings.locale_changed_seq.wrapping_add(1);
-        }
-        storage::save(&settings);
+        settings.persist(prev_locale);
     }
 
     let desired = if settings.open {
@@ -635,7 +642,7 @@ fn volume_field(settings: &SettingsState, bus: VolumeBus) -> f32 {
     }
 }
 
-fn volume_field_mut(settings: &mut SettingsState, bus: VolumeBus) -> &mut f32 {
+pub(in crate::game) fn volume_field_mut(settings: &mut SettingsState, bus: VolumeBus) -> &mut f32 {
     match bus {
         VolumeBus::Master => &mut settings.master_volume,
         VolumeBus::Ambient => &mut settings.ambient_volume,
