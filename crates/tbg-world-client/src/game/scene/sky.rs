@@ -62,13 +62,19 @@ fn sky_color(ray: Vec3) -> Vec3 {
     let azimuth = ray.xz().normalize_or_zero();
     let sunlight = azimuth.dot(Vec2::new(-0.70, 0.714)).max(0.0).powi(3);
     let horizon = Vec3::new(0.77, 0.83, 0.80).lerp(Vec3::new(1.0, 0.83, 0.64), sunlight);
-    let mut color = horizon.lerp(Vec3::new(0.38, 0.60, 0.77), height.max(0.0).sqrt());
+    let mut color = horizon.lerp(Vec3::new(0.32, 0.55, 0.73), height.max(0.0).sqrt());
     if height > 0.02 {
         let projected = ray.xz() / (height + 0.23);
         let masses = fractal(projected * Vec2::new(1.0, 2.6) + 6.0);
         let cloud = ((masses - 0.49) * 3.5).clamp(0.0, 0.75) * ((height - 0.02) * 5.0).min(1.0);
         color = color.lerp(Vec3::new(0.98, 0.92, 0.82), cloud);
     }
+    let solar = ray.dot(Vec3::new(-0.48, 0.73, 0.49).normalize()).max(0.0);
+    color = color.lerp(Vec3::new(1.0, 0.83, 0.61), solar.powi(19) * 0.26);
+    color = color.lerp(
+        Vec3::new(1.0, 0.97, 0.83),
+        ((solar - 0.9985) / 0.0012).clamp(0.0, 1.0),
+    );
     let far = 0.065 + fractal(azimuth * 5.0) * 0.105 + noise(azimuth * 39.0) * 0.008;
     let near = 0.015 + fractal(azimuth * 6.0 + 31.0) * 0.10 + noise(azimuth * 26.0) * 0.006;
     for (ridge, tint) in [

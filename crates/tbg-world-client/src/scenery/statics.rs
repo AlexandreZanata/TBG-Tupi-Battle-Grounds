@@ -139,12 +139,17 @@ pub(crate) fn spawn(
         let Some(model) = parts.get(&placement.id) else {
             return true;
         };
-        let sways = *wind
-            && matches!(
-                placement.id.as_str(),
-                "forest_grass_a" | "forest_fern_a" | "forest_reed_a" | "forest_flower_a"
-            )
-            && foliage.is_some();
+        let flex = match placement.id.as_str() {
+            "forest_grass_a" | "forest_flower_a" | "forest_reed_a" | "forest_fern_a" => {
+                Some(Vec4::new(0.046, 0.025, 0.025, 0.60))
+            }
+            "forest_tree_fern_a" | "forest_shrub_a" => Some(Vec4::new(0.049, 0.031, 0.48, 1.8)),
+            "forest_cecropia_a" | "forest_parana_pine_a" | "forest_tree_a" | "forest_tree_b" => {
+                Some(Vec4::new(0.092, 0.040, 3.0, 7.3))
+            }
+            _ => None,
+        };
+        let sways = *wind && flex.is_some() && foliage.is_some();
         if sways && model.iter().any(|part| !standards.contains(&part.material)) {
             return true;
         }
@@ -154,6 +159,7 @@ pub(crate) fn spawn(
                 placement.transform * part.transform,
             ));
             if sways
+                && let Some(flex) = flex
                 && let Some(store) = foliage.as_deref_mut()
                 && let Some(base) = standards.get(&part.material)
             {
@@ -162,9 +168,7 @@ pub(crate) fn spawn(
                     .or_insert_with(|| {
                         store.add(super::wind::Foliage {
                             base: base.clone(),
-                            extension: super::wind::Breeze {
-                                flex: Vec4::new(0.034, 0.021, 0.0, 0.0),
-                            },
+                            extension: super::wind::Breeze { flex },
                         })
                     });
                 entity.insert(MeshMaterial3d(handle.clone()));

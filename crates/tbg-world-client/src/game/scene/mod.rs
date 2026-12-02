@@ -21,7 +21,7 @@ use super::RenderEntity;
 use crate::assets::AssetId;
 
 pub(super) const CM_TO_METERS: f32 = 0.01;
-const HAZE: Color = Color::srgb(0.59, 0.70, 0.71);
+const HAZE: Color = Color::srgb(0.57, 0.68, 0.69);
 pub(super) const POOL_PER_ASSET: usize = 6;
 
 #[derive(Component)]
@@ -100,11 +100,11 @@ pub(super) fn setup(
     // Sunlit Ancestral Forest lighting calibrated for LUT-free ACES on all
     // desktop targets (Linux, Windows, WebGL2): warm golden sun key light
     // paired with cool sky-bounce fill and a tight single shadow cascade
-    // (WebGL2 parity choice; 2048 px across 42 m keeps shadows crisp).
+    // (WebGL2 parity choice; 2048 px across 36 m keeps shadows crisp).
     commands.insert_resource(ClearColor(HAZE));
     commands.insert_resource(GlobalAmbientLight {
-        color: Color::srgb(0.64, 0.78, 0.95),
-        brightness: 810.0,
+        color: Color::srgb(0.74, 0.84, 0.94),
+        brightness: 1010.0,
         ..default()
     });
     commands.spawn((
@@ -118,11 +118,11 @@ pub(super) fn setup(
         }),
         DistanceFog {
             color: HAZE,
-            directional_light_color: Color::srgba(0.94, 0.71, 0.48, 0.30),
-            directional_light_exponent: 5.5,
+            directional_light_color: Color::srgba(1.0, 0.79, 0.60, 0.40),
+            directional_light_exponent: 8.0,
             falloff: FogFalloff::Linear {
-                start: 31.0,
-                end: 111.0,
+                start: 25.0,
+                end: 125.0,
             },
             ..default()
         },
@@ -133,14 +133,16 @@ pub(super) fn setup(
     commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
     commands.spawn((
         DirectionalLight {
-            color: Color::srgb(1.0, 0.92, 0.76),
-            illuminance: 10_200.0,
+            color: Color::srgb(1.0, 0.90, 0.74),
+            illuminance: 9_600.0,
             shadow_maps_enabled: true,
+            shadow_depth_bias: 0.014,
+            shadow_normal_bias: 1.12,
             ..default()
         },
         CascadeShadowConfigBuilder {
             num_cascades: 1,
-            maximum_distance: 42.0,
+            maximum_distance: 36.0,
             ..default()
         }
         .build(),

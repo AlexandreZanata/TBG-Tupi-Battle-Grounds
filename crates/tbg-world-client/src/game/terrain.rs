@@ -28,7 +28,7 @@ const LAYERS: u32 = 6;
 const TILING_M: Vec4 = Vec4::new(3.0, 3.5, 2.5, 3.0);
 /// Height-blend depth, normal strength, macro tint strength and the height
 /// factor of the blend score (the terrain manifest's `blend`).
-const SETTINGS: Vec4 = Vec4::new(0.16, 1.08, 0.62, 0.58);
+const SETTINGS: Vec4 = Vec4::new(0.32, 0.78, 0.92, 0.63);
 pub(super) const PROPOSALS: [&str; 3] = ["A", "B", "C"];
 
 #[derive(Clone, Copy, Debug, ShaderType, Reflect)]
@@ -104,12 +104,12 @@ pub(super) fn prepare(
     mut materials: ResMut<Assets<TerrainMaterial>>,
     mut built: Local<Option<usize>>,
 ) {
-    let Some(sources) = terrain.sources.clone() else {
-        return;
-    };
     if *built == Some(terrain.proposal) && terrain.material.is_some() {
         return;
     }
+    let Some(sources) = terrain.sources.as_ref() else {
+        return;
+    };
     if !sources
         .iter()
         .flatten()

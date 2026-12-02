@@ -16,7 +16,8 @@ fn vertex(input: Vertex) -> VertexOutput {
     var p = mesh_functions::mesh_position_local_to_world(model, vec4<f32>(v.position, 1.0));
     let gust = sin(globals.time * 1.57 + dot(model[3].xz, vec2<f32>(0.37, 0.23)));
     let ripple = sin(globals.time * 3.31 + dot(p.xz, vec2<f32>(1.64, 2.12)));
-    let bend = smoothstep(0.03, 0.65, max(v.position.y, 0.0)) * (gust + 0.32 * ripple);
+    let height = max(p.y - model[3].y, 0.0);
+    let bend = smoothstep(flex.z, flex.w, height) * (gust + 0.32 * ripple);
     p.x += flex.x * bend;
     p.z += flex.y * bend;
     out.world_position = p;
