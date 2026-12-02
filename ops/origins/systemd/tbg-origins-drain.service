@@ -1,0 +1,7 @@
+[Unit]
+Description=Promote a waiting Origins catalog after the last player leaves
+ConditionPathExists=/var/lib/tbg-origins-rollout/deferred
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/tbg-origins/live/edge/ops/live-authority.sh deferred

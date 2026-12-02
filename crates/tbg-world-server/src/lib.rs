@@ -5,6 +5,9 @@
 mod application;
 mod catalog;
 mod config;
+#[cfg(unix)]
+pub mod edge;
+pub mod edge_wire;
 mod metrics;
 mod operations;
 pub mod persistence;

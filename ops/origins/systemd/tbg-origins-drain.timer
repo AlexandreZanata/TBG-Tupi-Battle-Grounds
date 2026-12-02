@@ -1,0 +1,11 @@
+[Unit]
+Description=Recheck deferred Origins catalog on a quiet world
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=2s
+Unit=tbg-origins-drain.service
+
+[Install]
+WantedBy=timers.target
