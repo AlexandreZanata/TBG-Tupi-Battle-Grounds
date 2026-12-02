@@ -2,6 +2,8 @@
 //! (`MOTION03`, `MOTION06`, `MOTION12`).
 
 mod hand_ik;
+mod weapon_pose;
+pub(in crate::game) use weapon_pose::WeaponStroke;
 mod leg_ik;
 mod math;
 pub(in crate::game) use math::compose_to_world;
@@ -48,11 +50,16 @@ pub(in crate::game) struct RiderIkState {
     pub saddle_entity: Option<Entity>,
     /// Rendered active weapon entity whose `ResolvedSockets` provide live `grip_left`.
     pub weapon_entity: Option<Entity>,
+    pub weapon_id: u8,
+    pub stroke: Option<WeaponStroke>,
+    pub stowed: bool,
+    adjusted_weapon: Option<Entity>,
     /// Target leg IK weight (1.0 when seated, 0.0 when dismounting/on foot).
     pub leg_target_weight: f32,
     pub leg_weight: f32,
     pub right_leg_factor: f32,
-    cached_changes: Option<[Quat; 6]>,
+    cached_changes: Option<[Quat; 8]>,
+    cached_right_weapon: Option<(Entity, u8)>,
     detail: f32,
     /// Active off-hand target mode (`WeaponForend` vs `SaddleHorn`).
     pub offhand_target: OffhandTarget,
@@ -75,7 +82,12 @@ pub(super) fn solve_rider_ik(
     time: Res<Time>,
     mut frame_counter: Local<u64>,
     mut perf: ResMut<MotionPerfStats>,
-    mut riders: Query<(Entity, &AimBones, &mut RiderIkState)>,
+    mut riders: Query<(
+        Entity,
+        &AimBones,
+        &mut RiderIkState,
+        &crate::game::riders::AimTracker,
+    )>,
     sockets_q: Query<&ResolvedSockets>,
     parents: Query<&ChildOf>,
     mut transforms: Query<&mut Transform>,
@@ -93,7 +105,7 @@ pub(super) fn solve_rider_ik(
     perf.active_hand_ik = 0;
     perf.local_palm_error_mm = None;
 
-    for (rider_entity, bones, mut ik) in &mut riders {
+    for (rider_entity, bones, mut ik, aim) in &mut riders {
         match ik.lod {
             AnimLodTier::Local => perf.lod_local += 1,
             AnimLodTier::Near => perf.lod_near += 1,
@@ -113,14 +125,42 @@ pub(super) fn solve_rider_ik(
             bones.shin_r,
             bones.upperarm_l,
             bones.forearm_l,
+            bones.upperarm_r,
+            bones.forearm_r,
         ];
+        let pose = ik
+            .stroke
+            .filter(|_| !ik.stowed && matches!(ik.weapon_id, 3..=5));
+        let right_weapon = ik
+            .weapon_entity
+            .zip(pose)
+            .map(|(weapon, _)| (weapon, ik.weapon_id));
+        if right_weapon != ik.cached_right_weapon {
+            ik.cached_right_weapon = None;
+        }
+        if let Some(adjusted) = ik.adjusted_weapon
+            && Some(adjusted) != right_weapon.map(|(entity, _)| entity)
+        {
+            if !ik.stowed
+                && Some(adjusted) == ik.weapon_entity
+                && let Ok(mut transform) = transforms.get_mut(adjusted)
+            {
+                *transform = Transform::IDENTITY;
+            }
+            ik.adjusted_weapon = None;
+        }
         let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
         ik.detail += (goal - ik.detail) * blend;
         if !ik.lod.run_procedural(*frame_counter) || ik.detail < 0.002 {
             if let Some(cache) = ik.cached_changes
                 && ik.detail >= 0.002
             {
-                for (joint, delta) in joints.into_iter().zip(cache) {
+                let count = if ik.cached_right_weapon.is_some() {
+                    8
+                } else {
+                    6
+                };
+                for (&joint, delta) in joints[..count].iter().zip(cache) {
                     if let Ok(mut tf) = transforms.get_mut(joint) {
                         tf.rotation =
                             (Quat::IDENTITY.slerp(delta, ik.detail) * tf.rotation).normalize();
@@ -129,16 +169,33 @@ pub(super) fn solve_rider_ik(
             }
             continue;
         }
-        let original = joints.map(|bone| {
-            transforms
-                .get(bone)
-                .map_or(Quat::IDENTITY, |tf| tf.rotation)
-        });
+        // Original slots are authored in the clip. Only an active socket-driven stroke owns the right arm.
+        let count = if right_weapon.is_some() { 8 } else { 6 };
+        let joints = &joints[..count];
+        let mut original = [Quat::IDENTITY; 8];
+        for (old, &joint) in original.iter_mut().zip(joints) {
+            *old = transforms
+                .get(joint)
+                .map_or(Quat::IDENTITY, |tf| tf.rotation);
+        }
         perf.active_leg_ik +=
             leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
-        let palm = sockets_q
-            .get(rider_entity)
-            .ok()
+        let sockets = sockets_q.get(rider_entity).ok();
+        if let (Some((weapon, slot)), Some(stroke), Some(sockets)) = (right_weapon, pose, sockets)
+            && weapon_pose::apply(
+                bones,
+                sockets,
+                weapon,
+                slot,
+                stroke,
+                aim,
+                &parents,
+                &mut transforms,
+            )
+        {
+            ik.adjusted_weapon = Some(weapon);
+        }
+        let palm = sockets
             .and_then(|sockets| sockets.entities.get("grip_left").copied())
             .unwrap_or(bones.hand_l);
         perf.active_hand_ik +=
@@ -150,14 +207,15 @@ pub(super) fn solve_rider_ik(
         {
             perf.local_palm_error_mm = Some(1000.0 * reached.translation().distance(goal));
         }
-        let mut changes = [Quat::IDENTITY; 6];
-        for (i, joint) in joints.into_iter().enumerate() {
+        let mut changes = [Quat::IDENTITY; 8];
+        for (i, &joint) in joints.iter().enumerate() {
             if let Ok(mut tf) = transforms.get_mut(joint) {
                 changes[i] = (tf.rotation * original[i].inverse()).normalize();
                 tf.rotation = original[i].slerp(tf.rotation, ik.detail);
             }
         }
         ik.cached_changes = Some(changes);
+        ik.cached_right_weapon = right_weapon;
     }
 
     perf.ik_us = start.elapsed().as_micros() as u32;

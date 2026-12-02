@@ -33,6 +33,37 @@ pub(super) enum MapScale {
 }
 
 impl MapScale {
+    fn sheet_size(self, window: Rect) -> Vec2 {
+        let span = window.size();
+        span * (self.extent() / span.max_element())
+    }
+
+    /// Reproduce the rounded absolute anchor from the layout in the transform, including the marker's physical size.
+    fn centered_icon(
+        self,
+        window: Rect,
+        position: Vec2,
+        diameter: f32,
+        angle: f32,
+        computed: &ComputedNode,
+    ) -> UiTransform {
+        let logical_per_px = computed.inverse_scale_factor();
+        let anchor_px = (position * self.sheet_size(window) / logical_per_px).round();
+        let nominal_px = Vec2::splat(diameter / logical_per_px);
+        // A recycled or newly visible marker may not have its new layout size until PostUpdate.
+        let drawn_px = if (computed.size() - nominal_px).abs().max_element() <= 1.0 {
+            computed.size()
+        } else {
+            nominal_px.round()
+        };
+        let corner = (anchor_px - 0.5 * drawn_px) * logical_per_px;
+        UiTransform {
+            translation: Val2::px(corner.x, corner.y),
+            rotation: Rot2::radians(angle),
+            ..default()
+        }
+    }
+
     fn extent(self) -> f32 {
         match self {
             Self::Mini => 202.,

@@ -14,6 +14,7 @@ pub(in crate::game) struct WeaponLayers {
     weights: [f32; 3],
     phases: [f32; 3],
     action: Option<usize>,
+    weapon_id: u8,
 }
 
 impl WeaponLayers {
@@ -24,6 +25,7 @@ impl WeaponLayers {
         catalog: &GameCatalog,
         dt: f32,
     ) {
+        self.weapon_id = target.weapon_id;
         let action = match target.action {
             ACTION_SHOOT | ACTION_DUAL_ATTACK => Some(1),
             ACTION_RELOAD => Some(2),
@@ -72,6 +74,16 @@ impl WeaponLayers {
         self.action = action;
     }
 
+    pub(in crate::game) fn stroke(&self) -> Option<crate::game::ik::WeaponStroke> {
+        use crate::game::ik::WeaponStroke;
+        match self.action {
+            Some(0) => Some(WeaponStroke::Aim),
+            Some(1) => Some(WeaponStroke::Release(self.phases[1])),
+            Some(2) => Some(WeaponStroke::Reload(self.phases[2])),
+            _ => None,
+        }
+    }
+
     pub(in crate::game) fn reload_phase(&self) -> Option<f32> {
         (self.action == Some(2)).then_some(self.phases[2])
     }
@@ -102,7 +114,14 @@ impl WeaponLayers {
                 };
                 out.push((
                     node,
-                    self.weights[i] * LAYERED_WEIGHT,
+                    // Class-specific arms replace the generic two-handed reload stroke.
+                    self.weights[i]
+                        * LAYERED_WEIGHT
+                        * if self.weapon_id == 4 && i == 2 {
+                            0.12
+                        } else {
+                            1.0
+                        },
                     at.min((length - 0.001).max(0.0)),
                 ));
             }

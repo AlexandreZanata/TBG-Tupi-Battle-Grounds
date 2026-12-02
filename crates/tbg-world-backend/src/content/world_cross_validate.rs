@@ -63,6 +63,8 @@ struct WorldMountDoc {
     id: String,
     #[serde(default)]
     weapon: Option<WorldWeaponDoc>,
+    #[serde(default)]
+    arsenal: Vec<WorldWeaponDoc>,
 }
 
 #[derive(Deserialize)]
@@ -187,7 +189,7 @@ impl BackendCatalog {
             let doc: WorldMountDoc = serde_json::from_slice(bytes).map_err(|e| {
                 BackendError::ContentValidation(format!("parse world mount '{mount_id}': {e}"))
             })?;
-            if let Some(weapon) = &doc.weapon {
+            for weapon in doc.weapon.iter().chain(&doc.arsenal) {
                 let key = canonical_id_key(&weapon.id);
                 let item = items_by_key.get(&key).ok_or_else(|| {
                     BackendError::ContentValidation(format!(

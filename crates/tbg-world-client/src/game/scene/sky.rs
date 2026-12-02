@@ -79,14 +79,29 @@ fn sky_color(ray: Vec3) -> Vec3 {
         Vec3::new(1.0, 0.97, 0.83),
         ((solar - 0.9985) / 0.0012).clamp(0.0, 1.0),
     );
-    let far = 0.065 + fractal(azimuth * 5.0) * 0.105 + noise(azimuth * 39.0) * 0.008;
-    let near = 0.015 + fractal(azimuth * 6.0 + 31.0) * 0.10 + noise(azimuth * 26.0) * 0.006;
-    for (ridge, tint) in [
-        (far, Vec3::new(0.57, 0.68, 0.70)),
-        (near, Vec3::new(0.43, 0.58, 0.58)),
-    ] {
-        let cover = ((ridge - height) * 115.0).clamp(0.0, 1.0);
-        color = color.lerp(tint.lerp(horizon, sunlight * 0.22), cover);
+    if height < 0.25 {
+        color = river_ranges(azimuth, height, sunlight, horizon, color);
+    }
+    color
+}
+
+/// Three distinct ridgelines and the near treeline are baked into the sky once.
+fn river_ranges(azimuth: Vec2, height: f32, sunlight: f32, horizon: Vec3, sky: Vec3) -> Vec3 {
+    let faults = fractal(azimuth * 3.7 + 14.3);
+    let far = 0.087 + 0.135 * faults + 0.030 * noise(azimuth * 15.0);
+    let middle = 0.051 + 0.099 * fractal(azimuth * 7.6 + 3.1) + 0.013 * noise(azimuth * 32.0);
+    let treetops = noise(azimuth * 83.0);
+    let near = 0.007 + 0.082 * fractal(azimuth * 4.7 + 31.0) + 0.010 * treetops;
+    let ranges = [
+        (far, Vec3::new(0.62, 0.70, 0.72)),
+        (middle, Vec3::new(0.50, 0.61, 0.64)),
+        (near, Vec3::new(0.37, 0.52, 0.52)),
+    ];
+    let mut color = sky;
+    for (ridge, tint) in ranges {
+        let cover = ((ridge - height) * 145.0 + 0.5).clamp(0.0, 1.0);
+        let valley = ((ridge - height) * 4.1).clamp(0.0, 0.25);
+        color = color.lerp(tint.lerp(horizon, valley + sunlight * 0.21), cover);
     }
     color
 }

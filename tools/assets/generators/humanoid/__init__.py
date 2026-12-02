@@ -158,15 +158,32 @@ def _sockets(armature, rest, seat):
         socket.matrix_world = Matrix.Translation(point)
 
 
-def build(recipe):
+def build(recipe, study_triangles=None, study_sculpt_path=None):
     anatomy = recipe["sections"]["anatomy"]
     appearance = recipe["sections"]["appearance"]
     warp = Warp(anatomy)
-    prims = flesh.primitives() + wardrobe.masses(int(appearance["outfit"]))
+    pilot = bool(anatomy.get("survivor"))
+    patch = None
+    triangles = BODY_TRIANGLES
+    if pilot:
+        from . import survivor
+
+        patch = survivor.geometry(anatomy, detail=2 if study_triangles else 1, outfit=int(appearance["outfit"]))
+        triangles = (study_triangles or 4900) - sum(len(face) - 2 for face in patch.faces)
+        if triangles < 850:
+            raise ValueError("The articulated patches leave too few triangles for the body")
+        prims = survivor.masses(appearance, anatomy)
+    else:
+        prims = flesh.primitives() + wardrobe.masses(int(appearance["outfit"]))
     rest_reference = reference_bones()
 
-    body = body_parts.runtime(prims, "human_body", "Human runtime", RUNTIME_SOURCE_VOXEL, BODY_TRIANGLES)
+    body = body_parts.runtime(prims, "human_body", "Human runtime", RUNTIME_SOURCE_VOXEL, triangles)
     body = body_parts.finish_runtime(body, Matrix())
+    if pilot:
+        from .survivor.cleanup import clean_body
+
+        clean_body(body.data)
+        body.data.name = "Survivor runtime"
     reference = np.array([tuple(vertex.co) for vertex in body.data.vertices])
     skin = skinning.skin(reference, prims, rest_reference)
     # Islands are cut on the reference body, so every variation shares its UVs too.
@@ -187,6 +204,9 @@ def build(recipe):
         prim.a = (prim.a[0], prim.a[1], prim.a[2] - ground)
         prim.b = (prim.b[0], prim.b[1], prim.b[2] - ground)
     marks = _landmarks(warp, ground, variation)
+    if pilot:
+        # The original procedural shader samples its eye mask above this headless torso; authored eyes use the atlas.
+        marks["eyes"] = [(tuple(warp.point("head", (0, -.08, 1.66))), tuple(warp.point("head", (0, -.093, 1.66))))]
 
     root = bpy.data.objects.new("asset_root", None)
     bpy.context.collection.objects.link(root)
@@ -205,11 +225,33 @@ def build(recipe):
     body.data.materials.append(baking.runtime_material(maps))
     body.active_material.name = "Human skin"
     baking.bake_maps(body, [sculpt], cage, maps, ao_distance=0.12 * warp.scale, ao_size=shading.COLOR_SIZE)
+    if study_sculpt_path:
+        from .survivor.study import save_sculpt
+
+        save_sculpt(sculpt, study_sculpt_path)
+    if patch:
+        from .survivor import atlas
+
+        atlas.integrate(maps, appearance, anatomy, int(anatomy["survivor"]) - 1, recipe["seed"])
+        for value in body.data.uv_layers.active.data:
+            value.uv.x *= 0.5
     for obj in (sculpt, cage):
         bpy.data.objects.remove(obj)
 
     seat = _crotch(body)
     armature = rigging.create(root, final_bones, PARENTS, "Human")
     rigging.bind(body, armature, skin, PARENTS, "Human")
+    if patch:
+        details = patch.object()
+        for vertex, influences in zip(details.data.vertices, patch.skin):
+            shifted = _warp_point(vertex.co.copy(), influences, warp, rest_reference)
+            vertex.co = shifted - Vector((0, 0, ground))
+        details.data.materials.append(body.active_material)
+        rigging.bind(details, armature, patch.skin, PARENTS, "Survivor patches")
+        bpy.ops.object.select_all(action="DESELECT")
+        body.select_set(True)
+        details.select_set(True)
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.join()
     _sockets(armature, final_bones, seat)
-    motion.bake(armature, final_bones, seat, warp.scale)
+    motion.bake(armature, final_bones, seat, warp.scale, survivor=pilot)

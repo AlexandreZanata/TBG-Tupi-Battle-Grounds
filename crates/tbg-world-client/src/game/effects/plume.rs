@@ -32,6 +32,7 @@ pub(super) struct Wisp {
     velocity: Vec3,
     curl: Vec3,
     seed: f32,
+    radius: f32,
 }
 
 pub(super) fn emit(
@@ -41,13 +42,18 @@ pub(super) fn emit(
     time: &Time,
     at: Vec3,
     dir: Vec3,
-    heavy: bool,
+    weapon: u8,
     view_rotation: Quat,
 ) {
     let side = dir.any_orthonormal_vector();
     let up = dir.cross(side);
     let now = time.elapsed_secs();
-    let life = if heavy { 0.53 } else { 0.40 };
+    let (life, count, radius) = match weapon {
+        1 => (0.53, 4, 1.0),
+        3 => (0.24, 1, 0.46),
+        5 => (0.68, 4, 1.30),
+        _ => (0.40, 3, 1.0),
+    };
     let slot = pool.powder.take();
     if let Some(mut material) = materials.get_mut(&slot.material) {
         material.extension.timing = Vec4::new(
@@ -58,7 +64,7 @@ pub(super) fn emit(
         );
     }
     for (i, entity) in slot.wisps.iter().copied().enumerate() {
-        if i == 3 && !heavy {
+        if i >= count {
             commands
                 .entity(entity)
                 .remove::<Wisp>()
@@ -80,6 +86,7 @@ pub(super) fn emit(
                 velocity: dir * (2.15 + i as f32 * 0.38) + curl * 0.32,
                 curl,
                 seed,
+                radius,
             },
         ));
     }
@@ -111,7 +118,7 @@ pub(super) fn update(
             + Vec3::Y * (0.23 * t * t)
             + w.curl * (0.066 * (t * 4.0 + w.seed).sin() * t);
         tf.rotation = view * Quat::from_rotation_z(w.seed + age * w.seed.cos() * 1.25);
-        let spread = 0.095 + 0.40 * t.sqrt();
+        let spread = (0.095 + 0.40 * t.sqrt()) * w.radius;
         tf.scale = Vec3::new(spread * (1.1 + w.seed.cos() * 0.18), spread * 0.79, 1.0);
     }
 }

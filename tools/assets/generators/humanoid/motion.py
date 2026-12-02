@@ -117,7 +117,8 @@ def keyed(keys, frame):
 class Rig:
     """Rest data and pose writes in armature space at one sampled frame."""
 
-    def __init__(self, armature, rest, seat, scale=1.0):
+    def __init__(self, armature, rest, seat, scale=1.0, survivor=False):
+        self.survivor = survivor
         self.scale_body = scale
         self.bones = armature.pose.bones
         self.rest = {name: (Vector(head), Vector(tail)) for name, (head, tail) in rest.items()}
@@ -218,6 +219,11 @@ class Rig:
         for side in SIDES:
             self.leg(side, body.feet[side], 0.0 if clip in ("Walk", "Run") else body.yaw)
             self.arm(side, body.hands[side])
+        if self.survivor and clip in ("Aim", "Shoot", "Reload", "RideAim", "RideShoot", "RideReload"):
+            # Oppose the separate support thumb around the forend without moving the palm or its IK socket.
+            self.turn("thumb_l", ACROSS, -15.0)
+            self.turn("thumb_l", FORWARD, 35.0)
+            self.turn("thumb_l", UP, -15.0)
 
 
 # ---- on foot (ground space) ------------------------------------------------
@@ -239,12 +245,21 @@ def _planted(rig, shift=Vector()):
 
 
 def idle(rig, phase, shift=Vector()):
-    breath = sin(tau * phase * 2)
+    breath = sin(tau * phase * (1 if rig.survivor else 2))
     look = sin(tau * phase + 0.7)
     body = Body(shift=shift + Vector((0.012 * sin(tau * phase), 0.0, -0.008 + 0.003 * breath)),
                 tilt=1.0, lean=2.0 - 0.8 * breath, roll=-1.5 * sin(tau * phase), head=(-1.0 + 1.0 * breath, 6.0 * look),
                 feet=_planted(rig, Vector((shift.x, shift.y, shift.z))))
     body.hands = _rest_arms(rig, lift=0.004 * breath)
+    if rig.survivor:
+        # Stand on the left leg, let the right knee yield and balance the chest above the pelvis.
+        body.shift.x += .014
+        body.shift.z -= .006
+        body.roll -= 1.6
+        body.twist += 2.2 + .55 * breath
+        body.head = (body.head[0] - .7, 4.2 * look)
+        body.hands["l"].target += Vector((-.008, -.012, -.010))
+        body.hands["l"].curl = .33
     for side in SIDES:
         body.hands[side].target += shift
     return body
@@ -677,9 +692,9 @@ CLIP_POSES = {
 }
 
 
-def bake(armature, rest, seat, scale):
+def bake(armature, rest, seat, scale, survivor=False):
     """Sample every clip at 30 Hz into its own action and NLA strip."""
-    rig = Rig(armature, rest, seat, scale)
+    rig = Rig(armature, rest, seat, scale, survivor)
     state = armature.animation_data_create()
     loop_clips = ("Idle", "Walk", "Run", "RideIdle", "RideWalk", "RideRun", "Aim", "RideAim")
     for clip, count in FRAMES.items():

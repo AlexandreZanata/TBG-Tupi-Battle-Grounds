@@ -91,7 +91,7 @@ pub struct EntityRow {
     /// 0 none, 1 strike, 2 charge windup, 3 charge (ADR-0025),
     /// 4 mounting, 5 dismounting (ADR-0027), 6 shoot, 7 reload (ADR-0028).
     pub action: u8,
-    /// Equipped ranged weapon slot (0 Besta Tupi, 1 Bacamarte, 2 Carabina; ADR-0030).
+    /// Equipped ranged weapon slot in gameplay catalog order (ADR-0030).
     pub weapon_id: u8,
     /// Monotonic combat action counter incremented on each authoritative shot/strike (MOTION07).
     pub action_seq: u16,

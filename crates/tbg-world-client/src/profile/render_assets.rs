@@ -1,4 +1,4 @@
-//! Sample prepared GPU image allocations once at the end of a profiling run.
+//! Count prepared image allocations and extracted mesh materials at the end of a run.
 
 use std::{
     collections::{BTreeMap, HashSet},
@@ -9,17 +9,25 @@ use std::{
 };
 
 use bevy::{
+    pbr::RenderMaterialInstances,
     prelude::*,
     render::{Render, RenderApp, RenderSystems, render_asset::RenderAssets, texture::GpuImage},
 };
 use serde::Serialize;
 
 #[derive(Clone, Resource, Default)]
-pub(super) struct ImageProbe(Arc<Probe>);
+pub(super) struct AssetProbe(Arc<Probe>);
 #[derive(Default)]
 struct Probe {
     requested: AtomicBool,
-    result: OnceLock<ImageBudget>,
+    result: OnceLock<RenderSnapshot>,
+}
+
+#[derive(Default)]
+pub(super) struct RenderSnapshot {
+    pub(super) images: ImageBudget,
+    pub(super) material_ids: usize,
+    pub(super) material_instances: usize,
 }
 
 #[derive(Default, Serialize)]
@@ -37,27 +45,31 @@ struct FormatBudget {
 }
 
 pub(super) fn install(app: &mut App) {
-    let probe = ImageProbe::default();
+    let probe = AssetProbe::default();
     app.insert_resource(probe.clone());
     if let Some(render) = app.get_sub_app_mut(RenderApp) {
         render
             .insert_resource(probe)
             .add_systems(Render, measure.in_set(RenderSystems::Cleanup));
     } else {
-        probe.0.result.set(ImageBudget::default()).ok();
+        probe.0.result.set(RenderSnapshot::default()).ok();
     }
 }
-impl ImageProbe {
+impl AssetProbe {
     pub(super) fn requested(&self) -> bool {
         self.0.requested.load(Ordering::Relaxed)
     }
-    pub(super) fn result(&self) -> Option<&ImageBudget> {
+    pub(super) fn result(&self) -> Option<&RenderSnapshot> {
         self.0.requested.store(true, Ordering::Relaxed);
         self.0.result.get()
     }
 }
 
-fn measure(probe: Res<ImageProbe>, images: Res<RenderAssets<GpuImage>>) {
+fn measure(
+    probe: Res<AssetProbe>,
+    images: Res<RenderAssets<GpuImage>>,
+    materials: Option<Res<RenderMaterialInstances>>,
+) {
     if !probe.requested() || probe.0.result.get().is_some() {
         return;
     }
@@ -88,5 +100,19 @@ fn measure(probe: Res<ImageProbe>, images: Res<RenderAssets<GpuImage>>) {
             report.descriptor_bytes += bytes;
         }
     }
-    let _ = probe.0.result.set(report);
+    let mut ids = HashSet::new();
+    let instances = materials.map_or(0, |materials| {
+        ids.extend(
+            materials
+                .instances
+                .values()
+                .map(|instance| instance.asset_id),
+        );
+        materials.instances.len()
+    });
+    let _ = probe.0.result.set(RenderSnapshot {
+        images: report,
+        material_ids: ids.len(),
+        material_instances: instances,
+    });
 }

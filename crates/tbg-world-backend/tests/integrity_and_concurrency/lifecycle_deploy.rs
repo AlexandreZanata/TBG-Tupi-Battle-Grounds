@@ -223,6 +223,9 @@ fn scenario_12_database_outage_fails_closed_without_phantom_mint() {
 fn scenario_13_npc_price_revision_mismatch_and_live_content_publish_rollback() {
     let mut engine = new_test_engine();
     let (_, buyer) = setup_player(&mut engine, "shop_u", "ShopUser", 500, 1);
+    let old_revision = engine.catalog().revision;
+    let old_price_revision = engine.catalog().shops["frontier_trader"].price_revision;
+    let next_price_revision = old_price_revision + 1;
 
     // Wrong price_revision rejected cleanly.
     let err = engine
@@ -231,7 +234,7 @@ fn scenario_13_npc_price_revision_mismatch_and_live_content_publish_rollback() {
             "frontier_trader",
             "healing_herb",
             1,
-            99,
+            next_price_revision,
             Uuid128::from_u128(801),
             2_000,
         )
@@ -239,29 +242,30 @@ fn scenario_13_npc_price_revision_mismatch_and_live_content_publish_rollback() {
     assert!(matches!(
         err,
         BackendError::PriceRevisionMismatch {
-            expected: 1,
-            actual: 99
-        }
+            expected,
+            actual,
+        } if expected == old_price_revision && actual == next_price_revision
     ));
 
-    // Stage & publish revision 2 with updated shop price_revision = 2.
-    let mut rev2 = engine.catalog().clone();
-    rev2.revision = 2;
-    rev2.shops
+    // Publish the next catalog revision and advance its shop price revision.
+    let mut next_catalog = engine.catalog().clone();
+    next_catalog.revision = old_revision + 1;
+    next_catalog
+        .shops
         .get_mut("frontier_trader")
         .unwrap()
-        .price_revision = 2;
+        .price_revision = next_price_revision;
     let active_rev = engine
         .admin_publish_content(
             "admin_alex",
             AccountRole::Admin,
-            rev2,
+            next_catalog,
             "rebalance frontier herb price revision",
             Uuid128::from_u128(802),
             3_000,
         )
         .unwrap();
-    assert_eq!(active_rev, 2);
+    assert_eq!(active_rev, old_revision + 1);
 
     // Removing an item referenced in player inventory must be rejected!
     engine
@@ -270,20 +274,20 @@ fn scenario_13_npc_price_revision_mismatch_and_live_content_publish_rollback() {
             "frontier_trader",
             "healing_herb",
             1,
-            2,
+            next_price_revision,
             Uuid128::from_u128(803),
             3_010,
         )
         .unwrap();
-    let mut bad_rev3 = engine.catalog().clone();
-    bad_rev3.revision = 3;
-    bad_rev3.items.remove("healing_herb");
+    let mut invalid_catalog = engine.catalog().clone();
+    invalid_catalog.revision = active_rev + 1;
+    invalid_catalog.items.remove("healing_herb");
     assert!(
         engine
             .admin_publish_content(
                 "admin_alex",
                 AccountRole::Admin,
-                bad_rev3,
+                invalid_catalog,
                 "attempt invalid removal",
                 Uuid128::from_u128(804),
                 3_020,
@@ -291,18 +295,18 @@ fn scenario_13_npc_price_revision_mismatch_and_live_content_publish_rollback() {
             .is_err()
     );
 
-    // Compatible rollback to revision 1 succeeds and is audited.
+    // Compatible rollback to the original revision succeeds and is audited.
     let rolled = engine
         .admin_rollback_content(
             "admin_alex",
             AccountRole::Admin,
-            1,
+            old_revision,
             "revert test price revision",
             Uuid128::from_u128(805),
             3_030,
         )
         .unwrap();
-    assert_eq!(rolled, 1);
+    assert_eq!(rolled, old_revision);
     assert!(engine.admin_audit_logs().len() >= 2);
     engine.reconcile_economy().expect("economy reconciled");
 }

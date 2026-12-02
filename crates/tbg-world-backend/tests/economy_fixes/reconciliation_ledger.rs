@@ -156,6 +156,7 @@ fn ledger_and_item_transaction_logs_stay_bounded_and_reconcile_through_checkpoin
     let (_, buyer) = player(&mut engine, "cap_buyer", 10_000, 1);
     let (_, seller) = player(&mut engine, "cap_seller", 0, 2);
 
+    let price_revision = engine.catalog().shops["frontier_trader"].price_revision;
     // Tight cap exercises compaction across NPC buy/sell, market sale + fee, and mail escrow.
     engine.ledger.set_max_retained_transactions(8);
     engine.items.set_max_retained_transactions(8);
@@ -169,7 +170,7 @@ fn ledger_and_item_transaction_logs_stay_bounded_and_reconcile_through_checkpoin
                 "frontier_trader",
                 "healing_herb",
                 1,
-                1,
+                price_revision,
                 Uuid128::from_u128(op),
                 2_000 + i * 10,
             )
@@ -181,7 +182,7 @@ fn ledger_and_item_transaction_logs_stay_bounded_and_reconcile_through_checkpoin
                 "frontier_trader",
                 "healing_herb",
                 1,
-                1,
+                price_revision,
                 Uuid128::from_u128(op),
                 2_000 + i * 10 + 1,
             )
@@ -200,7 +201,7 @@ fn ledger_and_item_transaction_logs_stay_bounded_and_reconcile_through_checkpoin
             "frontier_trader",
             "healing_herb",
             2,
-            1,
+            price_revision,
             Uuid128::from_u128(op),
             3_002,
         )

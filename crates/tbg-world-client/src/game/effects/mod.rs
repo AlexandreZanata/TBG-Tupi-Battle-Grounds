@@ -35,7 +35,13 @@ pub(super) struct ShotVisualsPlugin;
 impl Plugin for ShotVisualsPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<plume::Vapor>::default())
-            .add_systems(Update, (particles::update, plume::update));
+            .add_systems(Update, (particles::update, plume::update))
+            .add_systems(
+                PostUpdate,
+                particles::follow_flashes
+                    .after(spawn_from_muzzle_sockets)
+                    .run_if(any_with_component::<particles::BurstLight>),
+            );
     }
 }
 
@@ -56,9 +62,8 @@ pub(super) struct PendingShot {
     pub shooter: Entity,
     pub weapon_id: u8,
     pub dest: Vec3,
+    pub attached_hit: Option<(Entity, Vec3)>,
     pub contact: bool,
-    pub fallback_origin: Vec3,
-    pub forward: Vec3,
     pub now: f32,
 }
 
@@ -162,14 +167,20 @@ pub(super) fn update(
             };
             let forward = Quat::from_rotation_y(state.yaw) * Vec3::Z;
             let fallback_origin = state.shown + Vec3::Y * muzzle_y + forward * 0.55;
-            let dest = target.aim_at.unwrap_or(fallback_origin + forward * 10.0);
+            let hit = target
+                .rider
+                .aim
+                .and_then(|key| bodies_seen.iter().find(|body| body.1 == key));
+            let aimed_point = target
+                .aim_at
+                .or_else(|| hit.map(|body| body.2 + Vec3::Y * 0.55));
+            let dest = aimed_point.unwrap_or(fallback_origin + forward * 10.0);
             pending_shots.0.push(PendingShot {
                 shooter: entity,
                 weapon_id: target.weapon_id,
                 dest,
-                contact: target.aim_at.is_some(),
-                fallback_origin,
-                forward,
+                attached_hit: hit.map(|body| (body.0, dest - body.2)),
+                contact: aimed_point.is_some(),
                 now,
             });
         }
@@ -199,7 +210,15 @@ pub(super) fn update(
     }
 
     update_telegraphs(&mut commands, &avatars, &mut telegraphs, &mut seen, now);
-    update_projectiles(&mut commands, &pool, &assets, &mut bolts, &mut fading, now);
+    update_projectiles(
+        &mut commands,
+        &pool,
+        &assets,
+        &mut bolts,
+        &mut fading,
+        &bodies_seen,
+        now,
+    );
 }
 
 fn nearest(bodies: &[(Entity, (u64, u64), Vec3)], own: Entity, at: Vec3) -> Option<(u64, u64)> {

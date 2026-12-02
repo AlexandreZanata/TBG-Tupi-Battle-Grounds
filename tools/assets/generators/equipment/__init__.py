@@ -8,7 +8,8 @@ import bpy
 from generators import ankylosaurus_family, carnotaurus_family
 from generators.sculpt import bake as baking
 
-from . import bags, blunderbuss, carbine, crossbow, crossbow_texture, firearm_texture, saddle, texture
+from . import (alpha_musket, bags, blunderbuss, carbine, crossbow, crossbow_texture, firearm_texture,
+               saddle, texture, twin_flintlock, warbow, warbow_texture)
 
 SHARP_DEG = 40.0
 
@@ -29,6 +30,21 @@ CARBINE_SOCKETS = {
     "socket_grip_right": (0.0, 0.0, 0.0),
     "socket_grip_left": (0.022, -0.295, -0.032),
     "socket_projectile_origin": (0.0, -0.842, 0.056),
+}
+TWIN_FLINTLOCK_SOCKETS = {
+    "socket_grip_right": (0.0, 0.0, 0.0),
+    "socket_grip_left": (0.020, -0.215, -0.016),
+    "socket_projectile_origin": (0.0, -0.358, 0.056),
+}
+WARBOW_SOCKETS = {
+    "socket_grip_right": (0.0, 0.0, 0.0),
+    "socket_grip_left": (0.0, -0.265, -0.008),
+    "socket_projectile_origin": (0.016, -0.580, 0.022),
+}
+ALPHA_MUSKET_SOCKETS = {
+    "socket_grip_right": (0.0, 0.0, 0.0),
+    "socket_grip_left": (0.022, -0.320, -0.028),
+    "socket_projectile_origin": (0.0, -1.078, 0.058),
 }
 
 
@@ -138,6 +154,27 @@ def build_carbine(recipe):
     _build_rigid(carbine.mesh, firearm_texture.paint, firearm_texture.SIZE,
                  "carabina_explorador", "Carabina de Explorador", "Carabina de Explorador", recipe,
                  sockets=CARBINE_SOCKETS)
+
+
+def build_twin_flintlock(recipe):
+    """Pistola de Silex Dupla: compact twin-barrel brass flintlock pistol at `socket_weapon_right`."""
+    _build_rigid(twin_flintlock.mesh, firearm_texture.paint, firearm_texture.SIZE,
+                 "pistola_silex_dupla", "Pistola de Silex Dupla", "Pistola de Silex Dupla", recipe,
+                 sockets=TWIN_FLINTLOCK_SOCKETS)
+
+
+def build_warbow(recipe):
+    """Arco Longo de Ipe: tall recurved Ipe warbow with Terror Bird fletched arrow."""
+    _build_rigid(warbow.mesh, warbow_texture.paint, warbow_texture.SIZE,
+                 "arco_longo_ipe", "Arco Longo de Ipe", "Arco Longo de Ipe", recipe,
+                 sockets=WARBOW_SOCKETS)
+
+
+def build_alpha_musket(recipe):
+    """Mosquete Cacador de Alfa: heavy Toxodon-bone armored sniper musket with brass sight."""
+    _build_rigid(alpha_musket.mesh, firearm_texture.paint, firearm_texture.SIZE,
+                 "mosquete_cacador_alfa", "Mosquete Cacador de Alfa", "Mosquete Cacador de Alfa", recipe,
+                 sockets=ALPHA_MUSKET_SOCKETS)
 
 
 def build_hunter_satchel(recipe):

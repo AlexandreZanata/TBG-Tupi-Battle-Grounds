@@ -152,6 +152,9 @@ pub(super) fn bind_scene(
         Some(upperarm_l),
         Some(forearm_l),
         Some(hand_l),
+        Some(upperarm_r),
+        Some(forearm_r),
+        Some(hand_r),
     ) = (
         find_bone("clavicle_l"),
         find_bone("clavicle_r"),
@@ -170,6 +173,9 @@ pub(super) fn bind_scene(
         find_bone("upperarm_l"),
         find_bone("forearm_l"),
         find_bone("hand_l"),
+        find_bone("upperarm_r"),
+        find_bone("forearm_r"),
+        find_bone("hand_r"),
     ) {
         let len_of = |child: Entity, fallback: f32| {
             transforms
@@ -197,6 +203,9 @@ pub(super) fn bind_scene(
             upperarm_l,
             forearm_l,
             hand_l,
+            upperarm_r,
+            forearm_r,
+            hand_r,
             thigh_len: len_of(shin_l, 0.425),
             shin_len: len_of(foot_l, 0.415),
             upperarm_len: len_of(forearm_l, 0.290),

@@ -120,13 +120,30 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
     let (_, buyer) = player(&mut engine, "idem_a", 500, 1);
     let (_, other) = player(&mut engine, "idem_b", 500, 2);
 
+    let price_revision = engine.catalog().shops["frontier_trader"].price_revision;
     let op1 = Uuid128::from_u128(100);
     let op2 = Uuid128::from_u128(200);
     engine
-        .npc_buy(buyer, "frontier_trader", "healing_herb", 1, 1, op1, 10_000)
+        .npc_buy(
+            buyer,
+            "frontier_trader",
+            "healing_herb",
+            1,
+            price_revision,
+            op1,
+            10_000,
+        )
         .unwrap();
     engine
-        .npc_buy(buyer, "frontier_trader", "healing_herb", 1, 1, op2, 20_000)
+        .npc_buy(
+            buyer,
+            "frontier_trader",
+            "healing_herb",
+            1,
+            price_revision,
+            op2,
+            20_000,
+        )
         .unwrap();
     let bal_after_two = engine.ledger.balance(buyer).available;
     assert_eq!(bal_after_two, 470);
@@ -138,7 +155,7 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
         "frontier_trader",
         "healing_herb",
         1,
-        1,
+        price_revision,
         op1,
         past_retention,
     );
@@ -160,7 +177,7 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
         "frontier_trader",
         "healing_herb",
         1,
-        1,
+        price_revision,
         op1,
         past_retention,
     );
@@ -170,7 +187,7 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
         "frontier_trader",
         "healing_herb",
         1,
-        1,
+        price_revision,
         Uuid128::from_u128(50),
         past_retention,
     );
@@ -184,7 +201,7 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
             "frontier_trader",
             "healing_herb",
             1,
-            1,
+            price_revision,
             op2,
             past_retention,
         )
@@ -198,7 +215,7 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
             "frontier_trader",
             "healing_herb",
             1,
-            1,
+            price_revision,
             Uuid128::from_u128(300),
             past_retention,
         )
@@ -210,7 +227,7 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
             "frontier_trader",
             "healing_herb",
             1,
-            1,
+            price_revision,
             Uuid128::from_u128(50),
             past_retention,
         )
@@ -223,7 +240,7 @@ fn expired_operation_id_is_refused_by_per_character_watermark_never_reexecuted()
         "frontier_trader",
         "healing_herb",
         1,
-        1,
+        price_revision,
         old_v7,
         1_000 + RECORD_RETENTION_MS + 1,
     );

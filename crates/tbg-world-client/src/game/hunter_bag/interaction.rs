@@ -97,7 +97,7 @@ pub(in crate::game) struct BagViews<'w, 's> {
     >,
 }
 
-/// Handle `B` / `1-3` hotkeys, UI button clicks, authoritative `SelectWeapon` sending, and visual sync.
+/// Handle `B` / `1–6` hotkeys, UI button clicks, authoritative `SelectWeapon` sending, and visual sync.
 #[allow(clippy::too_many_arguments)]
 pub(in crate::game) fn update(
     keys: Res<ButtonInput<KeyCode>>,
@@ -122,12 +122,16 @@ pub(in crate::game) fn update(
         if keys.just_pressed(KeyCode::Escape) && state.open {
             state.open = false;
         }
-        if keys.just_pressed(KeyCode::Digit1) {
-            state.requested_weapon = Some(0);
-        } else if keys.just_pressed(KeyCode::Digit2) {
-            state.requested_weapon = Some(1);
-        } else if keys.just_pressed(KeyCode::Digit3) {
-            state.requested_weapon = Some(2);
+        let hotkeys = [
+            KeyCode::Digit1,
+            KeyCode::Digit2,
+            KeyCode::Digit3,
+            KeyCode::Digit4,
+            KeyCode::Digit5,
+            KeyCode::Digit6,
+        ];
+        if let Some(slot) = hotkeys.iter().position(|key| keys.just_pressed(*key)) {
+            state.requested_weapon = Some(slot as u8);
         }
     }
     if clicked {
@@ -255,9 +259,9 @@ pub(in crate::game) fn update(
                 f32::from(w.reload_ticks()) * 0.05
             )
         })
-        .unwrap_or_else(|| wp.subtitle.to_owned());
+        .unwrap_or_default();
     let eq_str = format!(
-        "{}\n{}\n{stats_line}",
+        "{} · {}\n{}\n{stats_line}",
         if inspected_id == active_weapon_id {
             i18n::tr(locale, i18n::TextKey::BagEquippedHeader)
         } else {
@@ -266,6 +270,7 @@ pub(in crate::game) fn update(
                 i18n::Locale::EnUs => "Attributes",
             }
         },
+        i18n::weapon_role(locale, inspected_id),
         i18n::weapon_name(locale, inspected_id)
     );
     if views.eq_info.0 != eq_str {

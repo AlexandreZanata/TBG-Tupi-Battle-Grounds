@@ -210,3 +210,91 @@ fn self_or_detached_targets_cannot_be_used_for_damage() {
         [AttackOutcome::RuleRejected; 3]
     );
 }
+
+#[test]
+fn frontier_arsenal_enforces_range_damage_cooldown_and_remote_equipment() {
+    use tbg_world_core::LoadoutCommand;
+    for (slot, range, hp, cooldown, reload) in [
+        (3, 1050, 7, 18, 12),
+        (4, 1400, 10, 22, 14),
+        (5, 1950, 21, 44, 30),
+    ] {
+        let (catalog, mut world, region) = fixture();
+        let rule = catalog.mount().weapon_by_id(slot).unwrap();
+        assert_eq!(
+            (
+                rule.range_cm(),
+                rule.damage_hp(),
+                rule.cooldown_ticks(),
+                rule.reload_ticks()
+            ),
+            (range, hp, cooldown, reload)
+        );
+        let a = player(&mut world, region, 1, Position::new(-3900, 0));
+        let b = player(&mut world, region, 2, Position::new(-3900 + range, 0));
+        world
+            .enqueue_loadout(
+                a,
+                ClientSeq::new(1).unwrap(),
+                LoadoutCommand::SelectWeapon(slot),
+            )
+            .unwrap();
+        exchange(&mut world, region, &[]);
+        let observed = world
+            .region(region)
+            .unwrap()
+            .project_view(b.entity(), &[], &[])
+            .unwrap();
+        assert_eq!(
+            observed
+                .iter()
+                .find(|r| r.handle == a.entity())
+                .unwrap()
+                .weapon_id,
+            slot
+        );
+        assert_eq!(
+            exchange(&mut world, region, &[(a, b)]),
+            [AttackOutcome::Applied]
+        );
+        assert_eq!(
+            world
+                .region(region)
+                .unwrap()
+                .entity_view(b.entity())
+                .unwrap()
+                .hp,
+            100 - hp
+        );
+        for _ in 1..cooldown {
+            assert_eq!(
+                exchange(&mut world, region, &[(a, b)]),
+                [AttackOutcome::RuleRejected]
+            );
+        }
+        assert_eq!(
+            exchange(&mut world, region, &[(a, b)]),
+            [AttackOutcome::Applied]
+        );
+        let (_, mut outside, region) = fixture();
+        let a = player(&mut outside, region, 1, Position::new(-3900, 0));
+        let b = player(
+            &mut outside,
+            region,
+            2,
+            Position::new(-3900 + range + 200, 0),
+        );
+        outside
+            .enqueue_loadout(
+                a,
+                ClientSeq::new(1).unwrap(),
+                LoadoutCommand::SelectWeapon(slot),
+            )
+            .unwrap();
+        exchange(&mut outside, region, &[]);
+        assert_eq!(
+            exchange(&mut outside, region, &[(a, b)]),
+            [AttackOutcome::RuleRejected]
+        );
+    }
+}

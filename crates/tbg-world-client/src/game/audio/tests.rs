@@ -167,3 +167,26 @@ fn registered_roost_cues_decode_for_both_variants() {
         }
     }
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn frontier_arsenal_has_six_distinct_decodable_spatial_cues() {
+    let mut bank = AudioBank::default();
+    bank.load_from_asset_root(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets"));
+    let mut ids = std::collections::BTreeSet::new();
+    for weapon in [
+        "pistola-silex-dupla",
+        "arco-longo-ipe",
+        "mosquete-cacador-alfa",
+    ] {
+        for event in ["shot", "reload"] {
+            let cue = bank.weapon_sfx(weapon, event).unwrap();
+            assert_eq!(cue.entity_key, weapon);
+            let id = cue.id.clone();
+            assert!(ids.insert(id.clone()));
+            let clip = bank.load_clip(&id).unwrap();
+            assert_eq!((clip.channels, clip.sample_rate), (1, TARGET_SAMPLE_RATE));
+            assert!(rms(&clip.samples) > 0.01);
+        }
+    }
+}

@@ -58,7 +58,7 @@
       "slice_count": 6,
       "pitch_semitones": -1.5,
       "target_duration_s": 0.85,
-      "min_duration_s": 0.30,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.3
     },
     {
@@ -72,8 +72,8 @@
       "slice_index": 2,
       "slice_count": 6,
       "pitch_semitones": 0.5,
-      "target_duration_s": 0.90,
-      "min_duration_s": 0.30,
+      "target_duration_s": 0.9,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.4
     },
     {
@@ -148,7 +148,7 @@
       "slice_count": 6,
       "pitch_semitones": -4.0,
       "target_duration_s": 1.05,
-      "min_duration_s": 0.30,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.5
     },
     {
@@ -162,8 +162,8 @@
       "slice_index": 2,
       "slice_count": 6,
       "pitch_semitones": -3.0,
-      "target_duration_s": 1.10,
-      "min_duration_s": 0.30,
+      "target_duration_s": 1.1,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.5
     },
     {
@@ -176,7 +176,7 @@
       "slice_index": 0,
       "slice_count": 6,
       "target_duration_s": 0.72,
-      "min_duration_s": 0.30,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.1,
       "prompt": "Create an intense prehistoric beast tribal music track featuring heavy deep guttural animal bellows, resonant low taiko mud-stomp hits, and powerful sub-bass creature roars"
     },
@@ -192,7 +192,7 @@
       "slice_count": 6,
       "pitch_semitones": -1.5,
       "target_duration_s": 1.15,
-      "min_duration_s": 0.40,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.6
     },
     {
@@ -207,7 +207,7 @@
       "slice_count": 6,
       "pitch_semitones": 0.0,
       "target_duration_s": 1.05,
-      "min_duration_s": 0.40,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.5
     },
     {
@@ -222,7 +222,7 @@
       "slice_count": 6,
       "pitch_semitones": -3.5,
       "target_duration_s": 0.85,
-      "min_duration_s": 0.30,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.2
     },
     {
@@ -236,8 +236,8 @@
       "slice_index": 4,
       "slice_count": 6,
       "pitch_semitones": -4.0,
-      "target_duration_s": 1.30,
-      "min_duration_s": 0.40,
+      "target_duration_s": 1.3,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.7
     },
     {
@@ -251,8 +251,8 @@
       "slice_index": 5,
       "slice_count": 6,
       "pitch_semitones": -3.0,
-      "target_duration_s": 1.20,
-      "min_duration_s": 0.40,
+      "target_duration_s": 1.2,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.6
     },
     {
@@ -265,7 +265,7 @@
       "slice_index": 0,
       "slice_count": 3,
       "target_duration_s": 0.68,
-      "min_duration_s": 0.30,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.1,
       "prompt": "Create a dramatic primal jungle ambush soundtrack track featuring sharp nocturnal predator shrieks, rapid reptilian hisses, and tense snapping tribal percussion"
     },
@@ -280,8 +280,8 @@
       "slice_index": 1,
       "slice_count": 3,
       "pitch_semitones": -2.5,
-      "target_duration_s": 1.10,
-      "min_duration_s": 0.40,
+      "target_duration_s": 1.1,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.5
     },
     {
@@ -296,7 +296,7 @@
       "slice_count": 3,
       "pitch_semitones": 1.0,
       "target_duration_s": 1.05,
-      "min_duration_s": 0.40,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.5
     },
     {
@@ -353,7 +353,7 @@
       "slice_index": 0,
       "slice_count": 3,
       "target_duration_s": 0.72,
-      "min_duration_s": 0.30,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.1,
       "prompt": "Create a colossal prehistoric monster boss soundtrack track featuring thunderous deep predator roars, massive heavy horn-ram drum slams, and ferocious low throat growls"
     },
@@ -368,8 +368,8 @@
       "slice_index": 1,
       "slice_count": 3,
       "pitch_semitones": -2.5,
-      "target_duration_s": 1.20,
-      "min_duration_s": 0.40,
+      "target_duration_s": 1.2,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.6
     },
     {
@@ -384,7 +384,7 @@
       "slice_count": 3,
       "pitch_semitones": 0.0,
       "target_duration_s": 1.15,
-      "min_duration_s": 0.40,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.6
     },
     {
@@ -396,8 +396,8 @@
       "event": "attack",
       "slice_index": 0,
       "slice_count": 3,
-      "target_duration_s": 0.80,
-      "min_duration_s": 0.30,
+      "target_duration_s": 0.8,
+      "min_duration_s": 0.3,
       "max_duration_s": 1.2,
       "prompt": "Create a heavy prehistoric titan war-drum music track featuring colossal stone-club boulder smash impacts, earth-shaking low percussion thuds, and deep resonant beast grunts"
     },
@@ -413,7 +413,7 @@
       "slice_count": 3,
       "pitch_semitones": -2.5,
       "target_duration_s": 1.25,
-      "min_duration_s": 0.40,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.6
     },
     {
@@ -428,7 +428,7 @@
       "slice_count": 3,
       "pitch_semitones": 0.0,
       "target_duration_s": 1.15,
-      "min_duration_s": 0.40,
+      "min_duration_s": 0.4,
       "max_duration_s": 1.6
     },
     {
@@ -457,7 +457,7 @@
       "slice_count": 4,
       "pitch_semitones": 3.5,
       "target_duration_s": 0.42,
-      "min_duration_s": 0.20,
+      "min_duration_s": 0.2,
       "max_duration_s": 0.9
     },
     {
@@ -487,7 +487,7 @@
       "slice_count": 4,
       "pitch_semitones": 2.0,
       "target_duration_s": 0.45,
-      "min_duration_s": 0.20,
+      "min_duration_s": 0.2,
       "max_duration_s": 0.9
     },
     {
@@ -879,6 +879,72 @@
       "prompt": "Explorer ready. English voice pack active.",
       "min_duration_s": 0.6,
       "max_duration_s": 5.0
+    },
+    {
+      "id": "sfx_arco_longo_ipe_reload",
+      "rel_path": "sfx/weapons/arco_longo_ipe_reload.ogg",
+      "category": "sfx",
+      "mode": "procedural",
+      "entity_key": "arco-longo-ipe",
+      "event": "reload",
+      "channels": 1,
+      "target_duration_s": 0.787,
+      "generator": "tools/audio/render_frontier_weapons.py"
+    },
+    {
+      "id": "sfx_arco_longo_ipe_shot",
+      "rel_path": "sfx/weapons/arco_longo_ipe_shot.ogg",
+      "category": "sfx",
+      "mode": "procedural",
+      "entity_key": "arco-longo-ipe",
+      "event": "shot",
+      "channels": 1,
+      "target_duration_s": 0.606,
+      "generator": "tools/audio/render_frontier_weapons.py"
+    },
+    {
+      "id": "sfx_mosquete_cacador_alfa_reload",
+      "rel_path": "sfx/weapons/mosquete_cacador_alfa_reload.ogg",
+      "category": "sfx",
+      "mode": "procedural",
+      "entity_key": "mosquete-cacador-alfa",
+      "event": "reload",
+      "channels": 1,
+      "target_duration_s": 1.369,
+      "generator": "tools/audio/render_frontier_weapons.py"
+    },
+    {
+      "id": "sfx_mosquete_cacador_alfa_shot",
+      "rel_path": "sfx/weapons/mosquete_cacador_alfa_shot.ogg",
+      "category": "sfx",
+      "mode": "procedural",
+      "entity_key": "mosquete-cacador-alfa",
+      "event": "shot",
+      "channels": 1,
+      "target_duration_s": 1.318,
+      "generator": "tools/audio/render_frontier_weapons.py"
+    },
+    {
+      "id": "sfx_pistola_silex_dupla_reload",
+      "rel_path": "sfx/weapons/pistola_silex_dupla_reload.ogg",
+      "category": "sfx",
+      "mode": "procedural",
+      "entity_key": "pistola-silex-dupla",
+      "event": "reload",
+      "channels": 1,
+      "target_duration_s": 0.519,
+      "generator": "tools/audio/render_frontier_weapons.py"
+    },
+    {
+      "id": "sfx_pistola_silex_dupla_shot",
+      "rel_path": "sfx/weapons/pistola_silex_dupla_shot.ogg",
+      "category": "sfx",
+      "mode": "procedural",
+      "entity_key": "pistola-silex-dupla",
+      "event": "shot",
+      "channels": 1,
+      "target_duration_s": 0.441,
+      "generator": "tools/audio/render_frontier_weapons.py"
     }
   ]
 }

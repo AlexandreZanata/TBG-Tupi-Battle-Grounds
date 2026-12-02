@@ -47,6 +47,8 @@ pub(in crate::game) fn populate(
                     RelativeCursorPosition::default(),
                     Node {
                         position_type: PositionType::Absolute,
+                        left: px(0),
+                        top: px(0),
                         align_items: AlignItems::Center,
                         column_gap: px(3),
                         padding: if full {
@@ -101,6 +103,7 @@ pub(in crate::game) fn update(
     time: Res<Time>,
     mut pins: Query<(
         &PlacePin,
+        &ComputedNode,
         &Children,
         &mut Node,
         &mut UiTransform,
@@ -121,7 +124,7 @@ pub(in crate::game) fn update(
         return;
     };
     let locale = settings.active_locale();
-    for (pin, children, mut node, mut transform, cursor) in &mut pins {
+    for (pin, computed, children, mut node, mut transform, cursor) in &mut pins {
         if pin.scale != scale {
             continue;
         }
@@ -130,24 +133,34 @@ pub(in crate::game) fn update(
             .get(pin.index)
             .filter(|p| window.contains(p.at))
         else {
-            node.display = Display::None;
+            if node.display != Display::None {
+                node.display = Display::None;
+            }
             continue;
         };
         let pos = (place.at - window.min) / window.size();
-        node.display = Display::Flex;
-        node.left = percent(pos.x * 100.);
-        node.top = percent(pos.y * 100.);
-        let full = scale == MapScale::Full;
-        let align = if !full {
-            -50.
-        } else if pos.x > 0.62 {
-            -92.
-        } else if pos.x < 0.34 {
-            -8.
+        if node.display != Display::Flex {
+            node.display = Display::Flex;
+        }
+        if scale == MapScale::Mini {
+            transform.set_if_neq(scale.centered_icon(window, pos, 17., 0., computed));
         } else {
-            -50.
-        };
-        *transform = UiTransform::from_xy(percent(align), percent(if full { -112. } else { -50. }));
+            // Full-size labels have a variable width. Anchor the label itself to keep edge labels readable.
+            let left = percent(pos.x * 100.);
+            let top = percent(pos.y * 100.);
+            if node.left != left || node.top != top {
+                node.left = left;
+                node.top = top;
+            }
+            let align = if pos.x > 0.62 {
+                -92.
+            } else if pos.x < 0.34 {
+                -8.
+            } else {
+                -50.
+            };
+            transform.set_if_neq(UiTransform::from_xy(percent(align), percent(-112.)));
+        }
         for child in children.iter() {
             if let Ok(mut label) = labels.get_mut(child) {
                 let v = place.name(locale);

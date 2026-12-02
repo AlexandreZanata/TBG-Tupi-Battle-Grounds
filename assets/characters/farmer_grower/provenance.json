@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "6a0ab92f700bdd21cd189004e9c0d0385182b73b523a909e94e3473fecd05287",
+  "generator_sources_sha256": "87302e43a9670563c68c58b35414f18d089572b85c0e5b4100b7721ec1d04c61",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/characters/farmer_grower.json",
-    "sha256": "374e22a8c58dbee7a8c6d5e90eb3d6b1b2ad9b23310096ee41a164645ce88d73"
+    "sha256": "8ad25cfb67776fa9141505e97ac0618196019edfa7a2511ac2134e94709cb761"
   },
   "schema_version": 1,
   "seed": 8727,

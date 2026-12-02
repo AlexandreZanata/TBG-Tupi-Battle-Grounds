@@ -9,6 +9,7 @@
 //! --scenario pvp|hunt|load|all --report REPORT.json`. The delayed-reader case
 //! pauses one observer's application reads while other players continue combat.
 
+mod arsenal;
 mod hunt;
 mod pvp;
 
@@ -32,8 +33,8 @@ pub(super) async fn run(
     output: &str,
     group: &str,
 ) -> Result<(), String> {
-    if !matches!(group, "pvp" | "hunt" | "load" | "all") {
-        return Err("scenario must be all, pvp, hunt or load".into());
+    if !matches!(group, "pvp" | "hunt" | "load" | "all" | "arsenal") {
+        return Err("scenario must be all, pvp, hunt, load or arsenal".into());
     }
     if credentials.len() != 6 || credentials.iter().collect::<BTreeSet<_>>().len() != 6 {
         return Err("frontier requires six distinct temporary actor credentials".into());
@@ -80,6 +81,11 @@ pub(super) async fn run(
         let result = hunt::run(&mut crew).await;
         if let Err(e) = result {
             crew.record("hunt_sequence", Err(e))?;
+        }
+    }
+    if group == "arsenal" {
+        if let Err(e) = arsenal::run(&mut crew).await {
+            crew.record("arsenal_sequence", Err(e))?;
         }
     }
     if group == "load" {

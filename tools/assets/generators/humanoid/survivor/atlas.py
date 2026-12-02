@@ -1,0 +1,201 @@
+"""Compact glTF atlas with the Cycles body bake and UV-authored facial pigments and material relief."""
+
+import numpy as np
+import bpy
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from generators.sculpt import bake
+from .face import LEVELS
+from .patches import TILES
+
+
+def pigment(tile, u, v, a, anatomy, style, seed):
+    def rgb(k):
+        return np.array([a[k + "_" + ch] for ch in "rgb"])
+
+    def tint(base, mask, ink):
+        return base * (1 - mask[..., None]) + np.asarray(ink) * mask[..., None]
+
+    def bands(v, f, phase=0):
+        return 0.5 + 0.5 * np.sin(v * f * 2 * np.pi + phase)
+
+    rng = np.random.default_rng(seed)
+    stipple = rng.uniform(-1, 1, u.shape)
+    broad = np.sin(u * 35 + np.sin(v * 21)) * np.cos(v * 19 + u * 3)
+    skin = rgb("skin") * np.array([1.08, 1.045, 1.035])
+    if tile in ("face", "skin", "ear", "lips", "lid"):
+        base = skin * (1 + (0.024 * broad + 0.020 * stipple)[..., None])
+        relief = 0.17 * stipple + 0.18 * broad
+        rough = 0.64 + 0.05 * broad
+        if tile == "face":
+            ix = np.linspace(0, 1, len(LEVELS))
+            z = np.interp(v, ix, [r[0] for r in LEVELS])
+            theta = (u - 0.5) * 2 * np.pi
+            theta -= 0.55 * np.sin(theta)
+            x = np.interp(v, ix, [r[1] for r in LEVELS]) * anatomy["face_width"] * np.sin(theta)
+            front = np.clip(np.cos(theta) * 2, 0, 1)
+
+            def gauss(cx, cz, dx, dz):
+                return np.exp(-(((abs(x) - cx) / dx) ** 2) - ((z - cz) / dz) ** 2) * front
+
+            base = tint(
+                base, 0.66 * gauss(0.009, 1.626, 0.004, 0.0018), skin * np.array([0.35, 0.27, 0.24])
+            )
+            base = tint(base, 0.16 * gauss(0.043, 1.635, 0.020, 0.016), skin * np.array([1.14, 0.77, 0.72]))
+            base = tint(base, 0.29 * gauss(0.030, 1.659, 0.020, 0.011), skin * np.array([0.65, 0.53, 0.46]))
+            beard = front * (
+                0.72 * gauss(0.045, 1.576, 0.024, 0.027)
+                + 0.64 * gauss(0.018, 1.558, 0.027, 0.017)
+                + 0.34 * gauss(0.059, 1.606, 0.014, 0.029)
+            )
+            # The lip color follows the continuous skin surface, including the recessed corners.
+            corner = np.clip(1 - (x / 0.026) ** 4, 0, 1)
+            lip_z = 1.5904 + 0.0017 * (np.abs(x) / 0.026) ** 2
+            upper = gauss(0.007, 1.594, 0.016, 0.0027)
+            lower = gauss(0.002, 1.587, 0.020, 0.0028)
+            base = tint(
+                base,
+                np.clip((upper + lower) * corner * 0.81, 0, 0.88),
+                rgb("lip") * np.array([1.12, 1.01, 1.04]),
+            )
+            base = tint(
+                base,
+                0.72 * front * corner * np.exp(-(((z - lip_z) / 0.00095) ** 2)),
+                skin * np.array([0.42, 0.29, 0.27]),
+            )
+            density = (0.13, 0.35, 0.10)[style] * anatomy.get("stubble", 1.0)
+            grain = np.maximum(0, stipple - 0.12) * 1.8
+            base = tint(base, np.clip(density * beard * (0.36 + grain), 0, 0.8), rgb("hair") * 1.1)
+            # Pigment follows the cheekbone, narrower and less saturated near the nose.
+            stripe = gauss(0.049, 1.635, 0.016, 0.0036) * (0.64 + 0.36 * bands(x, 44)) * front
+            base = tint(base, 0.47 * stripe, rgb("paint"))
+            rough -= 0.065 * gauss(0, 1.63, 0.020, 0.018)
+        if tile == "lips":
+            base = tint(base, np.full(u.shape, 0.72), rgb("lip") * np.array([1.08, 1.03, 1.12]))
+            line = np.exp(-(((v - 0.5) / 0.09) ** 2))
+            base = tint(base, 0.67 * line, skin * 0.25)
+            relief = 0.22 * bands(u, 39) + 0.15 * stipple
+            rough = 0.47 + 0.08 * broad
+        if tile == "lid":
+            upper = np.clip(np.sin(u * 2 * np.pi) * 1.7, 0, 1)
+            edge = np.clip((v - 0.77) * 5, 0, 1)
+            base = tint(base, edge * (0.13 + 0.49 * upper), skin * np.array([0.37, 0.24, 0.21]))
+        if tile == "ear":
+            base = tint(base, np.full(u.shape, 0.12), np.array([0.70, 0.41, 0.34]))
+    elif tile in ("hair", "brow"):
+        flow = u + 0.025 * np.sin(v * 7 + u * 5) + 0.012 * np.sin(v * 16 + u * 9)
+        rake = bands(flow, 20) * 0.58 + bands(flow, 52) * 0.31 + 0.11 * stipple
+        base = rgb("hair") * (0.74 + 1.55 * rake[..., None]) + np.array([0.015, 0.011, 0.010])
+        relief = rake
+        rough = 0.76 + 0.10 * rake
+    elif tile in ("eye", "iris"):
+        x, y = 2 * u - 1, 2 * v - 1
+        rad = np.hypot(x, y)
+        if tile == "eye":
+            base = np.broadcast_to(np.array([0.66, 0.61, 0.53]), u.shape + (3,))
+        else:
+            rays = np.sin(np.arctan2(y, x) * 19 + np.cos(rad * 20)) * 0.5 + 0.5
+            base = rgb("eye") * (0.90 + 1.85 * rays[..., None])
+            base = tint(base, np.clip((0.42 - rad) * 18, 0, 1), (0.035, 0.022, 0.014))
+            base = tint(base, np.clip((rad - 0.81) * 4.5, 0, 0.9), (0.075, 0.047, 0.022))
+            base = tint(
+                base,
+                0.68 * np.exp(-(((x + 0.21) / 0.12) ** 2) - ((y - 0.29) / 0.13) ** 2),
+                (0.87, 0.81, 0.71),
+            )
+        relief = 0.0 * u
+        rough = 0.34 + 0.05 * u
+    elif tile == "metal":
+        base = np.array([0.57, 0.42, 0.24]) * (0.86 + 0.14 * stipple[..., None])
+        rough = 0.48 + 0.09 * broad
+        relief = 0.15 * stipple
+    elif tile == "straw":
+        braid = (
+            0.45 * bands(3 * u + v, 5)
+            + 0.32 * bands(u - v * 0.14, 45)
+            + 0.13 * bands(v, 8)
+            + 0.10 * stipple
+        )
+        base = np.array([0.65, 0.48, 0.27]) * (0.79 + 0.49 * braid[..., None])
+        relief = braid
+        rough = 0.78 + 0.15 * braid
+    elif tile == "field_canvas":
+        weave = 0.48 * bands(u, 56) + 0.38 * bands(v, 74) + 0.14 * stipple
+        base = rgb("tunic") * (0.72 + 0.29 * weave[..., None])
+        seams = np.clip(1 - np.minimum(abs(u - 0.04), abs(u - 0.96)) / 0.015, 0, 1) * (bands(v, 20) > 0.22)
+        base = tint(base, 0.40 * seams, rgb("pattern"))
+        rough = 0.79 + 0.10 * weave
+        relief = 0.62 * weave + 0.46 * seams
+    elif tile == "cloth":
+        warp = bands(u, 39, bands(v, 7)) * 0.52 + bands(v, 78) * 0.37 + 0.11 * stipple
+        base = rgb("tunic") * (0.73 + 0.45 * warp[..., None])
+        stripe = np.clip((0.18 - v) * 30, 0, 1) * np.clip((v - 0.045) * 30, 0, 1)
+        motif = np.abs((u * 9) % 1 - 0.5) * 2 + np.abs(v - 0.113) * 14 < 0.69
+        base = tint(base, stripe * (0.48 + 0.43 * motif), rgb("pattern"))
+        rough = 0.84 + 0.08 * warp
+        relief = warp
+    else:
+        buff = bands(v + 0.014 * broad, 6) * 0.25 + 0.46 * broad + 0.25 * stipple
+        base = rgb("leather") * (0.95 + 0.18 * buff[..., None])
+        seam = np.clip(1 - np.minimum(abs(u - 0.085), abs(u - 0.915)) / 0.020, 0, 1) * (bands(v, 17) > 0.30)
+        base = tint(base, 0.62 * seam, np.array([0.61, 0.45, 0.25]))
+        if tile == "trim":
+            base = tint(base, 0.52 + 0.16 * bands(v + u, 9), rgb("pattern"))
+        rough = 0.59 + 0.11 * buff
+        relief = seam + buff * 0.40
+    dy, dx = np.gradient(relief)
+    nx, ny = -dx * 0.20, -dy * 0.20
+    nz = 1 / np.sqrt(1 + nx**2 + ny**2)
+    normals = np.stack((nx * nz, ny * nz, nz), axis=2) * 0.5 + 0.5
+    orm = np.stack(
+        (
+            np.full(u.shape, 0.97),
+            np.broadcast_to(rough, u.shape),
+            np.full(u.shape, 0.66 if tile == "metal" else 0),
+        ),
+        axis=2,
+    )
+    return np.clip(base, 0, 1), normals, np.clip(orm, 0, 1)
+
+
+def integrate(maps, appearance, anatomy, style, seed):
+    size = max(1024, maps["color"].size[0])
+    buffers = {}
+    spaces = {}
+    for key, im in maps.items():
+        spaces[key] = im.colorspace_settings.name
+        im.colorspace_settings.name = "Non-Color"
+        if im.size[0] != size:
+            im.scale(size, size)
+        buffers[key] = bake.pixels(im).copy()
+    # Repack the original body islands into the left half; they retain all vertical texels.
+    for k, im in buffers.items():
+        im[:, : size // 2] = im[:, ::2]
+    for idx, (tile, (x0, y0, x1, y1)) in enumerate(TILES.items()):
+        if tile == "lips":
+            tile = {1: "field_canvas", 3: "straw"}.get(int(appearance["outfit"]), tile)
+        lo_x, lo_y, hi_x, hi_y = [round(k * size) for k in (x0, y0, x1, y1)]
+        pad = 2
+        xs = (np.arange(lo_x - pad, hi_x + pad) + 0.5 - lo_x) / (hi_x - lo_x)
+        ys = (np.arange(lo_y - pad, hi_y + pad) + 0.5 - lo_y) / (hi_y - lo_y)
+        u, v = np.meshgrid(np.clip(xs, 0, 1), np.clip(ys, 0, 1))
+        for kind, value in zip(
+            ("color", "normal", "orm"), pigment(tile, u, v, appearance, anatomy, style, seed + idx)
+        ):
+            dest = buffers[kind]
+            # Quantize high-frequency microrelief separately from the albedo's smooth facial gradients.
+            if kind != "color":
+                value = np.round(value * 63) / 63
+                if kind == "normal":
+                    value = (np.round((value - 0.5) * 124) / 124) + 0.5
+            dest[lo_y - pad : hi_y + pad, lo_x - pad : hi_x + pad, :3] = value
+    with TemporaryDirectory() as tmp:
+        for key, im in list(maps.items()):
+            file = Path(tmp) / (key + "_survivor.png")
+            file.write_bytes(bake.png_bytes(buffers[key]))
+            image = bpy.data.images.load(str(file))
+            image.colorspace_settings.name = spaces[key]
+            image.pack()
+            im.user_remap(image)
+            bpy.data.images.remove(im)
+            maps[key] = image

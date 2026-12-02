@@ -8,6 +8,10 @@ import subprocess
 import sys
 import time
 
+size = sys.argv[1] if len(sys.argv) == 2 else "1920x1080"
+if size not in {"1920x1080", "1280x720"}:
+    sys.exit("supported capture sizes are 1920x1080 and 1280x720")
+width, height = map(int, size.split("x"))
 display = os.environ["DISPLAY"]
 private_sway = display == os.environ.get("TBG_PRIVATE_SWAY_DISPLAY")
 if not private_sway and not re.fullmatch(r":(?:9\d|[1-9]\d{2,})(?:\.\d+)?", display):
@@ -30,13 +34,13 @@ for _ in range(150):
     tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
     window = re.search(r'(0x[\da-f]+) "TBG Origins[^"]*"', tree, re.IGNORECASE)
     if window:
-        x11.XResizeWindow(connection, int(window[1], 16), 1920, 1080)
+        x11.XResizeWindow(connection, int(window[1], 16), width, height)
         x11.XSync(connection, 0)
         geometry = subprocess.check_output(["xwininfo", "-id", window[1]], text=True)
         print(geometry)
-        if re.search(r"Width:\s+1920\b", geometry) and re.search(
-            r"Height:\s+1080\b", geometry
+        if re.search(rf"Width:\s+{width}\b", geometry) and re.search(
+            rf"Height:\s+{height}\b", geometry
         ):
             sys.exit(0)
     time.sleep(0.15)
-sys.exit("could not verify a 1920x1080 game window")
+sys.exit(f"could not verify a {size} game window")

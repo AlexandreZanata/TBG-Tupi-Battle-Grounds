@@ -18,6 +18,7 @@ pub(super) fn update_projectiles(
     assets: &EffectAssets,
     bolts: &mut Query<(Entity, &Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     fading: &mut Query<(Entity, &Fading, &mut Transform), (Without<Telegraph>, Without<Bolt>)>,
+    bodies: &[(Entity, (u64, u64), Vec3)],
     now: f32,
 ) {
     for (entity, bolt, mut tf) in bolts.iter_mut() {
@@ -25,13 +26,27 @@ pub(super) fn update_projectiles(
         let dir = (bolt.end - bolt.start + Vec3::Y * (4.0 * bolt.arc_m * (1.0 - 2.0 * t)))
             .normalize_or(Vec3::Z);
         if t >= 1.0 {
+            if bolt.weapon == 4 && bolt.contact && now < bolt.born + bolt.flight_s + 0.24 {
+                let anchor = bolt
+                    .attached_hit
+                    .and_then(|(target, offset)| {
+                        bodies
+                            .iter()
+                            .find(|body| body.0 == target)
+                            .map(|body| body.2 + offset)
+                    })
+                    .unwrap_or(bolt.end);
+                tf.translation = anchor + dir * 0.07;
+                tf.rotation = Quat::from_rotation_arc(Vec3::NEG_Z, dir);
+                continue;
+            }
             commands
                 .entity(entity)
                 .remove::<Bolt>()
                 .insert(Visibility::Hidden);
-            if bolt.contact {
+            if bolt.contact && bolt.weapon != 4 {
                 particles::spray(commands, pool, assets, bolt.end, -dir, false, 3, now);
-                if bolt.weapon > 0 {
+                if !matches!(bolt.weapon, 0 | 4) {
                     particles::spray(commands, pool, assets, bolt.end, -dir, true, 2, now);
                 }
             }
@@ -80,19 +95,27 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         .single()
         .map(GlobalTransform::rotation)
         .unwrap_or(Quat::IDENTITY);
+    let mut waiting = Vec::new();
     for shot in pending.0.drain(..) {
         let socket = equipped_q
             .get(shot.shooter)
             .ok()
+            .filter(|eq| eq.weapon_id == shot.weapon_id && !eq.stowed)
             .and_then(|eq| eq.active_weapon())
             .and_then(|weapon| sockets_q.get(weapon).ok())
             .and_then(|sockets| sockets.entities.get("projectile_origin"))
             .and_then(|node| Some((*node, *globals.get(*node).ok()?)));
-        let muzzle = socket
-            .map(|(_, tf)| tf.translation())
-            .unwrap_or(shot.fallback_origin);
-        let dir = (shot.dest - muzzle).normalize_or(shot.forward);
-        let bore = socket.map_or(dir, |(_, tf)| tf.rotation() * Vec3::Z);
+        let Some((node, transform)) = socket else {
+            // A late-loading model may appear just after the replicated shot.
+            if time.elapsed_secs() - shot.now < 0.18 {
+                waiting.push(shot);
+            }
+            continue;
+        };
+        let launch_time = time.elapsed_secs();
+        let muzzle = transform.translation();
+        let bore = transform.rotation() * Vec3::Z;
+        let dir = (shot.dest - muzzle).normalize_or(bore);
         let profile = weapon_profile(shot.weapon_id);
         let rider = equipped_q
             .get(shot.shooter)
@@ -107,11 +130,11 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 &mut commands,
                 &pool,
                 &assets,
-                socket,
+                (node, transform),
                 muzzle,
                 bore,
-                profile.id == 1,
-                shot.now,
+                profile.id,
+                launch_time,
             );
         } else {
             particles::streak(
@@ -124,7 +147,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 Vec3::splat(0.28),
                 bore * 0.78,
                 0.0,
-                shot.now,
+                launch_time,
                 0.085,
             );
         }
@@ -136,7 +159,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 &time,
                 muzzle,
                 bore,
-                profile.id == 1,
+                profile.id,
                 view,
             );
         }
@@ -161,12 +184,18 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
             commands.entity(bolt.root).insert(Bolt {
                 start: muzzle,
                 end,
-                born: shot.now,
+                born: launch_time,
                 flight_s,
-                arc_m: if profile.id == 0 { 0.07 } else { 0.012 },
+                arc_m: match profile.id {
+                    0 => 0.07,
+                    4 => 0.115,
+                    _ => 0.012,
+                },
                 weapon: profile.id,
                 contact: shot.contact,
+                attached_hit: shot.attached_hit,
             });
         }
     }
+    pending.0.extend(waiting);
 }

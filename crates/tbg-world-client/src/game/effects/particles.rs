@@ -87,7 +87,10 @@ pub(super) fn spray(
 
 #[derive(Component)]
 pub(super) struct BurstLight {
-    socket: Option<Entity>,
+    socket: Entity,
+    assembly: super::pool::Assembly<4>,
+    offset_x: f32,
+    intensity: f32,
     length: f32,
     born: f32,
     life: f32,
@@ -97,45 +100,67 @@ pub(super) fn muzzle(
     commands: &mut Commands,
     pool: &EffectPool,
     assets: &EffectAssets,
-    socket: Option<(Entity, GlobalTransform)>,
+    socket: (Entity, GlobalTransform),
     at: Vec3,
     dir: Vec3,
-    heavy: bool,
+    weapon: u8,
     now: f32,
 ) {
-    let length = if heavy { 0.50 } else { 0.39 };
-    let life = if heavy { 0.065 } else { 0.050 };
-    let fallback =
-        Transform::from_translation(at).with_rotation(Quat::from_rotation_arc(Vec3::Z, dir));
-    let world = socket.map_or_else(|| GlobalTransform::from(fallback), |(_, tf)| tf);
-    let mut transform = world.compute_transform();
-    transform.scale = Vec3::splat(length);
-    let flash = pool.flashes.take();
-    flash.place(commands, transform);
-    commands.entity(flash.root).insert(BurstLight {
-        socket: socket.map(|(node, _)| node),
-        length,
-        born: now,
-        life,
-    });
-    spray(
-        commands,
-        pool,
-        assets,
-        at,
-        dir,
-        true,
-        if heavy { 7 } else { 4 },
-        now,
-    );
+    let (length, life, intensity, sparks) = match weapon {
+        1 => (0.50, 0.065, 16_000., 7),
+        3 => (0.195, 0.040, 7_500., 2),
+        5 => (0.81, 0.075, 24_000., 9),
+        _ => (0.39, 0.050, 16_000., 4),
+    };
+    let bursts: &[(f32, f32)] = if weapon == 3 {
+        &[(-0.016, 0.), (0.016, 0.048)]
+    } else {
+        &[(0., 0.)]
+    };
+    for &(offset_x, delay) in bursts {
+        let mut tf = socket.1.compute_transform();
+        tf.translation = socket.1.transform_point(Vec3::X * offset_x);
+        tf.scale = Vec3::splat(length);
+        let flash = pool.flashes.take();
+        flash.place(commands, tf);
+        commands.entity(flash.root).insert(BurstLight {
+            socket: socket.0,
+            assembly: *flash,
+            offset_x,
+            length,
+            intensity,
+            born: now + delay,
+            life,
+        });
+        if delay > 0.0 {
+            commands.entity(flash.root).insert(Visibility::Hidden);
+        }
+    }
+    spray(commands, pool, assets, at, dir, true, sparks, now);
+    if weapon == 5 {
+        for offset in [-0.05, 0.035] {
+            let ray = (dir + Vec3::Y * offset).normalize();
+            streak(
+                commands,
+                pool,
+                &assets.streak,
+                &assets.core,
+                at,
+                ray,
+                Vec3::new(0.012, 0.012, 0.34),
+                ray * 5.2,
+                -3.0,
+                now,
+                0.14,
+            );
+        }
+    }
 }
 
 pub(super) fn update(
     mut commands: Commands,
     time: Res<Time>,
     mut flecks: Query<(Entity, &Fleck, &mut Transform), Without<BurstLight>>,
-    sockets: Query<&GlobalTransform>,
-    mut lights: Query<(Entity, &BurstLight, &mut PointLight, &mut Transform), Without<Fleck>>,
 ) {
     let now = time.elapsed_secs();
     for (entity, p, mut tf) in &mut flecks {
@@ -155,21 +180,121 @@ pub(super) fn update(
         }
         tf.scale = p.size * (1.0 - t * t);
     }
-    for (entity, burst, mut light, mut tf) in &mut lights {
+}
+/// Read sockets after animation, hand IK and propagation, including sudden turns between snapshots.
+pub(super) fn follow_flashes(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut globals: Query<&mut GlobalTransform>,
+    mut lights: Query<(
+        Entity,
+        &BurstLight,
+        &mut PointLight,
+        &mut Transform,
+        &mut Visibility,
+    )>,
+) {
+    let now = time.elapsed_secs();
+    for (entity, burst, mut light, mut local, mut visibility) in &mut lights {
         let t = (now - burst.born) / burst.life;
-        if t >= 1.0 {
+        if t < 0.0 {
             light.intensity = 0.0;
-            commands
-                .entity(entity)
-                .remove::<BurstLight>()
-                .insert(Visibility::Hidden);
-        } else {
-            if let Some(socket) = burst.socket.and_then(|node| sockets.get(node).ok()) {
-                tf.translation = socket.translation();
-                tf.rotation = socket.rotation();
-            }
-            light.intensity = 16_000.0 * (1.0 - t).powi(2);
-            tf.scale = Vec3::splat(burst.length * (1.0 - t * t).max(0.001));
+            continue;
         }
+        let socket = globals.get(burst.socket).copied();
+        if t >= 1.0 || socket.is_err() {
+            light.intensity = 0.0;
+            *visibility = Visibility::Hidden;
+            commands.entity(entity).remove::<BurstLight>();
+        } else if let Ok(socket) = socket {
+            let tf = Transform::from_translation(socket.transform_point(Vec3::X * burst.offset_x))
+                .with_rotation(socket.rotation())
+                .with_scale(Vec3::splat(burst.length * (1.0 - t * t).max(0.001)));
+            light.intensity = burst.intensity * (1.0 - t).powi(2);
+            *local = tf;
+            visibility.set_if_neq(Visibility::Inherited);
+            // Propagation already ran. Keep all four meshes at the current socket for this render.
+            let world = GlobalTransform::from(tf);
+            if let Ok(mut root) = globals.get_mut(entity) {
+                *root = world;
+            }
+            for &(child, rest) in &burst.assembly.parts {
+                if let Ok(mut transform) = globals.get_mut(child) {
+                    *transform = world.mul_transform(rest);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn delayed_flash_tracks_the_socket_and_releases_the_pool_slot() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .add_systems(Update, follow_flashes);
+        let origin = Transform::from_xyz(3.0, 1.0, 8.0).with_rotation(Quat::from_rotation_y(0.8));
+        let socket = app.world_mut().spawn(GlobalTransform::from(origin)).id();
+        let root = app
+            .world_mut()
+            .spawn((
+                Transform::IDENTITY,
+                PointLight::default(),
+                Visibility::Hidden,
+            ))
+            .id();
+        let parts = std::array::from_fn(|i| {
+            let rest = Transform::from_xyz(0.04 * i as f32, 0.1, 0.3);
+            (app.world_mut().spawn((rest, ChildOf(root))).id(), rest)
+        });
+        app.world_mut().entity_mut(root).insert(BurstLight {
+            socket,
+            assembly: super::super::pool::Assembly { root, parts },
+            offset_x: 0.035,
+            length: 0.5,
+            intensity: 350.0,
+            born: 0.1,
+            life: 0.2,
+        });
+
+        app.update();
+        assert_eq!(
+            *app.world().get::<Visibility>(root).unwrap(),
+            Visibility::Hidden
+        );
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_millis(150));
+        app.update();
+        let root_world = *app.world().get::<GlobalTransform>(root).unwrap();
+        let expected = origin.transform_point(Vec3::X * 0.035);
+        assert!(root_world.translation().distance(expected) < 1e-6);
+        assert_eq!(
+            *app.world().get::<Visibility>(root).unwrap(),
+            Visibility::Inherited
+        );
+        for (child, rest) in parts {
+            let child_world = app.world().get::<GlobalTransform>(child).unwrap();
+            assert_eq!(*child_world, root_world.mul_transform(rest));
+        }
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_millis(200));
+        app.update();
+        assert_eq!(app.world().get::<PointLight>(root).unwrap().intensity, 0.0);
+        assert_eq!(
+            *app.world().get::<Visibility>(root).unwrap(),
+            Visibility::Hidden
+        );
+        assert!(app.world().get::<BurstLight>(root).is_none());
+        assert!(
+            parts
+                .iter()
+                .all(|(child, _)| app.world().get::<GlobalTransform>(*child).is_some())
+        );
     }
 }

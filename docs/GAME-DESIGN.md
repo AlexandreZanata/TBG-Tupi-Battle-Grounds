@@ -126,3 +126,17 @@ Iara tends the growing beds, Bento sorts supplies and Rosa hauls timber in the O
 Merchant interaction requires a live, controlled character within 350 cm and a clear line to the worker. At opening, each worker holds 48 output units and 12 input units. The worker produces one output unit per two minutes of elapsed time up to 48 stored units. Player and merchant material stacks cap at 999. A private quote shows the player's material bag and the merchant's available output. The accepted revision atomically updates both inventories and records opposing quantities for the same materials. A matching replay returns the committed receipt. A stale conflicting proposal returns a fresh quote.
 
 The three working residents occupy normal visible entity rows within range and use no character seats. All 64 controlled characters can still share the same Outpost view with the farmers.
+
+## Frontier arsenal · Proposed
+
+Catalog revision 10 appends three Hunter’s Bag slots. Shared public weapon IDs are stable. The server uses the same range, damage, firing interval and reload period for mounted and on-foot shots in PvE and PvP. One accepted shot produces one damage event, including the pistol’s paired visual flash.
+
+| Slot | Weapon | Role | Range | Damage | Firing interval | Reload |
+|---|---|---|---:|---:|---:|---:|
+| 3 | Twin-Barrel Flintlock | Short pursuit | 1,050 cm | 7 HP | 18 ticks | 12 ticks |
+| 4 | Ipê Warbow | Quiet sustained hunting | 1,400 cm | 10 HP | 22 ticks | 14 ticks |
+| 5 | Alpha Hunter Musket | Long-range burst | 1,950 cm | 21 HP | 44 ticks | 30 ticks |
+
+The quartermaster stocks 4 pistols at 175 tokens, 6 bows at 190 and 2 muskets at 350. The capital workbench recipes use 3 timber, 3 capybara pelts and 2 bones for the pistol, 5 timber, 4 plant fiber and 2 terror-bird feathers for the bow, and 6 timber, 5 bones, 2 pelts and 2 talons for the musket. Recipe costs are 30, 30 and 50 tokens at levels 3, 3 and 5. Toxodons supply the existing animal-bone material. Alpha terror birds and ancestral toxodons can also drop a bow or musket respectively. The older blunderbuss and carbine economy entries now follow the shipped simulation values for damage, range and timing.
+
+The backend entry for the juvenile in the outpost pen mirrors its existing 12 HP, 8 experience, 12-second return and one pelt. Its modeled kill grants no tokens (**Proposed**). This lets all ranged crafting materials resolve across region and economy catalogs.

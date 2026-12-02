@@ -442,6 +442,69 @@ TEMPLATES["equipment_carbine_v1"] = {
     "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
 }
 
+# Compact twin-barrel brass flintlock pistol (fast mobility sidearm, Raptor synergy).
+TEMPLATES["equipment_twin_flintlock_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.42, 0.22, 0.12),
+        **_rgb("leather", 0.46, 0.24, 0.11),
+        **_rgb("bone", 0.86, 0.80, 0.66),
+        **_rgb("metal", 0.38, 0.40, 0.44),
+        **_rgb("brass", 0.88, 0.69, 0.30),
+        **_rgb("feather", 0.82, 0.24, 0.12),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": dict(_WEAPON_SOCKETS),
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
+# Silent recurved Ipe warbow with braided plant-fiber cord and Terror Bird fletched arrow.
+TEMPLATES["equipment_warbow_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.58, 0.39, 0.16),
+        **_rgb("leather", 0.38, 0.19, 0.09),
+        **_rgb("bone", 0.88, 0.82, 0.67),
+        **_rgb("metal", 0.44, 0.46, 0.50),
+        **_rgb("fiber", 0.80, 0.69, 0.46),
+        **_rgb("feather", 0.88, 0.24, 0.11),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": dict(_WEAPON_SOCKETS),
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
+# Heavy long-range Alpha Hunter Musket reinforced with Toxodon-bone plates and brass sniper sight.
+TEMPLATES["equipment_alpha_musket_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.32, 0.18, 0.10),
+        **_rgb("leather", 0.36, 0.18, 0.09),
+        **_rgb("bone", 0.90, 0.84, 0.68),
+        **_rgb("metal", 0.40, 0.42, 0.46),
+        **_rgb("brass", 0.86, 0.68, 0.28),
+        **_rgb("feather", 0.84, 0.22, 0.11),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": dict(_WEAPON_SOCKETS),
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+}
+
 # Hunter's Bags (Bolsas de Cacador): 6-slot leather satchel & 12-slot explorer pack.
 _BAG_APPEARANCE = {
     **_rgb("leather", 0.44, 0.25, 0.13),
@@ -556,6 +619,12 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "shoulder_scale": (0.85, 1.15, 1.0),
             "hip_scale": (0.85, 1.20, 1.0),
             "build": (0.80, 1.25, 1.0),
+            "survivor": (0, 3, 0),
+            "muscularity": (0.20, 0.85, 0.55),
+            "face_width": (0.92, 1.08, 1.0),
+            "jaw_width": (0.88, 1.14, 1.0),
+            "nose_length": (0.85, 1.18, 1.0),
+            "stubble": (0.0, 2.5, 1.0),
         },
         "appearance": {
             "outfit": (0, 5, 0),

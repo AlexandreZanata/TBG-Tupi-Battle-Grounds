@@ -120,6 +120,7 @@ Measured Linux results are recorded in the [frontier hunting report](../evidence
 | Mount/dismount attachments | The weapon is slung behind the torso during authoritative climb/dismount. The support hand tracks the saddle. The soldier's backpack has additional sling clearance. | Thirty-six transition samples inspected across nine body/family pairs using Carabina. The Adventurer remained seated at the final stop in a separate 13-frame retest. Besta and Bacamarte transitions and whole-clip clearance pending. | Pending | Pending |
 | Regional safe/PvP overlays and destinations | M opens the region chart. Protected and PvP areas, shield, legend and navigable destination use the same scene geometry and map records. | Live Outpost and Forest mapped at Full HD. A mouse click on Forest Gate produced a ground route and reached the forest. The forest view showed its PvP hatch, four named habitats and route to the roost. | Pending | Pending |
 | Vegetation detail and field traces | The same saved Medium, High and Ultra setting selects vegetation density, range and shared wind material. The rendered field contains a charred hearth and carved post, an egg clutch and the roost trackway. | Three quality values toggled in the live 720p panel. Hearth, trail post, all four habitats, nest and tracks inspected at Full HD. Wind motion and its isolated performance cost pending. | Pending | Pending |
+| New ranged weapon visual assets (`pistola_silex_dupla`, `arco_longo_ipe`, `mosquete_cacador_alfa`) | Three rigid socket weapon GLBs (`socket_weapon_right`, canonical `socket_grip_left`/`socket_grip_right`/`socket_projectile_origin`, MikkTSpace tangents, single packed 512 px color / 256 px normal / 128 px ORM PBR material) and 256 px transparent Cycles studio UI icons: `pistola_silex_dupla` (`equipment_twin_flintlock_v1`, 764 tris, 379,736 B, twin burnished-brass crowned hollow barrels, carved mahogany forend, stitched Capybara-leather curved grip, brass pommel, mirrored dual flintlocks), `arco_longo_ipe` (`equipment_warbow_v1`, 720 tris, 375,884 B, asymmetric -16 deg canted golden Ipe recurved cavalry warbow with Toxodon-bone siyah tips, braided plant-fiber cord and nocked Terror Bird fletched arrow), and `mosquete_cacador_alfa` (`equipment_alpha_musket_v1`, 800 tris, 373,296 B, 1.42 m heavy sniper musket with sculpted Toxodon-bone barrel armor plates, heavy carved buttstock, antique brass sniper sight tube and ramped brass front sight). | Factory `cli.py validate --all` and `cli.py registry --check` passed (0 findings); Cycles OptiX studio turnarounds, 6-weapon 1:1 scale lineup, 256 px UI icons, and mounted Raptor / on-foot `human_base` grip/clearance renders inspected. Live Linux runtime viewport parity pending gameplay wiring. | Pending | Pending |
 
 The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the window states, original and corrected contact sheets, field landmarks, measured socket residuals and unobserved cases.
 
@@ -139,3 +140,33 @@ The [roster and motion audit](../evidence/ROSTER-MOTION-AUDIT.md) records the wi
 | Iara, Bento and Rosa at the Outpost | Work clothing, walking and station gestures follow the replicated worker. The nearby panel shows the worker and their corresponding harvest or barter offer. | Three field panels inspected. Two-client test observed the workers, harvest, barter and the persisted private inventory. Field screenshots predate the final quantity-caption edit. | Pending | WebGL2 work gestures, panel and barter feedback pending |
 
 [Paired screenshots, timings and fixture records](../evidence/FRONTIER-HOMESTEADS-RELEASE.md)
+
+## Frontier canopy, trails and river basin
+
+| Case | Shared presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Broadleaf canopy and foothills in the Outpost and Outer Forest | Each broadleaf uses a one-material colour/coverage atlas. Overlapping blades leave small openings, with a dithered transition from 5,502 triangles to 1,982. Three distant ridges and cosmetic hills place the trees at different depths. | Both LODs exported as single-sided glTF MASK. The installed and integrated 1080p lagoon and mounted tree lines were compared. Both instrumented Outpost walks measured 53 submitted commands at median and 58 at P95. | Pending | WebGL2 visual comparison pending |
+| Plaza, paths and shallow water | Travelled soil carries broken, compacted wheel marks and pockets of pale gravel. Camera-dependent water reflections and submerged ripples follow the shared shader. | The installed and integrated 1080p plaza and lagoon wide shots were inspected. The lagoon covers a small part of that frame. | Pending | WebGL2 visual comparison pending |
+| Seven participants, Outpost traversal and automatic hunt | The release client ran each scene twice with the same view, mount, settings and normal player commands across comparison builds. | RTX 4060 Laptop, 1080p Vulkan. With AC continuously connected, pooled walk **241.41 / 92.12 FPS** and hunt **239.51 / 92.85 FPS** (mean / 1% low). Both lows fall short of 95 FPS. One of 14,431 frames exceeded 16.7 ms. | Pending | In-game WebGL2 capture and timing pending |
+
+[Matched Linux views, geometry, materials and shadow measurements](../evidence/FRONTIER-RIVER-BASIN-LOOKDEV.md)
+
+### Frontier arsenal of six ranged slots
+
+| Visible case | Shared desktop presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Hunter's Bag, crest and remote inspect | Slots 0–5 use the gameplay catalog and the localized names, roles, icons and reload clock. Both languages list hotkeys 1–6. | The PT-BR and EN-US bag and remote inspect plates were captured at 1280×720 and 1920×1080. Each new weapon was equipped by a second real session. | Pending | Pending |
+| Twin flintlock, ipê warbow, alpha musket | Weapon-specific right-arm pose and left palm constraint run on all three bodies. Transitions carry equipment on the back. | 27 mounted and 27 dismounted combinations across three saddle families. The largest measured off-hand residual in these frames was 5.59 mm. | Pending | Pending |
+| Shot and reload | The right-hand model supplies the shot socket. Double compact powder flash, fletched arrow with no flash or powder, or directional heavy flash and tracer follow the equipped slot. Shot and reload each resolve their own mono spatial sound. | Native RTX 4060 Vulkan captures for each of the three mounted shots and reloads at both sizes and each on-foot shot and reload at 1080p. Audio decoder, cue resolution and stereo panner covered by automated tests. | Pending | Pending |
+
+The native captures and protocol results are listed in [the Frontier arsenal evidence](../evidence/FRONTIER-ARSENAL.md).
+
+## HUM00–HUM09 · Survival Stylized Realism
+
+| Case | Shared presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Player appearances at signup, in the in-game selector and on foot | The three catalog IDs load the approved Explorer anatomy, Soldier field kit or Scout braid. The account portraits and eight-angle foot/mounted sheets come from their shipped models. | CPU studio evidence for all three. Native character views and crowd runs are recorded in the performance report. | Matched visual capture pending | Matched visual capture pending |
+| LOD distance, digit silhouette, mounted or ranged pose | Use the same exported 27-joint family, two resource levels and sixteen clips. Preserve the detailed eye openings at distance, separate the five digits, oppose the support thumb, and attach rider/equipment to their established sockets. | Structural and CPU pose checks. Native ranged views and measured play-camera costs have separate evidence. | Matched visual capture pending | Matched visual capture pending |
+| Field, store and wagon workers | The authored sun hat, apron/bun and cap/yoke identify the three roles with the same authoritative motion and render assets on every client. | Six-model study and structural reports. | Matched visual capture pending | Matched visual capture pending |
+
+[Humanoid refinement and Blender evidence](../assets/evidence/HUMANOID-SURVIVOR.md) · [Native crowd performance](../evidence/SURVIVAL-HUMANOID-PERFORMANCE.md)

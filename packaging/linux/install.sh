@@ -13,7 +13,10 @@ exec 9>"$install_dir/install.lock"
 flock -x 9
 stage=$(mktemp -d "$install_dir/versions/.install.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-cp -a "$source/." "$stage/"
+# Keep the original hashes for the public client; the complete extracted package can still host a local session.
+awk 'substr($0,67) ~ /^\.\/(assets\/|VERSION$|install\.sh$|bin\/tbg-world-client$|share\/(tbg-origins\.(desktop|png)|tbg-origins-credential|retire-version\.py)$)/' \
+    "$source/SHA256SUMS" > "$stage/SHA256SUMS"
+(cd "$source" && cut -c67- "$stage/SHA256SUMS" | tar --no-recursion -cf - -T -) | tar -C "$stage" -xf -
 (cd "$stage" && sha256sum -c --quiet SHA256SUMS)
 target="$install_dir/versions/$version"
 retire_files() {
@@ -64,16 +67,7 @@ write_desktop() {
     done < "$source/share/$1" > "$data/applications/$1"
 }
 write_desktop tbg-origins.desktop "$HOME/.local/bin/tbg-origins"
-if [ -x "$source/play-local.sh" ]; then
-    write_desktop tbg-origins-local.desktop "$install_dir/current/play-local.sh"
-elif [ -f "$data/applications/tbg-origins-local.desktop" ]; then
-    rm -f "$data/applications/tbg-origins-local.desktop"
-fi
-if [ -x "$source/play-world.sh" ]; then
-    write_desktop tbg-origins-world.desktop "$install_dir/current/play-world.sh"
-elif [ -f "$data/applications/tbg-origins-world.desktop" ]; then
-    rm -f "$data/applications/tbg-origins-world.desktop"
-fi
+rm -f -- "$data/applications/tbg-origins-local.desktop" "$data/applications/tbg-origins-world.desktop"
 install -m 0644 "$source/share/tbg-origins.png" "$data/icons/hicolor/256x256/apps/tbg-origins.png"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" >/dev/null 2>&1 || true
 # The signed-in player and private world's data live outside this version directory.

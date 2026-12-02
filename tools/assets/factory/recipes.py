@@ -50,6 +50,8 @@ def _resolve_sections(asset_id, recipe, template):
             if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
                 _fail(asset_id, f"{section}.{name} must be a number in [{low}, {high}]",
                       f"the template default is {default}")
+            if section == "anatomy" and name == "survivor" and int(value) != value:
+                _fail(asset_id, "anatomy.survivor must be one of the four discrete style IDs (0 through 3)")
             resolved[section][name] = float(value)
     return resolved
 

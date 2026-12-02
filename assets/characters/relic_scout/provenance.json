@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "8175b4bf02a70b5dcd4375a45fedec893feece74a9b51b9558d614c2c75bc53b",
+  "generator_sources_sha256": "3d39c2a58fd77a91f4b8c817fa647f9d0e0c529e776aed8df0e68b05893d17ac",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/characters/relic_scout.json",
-    "sha256": "f63bd4033ee5fa08a21dd3d1fe287eba5200e3801e7c3941db72a3a5917bff05"
+    "sha256": "99eff089537ef34e61a1bf57ec959e2c94d8844188313f87ee3b5c600e461447"
   },
   "schema_version": 1,
   "seed": 2981,

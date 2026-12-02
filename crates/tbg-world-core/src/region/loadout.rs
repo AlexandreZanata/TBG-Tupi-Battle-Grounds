@@ -15,7 +15,7 @@ pub(crate) struct StableMountRule {
 /// Ordered loadout change queued on the region stream alongside movement/ride commands.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum LoadoutCommand {
-    /// Equip ranged weapon slot `weapon_id` from the Hunter's Bag (`0` Besta Tupi, `1` Bacamarte, `2` Carabina).
+    /// Equip ranged weapon slot `weapon_id` from the catalog's ordered Hunter's Bag slots.
     SelectWeapon(u8),
     /// Swap the active mount at Casa da Montaria to a catalog-validated mount key.
     SelectMount(String),

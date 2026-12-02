@@ -20,6 +20,8 @@ pub(super) struct Observed {
     pub frame_ms: f64,
     pub entities: usize,
     pub triangles: usize,
+    pub vertices: usize,
+    pub mesh_primitives: usize,
     pub materials: usize,
     pub joints: usize,
 }
@@ -247,7 +249,14 @@ pub(super) fn respawn_subjects(
     if state.attach_probe
         && let Some((socket, probe)) = attachment(&options, &catalog, &id)
     {
-        attach_equipment(&mut commands, state.subjects[0], &socket, probe);
+        if options.profile_grip {
+            for &subject in &state.subjects {
+                let weapon = attach_equipment(&mut commands, subject, &socket, probe.clone());
+                crate::game::lab_motion::enable_grip(&mut commands, subject, weapon);
+            }
+        } else {
+            attach_equipment(&mut commands, state.subjects[0], &socket, probe);
+        }
     }
 }
 
@@ -318,6 +327,7 @@ pub(super) fn measure(
     mut state: ResMut<LabState>,
     time: Res<Time<Real>>,
     diagnostics: Res<DiagnosticsStore>,
+    options: Res<LabOptions>,
     children: Query<&Children>,
     meshes: Res<Assets<Mesh>>,
     rendered: Query<(&Mesh3d, Option<&MeshMaterial3d<StandardMaterial>>)>,
@@ -333,6 +343,14 @@ pub(super) fn measure(
         state.frames.push(time.delta_secs() * 1000.0);
     } else {
         state.frames.clear();
+    }
+    // A scripted performance capture needs one inventory at the end. Traversing
+    // every joint each frame would benchmark the inspector as part of the crowd.
+    if options.profile_grip
+        && options.hide_panel
+        && state.settled_seconds < options.capture_after_seconds
+    {
+        return;
     }
     let mut observed = Observed {
         fps: smoothed(&FrameTimeDiagnosticsPlugin::FPS),
@@ -352,6 +370,8 @@ pub(super) fn measure(
                     materials.insert(material.0.id());
                 }
                 if let Some(mesh) = meshes.get(&mesh.0) {
+                    observed.mesh_primitives += 1;
+                    observed.vertices += mesh.count_vertices();
                     observed.triangles +=
                         mesh.indices().map_or(mesh.count_vertices(), |i| i.len()) / 3;
                 }

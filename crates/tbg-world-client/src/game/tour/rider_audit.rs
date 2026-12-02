@@ -30,6 +30,7 @@ pub(super) struct Audit {
     family: usize,
     skin: usize,
     weapon: u8,
+    first_weapon: u8,
     foot: bool,
     prior: Option<String>,
     transitions: [bool; 2],
@@ -146,11 +147,11 @@ pub(super) fn step(
                 tour,
                 commands,
             );
-            if tour.rider.weapon < 2 {
+            if tour.rider.weapon < tour.rider.first_weapon + 2 {
                 tour.rider.weapon += 1;
                 enter(tour, Step::Prepare);
             } else {
-                tour.rider.weapon = 0;
+                tour.rider.weapon = tour.rider.first_weapon;
                 tour.rider.transitions = [false; 2];
                 ui.mounting.requested = true;
                 enter(
@@ -239,7 +240,9 @@ pub(super) fn step(
 }
 
 impl Audit {
-    pub(super) fn begin(&mut self, tail: bool) {
+    pub(super) fn begin(&mut self, tail: bool, arsenal: bool) {
+        self.first_weapon = if arsenal { 3 } else { 0 };
+        self.weapon = self.first_weapon;
         if tail {
             self.family = FAMILY.len() - 1;
             self.skin = roster::entries().len() - 1;

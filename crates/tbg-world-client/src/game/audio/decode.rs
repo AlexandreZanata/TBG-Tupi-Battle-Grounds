@@ -211,14 +211,11 @@ impl AudioBank {
     }
 
     pub fn weapon_sfx(&self, weapon_key: &str, event: &str) -> Option<&AudioManifestEntry> {
-        let lookup_key = if event == "reload" {
-            "weapon"
-        } else {
-            weapon_key
-        };
-        self.entries
-            .iter()
-            .find(|e| e.category == "sfx" && e.entity_key == lookup_key && e.event == event)
+        self.sfx_for_entity(weapon_key, event).or_else(|| {
+            (event == "reload")
+                .then(|| self.sfx_for_entity("weapon", event))
+                .flatten()
+        })
     }
 
     pub fn voices_for(

@@ -28,7 +28,7 @@ impl Triangles {
     }
 }
 
-pub(super) fn bolt() -> Mesh {
+pub(super) fn bolt(arrow: bool) -> Mesh {
     let mut mesh = Triangles::default();
     let wood = [0.30, 0.13, 0.043, 1.0];
     let iron = [0.47, 0.62, 0.66, 1.0];
@@ -41,7 +41,7 @@ pub(super) fn bolt() -> Mesh {
         };
         let a = radial(i);
         let b = radial(i + 1);
-        let tail = Vec3::Z * 0.25;
+        let tail = Vec3::Z * if arrow { 0.44 } else { 0.25 };
         let neck = -Vec3::Z * 0.16;
         mesh.face(
             0.012 * a + tail,
@@ -63,9 +63,9 @@ pub(super) fn bolt() -> Mesh {
         );
         if i % 2 == 0 {
             let root = a * 0.011 + Vec3::Z * 0.06;
-            let tip = a * 0.056 + Vec3::Z * 0.22;
-            let notch = a * 0.029 + Vec3::Z * 0.20;
-            let foot = a * 0.011 + Vec3::Z * 0.24;
+            let tip = a * if arrow { 0.081 } else { 0.056 } + tail * 0.88;
+            let notch = a * 0.029 + tail * 0.80;
+            let foot = a * 0.011 + tail * 0.96;
             mesh.face(root, tip, notch, [quill, quill, band]);
             mesh.face(root, notch, foot, [quill, band, band]);
         }

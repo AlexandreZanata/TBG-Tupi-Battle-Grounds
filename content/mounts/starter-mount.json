@@ -50,6 +50,27 @@
       "damage_hp": 11,
       "cooldown_ticks": 30,
       "reload_ticks": 20
+    },
+    {
+      "id": "pistola-silex-dupla",
+      "range_cm": 1050,
+      "damage_hp": 7,
+      "cooldown_ticks": 18,
+      "reload_ticks": 12
+    },
+    {
+      "id": "arco-longo-ipe",
+      "range_cm": 1400,
+      "damage_hp": 10,
+      "cooldown_ticks": 22,
+      "reload_ticks": 14
+    },
+    {
+      "id": "mosquete-cacador-alfa",
+      "range_cm": 1950,
+      "damage_hp": 21,
+      "cooldown_ticks": 44,
+      "reload_ticks": 30
     }
   ],
   "stable_mounts": [

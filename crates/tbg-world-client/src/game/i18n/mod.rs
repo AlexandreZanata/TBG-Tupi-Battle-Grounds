@@ -281,6 +281,12 @@ pub fn weapon_name(locale: Locale, id: u8) -> &'static str {
         (Locale::EnUs, 1) => "Flintlock Blunderbuss",
         (Locale::PtBr, 2) => "Carabina de Explorador",
         (Locale::EnUs, 2) => "Explorer Carbine",
+        (Locale::PtBr, 3) => "Pistola de Sílex Dupla",
+        (Locale::EnUs, 3) => "Twin-Barrel Flintlock",
+        (Locale::PtBr, 4) => "Arco Longo de Ipê",
+        (Locale::EnUs, 4) => "Ipê Warbow",
+        (Locale::PtBr, 5) => "Mosquete Caçador de Alfa",
+        (Locale::EnUs, 5) => "Alpha Hunter Musket",
         (Locale::PtBr, _) => "Arma",
         (Locale::EnUs, _) => "Weapon",
     }
@@ -293,6 +299,12 @@ pub fn short_weapon_name(locale: Locale, id: u8) -> &'static str {
         (Locale::EnUs, 1) => "[2] Blunderbuss",
         (Locale::PtBr, 2) => "[3] Carabina",
         (Locale::EnUs, 2) => "[3] Carbine",
+        (Locale::PtBr, 3) => "[4] Pistola",
+        (Locale::EnUs, 3) => "[4] Flintlock",
+        (Locale::PtBr, 4) => "[5] Arco de Ipê",
+        (Locale::EnUs, 4) => "[5] Warbow",
+        (Locale::PtBr, 5) => "[6] Mosquete",
+        (Locale::EnUs, 5) => "[6] Musket",
         (Locale::PtBr, _) => "Arma",
         (Locale::EnUs, _) => "Weapon",
     }
@@ -350,4 +362,26 @@ pub fn short_species_label<'a>(locale: Locale, key: &'a str) -> &'a str {
         (Locale::EnUs, "forest-creature") => "Predator",
         _ => key,
     }
+}
+
+pub fn weapon_role(locale: Locale, slot: u8) -> &'static str {
+    let names = match locale {
+        Locale::PtBr => [
+            "Caça equilibrada",
+            "Disparo amplo de curta distância",
+            "Precisão em movimento",
+            "Perseguição curta",
+            "Caçada silenciosa",
+            "Impacto de longo alcance",
+        ],
+        Locale::EnUs => [
+            "Balanced hunting",
+            "Close-range spread",
+            "Precision on the move",
+            "Close pursuit",
+            "Quiet hunting",
+            "Long-range burst",
+        ],
+    };
+    names.get(usize::from(slot)).copied().unwrap_or("")
 }
