@@ -44,7 +44,7 @@ fn transfer_notice_keeps_stable_phase_bytes_and_postcard_field_order() {
     let fixtures: Vec<_> = current_fixtures().collect();
     assert_eq!(fixtures.len(), samples.len());
     for (expected, message) in fixtures.into_iter().zip(samples) {
-        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x09\x87\x00");
+        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x0a\x87\x00");
         assert_eq!(encode_server(&message), Ok(expected.clone()));
         assert_eq!(decode_server(&expected), Ok(message));
     }
@@ -60,7 +60,7 @@ fn transfer_notice_rejects_wrong_direction_version_invalid_ids_and_reserved_phas
         (4, 2, WireError::Version),
         (5, 0, WireError::Version),
         (5, 1, WireError::Version),
-        (6, 0x89, WireError::UnknownOpcode),
+        (6, 0xff, WireError::UnknownOpcode),
         (7, 1, WireError::Flags),
         (HEADER_LEN, 0, WireError::InvalidIdentity),
         (HEADER_LEN + 1, 0, WireError::InvalidIdentity),

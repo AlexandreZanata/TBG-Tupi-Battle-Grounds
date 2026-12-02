@@ -5,7 +5,7 @@ mod fixtures;
 use tbg_world_protocol::{MAX_ACTION, ServerMsg, WireError, decode_server};
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_9.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_10.hex"), name)
 }
 
 #[test]

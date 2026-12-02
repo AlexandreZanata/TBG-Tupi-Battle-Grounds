@@ -6,7 +6,7 @@ use tbg_world_protocol::*;
 #[test]
 fn selecting_and_clearing_aim_have_canonical_frames() {
     for (section, target) in [("aim_select", Some((2, 3))), ("aim_clear", None)] {
-        let bytes = fixtures::section(include_str!("fixtures/v1_9.hex"), section);
+        let bytes = fixtures::section(include_str!("fixtures/v1_10.hex"), section);
         let message = ClientMsg::Intent(Intent {
             client_seq: 1,
             region_epoch: 1,
@@ -27,7 +27,7 @@ fn selecting_and_clearing_aim_have_canonical_frames() {
 
 #[test]
 fn dismount_reports_the_reserved_ground_and_rejects_invalid_row_references() {
-    let bytes = fixtures::section(include_str!("fixtures/v1_9.hex"), "combat_view");
+    let bytes = fixtures::section(include_str!("fixtures/v1_10.hex"), "combat_view");
     let ServerMsg::Snapshot(mut snapshot) = decode_server(&bytes).unwrap() else {
         panic!("snapshot")
     };

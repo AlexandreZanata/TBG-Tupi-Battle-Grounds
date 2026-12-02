@@ -114,3 +114,7 @@ Passages honor the combat lock. A same-tick exchange can defeat both participant
 A PvP death returns the player to a protected regional arrival pad after the usual death
 delay. A respawned explorer has 80 ticks (4 s) of bilateral PvP immunity. Creature combat,
 experience and the current wallet rules apply as before. PvP awards no items, XP or cash.
+
+## Proposed — Frontier farmstead identities and private barter
+
+The Outpost supports three working farmers and direct barter with explorers. Catalog revision 9 appends grower, storekeeper and carter at public ordinals 19 through 21. Existing creature, rider and mount ordinals retain their values. Wire 1.10 reserves public action 9 for farm work. The authenticated farm intention and private farm notice carry the trade revision. The server confirms inventory changes after the database commits the exchange. Nearby explorers receive the visible work animation. Their snapshots omit the trader's private inventory.
