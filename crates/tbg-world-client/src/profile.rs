@@ -7,7 +7,8 @@
 //! includes presentation), the main-world ECS update (First to Last) and
 //! the GPU and CPU time of each render pass from Vulkan timestamp queries.
 
-mod images;
+mod lights;
+mod render_assets;
 
 use std::{fs, path::PathBuf};
 
@@ -60,7 +61,7 @@ impl ProfileRun {
 
 /// Add the profiler to an app whose DefaultPlugins are already installed.
 pub fn install(app: &mut App, scene: &'static str, options: ProfileOptions) {
-    images::install(app);
+    render_assets::install(app);
     app.insert_resource(ProfileRun {
         scene,
         options,
@@ -101,7 +102,8 @@ fn record(
     time: Res<Time<Real>>,
     store: Res<DiagnosticsStore>,
     ready: Res<ProfileReady>,
-    image_probe: Res<images::ImageProbe>,
+    asset_probe: Res<render_assets::AssetProbe>,
+    lights: lights::LightBudget,
     mut run: ResMut<ProfileRun>,
     entities: Query<Entity>,
     meshes: Query<(), With<Mesh3d>>,
@@ -119,7 +121,7 @@ fn record(
     if elapsed < WARMUP_SECONDS || run.written {
         return;
     }
-    if !image_probe.requested() {
+    if !asset_probe.requested() {
         let frame = time.delta_secs() * 1000.0;
         run.window.push(frame);
         let update = run
@@ -142,7 +144,7 @@ fn record(
     if elapsed < WARMUP_SECONDS + run.options.seconds {
         return;
     }
-    let Some(images) = image_probe.result() else {
+    let Some(assets) = asset_probe.result() else {
         return;
     };
     let report = serde_json::json!({
@@ -154,7 +156,9 @@ fn record(
         "ready_after_seconds": (ready_at * 100.0).round() / 100.0,
         "entities": entities.iter().count(),
         "mesh_entities": meshes.iter().count(),
-        "gpu_image_assets": images,
+        "gpu_image_assets": assets.images,
+        "mesh_materials": { "unique_ids": assets.material_ids, "extracted_instances": assets.material_instances },
+        "shadow_lights": lights.snapshot(),
         "frames": run.window.summary(),
         "main_world_update": run.update.summary(),
         "render_passes": render_passes(&store),
