@@ -1,4 +1,5 @@
 // Browser account/session adapters for the shared menu artwork and Bevy portrait.
+import {compiledClient, instantiate, runtimeAvailable} from "./runtime.js";
 const $ = (id) => document.getElementById(id);
 const portraitOnly = new URLSearchParams(location.search).has("menu-scene");
 const words = {
@@ -27,21 +28,23 @@ const appearance = () => {
   const selected = stored().appearance;
   return ["human_base","frontier_soldier","relic_scout"].includes(selected) ? selected : "human_base";
 };
-function bindingsReady(run) {
-  if (window.wasmBindings?.start_game) run();
-  else window.addEventListener("TrunkApplicationStarted", run, {once:true});
-}
 if (portraitOnly) {
   document.body.classList.add("scene-frame");
   $("stage").remove();
   $("tbg-origins").hidden = false;
-  bindingsReady(() => window.wasmBindings.start_menu_portrait(appearance()));
+  if (runtimeAvailable) {
+    const owner = document.referrer && new URL(document.referrer).origin === location.origin ? parent : window;
+    instantiate(owner.compileOriginsClient || compiledClient).then(bindings => {
+      bindings.start_menu_portrait(appearance());
+    }).catch(() => parent.postMessage("origins-portrait-unavailable", location.origin));
+  }
 } else {
+  window.compileOriginsClient = compiledClient;
   const local = location.protocol === "http:" && location.hostname === "127.0.0.1";
   const hosted = location.protocol === "https:";
   const prefs = stored();
   let pt = prefs.language === "PtBr" || (prefs.language !== "EnUs" && navigator.language.toLowerCase().startsWith("pt"));
-  let page = "home", status = "", version = "", ready = false;
+  let page = "home", status = "", version = "", ready = false, starting = false;
   let muted = !!prefs.muted, volume = Number.isFinite(prefs.master_volume) ? Math.max(0, Math.min(1,prefs.master_volume)) : .85;
   const translate = (key) => words[key][pt ? 1 : 0];
   const endpoint = () => hosted ? "wss://api.tupibg.com/ws" : "ws://127.0.0.1:" + $("port").valueAsNumber + "/ws";
@@ -77,16 +80,26 @@ if (portraitOnly) {
     const url = new URL(location.href); url.searchParams.set("menu-scene","1"); frame.src = url;
     $("stage").prepend(frame);
   }
-  function play(start) {
+  async function play(start) {
+    if (starting) return;
+    starting = true;
+    status = "loading";
+    render();
+    $("launch").disabled = $("prototype").disabled = true;
     $("portrait")?.remove();
-    $("tbg-origins").hidden = false;
     try {
-      start();
+      const bindings = await instantiate();
+      $("tbg-origins").hidden = false;
       $("stage").hidden = true;
+      start(bindings);
       $("tbg-origins").focus();
     } catch {
       $("tbg-origins").hidden = true;
+      $("stage").hidden = false;
       status = "failed"; render(); mountPreview();
+    } finally {
+      starting = false;
+      $("launch").disabled = $("prototype").disabled = !ready;
     }
   }
   const hints = {
@@ -133,7 +146,7 @@ if (portraitOnly) {
       controls[(index + (e.key === "ArrowUp" ? controls.length-1 : 1) + controls.length) % controls.length].focus();
     } else if (index < 0 && e.key === "Enter") {e.preventDefault(); openPage("connect");}
   });
-  $("prototype").onclick = () => {if (ready) play(() => window.wasmBindings.start_raptor_prototype());};
+  $("prototype").onclick = () => {if (ready) play(bindings => bindings.start_raptor_prototype());};
   $("connect").onsubmit = async (event) => {
     event.preventDefault();
     if (!ready || $("launch").disabled) return;
@@ -142,7 +155,7 @@ if (portraitOnly) {
       const file = $("credential").files[0];
       const token = file && file.size <= 66 ? (await file.text()).trim() : "";
       if (!/^[0-9a-f]{64}$/i.test(token) || (local && !$("port").reportValidity())) {status="invalid"; render(); return;}
-      play(() => window.wasmBindings.start_game(endpoint(),token));
+      await play(bindings => bindings.start_game(endpoint(),token));
       if ($("stage").hidden) $("credential").value = "";
     } catch {status = "failed"; render();}
     finally {$("launch").disabled = !ready;}
@@ -158,11 +171,14 @@ if (portraitOnly) {
   }).catch(()=>{});
   if (!local && !hosted) {status="origin";render();}
   else if (!window.WebGL2RenderingContext) {status="unsupported";render();}
-  else {
+  else if (runtimeAvailable) {
     mountPreview();
-    bindingsReady(() => {
-      ready = true; status = ""; $("launch").disabled = false;
-      $("prototype").disabled = typeof window.wasmBindings.start_raptor_prototype !== "function"; render();
+    ready = true;
+    $("launch").disabled = $("prototype").disabled = false;
+    window.addEventListener("message",e => {
+      if (e.origin === location.origin && e.source === $("portrait")?.contentWindow && e.data === "origins-portrait-unavailable") {
+        $("portrait").remove();
+      }
     });
   }
 }

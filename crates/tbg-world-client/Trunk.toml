@@ -3,6 +3,8 @@ trunk-version = "=0.22.1"
 [build]
 target = "index.html"
 locked = true
+# Keep Trunk's hashed filenames and integrity preloads. The active canvas initializes the runtime.
+pattern_script = '<meta name="origins-runtime" content="{base}{wasm}" data-js="{base}{js}">'
 
 [tools]
 wasm_bindgen = "0.2.130"

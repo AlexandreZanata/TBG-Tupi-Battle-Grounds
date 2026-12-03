@@ -25,7 +25,12 @@ pub(super) fn bind(
         else {
             continue;
         };
-        let index = |name| names.iter().position(|candidate| candidate == name);
+        let index = |name| {
+            names
+                .iter()
+                .take(face.weights().len())
+                .position(|candidate| candidate == name)
+        };
         let (Some(left), Some(right)) = (index("BlinkLeft"), index("BlinkRight")) else {
             continue;
         };
