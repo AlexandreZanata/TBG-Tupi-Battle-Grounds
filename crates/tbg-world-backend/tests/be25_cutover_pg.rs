@@ -166,8 +166,14 @@ async fn cutover_dry_run_apply_idempotency_server_writes_and_preview_claim() {
         assert_eq!(receipt.previous.balance, 42);
         assert_eq!(receipt.settled.balance, 43);
 
+        // ADR-0031: the write names its mount; the starter keeps the BE25 path.
         let xp_rx = auth_db
-            .try_record_experience(preview_char.world, preview_char.character, 250)
+            .try_record_experience(
+                preview_char.world,
+                preview_char.character,
+                world_catalog.mount().key(),
+                250,
+            )
             .unwrap();
         xp_rx.await.unwrap().unwrap();
     }
