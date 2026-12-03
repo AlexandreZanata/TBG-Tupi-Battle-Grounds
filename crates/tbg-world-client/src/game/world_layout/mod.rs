@@ -3,6 +3,7 @@
 mod flora;
 mod geometry;
 mod habitats;
+mod rims;
 mod terrain_features;
 
 #[cfg(test)]
@@ -156,5 +157,6 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
     shores(&mut builder);
     cover_and_wall(&mut builder);
     habitats::trackways(&mut builder);
+    rims::dress(&mut builder);
     builder.layout
 }

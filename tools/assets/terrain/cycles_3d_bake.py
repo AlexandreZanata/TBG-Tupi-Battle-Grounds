@@ -85,7 +85,12 @@ def _periodic_offsets(x, y, tile, margin):
 
 
 def _periodic_height_field(rng, grid_n, freqs_amps):
-    """Exact 2D isotropic periodic height field (balanced quadrants, zero diagonal blotches)."""
+    """Periodic field from a few hand-picked plane waves.
+
+    Kept only for the wet-soil and geological layers, whose published bytes it
+    reproduces; a few waves line up into streaks, so new layers use
+    `_isotropic_field`.
+    """
     ax = np.arange(grid_n, dtype=np.float64) / grid_n
     u, v = np.meshgrid(ax, ax)
     field = np.zeros((grid_n, grid_n), dtype=np.float64)
@@ -100,6 +105,40 @@ def _periodic_height_field(rng, grid_n, freqs_amps):
             field += amp * w * np.cos(TAU * (kx * u + ky * v) + ph)
     lo, hi = field.min(), field.max()
     return (field - lo) / max(hi - lo, 1e-8)
+
+
+def _isotropic_field(rng, grid_n, bands):
+    """Periodic, isotropic band-limited noise in 0..1 (spectral synthesis).
+
+    Each band `(f_lo, f_hi, amp)` keeps every integer wave vector whose length lies
+    in `[f_lo, f_hi]` cycles per tile, with a 1/f falloff and random phase. Unlike a
+    handful of hand-picked plane waves, no direction dominates, so soil mottling and
+    clump density never line up into the parallel streaks a few waves produce.
+    """
+    k = np.fft.fftfreq(grid_n) * grid_n
+    kx, ky = np.meshgrid(k, k)
+    radius = np.hypot(kx, ky)
+    spectrum = np.fft.fft2(rng.standard_normal((grid_n, grid_n)))
+    field = np.zeros((grid_n, grid_n), dtype=np.float64)
+    for f_lo, f_hi, amp in bands:
+        mask = (radius >= f_lo) & (radius <= f_hi)
+        band = np.real(np.fft.ifft2(spectrum * mask / np.maximum(radius, 1.0)))
+        field += amp * band / max(float(band.std()), 1e-12)
+    lo, hi = np.percentile(field, (0.5, 99.5))
+    return np.clip((field - lo) / max(hi - lo, 1e-8), 0.0, 1.0)
+
+
+def _smoothstep(lo, hi, value):
+    t = max(0.0, min(1.0, (value - lo) / (hi - lo)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _mix(a, b, t):
+    return tuple(a[k] * (1.0 - t) + b[k] * t for k in range(3))
+
+
+def _scale(color, factor):
+    return tuple(min(1.0, channel * factor) for channel in color[:3])
 
 
 def _sample_periodic(field, x, y, tile):
@@ -479,6 +518,21 @@ def _add_leaf_3d(bm, col_l, rgh_l, center, yaw, pitch, roll, length, width, curl
                 pass
 
 
+def _add_trefoil_3d(bm, col_l, rgh_l, cx, cy, z, tile, rng, col_a, col_b):
+    """Add a clover-like trefoil: three round leaflets at 120 degrees, wrapped periodically."""
+    yaw0 = float(rng.uniform(0.0, TAU))
+    length = float(rng.uniform(0.010, 0.016))
+    for k in range(3):
+        yaw = yaw0 + k * TAU / 3.0 + float(rng.normal(0.0, 0.15))
+        lx = (cx + math.cos(yaw) * length * 0.5) % tile
+        ly = (cy + math.sin(yaw) * length * 0.5) % tile
+        pitch = float(rng.uniform(-0.10, 0.25))
+        for dx, dy in _periodic_offsets(lx, ly, tile, 0.05):
+            # The leaf's long axis is its local Y, so turn it a quarter to point outward.
+            _add_leaf_3d(bm, col_l, rgh_l, Vector((lx + dx, ly + dy, z)), yaw - math.pi / 2.0, pitch, 0.0,
+                         length, length * 0.55, 0.08, col_a, col_b, 0.72)
+
+
 def _add_twig_3d(bm, col_l, rgh_l, p0, p1, r0, r1, crook, rng, col, rough):
     """Add a crooked 3D fallen forest twig or exposed surface root."""
     d = p1 - p0
@@ -558,91 +612,125 @@ def _build_layer_scene(layer_name, params, seed):
     sc_rgh = bm_sc.loops.layers.float_color.new("CR_Rgh")
 
     if layer_name == "grass":
-        h_field = _periodic_height_field(rng, grid_n, [(1, 2, 10, 0.45), (3, 6, 16, 0.35), (8, 16, 18, 0.20)])
-        moss_field = _periodic_height_field(rng, grid_n, [(1, 3, 12, 0.65), (4, 8, 12, 0.35)])
-        bare_field = _periodic_height_field(rng, grid_n, [(1, 2, 10, 0.70), (3, 6, 10, 0.30)])
-        z_amp = 0.018
+        # Living turf seen from above: a floor of dead thatch under dense, mostly
+        # upright tussocks of thin blades, darker clover drifts and a few small bare
+        # scuffs. Clump density, hue and clover follow isotropic fields, so the tile
+        # reads as tufts and patches at 10-50 cm instead of per-blade static, and no
+        # single dark blotch marks the repeat.
+        h_field = _isotropic_field(rng, grid_n, [(1, 3, 0.50), (3, 8, 0.32), (8, 20, 0.18)])
+        density = _isotropic_field(rng, 256, [(4, 9, 0.55), (9, 20, 0.45)])
+        clover = _isotropic_field(rng, 256, [(2, 6, 0.70), (6, 14, 0.30)])
+        bare = _isotropic_field(rng, 256, [(3, 8, 0.70), (8, 18, 0.30)])
+        hue = _isotropic_field(rng, 256, [(2, 6, 0.55), (6, 16, 0.45)])
+        z_amp = 0.012
+        thatch = _mix(c["soil"], c["dry"], 0.34)
+        cool = (c["mid"][0] * 0.80, c["mid"][1] * 0.98, c["mid"][2] * 1.45)
+        dry_prob = float(params.get("dry_amount", 0.24))
+        bare_cut = 1.0 - float(params.get("soil_amount", 0.09)) * 0.75
 
         def g_col(i, j, h):
-            m = moss_field[j, i]
-            mix_f = max(0.0, min(1.0, (m - 0.20) * 1.4))
-            return tuple(c["soil"][k] * (1.0 - mix_f * 0.68) + c["deep"][k] * (mix_f * 0.68) for k in range(3))
+            x, y = i * tile / grid_n, j * tile / grid_n
+            soil = _smoothstep(bare_cut - 0.05, bare_cut + 0.03, _sample_periodic(bare, x, y, tile))
+            return _mix(_scale(thatch, 0.62 + 0.40 * h), _mix(c["soil"], thatch, 0.45), soil)
 
         def g_rgh(i, j, h):
-            return 0.88 - 0.08 * moss_field[j, i]
+            return 0.90 - 0.04 * h
 
         ground = _build_ground_mesh("Ground", tile, grid_n, h_field, z_amp, g_col, g_rgh)
         ground.data.materials.append(_make_surface_material(
-            "Ground_Mat", tile, micro_bump=0.35, macro_scale=6.0, fine_scale=36.0, color_var=0.22, seed_off=1.1,
+            "Ground_Mat", tile, micro_bump=0.30, macro_scale=6.0, fine_scale=40.0, color_var=0.16, seed_off=1.1,
         ))
 
-        dry_prob = float(params.get("dry_amount", 0.24))
-        soil_amt = float(params.get("soil_amount", 0.09))
-        for _ in range(560):
-            cx = float(rng.uniform(0.0, tile))
-            cy = float(rng.uniform(0.0, tile))
-            if _sample_periodic(bare_field, cx, cy, tile) > 1.0 - soil_amt * 1.35:
+        def ground_z(x, y):
+            return _sample_periodic(h_field, x, y, tile) * z_amp
+
+        # Dead thatch lying flat between the tussocks.
+        for _ in range(7000):
+            ox, oy = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            shade = float(rng.uniform(0.70, 1.20))
+            col = _scale(_mix(thatch, c["dry"], float(rng.uniform(0.0, 0.45))), shade)
+            # Draw every random shape value once: each periodic copy must be identical.
+            yaw = float(rng.uniform(0.0, TAU))
+            length = float(rng.uniform(0.03, 0.07))
+            width = float(rng.uniform(0.0025, 0.0050))
+            for dx, dy in _periodic_offsets(ox, oy, tile, 0.12):
+                _add_blade_3d(bm_sc, sc_col, sc_rgh, Vector((ox + dx, oy + dy, ground_z(ox, oy) + 0.001)),
+                              yaw, 0.96, length, width, 0.08, _scale(col, 0.82), col, 0.90)
+
+        for _ in range(9000):
+            cx, cy = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            dense = _sample_periodic(density, cx, cy, tile)
+            in_clover = _sample_periodic(clover, cx, cy, tile) > 0.70
+            if (float(rng.random()) > 0.40 + 0.60 * dense
+                    or _sample_periodic(bare, cx, cy, tile) > bare_cut - 0.03
+                    or (in_clover and float(rng.random()) < 0.65)):
                 continue
-            clump_dry = float(rng.random()) < dry_prob * 0.68
-            clump_tint = float(rng.uniform(0.84, 1.18))
-            n_blades = int(rng.integers(8, 14))
-            base_z = _sample_periodic(h_field, cx, cy, tile) * z_amp
-            for _b in range(n_blades):
-                ox = (cx + float(rng.normal(0.0, 0.058))) % tile
-                oy = (cy + float(rng.normal(0.0, 0.058))) % tile
-                yaw = float(rng.uniform(0.0, TAU))
-                lean = float(rng.uniform(0.58, 0.94))
-                length = float(rng.uniform(0.075, 0.165))
-                width = float(rng.uniform(0.012, 0.022))
-                arch = float(rng.uniform(0.45, 0.95))
-                is_dry = clump_dry or (float(rng.random()) < dry_prob * 0.58)
-                if is_dry:
-                    cb = tuple(ch * 0.62 for ch in c["dry"][:3])
-                    ct = tuple(min(1.0, ch * float(rng.uniform(0.88, 1.12))) for ch in c["dry"][:3])
-                    rgh = float(rng.uniform(0.82, 0.92))
+            warm = _sample_periodic(hue, cx, cy, tile)
+            tint = float(rng.uniform(0.86, 1.12))
+            leaf = _mix(cool, c["light"], _smoothstep(0.25, 0.80, warm))
+            clump_dry = float(rng.random()) < dry_prob * 0.20
+            spread = float(rng.uniform(0.012, 0.030))
+            stature = 0.80 + 0.45 * dense
+            base_z = ground_z(cx, cy)
+            for _b in range(int(rng.integers(7, 14))):
+                step_x = float(rng.normal(0.0, spread))
+                step_y = float(rng.normal(0.0, spread))
+                ox, oy = (cx + step_x) % tile, (cy + step_y) % tile
+                yaw = math.atan2(step_y, step_x) + float(rng.normal(0.0, 0.7))
+                if clump_dry or float(rng.random()) < dry_prob * 0.22:
+                    cb = thatch
+                    ct = _scale(_mix(c["dry"], thatch, 0.35), float(rng.uniform(0.82, 1.04)))
+                    rgh = float(rng.uniform(0.84, 0.92))
                 else:
-                    cb = tuple(min(1.0, ch * clump_tint * 0.80) for ch in c["deep"][:3])
-                    t_hi = float(rng.uniform(0.25, 0.85))
-                    ct = tuple(
-                        min(1.0, (c["mid"][k] * (1.0 - t_hi) + c["light"][k] * t_hi) * clump_tint)
-                        for k in range(3)
-                    )
+                    cb = _scale(c["deep"], tint * 0.92)
+                    lift = float(rng.uniform(0.20, 0.75))
+                    ct = _scale(_mix(c["mid"], leaf, lift), tint)
                     rgh = float(rng.uniform(r_lo, r_lo + (r_hi - r_lo) * 0.55))
-                for dx, dy in _periodic_offsets(ox, oy, tile, 0.42):
+                length = float(rng.uniform(0.040, 0.100)) * stature
+                lean = float(rng.uniform(0.18, 0.62))
+                width = float(rng.uniform(0.0035, 0.0075))
+                arch = float(rng.uniform(0.15, 0.55))
+                for dx, dy in _periodic_offsets(ox, oy, tile, 0.20):
                     _add_blade_3d(bm_sc, sc_col, sc_rgh, Vector((ox + dx, oy + dy, base_z - 0.002)),
                                   yaw, lean, length, width, arch, cb, ct, rgh)
 
-        for idx in range(240):
-            lx = float(rng.uniform(0.0, tile))
-            ly = float(rng.uniform(0.0, tile))
-            lz = _sample_periodic(h_field, lx, ly, tile) * z_amp + float(rng.uniform(0.004, 0.016))
-            is_dead = idx % 5 == 0
-            ca = c["soil"] if is_dead else c["mid"]
-            cb = c["dry"] if is_dead else c["light"]
-            ln = float(rng.uniform(0.040, 0.076))
-            wd = ln * float(rng.uniform(0.32, 0.48))
-            yaw = float(rng.uniform(0.0, TAU))
-            pitch = float(rng.uniform(-0.20, 0.20))
-            roll = float(rng.uniform(-0.20, 0.20))
-            curl = float(rng.uniform(0.12, 0.35))
-            r_lf = 0.72 if not is_dead else 0.86
-            for dx, dy in _periodic_offsets(lx, ly, tile, 0.35):
-                _add_leaf_3d(bm_sc, sc_col, sc_rgh, Vector((lx + dx, ly + dy, lz)),
-                             yaw, pitch, roll, ln, wd, curl, ca, cb, r_lf)
-        z_max_ref = 0.082
-        sc_mat = _make_surface_material("Scatter_Mat", tile, micro_bump=0.14, fine_scale=44.0, color_var=0.10, seed_off=1.7)
+        clover_a = (c["deep"][0] * 0.75 + c["mid"][0] * 0.25, c["deep"][1] * 0.55 + c["mid"][1] * 0.45,
+                    (c["deep"][2] * 0.55 + c["mid"][2] * 0.45) * 1.5)
+        clover_b = _scale(clover_a, 1.35)
+        for _ in range(4800):
+            cx, cy = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            if float(rng.random()) > _smoothstep(0.60, 0.78, _sample_periodic(clover, cx, cy, tile)):
+                continue
+            if _sample_periodic(bare, cx, cy, tile) > bare_cut - 0.03:
+                continue
+            _add_trefoil_3d(bm_sc, sc_col, sc_rgh, cx, cy, ground_z(cx, cy) + float(rng.uniform(0.014, 0.036)),
+                            tile, rng, _scale(clover_a, float(rng.uniform(0.85, 1.15))), clover_b)
+
+        for _ in range(40):
+            lx, ly = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            ln = float(rng.uniform(0.035, 0.065))
+            ca = _scale(_mix(c["soil"], c["dry"], 0.5), float(rng.uniform(0.8, 1.1)))
+            turn = (float(rng.uniform(0.0, TAU)), float(rng.uniform(-0.2, 0.2)), float(rng.uniform(-0.2, 0.2)))
+            for dx, dy in _periodic_offsets(lx, ly, tile, 0.10):
+                _add_leaf_3d(bm_sc, sc_col, sc_rgh, Vector((lx + dx, ly + dy, ground_z(lx, ly) + 0.006)),
+                             *turn, ln, ln * 0.4, 0.25, ca, c["dry"], 0.86)
+        z_max_ref = 0.100
+        sc_mat = _make_surface_material("Scatter_Mat", tile, micro_bump=0.10, fine_scale=44.0, color_var=0.08, seed_off=1.7)
 
     elif layer_name == "forest_soil":
-        h_field = _periodic_height_field(rng, grid_n, [(1, 2, 10, 0.50), (3, 7, 16, 0.32), (8, 16, 18, 0.18)])
-        moss_field = _periodic_height_field(rng, grid_n, [(1, 3, 10, 0.70), (4, 8, 10, 0.30)])
-        z_amp = 0.022
+        # Humus under the canopy: dark crumbly soil mostly hidden by overlapping leaf
+        # litter in several stages of decay, a few dark twigs and small stones. Litter
+        # density follows an isotropic field, so drifts form without stripes.
+        h_field = _isotropic_field(rng, grid_n, [(1, 3, 0.50), (3, 8, 0.32), (8, 20, 0.18)])
+        moss_field = _isotropic_field(rng, grid_n, [(1, 4, 0.70), (4, 10, 0.30)])
+        litter = _isotropic_field(rng, 256, [(2, 6, 0.60), (6, 14, 0.40)])
+        z_amp = 0.020
         moss_col = (0.045, 0.095, 0.025)
 
         def s_col(i, j, h):
             m = moss_field[j, i]
-            base = tuple(c["dark"][k] * (1.0 - h * 0.72) + c["mid"][k] * (h * 0.72) for k in range(3))
-            mf = max(0.0, min(1.0, (m - 0.62) * 2.8)) * 0.48
-            return tuple(base[k] * (1.0 - mf) + moss_col[k] * mf for k in range(3))
+            base = _mix(c["dark"], c["mid"], 0.25 + h * 0.60)
+            return _mix(base, moss_col, _smoothstep(0.66, 0.92, m) * 0.42)
 
         def s_rgh(i, j, h):
             return r_hi - (r_hi - r_lo) * (h * 0.45)
@@ -650,117 +738,133 @@ def _build_layer_scene(layer_name, params, seed):
         ground = _build_ground_mesh("Ground", tile, grid_n, h_field, z_amp, s_col, s_rgh)
         ground.data.materials.append(_make_surface_material(
             "Ground_Mat", tile, micro_bump=0.48, macro_scale=6.5, fine_scale=42.0,
-            color_var=0.28, speck_col=c["leaf_b"], seed_off=2.3,
+            color_var=0.22, speck_col=c["leaf_b"], seed_off=2.3,
         ))
 
-        leaf_cols = [c["leaf_a"], c["leaf_b"], c["leaf_c"], tuple(v * 0.72 for v in c["leaf_a"][:3])]
-        for idx in range(960):
-            lx = float(rng.uniform(0.0, tile))
-            ly = float(rng.uniform(0.0, tile))
-            lz = _sample_periodic(h_field, lx, ly, tile) * z_amp + float(rng.uniform(0.002, 0.016))
-            ca = leaf_cols[idx % len(leaf_cols)]
-            cb = leaf_cols[(idx + 1) % len(leaf_cols)]
-            tint = float(rng.uniform(0.80, 1.22))
-            ca = tuple(min(1.0, v * tint) for v in ca[:3])
-            cb = tuple(min(1.0, v * tint * 0.88) for v in cb[:3])
-            ln = float(rng.uniform(0.068, 0.155))
-            wd = ln * float(rng.uniform(0.28, 0.46))
-            yaw = float(rng.uniform(0.0, TAU))
-            pitch = float(rng.uniform(-0.22, 0.22))
-            roll = float(rng.uniform(-0.24, 0.24))
-            curl = float(rng.uniform(0.18, 0.45))
+        leaf_cols = [c["leaf_a"], c["leaf_b"], c["leaf_c"], _scale(c["leaf_a"], 0.70), _mix(c["dark"], c["leaf_a"], 0.55)]
+        for idx in range(2600):
+            lx, ly = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            if float(rng.random()) > 0.35 + 0.65 * _sample_periodic(litter, lx, ly, tile):
+                continue
+            lz = _sample_periodic(h_field, lx, ly, tile) * z_amp + float(rng.uniform(0.002, 0.014))
+            tint = float(rng.uniform(0.78, 1.12))
+            ca = _scale(leaf_cols[int(rng.integers(0, len(leaf_cols)))], tint)
+            cb = _scale(leaf_cols[int(rng.integers(0, len(leaf_cols)))], tint * 0.86)
+            ln = float(rng.uniform(0.050, 0.130))
+            wd = ln * float(rng.uniform(0.30, 0.48))
+            turn = (float(rng.uniform(0.0, TAU)), float(rng.uniform(-0.22, 0.22)), float(rng.uniform(-0.24, 0.24)))
+            curl = float(rng.uniform(0.15, 0.42))
             r_lf = float(rng.uniform(0.76, 0.90))
-            for dx, dy in _periodic_offsets(lx, ly, tile, 0.38):
+            for dx, dy in _periodic_offsets(lx, ly, tile, 0.36):
                 _add_leaf_3d(bm_sc, sc_col, sc_rgh, Vector((lx + dx, ly + dy, lz)),
-                             yaw, pitch, roll, ln, wd, curl, ca, cb, r_lf)
+                             *turn, ln, wd, curl, ca, cb, r_lf)
 
-        for _ in range(145):
-            tx = float(rng.uniform(0.0, tile))
-            ty = float(rng.uniform(0.0, tile))
+        twig_col = _mix(c["twig"], c["dark"], 0.45)
+        for _ in range(90):
+            tx, ty = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
             ang = float(rng.uniform(0.0, TAU))
-            ln = float(rng.uniform(0.14, 0.42))
-            r0 = float(rng.uniform(0.005, 0.013))
+            ln = float(rng.uniform(0.10, 0.34))
+            r0 = float(rng.uniform(0.004, 0.011))
             r1 = r0 * float(rng.uniform(0.45, 0.80))
-            tz = _sample_periodic(h_field, tx, ty, tile) * z_amp + r0 * 0.7
+            tz = _sample_periodic(h_field, tx, ty, tile) * z_amp + r0 * 0.5
             p0 = Vector((tx, ty, tz))
             p1 = Vector((tx + math.cos(ang) * ln, ty + math.sin(ang) * ln, tz + float(rng.uniform(-0.004, 0.006))))
-            tcol = tuple(min(1.0, v * float(rng.uniform(0.72, 1.15))) for v in c["twig"][:3])
+            tcol = _scale(twig_col, float(rng.uniform(0.75, 1.10)))
             crook = float(rng.uniform(-0.14, 0.14))
             for dx, dy in _periodic_offsets(tx, ty, tile, ln + 0.30):
                 _add_twig_3d(bm_sc, sc_col, sc_rgh, p0 + Vector((dx, dy, 0.0)), p1 + Vector((dx, dy, 0.0)),
                              r0, r1, crook, rng, tcol, 0.88)
 
-        for idx in range(60):
-            sx = float(rng.uniform(0.0, tile))
-            sy = float(rng.uniform(0.0, tile))
+        for _ in range(45):
+            sx, sy = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
             sz = _sample_periodic(h_field, sx, sy, tile) * z_amp
-            rx = float(rng.uniform(0.024, 0.062))
-            ry = rx * float(rng.uniform(0.62, 1.0))
-            rz = rx * float(rng.uniform(0.30, 0.52))
+            rx = float(rng.uniform(0.018, 0.050))
+            ry, rz = rx * float(rng.uniform(0.62, 1.0)), rx * float(rng.uniform(0.30, 0.52))
             yaw = float(rng.uniform(0.0, TAU))
             s_seed = int(rng.integers(1, 2**31 - 1))
-            st_c = tuple(c["mid"][k] * 0.55 + c["twig"][k] * 0.45 for k in range(3))
+            st_c = _mix(c["mid"], c["twig"], 0.40)
             for dx, dy in _periodic_offsets(sx, sy, tile, 0.32):
-                _add_angular_stone_3d(bm_sc, sc_col, sc_rgh, Vector((sx + dx, sy + dy, sz)),
-                                      rx, ry, rz, yaw, np.random.default_rng(s_seed), st_c, c["dark"][:3], 0.86)
+                _add_angular_stone_3d(bm_sc, sc_col, sc_rgh, Vector((sx + dx, sy + dy, sz)), rx, ry, rz, yaw,
+                                      np.random.default_rng(s_seed), st_c, c["dark"][:3], 0.86)
         z_max_ref = 0.055
         sc_mat = _make_surface_material("Scatter_Mat", tile, micro_bump=0.22, fine_scale=46.0, color_var=0.14, seed_off=2.9)
 
     elif layer_name == "dirt_path":
-        # Isotropic organic compacted earth with subtle damp mottling, fine drying cracks & angular embedded gravel!
-        h_field = _periodic_height_field(rng, grid_n, [(2, 3, 16, 0.34), (4, 7, 18, 0.38), (8, 16, 18, 0.28)])
-        damp_field = _periodic_height_field(rng, grid_n, [(2, 4, 16, 0.62), (5, 9, 14, 0.38)])
-        z_amp = 0.016
+        # Trodden earth: compacted loam with soft dusty highs and darker packed
+        # hollows, faint drying cracks, crumbs and small half-buried pebbles close to
+        # the soil's own tone, plus straw and leaf bits carried in from the verges.
+        # Every field is isotropic: the old plane waves read as brushed streaks.
+        h_field = _isotropic_field(rng, grid_n, [(1, 3, 0.40), (3, 8, 0.36), (8, 24, 0.24)])
+        damp_field = _isotropic_field(rng, grid_n, [(1, 4, 0.65), (4, 10, 0.35)])
+        gravel = _isotropic_field(rng, 256, [(2, 6, 0.60), (6, 14, 0.40)])
+        z_amp = 0.010
 
         def p_col(i, j, h):
-            d = damp_field[j, i]
-            earth = tuple(c["damp"][k] * (1.0 - h) + c["earth"][k] * h for k in range(3))
-            lt = max(0.0, min(1.0, (h - 0.50) * 1.5)) * 0.48
-            col = tuple(earth[k] * (1.0 - lt) + c["light"][k] * lt for k in range(3))
-            dm = max(0.0, min(1.0, (d - 0.58) * 1.9)) * 0.28
-            return tuple(col[k] * (1.0 - dm) + c["damp"][k] * dm for k in range(3))
+            earth = _mix(c["damp"], c["earth"], 0.68 + 0.32 * h)
+            dusty = _mix(earth, c["light"], _smoothstep(0.55, 0.95, h) * 0.32)
+            return _mix(dusty, c["damp"], _smoothstep(0.55, 0.90, damp_field[j, i]) * 0.26)
 
         def p_rgh(i, j, h):
-            return r_lo + (r_hi - r_lo) * (0.42 + 0.58 * h)
+            return r_lo + (r_hi - r_lo) * (0.35 + 0.65 * h)
 
         ground = _build_ground_mesh("Ground", tile, grid_n, h_field, z_amp, p_col, p_rgh)
         ground.data.materials.append(_make_surface_material(
-            "Ground_Mat", tile, micro_bump=0.88, macro_scale=6.5, fine_scale=46.0,
-            color_var=0.26, crack_strength=0.52, speck_col=c["pebble_a"], seed_off=3.7,
+            "Ground_Mat", tile, micro_bump=0.70, macro_scale=6.5, fine_scale=52.0,
+            color_var=0.18, crack_strength=0.34, speck_col=c["pebble_a"], seed_off=3.7,
         ))
 
-        for idx in range(420):
-            sx = float(rng.uniform(0.0, tile))
-            sy = float(rng.uniform(0.0, tile))
-            if _sample_periodic(damp_field, sx, sy, tile) < 0.22 and idx % 3 != 0:
-                continue
-            sz = _sample_periodic(h_field, sx, sy, tile) * z_amp - 0.002
-            is_chip = idx % 3 != 0
-            rx = float(rng.uniform(0.011, 0.026) if is_chip else rng.uniform(0.026, 0.055))
-            ry = rx * float(rng.uniform(0.50, 0.92))
-            rz = rx * float(rng.uniform(0.24, 0.42))
-            base_s = c["pebble_a"] if idx % 2 == 0 else c["pebble_b"]
-            st_top = tuple(base_s[k] * 0.58 + c["earth"][k] * 0.42 for k in range(3))
-            st_rim = tuple(c["damp"][k] * 0.72 + base_s[k] * 0.28 for k in range(3))
-            yaw = float(rng.uniform(0.0, TAU))
-            r_st = float(rng.uniform(0.74, 0.88))
-            s_seed = int(rng.integers(1, 2**31 - 1))
-            for dx, dy in _periodic_offsets(sx, sy, tile, 0.30):
-                _add_angular_stone_3d(bm_sc, sc_col, sc_rgh, Vector((sx + dx, sy + dy, sz)),
-                                      rx, ry, rz, yaw, np.random.default_rng(s_seed), st_top, st_rim, r_st)
+        def ground_z(x, y):
+            return _sample_periodic(h_field, x, y, tile) * z_amp
 
-        for idx in range(85):
-            lx = float(rng.uniform(0.0, tile))
-            ly = float(rng.uniform(0.0, tile))
-            lz = _sample_periodic(h_field, lx, ly, tile) * z_amp + 0.002
-            ln = float(rng.uniform(0.040, 0.080))
-            wd = ln * 0.34
+        # Size classes: (count, radius range, share kept outside gravel pockets).
+        for count, r_range, sparse in ((2600, (0.0025, 0.0060), 0.55), (900, (0.0060, 0.0140), 0.40),
+                                       (140, (0.0150, 0.0300), 0.30), (14, (0.0300, 0.0450), 1.0)):
+            for _ in range(count):
+                sx, sy = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+                if _sample_periodic(gravel, sx, sy, tile) < 0.45 and float(rng.random()) > sparse:
+                    continue
+                rx = float(rng.uniform(*r_range))
+                rz = rx * float(rng.uniform(0.30, 0.50))
+                base_s = c["pebble_a"] if float(rng.random()) < 0.5 else c["pebble_b"]
+                st_top = _scale(_mix(base_s, c["earth"], 0.30), float(rng.uniform(0.95, 1.35)))
+                st_rim = _mix(c["damp"], base_s, 0.30)
+                ry, yaw = rx * float(rng.uniform(0.55, 0.95)), float(rng.uniform(0.0, TAU))
+                r_st = float(rng.uniform(0.74, 0.88))
+                s_seed = int(rng.integers(1, 2**31 - 1))
+                for dx, dy in _periodic_offsets(sx, sy, tile, 0.10):
+                    _add_angular_stone_3d(bm_sc, sc_col, sc_rgh, Vector((sx + dx, sy + dy, ground_z(sx, sy) + rz * 0.05)),
+                                          rx, ry, rz, yaw, np.random.default_rng(s_seed), st_top, st_rim, r_st)
+
+        # Crumbs and small clods break the flat loam into a granular surface.
+        for _ in range(2400):
+            sx, sy = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            rx = float(rng.uniform(0.003, 0.010))
+            tone = _mix(c["damp"], c["light"], float(rng.uniform(0.0, 0.85)))
             yaw = float(rng.uniform(0.0, TAU))
-            for dx, dy in _periodic_offsets(lx, ly, tile, 0.32):
-                _add_leaf_3d(bm_sc, sc_col, sc_rgh, Vector((lx + dx, ly + dy, lz)),
-                             yaw, 0.04, 0.04, ln, wd, 0.10, c["damp"], c["earth"], 0.86)
-        z_max_ref = 0.036
-        sc_mat = _make_surface_material("Scatter_Mat", tile, micro_bump=0.32, fine_scale=52.0, color_var=0.14, seed_off=4.1)
+            s_seed = int(rng.integers(1, 2**31 - 1))
+            for dx, dy in _periodic_offsets(sx, sy, tile, 0.06):
+                _add_angular_stone_3d(bm_sc, sc_col, sc_rgh, Vector((sx + dx, sy + dy, ground_z(sx, sy))),
+                                      rx, rx * 0.8, rx * 0.45, yaw, np.random.default_rng(s_seed), tone, c["damp"], 0.92)
+
+        straw = _mix(c["light"], c["pebble_a"], 0.35)
+        for _ in range(140):
+            ox, oy = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            col = _scale(straw, float(rng.uniform(0.75, 1.05)))
+            yaw, length = float(rng.uniform(0.0, TAU)), float(rng.uniform(0.025, 0.06))
+            width = float(rng.uniform(0.002, 0.0035))
+            for dx, dy in _periodic_offsets(ox, oy, tile, 0.10):
+                _add_blade_3d(bm_sc, sc_col, sc_rgh, Vector((ox + dx, oy + dy, ground_z(ox, oy) + 0.0005)),
+                              yaw, 0.97, length, width, 0.05, _scale(col, 0.85), col, 0.90)
+
+        for _ in range(45):
+            lx, ly = float(rng.uniform(0.0, tile)), float(rng.uniform(0.0, tile))
+            ln = float(rng.uniform(0.030, 0.065))
+            yaw = float(rng.uniform(0.0, TAU))
+            for dx, dy in _periodic_offsets(lx, ly, tile, 0.10):
+                _add_leaf_3d(bm_sc, sc_col, sc_rgh, Vector((lx + dx, ly + dy, ground_z(lx, ly) + 0.002)),
+                             yaw, 0.04, 0.04, ln, ln * 0.36, 0.10, c["damp"], c["earth"], 0.86)
+        z_max_ref = 0.030
+        sc_mat = _make_surface_material("Scatter_Mat", tile, micro_bump=0.32, fine_scale=52.0, color_var=0.12, seed_off=4.1)
 
     elif layer_name == "wet_soil":
         # Saturated muddy riverbank: isotropic mud basins, mirror-wet puddles, slick pebbles & reeds!
@@ -969,6 +1073,10 @@ def bake_layer(layer_name, params, seed, prod_size=PROD_SIZE, game_size=GAME_SIZ
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = _setup_cycles(samples=4)
     sources, tile, z_max = _build_layer_scene(layer_name, params, seed)
+    if layer_name == "grass":
+        # Dense blades fill the default 9 cm occlusion reach and darken the whole turf;
+        # a short reach keeps occlusion in the gaps between tussocks.
+        scene.world.light_settings.distance = 0.035
 
     # Pad BakeTarget by pad_px on all four sides (baked at prod_size + 2*pad_px, then cropped!)
     # so EVERY texel of [0, tile]^2 sits strictly in the quad interior — ZERO UV-border ray misses!

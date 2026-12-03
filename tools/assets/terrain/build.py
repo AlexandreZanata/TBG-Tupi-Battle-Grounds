@@ -18,7 +18,7 @@ OUTPUT = REPO / "assets" / "terrain"
 WORK = REPO / ".local" / "asset-factory" / "terrain"
 LAYERS = ("grass", "forest_soil", "dirt_path", "wet_soil")
 PROPOSALS = ("a", "b", "c")
-GENERATOR_VERSION = "0.2.0"
+GENERATOR_VERSION = "0.3.0"
 SCHEMA_VERSION = 1
 LAYER_SIZE_PX = 1024
 # The client blends layers by weight plus scaled height (height blending);

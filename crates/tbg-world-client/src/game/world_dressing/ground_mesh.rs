@@ -6,7 +6,7 @@ use super::super::{
     terrain::{Terrain, TerrainMaterial},
     world_layout::{Layout, pond_signed_distance, rect_distance, smoothstep},
 };
-use crate::scenery::ground::{fractal, linear};
+use crate::scenery::ground::{fractal, linear, noise};
 
 /// Graphic chunk edge; unrelated to the server's 32 m AOI cells.
 const CHUNK_M: f32 = 24.0;
@@ -71,7 +71,9 @@ pub(super) fn spawn_ground(
 fn splat(layout: &Layout, at: Vec2, biome: (f32, f32, f32), contact: f32) -> [f32; 4] {
     let ease = |value: f32| smoothstep(0.0, 1.0, value);
     let patches = fractal(at * 0.11);
-    let ragged = (fractal(at * 0.57) - 0.5) * 0.90;
+    // Weights are sampled every metre, so the edge noise stays above two-metre cells;
+    // finer octaves alias into a one-metre sawtooth. The shader adds the fine edge.
+    let ragged = (0.6 * noise(at * 0.31) + 0.4 * noise(at * 0.47 + 23.0) - 0.5) * 0.95;
     let route_distance = layout.path_distance(at);
     let path = ease((1.62 - route_distance - ragged) / 1.24);
     let (roost, wallow, den) = biome;

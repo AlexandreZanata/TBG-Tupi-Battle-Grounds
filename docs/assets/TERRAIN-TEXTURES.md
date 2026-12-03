@@ -15,9 +15,9 @@ directional light or shadow; occlusion is a separate channel.
 
 | Layer | Look | Height (A channel) |
 | --- | --- | --- |
-| 0 `grass` | Short blades in six directions grouped into leaning clumps, greens with dry yellowish blades, small exposed soil | 0.45–1.00 (highest: grass overgrows path edges) |
-| 1 `forest_soil` | Dark organic soil, overlapping dry leaves in four orientations, crumbs and twigs | 0.30–0.66 |
-| 2 `dirt_path` | Compacted earth, mottling, faint drying cracks, half-buried pebbles and gravel | 0.24–0.82 (pebbles high) |
+| 0 `grass` | Dense, mostly upright tussocks of thin blades over dead thatch, cool and warm greens, a few muted dry blades, darker clover drifts and small bare scuffs | 0.45–1.00 (highest: grass overgrows path edges; tussock tops survive at a worn rim) |
+| 1 `forest_soil` | Dark humus mostly hidden by overlapping leaf litter in several stages of decay, dark twigs and small stones | 0.30–0.66 |
+| 2 `dirt_path` | Trodden loam with soft dusty highs and darker packed hollows, faint drying cracks, crumbs, half-buried pebbles close to the soil's tone, straw and leaf bits | 0.24–0.82 (pebbles high) |
 | 3 `wet_soil` | Damp dark mud for banks: clods, silt ripples, glossier puddles, a few stones | 0.04–0.36 (lowest) |
 
 The last two array layers come from the shared geological library. Bedded
@@ -32,6 +32,10 @@ Same pipeline, only recipe parameters differ (`asset_source/terrain/proposal_*.j
 - **A — Tropical Natural** (default; owner-approved 2026-12-01): natural greens, brown soil, dull dry leaves.
 - **B — Dense Ancestral Forest**: darker greens, rich humid soil, more litter, wetter banks.
 - **C — Golden Wildlands**: olive grass with more dry blades, ochre earth, a savanna feel.
+
+All three were rebuilt on 2026-12-03 with generator 0.3.0 (isotropic fields,
+tussock turf, trodden loam). The owner approved the earlier A layers; sign-off
+on the rebuilt look is pending.
 
 ## Contract with the client
 
@@ -78,12 +82,19 @@ The selected proposal with the shared geology occupies 72 MiB in three
 
 `tools/assets/terrain/cycles_3d_bake.py` constructs genuine 3D periodic
 botanical and geological ground patches in Blender 4.5 Cycles (OptiX GPU):
-~5,000 arched V-fold 3D grass blades & ground herbs (`grass`), ~960 curled
-tropical leaves, crooked twigs & buried stones (`forest_soil`), compacted earth
-with drying micro-cracks & angular faceted trail shards (`dirt_path`), muddy
+tens of thousands of thin 3D blades in tussocks over 7,000 thatch strands, with
+clover trefoils (`grass`), densely overlapping leaves, dark twigs and stones
+(`forest_soil`), trodden loam with crumbs, thousands of half-buried pebbles in four
+size classes and straw bits (`dirt_path`), muddy
 bank silt with flat mirror-wet standing puddles (`wet_soil`), stepped fractured
 sedimentary shelves (`bedded_rock`), and arid clay-loam with multi-scale angular
-scree (`nest_gravel`). Every 3D scatter instance wraps deterministically across
+scree (`nest_gravel`). Soil mottling, clump density, clover and litter drifts in the grass, forest soil
+and dirt path layers come from isotropic spectral noise (every integer wave
+vector in a band, random phase); the few hand-picked plane waves used before
+lined up into parallel streaks on the dirt. The wet-soil and geological layers
+keep the older field so their published bytes stay reproducible. The grass bake
+uses a 3.5 cm occlusion reach, so occlusion stays in the gaps between tussocks.
+Every 3D scatter instance wraps deterministically across
 `[0, tile]^2` and combines with per-pixel 4D-toroidal procedural micro-detail
 inside a padded interior Cycles bake (`2176 px` cropped to `2048 px`, then
 2× linear-box-downsampled to `1024 px`). On the host, `build.py` and `stone.py`
@@ -101,9 +112,13 @@ PYTHONPATH=tools/assets python3 -m terrain.stone          # rebuild the shared g
 PYTHONPATH=tools/assets python3 -m unittest discover -s tools/assets/terrain/tests
 ```
 
-The same recipe and seed rebuild byte-identical PNGs on the same machine
-(checked by rebuilding all three proposals and comparing hashes). A new
-ground variation needs only a new recipe file; no Rust changes.
+The same recipe and seed rebuild the same layers on the same machine, but the
+GPU bake is not bit-exact: on 2026-12-03 a rebuild of the unchanged geological
+and wet-soil layers differed by at most one 8-bit level in a few texels, so the
+hashes changed. Keep the committed bytes of a layer whose code did not change.
+Every scatter element draws its random shape once and reuses it for each periodic
+copy at the tile edge; drawing per copy breaks the wrap (the seam test catches
+it). A new ground variation needs only a new recipe file; no Rust changes.
 
 ## Review images
 
