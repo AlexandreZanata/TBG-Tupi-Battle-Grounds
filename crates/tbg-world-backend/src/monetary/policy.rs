@@ -115,5 +115,9 @@ mod tests {
             "not enabled yet"
         );
         assert!(policy.authorize("player_request", 1, false).is_err());
+        // ECO02: merchants are funded explicitly and within a cap; sales never mint.
+        assert!(policy.authorize("merchant_funding", 20_000, false).is_ok());
+        assert!(policy.authorize("merchant_funding", 20_001, false).is_err());
+        assert!(policy.authorize("npc_sales", 1, false).is_err());
     }
 }

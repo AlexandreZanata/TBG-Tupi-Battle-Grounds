@@ -2,20 +2,25 @@
 //! one balanced ledger transaction, the materialized positions it moves, and the operation
 //! identity that makes a retry a no-op. No other module may change a balance with its own SQL.
 //!
-//! Canonical lock order inside one transaction: issuance budget, Explorer Bank row, then
-//! wallets in ascending character id.
+//! Canonical lock order inside one transaction: issuance budget, Explorer Bank row, wallets
+//! in ascending character id, then merchant treasuries (ECO02).
 
 mod bank;
 mod budget;
 mod postings;
 mod reconcile;
 mod reservations;
+mod treasury;
 
 pub use bank::{deposit, withdraw};
 pub use budget::{close_budget, issue_from_budget, open_budget};
 pub use postings::{Issuance, burn, fee, mint, transfer};
 pub use reconcile::{Divergence, MonetaryReport, finalize_cutover, reconcile, record_divergences};
 pub use reservations::{Recipient, capture, expire, release, reserve};
+pub use treasury::{
+    Funded, Funding, MERCHANT_FUNDING, Settlement, Shortfall, Treasury, fund_treasury,
+    settle_with_merchant, transaction_id,
+};
 
 use tokio_postgres::{GenericClient, Transaction};
 

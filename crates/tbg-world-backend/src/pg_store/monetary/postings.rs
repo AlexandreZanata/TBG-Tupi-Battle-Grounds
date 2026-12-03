@@ -56,13 +56,15 @@ pub async fn mint(
     .await?;
     tx.execute(
         "INSERT INTO tbg_origins.monetary_issuance (tx_id, world_id, source,
-            beneficiary_character_id, amount, event_key, content_revision, reason, budget_key)
-         VALUES ($1::text::uuid, $2, $3, $4, $5, $6, $7, $8, $9)",
+            beneficiary_character_id, beneficiary_account, amount, event_key, content_revision,
+            reason, budget_key)
+         VALUES ($1::text::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         &[
             &tx_id,
             &operation.world,
             &issuance.source,
             &issuance.beneficiary,
+            &character_ref(issuance.beneficiary),
             &amount,
             &issuance.event_key,
             &issuance.content_revision,
