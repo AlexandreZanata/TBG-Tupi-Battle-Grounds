@@ -37,6 +37,17 @@ pub(in crate::game) struct HunterBagState {
     inspected: Option<Entry>,
 }
 
+/// Category label, stack limit and catalog value of an item, for merchant counters (ECO02).
+pub(in crate::game) fn item_facts(locale: Locale, id: &str) -> Option<(&'static str, u16, u32)> {
+    model::read_item(id).map(|i| {
+        (
+            catalog::category(locale, &i.category),
+            i.max_stack,
+            i.base_value,
+        )
+    })
+}
+
 pub(in crate::game) fn settlement_quest_names(locale: Locale) -> Vec<String> {
     catalog::QUESTS
         .iter()

@@ -38,7 +38,7 @@ pub(in crate::game) fn setup(mut cmd: Commands) {
         },
     ));
 }
-pub(super) fn text(l: Locale, v: &LocalizedText) -> &str {
+pub(in crate::game) fn text(l: Locale, v: &LocalizedText) -> &str {
     localized(l, &v.pt_br, &v.en_us)
 }
 fn heading(l: Locale, p: &MapPlace) -> &str {

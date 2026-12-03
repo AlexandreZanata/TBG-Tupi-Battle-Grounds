@@ -13,7 +13,7 @@ use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
 };
 pub(super) use forge::update as chimney_smoke;
-pub(super) use panel::{paint, setup};
+pub(super) use panel::{paint, setup, text as panel_text};
 use tbg_world_core::{
     Position, RegionId,
     content::{RegionDefinition, ServiceAvailability, SettlementService},
@@ -29,6 +29,8 @@ pub(super) enum Handler {
     Bank,
     Stable,
     Farmer(u8),
+    /// ECO02: buy, sell or barter at a merchant counter.
+    Market,
     Preview,
 }
 #[derive(Resource, Default)]
@@ -63,6 +65,7 @@ impl ServiceContext {
         match (service.id.as_str(), cap.id.as_str()) {
             ("explorer_bank", "bank") => Handler::Bank,
             ("mount_stable", "mounts") => Handler::Stable,
+            (_, "buy" | "sell" | "barter") => Handler::Market,
             _ => Handler::Preview,
         }
     }
@@ -78,6 +81,13 @@ impl ServiceContext {
             .region_by_id(self.region?)?
             .settlement_services()
             .get(i)
+    }
+    /// The capability of the open tab, e.g. `buy`.
+    pub(in crate::game) fn capability<'a>(&self, catalog: &'a GameCatalog) -> Option<&'a str> {
+        self.building(catalog)?
+            .capabilities
+            .get(self.tab)
+            .map(|c| c.id.as_str())
     }
     pub(in crate::game) fn near_stable(&self, catalog: &GameCatalog) -> bool {
         self.building(catalog)

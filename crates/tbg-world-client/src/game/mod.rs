@@ -27,6 +27,7 @@ pub(crate) mod lab_motion;
 mod living;
 mod locomotion;
 mod map;
+mod market;
 #[cfg(not(target_arch = "wasm32"))]
 mod motion_trace;
 mod mount_profile;
@@ -176,6 +177,9 @@ pub(super) struct GameFrame {
     pub attack_result: Option<ResultCode>,
     pub attack_ready_tick: u64,
     pub vault: Option<std::sync::Arc<tbg_world_protocol::VaultView>>,
+    /// ECO02: the private view of the merchant at the counter, and the last request's result.
+    pub market: Option<std::sync::Arc<tbg_world_protocol::MarketView>>,
+    pub market_result: Option<ResultCode>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
@@ -302,6 +306,7 @@ pub fn run(
                 stable::setup,
                 city::setup,
                 vault::setup,
+                market::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
@@ -309,7 +314,10 @@ pub fn run(
         )
         .add_systems(
             Update,
-            vault::update.after(publish).before(hunter_bag::update),
+            (
+                vault::update.after(publish).before(hunter_bag::update),
+                market::update.after(publish).before(hunter_bag::update),
+            ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.
         .add_systems(PreUpdate, city::dress)
@@ -320,6 +328,7 @@ pub fn run(
                 city::chimney_smoke.after(world_dressing::update),
                 city::paint
                     .after(vault::update)
+                    .after(market::update)
                     .after(stable::update)
                     .after(farmers::update),
             ),

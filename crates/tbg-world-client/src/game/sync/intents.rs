@@ -130,6 +130,25 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_market(
+        &self,
+        revision: u64,
+        prices: u32,
+        action: tbg_world_protocol::MarketAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Market {
+                revision,
+                prices,
+                action,
+            },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -240,6 +259,25 @@ impl ClientSync {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind:
+                    IntentKind::Market {
+                        revision,
+                        prices,
+                        action,
+                    },
+                ..
+            }) if self
+                .prepare_market(*revision, *prices, *action, now)
+                .as_ref()
+                == Some(message) =>
+            {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_market = Some(seq);
+                self.market_result = None;
             }
             ClientMsg::Intent(Intent {
                 kind:

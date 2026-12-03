@@ -58,6 +58,10 @@ pub(super) struct ClientSync {
     target: Option<EntityKey>,
     sent_aim: Option<EntityKey>,
     last_attack: Option<u64>,
+    /// ECO02: the latest merchant request and its terminal result code.
+    last_market: Option<u64>,
+    market_result: Option<tbg_world_protocol::ResultCode>,
+    market: Option<std::sync::Arc<tbg_world_protocol::MarketView>>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
@@ -100,6 +104,9 @@ impl ClientSync {
             target: None,
             sent_aim: None,
             last_attack: None,
+            last_market: None,
+            market_result: None,
+            market: None,
             attack_result: None,
             attack_ready_tick: 0,
             farm: None,
@@ -197,6 +204,22 @@ impl ClientSync {
                         super::vault::reconcile(&mut forage.inventory, &view);
                     }
                     self.vault = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::Market(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    // Only a confirmed view moves the purse; the client never adds coins.
+                    if self
+                        .wallet
+                        .is_none_or(|(_, revision)| revision <= view.wallet_revision)
+                    {
+                        self.wallet = Some((view.wallet, view.wallet_revision));
+                    }
+                    self.market = Some(std::sync::Arc::new(view));
                 }
             }
             ServerMsg::Stable(view) => {
@@ -397,6 +420,8 @@ impl ClientSync {
             attack_result: self.attack_result,
             attack_ready_tick: self.attack_ready_tick,
             vault: self.vault.clone(),
+            market: self.market.clone(),
+            market_result: self.market_result,
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage

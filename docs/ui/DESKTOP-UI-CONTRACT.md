@@ -324,6 +324,17 @@ There is one shared icon asset (`assets/ui/icons/tupi_coin.png`, a 32 px pixel c
 | Explorer Bank coin page | The tab is titled "Tupi Coins". The page shows `N TC` for the bank and for the wallet, with captions "Tupi Coins no banco"/"Tupi Coins in the bank" and "Tupi Coins na carteira"/"Tupi Coins in your wallet". The amount prompt reads `…   N TC`. | Pending capture | Pending | Pending (web phase deferred) |
 | Hunter's Bag item value | The value line reads "TC de valor"/"TC value" and the amounts end in `TC`. | Pending capture | Pending | Pending (web phase deferred) |
 
+## Resource Market panel (ECO02, ADR-0037)
+
+One shared node tree, built from the authority's private `MarketView`. It uses the Explorer City counter palette (ink, card, gold, paper) and the same icons as the Hunter's Bag. No platform styling differs.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Counter tabs | The city tab bar shows Comprar / Vender / Escambo (Buy / Sell / Barter); Tab or the arrow keys switch tabs; "Em breve" is gone from these three tabs only. | See [market evidence](../evidence/ORIGINS-RESOURCE-MARKET.md) | Pending | Pending (web phase deferred) |
+| Market panel | An 820 px panel (at most 94 vw) with the market icon, title, merchant name and role, the coin icon with the confirmed `N TC disponíveis`, the merchant's funds and free bag slots. | See market evidence | Pending | Pending (web phase deferred) |
+| Offer list and detail | On the left, seven rows per page: icon, name, category · rarity, price in TC, stock and the player's own quantity. On the right, the selected terms and reference value, a −10/−1/+1/+10/Max quantity selector, the total and the confirm button. Barter rows show the goods given → taken with icons. | See market evidence | Pending | Pending (web phase deferred) |
+| Feedback and history | A green line for a completed purchase, sale or barter (with the receipt number); a red line for each refusal or no reply; "Aguardando o servidor…" while pending. History lists date, type, quantity × item, merchant, receipt and ± TC, eight rows per page. | See market evidence | Pending | Pending (web phase deferred) |
+
 ## Explorer City and third-person camera
 
 The native desktop milestone uses Linux as the reference for Windows. The third-person camera checks the volume between the camera and the rider for both leafy and woody parts of nearby trees at each mesh level. Obstructing branches and fronds fade out together and return as the rider passes. Gameplay collisions and positions still come from the server. The camera regression uses the player's reported Ancient Highlands position at (28, 20) metres. [Before](../evidence/media/origins-explorer-city/canopy-before.jpg) · [After on Linux](../evidence/media/origins-explorer-city/canopy-after.jpg). Windows visual verification is pending.
