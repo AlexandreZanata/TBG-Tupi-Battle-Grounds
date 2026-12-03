@@ -299,3 +299,25 @@ def stats(x: np.ndarray) -> dict:
         "onset_ms": round(onset * 1000, 1),
         "clipped": int(np.sum(np.abs(x) >= 0.999)),
     }
+
+
+def median_f0(x: np.ndarray, rate: int, low_hz: float = 60.0, high_hz: float = 420.0) -> float:
+    """Median fundamental of the voiced frames, by normalized autocorrelation. Zero when unvoiced."""
+    frame, hop = int(rate * 0.04), int(rate * 0.01)
+    lag_min, lag_max = int(rate / high_hz), int(rate / low_hz)
+    if len(x) < frame + lag_max:
+        return 0.0
+    loud = np.sqrt(np.mean(x**2)) * 0.5
+    found = []
+    for start in range(0, len(x) - frame - lag_max, hop):
+        block = x[start : start + frame + lag_max]
+        head = block[:frame] - block[:frame].mean()
+        if np.sqrt(np.mean(head**2)) < loud:
+            continue
+        energy = np.sum(head**2) + EPS
+        scores = [np.sum(head * (block[lag : lag + frame] - block[lag : lag + frame].mean())) / energy
+                  for lag in range(lag_min, lag_max)]
+        best = int(np.argmax(scores))
+        if scores[best] > 0.55:
+            found.append(rate / (best + lag_min))
+    return float(np.median(found)) if len(found) >= 3 else 0.0

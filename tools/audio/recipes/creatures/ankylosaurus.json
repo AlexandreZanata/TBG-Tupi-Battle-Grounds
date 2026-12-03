@@ -1,0 +1,704 @@
+{
+  "id": "creature/ankylosaurus",
+  "version": 1,
+  "class": "creature",
+  "entity_key": "ankylosaurus",
+  "dir": "sfx/creatures",
+  "direction": "An armored grazer the weight of a truck: low bovine lows and snorts, a hippo's pulsed grunt and a camel groan lowered for size. Its attack is the tail club: air, then bone on body. Fictional reconstruction.",
+  "cues": [
+    {
+      "event": "call",
+      "variants": 3,
+      "target": {
+        "lufs": -16,
+        "peak_db": -3
+      },
+      "layers": [
+        {
+          "src": "fs_513560",
+          "at": [
+            14.0,
+            14.9
+          ],
+          "speed_st": -5,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 34
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 60,
+          "fade_out_ms": 220,
+          "variants": [
+            0
+          ]
+        },
+        {
+          "src": "fs_437937",
+          "at": [
+            3.0,
+            3.9
+          ],
+          "speed_st": -9,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 34
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 60,
+          "fade_out_ms": 220,
+          "variants": [
+            1
+          ]
+        },
+        {
+          "src": "fs_759858",
+          "at": [
+            0.13,
+            1.0
+          ],
+          "speed_st": -6,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 34
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 30,
+          "fade_out_ms": 180,
+          "variants": [
+            2
+          ]
+        },
+        {
+          "src": "fs_257858",
+          "takes": [
+            [
+              0.74,
+              0.97
+            ],
+            [
+              4.98,
+              5.23
+            ],
+            [
+              11.02,
+              11.23
+            ]
+          ],
+          "speed_st": -12,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 32
+            }
+          ],
+          "gain_db": -6,
+          "offset_ms": 30,
+          "fade_out_ms": 100
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 32
+        },
+        {
+          "op": "compress",
+          "threshold_db": -16,
+          "ratio": 2.5,
+          "attack_ms": 10,
+          "release_ms": 140
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ]
+    },
+    {
+      "event": "attack",
+      "variants": 2,
+      "target": {
+        "lufs": -13,
+        "peak_db": -2
+      },
+      "layers": [
+        {
+          "src": "fs_427979",
+          "takes": [
+            [
+              3.47,
+              3.62
+            ],
+            [
+              10.27,
+              10.5
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -8,
+          "vary_st": 1.0,
+          "gain_db": -8,
+          "fade_out_ms": 60
+        },
+        {
+          "src": "fs_534956",
+          "at": [
+            0.1,
+            0.45
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -9,
+          "vary_st": 1.0,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 2200
+            },
+            {
+              "op": "decay",
+              "start_ms": 60,
+              "t60_ms": 200
+            }
+          ],
+          "gain_db": -1,
+          "offset_ms": 170
+        },
+        {
+          "src": "fs_399183",
+          "at": [
+            0.1,
+            0.29
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -6,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 1800
+            }
+          ],
+          "gain_db": -3,
+          "offset_ms": 172,
+          "vary_ms": 10
+        },
+        {
+          "synth": "thump",
+          "params": {
+            "start_hz": 90,
+            "end_hz": 34,
+            "sweep_ms": 50,
+            "decay_ms": 160,
+            "seconds": 0.5
+          },
+          "gain_db": -5,
+          "offset_ms": 172
+        },
+        {
+          "src": "fs_257858",
+          "takes": [
+            [
+              14.71,
+              14.98
+            ],
+            [
+              15.39,
+              15.64
+            ]
+          ],
+          "speed_st": -11,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 34
+            }
+          ],
+          "gain_db": -8,
+          "fade_out_ms": 80
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 32
+        },
+        {
+          "op": "saturate",
+          "drive_db": 2
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "priority": 75
+    },
+    {
+      "event": "hit",
+      "variants": 2,
+      "target": {
+        "lufs": -18,
+        "peak_db": -3
+      },
+      "layers": [
+        {
+          "src": "fs_257858",
+          "takes": [
+            [
+              11.58,
+              11.73
+            ],
+            [
+              15.92,
+              16.12
+            ]
+          ],
+          "speed_st": -11,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 36
+            }
+          ],
+          "gain_db": 0,
+          "fade_out_ms": 70
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ]
+    },
+    {
+      "event": "death",
+      "variants": 2,
+      "target": {
+        "lufs": -16,
+        "peak_db": -3
+      },
+      "layers": [
+        {
+          "src": "fs_437937",
+          "takes": [
+            [
+              5.0,
+              5.8
+            ],
+            [
+              7.0,
+              7.8
+            ]
+          ],
+          "speed_st": -10,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 34
+            },
+            {
+              "op": "decay",
+              "start_ms": 380,
+              "t60_ms": 850
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 50,
+          "fade_out_ms": 400
+        },
+        {
+          "src": "fs_513560",
+          "at": [
+            20.0,
+            20.9
+          ],
+          "speed_st": -6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 60
+            }
+          ],
+          "gain_db": -9,
+          "offset_ms": 60,
+          "fade_in_ms": 60,
+          "fade_out_ms": 250
+        },
+        {
+          "src": "fs_275388",
+          "at": [
+            2.4,
+            2.9
+          ],
+          "speed_st": -8,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 150
+            }
+          ],
+          "gain_db": -12,
+          "offset_ms": 800,
+          "fade_in_ms": 90,
+          "fade_out_ms": 280
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 32
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "priority": 70
+    },
+    {
+      "event": "bodyfall",
+      "variants": 2,
+      "target": {
+        "lufs": -13,
+        "peak_db": -2
+      },
+      "layers": [
+        {
+          "src": "fs_504626",
+          "at": [
+            0.1,
+            1.3
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -6,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3500
+            },
+            {
+              "op": "decay",
+              "start_ms": 300,
+              "t60_ms": 520
+            }
+          ],
+          "gain_db": 0,
+          "variants": [
+            0
+          ]
+        },
+        {
+          "src": "fs_457531",
+          "at": [
+            2.92,
+            3.68
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -4,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3500
+            }
+          ],
+          "gain_db": 0,
+          "variants": [
+            1
+          ]
+        },
+        {
+          "synth": "thump",
+          "params": {
+            "start_hz": 69.0,
+            "end_hz": 30,
+            "sweep_ms": 60,
+            "decay_ms": 210,
+            "seconds": 0.6
+          },
+          "gain_db": -6
+        },
+        {
+          "src": "fs_202102",
+          "at": [
+            1.21,
+            1.95
+          ],
+          "speed_st": -6,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3000
+            }
+          ],
+          "gain_db": -11,
+          "offset_ms": 60,
+          "fade_out_ms": 150
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 30
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "priority": 60
+    },
+    {
+      "event": "step",
+      "variants": 4,
+      "target": {
+        "lufs": -20,
+        "peak_db": -6
+      },
+      "layers": [
+        {
+          "src": "fs_353799",
+          "takes": [
+            [
+              0.33,
+              0.8
+            ],
+            [
+              1.31,
+              1.77
+            ],
+            [
+              2.28,
+              2.76
+            ],
+            [
+              3.2,
+              3.62
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -10,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3000
+            },
+            {
+              "op": "decay",
+              "start_ms": 100,
+              "t60_ms": 240
+            }
+          ],
+          "gain_db": -2
+        },
+        {
+          "src": "fs_675923",
+          "takes": [
+            [
+              8.93,
+              9.3
+            ],
+            [
+              0.05,
+              0.32
+            ],
+            [
+              6.41,
+              6.67
+            ],
+            [
+              10.29,
+              10.73
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -3,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 700
+            }
+          ],
+          "gain_db": -5
+        },
+        {
+          "synth": "thump",
+          "params": {
+            "start_hz": 71.4,
+            "end_hz": 34,
+            "sweep_ms": 35,
+            "decay_ms": 110,
+            "seconds": 0.35
+          },
+          "gain_db": -4,
+          "vary_db": 1.5
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 34
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "class": "footstep"
+    },
+    {
+      "event": "run_step",
+      "variants": 3,
+      "target": {
+        "lufs": -18,
+        "peak_db": -6
+      },
+      "layers": [
+        {
+          "src": "fs_353799",
+          "takes": [
+            [
+              4.18,
+              4.61
+            ],
+            [
+              5.14,
+              5.64
+            ],
+            [
+              2.28,
+              2.76
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -9,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3400
+            },
+            {
+              "op": "decay",
+              "start_ms": 100,
+              "t60_ms": 240
+            }
+          ],
+          "gain_db": -2
+        },
+        {
+          "src": "fs_675923",
+          "takes": [
+            [
+              8.93,
+              9.3
+            ],
+            [
+              0.05,
+              0.32
+            ],
+            [
+              6.41,
+              6.67
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -3,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 700
+            }
+          ],
+          "gain_db": -4
+        },
+        {
+          "synth": "thump",
+          "params": {
+            "start_hz": 75.60000000000001,
+            "end_hz": 36,
+            "sweep_ms": 35,
+            "decay_ms": 110,
+            "seconds": 0.35
+          },
+          "gain_db": -3,
+          "vary_db": 1.5
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 34
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "class": "footstep"
+    }
+  ]
+}

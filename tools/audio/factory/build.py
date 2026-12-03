@@ -13,7 +13,11 @@ from providers import library
 from sound_design import render
 
 # Bump when processors change so `build --changed` renders affected cues again.
-PIPELINE_VERSION = 1
+PIPELINE_VERSION = 2
+
+
+# Vorbis quality 4 is transparent for short mono effects and keeps the package small.
+SFX_QUALITY = 4.0
 
 
 def recipe_files() -> dict[str, Path]:
@@ -105,7 +109,7 @@ def build(recipe_id: str, manifest: dict, registry: dict) -> list[dict]:
                 name = f"{stem}_{variant + 1:02d}"
                 relative = f"{recipe['dir']}/{name}.ogg"
                 encode.write_master(MASTERS / recipe["dir"] / f"{name}.wav", audio)
-                data = encode.write_ogg(ASSETS / relative, audio)
+                data = encode.write_ogg(ASSETS / relative, audio, quality=SFX_QUALITY)
                 measured = dsp.stats(encode.read_ogg(ASSETS / relative))
                 row = {
                     "id": f"sfx_{name}",
@@ -155,7 +159,7 @@ def build(recipe_id: str, manifest: dict, registry: dict) -> list[dict]:
                     "processing": sorted(
                         {step["op"] for layer in cue["layers"] for step in layer.get("pre", []) + layer.get("ops", [])}
                         | {step["op"] for step in cue.get("chain", [])}
-                        | {"varispeed", "mix", "normalize", "fade", "vorbis-q5"}
+                        | {"varispeed", "mix", "normalize", "fade", "vorbis-q4"}
                     ),
                 }
     # A recipe may retire legacy cues it does not replace, such as an attack for a passive animal.

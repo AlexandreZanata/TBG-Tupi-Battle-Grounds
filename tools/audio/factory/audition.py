@@ -49,6 +49,8 @@ def write(recipes: list[str], out: Path) -> Path:
             continue
         if row["category"] == "voice":
             key = (row["character_id"], row["locale"], row["event"])
+        elif row["category"] == "ambient":
+            key = (row["region_key"], "ambience loop", "")
         else:
             key = (row["entity_key"], row["event"], row.get("surface", ""))
         groups.setdefault(recipe, {}).setdefault(key, []).append(row)
@@ -71,8 +73,10 @@ def write(recipes: list[str], out: Path) -> Path:
                 parts.append(_player(text or row["id"], detail, (ASSETS / row["path"]).read_bytes(), "new"))
             for old in previous:
                 same = (old["category"] == first["category"] and old.get("entity_key") == first.get("entity_key")
-                        and old.get("event") == first.get("event") and old.get("character_id") == first.get("character_id")
-                        and old.get("locale") == first.get("locale") and not old.get("generator_mode", "").startswith("factory:"))
+                        and old.get("character_id") == first.get("character_id") and old.get("locale") == first.get("locale")
+                        and (old.get("event") == first.get("event") or first["category"] == "ambient")
+                        and old.get("region_key", "") == first.get("region_key", "")
+                        and not old.get("generator_mode", "").startswith("factory:"))
                 raw = _head(old["path"]) if same else None
                 if raw:
                     parts.append(_player(f"before: {old['id']}", old.get("generator_mode", ""), raw, "old"))
