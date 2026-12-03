@@ -1,0 +1,189 @@
+{
+  "id": "spot/marsh",
+  "version": 1,
+  "class": "creature",
+  "entity_key": "ambient-marsh",
+  "dir": "sfx/spots",
+  "quality": 2.0,
+  "direction": "Marsh pocket: a frog chorus in the reeds and the high tones of crickets over wet ground. A positioned one-shot the client places in its micro-habitat; long fades so it blends into the region bed.",
+  "cues": [
+    {
+      "event": "frogs",
+      "variants": 3,
+      "max_distance_m": 18,
+      "priority": 15,
+      "target": {
+        "lufs": -33,
+        "peak_db": -14
+      },
+      "layers": [
+        {
+          "src": "fs_569543",
+          "at": [
+            6.0,
+            9.4
+          ],
+          "variants": [
+            0
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 220
+            },
+            {
+              "op": "lowpass",
+              "hz": 10000
+            }
+          ],
+          "fade_in_ms": 300,
+          "fade_out_ms": 500
+        },
+        {
+          "src": "fs_569543",
+          "at": [
+            47.0,
+            50.4
+          ],
+          "variants": [
+            2
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 220
+            },
+            {
+              "op": "lowpass",
+              "hz": 10000
+            }
+          ],
+          "fade_in_ms": 300,
+          "fade_out_ms": 500
+        },
+        {
+          "src": "fs_320793",
+          "at": [
+            12.0,
+            15.2
+          ],
+          "variants": [
+            1
+          ],
+          "speed_st": -2.0,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 220
+            },
+            {
+              "op": "lowpass",
+              "hz": 9000
+            }
+          ],
+          "gain_db": -12,
+          "fade_in_ms": 300,
+          "fade_out_ms": 500
+        },
+        {
+          "src": "fs_527846",
+          "at": [
+            16.55,
+            17.08
+          ],
+          "variants": [
+            2
+          ],
+          "speed_st": -1.5,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 250
+            },
+            {
+              "op": "lowpass",
+              "hz": 8000
+            }
+          ],
+          "gain_db": -9,
+          "offset_ms": 1600,
+          "fade_in_ms": 6,
+          "fade_out_ms": 60
+        }
+      ],
+      "chain": [],
+      "fade_in_ms": 350,
+      "fade_out_ms": 700,
+      "quality": 2.0
+    },
+    {
+      "event": "insects",
+      "variants": 3,
+      "max_distance_m": 16,
+      "priority": 14,
+      "target": {
+        "lufs": -35,
+        "peak_db": -15
+      },
+      "layers": [
+        {
+          "src": "fs_175020",
+          "takes": [
+            [
+              8.0,
+              11.2
+            ],
+            [
+              36.0,
+              39.2
+            ]
+          ],
+          "variants": [
+            0,
+            1
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 1800,
+              "order": 4
+            },
+            {
+              "op": "lowpass",
+              "hz": 11000
+            }
+          ],
+          "fade_in_ms": 300,
+          "fade_out_ms": 500
+        },
+        {
+          "src": "fs_171823",
+          "at": [
+            40.0,
+            43.2
+          ],
+          "variants": [
+            2
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 1800,
+              "order": 4
+            },
+            {
+              "op": "lowpass",
+              "hz": 11000
+            }
+          ],
+          "fade_in_ms": 300,
+          "fade_out_ms": 500
+        }
+      ],
+      "chain": [],
+      "fade_in_ms": 400,
+      "fade_out_ms": 700,
+      "quality": 2.0
+    }
+  ]
+}

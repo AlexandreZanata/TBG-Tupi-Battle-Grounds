@@ -1,0 +1,144 @@
+{
+  "id": "fauna/frog",
+  "version": 1,
+  "class": "creature",
+  "entity_key": "ambient-frog",
+  "dir": "sfx/fauna",
+  "direction": "Callobatrachus, a Cretaceous frog about 10 cm long, at the water's edge. Croaks are real pulsed frog croaks, lowered a little for a stockier body, with one deeper purr from a common frog; plops are small splashes with their bubble resonance, the sound of a frog-sized body entering still water. Frogs are an ancient lineage; the species voice is still a reconstruction. Ambient wildlife: short, low and close, never competing with gameplay.",
+  "cues": [
+    {
+      "event": "croak",
+      "variants": 4,
+      "max_distance_m": 9,
+      "priority": 17,
+      "target": {
+        "lufs": -31,
+        "peak_db": -11
+      },
+      "layers": [
+        {
+          "src": "fs_527846",
+          "takes": [
+            [
+              0.35,
+              1.42
+            ],
+            [
+              11.17,
+              11.96
+            ],
+            [
+              29.28,
+              29.95
+            ]
+          ],
+          "variants": [
+            0,
+            1,
+            2
+          ],
+          "speed_st": -1.5,
+          "vary_st": 0.7,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 250
+            },
+            {
+              "op": "lowpass",
+              "hz": 8000
+            }
+          ],
+          "fade_in_ms": 6,
+          "fade_out_ms": 60
+        },
+        {
+          "src": "fs_532235",
+          "at": [
+            21.42,
+            22.45
+          ],
+          "variants": [
+            3
+          ],
+          "speed_st": 0.0,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 180
+            },
+            {
+              "op": "lowpass",
+              "hz": 6000
+            }
+          ],
+          "fade_in_ms": 10,
+          "fade_out_ms": 80
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -42,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "fade_in_ms": 4,
+      "fade_out_ms": 40
+    },
+    {
+      "event": "plop",
+      "variants": 3,
+      "max_distance_m": 6,
+      "priority": 15,
+      "target": {
+        "lufs": -34,
+        "peak_db": -12
+      },
+      "layers": [
+        {
+          "src": "fs_50623",
+          "takes": [
+            [
+              5.39,
+              5.72
+            ],
+            [
+              8.67,
+              9.0
+            ],
+            [
+              13.95,
+              14.32
+            ]
+          ],
+          "speed_st": -1.0,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 150
+            },
+            {
+              "op": "lowpass",
+              "hz": 9000
+            }
+          ],
+          "fade_in_ms": 2,
+          "fade_out_ms": 60
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -44,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "fade_in_ms": 2,
+      "fade_out_ms": 40
+    }
+  ]
+}
