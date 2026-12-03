@@ -101,9 +101,9 @@
       "role": "arrival",
       "bounds": {
         "min_x_cm": -3125,
-        "min_z_cm": -125,
+        "min_z_cm": -425,
         "max_x_cm": -2875,
-        "max_z_cm": 125
+        "max_z_cm": 425
       }
     },
     {
@@ -191,6 +191,11 @@
         "toxodon"
       ],
       "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {"flee_together": true, "alert_together": true, "defend_kin": false, "assist_companions": false},
         "graze_ticks": 80,
         "wander_ticks": 40,
         "flee_ticks": 80,
@@ -215,6 +220,11 @@
           "cooldown_ticks": 30
         },
         "tuning": {
+          "leash_margin_cm": 850,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 45,
+          "home_recovery_ticks": 60,
+          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
           "graze_ticks": 80,
           "wander_ticks": 40,
           "flee_ticks": 0,
@@ -245,6 +255,11 @@
         "cooldown_ticks": 30
       },
       "tuning": {
+        "leash_margin_cm": 850,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
         "graze_ticks": 100,
         "wander_ticks": 60,
         "flee_ticks": 0,
@@ -278,6 +293,11 @@
           "max_cm": 700
         },
         "tuning": {
+          "leash_margin_cm": 650,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 45,
+          "home_recovery_ticks": 60,
+          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
           "graze_ticks": 100,
           "wander_ticks": 60,
           "flee_ticks": 0,
@@ -305,6 +325,11 @@
         "cooldown_ticks": 32
       },
       "tuning": {
+        "leash_margin_cm": 650,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
         "graze_ticks": 30,
         "wander_ticks": 50,
         "flee_ticks": 0,
@@ -329,6 +354,11 @@
           "cooldown_ticks": 36
         },
         "tuning": {
+          "leash_margin_cm": 650,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 45,
+          "home_recovery_ticks": 60,
+          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
           "graze_ticks": 30,
           "wander_ticks": 50,
           "flee_ticks": 0,

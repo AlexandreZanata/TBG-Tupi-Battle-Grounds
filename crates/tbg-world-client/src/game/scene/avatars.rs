@@ -23,6 +23,7 @@ pub(in crate::game) fn update(
     mut commands: Commands,
     frame: Res<GameFrame>,
     settings: Res<crate::game::settings::SettingsState>,
+    look: Res<crate::game::camera_mode::Look>,
     game_catalog: Res<GameCatalog>,
     asset_catalog: Res<AssetCatalog>,
     assets: Res<SceneAssets>,
@@ -93,6 +94,11 @@ pub(in crate::game) fn update(
             let scale = catalog::presentation_scale(&game_catalog.0, other.content_ref);
             Some(position(other) + Vec3::Y * (0.55 * scale))
         });
+        let aim_at = if entity.local && look.first && look.captured && !is_shooting {
+            Some(look.sight())
+        } else {
+            aim_at
+        };
         let target = AvatarTarget {
             key,
             position: position(entity),

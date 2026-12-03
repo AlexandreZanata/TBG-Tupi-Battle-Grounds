@@ -9,6 +9,13 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
         language: LanguagePreference::PtBr,
         appearance: "relic_scout".into(),
         detail: super::quality::Detail::Ultra,
+        passage_energy: false,
+        camera: crate::game::camera_mode::CameraPreferences {
+            mode: crate::game::camera_mode::CameraMode::FirstPerson,
+            horizontal_fov_deg: 93.,
+            ..Default::default()
+        },
+        camera_control: 5,
         map_button: super::MapButton::Right,
         master_volume: 0.5,
         ambient_volume: 0.4,
@@ -29,6 +36,13 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     assert!((loaded.ambient_volume - 0.4).abs() < 1e-6);
     assert!(loaded.muted);
     assert!(!loaded.periodic_barks);
+    assert!(!loaded.passage_energy);
+    assert_eq!(
+        loaded.camera.mode,
+        crate::game::camera_mode::CameraMode::FirstPerson
+    );
+    assert_eq!(loaded.camera.horizontal_fov_deg, 93.);
+    assert_eq!(loaded.camera_control, 0);
     assert!(!loaded.open);
     assert_eq!(loaded.locale_changed_seq, 0);
 }

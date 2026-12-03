@@ -1,26 +1,37 @@
-//! Bottom-left Hunter's Bags ("Bolsas de Cacador") HUD button, inventory drawer,
-//! and live weapon equipment switcher (`ADR-0030`).
+//! The player inventory, field references and server-confirmed quick weapon loadout.
 
+mod catalog;
+mod detail;
 mod interaction;
 mod layout;
+mod model;
+mod widgets;
 
+use crate::game::i18n::Locale;
 use bevy::prelude::*;
-
 pub(super) use interaction::update;
 pub(super) use layout::setup;
+use model::{Entry, Sort, Tab};
 
-/// Local Hunter's Bag state (equipped bag tier + drawer open + scripted tour control).
-#[derive(Resource, Default)]
-pub(super) struct HunterBagState {
-    pub open: bool,
-    /// `0` = Bolsa de Cacador (6 slots), `1` = Mochila de Explorador (12 slots).
-    pub active_bag: u8,
-    /// Pending authoritative weapon selection requested via UI click, hotkey, or tour.
-    pub requested_weapon: Option<u8>,
+#[derive(Component, Clone, Copy, Debug, Eq, PartialEq)]
+pub(in crate::game) enum Action {
+    Toggle,
+    Tab(Tab),
+    Sort,
+    Page(i8),
+    Inspect(usize),
+    Weapon(u8),
+    Equip,
 }
 
-#[derive(Resource)]
-pub(super) struct BagUiIcons {
-    pub(super) bags: Vec<Handle<Image>>,
-    pub(super) weapons: Vec<Handle<Image>>,
+#[derive(Resource, Default)]
+pub(in crate::game) struct HunterBagState {
+    pub open: bool,
+    pub active_bag: u8,
+    pub requested_weapon: Option<u8>,
+    pub(in crate::game) action: Option<Action>,
+    tab: Tab,
+    sort: Sort,
+    page: usize,
+    inspected: Option<Entry>,
 }

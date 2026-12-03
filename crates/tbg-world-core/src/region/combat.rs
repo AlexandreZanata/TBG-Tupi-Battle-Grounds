@@ -112,14 +112,14 @@ impl RegionState {
             .entity(candidate.target)
             .is_ok_and(|target| target.fauna_member().is_some())
         {
-            return (self.strike_fauna(tick, action), None);
+            return self.strike_fauna(tick, action, reserve);
         }
         let prepared = self.prepare_player_action(tick, action);
         let (plan, defeat, hitter_position) = match prepared {
             Ok(value) => value,
             Err(outcome) => return (outcome, None),
         };
-        if defeat.is_some_and(|event| !reserve(event)) {
+        if defeat.as_ref().is_some_and(|event| !reserve(event.clone())) {
             return (AttackOutcome::Busy, None);
         }
 
@@ -183,6 +183,9 @@ impl RegionState {
         let defeat = (target.vitals.hp <= plan.damage).then_some(DefeatEvent {
             lease: candidate.lease,
             lifetime,
+            species: target.content_key.clone(),
+            position: target.pose.position,
+            encounter: true,
         });
         Ok((plan, defeat, actor.pose.position))
     }
@@ -407,21 +410,27 @@ impl RegionState {
     }
 
     /// A farm strike or ranged shot: the C012 checks without the single-encounter reward path.
-    fn strike_fauna(&mut self, tick: Tick, action: CombatAction) -> AttackOutcome {
+    fn strike_fauna(
+        &mut self,
+        tick: Tick,
+        action: CombatAction,
+        reserve: &mut dyn FnMut(DefeatEvent) -> bool,
+    ) -> (AttackOutcome, Option<DefeatEvent>) {
         let candidate = action.candidate;
         let hitter = candidate.lease.entity();
         let (Ok(actor), Ok(target)) = (self.entity(hitter), self.entity(candidate.target)) else {
-            return AttackOutcome::UnknownTarget;
+            return (AttackOutcome::UnknownTarget, None);
         };
         let Ok(character) = actor.character() else {
-            return AttackOutcome::RuleRejected;
+            return (AttackOutcome::RuleRejected, None);
         };
         if character.verify(candidate.lease).is_err()
             || character.passage_fenced
             || actor.vitals.hp == 0
+            || (target.vitals.returning && !self.flees_when_struck(candidate.target))
             || target.vitals.hp == 0
         {
-            return AttackOutcome::RuleRejected;
+            return (AttackOutcome::RuleRejected, None);
         }
         let Ok(plan) = self.resolve_player_plan(
             tick,
@@ -431,11 +440,32 @@ impl RegionState {
             character.riding,
             character.weapon_id,
         ) else {
-            return AttackOutcome::RuleRejected;
+            return (AttackOutcome::RuleRejected, None);
         };
+        let mut defeat = None;
+        if target.vitals.hp <= plan.damage {
+            let Some(ordinal) = self.next_spawn else {
+                return (AttackOutcome::Busy, None);
+            };
+            let event = DefeatEvent {
+                lease: candidate.lease,
+                lifetime: crate::CreatureLifetime {
+                    region_run: self.run,
+                    ordinal,
+                },
+                species: target.content_key.clone(),
+                position: target.pose.position,
+                encounter: false,
+            };
+            if !reserve(event.clone()) {
+                return (AttackOutcome::Busy, None);
+            }
+            self.next_spawn = ordinal.checked_next();
+            defeat = Some(event);
+        }
         self.apply_planned_strike(hitter, candidate.target, plan, tick);
         self.fauna_struck(candidate.target, hitter, tick);
-        AttackOutcome::Applied
+        (AttackOutcome::Applied, defeat)
     }
 
     fn apply_strike(&mut self, attacker: EntityHandle, target: EntityHandle, times: StrikeTimes) {

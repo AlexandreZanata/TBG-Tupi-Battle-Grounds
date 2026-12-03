@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 11,
+  "revision": 12,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -24,25 +24,25 @@
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
-      "sha256": "525c5445deb09d34d76a5b7eb5b0793674e64023ab94dbc6016076e5023dc8ff"
+      "sha256": "cf00423966916ac903bc04fbcb94a05a8983050bd7e6f6d4de89704ed77711c9"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "bab44234775d1134cf185897a11f0f3eb410c1b378d2c4b8d8e6f473c5460efe"
+      "sha256": "264439a98891958977937e8bc7a3330d7f1bb81f5688516e8ac4114d9c3cf6e8"
     },
     {
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "aa59c069d3a688ca1975747a88556b8804d53a54fe30b3903446378c7a8388cb"
+      "sha256": "61092a5468d1807f852a66e5c1088e2b8378824f17c9c4154fb883b75ce469b9"
     },
     {
       "path": "regions/river-basin.json",
       "kind": "region",
       "id": "river-basin",
-      "sha256": "4e41340620c07f0b578038eda82ab60d82d85ca86f041b668f35d9eea07c6da6"
+      "sha256": "710f9b902a0c4c1f184fe6c675432da460c7b681377d147e29f97a874eb38b33"
     },
     {
       "path": "rewards/forest-encounter-reward.json",

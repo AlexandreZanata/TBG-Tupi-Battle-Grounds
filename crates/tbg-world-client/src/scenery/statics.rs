@@ -36,6 +36,7 @@ pub(crate) struct Placement {
 struct Part {
     mesh: Handle<Mesh>,
     material: Handle<StandardMaterial>,
+    crown: bool,
     transform: Transform,
 }
 
@@ -44,7 +45,7 @@ pub(crate) struct StaticProps {
     pending: Vec<Placement>,
     models: HashMap<AssetId, (Handle<Gltf>, Option<Handle<Gltf>>)>,
     parts: HashMap<AssetId, (Vec<Part>, Vec<Part>)>,
-    wind_materials: HashMap<Handle<StandardMaterial>, Handle<super::wind::Foliage>>,
+    wind_materials: HashMap<(Handle<StandardMaterial>, bool), Handle<super::wind::Foliage>>,
     pub(crate) wind: bool,
     /// Spawned parts become children of this entity, so a scene can be removed at once.
     parent: Option<Entity>,
@@ -168,7 +169,8 @@ pub(crate) fn spawn(
             _ => None,
         };
         let sways = *wind && flex.is_some() && foliage.is_some();
-        if sways
+        let fading = foliage.is_some() && near.iter().any(|part| part.crown);
+        if (sways || fading)
             && near
                 .iter()
                 .chain(far)
@@ -185,20 +187,30 @@ pub(crate) fn spawn(
                 Mesh3d(part.mesh.clone()),
                 placement.transform * part.transform,
             ));
-            if sways
+            if (sways || (part.crown && fading))
                 && let Some(flex) = flex
                 && let Some(store) = foliage.as_deref_mut()
                 && let Some(base) = standards.get(&part.material)
             {
                 let handle = wind_materials
-                    .entry(part.material.clone())
+                    .entry((part.material.clone(), *wind))
                     .or_insert_with(|| {
                         store.add(super::wind::Foliage {
                             base: base.clone(),
-                            extension: super::wind::Breeze { flex },
+                            extension: super::wind::Breeze {
+                                flex: if *wind {
+                                    flex
+                                } else {
+                                    Vec4::new(0., 0., flex.z, flex.w)
+                                },
+                                camera_fade: Vec4::ZERO,
+                            },
                         })
                     });
                 entity.insert(MeshMaterial3d(handle.clone()));
+                if part.crown {
+                    entity.insert(super::canopy::Crown::new(handle.clone()));
+                }
             } else {
                 entity.insert(MeshMaterial3d(part.material.clone()));
             }
@@ -263,7 +275,14 @@ fn parts(
             let label = server.get_path(primitive.material.as_ref()?.id())?;
             let std_label = format!("{}/std", label.label()?);
             let standard: AssetPath<'static> = label.into_owned().with_label(std_label);
+            let crown = gltf.named_materials.iter().any(|(name, mat)| {
+                Some(mat) == primitive.material.as_ref()
+                    && [" Foliage", " Fronds", " Leaves", " Needles"]
+                        .iter()
+                        .any(|suffix| name.ends_with(suffix))
+            });
             result.push(Part {
+                crown,
                 mesh: primitive.mesh.clone(),
                 material: server.load(standard),
                 transform,

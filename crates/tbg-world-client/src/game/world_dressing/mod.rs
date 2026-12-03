@@ -98,11 +98,19 @@ pub(super) fn update(
         unlit: true,
         ..default()
     });
-    for passage_area in region
-        .passages()
-        .iter()
-        .map(|passage| world_layout::rect(passage.trigger()))
-    {
+    for crossing in region.passages() {
+        if let Some(preset) = super::gateway::style(region, crossing) {
+            super::gateway::dress(
+                &mut commands,
+                &mut layout,
+                root,
+                preset,
+                crossing,
+                &catalog.0,
+            );
+            continue;
+        }
+        let passage_area = world_layout::rect(crossing.trigger());
         let center = passage_area.center();
         commands.spawn((
             Mesh3d(

@@ -4,6 +4,7 @@ pub(crate) mod accounts;
 mod checkpoint;
 mod config;
 pub(crate) mod farmers;
+pub(crate) mod ground;
 mod identity;
 mod reward;
 mod schema;
@@ -304,6 +305,15 @@ impl Database {
         result.await.map_err(|_| StorageError::Unavailable)?
     }
 
+    pub(crate) fn try_ground(
+        &self,
+        request: ground::Round,
+    ) -> Result<Received<ground::ResultView>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.reserve_writer()?
+            .dispatch(CheckpointRequest::Ground(request, complete))?;
+        Ok(result)
+    }
     pub(crate) fn try_farmer(
         &self,
         request: farmers::Request,

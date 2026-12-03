@@ -1,0 +1,15 @@
+[
+  {
+    "region": "capital",
+    "passage": "forest-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -72.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.15,
+      1.0,
+      1.0
+    ]
+  }
+]

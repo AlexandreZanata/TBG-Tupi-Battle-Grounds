@@ -1,0 +1,191 @@
+//! Inventory names, illustrations and field notes for the authoritative item, recipe and quest catalogs.
+
+use super::Locale;
+use serde::Deserialize;
+use std::sync::LazyLock;
+
+#[derive(Deserialize)]
+pub(super) struct Item {
+    pub id: String,
+    pub name: String,
+    pub category: String,
+    pub max_stack: u16,
+    pub base_value: u32,
+}
+#[derive(Deserialize)]
+pub(super) struct Amount {
+    pub item_id: String,
+    pub qty: u16,
+}
+#[derive(Deserialize)]
+pub(super) struct Recipe {
+    pub id: String,
+    pub name: String,
+    pub inputs: Vec<Amount>,
+    pub output_item_id: String,
+    pub output_qty: u16,
+    pub cost_tokens: u32,
+    pub required_level: u16,
+}
+#[derive(Deserialize)]
+pub(super) struct Objective {
+    pub kind: String,
+    pub target_id: String,
+    pub required_count: u16,
+}
+#[derive(Deserialize)]
+pub(super) struct Quest {
+    pub id: String,
+    pub name: String,
+    pub objectives: Vec<Objective>,
+    pub reward_xp: u32,
+    pub reward_tokens: u32,
+}
+#[derive(Deserialize)]
+struct Items {
+    items: Vec<Item>,
+}
+#[derive(Deserialize)]
+struct Recipes {
+    recipes: Vec<Recipe>,
+}
+#[derive(Deserialize)]
+struct Quests {
+    quests: Vec<Quest>,
+}
+pub(super) static ITEMS: LazyLock<Vec<Item>> = LazyLock::new(|| {
+    serde_json::from_str::<Items>(include_str!(
+        "../../../../../content/backend/items/items.json"
+    ))
+    .expect("bundled item catalog")
+    .items
+});
+pub(super) static RECIPES: LazyLock<Vec<Recipe>> = LazyLock::new(|| {
+    serde_json::from_str::<Recipes>(include_str!(
+        "../../../../../content/backend/crafting_recipes/recipes.json"
+    ))
+    .expect("bundled recipe catalog")
+    .recipes
+});
+pub(super) static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
+    serde_json::from_str::<Quests>(include_str!(
+        "../../../../../content/backend/quests/starter_quests.json"
+    ))
+    .expect("bundled quest catalog")
+    .quests
+});
+
+pub(super) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
+    if locale == Locale::PtBr { pt } else { en }
+}
+
+pub(super) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
+    let entry = ITEMS.iter().find(|i| i.id == key);
+    let en = entry.map_or(key, |i| i.name.as_str());
+    tr(
+        locale,
+        match key {
+            "wood" => "Madeira da floresta",
+            "animal_bone" => "Osso animal",
+            "toxodon_hide" => "Couro de toxodonte",
+            "capybara_pelt" => "Pele de capivara",
+            "plant_fiber" => "Fibra vegetal",
+            "rare_fossil" => "Fragmento de fóssil",
+            "healing_herb" => "Erva medicinal",
+            "stamina_tonic" => "Tônico de vigor",
+            "besta_tupi" => "Besta Tupi",
+            "bacamarte_silex" => "Bacamarte de sílex",
+            "carabina_explorador" => "Carabina do explorador",
+            "pistola_silex_dupla" => "Pistolas duplas de sílex",
+            "arco_longo_ipe" => "Arco longo de ipê",
+            "mosquete_cacador_alfa" => "Mosquete do caçador alfa",
+            "frontier_weapon" => "Carabina de osso",
+            "frontier_armor" => "Couraça da fronteira",
+            "hunter_cloak" => "Manto do caçador",
+            "bone_amulet" => "Amuleto de osso",
+            "raptor_saddle" => "Sela de raptor",
+            "reinforced_saddle" => "Sela reforçada",
+            "carnotaurus_saddle" => "Sela de carnotauro",
+            "ankylosaurus_saddle" => "Sela de anquilossauro",
+            "terror_bird_feather" => "Pena de ave do terror",
+            "terror_bird_talon" => "Garra de ave do terror",
+            "ancestral_relic" => "Relíquia ancestral",
+            "frontier_token_pouch" => "Bolsa de fichas",
+            "irritator_scute" => "Escama de irritador",
+            "oxbow_alpha_tooth" => "Dente de alfa da várzea",
+            "megatherium_hide" => "Pele de megatério",
+            "highland_alpha_claw" => "Garra de alfa do planalto",
+            _ => en,
+        },
+        en,
+    )
+}
+pub(super) fn icon(key: &str) -> &'static str {
+    if let Some(w) = crate::game::mount_profile::WEAPONS
+        .iter()
+        .find(|w| w.asset_id == key)
+    {
+        return w.icon_path;
+    }
+    match key {
+        "wood" => "ui/field-kit/wood.png",
+        "plant_fiber" => "ui/field-kit/plant_fiber.png",
+        "healing_herb" => "ui/field-kit/healing_herb.png",
+        "animal_bone" => "ui/field-kit/animal_bone.png",
+        "capybara_pelt" => "ui/field-kit/capybara_pelt.png",
+        "toxodon_hide" => "ui/field-kit/toxodon_hide.png",
+        "rare_fossil" => "ui/field-kit/rare_fossil.png",
+        "terror_bird_feather" => "ui/field-kit/terror_bird_feather.png",
+        "terror_bird_talon" => "ui/field-kit/terror_bird_talon.png",
+        "irritator_scute" => "ui/field-kit/irritator_scute.png",
+        "oxbow_alpha_tooth" => "ui/field-kit/oxbow_alpha_tooth.png",
+        "megatherium_hide" => "ui/field-kit/megatherium_hide.png",
+        "highland_alpha_claw" => "ui/field-kit/highland_alpha_claw.png",
+        "ancestral_relic" => "ui/field-kit/ancestral_relic.png",
+        "frontier_armor" => "ui/field-kit/frontier_armor.png",
+        "frontier_token_pouch" => "ui/field-kit/frontier_token_pouch.png",
+        "stamina_tonic" => "ui/field-kit/stamina_tonic.png",
+        "frontier_weapon" => "ui/field-kit/frontier_weapon.png",
+        "hunter_cloak" => "ui/field-kit/hunter_cloak.png",
+        "bone_amulet" => "ui/field-kit/bone_amulet.png",
+        "raptor_saddle" => "ui/field-kit/raptor_saddle.png",
+        "reinforced_saddle" => "ui/field-kit/reinforced_saddle.png",
+        "carnotaurus_saddle" => "ui/field-kit/carnotaurus_saddle.png",
+        "ankylosaurus_saddle" => "ui/field-kit/ankylosaurus_saddle.png",
+        _ => "ui/field-kit/unknown.png",
+    }
+}
+pub(super) fn recipe_title(locale: Locale, r: &Recipe) -> &str {
+    if locale == Locale::EnUs {
+        return &r.name;
+    }
+    match r.id.as_str() {
+        "upgrade_frontier_weapon" => "Afiar a carabina de osso",
+        _ => item_title(locale, &r.output_item_id),
+    }
+}
+pub(super) fn quest_title(locale: Locale, q: &Quest) -> &str {
+    tr(
+        locale,
+        match q.id.as_str() {
+            "quest_first_hunt" => "Primeira caçada",
+            "quest_frontier_scout" => "Patrulha da fronteira",
+            "quest_first_forge" => "Primeira forja",
+            "quest_oxbow_survey" => "Reconhecimento da várzea",
+            "quest_fossil_watch" => "Vigília dos fósseis",
+            _ => &q.name,
+        },
+        &q.name,
+    )
+}
+pub(super) fn category(locale: Locale, kind: &str) -> &str {
+    match kind {
+        "Resource" => tr(locale, "Recurso", "Resource"),
+        "Consumable" => tr(locale, "Consumível", "Consumable"),
+        "RareCollectible" => tr(locale, "Colecionável raro", "Rare collectible"),
+        "Weapon" => tr(locale, "Arma", "Weapon"),
+        "Armor" => tr(locale, "Armadura", "Armor"),
+        "MountEquipment" => tr(locale, "Equipamento de montaria", "Mount equipment"),
+        _ => tr(locale, "Equipamento", "Equipment"),
+    }
+}

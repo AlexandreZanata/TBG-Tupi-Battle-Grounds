@@ -5,11 +5,14 @@ mod audio;
 mod autofarm;
 mod avatar;
 mod bodies;
+mod camera_mode;
 pub(crate) mod catalog;
 mod combat_dispatch;
 mod diagnostics_overlay;
 mod effects;
 mod farmers;
+mod gateway;
+mod ground_items;
 mod hud;
 mod hunter_bag;
 pub(crate) mod i18n;
@@ -157,9 +160,12 @@ pub(super) struct GameFrame {
     pub server_tick: Option<u64>,
     pub interpolation_underrun: bool,
     pub passage: Option<TransferNotice>,
+    pub passage_notice_seq: u64,
     pub target: Option<(u64, u64)>,
     pub attack_result: Option<ResultCode>,
     pub attack_ready_tick: u64,
+    pub inventory: Option<tbg_world_protocol::InventoryView>,
+    pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
     pub reward: Option<RewardNotice>,
     pub experience: u32,
@@ -291,6 +297,9 @@ pub fn run(
         .init_resource::<ik::MotionPerfStats>()
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
         .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
+        .add_plugins(gateway::GatewayPlugin)
+        .add_plugins(ground_items::GroundItemsPlugin)
+        .add_plugins(camera_mode::CameraModePlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))
         .add_systems(Update, (terrain::select, terrain::prepare).chain())
         .init_resource::<world_dressing::Dressing>()

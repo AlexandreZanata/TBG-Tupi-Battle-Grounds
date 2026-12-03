@@ -32,6 +32,7 @@ impl ClientSync {
             Err(WireError::StaleView) => return Ok(()),
             Err(_) => return Err(SyncError::UnexpectedControl),
         }
+        self.forage = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
         self.motion = None;
@@ -67,6 +68,7 @@ impl ClientSync {
             return Err(SyncError::UnsupportedRegion);
         }
         self.passage = Some(notice);
+        self.passage_notice_seq = self.passage_notice_seq.wrapping_add(1);
         if notice.phase == TransferPhase::Pending {
             self.pending_moves.clear();
             if let Some(motion) = &mut self.motion {

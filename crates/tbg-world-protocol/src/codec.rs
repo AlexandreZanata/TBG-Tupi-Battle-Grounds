@@ -14,7 +14,8 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.8 adds selected aim targets and timed, server-placed rider transitions.
 /// 1.9 adds account-bound character appearance selection.
 /// 1.10 adds farmer services and private item-barter receipts.
-pub const VERSION_MINOR: u8 = 10;
+/// 1.11 adds nearby ground items and private inventory snapshots.
+pub const VERSION_MINOR: u8 = 11;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -120,7 +121,7 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
     let opcode = header[6];
     validate_opcode(opcode, direction)?;
     if matches!(direction, Direction::Server)
-        && opcode != crate::server::SNAPSHOT
+        && !matches!(opcode, crate::server::SNAPSHOT | crate::server::FORAGE)
         && bytes.len() > MAX_CONTROL_FRAME
     {
         return Err(WireError::Oversized);
@@ -136,11 +137,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::FARM_NOTICE) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::FORAGE) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::FARM_NOTICE) => {
-            Err(WireError::WrongDirection)
-        }
+        | (_, crate::server::WELCOME..=crate::server::FORAGE) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }

@@ -70,10 +70,20 @@ pub(super) async fn authenticate(
     if expires_at <= SystemTime::now() {
         return Err(StorageError::RejectedCredential);
     }
+    let mut wallet = read_wallet(&row)?;
+    let backend: bool = client
+        .query_one(
+            "SELECT to_regclass('tbg_origins.wallet_accounts') IS NOT NULL",
+            &[],
+        )
+        .await
+        .map_err(super::statement_failure)?
+        .get(0);
+    if backend && let Some(current)=client.query_opt("SELECT available AS balance,economy_revision FROM tbg_origins.wallet_accounts WHERE world_id=$1 AND character_id=$2 AND currency_key=$3", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id"),&binding.currency_key()]).await.map_err(super::statement_failure)? {wallet=read_wallet(&current)?;}
     Ok(AuthenticatedCharacter {
         character,
         expires_at,
-        wallet: read_wallet(&row)?,
+        wallet,
         account_session: row
             .try_get::<_, bool>("managed")
             .map_err(|_| StorageError::Incompatible)?

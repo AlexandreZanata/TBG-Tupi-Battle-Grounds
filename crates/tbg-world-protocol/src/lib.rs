@@ -3,6 +3,8 @@
 #![forbid(unsafe_code)]
 
 mod client;
+mod forage;
+pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 mod codec;
 mod reward;
 mod server;

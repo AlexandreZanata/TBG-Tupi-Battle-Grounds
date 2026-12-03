@@ -24,7 +24,7 @@ const SERVER_FACING_TOLERANCE: f32 = 0.8;
 const MAX_LEAN: f32 = 0.16;
 /// Larger jumps are teleports (respawn, passage) and are not smoothed.
 const TELEPORT_M: f32 = 3.0;
-const CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 8.4, 10.0);
+const CAMERA_OFFSET: Vec3 = Vec3::new(0.0, 7.65, 10.6);
 
 /// What the authoritative frame says about one avatar this frame.
 #[derive(Component, Clone, Copy)]
@@ -240,6 +240,7 @@ pub(super) fn present(
     frame: Res<super::GameFrame>,
     catalog: Res<super::GameCatalog>,
     impacts: Res<ImpactTiming>,
+    look: Res<super::camera_mode::Look>,
     mut avatars: Query<
         (
             &AvatarTarget,
@@ -249,16 +250,12 @@ pub(super) fn present(
         ),
         (Without<WorldCamera>, Without<super::scene::Pooled>),
     >,
-    camera: Single<&mut Transform, With<WorldCamera>>,
-    override_cam: Option<Res<CameraOverride>>,
-    mut focus: Local<Option<Vec3>>,
 ) {
     // Measure travel over the same render interval as the gait sampler.
     let dt = time.delta_secs();
     if dt <= 0.0 {
         return;
     }
-    let mut local = None;
     let now = time.elapsed_secs();
     for (target, mut state, mut transform, locomotion) in &mut avatars {
         let was_defeated = state.visual_life == EntityLife::Defeated;
@@ -267,7 +264,16 @@ pub(super) fn present(
             debug!(victim = ?target.key, frame_time = now, "Visible defeat began");
         }
         if state.visual_life != EntityLife::Defeated {
-            let desired = state.desired_yaw(target);
+            let desired = if look.first
+                && target.local
+                && target.on_foot
+                && target.action != super::sync::ACTION_MOUNTING
+            {
+                let direction = look.rotation() * Vec3::NEG_Z;
+                direction.x.atan2(direction.z)
+            } else {
+                state.desired_yaw(target)
+            };
             state.turn(desired, dt);
         }
         state.scale += (target.scale - state.scale) * (1.0 - (-dt * 2.5).exp());
@@ -304,23 +310,7 @@ pub(super) fn present(
             // Axial compression keeps paws on the floor while the live saddle receives weight.
             transform.scale.y *= 1.0 - 0.025 * state.load_spring;
         }
-        if target.local {
-            local = Some(state.shown);
-        }
     }
-    if let Some(custom) = override_cam.and_then(|res| res.0) {
-        *camera.into_inner() = custom;
-        return;
-    }
-    let goal = local.unwrap_or(Vec3::ZERO);
-    let smoothed = match *focus {
-        Some(previous) if previous.distance(goal) < TELEPORT_M * 2.0 => {
-            previous.lerp(goal, 1.0 - (-dt / 0.06).exp())
-        }
-        _ => goal,
-    };
-    *focus = Some(smoothed);
-    *camera.into_inner() = follow_transform(smoothed);
 }
 
 pub(super) fn follow_transform(local: Vec3) -> Transform {

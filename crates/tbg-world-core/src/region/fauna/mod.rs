@@ -3,6 +3,7 @@
 mod checkpoint;
 pub(in crate::region) use checkpoint::TerritoryImage;
 mod combat;
+mod navigation;
 mod respawn;
 mod state;
 mod steering;

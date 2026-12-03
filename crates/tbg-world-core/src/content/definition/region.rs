@@ -232,7 +232,10 @@ impl RegionDefinition {
     }
 
     pub fn spawn_pad_position(&self, key: &str) -> Option<Position> {
-        self.source.spawn_pad(key).map(|pad| pad.bounds.center())
+        self.spawn_pad_bounds(key).map(Bounds::center)
+    }
+    pub(crate) fn spawn_pad_bounds(&self, key: &str) -> Option<Bounds> {
+        self.source.spawn_pad(key).map(|pad| pad.bounds)
     }
 
     /// Check the fully occupied square, including contact at closed obstacle edges.
@@ -294,12 +297,59 @@ pub struct PassageDefinition {
     pub(in crate::content) trigger: Bounds,
     pub(in crate::content) destination_region: String,
     pub(in crate::content) destination_pad: String,
+    #[serde(default)]
+    preserve_arrival_lane: bool,
 }
 
 impl PassageDefinition {
     pub fn key(&self) -> &str {
         &self.id
     }
+    /// Project the crossing's transverse fraction onto the usable destination pad.
+    /// Older passages keep their centre spawn.
+    pub(crate) fn arrival(&self, from: Position, pad: Bounds, extent: i32) -> Position {
+        let centre = pad.center();
+        if !self.preserve_arrival_lane {
+            return centre;
+        }
+        let origin = self.trigger.center();
+        let hx = i64::from(self.trigger.max().x_cm) - i64::from(origin.x_cm);
+        let hz = i64::from(self.trigger.max().z_cm) - i64::from(origin.z_cm);
+        let offset = |value: i32, source: i32, half: i64, dest: i32, min: i32, max: i32| {
+            let available = ((i64::from(max) - i64::from(dest))
+                .min(i64::from(dest) - i64::from(min))
+                - i64::from(extent))
+            .max(0);
+            let transverse = (i64::from(value) - i64::from(source)).clamp(-half, half);
+            (i64::from(dest) + transverse * available / half.max(1)) as i32
+        };
+        if hx > hz {
+            Position::new(
+                offset(
+                    from.x_cm,
+                    origin.x_cm,
+                    hx,
+                    centre.x_cm,
+                    pad.min().x_cm,
+                    pad.max().x_cm,
+                ),
+                centre.z_cm,
+            )
+        } else {
+            Position::new(
+                centre.x_cm,
+                offset(
+                    from.z_cm,
+                    origin.z_cm,
+                    hz,
+                    centre.z_cm,
+                    pad.min().z_cm,
+                    pad.max().z_cm,
+                ),
+            )
+        }
+    }
+
     pub fn trigger(&self) -> Bounds {
         self.trigger
     }

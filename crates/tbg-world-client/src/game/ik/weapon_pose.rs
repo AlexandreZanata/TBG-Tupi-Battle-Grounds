@@ -55,6 +55,10 @@ fn stroke_pose(slot: u8, stroke: WeaponStroke) -> (Vec3, f32) {
     }
 }
 
+fn sighted_grip(eye: Vec3, rotation: Quat) -> Vec3 {
+    eye + rotation * Vec3::new(-0.135, -0.115, 0.35)
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply(
     bones: &AimBones,
@@ -62,6 +66,7 @@ pub(super) fn apply(
     weapon: Entity,
     slot: u8,
     stroke: WeaponStroke,
+    eye: Option<&crate::game::camera_mode::Look>,
     aim: &AimTracker,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
@@ -78,10 +83,18 @@ pub(super) fn apply(
     let Some(shoulder) = compose_to_world(bones.upperarm_r, parents, transforms) else {
         return false;
     };
-    let rotation =
-        Quat::from_rotation_y(aim.owner_yaw + aim.yaw) * Quat::from_rotation_x(-aim.pitch);
+    let pitch = eye.map_or(aim.pitch, |view| {
+        (view.rotation() * Vec3::NEG_Z).y.asin().clamp(-0.94, 0.92)
+    });
+    let rotation = Quat::from_rotation_y(aim.owner_yaw + aim.yaw) * Quat::from_rotation_x(-pitch);
     let (offset, roll) = stroke_pose(slot, stroke);
-    let reach = shoulder.translation() + rotation * offset;
+    // The shared grip and fore-end stay on the real skeleton. Bring the loaded weapon
+    // to the sight line in first person, retaining its authored recoil and reload excursions.
+    let ready = stroke_pose(slot, WeaponStroke::Aim).0;
+    let ready_grip = eye.map_or(shoulder.translation() + rotation * ready, |view| {
+        sighted_grip(view.eye, rotation)
+    });
+    let reach = ready_grip + rotation * (offset - ready);
     apply_two_bone_chain(
         bones.upperarm_r,
         bones.forearm_r,
@@ -100,7 +113,7 @@ pub(super) fn apply(
     };
     // The warbow's riser stays up as the string hand releases and retrieves the next arrow.
     let grip = if slot == 4 {
-        shoulder.translation() + rotation * stroke_pose(4, WeaponStroke::Aim).0
+        ready_grip
     } else {
         hand.translation()
     };
@@ -120,6 +133,19 @@ pub(super) fn apply(
 mod tests {
     use super::*;
 
+    #[test]
+    fn first_person_grip_stays_inside_the_horizontal_and_vertical_frame() {
+        for yaw in [0.0, 1.1, -2.6] {
+            let aim = Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-0.24);
+            let eye = Vec3::new(2.0, 2.4, 3.0);
+            let grip = aim.inverse() * (sighted_grip(eye, aim) - eye);
+            let horizontal = (85_f32.to_radians() * 0.5).tan();
+            assert!(grip.z > 0.1 && grip.x.abs() < grip.z * horizontal);
+            for aspect in [4. / 3., 16. / 9., 21. / 9.] {
+                assert!(grip.y.abs() < grip.z * horizontal / aspect);
+            }
+        }
+    }
     #[test]
     fn bow_nocks_forward_and_recovers_the_draw_while_the_riser_remains_supported() {
         let (ready, _) = stroke_pose(4, WeaponStroke::Aim);

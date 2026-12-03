@@ -2,6 +2,8 @@ name: origins-release
 
 on:
   push:
+    branches: [main]
+    paths: [packaging/release-version]
     tags:
       - 'origins-v*'
   workflow_dispatch:
@@ -16,28 +18,42 @@ permissions:
 
 env:
   RUST_TOOLCHAIN: 1.99.0
-  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+concurrency:
+  group: origins-release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   source:
     runs-on: ubuntu-24.04
     outputs:
       commit: ${{ steps.source.outputs.commit }}
+      tag: ${{ steps.source.outputs.tag }}
+      promote: ${{ steps.source.outputs.promote }}
     steps:
-      - name: Validate the release tag
-        run: '[[ "$RELEASE_TAG" =~ ^origins-v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
           persist-credentials: false
       - id: source
-        name: Pin both builds to the tagged source and notes
+        env:
+          REQUESTED_TAG: ${{ inputs.tag || github.ref_name }}
+        shell: bash
         run: |
-          test -s "docs/releases/$RELEASE_TAG.md"
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          promote=false
+          tag=$REQUESTED_TAG
+          if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then
+            tag="origins-v$(cat packaging/release-version)"
+            promote=true
+          fi
+          [[ "$tag" =~ ^origins-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test -s "docs/releases/$tag.md"
+          printf 'commit=%s\ntag=%s\npromote=%s\n' "$(git rev-parse HEAD)" "$tag" "$promote" >> "$GITHUB_OUTPUT"
 
   linux:
     needs: source
+    env:
+      RELEASE_TAG: ${{ needs.source.outputs.tag }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -86,6 +102,8 @@ jobs:
 
   windows:
     needs: source
+    env:
+      RELEASE_TAG: ${{ needs.source.outputs.tag }}
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -141,6 +159,8 @@ jobs:
 
   release:
     needs: [source, linux, windows]
+    env:
+      RELEASE_TAG: ${{ needs.source.outputs.tag }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -155,7 +175,19 @@ jobs:
           pattern: origins-[lw]*
           path: release-assets
           merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: origins-dedicated-linux
+          path: dedicated-binaries
+      - name: Stage the approved main release for the VPS
+        if: needs.source.outputs.promote == 'true'
+        env:
+          RELEASE_COMMIT: ${{ needs.source.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/origins-stage-public-release.sh release-assets dedicated-binaries
       - name: Verify both archives and prepare the release draft
+        if: needs.source.outputs.promote != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

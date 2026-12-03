@@ -7,6 +7,7 @@ mod catalog;
 mod instance;
 pub mod layers;
 pub mod registry;
+mod surfaces;
 
 use bevy::prelude::*;
 
@@ -24,6 +25,7 @@ pub struct AssetRegistryPlugin;
 
 impl Plugin for AssetRegistryPlugin {
     fn build(&self, app: &mut App) {
+        surfaces::install(app);
         app.init_asset::<catalog::RegistryAsset>()
             .init_asset_loader::<catalog::RegistryLoader>()
             .add_systems(Startup, catalog::start_loading)

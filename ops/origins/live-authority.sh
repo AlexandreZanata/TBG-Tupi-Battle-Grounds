@@ -11,6 +11,7 @@ operation=$journal/pending
 boot_guard=/run/tbg-origins-rollout
 unit=tbg-origins-authority
 ops=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$ops/new-edge-wire.sh"
 ctl() { python3 "$ops/edge_ctl.py" "$@"; }
 write_slot_env() {
     local slot=$1 restore=$2 suffix=0 target
@@ -86,6 +87,7 @@ stage() {
     sync_file "$operation"
 }
 close_journal() {
+    edge_complete
     local end
     end=$journal/finished-$(date -u +%s%N)
     # A sealed image contains per-session credentials and has no purpose once consumed.
@@ -131,6 +133,14 @@ recover() {
     local old new dest mode status step route
     load_journal
     step=$(cat "$operation/stage")
+    if [[ -s $operation/original-edge ]]; then
+        source "$ops/edge-admissions.sh"
+        # An interrupted service restart can precede HOLD. Bring up the original
+        # decoder while the database and stored route still belong to the old slot.
+        if [[ $step == armed && $(cat "$state/active") == "$old" ]] && ! wait_status >/dev/null; then
+            edge_running_release "$(cat "$operation/original-edge")"
+        fi
+    fi
     status=$(wait_status)
     route=$(cat "$state/active")
     # The gateway fsyncs its decision before ACTIVATE. An uncertain reply can only
@@ -186,6 +196,9 @@ arm() {
     printf '%s\n' "$dest" > "$prepared/release"
     printf '%s\n' "$mode" > "$prepared/mode"
     printf 'armed\n' > "$prepared/stage"
+    if [[ $edge_action == rotate ]]; then
+        readlink -e "$live/edge" > "$prepared/original-edge"
+    fi
     # The watchdog waits on the same lock as install-release.sh. An SSH hangup or
     # SIGKILL releases the lock and starts reconciliation without a second operator.
     systemd-run --quiet --collect --unit="tbg-origins-recover-$(date +%s%N)" -p Restart=on-failure -p RestartSec=2 \
@@ -222,7 +235,7 @@ deferred() {
     systemctl disable --now tbg-origins-drain.timer
 }
 promote() {
-    local dest=$1 mode=$2 current=$3 old new status
+    local dest=$1 mode=$2 current=$3 old new status edge_action=keep release=$1
     status=$(ctl STATUS)
     [[ $status =~ ^OK\ serving\ ([ab])\ peers=([0-9]+)\  ]] || { echo 'Active rollout requires recovery first.' >&2; return 1; }
     old=${BASH_REMATCH[1]}
@@ -230,11 +243,26 @@ promote() {
     new=a; [[ $old != a ]] || new=b
     [[ $mode != client-only ]] || { ln -sfnT "$dest" "$base/current"; return; }
     if [[ $mode == incompatible ]]; then
-        python3 -c 'import json,sys; a,b=[json.load(open(x)) for x in sys.argv[1:]];sys.exit(any(a[k]!=b[k] for k in ("wire","edge_abi")))' "$current/release-contract.json" "$dest/release-contract.json" || {
-            echo 'The public wire/edge ABI requires a gateway adapter; the previous release stays active.' >&2; return 75; }
+        edge_action=$(edge_contract_action "$current/release-contract.json" "$dest/release-contract.json") || return 75
         if ((count != 0)); then defer; return 75; fi
     fi
+    if [[ $edge_action == rotate ]]; then
+        source "$ops/edge-admissions.sh"
+        gate_prepare
+    fi
     arm
+    if [[ $edge_action == rotate ]]; then
+        if ! edge_seal_empty; then
+            close_journal
+            defer
+            return 75
+        fi
+        # Start the replacement decoder before migrating data. The unchanged
+        # internal ABI lets it seal the old authority and activate the new one.
+        edge_running_release "$dest"
+        [[ $(ctl STATUS) == "OK serving $old peers=0 "* ]]
+        slot_ready "$old"
+    fi
     ctl HOLD
     status=$(ctl STATUS)
     if [[ $mode == incompatible && $status != *" peers=0 frozen=0 "* ]]; then

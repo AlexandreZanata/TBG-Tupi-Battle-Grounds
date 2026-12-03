@@ -23,6 +23,26 @@ pub enum Temperament {
     Territorial,
 }
 
+const fn escape_distance() -> i32 {
+    600
+}
+const fn threat_memory() -> u16 {
+    50
+}
+const fn home_recovery() -> u16 {
+    40
+}
+
+/// Which nearby residents may respond to one direct hit. Alarms never propagate.
+#[derive(Clone, Copy, Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields, default)]
+pub struct HerdResponse {
+    pub flee_together: bool,
+    pub alert_together: bool,
+    pub defend_kin: bool,
+    pub assist_companions: bool,
+}
+
 /// A close strike: `range_cm` is measured between body edges.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,6 +69,20 @@ pub struct FaunaCharge {
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FaunaTuning {
+    /// Extra chase distance beyond the normal roaming habitat, in centimetres.
+    #[serde(default)]
+    pub leash_margin_cm: i32,
+    /// Distance of each persistent escape waypoint.
+    #[serde(default = "escape_distance")]
+    pub flee_distance_cm: i32,
+    /// Abandon an inaccessible target after this many ticks without progress.
+    #[serde(default = "threat_memory")]
+    pub threat_memory_ticks: u16,
+    /// Quiet interval at home before acquisition opens again and health is restored.
+    #[serde(default = "home_recovery")]
+    pub home_recovery_ticks: u16,
+    #[serde(default)]
+    pub herd: HerdResponse,
     pub graze_ticks: u16,
     pub wander_ticks: u16,
     pub flee_ticks: u16,

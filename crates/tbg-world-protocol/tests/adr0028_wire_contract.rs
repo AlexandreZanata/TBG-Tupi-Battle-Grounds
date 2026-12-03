@@ -9,7 +9,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_10.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_11.hex"), name)
 }
 
 #[test]
@@ -47,11 +47,11 @@ fn adr0028_rows_show_shoot_and_reload_actions() {
         bytes[action_offset] = action;
         decode_server(&bytes)
     };
-    for action in [6, 7, 8] {
+    for action in [6, 7, 8, 9] {
         let Ok(ServerMsg::Snapshot(view)) = decode(action) else {
             panic!("action {action} decodes");
         };
         assert_eq!(view.rows[0].action, action);
     }
-    assert_eq!(decode(9), Err(WireError::InvalidAction));
+    assert_eq!(decode(10), Err(WireError::InvalidAction));
 }

@@ -1,0 +1,252 @@
+//! Authoritative flight, retaliation, territorial recovery and parallel gate approaches.
+
+#[path = "support/regions.rs"]
+mod regions;
+
+use tbg_world_core::{
+    AttackCandidate, AttackKind, AttackOutcome, CharacterId, CharacterRevision, ClientSeq,
+    CombatAction, ControlLease, EntityHandle, EntityLife, Position, RegionId, Tick, WorldState,
+    content::Catalog,
+};
+
+fn join(world: &mut WorldState, region: RegionId, id: u64, position: Position) -> ControlLease {
+    let handle = world
+        .spawn_character(
+            region,
+            CharacterId::new(id).unwrap(),
+            CharacterRevision::FIRST,
+            position,
+        )
+        .unwrap();
+    world.attach_control(handle).unwrap()
+}
+
+fn attack(
+    world: &mut WorldState,
+    lease: ControlLease,
+    target: EntityHandle,
+    tick: u64,
+) -> AttackOutcome {
+    let action = CombatAction {
+        candidate: AttackCandidate {
+            lease,
+            target,
+            seq: ClientSeq::new(tick).unwrap(),
+        },
+        kind: AttackKind::Ranged,
+    };
+    world
+        .step_with_combat(target.region, Tick::new(tick), &[action], &mut |_| true)
+        .unwrap()
+        .attack_results[0]
+        .outcome
+}
+
+fn wildlife(species: &str, pad: &str) -> (WorldState, ControlLease, EntityHandle, Position) {
+    let catalog = Catalog::shipped().unwrap();
+    let region = catalog.region_id("outer-forest").unwrap();
+    let home = catalog
+        .region("outer-forest")
+        .unwrap()
+        .spawn_pad_position(pad)
+        .unwrap();
+    let mut world = regions::world(&catalog, 1, 11);
+    let watcher = join(&mut world, region, 1, home);
+    world.step(region, Tick::new(1)).unwrap();
+    let target = world
+        .region(region)
+        .unwrap()
+        .project_view(watcher.entity(), &[], &[])
+        .unwrap()
+        .into_iter()
+        .filter(|row| row.content.key == species)
+        .min_by_key(|row| row.pose.position.z_cm)
+        .unwrap();
+    let (handle, at) = (target.handle, target.pose.position);
+    world.detach_control(watcher).unwrap();
+    let lease = join(&mut world, region, 2, Position::new(at.x_cm, at.z_cm - 530));
+    (world, lease, handle, at)
+}
+
+#[test]
+fn passive_flight_keeps_distance_then_returns_and_recovers_without_a_reward() {
+    let (mut world, attacker, target, start) = wildlife("capybara", "capybara-meadow");
+    assert_eq!(
+        attack(&mut world, attacker, target, 2),
+        AttackOutcome::Applied
+    );
+    let shooter = world
+        .region(target.region)
+        .unwrap()
+        .entity_view(attacker.entity())
+        .unwrap()
+        .pose
+        .position;
+    let distance = |at: Position| (at.x_cm - shooter.x_cm).pow(2) + (at.z_cm - shooter.z_cm).pow(2);
+    let mut most = distance(start);
+    for tick in 3..30 {
+        world.step(target.region, Tick::new(tick)).unwrap();
+        let row = world
+            .region(target.region)
+            .unwrap()
+            .entity_view(target)
+            .unwrap();
+        most = most.max(distance(row.pose.position));
+    }
+    assert!(
+        most > (530 + 150) * (530 + 150),
+        "herd member fled from the actual shooter"
+    );
+    world.detach_control(attacker).unwrap();
+    let mut retreated = false;
+    let mut recovered = false;
+    for tick in 30..330 {
+        let update = world.step(target.region, Tick::new(tick)).unwrap();
+        assert!(update.defeats.is_empty());
+        let row = world
+            .region(target.region)
+            .unwrap()
+            .entity_view(target)
+            .unwrap();
+        retreated |= row.life == EntityLife::Returning;
+        if retreated && row.life == EntityLife::Live && row.hp == row.max_hp {
+            assert!(
+                (row.pose.position.x_cm - start.x_cm).abs() <= 120
+                    && (row.pose.position.z_cm - start.z_cm).abs() <= 120
+            );
+            recovered = true;
+            break;
+        }
+    }
+    assert!(retreated && recovered);
+    assert_eq!(
+        world
+            .region(target.region)
+            .unwrap()
+            .entity_view(attacker.entity())
+            .unwrap()
+            .experience,
+        0
+    );
+}
+
+#[test]
+fn fleeing_animal_steers_around_a_live_mounted_bystander() {
+    let (mut world, attacker, target, start) = wildlife("capybara", "capybara-meadow");
+    let obstacle = Position::new(start.x_cm, start.z_cm + 175);
+    let bystander = join(&mut world, target.region, 3, obstacle);
+    assert_eq!(
+        attack(&mut world, attacker, target, 2),
+        AttackOutcome::Applied
+    );
+    let mut closest = i64::MAX;
+    let mut lateral = 0;
+    for t in 3..75 {
+        world.step(target.region, Tick::new(t)).unwrap();
+        let position = world
+            .region(target.region)
+            .unwrap()
+            .entity_view(target)
+            .unwrap()
+            .pose
+            .position;
+        let dx = i64::from(position.x_cm - obstacle.x_cm);
+        let dz = i64::from(position.z_cm - obstacle.z_cm);
+        closest = closest.min(dx * dx + dz * dz);
+        lateral = lateral.max((position.x_cm - start.x_cm).abs());
+    }
+    assert!(
+        closest >= 65 * 65,
+        "the animal entered a live bystander's footprint"
+    );
+    assert!(
+        lateral >= 45,
+        "the animal should choose a route beside the bystander"
+    );
+    assert_eq!(
+        world
+            .region(target.region)
+            .unwrap()
+            .entity_view(bystander.entity())
+            .unwrap()
+            .pose
+            .position,
+        obstacle
+    );
+}
+
+#[test]
+fn defensive_toxodon_closes_ranged_gap_strikes_and_loses_detached_attacker() {
+    let (mut world, attacker, target, start) = wildlife("toxodon", "toxodon-wallow");
+    assert_eq!(
+        attack(&mut world, attacker, target, 2),
+        AttackOutcome::Applied
+    );
+    let full = world
+        .region(target.region)
+        .unwrap()
+        .entity_view(attacker.entity())
+        .unwrap()
+        .max_hp;
+    let mut counter = false;
+    let mut travel = 0;
+    let mut tick = 3;
+    while tick < 110 {
+        world.step(target.region, Tick::new(tick)).unwrap();
+        let region = world.region(target.region).unwrap();
+        travel = travel.max(start.z_cm - region.entity_view(target).unwrap().pose.position.z_cm);
+        tick += 1;
+        if region.entity_view(attacker.entity()).unwrap().hp < full {
+            counter = true;
+            break;
+        }
+    }
+    assert!(
+        counter && travel > 100,
+        "the distant attacker was reached after travelling {travel} cm"
+    );
+    world.detach_control(attacker).unwrap();
+    world.step(target.region, Tick::new(tick)).unwrap();
+    assert_eq!(
+        world
+            .region(target.region)
+            .unwrap()
+            .entity_view(target)
+            .unwrap()
+            .life,
+        EntityLife::Returning
+    );
+}
+
+#[test]
+fn three_mounted_gate_lanes_admit_distinct_forest_arrivals() {
+    use tbg_world_core::Direction;
+    let catalog = Catalog::shipped().unwrap();
+    let capital = catalog.region_id("capital").unwrap();
+    let mut world = regions::world(&catalog, 1, 20);
+    let mut arrived = Vec::new();
+    for (i, lane) in [-330, 0, 330].into_iter().enumerate() {
+        let lease = join(&mut world, capital, 1 + i as u64, Position::new(3048, lane));
+        world
+            .enqueue_movement(
+                lease,
+                ClientSeq::new(1).unwrap(),
+                Direction::new(1, 0).unwrap(),
+            )
+            .unwrap();
+        let updates = world.step(capital, Tick::new(i as u64 + 1)).unwrap();
+        let entry = updates
+            .passage_entries
+            .into_iter()
+            .find(|entry| entry.lease == lease)
+            .unwrap();
+        let dest = world.passage_destination(entry).unwrap();
+        assert_eq!(dest.region, catalog.region_id("outer-forest").unwrap());
+        assert_eq!(dest.position.x_cm, -3000);
+        arrived.push(dest.position.z_cm);
+    }
+    assert!(
+        arrived[0] < -250 && arrived[1] == 0 && arrived[2] > 250,
+        "{arrived:?}"
+    );
+}

@@ -96,6 +96,17 @@ pub(super) fn draw(
         node.display = Display::Flex;
     }
 
+    if let Some(region) = frame.region_id.and_then(|id| catalog.0.region_by_id(id)) {
+        for passage in region.passages() {
+            let area = super::world_layout::rect(passage.trigger());
+            let a = Vec3::new(area.min.x, 0.14, area.min.y);
+            let b = Vec3::new(area.max.x, 0.14, area.min.y);
+            let c = Vec3::new(area.max.x, 0.14, area.max.y);
+            let d = Vec3::new(area.min.x, 0.14, area.max.y);
+            gizmos.linestrip([a, b, c, d, a], Color::srgb(0.24, 0.85, 0.93));
+        }
+    }
+
     // 1. Draw authoritative horizontal Space Blocking collision rings for every visible entity.
     let mut local_phase = 0.0_f32;
     let mut local_speed = 0.0_f32;

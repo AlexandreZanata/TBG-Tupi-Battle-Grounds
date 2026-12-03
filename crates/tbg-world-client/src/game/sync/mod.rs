@@ -53,12 +53,14 @@ pub(super) struct ClientSync {
     last_resync_at: Option<Duration>,
     outstanding_resync: Option<u64>,
     passage: Option<TransferNotice>,
+    passage_notice_seq: u64,
     target: Option<EntityKey>,
     sent_aim: Option<EntityKey>,
     last_attack: Option<u64>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
+    forage: Option<tbg_world_protocol::ForageView>,
     wallet: Option<(u64, u64)>,
     reward: Option<RewardNotice>,
     experience: u32,
@@ -90,12 +92,14 @@ impl ClientSync {
             last_resync_at: None,
             outstanding_resync: None,
             passage: None,
+            passage_notice_seq: 0,
             target: None,
             sent_aim: None,
             last_attack: None,
             attack_result: None,
             attack_ready_tick: 0,
             farm: None,
+            forage: None,
             wallet: None,
             reward: None,
             experience: 0,
@@ -150,6 +154,15 @@ impl ClientSync {
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
+            ServerMsg::Forage(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    self.forage = Some(view);
+                }
+            }
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
@@ -338,9 +351,16 @@ impl ClientSync {
                 && self.tracks.len() > 1
                 && self.anchor.is_some_and(|clock| clock.starved(sample_time)),
             passage: self.passage,
+            passage_notice_seq: self.passage_notice_seq,
             target: self.target,
             attack_result: self.attack_result,
             attack_ready_tick: self.attack_ready_tick,
+            inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
+            drops: self
+                .forage
+                .as_ref()
+                .map(|v| v.drops.clone())
+                .unwrap_or_default(),
             wallet_balance: self.wallet.map(|wallet| wallet.0),
             reward: self.reward,
             experience: self.experience,

@@ -85,15 +85,22 @@ pub(crate) fn widget(c: &mut Commands, parent: Entity, font: &UiFont, game: bool
         ChildOf(button),
     ));
 }
-fn text(s: &Phase, version: Option<Version>, pt: bool, bytes: u64) -> String {
+fn text(s: &Phase, version: Option<(Version, bool)>, pt: bool, bytes: u64) -> String {
     let w = |p: &'static str, e: &'static str| if pt { p } else { e };
-    let Some(v) = version else {
+    let Some((v, candidate)) = version else {
         return w(
             "Atualizações disponíveis na instalação oficial",
             "Updates available in official installations",
         )
         .into();
     };
+    if candidate && matches!(s, Phase::Idle | Phase::Latest) {
+        return format!(
+            "{} v{v}  ·  {}",
+            w("Prévia", "Preview"),
+            w("Verificar release", "Check release")
+        );
+    }
     match s {
         Phase::Idle => format!(
             "v{v}  ·  {}",
@@ -178,7 +185,7 @@ fn update(
                     if state
                         .install
                         .as_ref()
-                        .is_some_and(|i| i.version >= r.version) =>
+                        .is_some_and(|i| !i.accepts(r.version)) =>
                 {
                     Phase::Latest
                 }
@@ -239,7 +246,7 @@ fn update(
     if *prev != Some(key) || labels.iter().any(|v| v.0.is_empty()) {
         let label = text(
             &state.state,
-            state.install.as_ref().map(|i| i.version),
+            state.install.as_ref().map(|i| (i.version, i.candidate)),
             locale == Locale::PtBr,
             n,
         );

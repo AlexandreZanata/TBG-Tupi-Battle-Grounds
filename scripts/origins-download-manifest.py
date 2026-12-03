@@ -39,6 +39,10 @@ def main():
         parser.error("expected an origins-vMAJOR.MINOR.PATCH tag")
     manifest = json.loads(MANIFEST.read_text())
     repo = manifest["releaseUrl"].split("/releases/tag/")[0]
+    codec = (ROOT / "crates/tbg-world-protocol/src/codec.rs").read_text()
+    major, minor = (int(re.search(rf"VERSION_{part}: u8 = (\d+);", codec)[1])
+                    for part in ("MAJOR", "MINOR"))
+    manifest["server"] = {"contract": f"origins-v{major}.{minor}", "protocol": minor}
     manifest["tag"] = args.tag
     manifest["releaseUrl"] = f"{repo}/releases/tag/{args.tag}"
     version = match[1]
@@ -46,7 +50,7 @@ def main():
     for os_name, kind, suffix in (("linux", "tarball", "tar.gz"), ("windows", "zip", "zip")):
         name = f"tbg-origins-{version}-{os_name}-x86_64.{suffix}"
         files = archive_entry(args.release_assets, name, kind, base)
-        manifest[os_name].update(tag=args.tag, version=version, assets=files)
+        manifest[os_name].update(tag=args.tag, version=version, protocol=minor, assets=files)
     staged = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=args.output.parent, delete=False) as out:

@@ -26,6 +26,10 @@ pub struct SettingsState {
     pub language: LanguagePreference,
     pub appearance: String,
     pub detail: quality::Detail,
+    pub passage_energy: bool,
+    pub camera: super::camera_mode::CameraPreferences,
+    #[serde(skip)]
+    pub camera_control: usize,
     pub map_button: MapButton,
     pub master_volume: f32,
     pub ambient_volume: f32,
@@ -46,6 +50,9 @@ impl Default for SettingsState {
             language: LanguagePreference::Auto,
             appearance: "human_base".into(),
             detail: quality::Detail::default(),
+            passage_energy: true,
+            camera: Default::default(),
+            camera_control: 0,
             map_button: MapButton::default(),
             master_volume: 0.85,
             ambient_volume: 0.65,
@@ -84,6 +91,7 @@ impl SettingsState {
     }
 
     pub fn clamp_all(&mut self) {
+        self.camera.clamp();
         self.master_volume = sanitize(self.master_volume, 0.85);
         self.ambient_volume = sanitize(self.ambient_volume, 0.65);
         self.sfx_volume = sanitize(self.sfx_volume, 0.90);

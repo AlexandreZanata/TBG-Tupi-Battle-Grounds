@@ -44,7 +44,25 @@ async fn apply(tx: &Transaction<'_>, r: Request) -> Result<FarmNotice, StorageEr
     .await
     .map_err(unavailable)?;
     let actor=tx.query_one("SELECT revision,bag, gathered_at IS NULL OR gathered_at <= now()-interval '20 seconds' AS ready FROM tbg_origins.farmer_bags WHERE character_id=$1 FOR UPDATE",&[&who]).await.map_err(unavailable)?;
-    let current: i64 = actor.try_get("revision").map_err(unavailable)?;
+    let mut current: i64 = actor.try_get("revision").map_err(unavailable)?;
+    let mut carried = counts(&actor, "bag")?;
+    let shared: bool = tx
+        .query_one(
+            "SELECT to_regclass('tbg_origins.inventory_slots') IS NOT NULL",
+            &[],
+        )
+        .await
+        .map_err(unavailable)?
+        .get(0);
+    if shared {
+        super::ground::goods::lock(tx, who).await?;
+        let available = super::ground::goods::amounts(tx, who).await?;
+        if available != carried {
+            current = current.checked_add(1).ok_or(StorageError::Incompatible)?;
+            carried = available;
+        }
+        tx.execute("UPDATE tbg_origins.farmer_bags SET revision=$2,bag=$3,slots_imported=true WHERE character_id=$1",&[&who,&current,&carried.map(i32::from).to_vec()]).await.map_err(unavailable)?;
+    }
     // Every writer acquires the player's row first, then the merchant's row.
     let shop=tx.query_one("SELECT stock, least(48,greatest(0,floor(extract(epoch FROM now()-produced_at)/120)))::integer AS cycles FROM tbg_origins.farmer_stock WHERE farmer=$1 FOR UPDATE",&[&farmer]).await.map_err(unavailable)?;
     let mut stock = counts(&shop, "stock")?;
@@ -60,7 +78,7 @@ async fn apply(tx: &Transaction<'_>, r: Request) -> Result<FarmNotice, StorageEr
         farmer: r.farmer,
         result: 0,
         revision: current as u64,
-        bag: counts(&actor, "bag")?,
+        bag: carried,
         stock,
     };
     if r.operation == 0 {
@@ -89,6 +107,10 @@ async fn apply(tx: &Transaction<'_>, r: Request) -> Result<FarmNotice, StorageEr
     let bag = std::array::from_fn::<_, 3, _>(|i| i32::from(notice.bag[i]) + delta[i]);
     let stock = std::array::from_fn::<_, 3, _>(|i| i32::from(notice.stock[i]) - delta[i]);
     if bag.iter().chain(&stock).any(|q| !(0..=999).contains(q)) {
+        notice.result = 4;
+        return Ok(notice);
+    }
+    if shared && !super::ground::goods::adjust(tx, who, delta).await? {
         notice.result = 4;
         return Ok(notice);
     }

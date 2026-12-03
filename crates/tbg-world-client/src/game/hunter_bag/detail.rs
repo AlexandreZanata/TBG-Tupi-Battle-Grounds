@@ -1,0 +1,95 @@
+//! Build a selected item's info card from the same definitions used by inventory and combat.
+
+use super::{
+    Locale,
+    catalog::{self, QUESTS, RECIPES, tr},
+    model::{Entry, read_item},
+};
+use crate::game::{GameCatalog, i18n, mount_profile::HUNTER_BAGS};
+
+pub(super) fn description(entry: &Entry, locale: Locale, game: &GameCatalog, active: u8) -> String {
+    if let Some(slot) = entry.weapon()
+        && let Some(w) = game.0.mount().weapon_by_id(slot)
+    {
+        let label = if slot == active {
+            tr(locale, "Equipada", "Equipped")
+        } else {
+            i18n::weapon_role(locale, slot)
+        };
+        return format!(
+            "{label}  ·  {} {}  ·  {:.0} m",
+            w.damage_hp(),
+            tr(locale, "dano", "damage"),
+            w.range_cm() as f32 / 100.
+        );
+    }
+    match entry {
+        Entry::Material(id, qty, _) => read_item(id).map_or_else(
+            || format!("{qty} ×"),
+            |i| {
+                format!(
+                    "{}  ·  {} × {}\n{} {}  ·  {} {}",
+                    catalog::category(locale, &i.category),
+                    qty,
+                    tr(locale, "na bolsa", "in bag"),
+                    tr(locale, "Pilha máxima", "Stack limit"),
+                    i.max_stack,
+                    i.base_value,
+                    tr(locale, "fichas de valor", "token value")
+                )
+            },
+        ),
+        Entry::Bag(b) => format!(
+            "{}  ·  {} {}",
+            tr(locale, "Bolsa de equipamento", "Equipment bag"),
+            HUNTER_BAGS[usize::from(*b)].capacity,
+            tr(locale, "espaços", "slots")
+        ),
+        Entry::Recipe(i) => {
+            let r = &RECIPES[*i];
+            let inputs = r
+                .inputs
+                .iter()
+                .map(|n| format!("{} ×{}", catalog::item_title(locale, &n.item_id), n.qty))
+                .collect::<Vec<_>>()
+                .join(" · ");
+            format!(
+                "{} {}  ·  {} {}  ·  ×{}\n{inputs}",
+                tr(locale, "Nível", "Level"),
+                r.required_level,
+                r.cost_tokens,
+                tr(locale, "fichas", "tokens"),
+                r.output_qty
+            )
+        }
+        Entry::Quest(i) => {
+            let q = &QUESTS[*i];
+            let goals = q
+                .objectives
+                .iter()
+                .map(|o| {
+                    let label = match o.kind.as_str() {
+                        "CollectItem" | "CraftItem" => {
+                            catalog::item_title(locale, &o.target_id).to_owned()
+                        }
+                        "VisitRegion" => game
+                            .0
+                            .region(&o.target_id)
+                            .map(|r| i18n::region_name(locale, r).to_owned())
+                            .unwrap_or_else(|| o.target_id.replace('-', " ")),
+                        _ => i18n::display_name(locale, &o.target_id.replace('_', "-")),
+                    };
+                    format!("{label} ×{}", o.required_count)
+                })
+                .collect::<Vec<_>>()
+                .join(" · ");
+            format!(
+                "{goals}\n{} XP  ·  {} {}",
+                q.reward_xp,
+                q.reward_tokens,
+                tr(locale, "fichas", "tokens")
+            )
+        }
+        Entry::Weapon(_) => String::new(),
+    }
+}

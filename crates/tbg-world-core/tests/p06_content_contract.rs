@@ -61,7 +61,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Explorer Outpost lobby and adds the juvenile capybara starter farm;
     // ADR-0030 (revision 7) adds the Hunter's Bag arsenal and Casa da Montaria
     // stable mounts (appended after ordinal 10 so earlier ordinals never move).
-    assert_eq!(catalog.revision(), 11);
+    // Revision 12 adds wildlife response profiles and the open, multi-lane Forest Gate.
+    assert_eq!(catalog.revision(), 12);
     assert_eq!(
         catalog
             .regions()

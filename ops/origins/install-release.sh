@@ -5,10 +5,11 @@ umask 077
 release=$(realpath "${1:?provide the uploaded release directory}")
 [[ $(dirname "$release") == /opt/tbg-origins/releases && -x $release/tbg-world-server ]]
 (cd "$release" && sha256sum -c --quiet SHA256SUMS)
-previous=$(readlink -e /opt/tbg-origins/current)
-[[ -x $previous/tbg-world-server && -f $previous/content/catalog.json ]]
 exec 9>/run/lock/tbg-origins-promote.lock
 flock -n 9 || { echo 'Another promotion is active.' >&2; exit 75; }
+previous=$(readlink -e /opt/tbg-origins/current)
+[[ -x $previous/tbg-world-server && -f $previous/content/catalog.json ]]
+[[ -z ${TBG_EXPECT_CURRENT_RELEASE:-} || $previous == "$TBG_EXPECT_CURRENT_RELEASE" ]] || exit 75
 [[ "$(systemctl show caddy -p User --value)" == caddy ]]
 # An edge configuration change needs a separate, stream-aware Caddy maintenance procedure.
 cmp -s "$release/ops/caddy/origins.caddy" /etc/caddy/tbg-origins.caddy || {

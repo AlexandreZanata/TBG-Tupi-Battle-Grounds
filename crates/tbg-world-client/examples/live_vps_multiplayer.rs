@@ -229,7 +229,7 @@ impl LivePlayer {
                 }
                 self.transfers.push(notice);
             }
-            ServerMsg::FarmNotice(_) => {}
+            ServerMsg::FarmNotice(_) | ServerMsg::Forage(_) => {}
             ServerMsg::RewardNotice(notice) => {
                 if let RewardPhase::Committed(commit) = notice.phase {
                     self.rewards.push(commit);

@@ -12,6 +12,7 @@ use super::{
 pub(super) fn send_movement(
     keys: Res<ButtonInput<KeyCode>>,
     scripted: Res<profiling::ScriptedWalk>,
+    look: Res<super::camera_mode::Look>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
@@ -24,7 +25,7 @@ pub(super) fn send_movement(
     };
     let focused = window.single().is_ok_and(|window| window.focused);
     let now = session.clock.elapsed();
-    let keyed = input::direction(&keys, focused);
+    let keyed = look.steering(input::direction(&keys, focused));
     if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
         orders.cancel();
     }
@@ -51,6 +52,7 @@ pub(super) fn send_movement(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn mouse_orders(
     clicks: Res<ButtonInput<MouseButton>>,
+    look: Res<super::camera_mode::Look>,
     keys: Res<ButtonInput<KeyCode>>,
     window: Single<&Window, With<PrimaryWindow>>,
     panels: Query<(&RelativeCursorPosition, &ComputedNode, &InheritedVisibility)>,
@@ -64,7 +66,8 @@ pub(super) fn mouse_orders(
         clicks.just_pressed(MouseButton::Left),
         clicks.just_pressed(MouseButton::Right),
     );
-    if !(left || right)
+    if look.first
+        || !(left || right)
         || !window.focused
         || panels.iter().any(|(cursor, node, visibility)| {
             visibility.get() && !node.is_empty() && cursor.cursor_over()

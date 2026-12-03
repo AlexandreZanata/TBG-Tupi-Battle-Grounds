@@ -8,6 +8,7 @@ mod progress;
 pub(in crate::game) mod selector;
 mod target_plate;
 pub(in crate::game) mod theme;
+pub(in crate::game) mod viewport;
 
 pub(super) use crest::toggle_help;
 pub(super) use progress::progress;
@@ -44,10 +45,10 @@ pub(super) fn setup(
     commands.insert_resource(HudWeaponIcons(weapon_icons));
 
     let locale = settings.active_locale();
-    spawn_crest(&mut commands, initial_icon, locale);
+    spawn_crest(&mut commands, initial_icon, locale, &asset_server);
     spawn_controls_drawer(&mut commands, locale);
     spawn_target_plate(&mut commands);
-    spawn_progress_ribbon(&mut commands);
+    spawn_progress_ribbon(&mut commands, &asset_server);
 }
 
 /// Update top-left Dino Storm crest, active weapon gauge, and top-center target plate.
@@ -63,7 +64,9 @@ pub(super) fn update(
     time: Res<Time>,
     mut crest: CrestNodes,
     mut target_ui: TargetNodes,
+    mut viewport: viewport::HudViewport,
 ) {
+    viewport.resize();
     let locale = settings.active_locale();
     update_crest(
         &frame,

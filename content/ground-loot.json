@@ -1,0 +1,27 @@
+{
+  "lifetime_seconds": 30,
+  "pickup_radius_cm": 150,
+  "max_active_per_region": 128,
+  "rarity": {
+    "rare_fossil": 2,
+    "ancestral_relic": 3,
+    "frontier_armor": 2,
+    "mosquete_cacador_alfa": 3,
+    "oxbow_alpha_tooth": 2,
+    "highland_alpha_claw": 2
+  },
+  "chance_percent": {
+    "capybara_juvenile": 10,
+    "capybara": 25,
+    "capybara_elder": 50,
+    "toxodon": 35,
+    "toxodon_ancestral": 70,
+    "terror_bird": 45,
+    "terror_bird_alpha": 80,
+    "irritator": 35,
+    "irritator_alpha": 70,
+    "megatherium": 35,
+    "megatherium_alpha": 70,
+    "forest_creature": 25
+  }
+}

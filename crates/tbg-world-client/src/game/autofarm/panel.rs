@@ -104,8 +104,9 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
-                left: px(16),
-                bottom: px(102),
+                left: vw(1.65),
+                bottom: vh(10.7),
+                margin: UiRect::bottom(vw(7.2)),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(5),
                 padding: UiRect::all(px(7)),
@@ -270,7 +271,8 @@ pub(in crate::game) fn update_panel(
         }
     }
 
-    let show_panel = !stable.open
+    let show_panel = !bag.open
+        && !stable.open
         && !settings.open
         && (!state.nearby.is_empty() || state.active_species.is_some());
     let display = if show_panel {
@@ -283,10 +285,6 @@ pub(in crate::game) fn update_panel(
     }
     if !show_panel {
         return;
-    }
-    let left = if bag.open { px(448) } else { px(16) };
-    if ui.panel.left != left {
-        ui.panel.left = left;
     }
 
     let locale = settings.active_locale();

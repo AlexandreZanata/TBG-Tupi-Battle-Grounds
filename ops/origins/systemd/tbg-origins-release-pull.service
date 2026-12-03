@@ -1,0 +1,13 @@
+[Unit]
+Description=Verify and promote the Origins release announced on main
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /usr/local/lib/tbg-origins/release-pull/release_pull.py
+StateDirectory=tbg-origins-release-pull
+StateDirectoryMode=0700
+UMask=0077
+SuccessExitStatus=75
+TimeoutStartSec=infinity

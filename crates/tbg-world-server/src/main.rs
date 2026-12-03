@@ -68,8 +68,14 @@ async fn command(args: &[OsString]) -> CommandResult {
 
 async fn migrate() -> CommandResult {
     let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
-    let catalog = tbg_world_server::load_catalog_for_migration(&content_root())?;
+    let root = content_root();
+    let catalog = tbg_world_server::load_catalog_for_migration(&root)?;
     Database::migrate(&database, &catalog).await?;
+    // The rollout first migrates against the previous digest, before rebinding the world.
+    // Revision 12 introduced physical loot and is the first bundle to have hunting rules.
+    if catalog.revision() >= 12 {
+        Database::prepare_hunting(&database, &root).await?;
+    }
     tracing::info!("Origins migrations and catalog mapping confirmed");
     Ok(())
 }

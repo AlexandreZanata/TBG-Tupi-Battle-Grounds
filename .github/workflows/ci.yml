@@ -47,6 +47,8 @@ jobs:
         run: python3 scripts/refresh-content-catalog.py --check
       - name: Asset registry matches its files and bindings
         run: python3 tools/assets/cli.py registry --check
+      - name: World surface mip chains match the published GLBs
+        run: python3 -S tools/assets/world_surfaces/bake.py --check
       - name: Read workspace manifests
         run: cargo metadata --locked --no-deps --format-version 1 >/dev/null
 

@@ -1,0 +1,51 @@
+name: origins-promote-release
+on:
+  workflow_run:
+    workflows: [origins-release]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: origins-publish-ready
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Publish after the public world serves the matching release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(cat packaging/release-version)
+          [[ $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          tag="origins-v$version"
+          state=$(gh api "repos/$GH_REPO/releases?per_page=50" --jq ".[] | select(.tag_name == \"$tag\") | [.draft,.prerelease] | @tsv")
+          [[ $state == $'false\ttrue' ]] || exit 0
+          commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+          for _ in {1..12}; do
+            if curl -fsS --max-time 5 "https://tupibg.com/origins-rollout.json?v=$commit" |
+                jq -e --arg tag "$tag" --arg sha "$commit" '.schema == 1 and .status == "ready" and .tag == $tag and .commit == $sha' >/dev/null; then
+              current=$(gh api "repos/$GH_REPO/contents/packaging/release-version?ref=main" --jq .content | base64 -d)
+              [[ $current == "$version" ]] || exit 0
+              gh release edit "$tag" --prerelease=false --latest
+              exit 0
+            fi
+            [[ $GITHUB_EVENT_NAME != schedule ]] || break
+            sleep 15
+          done
+          echo "Waiting for the VPS to finish the player-safe transition."

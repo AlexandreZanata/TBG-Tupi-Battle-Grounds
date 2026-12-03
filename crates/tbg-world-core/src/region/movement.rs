@@ -199,45 +199,41 @@ impl RegionState {
         center: Position,
         radius_cm: i32,
     ) -> Vec<BodyCollider> {
-        let mut out = Vec::with_capacity(8);
-        for candidate in self.spatial.nearby(center, radius_cm) {
-            if candidate == exclude {
-                continue;
-            }
-            let Ok(entity) = self.entity(candidate) else {
-                continue;
-            };
-            if entity.vitals.hp == 0 {
-                continue;
-            }
-            let category = match &entity.kind {
-                EntityKind::Character(actor) => {
-                    // Disconnected characters waiting in disconnect grace do not
-                    // hard-block live players, preventing disconnect grief-blocking.
-                    if actor.lease.is_none() {
-                        continue;
+        self.spatial
+            .nearby(center, radius_cm)
+            .filter(|&candidate| candidate != exclude)
+            .filter_map(|candidate| self.blocking_collider(candidate))
+            .collect()
+    }
+
+    pub(super) fn blocking_collider(&self, candidate: EntityHandle) -> Option<BodyCollider> {
+        let entity = self.entity(candidate).ok()?;
+        if entity.vitals.hp == 0 {
+            return None;
+        }
+        let category = match &entity.kind {
+            EntityKind::Character(actor) => {
+                // A disconnected rider in grace must not blockade a live actor.
+                actor.lease?;
+                match actor.riding {
+                    Riding::Mounted | Riding::Dismounting { .. } => {
+                        CollisionCategory::MountedPlayer
                     }
-                    match actor.riding {
-                        Riding::Mounted | Riding::Dismounting { .. } => {
-                            CollisionCategory::MountedPlayer
-                        }
-                        Riding::OnFoot { .. } | Riding::Mounting { .. } => {
-                            CollisionCategory::OnFootPlayer
-                        }
+                    Riding::OnFoot { .. } | Riding::Mounting { .. } => {
+                        CollisionCategory::OnFootPlayer
                     }
                 }
-                EntityKind::Farmer(_) => CollisionCategory::OnFootPlayer,
-                EntityKind::ParkedMount => CollisionCategory::ParkedMount,
-                EntityKind::Fauna(_) => CollisionCategory::FarmCreature,
-                EntityKind::Creature(_) => CollisionCategory::HostileCreature,
-            };
-            out.push(BodyCollider {
-                center: entity.pose.position,
-                radius_cm: entity.profile.half_extent_cm(),
-                category,
-            });
-        }
-        out
+            }
+            EntityKind::Farmer(_) => CollisionCategory::OnFootPlayer,
+            EntityKind::ParkedMount => CollisionCategory::ParkedMount,
+            EntityKind::Fauna(_) => CollisionCategory::FarmCreature,
+            EntityKind::Creature(_) => CollisionCategory::HostileCreature,
+        };
+        Some(BodyCollider {
+            center: entity.pose.position,
+            radius_cm: entity.profile.half_extent_cm(),
+            category,
+        })
     }
 
     /// Chokepoint safeguard: passages, arrival pads, and Casa da Montaria yard
