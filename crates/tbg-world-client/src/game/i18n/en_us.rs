@@ -47,7 +47,6 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::ProgressOnFoot => "On foot (mount waits)",
         TextKey::BagTitleHunter => "Hunter's Bag",
         TextKey::BagTitleExplorer => "Explorer's Pack",
-        TextKey::StablePrompt => "[G] Mount Stable - Swap Dinosaur",
         TextKey::StableTitle => "MOUNT STABLE - OUTPOST PADDOCK",
         TextKey::StableSubtitle => "Choose one of your mounts. Each dinosaur keeps its own coat.",
         TextKey::StableCloseButton => "Close [G]",

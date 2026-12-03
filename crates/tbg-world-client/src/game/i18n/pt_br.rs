@@ -47,7 +47,6 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::ProgressOnFoot => "A pé (montaria aguarda)",
         TextKey::BagTitleHunter => "Bolsa de Caçador",
         TextKey::BagTitleExplorer => "Mochila de Explorador",
-        TextKey::StablePrompt => "[G] Casa da Montaria - Trocar Dinossauro",
         TextKey::StableTitle => "CASA DA MONTARIA - ESTÁBULO DO OUTPOST",
         TextKey::StableSubtitle => {
             "Escolha uma das suas montarias. Cada dinossauro conserva a própria cor."

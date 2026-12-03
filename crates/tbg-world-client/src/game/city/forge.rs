@@ -124,7 +124,7 @@ pub(in crate::game) fn update(
     for (mut wisp, material, mut transform, mut visibility) in &mut wisps {
         let seed = 2.3 * f32::from(wisp.slot) + 0.7;
         if Some(wisp.slot) == issue
-            && let Some(vapor) = materials.get_mut(&material.0)
+            && let Some(mut vapor) = materials.get_mut(&material.0)
         {
             vapor.extension = VaporSurface::born(&time, LIFETIME, seed);
             wisp.born = Some(now);

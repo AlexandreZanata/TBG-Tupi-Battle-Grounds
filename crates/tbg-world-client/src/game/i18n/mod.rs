@@ -159,7 +159,6 @@ pub enum TextKey {
     ProgressOnFoot,
     BagTitleHunter,
     BagTitleExplorer,
-    StablePrompt,
     StableTitle,
     StableSubtitle,
     StableCloseButton,
