@@ -42,6 +42,10 @@ pub use region::{
     MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,
     WeaponProfile, upgraded_damage,
 };
+pub use region::{
+    BODY_SLOT, GEAR_SPEED_MAX_BPS, GEAR_SPEED_MIN_BPS, GearModifiers, GearPiece, MAX_GEAR_SLOTS,
+    SADDLE_SLOT, gear_totals, with_gear,
+};
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};

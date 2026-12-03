@@ -363,6 +363,10 @@ impl RegionState {
         lock: Tick,
         respawn: Tick,
     ) {
+        // ECO05: a landed hit wears the gear of the dinosaur the target rides.
+        if damage > 0 {
+            self.wear_ridden_gear(target);
+        }
         if let Ok(entity) = self.entity_mut(target) {
             entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
             entity.vitals.locked_until = entity.vitals.locked_until.max(lock);

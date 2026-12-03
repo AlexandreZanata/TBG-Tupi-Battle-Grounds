@@ -5,6 +5,7 @@ mod arsenal;
 mod checkpoint;
 mod combat;
 mod counter;
+mod mount_gear;
 pub(crate) use checkpoint::RegionImage;
 mod encounter;
 mod entitlement;
@@ -28,6 +29,10 @@ pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
 pub use loadout::LoadoutCommand;
 pub(crate) use loadout::StableMountRule;
+pub use mount_gear::{
+    BODY_SLOT, GEAR_SPEED_MAX_BPS, GEAR_SPEED_MIN_BPS, GearModifiers, GearPiece, MAX_GEAR_SLOTS,
+    SADDLE_SLOT, gear_totals, with_gear,
+};
 pub(crate) use progression::Form;
 pub use riding::RideCommand;
 pub(crate) use riding::RiderRules;

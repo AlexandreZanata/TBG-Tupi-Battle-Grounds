@@ -18,6 +18,15 @@ impl WorldState {
             .set_carried_weapons(handle, mask)
     }
 
+    /// ECO05: install the mount gear persistence confirmed, by mount instance.
+    pub fn set_mount_gear(
+        &mut self,
+        handle: EntityHandle,
+        gear: std::collections::BTreeMap<u64, Vec<crate::GearPiece>>,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?.set_mount_gear(handle, gear)
+    }
+
     /// ECO04: install the carried weapon instances persistence confirmed.
     pub fn set_arsenal(
         &mut self,

@@ -204,6 +204,9 @@ pub(crate) struct Character {
     /// ECO04: the carried weapon instances; `None` keeps the legacy catalog-slot rules.
     #[serde(default)]
     pub(crate) arsenal: Option<crate::region::Arsenal>,
+    /// ECO05: the gear installed on each owned dinosaur, by mount instance.
+    #[serde(default)]
+    pub(crate) gear: BTreeMap<u64, Vec<crate::region::GearPiece>>,
 }
 
 fn every_weapon() -> u16 {
@@ -236,6 +239,7 @@ impl Character {
             mount_level: 0,
             entitled_weapons: u16::MAX,
             arsenal: None,
+            gear: BTreeMap::new(),
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -268,6 +272,7 @@ impl Character {
         self.mount_level = previous.mount_level;
         self.entitled_weapons = previous.entitled_weapons;
         self.arsenal = previous.arsenal.clone();
+        self.gear = previous.gear.clone();
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }
