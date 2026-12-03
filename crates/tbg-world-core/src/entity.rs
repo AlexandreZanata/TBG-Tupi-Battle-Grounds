@@ -1,5 +1,7 @@
 //! Resident entities, server-owned control leases and read-only public views.
 
+use std::collections::BTreeMap;
+
 use crate::combat::{EntityAction, Vitals};
 use crate::content::{ContentId, DefinitionKind};
 
@@ -165,7 +167,10 @@ pub(crate) struct Character {
     pub(crate) latest_enqueued: Option<ClientSeq>,
     pub(crate) passage_fenced: bool,
     pub(crate) retention_expired: bool,
+    /// Experience of the selected mount `mount_key` (ADR-0024, ADR-0031).
     pub(crate) experience: u32,
+    /// Experience left with this character's other mounts, by mount key (ADR-0031).
+    pub(crate) stabled_experience: BTreeMap<String, u32>,
     pub(crate) riding: Riding,
     /// Equipped ranged weapon slot index (0 = starter Besta Tupi; ADR-0030).
     pub(crate) weapon_id: u8,
@@ -186,12 +191,44 @@ impl Character {
             passage_fenced: false,
             retention_expired: false,
             experience: 0,
+            stabled_experience: BTreeMap::new(),
             riding: Riding::Mounted,
             aim_target: None,
             shot: None,
             weapon_id: 0,
             mount_key: "starter-mount".to_owned(),
         }
+    }
+
+    /// ADR-0031. Leave the ridden mount's experience with it and take up what
+    /// `mount_key` earned before. Selecting the ridden mount changes nothing.
+    pub(crate) fn swap_mount(&mut self, mount_key: &str) {
+        if self.mount_key == mount_key {
+            return;
+        }
+        let arriving = self.stabled_experience.remove(mount_key).unwrap_or(0);
+        let leaving = std::mem::replace(&mut self.mount_key, mount_key.to_owned());
+        if self.experience > 0 {
+            self.stabled_experience.insert(leaving, self.experience);
+        }
+        self.experience = arriving;
+    }
+
+    /// The loadout a replacement lifetime keeps: weapon, mount and every mount's experience.
+    pub(crate) fn inherit_loadout(&mut self, previous: &Character) {
+        self.experience = previous.experience;
+        self.stabled_experience = previous.stabled_experience.clone();
+        self.weapon_id = previous.weapon_id;
+        self.mount_key = previous.mount_key.clone();
+    }
+
+    /// Every mount's experience: the selected mount first, then the others by key.
+    pub(crate) fn mount_experience(&self) -> impl Iterator<Item = (&str, u32)> {
+        std::iter::once((self.mount_key.as_str(), self.experience)).chain(
+            self.stabled_experience
+                .iter()
+                .map(|(key, experience)| (key.as_str(), *experience)),
+        )
     }
 
     pub(crate) fn replace_control(&mut self, lease: Option<ControlLease>) {

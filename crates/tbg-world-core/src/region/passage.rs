@@ -99,15 +99,9 @@ impl RegionState {
         let lease = connection.map(|binding| {
             ControlLease::new(arrival, character, binding.generation(), destination.run)
         });
-        let source_actor = self.entity(source)?.character()?;
-        let experience = source_actor.experience;
-        let weapon_id = source_actor.weapon_id;
-        let mount_key = source_actor.mount_key.clone();
         let mut actor = Character::new(character, revision);
         actor.replace_control(lease);
-        actor.experience = experience;
-        actor.weapon_id = weapon_id;
-        actor.mount_key = mount_key;
+        actor.inherit_loadout(self.entity(source)?.character()?);
 
         // C017-I07. Validate and allocate before removing the source. Only
         // insert the destination after its source is absent.

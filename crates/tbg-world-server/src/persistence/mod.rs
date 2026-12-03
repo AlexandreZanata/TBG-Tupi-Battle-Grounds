@@ -6,6 +6,8 @@ mod config;
 pub(crate) mod farmers;
 pub(crate) mod ground;
 mod identity;
+#[cfg(test)]
+mod mount_experience_pg_test;
 mod reward;
 mod schema;
 mod telemetry;
@@ -383,17 +385,20 @@ impl Database {
         Ok(result)
     }
 
-    /// Submit a monotonic experience write on the location writer (ADR-0024).
+    /// Submit a monotonic write of one mount's experience on the location
+    /// writer (ADR-0024, ADR-0031).
     pub fn try_record_experience(
         &self,
         world: WorldId,
         character: CharacterId,
+        mount: &str,
         experience: u32,
     ) -> Result<Received<()>, StorageError> {
         let (completion, result) = oneshot::channel();
         self.submit_checkpoint(CheckpointRequest::Experience {
             world: checkpoint::bigint(world.get())?,
             character: checkpoint::bigint(character.get())?,
+            mount: mount.to_owned(),
             experience: i64::from(experience),
             completion,
         })?;

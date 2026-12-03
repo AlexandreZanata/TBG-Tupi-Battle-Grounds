@@ -9,7 +9,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
-const MAGIC: &[u8; 8] = b"TBGWH001";
+/// 002: characters carry each mount's own experience (ADR-0031).
+const MAGIC: &[u8; 8] = b"TBGWH002";
 const HEADER: usize = MAGIC.len() + 32;
 const MAX_IMAGE_BYTES: usize = 8 * 1024 * 1024;
 

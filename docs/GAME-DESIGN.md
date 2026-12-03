@@ -27,6 +27,17 @@ Inside the `capital` Explorer Outpost `stable` zone (`[920..2180, -1520..-860] c
 | `11..13` | `carnotaurus-{forest,crimson,obsidian}` | Carnotaurus | 14 (2.8 m/s) | 48 | 145 |
 | `14..16` | `ankylosaurus-{moss,iron,ember}` | Ankylosaurus | 11 (2.2 m/s) | 54 | 185 |
 
+## Proposed — Experience of each mount (ADR-0031)
+
+Owner rule of 2026-12-02: experience belongs to the dinosaur that earned it. It is no longer one value shared by all mounts of a character.
+
+- Every mount a character can select at Casa da Montaria has its own experience, starting at **0**. Defeating a creature adds its experience to the **selected** mount only.
+- Experience earned on foot goes to the mount the rider climbed down from: the selected mount keeps earning while it waits parked.
+- Swapping at Casa da Montaria leaves the previous mount's experience with that mount and takes up what the chosen mount earned before. Choosing the mount already selected changes nothing.
+- The starter Raptor's Evolution form follows the starter's own experience. Experience earned on a Carnotaurus or an Ankylosaurus never evolves the Raptor, and those mounts have no Evolution forms yet.
+- The experience a character held before this rule belongs to its `starter-mount`.
+- The player sees the selected mount's experience (`Snapshot::self_experience`, wire unchanged). A login starts on the starter mount; the other mounts keep their experience at the stable.
+
 ## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
 - **Body separation margin (`BODY_MARGIN_CM`)**: `4 cm` minimum horizontal clearance between blocking body colliders (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature`). `DecorativeEntity` never blocks.
