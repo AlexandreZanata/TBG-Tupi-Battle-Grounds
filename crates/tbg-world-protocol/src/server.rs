@@ -21,6 +21,8 @@ pub(crate) const REWARD_NOTICE: u8 = 0x88;
 // Each of a row's eleven fixed fields needs at least one encoded byte.
 pub(crate) const FORAGE: u8 = 0x8a;
 pub(crate) const VAULT: u8 = 0x8c;
+/// ECO02 wire 1.15: the recipient's private merchant view.
+pub(crate) const MARKET: u8 = 0x8d;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -42,6 +44,7 @@ pub enum ServerMsg {
     /// The recipient's own mounts and their experience (1.12, ADR-0031).
     Stable(crate::StableView),
     Vault(crate::VaultView),
+    Market(crate::MarketView),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -267,6 +270,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::ProtocolError(_) => (PROTOCOL_ERROR, MAX_CONTROL_FRAME),
         ServerMsg::TransferNotice(_) => (TRANSFER_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::Vault(_) => (VAULT, crate::MAX_SERVER_FRAME),
+        ServerMsg::Market(_) => (MARKET, crate::MAX_SERVER_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -288,6 +292,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
             notice.phase as u8,
         ))?,
         ServerMsg::Vault(view) => view.encode(&mut writer)?,
+        ServerMsg::Market(view) => view.encode(&mut writer)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -322,6 +327,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
             })
         }
         VAULT => ServerMsg::Vault(crate::VaultView::decode(&mut reader)?),
+        MARKET => ServerMsg::Market(crate::MarketView::decode(&mut reader)?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -345,6 +351,7 @@ impl ServerMsg {
             Self::RewardNotice(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
+            Self::Market(view) => view.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5

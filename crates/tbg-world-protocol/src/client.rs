@@ -28,6 +28,8 @@ const SELECT_WEAPON: u8 = 0x07;
 const SELECT_MOUNT: u8 = 0x08;
 const AIM: u8 = 0x09;
 const VAULT: u8 = 0x0c;
+/// ECO02 wire 1.15: a request at the merchant counter the player stands at.
+const MARKET: u8 = 0x0d;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
@@ -106,6 +108,12 @@ pub enum IntentKind {
     Vault {
         revision: u64,
         action: crate::VaultAction,
+    },
+    /// ECO02: `revision` identifies the operation; `prices` is the quoted price list.
+    Market {
+        revision: u64,
+        prices: u32,
+        action: crate::MarketAction,
     },
     Farm {
         farmer: u8,
@@ -192,6 +200,11 @@ impl Intent {
         require_nonzero(&[self.region_epoch])?;
         match self.kind {
             IntentKind::Vault { revision, action } => action.validate(revision),
+            IntentKind::Market {
+                revision,
+                prices,
+                action,
+            } => action.validate(revision, prices),
             IntentKind::Move { dir_x, dir_z } => {
                 if (-1..=1).contains(&dir_x) && (-1..=1).contains(&dir_z) {
                     Ok(())
@@ -262,6 +275,18 @@ impl Resync {
 
 fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
     match intent.kind {
+        IntentKind::Market {
+            revision,
+            prices,
+            action,
+        } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            MARKET,
+            revision,
+            prices,
+            action,
+        )),
         IntentKind::Vault { revision, action } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
@@ -339,6 +364,14 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         VAULT => {
             let (revision, action) = reader.take()?;
             IntentKind::Vault { revision, action }
+        }
+        MARKET => {
+            let (revision, prices, action) = reader.take()?;
+            IntentKind::Market {
+                revision,
+                prices,
+                action,
+            }
         }
         MOVE => {
             let (dir_x, dir_z) = reader.take()?;
