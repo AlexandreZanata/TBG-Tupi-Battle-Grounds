@@ -2557,17 +2557,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 152200,
+          "bytes": 145860,
           "media_type": "model/gltf-binary",
           "path": "equipment/raptor_bone_barding/lod0.glb",
-          "sha256": "20281d1b742c925fa8f619e804c2bb32584f7b8fd2d8a2e382b40b2dfb0ee3a0",
-          "triangles": 760
+          "sha256": "9d153b148b31cb832d78c60cea22fa52e03dd61561b57f281e028e4bd6d48c7b",
+          "triangles": 600
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/raptor_bone_barding/provenance.json",
-        "sha256": "33032e765b201bcb2402fc5991598582347ff4d0b67a87f9993c7225b79972e3"
+        "sha256": "fe620dcc6820463b69235ac435c85a4a85190112b196916510c00346e035bbc4"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -3062,6 +3062,6 @@
     }
   },
   "retired": [],
-  "revision": 371,
+  "revision": 372,
   "schema_version": 1
 }
