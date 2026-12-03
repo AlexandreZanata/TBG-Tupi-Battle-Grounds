@@ -309,8 +309,8 @@
       "capabilities": [
         {"id": "mounts", "label": {"pt_br": "Montarias", "en_us": "Mounts"}, "availability": "available"},
         {"id": "skins", "label": {"pt_br": "Skins", "en_us": "Skins"}, "availability": "coming_soon"},
-        {"id": "saddles", "label": {"pt_br": "Selas", "en_us": "Saddles"}, "availability": "coming_soon"},
-        {"id": "armor", "label": {"pt_br": "Armaduras", "en_us": "Armor"}, "availability": "coming_soon"},
+        {"id": "saddles", "label": {"pt_br": "Selas", "en_us": "Saddles"}, "availability": "available"},
+        {"id": "armor", "label": {"pt_br": "Armaduras", "en_us": "Armor"}, "availability": "available"},
         {"id": "accessories", "label": {"pt_br": "Acessórios", "en_us": "Accessories"}, "availability": "coming_soon"}
       ]
     },
@@ -319,13 +319,13 @@
       "structure_id": "city-mount-artisan",
       "marker_id": "city-mount-artisan",
       "sector": "mounts",
-      "description": {"pt_br": "Veja selas, placas de proteção e arreios adaptados à anatomia dos dinossauros.", "en_us": "Inspect saddles, armor plates and harnesses fitted to dinosaur anatomy."},
+      "description": {"pt_br": "Fabrique, aprimore e repare selas e armaduras ajustadas à anatomia de cada dinossauro.", "en_us": "Craft, upgrade and repair saddles and armor fitted to each dinosaur’s anatomy."},
       "npc": {"id": "resident-mount-artisan", "name": "Iraci", "role": {"pt_br": "Artesã de selas", "en_us": "Saddler"}, "model": "farmer_grower", "animation": "idle", "x_cm": 2180, "z_cm": -3930, "yaw_deg": 0},
       "capabilities": [
-        {"id": "saddles", "label": {"pt_br": "Selas", "en_us": "Saddles"}, "availability": "coming_soon"},
-        {"id": "armor", "label": {"pt_br": "Armaduras", "en_us": "Armor"}, "availability": "coming_soon"},
-        {"id": "accessories", "label": {"pt_br": "Acessórios", "en_us": "Accessories"}, "availability": "coming_soon"},
-        {"id": "recipes", "label": {"pt_br": "Receitas", "en_us": "Recipes"}, "availability": "coming_soon"}
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available"},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available"},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available"},
+        {"id": "gear", "label": {"pt_br": "Equipamentos", "en_us": "Equipment"}, "availability": "available"}
       ]
     },
     {

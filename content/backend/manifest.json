@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 8,
+  "revision": 9,
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 20173,
-      "sha256": "a8f321bf7e66deb1fc08cbf592e2b938b69185b820b17715eb27d78bbf497be6"
+      "bytes": 24525,
+      "sha256": "c09c86bf32693b4e1cf7db3f151b4c9e423ece60c3070e6b859c510d1d6735ae"
     },
     {
       "path": "abilities/abilities.json",
@@ -34,8 +34,8 @@
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 20908,
-      "sha256": "2c7112ea07ba27b14091d612f6b21ad4b4cf82411c6152ef9a9348d29bbda32f"
+      "bytes": 29785,
+      "sha256": "7cc322060fb407010882542d27331b29608da8221a236970a1494c6a7bf3b9a7"
     },
     {
       "path": "quests/starter_quests.json",
@@ -66,6 +66,11 @@
       "path": "world_bosses/tyrannosaurus_rex.json",
       "bytes": 1349,
       "sha256": "d15e923c1f526055db02f0b63eca9be8d5b00635461c486dc8508fe671998576"
+    },
+    {
+      "path": "mount_gear/rigs.json",
+      "bytes": 385,
+      "sha256": "a1ddf0d0cbfdc987b1e495bae917290ba2842f03b897ba19a3270afd1c36991d"
     }
   ]
 }

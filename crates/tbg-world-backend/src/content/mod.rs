@@ -23,7 +23,7 @@ pub use types::{
 };
 pub use workshop::{
     DEFAULT_MAX_BATCH, FeeSink, ItemOrigin, MAX_RECIPE_INPUTS, MAX_STATION_RECIPES,
-    MAX_UPGRADE_LIMIT, ProductionStage, RecipeCategory, RecipeStatus,
+    MAX_UPGRADE_LIMIT, MountSlot, ProductionStage, RecipeCategory, RecipeStatus,
 };
 pub use world_cross_validate::{WorldCrossValidationReport, canonical_id_key};
 
@@ -43,6 +43,8 @@ pub struct BackendCatalog {
     pub events: BTreeMap<String, WorldEventDef>,
     pub territories: BTreeMap<String, TerritoryDef>,
     pub progression: ProgressionConfig,
+    /// ECO05: each mount coat's rig family, which mount gear declares compatibility with.
+    pub mount_rigs: BTreeMap<String, String>,
 }
 
 impl BackendCatalog {

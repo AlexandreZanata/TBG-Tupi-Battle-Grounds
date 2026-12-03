@@ -123,6 +123,15 @@ pub struct ItemDef {
     /// 0 common, 1 uncommon, 2 rare, 3 legendary.
     #[serde(default)]
     pub rarity: u8,
+    /// ECO05: the dinosaur slot a mount gear piece occupies.
+    #[serde(default)]
+    pub mount_slot: Option<super::workshop::MountSlot>,
+    /// ECO05: the creature rig families the piece fits (asset registry rig ids).
+    #[serde(default)]
+    pub compatible_rigs: Vec<String>,
+    /// ECO05: the public visual variant within its slot (0 shows nothing of its own).
+    #[serde(default)]
+    pub gear_visual: u8,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

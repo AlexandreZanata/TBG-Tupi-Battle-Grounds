@@ -124,7 +124,9 @@ fn connected(service: &str, capability: &str) -> bool {
             | ("resource_farm", "farmer")
             | (_, "buy" | "sell" | "barter")
             | (_, "refine" | "components" | "recipes")
-            | (_, "craft" | "upgrade" | "repair")
+            | (_, "craft" | "upgrade" | "repair" | "gear")
+            // ECO05: the stable installs and removes mount gear through its own service.
+            | ("mount_stable", "saddles" | "armor")
     )
 }
 

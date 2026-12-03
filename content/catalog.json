@@ -42,7 +42,7 @@
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "3e885045462c231a8d8bf4171d5ff2740cee50801a84be51063f8b23308bf8a7"
+      "sha256": "b42025142574ab1771ed39d5bc3164ce552bf75297efbaa1a2c115ff2bc2e328"
     },
     {
       "path": "regions/outer-forest.json",

@@ -145,6 +145,15 @@ impl BackendCatalog {
         )?;
         let progression: ProgressionConfig =
             decode_json(parse("progression/levels.json")?, "progression/levels.json")?;
+        // ECO05: optional until a bundle ships mount gear.
+        #[derive(Deserialize)]
+        struct RigsDoc {
+            rigs: BTreeMap<String, String>,
+        }
+        let mount_rigs = match verified_files.get("mount_gear/rigs.json") {
+            Some(bytes) => decode_json::<RigsDoc>(bytes, "mount_gear/rigs.json")?.rigs,
+            None => BTreeMap::new(),
+        };
 
         let catalog = Self {
             revision: manifest.revision,
@@ -160,6 +169,7 @@ impl BackendCatalog {
             events: index_unique(events_doc.events, |d| d.id.clone(), "event")?,
             territories: index_unique(territories_doc.territories, |d| d.id.clone(), "territory")?,
             progression,
+            mount_rigs,
         };
         catalog.validate_internal()?;
         Ok(catalog)
