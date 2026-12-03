@@ -5,12 +5,12 @@ import bevy_pbr::prepass::io::{Vertex, VertexOutput, decompress_vertex};
 @else
 import bevy_pbr::render::forward_io::{Vertex, VertexOutput, decompress_vertex};
 
+@if(!PREPASS_PIPELINE)
+import bevy_pbr::render::mesh_view_bindings::globals as wind_clock;
+import bevy_pbr::render::{mesh_functions, view_transformations::position_world_to_clip};
+
 @if(PREPASS_PIPELINE)
 @group(0) @binding(1) var<uniform> wind_clock: bevy_render::globals::Globals;
-@else
-import bevy_pbr::render::mesh_view_bindings::globals as wind_clock;
-
-import bevy_pbr::render::{mesh_functions, view_transformations::position_world_to_clip};
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> flex: vec4<f32>;
 
