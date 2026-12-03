@@ -350,6 +350,18 @@ One shared node tree built from the private `CraftView`, with the same counter k
 | Confirmed craft | A card with `+N product` and the consumed inputs, a green "Fabricado" line with the receipt number, and the anvil cue `sfx_ui_craft_0N`. All are driven by the receipt, never before the commit. | See forge evidence | Pending | Pending (web phase deferred) |
 | History | Date, station, receipt, consumed inputs, the product and any TC, eight rows per page. | See forge evidence | Pending | Pending (web phase deferred) |
 
+## First-person aim and orders
+
+First person uses the same intents, orders and HUD as third person; only how the reticle reads the world differs. Third person is unchanged.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Capturing the pointer | The first click captures the mouse without firing. The view does not jump: mouse motion is ignored for three frames after capture and in any single frame over 900 px. | Native release client on the private display (before/after stills in the first-person PR) | Pending | Pending (web phase deferred) |
+| Reticle aim | The reticle ray hits a creature where its body is: a capsule along its authored footprint and facing, with a 1.6° allowance at range; a rider is an upright capsule. The aimed creature becomes the target and stays selected when the reticle leaves; an auto-hunt keeps its own target. | Same | Pending | Pending (web phase deferred) |
+| Reticle state | Cream 5 px at rest, red 9 px over a creature, light blue over a player, amber 7 px while auto-hunting. | Same | Pending | Pending (web phase deferred) |
+| Firing | A left click fires at the aimed creature; held, it keeps firing as the weapon becomes ready; a click during the reload fires within 650 ms once ready. Space fires at the selected target. | Same | Pending | Pending (web phase deferred) |
+| Orders | A right click auto-hunts the aimed creature (approach and attack, as a third-person click on a creature), follows an aimed player, or walks to the ground under the reticle. Tab picks and auto-hunts the nearest creature in either view. | Same | Pending | Pending (web phase deferred) |
+
 ## Weaponsmith Workshop, quick bar and bank weapons (ECO04, ADR-0039)
 
 The armoury reuses the forge's node tree, counter kit, palette and 2.8:1 weapon side renders (`ui/weapon_profiles/*`); no new art or platform styling. Every number comes from the private `CraftView`, `VaultView.weapons` or the `Arsenal` frame.

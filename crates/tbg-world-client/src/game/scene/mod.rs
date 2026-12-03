@@ -13,7 +13,7 @@ pub(super) mod web_sharpening;
 pub(super) use surface::finish as finish_surfaces;
 
 pub(super) use avatars::update;
-pub(super) use markers::{highlight, pointer_target};
+pub(super) use markers::{highlight, pointer_target, reticle_target};
 
 use std::{collections::BTreeMap, f32::consts::FRAC_PI_2};
 
