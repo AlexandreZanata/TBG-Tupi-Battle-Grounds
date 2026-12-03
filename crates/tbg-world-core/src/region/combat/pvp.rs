@@ -45,7 +45,9 @@ impl RegionState {
             .map_err(|_| AttackOutcome::RuleRejected)?;
         if shooter.passage_fenced
             || victim.passage_fenced
-            || victim.lease.is_none()
+            // ECO06 combat logging: a fighter who leaves mid-fight stays a target until the
+            // fight's lock (the initiator's 30 s) ends.
+            || (victim.lease.is_none() && !self.retained_combat(candidate.target))
             || actor.vitals.hp == 0
             || target.vitals.hp == 0
             || tick < actor.vitals.spawn_shield_until

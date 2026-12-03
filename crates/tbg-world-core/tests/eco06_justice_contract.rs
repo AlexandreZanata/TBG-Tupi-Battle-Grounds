@@ -145,6 +145,10 @@ fn eco06_unlawful_blows_make_outsiders_and_bandits_and_time_is_served_online() {
     // CRIME-02: the victim answers in self-defense and stays a citizen.
     field.land(b, a.entity());
     assert_eq!(field.record(b).reputation, Reputation::Citizen);
+    // Combat logging: the initiator who leaves mid-fight is still struck.
+    field.world.detach_control(a).unwrap();
+    field.land(b, a.entity());
+    let a = field.world.attach_control(a.entity()).unwrap();
 
     // CRIME-03: an unlawful kill makes a Bandit (notoriety Procurado) for 1800 s.
     field.kill(a, b.entity());

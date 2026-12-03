@@ -23,6 +23,7 @@ A character had one health value: the entity's. Riding, dismounting, swapping a 
    - Notoriety follows the unlawful kills of the current streak: *Procurado* 1, *Perigoso* 2–3, *Criminoso habitual* 4–6, *Fora da lei* 7+.
    - Striking or killing an Outsider or Bandit is lawful; a citizen who brings one down counts a justice kill (justiceiro).
    - Criminal time runs down only while the explorer is online, alive, in the frontier and out of combat. All values Proposed.
+   - This replaces the 3 s tag for initiators (`frontier_pvp_contract` now expects an initiator who fled into a safe zone to stay a target for 30 s). A disconnected fighter stays a target while its fight's lock lasts, and the authority keeps its body that long (30 s).
 8. **Settlement permissions are declarative.** A settlement capability may name `allowed_reputations`. A Bandit cannot deposit at the bank or use the Resource Market, Ferraria, Armeiro, Artesão de montaria or Player Market. Outsiders and Bandits cannot take quests or expeditions. The stable's recovery, the Botica and the farm serve everyone. The server enforces it; the client shows the reason.
 9. **PvP death loot.** A PvP death moves min(10, ⌊10 % of eligible units⌋) units of eligible materials (category `Resource`, unbound) from the victim's bag into escrow.
    - Only the winner may claim them for 30 s; unclaimed goods return to the victim.
