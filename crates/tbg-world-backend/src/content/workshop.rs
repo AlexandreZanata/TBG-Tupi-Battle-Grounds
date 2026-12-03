@@ -1,6 +1,7 @@
 //! ECO03 Universal Crafting catalog: stations bound to city counters, recipe categories and
 //! availability, production stages of items, and the rule that a recipe whose output a system
-//! merchant trades can never make goods out of nothing (ECO03-A2).
+//! merchant trades can never make goods out of nothing (ECO03-A2). ECO04 adds individual
+//! weapons, their upgrades and their repairs at the same stations.
 
 use std::collections::BTreeSet;
 
@@ -16,6 +17,8 @@ pub const MAX_RECIPE_INPUTS: usize = 4;
 pub const DEFAULT_MAX_BATCH: u16 = 20;
 pub const MAX_BATCH_LIMIT: u16 = 50;
 pub const MAX_RECIPE_COST: i64 = 10_000;
+/// The `item_instances.upgrade_level` bound; a station grants a conservative part of it.
+pub const MAX_UPGRADE_LIMIT: u8 = 15;
 
 /// Where an item sits in the production chain.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,9 +39,11 @@ pub enum ItemOrigin {
     Farming,
     Forge,
     Mining,
+    /// Made at a workshop as an individual instance (ECO04).
+    Workshop,
 }
 
-/// The kind of work a recipe is. Only refinement and components are served today.
+/// The kind of work a recipe is. Armor, saddles, accessories and consumables are not served yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RecipeCategory {
@@ -54,9 +59,17 @@ pub enum RecipeCategory {
 }
 
 impl RecipeCategory {
-    /// Stackable outputs settled by the Origins workshop today.
+    /// Settled by the Origins workshop today: stackable goods, weapons and weapon service.
     pub fn served(self) -> bool {
-        matches!(self, Self::Refinement | Self::Components)
+        matches!(
+            self,
+            Self::Refinement | Self::Components | Self::Weapons | Self::Upgrade | Self::Repair
+        )
+    }
+
+    /// Upgrade and repair act on one owned instance instead of producing goods.
+    pub fn service(self) -> bool {
+        matches!(self, Self::Upgrade | Self::Repair)
     }
 }
 
@@ -103,6 +116,9 @@ impl BackendCatalog {
                     if station.interaction_radius_cm != 0
                         || !services.insert(service.as_str())
                         || !(1..=MAX_BATCH_LIMIT).contains(&batch)
+                        || station
+                            .max_upgrade
+                            .is_some_and(|n| !(1..=MAX_UPGRADE_LIMIT).contains(&n))
                     {
                         return Err(invalid(&format!("binding of {}", station.id)));
                     }
@@ -118,9 +134,85 @@ impl BackendCatalog {
             if served.is_empty() || served.len() > MAX_STATION_RECIPES {
                 return Err(invalid(&format!("recipe count at {}", station.id)));
             }
+            let mut serviced = BTreeSet::new();
             for recipe in served {
-                self.validate_served_recipe(recipe)?;
+                let category = recipe
+                    .category
+                    .filter(|c| c.served())
+                    .ok_or_else(|| invalid(&format!("{} is not served", recipe.id)))?;
+                match category {
+                    RecipeCategory::Weapons => self.validate_weapon_recipe(recipe)?,
+                    RecipeCategory::Upgrade | RecipeCategory::Repair => {
+                        // One upgrade and one repair per weapon model at a station.
+                        let upgrade = category == RecipeCategory::Upgrade;
+                        if !serviced.insert((upgrade, recipe.output_item_id.as_str()))
+                            || (upgrade && station.max_upgrade.is_none())
+                        {
+                            return Err(invalid(&format!("service of {}", recipe.id)));
+                        }
+                        self.validate_service_recipe(recipe)?;
+                    }
+                    _ => self.validate_served_recipe(recipe)?,
+                }
             }
+        }
+        Ok(())
+    }
+
+    /// Distinct stackable inputs within bounds, and their catalog value.
+    fn validate_inputs(&self, recipe: &CraftingRecipeDef, allow_empty: bool) -> BackendResult<i64> {
+        let id = &recipe.id;
+        let mut inputs = BTreeSet::new();
+        let mut given = 0i64;
+        for part in &recipe.inputs {
+            let value = self
+                .stackable(part)
+                .filter(|_| inputs.insert(part.item_id.as_str()))
+                .ok_or_else(|| invalid(&format!("inputs of {id}")))?;
+            given += value;
+        }
+        if (recipe.inputs.is_empty() && !allow_empty)
+            || recipe.inputs.len() > MAX_RECIPE_INPUTS
+            || inputs.contains(recipe.output_item_id.as_str())
+            || recipe.required_level != 1
+            || !(0..=MAX_RECIPE_COST).contains(&recipe.cost_tokens)
+        {
+            return Err(invalid(&format!("terms of {id}")));
+        }
+        Ok(given)
+    }
+
+    /// The weapon model a weapon recipe makes or a service recipe targets.
+    fn weapon(&self, item: &str) -> Option<&super::types::ItemDef> {
+        self.items.get(item).filter(|i| {
+            i.category == super::types::ItemCategory::Weapon
+                && !i.stackable
+                && i.max_durability > 0
+                && !i.placeholder_visual
+        })
+    }
+
+    /// ECO04: one individual weapon per operation, from stackable materials.
+    fn validate_weapon_recipe(&self, recipe: &CraftingRecipeDef) -> BackendResult<()> {
+        self.validate_inputs(recipe, false)?;
+        if self.weapon(&recipe.output_item_id).is_none()
+            || recipe.output_qty != 1
+            || recipe.upgrade_target_item_id.is_some()
+        {
+            return Err(invalid(&format!("output of {}", recipe.id)));
+        }
+        Ok(())
+    }
+
+    /// ECO04: an upgrade or repair keeps the instance, so its target is its output.
+    fn validate_service_recipe(&self, recipe: &CraftingRecipeDef) -> BackendResult<()> {
+        let upgrade = recipe.category == Some(RecipeCategory::Upgrade);
+        self.validate_inputs(recipe, !upgrade)?;
+        if self.weapon(&recipe.output_item_id).is_none()
+            || recipe.output_qty != 1
+            || recipe.upgrade_target_item_id.as_deref() != Some(recipe.output_item_id.as_str())
+        {
+            return Err(invalid(&format!("target of {}", recipe.id)));
         }
         Ok(())
     }
@@ -133,20 +225,7 @@ impl BackendCatalog {
 
     fn validate_served_recipe(&self, recipe: &CraftingRecipeDef) -> BackendResult<()> {
         let id = &recipe.id;
-        if !recipe.category.is_some_and(RecipeCategory::served) {
-            return Err(invalid(&format!(
-                "{id} is not a refinement or component recipe"
-            )));
-        }
-        let mut inputs = BTreeSet::new();
-        let mut given = 0i64;
-        for part in &recipe.inputs {
-            let value = self
-                .stackable(part)
-                .filter(|_| inputs.insert(part.item_id.as_str()))
-                .ok_or_else(|| invalid(&format!("inputs of {id}")))?;
-            given += value;
-        }
+        let given = self.validate_inputs(recipe, false)?;
         let output = ItemQty {
             item_id: recipe.output_item_id.clone(),
             qty: recipe.output_qty,
@@ -154,13 +233,7 @@ impl BackendCatalog {
         let made = self
             .stackable(&output)
             .ok_or_else(|| invalid(&format!("output of {id}")))?;
-        if recipe.inputs.is_empty()
-            || recipe.inputs.len() > MAX_RECIPE_INPUTS
-            || inputs.contains(recipe.output_item_id.as_str())
-            || recipe.required_level != 1
-            || recipe.upgrade_target_item_id.is_some()
-            || !(0..=MAX_RECIPE_COST).contains(&recipe.cost_tokens)
-        {
+        if recipe.upgrade_target_item_id.is_some() {
             return Err(invalid(&format!("terms of {id}")));
         }
         // ECO03-A2: when a system merchant trades the output, crafting may not create value

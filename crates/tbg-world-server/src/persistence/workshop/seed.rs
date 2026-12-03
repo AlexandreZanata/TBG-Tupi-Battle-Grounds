@@ -4,7 +4,14 @@ use crate::persistence::{StorageError, ground::rules::Hunting};
 use tbg_world_core::content::{Catalog, ServiceAvailability};
 
 pub(crate) fn check_bindings(catalog: &Catalog, hunting: &Hunting) -> Result<(), StorageError> {
-    let crafting = ["refine", "components", "recipes"];
+    let crafting = [
+        "refine",
+        "components",
+        "recipes",
+        "craft",
+        "upgrade",
+        "repair",
+    ];
     for region in catalog.regions() {
         for service in region.settlement_services() {
             let open = service.capabilities.iter().any(|c| {

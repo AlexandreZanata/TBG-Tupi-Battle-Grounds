@@ -114,8 +114,9 @@ fn label_ok(text: &LocalizedText, max: usize) -> bool {
 
 fn connected(service: &str, capability: &str) -> bool {
     // ECO02/ECO03: buy, sell and barter are served by Universal NPC Commerce, and refine,
-    // components and recipes by the Universal Crafting Core; the authority refuses to start
-    // when an available counter has no bound merchant or station.
+    // components and recipes by the Universal Crafting Core; ECO04 adds weapon crafting,
+    // upgrades and repairs to that core. The authority refuses to start when an available
+    // counter has no bound merchant or station.
     matches!(
         (service, capability),
         ("explorer_bank", "bank")
@@ -123,6 +124,7 @@ fn connected(service: &str, capability: &str) -> bool {
             | ("resource_farm", "farmer")
             | (_, "buy" | "sell" | "barter")
             | (_, "refine" | "components" | "recipes")
+            | (_, "craft" | "upgrade" | "repair")
     )
 }
 

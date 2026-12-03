@@ -232,6 +232,9 @@ pub struct CraftingStationDef {
     /// Where a recipe's coin cost goes at a system-operated station.
     #[serde(default)]
     pub fee_sink: super::workshop::FeeSink,
+    /// ECO04: the highest upgrade level this station grants; absent where nothing is upgraded.
+    #[serde(default)]
+    pub max_upgrade: Option<u8>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

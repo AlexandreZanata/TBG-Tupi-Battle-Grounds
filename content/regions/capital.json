@@ -278,12 +278,12 @@
       "structure_id": "city-weapon-workshop",
       "marker_id": "city-weapon-workshop",
       "sector": "crafts",
-      "description": {"pt_br": "Examine as bancadas de arcos, bestas e componentes do arsenal.", "en_us": "Inspect the bows, crossbows and weapon parts on the gunsmith’s benches."},
+      "description": {"pt_br": "Fabrique, aprimore e repare arcos, bestas e armas de fogo com Gael.", "en_us": "Craft, upgrade and repair bows, crossbows and firearms with Gael."},
       "npc": {"id": "resident-weapon-workshop", "name": "Gael", "role": {"pt_br": "Armeiro", "en_us": "Weaponsmith"}, "model": "frontier_soldier", "animation": "idle", "x_cm": 755, "z_cm": -3930, "yaw_deg": 0},
       "capabilities": [
-        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "coming_soon"},
-        {"id": "upgrade", "label": {"pt_br": "Melhorar", "en_us": "Upgrade"}, "availability": "coming_soon"},
-        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "coming_soon"}
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available"},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available"},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available"}
       ]
     },
     {

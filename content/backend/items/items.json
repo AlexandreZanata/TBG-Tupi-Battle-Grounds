@@ -108,7 +108,13 @@
       "cooldown_ticks": 28,
       "reload_ticks": 18,
       "visual_asset_id": "besta_tupi",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "name_pt": "Besta Tupi",
+      "description_en": "A balanced crossbow of seasoned wood, rope and bone. The workshop's first craftable weapon.",
+      "description_pt": "Besta equilibrada de madeira curada, corda e osso. A primeira arma fabricável da oficina.",
+      "stage": "product",
+      "origin": "workshop",
+      "rarity": 0
     },
     {
       "id": "bacamarte_silex",
@@ -129,7 +135,13 @@
       "cooldown_ticks": 34,
       "reload_ticks": 24,
       "visual_asset_id": "bacamarte_silex",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "name_pt": "Bacamarte de sílex",
+      "description_en": "A flared flintlock for close, heavy hits. Its iron fittings wait for a mining source.",
+      "description_pt": "Pederneira de boca larga para golpes pesados de perto. Suas ferragens aguardam uma fonte de minério.",
+      "stage": "product",
+      "origin": "workshop",
+      "rarity": 1
     },
     {
       "id": "carabina_explorador",
@@ -150,7 +162,13 @@
       "cooldown_ticks": 30,
       "reload_ticks": 20,
       "visual_asset_id": "carabina_explorador",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "name_pt": "Carabina do explorador",
+      "description_en": "A precise long-range carbine. Its metal plates wait for a mining source.",
+      "description_pt": "Carabina precisa de longo alcance. Suas placas metálicas aguardam uma fonte de minério.",
+      "stage": "product",
+      "origin": "workshop",
+      "rarity": 1
     },
     {
       "id": "pistola_silex_dupla",
@@ -171,7 +189,13 @@
       "cooldown_ticks": 18,
       "reload_ticks": 12,
       "visual_asset_id": "pistola_silex_dupla",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "name_pt": "Pistola de sílex dupla",
+      "description_en": "Twin barrels for rapid shots. Its iron fittings wait for a mining source.",
+      "description_pt": "Dois canos para disparos rápidos. Suas ferragens aguardam uma fonte de minério.",
+      "stage": "product",
+      "origin": "workshop",
+      "rarity": 1
     },
     {
       "id": "arco_longo_ipe",
@@ -192,7 +216,13 @@
       "cooldown_ticks": 22,
       "reload_ticks": 14,
       "visual_asset_id": "arco_longo_ipe",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "name_pt": "Arco longo de ipê",
+      "description_en": "A long ipê warbow that reaches far and fires quickly.",
+      "description_pt": "Arco de guerra de ipê que alcança longe e dispara rápido.",
+      "stage": "product",
+      "origin": "workshop",
+      "rarity": 1
     },
     {
       "id": "arco_explorador",
@@ -213,7 +243,12 @@
       "cooldown_ticks": 24,
       "reload_ticks": 16,
       "visual_asset_id": "arco_longo_ipe",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "name_pt": "Arco do explorador",
+      "description_en": "A light hunting bow issued to every new explorer. Cheap to keep: Gael repairs it for free.",
+      "description_pt": "Arco leve de caça entregue a todo explorador novo. Barato de manter: Gael o repara de graça.",
+      "stage": "product",
+      "rarity": 0
     },
     {
       "id": "mosquete_cacador_alfa",
@@ -234,7 +269,13 @@
       "cooldown_ticks": 44,
       "reload_ticks": 30,
       "visual_asset_id": "mosquete_cacador_alfa",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "name_pt": "Mosquete caçador alfa",
+      "description_en": "Heavy damage and a slow reload, built from reinforced parts and a rare fossil.",
+      "description_pt": "Dano elevado e recarga lenta, feito de peças reforçadas e um fóssil raro.",
+      "stage": "product",
+      "origin": "workshop",
+      "rarity": 2
     },
     {
       "id": "frontier_weapon",

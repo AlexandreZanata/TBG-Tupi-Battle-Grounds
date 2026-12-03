@@ -16,6 +16,15 @@
       "service_id": "frontier_forge",
       "max_batch": 20,
       "fee_sink": "system_fee"
+    },
+    {
+      "id": "capital_armory",
+      "name": "Weaponsmith Workshop",
+      "region_id": "capital",
+      "service_id": "weapon_workshop",
+      "max_batch": 1,
+      "max_upgrade": 3,
+      "fee_sink": "system_fee"
     }
   ],
   "recipes": [
@@ -399,6 +408,330 @@
       "output_item_id": "metal_plate",
       "output_qty": 1,
       "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_besta_tupi",
+      "name": "Craft Besta Tupi",
+      "category": "weapons",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_wood", "qty": 3 },
+        { "item_id": "fiber_rope", "qty": 2 },
+        { "item_id": "bone_plate", "qty": 2 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "besta_tupi",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_arco_longo_ipe",
+      "name": "Craft Ipê Warbow",
+      "category": "weapons",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_wood", "qty": 4 },
+        { "item_id": "fiber_rope", "qty": 2 },
+        { "item_id": "terror_bird_feather", "qty": 3 }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_bacamarte_silex",
+      "name": "Craft Bacamarte de Sílex",
+      "category": "weapons",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_wood", "qty": 3 },
+        { "item_id": "treated_leather", "qty": 2 },
+        { "item_id": "metal_fittings", "qty": 2 }
+      ],
+      "cost_tokens": 15,
+      "output_item_id": "bacamarte_silex",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_pistola_silex_dupla",
+      "name": "Craft Twin-Barrel Flintlock",
+      "category": "weapons",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_wood", "qty": 2 },
+        { "item_id": "metal_fittings", "qty": 2 },
+        { "item_id": "treated_leather", "qty": 1 }
+      ],
+      "cost_tokens": 15,
+      "output_item_id": "pistola_silex_dupla",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_carabina_explorador",
+      "name": "Craft Explorer's Carbine",
+      "category": "weapons",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_wood", "qty": 3 },
+        { "item_id": "metal_plate", "qty": 2 },
+        { "item_id": "reinforced_bone_plate", "qty": 1 }
+      ],
+      "cost_tokens": 20,
+      "output_item_id": "carabina_explorador",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_mosquete_cacador_alfa",
+      "name": "Craft Alpha Hunter Musket",
+      "category": "weapons",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "reinforced_bone_plate", "qty": 2 },
+        { "item_id": "reinforced_leather", "qty": 2 },
+        { "item_id": "metal_plate", "qty": 2 },
+        { "item_id": "rare_fossil", "qty": 1 }
+      ],
+      "cost_tokens": 30,
+      "output_item_id": "mosquete_cacador_alfa",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "upgrade_arco_explorador",
+      "name": "Upgrade Explorer's Bow",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "bone_plate", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "arco_explorador",
+      "output_qty": 1,
+      "upgrade_target_item_id": "arco_explorador"
+    },
+    {
+      "id": "upgrade_besta_tupi",
+      "name": "Upgrade Besta Tupi",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "bone_plate", "qty": 2 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "besta_tupi",
+      "output_qty": 1,
+      "upgrade_target_item_id": "besta_tupi"
+    },
+    {
+      "id": "upgrade_arco_longo_ipe",
+      "name": "Upgrade Ipê Warbow",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "reinforced_bone_plate", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": "arco_longo_ipe"
+    },
+    {
+      "id": "upgrade_bacamarte_silex",
+      "name": "Upgrade Bacamarte de Sílex",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "reinforced_bone_plate", "qty": 1 },
+        { "item_id": "treated_leather", "qty": 1 }
+      ],
+      "cost_tokens": 8,
+      "output_item_id": "bacamarte_silex",
+      "output_qty": 1,
+      "upgrade_target_item_id": "bacamarte_silex"
+    },
+    {
+      "id": "upgrade_pistola_silex_dupla",
+      "name": "Upgrade Twin-Barrel Flintlock",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "reinforced_bone_plate", "qty": 1 },
+        { "item_id": "treated_leather", "qty": 1 }
+      ],
+      "cost_tokens": 8,
+      "output_item_id": "pistola_silex_dupla",
+      "output_qty": 1,
+      "upgrade_target_item_id": "pistola_silex_dupla"
+    },
+    {
+      "id": "upgrade_carabina_explorador",
+      "name": "Upgrade Explorer's Carbine",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "reinforced_bone_plate", "qty": 1 },
+        { "item_id": "treated_wood", "qty": 2 }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "carabina_explorador",
+      "output_qty": 1,
+      "upgrade_target_item_id": "carabina_explorador"
+    },
+    {
+      "id": "upgrade_mosquete_cacador_alfa",
+      "name": "Upgrade Alpha Hunter Musket",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "reinforced_bone_plate", "qty": 2 },
+        { "item_id": "reinforced_leather", "qty": 1 }
+      ],
+      "cost_tokens": 12,
+      "output_item_id": "mosquete_cacador_alfa",
+      "output_qty": 1,
+      "upgrade_target_item_id": "mosquete_cacador_alfa"
+    },
+    {
+      "id": "repair_arco_explorador",
+      "name": "Repair Explorer's Bow",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [],
+      "cost_tokens": 0,
+      "output_item_id": "arco_explorador",
+      "output_qty": 1,
+      "upgrade_target_item_id": "arco_explorador"
+    },
+    {
+      "id": "repair_besta_tupi",
+      "name": "Repair Besta Tupi",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_wood", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "besta_tupi",
+      "output_qty": 1,
+      "upgrade_target_item_id": "besta_tupi"
+    },
+    {
+      "id": "repair_arco_longo_ipe",
+      "name": "Repair Ipê Warbow",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_wood", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": "arco_longo_ipe"
+    },
+    {
+      "id": "repair_bacamarte_silex",
+      "name": "Repair Bacamarte de Sílex",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_leather", "qty": 1 },
+        { "item_id": "treated_wood", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "bacamarte_silex",
+      "output_qty": 1,
+      "upgrade_target_item_id": "bacamarte_silex"
+    },
+    {
+      "id": "repair_pistola_silex_dupla",
+      "name": "Repair Twin-Barrel Flintlock",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "treated_leather", "qty": 1 },
+        { "item_id": "treated_wood", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "pistola_silex_dupla",
+      "output_qty": 1,
+      "upgrade_target_item_id": "pistola_silex_dupla"
+    },
+    {
+      "id": "repair_carabina_explorador",
+      "name": "Repair Explorer's Carbine",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "bone_plate", "qty": 1 },
+        { "item_id": "treated_wood", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "carabina_explorador",
+      "output_qty": 1,
+      "upgrade_target_item_id": "carabina_explorador"
+    },
+    {
+      "id": "repair_mosquete_cacador_alfa",
+      "name": "Repair Alpha Hunter Musket",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "treated_wood", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "mosquete_cacador_alfa",
+      "output_qty": 1,
+      "upgrade_target_item_id": "mosquete_cacador_alfa"
     }
   ]
 }
