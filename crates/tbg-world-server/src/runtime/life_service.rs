@@ -141,6 +141,12 @@ impl LifeState {
         self.result = outcome.result;
     }
 
+    /// Whether a player's request waits for PostgreSQL: their later inputs wait behind it,
+    /// because results resolve strictly in order. An internal refresh holds nothing.
+    pub(super) fn holds_input(&self) -> bool {
+        self.board.is_some() || self.pending.as_ref().is_some_and(|p| p.input.is_some())
+    }
+
     /// Whether every life change is stored (a clean drain needs it).
     pub(super) fn settled(&self, live: Option<&Snapshot>) -> bool {
         self.flight.is_none() && self.pending.is_none() && live == self.saved.as_ref()

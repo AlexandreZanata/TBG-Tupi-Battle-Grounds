@@ -265,6 +265,7 @@ impl Owner {
                 || resident.market.is_some()
                 || resident.workshop.is_some()
                 || resident.gear.pending.is_some()
+                || resident.life.holds_input()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
