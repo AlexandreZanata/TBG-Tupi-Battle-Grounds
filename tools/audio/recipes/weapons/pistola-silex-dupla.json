@@ -1,0 +1,385 @@
+{
+  "id": "weapon/pistola-silex-dupla",
+  "version": 1,
+  "class": "weapon",
+  "entity_key": "pistola-silex-dupla",
+  "dir": "sfx/weapons",
+  "direction": "One barrel of the twin flintlock pistols: a small, quick powder pop. The game fires it once per barrel, so two reports 48 ms apart form the double shot.",
+  "cues": [
+    {
+      "event": "shot",
+      "variants": 4,
+      "priority": 88,
+      "target": {
+        "lufs": -15.5,
+        "peak_db": -2.0
+      },
+      "fade_out_ms": 40,
+      "layers": [
+        {
+          "src": "fs_34708",
+          "takes": [
+            [
+              14.73,
+              15.6
+            ],
+            [
+              20.13,
+              21.05
+            ],
+            [
+              4.1,
+              4.95
+            ],
+            [
+              11.41,
+              12.28
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 4,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 180
+            },
+            {
+              "op": "decay",
+              "start_ms": 50,
+              "t60_ms": 170
+            }
+          ],
+          "gain_db": 0
+        },
+        {
+          "src": "fs_675617",
+          "at": [
+            0.05,
+            0.6
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 6,
+          "vary_st": 0.7,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 160
+            },
+            {
+              "op": "decay",
+              "start_ms": 50,
+              "t60_ms": 160
+            }
+          ],
+          "gain_db": -5
+        },
+        {
+          "synth": "noise_burst",
+          "params": {
+            "low_hz": 3000,
+            "high_hz": 9000,
+            "attack_ms": 2,
+            "decay_ms": 25,
+            "seconds": 0.12
+          },
+          "gain_db": -17
+        },
+        {
+          "synth": "thump",
+          "params": {
+            "start_hz": 190,
+            "end_hz": 85,
+            "sweep_ms": 20,
+            "decay_ms": 45,
+            "seconds": 0.2
+          },
+          "gain_db": -13
+        }
+      ],
+      "chain": [
+        {
+          "op": "saturate",
+          "drive_db": 2
+        },
+        {
+          "op": "tail",
+          "level_db": -26,
+          "t60_ms": 220,
+          "predelay_ms": 40,
+          "low_hz": 400,
+          "high_hz": 4500
+        },
+        {
+          "op": "highpass",
+          "hz": 60
+        },
+        {
+          "op": "trim",
+          "threshold_db": -50,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "gain": 0.72
+    },
+    {
+      "event": "reload",
+      "variants": 2,
+      "max_distance_m": 12,
+      "priority": 35,
+      "target": {
+        "lufs": -23,
+        "peak_db": -7
+      },
+      "layers": [
+        {
+          "src": "fs_656397",
+          "takes": [
+            [
+              17.49,
+              17.64
+            ],
+            [
+              21.77,
+              21.91
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 3,
+          "gain_db": -4,
+          "offset_ms": 40
+        },
+        {
+          "src": "fs_19291",
+          "takes": [
+            [
+              0.6,
+              0.8
+            ],
+            [
+              1.3,
+              1.5
+            ]
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 400
+            }
+          ],
+          "gain_db": -14,
+          "offset_ms": 0,
+          "fade_in_ms": 20,
+          "fade_out_ms": 40
+        },
+        {
+          "src": "fs_656397",
+          "takes": [
+            [
+              19.62,
+              19.86
+            ],
+            [
+              22.73,
+              23.02
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 3,
+          "gain_db": -5,
+          "offset_ms": 230
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 110
+        },
+        {
+          "op": "trim",
+          "threshold_db": -50,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "mech",
+      "variants": 2,
+      "max_distance_m": 12,
+      "priority": 35,
+      "target": {
+        "lufs": -24,
+        "peak_db": -7
+      },
+      "layers": [
+        {
+          "src": "fs_402790",
+          "at": [
+            0.85,
+            1.02
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 3,
+          "vary_st": 1.2,
+          "gain_db": 0
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 150
+        },
+        {
+          "op": "trim",
+          "threshold_db": -50,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "equip",
+      "variants": 2,
+      "max_distance_m": 12,
+      "priority": 35,
+      "target": {
+        "lufs": -24,
+        "peak_db": -8
+      },
+      "layers": [
+        {
+          "src": "fs_272394",
+          "takes": [
+            [
+              5.22,
+              5.4
+            ],
+            [
+              2.83,
+              3.15
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 3,
+          "gain_db": 0
+        },
+        {
+          "src": "fs_536187",
+          "takes": [
+            [
+              2.43,
+              2.77
+            ],
+            [
+              0.93,
+              1.13
+            ]
+          ],
+          "speed_st": 2,
+          "gain_db": -10,
+          "offset_ms": 40,
+          "fade_in_ms": 20,
+          "fade_out_ms": 60
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 90
+        },
+        {
+          "op": "trim",
+          "threshold_db": -48,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "impact",
+      "class": "impact",
+      "variants": 3,
+      "target": {
+        "lufs": -19,
+        "peak_db": -4
+      },
+      "layers": [
+        {
+          "src": "fs_138480",
+          "at": [
+            0.0,
+            0.15
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 3,
+          "vary_st": 1.2,
+          "gain_db": 0
+        },
+        {
+          "src": "fs_528263",
+          "at": [
+            0.0,
+            0.25
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 4,
+          "vary_st": 1.0,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 200
+            }
+          ],
+          "gain_db": -7,
+          "offset_ms": 2
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 70
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    }
+  ]
+}
