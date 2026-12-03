@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "currency_key": "reward_token",
+  "display_name": "Tupi Coins",
+  "symbol": "TC",
+  "initial_balance": 0,
+  "issuance": {
+    "creature_rewards": { "enabled": true, "max_per_event": 1000, "requires_budget": false },
+    "quest_rewards": { "enabled": false, "max_per_event": 1000, "requires_budget": false },
+    "world_boss_rewards": { "enabled": false, "max_per_event": 100000, "requires_budget": true },
+    "npc_sales": { "enabled": false, "max_per_event": 10000, "requires_budget": true }
+  }
+}
