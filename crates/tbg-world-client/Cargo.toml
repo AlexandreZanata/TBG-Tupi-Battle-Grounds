@@ -24,6 +24,8 @@ bevy = { version = "=0.20.1", default-features = false, features = [
     "bevy_winit", "bevy_window",
     # 3D rendering
     "bevy_render", "bevy_core_pipeline", "bevy_anti_alias", "bevy_pbr", "bevy_light", "bevy_camera",
+    # soft bloom on the HDR world camera (C022 frontier look)
+    "bevy_post_process",
     "bevy_color", "bevy_mesh", "bevy_image", "bevy_shader", "bevy_material",
     # GLB scenes, skins and clips (ART-011, ART-006)
     "bevy_gltf", "gltf_animation", "bevy_animation", "bevy_scene", "bevy_world_serialization",
