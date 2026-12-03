@@ -128,7 +128,7 @@ impl Role {
 }
 
 /// Alpha and ancestral forms are the territory's mini-bosses.
-fn is_boss(entity_key: &str) -> bool {
+pub fn is_boss(entity_key: &str) -> bool {
     entity_key.ends_with("-alpha") || entity_key.ends_with("-ancestral")
 }
 

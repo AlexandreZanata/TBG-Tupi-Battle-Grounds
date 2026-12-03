@@ -224,6 +224,10 @@ fn body_moment(
                 return;
             }
             if entity.local {
+                // Under a third of its health the character says so; otherwise it just reacts.
+                if u32::from(entity.hp) * 3 < u32::from(entity.max_hp) {
+                    barks.push("low_health");
+                }
                 barks.push("hurt");
             }
             if log.hit_vocal_ready(cue.source, now) {
@@ -236,6 +240,9 @@ fn body_moment(
             log.defeats.push((cue.source, now));
             if definition.kind == DefinitionKind::Creature && frame.target == Some(cue.source) {
                 barks.push("victory");
+            }
+            if entity.local {
+                barks.push("death");
             }
         }
         CueKind::BodyFall => {

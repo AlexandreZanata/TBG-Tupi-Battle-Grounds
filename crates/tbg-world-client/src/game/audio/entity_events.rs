@@ -6,7 +6,7 @@ use bevy::math::Vec2;
 use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
-use super::{emit::Emitter, moment_events::MomentLog};
+use super::{emit::Emitter, moment_events::MomentLog, profile::is_boss};
 use crate::game::{
     GameCatalog, GameFrame, RenderEntity,
     mount_profile::weapon_profile,
@@ -19,6 +19,8 @@ const ACTION_CHARGE: u8 = 3;
 const READY_GAP_S: f32 = 2.5;
 /// Slower than this the body is at rest.
 const RESTING_MPS: f32 = 0.15;
+/// A mini-boss winding up this close is worth a spoken warning.
+const DANGER_RADIUS_M: f32 = 16.0;
 
 #[derive(Clone, Copy)]
 struct Seen {
@@ -134,6 +136,12 @@ fn edges(
     if started(ACTION_WINDUP) {
         // A charge announces itself. Species without a windup sound use their call.
         emitter.entity(voice, &["windup", "call"], "", at, 1.0);
+        let near = emitter
+            .listener
+            .is_some_and(|listener| listener.at.distance(at) <= DANGER_RADIUS_M);
+        if kind == DefinitionKind::Creature && is_boss(entity_key) && near {
+            barks.push("danger");
+        }
     }
     if started(ACTION_CHARGE) {
         emitter.entity(voice, &["attack"], "", at, 1.0);
@@ -146,6 +154,9 @@ fn edges(
     }
     if started(ACTION_DISMOUNTING) {
         emitter.entity("rider", &["dismount"], "", at, 1.0);
+        if entity.local {
+            barks.push("dismount");
+        }
     }
     if matches!(kind, DefinitionKind::Mount | DefinitionKind::Rider) {
         weapon_edges(entity, prior, seen, moments, emitter, barks, now);

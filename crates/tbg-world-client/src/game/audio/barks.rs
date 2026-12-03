@@ -36,11 +36,16 @@ impl Barks {
         let min_gap = match event {
             "combat" => 14.0,
             "victory" | "hurt" => 10.0,
-            "mount" => 8.0,
+            "mount" | "dismount" => 8.0,
             "idle" => 24.0,
+            "region_enter" => 20.0,
+            "danger" => 30.0,
+            "low_health" => 40.0,
+            "loot_pickup" => 45.0,
             _ => 0.0,
         };
-        if event != "greeting" && now - self.last_any_at < ANY_BARK_GAP_S {
+        // A greeting and the character's own defeat are never held back by an earlier line.
+        if !matches!(event, "greeting" | "death") && now - self.last_any_at < ANY_BARK_GAP_S {
             return false;
         }
         self.last_at

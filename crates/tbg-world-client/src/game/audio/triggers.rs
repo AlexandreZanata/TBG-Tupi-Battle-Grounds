@@ -170,7 +170,7 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
         entities.clear();
         moments.clear();
     }
-    ambience(frame, catalog, region, &mut emitter);
+    let entered_region = ambience(frame, catalog, region, &mut emitter);
     let locale = settings.active_locale().code();
     let local = frame.entities.iter().find(|row| row.local);
     greet(local, settings, locale, barks, &mut emitter, now);
@@ -200,8 +200,15 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
     );
     moments.voice_unseen_shots(frame, &mut emitter, now);
     wildlife::voice(frame, catalog, entities, wildlife, &mut emitter, now);
-    if interface_events::scan(frame, world.bag.as_deref(), interface, &mut emitter) {
+    let gains = interface_events::scan(frame, world.bag.as_deref(), interface, &mut emitter);
+    if gains.experience {
         spoken.push("victory");
+    }
+    if gains.loot {
+        spoken.push("loot_pickup");
+    }
+    if entered_region {
+        spoken.push("region_enter");
     }
     for event in shown {
         emitter.interface(event);
@@ -215,21 +222,25 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
 }
 
 /// Crossfade to the ambience of the region the local actor entered.
+/// Returns whether the actor arrived from another region, not from the login screen.
 fn ambience(
     frame: &GameFrame,
     catalog: &GameCatalog,
     region: &mut Option<String>,
     emitter: &mut Emitter<'_, '_>,
-) {
+) -> bool {
     if let Some(key) = frame
         .region_id
         .and_then(|id| catalog.0.region_by_id(id))
         .map(|definition| definition.key())
         && region.as_deref() != Some(key)
     {
+        let travelled = region.is_some();
         *region = Some(key.to_owned());
         emitter.sink.play_ambient(&mut *emitter.bank, key);
+        return travelled;
     }
+    false
 }
 
 /// Greet when the visible character's voice or the voice language changes.

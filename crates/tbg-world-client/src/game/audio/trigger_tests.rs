@@ -20,7 +20,7 @@ use super::{
 use crate::game::{
     GameCatalog, GameFrame, PresentedTravel, RenderEntity, RiderFrame,
     cues::{Cue, CueKind, Surface},
-    sync::{ACTION_RELOAD, ACTION_SHOOT},
+    sync::{ACTION_DISMOUNTING, ACTION_RELOAD, ACTION_SHOOT},
 };
 
 const MANIFEST: &str = r#"{
@@ -55,6 +55,8 @@ struct Stage {
     entities: EntityMemory,
     moments: MomentLog,
     frame: GameFrame,
+    /// The voice groups the last frame asked the local character to speak.
+    spoken: Vec<&'static str>,
 }
 
 impl Stage {
@@ -73,6 +75,7 @@ impl Stage {
             entities: EntityMemory::default(),
             moments: MomentLog::default(),
             frame: GameFrame::default(),
+            spoken: Vec::new(),
         };
         let mount = stage.body(HUNTER, DefinitionKind::Mount, "starter-mount", Vec2::ZERO);
         let prey = stage.body(
@@ -166,6 +169,7 @@ impl Stage {
         );
         self.moments
             .voice_unseen_shots(&self.frame, &mut emitter, now);
+        self.spoken = barks;
         self.heard.try_iter().map(Request::heard).collect()
     }
 }
@@ -407,4 +411,53 @@ fn footfalls_use_the_walker_species_gait_and_ground() {
             .run(&[cue(PREY, step(false, Surface::Grass))], 0.5)
             .is_empty()
     );
+}
+
+#[test]
+fn the_local_character_remarks_on_dismounting_low_health_a_near_boss_and_its_own_defeat() {
+    let mut stage = Stage::new();
+    stage.run(&[], 0.0);
+    assert!(stage.spoken.is_empty());
+
+    stage.frame.entities[0].action = ACTION_DISMOUNTING;
+    stage.run(&[], 0.1);
+    assert_eq!(stage.spoken, ["dismount"]);
+    stage.frame.entities[0].action = 0;
+
+    // A healthy character only reacts. Under a third of its health it also says so.
+    stage.frame.entities[0].hp = 25;
+    stage.run(&[cue(HUNTER, CueKind::Hit)], 0.2);
+    assert_eq!(stage.spoken, ["hurt"]);
+    stage.frame.entities[0].hp = 9;
+    stage.run(&[cue(HUNTER, CueKind::Hit)], 0.3);
+    assert_eq!(stage.spoken, ["low_health", "hurt"]);
+
+    // An ordinary animal winding up is no warning. A mini-boss within earshot is, a far one is not.
+    stage.frame.entities[1].action = WINDUP;
+    stage.run(&[], 0.4);
+    assert!(stage.spoken.is_empty());
+    let near = stage.body(
+        (8, 1),
+        DefinitionKind::Creature,
+        "megatherium-alpha",
+        Vec2::new(900.0, 0.0),
+    );
+    let far = stage.body(
+        (9, 1),
+        DefinitionKind::Creature,
+        "megatherium-alpha",
+        Vec2::new(4000.0, 0.0),
+    );
+    stage.frame.entities.extend([near, far]);
+    stage.run(&[], 0.5);
+    stage.frame.entities[3].action = WINDUP;
+    stage.run(&[], 0.6);
+    assert!(stage.spoken.is_empty());
+    stage.frame.entities[2].action = WINDUP;
+    stage.run(&[], 0.7);
+    assert_eq!(stage.spoken, ["danger"]);
+
+    stage.frame.entities[0].life = EntityLife::Defeated;
+    stage.run(&[cue(HUNTER, CueKind::Defeat)], 0.8);
+    assert_eq!(stage.spoken, ["death"]);
 }

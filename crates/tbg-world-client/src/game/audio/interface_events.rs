@@ -17,13 +17,20 @@ pub(super) struct InterfaceMemory {
     passage_seq: u64,
 }
 
-/// Returns whether experience rose this frame, for the victory bark.
+/// What the character may remark on after this frame's interface cues.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Gains {
+    pub experience: bool,
+    pub loot: bool,
+}
+
+/// Play the interface cues of this frame and report what was gained.
 pub(super) fn scan(
     frame: &GameFrame,
     bag: Option<&HunterBagState>,
     memory: &mut InterfaceMemory,
     emitter: &mut Emitter<'_, '_>,
-) -> bool {
+) -> Gains {
     let bag_open = bag.map(|bag| bag.open);
     if let (Some(was), Some(open)) = (memory.bag_open, bag_open)
         && was != open
@@ -41,7 +48,7 @@ pub(super) fn scan(
     });
     if frame.status != ClientStatus::Active {
         memory.primed = false;
-        return false;
+        return Gains::default();
     }
     let primed = std::mem::replace(&mut memory.primed, true);
     let gained_coin = matches!((memory.wallet, frame.wallet_balance), (Some(a), Some(b)) if b > a);
@@ -56,7 +63,7 @@ pub(super) fn scan(
     memory.carried = carried.or(memory.carried);
     memory.passage_seq = frame.passage_notice_seq;
     if !primed {
-        return false;
+        return Gains::default();
     }
     if gained_loot {
         emitter.interface("loot");
@@ -70,5 +77,8 @@ pub(super) fn scan(
     if passage {
         emitter.interface("portal");
     }
-    gained_xp
+    Gains {
+        experience: gained_xp,
+        loot: gained_loot,
+    }
 }
