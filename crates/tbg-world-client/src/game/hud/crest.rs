@@ -12,7 +12,7 @@ pub(in crate::game) use super::crest_update::toggle_help;
 pub(super) use super::crest_update::update_crest;
 
 #[derive(Component)]
-pub(super) struct RegionLabel;
+pub(super) struct UnitLabel;
 
 #[derive(Component)]
 pub(super) struct CompassLabel;
@@ -50,12 +50,12 @@ pub(super) struct ControlsHelpText;
 #[derive(SystemParam)]
 #[allow(clippy::type_complexity)]
 pub(in crate::game) struct CrestNodes<'w, 's> {
-    pub(super) region_label: Single<
+    pub(super) unit_label: Single<
         'w,
         's,
         &'static mut Text,
         (
-            With<RegionLabel>,
+            With<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,
@@ -73,7 +73,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         &'static mut Text,
         (
             With<CompassLabel>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,
             Without<TokensLabel>,
@@ -103,7 +103,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         &'static mut Text,
         (
             With<HpText>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<WeaponNameLabel>,
             Without<TokensLabel>,
@@ -121,7 +121,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         &'static mut Text,
         (
             With<WeaponNameLabel>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<TokensLabel>,
@@ -151,7 +151,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         &'static mut Text,
         (
             With<TokensLabel>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,
@@ -168,7 +168,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         &'static mut Text,
         (
             With<ControlsHelpText>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,
@@ -185,7 +185,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         (&'static mut Text, &'static mut Node),
         (
             With<AlertBanner>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,

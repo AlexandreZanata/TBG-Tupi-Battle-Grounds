@@ -4,7 +4,7 @@ use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::super::{i18n, mount_profile::STABLE_MOUNTS, settings::SettingsState};
 use super::{
-    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, PANEL_BG, StableCloseButton, StableLabel, StableModal,
+    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, StableCloseButton, StableLabel, StableModal,
     StableMountButton, StablePromptButton, StableUiState, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
 };
 
@@ -26,15 +26,16 @@ pub(in crate::game) fn setup(
     commands.init_resource::<StableUiState>();
     let locale = settings.active_locale();
 
-    // 1. Proximity Prompt Banner above XP Ribbon (visible only inside Casa da Montaria yard!)
+    // 1. Proximity prompt above the bottom bars (visible only inside the Casa da Montaria yard).
     let prompt = commands
         .spawn((
             StablePromptButton,
+            crate::game::hud::viewport::HudDock::BottomCentre,
             crate::game::map::GameplayHud,
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
-                bottom: px(76),
+                bottom: vh(15.6),
                 left: percent(50),
                 margin: UiRect::left(px(-175)),
                 width: px(350),
@@ -62,6 +63,7 @@ pub(in crate::game) fn setup(
     let modal = commands
         .spawn((
             StableModal,
+            crate::game::hud::viewport::HudDock::ModalTop,
             crate::game::map::GameplayHud,
             GlobalZIndex(25),
             RelativeCursorPosition::default(),
@@ -79,11 +81,14 @@ pub(in crate::game) fn setup(
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(PANEL_BG),
-            crate::game::hud::theme::panel_finish(),
-            BorderColor::all(BORDER_BRASS),
         ))
         .id();
+    crate::game::hud::viewport::metal_frame(
+        &mut commands,
+        modal,
+        &asset_server,
+        "ui/field-kit/satchel.png",
+    );
 
     let header = commands
         .spawn((
