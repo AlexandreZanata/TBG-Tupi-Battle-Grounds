@@ -25,6 +25,8 @@ pub(crate) struct Receipt {
 }
 
 pub(crate) struct Onboarding {
+    /// The character the session belongs to; a saved session learns it here.
+    pub(crate) character: i64,
     pub(crate) required: bool,
     pub(crate) receipt: Option<Receipt>,
 }
@@ -36,21 +38,22 @@ pub(crate) struct Choice {
     pub(crate) weapon: String,
 }
 
+/// The live session's character; a given id must match it.
 async fn signed_in(
     tx: &Transaction<'_>,
     session: Hash,
-    character: i64,
-) -> Result<bool, StorageError> {
-    Ok(tx
+    character: Option<i64>,
+) -> Result<Option<i64>, StorageError> {
+    let owner = tx
         .query_opt(
-            "SELECT 1 FROM tbg_origins.preview_accounts
-             WHERE character_id = $1 AND session_digest = $2 AND session_expires > now()
-             FOR UPDATE",
-            &[&character, &&session[..]],
+            "SELECT character_id FROM tbg_origins.preview_accounts
+             WHERE session_digest = $1 AND session_expires > now() FOR UPDATE",
+            &[&&session[..]],
         )
         .await
         .map_err(db)?
-        .is_some())
+        .map(|row| row.get::<_, i64>(0));
+    Ok(owner.filter(|owner| character.is_none_or(|given| given == *owner)))
 }
 
 async fn receipt(
@@ -100,11 +103,11 @@ pub(super) async fn status(
     tx: &Transaction<'_>,
     binding: &CatalogBinding,
     session: Hash,
-    character: i64,
+    character: Option<i64>,
 ) -> Result<Reply, StorageError> {
-    if !signed_in(tx, session, character).await? {
+    let Some(character) = signed_in(tx, session, character).await? else {
         return Ok(Reply::Denied);
-    }
+    };
     let state = tx
         .query_opt(
             "SELECT state FROM tbg_origins.character_onboarding
@@ -120,7 +123,11 @@ pub(super) async fn status(
     } else {
         receipt(tx, binding, character).await?
     };
-    Ok(Reply::Onboarding(Onboarding { required, receipt }))
+    Ok(Reply::Onboarding(Onboarding {
+        character,
+        required,
+        receipt,
+    }))
 }
 
 /// Complete onboarding once, in one transaction: human, dinosaur, weapon, saddle, receipt.
@@ -128,15 +135,15 @@ pub(super) async fn complete(
     tx: &Transaction<'_>,
     binding: &CatalogBinding,
     session: Hash,
-    character: i64,
+    character: Option<i64>,
     choice: Choice,
 ) -> Result<Reply, StorageError> {
     let Some(starters) = binding.onboarding() else {
         return Ok(Reply::Denied);
     };
-    if !signed_in(tx, session, character).await? {
+    let Some(character) = signed_in(tx, session, character).await? else {
         return Ok(Reply::Denied);
-    }
+    };
     let state = tx
         .query_opt(
             "SELECT state FROM tbg_origins.character_onboarding
@@ -148,7 +155,7 @@ pub(super) async fn complete(
         .map(|row| row.get::<_, String>(0));
     if state.as_deref() != Some("required") {
         // A retry, a lost reply or a reopened screen returns the same explorer.
-        return status(tx, binding, session, character).await;
+        return status(tx, binding, session, Some(character)).await;
     }
     let weapon = starters
         .weapons
@@ -221,7 +228,7 @@ pub(super) async fn complete(
     )
     .await
     .map_err(db)?;
-    status(tx, binding, session, character).await
+    status(tx, binding, session, Some(character)).await
 }
 
 /// A new account's character starts with its onboarding open.

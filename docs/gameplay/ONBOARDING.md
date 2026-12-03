@@ -14,8 +14,10 @@ Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.
 
 | Action | Body | Answer |
 | --- | --- | --- |
-| `onboarding` | `session`, `character` | `{"state":"required"\|"completed","receipt":…}` |
-| `onboard` | `session`, `character`, `appearance`, `mount`, `weapon` | the same shape, always `completed` |
+| `onboarding` | `session`, optional `character` | `{"state":"required"\|"completed","character":"…","receipt":…}` |
+| `onboard` | `session`, optional `character`, `appearance`, `mount`, `weapon` | the same shape, always `completed` |
+
+The server resolves the character from the session. A given `character` must match it. This way a session saved by an older launcher can still complete onboarding without signing in again.
 
 The receipt holds:
 
@@ -47,3 +49,16 @@ Add `{"mount":"<coat key>","enabled":true}` or `{"weapon":"<arsenal key>","enabl
 ## One explorer per account
 
 One character per account is unchanged (`preview_accounts.character_id`). There is no delete-and-recreate path, so a new starter kit cannot be farmed for rare genes.
+
+## Launcher
+
+The launcher asks `onboarding` after every sign-in and before entering with a saved session. `required` opens five pages:
+
+1. Explorer, with the signup portraits and a note that the choice is permanent.
+2. Starter dinosaur, built generically from the catalog.
+3. Starter weapon.
+4. Confirmation; the button is disabled while the request is in flight, and retrying is safe.
+5. Receipt, showing the registry number, gene bars, quality, rarity colour, level and effective stats.
+
+`completed` continues to Play.
+

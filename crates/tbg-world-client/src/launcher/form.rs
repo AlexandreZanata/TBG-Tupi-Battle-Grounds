@@ -3,6 +3,7 @@
 use super::{
     account,
     api::{Job, Problem, origin},
+    onboarding,
 };
 use bevy::prelude::Resource;
 use serde_json::{Value, json};
@@ -19,6 +20,13 @@ pub(super) enum Page {
     Forgot,
     Reset,
     Session,
+    /// ADR-0035 onboarding: the permanent human, the starter dinosaur, the starter weapon,
+    /// the confirmation and the receipt the server returns.
+    OnboardExplorer,
+    OnboardMount,
+    OnboardWeapon,
+    OnboardConfirm,
+    OnboardReceipt,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Field {
@@ -54,11 +62,29 @@ impl Page {
             Self::Verify => &[Proof, Password],
             Self::Forgot => &[Email],
             Self::Reset => &[Proof, Password, Confirm],
-            Self::KeyRegister | Self::Home | Self::Settings | Self::Session => &[],
+            Self::KeyRegister
+            | Self::Home
+            | Self::Settings
+            | Self::Session
+            | Self::OnboardExplorer
+            | Self::OnboardMount
+            | Self::OnboardWeapon
+            | Self::OnboardConfirm
+            | Self::OnboardReceipt => &[],
         }
     }
     pub(super) fn signup(self) -> bool {
         matches!(self, Self::Register | Self::KeyRegister)
+    }
+    pub(super) fn onboarding(self) -> bool {
+        matches!(
+            self,
+            Self::OnboardExplorer
+                | Self::OnboardMount
+                | Self::OnboardWeapon
+                | Self::OnboardConfirm
+                | Self::OnboardReceipt
+        )
     }
 }
 
@@ -168,6 +194,10 @@ pub(super) enum Notice {
     BadImport,
     Expired,
     Web,
+    /// A saved session does not name its character, so onboarding cannot be checked yet.
+    Reauth,
+    /// The account service refused the onboarding choices or the session.
+    Refused,
     Failure(Problem),
 }
 #[derive(Resource)]
@@ -185,6 +215,7 @@ pub(crate) struct Form {
     pub(super) version: u64,
     pub(super) play_after: bool,
     pub(super) signed_in: bool,
+    pub(super) onboarding: onboarding::Draft,
 }
 impl Form {
     pub(super) fn new(signed_in: bool) -> Self {
@@ -202,6 +233,7 @@ impl Form {
             version: 1,
             play_after: false,
             signed_in,
+            onboarding: onboarding::Draft::default(),
         }
     }
     pub(super) fn open(&mut self, page: Page) {
@@ -234,7 +266,7 @@ impl Form {
         &self.editors[f as usize].value
     }
     pub(crate) fn preview_appearance(&self) -> Option<&'static str> {
-        self.page.signup().then(|| LOOKS[self.appearance].0)
+        (self.page.signup() || self.page.onboarding()).then(|| LOOKS[self.appearance].0)
     }
     pub(super) fn request(&self, endpoint: &str) -> Result<(Job, Value), Problem> {
         let email = self.field(Field::Email).trim();

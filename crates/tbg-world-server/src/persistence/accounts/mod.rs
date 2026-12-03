@@ -102,11 +102,11 @@ pub(crate) enum Request {
     /// ADR-0035: whether the explorer must still choose, and its receipt once it has.
     Onboarding {
         session: Hash,
-        character: i64,
+        character: Option<i64>,
     },
     Onboard {
         session: Hash,
-        character: i64,
+        character: Option<i64>,
         choice: Choice,
     },
 }

@@ -94,6 +94,26 @@ pub(super) fn button(
     label(c, id, s, 13., if primary { INK } else { MUTED }, f);
 }
 
+/// A selectable panel the caller fills with its own lines; it shares button feedback and
+/// keyboard order, and a selected card is drawn like a primary button.
+pub(super) fn card(c: &mut Commands, p: Entity, action: Choice, selected: bool) -> Entity {
+    control(
+        c,
+        p,
+        action,
+        selected,
+        Node {
+            width: percent(100),
+            padding: UiRect::axes(px(12), px(7)),
+            row_gap: px(3),
+            border: UiRect::all(px(1)),
+            flex_direction: FlexDirection::Column,
+            flex_shrink: 0.,
+            ..default()
+        },
+    )
+}
+
 pub(super) fn navigation(
     c: &mut Commands,
     p: Entity,

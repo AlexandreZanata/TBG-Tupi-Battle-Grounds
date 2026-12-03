@@ -3,7 +3,8 @@
 use super::{
     Choice, LauncherOptions, account,
     api::{Job, Problem, Reply, Requests},
-    form::{Form, Notice, Page},
+    form::{Form, LOOKS, Notice, Page},
+    onboarding::{self, character},
 };
 use crate::game::{
     i18n::{LanguagePreference, Locale},
@@ -84,8 +85,17 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
                 Page::Login
             });
         }
-        Choice::Look(i) if i < super::form::LOOKS.len() => {
+        Choice::Look(i) if i < LOOKS.len() => {
             form.appearance = i;
+            form.changed();
+        }
+        // Out-of-range indices cannot be confirmed: the onboarding step checks them.
+        Choice::Mount(i) => {
+            form.onboarding.mount = i;
+            form.changed();
+        }
+        Choice::Weapon(i) => {
+            form.onboarding.weapon = i;
             form.changed();
         }
         Choice::Focus(f) => {
@@ -103,6 +113,7 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
         Choice::Back => {
             let page = match form.page {
                 Page::Home => return false,
+                page if page.onboarding() => onboarding::flow::previous(page),
                 Page::Settings | Page::Session | Page::Login | Page::KeyLogin => Page::Home,
                 _ if form.mail == Some(false) => Page::KeyLogin,
                 _ => Page::Login,
@@ -343,8 +354,13 @@ pub(super) fn controls(
                 );
             } else {
                 form.signed_in = false;
+                form.onboarding.character = None;
+                character::forget(&opts.token_file);
                 form.open(Page::Home);
             }
+        }
+        Choice::Submit if form.page.onboarding() => {
+            onboarding::flow::advance(&mut form, &opts, &mut requests)
         }
         Choice::Submit => match form.request(&opts.endpoint) {
             Ok((job, body)) => requests.submit(&opts.endpoint, job, body),
@@ -398,19 +414,16 @@ pub(super) fn poll(
         return;
     };
     match (job, result) {
-        (_, Ok(Reply::Session(token, appearance))) => {
+        (_, Ok(Reply::Session(token, appearance, id))) => {
             if account::save(&opts.token_file, &token).is_err() {
                 form.notice = Notice::Failure(Problem::Storage);
             } else {
-                form.signed_in = true;
-                if let Some(i) = appearance {
-                    form.appearance = i;
-                    settings.appearance = super::form::LOOKS[i].0.to_owned();
-                    settings::storage::save(&settings);
-                }
-                form.open(Page::Session);
-                form.notice = Notice::Saved;
-                if form.play_after {
+                signed_in(&mut form, &opts, &mut settings, appearance, id);
+                // ADR-0035: the world opens only after onboarding; servers that do not name
+                // the character predate it.
+                if form.onboarding.character.is_some() {
+                    onboarding::flow::check(&mut form, &opts, &mut requests);
+                } else if form.play_after {
                     form.play_after = false;
                     enter(&mut form, &opts, &mut exit);
                 }
@@ -422,26 +435,15 @@ pub(super) fn poll(
                 form.open(Page::KeyLogin);
             }
         }
-        (Job::Check, Ok(Reply::Done)) => enter(&mut form, &opts, &mut exit),
+        (Job::Check, Ok(Reply::Done)) => {
+            form.play_after = true;
+            onboarding::flow::check(&mut form, &opts, &mut requests);
+        }
         (Job::Logout, Ok(Reply::Done) | Err(Problem::Denied))
-        | (Job::Check, Err(Problem::Denied)) => {
-            match fs::remove_file(&opts.token_file) {
-                Ok(()) => {}
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                Err(_) => {
-                    form.notice = Notice::Failure(Problem::Storage);
-                    form.changed();
-                    return;
-                }
-            }
-            form.signed_in = false;
-            form.play_after = job == Job::Check;
-            if job == Job::Check {
-                form.open(Page::Login);
-                form.notice = Notice::Expired;
-            } else {
-                form.open(Page::Home);
-                form.notice = Notice::Out;
+        | (Job::Check | Job::Onboarding, Err(Problem::Denied)) => signed_out(&mut form, &opts, job),
+        (Job::Onboarding | Job::Onboard, result) => {
+            if onboarding::flow::reply(job, result, &mut form, &mut settings) {
+                enter(&mut form, &opts, &mut exit);
             }
         }
         (Job::Register | Job::Forgot, Ok(Reply::Done)) => {
@@ -465,6 +467,56 @@ pub(super) fn poll(
     }
     form.changed();
 }
+/// Record a fresh sign-in: the character used for onboarding checks and the server's appearance.
+fn signed_in(
+    form: &mut Form,
+    opts: &LauncherOptions,
+    settings: &mut SettingsState,
+    appearance: Option<usize>,
+    id: Option<String>,
+) {
+    form.signed_in = true;
+    match &id {
+        // Losing the id only costs one more sign-in later, so a failed write is not fatal.
+        Some(id) => {
+            let _ = character::save(&opts.token_file, id);
+        }
+        None => character::forget(&opts.token_file),
+    }
+    form.onboarding.character = id;
+    if let Some(i) = appearance
+        && let Some(look) = LOOKS.get(i)
+    {
+        form.appearance = i;
+        settings.appearance = look.0.to_owned();
+        settings::storage::save(settings);
+    }
+    form.open(Page::Session);
+    form.notice = Notice::Saved;
+}
+/// The session ended (sign-out) or was refused (expired, revoked or not this character's).
+fn signed_out(form: &mut Form, opts: &LauncherOptions, job: Job) {
+    match fs::remove_file(&opts.token_file) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(_) => {
+            form.notice = Notice::Failure(Problem::Storage);
+            return;
+        }
+    }
+    character::forget(&opts.token_file);
+    form.onboarding.character = None;
+    form.signed_in = false;
+    let expired = job != Job::Logout;
+    form.play_after = expired;
+    if expired {
+        form.open(Page::Login);
+        form.notice = Notice::Expired;
+    } else {
+        form.open(Page::Home);
+        form.notice = Notice::Out;
+    }
+}
 pub(super) fn dropped(
     mut drops: MessageReader<FileDragAndDrop>,
     opts: Res<LauncherOptions>,
@@ -477,6 +529,9 @@ pub(super) fn dropped(
         }
         if let FileDragAndDrop::DroppedFile { path_buf, .. } = event {
             if account::import(path_buf, &opts.token_file).is_ok() {
+                // The imported session may belong to another account.
+                character::forget(&opts.token_file);
+                form.onboarding.character = None;
                 form.signed_in = true;
                 form.open(Page::Session);
                 form.notice = Notice::Imported;

@@ -7,6 +7,7 @@ mod components;
 pub(crate) mod form;
 mod input;
 mod labels;
+mod onboarding;
 mod view;
 
 use crate::game::{i18n, settings};
@@ -79,6 +80,9 @@ enum Choice {
     Backup,
     Reveal,
     Look(usize),
+    /// ADR-0035 onboarding: the index of an offered starter dinosaur or weapon.
+    Mount(usize),
+    Weapon(usize),
     Go(Page),
     Focus(Field),
 }

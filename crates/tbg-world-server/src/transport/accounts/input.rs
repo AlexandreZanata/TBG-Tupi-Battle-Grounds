@@ -59,12 +59,14 @@ pub(super) enum Form {
     /// ADR-0035: read the onboarding state and receipt.
     Onboarding {
         session: String,
-        character: String,
+        #[serde(default)]
+        character: Option<String>,
     },
     /// ADR-0035: confirm the permanent human, starter dinosaur and starter weapon.
     Onboard {
         session: String,
-        character: String,
+        #[serde(default)]
+        character: Option<String>,
         appearance: String,
         mount: String,
         weapon: String,
@@ -112,7 +114,7 @@ impl Form {
                 session_hash(session)
             }
             Self::Onboarding { session, character } => {
-                positive_id(character)?;
+                character.as_deref().map(positive_id).transpose()?;
                 session_hash(session)
             }
             Self::Onboard {
@@ -122,7 +124,7 @@ impl Form {
                 mount,
                 weapon,
             } => {
-                positive_id(character)?;
+                character.as_deref().map(positive_id).transpose()?;
                 crate::persistence::accounts::appearance_index(appearance)
                     .ok_or(Failure::Invalid)?;
                 if !catalog_key(mount) || !catalog_key(weapon) {

@@ -149,7 +149,7 @@ async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<R
         },
         Form::Onboarding { session, character } => Request::Onboarding {
             session: input::session_hash(&session)?,
-            character: character.parse().map_err(|_| Failure::Invalid)?,
+            character: optional_id(character)?,
         },
         Form::Onboard {
             session,
@@ -159,7 +159,7 @@ async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<R
             weapon,
         } => Request::Onboard {
             session: input::session_hash(&session)?,
-            character: character.parse().map_err(|_| Failure::Invalid)?,
+            character: optional_id(character)?,
             choice: crate::persistence::accounts::Choice {
                 appearance,
                 mount,
@@ -263,6 +263,13 @@ fn onboarding_json(onboarding: &crate::persistence::accounts::Onboarding) -> ser
     });
     serde_json::json!({
         "state": if onboarding.required { "required" } else { "completed" },
+        "character": onboarding.character.to_string(),
         "receipt": receipt,
     })
+}
+
+fn optional_id(character: Option<String>) -> Result<Option<i64>, Failure> {
+    character
+        .map(|id| id.parse().map_err(|_| Failure::Invalid))
+        .transpose()
 }

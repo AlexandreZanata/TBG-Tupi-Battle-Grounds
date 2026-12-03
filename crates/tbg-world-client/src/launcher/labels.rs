@@ -17,6 +17,11 @@ pub(super) fn title(page: Page, l: Locale) -> &'static str {
         Page::Forgot => w(l, "Recover your account", "Recuperar conta"),
         Page::Reset => w(l, "Choose a new password", "Redefinir senha"),
         Page::Session => w(l, "Explorer account", "Conta do explorador"),
+        Page::OnboardExplorer => w(l, "Choose your explorer", "Escolha seu explorador"),
+        Page::OnboardMount => w(l, "Your first dinosaur", "Seu primeiro dinossauro"),
+        Page::OnboardWeapon => w(l, "Your first weapon", "Sua primeira arma"),
+        Page::OnboardConfirm => w(l, "Confirm your explorer", "Confirme seu explorador"),
+        Page::OnboardReceipt => w(l, "Your explorer is ready", "Seu explorador está pronto"),
     }
 }
 pub(super) fn hint(page: Page, l: Locale) -> &'static str {
@@ -50,6 +55,31 @@ pub(super) fn hint(page: Page, l: Locale) -> &'static str {
             l,
             "This device has a saved game session.",
             "Há uma sessão de jogo salva neste dispositivo.",
+        ),
+        Page::OnboardExplorer => w(
+            l,
+            "Before entering the world, choose who you will be.",
+            "Antes de entrar no mundo, escolha quem você será.",
+        ),
+        Page::OnboardMount => w(
+            l,
+            "Choose the dinosaur that will accompany you from the start.",
+            "Escolha o dinossauro que acompanhará você desde o início.",
+        ),
+        Page::OnboardWeapon => w(
+            l,
+            "Choose the weapon you will carry.",
+            "Escolha a arma que você levará.",
+        ),
+        Page::OnboardConfirm => w(
+            l,
+            "Review your choices. The server creates your explorer once.",
+            "Revise suas escolhas. O servidor cria seu explorador uma única vez.",
+        ),
+        Page::OnboardReceipt => w(
+            l,
+            "The server generated your dinosaur. This record is permanent.",
+            "O servidor gerou seu dinossauro. Este registro é permanente.",
         ),
         _ => "",
     }
@@ -120,6 +150,16 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
             l,
             "The web portal is open. You can also continue here.",
             "O portal web foi aberto. Você também pode continuar aqui.",
+        ),
+        Notice::Reauth => w(
+            l,
+            "Sign in once more to confirm your explorer.",
+            "Entre novamente para confirmar seu explorador.",
+        ),
+        Notice::Refused => w(
+            l,
+            "The server did not accept these choices. Review them or sign in again.",
+            "O servidor não aceitou essas escolhas. Revise-as ou entre novamente.",
         ),
         Notice::Failure(p) => match p {
             Problem::Invalid => w(

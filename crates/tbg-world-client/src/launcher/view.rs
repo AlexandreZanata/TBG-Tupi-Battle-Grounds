@@ -7,7 +7,7 @@ use super::{
     api::Requests,
     components::*,
     form::{Form, LOOKS, Notice, Page},
-    labels,
+    labels, onboarding,
 };
 use crate::game::{
     i18n::{Locale, UiFont},
@@ -183,6 +183,9 @@ pub(super) fn rebuild(
     match form.page {
         Page::Home => home_actions(&mut c, body, l, &font, &assets),
         Page::Settings => preferences(&mut c, body, l, &settings, &opts, &font),
+        page if page.onboarding() => {
+            onboarding::view::draw(&mut c, body, &form, l, &font, requests.busy())
+        }
         _ => account_view::account(&mut c, body, &form, l, &font),
     }
     let msg = if requests.busy() {
