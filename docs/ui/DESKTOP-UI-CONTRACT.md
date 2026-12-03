@@ -1,8 +1,9 @@
 # Origins desktop visual correspondence
 
-Linux is the reference for the shared Origins gameplay viewport. Windows
-and desktop web use the same scene, input, motion and HUD code. Record
-functional and visual results separately per target. See
+Linux is the reference for the native Windows and Linux gameplay viewport.
+Record functional and visual results separately for the two native targets.
+The owner deferred the browser game on 2026-12-03 until the desktop game is
+complete. Earlier browser measurements and pending columns below are historical. See
 [C022](../contracts/C022-rendering-and-presentation.md).
 
 | Case | Shared presentation | Reference evidence |
@@ -298,3 +299,7 @@ The turf, forest soil and dirt path layers of all three terrain proposals are re
 | Outpost Vault | Timber counter with a lock sign and a bound coffer, solid footprint and bilingual atlas marker. Approach, open with G or pointer and use the private weapons, items or coins tabs. | See integration evidence | Pending | Pending |
 | Ancestral Brontosaurus and Tyrannosaurus Rex | Distinct silhouettes, dedicated rigs, species-specific animation, territorial encounters and spatial sound share the same assets and authoritative action timeline across desktop targets. | See integration evidence | Pending | Pending |
 | First-person explorer | All skinned primitives of the local explorer use the head and neck exclusion while retaining the arms and weapon. Leaving first person restores the original meshes. | [Final first-person footage](../evidence/media/origins-titans-outpost/bronto-world.mp4) | Pending | Pending |
+
+## Explorer City and third-person camera
+
+The native desktop milestone uses Linux as the reference for Windows. The third-person camera checks the volume between the camera and the rider for both leafy and woody parts of nearby trees at each mesh level. Obstructing branches and fronds fade out together and return as the rider passes. Gameplay collisions and positions still come from the server. The camera regression uses the player's reported Ancient Highlands position at (28, 20) metres. [Before](../evidence/media/origins-explorer-city/canopy-before.jpg) · [After on Linux](../evidence/media/origins-explorer-city/canopy-after.jpg). Windows visual verification is pending.

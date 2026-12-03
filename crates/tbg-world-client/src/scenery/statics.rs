@@ -36,7 +36,6 @@ pub(crate) struct Placement {
 struct Part {
     mesh: Handle<Mesh>,
     material: Handle<StandardMaterial>,
-    crown: bool,
     transform: Transform,
 }
 
@@ -169,7 +168,18 @@ pub(crate) fn spawn(
             _ => None,
         };
         let sways = *wind && flex.is_some() && foliage.is_some();
-        let fading = foliage.is_some() && near.iter().any(|part| part.crown);
+        // The woody branches can cross the near plane just as completely as leaf cards.
+        // Mark every primitive of these botanical models, including their distant LOD.
+        let camera_cover = matches!(
+            placement.id.as_str(),
+            "forest_tree_a"
+                | "forest_tree_b"
+                | "forest_tree_fern_a"
+                | "forest_cecropia_a"
+                | "forest_parana_pine_a"
+                | "forest_shrub_a"
+        );
+        let fading = foliage.is_some() && camera_cover;
         if (sways || fading)
             && near
                 .iter()
@@ -187,7 +197,7 @@ pub(crate) fn spawn(
                 Mesh3d(part.mesh.clone()),
                 placement.transform * part.transform,
             ));
-            if (sways || (part.crown && fading))
+            if (sways || fading)
                 && let Some(flex) = flex
                 && let Some(store) = foliage.as_deref_mut()
                 && let Some(base) = standards.get(&part.material)
@@ -208,7 +218,7 @@ pub(crate) fn spawn(
                         })
                     });
                 entity.insert(MeshMaterial3d(handle.clone()));
-                if part.crown {
+                if camera_cover {
                     entity.insert(super::canopy::Crown::new(handle.clone()));
                 }
             } else {
@@ -275,14 +285,7 @@ fn parts(
             let label = server.get_path(primitive.material.as_ref()?.id())?;
             let std_label = format!("{}/std", label.label()?);
             let standard: AssetPath<'static> = label.into_owned().with_label(std_label);
-            let crown = gltf.named_materials.iter().any(|(name, mat)| {
-                Some(mat) == primitive.material.as_ref()
-                    && [" Foliage", " Fronds", " Leaves", " Needles"]
-                        .iter()
-                        .any(|suffix| name.ends_with(suffix))
-            });
             result.push(Part {
-                crown,
                 mesh: primitive.mesh.clone(),
                 material: server.load(standard),
                 transform,
