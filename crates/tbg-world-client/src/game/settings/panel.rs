@@ -11,7 +11,6 @@ use crate::game::{
     stable::StableUiState,
 };
 
-const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
 const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
 const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
 const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
@@ -160,12 +159,14 @@ pub(in crate::game) struct SettingsUi<'w, 's> {
 pub(in crate::game) fn setup(
     mut commands: Commands,
     font: Res<UiFont>,
+    assets: Res<AssetServer>,
     settings: Res<SettingsState>,
 ) {
     let locale = settings.active_locale();
     let modal = commands
         .spawn((
             SettingsModal,
+            crate::game::hud::viewport::HudDock::ModalTop,
             crate::game::map::GameplayHud,
             GlobalZIndex(30),
             RelativeCursorPosition::default(),
@@ -183,11 +184,14 @@ pub(in crate::game) fn setup(
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(PANEL_BG),
-            crate::game::hud::theme::panel_finish(),
-            BorderColor::all(BORDER_BRASS),
         ))
         .id();
+    crate::game::hud::viewport::metal_frame(
+        &mut commands,
+        modal,
+        &assets,
+        "ui/field-kit/satchel.png",
+    );
 
     let header = commands
         .spawn((

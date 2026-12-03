@@ -85,9 +85,19 @@ impl RegionState {
         let (position, experience, current_hp, old_max_hp, riding, fenced) = {
             let entity = self.entity(handle)?;
             let actor = entity.character()?;
+            // ADR-0031. The form follows what the chosen mount earned itself.
+            let experience = if actor.mount_key == mount_key {
+                actor.experience
+            } else {
+                actor
+                    .stabled_experience
+                    .get(mount_key)
+                    .copied()
+                    .unwrap_or(0)
+            };
             (
                 entity.pose.position,
-                actor.experience,
+                experience,
                 entity.vitals.hp,
                 entity.vitals.max_hp,
                 actor.riding,
@@ -145,7 +155,7 @@ impl RegionState {
 
         let entity = self.entity_mut(handle)?;
         let actor = entity.character_mut()?;
-        actor.mount_key = mount_key.to_owned();
+        actor.swap_mount(mount_key);
         actor.riding = Riding::Mounted;
         entity.content_key = new_key;
         entity.profile = new_profile;

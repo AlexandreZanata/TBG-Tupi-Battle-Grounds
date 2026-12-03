@@ -32,7 +32,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::AlertTravelingPrefix => "Traveling to",
         TextKey::DefeatedRespawning => "Defeated - Respawning...",
         TextKey::ReloadingSuffix => "Reloading",
-        TextKey::RosterButton => "Character [J]",
+        TextKey::RosterButton => "J",
         TextKey::HelpButton => "H",
         TextKey::SettingsButton => "O",
         TextKey::ControlsHelpBody => {

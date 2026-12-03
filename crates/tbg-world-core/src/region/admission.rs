@@ -97,6 +97,32 @@ impl RegionState {
         Ok(handle)
     }
 
+    /// ADR-0031. Restore what a character's other mounts earned before this
+    /// lifetime. Keys the catalog no longer offers stay in storage untouched.
+    pub(crate) fn stable_experience(
+        &mut self,
+        handle: EntityHandle,
+        stabled: &[(String, u32)],
+    ) -> Result<(), WorldError> {
+        let known: Vec<&(String, u32)> = stabled
+            .iter()
+            .filter(|(key, experience)| *experience > 0 && self.is_stable_mount(key))
+            .collect();
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        for (key, experience) in known {
+            if *key != actor.mount_key {
+                actor.stabled_experience.insert(key.clone(), *experience);
+            }
+        }
+        Ok(())
+    }
+
+    /// A mount a character may select: the starter line or a Casa da Montaria entry.
+    pub(crate) fn is_stable_mount(&self, key: &str) -> bool {
+        self.forms.first().is_some_and(|base| base.key == key)
+            || self.stable_mounts.iter().any(|entry| entry.key == key)
+    }
+
     pub(crate) fn spawn_creature(
         &mut self,
         position: Position,
@@ -252,18 +278,13 @@ impl RegionState {
             ..handle
         };
         let from = entity.pose.position;
-        let experience = actor.experience;
-        let weapon_id = actor.weapon_id;
-        let mount_key = actor.mount_key.clone();
+        let mut renewed = Character::new(character, revision);
+        renewed.inherit_loadout(actor);
         let entity = self.entity_mut(handle)?;
         // C018-I02/I03. Replace the old public lifetime only once every
         // rehydration precondition is known to hold.
         entity.handle = replacement;
-        let mut actor = Character::new(character, revision);
-        actor.experience = experience;
-        actor.weapon_id = weapon_id;
-        actor.mount_key = mount_key;
-        entity.kind = EntityKind::Character(actor);
+        entity.kind = EntityKind::Character(renewed);
         entity.pose = MovePose {
             position,
             facing: Facing::North,

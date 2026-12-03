@@ -275,6 +275,7 @@ impl WorldHandle {
             .try_send(Admission {
                 peer,
                 stored: authenticated.character,
+                stabled: authenticated.stabled,
                 appearance: authenticated.appearance,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
@@ -294,6 +295,8 @@ pub(super) struct Admission {
     pub appearance: u8,
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
+    /// ADR-0031: experience of the mounts other than the starter.
+    pub(super) stabled: Vec<(String, u32)>,
     pub(super) wallet: Wallet,
     pub(super) expires_at: CredentialExpiry,
     pub(super) reply: oneshot::Sender<Result<Session, AdmitError>>,
@@ -344,16 +347,18 @@ pub(super) type Applied = BTreeMap<(ControlLease, ClientSeq), ResultCode>;
 pub(super) fn spawn_admitted(
     world: &mut WorldState,
     stored: &StoredCharacter,
+    stabled: &[(String, u32)],
 ) -> Result<EntityHandle, AdmitError> {
     let reservation = world
         .reserve_character(stored.region, stored.character)
         .map_err(admit_error)?;
     world
-        .spawn_reserved_experienced(
+        .spawn_reserved_with_mounts(
             reservation,
             stored.revision,
             stored.position,
             stored.experience,
+            stabled,
         )
         .map_err(admit_error)
 }

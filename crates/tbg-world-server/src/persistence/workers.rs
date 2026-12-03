@@ -72,6 +72,7 @@ pub(super) enum CheckpointRequest {
     Experience {
         world: i64,
         character: i64,
+        mount: String,
         experience: i64,
         completion: Completion<()>,
     },
@@ -253,6 +254,7 @@ pub(super) async fn checkpoint_worker(
             CheckpointRequest::Experience {
                 world,
                 character,
+                mount,
                 experience,
                 completion,
             } => {
@@ -260,7 +262,14 @@ pub(super) async fn checkpoint_worker(
                     .finish(
                         completion,
                         StorageError::UnknownOutcome,
-                        checkpoint::record_experience(&client, world, character, experience),
+                        checkpoint::record_experience(
+                            &client,
+                            &binding.mount_key,
+                            world,
+                            character,
+                            &mount,
+                            experience,
+                        ),
                     )
                     .await
             }

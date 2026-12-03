@@ -5,13 +5,13 @@
 
 mod interaction;
 mod layout;
+mod ledger;
 
 pub(super) use interaction::update;
 pub(super) use layout::setup;
 
 use bevy::prelude::*;
 
-pub(super) const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
 pub(super) const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
 pub(super) const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
 pub(super) const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
@@ -45,4 +45,6 @@ pub(super) enum StableLabel {
     MountName(&'static str),
     MountRole(u8),
     MountSpeed(&'static str),
+    /// The card's own experience from the private stable ledger (ADR-0031).
+    MountExperience(&'static str),
 }
