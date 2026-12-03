@@ -1,7 +1,10 @@
 //! Atomic account enrollment, password verification proofs and game-session ownership.
 
 mod enroll;
+mod onboarding;
 mod sessions;
+
+pub(crate) use onboarding::{Choice, Onboarding};
 
 use super::{StorageError, commit_failure, schema::CatalogBinding};
 use serde::Deserialize;
@@ -96,6 +99,16 @@ pub(crate) enum Request {
     },
     KeyRevoke(Hash),
     Logout(Hash),
+    /// ADR-0035: whether the explorer must still choose, and its receipt once it has.
+    Onboarding {
+        session: Hash,
+        character: i64,
+    },
+    Onboard {
+        session: Hash,
+        character: i64,
+        choice: Choice,
+    },
 }
 pub(crate) enum Reply {
     Done,
@@ -108,6 +121,7 @@ pub(crate) enum Reply {
         previous: Option<Hash>,
     },
     Revoked(Option<Hash>),
+    Onboarding(Onboarding),
 }
 pub(super) async fn perform(
     client: &mut Client,
@@ -131,6 +145,14 @@ pub(super) async fn perform(
             session,
             appearance,
         } => enroll::key(&tx, binding, key, session, &appearance).await?,
+        Request::Onboarding { session, character } => {
+            onboarding::status(&tx, binding, session, character).await?
+        }
+        Request::Onboard {
+            session,
+            character,
+            choice,
+        } => onboarding::complete(&tx, binding, session, character, choice).await?,
         operation => sessions::apply(&tx, operation).await?,
     };
     // Roll back all side effects of a rejected operation, including a provisional character.
@@ -168,6 +190,7 @@ async fn create_character(
         .and_then(tbg_world_core::CharacterId::new)
         .ok_or(StorageError::Incompatible)?;
     super::identity::initialize_character(tx, id, binding.capital_spawn_for(character)).await?;
+    onboarding::open(tx, binding, id).await?;
     Ok(id)
 }
 

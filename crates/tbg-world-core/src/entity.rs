@@ -198,6 +198,13 @@ pub(crate) struct Character {
     /// The selected dinosaur's level, also while its rider walks.
     #[serde(default)]
     pub(crate) mount_level: u16,
+    /// Weapons this character may carry or store, by catalog ordinal bit (ADR-0035).
+    #[serde(default = "every_weapon")]
+    pub(crate) entitled_weapons: u16,
+}
+
+fn every_weapon() -> u16 {
+    u16::MAX
 }
 
 impl Character {
@@ -224,6 +231,7 @@ impl Character {
             individuals: BTreeMap::new(),
             roster: false,
             mount_level: 0,
+            entitled_weapons: u16::MAX,
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -254,6 +262,7 @@ impl Character {
         self.individuals = previous.individuals.clone();
         self.roster = previous.roster;
         self.mount_level = previous.mount_level;
+        self.entitled_weapons = previous.entitled_weapons;
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }

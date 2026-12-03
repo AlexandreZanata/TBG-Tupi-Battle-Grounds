@@ -3,7 +3,7 @@ use super::Spawn;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, path::Path};
-use tbg_world_backend::{content::BackendCatalog, ids::SeededRng, loot::roll_loot_table};
+use tbg_world_backend::{content::BackendCatalog, ids::SeededRng, loot::roll_loot_table_at_level};
 use tbg_world_core::DefeatEvent;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -55,10 +55,15 @@ impl Hunting {
         digest.update(event.lifetime.ordinal.get().to_be_bytes());
         let seed: [u8; 32] = digest.finalize().into();
         let mut rng = SeededRng::new(u64::from_le_bytes(seed[..8].try_into().unwrap_or_default()));
-        if rng.range_u32(1, 100) > self.rules.chance_percent.get(&id).copied().unwrap_or(0) {
+        // ADR-0035: the individual's level scales the species' chance of any drop, capped.
+        let base = self.rules.chance_percent.get(&id).copied().unwrap_or(0);
+        let chance =
+            tbg_world_core::genetics::drop_chance_percent(base, event.drop_bps, event.drop_ceiling);
+        if rng.range_u32(1, 100) > chance {
             return Vec::new();
         }
-        let items = roll_loot_table(&self.catalog, table, &mut rng).unwrap_or_default();
+        let items = roll_loot_table_at_level(&self.catalog, table, event.level, &mut rng)
+            .unwrap_or_default();
         items
             .into_iter()
             .enumerate()

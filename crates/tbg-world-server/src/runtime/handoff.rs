@@ -327,6 +327,7 @@ impl Owner {
         &mut self,
         stored: &StoredCharacter,
         stabled: &[(String, u32)],
+        roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
         now: Instant,
     ) -> Result<(), AdmitError> {
         let Some(resident) = self.residents.get_mut(&stored.character) else {
@@ -339,7 +340,7 @@ impl Owner {
             if *stored != durable {
                 return Err(AdmitError::InvalidLocation);
             }
-            resident.handle = spawn_admitted(&mut self.world, stored, stabled)?;
+            resident.handle = spawn_admitted(&mut self.world, stored, stabled, roster)?;
             resident.location = Location::new(stored, now);
             resident.retired_at = Some(now + DISCONNECT_GRACE);
             resident.transfer = None;

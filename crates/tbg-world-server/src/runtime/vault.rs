@@ -37,7 +37,7 @@ impl Pending {
         let request = Request {
             character,
             epoch: session.ground_epoch(),
-            weapons: region.catalog_weapon_mask(),
+            weapons: region.entitled_weapon_mask(session.lease.entity()),
             revision,
             action,
         };

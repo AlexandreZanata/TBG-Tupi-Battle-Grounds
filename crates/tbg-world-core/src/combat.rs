@@ -83,6 +83,8 @@ pub struct DefeatEvent {
     pub level: u16,
     /// The level's multiplier of the species' drop chance, applied by the loot roll.
     pub drop_bps: u16,
+    /// The final drop chance never exceeds this percentage.
+    pub drop_ceiling: u8,
 }
 
 impl DefeatEvent {

@@ -95,6 +95,7 @@ impl SessionState {
                         };
                         (hint != Default::default()).then_some(hint)
                     },
+                    level: entity.level,
                 })
             })
             .collect::<Option<Vec<_>>>();

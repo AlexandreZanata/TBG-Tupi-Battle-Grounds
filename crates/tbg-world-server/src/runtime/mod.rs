@@ -277,6 +277,8 @@ impl WorldHandle {
                 peer,
                 stored: authenticated.character,
                 stabled: authenticated.stabled,
+                roster: authenticated.roster,
+                entitled_weapons: authenticated.entitled_weapons,
                 carried_weapons: authenticated.carried_weapons,
                 carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
@@ -302,6 +304,9 @@ pub(super) struct Admission {
     pub(super) carried_weapons: u16,
     pub(super) carriage_revision: u64,
     pub(super) stabled: Vec<(String, u32)>,
+    /// ADR-0035: the owned dinosaurs as individuals and the owned weapons.
+    pub(super) roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
+    pub(super) entitled_weapons: u16,
     pub(super) wallet: Wallet,
     pub(super) expires_at: CredentialExpiry,
     pub(super) reply: oneshot::Sender<Result<Session, AdmitError>>,
@@ -355,19 +360,29 @@ pub(super) fn spawn_admitted(
     world: &mut WorldState,
     stored: &StoredCharacter,
     stabled: &[(String, u32)],
+    roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
 ) -> Result<EntityHandle, AdmitError> {
     let reservation = world
         .reserve_character(stored.region, stored.character)
         .map_err(admit_error)?;
-    world
-        .spawn_reserved_with_mounts(
+    match roster {
+        Some(roster) => world.spawn_reserved_with_roster(
             reservation,
             stored.revision,
             stored.position,
             stored.experience,
             stabled,
-        )
-        .map_err(admit_error)
+            roster,
+        ),
+        None => world.spawn_reserved_with_mounts(
+            reservation,
+            stored.revision,
+            stored.position,
+            stored.experience,
+            stabled,
+        ),
+    }
+    .map_err(admit_error)
 }
 
 fn admit_error(error: WorldError) -> AdmitError {

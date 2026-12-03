@@ -186,6 +186,7 @@ impl RegionState {
             encounter: true,
             level: 0,
             drop_bps: DefeatEvent::NEUTRAL_DROP_BPS,
+            drop_ceiling: 100,
         });
         Ok((plan, defeat, actor.pose.position))
     }
@@ -463,10 +464,10 @@ impl RegionState {
             let Some(ordinal) = self.next_spawn else {
                 return (AttackOutcome::Busy, None);
             };
-            let (level, drop_bps) = self
+            let (level, drop_bps, drop_ceiling) = self
                 .species_of(candidate.target)
-                .map_or((0, DefeatEvent::NEUTRAL_DROP_BPS), |s| {
-                    (s.level, s.drop_bps)
+                .map_or((0, DefeatEvent::NEUTRAL_DROP_BPS, 100), |s| {
+                    (s.level, s.drop_bps, s.drop_ceiling)
                 });
             let event = DefeatEvent {
                 lease: candidate.lease,
@@ -479,6 +480,7 @@ impl RegionState {
                 encounter: false,
                 level,
                 drop_bps,
+                drop_ceiling,
             };
             if !reserve(event.clone()) {
                 return (AttackOutcome::Busy, None);

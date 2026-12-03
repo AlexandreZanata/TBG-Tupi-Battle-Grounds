@@ -40,6 +40,8 @@ impl Owner {
                 wallet,
                 expires_at,
                 reply,
+                roster,
+                entitled_weapons,
             } = admission;
             if reply.is_closed() {
                 continue;
@@ -48,6 +50,8 @@ impl Owner {
                 self.admit(
                     stored,
                     &stabled,
+                    roster.as_deref(),
+                    entitled_weapons,
                     carried_weapons,
                     carriage_revision,
                     wallet,
@@ -68,6 +72,8 @@ impl Owner {
         &mut self,
         stored: StoredCharacter,
         stabled: &[(String, u32)],
+        roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
+        entitled_weapons: u16,
         carried_weapons: u16,
         carriage_revision: u64,
         wallet: Wallet,
@@ -80,7 +86,7 @@ impl Owner {
         if stored.world != WorldId::FIRST || !self.db.is_available() {
             return Err(AdmitError::Unavailable);
         }
-        self.rebuild_landing(&stored, stabled, now)?;
+        self.rebuild_landing(&stored, stabled, roster, now)?;
         let already_resident = self.residents.get(&stored.character);
         let wallet = already_resident.map_or(wallet, |resident| {
             if resident.wallet.revision > wallet.revision {
@@ -98,7 +104,7 @@ impl Owner {
                 }
                 resident.handle
             }
-            None => spawn_admitted(&mut self.world, &stored, stabled)?,
+            None => spawn_admitted(&mut self.world, &stored, stabled, roster)?,
         };
         let catalog_weapons = self
             .world
@@ -107,7 +113,10 @@ impl Owner {
             .catalog_weapon_mask();
         if already_resident.is_none_or(|r| carriage_revision >= r.carriage_revision) {
             self.world
-                .set_carried_weapons(handle, carried_weapons & catalog_weapons)
+                .set_entitled_weapons(handle, entitled_weapons)
+                .map_err(|_| AdmitError::InvalidLocation)?;
+            self.world
+                .set_carried_weapons(handle, carried_weapons & catalog_weapons & entitled_weapons)
                 .map_err(|_| AdmitError::InvalidLocation)?;
         }
         let tick = self

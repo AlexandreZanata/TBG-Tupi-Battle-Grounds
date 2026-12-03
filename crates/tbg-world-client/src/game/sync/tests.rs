@@ -55,6 +55,7 @@ pub(in crate::game) fn row(id: u64, generation: u64, x_cm: i32) -> EntityRow {
         rider: None,
         pvp_flags: 0,
         appearance: 0,
+        level: 0,
     }
 }
 

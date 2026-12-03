@@ -147,6 +147,9 @@ pub struct LootEntryDef {
     pub weight: u32,
     pub min_qty: u32,
     pub max_qty: u32,
+    /// ADR-0035: the entry drops only from a creature of at least this level.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_creature_level: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

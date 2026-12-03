@@ -37,6 +37,10 @@ pub struct AuthenticatedCharacter {
     pub carried_weapons: u16,
     pub carriage_revision: u64,
     pub stabled: Vec<(String, u32)>,
+    /// ADR-0035: the owned dinosaurs as individuals; `None` for a pre-genetics catalog.
+    pub roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
+    /// ADR-0035: the weapons this character may carry or store, by catalog ordinal bit.
+    pub entitled_weapons: u16,
     pub expires_at: SystemTime,
     pub wallet: Wallet,
     pub appearance: u8,
@@ -138,12 +142,40 @@ pub(super) async fn authenticate(
         .get(0);
     if backend && let Some(current)=client.query_opt("SELECT available AS balance,economy_revision FROM tbg_origins.wallet_accounts WHERE world_id=$1 AND character_id=$2 AND currency_key=$3", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id"),&binding.currency_key()]).await.map_err(super::statement_failure)? {wallet=read_wallet(&current)?;}
     let stabled = stabled_experience(client, binding, &character, backend).await?;
-    let (carried_weapons,carriage_revision)=client.query_opt("SELECT carried | physical,revision FROM tbg_origins.outpost_vaults WHERE world_id=$1 AND character_id=$2", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id")]).await.map_err(super::statement_failure)?.map_or((3,1),|row|(row.get::<_,i32>(0) as u16,row.get::<_,i64>(1) as u64));
+    let roster = super::roster::load(client, binding, &character, &stabled).await?;
+    let vault = client
+        .query_opt(
+            &format!(
+                "SELECT carried | physical, revision, {} FROM tbg_origins.outpost_vaults
+                 WHERE world_id = $1 AND character_id = $2",
+                if roster.is_some() {
+                    "entitled"
+                } else {
+                    "65535"
+                }
+            ),
+            &[
+                &row.get::<_, i64>("world_id"),
+                &row.get::<_, i64>("character_id"),
+            ],
+        )
+        .await
+        .map_err(super::statement_failure)?;
+    let (carried_weapons, carriage_revision, entitled_weapons) =
+        vault.map_or((3, 1, u16::MAX), |row| {
+            (
+                u16::try_from(row.get::<_, i32>(0)).unwrap_or(0),
+                u64::try_from(row.get::<_, i64>(1)).unwrap_or(1),
+                u16::try_from(row.get::<_, i32>(2)).unwrap_or(u16::MAX),
+            )
+        });
     Ok(AuthenticatedCharacter {
         carried_weapons,
         carriage_revision,
         character,
         stabled,
+        roster,
+        entitled_weapons,
         expires_at,
         wallet,
         account_session: row

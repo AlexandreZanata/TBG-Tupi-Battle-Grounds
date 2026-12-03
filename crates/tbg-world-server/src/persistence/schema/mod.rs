@@ -26,6 +26,45 @@ pub(in crate::persistence) struct CatalogBinding {
     currency_key: String,
     reward_delta: i64,
     reward_origin: String,
+    /// ADR-0035: the owned-dinosaur growth rules and onboarding starters (revision 14+).
+    growth: Option<tbg_world_core::MountGrowth>,
+    onboarding: Option<OnboardingBinding>,
+}
+
+/// The starters a new explorer may choose, resolved against the catalog.
+pub(in crate::persistence) struct OnboardingBinding {
+    pub(in crate::persistence) version: i16,
+    pub(in crate::persistence) mounts: Vec<String>,
+    /// Enabled starter weapons with their catalog ordinal (the carried-weapon bit).
+    pub(in crate::persistence) weapons: Vec<(String, u8)>,
+    pub(in crate::persistence) saddle: Option<String>,
+}
+
+impl OnboardingBinding {
+    fn new(catalog: &Catalog) -> Option<Self> {
+        let onboarding = catalog.onboarding()?;
+        let weapons = catalog.mount().weapons();
+        Some(Self {
+            version: i16::try_from(onboarding.version()).ok()?,
+            mounts: onboarding
+                .starter_mounts()
+                .map(|starter| starter.mount().to_owned())
+                .collect(),
+            weapons: onboarding
+                .starter_weapons()
+                .filter_map(|starter| {
+                    let ordinal = weapons.iter().position(|w| w.key() == starter.weapon())?;
+                    Some((starter.weapon().to_owned(), u8::try_from(ordinal).ok()?))
+                })
+                .collect(),
+            saddle: onboarding
+                .starter_items()
+                .iter()
+                .map(|item| item.item())
+                .find(|item| item.ends_with("_saddle"))
+                .map(str::to_owned),
+        })
+    }
 }
 
 impl CatalogBinding {
@@ -43,7 +82,27 @@ impl CatalogBinding {
             currency_key: catalog.reward().currency_key().to_owned(),
             reward_delta: catalog.reward().delta(),
             reward_origin: catalog.creature().region_key().to_owned(),
+            growth: tbg_world_core::MountGrowth::from_catalog(catalog),
+            onboarding: OnboardingBinding::new(catalog),
         })
+    }
+
+    pub(in crate::persistence) fn has_genetics(&self) -> bool {
+        self.growth.is_some() && self.onboarding.is_some()
+    }
+
+    pub(in crate::persistence) fn owns_coat(&self, key: &str) -> bool {
+        self.growth
+            .as_ref()
+            .is_some_and(|growth| growth.owns_coat(key))
+    }
+
+    pub(in crate::persistence) fn growth(&self) -> Option<&tbg_world_core::MountGrowth> {
+        self.growth.as_ref()
+    }
+
+    pub(in crate::persistence) fn onboarding(&self) -> Option<&OnboardingBinding> {
+        self.onboarding.as_ref()
     }
 
     pub(in crate::persistence) fn currency_key(&self) -> &str {

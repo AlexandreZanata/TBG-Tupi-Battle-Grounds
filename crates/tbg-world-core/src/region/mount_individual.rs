@@ -20,27 +20,126 @@ pub struct MountIndividual {
     pub instance: u64,
     pub genetics: CreatureGenetics,
     pub generation_version: u16,
+    /// Whether the animal wears its saddle; a presentation fact kept by the server.
+    #[serde(default)]
+    pub saddled: bool,
 }
 
-/// The catalog's growth rules for every owned dinosaur.
+/// The authored base of one owned coat: a stable-mount entry, or the starter line whose
+/// Evolution form follows its own experience.
 #[derive(Clone, Debug)]
-pub(crate) struct MountRules {
+enum CoatBase {
+    Stable { max_hp: u16, step_cm: i32 },
+    Starter { forms: Vec<(u32, u16, i32)> },
+}
+
+/// The catalog's growth rules for every owned dinosaur: one canonical computation for the
+/// simulation, the server's onboarding receipt and the private ledger.
+#[derive(Clone, Debug)]
+pub struct MountGrowth {
     profile: GeneticsProfile,
     curve: GrowthCurve,
     ladder: LevelLadder,
     defense: u16,
+    damage: u16,
     rarity: RarityThresholds,
+    coats: std::collections::BTreeMap<String, CoatBase>,
 }
 
-impl MountRules {
-    pub(crate) fn from_catalog(catalog: &Catalog) -> Option<Self> {
+/// One owned dinosaur's level, rarity and effective stats at some experience.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct MountPreview {
+    pub level: u16,
+    /// Experience earned toward the next level and that level's full cost.
+    pub progress: (u64, u64),
+    pub quality_bps: u16,
+    pub rarity: Rarity,
+    pub stats: EffectiveStats,
+}
+
+impl MountGrowth {
+    pub fn from_catalog(catalog: &Catalog) -> Option<Self> {
         let genetics = catalog.genetics()?;
+        let mount = catalog.mount();
+        let mut forms = vec![(0, mount.max_hp(), mount.step_cm())];
+        forms.extend(
+            mount
+                .evolution()
+                .iter()
+                .map(|stage| (stage.experience(), stage.max_hp(), mount.step_cm())),
+        );
+        let mut coats = std::collections::BTreeMap::new();
+        coats.insert(mount.key().to_owned(), CoatBase::Starter { forms });
+        for stable in mount.stable_mounts() {
+            coats.insert(
+                stable.key().to_owned(),
+                CoatBase::Stable {
+                    max_hp: stable.max_hp(),
+                    step_cm: stable.step_cm(),
+                },
+            );
+        }
         Some(Self {
             profile: *genetics.mount_profile()?,
             curve: *genetics.mount_curve()?,
             ladder: genetics.mounts().ladder(),
             defense: genetics.mounts().defense(),
+            damage: catalog.attack().tuning().damage_hp,
             rarity: genetics.rarity(),
+            coats,
+        })
+    }
+
+    pub fn ladder(&self) -> LevelLadder {
+        self.ladder
+    }
+
+    pub fn owns_coat(&self, key: &str) -> bool {
+        self.coats.contains_key(key)
+    }
+
+    /// The level, rarity and stats of `key` with these genes at this experience.
+    pub fn preview(
+        &self,
+        key: &str,
+        genetics: CreatureGenetics,
+        experience: u32,
+    ) -> Option<MountPreview> {
+        let (max_hp, step_cm) = match self.coats.get(key)? {
+            CoatBase::Stable { max_hp, step_cm } => (*max_hp, *step_cm),
+            CoatBase::Starter { forms } => forms
+                .iter()
+                .rev()
+                .find(|(threshold, _, _)| *threshold <= experience)
+                .map(|(_, hp, step)| (*hp, *step))?,
+        };
+        let base = BaseStats {
+            max_hp,
+            damage: self.damage,
+            defense: self.defense,
+            step_cm,
+            run_step_cm: step_cm,
+        };
+        let (level, earned) = self.ladder.level_for(experience);
+        let quality_bps = genetics.quality_bps();
+        let rarity = self.rarity.classify(quality_bps);
+        let stats = effective_stats(
+            base,
+            &Growth {
+                level,
+                reference: 1,
+                genetics,
+                rarity,
+                profile: &self.profile,
+                curve: &self.curve,
+            },
+        );
+        Some(MountPreview {
+            level,
+            progress: (earned, self.ladder.to_next(level)),
+            quality_bps,
+            rarity,
+            stats,
         })
     }
 }
@@ -70,34 +169,8 @@ pub struct OwnedMountView {
 }
 
 impl RegionState {
-    pub(crate) fn configure_mount_rules(&mut self, rules: Option<MountRules>) {
+    pub(crate) fn configure_mount_rules(&mut self, rules: Option<MountGrowth>) {
         self.mount_rules = rules;
-    }
-
-    /// The authored stats a key starts from at this experience: its Evolution form or its
-    /// stable-mount entry.
-    fn mount_base(&self, key: &str, experience: u32) -> Option<(BaseStats, MoveProfile)> {
-        let (max_hp, profile) =
-            if let Some(stable) = self.stable_mounts.iter().find(|entry| entry.key == key) {
-                (stable.max_hp, stable.profile)
-            } else if self.forms.first().is_some_and(|base| base.key == key) {
-                let form = self
-                    .forms
-                    .iter()
-                    .rev()
-                    .find(|form| form.experience <= experience)?;
-                (form.max_hp, form.profile)
-            } else {
-                return None;
-            };
-        let base = BaseStats {
-            max_hp,
-            damage: self.attack.damage_hp,
-            defense: self.mount_rules.as_ref().map_or(0, |rules| rules.defense),
-            step_cm: profile.step_cm(),
-            run_step_cm: profile.step_cm(),
-        };
-        Some((base, profile))
     }
 
     fn mount_view(
@@ -107,31 +180,19 @@ impl RegionState {
         experience: u32,
         active: bool,
     ) -> Option<OwnedMountView> {
-        let rules = self.mount_rules.as_ref()?;
-        let (base, _) = self.mount_base(key, experience)?;
-        let (level, earned) = rules.ladder.level_for(experience);
-        let quality = individual.genetics.quality_bps();
-        let rarity = rules.rarity.classify(quality);
-        let stats = effective_stats(
-            base,
-            &Growth {
-                level,
-                reference: 1,
-                genetics: individual.genetics,
-                rarity,
-                profile: &rules.profile,
-                curve: &rules.curve,
-            },
-        );
+        let preview = self
+            .mount_rules
+            .as_ref()?
+            .preview(key, individual.genetics, experience)?;
         Some(OwnedMountView {
             mount_key: key.to_owned(),
             individual,
             experience,
-            level,
-            progress: (earned, rules.ladder.to_next(level)),
-            quality_bps: quality,
-            rarity,
-            stats,
+            level: preview.level,
+            progress: preview.progress,
+            quality_bps: preview.quality_bps,
+            rarity: preview.rarity,
+            stats: preview.stats,
             active,
         })
     }
@@ -216,7 +277,7 @@ impl RegionState {
             .individuals
             .get(&character.mount_key)
             .and(self.mount_rules.as_ref())
-            .map_or(0, |rules| rules.ladder.level_for(character.experience).0);
+            .map_or(0, |rules| rules.ladder().level_for(character.experience).0);
         let extent = entity.profile.half_extent_cm();
         let Ok(entity) = self.entity_mut(handle) else {
             return;

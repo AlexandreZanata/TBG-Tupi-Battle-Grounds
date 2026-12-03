@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::content::{BackendCatalog, ItemQty, LootEntryDef, LootMode};
+use crate::content::{BackendCatalog, ItemQty, LootEntryDef, LootMode, LootTableDef};
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{SeededRng, Uuid128, WorldId};
 
@@ -73,6 +73,31 @@ pub fn roll_loot_table(
         .loot_tables
         .get(loot_table_id)
         .ok_or_else(|| BackendError::NotFound(format!("loot table {loot_table_id}")))?;
+    roll_table(table, rng)
+}
+
+/// ADR-0035: as `roll_loot_table`, without the entries the defeated individual's level has
+/// not reached. A capybara of any level never rolls an entry reserved for higher creatures.
+pub fn roll_loot_table_at_level(
+    catalog: &BackendCatalog,
+    loot_table_id: &str,
+    level: u16,
+    rng: &mut SeededRng,
+) -> BackendResult<Vec<ItemQty>> {
+    let table = catalog
+        .loot_tables
+        .get(loot_table_id)
+        .ok_or_else(|| BackendError::NotFound(format!("loot table {loot_table_id}")))?;
+    let reached = |entry: &&LootEntryDef| entry.min_creature_level.is_none_or(|min| level >= min);
+    let filtered = LootTableDef {
+        guaranteed: table.guaranteed.iter().filter(reached).cloned().collect(),
+        entries: table.entries.iter().filter(reached).cloned().collect(),
+        ..table.clone()
+    };
+    roll_table(&filtered, rng)
+}
+
+fn roll_table(table: &LootTableDef, rng: &mut SeededRng) -> BackendResult<Vec<ItemQty>> {
     let mut drops: Vec<ItemQty> = Vec::new();
 
     for entry in &table.guaranteed {

@@ -38,8 +38,8 @@ pub use movement::{
 };
 pub use region::{
     CharacterReservation, EncounterEvent, LoadoutCommand, MAX_CHARACTERS_PER_REGION,
-    MAX_ENTITIES_PER_REGION, MountIndividual, MovementResult, OwnedMountView, PassageEntry,
-    RegionState, RideCommand, StepResult,
+    MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview, MovementResult,
+    OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,
 };
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;

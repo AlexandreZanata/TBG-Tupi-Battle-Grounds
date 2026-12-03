@@ -17,6 +17,16 @@ impl WorldState {
         self.owning_region(handle)?
             .set_carried_weapons(handle, mask)
     }
+
+    /// ADR-0035: the weapons this character owns; carriage never exceeds them.
+    pub fn set_entitled_weapons(
+        &mut self,
+        handle: EntityHandle,
+        mask: u16,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .set_entitled_weapons(handle, mask)
+    }
     /// Charge a destination against both occupancy limits before publishing it.
     pub fn reserve_character(
         &mut self,

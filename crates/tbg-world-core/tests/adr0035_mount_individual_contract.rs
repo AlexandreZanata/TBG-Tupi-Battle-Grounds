@@ -18,6 +18,7 @@ fn individual(instance: u64, genes: u8) -> MountIndividual {
         instance,
         genetics: CreatureGenetics::new(genes, genes, genes, genes).unwrap(),
         generation_version: 1,
+        saddled: true,
     }
 }
 

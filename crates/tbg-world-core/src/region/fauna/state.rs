@@ -35,6 +35,8 @@ pub(in crate::region) struct Species {
     pub(in crate::region) level: u16,
     /// The level's multiplier of the species' ground-drop chance (ADR-0035).
     pub(in crate::region) drop_bps: u16,
+    /// The highest final drop chance, in percent.
+    pub(in crate::region) drop_ceiling: u8,
 }
 
 /// How one species form is born: the genetics catalog resolved for its territory.
@@ -119,6 +121,7 @@ impl Species {
         scaled.drop_bps = form
             .rewards
             .drop_multiplier_bps(individual.level, form.reference_level);
+        scaled.drop_ceiling = form.rewards.drop_chance_ceiling_percent;
         if let Some(attack) = scaled.attack.as_mut() {
             attack.damage_hp = rescale(attack.damage_hp, attack_damage, stats.damage);
         }
@@ -145,6 +148,7 @@ impl Species {
             defense: 0,
             level: 1,
             drop_bps: u16::try_from(BPS).unwrap_or(u16::MAX),
+            drop_ceiling: 100,
         })
     }
 

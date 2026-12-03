@@ -41,7 +41,7 @@ pub(crate) struct SessionState {
     pub(super) force_view: bool,
     /// The stable ledger this connection last received (ADR-0032). A new
     /// connection starts from the empty ledger its client also assumes.
-    pub(super) stable_sent: Vec<tbg_world_protocol::MountExperience>,
+    pub(super) stable_sent: tbg_world_protocol::StableView,
 }
 
 impl SessionState {
@@ -78,7 +78,7 @@ impl SessionState {
             last_resolved: 0,
             previous: Vec::new(),
             force_view: true,
-            stable_sent: Vec::new(),
+            stable_sent: tbg_world_protocol::StableView::default(),
         };
         let session = Session {
             hot_frozen,

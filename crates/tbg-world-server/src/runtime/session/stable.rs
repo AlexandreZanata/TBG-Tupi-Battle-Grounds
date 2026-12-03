@@ -4,7 +4,10 @@ use tbg_world_core::{
     RegionState,
     content::{Catalog, ContentId, DefinitionKind},
 };
-use tbg_world_protocol::{MAX_STABLE_ROWS, MountExperience, ServerMsg, StableView};
+use tbg_world_protocol::{
+    INSTANCE_ACTIVE, INSTANCE_SADDLED, MAX_STABLE_ROWS, MountExperience, MountInstanceRow,
+    ServerMsg, StableView,
+};
 use tokio::time::Instant;
 
 use super::SessionState;
@@ -32,6 +35,52 @@ fn ledger<'a>(
     rows
 }
 
+/// Each owned dinosaur as an individual (ADR-0035, wire 1.14), in instance order.
+fn individuals(
+    catalog: &Catalog,
+    owned: &[tbg_world_core::OwnedMountView],
+) -> Vec<MountInstanceRow> {
+    let mut rows: Vec<MountInstanceRow> = owned
+        .iter()
+        .filter_map(|view| {
+            let mount_ref = catalog.content_ref(ContentId {
+                kind: DefinitionKind::Mount,
+                key: &view.mount_key,
+            })?;
+            let genes = view.individual.genetics;
+            let narrow = |value: u64| u32::try_from(value).unwrap_or(u32::MAX);
+            Some(MountInstanceRow {
+                instance_id: view.individual.instance,
+                mount_ref,
+                level: view.level,
+                earned: narrow(view.progress.0),
+                to_next: narrow(view.progress.1),
+                genes: [
+                    genes.vitality,
+                    genes.strength,
+                    genes.resistance,
+                    genes.agility,
+                ],
+                quality_bps: view.quality_bps,
+                rarity: view.rarity.ordinal(),
+                max_hp: view.stats.max_hp,
+                damage: view.stats.damage,
+                defense: view.stats.defense,
+                step_cm: u8::try_from(view.stats.step_cm).ok()?,
+                flags: if view.active { INSTANCE_ACTIVE } else { 0 }
+                    | if view.individual.saddled {
+                        INSTANCE_SADDLED
+                    } else {
+                        0
+                    },
+            })
+        })
+        .collect();
+    rows.sort_unstable_by_key(|row| row.instance_id);
+    rows.truncate(MAX_STABLE_ROWS);
+    rows
+}
+
 impl SessionState {
     /// Send the ledger whenever it differs from the one this connection last
     /// received. A full control
@@ -45,18 +94,19 @@ impl SessionState {
         let Ok(mounts) = region.owned_stable(self.lease.entity()) else {
             return;
         };
-        let rows = ledger(catalog, mounts.into_iter());
-        if self.stable_sent == rows {
+        let owned = region.owned_mounts(self.lease.entity()).unwrap_or_default();
+        let view = StableView {
+            mounts: ledger(catalog, mounts.into_iter()),
+            individuals: individuals(catalog, &owned),
+        };
+        if self.stable_sent == view {
             return;
         }
         let Some(slot) = self.reserve_control() else {
             return;
         };
-        let view = StableView {
-            mounts: rows.clone(),
-        };
-        if self.send(ServerMsg::Stable(view), slot, now) {
-            self.stable_sent = rows;
+        if self.send(ServerMsg::Stable(view.clone()), slot, now) {
+            self.stable_sent = view;
         }
     }
 }
@@ -114,8 +164,10 @@ mod tests {
             ]
         );
         // The projected ledger is exactly what the wire accepts.
-        let frame =
-            tbg_world_protocol::encode_server(&ServerMsg::Stable(StableView { mounts: rows }));
+        let frame = tbg_world_protocol::encode_server(&ServerMsg::Stable(StableView {
+            mounts: rows,
+            individuals: Vec::new(),
+        }));
         assert!(frame.is_ok());
     }
 }

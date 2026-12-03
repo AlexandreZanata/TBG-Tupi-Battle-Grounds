@@ -9,6 +9,7 @@ mod identity;
 #[cfg(test)]
 mod mount_experience_pg_test;
 mod reward;
+mod roster;
 mod schema;
 mod telemetry;
 mod transfer;

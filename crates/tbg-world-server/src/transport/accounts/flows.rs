@@ -147,6 +147,25 @@ async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<R
             character: character.parse().map_err(|_| Failure::Invalid)?,
             appearance,
         },
+        Form::Onboarding { session, character } => Request::Onboarding {
+            session: input::session_hash(&session)?,
+            character: character.parse().map_err(|_| Failure::Invalid)?,
+        },
+        Form::Onboard {
+            session,
+            character,
+            appearance,
+            mount,
+            weapon,
+        } => Request::Onboard {
+            session: input::session_hash(&session)?,
+            character: character.parse().map_err(|_| Failure::Invalid)?,
+            choice: crate::persistence::accounts::Choice {
+                appearance,
+                mount,
+                weapon,
+            },
+        },
         _ => return Err(Failure::Invalid),
     };
     finish(state, run(db, request).await?, secret)
@@ -212,6 +231,7 @@ fn finish(state: &Accounts, reply: Reply, session: Option<String>) -> Result<Res
                 previous,
             )
         }
+        Reply::Onboarding(onboarding) => (json(StatusCode::OK, onboarding_json(&onboarding)), None),
         Reply::Denied => return Err(Failure::Denied),
         _ => return Err(Failure::Unavailable),
     };
@@ -219,4 +239,30 @@ fn finish(state: &Accounts, reply: Reply, session: Option<String>) -> Result<Res
         let _ = state.revocations.send(hash);
     }
     Ok(response)
+}
+
+/// The onboarding state; the receipt carries only authority-computed values, never a seed.
+fn onboarding_json(onboarding: &crate::persistence::accounts::Onboarding) -> serde_json::Value {
+    let receipt = onboarding.receipt.as_ref().map(|receipt| {
+        let genes = receipt.genetics;
+        let stats = receipt.preview.stats;
+        serde_json::json!({
+            "instance": receipt.instance.to_string(),
+            "mount": receipt.mount,
+            "weapon": receipt.weapon,
+            "appearance": receipt.appearance,
+            "genes": [genes.vitality, genes.strength, genes.resistance, genes.agility],
+            "quality_bps": receipt.preview.quality_bps,
+            "rarity": receipt.preview.rarity.key(),
+            "level": receipt.preview.level,
+            "max_hp": stats.max_hp,
+            "damage": stats.damage,
+            "defense": stats.defense,
+            "step_cm": stats.step_cm,
+        })
+    });
+    serde_json::json!({
+        "state": if onboarding.required { "required" } else { "completed" },
+        "receipt": receipt,
+    })
 }
