@@ -274,3 +274,33 @@ pub(in crate::game) fn equip(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::assets::{AssetId, Registry};
+
+    #[test]
+    fn eco05_the_registry_fits_the_barding_to_raptors_only() {
+        let bytes = std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../assets/registry.json"
+        ))
+        .unwrap();
+        let registry = Registry::parse(&bytes).unwrap();
+        let barding = AssetId::parse(super::BODY_ARMOR[0].1).unwrap();
+        for raptor in ["raptor_forest", "raptor_forest_a", "raptor_forest_c"] {
+            let owner = AssetId::parse(raptor).unwrap();
+            assert_eq!(
+                registry.check_attachment(&owner, "saddle", &barding),
+                Ok(()),
+                "{raptor}"
+            );
+        }
+        let carnotaurus = AssetId::parse("carnotaurus_forest").unwrap();
+        assert!(
+            registry
+                .check_attachment(&carnotaurus, "saddle", &barding)
+                .is_err()
+        );
+    }
+}
