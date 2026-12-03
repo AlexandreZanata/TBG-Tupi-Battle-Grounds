@@ -27,7 +27,7 @@ and exporter by SHA-256. Generated paths follow their packaging role.
 | `exports/logo_dark_surface.png`, `exports/logo_light_surface.png` | Wordmarks tuned for the named background |
 | `exports/logo_symbol.svg`, `exports/logo_symbol.png` | Independent field seal |
 | `exports/icons/icon_*.png` | Field seal reference exports at 16 to 512 px |
-| `../../assets/branding/icon_32.png`, `../../web/landing/` | Web client favicon, landing favicons, header wordmark and footer seal |
+| `../../assets/branding/icon_32.png` | Field seal favicon for the browser game |
 
 ## Official desktop icon and Tupi Coin
 
@@ -54,3 +54,24 @@ python3 tools/assets/branding/export_desktop.py
 | [Windows ICO](../../packaging/windows/tbg-origins.ico) | Embedded executable icon at 16, 24, 32, 48, 64, 128 and 256 px |
 | [Linux PNG](../../packaging/linux/tbg-origins.png) | 256 px icon for the installed desktop entry |
 | [Tupi Coin PNG](../../assets/ui/icons/tupi_coin.png) | 128 px transparent sprite ready for future native UI integration |
+
+## Landing page identity
+
+The project owner supplied the Origins logo for the promotional site.
+The [transparent master](landing-logo.webp) preserves the original
+lettering and relief at 768 px. The supplied PNG has SHA-256
+`dcffae7796b66a9dda334a174a6f3a3800add0e20bcc6d6833b04716071ada38`.
+The promotional site uses the official desktop skull as its browser icon.
+
+Regenerate the promotional logo and browser icons with Python 3 and Pillow.
+
+```sh
+python3 tools/assets/branding/export_landing.py
+```
+
+| File | Use |
+| --- | --- |
+| [192 px WebP](../../web/landing/media/origins-logo-192.webp) | Logo for the header, footer, supporting pages and standard-density hero |
+| [384 px WebP](../../web/landing/media/origins-logo-384.webp) | Hero logo for high-density displays |
+| [32 px PNG](../../web/landing/media/icon-32.png) and [ICO](../../web/landing/favicon.ico) | Browser tab icons at 16, 32 and 48 px |
+| [180 px PNG](../../web/landing/apple-touch-icon.png) | Touch bookmark icon |
