@@ -373,7 +373,7 @@ mod tests {
             MountFamily::Ankylosaurus
         );
         assert_eq!(HUNTER_BAGS.len(), 2);
-        assert_eq!(WEAPONS.len(), 6);
+        assert_eq!(WEAPONS.len(), 7, "six arsenal weapons and the starter bow");
         assert_eq!(STABLE_MOUNTS.len(), 7);
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
