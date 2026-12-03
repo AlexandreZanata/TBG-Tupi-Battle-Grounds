@@ -174,7 +174,7 @@ pub(in crate::game) fn setup(
                 RelativeCursorPosition::default(),
                 Node {
                     width: px(140),
-                    height: px(178),
+                    height: px(194),
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::SpaceBetween,
@@ -224,6 +224,14 @@ pub(in crate::game) fn setup(
             Text::new(i18n::stable_role(locale, fam)),
             TextFont::from_font_size(11.),
             TextColor(TEXT_MUTED),
+            ChildOf(card),
+        ));
+        commands.spawn((
+            StableLabel::MountExperience(mount.catalog_key),
+            Text::new("XP 0"),
+            TextFont::from_font_size(11.),
+            TextColor(TEXT_IVORY),
+            TextLayout::default().with_no_wrap(),
             ChildOf(card),
         ));
         commands.spawn((

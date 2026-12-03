@@ -20,6 +20,7 @@ pub(crate) const REWARD_NOTICE: u8 = 0x88;
 
 // Each of a row's eleven fixed fields needs at least one encoded byte.
 pub(crate) const FORAGE: u8 = 0x8a;
+pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
 
@@ -29,12 +30,16 @@ pub enum ServerMsg {
     RegionBegin(RegionBegin),
     Snapshot(Snapshot),
     IntentResult(IntentResult),
-    Ping { nonce: u64 },
+    Ping {
+        nonce: u64,
+    },
     ProtocolError(ProtocolErrorCode),
     TransferNotice(TransferNotice),
     RewardNotice(RewardNotice),
     FarmNotice(FarmNotice),
     Forage(crate::ForageView),
+    /// The recipient's own mounts and their experience (1.12, ADR-0031).
+    Stable(crate::StableView),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -258,6 +263,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::ProtocolError(_) => (PROTOCOL_ERROR, MAX_CONTROL_FRAME),
         ServerMsg::TransferNotice(_) => (TRANSFER_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
+        ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
     };
@@ -277,6 +283,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
             notice.phase as u8,
         ))?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
+        ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
     }
@@ -309,6 +316,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
             })
         }
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
+        STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
@@ -329,6 +337,7 @@ impl ServerMsg {
             }
             Self::RewardNotice(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
+            Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5
                 && v.revision <= i64::MAX as u64

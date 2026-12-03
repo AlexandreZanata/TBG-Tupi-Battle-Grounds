@@ -36,7 +36,8 @@ Owner rule of 2026-12-02: experience belongs to the dinosaur that earned it. It 
 - Swapping at Casa da Montaria leaves the previous mount's experience with that mount and takes up what the chosen mount earned before. Choosing the mount already selected changes nothing.
 - The starter Raptor's Evolution form follows the starter's own experience. Experience earned on a Carnotaurus or an Ankylosaurus never evolves the Raptor, and those mounts have no Evolution forms yet.
 - The experience a character held before this rule belongs to its `starter-mount`.
-- The player sees the selected mount's experience (`Snapshot::self_experience`, wire unchanged). A login starts on the starter mount; the other mounts keep their experience at the stable.
+- The player sees the selected mount's experience in the unit frame (`Snapshot::self_experience`). A login starts on the starter mount; the other mounts keep their experience at the stable.
+- **Proposed (ADR-0032, wire 1.12):** Casa da Montaria shows every own mount's experience on its card, and the starter card also names the Evolution form that experience has reached. The values come from a private stable ledger the server sends to the owner only; other players never receive it.
 
 ## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
