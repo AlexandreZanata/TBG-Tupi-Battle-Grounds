@@ -13,11 +13,12 @@ import bpy
 
 from generators.sculpt import bake as baking
 
-from . import lodge, props, stable, textures
+from . import lodge, props, stable, textures, vault
 
 SHARP_DEG = 42.0
 
 KINDS = {
+    "outpost_vault": (vault.mesh, 1024, "outpost_vault", "Outpost Vault", "Vault Timber and Iron"),
     "outpost_lodge": (lodge.mesh, 2048, "outpost_lodge", "Explorer Lodge", "Explorer Outpost Lodge"),
     "outpost_stable": (stable.mesh, 2048, "outpost_stable", "Mount Stable", "Explorer Outpost Stable"),
     "outpost_fence": (props.fence_mesh, 1024, "outpost_fence", "Outpost Fence", "Explorer Outpost Wood"),

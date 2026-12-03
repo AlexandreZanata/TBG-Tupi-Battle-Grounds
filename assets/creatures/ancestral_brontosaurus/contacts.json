@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "fps": 30,
+  "clips": {
+    "Walk": [
+      {
+        "contact": "hind_l",
+        "frame": 0
+      },
+      {
+        "contact": "fore_r",
+        "frame": 18
+      },
+      {
+        "contact": "hind_r",
+        "frame": 36
+      },
+      {
+        "contact": "fore_l",
+        "frame": 54
+      }
+    ],
+    "FastWalk": [
+      {
+        "contact": "hind_l",
+        "frame": 0
+      },
+      {
+        "contact": "fore_r",
+        "frame": 13
+      },
+      {
+        "contact": "hind_r",
+        "frame": 26
+      },
+      {
+        "contact": "fore_l",
+        "frame": 39
+      }
+    ],
+    "Stomp": [
+      {
+        "contact": "impact",
+        "frame": 17
+      }
+    ],
+    "HeavyStomp": [
+      {
+        "contact": "impact",
+        "frame": 26
+      }
+    ],
+    "TailSweep": [
+      {
+        "contact": "strike",
+        "frame": 16
+      }
+    ]
+  }
+}

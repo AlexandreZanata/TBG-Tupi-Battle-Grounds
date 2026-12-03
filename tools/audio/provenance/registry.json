@@ -129,6 +129,546 @@
       "vorbis-stereo"
     ]
   },
+  "sfx_ancestral_brontosaurus_attack_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_399183",
+        "license": "CC0-1.0",
+        "author": "janbezouska",
+        "title": "Major punch"
+      },
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_attack_02": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_399183",
+        "license": "CC0-1.0",
+        "author": "janbezouska",
+        "title": "Major punch"
+      },
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_bodyfall_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_breath_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_breath_02": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_call_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_437937",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G12-05-Camel Grunt.wav"
+      },
+      {
+        "key": "fs_519599",
+        "license": "CC0-1.0",
+        "author": "Nivatius",
+        "title": "Grizzly Bear growl eating"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_call_02": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_437937",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G12-05-Camel Grunt.wav"
+      },
+      {
+        "key": "fs_519599",
+        "license": "CC0-1.0",
+        "author": "Nivatius",
+        "title": "Grizzly Bear growl eating"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_death_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      },
+      {
+        "key": "fs_437937",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G12-05-Camel Grunt.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_graze_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_106392",
+        "license": "CC0-1.0",
+        "author": "j1987",
+        "title": "carrotnom.wav"
+      },
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_hit_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      },
+      {
+        "key": "fs_519599",
+        "license": "CC0-1.0",
+        "author": "Nivatius",
+        "title": "Grizzly Bear growl eating"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_run_step_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_run_step_02": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_step_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_step_02": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ancestral_brontosaurus_windup_01": {
+    "recipe": "recipes/creatures/ancestral-brontosaurus.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d40d2afa2764bf390e017c7fe5e61504cd522aa381dcf2391880d02ae29afb78",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      },
+      {
+        "key": "fs_519599",
+        "license": "CC0-1.0",
+        "author": "Nivatius",
+        "title": "Grizzly Bear growl eating"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
   "sfx_ankylosaurus_attack_01": {
     "recipe": "recipes/creatures/ankylosaurus.json",
     "recipe_version": 1,
@@ -15064,6 +15604,532 @@
       "mix",
       "normalize",
       "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_attack_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_106392",
+        "license": "CC0-1.0",
+        "author": "j1987",
+        "title": "carrotnom.wav"
+      },
+      {
+        "key": "fs_263115",
+        "license": "CC0-1.0",
+        "author": "lauramellis",
+        "title": "Tiger Roar"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_attack_02": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_106392",
+        "license": "CC0-1.0",
+        "author": "j1987",
+        "title": "carrotnom.wav"
+      },
+      {
+        "key": "fs_263115",
+        "license": "CC0-1.0",
+        "author": "lauramellis",
+        "title": "Tiger Roar"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_bodyfall_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_breath_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_breath_02": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_call_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_270383",
+        "license": "CC0-1.0",
+        "author": "stratcat322",
+        "title": "lion_growls.wav"
+      },
+      {
+        "key": "fs_437960",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G12-28-Seal Bark.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_call_02": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_270383",
+        "license": "CC0-1.0",
+        "author": "stratcat322",
+        "title": "lion_growls.wav"
+      },
+      {
+        "key": "fs_437960",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G12-28-Seal Bark.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_death_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      },
+      {
+        "key": "fs_675513",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S27-21 Alligator hiss twice.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_graze_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_106392",
+        "license": "CC0-1.0",
+        "author": "j1987",
+        "title": "carrotnom.wav"
+      },
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_hit_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_437960",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G12-28-Seal Bark.wav"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_run_step_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_run_step_02": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_457531",
+        "license": "CC0-1.0",
+        "author": "Breviceps",
+        "title": "Dinosaur falls to the ground"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_step_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_step_02": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_353799",
+        "license": "CC0-1.0",
+        "author": "monte32",
+        "title": "Footsteps_6_Dirt_shoe.wav"
+      },
+      {
+        "key": "fs_504626",
+        "license": "CC0-1.0",
+        "author": "leonelmail",
+        "title": "BODY FALL - V HVY - DIRT"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_tyrannosaurus_rex_windup_01": {
+    "recipe": "recipes/creatures/tyrannosaurus-rex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b3b593368469c460e9dcd2c8b296dee08a0e481ef8067453be07bfc1d15e0a2f",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_275388",
+        "license": "CC0-1.0",
+        "author": "metaepitome",
+        "title": "Horse Breathing.wav"
+      },
+      {
+        "key": "fs_675513",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S27-21 Alligator hiss twice.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
       "varispeed",
       "vorbis-q4"
     ]

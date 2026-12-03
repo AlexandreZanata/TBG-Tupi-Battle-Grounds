@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "fps": 30,
+  "clips": {
+    "Walk": [
+      {
+        "contact": "hind_l",
+        "frame": 0
+      },
+      {
+        "contact": "hind_r",
+        "frame": 27
+      }
+    ],
+    "Run": [
+      {
+        "contact": "hind_l",
+        "frame": 0
+      },
+      {
+        "contact": "hind_r",
+        "frame": 16
+      }
+    ],
+    "Charge": [
+      {
+        "contact": "hind_l",
+        "frame": 0
+      },
+      {
+        "contact": "hind_r",
+        "frame": 14
+      }
+    ],
+    "Bite": [
+      {
+        "contact": "bite",
+        "frame": 10
+      }
+    ],
+    "HeavyBite": [
+      {
+        "contact": "bite",
+        "frame": 18
+      }
+    ],
+    "Roar": [
+      {
+        "contact": "gape",
+        "frame": 15
+      }
+    ],
+    "TailSweep": [
+      {
+        "contact": "strike",
+        "frame": 14
+      }
+    ]
+  }
+}

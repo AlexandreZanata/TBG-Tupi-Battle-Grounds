@@ -365,6 +365,170 @@
    }
   ]
  },
+ "creatures/ancestral_brontosaurus/lod0.glb": {
+  "file": "0d6741ab2829411721c1d4c4.png",
+  "recipe": "3340ffe6cc9ac780213b14b753928ba4517674cf4e2268fdd5f9f440da5c3c06",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2639761541,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4136220399,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3712922623,
+    "width": 1024
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "orm",
+    "stamp": 3690806089,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "albedo",
+    "stamp": 1328383228,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/ancestral_brontosaurus/lod1.glb": {
+  "file": "ea2058fccd5b8d1f7f1138a6.png",
+  "recipe": "226a2544e112ed400173fa26956c2a721f6c8baeb8d9c51087f807d874e55d30",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2893181469,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1758300845,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1929739836,
+    "width": 512
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "orm",
+    "stamp": 1973017679,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "albedo",
+    "stamp": 1714556745,
+    "width": 128
+   }
+  ]
+ },
+ "creatures/ancestral_brontosaurus/lod2.glb": {
+  "file": "70b659e2411f26a66a3a6335.png",
+  "recipe": "a977a49128483fc1a4836b88bb69c01ac41b6839c9afb62a36ef65acde5b1c13",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 864005442,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3545017066,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3798114533,
+    "width": 256
+   },
+   {
+    "height": 64,
+    "index": 3,
+    "role": "orm",
+    "stamp": 1043586291,
+    "width": 64
+   },
+   {
+    "height": 64,
+    "index": 4,
+    "role": "albedo",
+    "stamp": 3558160205,
+    "width": 64
+   }
+  ]
+ },
+ "creatures/ancestral_brontosaurus/lod3.glb": {
+  "file": "16eb798c866f55a2121bf543.png",
+  "recipe": "a998be6daa7dd8fa114d6bc55c4317d2101963fb37f1899a5ef165e8cb27d4ae",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2820899229,
+    "width": 128
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3787532531,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4259908377,
+    "width": 128
+   },
+   {
+    "height": 32,
+    "index": 3,
+    "role": "orm",
+    "stamp": 1790835953,
+    "width": 32
+   },
+   {
+    "height": 32,
+    "index": 4,
+    "role": "albedo",
+    "stamp": 330593809,
+    "width": 32
+   }
+  ]
+ },
  "creatures/ankylosaurus_ember/lod0.glb": {
   "file": "aa73b6fbb8305eaabd2dc305.png",
   "recipe": "555edcbb2275a700891386ddacba2c59cf85ece9c1e28234f9a585561ffec8ce",
@@ -964,6 +1128,114 @@
     "role": "albedo",
     "stamp": 3728946222,
     "width": 1024
+   }
+  ]
+ },
+ "creatures/tyrannosaurus_rex/lod0.glb": {
+  "file": "4663aa8f01cdee276e48f9a9.png",
+  "recipe": "2944cad8c45b61a3020c8ca2d00ec474e7b2cf8041765613c4edb26a7fd98358",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2611201019,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1935430869,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 917943358,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/tyrannosaurus_rex/lod1.glb": {
+  "file": "278f06b4ef37850970d165f3.png",
+  "recipe": "21a7e4463623fb4e2fbae52023fc7d9d0b01d998c5f26afa6d45aba0f326e276",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3827345308,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3469070233,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 746197440,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/tyrannosaurus_rex/lod2.glb": {
+  "file": "2f2d5d6c5e868e207a16d2e8.png",
+  "recipe": "af76fa760acacfaaa03df8e4973f90e2e4b087f5bdd10492d9eae4237e35f6ca",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4121177133,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3427276976,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3164954533,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/tyrannosaurus_rex/lod3.glb": {
+  "file": "4fb1dcabc987f84e7e103979.png",
+  "recipe": "a010e1139502e3d41c7a6da6bfabd4cbbb3ff9116b29e4eba6c4331285c8a63c",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1396900552,
+    "width": 128
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3444320290,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 447171548,
+    "width": 128
    }
   ]
  },
@@ -1786,6 +2058,33 @@
     "role": "albedo",
     "stamp": 573736058,
     "width": 2048
+   }
+  ]
+ },
+ "environment/outpost_vault_a/lod0.glb": {
+  "file": "eb85831b2ec0b40d3d7c6a4b.png",
+  "recipe": "4d6de33ac3eae3d90bd10427fefdf83fc7c05b9af4fe82a06ebacd3666364f0e",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1793549859,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 971217339,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3090749298,
+    "width": 1024
    }
   ]
  },

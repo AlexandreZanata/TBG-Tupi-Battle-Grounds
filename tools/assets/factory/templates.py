@@ -7,7 +7,8 @@ checked against the listed range, so a recipe never carries code or paths.
 from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEMPLATE, REALISM_TEMPLATE, RUN_SPEED_MM_PER_S, SR_CLIPS,
                                         SR_LOOPS, SR_TEMPLATE, WALK_SPEED_MM_PER_S)
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
-                        irritator_family, megatherium_family, terror_bird_family, toxodon_family)
+                        irritator_family, megatherium_family, sauropod_colossal_family,
+                        terror_bird_family, theropod_colossal_family, toxodon_family)
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -753,7 +754,7 @@ _OUTPOST_PALETTE = {
     **_rgb("iron", 0.24, 0.23, 0.22),
 }
 
-for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost"):
+for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost", "vault"):
     TEMPLATES[f"env_outpost_{_outpost_kind}_v1"] = _environment(dict(_OUTPOST_PALETTE))
 
 
@@ -771,4 +772,82 @@ TEMPLATES["env_ancestral_gateway_ruin"] = {
         "socket_core_r": (5.50, 2.78, 0.92),
         "socket_destination": (5.66, 1.39, 1.30),
     },
+}
+
+# TITAN01: Colossal sauropod (`Brontosaurus excelsus`) — 39 bones, 18 clips, 4 LODs.
+TEMPLATES[sauropod_colossal_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": sauropod_colossal_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "length_m": (26.0, 34.0, 30.0),
+            "body_width_scale": (0.85, 1.20, 1.0),
+            "head_scale": (0.85, 1.20, 1.0),
+            "neck_length_scale": (0.90, 1.15, 1.0),
+            "tail_length_scale": (0.90, 1.15, 1.0),
+        },
+        "appearance": {
+            **_rgb("dorsal", 0.24, 0.28, 0.19),
+            **_rgb("flank", 0.36, 0.37, 0.27),
+            **_rgb("belly", 0.60, 0.57, 0.46),
+            **_rgb("pattern", 0.18, 0.19, 0.14),
+            **_rgb("accent", 0.44, 0.39, 0.28),
+            **_rgb("eye", 0.80, 0.56, 0.18),
+            **_rgb("claw", 0.26, 0.23, 0.19),
+            "pattern_style": (0.0, 3.0, 0.0),
+            "pattern_strength": (0.0, 1.0, 0.65),
+            "accent_strength": (0.0, 1.0, 0.45),
+            "scar_strength": (0.0, 1.0, 0.35),
+            "age_wear": (0.0, 1.0, 0.50),
+        },
+    },
+    "bones": list(sauropod_colossal_family.PARENTS),
+    "animations": sauropod_colossal_family.CLIPS,
+    "loops": list(sauropod_colossal_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": sauropod_colossal_family.WALK_SPEED_MM_PER_S,
+        "fast_walk": sauropod_colossal_family.FAST_WALK_SPEED_MM_PER_S,
+    },
+    "sockets": dict(sauropod_colossal_family.SOCKETS),
+    "markers": {},
+    "aabb": None,
+}
+
+# TITAN01: Colossal apex theropod (`Tyrannosaurus rex`) — 34 bones, 20 clips, 4 LODs.
+TEMPLATES[theropod_colossal_family.TEMPLATE] = {
+    "type": "creature",
+    "rig": theropod_colossal_family.FAMILY,
+    "sections": {
+        "anatomy": {
+            "length_m": (11.5, 14.8, 13.0),
+            "body_width_scale": (0.85, 1.20, 1.0),
+            "head_scale": (0.90, 1.20, 1.0),
+            "neck_length_scale": (0.90, 1.15, 1.0),
+            "tail_length_scale": (0.90, 1.15, 1.0),
+        },
+        "appearance": {
+            **_rgb("dorsal", 0.21, 0.24, 0.16),
+            **_rgb("flank", 0.34, 0.31, 0.22),
+            **_rgb("belly", 0.68, 0.61, 0.46),
+            **_rgb("pattern", 0.11, 0.10, 0.08),
+            **_rgb("accent", 0.58, 0.34, 0.16),
+            **_rgb("eye", 0.92, 0.58, 0.08),
+            **_rgb("claw", 0.18, 0.16, 0.14),
+            "pattern_style": (0.0, 3.0, 0.0),
+            "pattern_strength": (0.0, 1.0, 0.78),
+            "accent_strength": (0.0, 1.0, 0.55),
+            "scar_strength": (0.0, 1.0, 0.55),
+        },
+    },
+    "bones": list(theropod_colossal_family.PARENTS),
+    "animations": theropod_colossal_family.CLIPS,
+    "loops": list(theropod_colossal_family.LOOPS),
+    "locomotion_mm_per_s": {
+        "walk": theropod_colossal_family.WALK_SPEED_MM_PER_S,
+        "run": theropod_colossal_family.RUN_SPEED_MM_PER_S,
+        "charge": theropod_colossal_family.CHARGE_SPEED_MM_PER_S,
+    },
+    "sockets": dict(theropod_colossal_family.SOCKETS),
+    "markers": {},
+    "aabb": None,
 }

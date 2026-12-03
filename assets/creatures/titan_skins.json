@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "variants": {
+    "ancestral_brontosaurus": {
+      "ancient_forest": [],
+      "stoneback": [
+        "creatures/ancestral_brontosaurus/skins/stoneback_lod0.png",
+        "creatures/ancestral_brontosaurus/skins/stoneback_lod1.png",
+        "creatures/ancestral_brontosaurus/skins/stoneback_lod2.png",
+        "creatures/ancestral_brontosaurus/skins/stoneback_lod3.png"
+      ],
+      "ancestral_titan": [
+        "creatures/ancestral_brontosaurus/skins/ancestral_titan_lod0.png",
+        "creatures/ancestral_brontosaurus/skins/ancestral_titan_lod1.png",
+        "creatures/ancestral_brontosaurus/skins/ancestral_titan_lod2.png",
+        "creatures/ancestral_brontosaurus/skins/ancestral_titan_lod3.png"
+      ]
+    },
+    "tyrannosaurus_rex": {
+      "primeval_forest": [],
+      "crimson_predator": [
+        "creatures/tyrannosaurus_rex/skins/crimson_predator_lod0.png",
+        "creatures/tyrannosaurus_rex/skins/crimson_predator_lod1.png",
+        "creatures/tyrannosaurus_rex/skins/crimson_predator_lod2.png",
+        "creatures/tyrannosaurus_rex/skins/crimson_predator_lod3.png"
+      ],
+      "obsidian_rex": [
+        "creatures/tyrannosaurus_rex/skins/obsidian_rex_lod0.png",
+        "creatures/tyrannosaurus_rex/skins/obsidian_rex_lod1.png",
+        "creatures/tyrannosaurus_rex/skins/obsidian_rex_lod2.png",
+        "creatures/tyrannosaurus_rex/skins/obsidian_rex_lod3.png"
+      ]
+    }
+  }
+}

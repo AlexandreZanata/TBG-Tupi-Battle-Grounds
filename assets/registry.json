@@ -1,5 +1,76 @@
 {
   "assets": {
+    "ancestral_brontosaurus": {
+      "animations": {
+        "alert": "Alert",
+        "breathe": "Breathe",
+        "call": "Call",
+        "death": "Death",
+        "drink": "Drink",
+        "fast_walk": "FastWalk",
+        "graze": "Graze",
+        "heavy_stomp": "HeavyStomp",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "neck_stretch": "NeckStretch",
+        "stomp": "Stomp",
+        "tail_adjust": "TailAdjust",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "ancestral-brontosaurus",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "fast_walk": 2600,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 2664688,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/ancestral_brontosaurus/lod0.glb",
+          "sha256": "02b06b28c70d45ae9c6291319988fbf811220c80507782516ccd2daf9689bb35",
+          "triangles": 5368
+        },
+        "lod1": {
+          "bytes": 1432112,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/ancestral_brontosaurus/lod1.glb",
+          "sha256": "b08ee56ef1a4f9b34b6d3e834d3cbdd13eb1d155a79db874f2527d079968ee73",
+          "triangles": 3500
+        },
+        "lod2": {
+          "bytes": 1114256,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/ancestral_brontosaurus/lod2.glb",
+          "sha256": "d00b348def97563410db7c537de0e522c025842a2dc254e8c51bf4ffbcae4746",
+          "triangles": 1726
+        },
+        "lod3": {
+          "bytes": 947008,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/ancestral_brontosaurus/lod3.glb",
+          "sha256": "1d7a5eb788b5ed722c9f8ca5ef87818031fe07eded5db36e6cc83fe607bb0fc9",
+          "triangles": 440
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/ancestral_brontosaurus/provenance.json",
+        "sha256": "60f30d7f610f8a7ceb0291c655ada3a79bc5dfb9d4775687f144af168b33c5f3"
+      },
+      "rig": "sauropod_colossal_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "ancestral_gateway_ruin": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -1710,6 +1781,26 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "outpost_vault_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1249900,
+          "media_type": "model/gltf-binary",
+          "path": "environment/outpost_vault_a/lod0.glb",
+          "sha256": "fc63f8454dfbe6d935e115f642705614cf3248528b413fa9acd06ea02aa1c3e6",
+          "triangles": 2412
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/outpost_vault_a/provenance.json",
+        "sha256": "1958c2079e359cb4848d0783046f304a895d4bfb2db32b4c72e3cd9dad505ff3"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "pistola_silex_dupla": {
       "attach": {
         "mode": "socket",
@@ -2277,9 +2368,87 @@
       "rig": "ungulate_quadruped_v1",
       "type": "creature",
       "visual_review": "pending"
+    },
+    "tyrannosaurus_rex": {
+      "animations": {
+        "alert": "Alert",
+        "bite": "Bite",
+        "breathe": "Breathe",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "head_shake": "HeadShake",
+        "heavy_bite": "HeavyBite",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "roar": "Roar",
+        "run": "Run",
+        "sniff_ground": "SniffGround",
+        "start": "Start",
+        "stop": "Stop",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "tyrannosaurus-rex",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 5600,
+        "run": 4600,
+        "walk": 1800
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 4556796,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_rex/lod0.glb",
+          "sha256": "4e59f709ae61d227a6929f60e29df8b9ef692d5fcba31380a4cebe84eeec8771",
+          "triangles": 9622
+        },
+        "lod1": {
+          "bytes": 1986000,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_rex/lod1.glb",
+          "sha256": "053daf9c7a25a6e5810583d7649b7e23950fc302bd467ebc2859ad64f9fbbae3",
+          "triangles": 4978
+        },
+        "lod2": {
+          "bytes": 1048204,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_rex/lod2.glb",
+          "sha256": "1b5db07641635332b3d809e575ea623b850bcedadd64b30bf7599741b948e0f1",
+          "triangles": 1646
+        },
+        "lod3": {
+          "bytes": 813028,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_rex/lod3.glb",
+          "sha256": "32cfef5c8bf0c373a65cc27aed3b1fc57dcabc3c93a2c70f2d297d585fea6a4e",
+          "triangles": 480
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/tyrannosaurus_rex/provenance.json",
+        "sha256": "aeb9a342627218804dc2949a0f80565974c17ea5c82e6e38170f1c2ef54595ba"
+      },
+      "rig": "theropod_colossal_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 339,
+  "revision": 348,
   "schema_version": 1
 }

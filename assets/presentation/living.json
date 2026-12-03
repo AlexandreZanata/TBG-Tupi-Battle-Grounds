@@ -9,7 +9,9 @@
     "rodent_quadruped_v1": "capybara",
     "ungulate_quadruped_v1": "toxodon",
     "megatherium_sloth_v1": "megatherium",
-    "terror_bird_v1": "terror_bird"
+    "terror_bird_v1": "terror_bird",
+    "sauropod_colossal_v1": "brontosaurus",
+    "theropod_colossal_v1": "tyrannosaurus"
   },
   "assets": {
     "farmer_grower": "farmer",
@@ -20,6 +22,35 @@
   },
   "rider": "rider",
   "profiles": {
+    "brontosaurus": {
+      "breathing": { "cycle_seconds": [7.5, 11.5], "rest": 0.73, "walk": 0.85, "run": 1.12, "combat": 1.1, "recovery_seconds": 18.0, "chest": 0.035, "lift": 0.008 },
+      "idle": {
+        "interval_seconds": [7.0, 16.0],
+        "actions": [
+          { "gesture": "graze", "clip": "graze", "weight": 28, "seconds": [6.0, 11.0] },
+          { "gesture": "stretch", "clip": "neck_stretch", "weight": 14, "seconds": [3.0, 6.0] },
+          { "gesture": "graze", "clip": "drink", "weight": 9, "seconds": [5.0, 9.0] },
+          { "gesture": "look_around", "clip": "look_around", "weight": 10, "seconds": [3.0, 6.0] },
+          { "gesture": "deep_breath", "clip": "breathe", "weight": 18, "seconds": [5.0, 8.0] },
+          { "gesture": "alert", "clip": "call", "weight": 5, "seconds": [3.0, 5.0] },
+          { "gesture": "tail_adjust", "clip": "tail_adjust", "weight": 10, "seconds": [3.0, 6.0] }
+        ]
+      }
+    },
+    "tyrannosaurus": {
+      "breathing": { "cycle_seconds": [5.2, 8.0], "rest": 0.73, "walk": 0.85, "run": 1.12, "combat": 1.1, "recovery_seconds": 18.0, "chest": 0.035, "lift": 0.008 },
+      "idle": {
+        "interval_seconds": [7.0, 18.0],
+        "actions": [
+          { "gesture": "sniff_ground", "clip": "sniff_ground", "weight": 25, "seconds": [3.0, 6.0] },
+          { "gesture": "look_around", "clip": "look_around", "weight": 22, "seconds": [3.0, 6.0] },
+          { "gesture": "deep_breath", "clip": "breathe", "weight": 18, "seconds": [4.0, 7.0] },
+          { "gesture": "head_shake", "clip": "head_shake", "weight": 8, "seconds": [2.0, 3.0] },
+          { "gesture": "jaw_flex", "clip": "feed", "weight": 8, "seconds": [4.0, 8.0] },
+          { "gesture": "alert", "clip": "alert", "weight": 13, "seconds": [2.0, 4.0] }
+        ]
+      }
+    },
     "human": {
       "breathing": { "cycle_seconds": [3.4, 5.2], "rest": 0.55, "walk": 0.7, "run": 1.0, "combat": 0.9, "recovery_seconds": 9.0, "chest": 0.04, "lift": 0.03 },
       "idle": {
