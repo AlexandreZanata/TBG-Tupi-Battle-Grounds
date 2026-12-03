@@ -314,6 +314,10 @@ These are shared node trees and text built from the authority's values. No platf
 
 Rarity colours are grey (common), green (uncommon), blue (rare), purple (legendary) and gold (mythic).
 
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Quick weapons and bag slots | The slot frame is 9-sliced over the whole slot (12 px corners) instead of an aspect-kept 82 × 68 box. Each quick-weapon side render (101 × 36 px) sits inside the frame and above the weapon name; no weapon overflows its slot. | Pending capture | Pending | Pending |
+
 ## Explorer City and third-person camera
 
 The native desktop milestone uses Linux as the reference for Windows. The third-person camera checks the volume between the camera and the rider for both leafy and woody parts of nearby trees at each mesh level. Obstructing branches and fronds fade out together and return as the rider passes. Gameplay collisions and positions still come from the server. The camera regression uses the player's reported Ancient Highlands position at (28, 20) metres. [Before](../evidence/media/origins-explorer-city/canopy-before.jpg) · [After on Linux](../evidence/media/origins-explorer-city/canopy-after.jpg). Windows visual verification is pending.
