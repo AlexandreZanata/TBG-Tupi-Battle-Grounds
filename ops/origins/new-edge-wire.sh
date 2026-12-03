@@ -28,7 +28,10 @@ edge_seal_empty() {
 edge_complete() {
     [[ -s $operation/original-edge ]] || return 0
     local selected old_slot destination chosen
-    read -r selected < "$state/active" || return 1
+    # The gateway writes the selected slot without a trailing newline, so `read`
+    # would report EOF here even though it captured the slot.
+    selected=$(<"$state/active") || return 1
+    [[ $selected == a || $selected == b ]] || return 1
     read -r old_slot < "$operation/old" || return 1
     if [[ $selected == "$old_slot" ]]; then
         read -r destination < "$operation/original-edge" || return 1
