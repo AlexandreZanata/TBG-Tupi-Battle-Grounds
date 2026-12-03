@@ -26,7 +26,31 @@ and exporter by SHA-256. Generated paths follow their packaging role.
 | `exports/logo_simplified.png`, `exports/logo_monochrome.png` | Small placement and single-ink reproduction |
 | `exports/logo_dark_surface.png`, `exports/logo_light_surface.png` | Wordmarks tuned for the named background |
 | `exports/logo_symbol.svg`, `exports/logo_symbol.png` | Independent field seal |
-| `exports/icons/icon_*.png` | App icons at 16, 24, 32, 48, 64, 128, 180, 256 and 512 px |
-| `../../packaging/windows/tbg-origins.ico` | Seven embedded Windows icon resolutions |
-| `../../packaging/linux/tbg-origins.png` | Desktop entry's installed 256 px icon |
+| `exports/icons/icon_*.png` | Field seal reference exports at 16 to 512 px |
 | `../../assets/branding/icon_32.png`, `../../web/landing/` | Web client favicon, landing favicons, header wordmark and footer seal |
+
+## Official desktop icon and Tupi Coin
+
+The project owner supplied the two original PNGs and authorized distribution
+of the icons with TBG Origins under the [project license](../../LICENSE).
+The checked-in desktop master is a lossless 512 px reduction of the
+application art. The coin master trims and cleans the transparent rim,
+keeps the gold relief and centers it on a 256 px square with transparent
+padding.
+
+| Owner-supplied original | Original SHA-256 | Prepared master |
+| --- | --- | --- |
+| Gold Dinosaur Skull Medallion.png | `97ba27a6938054ab9671ba7df4e48ad7927910fd32b5c00d65c7833fcc759d6e` | [Desktop icon](desktop-icon.png) |
+| Tupi Coin_ Ancient Dinosaur Skull Emblem.png | `0844fb958d5dcf57f44cbc185e5574ac5434a055340ac0d20744c90892e8ead7` | [Tupi Coin](tupi-coin.png) |
+
+Run the desktop and currency export with Python 3 and Pillow:
+
+```sh
+python3 tools/assets/branding/export_desktop.py
+```
+
+| File | Use |
+| --- | --- |
+| [Windows ICO](../../packaging/windows/tbg-origins.ico) | Embedded executable icon at 16, 24, 32, 48, 64, 128 and 256 px |
+| [Linux PNG](../../packaging/linux/tbg-origins.png) | 256 px icon for the installed desktop entry |
+| [Tupi Coin PNG](../../assets/ui/icons/tupi_coin.png) | 128 px transparent sprite ready for future native UI integration |

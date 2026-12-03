@@ -61,20 +61,18 @@ def webp(png, dest, width, height):
 def export_icons(temp, env):
     icon = variant(temp, "app_icon", "app-art", (192, 192))
     small = variant(temp, "app_icon_small", "small-app-art", (96, 96))
-    frames = []
     for size in (16, 24, 32, 48, 64, 128, 180, 256, 512):
         path = ICONS / f"icon_{size}.png"
         render(small if size <= 32 else icon, path, size, env)
-        if size <= 256 and size != 180:
-            with Image.open(path) as image:
-                frames.append(image.copy())
-    frames[-1].save(ROOT / "packaging/windows/tbg-origins.ico", format="ICO",
-                    sizes=[image.size for image in frames], append_images=frames[:-1])
-    frames[2].save(LANDING / "favicon.ico", format="ICO", sizes=[f.size for f in frames[:3]],
-                   append_images=frames[:2])
+    frames = []
+    for size in (16, 24, 32):
+        with Image.open(ICONS / f"icon_{size}.png") as image:
+            frames.append(image.copy())
+    frames[-1].save(LANDING / "favicon.ico", format="ICO", sizes=[f.size for f in frames],
+                    append_images=frames[:-1])
     for size, dest in (
         (32, PUBLISHED / "icon_32.png"), (32, LANDING / "media/icon-32.png"),
-        (180, LANDING / "apple-touch-icon.png"), (256, ROOT / "packaging/linux/tbg-origins.png"),
+        (180, LANDING / "apple-touch-icon.png"),
     ):
         shutil.copyfile(ICONS / f"icon_{size}.png", dest)
     webp(ICONS / "icon_256.png", LANDING / "media/emblem-256.webp", 256, 256)
