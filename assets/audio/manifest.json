@@ -321,7 +321,8 @@
       "lufs_m": -19.4,
       "size_bytes": 6191,
       "sha256": "933719456373c1110435dce5faadea560636c975d433886cd93c07f0fb01b9bd",
-      "generator_mode": "factory:creature/ankylosaurus@v1"
+      "generator_mode": "factory:creature/ankylosaurus@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_ankylosaurus_run_step_02",
@@ -341,7 +342,8 @@
       "lufs_m": -20.6,
       "size_bytes": 6046,
       "sha256": "cca8e4e3e1657e0096f2e391942e85dc76bb4a87d81006d8b48859cfcbdfcb35",
-      "generator_mode": "factory:creature/ankylosaurus@v1"
+      "generator_mode": "factory:creature/ankylosaurus@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_ankylosaurus_run_step_03",
@@ -361,7 +363,8 @@
       "lufs_m": -20.6,
       "size_bytes": 5732,
       "sha256": "9aa1d01e9e6b328f3a71ea3ff8772aa9ab8e209a208a81029dc032f9725b4121",
-      "generator_mode": "factory:creature/ankylosaurus@v1"
+      "generator_mode": "factory:creature/ankylosaurus@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_ankylosaurus_step_01",
@@ -381,7 +384,8 @@
       "lufs_m": -20.5,
       "size_bytes": 6166,
       "sha256": "5a74187b93661044f99fa74f5b68fe39bfe9093194bc1f58738002bc5d631527",
-      "generator_mode": "factory:creature/ankylosaurus@v1"
+      "generator_mode": "factory:creature/ankylosaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_ankylosaurus_step_02",
@@ -401,7 +405,8 @@
       "lufs_m": -21.4,
       "size_bytes": 6005,
       "sha256": "8847a1ac13cb991c64db96bbaab82c9966d914a906431264ef587d09df4770c7",
-      "generator_mode": "factory:creature/ankylosaurus@v1"
+      "generator_mode": "factory:creature/ankylosaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_ankylosaurus_step_03",
@@ -421,7 +426,8 @@
       "lufs_m": -21.5,
       "size_bytes": 5687,
       "sha256": "83182e57329f198ba8775a1e831e112783c47ca4965851d8186e5a393e60b731",
-      "generator_mode": "factory:creature/ankylosaurus@v1"
+      "generator_mode": "factory:creature/ankylosaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_ankylosaurus_step_04",
@@ -441,7 +447,8 @@
       "lufs_m": -20.1,
       "size_bytes": 6518,
       "sha256": "ae3457dbe7a83a36f81e4a6a3c78fde8f8e46e33aba8f4fcffdc0b6114774536",
-      "generator_mode": "factory:creature/ankylosaurus@v1"
+      "generator_mode": "factory:creature/ankylosaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_arco_longo_ipe_equip_01",
@@ -1708,6 +1715,7 @@
       "size_bytes": 4839,
       "sha256": "d637ff0b5d3792dcbd8866a07c5ed145371ebeeddb8d6d301517a8efd0ad7030",
       "generator_mode": "factory:creature/capybara@v1",
+      "gain": 0.42,
       "max_distance_m": 8
     },
     {
@@ -1729,6 +1737,7 @@
       "size_bytes": 4916,
       "sha256": "9d877b13463f5c951dfe93a086630452f5118a9ff9f21a699d3902bc04ad9604",
       "generator_mode": "factory:creature/capybara@v1",
+      "gain": 0.42,
       "max_distance_m": 8
     },
     {
@@ -1750,6 +1759,7 @@
       "size_bytes": 4868,
       "sha256": "72dec9be79dcb801a9415b6b3fc7342f38a0fdb93c781dfe13fb72c4803cb9e7",
       "generator_mode": "factory:creature/capybara@v1",
+      "gain": 0.42,
       "max_distance_m": 8
     },
     {
@@ -2112,7 +2122,7 @@
       "size_bytes": 4511,
       "sha256": "247f93b07f1b78b535d1172bf52ddffa0003c87d941d8c6cbc61cb00dd5f751b",
       "generator_mode": "factory:creature/capybara@v1",
-      "gain": 0.85,
+      "gain": 0.357,
       "max_distance_m": 8
     },
     {
@@ -2134,7 +2144,7 @@
       "size_bytes": 4517,
       "sha256": "3dfe274e85efe78048db2e543d199cbdca21b821012c43a361c03b71cf398355",
       "generator_mode": "factory:creature/capybara@v1",
-      "gain": 0.85,
+      "gain": 0.357,
       "max_distance_m": 8
     },
     {
@@ -2156,7 +2166,7 @@
       "size_bytes": 4590,
       "sha256": "089fd3cfb72678bd1fadc4e9939a163cfa68e3bd7e679cb1c3b794220e555e12",
       "generator_mode": "factory:creature/capybara@v1",
-      "gain": 0.85,
+      "gain": 0.357,
       "max_distance_m": 8
     },
     {
@@ -2178,6 +2188,7 @@
       "size_bytes": 4695,
       "sha256": "d2632b26be748c0258338003d98f81457400b4e1e91753e0928ba467627f2818",
       "generator_mode": "factory:creature/capybara@v1",
+      "gain": 0.42,
       "max_distance_m": 8
     },
     {
@@ -2199,6 +2210,7 @@
       "size_bytes": 4826,
       "sha256": "4b6c008c9c76d297fcba22cab4a8d38b0b66f971fee37280c58c51b9c3fb3473",
       "generator_mode": "factory:creature/capybara@v1",
+      "gain": 0.42,
       "max_distance_m": 8
     },
     {
@@ -2220,6 +2232,7 @@
       "size_bytes": 4717,
       "sha256": "310c426fc26cff787e6987d6381b0cb49e0982c83abbc0701309eab5d09044b4",
       "generator_mode": "factory:creature/capybara@v1",
+      "gain": 0.42,
       "max_distance_m": 8
     },
     {
@@ -2767,7 +2780,8 @@
       "lufs_m": -20.4,
       "size_bytes": 6401,
       "sha256": "192a2f5b2319045ba68deb8f9f229f2b028710a182005759cb59164d138c818d",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_carnotaurus_run_step_02",
@@ -2787,7 +2801,8 @@
       "lufs_m": -20.9,
       "size_bytes": 6256,
       "sha256": "e84420153bbd9a1745a7c758d3ccb27ead74832fc62a0ed089931f77c0878263",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_carnotaurus_run_step_03",
@@ -2807,7 +2822,8 @@
       "lufs_m": -21.3,
       "size_bytes": 5873,
       "sha256": "72978ed3901d573c4bb0a37e90892d40c851c7a8eb487815c89eed1e3db09126",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_carnotaurus_run_step_04",
@@ -2827,7 +2843,8 @@
       "lufs_m": -19.7,
       "size_bytes": 6676,
       "sha256": "56b4d8231f382350d7531eb3830030098d502173b9c70ff04b633c24fe3c5edb",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_carnotaurus_step_01",
@@ -2847,7 +2864,8 @@
       "lufs_m": -21.4,
       "size_bytes": 6320,
       "sha256": "1ed526880268eb5a41a282e759716cb9708cc47aeaeeab6acaaa88fa14d73859",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_carnotaurus_step_02",
@@ -2867,7 +2885,8 @@
       "lufs_m": -21.2,
       "size_bytes": 6192,
       "sha256": "fb6d130f85571356eda2096d0ab2f3f651b53d5b182aea49bfaf7e3fdff48d67",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_carnotaurus_step_03",
@@ -2887,7 +2906,8 @@
       "lufs_m": -22.3,
       "size_bytes": 5854,
       "sha256": "7414f85326fc09b55aad28c5ce3c845f2745a60c2f31dce7bbe8723d81ccea43",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_carnotaurus_step_04",
@@ -2907,7 +2927,8 @@
       "lufs_m": -21.0,
       "size_bytes": 6614,
       "sha256": "e26732145170666e33dfd42fba6f094eba3215ce8c685b1b9f845e8261e9238f",
-      "generator_mode": "factory:creature/carnotaurus@v1"
+      "generator_mode": "factory:creature/carnotaurus@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_forest_creature_attack_01",
@@ -3091,7 +3112,8 @@
       "lufs_m": -25.1,
       "size_bytes": 6614,
       "sha256": "4e2cc526e06dc72d5f4c0d4070ba3447a821576852720c52673a44bc6fad5410",
-      "generator_mode": "factory:creature/forest-creature@v1"
+      "generator_mode": "factory:creature/forest-creature@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_forest_creature_step_02",
@@ -3111,7 +3133,8 @@
       "lufs_m": -25.3,
       "size_bytes": 6680,
       "sha256": "ae88a297df8fcb78c5988ef20a1e657069e2f1ea4c5078afb5568a3c186a372e",
-      "generator_mode": "factory:creature/forest-creature@v1"
+      "generator_mode": "factory:creature/forest-creature@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_forest_creature_step_03",
@@ -3131,7 +3154,8 @@
       "lufs_m": -25.0,
       "size_bytes": 6181,
       "sha256": "db9e065fdf6c0ecf366cd3b7508985201903c9c5c3a4567d24a06d03764dfcbd",
-      "generator_mode": "factory:creature/forest-creature@v1"
+      "generator_mode": "factory:creature/forest-creature@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_human_run_step_dirt_01",
@@ -3152,7 +3176,8 @@
       "size_bytes": 7354,
       "sha256": "8e805de4ea04051bf9c8420d17a9ce4d012cfa6ef83889774510b26287d57152",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "dirt"
+      "surface": "dirt",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_dirt_02",
@@ -3173,7 +3198,8 @@
       "size_bytes": 7082,
       "sha256": "96667c1d005e4d78e60ab2625282fb2ee0e1ea639412dff0fa6e1741f1e4f9e5",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "dirt"
+      "surface": "dirt",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_dirt_03",
@@ -3194,7 +3220,8 @@
       "size_bytes": 7713,
       "sha256": "3c7e1fe0f90e9f0496a74e564626a1694a878bef3bc4263c65394bfbf994a1fb",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "dirt"
+      "surface": "dirt",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_grass_01",
@@ -3215,7 +3242,8 @@
       "size_bytes": 4757,
       "sha256": "4aa50fd6a70d6c3e46eac49069785115885a8bb0cd930a55406e91f429f37649",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_grass_02",
@@ -3236,7 +3264,8 @@
       "size_bytes": 4630,
       "sha256": "0a21feccb2ca470db98c980a61a5334317e03bef91f73a60a57a6dc5a7cc6f88",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_grass_03",
@@ -3257,7 +3286,8 @@
       "size_bytes": 5031,
       "sha256": "8ffa4cfd3cd2538896356fd0cbfa0eeca9beaa34fa53aacff5a0ec6d43b5fd15",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_grass_04",
@@ -3278,7 +3308,8 @@
       "size_bytes": 4523,
       "sha256": "bb9676b73012c784b39265e46d861e88e3f17d2b2f84c26587e4a2948f71d103",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_mud_01",
@@ -3299,7 +3330,8 @@
       "size_bytes": 6190,
       "sha256": "38082934fd48abf1cfa10ed4716694c2dff68a3d2d482f65c2c3843b7d2157be",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "mud"
+      "surface": "mud",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_mud_02",
@@ -3320,7 +3352,8 @@
       "size_bytes": 6140,
       "sha256": "1ded03af5b3e7df96fbd53de120ec8309dd8721ad0dcb89ed7651ba11ae1e262",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "mud"
+      "surface": "mud",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_mud_03",
@@ -3341,7 +3374,8 @@
       "size_bytes": 6447,
       "sha256": "742882b38db8a64e067e07695ec1fa7e6b17d35812547953e9fa2ec943b6d6e5",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "mud"
+      "surface": "mud",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_water_01",
@@ -3362,7 +3396,8 @@
       "size_bytes": 4738,
       "sha256": "ae7cbe3a983597860040cb8bf78f3342d64afe6420d9e53e3a5d3afbf44a73a5",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "water"
+      "surface": "water",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_water_02",
@@ -3383,7 +3418,8 @@
       "size_bytes": 4999,
       "sha256": "6e0fa7fc5032f85feb519e534b1ddf30aa4507019d004ea347a6c1102b37b407",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "water"
+      "surface": "water",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_water_03",
@@ -3404,7 +3440,8 @@
       "size_bytes": 4715,
       "sha256": "ce2fd30546ab0e70d7e1dc5a61dd877897e1ceefe3dfb8bc5a413be8b6a0b4cb",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "water"
+      "surface": "water",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_run_step_water_04",
@@ -3425,7 +3462,8 @@
       "size_bytes": 4717,
       "sha256": "7d7d21fc3df57ff4551f8e833dc7f73689f97a7630d9adae5dd354ac3581a627",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "water"
+      "surface": "water",
+      "gain": 0.8
     },
     {
       "id": "sfx_human_step_dirt_01",
@@ -3446,7 +3484,8 @@
       "size_bytes": 7815,
       "sha256": "a754ea8bafc6c2c1c9439ef9182fc021d3ad261a93d5b965f685a0c05b43eeb7",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "dirt"
+      "surface": "dirt",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_dirt_02",
@@ -3467,7 +3506,8 @@
       "size_bytes": 7543,
       "sha256": "c5bc1dbe6216291501cdb9075cb57883d219e0d98ff2683b1e3299e1d4318ff5",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "dirt"
+      "surface": "dirt",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_dirt_03",
@@ -3488,7 +3528,8 @@
       "size_bytes": 7277,
       "sha256": "bd2cfbaeb3ac442feee111e7bd85ff5efc22ad7565e618140ed8347c0a83ea31",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "dirt"
+      "surface": "dirt",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_grass_01",
@@ -3509,7 +3550,8 @@
       "size_bytes": 4915,
       "sha256": "d32cb5d43e0a4bf0d847e56d8dc568da1d763954bd68477a1d3f18bb0a360ff1",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_grass_02",
@@ -3530,7 +3572,8 @@
       "size_bytes": 4927,
       "sha256": "9fe1be601ac3c29829b6eeb5aea4a443930e3da72551ac7e6f08f6439b9cec96",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_grass_03",
@@ -3551,7 +3594,8 @@
       "size_bytes": 4958,
       "sha256": "a29043890e5fe332d906ed551e7afc640b1890d653a3be413f7ca9174054fe1e",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_grass_04",
@@ -3572,7 +3616,8 @@
       "size_bytes": 4863,
       "sha256": "da8c27e8eff4a48519ff78fcb70784d9a1ba22879ac191501f239fcfc556141a",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "grass"
+      "surface": "grass",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_mud_01",
@@ -3593,7 +3638,8 @@
       "size_bytes": 6623,
       "sha256": "ca2b009be9567a0cdb13f0dd887476ca843cef66dedfeb4903ef55f8ca178d02",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "mud"
+      "surface": "mud",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_mud_02",
@@ -3614,7 +3660,8 @@
       "size_bytes": 6418,
       "sha256": "86d622e9f9dc7ded1330f5cad47dc2200e6b39449450d1344e392d84e347232b",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "mud"
+      "surface": "mud",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_mud_03",
@@ -3635,7 +3682,8 @@
       "size_bytes": 6470,
       "sha256": "4efc1394b24d8f6977423edb26c1197b345a600b916112b1a65c439597b56dc2",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "mud"
+      "surface": "mud",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_water_01",
@@ -3656,7 +3704,8 @@
       "size_bytes": 7416,
       "sha256": "56be4b7dbd57c9f5ca37a7a9653f1a467124bbf1c9c8ada17643d13f2dd024e9",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "water"
+      "surface": "water",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_water_02",
@@ -3677,7 +3726,8 @@
       "size_bytes": 6740,
       "sha256": "b38e0a01444487dc7b2e4bdad3d796e73e62c48e11d6216ad80eff723c2733b4",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "water"
+      "surface": "water",
+      "gain": 0.7
     },
     {
       "id": "sfx_human_step_water_03",
@@ -3698,7 +3748,8 @@
       "size_bytes": 6109,
       "sha256": "f559fb90457bd7b20f08e5edba3348d7ae75c994c03d0903b8c5874f3fba2316",
       "generator_mode": "factory:foley/human-steps@v1",
-      "surface": "water"
+      "surface": "water",
+      "gain": 0.7
     },
     {
       "id": "sfx_irritator_alpha_attack_01",
@@ -3978,7 +4029,7 @@
       "size_bytes": 7307,
       "sha256": "1caa8548fe3c3d4b340a0f7eb98d6bf93bf821e344f89800441634e678963beb",
       "generator_mode": "factory:creature/irritator@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_irritator_alpha_run_step_02",
@@ -3999,7 +4050,7 @@
       "size_bytes": 7458,
       "sha256": "e860da7eb556d10bfead2d87c413d1503bd7265c621440e939cf7a31cf97003f",
       "generator_mode": "factory:creature/irritator@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_irritator_alpha_run_step_03",
@@ -4020,7 +4071,7 @@
       "size_bytes": 6811,
       "sha256": "aeab35d7f55803aff092fd37529ed08374ba213f4dc4d6229a649ea3b73c000f",
       "generator_mode": "factory:creature/irritator@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_irritator_alpha_step_01",
@@ -4041,7 +4092,7 @@
       "size_bytes": 7154,
       "sha256": "d44b7262d70ff6ef16a3b302a2f9cc8782d88c181d8788905e4d49f6b44fef01",
       "generator_mode": "factory:creature/irritator@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_irritator_alpha_step_02",
@@ -4062,7 +4113,7 @@
       "size_bytes": 7434,
       "sha256": "0ee58c475c1b133187a26b5bec36079238700e9f1272285731e1902c1cd3ee44",
       "generator_mode": "factory:creature/irritator@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_irritator_alpha_step_03",
@@ -4083,7 +4134,7 @@
       "size_bytes": 6855,
       "sha256": "369d12faf53787a188b30bc01f6174acd228ccbec98b5473bc18f4a4bd62dc76",
       "generator_mode": "factory:creature/irritator@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_irritator_alpha_step_04",
@@ -4104,7 +4155,7 @@
       "size_bytes": 7557,
       "sha256": "f66e11dd1836c65c17a296e9a695ce461c977cb3921b9138362048946e6370d3",
       "generator_mode": "factory:creature/irritator@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_irritator_alpha_windup_01",
@@ -4393,7 +4444,8 @@
       "lufs_m": -20.4,
       "size_bytes": 6850,
       "sha256": "c987ecd5b58d26a791e4dfa46eba0a5841191b5a7b01e71004424b9889fdd951",
-      "generator_mode": "factory:creature/irritator@v1"
+      "generator_mode": "factory:creature/irritator@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_irritator_run_step_02",
@@ -4413,7 +4465,8 @@
       "lufs_m": -20.7,
       "size_bytes": 7194,
       "sha256": "abfbdb04d657ccfce27b55a6fdcf41e9c469439feac67168286406c3c86e1818",
-      "generator_mode": "factory:creature/irritator@v1"
+      "generator_mode": "factory:creature/irritator@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_irritator_run_step_03",
@@ -4433,7 +4486,8 @@
       "lufs_m": -21.3,
       "size_bytes": 6398,
       "sha256": "a4b7009214ca6069fdf85b0dac24fdebf561edc2a64f62d9418badbd9783c5d8",
-      "generator_mode": "factory:creature/irritator@v1"
+      "generator_mode": "factory:creature/irritator@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_irritator_step_01",
@@ -4453,7 +4507,8 @@
       "lufs_m": -21.2,
       "size_bytes": 6996,
       "sha256": "e5ba864a6f3b2f1e7f6868a9c3912fe1d00901ab57728adbbf13ad91246d8b17",
-      "generator_mode": "factory:creature/irritator@v1"
+      "generator_mode": "factory:creature/irritator@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_irritator_step_02",
@@ -4473,7 +4528,8 @@
       "lufs_m": -21.3,
       "size_bytes": 7159,
       "sha256": "0e631774aa7fccc4c5749ccbb070c405df088178f8b14f66b80aecbc7c686490",
-      "generator_mode": "factory:creature/irritator@v1"
+      "generator_mode": "factory:creature/irritator@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_irritator_step_03",
@@ -4493,7 +4549,8 @@
       "lufs_m": -22.2,
       "size_bytes": 6368,
       "sha256": "8cce0818f863e26313bd83f29763b12450ca05cea347c51732c37994ca6bce90",
-      "generator_mode": "factory:creature/irritator@v1"
+      "generator_mode": "factory:creature/irritator@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_irritator_step_04",
@@ -4513,7 +4570,8 @@
       "lufs_m": -21.5,
       "size_bytes": 7134,
       "sha256": "b02fa336c0d2767cdd60da61ca1beb45356f6ae088a6e4778fcd95eeaeb357fc",
-      "generator_mode": "factory:creature/irritator@v1"
+      "generator_mode": "factory:creature/irritator@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_irritator_windup_01",
@@ -4792,7 +4850,7 @@
       "size_bytes": 6226,
       "sha256": "d1e5a72cac90019c161976512a7bd67922ff62d0dd6d32e29d9921a66c2bc36a",
       "generator_mode": "factory:creature/megatherium@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_megatherium_alpha_run_step_02",
@@ -4813,7 +4871,7 @@
       "size_bytes": 5887,
       "sha256": "46e7a2f07cde813896450a26e14635747fc2ce5bb18bc33a148ab904f247f92a",
       "generator_mode": "factory:creature/megatherium@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_megatherium_alpha_run_step_03",
@@ -4834,7 +4892,7 @@
       "size_bytes": 5639,
       "sha256": "8ec11e389daf7f8b01d2356ac5291efb359fa053910e56cc68800484d5b8658e",
       "generator_mode": "factory:creature/megatherium@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_megatherium_alpha_step_01",
@@ -4855,7 +4913,7 @@
       "size_bytes": 6206,
       "sha256": "20787fe8bf10876e79f48710e9d303701702e8b44b1cf5018ba12014d8b47e74",
       "generator_mode": "factory:creature/megatherium@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_megatherium_alpha_step_02",
@@ -4876,7 +4934,7 @@
       "size_bytes": 5860,
       "sha256": "e36e3c431bc419cbe4b3880b67c0446eb71bf6380fe9cf15c0f5b9f160ad640c",
       "generator_mode": "factory:creature/megatherium@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_megatherium_alpha_step_03",
@@ -4897,7 +4955,7 @@
       "size_bytes": 5622,
       "sha256": "700c53a612a51cf65ff957465426460d7c219d27655c24284f9aac889e189b0b",
       "generator_mode": "factory:creature/megatherium@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_megatherium_alpha_step_04",
@@ -4918,7 +4976,7 @@
       "size_bytes": 6523,
       "sha256": "ed57e6c994a1f71d906fa51a95bbb95f2a057f3a5619c2905273ab035854e5ac",
       "generator_mode": "factory:creature/megatherium@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_megatherium_alpha_windup_01",
@@ -5186,7 +5244,8 @@
       "lufs_m": -19.1,
       "size_bytes": 6168,
       "sha256": "8ced08956f8b8ed4880fd6138978ed19ddd6fd5ac9aeb2232fe598ad5330e354",
-      "generator_mode": "factory:creature/megatherium@v1"
+      "generator_mode": "factory:creature/megatherium@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_megatherium_run_step_02",
@@ -5206,7 +5265,8 @@
       "lufs_m": -20.7,
       "size_bytes": 5976,
       "sha256": "6313526feca05acf83128903c39de91e2dd7e696bf6c2f71ad44a20daae7f7de",
-      "generator_mode": "factory:creature/megatherium@v1"
+      "generator_mode": "factory:creature/megatherium@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_megatherium_run_step_03",
@@ -5226,7 +5286,8 @@
       "lufs_m": -20.6,
       "size_bytes": 5739,
       "sha256": "6391eee4152a1ac65382cfc32945263c7d2c86d259d0a509fcc2df28e98a61c5",
-      "generator_mode": "factory:creature/megatherium@v1"
+      "generator_mode": "factory:creature/megatherium@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_megatherium_step_01",
@@ -5246,7 +5307,8 @@
       "lufs_m": -20.2,
       "size_bytes": 6106,
       "sha256": "805a2251a9612f23c1fa9df9adfc10a4532933f48736a14257cb5487679bdcb5",
-      "generator_mode": "factory:creature/megatherium@v1"
+      "generator_mode": "factory:creature/megatherium@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_megatherium_step_02",
@@ -5266,7 +5328,8 @@
       "lufs_m": -21.4,
       "size_bytes": 5979,
       "sha256": "376fb6b1f61b08c55dc7f6a02823d1acca5154014d41941e82f725f75a9ac5a6",
-      "generator_mode": "factory:creature/megatherium@v1"
+      "generator_mode": "factory:creature/megatherium@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_megatherium_step_03",
@@ -5286,7 +5349,8 @@
       "lufs_m": -21.1,
       "size_bytes": 5697,
       "sha256": "f77926c2ff2acab16735fe923a63320b277a76cf1572238fd62aa703feeffa7e",
-      "generator_mode": "factory:creature/megatherium@v1"
+      "generator_mode": "factory:creature/megatherium@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_megatherium_step_04",
@@ -5306,7 +5370,8 @@
       "lufs_m": -20.0,
       "size_bytes": 6410,
       "sha256": "1dbf53a2d6f618b6ad8a87583598d84bf0b0ce6196e6c20a4c7e03689e37cad2",
-      "generator_mode": "factory:creature/megatherium@v1"
+      "generator_mode": "factory:creature/megatherium@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_megatherium_windup_01",
@@ -6188,7 +6253,8 @@
       "lufs_m": -23.9,
       "size_bytes": 5778,
       "sha256": "3f46f6220198d93d53fa12c29df5c61bda50541cc22c7aa94891226f0f981d1b",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_raptor_run_step_02",
@@ -6208,7 +6274,8 @@
       "lufs_m": -24.0,
       "size_bytes": 5663,
       "sha256": "f200ec8e781b97f330ae46c3446372bb246f77d0b37f12c23ed5f4d7a619b836",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_raptor_run_step_03",
@@ -6228,7 +6295,8 @@
       "lufs_m": -24.7,
       "size_bytes": 5430,
       "sha256": "775133aeeba016a22c9973826623be2a5be5f4323f995147b967915e2a3f50d9",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_raptor_run_step_04",
@@ -6248,7 +6316,8 @@
       "lufs_m": -23.8,
       "size_bytes": 5514,
       "sha256": "ae5044820cc537bd8c4302d5f4910f08680feecc7e201ee210d5f48d667d706f",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_raptor_step_01",
@@ -6268,7 +6337,8 @@
       "lufs_m": -26.1,
       "size_bytes": 5578,
       "sha256": "3ed6175d8ec27df7ae9d76b2aa1678f7b2b0230edc3e4ffb66cad7b82d8cb3ac",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_raptor_step_02",
@@ -6288,7 +6358,8 @@
       "lufs_m": -26.2,
       "size_bytes": 5737,
       "sha256": "ccf24f36c8e932b40ca8b21cd688e474854d796cb8c58fb2e3484ca1b88ee643",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_raptor_step_03",
@@ -6308,7 +6379,8 @@
       "lufs_m": -26.0,
       "size_bytes": 5454,
       "sha256": "43bce4adab496cc902f8851915a0cd0982fedc4e339dbd23543cb037dc13f088",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_raptor_step_04",
@@ -6328,7 +6400,8 @@
       "lufs_m": -26.1,
       "size_bytes": 5856,
       "sha256": "ec8fb442e0ed3bba91e8d7cb3fa2829757878a0468af049a119ab26ca0df71e0",
-      "generator_mode": "factory:creature/raptor@v1"
+      "generator_mode": "factory:creature/raptor@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_rider_cloth_01",
@@ -6848,7 +6921,7 @@
       "size_bytes": 6960,
       "sha256": "605072c76689e3422683eaa65d94a1d4d592c8f48ea76eeb3c620c76895402ad",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_terror_bird_alpha_run_step_02",
@@ -6869,7 +6942,7 @@
       "size_bytes": 6744,
       "sha256": "0cd985b999c6f84883663d0a31cc3511ce5f31264886fabd3da4064d8a38d966",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_terror_bird_alpha_run_step_03",
@@ -6890,7 +6963,7 @@
       "size_bytes": 6246,
       "sha256": "223b99c2a202e452f4013f0310d3b3ee823c3ae38b3584c39e8e05fbfd49847a",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_terror_bird_alpha_run_step_04",
@@ -6911,7 +6984,7 @@
       "size_bytes": 7100,
       "sha256": "24352164c124fefd46dd05b6fb211f138c75e828acfab125bfa405db6cea2e01",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_terror_bird_alpha_step_01",
@@ -6932,7 +7005,7 @@
       "size_bytes": 6921,
       "sha256": "7f784cfb5e01e634f92a521f1006e91664757050887767a3467639ab33d1480b",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_terror_bird_alpha_step_02",
@@ -6953,7 +7026,7 @@
       "size_bytes": 6539,
       "sha256": "f2ce232a0c0fbe587695faaba8ee1c86af5b57b7c8fe28fc9926592c0813e4b1",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_terror_bird_alpha_step_03",
@@ -6974,7 +7047,7 @@
       "size_bytes": 6183,
       "sha256": "6534bb43c4fce4207ab44d1d9feb2e8a61d6af4bb739295eba1ff3a8a09dd56c",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_terror_bird_alpha_step_04",
@@ -6995,7 +7068,7 @@
       "size_bytes": 7103,
       "sha256": "675a545b4c343b1f5fb69548eb585980dfe8b724c84be980bf7ba957b3e0c448",
       "generator_mode": "factory:creature/terror-bird@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_terror_bird_alpha_windup_01",
@@ -7282,7 +7355,8 @@
       "lufs_m": -22.5,
       "size_bytes": 6772,
       "sha256": "d6726b54aa94a90ecae962130ad20542ef49ecc325e29ca2288039a12c691697",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_terror_bird_run_step_02",
@@ -7302,7 +7376,8 @@
       "lufs_m": -23.3,
       "size_bytes": 6712,
       "sha256": "96b680f862173b0b6a9ce9be5d01e6de8334483576b842a3c0175cbf3ce0d604",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_terror_bird_run_step_03",
@@ -7322,7 +7397,8 @@
       "lufs_m": -23.6,
       "size_bytes": 6253,
       "sha256": "f271299062a69a0e3f984369100e6b3fe777d8787d7bbf3bea5f4709f31647b6",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_terror_bird_run_step_04",
@@ -7342,7 +7418,8 @@
       "lufs_m": -22.2,
       "size_bytes": 6888,
       "sha256": "e0b89808049b48784fd2193204294b822eac9bdfdb5ea4bb303e4f358abdf75b",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_terror_bird_step_01",
@@ -7362,7 +7439,8 @@
       "lufs_m": -25.2,
       "size_bytes": 6657,
       "sha256": "e1b71f6dc3ae3c9b319d49914f3bca773117cccd7e77493e606f95a456546ed7",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_terror_bird_step_02",
@@ -7382,7 +7460,8 @@
       "lufs_m": -25.2,
       "size_bytes": 6610,
       "sha256": "ea4820b98aef754d5e4eaa7525665d435a0e12a3a30a474d5c7a4efb13299925",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_terror_bird_step_03",
@@ -7402,7 +7481,8 @@
       "lufs_m": -25.0,
       "size_bytes": 6204,
       "sha256": "bcd689c873028d03092e80836fe223b3f9234fe1856c6fe7d305ddbbb436ea52",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_terror_bird_step_04",
@@ -7422,7 +7502,8 @@
       "lufs_m": -25.1,
       "size_bytes": 6826,
       "sha256": "3813887dc1ee700895ef30bc917e476d416ee569c29d818af04489647da59cb7",
-      "generator_mode": "factory:creature/terror-bird@v1"
+      "generator_mode": "factory:creature/terror-bird@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_terror_bird_windup_01",
@@ -7747,7 +7828,7 @@
       "size_bytes": 5937,
       "sha256": "dd0a749af709c64a3780e5c841f4c38994b71e5d7c5d99b13a09c187987b4a68",
       "generator_mode": "factory:creature/toxodon@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_toxodon_ancestral_run_step_02",
@@ -7768,7 +7849,7 @@
       "size_bytes": 6993,
       "sha256": "0911753aa962b0bc609bc8ba7fb2732a12ccee31776ce6500e800d4157a22414",
       "generator_mode": "factory:creature/toxodon@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_toxodon_ancestral_run_step_03",
@@ -7789,7 +7870,7 @@
       "size_bytes": 6503,
       "sha256": "c4a408a25880638568ed3d6c5623dfe6cdad6ad3ff67a8235b8d57fcca5bf222",
       "generator_mode": "factory:creature/toxodon@v1",
-      "gain": 1.1
+      "gain": 0.55
     },
     {
       "id": "sfx_toxodon_ancestral_step_01",
@@ -7810,7 +7891,7 @@
       "size_bytes": 6410,
       "sha256": "b7b5e6f34de775ac45238cfa6a60f27b9e24e14cbb745657baeabf4b55249987",
       "generator_mode": "factory:creature/toxodon@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_toxodon_ancestral_step_02",
@@ -7831,7 +7912,7 @@
       "size_bytes": 6075,
       "sha256": "c9d9f118246543d259eab887cf244e4127e315ab7229df0b381e12287262d7cf",
       "generator_mode": "factory:creature/toxodon@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_toxodon_ancestral_step_03",
@@ -7852,7 +7933,7 @@
       "size_bytes": 5788,
       "sha256": "2714a20e5095d70850ff6e425fb952a3eaf2ecbe45e4cdc5cdce3aa334db8c0c",
       "generator_mode": "factory:creature/toxodon@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_toxodon_ancestral_step_04",
@@ -7873,7 +7954,7 @@
       "size_bytes": 6370,
       "sha256": "af9bcbcaddc0a89a848958ddc995bc1e28d8f4ba6cbc7b8b618d04d132b8fcb2",
       "generator_mode": "factory:creature/toxodon@v1",
-      "gain": 1.1
+      "gain": 0.462
     },
     {
       "id": "sfx_toxodon_ancestral_windup_01",
@@ -8185,7 +8266,8 @@
       "lufs_m": -21.4,
       "size_bytes": 5949,
       "sha256": "7e340389e3a2881b0260b863f371c412e672585d83e110cf915877e0a28c974f",
-      "generator_mode": "factory:creature/toxodon@v1"
+      "generator_mode": "factory:creature/toxodon@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_toxodon_run_step_02",
@@ -8205,7 +8287,8 @@
       "lufs_m": -21.7,
       "size_bytes": 6617,
       "sha256": "022ab3886a70bf7f431972fb1c1ca62991f4eca27d5cd816a06b59e1f5b37123",
-      "generator_mode": "factory:creature/toxodon@v1"
+      "generator_mode": "factory:creature/toxodon@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_toxodon_run_step_03",
@@ -8225,7 +8308,8 @@
       "lufs_m": -22.4,
       "size_bytes": 6220,
       "sha256": "2b2e38291adf8db844061c4621c653f37a4876b3e38d95a346fd42fabf196664",
-      "generator_mode": "factory:creature/toxodon@v1"
+      "generator_mode": "factory:creature/toxodon@v1",
+      "gain": 0.5
     },
     {
       "id": "sfx_toxodon_step_01",
@@ -8245,7 +8329,8 @@
       "lufs_m": -22.2,
       "size_bytes": 6303,
       "sha256": "dfb835bfc7ef0dcfe039d52e514071718b1dbda02a3ee30385abfb8310cf6dff",
-      "generator_mode": "factory:creature/toxodon@v1"
+      "generator_mode": "factory:creature/toxodon@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_toxodon_step_02",
@@ -8265,7 +8350,8 @@
       "lufs_m": -22.2,
       "size_bytes": 6163,
       "sha256": "6959669ca3f366efbd58a86fd703395c348ffb8e44b54831653e623557909ed8",
-      "generator_mode": "factory:creature/toxodon@v1"
+      "generator_mode": "factory:creature/toxodon@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_toxodon_step_03",
@@ -8285,7 +8371,8 @@
       "lufs_m": -22.2,
       "size_bytes": 5893,
       "sha256": "839595c9d0f27c0692e89f59b435ab9f95122bb59805532315a51a89d6206b25",
-      "generator_mode": "factory:creature/toxodon@v1"
+      "generator_mode": "factory:creature/toxodon@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_toxodon_step_04",
@@ -8305,7 +8392,8 @@
       "lufs_m": -22.1,
       "size_bytes": 6385,
       "sha256": "c4d70ca417be2ecee3a5ac608a6a0163b393afd6fa1fafc5d75aa695c230617b",
-      "generator_mode": "factory:creature/toxodon@v1"
+      "generator_mode": "factory:creature/toxodon@v1",
+      "gain": 0.42
     },
     {
       "id": "sfx_toxodon_windup_01",
@@ -8617,14 +8705,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.471,
+      "duration_s": 1.06,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.2,
-      "peak_db": -3.1,
-      "size_bytes": 15770,
-      "sha256": "41eae34675c7a23fcf328740c51f6be1e49205b3d0c3d7647c21ccc5659a28b0",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.8,
+      "peak_db": -5.6,
+      "lufs_m": -19.1,
+      "size_bytes": 13469,
+      "sha256": "edf94eb8dd0ee74c88130b6f939f086ec17f2fed6b29a763e65b34e999cae4fc",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_combat_02",
@@ -8635,14 +8724,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.789,
+      "duration_s": 0.72,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.7,
-      "peak_db": -3.6,
-      "size_bytes": 18442,
-      "sha256": "bebddec1e7e07e3670defa1fc420c8d1dc76a51f3659a49fb2d70a61099f8ff7",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.7,
+      "peak_db": -5.1,
+      "lufs_m": -19.2,
+      "size_bytes": 9940,
+      "sha256": "d057a0baaed8b484e5622095c8eab969252762a9728d31b143bb81c82fcb7d64",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_combat_03",
@@ -8653,14 +8743,91 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.52,
+      "duration_s": 0.806,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.9,
-      "peak_db": -2.7,
-      "size_bytes": 16409,
-      "sha256": "9b5a1740baa9887130677ed062897be9f08ca1c25ee22c398025d14620c74cc9",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.9,
+      "peak_db": -3.9,
+      "lufs_m": -19.1,
+      "size_bytes": 10912,
+      "sha256": "4c25bc31fb5da9c98a8ac7ce5cc8fd85bdd5706e46f17718f2adad0782bc5ca0",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_combat_04",
+      "path": "voices/explorer_default/en_us/combat_04.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "combat",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.517,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.1,
+      "peak_db": -3.2,
+      "lufs_m": -19.6,
+      "size_bytes": 8801,
+      "sha256": "1a562a25d5c44680f965065dac225c9ae9e3a53fa96b22126472118509a8ce36",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_danger_01",
+      "path": "voices/explorer_default/en_us/danger_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "danger",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 2.195,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -23.0,
+      "peak_db": -3.3,
+      "lufs_m": -19.7,
+      "size_bytes": 22039,
+      "sha256": "ca59294fe0d68e284a3da1fe9cf9fb343386d0ed541cd0df47c4ffaacf9942e8",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_death_01",
+      "path": "voices/explorer_default/en_us/death_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "death",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.469,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.9,
+      "peak_db": -3.1,
+      "lufs_m": -19.5,
+      "size_bytes": 16309,
+      "sha256": "24d4d715995ff27bcb050b9ce1ed92c7f606e933afcf9cb1ddff309a0572ef75",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_dismount_01",
+      "path": "voices/explorer_default/en_us/dismount_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "dismount",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.584,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.6,
+      "peak_db": -4.6,
+      "lufs_m": -19.2,
+      "size_bytes": 17954,
+      "sha256": "40060b67b68b8c51623789f784152dd945aa2d43b78118fb9de1a90e59b61d67",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_greeting_01",
@@ -8671,14 +8838,34 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.868,
+      "duration_s": 2.304,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.8,
-      "peak_db": -2.0,
-      "size_bytes": 19293,
-      "sha256": "0a0d603427fdea9dc4797804b3b0411899e892e24715f09bf6d00409ee0b684a",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.7,
+      "peak_db": -3.6,
+      "lufs_m": -19.0,
+      "size_bytes": 21748,
+      "sha256": "d8eaeafd143d42d3238c2cad40df9fbb28348b57696c8f448cc84883e6c5ffa4",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_greeting_02",
+      "path": "voices/explorer_default/en_us/greeting_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "greeting",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.47,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.6,
+      "peak_db": -6.0,
+      "lufs_m": -19.1,
+      "size_bytes": 16270,
+      "sha256": "bdd2317b3a8b12e14a73d6b5296e5e12b4d2eb0954a80af76803b652da14ace8",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_hurt_01",
@@ -8689,14 +8876,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 2.481,
+      "duration_s": 1.45,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -20.1,
-      "peak_db": -2.5,
-      "size_bytes": 23383,
-      "sha256": "766ae947d927e8e3cdfef25d0d56207d0f99d821a9ea3a6996e091ca507e0de2",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -23.5,
+      "peak_db": -6.8,
+      "lufs_m": -19.3,
+      "size_bytes": 16754,
+      "sha256": "de364e2942ab46d0f52fc2066fc43f1b42b938c2cfc71c84a3cf28cc32227042",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_hurt_02",
@@ -8707,14 +8895,34 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.46,
+      "duration_s": 1.715,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -20.0,
-      "peak_db": -1.9,
-      "size_bytes": 15092,
-      "sha256": "b544e70cf5923e0fbc8c2655041ae86d95cace6fc88a4454ccb9a61d15c39f55",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.9,
+      "peak_db": -2.9,
+      "lufs_m": -19.1,
+      "size_bytes": 18957,
+      "sha256": "206431cff135981c892e448699a42079aa1fb17e38b4498c82cd0b11949030b8",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_hurt_03",
+      "path": "voices/explorer_default/en_us/hurt_03.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "hurt",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.884,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.0,
+      "peak_db": -3.0,
+      "lufs_m": -19.7,
+      "size_bytes": 10690,
+      "sha256": "0f002c70e16550c52f4d97aab0a8eec76ca19c90de0b32c5951ae448ac2e911c",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_idle_01",
@@ -8725,14 +8933,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 2.266,
+      "duration_s": 1.491,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -19.4,
-      "peak_db": -2.7,
-      "size_bytes": 21414,
-      "sha256": "566f8326b8181aa2fbd31e0d991c4600f003520f60ed0aca66717c863b55e019",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.7,
+      "peak_db": -5.1,
+      "lufs_m": -19.1,
+      "size_bytes": 16822,
+      "sha256": "2014363d2be20f457577e3140a6aed0aae8c72bd6518f7ada49be4b32fdfd84d",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_idle_02",
@@ -8743,14 +8952,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 3.11,
+      "duration_s": 1.315,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.8,
-      "peak_db": -1.5,
-      "size_bytes": 31166,
-      "sha256": "89f029e3ce000590cbae7640db8583745a02ccf3ce8516ae3f2c606fcecb562b",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -22.0,
+      "peak_db": -4.1,
+      "lufs_m": -19.2,
+      "size_bytes": 15316,
+      "sha256": "ec5b6bb352a73928446a1a1d9ed2c7e5625089d6a0d2aa564275f63e902a3f62",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_idle_03",
@@ -8761,14 +8971,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.075,
+      "duration_s": 1.529,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.6,
-      "peak_db": -2.9,
-      "size_bytes": 13247,
-      "sha256": "08ab48efcf6796aa658e0de49138cb07f1fef7433167af7fa5f9fd0a28caba9e",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -23.0,
+      "peak_db": -3.2,
+      "lufs_m": -19.2,
+      "size_bytes": 15389,
+      "sha256": "c5b31c3a2ee87da510de407fdc9be4a8b3e4c2618ca4ed068265ab25ef943b13",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_idle_04",
@@ -8779,32 +8990,53 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.228,
+      "duration_s": 1.455,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.3,
-      "peak_db": -2.9,
-      "size_bytes": 13916,
-      "sha256": "ef2e6e2ac8c90a02a2bb909a0a68a31925f8f55bbdb5f1ad1a435592c6cb1bd0",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -23.2,
+      "peak_db": -4.7,
+      "lufs_m": -19.2,
+      "size_bytes": 17224,
+      "sha256": "dd96cbe5ee48a16af21050d4fe9c759363f1ccd156adbbdc1f6ed379fe62d074",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
-      "id": "voice_explorer_en_idle_05",
-      "path": "voices/explorer_default/en_us/idle_05.ogg",
+      "id": "voice_explorer_en_loot_pickup_01",
+      "path": "voices/explorer_default/en_us/loot_pickup_01.ogg",
       "category": "voice",
       "entity_key": "",
-      "event": "idle",
+      "event": "loot_pickup",
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.388,
+      "duration_s": 1.219,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.1,
-      "peak_db": -2.3,
-      "size_bytes": 14718,
-      "sha256": "3a4df8fb73af8765bd7dceaeb129898a16946a7d6b6a0d8630b1e32df34c7bbc",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.5,
+      "peak_db": -4.6,
+      "lufs_m": -19.1,
+      "size_bytes": 13898,
+      "sha256": "93420a009643536f5bd17df8258f8ec07a2f9b93ab68dc996c7b3f4d4a3b0418",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_low_health_01",
+      "path": "voices/explorer_default/en_us/low_health_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "low_health",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.959,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.0,
+      "peak_db": -4.2,
+      "lufs_m": -19.2,
+      "size_bytes": 12239,
+      "sha256": "f10cd8704aa976edef15db992bf88fd21f63fbe7061508fb0f3ac51fddc49eff",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_mount_01",
@@ -8815,14 +9047,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.912,
+      "duration_s": 0.983,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -20.6,
-      "peak_db": -1.9,
-      "size_bytes": 18181,
-      "sha256": "b4cf9e58b38c107668c5615140f75716d7d839a50a409ce7d3b7557cc21233fd",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.1,
+      "peak_db": -3.2,
+      "lufs_m": -19.2,
+      "size_bytes": 11413,
+      "sha256": "175b8c7689509deb532753d5fc8006d8852909e1842ff3593ab155d8ddc8d46b",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_mount_02",
@@ -8833,14 +9066,53 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.092,
+      "duration_s": 1.894,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.8,
-      "peak_db": -3.1,
-      "size_bytes": 12722,
-      "sha256": "d3f353ce026365d5efacbc39019cd2df96ba654e56c2290738c533bcf9585bb1",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -22.5,
+      "peak_db": -3.6,
+      "lufs_m": -19.2,
+      "size_bytes": 18428,
+      "sha256": "6b99402254deaede7e883ded1202e9a71907d5b1582cb68ebc19e3ebc504a1f1",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_mount_03",
+      "path": "voices/explorer_default/en_us/mount_03.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "mount",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.602,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.4,
+      "peak_db": -4.3,
+      "lufs_m": -19.1,
+      "size_bytes": 9122,
+      "sha256": "d069e6914847f461d6b1e29d73ca77425f63cc35d233263778be8f8843475f75",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_region_enter_01",
+      "path": "voices/explorer_default/en_us/region_enter_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "region_enter",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.904,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.5,
+      "peak_db": -5.9,
+      "lufs_m": -19.1,
+      "size_bytes": 17991,
+      "sha256": "9dcc3e335599d8e9b61283910057fdac90c1a9472e03e1e3e1a6876feb5e08eb",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_victory_01",
@@ -8851,14 +9123,15 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.313,
+      "duration_s": 0.67,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.7,
-      "peak_db": -1.9,
-      "size_bytes": 14965,
-      "sha256": "9b9e1408aa0ca5579b202932d9c90ce3693a5c8d2870545e538dc068e17a05ec",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -20.6,
+      "peak_db": -5.1,
+      "lufs_m": -19.1,
+      "size_bytes": 8786,
+      "sha256": "5a14e64c4b32182740865afcfe56dc678d8857b97b9bab5e0d06ad14e2f959ee",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_en_victory_02",
@@ -8869,14 +9142,34 @@
       "locale": "en-US",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 0.642,
+      "duration_s": 0.854,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -19.2,
-      "peak_db": -1.9,
-      "size_bytes": 8828,
-      "sha256": "427908f6a1cdb23fa523c50b75102f7c66a03f375390c46656e878f7452a66c5",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.2,
+      "peak_db": -7.8,
+      "lufs_m": -19.0,
+      "size_bytes": 9921,
+      "sha256": "e0b5b3863910616f7a446cffa180a28cc9bfd43bdd390da5700e4551cc6f545c",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_en_victory_03",
+      "path": "voices/explorer_default/en_us/victory_03.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "victory",
+      "locale": "en-US",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.555,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.5,
+      "peak_db": -4.6,
+      "lufs_m": -19.2,
+      "size_bytes": 9303,
+      "sha256": "3562981a7262c5e12f6310d2118543bb8ce8b9ef40f67a0633e27ef230f0659b",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_combat_01",
@@ -8887,14 +9180,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.298,
+      "duration_s": 0.972,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.4,
-      "peak_db": -3.1,
-      "size_bytes": 14072,
-      "sha256": "4438bdacb17ccd8e765eb9fc676b60f2608caf6c944beefcdbb6f1260914620a",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.1,
+      "peak_db": -4.0,
+      "lufs_m": -19.1,
+      "size_bytes": 12097,
+      "sha256": "b38b47aa963c284db57866169a5529e343136d526a6fcc4561de3c317bb92ed7",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_combat_02",
@@ -8905,14 +9199,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.038,
+      "duration_s": 0.808,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.6,
-      "peak_db": -2.2,
-      "size_bytes": 12168,
-      "sha256": "da8ac3abcb030529de045a07ebb1d31082558151e4a06a76f5a4ec586bd7941d",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.5,
+      "peak_db": -5.4,
+      "lufs_m": -19.1,
+      "size_bytes": 9839,
+      "sha256": "66ddcead47e34d0ab4f87ad116a8cb905a6d6e2bee0a84c830476de5647673d8",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_combat_03",
@@ -8923,14 +9218,91 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.93,
+      "duration_s": 0.847,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.0,
-      "peak_db": -3.6,
-      "size_bytes": 17456,
-      "sha256": "081811fe3f1185050e1bd2ab7fb25c312b6aadd786b6a7b99cc92a15de2ffa5d",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.5,
+      "peak_db": -6.5,
+      "lufs_m": -19.1,
+      "size_bytes": 9898,
+      "sha256": "b0d77f4a08ab22113cf0affd4c533bc1f076b0cfd8ceeccdbb3cedeb519a605d",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_combat_04",
+      "path": "voices/explorer_default/pt_br/combat_04.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "combat",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.713,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.9,
+      "peak_db": -5.3,
+      "lufs_m": -19.1,
+      "size_bytes": 11223,
+      "sha256": "8e64b89d490783ffeff1f4883173f4a36fda5c78136f663089dffeae84b4ba8c",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_danger_01",
+      "path": "voices/explorer_default/pt_br/danger_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "danger",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 2.039,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.4,
+      "peak_db": -5.1,
+      "lufs_m": -19.1,
+      "size_bytes": 21308,
+      "sha256": "771e0b3ec39389e2950ff1c799ce61e7a35dc26cea64f87c8f6ca28a79e8274a",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_death_01",
+      "path": "voices/explorer_default/pt_br/death_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "death",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.62,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.2,
+      "peak_db": -3.8,
+      "lufs_m": -19.1,
+      "size_bytes": 18582,
+      "sha256": "45841c0de9c205688500836d555b59edad527ef01ec29f79925d4aedef21935f",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_dismount_01",
+      "path": "voices/explorer_default/pt_br/dismount_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "dismount",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.541,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.6,
+      "peak_db": -4.0,
+      "lufs_m": -19.1,
+      "size_bytes": 15490,
+      "sha256": "a09336157be90dbc05699afa67396d170b95796a98d0d5c58f4258d8e0e3781e",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_greeting_01",
@@ -8941,14 +9313,34 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.983,
+      "duration_s": 2.367,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -15.9,
-      "peak_db": -3.2,
-      "size_bytes": 20230,
-      "sha256": "a01152acfe5bcb6b3048a5895d7e9da312aab210a6da17c120756b97f4197d1d",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -22.2,
+      "peak_db": -2.8,
+      "lufs_m": -19.3,
+      "size_bytes": 22070,
+      "sha256": "fb2d20f4106c016677d06c7143a96085f83b53da1ad7ff188d1b5773a49b09d1",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_greeting_02",
+      "path": "voices/explorer_default/pt_br/greeting_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "greeting",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.457,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.7,
+      "peak_db": -6.2,
+      "lufs_m": -19.0,
+      "size_bytes": 15978,
+      "sha256": "42c10dbdcea0f654c3cd7935a852132d9344c9cb9899bb9326efe0db512c936d",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_hurt_01",
@@ -8959,14 +9351,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.421,
+      "duration_s": 1.849,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -15.9,
-      "peak_db": -1.6,
-      "size_bytes": 16253,
-      "sha256": "8ad3d47147abae149b2e6c09bb326cd30489ac5c79086b22e7090562c43170a8",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -23.0,
+      "peak_db": -3.2,
+      "lufs_m": -19.2,
+      "size_bytes": 19549,
+      "sha256": "f47e41d0ae82aaf18ba0a93ab0dd65d045a9de4e041c5f382239b1dd823aca42",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_hurt_02",
@@ -8977,14 +9370,34 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.79,
+      "duration_s": 1.362,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.5,
-      "peak_db": -3.5,
-      "size_bytes": 15549,
-      "sha256": "570c37c0b0e597fa5fba934e236dff1b28591f1dd5e0f2f5936500c576de0c0d",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.3,
+      "peak_db": -3.7,
+      "lufs_m": -19.1,
+      "size_bytes": 14637,
+      "sha256": "566dd53977498508e67144c737de8f257cb9ec1d49d15f0ebb58dd7afb6084ff",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_hurt_03",
+      "path": "voices/explorer_default/pt_br/hurt_03.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "hurt",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.982,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.5,
+      "peak_db": -3.2,
+      "lufs_m": -19.2,
+      "size_bytes": 11780,
+      "sha256": "fd53474ffead68e8069ad91dcac9ce4d0a93e92eb82cc3893a943ac08cfb2277",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_idle_01",
@@ -8995,14 +9408,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 2.258,
+      "duration_s": 1.223,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.7,
-      "peak_db": -2.5,
-      "size_bytes": 17792,
-      "sha256": "cc227ceed4c3b52321b348759ac8016c0878b3895a38159ac3f25fd69b61e01a",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.3,
+      "peak_db": -3.8,
+      "lufs_m": -19.1,
+      "size_bytes": 13028,
+      "sha256": "1ad2649ae5fe78e0e2ba588118ed7a1b6a13820028a6bb9afad8adb52469acfb",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_idle_02",
@@ -9013,14 +9427,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 2.595,
+      "duration_s": 1.536,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.4,
-      "peak_db": -1.5,
-      "size_bytes": 23649,
-      "sha256": "f1a373abd51dc676c364c35729faadcf2e8c4b60c785488e3356e54cfd4a6966",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -22.0,
+      "peak_db": -4.7,
+      "lufs_m": -19.1,
+      "size_bytes": 15591,
+      "sha256": "a1e2711cd2fba822959347dd7ce1cdd3b75c9f8536fce42df7a610a20c4e184b",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_idle_03",
@@ -9031,14 +9446,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.157,
+      "duration_s": 1.558,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.1,
-      "peak_db": -4.0,
-      "size_bytes": 12900,
-      "sha256": "cb4f1276687a8b11325158228e58e27a7f9c1fed2dc2c008487eb6218a7cb03d",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -22.5,
+      "peak_db": -3.4,
+      "lufs_m": -19.1,
+      "size_bytes": 15193,
+      "sha256": "f1ed01c5aea8eef05ebf73031f46b32fc74fc52debb565ba615bff70c0f9c84b",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_idle_04",
@@ -9049,32 +9465,53 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.148,
+      "duration_s": 1.432,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.0,
-      "peak_db": -1.8,
-      "size_bytes": 12570,
-      "sha256": "d8abafcb7a9207140a795a099ee54da2bccbf25367a09e2c4bb60a341ad5c061",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.1,
+      "peak_db": -5.6,
+      "lufs_m": -19.0,
+      "size_bytes": 14958,
+      "sha256": "67fcf797483f8e0eb7c612cc42790507b4308d60d3da86a8eafbc0de64fa6521",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
-      "id": "voice_explorer_pt_idle_05",
-      "path": "voices/explorer_default/pt_br/idle_05.ogg",
+      "id": "voice_explorer_pt_loot_pickup_01",
+      "path": "voices/explorer_default/pt_br/loot_pickup_01.ogg",
       "category": "voice",
       "entity_key": "",
-      "event": "idle",
+      "event": "loot_pickup",
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.896,
+      "duration_s": 1.003,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.2,
-      "peak_db": -2.0,
-      "size_bytes": 20555,
-      "sha256": "f16f5a8d627ac41be10169ad6e24a79137bbac8164cff9a5b4146437f5f57629",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -20.8,
+      "peak_db": -3.6,
+      "lufs_m": -19.1,
+      "size_bytes": 11728,
+      "sha256": "403948eeb79ec662c9d38296a62004575223b8d92d567f1ace7aa623da7b146d",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_low_health_01",
+      "path": "voices/explorer_default/pt_br/low_health_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "low_health",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.765,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.0,
+      "peak_db": -3.7,
+      "lufs_m": -19.0,
+      "size_bytes": 17127,
+      "sha256": "030e121ee35bbbeec62e71102da3220e7f685cf22c07bed82f71a1980cf98995",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_mount_01",
@@ -9085,14 +9522,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.574,
+      "duration_s": 1.361,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.2,
-      "peak_db": -1.6,
-      "size_bytes": 13709,
-      "sha256": "d7981265f6f7c4f76cbe084294ad17954cfd03a95c97c8343fd760c0e0869c76",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.2,
+      "peak_db": -3.0,
+      "lufs_m": -19.3,
+      "size_bytes": 15622,
+      "sha256": "ac853df8f4e6fd4181ed9222319eab739f366cfdbece6b3b4cc6144cc4f774b9",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_mount_02",
@@ -9103,14 +9541,53 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.121,
+      "duration_s": 2.234,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.6,
-      "peak_db": -2.9,
-      "size_bytes": 12200,
-      "sha256": "8bdce18e8e0bdceea9b9ae3aed7daa02efcac5af604d44b30be24448dbb7843c",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -23.4,
+      "peak_db": -4.0,
+      "lufs_m": -19.1,
+      "size_bytes": 20958,
+      "sha256": "343d7f23cd0557cf04ee4c28f023c36a158aa210af12d18594896a41f3081214",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_mount_03",
+      "path": "voices/explorer_default/pt_br/mount_03.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "mount",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.695,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.0,
+      "peak_db": -4.1,
+      "lufs_m": -19.1,
+      "size_bytes": 9162,
+      "sha256": "b5a0e9e68be62dca28ea7f95fa1f41ae832ec909d8bb40745a675a76b526fa26",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_region_enter_01",
+      "path": "voices/explorer_default/pt_br/region_enter_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "region_enter",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 1.942,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.5,
+      "peak_db": -2.8,
+      "lufs_m": -19.1,
+      "size_bytes": 20065,
+      "sha256": "a6acbc455c7be0730fa94f4e024726704401c8769a60d73bc8d5c029d2b2d5a9",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_victory_01",
@@ -9121,14 +9598,15 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 1.214,
+      "duration_s": 0.899,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.3,
-      "peak_db": -4.1,
-      "size_bytes": 13776,
-      "sha256": "34cf732280ece5ba6c4e0b29fd97c1ce165aaa919ab128433171e4c76c30ce01",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.5,
+      "peak_db": -5.4,
+      "lufs_m": -19.1,
+      "size_bytes": 10756,
+      "sha256": "eb45e0669712f812908a40f95d5e5761ba113b32cd1b2fa16887ab98659064ad",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_explorer_pt_victory_02",
@@ -9139,14 +9617,34 @@
       "locale": "pt-BR",
       "character_id": "explorer_default",
       "region_key": "",
-      "duration_s": 0.688,
+      "duration_s": 0.995,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -16.4,
-      "peak_db": -4.1,
-      "size_bytes": 8929,
-      "sha256": "9d6f778684f563fb1a859a5280cbb832eacfbdd383e9ed69805f47587dbe4bee",
-      "generator_mode": "gemini:read_aloud"
+      "rms_db": -21.2,
+      "peak_db": -4.3,
+      "lufs_m": -19.1,
+      "size_bytes": 11487,
+      "sha256": "33ad240c654cdc87653632d86c1f4270f9703de435dd87408950a559fb0269d6",
+      "generator_mode": "factory:voice/explorer_default@v4"
+    },
+    {
+      "id": "voice_explorer_pt_victory_03",
+      "path": "voices/explorer_default/pt_br/victory_03.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "victory",
+      "locale": "pt-BR",
+      "character_id": "explorer_default",
+      "region_key": "",
+      "duration_s": 0.481,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -19.4,
+      "peak_db": -5.5,
+      "lufs_m": -19.0,
+      "size_bytes": 7983,
+      "sha256": "ba1be18600a728abc1c1aad6394a3206d5d95736c75cdf2e2f67c9c970329eea",
+      "generator_mode": "factory:voice/explorer_default@v4"
     },
     {
       "id": "voice_field_guard_en_combat_01",
@@ -9157,14 +9655,91 @@
       "locale": "en-US",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.387,
+      "duration_s": 1.193,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -19.0,
-      "peak_db": -3.9,
-      "size_bytes": 13602,
-      "sha256": "7071301fcf9ec87039e984a885bb041cb0fab0f9655675427e2c92ef9ea05f9d",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -20.6,
+      "peak_db": -3.6,
+      "lufs_m": -19.1,
+      "size_bytes": 13011,
+      "sha256": "dbbe92b8beed42a735e56d6d29a3cd18efd7ae1e663809f2b1af36d664eb328f",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_combat_02",
+      "path": "voices/field_guard/en_us/combat_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "combat",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.057,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.7,
+      "peak_db": -4.5,
+      "lufs_m": -19.0,
+      "size_bytes": 11389,
+      "sha256": "3a47d777a264c2b34e60e9f3618618f01a7250d0f6cf08da27ffca15836a39f8",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_danger_01",
+      "path": "voices/field_guard/en_us/danger_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "danger",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 2.131,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.9,
+      "peak_db": -3.4,
+      "lufs_m": -19.0,
+      "size_bytes": 20030,
+      "sha256": "7c7a71982e92914d8f779b52521738e96510fbae22741175413546fe1887f0bd",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_death_01",
+      "path": "voices/field_guard/en_us/death_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "death",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.895,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.9,
+      "peak_db": -4.2,
+      "lufs_m": -19.1,
+      "size_bytes": 17634,
+      "sha256": "9958b0d5d4ace14a203fe3c10ba1e588fdff66f9cc1634e0ecff85d241a9c377",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_dismount_01",
+      "path": "voices/field_guard/en_us/dismount_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "dismount",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.893,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -23.2,
+      "peak_db": -3.1,
+      "lufs_m": -19.1,
+      "size_bytes": 18494,
+      "sha256": "d406da3d5f1d0f9fa5071f90c66f1ab3d2cb6f3aab67394265281e4de425a8f6",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_en_greeting_01",
@@ -9175,14 +9750,15 @@
       "locale": "en-US",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.762,
+      "duration_s": 1.135,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -19.4,
-      "peak_db": -2.9,
-      "size_bytes": 16816,
-      "sha256": "07bd6bdd789eef39cbb2c34296a52a2b4d39d5767c3f50d6ea6ab4b9ce0a47b9",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.3,
+      "peak_db": -4.5,
+      "lufs_m": -19.0,
+      "size_bytes": 12689,
+      "sha256": "13bafb5347300b1a1989eb8e3bf25eb714568b514ae632457f51a42a622277cb",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_en_hurt_01",
@@ -9193,14 +9769,34 @@
       "locale": "en-US",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 2.34,
+      "duration_s": 1.867,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -23.0,
-      "peak_db": -3.3,
-      "size_bytes": 21264,
-      "sha256": "42e572925b1269ea4641a88b099755cbb86996311e7af6509d575a660cb3618f",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -22.8,
+      "peak_db": -5.9,
+      "lufs_m": -19.1,
+      "size_bytes": 19273,
+      "sha256": "18b2a0e0875007ad967921d90f66fbf92452eecea06324bb6781129ee3fbc528",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_hurt_02",
+      "path": "voices/field_guard/en_us/hurt_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "hurt",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 0.824,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.2,
+      "peak_db": -3.4,
+      "lufs_m": -19.2,
+      "size_bytes": 10576,
+      "sha256": "ae6272a0f8cb3f50f1d311c53db98f1610e6e81a25d46d822742fdb314c5ed1e",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_en_idle_01",
@@ -9211,14 +9807,72 @@
       "locale": "en-US",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 2.137,
+      "duration_s": 1.615,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -21.7,
-      "peak_db": -4.3,
-      "size_bytes": 19164,
-      "sha256": "69c41e4f5b9db7ffa52d2931d57826d903a7b868f52045d4efdf2f7f10957ac2",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -22.4,
+      "peak_db": -5.8,
+      "lufs_m": -19.0,
+      "size_bytes": 15712,
+      "sha256": "a7b4cb5c85987ef812e0118abc9c01e6b6a63d39be3e0e4cb1687856e723b759",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_idle_02",
+      "path": "voices/field_guard/en_us/idle_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "idle",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 0.973,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.7,
+      "peak_db": -3.2,
+      "lufs_m": -19.3,
+      "size_bytes": 11280,
+      "sha256": "e7269f05fb58d2f47bb2bd2e9d07fd016783e2c8be1bd8477feb4dbf72ac332c",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_loot_pickup_01",
+      "path": "voices/field_guard/en_us/loot_pickup_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "loot_pickup",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.478,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.4,
+      "peak_db": -4.0,
+      "lufs_m": -19.1,
+      "size_bytes": 14600,
+      "sha256": "1f2975f99d7e76ad4cb56263c9107d70e489e04aba0142d87b7853353937e3af",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_low_health_01",
+      "path": "voices/field_guard/en_us/low_health_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "low_health",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 2.107,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.6,
+      "peak_db": -4.7,
+      "lufs_m": -19.0,
+      "size_bytes": 19477,
+      "sha256": "00e99fefdce03acffbfa4b883e4f04f88d303cc61f1015e1c04d492d7d7f3b60",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_en_mount_01",
@@ -9229,14 +9883,53 @@
       "locale": "en-US",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.804,
+      "duration_s": 2.134,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -22.9,
+      "rms_db": -22.8,
       "peak_db": -3.3,
-      "size_bytes": 17005,
-      "sha256": "ddc68a3a06a552086118ca4441b4a7e74018f6c470b1a2f318d4ac24043335c9",
-      "generator_mode": "roster:licensed_voice_variation"
+      "lufs_m": -19.1,
+      "size_bytes": 19300,
+      "sha256": "67b6ae190e8f04aae45f9fc05382d7070909f451e070bc58d916a296c45ac21d",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_mount_02",
+      "path": "voices/field_guard/en_us/mount_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "mount",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.696,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.6,
+      "peak_db": -5.0,
+      "lufs_m": -19.0,
+      "size_bytes": 16837,
+      "sha256": "04b4b37ebc7d926c14baa6fbe20c66aa292e6c91e52c9297d52a718d5810eaa2",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_region_enter_01",
+      "path": "voices/field_guard/en_us/region_enter_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "region_enter",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 2.351,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -23.7,
+      "peak_db": -5.6,
+      "lufs_m": -19.1,
+      "size_bytes": 21525,
+      "sha256": "8a1f9453c65aa8f9996984e3e0d322ada61a013bb927080b5051818ace59442f",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_en_victory_01",
@@ -9247,14 +9940,34 @@
       "locale": "en-US",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.238,
+      "duration_s": 1.067,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -19.8,
-      "peak_db": -3.9,
-      "size_bytes": 12972,
-      "sha256": "eb1fa55ad4ac7f6f2322307661303c3251395513814e754e30231b4245d40ed1",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.6,
+      "peak_db": -5.0,
+      "lufs_m": -19.1,
+      "size_bytes": 13498,
+      "sha256": "0a76b66bf7630e27ec7bd76da6d433c6d2d09ba6f4ee433aafd664cb15186f66",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_en_victory_02",
+      "path": "voices/field_guard/en_us/victory_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "victory",
+      "locale": "en-US",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.013,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.4,
+      "peak_db": -3.1,
+      "lufs_m": -19.1,
+      "size_bytes": 11079,
+      "sha256": "efd80eab469083a2975436cc9dadd0eef5ee7a9066fa533a89cb4a2ebe4c485f",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_pt_combat_01",
@@ -9265,14 +9978,91 @@
       "locale": "pt-BR",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.224,
+      "duration_s": 0.846,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.9,
-      "peak_db": -2.7,
-      "size_bytes": 12643,
-      "sha256": "b662ba4d4c432f67adb8267e8140a1e70bfcffa2bb11d52de0ec96459588fd21",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -22.0,
+      "peak_db": -3.4,
+      "lufs_m": -20.3,
+      "size_bytes": 10361,
+      "sha256": "d90266838263ddddf9058c30e1a26666c2b25122e51645a68a3f52a1093d39c2",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_combat_02",
+      "path": "voices/field_guard/pt_br/combat_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "combat",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 0.887,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.6,
+      "peak_db": -5.2,
+      "lufs_m": -19.1,
+      "size_bytes": 10809,
+      "sha256": "b3a2f464435482e34b996c4820e0d15a655e1e44a92d11749d3b9d49af7360a9",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_danger_01",
+      "path": "voices/field_guard/pt_br/danger_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "danger",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 2.165,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -24.0,
+      "peak_db": -3.5,
+      "lufs_m": -20.0,
+      "size_bytes": 20117,
+      "sha256": "f8099e937d7658cf0aae2f06130cb9f75315b2e14c3399eaf8ba3a501e8a5dc4",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_death_01",
+      "path": "voices/field_guard/pt_br/death_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "death",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.301,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.5,
+      "peak_db": -3.5,
+      "lufs_m": -19.1,
+      "size_bytes": 14397,
+      "sha256": "bf783bf216471a301ca29694a34aab16473fd4880a0f0c6950076bf2cf5e50ea",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_dismount_01",
+      "path": "voices/field_guard/pt_br/dismount_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "dismount",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 2.235,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -23.2,
+      "peak_db": -5.5,
+      "lufs_m": -19.1,
+      "size_bytes": 19669,
+      "sha256": "6440c4305a02dc904980dea45f2307665657d7f65e6daf2e19716dc3e543a494",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_pt_greeting_01",
@@ -9283,14 +10073,15 @@
       "locale": "pt-BR",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.87,
+      "duration_s": 0.971,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.1,
-      "peak_db": -2.6,
-      "size_bytes": 17052,
-      "sha256": "2455b979d97de954c76e64706d72f40066b92d4142e1ac09c888bec1975e3eb8",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -20.9,
+      "peak_db": -4.9,
+      "lufs_m": -19.0,
+      "size_bytes": 11608,
+      "sha256": "4e3afc4c907ec180dea25ecb1e2b43c918d022e8c3768cffa6dffc6f2bd45386",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_pt_hurt_01",
@@ -9301,14 +10092,34 @@
       "locale": "pt-BR",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.341,
+      "duration_s": 2.064,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.0,
-      "peak_db": -2.7,
-      "size_bytes": 14038,
-      "sha256": "a24051fca0365887e99e4959202bf9ff1935633ca5e6db1233642d201838d6e2",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -24.0,
+      "peak_db": -3.4,
+      "lufs_m": -19.0,
+      "size_bytes": 18454,
+      "sha256": "743eed318eee9d42c23cfb33453f8e2e2620ae35acc7703713e07d5848816632",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_hurt_02",
+      "path": "voices/field_guard/pt_br/hurt_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "hurt",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 0.761,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.4,
+      "peak_db": -5.0,
+      "lufs_m": -19.0,
+      "size_bytes": 9991,
+      "sha256": "09a9aec47753e5a14f3e0023b8be01e1e8b4c70b244fe525b6dfe553e76d2312",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_pt_idle_01",
@@ -9319,14 +10130,72 @@
       "locale": "pt-BR",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 2.131,
+      "duration_s": 0.997,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.7,
-      "peak_db": -2.4,
-      "size_bytes": 16376,
-      "sha256": "de32fb2b6042f3d99369f3b046238e269a714ab3ebed99404649da3101679a39",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -20.2,
+      "peak_db": -5.2,
+      "lufs_m": -19.0,
+      "size_bytes": 12207,
+      "sha256": "58f81df82e2c36375c89e6da9850bc40bff0db961dec292a962ea42882a0e7d8",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_idle_02",
+      "path": "voices/field_guard/pt_br/idle_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "idle",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 0.786,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.1,
+      "peak_db": -4.2,
+      "lufs_m": -19.1,
+      "size_bytes": 10639,
+      "sha256": "572407c7bd7d9b025538db0ec2449f27dc4b0112db69279d4a490fa8c2fddf07",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_loot_pickup_01",
+      "path": "voices/field_guard/pt_br/loot_pickup_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "loot_pickup",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.165,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.2,
+      "peak_db": -7.0,
+      "lufs_m": -19.1,
+      "size_bytes": 12377,
+      "sha256": "6e4925efa7c64453606cad08b109a4a682860c8a4dabbeac6c3295c6c67b4660",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_low_health_01",
+      "path": "voices/field_guard/pt_br/low_health_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "low_health",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 2.187,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -23.1,
+      "peak_db": -3.3,
+      "lufs_m": -19.4,
+      "size_bytes": 19042,
+      "sha256": "81bc8d432574b4b9e892738217310b0fea9e8a9c40bea1a1bbd0c94dd003adc8",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_pt_mount_01",
@@ -9337,14 +10206,53 @@
       "locale": "pt-BR",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.485,
+      "duration_s": 2.049,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.8,
-      "peak_db": -2.4,
-      "size_bytes": 12617,
-      "sha256": "52097f05c7a9176015b51b004688104a87f51825b33d5344fc492bc11a74c640",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -22.9,
+      "peak_db": -3.3,
+      "lufs_m": -19.4,
+      "size_bytes": 18559,
+      "sha256": "1600cefc5caae5856dc0b5b3c693338f71da6b29aa94a2c5f8b914f456dd6019",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_mount_02",
+      "path": "voices/field_guard/pt_br/mount_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "mount",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 1.174,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.4,
+      "peak_db": -3.0,
+      "lufs_m": -19.4,
+      "size_bytes": 13046,
+      "sha256": "b4c45092c21d331245bc0de07bfd14850e3bab70aaa58a2af249cb79af8122dd",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_region_enter_01",
+      "path": "voices/field_guard/pt_br/region_enter_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "region_enter",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 2.752,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.9,
+      "peak_db": -3.6,
+      "lufs_m": -19.2,
+      "size_bytes": 23780,
+      "sha256": "09217f405ae9c516482ee89a4a8bfc501dc31e5bf209b35c3943a48d32008a04",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_field_guard_pt_victory_01",
@@ -9355,14 +10263,34 @@
       "locale": "pt-BR",
       "character_id": "field_guard",
       "region_key": "",
-      "duration_s": 1.145,
+      "duration_s": 0.673,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.7,
-      "peak_db": -4.2,
-      "size_bytes": 12087,
-      "sha256": "566fc91df7978c581b7dade4ac19837611cb5c6801b9e515c63e0daf4eb5ca0a",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.0,
+      "peak_db": -3.2,
+      "lufs_m": -19.8,
+      "size_bytes": 9014,
+      "sha256": "aca7aec283f13ae1e199bbbae411ac9cdb6cc3547cd4ac512abd5077328bd9f3",
+      "generator_mode": "factory:voice/field_guard@v4"
+    },
+    {
+      "id": "voice_field_guard_pt_victory_02",
+      "path": "voices/field_guard/pt_br/victory_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "victory",
+      "locale": "pt-BR",
+      "character_id": "field_guard",
+      "region_key": "",
+      "duration_s": 0.732,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.0,
+      "peak_db": -3.2,
+      "lufs_m": -19.7,
+      "size_bytes": 9829,
+      "sha256": "64bcb9ba271d17bdf5e99bbdab37f6701a4f5a22f0e4a14a308b4fc3e9ede754",
+      "generator_mode": "factory:voice/field_guard@v4"
     },
     {
       "id": "voice_relic_scout_en_combat_01",
@@ -9373,14 +10301,91 @@
       "locale": "en-US",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.442,
+      "duration_s": 0.744,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.9,
-      "peak_db": -3.0,
-      "size_bytes": 16786,
-      "sha256": "e47845abc22f62b410badc3f686a3c77938cd6cce901ffb428e74f11edbe6aa2",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.3,
+      "peak_db": -5.7,
+      "lufs_m": -19.0,
+      "size_bytes": 9256,
+      "sha256": "6428dfbd48257610bb527844fc6c6a73734884b721a4571b211cba6e6fa6cf9b",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_combat_02",
+      "path": "voices/relic_scout/en_us/combat_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "combat",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.784,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.1,
+      "peak_db": -7.0,
+      "lufs_m": -19.1,
+      "size_bytes": 17249,
+      "sha256": "07e785e277f0796042415b1915441820c1d2eb2b9325f3780bd6198cf1c35329",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_danger_01",
+      "path": "voices/relic_scout/en_us/danger_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "danger",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.874,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.8,
+      "peak_db": -4.7,
+      "lufs_m": -19.1,
+      "size_bytes": 17803,
+      "sha256": "9ad43b98cba4a927d9143d8c25d59a4a451e0fe4c9390ec5d772caa0b35bb2d9",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_death_01",
+      "path": "voices/relic_scout/en_us/death_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "death",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.393,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.3,
+      "peak_db": -5.9,
+      "lufs_m": -19.0,
+      "size_bytes": 14247,
+      "sha256": "25f2b90e43a6f0fa5a947dc00c17787d8758eb0aa1aa6f964887ab5654932600",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_dismount_01",
+      "path": "voices/relic_scout/en_us/dismount_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "dismount",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 2.029,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.3,
+      "peak_db": -3.4,
+      "lufs_m": -19.1,
+      "size_bytes": 18805,
+      "sha256": "d553926615586fa8a4be8ddcf527d0741912c604122f4ecdae7b7e8539c79d6c",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_en_greeting_01",
@@ -9391,14 +10396,15 @@
       "locale": "en-US",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.832,
+      "duration_s": 1.257,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -19.3,
-      "peak_db": -2.7,
-      "size_bytes": 19608,
-      "sha256": "88f6c0f4506a398cf64f506cad1aa8c5034d8b6589e62e96474231962d94bc35",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -20.3,
+      "peak_db": -4.9,
+      "lufs_m": -19.1,
+      "size_bytes": 13584,
+      "sha256": "1cb93bf16cbc3b5b1cc0a79e29e4ab35780e86ceafb50c1d1677752b4d53c56d",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_en_hurt_01",
@@ -9409,14 +10415,34 @@
       "locale": "en-US",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 2.432,
+      "duration_s": 1.17,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -22.6,
-      "peak_db": -3.2,
-      "size_bytes": 24188,
-      "sha256": "4d354269c2f5359c6d29a0c7bc17b9dfbd44f3e87c307113019face0f90cd0a6",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.3,
+      "peak_db": -3.5,
+      "lufs_m": -19.8,
+      "size_bytes": 12606,
+      "sha256": "3e5e3d173dbaf876d58e6814c63e646fb948db7c7f7abce9169b2b0ce850f21c",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_hurt_02",
+      "path": "voices/relic_scout/en_us/hurt_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "hurt",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.874,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.9,
+      "peak_db": -4.5,
+      "lufs_m": -19.0,
+      "size_bytes": 17326,
+      "sha256": "1219d4855ff6f25f742e1069f96d85e3773a4ba33e23405030c2fd1859ea1c8f",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_en_idle_01",
@@ -9427,14 +10453,72 @@
       "locale": "en-US",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 2.221,
+      "duration_s": 1.433,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -21.1,
-      "peak_db": -5.0,
-      "size_bytes": 22617,
-      "sha256": "7ccfcaa2546e054b2094f3567f3afd295db8cd7bd95a10b4cf886ace8f13efd2",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -20.2,
+      "peak_db": -6.1,
+      "lufs_m": -19.0,
+      "size_bytes": 15249,
+      "sha256": "3450e155a90fb662ac5353c62932197ebfbc2ec67911a5f9db7f34b97189a146",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_idle_02",
+      "path": "voices/relic_scout/en_us/idle_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "idle",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.228,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.7,
+      "peak_db": -3.2,
+      "lufs_m": -19.5,
+      "size_bytes": 13524,
+      "sha256": "a96bfec46e8470d14a6a2083d078025e7eaae469287f976378eb1a65eea9a114",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_loot_pickup_01",
+      "path": "voices/relic_scout/en_us/loot_pickup_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "loot_pickup",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.206,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.9,
+      "peak_db": -4.8,
+      "lufs_m": -19.0,
+      "size_bytes": 12888,
+      "sha256": "cf4dcf30982814885642885d827547e9d4b58903895c109850f2689658d89478",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_low_health_01",
+      "path": "voices/relic_scout/en_us/low_health_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "low_health",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 0.906,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -19.6,
+      "peak_db": -4.4,
+      "lufs_m": -19.0,
+      "size_bytes": 10657,
+      "sha256": "954d72084c5ec89809d2426a05fbf5791ac1c4bb1287f96158f07ebb8905442d",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_en_mount_01",
@@ -9445,14 +10529,53 @@
       "locale": "en-US",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.875,
+      "duration_s": 2.519,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -22.9,
-      "peak_db": -5.0,
-      "size_bytes": 19313,
-      "sha256": "37edb1b87970a90fe09d00038885fb3ba8fe1bc2e1dcb684fefbde7a504acaf6",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.9,
+      "peak_db": -7.9,
+      "lufs_m": -19.0,
+      "size_bytes": 22853,
+      "sha256": "161d7d43783ba123f6a262fe747f3384a0faeb646992e82161f0104a5fbf87e6",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_mount_02",
+      "path": "voices/relic_scout/en_us/mount_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "mount",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.214,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.7,
+      "peak_db": -3.8,
+      "lufs_m": -19.0,
+      "size_bytes": 12700,
+      "sha256": "e455e16ef73405c3836da39bbc96644a72f000174122b0420e580eb77b883856",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_region_enter_01",
+      "path": "voices/relic_scout/en_us/region_enter_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "region_enter",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.382,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.8,
+      "peak_db": -5.8,
+      "lufs_m": -19.0,
+      "size_bytes": 14381,
+      "sha256": "14d96435710621ea1e7c9d3762a430402ff9302056e07cecb64d111dc398c3a5",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_en_victory_01",
@@ -9463,14 +10586,34 @@
       "locale": "en-US",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.287,
+      "duration_s": 1.149,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -19.5,
-      "peak_db": -2.6,
-      "size_bytes": 15269,
-      "sha256": "87ca997b41bc2ebcd6e5f5db65de21b1c4329478858a0e9c24e4f229922b1454",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.2,
+      "peak_db": -9.3,
+      "lufs_m": -19.0,
+      "size_bytes": 12520,
+      "sha256": "6bc8d43fb10ca75dd3f8aa6fdbb223090a5a74a6f6904f9ffb3a9cf0bdec85b5",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_en_victory_02",
+      "path": "voices/relic_scout/en_us/victory_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "victory",
+      "locale": "en-US",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 0.353,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -18.7,
+      "peak_db": -4.3,
+      "lufs_m": -19.1,
+      "size_bytes": 6530,
+      "sha256": "5a8e86205618bedfeeb93b6b4fae289ba810ee209d4e394df2c6d822968db934",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_pt_combat_01",
@@ -9481,14 +10624,91 @@
       "locale": "pt-BR",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.272,
+      "duration_s": 0.849,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.9,
-      "peak_db": -4.0,
-      "size_bytes": 15075,
-      "sha256": "be074f2bb9258a5eb7bfa17619133657c2c5c43a44485e70c6a466663f2db115",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.1,
+      "peak_db": -5.5,
+      "lufs_m": -19.1,
+      "size_bytes": 10084,
+      "sha256": "d21d04120611b8224ff77acc1c4610e3877a830ef8853e3c862fc81f897e974b",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_combat_02",
+      "path": "voices/relic_scout/pt_br/combat_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "combat",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.376,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.4,
+      "peak_db": -6.6,
+      "lufs_m": -19.0,
+      "size_bytes": 13902,
+      "sha256": "b3a0c1c86b42e1a51664c14fcf686c5b32ff8fff74d9b7402bc3289309b83ab8",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_danger_01",
+      "path": "voices/relic_scout/pt_br/danger_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "danger",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 2.481,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.2,
+      "peak_db": -7.1,
+      "lufs_m": -19.0,
+      "size_bytes": 22451,
+      "sha256": "d62275613c6ca45943def01cb0abf53bf9b2b62b1d17642222eda35fe6e0939b",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_death_01",
+      "path": "voices/relic_scout/pt_br/death_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "death",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.243,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.0,
+      "peak_db": -6.8,
+      "lufs_m": -19.0,
+      "size_bytes": 13455,
+      "sha256": "050a41358939b1ca0c7605a372cbc1d7318490ee28360fbf62cc428f5c1f5c7b",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_dismount_01",
+      "path": "voices/relic_scout/pt_br/dismount_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "dismount",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.468,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.9,
+      "peak_db": -6.3,
+      "lufs_m": -19.0,
+      "size_bytes": 14538,
+      "sha256": "0005b395cac8018bd4920f44a01699f1d9002c65c2d3ca551d56f5e14ee8e846",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_pt_greeting_01",
@@ -9499,14 +10719,15 @@
       "locale": "pt-BR",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.944,
+      "duration_s": 2.397,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.0,
-      "peak_db": -4.4,
-      "size_bytes": 21454,
-      "sha256": "b8df047919724305fb540fe3395028321f2a5566c8bffc04427d571cb598f2d8",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -22.6,
+      "peak_db": -7.0,
+      "lufs_m": -19.0,
+      "size_bytes": 20766,
+      "sha256": "7938c7300fc55e2c3870147dc88b52b813cdd1f0d6f8fbf5ed0f5230b4e7790f",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_pt_hurt_01",
@@ -9517,14 +10738,34 @@
       "locale": "pt-BR",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.394,
+      "duration_s": 1.768,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.9,
-      "peak_db": -2.6,
-      "size_bytes": 16317,
-      "sha256": "421c9bea3861b8483acbb6237fbd3fac8335f9028e9b84c3099b984899192490",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.9,
+      "peak_db": -3.4,
+      "lufs_m": -19.0,
+      "size_bytes": 16961,
+      "sha256": "5cada813beb2f401e557e051b3eb888a69cccd9c36dc227fbd6ac64567d507f0",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_hurt_02",
+      "path": "voices/relic_scout/pt_br/hurt_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "hurt",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.559,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.9,
+      "peak_db": -4.3,
+      "lufs_m": -19.0,
+      "size_bytes": 15564,
+      "sha256": "cb62b1bdb9168e7cea410da3cdd4ebd57bcbac338be24c72b5f6b2eae43b4318",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_pt_idle_01",
@@ -9535,14 +10776,72 @@
       "locale": "pt-BR",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 2.214,
+      "duration_s": 1.436,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.7,
-      "peak_db": -3.5,
-      "size_bytes": 19156,
-      "sha256": "baf30b3d7a8f545f1c3620709ab7e7925c30f8a7621b7474b44ac9594436e04f",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -20.5,
+      "peak_db": -3.9,
+      "lufs_m": -19.0,
+      "size_bytes": 15306,
+      "sha256": "0a34edcb5529f9567dc7ba7ebc8aaf58dc75dd82c24092d6c15302b9a8e70add",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_idle_02",
+      "path": "voices/relic_scout/pt_br/idle_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "idle",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.163,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.1,
+      "peak_db": -8.4,
+      "lufs_m": -19.0,
+      "size_bytes": 12606,
+      "sha256": "851ee075dbc3cb5c39b2baf6a0b9ff38c0efc484844da4e940251e9580253bb1",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_loot_pickup_01",
+      "path": "voices/relic_scout/pt_br/loot_pickup_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "loot_pickup",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.307,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -20.2,
+      "peak_db": -5.6,
+      "lufs_m": -19.0,
+      "size_bytes": 13635,
+      "sha256": "b58d99f4177738403e77ef8db2086924ed505f844d627a80fd4df56d67d2b088",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_low_health_01",
+      "path": "voices/relic_scout/pt_br/low_health_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "low_health",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.179,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.5,
+      "peak_db": -10.1,
+      "lufs_m": -19.0,
+      "size_bytes": 12505,
+      "sha256": "ad57342f0c0b288b669ce87b327be102f356a95d92d91f269ac2168ac35602eb",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_pt_mount_01",
@@ -9553,14 +10852,53 @@
       "locale": "pt-BR",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.543,
+      "duration_s": 3.447,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -17.8,
-      "peak_db": -2.4,
-      "size_bytes": 14507,
-      "sha256": "27a3b737d2fd5ddf04a5a70d33ec0405688a76e3eae484784bbfbc81280a01bb",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -22.9,
+      "peak_db": -6.3,
+      "lufs_m": -19.0,
+      "size_bytes": 28517,
+      "sha256": "129d6951915a95cfefbb6a19ec59e993443b9066055395dc9e1d697ecf59f61f",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_mount_02",
+      "path": "voices/relic_scout/pt_br/mount_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "mount",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.075,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -22.1,
+      "peak_db": -4.7,
+      "lufs_m": -19.0,
+      "size_bytes": 11688,
+      "sha256": "fb4bdfa37ce1b13f59a932d33a65759ec8dd20361cb874fd575a9a18c4f65742",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_region_enter_01",
+      "path": "voices/relic_scout/pt_br/region_enter_01.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "region_enter",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 1.48,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -21.1,
+      "peak_db": -6.7,
+      "lufs_m": -19.0,
+      "size_bytes": 14846,
+      "sha256": "bd25f889f3b4555638622663aecb9a2777405c5dd39b0f3d2bfe00f3c6b59e01",
+      "generator_mode": "factory:voice/relic_scout@v4"
     },
     {
       "id": "voice_relic_scout_pt_victory_01",
@@ -9571,14 +10909,34 @@
       "locale": "pt-BR",
       "character_id": "relic_scout",
       "region_key": "",
-      "duration_s": 1.19,
+      "duration_s": 1.287,
       "sample_rate": 48000,
       "channels": 1,
-      "rms_db": -18.6,
-      "peak_db": -5.6,
-      "size_bytes": 14189,
-      "sha256": "0199e4ee0354bb69c5dc24bb7b217e7b028de1056079d6fb866f6434d9dee598",
-      "generator_mode": "roster:licensed_voice_variation"
+      "rms_db": -21.3,
+      "peak_db": -6.2,
+      "lufs_m": -19.0,
+      "size_bytes": 13370,
+      "sha256": "616a6ae96d07c4a91ee0c18bf7797b2fe332d8ceca8701185299f611b128b513",
+      "generator_mode": "factory:voice/relic_scout@v4"
+    },
+    {
+      "id": "voice_relic_scout_pt_victory_02",
+      "path": "voices/relic_scout/pt_br/victory_02.ogg",
+      "category": "voice",
+      "entity_key": "",
+      "event": "victory",
+      "locale": "pt-BR",
+      "character_id": "relic_scout",
+      "region_key": "",
+      "duration_s": 0.462,
+      "sample_rate": 48000,
+      "channels": 1,
+      "rms_db": -19.0,
+      "peak_db": -5.0,
+      "lufs_m": -19.0,
+      "size_bytes": 6967,
+      "sha256": "a1c500aa78f9559f6d218aa0f47fa6e63932ecca625b8b5bf8842707436612e6",
+      "generator_mode": "factory:voice/relic_scout@v4"
     }
   ]
 }
