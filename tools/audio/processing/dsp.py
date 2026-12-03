@@ -221,8 +221,10 @@ def loudness(x: np.ndarray, window_ms: float = 400.0) -> float:
     size = min(len(weighted), int(RATE * window_ms / 1000))
     if size == 0:
         return -120.0
-    power = np.convolve(weighted**2, np.ones(size) / size, mode="valid")
-    return -0.691 + 10.0 * np.log10(power.max() + EPS)
+    # Running mean by cumulative sum: linear time even for minute-long beds.
+    total = np.cumsum(np.concatenate(([0.0], weighted**2)))
+    power = (total[size:] - total[:-size]) / size
+    return -0.691 + 10.0 * np.log10(max(float(power.max()), EPS))
 
 
 def normalize(x: np.ndarray, lufs: float | None = None, peak_db: float = -1.0) -> np.ndarray:

@@ -66,14 +66,20 @@ def _run(recipe_ids: list[str]) -> int:
     from factory import voices
 
     manifest, registry = catalog.load_manifest(), catalog.load_registry()
+    skipped = 0
     for recipe_id in recipe_ids:
+        if recipe_id.startswith("voice/") and not voices.scored(recipe_id):
+            print(f"{recipe_id}: skipped, no scored takes (run voice_design/render_takes.py and score_takes.py)")
+            skipped += 1
+            continue
         maker = voices.build if recipe_id.startswith("voice/") else build.build
         rows = maker(recipe_id, manifest, registry)
+        # Save after every recipe: files on disk and the manifest never drift apart.
+        catalog.save(manifest, registry)
         print(f"{recipe_id}: {len(rows)} cues")
         for row in rows:
             print(f"  {row['id']:44} {row['duration_s']:5.2f}s  peak {row['peak_db']:5.1f}  LUFS-M {row['lufs_m']:6.1f}")
-    catalog.save(manifest, registry)
-    return 0
+    return 1 if skipped and skipped == len(recipe_ids) else 0
 
 
 def generate(args) -> int:

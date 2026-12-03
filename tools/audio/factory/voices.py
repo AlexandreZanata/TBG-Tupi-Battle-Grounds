@@ -30,6 +30,11 @@ def profiles() -> list[str]:
     return [f"voice/{name}" for name in spec()["profiles"]]
 
 
+def scored(recipe_id: str) -> bool:
+    """Voice takes exist and were scored for this profile."""
+    return (CACHE / "voices/takes" / recipe_id.split("/", 1)[1] / "scores.json").exists()
+
+
 def choose(takes: list[dict]) -> dict:
     """Prefer takes that say the line, then the closest to the reference voice."""
     expected = 0.35 + 0.075 * len(takes[0]["text"])

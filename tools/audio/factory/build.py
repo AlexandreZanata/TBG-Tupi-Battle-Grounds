@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import numpy as np
+
 from factory import catalog
 from factory.paths import ASSETS, MASTERS, RATE, RECIPES, TOOLS
 from processing import dsp, encode
@@ -36,10 +38,57 @@ def _profiles(recipe: dict) -> list[dict]:
     return [base] + [{**base, **extra} for extra in recipe.get("profiles", [])]
 
 
+def _bed(recipe_id: str, path: Path, recipe: dict, manifest: dict, registry: dict) -> list[dict]:
+    """Render one regional ambience loop."""
+    from sound_design import beds
+
+    sources = library.sources()
+    audio = beds.render(recipe)
+    relative = recipe["path"]
+    data = encode.write_ogg(ASSETS / relative, audio, quality=recipe.get("quality", 2.5))
+    mono = audio.mean(axis=1)
+    row = {
+        "id": f"ambient_{_slug(recipe['region_key'])}",
+        "path": relative,
+        "category": "ambient",
+        "entity_key": "",
+        "event": "loop",
+        "locale": "",
+        "character_id": "",
+        "region_key": recipe["region_key"],
+        "duration_s": round(len(audio) / RATE, 3),
+        "sample_rate": RATE,
+        "channels": 2,
+        "rms_db": round(dsp.db(float(np.sqrt(np.mean(mono**2)))), 1),
+        "peak_db": round(dsp.db(float(np.abs(audio).max())), 1),
+        "lufs_m": round(dsp.loudness(mono, 3000.0), 1),
+        "size_bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "generator_mode": f"factory:{recipe_id}@v{recipe['version']}",
+    }
+    used = sorted({layer["src"] for layer in recipe["layers"]})
+    provenance = {row["id"]: {
+        "recipe": str(path.relative_to(TOOLS)),
+        "recipe_version": recipe["version"],
+        "recipe_sha256": fingerprint(path),
+        "origin": "licensed field recordings layered into a seamless loop by the TBG Audio Factory",
+        "sources": [{"key": key, "license": sources[key]["license"], "author": sources[key]["author"],
+                     "title": sources[key]["title"]} for key in used],
+        "model": None,
+        "prompt": None,
+        "processing": ["layer", "loop-crossfade", "normalize", "vorbis-stereo"],
+    }}
+    owns = lambda old: old["category"] == "ambient" and old.get("region_key") == recipe["region_key"]
+    catalog.replace(manifest, registry, recipe_id, [row], provenance, owns)
+    return [row]
+
+
 def build(recipe_id: str, manifest: dict, registry: dict) -> list[dict]:
     """Render every cue variant of one recipe and install the results."""
     path = recipe_files()[recipe_id]
     recipe = json.loads(path.read_text())
+    if recipe.get("kind") == "bed":
+        return _bed(recipe_id, path, recipe, manifest, registry)
     sources = library.sources()
     stamp = fingerprint(path)
     rows, provenance, pairs = [], {}, set()

@@ -71,11 +71,12 @@ def path(key: str):
     return target
 
 
-def load(key: str) -> np.ndarray:
-    """Decode a pinned recording to mono float32 at the factory rate."""
+def load(key: str, channels: int = 1) -> np.ndarray:
+    """Decode a pinned recording at the factory rate: mono samples, or frames by channel."""
     raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(path(key)), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
+        ["ffmpeg", "-v", "error", "-i", str(path(key)), "-ac", str(channels), "-ar", str(RATE), "-f", "f32le", "-"],
         check=True,
         capture_output=True,
     ).stdout
-    return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+    audio = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+    return audio if channels == 1 else audio.reshape(-1, channels)
