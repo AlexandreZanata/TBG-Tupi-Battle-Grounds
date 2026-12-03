@@ -169,6 +169,12 @@ pub(crate) enum Operation {
         prices: u32,
         action: tbg_world_protocol::MarketAction,
     },
+    /// ECO03: a crafting request; receipts and history are readable anywhere.
+    Craft {
+        revision: u64,
+        catalog: u32,
+        action: tbg_world_protocol::CraftAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

@@ -15,6 +15,7 @@ mod progress;
 mod reward;
 mod session;
 mod vault;
+mod workshop;
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
@@ -322,6 +323,7 @@ pub(super) struct Resident {
     farm: Option<farmers::Pending>,
     vault: Option<vault::Pending>,
     market: Option<market::Pending>,
+    workshop: Option<workshop::Pending>,
     carriage_revision: u64,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,

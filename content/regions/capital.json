@@ -291,12 +291,12 @@
       "structure_id": "city-frontier-forge",
       "marker_id": "city-frontier-forge",
       "sector": "crafts",
-      "description": {"pt_br": "Conheça a produção de lingotes, ferragens e componentes na fornalha.", "en_us": "Discover how the forge will refine ore into ingots, fittings and components."},
+      "description": {"pt_br": "Refine couros, ossos, madeira e fibras em materiais e componentes na fornalha.", "en_us": "Refine hides, bones, timber and fiber into materials and components at the forge."},
       "npc": {"id": "resident-frontier-forge", "name": "Maíra", "role": {"pt_br": "Ferreira", "en_us": "Smith"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": -545, "z_cm": -3930, "yaw_deg": 0},
       "capabilities": [
-        {"id": "refine", "label": {"pt_br": "Refinar", "en_us": "Refine"}, "availability": "coming_soon"},
-        {"id": "components", "label": {"pt_br": "Componentes", "en_us": "Components"}, "availability": "coming_soon"},
-        {"id": "recipes", "label": {"pt_br": "Receitas", "en_us": "Recipes"}, "availability": "coming_soon"}
+        {"id": "refine", "label": {"pt_br": "Refinar", "en_us": "Refine"}, "availability": "available"},
+        {"id": "components", "label": {"pt_br": "Componentes", "en_us": "Components"}, "availability": "available"},
+        {"id": "recipes", "label": {"pt_br": "Receitas", "en_us": "Recipes"}, "availability": "available"}
       ]
     },
     {

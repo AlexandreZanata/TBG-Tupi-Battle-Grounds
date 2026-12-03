@@ -18,6 +18,7 @@ mod telemetry;
 mod transfer;
 pub(crate) mod vault;
 mod workers;
+pub(crate) mod workshop;
 
 use std::fmt;
 use std::sync::Arc;
@@ -346,6 +347,15 @@ impl Database {
     {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::Market(request, complete))?;
+        Ok(result)
+    }
+    pub(crate) fn try_workshop(
+        &self,
+        request: workshop::Request,
+    ) -> Result<oneshot::Receiver<Result<tbg_world_protocol::CraftView, StorageError>>, StorageError>
+    {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Workshop(request, complete))?;
         Ok(result)
     }
     pub(crate) fn try_account(

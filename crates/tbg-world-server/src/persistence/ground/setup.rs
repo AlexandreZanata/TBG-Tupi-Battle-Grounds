@@ -52,6 +52,8 @@ impl Database {
             })?;
         // ECO02: every open commerce counter has a merchant; stock and treasury seed once.
         crate::persistence::market::seed::check_bindings(&weapons, &hunting)?;
+        // ECO03: every open crafting counter has a station.
+        crate::persistence::workshop::seed::check_bindings(&weapons, &hunting)?;
         crate::persistence::market::seed::seed(&tx, &hunting, i64::from(weapons.revision()))
             .await?;
         tracing::info!(

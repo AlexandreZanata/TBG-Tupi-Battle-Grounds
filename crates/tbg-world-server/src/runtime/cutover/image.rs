@@ -257,6 +257,7 @@ impl Owner {
                 farm: None,
                 vault: None,
                 market: None,
+                workshop: None,
                 carriage_revision: row.carriage_revision,
                 handle,
                 location: Location::new(&stored, now),

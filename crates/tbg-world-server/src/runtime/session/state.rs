@@ -248,6 +248,15 @@ impl SessionState {
                     prices,
                     action,
                 },
+                IntentKind::Craft {
+                    revision,
+                    catalog,
+                    action,
+                } => Operation::Craft {
+                    revision,
+                    catalog,
+                    action,
+                },
                 IntentKind::Farm {
                     farmer,
                     operation,

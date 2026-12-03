@@ -151,6 +151,7 @@ impl Owner {
                 farm: None,
                 vault: None,
                 market: None,
+                workshop: None,
                 carriage_revision,
                 handle,
                 location: Location::new(&stored, now),
@@ -207,6 +208,7 @@ impl Owner {
         self.finish_farmers(now);
         self.finish_vaults(now);
         self.finish_markets(now);
+        self.finish_workshops(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -228,6 +230,7 @@ impl Owner {
             if resident.farm.is_some()
                 || resident.vault.is_some()
                 || resident.market.is_some()
+                || resident.workshop.is_some()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -252,6 +255,29 @@ impl Owner {
                         action,
                     ) {
                         Ok(p) => resident.vault = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Craft {
+                    revision,
+                    catalog,
+                    action,
+                } = operation
+                {
+                    match super::workshop::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (self.world.region(route.entity().region), &self.ground),
+                        (revision, catalog, action),
+                    ) {
+                        Ok(p) => resident.workshop = Some(p),
                         Err((input, result)) => staged.push(Staged {
                             input,
                             operation: Operation::Resolve(result),
@@ -476,7 +502,8 @@ impl Owner {
                 Operation::Appearance(_)
                 | Operation::Farm { .. }
                 | Operation::Vault { .. }
-                | Operation::Market { .. } => None,
+                | Operation::Market { .. }
+                | Operation::Craft { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
