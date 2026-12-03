@@ -4,6 +4,7 @@ from math import cos, pi, sin
 from random import Random
 
 from .builder import OutpostBuilder
+from . import city_fittings
 
 
 def mesh(seed):
@@ -47,4 +48,5 @@ def mesh(seed):
         b.post((x, 1.87, 2.50),(x, 1.87, 2.68), .045, .045, "sign")
     b.post((-.19, 1.87, 2.68),(.19, 1.87, 2.68), .045, .045, "sign")
     b.box((0, 1.935, 2.42), (.075, .03, .15), "iron")
+    city_fittings.vault(b)
     return b.finish()

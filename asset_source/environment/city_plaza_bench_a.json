@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_plaza_bench_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7114,
+  "shape": {
+    "design": 14
+  },
+  "placeholder": false
+}

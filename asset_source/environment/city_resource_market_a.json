@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_resource_market_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7100,
+  "shape": {
+    "design": 0
+  },
+  "placeholder": false
+}

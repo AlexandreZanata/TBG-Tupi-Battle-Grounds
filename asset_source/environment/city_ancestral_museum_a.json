@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_ancestral_museum_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7108,
+  "shape": {
+    "design": 8
+  },
+  "placeholder": false
+}

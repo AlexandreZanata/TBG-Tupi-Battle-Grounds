@@ -7,6 +7,7 @@ troughs, saddle rack, coiled rope, wooden hitching rail, and hanging crest board
 """
 
 from .builder import OutpostBuilder
+from . import city_fittings
 
 
 def _stone_plinth(build, x, y):
@@ -105,4 +106,5 @@ def mesh(_seed=0):
     _stall_walls(build)
     _roof(build)
     _props_and_hitching(build)
+    city_fittings.stable(build)
     return build.finish()

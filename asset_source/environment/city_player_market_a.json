@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_player_market_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7106,
+  "shape": {
+    "design": 6
+  },
+  "placeholder": false
+}
