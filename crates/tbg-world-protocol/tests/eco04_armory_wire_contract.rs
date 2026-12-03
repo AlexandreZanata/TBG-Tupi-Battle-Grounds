@@ -53,6 +53,7 @@ fn receipt(revision: u64) -> CraftReceipt {
         unix_seconds: u64::MAX,
         operation: UPGRADE_OPERATION,
         weapon: Some(card(revision as u8, WEAPON_IN_BAG)),
+        gear: None,
     }
 }
 
@@ -78,6 +79,7 @@ fn eco04_largest_armory_view_round_trips_within_one_frame() {
                 inputs: (0..MAX_WORKSHOP_INPUTS).map(|_| good(3)).collect(),
                 stats: Some(card(0, 0).stats),
                 max_durability: 160,
+                gear: None,
             })
             .collect(),
         services: (0..MAX_ARMED_WEAPONS as u8)
@@ -87,6 +89,7 @@ fn eco04_largest_armory_view_round_trips_within_one_frame() {
                 repair: Some(quote()),
             })
             .collect(),
+        gear_services: Vec::new(),
         stock: (0..MAX_WORKSHOP_STOCK).map(|_| good(0)).collect(),
         result: CraftResult::Applied,
         receipt: Some(receipt(3)),

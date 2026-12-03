@@ -27,6 +27,8 @@ pub(crate) const MARKET: u8 = 0x8d;
 pub(crate) const WORKSHOP: u8 = 0x8e;
 /// ECO04: the recipient's weapon belt with live durability.
 pub(crate) const ARSENAL: u8 = 0x8f;
+/// ECO05 wire 1.18: the recipient's mount gear at Casa da Montaria.
+pub(crate) const GEAR: u8 = 0x90;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -51,6 +53,7 @@ pub enum ServerMsg {
     Market(crate::MarketView),
     Workshop(crate::CraftView),
     Arsenal(crate::ArsenalView),
+    Gear(crate::GearView),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -114,6 +117,8 @@ pub struct EntityRow {
     /// Monotonic combat action counter incremented on each authoritative shot/strike (MOTION07).
     pub action_seq: u16,
     pub rider: Option<RiderPose>,
+    /// Bits 0–1 PvP state; ECO05 bits 2–4 the ridden or parked dinosaur's saddle visual and
+    /// bits 5–7 its body armor visual (0 none).
     pub pvp_flags: u8,
     pub appearance: u8,
     /// A creature's or ridden dinosaur's level; zero when none is shown (ADR-0035).
@@ -279,6 +284,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Market(_) => (MARKET, crate::MAX_SERVER_FRAME),
         ServerMsg::Workshop(_) => (WORKSHOP, crate::MAX_SERVER_FRAME),
         ServerMsg::Arsenal(_) => (ARSENAL, crate::MAX_CONTROL_FRAME),
+        ServerMsg::Gear(_) => (GEAR, crate::MAX_SERVER_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -303,6 +309,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Market(view) => view.encode(&mut writer)?,
         ServerMsg::Workshop(view) => view.encode(&mut writer)?,
         ServerMsg::Arsenal(view) => view.encode(&mut writer)?,
+        ServerMsg::Gear(view) => view.encode(&mut writer)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -340,6 +347,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         MARKET => ServerMsg::Market(crate::MarketView::decode(&mut reader)?),
         WORKSHOP => ServerMsg::Workshop(crate::CraftView::decode(&mut reader)?),
         ARSENAL => ServerMsg::Arsenal(crate::ArsenalView::decode(&mut reader)?),
+        GEAR => ServerMsg::Gear(crate::GearView::decode(&mut reader)?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -366,6 +374,7 @@ impl ServerMsg {
             Self::Market(view) => view.validate(),
             Self::Workshop(view) => view.validate(),
             Self::Arsenal(view) => view.validate(),
+            Self::Gear(view) => view.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5
@@ -460,8 +469,7 @@ impl EntityRow {
         if self.action > MAX_ACTION {
             return Err(WireError::InvalidAction);
         }
-        if self.pvp_flags > 3
-            || (self.appearance & 0x7f) > 2
+        if (self.appearance & 0x7f) > 2
             || (self.weapon_id > crate::client::MAX_WEAPON_ID && self.weapon_id != u8::MAX)
         {
             return Err(WireError::InvalidOrdinal);

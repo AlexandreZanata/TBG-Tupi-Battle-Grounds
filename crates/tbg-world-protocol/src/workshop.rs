@@ -1,12 +1,39 @@
 //! ECO03 wire 1.16: a recipient-only workshop view (the station's recipes with their inputs,
 //! the player's quantities, the next operation revision and private receipts) and the
 //! bounded crafting requests that name it. ECO04 (1.17) adds individual weapons: weapon
-//! recipes with their profile, and upgrades and repairs of one carried instance.
+//! recipes with their profile, and upgrades and repairs of one carried instance. ECO05
+//! (1.18) adds saddle and armor recipes and the mount artisan's services on owned gear.
 use crate::{
     WireError,
-    armory::{self, WeaponCard, WeaponOffer, WeaponStats},
+    armory::{self, ServiceQuote, WeaponCard, WeaponOffer, WeaponStats},
     codec::{Reader, Writer},
+    gear::{self, GearCard, GearMods},
 };
+
+/// Most gear pieces quoted at the mount artisan in one view (ECO05). ponytail: the active
+/// dinosaur's pieces come first, then the bag; page the offers if players own more.
+pub const MAX_GEAR_OFFERS: usize = 8;
+/// Most coats one gear recipe lists as fitting.
+pub const MAX_GEAR_FITS: usize = 8;
+
+/// A saddle or armor recipe's piece: its slot, modifiers and the dinosaurs it fits.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GearRecipe {
+    pub slot: u8,
+    pub mods: GearMods,
+    /// Public mount ordinals of every coat whose rig it fits.
+    pub fits: Vec<u16>,
+}
+
+/// An owned piece at the mount artisan with what each service would do now; `upgraded` is
+/// its modifiers after the next level.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GearOffer {
+    pub card: GearCard,
+    pub upgrade: Option<ServiceQuote>,
+    pub upgraded: Option<GearMods>,
+    pub repair: Option<ServiceQuote>,
+}
 use serde::{Deserialize, Serialize};
 
 pub const MAX_WORKSHOP_RECIPES: usize = 24;
@@ -89,8 +116,9 @@ pub struct CraftGood {
     pub quantity: u16,
 }
 
-/// 1 refinement, 2 components, 3 weapons; status 0 available, 1 awaiting a source,
-/// 2 disabled. A weapon recipe carries the model's profile.
+/// 1 refinement, 2 components, 3 weapons, 4 saddles, 5 armor; status 0 available,
+/// 1 awaiting a source, 2 disabled. A weapon recipe carries the model's profile, a gear
+/// recipe its piece.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CraftRecipe {
     pub category: u8,
@@ -100,6 +128,8 @@ pub struct CraftRecipe {
     pub inputs: Vec<CraftGood>,
     pub stats: Option<WeaponStats>,
     pub max_durability: u16,
+    /// ECO05: a saddle or armor recipe's piece.
+    pub gear: Option<GearRecipe>,
 }
 
 /// `CraftReceipt::operation`.
@@ -121,6 +151,8 @@ pub struct CraftReceipt {
     pub operation: u8,
     /// The weapon made or serviced, as it is now (receipts) or was left (history).
     pub weapon: Option<WeaponCard>,
+    /// ECO05: the saddle or armor piece made or serviced, as it is now.
+    pub gear: Option<GearCard>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -140,6 +172,8 @@ pub struct CraftView {
     pub recipes: Vec<CraftRecipe>,
     /// ECO04: the carried weapons with their upgrade and repair quotes at this station.
     pub services: Vec<WeaponOffer>,
+    /// ECO05: the owner's gear (bag, vault, installed) with quotes at the mount artisan.
+    pub gear_services: Vec<GearOffer>,
     /// Unreserved bag quantities of every item the recipes use or make.
     pub stock: Vec<CraftGood>,
     pub result: CraftResult,
@@ -177,17 +211,34 @@ fn receipt_ok(r: &CraftReceipt) -> bool {
         && goods_ok(&r.consumed, true)
         && r.operation <= REPAIR_OPERATION
         && r.weapon.as_ref().is_none_or(armory::card_ok)
+        && r.gear.as_ref().is_none_or(gear::card_ok)
+        && !(r.weapon.is_some() && r.gear.is_some())
+}
+
+fn gear_recipe_ok(g: &GearRecipe) -> bool {
+    usize::from(g.slot) < gear::MAX_GEAR_SLOTS
+        && g.fits.len() <= MAX_GEAR_FITS
+        && g.fits.iter().all(|r| *r > 0)
 }
 
 fn recipe_ok(r: &CraftRecipe) -> bool {
-    (1..=3).contains(&r.category)
+    (1..=5).contains(&r.category)
         && r.status <= 2
         && key(&r.output.item_id)
         && r.output.quantity > 0
         && !r.inputs.is_empty()
         && goods_ok(&r.inputs, true)
         && (r.category == 3) == r.stats.is_some()
-        && (r.category == 3) == (r.max_durability > 0)
+        && (r.category >= 4) == r.gear.is_some()
+        && (r.category >= 3) == (r.max_durability > 0)
+        && r.gear.as_ref().is_none_or(gear_recipe_ok)
+}
+
+fn offer_ok(o: &GearOffer) -> bool {
+    gear::card_ok(&o.card)
+        && o.upgrade.as_ref().is_none_or(armory::quote_ok)
+        && o.repair.as_ref().is_none_or(armory::quote_ok)
+        && o.upgrade.is_some() == o.upgraded.is_some()
 }
 
 impl CraftView {
@@ -210,6 +261,13 @@ impl CraftView {
             && self.max_upgrade <= 15
             && self.recipes.iter().all(recipe_ok)
             && armory::offers_ok(&self.services)
+            && self.gear_services.len() <= MAX_GEAR_OFFERS
+            && self.gear_services.iter().all(offer_ok)
+            && (!self.station.is_empty() || self.gear_services.is_empty())
+            // A station services weapons or mount gear, never both, and a history page carries
+            // no gear offers (the client keeps the last ones), so either fits one frame.
+            && (self.services.is_empty() || self.gear_services.is_empty())
+            && (self.history.is_empty() || self.gear_services.is_empty())
             && self.stock.iter().all(|g| key(&g.item_id))
             && self.receipt.as_ref().is_none_or(receipt_ok)
             && self.history.iter().all(receipt_ok);
@@ -240,9 +298,22 @@ impl CraftView {
             )?;
             good(w, &r.output)?;
             goods(w, &r.inputs)?;
+            w.append(&u8::from(r.gear.is_some()))?;
+            if let Some(g) = &r.gear {
+                w.append(&g.slot)?;
+                gear::mods(w, g.mods)?;
+                w.append(&g.fits)?;
+            }
         }
         goods(w, &self.stock)?;
         armory::offers(w, &self.services)?;
+        w.append(&(self.gear_services.len() as u8))?;
+        for o in &self.gear_services {
+            gear::card(w, &o.card)?;
+            armory::quote(w, o.upgrade.as_ref())?;
+            w.append(&o.upgraded.map(|m| (m.hp, m.damage, m.defense, m.speed_bps)))?;
+            armory::quote(w, o.repair.as_ref())?;
+        }
         w.append(&(u8::from(self.receipt.is_some()), self.history.len() as u8))?;
         for r in self.receipt.iter().chain(&self.history) {
             w.append(&(r.revision, r.batch, r.coins, r.unix_seconds, r.operation))?;
@@ -252,6 +323,10 @@ impl CraftView {
             w.append(&u8::from(r.weapon.is_some()))?;
             if let Some(card) = &r.weapon {
                 armory::card(w, card)?;
+            }
+            w.append(&u8::from(r.gear.is_some()))?;
+            if let Some(card) = &r.gear {
+                gear::card(w, card)?;
             }
         }
         Ok(())
@@ -286,10 +361,12 @@ impl CraftView {
                 ),
                 output: read_good(r)?,
                 inputs: read_goods(r, MAX_WORKSHOP_INPUTS)?,
+                gear: read_gear_recipe(r)?,
             });
         }
         let stock = read_goods(r, MAX_WORKSHOP_STOCK)?;
         let services = armory::read_offers(r)?;
+        let gear_services = read_gear_offers(r)?;
         let (present, count): (u8, u8) = r.take()?;
         if present > 1 || usize::from(count) > MAX_WORKSHOP_HISTORY {
             return Err(WireError::InvalidCount);
@@ -310,6 +387,7 @@ impl CraftView {
             max_upgrade,
             recipes,
             services,
+            gear_services,
             stock,
             result,
             receipt,
@@ -346,6 +424,47 @@ pub(crate) fn read_goods(r: &mut Reader<'_>, limit: usize) -> Result<Vec<CraftGo
     (0..count).map(|_| read_good(r)).collect()
 }
 
+fn read_gear_recipe(r: &mut Reader<'_>) -> Result<Option<GearRecipe>, WireError> {
+    match r.take::<u8>()? {
+        0 => Ok(None),
+        1 => {
+            let slot = r.take()?;
+            let mods = gear::read_mods(r)?;
+            let fits: Vec<u16> = r.take()?;
+            if fits.len() > MAX_GEAR_FITS {
+                return Err(WireError::InvalidCount);
+            }
+            Ok(Some(GearRecipe { slot, mods, fits }))
+        }
+        _ => Err(WireError::InvalidCount),
+    }
+}
+
+fn read_gear_offers(r: &mut Reader<'_>) -> Result<Vec<GearOffer>, WireError> {
+    let count = usize::from(r.take::<u8>()?);
+    if count > MAX_GEAR_OFFERS {
+        return Err(WireError::InvalidCount);
+    }
+    (0..count)
+        .map(|_| {
+            let card = gear::read_card(r)?;
+            let upgrade = armory::read_quote(r)?;
+            let upgraded: Option<(i16, i16, i16, i16)> = r.take()?;
+            Ok(GearOffer {
+                card,
+                upgrade,
+                upgraded: upgraded.map(|(hp, damage, defense, speed_bps)| GearMods {
+                    hp,
+                    damage,
+                    defense,
+                    speed_bps,
+                }),
+                repair: armory::read_quote(r)?,
+            })
+        })
+        .collect()
+}
+
 fn read_receipt(r: &mut Reader<'_>) -> Result<CraftReceipt, WireError> {
     let (revision, batch, coins, unix_seconds, operation) = r.take()?;
     let station = r.take()?;
@@ -354,6 +473,11 @@ fn read_receipt(r: &mut Reader<'_>) -> Result<CraftReceipt, WireError> {
     let weapon = match r.take::<u8>()? {
         0 => None,
         1 => Some(armory::read_card(r)?),
+        _ => return Err(WireError::InvalidCount),
+    };
+    let gear = match r.take::<u8>()? {
+        0 => None,
+        1 => Some(gear::read_card(r)?),
         _ => return Err(WireError::InvalidCount),
     };
     Ok(CraftReceipt {
@@ -366,5 +490,6 @@ fn read_receipt(r: &mut Reader<'_>) -> Result<CraftReceipt, WireError> {
         output,
         consumed,
         weapon,
+        gear,
     })
 }

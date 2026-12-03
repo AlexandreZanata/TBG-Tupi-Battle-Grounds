@@ -9,7 +9,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_17.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_18.hex"), name)
 }
 
 #[test]
