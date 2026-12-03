@@ -15,7 +15,7 @@ use tbg_world_protocol::{
 };
 use tbg_world_server::{
     ServerConfig, load_catalog,
-    persistence::{Database, DatabaseConfig, DatabasePurpose, credential_digest},
+    persistence::{Database, DatabaseConfig, DatabasePurpose, credential_digest, expansion_admin},
     start,
 };
 use tokio::{
@@ -126,6 +126,19 @@ async fn five_preview_accounts_defeat_boss_and_recover_receipts_and_shared_loot(
     })
     .await
     .expect("two eligible participants automatically collected distinct shared drops");
+    let repeated = expansion_admin(
+        &fixture.migration,
+        &fixture.root,
+        "fixture-operator",
+        "retry an already settled encounter",
+        &["retry-boss", &encounter.to_string()],
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&repeated).unwrap()["pending"],
+        0
+    );
     assert_eq!(fixture.totals(encounter).await, original);
     assert!(restarted.shutdown().await.unwrap().clean);
 }
@@ -160,6 +173,7 @@ async fn read_tick_metrics(address: SocketAddr) -> (u64, u64, u64) {
 }
 
 struct Fixture {
+    migration: DatabaseConfig,
     runtime: DatabaseConfig,
     sql: Client,
     root: PathBuf,
@@ -180,6 +194,7 @@ impl Fixture {
         let (sql, connection) = tokio_postgres::connect(&migrator, NoTls).await.unwrap();
         tokio::spawn(connection);
         Self {
+            migration,
             runtime,
             sql,
             root,

@@ -3,7 +3,7 @@
 mod allocation;
 pub(crate) mod catalog;
 pub(crate) mod loot;
-mod settlement;
+pub(super) mod settlement;
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -79,7 +79,7 @@ pub(crate) async fn perform(client: &mut Client, work: Request) -> Result<Reply,
             cancelled_admissions.insert(checkpoint.snapshot.encounter);
         }
     }
-    settlement::iterate(client).await?;
+    settlement::iterate(client, None).await?;
     let encounters = if work.scouting {
         read_encounters(client).await?
     } else {

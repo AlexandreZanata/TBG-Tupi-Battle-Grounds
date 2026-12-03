@@ -72,13 +72,15 @@ tbg-world-server expansion-admin operator "local witness" bosses
 tbg-world-server expansion-admin operator "local witness" boss ENCOUNTER_ID
 tbg-world-server expansion-admin operator "local witness" spawn-boss ancestral_brontosaurus outer-forest
 tbg-world-server expansion-admin operator "local witness" cancel-boss ENCOUNTER_ID
+tbg-world-server expansion-admin operator "settlement retry" retry-boss ENCOUNTER_ID
 tbg-world-server expansion-admin operator "local witness" clans
 tbg-world-server expansion-admin operator "local witness" stock
 ```
 
 Boss inspection includes contributions and pending or settled rewards.
 The preview connection processes outstanding entitlements idempotently
-after restart. The local write operations produce an append-only audit
+after restart. An authorized operator can retry a bounded batch for one
+encounter using the same ledger identifiers. The local write operations produce an append-only audit
 record.
 
 ## Shops, materials and recipes

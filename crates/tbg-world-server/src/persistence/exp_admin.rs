@@ -6,10 +6,11 @@ use tbg_world_backend::{content::BackendCatalog, ids::Uuid128};
 use tokio_postgres::{Row, Transaction};
 
 use super::{
-    DatabaseConfig, DatabasePurpose, StorageError, commit_failure, exp_events, statement_failure,
+    DatabaseConfig, DatabasePurpose, StorageError, commit_failure, exp_boss::settlement,
+    exp_events, statement_failure,
 };
 
-pub const EXPANSION_USAGE: &str = "expansion-admin ACTOR_ID REASON <events | start-event ID SECONDS | end-event ID OCCURRENCE | cancel-event ID OCCURRENCE | bosses | spawn-boss ID REGION | boss ENCOUNTER | cancel-boss ENCOUNTER | clans | stock>";
+pub const EXPANSION_USAGE: &str = "expansion-admin ACTOR_ID REASON <events | start-event ID SECONDS | end-event ID OCCURRENCE | cancel-event ID OCCURRENCE | bosses | spawn-boss ID REGION | boss ENCOUNTER | cancel-boss ENCOUNTER | retry-boss ENCOUNTER | clans | stock>";
 
 pub async fn expansion_admin(
     config: &DatabaseConfig,
@@ -45,6 +46,17 @@ pub async fn expansion_admin(
             close(&tx, id, positive(occurrence)?, *action == "cancel-event").await?,
         ),
         ["spawn-boss", id, region] => ("spawn-boss", spawn(&tx, id, region).await?),
+        ["retry-boss", id] => (
+            "retry-boss",
+            one(
+                &tx,
+                "SELECT json_build_object('encounter', encounter_id, 'state', state)::text
+                FROM tbg_origins.world_boss_encounters WHERE encounter_id=$1
+                AND state IN ('Settling','Completed')",
+                &[&positive(id)?],
+            )
+            .await?,
+        ),
         ["cancel-boss", id] => (
             "cancel-boss",
             one(&tx, CANCEL_BOSS, &[&positive(id)?]).await?,
@@ -69,6 +81,21 @@ pub async fn expansion_admin(
         .map_err(statement_failure)?;
     }
     tx.commit().await.map_err(commit_failure)?;
+    if let ["retry-boss", id] = arguments {
+        let encounter = positive(id)?;
+        settlement::iterate(&mut client, Some(encounter)).await?;
+        let remaining: i64 = client
+            .query_one(
+                "SELECT count(*) FROM tbg_origins.world_boss_rewards
+             WHERE encounter_id=$1 AND settled_at IS NULL",
+                &[&encounter],
+            )
+            .await
+            .map_err(statement_failure)?
+            .try_get(0)
+            .map_err(statement_failure)?;
+        return Ok(serde_json::json!({"encounter":encounter,"pending":remaining}).to_string());
+    }
     Ok(message)
 }
 

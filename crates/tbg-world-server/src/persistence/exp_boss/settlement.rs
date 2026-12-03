@@ -12,12 +12,16 @@ use crate::persistence::{
 
 const PAYOUTS_PER_POLL: i64 = 4;
 
-pub(super) async fn iterate(client: &mut Client) -> Result<(), StorageError> {
+pub(crate) async fn iterate(
+    client: &mut Client,
+    encounter: Option<i64>,
+) -> Result<(), StorageError> {
     let pending = client
         .query(
             "SELECT encounter_id,character_id FROM tbg_origins.world_boss_rewards
-         WHERE settled_at IS NULL ORDER BY encounter_id,character_id LIMIT $1",
-            &[&PAYOUTS_PER_POLL],
+         WHERE settled_at IS NULL AND ($2::bigint IS NULL OR encounter_id=$2)
+         ORDER BY encounter_id,character_id LIMIT $1",
+            &[&PAYOUTS_PER_POLL, &encounter],
         )
         .await
         .map_err(statement_failure)?;
@@ -26,10 +30,10 @@ pub(super) async fn iterate(client: &mut Client) -> Result<(), StorageError> {
     }
     client.execute(
         "UPDATE tbg_origins.world_boss_encounters e SET state='Completed',completed_at=clock_timestamp()
-         WHERE state='Settling' AND NOT EXISTS (
+         WHERE state='Settling' AND ($1::bigint IS NULL OR encounter_id=$1) AND NOT EXISTS (
             SELECT 1 FROM tbg_origins.world_boss_rewards WHERE encounter_id=e.encounter_id AND settled_at IS NULL
          ) AND authorized_coins=(SELECT sum(amount) FROM tbg_origins.world_boss_rewards WHERE encounter_id=e.encounter_id)",
-        &[],
+        &[&encounter],
     ).await.map_err(statement_failure)?;
     Ok(())
 }
