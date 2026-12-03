@@ -99,12 +99,24 @@ pub(crate) fn load(
     let StaticProps {
         pending, models, ..
     } = &mut *props;
+    // A placement whose model is not registered can never spawn: drop it once, with one
+    // warning per ID, so the region still settles and the log stays readable.
+    let mut missing = std::collections::BTreeSet::new();
+    pending.retain(|placement| {
+        let known = registry.get(&placement.id).is_some();
+        if !known {
+            missing.insert(placement.id.to_string());
+        }
+        known
+    });
+    for id in missing {
+        warn!("Static prop {id} is not in the asset registry");
+    }
     for placement in pending.iter() {
         if models.contains_key(&placement.id) {
             continue;
         }
         let Some(entry) = registry.get(&placement.id) else {
-            warn!("Static prop {} is not in the asset registry", placement.id);
             continue;
         };
         if !entry.lods.is_empty() {
