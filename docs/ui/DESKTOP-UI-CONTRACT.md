@@ -289,3 +289,12 @@ The turf, forest soil and dirt path layers of all three terrain proposals are re
 | Ground cover at route and plaza rims; wildflower drifts | Short tufts in loose clumps of one to three along both sides of every route and outside the plaza edge, never on the tread; wildflowers in drifts of four to nine heads. Same seeded layout on every client; one shared instanced mesh. | Captured at the plaza, Mount Stable, lodge and gate; layout test `turf_cover_keeps_off_the_trodden_tread_and_lines_route_rims`. | Pending capture on hardware | Pending capture in the browser |
 | Camera in motion over the ground | No new shimmer or crawling on turf, dirt or the rim while the rider moves. | 20 s Mount Stable clip at 30 fps with the 1.4 gain. Stationary ground-crop variation 0.208 vs 0.288 before the pass. | Pending comparison on hardware | WebGL2 uses FXAA instead of TAA; appearance in motion pending comparison |
 | Terrain proposals B and C (F6) | Rebuilt with the same generator and their own palettes. | Tile sheets only; not captured in the game. | Pending | Pending |
+
+## Titans, owned mounts and the Outpost Vault (ADR-0034)
+
+| Case | Shared presentation and interaction | Linux | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Stable and equipment | One portrait per owned species with the server-assigned coat and XP, including zero. Two labeled wide equipment profiles, shortcuts 1 and 2. Storing the last weapon removes its model from the rider. | See [integration evidence](../evidence/ORIGINS-TITANS-OUTPOST.md) | Pending | Pending |
+| Outpost Vault | Timber counter with a lock sign and a bound coffer, solid footprint and bilingual atlas marker. Approach, open with G or pointer and use the private weapons, items or coins tabs. | See integration evidence | Pending | Pending |
+| Ancestral Brontosaurus and Tyrannosaurus Rex | Distinct silhouettes, dedicated rigs, species-specific animation, territorial encounters and spatial sound share the same assets and authoritative action timeline across desktop targets. | See integration evidence | Pending | Pending |
+| First-person explorer | All skinned primitives of the local explorer use the head and neck exclusion while retaining the arms and weapon. Leaving first person restores the original meshes. | [Final first-person footage](../evidence/media/origins-titans-outpost/bronto-world.mp4) | Pending | Pending |

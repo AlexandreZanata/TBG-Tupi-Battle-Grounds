@@ -1,0 +1,15 @@
+{
+  "scene": "Outer Forest, Ancestral Brontosaurus",
+  "platform": "Linux, Vulkan, Xvfb",
+  "build": "release",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "viewport": [
+    1440,
+    870
+  ],
+  "vsync": false,
+  "frames": 166,
+  "seconds": 5.06,
+  "mean_fps": 32.84,
+  "frametime_p95_ms": 38.02
+}

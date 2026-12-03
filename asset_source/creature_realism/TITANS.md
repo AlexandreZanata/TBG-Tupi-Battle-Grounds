@@ -26,7 +26,7 @@ python3 tools/assets/world_surfaces/bake.py
 
 The checked-in GLBs contain color, tangent normals and packed occlusion, roughness and metallic maps. Both species use a 1024 px close-range color/normal atlas, followed by 512, 256 and 128 px on successive LODs. The Brontosaurus has a separate wet-eye material. Rest-space bounds and per-level triangle counts are in the validation reports produced by the Factory. The two contact files use animation frames at 30 Hz. [Brontosaurus contacts](../../assets/creatures/ancestral_brontosaurus/contacts.json) · [Tyrannosaurus contacts](../../assets/creatures/tyrannosaurus_rex/contacts.json)
 
-To reproduce the study images, run the preview script with `brontosaurus`, `tyrannosaurus`, `scale` `movie` or `variants` as the mode followed by an output directory. The scale study uses the production Relic Scout and forest Raptor. The motion reel uses the original GLBs, actor motion and terrain dressing in Blender.
+To reproduce the study images, run the preview script with `brontosaurus`, `tyrannosaurus`, `scale`, `movie` or `variants` as the mode followed by an output directory. The scale study uses the production Relic Scout and forest Raptor. The motion reel uses the original GLBs, actor motion and terrain dressing in Blender.
 
 ```sh
 blender -b -t 2 --python-exit-code 1 --python tools/assets/previews/titan_study.py -- scale /tmp/titan-study
