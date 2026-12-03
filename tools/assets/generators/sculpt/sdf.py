@@ -3,7 +3,8 @@
 Anatomical masses are smooth-unioned on a regular grid. Each primitive
 updates only the block its bounds touch; the polynomial smooth minimum is
 exact once two distances differ by more than the blend radius, so blocks
-inflated by that radius reproduce the full evaluation near the surface.
+inflated by the reach of that blend reproduce the full evaluation near the
+surface.
 """
 
 from dataclasses import dataclass, field
@@ -87,6 +88,20 @@ def bounds(prim):
     return ends.min(axis=0) - reach, ends.max(axis=0) + reach
 
 
+def blend_reach(prim):
+    """How far beyond its bounds a primitive can still change the union.
+
+    The ellipsoid and flattened-cone distances are estimates that read short off the axes of a flat
+    mass, by up to the ratio of its radii. A flat muscle with a wide blend therefore reaches further
+    than the blend radius, and a block cut at that radius leaves a step on the surface.
+    """
+    if prim.kind == "ellipsoid":
+        return prim.k * min(max(prim.radii) / min(prim.radii), 4.0)
+    if prim.kind == "cone":
+        return prim.k / min(1.0, *prim.aspect)
+    return prim.k
+
+
 def smooth_union(a, b, k):
     h = np.clip(0.5 + 0.5 * (b - a) / k, 0.0, 1.0)
     return b + (a - b) * h - k * h * (1.0 - h)
@@ -112,7 +127,7 @@ def evaluate(prims, voxel, outside=0.05):
     grid = np.full(shape, outside, dtype=np.float32)
     for prim in prims:
         box_low, box_high = bounds(prim)
-        inflate = prim.k + 3 * voxel
+        inflate = blend_reach(prim) + 3 * voxel
         box_low = np.maximum(box_low - inflate, low)
         box_high = np.minimum(box_high + inflate, high)
         start = np.maximum(np.floor((box_low - low) / voxel).astype(int), 0)

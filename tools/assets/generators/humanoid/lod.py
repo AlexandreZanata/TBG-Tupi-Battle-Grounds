@@ -1,10 +1,12 @@
-"""Produce the distant humanoid with a reduced weighted mesh and a 256 px atlas."""
+"""Produce the distant humanoid with a reduced weighted mesh and an atlas 256 px high."""
 
 from pathlib import Path
 import sys
 
 import bmesh
 import bpy
+
+DISTANT_TRIANGLES = 4700
 
 
 def main():
@@ -32,7 +34,9 @@ def main():
         if obj.data.name.startswith("Survivor runtime"):
             from generators.humanoid.survivor.cleanup import protect_face
             guidance = protect_face(obj, modifier)
-        modifier.ratio = 0.42
+        # The distant level reads from 36 m and beyond, where a quarter of the near triangles hold the silhouette.
+        triangles = sum(len(polygon.vertices) - 2 for polygon in obj.data.polygons)
+        modifier.ratio = min(0.42, DISTANT_TRIANGLES / max(triangles, 1))
         modifier.use_collapse_triangulate = True
         bpy.ops.object.modifier_move_to_index(modifier=modifier.name, index=0)
         bpy.ops.object.modifier_apply(modifier=modifier.name)
@@ -46,7 +50,9 @@ def main():
         bpy.ops.object.vertex_group_normalize_all(lock_active=False)
     for image in bpy.data.images:
         if image.type == "IMAGE" and min(image.size) > 256:
-            image.scale(256, 256)
+            # Keep the atlas aspect: the pilot's atlas is two squares wide.
+            factor = min(image.size) // 256
+            image.scale(image.size[0] // factor, image.size[1] // factor)
             image.pack()
     export_glb(low, {"export_tangents": True})
 

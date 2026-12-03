@@ -47,6 +47,14 @@ pub(in crate::game) struct AudioTriggers {
     variation: Variation,
     warmed_weapon: Option<u8>,
     due: Vec<Cue>,
+    /// The creature that last gave a wildlife call and when, so its jaw can open with the sound.
+    voiced: Option<((u64, u64), f32)>,
+}
+
+impl AudioTriggers {
+    pub(in crate::game) fn voiced(&self) -> Option<((u64, u64), f32)> {
+        self.voiced
+    }
 }
 
 /// Everything the driver reads from the presented world, identical on every backend.
@@ -154,6 +162,7 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
         variation,
         warmed_weapon,
         due,
+        voiced,
     } = &mut *world.triggers;
     let mut emitter = Emitter {
         bank: &mut *world.bank,
@@ -199,7 +208,9 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
         now,
     );
     moments.voice_unseen_shots(frame, &mut emitter, now);
-    wildlife::voice(frame, catalog, entities, wildlife, &mut emitter, now);
+    if let Some(caller) = wildlife::voice(frame, catalog, entities, wildlife, &mut emitter, now) {
+        *voiced = Some((caller, now));
+    }
     let gains = interface_events::scan(frame, world.bag.as_deref(), interface, &mut emitter);
     if gains.experience {
         spoken.push("victory");

@@ -645,24 +645,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3320360,
+          "bytes": 6062592,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod0.glb",
-          "sha256": "328abae491809656cd42b0ec403e599b69709023bcc12dc2902801f3cc2b91e2",
-          "triangles": 4900
+          "sha256": "312bb6cbd862afdf8750141bb5e1b13f68ce6d242e86144ee98e69cd315d0fc4",
+          "triangles": 18000
         },
         "lod1": {
-          "bytes": 683548,
+          "bytes": 978528,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod1.glb",
-          "sha256": "a87f4b977b5c4a379986d6f87081c646c30f515c792ba3699def702a759bb4b1",
-          "triangles": 2024
+          "sha256": "90afee79703782011c08cdff8e44e1a333d1ca48fee15c085ea950997b28e386",
+          "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_carter/provenance.json",
-        "sha256": "b8fc66371a0664e2f799d93a0ec7e1f1c0b5b40c0a2c8195de4d1d0fa501a702"
+        "sha256": "f27896a296e73717b40aca7d43f588405759dddcb3c188346a23a24977b48b2c"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -706,24 +706,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3307216,
+          "bytes": 6205424,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod0.glb",
-          "sha256": "5c3365d10c33116d43fb4625aeb41dafb66f71ab2fe8cfc11ec21ba42b6c390a",
-          "triangles": 4898
+          "sha256": "1ff775a1623b2ac9f6ee387e6414b8036c8864cc2b7864b4f526b211e0de37b6",
+          "triangles": 17998
         },
         "lod1": {
-          "bytes": 688424,
+          "bytes": 1011292,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod1.glb",
-          "sha256": "f7f9cf1d9263311870af9f7b66c0fd9c097d94e5f76778d8e1cf334c62cf5b8d",
-          "triangles": 2022
+          "sha256": "1941138ef421572f0c4ce9880876cf56e56d05f24b28ba04a057120c750d3822",
+          "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_grower/provenance.json",
-        "sha256": "4efbc8fbbfcc85b101c094e6cf3832ca0127d02318089b36e59b8580630a7ff0"
+        "sha256": "aa92b027a0fdbd152ff0d0842da43ccd9aa0733385746d9ed906e7cbe9d205bc"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -767,24 +767,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3310120,
+          "bytes": 6316220,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod0.glb",
-          "sha256": "98d735c6f937910cdd70fd296933722850aa1bc2543d02dbe107e6b715a47f57",
-          "triangles": 4898
+          "sha256": "00d425e6bf057e77e0155358191fc787ab4040eb3a3c7cc5e44f9d287a5c9197",
+          "triangles": 17998
         },
         "lod1": {
-          "bytes": 679692,
+          "bytes": 1016452,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod1.glb",
-          "sha256": "7c1abc2fa84c7c59aa771508ffd6b490144469938a7d2b8c41e172e14f2d2783",
-          "triangles": 2022
+          "sha256": "7946ada650136c394b8b046b16a33325fa0464833973ce78919ba19d899f55f1",
+          "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_storekeeper/provenance.json",
-        "sha256": "716e7dd4dc77e9484b88549f3ea6ec12601aec729a4c9a6ccfe0d94cb11c928e"
+        "sha256": "3cfb8a9c75ecafd08fd32fcbfda5479ef52fc285df88ae82bb4acf8c5603aa4c"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -1278,24 +1278,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3421216,
+          "bytes": 6482172,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod0.glb",
-          "sha256": "121fd712a0a960a5a77ceb741cd4ddb3bf73742a78c8ab58d97ee6dd8ab89c0e",
-          "triangles": 4900
+          "sha256": "4459b78410dfd427b5abae7d576f63a02f81c3c5aa1e4f030cba4ec89a75fba4",
+          "triangles": 17998
         },
         "lod1": {
-          "bytes": 702832,
+          "bytes": 1037624,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod1.glb",
-          "sha256": "7cfa991cb74c8ceb3befc7482db2e74d51f31142f8257a82ed3c15483291225c",
-          "triangles": 2024
+          "sha256": "78161ea459fe7b75526074d67f6aa8ca2a3b3b84f90f48e39968764273b50f65",
+          "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/frontier_soldier/provenance.json",
-        "sha256": "6c7382eb66eb7e88fd2362edb28a70cd5ccc473dad35d7613366a9f693bf9e8d"
+        "sha256": "239a7fb5ad5caa1ee0b6001f8c49b0631e2a1d9a0a317f5fb679094bae09f622"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -1344,24 +1344,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3321100,
+          "bytes": 5979788,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "f04b46ae087244ff0c8e3410bb90fde874c58fda4dca409cd31aa69af1bd3c41",
-          "triangles": 4898
+          "sha256": "97760e5a9ff046366a3fbee2c6aeb96d7325972bf25e77eaebdd958ad008f40e",
+          "triangles": 17998
         },
         "lod1": {
-          "bytes": 689448,
+          "bytes": 997088,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod1.glb",
-          "sha256": "4c863ec1ab99c59d9fc54d4038e79ffc8e236fdf62775238207a4d0194dafa7d",
-          "triangles": 2022
+          "sha256": "6d4f7576297dd1af413ec13bb369f382570f32f44166ff02449333bca7be04dd",
+          "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "8b43c86b10e4f77ca8dea6995bbc4196d5c7b2242c0a8cb65368de29b1edf9f4"
+        "sha256": "de3aea9f63804d4a588391634ba410a4de0e8093f51e4165914ab847d34f8897"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -2080,24 +2080,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3331412,
+          "bytes": 6397812,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod0.glb",
-          "sha256": "38b3685256fb7a575f74cc0002233aacdcd09b979d17c001954f6ca69ae199db",
-          "triangles": 4898
+          "sha256": "07b8a5bdc8b314a74335e6f4b88b0f8e0c2a7b3bc3ef25c0cd4ce2b0e5930e3c",
+          "triangles": 18000
         },
         "lod1": {
-          "bytes": 684572,
+          "bytes": 1016224,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod1.glb",
-          "sha256": "2d20239ba8eb1326582ef98441191b30c2b8931319aecdd66b76a97dfcec1659",
-          "triangles": 2022
+          "sha256": "81ecc5687b500ec43fe0368f3a9a6300b14c4443bf452e124c77d9b452c2bd72",
+          "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/relic_scout/provenance.json",
-        "sha256": "aebca2da97756c35c6943f3a38bd73330699a1122ae04ac5142772d18c306e36"
+        "sha256": "ec6514f998c1bc17aa1eae27cea0885335ed45aa0f51e739dcae5cb7301eda21"
       },
       "rig": "humanoid_v1",
       "sockets": {
@@ -2280,6 +2280,6 @@
     }
   },
   "retired": [],
-  "revision": 299,
+  "revision": 320,
   "schema_version": 1
 }

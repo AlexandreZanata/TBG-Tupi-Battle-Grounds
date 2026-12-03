@@ -28,7 +28,8 @@ impl Default for Wildlife {
     }
 }
 
-/// When the cadence comes due, let one live creature near the listener be heard.
+/// When the cadence comes due, let one live creature near the listener be heard, and name it
+/// so its body can voice the call too.
 pub(super) fn voice(
     frame: &GameFrame,
     catalog: &GameCatalog,
@@ -36,12 +37,10 @@ pub(super) fn voice(
     wildlife: &mut Wildlife,
     emitter: &mut Emitter<'_, '_>,
     now: f32,
-) {
-    let Some(listener) = emitter.listener else {
-        return;
-    };
+) -> Option<(u64, u64)> {
+    let listener = emitter.listener?;
     if now < wildlife.next_at {
-        return;
+        return None;
     }
     let nearby: Vec<_> = frame
         .entities
@@ -54,7 +53,7 @@ pub(super) fn voice(
         })
         .collect();
     if nearby.is_empty() {
-        return;
+        return None;
     }
     let pick = |unit: f32, count: usize| ((unit * count as f32) as usize).min(count - 1);
     let (entity, species) = nearby[pick(emitter.variation.unit(), nearby.len())];
@@ -68,4 +67,5 @@ pub(super) fn voice(
     };
     emitter.entity(species, &[vocal, "call"], "", position(entity), CALL_GAIN);
     wildlife.next_at = now + CALL_MIN_S + emitter.variation.unit() * CALL_SPAN_S;
+    Some((entity.id, entity.generation))
 }

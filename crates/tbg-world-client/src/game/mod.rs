@@ -21,6 +21,7 @@ mod ik;
 pub(crate) mod input;
 mod input_orders;
 pub(crate) mod lab_motion;
+mod living;
 mod locomotion;
 mod map;
 #[cfg(not(target_arch = "wasm32"))]
@@ -339,6 +340,7 @@ pub fn run(
                     world_dressing::update,
                     effects::prepare_shots,
                     avatar::present,
+                    living::drive,
                     locomotion::drive,
                     riders::pose,
                     bodies::update,
@@ -381,9 +383,12 @@ pub fn run(
         .add_systems(
             PostUpdate,
             (
+                living::bind,
+                living::restore,
                 scene::farmers::bind,
                 scene::farmers::work,
                 locomotion::mount_follow_through,
+                living::apply,
                 secondary_motion::apply_secondary_motion,
                 riders::aim_upper_body,
                 ik::solve_rider_ik,

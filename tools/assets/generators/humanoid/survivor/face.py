@@ -8,15 +8,15 @@ CONTROL = [
     (1.537, 0.015, 0.066, 0.018),
     (1.545, 0.036, 0.085, 0.037),
     (1.555, 0.045, 0.089, 0.051),
-    (1.567, 0.056, 0.094, 0.061),
-    (1.581, 0.065, 0.093, 0.072),
-    (1.584, 0.066, 0.093, 0.074),
-    (1.588, 0.066, 0.093, 0.075),
-    (1.591, 0.067, 0.093, 0.076),
-    (1.594, 0.068, 0.093, 0.078),
-    (1.598, 0.068, 0.092, 0.079),
-    (1.608, 0.070, 0.092, 0.084),
-    (1.623, 0.072, 0.089, 0.090),
+    (1.567, 0.054, 0.094, 0.061),
+    (1.581, 0.061, 0.093, 0.072),
+    (1.584, 0.062, 0.093, 0.074),
+    (1.588, 0.0625, 0.093, 0.075),
+    (1.591, 0.063, 0.093, 0.076),
+    (1.594, 0.064, 0.093, 0.078),
+    (1.598, 0.065, 0.092, 0.079),
+    (1.608, 0.067, 0.092, 0.084),
+    (1.623, 0.070, 0.089, 0.090),
     (1.628, 0.073, 0.089, 0.092),
     (1.633, 0.074, 0.089, 0.094),
     (1.637, 0.075, 0.089, 0.095),
@@ -60,7 +60,9 @@ def section(z):
     return tuple(hermite(k) for k in (1, 2, 3))
 
 
-LEVELS = [(row[0], *section(row[0])) for row in CONTROL]
+# Extra loops between the authored rows sample the jaw, nose, brow and forehead features more finely.
+EXTRA_LOOPS = (1.541, 1.550, 1.561, 1.574, 1.603, 1.613, 1.618, 1.643, 1.655, 1.665, 1.675, 1.688)
+LEVELS = [(z, *section(z)) for z in sorted({row[0] for row in CONTROL} | set(EXTRA_LOOPS))]
 
 
 def delta(x, z, scale):
@@ -73,22 +75,34 @@ def delta(x, z, scale):
         - 0.010 * g(0.013, 1.630, 0.007, 0.006)
         + 0.005 * g(0.008, 1.625, 0.005, 0.003)
         + 0.005 * g(0.030, 1.657, 0.020, 0.014)
-        - 0.006 * g(0.033, 1.674, 0.025, 0.008)
+        - 0.0075 * g(0.033, 1.674, 0.025, 0.008)
         - 0.006 * g(0.044, 1.638, 0.025, 0.019)
         + 0.0024 * g(0.045, 1.607, 0.023, 0.020)
         - 0.003 * g(0.009, 1.608, 0.004, 0.010)
-        - 0.005 * g(0.008, 1.594, 0.015, 0.0029)
-        - 0.0058 * g(0, 1.587, 0.019, 0.0031)
-        + 0.0016 * g(0, 1.5904, 0.024, 0.0013)
-        - 0.005 * g(0, 1.557, 0.025, 0.012)
+        - 0.0062 * g(0.008, 1.594, 0.015, 0.0029)
+        - 0.0068 * g(0, 1.587, 0.019, 0.0031)
+        + 0.0022 * g(0, 1.5904, 0.024, 0.0013)
+        + 0.0035 * g(0.026, 1.5905, 0.005, 0.004)
+        - 0.0065 * g(0, 1.557, 0.021, 0.012)
+        + 0.0028 * g(0, 1.5735, 0.018, 0.0045)
+        # Nasolabial folds: a shallow groove from each nostril wing to the mouth corner, full cheek beside it.
+        + 0.0018 * (g(0.021, 1.620, 0.004, 0.006) + g(0.026, 1.610, 0.004, 0.006) + g(0.030, 1.600, 0.004, 0.006))
+        - 0.0025 * g(0.041, 1.612, 0.012, 0.014)
     )
+
+
+def taper(z):
+    """How much faster than an ellipse the face front turns back toward the ears: the mouth and chin
+    form a narrower muzzle in front of the jaw, while the brow and cranium stay round."""
+    t = min(1.0, max(0.0, (z - 1.600) / 0.070))
+    return 0.40 * (1.0 - t * t * (3.0 - 2.0 * t))
 
 
 def skin_y(x, z, a):
     width, front, _ = section(z)
     width *= a["face_width"]
     mask = sqrt(max(0.001, 1 - (x / width) ** 2))
-    return 0.004 - front * mask + delta(x, z, a["nose_length"]) * mask
+    return 0.004 - front * mask ** (1.0 + taper(z)) + delta(x, z, a["nose_length"]) * mask
 
 
 def almond(p, side, a, border):
@@ -162,7 +176,7 @@ def details(p, a):
             t -= 0.55 * sin(t)
             x = width * sin(t) * a["face_width"]
             x *= 1 + (a["jaw_width"] - 1) * exp(-(((z - 1.573) / 0.035) ** 2))
-            y = 0.004 - (front if cos(t) > 0 else back) * cos(t)
+            y = 0.004 - (front * cos(t) ** (1.0 + taper(z)) if cos(t) > 0 else back * cos(t))
             if cos(t) > 0:
                 # A sculpted socket behind the independent eye keeps the cornea continuously visible.
                 recess = 0.008 * exp(

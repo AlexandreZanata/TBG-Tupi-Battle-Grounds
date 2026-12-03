@@ -8,15 +8,17 @@ from generators.sculpt.bake import color
 
 def masses(style, tailored=False):
     gear = []
-    # Boots have a welt and rounded toe. All equipment clears the saddle contact.
+    # Boots: vamp, toe box and heel counter over the foot, and a shaft whose rounded top stays under the
+    # turned-down cuff; survivor.boots adds the welted sole and the cuff. Equipment clears the saddle contact.
     for sign, side in ((1, "l"), (-1, "r")):
-        foot, shin = "foot_" + side, "shin_" + side
-        gear += [_blob((sign * 0.095, -0.057, 0.064), (0.051, 0.093, 0.043), (foot,), k=0.023,
-                       group="leg_" + side),
-                 _cone((sign * 0.094, 0.016, 0.09), (sign * 0.100, 0.014, 0.29),
-                       0.042, 0.055, (shin,), k=0.022, group="leg_" + side)]
+        foot, shin, toe, group = "foot_" + side, "shin_" + side, "toe_" + side, "leg_" + side
+        gear += [_blob((sign * 0.103, -0.062, 0.056), (0.049, 0.098, 0.038), (foot,), k=0.022, group=group),
+                 _blob((sign * 0.108, -0.150, 0.036), (0.043, 0.058, 0.028), (toe,), k=0.018, group=group),
+                 _blob((sign * 0.099, 0.050, 0.052), (0.039, 0.040, 0.046), (foot,), k=0.020, group=group),
+                 _cone((sign * 0.099, 0.018, 0.085), (sign * 0.100, 0.010, 0.258),
+                       0.043, 0.0495, (shin,), k=0.020, group=group)]
     if style >= 3:
-        return gear + farmwear.masses(style, open_hat=tailored)
+        return gear + farmwear.masses(style, tailored=tailored)
     if style == 1:
         gear += [_blob((0, 0.012, 1.712), (0.115, 0.120, 0.078), ("head",), k=0.015),
                  _blob((0, 0.010, 1.697), (0.119, 0.126, 0.025), ("head",), k=0.006),
@@ -34,7 +36,9 @@ def masses(style, tailored=False):
                               (0.028 - i * 0.0016, 0.031 - i * 0.0016, 0.035),
                               ("head", "spine_03") if i >= 5 else ("head",), k=0.007))
         gear.append(_blob((-0.132, 0.040, 1.014), (0.062, 0.051, 0.063), ("pelvis",), k=0.017))
-    else:
+    elif not tailored:
+        # The tailored explorer carries a fitted bandolier and hip pouch (survivor.garments) instead of
+        # these sculpted satchels, which the paint cannot tell from the tunic under them.
         gear.extend([_blob((0.091, -0.098, 1.145), (0.040, 0.032, 0.054), ("spine_02",), k=0.014),
                      _blob((-0.110, 0.085, 1.04), (0.051, 0.041, 0.056), ("pelvis",), k=0.014)])
     return gear
@@ -63,7 +67,14 @@ def surface(n, style, base, coords, x, y, z, appearance, marks, bandolier, cloth
         n.link(cells.outputs[0], pattern.inputs["Vector"])
         patches = n.mix(n.ramp(pattern.outputs["Fac"], 0.45, 0.46), cloth, color(appearance, "pattern"))
         patches = n.mix(n.ramp(pattern.outputs["Fac"], 0.60, 0.61), patches, color(appearance, "pattern_dark"))
-        coverage = n.math("MULTIPLY", n.ramp(z, 1.48, 1.45), n.ramp(z, 0.28, 0.32))
+        # The uniform closes in a collar around the neck instead of stopping at a fixed height.
+        neck = n.new("ShaderNodeCombineXYZ")
+        n.link(x, neck.inputs[0])
+        n.link(n.math("SUBTRACT", y, marks["neck_y"] + 0.010), neck.inputs[1])
+        ring = n.new("ShaderNodeVectorMath", _operation="LENGTH")
+        n.link(neck.outputs[0], ring.inputs[0])
+        collar = n.math("MULTIPLY", n.ramp(ring.outputs["Value"], 0.064, 0.069), n.ramp(z, 1.57, 1.53))
+        coverage = n.math("MULTIPLY", n.math("MAXIMUM", collar, n.ramp(z, 1.48, 1.45)), n.ramp(z, 0.28, 0.32))
         coverage = n.math("MULTIPLY", coverage, n.ramp(n.math("ABSOLUTE", x), 0.32, 0.30))
         base = n.mix(coverage, base, patches)
         base = n.mix(n.ramp(z, marks["brow_z"] + 0.017, marks["brow_z"] + 0.022), base, patches)

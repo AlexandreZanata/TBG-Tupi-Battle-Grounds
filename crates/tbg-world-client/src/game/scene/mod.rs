@@ -3,6 +3,7 @@
 mod antialias;
 mod avatars;
 pub(super) mod farmers;
+mod look;
 mod markers;
 mod sky;
 mod sky_fill;
@@ -137,7 +138,8 @@ pub(super) fn setup(
         Tonemapping::AcesFitted,
         super::avatar::follow_transform(Vec3::ZERO),
     ));
-    antialias::configure(&mut camera, adapter.as_deref());
+    let temporal = antialias::configure(&mut camera, adapter.as_deref());
+    look::configure(&mut camera, temporal);
     // Bevy aligns directional cascades to shadow-map texels in light space.
     commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
     commands.spawn((

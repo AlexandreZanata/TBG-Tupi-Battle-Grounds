@@ -17,6 +17,8 @@ pub(super) struct Gait {
     pub walk_mps: f32,
     pub run_mps: Option<f32>,
     pub run_state: &'static str,
+    /// The living layer's scheduled idle state, weight and time. `None` without a living layer.
+    pub idle_action: Option<Option<(&'static str, f32, f32)>>,
 }
 
 pub(super) fn move_cycle(
@@ -100,21 +102,27 @@ pub(super) fn move_cycle(
     } else {
         1.0
     };
-    let graze = clip("graze");
-    let grazing = graze.map_or(0.0, |_| smoothstep(1.0, 1.8, gait.rest));
-    if let Some((node, duration)) = graze {
-        weights.push((
-            node,
-            share * still * grazing,
-            locomotion.idle_time % duration,
-        ));
+    // A living profile schedules authored idle states; other bodies graze after a long rest.
+    let scheduled = match gait.idle_action {
+        Some(action) => {
+            action.and_then(|(state, weight, seconds)| Some((clip(state)?, weight, seconds)))
+        }
+        None => clip("graze").map(|graze| {
+            let weight = smoothstep(1.0, 1.8, gait.rest);
+            (graze, weight, locomotion.idle_time)
+        }),
+    };
+    let mut idle_share = 1.0;
+    if let Some(((node, duration), weight, seconds)) = scheduled {
+        weights.push((node, share * still * weight, seconds % duration));
+        idle_share -= weight;
     }
     if let Some(idle) = binding.node("idle")
         && let Some(duration) = clips.duration(idle)
     {
         weights.push((
             idle,
-            share * still * (1.0 - grazing),
+            share * still * idle_share,
             locomotion.idle_time % duration,
         ));
     }

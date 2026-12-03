@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "rigs": {
+    "humanoid_v1": "human",
+    "theropod_light_v1": "raptor",
+    "carnotaurus_heavy_v1": "carnotaurus",
+    "ankylosaurus_tank_v1": "ankylosaurus",
+    "irritator_spinosaur_v1": "irritator",
+    "rodent_quadruped_v1": "capybara",
+    "ungulate_quadruped_v1": "toxodon",
+    "megatherium_sloth_v1": "megatherium",
+    "terror_bird_v1": "terror_bird"
+  },
+  "assets": {
+    "farmer_grower": "farmer",
+    "farmer_carter": "farmer",
+    "farmer_storekeeper": "merchant",
+    "frontier_soldier": "guard",
+    "relic_scout": "explorer"
+  },
+  "rider": "rider",
+  "profiles": {
+    "human": {
+      "breathing": { "cycle_seconds": [3.4, 5.2], "rest": 0.55, "walk": 0.7, "run": 1.0, "combat": 0.9, "recovery_seconds": 9.0, "chest": 0.04, "lift": 0.03 },
+      "idle": {
+        "interval_seconds": [7.0, 18.0],
+        "actions": [
+          { "gesture": "weight_shift", "weight": 30, "seconds": [1.6, 2.4] },
+          { "gesture": "look_left", "weight": 12, "seconds": [2.6, 4.2] },
+          { "gesture": "look_right", "weight": 12, "seconds": [2.6, 4.2] },
+          { "gesture": "look_around", "weight": 14, "seconds": [4.5, 6.5] },
+          { "gesture": "shoulder_adjust", "weight": 12, "seconds": [1.8, 2.6] },
+          { "gesture": "deep_breath", "weight": 10, "seconds": [3.2, 4.4] },
+          { "gesture": "stretch", "weight": 5, "seconds": [3.0, 4.2] }
+        ]
+      }
+    },
+    "rider": {
+      "breathing": { "cycle_seconds": [3.6, 5.4], "rest": 0.5, "walk": 0.65, "run": 0.95, "combat": 0.9, "recovery_seconds": 8.0, "chest": 0.04, "lift": 0.028 },
+      "idle": {
+        "interval_seconds": [8.0, 20.0],
+        "actions": [
+          { "gesture": "settle", "weight": 24, "seconds": [1.8, 2.6], "mounted": true },
+          { "gesture": "look_left", "weight": 14, "seconds": [2.6, 4.0], "mounted": true },
+          { "gesture": "look_right", "weight": 14, "seconds": [2.6, 4.0], "mounted": true },
+          { "gesture": "look_around", "weight": 12, "seconds": [4.5, 6.0], "mounted": true },
+          { "gesture": "shoulder_adjust", "weight": 12, "seconds": [1.8, 2.6], "mounted": true },
+          { "gesture": "deep_breath", "weight": 8, "seconds": [3.2, 4.4], "mounted": true }
+        ]
+      }
+    },
+    "guard": {
+      "breathing": { "cycle_seconds": [3.8, 5.4], "rest": 0.5, "walk": 0.7, "run": 1.0, "combat": 0.95, "recovery_seconds": 8.0, "chest": 0.04, "lift": 0.028 },
+      "idle": {
+        "interval_seconds": [6.0, 14.0],
+        "actions": [
+          { "gesture": "look_around", "weight": 30, "seconds": [5.0, 7.0] },
+          { "gesture": "look_left", "weight": 16, "seconds": [3.0, 4.6] },
+          { "gesture": "look_right", "weight": 16, "seconds": [3.0, 4.6] },
+          { "gesture": "weight_shift", "weight": 18, "seconds": [1.6, 2.4] },
+          { "gesture": "shoulder_adjust", "weight": 10, "seconds": [1.8, 2.6] }
+        ]
+      }
+    },
+    "merchant": {
+      "breathing": { "cycle_seconds": [3.6, 5.6], "rest": 0.55, "walk": 0.7, "run": 1.0, "combat": 0.85, "recovery_seconds": 10.0, "chest": 0.04, "lift": 0.03 },
+      "idle": {
+        "interval_seconds": [7.0, 16.0],
+        "actions": [
+          { "gesture": "weight_shift", "weight": 26, "seconds": [1.6, 2.4] },
+          { "gesture": "shoulder_adjust", "weight": 20, "seconds": [1.8, 2.6] },
+          { "gesture": "look_left", "weight": 14, "seconds": [2.6, 4.0] },
+          { "gesture": "look_right", "weight": 14, "seconds": [2.6, 4.0] },
+          { "gesture": "deep_breath", "weight": 12, "seconds": [3.2, 4.4] }
+        ]
+      }
+    },
+    "farmer": {
+      "breathing": { "cycle_seconds": [3.4, 5.0], "rest": 0.6, "walk": 0.75, "run": 1.0, "combat": 0.85, "recovery_seconds": 11.0, "chest": 0.042, "lift": 0.03 },
+      "idle": {
+        "interval_seconds": [8.0, 18.0],
+        "actions": [
+          { "gesture": "stretch", "weight": 16, "seconds": [3.0, 4.2] },
+          { "gesture": "deep_breath", "weight": 18, "seconds": [3.2, 4.4] },
+          { "gesture": "look_around", "weight": 18, "seconds": [4.5, 6.5] },
+          { "gesture": "weight_shift", "weight": 24, "seconds": [1.6, 2.4] },
+          { "gesture": "shoulder_adjust", "weight": 12, "seconds": [1.8, 2.6] }
+        ]
+      }
+    },
+    "explorer": {
+      "breathing": { "cycle_seconds": [3.4, 5.0], "rest": 0.55, "walk": 0.7, "run": 1.0, "combat": 0.9, "recovery_seconds": 8.5, "chest": 0.04, "lift": 0.03 },
+      "idle": {
+        "interval_seconds": [6.5, 16.0],
+        "actions": [
+          { "gesture": "look_around", "weight": 26, "seconds": [4.5, 6.5] },
+          { "gesture": "look_left", "weight": 14, "seconds": [2.6, 4.2] },
+          { "gesture": "look_right", "weight": 14, "seconds": [2.6, 4.2] },
+          { "gesture": "shoulder_adjust", "weight": 16, "seconds": [1.8, 2.6] },
+          { "gesture": "weight_shift", "weight": 20, "seconds": [1.6, 2.4] }
+        ]
+      }
+    },
+    "raptor": {
+      "breathing": { "cycle_seconds": [2.8, 4.2], "rest": 0.6, "walk": 0.75, "run": 1.1, "combat": 1.0, "recovery_seconds": 7.0, "chest": 0.05, "lift": 0.016 },
+      "idle": {
+        "interval_seconds": [6.0, 16.0],
+        "actions": [
+          { "gesture": "look_left", "weight": 16, "seconds": [2.2, 3.6], "mounted": true },
+          { "gesture": "look_right", "weight": 16, "seconds": [2.2, 3.6], "mounted": true },
+          { "gesture": "head_tilt", "weight": 16, "seconds": [1.8, 2.8], "mounted": true },
+          { "gesture": "sniff_ground", "weight": 22, "seconds": [3.6, 5.4], "mounted": true, "amount": 0.7 },
+          { "gesture": "tail_adjust", "weight": 12, "seconds": [2.0, 3.2], "mounted": true },
+          { "gesture": "jaw_flex", "weight": 8, "seconds": [1.6, 2.4], "mounted": true },
+          { "gesture": "head_shake", "weight": 6, "seconds": [1.0, 1.4], "mounted": true },
+          { "gesture": "stretch", "weight": 4, "seconds": [3.0, 4.0] }
+        ]
+      }
+    },
+    "carnotaurus": {
+      "breathing": { "cycle_seconds": [4.8, 7.2], "rest": 0.7, "walk": 0.85, "run": 1.15, "combat": 1.05, "recovery_seconds": 12.0, "chest": 0.055, "lift": 0.014 },
+      "idle": {
+        "interval_seconds": [8.0, 20.0],
+        "actions": [
+          { "gesture": "look_left", "weight": 18, "seconds": [3.2, 4.8], "mounted": true, "amount": 0.8 },
+          { "gesture": "look_right", "weight": 18, "seconds": [3.2, 4.8], "mounted": true, "amount": 0.8 },
+          { "gesture": "alert", "weight": 14, "seconds": [3.0, 4.5], "mounted": true },
+          { "gesture": "sniff_ground", "weight": 14, "seconds": [4.2, 6.0], "mounted": true, "amount": 0.55 },
+          { "gesture": "jaw_flex", "weight": 12, "seconds": [2.2, 3.2], "mounted": true },
+          { "gesture": "tail_adjust", "weight": 14, "seconds": [3.0, 4.4], "mounted": true, "amount": 0.7 }
+        ]
+      }
+    },
+    "ankylosaurus": {
+      "breathing": { "cycle_seconds": [5.4, 8.0], "rest": 0.65, "walk": 0.8, "run": 1.05, "combat": 1.0, "recovery_seconds": 14.0, "chest": 0.04, "lift": 0.008 },
+      "idle": {
+        "interval_seconds": [9.0, 24.0],
+        "actions": [
+          { "gesture": "graze", "weight": 34, "seconds": [6.0, 11.0], "amount": 0.5 },
+          { "gesture": "look_left", "weight": 12, "seconds": [3.6, 5.2], "mounted": true, "amount": 0.45 },
+          { "gesture": "look_right", "weight": 12, "seconds": [3.6, 5.2], "mounted": true, "amount": 0.45 },
+          { "gesture": "tail_adjust", "weight": 22, "seconds": [3.6, 5.4], "mounted": true, "amount": 0.6 },
+          { "gesture": "snort", "weight": 10, "seconds": [1.6, 2.2], "mounted": true }
+        ]
+      }
+    },
+    "irritator": {
+      "breathing": { "cycle_seconds": [4.0, 6.0], "rest": 0.6, "walk": 0.8, "run": 1.1, "combat": 1.0, "recovery_seconds": 10.0, "chest": 0.045, "lift": 0.014 },
+      "idle": {
+        "interval_seconds": [7.0, 18.0],
+        "actions": [
+          { "gesture": "look_left", "weight": 20, "seconds": [3.0, 4.6] },
+          { "gesture": "look_right", "weight": 20, "seconds": [3.0, 4.6] },
+          { "gesture": "alert", "weight": 16, "seconds": [3.0, 4.5] },
+          { "gesture": "sniff_ground", "weight": 12, "seconds": [4.0, 5.6], "amount": 0.6 },
+          { "gesture": "tail_adjust", "weight": 16, "seconds": [2.8, 4.2] },
+          { "gesture": "jaw_flex", "weight": 8, "seconds": [2.0, 2.8], "amount": 0.7 }
+        ]
+      }
+    },
+    "capybara": {
+      "breathing": { "cycle_seconds": [1.8, 2.8], "rest": 0.6, "walk": 0.75, "run": 1.1, "combat": 1.0, "recovery_seconds": 6.0, "chest": 0.06, "lift": 0.01 },
+      "idle": {
+        "interval_seconds": [5.0, 13.0],
+        "actions": [
+          { "gesture": "graze", "weight": 34, "seconds": [6.0, 12.0], "clip": "graze" },
+          { "gesture": "sniff_ground", "weight": 14, "seconds": [2.6, 3.8], "amount": 0.45 },
+          { "gesture": "ear_flick", "weight": 16, "seconds": [0.9, 1.4] },
+          { "gesture": "look_left", "weight": 10, "seconds": [2.2, 3.4], "amount": 0.7 },
+          { "gesture": "look_right", "weight": 10, "seconds": [2.2, 3.4], "amount": 0.7 },
+          { "gesture": "groom", "weight": 10, "seconds": [3.4, 5.0], "amount": 0.7 },
+          { "gesture": "alert", "weight": 8, "seconds": [2.4, 3.6] }
+        ]
+      }
+    },
+    "toxodon": {
+      "breathing": { "cycle_seconds": [4.4, 6.6], "rest": 0.7, "walk": 0.85, "run": 1.15, "combat": 1.05, "recovery_seconds": 13.0, "chest": 0.05, "lift": 0.01 },
+      "idle": {
+        "interval_seconds": [7.0, 18.0],
+        "actions": [
+          { "gesture": "graze", "weight": 34, "seconds": [7.0, 13.0], "clip": "graze" },
+          { "gesture": "snort", "weight": 16, "seconds": [1.6, 2.2] },
+          { "gesture": "sniff_ground", "weight": 12, "seconds": [3.4, 4.8], "amount": 0.4 },
+          { "gesture": "look_left", "weight": 10, "seconds": [3.2, 4.6], "amount": 0.6 },
+          { "gesture": "look_right", "weight": 10, "seconds": [3.2, 4.6], "amount": 0.6 },
+          { "gesture": "ear_flick", "weight": 12, "seconds": [0.9, 1.4] },
+          { "gesture": "head_shake", "weight": 6, "seconds": [1.2, 1.6] }
+        ]
+      }
+    },
+    "megatherium": {
+      "breathing": { "cycle_seconds": [6.0, 9.0], "rest": 0.7, "walk": 0.85, "run": 1.1, "combat": 1.0, "recovery_seconds": 16.0, "chest": 0.045, "lift": 0.012 },
+      "idle": {
+        "interval_seconds": [9.0, 24.0],
+        "actions": [
+          { "gesture": "look_left", "weight": 18, "seconds": [4.2, 6.0], "amount": 0.6 },
+          { "gesture": "look_right", "weight": 18, "seconds": [4.2, 6.0], "amount": 0.6 },
+          { "gesture": "groom", "weight": 14, "seconds": [4.5, 6.5], "amount": 0.55 },
+          { "gesture": "stretch", "weight": 12, "seconds": [4.0, 5.5] },
+          { "gesture": "sniff_ground", "weight": 12, "seconds": [4.5, 6.0], "amount": 0.4 },
+          { "gesture": "ear_flick", "weight": 8, "seconds": [1.0, 1.5] }
+        ]
+      }
+    },
+    "terror_bird": {
+      "breathing": { "cycle_seconds": [2.4, 3.8], "rest": 0.55, "walk": 0.75, "run": 1.1, "combat": 1.0, "recovery_seconds": 7.0, "chest": 0.04, "lift": 0.012 },
+      "idle": {
+        "interval_seconds": [5.0, 12.0],
+        "actions": [
+          { "gesture": "look_left", "weight": 18, "seconds": [1.6, 2.6] },
+          { "gesture": "look_right", "weight": 18, "seconds": [1.6, 2.6] },
+          { "gesture": "head_tilt", "weight": 18, "seconds": [1.4, 2.2] },
+          { "gesture": "peck", "weight": 16, "seconds": [2.4, 3.4], "amount": 0.8 },
+          { "gesture": "groom", "weight": 14, "seconds": [3.0, 4.4] },
+          { "gesture": "head_shake", "weight": 8, "seconds": [0.9, 1.3] },
+          { "gesture": "tail_adjust", "weight": 8, "seconds": [1.8, 2.6] }
+        ]
+      }
+    }
+  }
+}
