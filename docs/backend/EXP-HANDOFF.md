@@ -1,6 +1,9 @@
 # EXP01–EXP14 handoff (clans, events, world bosses, Tupi Coins, market)
 
-State on 2026-12-02: audit only, no implementation yet. Branch
+This note records the original audit. See the
+[consolidation report](../evidence/ORIGINS-EXPANSION.md) for the implementation and evidence.
+
+Audit state on 2026-12-02: no implementation yet. Branch
 `phase/origins-clans-events-economy` from `origin/main` `4fb660b1`,
 worktree `/data/tbg-origins-economy`.
 
