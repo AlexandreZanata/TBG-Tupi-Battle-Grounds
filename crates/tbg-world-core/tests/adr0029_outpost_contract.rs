@@ -31,9 +31,9 @@ fn adr0029_outpost_layout_multi_spawn_and_declarative_structures() {
     let capital = catalog.region("capital").unwrap();
     let extent = catalog.mount().footprint_half_extent_cm();
 
-    // ~70 x 70 m compact frontier lobby.
-    assert_eq!(capital.bounds().min(), Position::new(-3500, -3500));
-    assert_eq!(capital.bounds().max(), Position::new(3500, 3500));
+    // The city expands the outpost along its north, west and south edges.
+    assert_eq!(capital.bounds().min(), Position::new(-5350, -5150));
+    assert_eq!(capital.bounds().max(), Position::new(3500, 5200));
 
     // Plaza, declarative buildings/fences/props, and reserved expansion clearings.
     let plaza = capital.plaza().expect("outpost declares central plaza");

@@ -134,6 +134,32 @@ impl Living {
             .step(profile, resting, activity.mounted, has_clip, dt);
     }
 
+    /// Residents use the same seeded breathing, stance changes, and incidental gestures as other humanoids.
+    pub(in crate::game) fn at_counter(
+        &mut self,
+        index: u64,
+        yaw: f32,
+        distance: f32,
+        dt: f32,
+        binding: Option<&AnimationBinding>,
+    ) {
+        self.adopt((u64::MAX, index), false);
+        let tier = AnimLodTier::classify(false, distance);
+        let idle = Activity {
+            alive: true,
+            resting: tier != AnimLodTier::Far,
+            yaw,
+            tier,
+            ..default()
+        };
+        self.step(
+            idle,
+            0,
+            &|name| binding.is_some_and(|b| b.node(name).is_some()),
+            dt.min(0.1),
+        );
+    }
+
     /// An authored state the idle schedule wants blended over idle: name, weight and time.
     pub(in crate::game) fn clip(&self) -> Option<(&'static str, f32, f32)> {
         self.schedule.clip(BOOK.profile(self.profile))

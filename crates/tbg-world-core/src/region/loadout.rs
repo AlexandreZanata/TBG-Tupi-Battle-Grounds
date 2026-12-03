@@ -110,7 +110,14 @@ impl RegionState {
                 actor.passage_fenced,
             )
         };
-        if current_hp == 0 || fenced || !stable_zone.contains(position) {
+        // Older catalogues only carry the stable rectangle. The live city also
+        // publishes the capability, so a suspended counter rejects the intent.
+        let open = self.definition.settlement_services().is_empty()
+            || self
+                .definition
+                .settlement_at(position)
+                .is_some_and(|s| s.id == "mount_stable" && s.offers("mounts"));
+        if current_hp == 0 || fenced || !stable_zone.contains(position) || !open {
             return Err(WorldError::InvalidRide);
         }
         if matches!(riding, Riding::Mounting { .. } | Riding::Dismounting { .. }) {

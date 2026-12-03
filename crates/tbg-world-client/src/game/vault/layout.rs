@@ -214,23 +214,6 @@ pub(super) fn paint(
         order: 0,
     };
     if !state.open {
-        let anchor = ui
-            .cmd
-            .spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    bottom: vh(18.),
-                    ..default()
-                },
-                ChildOf(root),
-            ))
-            .id();
-        ui.button(
-            anchor,
-            tr(l, "[G] Abrir baú", "[G] Open vault"),
-            VaultButton::Toggle,
-            true,
-        );
         return;
     }
     let panel = ui
@@ -251,7 +234,12 @@ pub(super) fn paint(
         ))
         .id();
     let heading = ui.line(panel);
-    ui.label(heading, tr(l, "Baú do Posto", "Outpost Vault"), 24., GOLD);
+    ui.label(
+        heading,
+        tr(l, "Banco dos Exploradores", "Explorer Bank"),
+        24.,
+        GOLD,
+    );
     ui.button(
         heading,
         tr(l, "Fechar [G]", "Close [G]"),

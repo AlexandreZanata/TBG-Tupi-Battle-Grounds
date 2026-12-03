@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_expedition_center_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7105,
+  "shape": {
+    "design": 5
+  },
+  "placeholder": false
+}

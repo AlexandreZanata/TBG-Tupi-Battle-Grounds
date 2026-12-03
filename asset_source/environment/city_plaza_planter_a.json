@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_plaza_planter_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7115,
+  "shape": {
+    "design": 15
+  },
+  "placeholder": false
+}

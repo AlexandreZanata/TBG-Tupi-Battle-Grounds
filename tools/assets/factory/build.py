@@ -196,6 +196,8 @@ def build(asset_id, force=False):
         cached = json.loads(cache_path.read_text(encoding="ascii"))
         if recipe["template"] in ("sauropod_colossal_v1", "theropod_colossal_v1"):
             has_levels = all(k in current["lods"] for k in ("lod0", "lod1", "lod2", "lod3"))
+        elif recipe["template"] in ("env_explorer_city_v1", "env_outpost_lodge_v1", "env_outpost_stable_v1", "env_outpost_vault_v1"):
+            has_levels = all(k in current["lods"] for k in ("lod0", "lod1", "lod2"))
         elif recipe["template"] in ("humanoid_base_v1", "env_tree_v1", "env_ancestral_gateway_ruin"):
             has_levels = "lod1" in current["lods"]
         else:

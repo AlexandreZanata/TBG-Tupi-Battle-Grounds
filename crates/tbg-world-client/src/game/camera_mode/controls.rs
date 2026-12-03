@@ -15,6 +15,7 @@ use bevy::{
 #[derive(SystemParam)]
 pub(super) struct Panels<'w> {
     bag: Res<'w, game::hunter_bag::HunterBagState>,
+    services: Res<'w, game::city::ServiceContext>,
     stable: Res<'w, game::stable::StableUiState>,
     roster: Res<'w, game::roster::RosterState>,
     map: Res<'w, game::map::TacticalMap>,
@@ -54,6 +55,7 @@ pub(super) fn sample(
 ) {
     let (window, cursor) = &mut *window;
     let panel = prefs.open
+        || panels.services.open
         || panels.bag.open
         || panels.stable.open
         || panels.roster.open

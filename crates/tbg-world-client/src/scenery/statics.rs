@@ -36,15 +36,14 @@ pub(crate) struct Placement {
 struct Part {
     mesh: Handle<Mesh>,
     material: Handle<StandardMaterial>,
-    crown: bool,
     transform: Transform,
 }
 
 #[derive(Resource, Default)]
 pub(crate) struct StaticProps {
     pending: Vec<Placement>,
-    models: HashMap<AssetId, (Handle<Gltf>, Option<Handle<Gltf>>)>,
-    parts: HashMap<AssetId, (Vec<Part>, Vec<Part>)>,
+    models: HashMap<AssetId, Vec<Handle<Gltf>>>,
+    parts: HashMap<AssetId, Vec<Vec<Part>>>,
     wind_materials: HashMap<(Handle<StandardMaterial>, bool), Handle<super::wind::Foliage>>,
     pub(crate) wind: bool,
     /// Spawned parts become children of this entity, so a scene can be removed at once.
@@ -94,12 +93,13 @@ pub(crate) fn load(
             warn!("Static prop {} is not in the asset registry", placement.id);
             continue;
         };
-        if let Some(lod) = entry.lods.first() {
-            let distant = entry.lods.get(1).map(|lod| server.load(lod.path.clone()));
-            models.insert(
-                placement.id.clone(),
-                (server.load(lod.path.clone()), distant),
-            );
+        if !entry.lods.is_empty() {
+            let levels = entry
+                .lods
+                .iter()
+                .map(|lod| server.load(lod.path.clone()))
+                .collect();
+            models.insert(placement.id.clone(), levels);
         }
     }
 }
@@ -123,28 +123,21 @@ pub(crate) fn spawn(
         parts: resolved,
         ..
     } = &mut *props;
-    for (id, (high, low)) in models.iter() {
+    for (id, levels) in models.iter() {
         if resolved.contains_key(id) {
             continue;
         }
-        let Some(near) = gltfs
-            .get(high)
-            .and_then(|g| parts(g, &meshes, &nodes, &server))
-        else {
-            continue;
-        };
-        let far = if let Some(low) = low {
-            let Some(parts) = gltfs
-                .get(low)
-                .and_then(|g| parts(g, &meshes, &nodes, &server))
-            else {
-                continue;
-            };
-            parts
-        } else {
-            Vec::new()
-        };
-        resolved.insert(id.clone(), (near, far));
+        let groups: Option<Vec<_>> = levels
+            .iter()
+            .map(|level| {
+                gltfs
+                    .get(level)
+                    .and_then(|g| parts(g, &meshes, &nodes, &server))
+            })
+            .collect();
+        if let Some(groups) = groups {
+            resolved.insert(id.clone(), groups);
+        }
     }
     let StaticProps {
         pending,
@@ -155,7 +148,7 @@ pub(crate) fn spawn(
         ..
     } = &mut *props;
     pending.retain(|placement| {
-        let Some((near, far)) = parts.get(&placement.id) else {
+        let Some(levels) = parts.get(&placement.id) else {
             return true;
         };
         let flex = match placement.id.as_str() {
@@ -169,25 +162,36 @@ pub(crate) fn spawn(
             _ => None,
         };
         let sways = *wind && flex.is_some() && foliage.is_some();
-        let fading = foliage.is_some() && near.iter().any(|part| part.crown);
+        // The woody branches can cross the near plane just as completely as leaf cards.
+        // Mark every primitive of these botanical models, including their distant LOD.
+        let camera_cover = matches!(
+            placement.id.as_str(),
+            "forest_tree_a"
+                | "forest_tree_b"
+                | "forest_tree_fern_a"
+                | "forest_cecropia_a"
+                | "forest_parana_pine_a"
+                | "forest_shrub_a"
+        );
+        let fading = foliage.is_some() && camera_cover;
         if (sways || fading)
-            && near
+            && levels
                 .iter()
-                .chain(far)
+                .flatten()
                 .any(|part| !standards.contains(&part.material))
         {
             return true;
         }
-        for (part, distant) in near
+        for (level, part) in levels
             .iter()
-            .map(|p| (p, false))
-            .chain(far.iter().map(|p| (p, true)))
+            .enumerate()
+            .flat_map(|(level, group)| group.iter().map(move |part| (level, part)))
         {
             let mut entity = commands.spawn((
                 Mesh3d(part.mesh.clone()),
                 placement.transform * part.transform,
             ));
-            if (sways || (part.crown && fading))
+            if (sways || fading)
                 && let Some(flex) = flex
                 && let Some(store) = foliage.as_deref_mut()
                 && let Some(base) = standards.get(&part.material)
@@ -208,7 +212,7 @@ pub(crate) fn spawn(
                         })
                     });
                 entity.insert(MeshMaterial3d(handle.clone()));
-                if part.crown {
+                if camera_cover {
                     entity.insert(super::canopy::Crown::new(handle.clone()));
                 }
             } else {
@@ -220,27 +224,41 @@ pub(crate) fn spawn(
             if let Some(parent) = *parent {
                 entity.insert(ChildOf(parent));
             }
-            if !far.is_empty() {
-                let cutoff = placement.presentation.visible_until.unwrap_or(134.0);
-                entity.insert(VisibilityRange {
-                    start_margin: if distant { 28.0..35.0 } else { 0.0..0.0 },
-                    end_margin: if distant {
-                        (cutoff - 6.0)..cutoff
-                    } else {
-                        28.0..35.0
-                    },
-                    use_aabb: false,
-                });
-            } else if let Some(end) = placement.presentation.visible_until {
-                entity.insert(VisibilityRange {
-                    start_margin: 0.0..0.0,
-                    end_margin: (end - 6.0)..end,
-                    use_aabb: false,
-                });
+            if let Some(range) =
+                lod_range(level, levels.len(), placement.presentation.visible_until)
+            {
+                entity.insert(range);
             }
         }
         false
     });
+}
+
+/// Adjacent mesh levels crossfade in the same interval. The first tier retains
+/// the original 28–35 m transition, with a second transition for city buildings.
+fn lod_range(level: usize, count: usize, visible_until: Option<f32>) -> Option<VisibilityRange> {
+    if count == 1 && visible_until.is_none() {
+        return None;
+    }
+    let cutoff = visible_until.unwrap_or(134.0);
+    let step = 28.0_f32.min((cutoff - 7.).max(1.) / count as f32);
+    let transition = |level: usize| {
+        let near = step * level as f32;
+        near..near + 7.0_f32.min(step * 0.5)
+    };
+    Some(VisibilityRange {
+        start_margin: if level == 0 {
+            0.0..0.0
+        } else {
+            transition(level)
+        },
+        end_margin: if level + 1 == count {
+            (cutoff - 6.).max(0.)..cutoff
+        } else {
+            transition(level + 1)
+        },
+        use_aabb: false,
+    })
 }
 
 /// Mesh primitives of a loaded model with their node transforms in model space.
@@ -275,14 +293,7 @@ fn parts(
             let label = server.get_path(primitive.material.as_ref()?.id())?;
             let std_label = format!("{}/std", label.label()?);
             let standard: AssetPath<'static> = label.into_owned().with_label(std_label);
-            let crown = gltf.named_materials.iter().any(|(name, mat)| {
-                Some(mat) == primitive.material.as_ref()
-                    && [" Foliage", " Fronds", " Leaves", " Needles"]
-                        .iter()
-                        .any(|suffix| name.ends_with(suffix))
-            });
             result.push(Part {
-                crown,
                 mesh: primitive.mesh.clone(),
                 material: server.load(standard),
                 transform,

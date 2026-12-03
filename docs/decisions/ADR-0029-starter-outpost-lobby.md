@@ -77,3 +77,7 @@ buildings, NPCs, shops, and stables can be added through content JSON alone.
   through the standard ADR-0018/0024 `rebind-catalog` flow; any pre-existing
   character standing inside a newly introduced obstacle must be moved to a safe
   plaza pad prior to rebinding.
+
+## Explorer City amendment · 2026-12-03
+
+Revision 14 expands the existing `capital` region to 88.5 × 103.5 m, extending its north, west and south edges. The six arrival pads, original Forest Gate, farm residents, stable apron, existing vault and legacy legal saves retain their positions. The city adds sixteen localized outdoor counters on authored streets. Static buildings, interaction circles and decorative hosts are shared catalog data. Informational panels need no additional network messages. The bank, mount selection and worker barter retain their authoritative command paths. [City contract and district plan](../city/README.md)

@@ -2,7 +2,7 @@
 
 - **Status:** Proposed (owner request of 2026-12-03; targeted checks only, no deployment)
 - **Date:** 2026-12-03
-- **Extends:** ADR-0024 (Evolution), ADR-0025 (fauna), ADR-0031 (mount experience), ADR-0034 (owned stable). Content catalog revision 13 → 14.
+- **Extends:** ADR-0024 (Evolution), ADR-0025 (fauna), ADR-0031 (mount experience), ADR-0034 (owned stable). Content catalog revision 14 → 15 (revision 14 is the Explorer City in PR #128).
 
 ## Context
 
@@ -32,7 +32,7 @@ Simulation, server, persistence and client call the same integer functions. `tbg
 - **Independent draws.** Level and genes come from separate SHA-256-derived streams. Creature AI keeps its own region RNG, so drawing more or fewer AI numbers never changes a creature's genes or rewards.
 - **Stored values.** The individual stores the generated values and `GENERATION_VERSION` (1), not only the seed, so a later algorithm or catalog change never rewrites an animal.
 
-### 3. Content (`content/genetics/genetics.json`, revision 14)
+### 3. Content (`content/genetics/genetics.json`, revision 15)
 
 The file holds the profiles, growth curves, rarity thresholds, reward scaling, the owned-dinosaur ladder, the wildlife table by species id and optional level ranges by territory. Region files are untouched. Validation requires every wild species and Alpha to have an entry and every territory override to name a resident. It bounds every multiplier and level. `content/onboarding/onboarding.json` lists the starter dinosaurs, weapons and items (Section 7).
 
@@ -57,7 +57,7 @@ At birth a creature draws its level from its territory's or species' range and i
 - **Stats.** The ridden individual's HP, step, natural attack, armor and public level are recomputed on spawn, experience gain, Evolution, swap, mount, dismount and respawn. A level-up raises maximum HP without healing. A swap, a mount and an Evolution keep the share of HP. A respawn restores full HP. Weapon damage never uses the dinosaur's strength.
 - **No dinosaur.** An empty roster admits the explorer on foot for good (`Riding::Unmounted`). It walks and uses passages, but cannot mount, has no natural attack and credits no animal experience. Respawns keep it on foot. The server never grants a replacement dinosaur.
 - **Bridge.** The simulation still selects mounts by coat, so storage keeps one individual per coat (`mount_instances_one_per_coat`). The identity, the schema and the wire are already per instance. Owning two Raptors needs the simulation to key experience and selection by instance and that index dropped; both are listed under Planned in `docs/gameplay/GENETICS-AND-MOUNT-IDENTITY.md`.
-- **Legacy characters.** A character admitted without a roster (development fixtures, catalogs before revision 14) keeps the legacy coat rules.
+- **Legacy characters.** A character admitted without a roster (development fixtures, catalogs before revision 15) keeps the legacy coat rules.
 
 ### 7. Onboarding and starter kit (`migrations/0010-genetic-core.sql`, account API)
 
@@ -81,8 +81,8 @@ At birth a creature draws its level from its territory's or species' range and i
 
 ## Consequences
 
-- The ADR-0024, ADR-0025 and ADR-0029 farm contracts now strike until the individual falls and expect the experience of its level. The sector contract counts the habitat's family only, since an individual neighbour can now stand in view. The content contract expects revision 14.
-- Clients must embed the revision-14 catalog. The database binding is rebound with the new catalog on install.
+- The ADR-0024, ADR-0025 and ADR-0029 farm contracts now strike until the individual falls and expect the experience of its level. The sector contract counts the habitat's family only, since an individual neighbour can now stand in view. The content contract expects revision 15.
+- Clients must embed the revision-15 catalog. The database binding is rebound with the new catalog on install.
 
 ## Checks
 

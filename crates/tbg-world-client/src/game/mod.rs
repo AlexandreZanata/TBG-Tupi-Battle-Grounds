@@ -9,6 +9,7 @@ mod avatar;
 mod bodies;
 mod camera_mode;
 pub(crate) mod catalog;
+mod city;
 mod combat_dispatch;
 mod cues;
 mod diagnostics_overlay;
@@ -299,6 +300,7 @@ pub fn run(
                 hunter_bag::setup,
                 autofarm::setup,
                 stable::setup,
+                city::setup,
                 vault::setup,
                 farmers::setup,
                 settings::panel::setup,
@@ -308,6 +310,19 @@ pub fn run(
         .add_systems(
             Update,
             vault::update.after(publish).before(hunter_bag::update),
+        )
+        // Retire counter actors before the asset systems inspect their sockets and mesh children.
+        .add_systems(PreUpdate, city::dress)
+        .add_systems(Update, city::route.before(map::input))
+        .add_systems(
+            Update,
+            (
+                city::chimney_smoke.after(world_dressing::update),
+                city::paint
+                    .after(vault::update)
+                    .after(stable::update)
+                    .after(farmers::update),
+            ),
         )
         .add_systems(PreUpdate, poll_network)
         .add_systems(Update, crate::display::toggle_fullscreen)
@@ -374,7 +389,7 @@ pub fn run(
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
-                    stable::update.run_if(map::world_input_enabled),
+                    stable::update,
                     farmers::update,
                     settings::panel::update.run_if(map::world_input_enabled),
                     (

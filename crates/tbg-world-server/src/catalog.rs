@@ -3,7 +3,7 @@
 use std::{fs::File, io::Read, path::Path};
 
 use tbg_world_core::content::{
-    Catalog, ContentFile, MANIFEST_PATH, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
+    Catalog, ContentFile, MANIFEST_PATH, MAX_MANIFEST_BYTES, definition_byte_limit,
 };
 
 use crate::ServerError;
@@ -20,7 +20,7 @@ fn read_catalog(root: &Path, historical_migration: bool) -> Result<Catalog, Serv
     let paths = Catalog::all_definition_paths(&manifest).map_err(|_| ServerError::Catalog)?;
     let mut definitions = Vec::with_capacity(paths.len());
     for path in &paths {
-        definitions.push(read_file(&root, path, MAX_DEFINITION_BYTES)?);
+        definitions.push(read_file(&root, path, definition_byte_limit(path))?);
     }
     let files: Vec<_> = paths
         .iter()

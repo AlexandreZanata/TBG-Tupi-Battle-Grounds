@@ -29,9 +29,22 @@ pub(super) fn paths(region: &RegionDefinition, catalog: &Catalog) -> Vec<Vec<Vec
             .iter()
             .filter_map(|territory| region.spawn_pad_position(territory.home_pad_key())),
     );
-    // Natural dirt spur to the front porch steps of every declarative building.
+    // A service's counter can face any direction. Follow its authored public approach.
+    goals.extend(
+        region
+            .settlement_services()
+            .iter()
+            .filter_map(|s| region.settlement_place(s))
+            .map(|p| p.position()),
+    );
+    // Older buildings without a service keep their original porch spur.
     for structure in region.structures() {
-        if structure.kind() == StructureKind::Building {
+        if structure.kind() == StructureKind::Building
+            && !region
+                .settlement_services()
+                .iter()
+                .any(|s| s.structure_id == structure.key())
+        {
             let porch = match structure.footprint() {
                 Some(bounds) => Position::new(
                     (bounds.min().x_cm + bounds.max().x_cm) / 2,

@@ -5,6 +5,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from city_map_glyphs import SERVICES, paint
+
 OUT = Path(__file__).resolve().parents[3] / "assets/ui/map_icons"
 TILE = 64
 SS = 4
@@ -42,7 +44,9 @@ def icon(name):
     poly([(32+(x-32)*.79, 32+(y-32)*.79) for x, y in edges], edge)
     poly([(32+(x-32)*.70, 32+(y-32)*.70) for x, y in edges], "#3d4036")
     line([(11, 28), (16, 17), (30, 10)], "#f1d196", 1)
-    if name in ("lodge", "stable"):
+    if name in SERVICES:
+        paint(name, poly, line, oval)
+    elif name in ("lodge", "stable"):
         poly([(15,31),(32,16),(49,30),(46,33),(32,23),(18,34)], BRASS)
         poly([(20,32),(32,23),(44,32),(44,44),(20,44)], "#bb9c6b")
         if name == "stable":
@@ -105,6 +109,7 @@ def icon(name):
 
 def main():
     names = "farm stable lodge passage lagoon wallow roost den trail player peer peer-pvp parked safe pvp elite target creature".split()
+    names.extend(SERVICES)
     OUT.mkdir(exist_ok=True, parents=True)
     atlas = Image.new("RGBA", (TILE * 6, TILE * math.ceil(len(names) / 6)))
     for index, name in enumerate(names):

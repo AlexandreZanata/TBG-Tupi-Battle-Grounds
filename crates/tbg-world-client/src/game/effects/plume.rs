@@ -18,6 +18,19 @@ pub(in crate::game) struct VaporSurface {
     timing: Vec4,
 }
 
+impl VaporSurface {
+    pub(in crate::game) fn born(time: &Time, life: f32, seed: f32) -> Self {
+        Self {
+            timing: Vec4::new(
+                time.elapsed_secs_wrapped(),
+                life,
+                seed,
+                time.wrap_period().as_secs_f32(),
+            ),
+        }
+    }
+}
+
 impl MaterialExtension for VaporSurface {
     fn fragment_shader() -> ShaderRef {
         "shaders/powder_wisp.wesl".into()
@@ -56,12 +69,7 @@ pub(super) fn emit(
     };
     let slot = pool.powder.take();
     if let Some(mut material) = materials.get_mut(&slot.material) {
-        material.extension.timing = Vec4::new(
-            time.elapsed_secs_wrapped(),
-            life,
-            (now * 3.81).rem_euclid(19.0),
-            time.wrap_period().as_secs_f32(),
-        );
+        material.extension = VaporSurface::born(time, life, (now * 3.81).rem_euclid(19.0));
     }
     for (i, entity) in slot.wisps.iter().copied().enumerate() {
         if i >= count {

@@ -2,8 +2,7 @@
 
 mod layout;
 use super::{
-    GameCatalog, GameFrame, Link, Session, hunter_bag, i18n, map::TacticalMap, roster::RosterState,
-    send, settings::SettingsState,
+    GameCatalog, GameFrame, Link, Session, hunter_bag, i18n, send, settings::SettingsState,
 };
 use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
@@ -69,8 +68,7 @@ pub(super) struct Controls<'w, 's> {
     keys: Res<'w, ButtonInput<KeyCode>>,
     mouse: Res<'w, ButtonInput<MouseButton>>,
     window: Single<'w, 's, &'static Window, With<PrimaryWindow>>,
-    map: Res<'w, TacticalMap>,
-    roster: Res<'w, RosterState>,
+    city: ResMut<'w, super::city::ServiceContext>,
     settings: Res<'w, SettingsState>,
     bag: ResMut<'w, hunter_bag::HunterBagState>,
     targets: Query<
@@ -85,29 +83,6 @@ pub(super) struct Controls<'w, 's> {
     assets: Res<'w, AssetServer>,
     font: Res<'w, i18n::UiFont>,
     root: Single<'w, 's, Entity, With<Root>>,
-}
-
-fn near_counter(frame: &GameFrame, game: &GameCatalog) -> bool {
-    if frame.status != super::ClientStatus::Active {
-        return false;
-    }
-    let Some(player) = frame
-        .entities
-        .iter()
-        .find(|player| player.local && player.hp > 0)
-    else {
-        return false;
-    };
-    let Some(place) = frame
-        .region_id
-        .and_then(|id| game.0.region_by_id(id))
-        .and_then(|region| region.map_places().iter().find(|p| p.id == "outpost-vault"))
-    else {
-        return false;
-    };
-    let dx = player.x_cm - place.x_cm as f32;
-    let dz = player.z_cm - place.z_cm as f32;
-    dx * dx + dz * dz <= f32::from(place.radius_cm).powi(2)
 }
 
 fn coins_from_keyboard(keys: &ButtonInput<KeyCode>, amount: &mut String) -> bool {
@@ -179,7 +154,7 @@ pub(super) fn update(
     mut session: ResMut<Session>,
     mut link: NonSendMut<Link>,
 ) {
-    let near = !ui.map.open && !ui.roster.open && !ui.settings.open && near_counter(&frame, &game);
+    let near = ui.city.handler(&game) == super::city::Handler::Bank;
     if near != state.in_range {
         state.in_range = near;
         state.dirty = true;
@@ -209,9 +184,7 @@ pub(super) fn update(
     }
     if near && ui.window.focused {
         let mut button = state.activation.take();
-        if ui.keys.just_pressed(KeyCode::KeyG)
-            || (state.open && ui.keys.just_pressed(KeyCode::Escape))
-        {
+        if !state.open {
             button = Some(VaultButton::Toggle);
         } else if ui.mouse.just_pressed(MouseButton::Left) {
             if let Some((choice, _, _)) = ui
@@ -227,6 +200,9 @@ pub(super) fn update(
             && coins_from_keyboard(&ui.keys, &mut state.amount)
         {
             state.dirty = true;
+        }
+        if state.open && matches!(button, Some(VaultButton::Toggle)) {
+            ui.city.close();
         }
         if let Some(action) = button.and_then(|b| state.activate(b, &frame)) {
             let revision = if action == VaultAction::Inspect {

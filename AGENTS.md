@@ -1,6 +1,6 @@
 # AGENTS.md — TBG Origins
 
-TBG Origins is an original browser-and-desktop multiplayer RPG in one
+TBG Origins is a desktop-first multiplayer RPG in one
 logical world. Ship a small, playable Technical Preview with authoritative
 Rust simulation and measured operating costs. Start at the [roadmap](docs/ROADMAP.md)
 and [phase status](docs/phases/STATUS.md), then read the applicable
@@ -37,9 +37,13 @@ and [phase status](docs/phases/STATUS.md), then read the applicable
   host compilation lock and use at most two Cargo jobs. Separate design,
   implementation and verification. Record the exact commands, results
   and deferrals at handoff. Coordinate file ownership before parallel work.
-- Linux is the visual reference. Windows and desktop web must match the
-  shared functional and visual contract, including motion and timing.
-  Keep separate evidence for each target. Mobile is beyond this preview.
+- **Desktop first (owner decision, 2026-12-03).** Develop, build, install and
+  validate the native Linux and Windows game. Linux is the visual reference
+  for appearance, input and motion. Record evidence for each native target.
+  Browser game development, WASM/Trunk builds, browser playtests and web
+  game releases are deferred until the owner declares the desktop game
+  complete and explicitly opens the web phase. Earlier browser acceptance
+  entries are historical. Mobile is outside this milestone.
 - Produce visual assets through the Asset Factory. Follow the
   [asset contracts](docs/assets/CONTRACTS.md) and
   [asset status](docs/assets/STATUS.md), change recipes and templates

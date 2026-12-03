@@ -40,7 +40,8 @@ pub(super) fn bind(
         else {
             continue;
         };
-        commands.entity(entity).insert(Eyelids {
+        // Another client or a LOD change can retire this face before commands apply.
+        commands.entity(entity).try_insert(Eyelids {
             left,
             right,
             offset: (owner.to_bits() % 101) as f32 * 0.075,

@@ -12,15 +12,16 @@ mod projectiles;
 mod telegraphs;
 pub(in crate::game) use telegraphs::Warning;
 
-pub(super) use assets::setup;
+pub(super) use assets::{EffectAssets, setup};
 pub(super) use contacts::{ImpactTiming, prepare_shots};
+pub(super) use plume::{Vapor, VaporSurface};
 pub(super) use projectiles::spawn_from_muzzle_sockets;
 
 use std::{collections::BTreeMap, time::Duration};
 
 use bevy::prelude::*;
 
-use assets::{Bolt, EffectAssets, Fading, Telegraph, spawn_growth};
+use assets::{Bolt, Fading, Telegraph, spawn_growth};
 use projectiles::update_projectiles;
 use telegraphs::{spawn_telegraph, update_telegraphs};
 

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_world_event_center_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7110,
+  "shape": {
+    "design": 10
+  },
+  "placeholder": false
+}

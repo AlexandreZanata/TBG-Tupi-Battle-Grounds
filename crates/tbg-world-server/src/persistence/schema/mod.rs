@@ -26,7 +26,7 @@ pub(in crate::persistence) struct CatalogBinding {
     currency_key: String,
     reward_delta: i64,
     reward_origin: String,
-    /// ADR-0035: the owned-dinosaur growth rules and onboarding starters (revision 14+).
+    /// ADR-0035: the owned-dinosaur growth rules and onboarding starters (revision 15+).
     growth: Option<tbg_world_core::MountGrowth>,
     onboarding: Option<OnboardingBinding>,
 }

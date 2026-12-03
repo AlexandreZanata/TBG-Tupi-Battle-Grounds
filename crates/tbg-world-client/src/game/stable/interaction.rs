@@ -1,22 +1,19 @@
 //! Zone detection, keyboard/click handling, and `SelectMount` dispatch for the stable modal.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
-use tbg_world_core::{
-    Position,
-    content::{ContentId, DefinitionKind},
-};
+use tbg_world_core::content::{ContentId, DefinitionKind};
 
 use super::super::{
     GameCatalog, GameFrame, Link, Session, hunter_bag, i18n, send, settings::SettingsState,
 };
 use super::{
     BORDER_ACTIVE, BORDER_BRASS, StableCloseButton, StableLabel, StableModal, StableMountButton,
-    StablePromptButton, StableUiState,
+    StableUiState,
 };
 
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(in crate::game) fn update(
-    keys: Res<ButtonInput<KeyCode>>,
+    mut city: ResMut<super::super::city::ServiceContext>,
     mouse: Res<ButtonInput<MouseButton>>,
     window: Query<&Window, With<PrimaryWindow>>,
     frame: Res<GameFrame>,
@@ -26,7 +23,7 @@ pub(in crate::game) fn update(
     mut bag: ResMut<hunter_bag::HunterBagState>,
     mut session: ResMut<Session>,
     mut link: NonSendMut<Link>,
-    prompt_btn: Query<&RelativeCursorPosition, With<StablePromptButton>>,
+
     close_btn: Query<&RelativeCursorPosition, With<StableCloseButton>>,
     mut mount_btns: Query<(
         &RelativeCursorPosition,
@@ -35,67 +32,18 @@ pub(in crate::game) fn update(
         &mut Node,
     )>,
     mut labels: Query<(&StableLabel, &mut Text)>,
-    mut prompt_node: Single<
-        &mut Node,
-        (
-            With<StablePromptButton>,
-            Without<StableModal>,
-            Without<StableMountButton>,
-        ),
-    >,
-    mut modal_node: Single<
-        &mut Node,
-        (
-            With<StableModal>,
-            Without<StablePromptButton>,
-            Without<StableMountButton>,
-        ),
-    >,
+    mut modal_node: Single<&mut Node, (With<StableModal>, Without<StableMountButton>)>,
 ) {
-    // 1. Check whether local player stands inside the region's Casa da Montaria yard!
-    let in_zone = frame
-        .entities
-        .iter()
-        .find(|e| e.local)
-        .zip(
-            frame
-                .region_id
-                .and_then(|id| catalog.0.region_by_id(id))
-                .and_then(|region| region.stable()),
-        )
-        .is_some_and(|(player, stable)| {
-            stable.contains(Position::new(
-                player.x_cm.round() as i32,
-                player.z_cm.round() as i32,
-            ))
-        });
-
+    let in_zone = city.near_stable(&catalog);
     state.in_zone = in_zone;
-    if !in_zone {
-        state.open = false;
-    }
-
+    state.open = city.handler(&catalog) == super::super::city::Handler::Stable;
     let focused = window.single().is_ok_and(|w| w.focused);
-    let clicked = focused && mouse.just_pressed(MouseButton::Left);
-    if focused {
-        if keys.just_pressed(KeyCode::KeyG) && in_zone {
-            state.open = !state.open;
-        }
-        if keys.just_pressed(KeyCode::Escape) && state.open {
-            state.open = false;
-        }
-    }
-    if clicked {
-        if in_zone && !state.open {
-            for cursor in &prompt_btn {
-                if cursor.cursor_over() {
-                    state.open = true;
-                }
-            }
-        } else if state.open {
+    if focused && mouse.just_pressed(MouseButton::Left) {
+        if state.open {
             for cursor in &close_btn {
                 if cursor.cursor_over() {
                     state.open = false;
+                    city.close();
                 }
             }
             for (cursor, btn, _, node) in &mount_btns {
@@ -127,18 +75,10 @@ pub(in crate::game) fn update(
         if let Some(msg) = session.sync.prepare_select_mount(ordinal, now) {
             send(&mut session.sync, &catalog.0, connection, &msg, now);
             state.open = false;
+            city.close();
         }
     }
 
-    // 3. Update prompt & modal visibility + active mount card highlight!
-    let show_prompt = if in_zone && !state.open {
-        Display::Flex
-    } else {
-        Display::None
-    };
-    if prompt_node.display != show_prompt {
-        prompt_node.display = show_prompt;
-    }
     let show_modal = if state.open {
         Display::Flex
     } else {

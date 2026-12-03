@@ -63,8 +63,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // stable mounts (appended after ordinal 10 so earlier ordinals never move).
     // Revision 12 adds wildlife response profiles and the open, multi-lane Forest Gate.
     // Revision 13 appends the two colossal region residents at 26 and 27.
-    // Revision 14 adds the genetics and onboarding catalogs and the starter bow (ADR-0035).
-    assert_eq!(catalog.revision(), 14);
+    // Revision 14 adds static city counters without changing public actor ordinals.
+    // Revision 15 adds the genetics and onboarding catalogs and the starter bow (ADR-0035).
+    assert_eq!(catalog.revision(), 15);
     assert_eq!(
         catalog
             .regions()

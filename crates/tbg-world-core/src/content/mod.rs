@@ -6,6 +6,10 @@ mod fauna;
 mod genetics;
 pub use farmers::{FARMER_IDS, FarmerDefinition};
 mod geometry;
+mod settlement;
+pub use settlement::{
+    LocalizedText, ServiceAvailability, ServiceCapability, SettlementNpc, SettlementService,
+};
 mod loader;
 mod validate;
 mod validate_fauna;
@@ -38,9 +42,18 @@ use validate::validate_definitions;
 
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
+/// Region files can include an entire settlement and its bilingual service catalogue.
+pub fn definition_byte_limit(path: &str) -> usize {
+    if path.starts_with("regions/") {
+        64 * 1024
+    } else {
+        MAX_DEFINITION_BYTES
+    }
+}
+
 pub const MANIFEST_PATH: &str = "catalog.json";
 /// The first catalog revision whose creatures and mounts are individuals (ADR-0035).
-pub const GENETICS_REVISION: u32 = 14;
+pub const GENETICS_REVISION: u32 = 15;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -254,7 +267,7 @@ impl Catalog {
             ));
         };
         let regions = validate_definitions(regions, &mount, &creature, &attack, &reward)?;
-        // Revision 14 introduced individual genetics; older catalogs still bind history.
+        // Revision 15 introduced individual genetics; older catalogs still bind history.
         match (&genetics, &onboarding) {
             (Some(genetics), Some(onboarding)) => {
                 validate_genetics::validate_genetics(genetics, onboarding, &mount, &regions)?
