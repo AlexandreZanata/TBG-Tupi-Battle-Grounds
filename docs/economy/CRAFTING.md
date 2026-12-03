@@ -187,8 +187,7 @@ Refusals show their reason, and a lost reply shows a safe-retry note. The panel 
   - is replicated only as public "depleted/ready".
 
   Animals never drop ore. Once a source exists, set the three metal recipes to `available`.
-- **Equipment (weapons, armor, saddles, tools).** The workshop mints one `item_instances` row per product, in `Inventory` with its slot, inside the same savepoint. The receipt keeps the instance id, so a replay returns the same instance. The existing `capital_workbench` recipes move to the weapon workshop and mount artisan and can then use components, such as `reinforced_bone_plate` in saddles and `metal_fittings` in firearms.
-- **Repairs and upgrades.** These target one owned instance by id: lock it after the bag, check durability or level, and charge the cost. Durability and funds change together or not at all.
+- **Weapons: implemented and integrated in ECO04.** See [individual equipment](EQUIPMENT.md): `weapons` recipes mint one instance per operation, and `upgrade` and `repair` recipes serve one carried instance, at the Weaponsmith Workshop. **Armor, saddles and tools** reuse it (planned). The `capital_workbench` prototype recipes stay where they are until their replacement is approved.
 - **Professions.** Count crafts per character and recipe category from receipts and outbox events. Experience and specialization would grant `required_level` checks and recipe discovery through a `character_professions` table. They never touch a dinosaur's genes, rarity or experience.
 - **Player or clan workshops.** Give the station an owner (as merchants already have) and a fee paid by `transfer` to the owner's treasury, with permissions and business stock. The core and receipts stay as they are; only the operator and the fee recipient change.
 - **Queues, fuel, random quality and failure:** deliberately absent.

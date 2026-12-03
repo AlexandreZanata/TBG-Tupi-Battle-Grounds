@@ -4,7 +4,15 @@
 
 ## Command and response
 
-Bind a station to `mount_artisan` in the [Universal Crafting Core](../../economy/CRAFTING.md) and give the saddle recipes `category: saddles`. Saddles may then use forge components (`reinforced_leather`, `reinforced_bone_plate`, later `metal_plate`), with one instance per saddle as planned for the weapon workshop. A future craft, repair or customization request identifies a recipe or owned instance and a compatible mount family. Return the real item instance and revised costs.
+Bind a station to `mount_artisan` in the [Universal Crafting Core](../../economy/CRAFTING.md) and give the saddle recipes `category: saddles`. Saddles may then use forge components (`reinforced_leather`, `reinforced_bone_plate`, later `metal_plate`).
+
+The Weaponsmith Workshop (ECO04) already built what this needs; see [individual equipment, *Reusing it*](../../economy/EQUIPMENT.md#reusing-it-for-saddles-and-armor-planned):
+
+- one minted instance per product, with origin and maker;
+- upgrade and repair services on one owned instance, with the `maintenance` generation;
+- receipts and replay, and bank moves by slot.
+
+A saddle adds its own profile (mount speed, defense and HP), its place (`equipment_slots` `MountSaddle`, equipped deliberately) and a compatible mount family check. Return the real item instance and revised costs.
 
 ## Authority and permissions
 

@@ -99,6 +99,17 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 
   All cost 0 TC. Metallurgy waits for an ore source: 3 iron ore → 1 ingot; 1 ingot → 2 metal fittings; 2 ingots → 1 metal plate. Refined `base_value` equals its inputs (8, 21, 30, 18, 12, 48; ore 6, ingot 18, fittings 9, plate 36).
   Davi buys and sells treated wood 5/12, treated leather 14/30, bone plate 12/26 and fiber rope 7/17 TC, with no opening stock and maxima of 40–60. All values are experimental (**Proposed**).
+- **Individual weapons and the Weaponsmith Workshop (ECO04, ADR-0039).** Every weapon is one owned instance:
+  - **Belt and wear.** At most two are carried, and the armed one is chosen by belt position. Each applied shot costs it 1 durability point. At 0 it can't fire, but it stays owned and repairable.
+  - **Crafting.** Gael crafts one weapon per operation, into the belt or, when it is full, the bank vault:
+    - Besta Tupi: 3 treated wood, 2 fiber rope, 2 bone plates, 0 TC.
+    - Arco Longo de Ipê: 4 treated wood, 2 fiber rope, 3 terror bird feathers, 10 TC.
+    - Firearms wait for an ore source: Bacamarte 15, Pistola 15, Carabina 20, Mosquete 30 TC, with metal fittings or plates.
+  - **Upgrades.** Up to +3. Each level adds 10% of base damage, rounded up (Besta 8 → 9 → 10 → 11; Mosquete 21 → 24 → 26 → 28), and costs the recipe's materials and coins times the level reached (Besta: 2 bone plates, 1 rope, 5 TC per level).
+  - **Repairs.** A repair restores full durability for fixed materials plus 1 TC per 10 missing points. The starter bow repairs for free, with no materials.
+  - **Binding.** Starter and converted weapons are bound; `BindOnEquip` models bind on their first worn shot.
+
+  All values are experimental (**Proposed**). See `docs/economy/EQUIPMENT.md`.
 
 - **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.
 - **Kill reward proximity (`BE006`).** A character is eligible for a creature kill reward only when in the creature's authoritative region and within **2,000 cm** (20 m) of the defeat position.

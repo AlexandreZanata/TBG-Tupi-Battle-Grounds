@@ -350,6 +350,20 @@ One shared node tree built from the private `CraftView`, with the same counter k
 | Confirmed craft | A card with `+N product` and the consumed inputs, a green "Fabricado" line with the receipt number, and the anvil cue `sfx_ui_craft_0N`. All are driven by the receipt, never before the commit. | See forge evidence | Pending | Pending (web phase deferred) |
 | History | Date, station, receipt, consumed inputs, the product and any TC, eight rows per page. | See forge evidence | Pending | Pending (web phase deferred) |
 
+## Weaponsmith Workshop, quick bar and bank weapons (ECO04, ADR-0039)
+
+The armoury reuses the forge's node tree, counter kit, palette and 2.8:1 weapon side renders (`ui/weapon_profiles/*`); no new art or platform styling. Every number comes from the private `CraftView`, `VaultView.weapons` or the `Arsenal` frame.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Counter tabs | Fabricar / Aprimorar / Reparar (Craft / Upgrade / Repair) at Gael's counter, with the weapon workshop map icon and title; the limits line reads "Uma arma por operação · Aprimoramento até +3". | See [weaponsmith evidence](../evidence/ORIGINS-WEAPONSMITH.md) | Pending | Pending (web phase deferred) |
+| Fabricar | The forge's recipe list (category "Arma", "awaiting an ore source" on firearms). On the right: the model's side render (220 px), name, description, profile (damage, range in m, cadence and reload in s), durability, each ingredient with held/missing, result and cost, and **Fabricar**, plus a note that a full belt sends the weapon to the bank. | See weaponsmith evidence | Pending | Pending (web phase deferred) |
+| Aprimorar / Reparar | On the left, each carried weapon: render, `name +N`, durability bar (green, amber under 30%, red "Quebrada" at 0) and the service cost or "Nível máximo" / "Completa". On the right: the render, provenance ("Feita por …", "Arma inicial"), profile, durability and the change (`+1 → +2 · Dano 9 → 10` or `Durabilidade 117 → 120`), materials, cost and **Aprimorar** / **Reparar**. | See weaponsmith evidence | Pending | Pending (web phase deferred) |
+| Confirmed service | A card with the weapon's render, `name +N`, profile, durability bar, provenance and where it lies (belt or vault), and a green "Fabricado" / "Aprimorada" / "Reparada" line. An upgrade plays the level-up cue, and a craft or repair plays the anvil cue. All are driven by the receipt, never before the commit. | See weaponsmith evidence | Pending | Pending (web phase deferred) |
+| Quick bar | Each belt slot shows one instance: render, key number, `name +N`, a 3 px durability bar at the slot's foot, "Quebrada" in red at 0, and the amber ring on the armed one. Two weapons of one model are two slots. Keys 1/2 and clicks arm by belt position. | See weaponsmith evidence | Pending | Pending (web phase deferred) |
+| Bag equipment tab and item card | One entry per carried instance. The card reads level, state (Equipada / No cinto / Quebrada), damage, range, reload and durability, with *Equipar* for the other slot. | See weaponsmith evidence | Pending | Pending (web phase deferred) |
+| Bank weapons page | One row per owned instance (render, `name +N`, `durability/max` or "Quebrada") with Guardar / Retirar by slot. | See weaponsmith evidence | Pending | Pending (web phase deferred) |
+
 ## Explorer City and third-person camera
 
 The native desktop milestone uses Linux as the reference for Windows. The third-person camera checks the volume between the camera and the rider for both leafy and woody parts of nearby trees at each mesh level. Obstructing branches and fronds fade out together and return as the rider passes. Gameplay collisions and positions still come from the server. The camera regression uses the player's reported Ancient Highlands position at (28, 20) metres. [Before](../evidence/media/origins-explorer-city/canopy-before.jpg) · [After on Linux](../evidence/media/origins-explorer-city/canopy-after.jpg). Windows visual verification is pending.
