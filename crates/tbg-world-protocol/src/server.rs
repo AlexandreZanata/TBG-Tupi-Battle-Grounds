@@ -29,6 +29,9 @@ pub(crate) const WORKSHOP: u8 = 0x8e;
 pub(crate) const ARSENAL: u8 = 0x8f;
 /// ECO05 wire 1.18: the recipient's mount gear at Casa da Montaria.
 pub(crate) const GEAR: u8 = 0x90;
+/// ECO06 wire 1.19: the recipient's life and record; a page of the wanted board.
+pub(crate) const LIFE: u8 = 0x91;
+pub(crate) const WANTED: u8 = 0x92;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -54,6 +57,8 @@ pub enum ServerMsg {
     Workshop(crate::CraftView),
     Arsenal(crate::ArsenalView),
     Gear(crate::GearView),
+    Life(crate::LifeView),
+    Wanted(crate::WantedView),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -123,6 +128,8 @@ pub struct EntityRow {
     pub appearance: u8,
     /// A creature's or ridden dinosaur's level; zero when none is shown (ADR-0035).
     pub level: u16,
+    /// ECO06: bits 0–1 reputation, 2–4 notoriety, 5 in combat as the initiator.
+    pub standing: u8,
 }
 
 /// Recipient-local, one-based snapshot row references. Zero denotes absent.
@@ -285,6 +292,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Workshop(_) => (WORKSHOP, crate::MAX_SERVER_FRAME),
         ServerMsg::Arsenal(_) => (ARSENAL, crate::MAX_CONTROL_FRAME),
         ServerMsg::Gear(_) => (GEAR, crate::MAX_SERVER_FRAME),
+        ServerMsg::Life(_) => (LIFE, crate::MAX_SERVER_FRAME),
+        ServerMsg::Wanted(_) => (WANTED, crate::MAX_SERVER_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -310,6 +319,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Workshop(view) => view.encode(&mut writer)?,
         ServerMsg::Arsenal(view) => view.encode(&mut writer)?,
         ServerMsg::Gear(view) => view.encode(&mut writer)?,
+        ServerMsg::Life(view) => view.encode(&mut writer)?,
+        ServerMsg::Wanted(view) => view.encode(&mut writer)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -348,6 +359,8 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         WORKSHOP => ServerMsg::Workshop(crate::CraftView::decode(&mut reader)?),
         ARSENAL => ServerMsg::Arsenal(crate::ArsenalView::decode(&mut reader)?),
         GEAR => ServerMsg::Gear(crate::GearView::decode(&mut reader)?),
+        LIFE => ServerMsg::Life(crate::LifeView::decode(&mut reader)?),
+        WANTED => ServerMsg::Wanted(crate::WantedView::decode(&mut reader)?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -375,6 +388,8 @@ impl ServerMsg {
             Self::Workshop(view) => view.validate(),
             Self::Arsenal(view) => view.validate(),
             Self::Gear(view) => view.validate(),
+            Self::Life(view) => view.validate(),
+            Self::Wanted(view) => view.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5
@@ -471,6 +486,15 @@ impl EntityRow {
         }
         if (self.appearance & 0x7f) > 2
             || (self.weapon_id > crate::client::MAX_WEAPON_ID && self.weapon_id != u8::MAX)
+        {
+            return Err(WireError::InvalidOrdinal);
+        }
+        let notoriety = (self.standing >> crate::STANDING_NOTORIETY_SHIFT) & 0b111;
+        let reputation = self.standing & crate::STANDING_REPUTATION_MASK;
+        if self.standing >> 6 != 0
+            || reputation > 2
+            || notoriety > 4
+            || (notoriety > 0) != (reputation == 2)
         {
             return Err(WireError::InvalidOrdinal);
         }

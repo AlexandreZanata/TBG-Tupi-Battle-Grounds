@@ -36,6 +36,8 @@ const CRAFT: u8 = 0x0e;
 const ARM_WEAPON: u8 = 0x0f;
 /// ECO05 wire 1.18: inspect, install or remove mount gear at Casa da Montaria.
 const MOUNT_GEAR: u8 = 0x10;
+/// ECO06 wire 1.19: recover a fallen dinosaur, use a consumable, claim loot, read the board.
+const LIFE: u8 = 0x11;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
@@ -151,6 +153,11 @@ pub enum IntentKind {
         revision: u64,
         action: crate::GearAction,
     },
+    /// ECO06: `revision` identifies a recovery, consumption or loot claim.
+    Life {
+        revision: u64,
+        action: crate::LifeAction,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -222,6 +229,7 @@ impl Intent {
         match self.kind {
             IntentKind::Vault { revision, action } => action.validate(revision),
             IntentKind::MountGear { revision, action } => action.validate(revision),
+            IntentKind::Life { revision, action } => action.validate(revision),
             IntentKind::Market {
                 revision,
                 prices,
@@ -407,6 +415,13 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             revision,
             action,
         )),
+        IntentKind::Life { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            LIFE,
+            revision,
+            action,
+        )),
     }
 }
 
@@ -485,6 +500,10 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         MOUNT_GEAR => {
             let (revision, action) = reader.take()?;
             IntentKind::MountGear { revision, action }
+        }
+        LIFE => {
+            let (revision, action) = reader.take()?;
+            IntentKind::Life { revision, action }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

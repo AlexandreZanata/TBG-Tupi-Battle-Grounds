@@ -408,7 +408,8 @@ impl Entity {
             hp: self.vitals.hp,
             max_hp: self.vitals.max_hp,
             life: match self.kind {
-                EntityKind::ParkedMount => EntityLife::Parked,
+                // ECO06: a fallen dinosaur lies defeated until it is led to the stable.
+                EntityKind::ParkedMount if self.vitals.hp > 0 => EntityLife::Parked,
                 _ => self.vitals.life(),
             },
             experience: self.character().map_or(0, |character| character.experience),
