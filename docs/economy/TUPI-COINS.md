@@ -100,6 +100,7 @@ Every transaction's entries sum to zero:
 | Settle reservation | `capture(tx, op, reservation_id, Recipient::{Character, Burn, FeeSink})` |
 | Expire reservations | `expire(tx, world, limit)` |
 | Budgets | `open_budget`, `issue_from_budget`, `close_budget` |
+| Crafting cost (ECO03) | `fee` or `burn` per the station's `fee_sink`, in the craft's savepoint ([Crafting](CRAFTING.md)) |
 | Merchant treasury (ECO02) | `fund_treasury(tx, policy, op, &Funding)`, `settle_with_merchant(tx, op, customer, merchant, to_merchant)` |
 | Balance / history | `wallet_accounts` and `outpost_vaults` rows; `wallet_entries` by `char:<id>` / `bank:<id>` |
 | Reconcile | `reconcile(client, world)`, `record_divergences`, `finalize_cutover` |

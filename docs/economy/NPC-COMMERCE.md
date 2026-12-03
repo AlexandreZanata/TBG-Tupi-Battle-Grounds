@@ -98,6 +98,7 @@ A missing price means the merchant does not trade that direction. The legacy `se
   - Prices satisfy `merchant_buy_price ≤ base_value ≤ merchant_sell_price`, and buy is strictly below sell.
   - In a barter, the `base_value` of what the player receives never exceeds that of what it gives.
   - So no sequence of system-merchant trades, at one merchant or across several, can raise the player's coins plus items valued at `base_value`. Buying something and selling it straight back always loses coins.
+- **Crafting (ECO03-A2).** A forge recipe whose output a merchant trades may not create `base_value`. Davi buys four refined materials (treated wood, treated leather, bone plate, fiber rope) at a margin over their raw inputs, but never over inputs bought from him. See [Crafting](CRAFTING.md).
 - **Farmers.** Farmer exchanges are not bound by A1, but their finite stock, which regrows slowly, caps any gain. A farmer loop only turns the farmer's real production into goods.
 - **Counter binding.** Every counter whose `buy`, `sell` or `barter` capability is `available` must have exactly one bound merchant, or `migrate` fails. A stock row above a lowered `maximum_stock` also fails `migrate`: discard explicitly first.
 

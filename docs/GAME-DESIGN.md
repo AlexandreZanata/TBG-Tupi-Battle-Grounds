@@ -89,6 +89,16 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 
 - **Tupi Coins (ADR-0036).** The game's one currency is Tupi Coins (TC, internal key `reward_token`): integer, initial balance 0, no real-money value. Only enabled server sources mint (today the forest-encounter reward of 1 TC); per-event caps are 1,000 (creature, quest) and 100,000 (World Boss, budgeted) TC, with quests and World Boss disabled until approved. Merchant treasuries are funded only by `merchant_funding` (20,000 TC per event: the catalog seed and explicit operator funding); merchant purchases from players never mint (**Proposed**). See `docs/economy/TUPI-COINS.md`.
 - **Resource Market (ECO02, ADR-0037).** Davi at `resource_market` trades the twelve frontier resources with finite shared stock and a 5,000 TC opening treasury. Prices are per unit: the merchant pays at most an item's `base_value` and charges at least it (wood 2/6, plant fiber 1/5, capybara pelt 4/11, animal bone 3/9, toxodon hide 9/22, terror bird feather 11/27, talon 16/39, irritator scute 5/12, megatherium hide 7/17, oxbow alpha tooth 22/54, highland alpha claw 27/68, rare fossil 55/135 TC; buy/sell). Barters: 1 wood → 1 plant fiber; 3 plant fiber → 2 wood; 3 capybara pelts → 1 toxodon hide; 2 megatherium hides → 1 terror bird feather. Opening stock and maxima are in `content/backend/shops/resource_market.json`. All values are experimental (**Proposed**).
+- **Frontier Forge (ECO03, ADR-0038).** Maíra refines at `frontier_forge`, in 1–20 repetitions per operation, instantly and with no failure chance:
+  - 2 wood → 1 treated wood;
+  - 3 capybara pelts → 1 treated leather;
+  - 2 toxodon hides → 1 reinforced leather;
+  - 3 animal bones → 1 bone plate;
+  - 4 plant fiber → 1 fiber rope;
+  - 2 bone plates + 1 fiber rope → 1 reinforced bone plate.
+
+  All cost 0 TC. Metallurgy waits for an ore source: 3 iron ore → 1 ingot; 1 ingot → 2 metal fittings; 2 ingots → 1 metal plate. Refined `base_value` equals its inputs (8, 21, 30, 18, 12, 48; ore 6, ingot 18, fittings 9, plate 36).
+  Davi buys and sells treated wood 5/12, treated leather 14/30, bone plate 12/26 and fiber rope 7/17 TC, with no opening stock and maxima of 40–60. All values are experimental (**Proposed**).
 
 - **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.
 - **Kill reward proximity (`BE006`).** A character is eligible for a creature kill reward only when in the creature's authoritative region and within **2,000 cm** (20 m) of the defeat position.

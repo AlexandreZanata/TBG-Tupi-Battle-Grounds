@@ -4,7 +4,7 @@
 
 ## Command and response
 
-Bind approved equipment recipes to this artisan. A future craft, repair or customization request identifies a recipe or owned instance and a compatible mount family. Return the real item instance and revised costs.
+Bind a station to `mount_artisan` in the [Universal Crafting Core](../../economy/CRAFTING.md) and give the saddle recipes `category: saddles`. Saddles may then use forge components (`reinforced_leather`, `reinforced_bone_plate`, later `metal_plate`), with one instance per saddle as planned for the weapon workshop. A future craft, repair or customization request identifies a recipe or owned instance and a compatible mount family. Return the real item instance and revised costs.
 
 ## Authority and permissions
 

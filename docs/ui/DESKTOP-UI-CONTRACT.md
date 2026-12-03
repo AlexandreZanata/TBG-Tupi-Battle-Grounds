@@ -339,6 +339,17 @@ One shared node tree, built from the authority's private `MarketView`. It uses t
 | Offer list and detail | On the left, seven rows per page: icon, name, category · rarity, price in TC, stock and the player's own quantity. On the right, the selected terms and reference value, a −10/−1/+1/+10/Max quantity selector, the total and the confirm button. Barter rows show the goods given → taken with icons. | See market evidence | Pending | Pending (web phase deferred) |
 | Feedback and history | A green line for a completed purchase, sale or barter (with the receipt number); a red line for each refusal or no reply; "Aguardando o servidor…" while pending. History lists date, type, quantity × item, merchant, receipt and ± TC, eight rows per page. | See market evidence | Pending | Pending (web phase deferred) |
 
+## Frontier Forge panel (ECO03, ADR-0038)
+
+One shared node tree built from the private `CraftView`, with the same counter kit and palette as the Resource Market and the same 128 px field-kit icons (ten new renders from `tools/ui/forge_icons.py`). No platform styling differs.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Counter tabs | Refinar / Componentes / Receitas (Refine / Components / Recipes); Receitas has an available/all filter. | See [forge evidence](../evidence/ORIGINS-FRONTIER-FORGE.md) | Pending | Pending (web phase deferred) |
+| Forge panel | An 860 px panel (at most 94 vw) with the forge icon, title, smith, confirmed TC, the batch limit and free slots. On the left, six recipes per page: the product icon, `N × product`, category · rarity or the "awaiting an ore source" reason, and the inputs (green when held). On the right, the product with its description, each ingredient needed × batch with held and missing (red), the result and cost, a −5/−1/+1/+5/Max selector and **Fabricar ×N**. | See forge evidence | Pending | Pending (web phase deferred) |
+| Confirmed craft | A card with `+N product` and the consumed inputs, a green "Fabricado" line with the receipt number, and the anvil cue `sfx_ui_craft_0N`. All are driven by the receipt, never before the commit. | See forge evidence | Pending | Pending (web phase deferred) |
+| History | Date, station, receipt, consumed inputs, the product and any TC, eight rows per page. | See forge evidence | Pending | Pending (web phase deferred) |
+
 ## Explorer City and third-person camera
 
 The native desktop milestone uses Linux as the reference for Windows. The third-person camera checks the volume between the camera and the rider for both leafy and woody parts of nearby trees at each mesh level. Obstructing branches and fronds fade out together and return as the rider passes. Gameplay collisions and positions still come from the server. The camera regression uses the player's reported Ancient Highlands position at (28, 20) metres. [Before](../evidence/media/origins-explorer-city/canopy-before.jpg) · [After on Linux](../evidence/media/origins-explorer-city/canopy-after.jpg). Windows visual verification is pending.

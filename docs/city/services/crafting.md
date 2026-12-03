@@ -1,10 +1,10 @@
 # Weaponsmith Workshop
 
-`weapon_workshop` serves the crafts district. The bench presents weapon categories and recipes. The backend crafting engine already derives nearby stations and validates recipe inputs.
+`weapon_workshop` serves the crafts district. The bench presents weapon categories and recipes. The live [Universal Crafting Core](../../economy/CRAFTING.md) (ECO03) already settles stackable recipes at counters. This workshop adds the next step: products that are individual item instances.
 
 ## Command and response
 
-Bind this bench to the existing weapon recipes. Accept a craft, upgrade or repair request with recipe, owned item instance if relevant, quantity and inventory revision. Return the crafting receipt and updated instance or material stacks.
+Bind a station to `weapon_workshop` (`service_id`) and give the weapon recipes `category: weapons`. Extend the workshop settlement to mint one `item_instances` row per product inside the same savepoint, and keep its id in the receipt so a replay returns the same weapon. Recipes may use forge components, such as `metal_fittings` once mining exists or `reinforced_bone_plate`. Upgrades and repairs target one owned instance by id.
 
 ## Authority and permissions
 
