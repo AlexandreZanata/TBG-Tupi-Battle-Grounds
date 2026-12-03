@@ -314,6 +314,10 @@ These are shared node trees and text built from the authority's values. No platf
 
 Rarity colours are grey (common), green (uncommon), blue (rare), purple (legendary) and gold (mythic).
 
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Quick weapons and bag slots | The slot frame is 9-sliced over the whole slot (12 px corners) instead of an aspect-kept 82 × 68 box. Each quick-weapon side render (101 × 36 px) sits inside the frame and above the weapon name; no weapon overflows its slot. | Pending capture | Pending | Pending |
+
 ## Tupi Coins (ADR-0036)
 
 There is one shared icon asset (`assets/ui/icons/tupi_coin.png`, a 32 px pixel coin upscaled with nearest-neighbour filtering) and one text format, built from the authority's confirmed values. No platform styling differs.

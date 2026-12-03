@@ -61,6 +61,28 @@ impl Fixture {
         Self { runtime, sql }
     }
 
+    /// ADR-0035: strike damage depends on the mount's genes. Riders that race for one kill get
+    /// the same reference starter (every gene at 50), so either rider's strike is the same.
+    async fn reference_starter(&self, character: CharacterId, coat: &str) {
+        let created = self
+            .sql
+            .execute(
+                "INSERT INTO tbg_origins.mount_instances (world_id, owner_character_id,
+                    mount_content_id, origin, generation_version, vitality, strength,
+                    resistance, agility, seed)
+                 VALUES (1, $1, $2, 'legacy', $3, 50, 50, 50, 50, $4)",
+                &[
+                    &character_number(character),
+                    &coat,
+                    &i16::try_from(tbg_world_core::genetics::GENERATION_VERSION).unwrap(),
+                    &&[0u8; 32][..],
+                ],
+            )
+            .await
+            .unwrap();
+        assert_eq!(created, 1);
+    }
+
     async fn forest_location(&self, character: CharacterId, position: Position) {
         let updated = self
             .sql
@@ -113,6 +135,11 @@ async fn c012_c013_c016_real_mounted_strikes_settle_one_private_defeat_reward() 
     fixture
         .forest_location(distant.character, Position::new(home.x_cm - 900, home.z_cm))
         .await;
+    for rider in [hunter.character, rival.character] {
+        fixture
+            .reference_starter(rider, catalog.mount().key())
+            .await;
+    }
     drop(issuer);
 
     let digest = catalog.digest();
@@ -146,11 +173,20 @@ async fn c012_c013_c016_real_mounted_strikes_settle_one_private_defeat_reward() 
         hero.attack_result(target_key).await,
         ResultCode::RuleRejected
     );
+    // ADR-0035: the creature's genes set its armor, so one strike is measured rather than
+    // assumed. Every later strike from the same mount removes exactly as much.
     let ready = ready_view(&mut hero).await;
-    assert_eq!(creature_row(&ready).unwrap().hp, 20);
-    assert_eq!(hero.attack_result(target_key).await, ResultCode::Accepted);
-    let ready = ready_view(&mut hero).await;
-    assert_eq!(creature_row(&ready).unwrap().hp, 10);
+    let mut remaining = creature_row(&ready).unwrap().hp;
+    let strike = target.max_hp - remaining;
+    assert!(strike > 0 && remaining > 0);
+    // Wear the creature down until the next strike from either rider is lethal.
+    while remaining > strike {
+        assert_eq!(hero.attack_result(target_key).await, ResultCode::Accepted);
+        let ready = ready_view(&mut hero).await;
+        let next = creature_row(&ready).unwrap().hp;
+        assert_eq!(next, remaining - strike);
+        remaining = next;
+    }
 
     let (a, b) = tokio::join!(
         hero.attack_result(target_key),
@@ -364,7 +400,6 @@ async fn c012_i06_player_defeat_waits_for_durable_respawn_and_a_new_epoch() {
     let home = forest
         .spawn_pad_position(catalog.creature().home_pad_key())
         .unwrap();
-    let hp = catalog.mount().max_hp();
     let issuer = Database::open(&fixture.runtime, &catalog).await.unwrap();
     let token = token();
     let actor = issuer
@@ -425,7 +460,11 @@ async fn c012_i06_player_defeat_waits_for_durable_respawn_and_a_new_epoch() {
         .view(|view| view.region_epoch == renewed.region_epoch)
         .await;
     let self_actor = self_row(&view, renewed);
-    assert_eq!((self_actor.hp, self_actor.life), (hp, EntityLife::Live));
+    // ADR-0035: the mount's genes set its maximum; a respawn restores all of it.
+    assert_eq!(
+        (self_actor.hp, self_actor.life),
+        (self_actor.max_hp, EntityLife::Live)
+    );
     assert_eq!((self_actor.x_cm, self_actor.z_cm), (spawn.x_cm, spawn.z_cm));
     let durable = fixture
         .sql

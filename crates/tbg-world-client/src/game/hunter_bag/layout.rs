@@ -107,7 +107,7 @@ fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame,
         let entry = items.get(start + i);
         let current =
             entry.is_some_and(|e| state.inspected.as_ref().is_some_and(|old| old.same_item(e)));
-        let slot = ui.panel(
+        let slot = ui.slot(
             panel,
             abs(
                 20. + (i % 5) as f32 * 88.,
@@ -115,7 +115,6 @@ fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame,
                 83.,
                 64.,
             ),
-            "ui/field-kit/slot.png",
         );
         if let Some(e) = entry {
             if current {
@@ -253,11 +252,7 @@ fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState, fram
     );
     let weapons = model::field_slots(frame);
     for index in 0..2 {
-        let slot = ui.panel(
-            base,
-            abs(14. + index as f32 * 195., 32., 189., 59.),
-            "ui/field-kit/slot.png",
-        );
+        let slot = ui.slot(base, abs(14. + index as f32 * 195., 32., 189., 59.));
         if let Some(model::FieldSlot::Item(key)) = weapons.get(index) {
             ui.image(slot, super::item_icon(key), abs(76., 3., 36., 36.));
             ui.line(
@@ -284,7 +279,8 @@ fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState, fram
             ui.ring(slot, AMBER, 2.);
         }
         ui.target(slot, Action::Weapon(w.id));
-        ui.image(slot, w.profile_path, abs(35., 2., 116., 41.4));
+        // The 2.8:1 side render stays inside the slot frame and above the weapon name.
+        ui.image(slot, w.profile_path, abs(44., 4., 101., 36.));
         ui.text(
             slot,
             (index + 1).to_string(),
