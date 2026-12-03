@@ -3,12 +3,12 @@ const words = {
   en: {
     reveal:"Show key",hidekey:"Hide key",copykey:"Copy key",copied:"Key copied.",pick:"Choose your character",outpost:"Explorer Outpost",localkey:"New accounts in this world use a personal key.",loadRoster:"Loading characters…",retry:"Load characters again",signup:"Create a new account",
     login:"Explorer account",register:"Create an account",forgot:"Recover access",verify:"Verify your email",reset:"Set a new password",home:"Expedition ready",key_register:"Create your account",key_rotate:"Replace your key",key_revoke:"Revoke your key",
-    email:"Email",password:"Password",newpass:"Password · at least 12 characters",key:"Personal key",shown:"Save this private key now. You will need it to return.",saved:"I saved my key",keylogin:"Sign in with a key",signin:"Sign in",new:"Create account",recover:"Forgot password",back:"Back to sign in",send:"Send email",confirm:"Confirm",keynew:"Generate a key instead",wait:"Working…",accepted:"If this address is eligible, an email will arrive with the next step.",done:"Complete. You can now sign in.",rate:"Too many attempts. Try again later.",denied:"These credentials could not be accepted.",invalid:"Check the fields and try again.",unavailable:"This service is unavailable. Try again later.",choose:"Character",save:"Save appearance",applied:"Appearance saved.",file:"Download game session",drop:"Drag the downloaded .token file into the game launcher, or choose it in the web client.",rotate:"Replace personal key",revoke:"Revoke personal key",risk:"Revoking this key ends access to this key-only account.",out:"Sign out",scout:"Adventurer",soldier:"Soldier",explorer:"Explorer",verifybutton:"Verify",resetbutton:"Save password",account:"Account",ek:"Personal key",regbutton:"Register",usekey:"Use my saved key",mailtab:"Email and password"
+    email:"Email",password:"Password",newpass:"Password · at least 12 characters",key:"Personal key",shown:"Save this private key now. You will need it to return.",saved:"I saved my key",keylogin:"Sign in with a key",signin:"Sign in",new:"Create account",recover:"Forgot password",back:"Back to sign in",send:"Send email",confirm:"Confirm",keynew:"Generate a key instead",wait:"Working…",accepted:"If this address is eligible, an email will arrive with the next step.",done:"Complete. You can now sign in.",rate:"Too many attempts. Try again later.",denied:"These credentials could not be accepted.",invalid:"Check the fields and try again.",unavailable:"This service is unavailable. Try again later.",choose:"Character",save:"Save appearance",applied:"Appearance saved.",file:"Download game session",drop:"Drag the downloaded .token file into the game launcher, or choose it in the web client.",rotate:"Replace personal key",revoke:"Revoke personal key",risk:"Revoking this key ends access to this key-only account.",out:"Sign out",scout:"Adventurer",soldier:"Soldier",explorer:"Explorer",verifybutton:"Verify",confirming:"Confirming your email…",confirmed:"Email confirmed. Return to the TBG Origins app and sign in with your email and password.",linkexpired:"This link has expired or was already used. If you cannot sign in yet, create your account again.",resetbutton:"Save password",account:"Account",ek:"Personal key",regbutton:"Register",usekey:"Use my saved key",mailtab:"Email and password"
   },
   pt: {
     reveal:"Mostrar chave",hidekey:"Ocultar chave",copykey:"Copiar chave",copied:"Chave copiada.",pick:"Escolha seu personagem",outpost:"Posto do Explorador",localkey:"As novas contas deste mundo usam uma chave pessoal.",loadRoster:"Carregando personagens…",retry:"Carregar os personagens novamente",signup:"Criar nova conta",
     login:"Conta do explorador",register:"Criar uma conta",forgot:"Recuperar acesso",verify:"Verificar seu e-mail",reset:"Criar nova senha",home:"Tudo pronto para a expedição",key_register:"Crie sua conta",key_rotate:"Substituir sua chave",key_revoke:"Revogar sua chave",
-    email:"E-mail",password:"Senha",newpass:"Senha · pelo menos 12 caracteres",key:"Chave pessoal",shown:"Guarde esta chave privada agora. Você precisará dela para voltar.",saved:"Guardei minha chave",keylogin:"Entrar com chave",signin:"Entrar",new:"Criar conta",recover:"Esqueci minha senha",back:"Voltar para entrar",send:"Enviar e-mail",confirm:"Confirmar",keynew:"Gerar chave pessoal",wait:"Aguarde…",accepted:"Se este endereço puder receber a mensagem, chegará um e-mail com o próximo passo.",done:"Concluído. Você já pode entrar.",rate:"Muitas tentativas. Tente novamente mais tarde.",denied:"As credenciais não foram aceitas.",invalid:"Confira os campos e tente de novo.",unavailable:"Serviço indisponível. Tente novamente mais tarde.",choose:"Personagem",save:"Salvar aparência",applied:"Aparência salva.",file:"Baixar sessão de jogo",drop:"Arraste o arquivo .token baixado para o inicializador do jogo ou selecione-o no cliente web.",rotate:"Substituir chave pessoal",revoke:"Revogar chave pessoal",risk:"Revogar a chave encerra o acesso a esta conta criada por chave.",out:"Sair",scout:"Aventureira",soldier:"Soldado",explorer:"Explorador",verifybutton:"Verificar",resetbutton:"Salvar senha",account:"Conta",ek:"Chave pessoal",regbutton:"Cadastrar",usekey:"Usar minha chave",mailtab:"E-mail e senha"
+    email:"E-mail",password:"Senha",newpass:"Senha · pelo menos 12 caracteres",key:"Chave pessoal",shown:"Guarde esta chave privada agora. Você precisará dela para voltar.",saved:"Guardei minha chave",keylogin:"Entrar com chave",signin:"Entrar",new:"Criar conta",recover:"Esqueci minha senha",back:"Voltar para entrar",send:"Enviar e-mail",confirm:"Confirmar",keynew:"Gerar chave pessoal",wait:"Aguarde…",accepted:"Se este endereço puder receber a mensagem, chegará um e-mail com o próximo passo.",done:"Concluído. Você já pode entrar.",rate:"Muitas tentativas. Tente novamente mais tarde.",denied:"As credenciais não foram aceitas.",invalid:"Confira os campos e tente de novo.",unavailable:"Serviço indisponível. Tente novamente mais tarde.",choose:"Personagem",save:"Salvar aparência",applied:"Aparência salva.",file:"Baixar sessão de jogo",drop:"Arraste o arquivo .token baixado para o inicializador do jogo ou selecione-o no cliente web.",rotate:"Substituir chave pessoal",revoke:"Revogar chave pessoal",risk:"Revogar a chave encerra o acesso a esta conta criada por chave.",out:"Sair",scout:"Aventureira",soldier:"Soldado",explorer:"Explorador",verifybutton:"Verificar",confirming:"Confirmando seu e-mail…",confirmed:"E-mail confirmado! Volte ao aplicativo TBG Origins e entre com seu e-mail e senha.",linkexpired:"Este link expirou ou já foi usado. Se ainda não conseguir entrar, crie sua conta novamente.",resetbutton:"Salvar senha",account:"Conta",ek:"Chave pessoal",regbutton:"Cadastrar",usekey:"Usar minha chave",mailtab:"E-mail e senha"
   }
 };
 const byId = id => document.getElementById(id);
@@ -21,10 +21,11 @@ const fragment = new URLSearchParams(location.hash.slice(1));
 const firstVisit = new URLSearchParams(location.search).get("signup") === "1";
 let roster = [], mailAvailable = null, chosen = "human_base", rosterFailed = false;
 let action = firstVisit ? "key_register" : "login", proof = "", freshKey = "", session = null, keyMode = false, busy = false;
-for (const mode of ["verify","reset"]) {
-  if (tokenPattern.test(fragment.get(mode) || "")) {
-    action = mode; proof = fragment.get(mode);
-  }
+// A verification link confirms by itself: opening it proves the mailbox, and the password
+// chosen at sign-up stays the account's. Only a reset link asks for a new password.
+let confirmToken = tokenPattern.test(fragment.get("verify") || "") ? fragment.get("verify") : "";
+if (tokenPattern.test(fragment.get("reset") || "")) {
+  action = "reset"; proof = fragment.get("reset");
 }
 if (action === "key_register") freshKey = key();
 if (location.hash) history.replaceState(null, "", location.pathname);
@@ -203,5 +204,19 @@ form.onsubmit=event=>{
 };
 language.onchange=render;
 window.addEventListener("pagehide",()=>{session=null;freshKey="";proof="";form.reset()});
+async function confirmLink(token) {
+  busy=true; render(); byId("status").textContent=t("confirming");
+  let message="unavailable";
+  try {
+    const response=await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",cache:"no-store",body:JSON.stringify({action:"confirm",token})});
+    if (response.ok) message="confirmed";
+    else {
+      const problem=await response.json().catch(()=>({}));
+      message=problem.error==="rate"?"rate":problem.error==="unavailable"?"unavailable":"linkexpired";
+    }
+  } catch { message="unavailable"; }
+  busy=false; action="login"; render(); byId("status").textContent=t(message);
+}
 render();
 loadOptions();
+if (confirmToken) { const token=confirmToken; confirmToken=""; confirmLink(token); }
