@@ -40,6 +40,24 @@ impl Dressing {
         self.layout.as_ref().map(|layout| layout.height(at))
     }
 
+    /// Micro-habitats of the dressed region (ENV10), for ambient wildlife and spot ambience.
+    pub(in crate::game) fn micro(&self) -> &[world_layout::MicroHabitat] {
+        self.layout.as_ref().map_or(&[], |layout| &layout.micro)
+    }
+
+    /// Pond areas of the dressed region.
+    pub(in crate::game) fn ponds(&self) -> &[Rect] {
+        self.layout.as_ref().map_or(&[], |layout| &layout.water)
+    }
+
+    /// Signed distance to the nearest pond shore (negative inside the water).
+    pub(in crate::game) fn pond_distance(&self, at: Vec2) -> f32 {
+        self.ponds()
+            .iter()
+            .map(|water| world_layout::pond_signed_distance(*water, at))
+            .fold(f32::MAX, f32::min)
+    }
+
     /// The ground a foot meets at `at`, from the same layout that paints the terrain.
     pub(in crate::game) fn surface_at(&self, at: Vec2) -> Surface {
         let Some(layout) = self.layout.as_ref() else {

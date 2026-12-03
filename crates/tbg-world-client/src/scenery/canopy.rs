@@ -88,6 +88,13 @@ impl CanopyGroup {
         self.members.len()
     }
 
+    /// The top of a tree's crown, where a small bird may perch (ENV13). Plants without a
+    /// trunk (ferns, cycads) offer none.
+    pub(crate) fn perch(&self) -> Option<Vec3> {
+        self.trunk?;
+        Some(self.center + Vec3::Y * self.semi_axes.y * 0.82)
+    }
+
     /// Whether the corridor from `camera` to `rider` passes through the canopy envelope.
     fn obstructs(&self, camera: Vec3, rider: Vec3, scale: f32) -> bool {
         let reach = self.semi_axes.max_element() * scale + CORRIDOR.max_element();
