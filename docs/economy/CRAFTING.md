@@ -74,7 +74,7 @@ The catalog lives in `content/backend/crafting_recipes/recipes.json` and `conten
   "output_item_id": "bone_plate", "output_qty": 1, "upgrade_target_item_id": null }
 ```
 
-**`category`** is one of `refinement`, `components`, `weapons`, `armor`, `saddles`, `accessories`, `consumables`, `upgrade` or `repair`. A counter-bound station serves only `refinement` and `components` today.
+**`category`** is one of `refinement`, `components`, `weapons`, `armor`, `saddles`, `accessories`, `consumables`, `upgrade` or `repair`. Counter-bound stations serve `refinement` and `components` (the forge), `weapons` (the armoury, ECO04) and `saddles` and `armor` (the mount artisan, ECO05), with `upgrade` and `repair` services on owned instances.
 
 **`status`** is one of:
 
@@ -187,7 +187,7 @@ Refusals show their reason, and a lost reply shows a safe-retry note. The panel 
   - is replicated only as public "depleted/ready".
 
   Animals never drop ore. Once a source exists, set the three metal recipes to `available`.
-- **Weapons: implemented and integrated in ECO04.** See [individual equipment](EQUIPMENT.md): `weapons` recipes mint one instance per operation, and `upgrade` and `repair` recipes serve one carried instance, at the Weaponsmith Workshop. **Armor, saddles and tools** reuse it (planned). The `capital_workbench` prototype recipes stay where they are until their replacement is approved.
+- **Weapons: implemented and integrated in ECO04.** See [individual equipment](EQUIPMENT.md): `weapons` recipes mint one instance per operation, and `upgrade` and `repair` recipes serve one carried instance, at the Weaponsmith Workshop. **Saddles and armor: implemented and integrated in ECO05** at the Mount Artisan ([mount gear](EQUIPMENT.md#mount-gear-eco05)): one piece per operation into the bag, services in the bag or on the dinosaur. **Tools** reuse it (planned). The `capital_workbench` prototype recipes stay where they are until their replacement is approved.
 - **Professions.** Count crafts per character and recipe category from receipts and outbox events. Experience and specialization would grant `required_level` checks and recipe discovery through a `character_professions` table. They never touch a dinosaur's genes, rarity or experience.
 - **Player or clan workshops.** Give the station an owner (as merchants already have) and a fee paid by `transfer` to the owner's treasury, with permissions and business stock. The core and receipts stay as they are; only the operator and the fee recipient change.
 - **Queues, fuel, random quality and failure:** deliberately absent.

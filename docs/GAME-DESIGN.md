@@ -110,6 +110,15 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
   - **Binding.** Starter and converted weapons are bound; `BindOnEquip` models bind on their first worn shot.
 
   All values are experimental (**Proposed**). See `docs/economy/EQUIPMENT.md`.
+- **Mount gear and the Mount Artisan (ECO05, ADR-0040).** Saddles and armor are owned instances installed on one dinosaur, one per slot (saddle, head, body, legs, accessory), at Casa da Montaria, on foot for the ridden one:
+  - **Stats.** Natural stats (species, genes, level, Evolution) plus the installed, unbroken pieces' modifiers, once; then the hard limits. Gear changes speed by at most −30 %…+15 %. Equipping never heals.
+  - **Pieces.** Trail raptor saddle +10 HP, +2 defense (180 durability). Reinforced saddle +25 HP, +6 defense, −2 % speed (240, `BindOnEquip`). Carnotaurus war saddle +20 HP, +3 damage, +4 defense, −1 % speed (220, `BindOnEquip`). Raptor bone barding +15 HP, +12 defense, −3 % speed (200). Ankylosaurus saddle +30 HP, +10 defense, −3 % speed (280) awaits metal. Raptor head guard and leg wraps await fitted models.
+  - **Crafting.** One piece per operation into the bag: trail saddle 2 treated leather, 2 fiber rope, 2 treated wood, 0 TC; reinforced saddle 2 reinforced leather, 2 bone plates, 2 fiber rope, 10 TC; carnotaurus saddle 3 reinforced leather, 2 treated wood, 1 reinforced bone plate, 15 TC; bone barding 2 reinforced leather, 2 reinforced bone plates, 1 fiber rope, 10 TC.
+  - **Upgrades.** Up to +3; each level adds 10 % of each positive bonus, rounded up (barding +15/+12 → +17/+14 at +1), for the recipe's materials and coins times the level reached (barding: 1 reinforced bone plate, 1 fiber rope, 6 TC per level).
+  - **Wear and repairs.** Each landed hit on a mounted dinosaur costs every ridden piece 1 point. A broken piece gives nothing until repaired; a broken saddle stays structural. A repair restores full durability for fixed materials plus 1 TC per 10 missing points times the recipe rate (trail saddle: 1 fiber rope, free).
+  - **Starter.** Onboarding installs one bound trail saddle on the starter raptor; virtual saddles convert once into bound installed instances.
+
+  All values are experimental (**Proposed**). See `docs/economy/EQUIPMENT.md#mount-gear-eco05`.
 
 - **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.
 - **Kill reward proximity (`BE006`).** A character is eligible for a creature kill reward only when in the creature's authoritative region and within **2,000 cm** (20 m) of the defeat position.
