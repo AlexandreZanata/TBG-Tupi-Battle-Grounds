@@ -61,7 +61,7 @@ impl RegionState {
             actor,
             target,
             shooter.riding,
-            shooter.weapon_id,
+            self.armed_rules(shooter),
         )?;
         let tag = after(tick, COMBAT_TAG_TICKS).ok_or(AttackOutcome::RuleRejected)?;
         self.apply_attacker_plan(hitter, candidate.target, plan, tick);

@@ -1,6 +1,7 @@
 //! The single mutation stream for a fixed-step region and its committed AOI.
 
 mod admission;
+mod arsenal;
 mod checkpoint;
 mod combat;
 mod counter;
@@ -21,6 +22,8 @@ mod stable_ownership;
 mod vault;
 mod view;
 
+pub(crate) use arsenal::Arsenal;
+pub use arsenal::{ArmedWeapon, MAX_ARMED, WeaponProfile, upgraded_damage};
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
 pub use loadout::LoadoutCommand;

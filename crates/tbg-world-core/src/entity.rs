@@ -201,6 +201,9 @@ pub(crate) struct Character {
     /// Weapons this character may carry or store, by catalog ordinal bit (ADR-0035).
     #[serde(default = "every_weapon")]
     pub(crate) entitled_weapons: u16,
+    /// ECO04: the carried weapon instances; `None` keeps the legacy catalog-slot rules.
+    #[serde(default)]
+    pub(crate) arsenal: Option<crate::region::Arsenal>,
 }
 
 fn every_weapon() -> u16 {
@@ -232,6 +235,7 @@ impl Character {
             roster: false,
             mount_level: 0,
             entitled_weapons: u16::MAX,
+            arsenal: None,
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -263,6 +267,7 @@ impl Character {
         self.roster = previous.roster;
         self.mount_level = previous.mount_level;
         self.entitled_weapons = previous.entitled_weapons;
+        self.arsenal = previous.arsenal.clone();
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }

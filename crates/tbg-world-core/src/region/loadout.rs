@@ -17,6 +17,8 @@ pub(crate) struct StableMountRule {
 pub enum LoadoutCommand {
     /// Equip ranged weapon slot `weapon_id` from the catalog's ordered Hunter's Bag slots.
     SelectWeapon(u8),
+    /// ECO04: arm the carried weapon instance at this belt position (0 or 1).
+    Arm(u8),
     /// Swap the active mount at Casa da Montaria to a catalog-validated mount key.
     SelectMount(String),
     /// Public selected target, independent of firing and cooldowns.
@@ -36,6 +38,7 @@ impl RegionState {
         match command {
             LoadoutCommand::Aim(target) => self.select_aim(handle, target),
             LoadoutCommand::SelectWeapon(weapon_id) => self.select_weapon(handle, weapon_id),
+            LoadoutCommand::Arm(slot) => self.arm_weapon(handle, slot),
             LoadoutCommand::SelectMount(mount_key) => self.select_mount(handle, &mount_key),
         }
     }
@@ -67,6 +70,9 @@ impl RegionState {
         let index = usize::from(weapon_id);
         if index >= self.weapons.len() {
             return Err(WorldError::InvalidContent);
+        }
+        if self.arm_model(handle, weapon_id)? {
+            return Ok(());
         }
         let entity = self.entity_mut(handle)?;
         if entity.vitals.hp == 0 {

@@ -37,9 +37,10 @@ pub use movement::{
     step_movement, step_movement_with,
 };
 pub use region::{
-    CharacterReservation, EncounterEvent, LoadoutCommand, MAX_CHARACTERS_PER_REGION,
-    MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview, MovementResult,
-    OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,
+    ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,
+    MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview,
+    MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,
+    WeaponProfile, upgraded_damage,
 };
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;

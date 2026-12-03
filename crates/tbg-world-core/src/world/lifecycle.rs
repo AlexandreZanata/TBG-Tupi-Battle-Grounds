@@ -18,6 +18,15 @@ impl WorldState {
             .set_carried_weapons(handle, mask)
     }
 
+    /// ECO04: install the carried weapon instances persistence confirmed.
+    pub fn set_arsenal(
+        &mut self,
+        handle: EntityHandle,
+        weapons: Vec<crate::ArmedWeapon>,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?.set_arsenal(handle, weapons)
+    }
+
     /// ADR-0035: the weapons this character owns; carriage never exceeds them.
     pub fn set_entitled_weapons(
         &mut self,
