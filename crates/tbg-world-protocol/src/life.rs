@@ -30,7 +30,8 @@ pub enum LifeAction {
     RecoverMount {
         mount: u64,
     },
-    /// Use the consumable in bag `slot` on the explorer (`mount` 0) or a standing dinosaur.
+    /// Use the consumable at position `slot` of the field inventory's stacks (slot order) on
+    /// the explorer (`mount` 0) or a standing dinosaur.
     Consume {
         slot: u8,
         mount: u64,

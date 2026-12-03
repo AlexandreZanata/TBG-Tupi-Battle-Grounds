@@ -45,18 +45,22 @@ async fn units(fx: &Fixture, who: i64, items: &[&str]) -> i64 {
         .get(0)
 }
 
+/// The item's position in the field inventory's slot-ordered list (what `Consume` names).
 async fn slot(fx: &Fixture, who: i64, item: &str) -> u8 {
-    let slot: i16 = fx
+    let rows = fx
         .sql
-        .query_one(
-            "SELECT slot_index FROM tbg_origins.inventory_slots
-             WHERE world_id = 1 AND character_id = $1 AND item_id = $2 ORDER BY slot_index LIMIT 1",
-            &[&who, &item],
+        .query(
+            "SELECT item_id FROM tbg_origins.inventory_slots
+             WHERE world_id = 1 AND character_id = $1 ORDER BY slot_index",
+            &[&who],
         )
         .await
-        .unwrap()
-        .get(0);
-    u8::try_from(slot).unwrap()
+        .unwrap();
+    let position = rows
+        .iter()
+        .position(|r| r.get::<_, &str>(0) == item)
+        .unwrap();
+    u8::try_from(position).unwrap()
 }
 
 /// The pushed life view once it satisfies `want`.
@@ -322,6 +326,15 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
         returned.record.reputation, 2,
         "still a Bandit after the restart"
     );
+    let mut bob = WireClient::enter(server.gameplay_addr, token_b, &catalog).await;
+    let reborn = life_until(&mut bob, |_| true).await;
+    // Bob left before his respawn: his login is his next life, whole, never a dead body.
+    assert_eq!(
+        (reborn.life, reborn.human_hp),
+        (1, 120),
+        "a new life: deaths stay distinct"
+    );
+    drop(bob);
     let kind = IntentKind::Market {
         revision: 0,
         prices: 0,

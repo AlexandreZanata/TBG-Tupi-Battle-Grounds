@@ -22,7 +22,7 @@ The item id `stamina_tonic` is kept for existing bags and recipes; only its name
 - **Never above the maximum.** An item is refused when the body is already whole.
 - **One transaction.** In one authority transaction the server:
   1. stores the live state;
-  2. checks the bag slot, the item, the target, combat and the cooldown;
+  2. finds the item at the named position of the field inventory (slot order) and checks it, the target, combat and the cooldown;
   3. takes one unit;
   4. sets the cooldown;
   5. advances the life revision;

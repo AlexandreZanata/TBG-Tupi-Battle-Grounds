@@ -257,9 +257,11 @@ async fn consume(
     let who = req.character;
     let row = tx
         .query_opt(
+            // The position in the field inventory's list, which lists every slot in order.
             "SELECT item_id, quantity - reserved_qty FROM tbg_origins.inventory_slots
-             WHERE world_id = 1 AND character_id = $1 AND slot_index = $2 AND instance_id IS NULL",
-            &[&who, &i16::from(slot)],
+             WHERE world_id = 1 AND character_id = $1
+             ORDER BY slot_index OFFSET $2 LIMIT 1",
+            &[&who, &i64::from(slot)],
         )
         .await
         .map_err(statement_failure)?;

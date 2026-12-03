@@ -157,7 +157,7 @@ pub(super) fn update(
     let shown = state.open.then(|| Shown {
         stable: ui.city.near_stable(&game),
         view: frame.life.clone(),
-        remedies: remedies(frame.inventory.as_ref(), frame.vault.as_deref()),
+        remedies: remedies(frame.inventory.as_ref()),
         pending: lane.busy(),
         serial: lane.serial,
         locale: ui.settings.active_locale(),
