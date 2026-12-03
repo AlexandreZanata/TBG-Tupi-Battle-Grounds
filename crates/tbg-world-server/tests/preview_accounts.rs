@@ -133,7 +133,8 @@ mod contract {
                 loop {
                     if let Ok(mail) = fs::read_to_string(self.root.join("mail")) {
                         if let Some((_, value)) = mail.split_once(&format!("#{kind}=")) {
-                            return value.trim().to_owned();
+                            // The link ends its line; the message continues after it.
+                            return value.split_whitespace().next().unwrap_or("").to_owned();
                         }
                     }
                     sleep(Duration::from_millis(20)).await;
@@ -203,6 +204,58 @@ mod contract {
         .await
         .unwrap()
     }
+    #[tokio::test]
+    #[ignore = "requires scripts/origins-db-fixture.sh and disposable local mail"]
+    async fn account_link_alone_confirms_and_sign_in_works_at_once() {
+        let (host, sql) = Host::start().await;
+        let password = secret();
+        // Opening the emailed link alone confirms the account; signing in works at once, and a
+        // second open of the same link confirms nothing.
+        let linked_email = format!("linked-{}@example.invalid", &secret()[..10]);
+        host.post(
+            json!({"action":"register","email":linked_email,"password":password}),
+            202,
+        )
+        .await;
+        host.post(
+            json!({"action":"login","email":linked_email,"password":password}),
+            401,
+        )
+        .await;
+        let link = host.proof("verify").await;
+        host.post(json!({"action":"confirm","token":link}), 204)
+            .await;
+        host.post(json!({"action":"confirm","token":link}), 401)
+            .await;
+        host.post(
+            json!({"action":"login","email":linked_email,"password":password}),
+            200,
+        )
+        .await;
+        // An expired link confirms nothing.
+        let late_email = format!("late-{}@example.invalid", &secret()[..10]);
+        host.post(
+            json!({"action":"register","email":late_email,"password":password}),
+            202,
+        )
+        .await;
+        let late = loop {
+            let late = host.proof("verify").await;
+            if late != link {
+                break late;
+            }
+            sleep(Duration::from_millis(20)).await;
+        };
+        sql.execute(
+            "UPDATE tbg_origins.preview_pending SET expires_at=now()-interval '1 second' WHERE email=$1",
+            &[&late_email],
+        )
+        .await
+        .unwrap();
+        host.post(json!({"action":"confirm","token":late}), 401)
+            .await;
+    }
+
     #[tokio::test]
     #[ignore = "requires scripts/origins-db-fixture.sh and disposable local mail"]
     async fn account_proof_key_sessions_and_real_game_admission() {

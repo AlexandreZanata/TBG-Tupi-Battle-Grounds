@@ -66,6 +66,27 @@ pub(super) async fn verify(
         Reply::Denied
     })
 }
+/// Confirm a pending registration from its link: the mailbox owner opened it, and the stored
+/// password hash from sign-up becomes the account's. A second open finds nothing to confirm.
+pub(super) async fn confirm(
+    tx: &Transaction<'_>,
+    binding: &CatalogBinding,
+    proof: Hash,
+) -> Result<Reply, StorageError> {
+    let Some(row) = tx
+        .query_opt(
+            "SELECT password_phc FROM tbg_origins.preview_pending
+             WHERE token_digest=$1 AND expires_at>now() FOR UPDATE",
+            &[&&proof[..]],
+        )
+        .await
+        .map_err(db)?
+    else {
+        return Ok(Reply::Denied);
+    };
+    let phc: String = row.try_get(0).map_err(db)?;
+    verify(tx, binding, proof, &phc).await
+}
 pub(super) async fn forgot(
     tx: &Transaction<'_>,
     email: &str,
