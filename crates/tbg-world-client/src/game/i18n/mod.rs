@@ -285,6 +285,8 @@ pub fn weapon_name(locale: Locale, id: u8) -> &'static str {
         (Locale::EnUs, 4) => "Ipê Warbow",
         (Locale::PtBr, 5) => "Mosquete Caçador de Alfa",
         (Locale::EnUs, 5) => "Alpha Hunter Musket",
+        (Locale::PtBr, 6) => "Arco de Explorador",
+        (Locale::EnUs, 6) => "Explorer's Bow",
         (Locale::PtBr, _) => "Arma",
         (Locale::EnUs, _) => "Weapon",
     }
@@ -303,6 +305,8 @@ pub fn short_weapon_name(locale: Locale, id: u8) -> &'static str {
         (Locale::EnUs, 4) => "Warbow",
         (Locale::PtBr, 5) => "Mosquete",
         (Locale::EnUs, 5) => "Musket",
+        (Locale::PtBr, 6) => "Arco",
+        (Locale::EnUs, 6) => "Bow",
         (Locale::PtBr, _) => "Arma",
         (Locale::EnUs, _) => "Weapon",
     }

@@ -121,7 +121,7 @@ pub(super) struct WeaponVisualProfile {
     pub projectile_size: Vec3,
 }
 
-pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
+pub(super) const WEAPONS: &[WeaponVisualProfile; 7] = &[
     WeaponVisualProfile {
         id: 0,
         key: "besta-tupi",
@@ -223,6 +223,24 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
         projectile_color: Color::srgb(1.0, 0.86, 0.54),
         projectile_emissive: LinearRgba::rgb(4.0, 2.8, 1.1),
         projectile_size: Vec3::new(0.018, 0.018, 0.92),
+    },
+    // ADR-0035: the starter bow reuses the Ipê warbow's model and draw animation.
+    WeaponVisualProfile {
+        id: 6,
+        key: "arco-explorador",
+        asset_id: "arco_longo_ipe",
+        display_name: "Explorer's Bow",
+        icon_path: "ui/icons/arco_longo_ipe.png",
+        profile_path: "ui/weapon_profiles/arco_longo_ipe.png",
+        pellets: 1,
+        spread_rad: 0.0,
+        projectile_speed_mps: 30.0,
+        muzzle_flash: false,
+        smoke_puff: false,
+        recoil_kick: 0.22,
+        projectile_color: Color::srgb(0.62, 0.78, 0.6),
+        projectile_emissive: LinearRgba::rgb(0.14, 0.24, 0.16),
+        projectile_size: Vec3::new(0.012, 0.012, 0.42),
     },
 ];
 

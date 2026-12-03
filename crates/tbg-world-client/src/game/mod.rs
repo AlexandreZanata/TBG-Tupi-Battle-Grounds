@@ -29,6 +29,7 @@ mod map;
 #[cfg(not(target_arch = "wasm32"))]
 mod motion_trace;
 mod mount_profile;
+mod mount_status;
 mod mounting;
 #[cfg(not(target_arch = "wasm32"))]
 mod mp_capture;
@@ -156,6 +157,8 @@ pub(super) struct RenderEntity {
     pub rider: RiderFrame,
     pub pvp_flags: u8,
     pub appearance: u8,
+    /// Public level of a creature or ridden dinosaur; zero when none is shown (ADR-0035).
+    pub level: u16,
 }
 
 #[derive(Default, Resource)]
@@ -180,6 +183,8 @@ pub(super) struct GameFrame {
     pub experience: u32,
     /// Every own mount that has earned experience, by public ordinal (wire 1.12).
     pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
+    /// The recipient's dinosaurs as individuals, authority-computed (ADR-0035, wire 1.14).
+    pub mount_individuals: Vec<tbg_world_protocol::MountInstanceRow>,
 }
 
 #[derive(Resource)]
@@ -268,6 +273,7 @@ pub fn run(
         )
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(roster::RosterPlugin)
+        .add_plugins(mount_status::MountStatusPlugin)
         .add_systems(Update, settings::quality::update)
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(audio::AudioPlugin)

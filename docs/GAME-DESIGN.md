@@ -51,6 +51,14 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 - **Dinosaur levels.** Owned dinosaurs have a level besides their Evolution form. Going from level L to L + 1 costs `60 × (1 + 25 % × (L − 1))` experience: 60 for the first level, 195 at level 10 and 1,545 at level 100. There is no level limit.
 - **Dinosaur growth.** Each level adds 3 % HP, 2 % natural damage, 2 % armor and 0.1 % speed. The gene scales each of these from half to one and a half times. Rarity adds 0 / 0.25 / 0.5 / 1 / 1.5 % per level. Stats stop only at 10,000 HP, 1,000 damage and 300 armor, and speed stops at 115 %.
 
+## Proposed — Onboarding, permanent explorer and owned dinosaurs (ADR-0035)
+
+- **Onboarding.** A new account creates its explorer once: one of the three humans (Explorador, Soldado, Aventureira), a starter dinosaur from `content/onboarding/onboarding.json` (today only the Raptor) and a starter weapon (today the Arco de Explorador: 8 HP, 11.5 m, 24-tick cooldown and 16-tick reload, weaker than the Ipê warbow). Confirming grants the dinosaur at level 1 with genes drawn once by the server, its Raptor saddle, the bow as the only owned weapon and the default 30-slot bag. No money is granted.
+- **Permanence.** The human is permanent once onboarding completes. The three humans have no combat differences.
+- **Identity.** Each owned dinosaur is an individual with a permanent registry number. Evolution, coats, saddles and future owners never change its genes or identity.
+- **Without a dinosaur.** An explorer who owns no dinosaur plays on foot: it walks, uses passages and fights with ranged weapons, and its defeats grant no animal experience. The server never replaces a missing dinosaur.
+- **Characters from before this rule** keep everything. Their coats become individuals once, at their next login.
+
 ## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
 - **Body separation margin (`BODY_MARGIN_CM`)**: `4 cm` minimum horizontal clearance between blocking body colliders (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature`). `DecorativeEntity` never blocks.

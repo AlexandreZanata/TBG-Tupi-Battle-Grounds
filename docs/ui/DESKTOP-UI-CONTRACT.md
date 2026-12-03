@@ -298,3 +298,18 @@ The turf, forest soil and dirt path layers of all three terrain proposals are re
 | Outpost Vault | Timber counter with a lock sign and a bound coffer, solid footprint and bilingual atlas marker. Approach, open with G or pointer and use the private weapons, items or coins tabs. | See integration evidence | Pending | Pending |
 | Ancestral Brontosaurus and Tyrannosaurus Rex | Distinct silhouettes, dedicated rigs, species-specific animation, territorial encounters and spatial sound share the same assets and authoritative action timeline across desktop targets. | See integration evidence | Pending | Pending |
 | First-person explorer | All skinned primitives of the local explorer use the head and neck exclusion while retaining the arms and weapon. Leaving first person restores the original meshes. | [Final first-person footage](../evidence/media/origins-titans-outpost/bronto-world.mp4) | Pending | Pending |
+
+## Genetics, levels and onboarding (ADR-0035)
+
+These are shared node trees and text built from the authority's values. No platform styling differs. The engine renders the launcher pages, the K panel, the cards and the target plate identically on every desktop target.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Target plate level | A wild individual or followed explorer shows `Name · Nv. N` (pt-BR) or `Name · Lv. N` (en-US) when the row carries a level; a row without a level keeps its plain name. | Pending capture | Pending | Pending |
+| Mount Stable card line | `Nv. N  ·  XP n` (plus the Evolution form on the starter card), still one unwrapped line. | Pending capture | Pending | Pending |
+| Dinosaur attributes panel (K) | Right-side 300 px panel with a border in the rarity colour. It shows the species and registry number; level and XP progress; HP, natural damage, armor and speed; genetic quality and rarity, and the saddle; and four labelled 0–100 gene bars. It closes when the map or the Mount Stable opens. | Pending capture | Pending | Pending |
+| Launcher onboarding | The pages are explorer, starter dinosaur, starter weapon, confirmation and receipt. The receipt shows the genes as bars, quality, rarity colour and effective stats. The pages appear when `onboarding` reports `required`. | Pending capture | Pending | Pending |
+| Starter bow | Arco de Explorador / Explorer's Bow: the Ipê warbow model, profile and icon, with a slightly shorter, green-tinted arrow. | Pending capture | Pending | Pending |
+
+Rarity colours are grey (common), green (uncommon), blue (rare), purple (legendary) and gold (mythic).
+

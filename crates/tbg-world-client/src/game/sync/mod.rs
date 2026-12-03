@@ -67,6 +67,7 @@ pub(super) struct ClientSync {
     reward: Option<RewardNotice>,
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
+    individuals: Vec<tbg_world_protocol::MountInstanceRow>,
 }
 
 impl Default for ClientSync {
@@ -108,6 +109,7 @@ impl ClientSync {
             reward: None,
             experience: 0,
             stable: Vec::new(),
+            individuals: Vec::new(),
         }
     }
 
@@ -197,7 +199,10 @@ impl ClientSync {
                     self.vault = Some(std::sync::Arc::new(view));
                 }
             }
-            ServerMsg::Stable(view) => self.stable = view.mounts,
+            ServerMsg::Stable(view) => {
+                self.stable = view.mounts;
+                self.individuals = view.individuals;
+            }
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
@@ -361,6 +366,7 @@ impl ClientSync {
                         confirmed_shot: sample.shot(),
                         pvp_flags: row.pvp_flags,
                         appearance: row.appearance,
+                        level: row.level,
                         rider: track.samples.back()?.rider_at(
                             self.anchor
                                 .map_or(0.0, |a| a.estimated_server_ms(sample_time)),
@@ -401,6 +407,7 @@ impl ClientSync {
             reward: self.reward,
             experience: self.experience,
             mount_experience: self.stable.clone(),
+            mount_individuals: self.individuals.clone(),
         }
     }
 
@@ -408,7 +415,27 @@ impl ClientSync {
         &self,
         catalog: &'a Catalog,
     ) -> Option<(&'a RegionDefinition, MoveProfile)> {
-        self.context_for(catalog, self.local_row())
+        let row = self.local_row();
+        let (geometry, profile) = self.context_for(catalog, row)?;
+        // ADR-0035: the ridden individual's step comes from the authority, so prediction
+        // matches a dinosaur whose agility differs from its species.
+        let mounted = row.is_some_and(|row| {
+            catalog
+                .definition_id(row.content_ref)
+                .is_some_and(|id| id.kind == DefinitionKind::Mount)
+        });
+        let active = self
+            .individuals
+            .iter()
+            .find(|individual| individual.flags & tbg_world_protocol::INSTANCE_ACTIVE != 0);
+        match active.filter(|_| mounted) {
+            Some(individual) => Some((
+                geometry,
+                MoveProfile::new(i32::from(individual.step_cm), profile.half_extent_cm())
+                    .unwrap_or(profile),
+            )),
+            None => Some((geometry, profile)),
+        }
     }
 
     fn context_for<'a>(

@@ -34,7 +34,7 @@ Simulation, server, persistence and client call the same integer functions. `tbg
 
 ### 3. Content (`content/genetics/genetics.json`, revision 14)
 
-The file holds the profiles, growth curves, rarity thresholds, reward scaling, the owned-dinosaur ladder, the wildlife table by species id and optional level ranges by territory. Region files are untouched. Validation requires every wild species and Alpha to have an entry and every territory override to name a resident. It bounds every multiplier and level. `content/onboarding/onboarding.json` lists the starter dinosaurs, weapons and items (Section 5).
+The file holds the profiles, growth curves, rarity thresholds, reward scaling, the owned-dinosaur ladder, the wildlife table by species id and optional level ranges by territory. Region files are untouched. Validation requires every wild species and Alpha to have an entry and every territory override to name a resident. It bounds every multiplier and level. `content/onboarding/onboarding.json` lists the starter dinosaurs, weapons and items (Section 7).
 
 ### 4. Wildlife
 
@@ -50,6 +50,34 @@ At birth a creature draws its level from its territory's or species' range and i
   - effective max HP, natural damage, armor and step, and flags for ridden and saddled.
 - The values are all computed by the authority; the seed never travels. Genes above 100, rarity above mythic, HP above 10,000, armor above 300 and duplicate instances are refused on both encode and decode.
 - `tests/fixtures/v1_14.hex` re-encodes every 1.13 frame. Rows gain one byte each and the ledger gains its individual count. The row-offset and header-pin contracts move by that byte. The ADR-0028 bound now uses `MAX_ACTION + 1`, because wire 1.13 already made codes 10–12 the titans' attacks.
+
+### 6. Owned dinosaurs (`tbg-world-core::region::mount_individual`, `MountGrowth`)
+
+- **Admission.** The server admits a roster of `MountIndividual { instance, genetics, generation_version, saddled }` per coat. `MountGrowth` is built from the catalog and is the only owned-dinosaur stat computation; the simulation, the onboarding receipt and the private ledger all call it.
+- **Stats.** The ridden individual's HP, step, natural attack, armor and public level are recomputed on spawn, experience gain, Evolution, swap, mount, dismount and respawn. A level-up raises maximum HP without healing. A swap, a mount and an Evolution keep the share of HP. A respawn restores full HP. Weapon damage never uses the dinosaur's strength.
+- **No dinosaur.** An empty roster admits the explorer on foot for good (`Riding::Unmounted`). It walks and uses passages, but cannot mount, has no natural attack and credits no animal experience. Respawns keep it on foot. The server never grants a replacement dinosaur.
+- **Bridge.** The simulation still selects mounts by coat, so storage keeps one individual per coat (`mount_instances_one_per_coat`). The identity, the schema and the wire are already per instance. Owning two Raptors needs the simulation to key experience and selection by instance and that index dropped; both are listed under Planned in `docs/gameplay/GENETICS-AND-MOUNT-IDENTITY.md`.
+- **Legacy characters.** A character admitted without a roster (development fixtures, catalogs before revision 14) keeps the legacy coat rules.
+
+### 7. Onboarding and starter kit (`migrations/0010-genetic-core.sql`, account API)
+
+- **New accounts.** A new account's character starts with `character_onboarding.state = 'required'`. Its session is valid (`check_session` answers 204), but world admission waits until the explorer is created.
+- **`onboard`.** The action takes the session, the character and the chosen human, starter dinosaur and starter weapon. It runs one transaction that:
+  - checks every choice against the catalog;
+  - stores the human;
+  - draws a fresh 32-byte seed from the operating system and the four genes from it;
+  - inserts the starter `mount_instances` row with its saddle (`raptor_saddle`);
+  - sets the carried and entitled weapons to the starter bow only;
+  - marks the onboarding completed with the catalog version.
+- **Retries.** Any retry, lost reply or reopened screen returns the stored receipt and never draws again. `onboarding` reads the state and receipt.
+- **Permanent human.** The human chosen at onboarding is permanent. The account `appearance` action and the in-game appearance intent are refused once onboarding completes, so cosmetic layers can be added later without replacing the base human.
+- **Starters.** The starter dinosaur is offered from `onboarding.json` (today only `starter-mount`, the Raptor). The starter weapon is the new Arco de Explorador (ordinal 6), which reuses the Ipê warbow model and is weaker than it. The default 30-slot bag is the starter bag; no item exists for it.
+- **Existing characters.** Characters that existed before migration 0010 are recorded as complete with version 0. At their next login each coat they owned becomes an individual once, with fresh genes (`origin = 'legacy'`). They keep every catalog weapon and may still change appearance, since they chose it at signup.
+- **Development credentials.** These have no account onboarding. Like legacy characters, they receive their coats as individuals.
+
+### 8. Storage
+
+`mount_instances` holds the permanent instance id (also the public registry number), owner, origin coat, origin, generation version, four genes, private seed, ownership state (`owned`, `stabled`, `escrowed`, `transferred`), skin, saddle and creation time. An animal in escrow or transfer has no owner. The runtime role may insert and dress animals but never update genes, seed, origin or owner. Experience stays in `mount_experience`, one row per coat, which equals one row per individual under the bridge. `outpost_vaults.entitled` restricts carried and stored weapons per character.
 
 ## Consequences
 

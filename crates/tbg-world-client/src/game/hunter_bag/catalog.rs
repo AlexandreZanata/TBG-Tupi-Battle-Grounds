@@ -98,6 +98,7 @@ pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "carabina_explorador" => "Carabina do explorador",
             "pistola_silex_dupla" => "Pistolas duplas de sílex",
             "arco_longo_ipe" => "Arco longo de ipê",
+            "arco_explorador" => "Arco de explorador",
             "mosquete_cacador_alfa" => "Mosquete do caçador alfa",
             "frontier_weapon" => "Carabina de osso",
             "frontier_armor" => "Couraça da fronteira",

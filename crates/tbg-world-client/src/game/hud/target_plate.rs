@@ -275,6 +275,8 @@ pub(super) fn update_target_plate(
             || i18n::tr(locale, TextKey::TargetFallback).to_owned(),
             |id| display_name(locale, id.key),
         );
+        // ADR-0035: every wild individual shows the level the authority gave it.
+        let name = with_level(locale, name, target.level);
         if target_ui.name.0 != name {
             target_ui.name.0 = name;
         }
@@ -319,11 +321,15 @@ pub(super) fn update_target_plate(
                 _ => display_name(locale, id.key),
             },
         );
-        let title = format!(
-            "{} #{} · {}",
-            i18n::tr(locale, TextKey::ExplorerPrefix),
-            peer.id,
-            mount_or_on_foot
+        let title = with_level(
+            locale,
+            format!(
+                "{} #{} · {}",
+                i18n::tr(locale, TextKey::ExplorerPrefix),
+                peer.id,
+                mount_or_on_foot
+            ),
+            peer.level,
         );
         if target_ui.name.0 != title {
             target_ui.name.0 = title;
@@ -358,4 +364,17 @@ pub(super) fn update_target_plate(
     if target_ui.plate.0.display != Display::None {
         target_ui.plate.0.display = Display::None;
     }
+}
+
+/// "Name · Nv. 7" / "Name · Lv. 7"; a row without a level keeps its plain name.
+fn with_level(locale: crate::game::i18n::Locale, name: String, level: u16) -> String {
+    if level == 0 {
+        return name;
+    }
+    let tag = if locale == crate::game::i18n::Locale::PtBr {
+        "Nv."
+    } else {
+        "Lv."
+    };
+    format!("{name} · {tag} {level}")
 }

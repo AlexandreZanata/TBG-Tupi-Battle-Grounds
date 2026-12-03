@@ -121,6 +121,7 @@ impl Stage {
             rider: RiderFrame::default(),
             pvp_flags: 0,
             appearance: 0,
+            level: 0,
         }
     }
 
