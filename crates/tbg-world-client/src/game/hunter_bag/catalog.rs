@@ -20,6 +20,11 @@ pub(super) struct Item {
     pub description_pt: Option<String>,
     #[serde(default)]
     pub rarity: u8,
+    /// ECO06: what a healing consumable restores, and to whom (`human` or `mount`).
+    #[serde(default)]
+    pub heal_amount: u16,
+    #[serde(default)]
+    pub heal_target: Option<String>,
 }
 #[derive(Deserialize)]
 pub(super) struct Amount {
@@ -101,7 +106,6 @@ pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "plant_fiber" => "Fibra vegetal",
             "rare_fossil" => "Fragmento de fóssil",
             "healing_herb" => "Erva medicinal",
-            "stamina_tonic" => "Tônico de vigor",
             "besta_tupi" => "Besta Tupi",
             "bacamarte_silex" => "Bacamarte de sílex",
             "carabina_explorador" => "Carabina do explorador",
@@ -130,6 +134,16 @@ pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
         },
         en,
     )
+}
+/// ECO06: a healing consumable's amount and whether it heals a dinosaur (else the explorer).
+pub(in crate::game) fn healing(key: &str) -> Option<(u16, bool)> {
+    let item = ITEMS.iter().find(|i| i.id == key)?;
+    (item.category == "Consumable" && item.heal_amount > 0).then(|| {
+        (
+            item.heal_amount,
+            item.heal_target.as_deref() == Some("mount"),
+        )
+    })
 }
 pub(in crate::game) fn icon(key: &str) -> &'static str {
     if let Some(w) = crate::game::mount_profile::WEAPONS
