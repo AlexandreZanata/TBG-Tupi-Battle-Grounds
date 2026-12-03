@@ -195,6 +195,27 @@
       "placeholder_visual": false
     },
     {
+      "id": "arco_explorador",
+      "name": "Explorer's Bow",
+      "category": "Weapon",
+      "stackable": false,
+      "max_stack": 1,
+      "base_value": 40,
+      "required_level": 1,
+      "bind_policy": "BindOnPickup",
+      "equip_slot": "Weapon",
+      "max_durability": 120,
+      "attack_bonus": 8,
+      "defense_bonus": 0,
+      "hp_bonus": 0,
+      "speed_bonus_bps": 0,
+      "range_cm": 1150,
+      "cooldown_ticks": 24,
+      "reload_ticks": 16,
+      "visual_asset_id": "arco_longo_ipe",
+      "placeholder_visual": false
+    },
+    {
       "id": "mosquete_cacador_alfa",
       "name": "Alpha Hunter Musket",
       "category": "Weapon",
