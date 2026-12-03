@@ -271,6 +271,7 @@ pub fn run(
         .add_plugins(roster::RosterPlugin)
         .add_systems(Update, settings::quality::update)
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
+        .add_plugins(scene::AtmospherePlugin)
         .add_plugins(audio::AudioPlugin)
         .add_plugins(effects::ShotVisualsPlugin)
         .init_resource::<map::TacticalMap>()
