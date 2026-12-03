@@ -255,7 +255,7 @@
       "marker_id": "outpost-vault",
       "sector": "commerce",
       "description": {"pt_br": "Guarde provisões, armas e Tupi Coins no cofre pessoal do posto.", "en_us": "Store supplies, weapons and Tupi Coins in the outpost personal vault."},
-      "npc": {"id": "resident-explorer-bank", "name": "Lídia", "role": {"pt_br": "Tesoureira", "en_us": "Treasurer"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": 1500, "z_cm": 1610, "yaw_deg": 180},
+      "npc": {"id": "resident-explorer-bank", "name": "Lídia", "role": {"pt_br": "Tesoureira", "en_us": "Treasurer"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": 1500, "z_cm": 1610, "yaw_deg": 0},
       "capabilities": [
         {"id": "bank", "label": {"pt_br": "Cofre pessoal", "en_us": "Personal vault"}, "availability": "available"}
       ]
