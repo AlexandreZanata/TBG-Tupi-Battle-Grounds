@@ -216,6 +216,11 @@ pub(crate) struct Character {
     /// ECO06: the explorer's lives so far; a death is identified by the life it ended.
     #[serde(default)]
     pub(crate) life: u32,
+    /// ECO06: the criminal record and who struck this explorer recently (self-defense).
+    #[serde(default)]
+    pub(crate) standing: crate::region::Standing,
+    #[serde(default)]
+    pub(crate) aggressors: BTreeMap<CharacterId, crate::Tick>,
 }
 
 fn every_weapon() -> u16 {
@@ -252,6 +257,8 @@ impl Character {
             human: crate::region::HumanVitals::default(),
             mount_health: BTreeMap::new(),
             life: 0,
+            standing: crate::region::Standing::default(),
+            aggressors: BTreeMap::new(),
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -288,6 +295,8 @@ impl Character {
         self.human = previous.human;
         self.mount_health = previous.mount_health.clone();
         self.life = previous.life;
+        self.standing = previous.standing;
+        self.aggressors = previous.aggressors.clone();
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }

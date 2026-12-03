@@ -64,7 +64,9 @@ impl RegionState {
             shooter.riding,
             self.armed_rules(shooter),
         )?;
-        let tag = after(tick, COMBAT_TAG_TICKS).ok_or(AttackOutcome::RuleRejected)?;
+        // ECO06: the law weighs the blow; an initiator stays in combat longer.
+        let tag_ticks = self.judge_hit(hitter, candidate.target, tick);
+        let tag = after(tick, tag_ticks).ok_or(AttackOutcome::RuleRejected)?;
         self.apply_attacker_plan(hitter, candidate.target, plan, tick);
         if let Ok(entity) = self.entity_mut(hitter) {
             entity.vitals.pvp_tag_until = tag;
@@ -89,6 +91,7 @@ impl RegionState {
             && target.vitals.hp == 0
         {
             target.vitals.defeated_in_pvp = true;
+            self.judge_kill(hit.hitter, hit.target);
         }
     }
 }

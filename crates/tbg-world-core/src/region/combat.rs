@@ -2,7 +2,7 @@
 
 mod armor;
 mod pvp;
-pub(crate) use pvp::RESPAWN_SHIELD_TICKS;
+pub(crate) use pvp::{COMBAT_TAG_TICKS, RESPAWN_SHIELD_TICKS};
 
 use crate::{
     AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent, EntityAction, EntityHandle,

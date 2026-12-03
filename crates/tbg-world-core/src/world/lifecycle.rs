@@ -42,6 +42,15 @@ impl WorldState {
             .set_life(handle, human_hp, mounts)
     }
 
+    /// ECO06: install the criminal record persistence confirmed (a login).
+    pub fn set_standing(
+        &mut self,
+        handle: EntityHandle,
+        standing: crate::Standing,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?.set_standing(handle, standing)
+    }
+
     /// ECO06: the stable stood a fallen dinosaur up with `hp`, which the authority computed.
     pub fn recover_mount(
         &mut self,

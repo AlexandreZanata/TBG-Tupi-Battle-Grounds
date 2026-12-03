@@ -37,6 +37,10 @@ pub use movement::{
     step_movement, step_movement_with,
 };
 pub use region::{
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
+    OUTSIDER_TICKS, Reputation, Standing,
+};
+pub use region::{
     ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,
     MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview,
     MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,

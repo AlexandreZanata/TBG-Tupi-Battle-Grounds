@@ -13,6 +13,7 @@ mod farmers;
 mod fauna;
 pub(crate) mod mount_individual;
 pub use mount_individual::{MountGrowth, MountIndividual, MountPreview, OwnedMountView};
+mod justice;
 mod life;
 mod loadout;
 mod movement;
@@ -28,6 +29,10 @@ pub(crate) use arsenal::Arsenal;
 pub use arsenal::{ArmedWeapon, MAX_ARMED, WeaponProfile, upgraded_damage};
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
+pub use justice::{
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
+    OUTSIDER_TICKS, Reputation, Standing,
+};
 pub use life::{
     DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
 };
@@ -267,6 +272,7 @@ impl RegionState {
         self.advance_fauna(tick);
         self.advance_farmers(tick);
         let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
+        self.advance_justice(tick);
         self.evolve_characters();
         self.tick = tick;
         self.clear_fallen();
