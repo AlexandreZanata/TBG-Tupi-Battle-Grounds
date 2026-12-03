@@ -603,7 +603,8 @@
           "post_ms": 40
         }
       ],
-      "class": "footstep"
+      "class": "footstep",
+      "gain": 0.42
     },
     {
       "event": "run_step",
@@ -712,7 +713,8 @@
           "post_ms": 40
         }
       ],
-      "class": "footstep"
+      "class": "footstep",
+      "gain": 0.5
     }
   ],
   "profiles": [

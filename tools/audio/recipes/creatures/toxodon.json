@@ -649,7 +649,8 @@
           "pre_ms": 0,
           "post_ms": 40
         }
-      ]
+      ],
+      "gain": 0.42
     },
     {
       "event": "run_step",
@@ -750,7 +751,8 @@
           "pre_ms": 0,
           "post_ms": 40
         }
-      ]
+      ],
+      "gain": 0.5
     }
   ]
 }

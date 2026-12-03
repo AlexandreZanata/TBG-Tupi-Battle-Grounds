@@ -10,14 +10,11 @@ tools/audio/
 ├── factory/          build, manifest and provenance, audition page, spectrograms
 ├── providers/        Freesound fetcher, pinned library, synthesis layers, model report
 ├── processing/       DSP (trim, EQ, pitch, compression, limiting, loudness) and encoding
-├── sound_design/     recipe renderer (takes, layers, chain, mastering)
+├── sound_design/     recipe renderer (takes, layers, chain, mastering) and ambience beds
 ├── voice_design/     voice profiles, lines, take generation and scoring
 ├── recipes/          one JSON recipe per weapon, creature family, foley set and UI set
 └── provenance/       sources.json (pinned inputs) and registry.json (per-cue origin)
 ```
-
-The legacy `render_*.py` scripts and `origins_audio_spec.json` describe cues
-that the factory has not replaced yet.
 
 ## Setup
 
@@ -46,6 +43,7 @@ python tools/audio/cli.py generate voice/explorer_default
 python tools/audio/cli.py build --changed                # every recipe whose inputs changed
 python tools/audio/cli.py preview creature/raptor        # self-contained audition.html
 python tools/audio/cli.py registry                       # consistency and licence summary
+python tools/audio/cli.py session EVIDENCE_DIR           # timing of a recorded play session
 ```
 
 `generate` and `build` rewrite `assets/audio/manifest.json` and
@@ -87,19 +85,44 @@ vocalization of an extinct species.
 
 ## Voices
 
-`voice_design/voices.json` holds each character's voice description, the
-bilingual lines and one acting direction per event group.
+`voice_design/voices.json` holds each character's voice description, target
+pitch, bilingual lines and the intent of each event group.
 
 ```bash
-$TBG_TTS_PYTHON tools/audio/voice_design/render_takes.py   # three seeded takes per line
-$TBG_TTS_PYTHON tools/audio/voice_design/score_takes.py    # speech recognition and speaker match
+$TBG_TTS_PYTHON tools/audio/voice_design/render_takes.py   # anchor, then three takes per line
+$TBG_TTS_PYTHON tools/audio/voice_design/score_takes.py    # transcript and speaker match per take
 python tools/audio/cli.py generate voice/explorer_default  # choose, master, install
 ```
 
-A take is kept when the recognizer hears its line; among those the closest to
-the profile's reference voice wins. The registry records the prompt, seed and
-both scores. The voices are original synthetic designs. Never clone a real
-person without written permission.
+1. **Anchor.** VoiceDesign renders six candidates of the English reference
+   from the description. The one whose pitch is nearest `pitch_hz` becomes the
+   character's anchor.
+2. **Lines.** The Base model speaks the Portuguese reference and every line
+   from that anchor. A fresh description per line was tried first and
+   rejected: the Portuguese explorer drifted between 109 and 279 Hz.
+3. **Choice.** A take must be recognized as its line. Among those, the take
+   whose pitch stays closest to the anchor wins. The speaker embedding scores
+   0.93 to 0.98 even between different characters, so it only breaks ties.
+
+The clone pass has no instruction input, so delivery follows the anchor's
+style and the punctuation of the line. If a group sounds flat, change the
+anchor style or add an expressive pass; do not pitch-shift one voice into
+another. Rendering and scoring skip files that already exist, so new lines
+cost only their own takes. The voices are original synthetic designs. Never
+clone a real person without written permission.
+
+## Recorded session
+
+```bash
+scripts/origins-audio-session.sh SERVER CLIENT EVIDENCE_DIR [hunt|arsenal]
+python tools/audio/cli.py session EVIDENCE_DIR
+```
+
+The script runs a hunter and a nearby observer against a disposable loopback
+server, each playing into its own temporary null sink, and records both. The
+analysis fits one clock offset between the capture and the client log, then
+reports how tightly sound onsets follow the logged projectile launches and
+whether an impact is heard one flight time after its shot.
 
 ## Review
 

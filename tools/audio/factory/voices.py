@@ -35,14 +35,32 @@ def scored(recipe_id: str) -> bool:
     return (CACHE / "voices/takes" / recipe_id.split("/", 1)[1] / "scores.json").exists()
 
 
-def choose(takes: list[dict]) -> dict:
-    """Prefer takes that say the line, then the closest to the reference voice."""
+def pitch_of(name: str, take: dict) -> float:
+    """Median fundamental of one take in hertz."""
+    audio, rate = soundfile.read(CACHE / "voices/takes" / name / take["file"], dtype="float64")
+    return dsp.median_f0(audio if audio.ndim == 1 else audio.mean(axis=1), rate)
+
+
+def drift(take: dict, anchor_hz: float) -> float:
+    """Distance in semitones between a take's pitch and the profile's reference voice."""
+    if take["f0_hz"] <= 0.0 or anchor_hz <= 0.0:
+        return 12.0
+    return abs(12.0 * np.log2(take["f0_hz"] / anchor_hz))
+
+
+def choose(takes: list[dict], anchor_hz: float) -> dict:
+    """Prefer takes that say the line, then the one whose pitch stays closest to the reference.
+
+    The speaker embedding scores 0.93 to 0.98 even between different characters,
+    so it only breaks ties. Emotional lines legitimately move the pitch; the
+    reference keeps the identity from wandering between takes.
+    """
     expected = 0.35 + 0.075 * len(takes[0]["text"])
     sane = [take for take in takes if take["duration_s"] <= max(1.2, 2.3 * expected)] or takes
     best_text = max(take["text_match"] for take in sane)
     faithful = [take for take in sane if take["text_match"] >= max(0.8, best_text - 0.08)] or \
                [take for take in sane if take["text_match"] == best_text]
-    return max(faithful, key=lambda take: (take["speaker_match"], -take["duration_s"]))
+    return min(faithful, key=lambda take: (round(drift(take, anchor_hz), 1), -take["speaker_match"]))
 
 
 def master(path) -> np.ndarray:
@@ -63,17 +81,21 @@ def build(recipe_id: str, manifest: dict, registry: dict) -> list[dict]:
     profile = book["profiles"][name]
     scores = json.loads((CACHE / "voices/takes" / name / "scores.json").read_text())
     lines: dict[tuple, list[dict]] = {}
+    anchors: dict[str, float] = {}
     for take in scores:
-        if take["event"] != "reference":
+        take["f0_hz"] = round(pitch_of(name, take), 1)
+        if take["event"] == "reference":
+            anchors[take["locale"]] = take["f0_hz"]
+        else:
             lines.setdefault((take["locale"], take["event"], take["number"]), []).append(take)
     rows, provenance = [], {}
     for (locale, event, number), takes in sorted(lines.items()):
-        take = choose(takes)
+        take = choose(takes, anchors[locale])
         audio = master(CACHE / "voices/takes" / name / take["file"])
         stem = f"{event}_{number:02d}"
         relative = f"voices/{name}/{LOCALE_DIR[locale]}/{stem}.ogg"
         encode.write_master(MASTERS / "voices" / name / LOCALE_DIR[locale] / f"{stem}.wav", audio)
-        data = encode.write_ogg(ASSETS / relative, audio, quality=4.0)
+        data = encode.write_ogg(ASSETS / relative, audio, quality=3.0)
         measured = dsp.stats(encode.read_ogg(ASSETS / relative))
         row = {
             "id": f"{profile['prefix']}_{LOCALE_TAG[locale]}_{stem}",
@@ -110,8 +132,10 @@ def build(recipe_id: str, manifest: dict, registry: dict) -> list[dict]:
             "heard_by_asr": take["heard"],
             "text_match": take["text_match"],
             "speaker_match": take["speaker_match"],
+            "f0_hz": take["f0_hz"],
+            "reference_f0_hz": anchors[locale],
             "wired": event in book["wired_events"],
-            "processing": ["resample-48k", "trim", "highpass", "compress", "normalize", "fade", "vorbis-q4"],
+            "processing": ["resample-48k", "trim", "highpass", "compress", "normalize", "fade", "vorbis-q3"],
         }
     owns = lambda row: row["category"] == "voice" and row["character_id"] == name
     catalog.replace(manifest, registry, recipe_id, rows, provenance, owns)

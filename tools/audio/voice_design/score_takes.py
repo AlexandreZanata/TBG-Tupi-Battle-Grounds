@@ -42,15 +42,21 @@ def main() -> None:
 
     local = sorted(glob.glob(str(Path.home() / f".cache/huggingface/hub/models--{WHISPER.replace('/', '--')}/snapshots/*")))
     # CPU keeps the recognizer independent of the CUDA build the TTS stack ships with.
-    listener = WhisperModel(local[-1] if local else WHISPER, device="cpu", compute_type="int8", cpu_threads=8)
+    listener = WhisperModel(local[-1] if local else WHISPER, device="cpu", compute_type="int8", cpu_threads=12)
     heard = {}
     for name in wanted:
         root = CACHE / "voices/takes" / name
+        # Takes scored by an earlier run keep their transcript: only new files are recognized.
+        earlier = root / "scores.json"
+        known = {(row["file"], row["text"]): row["heard"] for row in json.loads(earlier.read_text())} if earlier.exists() else {}
         for item in json.loads((root / "index.json").read_text()):
+            if (item["file"], item["text"]) in known:
+                heard[(name, item["file"])] = known[(item["file"], item["text"])]
+                continue
             # Decode here: the recognizer only needs 16 kHz mono samples.
             audio, rate = soundfile.read(root / item["file"], dtype="float32")
             audio = resample_poly(audio, 16000, rate).astype(np.float32)
-            segments, _ = listener.transcribe(audio, language=item["locale"][:2], beam_size=5,
+            segments, _ = listener.transcribe(audio, language=item["locale"][:2], beam_size=2,
                                               condition_on_previous_text=False)
             heard[(name, item["file"])] = " ".join(segment.text for segment in segments).strip()
     del listener

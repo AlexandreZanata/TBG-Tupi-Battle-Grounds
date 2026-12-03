@@ -3,6 +3,7 @@
 import base64
 import html
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -25,8 +26,15 @@ def _data(raw: bytes) -> str:
     return "data:audio/ogg;base64," + base64.b64encode(raw).decode()
 
 
+def _base() -> str:
+    """The commit whose audio counts as "before": where this branch left the main line."""
+    wanted = os.environ.get("TBG_AUDITION_BASE", "origin/main")
+    done = subprocess.run(["git", "-C", str(REPO), "merge-base", "HEAD", wanted], capture_output=True, text=True)
+    return done.stdout.strip() if done.returncode == 0 and done.stdout.strip() else "HEAD"
+
+
 def _head(path: str) -> bytes | None:
-    done = subprocess.run(["git", "-C", str(REPO), "show", f"HEAD:assets/audio/{path}"], capture_output=True)
+    done = subprocess.run(["git", "-C", str(REPO), "show", f"{_base()}:assets/audio/{path}"], capture_output=True)
     return done.stdout if done.returncode == 0 else None
 
 
@@ -56,7 +64,7 @@ def write(recipes: list[str], out: Path) -> Path:
         groups.setdefault(recipe, {}).setdefault(key, []).append(row)
     parts = [f"<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
              f"<title>TBG audio audition</title><style>{STYLE}</style><main><h1>TBG Origins audio audition</h1>"
-             "<p>New cues (green) beside the cue they replace (brown). Every file is embedded; the page works offline.</p><nav>"]
+             "<p>New cues (green) beside the cue they replace on the main line (brown). Every file is embedded; the page works offline.</p><nav>"]
     parts += [f'<a href="#{html.escape(recipe)}">{html.escape(recipe)}</a>' for recipe in sorted(groups)]
     parts.append("</nav>")
     for recipe in sorted(groups):

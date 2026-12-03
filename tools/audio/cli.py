@@ -9,6 +9,7 @@
     python tools/audio/cli.py build [--changed]
     python tools/audio/cli.py preview weapon/mosquete-cacador-alfa [--out DIR]
     python tools/audio/cli.py registry
+    python tools/audio/cli.py session EVIDENCE_DIR   # after scripts/origins-audio-session.sh
 """
 
 import argparse
@@ -114,6 +115,19 @@ def preview(args) -> int:
     return 0
 
 
+def session(args) -> int:
+    import json
+
+    from factory import session as recorded
+
+    folder = Path(args.folder)
+    hunter = recorded.analyze(folder, "actor")
+    print("actor", json.dumps(hunter, indent=1))
+    if (folder / "observer.wav").exists():
+        print("observer", json.dumps(recorded.analyze(folder, "observer", hunter.get("clock_offset_s")), indent=1))
+    return 0
+
+
 def registry(_args) -> int:
     manifest, records = catalog.load_manifest(), catalog.load_registry()
     by_mode: dict[str, int] = {}
@@ -162,6 +176,9 @@ def main() -> int:
     cmd.add_argument("recipes", nargs="*")
     cmd.add_argument("--out")
     cmd.set_defaults(run=preview)
+    cmd = commands.add_parser("session")
+    cmd.add_argument("folder")
+    cmd.set_defaults(run=session)
     commands.add_parser("registry").set_defaults(run=registry)
     args = parser.parse_args()
     return args.run(args)

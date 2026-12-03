@@ -1,24 +1,4 @@
 {
-  "fs_103118": {
-    "provider": "freesound",
-    "sound_id": 103118,
-    "title": "Hippo.mp3",
-    "author": "geronimo83",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/geronimo83/sounds/103118/",
-    "url": "https://cdn.freesound.org/previews/103/103118_1745410-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "c46161e69f46667d1d8ed2d1087709a4bdc09116a9559f26d005d9f4286498bc",
-    "tags": [
-      "hippo",
-      "nature",
-      "river",
-      "wild"
-    ],
-    "description": "hippopotamus in Grumeti river",
-    "note": ""
-  },
   "fs_106392": {
     "provider": "freesound",
     "sound_id": 106392,
@@ -104,28 +84,6 @@
     "description": "Sound of a bullet hitting flesh.",
     "note": ""
   },
-  "fs_161098": {
-    "provider": "freesound",
-    "sound_id": 161098,
-    "title": "arrow_damage.wav",
-    "author": "braqoon",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/braqoon/sounds/161098/",
-    "url": "https://cdn.freesound.org/previews/161/161098_1350353-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "fd51572506f8b3d3450645e82626837be1f8861910d5203c8ef945f185822499",
-    "tags": [
-      "arrow",
-      "damage",
-      "game",
-      "hit",
-      "sfx",
-      "sword"
-    ],
-    "description": "Swoosh and hit ! Combination of two sounds : http://www.freesound.org/people/qubodup/sounds/60030/ and http://www.freesound.org/people/RandomationPictures/sounds/138481/",
-    "note": ""
-  },
   "fs_163453": {
     "provider": "freesound",
     "sound_id": 163453,
@@ -143,25 +101,6 @@
       "shot"
     ],
     "description": "Crossbow firing recording. Used in a flash game for a crossbow weapon SFX.",
-    "note": ""
-  },
-  "fs_179996": {
-    "provider": "freesound",
-    "sound_id": 179996,
-    "title": "Arrow Release and Hit.wav",
-    "author": "calvarychurchatlanta",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/calvarychurchatlanta/sounds/179996/",
-    "url": "https://cdn.freesound.org/previews/179/179996_3033176-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "aa7d1d88881c82f60d739aa622dbd4cb5d5a4a308a50ae00536f3808d5da8090",
-    "tags": [
-      "Arrow",
-      "Bow",
-      "Releasefield-recording"
-    ],
-    "description": "Actual recording of a compound bow (child size) with an aluminum shaft arrow, blunt tip on a plastic and foam target. Approx. 9:30am, on a sunny brisk morning.",
     "note": ""
   },
   "fs_19291": {
@@ -184,46 +123,6 @@
     "description": "foley sleeve cloth rustle",
     "note": ""
   },
-  "fs_19292": {
-    "provider": "freesound",
-    "sound_id": 19292,
-    "title": "footstep on wood foley.wav",
-    "author": "martian",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/martian/sounds/19292/",
-    "url": "https://cdn.freesound.org/previews/19/19292_84709-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "7e9440451110e49e69efcfa27fed9aec0466ab32321863f2a68a454bf2951429",
-    "tags": [
-      "foley",
-      "footstep",
-      "heels",
-      "walking",
-      "wood"
-    ],
-    "description": "footstep on wood foley",
-    "note": ""
-  },
-  "fs_194870": {
-    "provider": "freesound",
-    "sound_id": 194870,
-    "title": "hippos.mp3",
-    "author": "toadie",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/toadie/sounds/194870/",
-    "url": "https://cdn.freesound.org/previews/194/194870_3311332-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "527b922dee9d7de2b2d4cbe2f2ba3a606513f85bdd2e6959952be8b1dd2d9b73",
-    "tags": [
-      "Kafue",
-      "grunting",
-      "hippo"
-    ],
-    "description": "a group of hippos is grunting in Kafue River in Zambia. recorded in the morning on safari",
-    "note": ""
-  },
   "fs_202102": {
     "provider": "freesound",
     "sound_id": 202102,
@@ -241,25 +140,6 @@
       "Skeleton"
     ],
     "description": "A Skeleton's bones rattling about.",
-    "note": ""
-  },
-  "fs_205938": {
-    "provider": "freesound",
-    "sound_id": 205938,
-    "title": "Arrow Impact",
-    "author": "Twisted_Euphoria",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Twisted_Euphoria/sounds/205938/",
-    "url": "https://cdn.freesound.org/previews/205/205938_3842302-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "0a2d5b78d4fe7ee755134cd82862695df62dde69cb7ce5cc708382f7d0701173",
-    "tags": [
-      "Arrow",
-      "Flight",
-      "Impact"
-    ],
-    "description": "I created this file to override the arrow impact sound in Neverwinter Nights. I made it from a 'woosh' sound combined with a wood impact sound in Audacity.",
     "note": ""
   },
   "fs_233123": {
@@ -344,34 +224,6 @@
     "description": "A friend shot off a musket during a performance",
     "note": ""
   },
-  "fs_244345": {
-    "provider": "freesound",
-    "sound_id": 244345,
-    "title": "Musket Explosion",
-    "author": "Willlewis",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Willlewis/sounds/244345/",
-    "url": "https://cdn.freesound.org/previews/244/244345_1868310-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "9cb9aec473b424a8413a492e3a855d5a8abde38a79b135d4487d58523dbc01a5",
-    "tags": [
-      "bomb",
-      "dynamite",
-      "explode",
-      "explosion",
-      "explosive",
-      "firearm",
-      "firing",
-      "grenade",
-      "gun",
-      "loud",
-      "musket",
-      "shoot"
-    ],
-    "description": "An explosion made with audacity. .wav",
-    "note": ""
-  },
   "fs_249810": {
     "provider": "freesound",
     "sound_id": 249810,
@@ -441,27 +293,6 @@
       "zoo"
     ],
     "description": "A tiger roars once. (Recorded at the Louisville Zoo, in Louisville, KY)",
-    "note": ""
-  },
-  "fs_263675": {
-    "provider": "freesound",
-    "sound_id": 263675,
-    "title": "Bow_release.wav",
-    "author": "PorkMuncher",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/PorkMuncher/sounds/263675/",
-    "url": "https://cdn.freesound.org/previews/263/263675_4946670-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "da3e4df20952ee582b1f87c4cf1903a867df32dddd8a2b20505988a08399e86d",
-    "tags": [
-      "bow",
-      "release",
-      "shoot",
-      "shooting",
-      "woosh"
-    ],
-    "description": "Soundeffect for bow release. Recording of a spatula swinging in front of a Samson Go Mic. Recorded using Audacity. The spatula was harmed in process :[",
     "note": ""
   },
   "fs_265582": {
@@ -546,27 +377,6 @@
     "description": "Sound of the horse breathing.",
     "note": ""
   },
-  "fs_288941": {
-    "provider": "freesound",
-    "sound_id": 288941,
-    "title": "rat-squeak.wav",
-    "author": "toefur",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/toefur/sounds/288941/",
-    "url": "https://cdn.freesound.org/previews/288/288941_34567-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "08326258289452edfd4a7148af0804012f0318a7b4c11eaf353e9ac05264a8bb",
-    "tags": [
-      "animal",
-      "creature",
-      "rat",
-      "rodent",
-      "squeak"
-    ],
-    "description": "The sound of a rat squeaking - made by pitch shifting the sound of a pig squeal.",
-    "note": ""
-  },
   "fs_316682": {
     "provider": "freesound",
     "sound_id": 316682,
@@ -590,55 +400,6 @@
       "tent"
     ],
     "description": "a sparkler burning close to the mic. recorded with a rode ntg3.",
-    "note": ""
-  },
-  "fs_319229": {
-    "provider": "freesound",
-    "sound_id": 319229,
-    "title": "Single Rock hit dirt 2.wav",
-    "author": "worthahep88",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/worthahep88/sounds/319229/",
-    "url": "https://cdn.freesound.org/previews/319/319229_3443504-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "9b9615593ef4e31b18222ff2b0f156c310bd98e507121e36f01d302c203d62b8",
-    "tags": [
-      "bullet",
-      "dirt",
-      "hit",
-      "impact",
-      "pebble",
-      "pebbles",
-      "rock",
-      "stone"
-    ],
-    "description": "rock hitting dirt to simulate bullets hitting dirt",
-    "note": ""
-  },
-  "fs_334219": {
-    "provider": "freesound",
-    "sound_id": 334219,
-    "title": "Clothes Rustling 1",
-    "author": "WasabiWielder",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/WasabiWielder/sounds/334219/",
-    "url": "https://cdn.freesound.org/previews/334/334219_4290188-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "d7b3a5190423afff22eade5c70c435e7b6a10f3d22aca03e6652994effb05e16",
-    "tags": [
-      "clothes",
-      "crumple",
-      "fiddle",
-      "rustle",
-      "rustling",
-      "slide",
-      "soft",
-      "swift",
-      "swoosh"
-    ],
-    "description": "Rustling some clothes near a Zoom Q4.",
     "note": ""
   },
   "fs_34708": {
@@ -686,110 +447,6 @@
       "shot"
     ],
     "description": "The ignition and fire of a single musket rifle",
-    "note": ""
-  },
-  "fs_348112": {
-    "provider": "freesound",
-    "sound_id": 348112,
-    "title": "Crunch",
-    "author": "LilMati",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/LilMati/sounds/348112/",
-    "url": "https://cdn.freesound.org/previews/348/348112_6142149-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "808808f6258cfeaaca43552627d666dc8cdcebd90417454d3dfd6e88a32c58d0",
-    "tags": [
-      "Apple",
-      "Bite",
-      "Biting",
-      "Chew",
-      "Chips",
-      "Crackle",
-      "Crackling",
-      "Crisp",
-      "Crunch",
-      "Crunchy",
-      "Cucumber",
-      "Munch"
-    ],
-    "description": "[ Powerup_01.wav ] Crunch. This sound can for example be used in games, for example when the player picks up a reward, or a powerup or eats something delicious - you name it! Enjoy!",
-    "note": ""
-  },
-  "fs_350414": {
-    "provider": "freesound",
-    "sound_id": 350414,
-    "title": "Animal Heavy Breathing",
-    "author": "bevibeldesign",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/bevibeldesign/sounds/350414/",
-    "url": "https://cdn.freesound.org/previews/350/350414_4557960-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "ab312be2bba82cc8ceef2c744b3db37375def9791714a182b90a9d1b42f6d313",
-    "tags": [
-      "animal",
-      "breathing",
-      "breaths",
-      "heavy",
-      "labored",
-      "laboured",
-      "large",
-      "ragged"
-    ],
-    "description": "The sound of a large animal breathing heavily. Created by modifying this sound: http://www.freesound.org/people/STUDIO%20BADA/sounds/261162/ Lowered the pitch and sped it up EDIT: I see a lot of people are enjoying this sound! If you'd like to donate a dollar or two towards my personal starving artist fund here is a donation link: https://www.paypal.me/baharv89",
-    "note": ""
-  },
-  "fs_350424": {
-    "provider": "freesound",
-    "sound_id": 350424,
-    "title": "Rhinoceros Trumpeting Angry",
-    "author": "bevibeldesign",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/bevibeldesign/sounds/350424/",
-    "url": "https://cdn.freesound.org/previews/350/350424_4557960-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "969dce5eccdf7a92e03b9830ceac2774617b53665e267368a374ed4045299c97",
-    "tags": [
-      "angry",
-      "animal",
-      "attacking",
-      "elephant",
-      "french-horn",
-      "grunt",
-      "mad",
-      "rage",
-      "rhino",
-      "rhinoceros",
-      "trumpet"
-    ],
-    "description": "Rhinos do not actually trumpet, but in Ionesco's play Rhinoceros they do. This is the sound of a fictional trumpeting rhinoceros created using a French horn and some editing. This rhinoceros is very angry. Thanks to Anna Ramon for playing the french horn.",
-    "note": ""
-  },
-  "fs_353173": {
-    "provider": "freesound",
-    "sound_id": 353173,
-    "title": "screech_owl.wav",
-    "author": "ivolipa",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/ivolipa/sounds/353173/",
-    "url": "https://cdn.freesound.org/previews/353/353173_3474310-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "9461fdfe7ff50115346a68bb735c046d0df6d96f912d60225cd6f7009e684527",
-    "tags": [
-      "bird",
-      "field-recording",
-      "hoot",
-      "hooting",
-      "nature",
-      "night",
-      "owl",
-      "owls",
-      "screech"
-    ],
-    "description": "Owl howling",
     "note": ""
   },
   "fs_353799": {
@@ -848,34 +505,6 @@
     "description": "A single short crow caw (this was probably the best out of all I got) I got off a crow flying from its tree. Don't they sound like they're laughing? :D Enjoy! Also, be sure to follow me for more sound effects to come. P.S. I request that all my sound effects only be used for clean, appropriate media and projects. Thanks!",
     "note": ""
   },
-  "fs_370367": {
-    "provider": "freesound",
-    "sound_id": 370367,
-    "title": "Step On Dirt",
-    "author": "LilMati",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/LilMati/sounds/370367/",
-    "url": "https://cdn.freesound.org/previews/370/370367_6142149-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "fba263cbee9db6b6419e274824117fbf46bcff2f4f051623eaee15b7bc7efb0e",
-    "tags": [
-      "Day",
-      "Dirt",
-      "Film",
-      "Footstep",
-      "Footsteps",
-      "Game",
-      "Ground",
-      "Movie",
-      "Mud",
-      "Rain",
-      "Step",
-      "Stepping"
-    ],
-    "description": "Stepping on dirt",
-    "note": ""
-  },
   "fs_376809": {
     "provider": "freesound",
     "sound_id": 376809,
@@ -930,34 +559,6 @@
       "wood"
     ],
     "description": "Old door closing, recorded with Zoom H2n. If you like it and you have cash to spare, I sell a pack of more than 100 door creaks and squeks at sonniss.com/sound-effects/doors-desks-drawers/",
-    "note": ""
-  },
-  "fs_384919": {
-    "provider": "freesound",
-    "sound_id": 384919,
-    "title": "Crossbow Firing and Hitting Target",
-    "author": "Ali_6868",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Ali_6868/sounds/384919/",
-    "url": "https://cdn.freesound.org/previews/384/384919_984733-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "422baafc02fbd13292b7ccec686b207260cbb4059725319ebb8a33741f941b24",
-    "tags": [
-      "Arrow",
-      "arrow",
-      "bow-and-arrow",
-      "cross-bow",
-      "crossbow",
-      "foley",
-      "hit",
-      "impact",
-      "shooting",
-      "shot",
-      "swish",
-      "swoosh"
-    ],
-    "description": "Sound of crossbow firing and impacting its target. Combination of samples from this pack. Originally recorded these for a University project, but thought they could be of some use to someone.",
     "note": ""
   },
   "fs_385280": {
@@ -1090,34 +691,6 @@
       "revolver"
     ],
     "description": "Cocking a small revolver",
-    "note": ""
-  },
-  "fs_410751": {
-    "provider": "freesound",
-    "sound_id": 410751,
-    "title": "Arrow strike.mp3",
-    "author": "plantmonkey",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/plantmonkey/sounds/410751/",
-    "url": "https://cdn.freesound.org/previews/410/410751_182472-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "5d82fd16c01d6d1825d64f9d14f1e4d55ec42adfd96f2cc7e77b18ca635bf79e",
-    "tags": [
-      "Arrow",
-      "Robin-Hood",
-      "Ruler",
-      "Shoot",
-      "Strike",
-      "Twang",
-      "Whip",
-      "bow",
-      "hunter",
-      "hunting",
-      "shoot",
-      "shooting"
-    ],
-    "description": "I made this arrow strike sound using a horse whip and a school ruler. Edirol R09 HR with homemade Primo em172 capsule microphone.",
     "note": ""
   },
   "fs_423301": {
@@ -1307,27 +880,6 @@
     "description": "First 15 seconds is growls from previous effect. The rest is seal barks and squeals, water splashing in the background.",
     "note": ""
   },
-  "fs_438311": {
-    "provider": "freesound",
-    "sound_id": 438311,
-    "title": "G24-11-Single Body Fall on Wood.wav",
-    "author": "craigsmith",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/craigsmith/sounds/438311/",
-    "url": "https://cdn.freesound.org/previews/438/438311_2524442-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "1162adb2acc3c4cf5b96a3b27c91622761cd24cebccb99b3ae6df4082d45ee62",
-    "tags": [
-      "Body",
-      "Falls",
-      "Fights",
-      "Optical",
-      "Vintage"
-    ],
-    "description": "Muffled loud single fall onto dirt or wood. Could be used for bursting through wooden door.",
-    "note": ""
-  },
   "fs_457531": {
     "provider": "freesound",
     "sound_id": 457531,
@@ -1514,55 +1066,6 @@
     "description": "grizzly bears eating and growling in yellowstone national park provided as public domain by the national-park-service",
     "note": ""
   },
-  "fs_521552": {
-    "provider": "freesound",
-    "sound_id": 521552,
-    "title": "Arrow Impact",
-    "author": "omerbhatti34",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/omerbhatti34/sounds/521552/",
-    "url": "https://cdn.freesound.org/previews/521/521552_11543986-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "3c43c0bb2ce80085b3dfdb88985cc6e562c3ba952c76ad3c591776ece6e143bb",
-    "tags": [
-      "arrow",
-      "attack",
-      "bow",
-      "fire",
-      "impact",
-      "shot",
-      "weapon",
-      "woosh"
-    ],
-    "description": "Arrow Impact swoosh sound",
-    "note": ""
-  },
-  "fs_521590": {
-    "provider": "freesound",
-    "sound_id": 521590,
-    "title": "Hiking Boot Footsteps on Stone",
-    "author": "Fission9",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Fission9/sounds/521590/",
-    "url": "https://cdn.freesound.org/previews/521/521590_9395330-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "b0185b24490d7d59f7241bcc4e1cc581257c4f0781366d53585c71ab4d8751ec",
-    "tags": [
-      "concrete",
-      "field-recording",
-      "footstep",
-      "footsteps",
-      "run",
-      "step",
-      "stone",
-      "surface",
-      "walk"
-    ],
-    "description": "Six footsteps on stone with hiking boots. Each step is separated by about 250 ms of silence. Recorded with a H4n Pro on 06/06/2020 Edited with Audacity.",
-    "note": ""
-  },
   "fs_523967": {
     "provider": "freesound",
     "sound_id": 523967,
@@ -1664,26 +1167,6 @@
       "toads"
     ],
     "description": "frogs in a small pond",
-    "note": ""
-  },
-  "fs_535810": {
-    "provider": "freesound",
-    "sound_id": 535810,
-    "title": "Indian rhinoceros (Rhinoceros unicornis)",
-    "author": "Breviceps",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Breviceps/sounds/535810/",
-    "url": "https://cdn.freesound.org/previews/535/535810_9159316-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "725c336e4efa6e74236a8657fe367324e42abea523394a1623ff53b61ed1ca30",
-    "tags": [
-      "indian",
-      "rhino",
-      "rhinoceros",
-      "sound"
-    ],
-    "description": "Some sounds of an Indian rhinoceros. Recorded with mobile phone.",
     "note": ""
   },
   "fs_536068": {
@@ -1797,31 +1280,6 @@
     "description": "Bow string thwang after being released",
     "note": ""
   },
-  "fs_553374": {
-    "provider": "freesound",
-    "sound_id": 553374,
-    "title": "Snake Hiss",
-    "author": "xoiziox",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/xoiziox/sounds/553374/",
-    "url": "https://cdn.freesound.org/previews/553/553374_3940234-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "cdb6d6f29698e5da94a7666cc46cbf2fa4679dac0480cba30145e8b7f7fbc749",
-    "tags": [
-      "foley",
-      "gentle",
-      "hiss",
-      "nature",
-      "rainstick",
-      "snake",
-      "snake-hiss",
-      "snakes",
-      "wildlife"
-    ],
-    "description": "I used my vape to make a gentle snake hiss. Worked out rather well, most hisses I've found barely had more dynamic than white noise. I think this fills the request for a snake hiss that's more dynamic. I will also upload this as a rainstick because it is similar.",
-    "note": ""
-  },
   "fs_55342": {
     "provider": "freesound",
     "sound_id": 55342,
@@ -1841,51 +1299,6 @@
       "spenser"
     ],
     "description": "Cocking the hammer on a Spencer rifle. It was an Italian knock-off of an original. May require some trimming and buffing. I think I recorded this with an AKG Perception 200 using Cool Edit -- and I did it to get my room-mate to leave (after we recorded the sounds of several of his guns and a sword . . .).",
-    "note": ""
-  },
-  "fs_557703": {
-    "provider": "freesound",
-    "sound_id": 557703,
-    "title": "Mice Sqeak.wav",
-    "author": "adamamazing",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/adamamazing/sounds/557703/",
-    "url": "https://cdn.freesound.org/previews/557/557703_4140658-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "25ff5f23e2dacea571d8d82a98a10bb1429d9e32c6a5eee1b06a98ccfb9ea024",
-    "tags": [
-      "cartoon",
-      "high-pitched",
-      "mice",
-      "mouse",
-      "rat",
-      "rats",
-      "rodent",
-      "rodents",
-      "squeak"
-    ],
-    "description": "Me doing an impression of a mouse for a project, as I didn't find any that suited on here. It's me squeaking, pitched and speed up a little. I am a human, not a mouse (although I did use a mouse to make the sound (a computer mouse - no mice were harmed in the making of this sound effect)). EDIT: I notice a lot of folks have downloaded this, if you'd like to give a donation so I can make more stuff",
-    "note": ""
-  },
-  "fs_560692": {
-    "provider": "freesound",
-    "sound_id": 560692,
-    "title": "Donkey Bray",
-    "author": "StarNinjas37",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/StarNinjas37/sounds/560692/",
-    "url": "https://cdn.freesound.org/previews/560/560692_10936067-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "0e4a91bd76598103aa8ec2160a608759cc5a9656968bb3d131cf176c33f2760a",
-    "tags": [
-      "animal",
-      "bray",
-      "donkey",
-      "farm"
-    ],
-    "description": "This was a donkey bray imitation I did with my mouth, it actually turned pretty good. Enjoy! Youtube channel: https://www.youtube.com/channel/UCxLPx862bQqxGUOkfZOtvZA Discord: https://discord.gg/nKUAtJmtKj",
     "note": ""
   },
   "fs_575584": {
@@ -1940,25 +1353,6 @@
     "description": "My Dumb Goose Hissing At Me Again",
     "note": ""
   },
-  "fs_582183": {
-    "provider": "freesound",
-    "sound_id": 582183,
-    "title": "hawk.wav",
-    "author": "denalwa",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/denalwa/sounds/582183/",
-    "url": "https://cdn.freesound.org/previews/582/582183_723384-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "959a2779cdb73138839bced56201aeaf7f072abce4ba8e977950334df068d0b3",
-    "tags": [
-      "field-recording",
-      "hawk",
-      "screech"
-    ],
-    "description": "A hawk screeching at some distance. Probably a Cooper's Hawk.",
-    "note": ""
-  },
   "fs_583077": {
     "provider": "freesound",
     "sound_id": 583077,
@@ -1977,75 +1371,6 @@
       "purring"
     ],
     "description": "Purring sound of a guinea pig",
-    "note": ""
-  },
-  "fs_583078": {
-    "provider": "freesound",
-    "sound_id": 583078,
-    "title": "Squeaking Guinea Pigs",
-    "author": "Breviceps",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Breviceps/sounds/583078/",
-    "url": "https://cdn.freesound.org/previews/583/583078_9159316-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "91db95404293d04bfd671f56013dc66d24eb68677f43928e226c2cbd4f57e1a1",
-    "tags": [
-      "guinea",
-      "pig",
-      "pigs",
-      "sound",
-      "squeak",
-      "squeaking",
-      "squeal",
-      "squealing"
-    ],
-    "description": "Squeaking sounds of guinea pigs",
-    "note": ""
-  },
-  "fs_583615": {
-    "provider": "freesound",
-    "sound_id": 583615,
-    "title": "Eagle.wav",
-    "author": "Johnnie_Holiday",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Johnnie_Holiday/sounds/583615/",
-    "url": "https://cdn.freesound.org/previews/583/583615_4819210-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "124c94cb168b5c2fec4ebf2a35b3e413418fc0592c1e988195a3f0378a149247",
-    "tags": [
-      "Bird",
-      "Eagle",
-      "Nature",
-      "Sample",
-      "Scream"
-    ],
-    "description": "This sound was created with layering and frequency processing.",
-    "note": ""
-  },
-  "fs_596513": {
-    "provider": "freesound",
-    "sound_id": 596513,
-    "title": "Rope Tightening.wav",
-    "author": "EugeneEverett",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/EugeneEverett/sounds/596513/",
-    "url": "https://cdn.freesound.org/previews/596/596513_10974703-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "51320c19ac79a56cc6b3b7904be1bb9bd9da0d1fffa00ca95011576f07057d40",
-    "tags": [
-      "OWI",
-      "hang",
-      "leather",
-      "rope",
-      "stretch",
-      "tight",
-      "tightening",
-      "twist"
-    ],
-    "description": "This is a very interesting sound to make. Luckely I knew exactly how to make this sound. I used leather jacket. I twisted the jacket back and forth moving it in front of the mic. The sound is almost identical to what I wanted. This was recorded at the Open Window Institute sound booth in Centurion, South Africa.",
     "note": ""
   },
   "fs_62487": {
@@ -2094,34 +1419,6 @@
       "primer-gun"
     ],
     "description": "This is the sound of an old primer gun with front loading mechanism. It is just the clicking of the hammer, wich is designed in the style of an old flintlock gun.",
-    "note": ""
-  },
-  "fs_658429": {
-    "provider": "freesound",
-    "sound_id": 658429,
-    "title": "Animal Footsteps",
-    "author": "IENBA",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/IENBA/sounds/658429/",
-    "url": "https://cdn.freesound.org/previews/658/658429_9616576-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "a3bd624a3b36fdf23b0b88bbd885766d0aeb4c9bef196a21743707e494c7298f",
-    "tags": [
-      "animal",
-      "cat",
-      "dirt",
-      "dog",
-      "fauna",
-      "foley",
-      "footstep",
-      "footsteps",
-      "generic",
-      "grass",
-      "gravel",
-      "medium"
-    ],
-    "description": "Foley recording trying to simulate a weasel walking but could work as any other small to medium sized animal footsteps. Here we used a sandbox with sand, dirt, dry grass and some gravel. Recorded and performed by students from the National School of Arts. Uruguay ,Playa Hermosa. GEAR: Focusrite 2i2 3rd GEN Sennheiser MKH50",
     "note": ""
   },
   "fs_660765": {
@@ -2235,29 +1532,6 @@
     "description": "Body falls on dirt; grunts",
     "note": ""
   },
-  "fs_716962": {
-    "provider": "freesound",
-    "sound_id": 716962,
-    "title": "Raven Croak or Crow Caw",
-    "author": "fudgealtoid",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/fudgealtoid/sounds/716962/",
-    "url": "https://cdn.freesound.org/previews/716/716962_159528-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "77b617e117911aaac63fb8316febaff2dd9fc03b54162f9230916289729f77e5",
-    "tags": [
-      "Bird",
-      "Bird-croaking",
-      "Black-bird",
-      "Blackbird",
-      "Crow-caw",
-      "Raven",
-      "Raven-croaking"
-    ],
-    "description": "The most familiar call of a raven is a deep, reverberating croaking or \"gronk-gronk.\" Crows make the familiar \"caw-caw,\" but also have a large repertoire of rattles, clicks, and bell-like notes. Luke 12:24 and Psalm 137 offer a common adage, “Consider the ravens: They do not sow or reap, they have no storeroom or barn; yet God feeds them. And how much more valuable you are than birds!” Other cultu",
-    "note": ""
-  },
   "fs_722039": {
     "provider": "freesound",
     "sound_id": 722039,
@@ -2277,28 +1551,6 @@
       "Movement"
     ],
     "description": "Recorded with Zoom H4N",
-    "note": ""
-  },
-  "fs_740195": {
-    "provider": "freesound",
-    "sound_id": 740195,
-    "title": "Goose Hiss",
-    "author": "el_boss",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/el_boss/sounds/740195/",
-    "url": "https://cdn.freesound.org/previews/740/740195_9129912-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "af2a6aeb04cf8452cbb61e8d1723a82f4af7170d2fa99f2818d2317e925ed75e",
-    "tags": [
-      "bird",
-      "geese",
-      "goose",
-      "hiss",
-      "sound",
-      "tweet"
-    ],
-    "description": "Not perfect, but got a goose hissing in anger about whatever gets geese angry. Hope the sound helps, and let me know what you use it for in comments! Recorded on a Zoom H4N Pro.",
     "note": ""
   },
   "fs_759858": {
@@ -2339,51 +1591,6 @@
     "description": "I went shooting earlier and recorded over an hour of it, these sounds are just the cleanest I could get from it I recorded this with my phone mic and a shotgun No credit needed, just use the noise if you need it. :)",
     "note": ""
   },
-  "fs_789222": {
-    "provider": "freesound",
-    "sound_id": 789222,
-    "title": "Fly-by whiz SFX (subsonic)",
-    "author": "modusmogulus",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/modusmogulus/sounds/789222/",
-    "url": "https://cdn.freesound.org/previews/789/789222_15956618-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "6fbd9c36568e437aa7e7a2f9a7163e0bbb944efc658421246eeaa8a6138822d0",
-    "tags": [
-      "Arrow",
-      "Bullet",
-      "Flyby",
-      "Whiz"
-    ],
-    "description": "Flly by sound effect recorded from my whip lol",
-    "note": ""
-  },
-  "fs_813622": {
-    "provider": "freesound",
-    "sound_id": 813622,
-    "title": "Footsteps - Stone, Rock, Concrete, Cement",
-    "author": "SecureSubset",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/SecureSubset/sounds/813622/",
-    "url": "https://cdn.freesound.org/previews/813/813622_16752880-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "d362a9f031471250a95c918605b46bc0735c4f06422de276fdadcf77414e0383",
-    "tags": [
-      "concrete",
-      "feet",
-      "foot",
-      "footsteps",
-      "shoe",
-      "step",
-      "stone",
-      "walk",
-      "walking"
-    ],
-    "description": "Sounds of footsteps on a stone material. Recorded in a foley pit with the sennheiser MKH416. Used a slab of concrete.",
-    "note": ""
-  },
   "fs_817931": {
     "provider": "freesound",
     "sound_id": 817931,
@@ -2401,31 +1608,6 @@
       "slide"
     ],
     "description": "This is meant to be the sound of a ram rod sliding out of its under-barrel slot in an 1801 pattern pistol. Made with Casio fx-83GT PLUS calculator sliding out of its case",
-    "note": ""
-  },
-  "fs_825609": {
-    "provider": "freesound",
-    "sound_id": 825609,
-    "title": "CrocodilianTypeGrowl",
-    "author": "Ovkovko",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/Ovkovko/sounds/825609/",
-    "url": "https://cdn.freesound.org/previews/825/825609_17675403-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "4cf3bd4fcd6634f9df14524dda3bc494ffbe18e48fc220484a1d7c0a19df1924",
-    "tags": [
-      "Alligator",
-      "Animal",
-      "Big",
-      "Creature",
-      "Crocodile",
-      "Growl",
-      "Large",
-      "Monster",
-      "Snarl"
-    ],
-    "description": "Same instrument rubbing method as the last sound https://freesound.org/people/Ovkovko/sounds/825469/ This time it's more of an crocodilian type of growl, can work for alligators or giant alligators or maybe Spinosaurids, whatever you like. Uživaj! :3",
     "note": ""
   },
   "fs_827111": {
@@ -2470,34 +1652,6 @@
       "pasta"
     ],
     "description": "capybara",
-    "note": ""
-  },
-  "fs_855248": {
-    "provider": "freesound",
-    "sound_id": 855248,
-    "title": "Real Bullet Flyby Sound",
-    "author": "qubodup",
-    "license": "CC0-1.0",
-    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://freesound.org/people/qubodup/sounds/855248/",
-    "url": "https://cdn.freesound.org/previews/855/855248_71257-hq.ogg",
-    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
-    "sha256": "e52798b8774eec822eb76483e98577e2606a79de43f6814a2478f6a84e37f885",
-    "tags": [
-      "arrow",
-      "bullet",
-      "deflection",
-      "fly-by",
-      "flyby",
-      "gunfire",
-      "impact",
-      "kinetic",
-      "laser",
-      "metal",
-      "pass",
-      "passby"
-    ],
-    "description": "A real bullet flyby sound from a shooting range heard after a burst from an M240 type machine gun around 3:14-3:16 extracted from Ukrainian troops improve their trench-clearing tactics at Norwegian training camp in Poland (b-roll) (Nov 9, 2025) - Natochannel. I don't know what the actual cause of the sound is but it sure sounds like a cinematic bullet fly-by and it was recorded right after a gunfi",
     "note": ""
   },
   "fs_861369": {

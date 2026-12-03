@@ -1,13 +1,26 @@
 {
-  "version": 1,
+  "version": 4,
   "model": {
     "design": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
     "speaker": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
     "license": "Apache-2.0",
-    "note": "Original synthetic voices designed from text descriptions. No real person is cloned."
+    "note": "Original synthetic voices. VoiceDesign creates one reference per character from a text description; the Base model speaks every line from that reference so the identity stays the same. No real person is cloned."
   },
   "takes": 3,
-  "wired_events": ["greeting", "combat", "hurt", "mount", "victory", "idle"],
+  "wired_events": [
+    "greeting",
+    "combat",
+    "hurt",
+    "mount",
+    "dismount",
+    "victory",
+    "idle",
+    "danger",
+    "low_health",
+    "loot_pickup",
+    "region_enter",
+    "death"
+  ],
   "acting": {
     "greeting": "Friendly and spontaneous, greeting a friend at the start of a trip, with a light smile.",
     "combat": "Short and determined, low controlled intensity, spoken while aiming. Not shouting.",
@@ -34,19 +47,132 @@
         "en-US": "I have known this river since I was a boy. When the rain changes its smell, it is time to find shelter."
       },
       "lines": {
-        "greeting": [["Bom te ver. Vamos explorar.", "Good to see you. Let's explore."], ["Dia bom pra seguir o rio.", "Good day to follow the river."]],
-        "combat": [["Ali está o alvo.", "There's our target."], ["Fique atento.", "Stay sharp."], ["Firme agora.", "Steady now."], ["É agora!", "Now!"]],
-        "hurt": [["Ai! Essa pegou.", "Agh! That one landed."], ["Ugh... tô bem.", "Ugh... I'm fine."], ["Essa foi por pouco.", "That was close."]],
-        "mount": [["Vamos, companheiro.", "Come on, partner."], ["Calma, garoto. Vamos.", "Easy, boy. Let's go."], ["Em frente.", "Onward."]],
-        "victory": [["Boa caçada.", "Good hunt."], ["Trabalho limpo.", "Clean work."], ["Isso!", "Yes!"]],
-        "idle": [["O rio está calmo hoje.", "The river's quiet today."], ["Cheiro de chuva chegando.", "Smells like rain."], ["Tem rastro fresco por aqui.", "Fresh tracks around here."], ["Sempre de olho na mata.", "Eyes on the tree line."]],
-        "dismount": [["Fica aqui, já volto.", "Stay here, I'll be back."]],
-        "danger": [["Cuidado! Tem coisa grande aí.", "Careful! Something big out there."]],
-        "low_health": [["Preciso recuperar minhas forças.", "I need to recover."]],
-        "loot_pickup": [["Isso vai ser útil.", "This will come in handy."]],
-        "region_enter": [["Estamos entrando em território selvagem.", "We're entering wild territory."]],
-        "death": [["Não... agora não...", "No... not now..."]]
-      }
+        "greeting": [
+          [
+            "Bom te ver. Vamos explorar.",
+            "Good to see you. Let's explore."
+          ],
+          [
+            "Dia bom pra seguir o rio.",
+            "Good day to follow the river."
+          ]
+        ],
+        "combat": [
+          [
+            "Ali está o alvo.",
+            "There's our target."
+          ],
+          [
+            "Fique atento.",
+            "Stay sharp."
+          ],
+          [
+            "Firme agora.",
+            "Steady now."
+          ],
+          [
+            "É agora!",
+            "Now!"
+          ]
+        ],
+        "hurt": [
+          [
+            "Ai! Essa pegou.",
+            "Agh! That one landed."
+          ],
+          [
+            "Ugh... tô bem.",
+            "Ugh... I'm fine."
+          ],
+          [
+            "Essa foi por pouco.",
+            "That was close."
+          ]
+        ],
+        "mount": [
+          [
+            "Vamos, companheiro.",
+            "Come on, partner."
+          ],
+          [
+            "Calma, garoto. Vamos.",
+            "Easy, boy. Let's go."
+          ],
+          [
+            "Em frente.",
+            "Onward."
+          ]
+        ],
+        "victory": [
+          [
+            "Boa caçada.",
+            "Good hunt."
+          ],
+          [
+            "Trabalho limpo.",
+            "Clean work."
+          ],
+          [
+            "Isso!",
+            "Yes!"
+          ]
+        ],
+        "idle": [
+          [
+            "O rio está calmo hoje.",
+            "The river's quiet today."
+          ],
+          [
+            "Cheiro de chuva chegando.",
+            "Smells like rain."
+          ],
+          [
+            "Tem rastro fresco por aqui.",
+            "Fresh tracks around here."
+          ],
+          [
+            "Sempre de olho na mata.",
+            "Eyes on the tree line."
+          ]
+        ],
+        "dismount": [
+          [
+            "Fica aqui, já volto.",
+            "Stay here, I'll be back."
+          ]
+        ],
+        "danger": [
+          [
+            "Cuidado! Tem coisa grande aí.",
+            "Careful! Something big out there."
+          ]
+        ],
+        "low_health": [
+          [
+            "Preciso recuperar minhas forças.",
+            "I need to recover."
+          ]
+        ],
+        "loot_pickup": [
+          [
+            "Isso vai ser útil.",
+            "This will come in handy."
+          ]
+        ],
+        "region_enter": [
+          [
+            "Estamos entrando em território selvagem.",
+            "We're entering wild territory."
+          ]
+        ],
+        "death": [
+          [
+            "Não... agora não...",
+            "No... not now..."
+          ]
+        ]
+      },
+      "pitch_hz": 112
     },
     "field_guard": {
       "prefix": "voice_field_guard",
@@ -59,13 +185,100 @@
         "en-US": "I patrolled this frontier for twenty years. Those who stay calm make it home."
       },
       "lines": {
-        "greeting": [["Pronto pra patrulha.", "Ready for patrol."]],
-        "combat": [["Alvo à vista.", "Target in sight."], ["Mantenha a linha.", "Hold the line."]],
-        "hurt": [["Argh! Fui atingido.", "Argh! I'm hit."], ["Não foi nada.", "It's nothing."]],
-        "mount": [["Montado. Avançar.", "Mounted. Move out."], ["Vamos, soldado.", "Let's go, soldier."]],
-        "victory": [["Área limpa.", "Area clear."], ["Alvo abatido.", "Target down."]],
-        "idle": [["Perímetro tranquilo.", "Perimeter's quiet."], ["Olhos abertos.", "Eyes open."]]
-      }
+        "greeting": [
+          [
+            "Pronto pra patrulha.",
+            "Ready for patrol."
+          ]
+        ],
+        "combat": [
+          [
+            "Alvo à vista.",
+            "Target in sight."
+          ],
+          [
+            "Mantenha a linha.",
+            "Hold the line."
+          ]
+        ],
+        "hurt": [
+          [
+            "Argh! Fui atingido.",
+            "Argh! I'm hit."
+          ],
+          [
+            "Não foi nada.",
+            "It's nothing."
+          ]
+        ],
+        "mount": [
+          [
+            "Montado. Avançar.",
+            "Mounted. Move out."
+          ],
+          [
+            "Vamos, soldado.",
+            "Let's go, soldier."
+          ]
+        ],
+        "victory": [
+          [
+            "Área limpa.",
+            "Area clear."
+          ],
+          [
+            "Alvo abatido.",
+            "Target down."
+          ]
+        ],
+        "idle": [
+          [
+            "Perímetro tranquilo.",
+            "Perimeter's quiet."
+          ],
+          [
+            "Olhos abertos.",
+            "Eyes open."
+          ]
+        ],
+        "dismount": [
+          [
+            "Desmontando. Cobertura.",
+            "Dismounting. Cover me."
+          ]
+        ],
+        "danger": [
+          [
+            "Contato! Alvo grande.",
+            "Contact! Big one."
+          ]
+        ],
+        "low_health": [
+          [
+            "Estou ferido. Recuando.",
+            "I'm wounded. Falling back."
+          ]
+        ],
+        "loot_pickup": [
+          [
+            "Suprimento recolhido.",
+            "Supplies secured."
+          ]
+        ],
+        "region_enter": [
+          [
+            "Setor novo. Atenção redobrada.",
+            "New sector. Stay alert."
+          ]
+        ],
+        "death": [
+          [
+            "Posição... perdida...",
+            "Position... lost..."
+          ]
+        ]
+      },
+      "pitch_hz": 90
     },
     "relic_scout": {
       "prefix": "voice_relic_scout",
@@ -78,13 +291,103 @@
         "en-US": "Every ruin hides a map. All I need is time and a good pencil."
       },
       "lines": {
-        "greeting": [["Mapa na mão. Vamos?", "Map's ready. Shall we?"]],
-        "combat": [["Achei você!", "Found you!"], ["Cuidado, lá vem!", "Watch out, here it comes!"]],
-        "hurt": [["Ai! Isso doeu.", "Ow! That hurt."], ["Tudo bem, tudo bem...", "I'm okay, I'm okay..."]],
-        "mount": [["Vamos, lindo. Tem ruína esperando.", "Come on, handsome. Ruins are waiting."], ["Sobe e segue!", "Up and away!"]],
-        "victory": [["Mais uma pro caderno.", "One more for the notebook."], ["Boa!", "Nice!"]],
-        "idle": [["Essas pedras têm história.", "These stones have a story."], ["Preciso desenhar isso.", "I need to sketch this."]]
-      }
+        "greeting": [
+          [
+            "Mapa na mão. Vamos?",
+            "Map's ready. Shall we?"
+          ]
+        ],
+        "combat": [
+          [
+            "Achei você!",
+            "Found you!"
+          ],
+          [
+            "Cuidado, lá vem!",
+            "Watch out, here it comes!"
+          ]
+        ],
+        "hurt": [
+          [
+            "Ai! Isso doeu.",
+            "Ow! That hurt."
+          ],
+          [
+            "Tudo bem, tudo bem...",
+            "I'm okay, I'm okay..."
+          ]
+        ],
+        "mount": [
+          [
+            "Vamos, lindo. Tem ruína esperando.",
+            "Come on, handsome. Ruins are waiting."
+          ],
+          [
+            "Sobe e segue!",
+            "Up and away!"
+          ]
+        ],
+        "victory": [
+          [
+            "Mais uma pro caderno.",
+            "One more for the notebook."
+          ],
+          [
+            "Boa!",
+            "Nice!"
+          ]
+        ],
+        "idle": [
+          [
+            "Essas pedras têm história.",
+            "These stones have a story."
+          ],
+          [
+            "Preciso desenhar isso.",
+            "I need to sketch this."
+          ]
+        ],
+        "dismount": [
+          [
+            "Já volto, me espera.",
+            "Wait for me, I'll be right back."
+          ]
+        ],
+        "danger": [
+          [
+            "Cuidado! Esse é dos grandes!",
+            "Careful! That's a big one!"
+          ]
+        ],
+        "low_health": [
+          [
+            "Preciso de um respiro...",
+            "I need a breather..."
+          ]
+        ],
+        "loot_pickup": [
+          [
+            "Olha só o que eu achei.",
+            "Look what I found."
+          ]
+        ],
+        "region_enter": [
+          [
+            "Lugar novo pro meu mapa.",
+            "A new place for my map."
+          ]
+        ],
+        "death": [
+          [
+            "Meu caderno... não...",
+            "My notebook... no..."
+          ]
+        ]
+      },
+      "pitch_hz": 210
     }
-  }
+  },
+  "anchor_candidates": 6,
+  "anchor_style": "Lively, natural conversation with a friend. Expressive, never theatrical, never an announcer.",
+  "acting_note": "Acting directions describe the intent of each group for writers and reviewers. The clone pass has no instruction input: delivery follows the reference style and the punctuation of the line."
 }

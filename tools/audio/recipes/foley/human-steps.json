@@ -64,7 +64,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.7
     },
     {
       "event": "run_step",
@@ -124,7 +125,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.8
     },
     {
       "event": "step",
@@ -180,7 +182,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.7
     },
     {
       "event": "run_step",
@@ -236,7 +239,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.8
     },
     {
       "event": "step",
@@ -318,7 +322,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.7
     },
     {
       "event": "run_step",
@@ -400,7 +405,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.8
     },
     {
       "event": "step",
@@ -456,7 +462,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.7
     },
     {
       "event": "run_step",
@@ -516,7 +523,8 @@
           "pre_ms": 0,
           "post_ms": 25
         }
-      ]
+      ],
+      "gain": 0.8
     }
   ]
 }
