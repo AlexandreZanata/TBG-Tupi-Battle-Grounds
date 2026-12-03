@@ -100,7 +100,10 @@ pub(super) fn update(
     }
     dressing.region = key;
     dressing.detail = settings.detail;
-    props.wind = settings.detail != super::settings::quality::Detail::Medium;
+    props.wind = matches!(
+        settings.detail,
+        super::settings::quality::Detail::High | super::settings::quality::Detail::Ultra
+    );
     let Some(region) = key.and_then(|id| catalog.0.region_by_id(id)) else {
         props.replace(Vec::new(), None);
         return;

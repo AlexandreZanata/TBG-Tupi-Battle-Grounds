@@ -54,6 +54,7 @@ fn select(
 ) {
     let Some(settings) = settings else { return };
     let clamp = match settings.detail {
+        Detail::Low => 2,
         Detail::Medium => 4,
         Detail::High => 8,
         Detail::Ultra => 16,
