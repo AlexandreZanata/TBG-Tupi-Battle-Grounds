@@ -3,11 +3,13 @@
 mod definition;
 mod farmers;
 mod fauna;
+mod genetics;
 pub use farmers::{FARMER_IDS, FarmerDefinition};
 mod geometry;
 mod loader;
 mod validate;
 mod validate_fauna;
+mod validate_genetics;
 
 use std::fmt;
 
@@ -24,6 +26,10 @@ pub use fauna::{
     ColossalContact, FaunaAttack, FaunaCharge, FaunaTuning, PrimaryContact, Resident,
     SpeciesDefinition, Temperament, TerritoryDefinition,
 };
+pub use genetics::{
+    GeneticsDefinition, MountGenetics, OnboardingDefinition, StarterItem, StarterMount,
+    StarterWeapon, WildlifeGeneration,
+};
 pub use geometry::Bounds;
 
 use definition::RegionSource;
@@ -33,6 +39,8 @@ use validate::validate_definitions;
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
 pub const MANIFEST_PATH: &str = "catalog.json";
+/// The first catalog revision whose creatures and mounts are individuals (ADR-0035).
+pub const GENETICS_REVISION: u32 = 14;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -53,7 +61,11 @@ pub struct ContentFile<'a> {
 pub enum DefinitionKind {
     Attack,
     Creature,
+    /// Genetics, growth and level ladders (ADR-0035); never public.
+    Genetics,
     Mount,
+    /// Character creation starters (ADR-0035); never public.
+    Onboarding,
     Region,
     Reward,
     /// The character on foot (ADR-0027); never a manifest entry.
@@ -136,6 +148,8 @@ pub struct Catalog {
     creature: CreatureDefinition,
     attack: AttackDefinition,
     reward: RewardDefinition,
+    genetics: Option<GeneticsDefinition>,
+    onboarding: Option<OnboardingDefinition>,
     public: Vec<(DefinitionKind, String)>,
 }
 
@@ -190,6 +204,8 @@ impl Catalog {
         let mut creature = None;
         let mut attack = None;
         let mut reward = None;
+        let mut genetics = None;
+        let mut onboarding = None;
 
         for (entry, bytes) in manifest.entries.iter().zip(verified) {
             match entry.kind {
@@ -217,6 +233,12 @@ impl Catalog {
                 DefinitionKind::Reward => {
                     reward = Some(read_definition::<RewardDefinition>(entry, bytes)?)
                 }
+                DefinitionKind::Genetics => {
+                    genetics = Some(read_definition::<GeneticsDefinition>(entry, bytes)?)
+                }
+                DefinitionKind::Onboarding => {
+                    onboarding = Some(read_definition::<OnboardingDefinition>(entry, bytes)?)
+                }
                 // The manifest check admits no rider entry; it lives in the mount.
                 DefinitionKind::Rider | DefinitionKind::Farmer => {
                     return Err(entry.error(CatalogErrorClass::InvalidTopology, "kind"));
@@ -232,6 +254,19 @@ impl Catalog {
             ));
         };
         let regions = validate_definitions(regions, &mount, &creature, &attack, &reward)?;
+        // Revision 14 introduced individual genetics; older catalogs still bind history.
+        match (&genetics, &onboarding) {
+            (Some(genetics), Some(onboarding)) => {
+                validate_genetics::validate_genetics(genetics, onboarding, &mount, &regions)?
+            }
+            (None, None) if manifest.revision < GENETICS_REVISION => {}
+            _ => {
+                return Err(CatalogError::new(
+                    CatalogErrorClass::InvalidTopology,
+                    "genetics",
+                ));
+            }
+        }
         if manifest.revision >= 9
             && !regions
                 .iter()
@@ -252,6 +287,8 @@ impl Catalog {
             creature,
             attack,
             reward,
+            genetics,
+            onboarding,
             public,
         })
     }
@@ -261,6 +298,16 @@ impl Catalog {
     }
     pub fn revision(&self) -> u32 {
         self.revision
+    }
+
+    /// Present from `GENETICS_REVISION` on.
+    pub fn genetics(&self) -> Option<&GeneticsDefinition> {
+        self.genetics.as_ref()
+    }
+
+    /// Present from `GENETICS_REVISION` on.
+    pub fn onboarding(&self) -> Option<&OnboardingDefinition> {
+        self.onboarding.as_ref()
     }
     pub fn regions(&self) -> &[RegionDefinition] {
         &self.regions

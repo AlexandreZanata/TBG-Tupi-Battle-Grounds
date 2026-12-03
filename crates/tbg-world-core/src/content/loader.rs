@@ -11,6 +11,7 @@ use sha2::{Digest, Sha256};
 use super::definition::{
     AttackDefinition, CreatureDefinition, MountDefinition, RegionSource, RewardDefinition,
 };
+use super::genetics::{GeneticsDefinition, OnboardingDefinition};
 use super::{
     CatalogDigest, CatalogError, CatalogErrorClass, ContentFile, ContentId, DefinitionKind,
     MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES, MAX_MANIFEST_ENTRIES, MAX_PATH_BYTES, SCHEMA_VERSION,
@@ -90,6 +91,7 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
 
     let (mut attacks, mut creatures, mut mounts, mut regions, mut rewards, mut riders) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    let (mut genetics, mut onboarding) = (0usize, 0usize);
     for entry in &manifest.entries {
         match entry.kind {
             DefinitionKind::Attack => attacks += 1,
@@ -97,10 +99,20 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
             DefinitionKind::Mount => mounts += 1,
             DefinitionKind::Region => regions += 1,
             DefinitionKind::Reward => rewards += 1,
+            DefinitionKind::Genetics => genetics += 1,
+            DefinitionKind::Onboarding => onboarding += 1,
             DefinitionKind::Rider | DefinitionKind::Farmer => riders += 1,
         }
     }
-    if attacks != 1 || creatures != 1 || mounts != 1 || regions < 2 || rewards != 1 || riders != 0 {
+    if attacks != 1
+        || creatures != 1
+        || mounts != 1
+        || regions < 2
+        || rewards != 1
+        || riders != 0
+        || genetics > 1
+        || onboarding > 1
+    {
         return Err(CatalogError::new(Error::InvalidTopology, "entries"));
     }
     if manifest
@@ -211,7 +223,9 @@ definition_headers!(
     MountDefinition,
     CreatureDefinition,
     AttackDefinition,
-    RewardDefinition
+    RewardDefinition,
+    GeneticsDefinition,
+    OnboardingDefinition
 );
 
 pub(super) fn read_definition<T: for<'de> Deserialize<'de> + DefinitionHeader>(

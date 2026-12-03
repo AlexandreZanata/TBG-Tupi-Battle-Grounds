@@ -39,6 +39,18 @@ Owner rule of 2026-12-02: experience belongs to the dinosaur that earned it. It 
 - The player sees the selected mount's experience in the unit frame (`Snapshot::self_experience`). A login starts on the starter mount; the other mounts keep their experience at the stable.
 - **Proposed (ADR-0032, wire 1.12):** Casa da Montaria shows every own mount's experience on its card, and the starter card also names the Evolution form that experience has reached. The values come from a private stable ledger the server sends to the owner only; other players never receive it.
 
+## Proposed — Individual genetics, wildlife levels and dinosaur levels (ADR-0035)
+
+Every wild animal and every owned dinosaur is an individual. The server draws four genes from 0 to 100: Vitality, Strength, Resistance and Agility. A gene places its stat inside the species' range and never changes.
+
+- **Rarity.** Genetic Quality is the mean of the four genes. It maps to a rarity: Common under 65, Uncommon under 80, Rare under 90, Legendary under 97 and Mythic from 97. The resulting odds are about 84 / 14.2 / 1.7 / 0.13 / 0.0017 %. Rarity never adds stats by itself.
+- **Wild levels.** Wild animals are born at a level drawn from their species' or territory's range in `content/genetics/genetics.json`: juvenile capybara 1–3, capybara 2–5, toxodon 3–7 (3–5 in the meadow), terror bird 6–10, irritator 8–12, megatherium 10–14, Alphas higher, Brontosaurus about 20 and Rex about 24.
+- **Wild stats.** The authored stats apply at the species' reference level. Each level above it adds about 6 % HP, 4 % natural damage and 3 % armor, scaled by the governing gene and the rarity, and capped at 3×. Speed only follows the gene, at ±5 %.
+- **Rewards.** Experience grows 8 % per level above the reference, up to 3×. The ground-drop chance grows 10 % per level, up to 1.6× and never above 90 %. Item selection, quantities and guaranteed entries are unchanged.
+- **Armor.** Armor keeps `damage × 100 / (100 + armor)` of a hit, never less than 1 HP. Wild armor ranges from 0 for capybaras to 20 for the Brontosaurus.
+- **Dinosaur levels.** Owned dinosaurs have a level besides their Evolution form. Going from level L to L + 1 costs `60 × (1 + 25 % × (L − 1))` experience: 60 for the first level, 195 at level 10 and 1,545 at level 100. There is no level limit.
+- **Dinosaur growth.** Each level adds 3 % HP, 2 % natural damage, 2 % armor and 0.1 % speed. The gene scales each of these from half to one and a half times. Rarity adds 0 / 0.25 / 0.5 / 1 / 1.5 % per level. Stats stop only at 10,000 HP, 1,000 damage and 300 armor, and speed stops at 115 %.
+
 ## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
 - **Body separation margin (`BODY_MARGIN_CM`)**: `4 cm` minimum horizontal clearance between blocking body colliders (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature`). `DecorativeEntity` never blocks.

@@ -43,6 +43,9 @@ impl RegionState {
                 member.handle = None;
                 member.remove_at = None;
                 member.respawn_at = after(tick, respawn);
+                // A respawn is a new individual; the old one leaves with its body.
+                member.individual = None;
+                member.effective = None;
             }
             return;
         }

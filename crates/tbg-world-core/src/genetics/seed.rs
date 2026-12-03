@@ -38,7 +38,7 @@ pub fn wildlife_key(world_seed: u64, region: u64) -> BirthSeed {
 
 /// One wild lifetime's seed: the region key bound to the run and the entity handle, so a
 /// returning, re-viewed or handed-off creature keeps it and a respawn gets a new one.
-pub fn wildlife_seed(key: &BirthSeed, run: u64, entity: u64, generation: u64) -> BirthSeed {
+pub fn wildlife_seed(key: &BirthSeed, run: u128, entity: u64, generation: u64) -> BirthSeed {
     let mut hash = Sha256::new();
     hash.update(b"TBG-wildlife-birth-v1");
     hash.update(key);

@@ -158,6 +158,18 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
     }
 
     let target = capybaras[0].handle;
+    // ADR-0035: the juvenile's experience follows its own level.
+    let genetics = catalog.genetics().unwrap();
+    let juvenile = genetics.wildlife("capybara-juvenile").unwrap();
+    let level = world
+        .region(CAPITAL)
+        .unwrap()
+        .entity_view(target)
+        .unwrap()
+        .level;
+    let expected = genetics
+        .rewards()
+        .experience(8, level, juvenile.reference_level());
 
     // PvP is strictly forbidden inside the farm (and plaza).
     let pvp = world
@@ -208,7 +220,7 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
             };
             if gone {
                 defeated = true;
-                assert_eq!(region.character_experience(p1), Ok(8));
+                assert_eq!(region.character_experience(p1), Ok(expected));
                 break;
             }
         }

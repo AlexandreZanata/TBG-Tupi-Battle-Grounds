@@ -103,8 +103,15 @@ fn adr0024_herd_strikes_grant_experience_and_corpses_respawn() {
     let target = herd[0];
     let mut striker = None;
     let mut tick = 2;
-    let mut applied = 0;
-    while applied < 2 && tick < 100 {
+    // ADR-0035: each capybara is an individual, so its HP decides how many strikes it takes.
+    let level = world
+        .region(forest)
+        .unwrap()
+        .entity_view(target)
+        .unwrap()
+        .level;
+    let mut defeated = false;
+    while !defeated && tick < 100 {
         let at = world
             .region(forest)
             .unwrap()
@@ -121,18 +128,29 @@ fn adr0024_herd_strikes_grant_experience_and_corpses_respawn() {
         let step = world
             .step_with_attacks(forest, Tick::new(tick), &[candidate], &mut |_| false)
             .unwrap();
-        if step.attack_results[0].outcome == AttackOutcome::Applied {
-            applied += 1;
-        }
+        let _ = step.attack_results[0].outcome == AttackOutcome::Applied;
+        defeated = world
+            .region(forest)
+            .unwrap()
+            .entity_view(target)
+            .unwrap()
+            .life
+            == EntityLife::Defeated;
         striker = Some((actor, lease));
         tick += 1;
     }
     let (actor, _) = striker.unwrap();
     let region = world.region(forest).unwrap();
+    let genetics = catalog.genetics().unwrap();
+    let reference = genetics.wildlife("capybara").unwrap().reference_level();
+    assert!(
+        (2..=5).contains(&level),
+        "a meadow capybara is born at level 2 to 5"
+    );
     assert_eq!(
         region.character_experience(actor).unwrap(),
-        20,
-        "the defeat grants experience"
+        genetics.rewards().experience(20, level, reference),
+        "the defeat grants the experience of the individual's level"
     );
     assert_eq!(
         region.entity_view(target).unwrap().life,

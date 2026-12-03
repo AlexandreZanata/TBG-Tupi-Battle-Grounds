@@ -188,7 +188,7 @@ impl WorldState {
             region.configure_stable_mounts(stable_mounts.clone());
             let territories = region.definition().territories().to_vec();
             for territory in &territories {
-                region.configure_territory(territory)?;
+                region.configure_territory(territory, catalog.genetics())?;
             }
         }
         Ok(world)

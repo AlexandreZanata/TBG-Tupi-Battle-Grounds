@@ -102,6 +102,9 @@ fn both_frontier_habitats_spawn_the_regular_family_and_live_alpha_in_view() {
         let fauna: Vec<_> = rows
             .iter()
             .filter(|row| row.content.kind == DefinitionKind::Creature)
+            // ADR-0035: speeds are individual, so a neighbouring territory's animal can
+            // stand in view; the contract is about this habitat's family.
+            .filter(|row| row.content.key.starts_with(species))
             .collect();
         assert_eq!(fauna.len(), count, "{key}");
         assert_eq!(

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 13,
+  "revision": 14,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -15,10 +15,22 @@
       "sha256": "14bd8368e9fcf61d0ea3705d7ec6b6da86f0e3a2273a2a6b6696abcc619b1662"
     },
     {
+      "path": "genetics/genetics.json",
+      "kind": "genetics",
+      "id": "genetics",
+      "sha256": "2479cbefb32b7e2cf7e8b0481a478d48b32c9308f5eb13c103d5a0d457c4f5ef"
+    },
+    {
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "b7c2566889ba903a70918810fb872db8d6d55da7fd1b0440739505158ef38f57"
+      "sha256": "534430ec9d63e7cd15894320ad04041ddcfddecd1865c6363bd270e1e3d024af"
+    },
+    {
+      "path": "onboarding/onboarding.json",
+      "kind": "onboarding",
+      "id": "onboarding",
+      "sha256": "39221435540bfaae03fa99e4d938644073863a37bab2b96db31df0165414b566"
     },
     {
       "path": "regions/ancient-highlands.json",

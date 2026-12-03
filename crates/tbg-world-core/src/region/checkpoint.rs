@@ -20,6 +20,9 @@ pub(crate) struct RegionImage {
     pub(crate) run: RegionRunId,
     tick: Tick,
     rng: u64,
+    /// The region's secret wildlife birth key (ADR-0035).
+    #[serde(default)]
+    birth_key: Option<crate::genetics::BirthSeed>,
     next_entity: Option<EntityId>,
     next_ingress: Option<IngressOrder>,
     next_spawn: Option<SpawnOrdinal>,
@@ -53,6 +56,7 @@ impl RegionState {
             run: self.run,
             tick: self.tick,
             rng: self.rng.state(),
+            birth_key: Some(self.birth_key),
             next_entity: self.next_entity,
             next_ingress: self.next_ingress,
             next_spawn: self.next_spawn,
@@ -169,6 +173,10 @@ impl RegionState {
         self.run = image.run;
         self.tick = image.tick;
         self.rng = SimulationRng::new(image.rng);
+        // An image from before ADR-0035 carries no key; its secret RNG state seeds one.
+        self.birth_key = image
+            .birth_key
+            .unwrap_or_else(|| crate::genetics::wildlife_key(image.rng, self.id.get()));
         self.next_entity = image.next_entity;
         self.next_ingress = image.next_ingress;
         self.next_spawn = image.next_spawn;
@@ -184,6 +192,7 @@ impl RegionState {
         }
         for (territory, data) in self.territories.iter_mut().zip(image.territories) {
             territory.restore(data);
+            territory.refresh_individuals();
         }
         self.characters.clear();
         self.spatial = SpatialIndex::default();

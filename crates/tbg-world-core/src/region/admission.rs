@@ -187,6 +187,7 @@ impl RegionState {
                 action_until: Tick::ZERO,
                 reload_until: Tick::ZERO,
                 action_seq: 0,
+                level: 0,
             },
         );
         Ok(handle)

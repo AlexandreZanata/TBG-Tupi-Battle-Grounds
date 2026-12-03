@@ -1,5 +1,6 @@
 //! Resolve ordered player strikes, simultaneous mounted dual attacks, ranged shots, and creature strikes.
 
+mod armor;
 mod pvp;
 pub(crate) use pvp::RESPAWN_SHIELD_TICKS;
 
@@ -183,12 +184,30 @@ impl RegionState {
             species: target.content_key.clone(),
             position: target.pose.position,
             encounter: true,
+            level: 0,
+            drop_bps: DefeatEvent::NEUTRAL_DROP_BPS,
         });
         Ok((plan, defeat, actor.pose.position))
     }
 
-    /// Resolve whether an attack fires mount melee, ranged shot, or both together (`DualAttack`).
+    /// Resolve the strike, then let the target's armor take its share (ADR-0035). Every
+    /// player hit, on wildlife, the encounter or another player, passes here.
     fn resolve_player_plan(
+        &self,
+        tick: Tick,
+        kind: AttackKind,
+        actor: &Entity,
+        target: &Entity,
+        riding: Riding,
+        weapon_id: u8,
+    ) -> Result<PlannedStrike, AttackOutcome> {
+        let mut plan = self.plan_strike(tick, kind, actor, target, riding, weapon_id)?;
+        plan.damage = crate::genetics::mitigate(plan.damage, self.defense_of(target));
+        Ok(plan)
+    }
+
+    /// Resolve whether an attack fires mount melee, ranged shot, or both together (`DualAttack`).
+    fn plan_strike(
         &self,
         tick: Tick,
         kind: AttackKind,
@@ -225,7 +244,7 @@ impl RegionState {
                     .ok_or(AttackOutcome::RuleRejected)?;
                 Ok(PlannedStrike {
                     action: EntityAction::Strike,
-                    damage: self.attack.damage_hp,
+                    damage: self.natural_damage(actor),
                     next_melee: Some(times.ready),
                     next_attack: None,
                     reload_until: None,
@@ -248,7 +267,7 @@ impl RegionState {
                         .ok_or(AttackOutcome::RuleRejected)?;
                     return Ok(PlannedStrike {
                         action: EntityAction::DualAttack,
-                        damage: self.attack.damage_hp.saturating_add(w.damage_hp),
+                        damage: self.natural_damage(actor).saturating_add(w.damage_hp),
                         next_melee: Some(melee_t.ready),
                         next_attack: Some(ranged_t.ready),
                         reload_until: Some(ranged_t.ready),
@@ -279,7 +298,7 @@ impl RegionState {
                         .ok_or(AttackOutcome::RuleRejected)?;
                     return Ok(PlannedStrike {
                         action: EntityAction::Strike,
-                        damage: self.attack.damage_hp,
+                        damage: self.natural_damage(actor),
                         next_melee: Some(melee_t.ready),
                         next_attack: None,
                         reload_until: None,
@@ -444,6 +463,11 @@ impl RegionState {
             let Some(ordinal) = self.next_spawn else {
                 return (AttackOutcome::Busy, None);
             };
+            let (level, drop_bps) = self
+                .species_of(candidate.target)
+                .map_or((0, DefeatEvent::NEUTRAL_DROP_BPS), |s| {
+                    (s.level, s.drop_bps)
+                });
             let event = DefeatEvent {
                 lease: candidate.lease,
                 lifetime: crate::CreatureLifetime {
@@ -453,6 +477,8 @@ impl RegionState {
                 species: target.content_key.clone(),
                 position: target.pose.position,
                 encounter: false,
+                level,
+                drop_bps,
             };
             if !reserve(event.clone()) {
                 return (AttackOutcome::Busy, None);
@@ -480,6 +506,11 @@ impl RegionState {
             entity.vitals.next_attack = times.ready;
             entity.vitals.locked_until = times.lock;
         }
+        // Creature attacks land here: the struck body's armor applies once.
+        let damage = match self.entity(target) {
+            Ok(struck) => crate::genetics::mitigate(damage, self.defense_of(struck)),
+            Err(_) => damage,
+        };
         self.apply_target_damage(target, damage, times.lock, times.respawn);
     }
 

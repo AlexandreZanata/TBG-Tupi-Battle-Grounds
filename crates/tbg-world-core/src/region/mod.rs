@@ -96,6 +96,8 @@ pub struct RegionState {
     pub(super) definition: RegionDefinition,
     pub(super) tick: Tick,
     pub(super) rng: SimulationRng,
+    /// The secret wildlife birth key; never derived from or fed back into `rng` (ADR-0035).
+    pub(super) birth_key: crate::genetics::BirthSeed,
     pub(super) next_entity: Option<EntityId>,
     pub(super) next_ingress: Option<IngressOrder>,
     pub(super) next_spawn: Option<SpawnOrdinal>,
@@ -144,6 +146,7 @@ impl RegionState {
             definition,
             tick: Tick::ZERO,
             rng: SimulationRng::new(seed),
+            birth_key: crate::genetics::wildlife_key(seed, id.get()),
             next_entity: Some(EntityId::FIRST),
             next_ingress: Some(IngressOrder::FIRST),
             next_spawn: Some(SpawnOrdinal::FIRST),

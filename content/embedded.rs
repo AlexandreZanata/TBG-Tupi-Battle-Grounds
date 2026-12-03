@@ -12,8 +12,16 @@ pub const SHIPPED_DEFINITIONS: &[ContentFile<'static>] = &[
         bytes: include_bytes!("creatures/forest-creature.json"),
     },
     ContentFile {
+        path: "genetics/genetics.json",
+        bytes: include_bytes!("genetics/genetics.json"),
+    },
+    ContentFile {
         path: "mounts/starter-mount.json",
         bytes: include_bytes!("mounts/starter-mount.json"),
+    },
+    ContentFile {
+        path: "onboarding/onboarding.json",
+        bytes: include_bytes!("onboarding/onboarding.json"),
     },
     ContentFile {
         path: "regions/ancient-highlands.json",

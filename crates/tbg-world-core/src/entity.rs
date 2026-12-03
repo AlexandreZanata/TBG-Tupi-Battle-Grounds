@@ -101,6 +101,8 @@ pub struct EntityView<'a> {
     pub weapon_id: u8,
     /// Monotonic combat action sequence incremented per strike/shot (MOTION07).
     pub action_seq: u16,
+    /// Public level of the creature or ridden dinosaur; zero when it has none (ADR-0035).
+    pub level: u16,
     pub aim_target: Option<EntityHandle>,
     pub parked_mount: Option<EntityHandle>,
     pub climb_ticks_left: u16,
@@ -179,6 +181,12 @@ pub(crate) struct Character {
     pub(crate) mount_key: String,
     pub(crate) aim_target: Option<EntityHandle>,
     pub(crate) shot: Option<(EntityHandle, u8)>,
+    /// The ridden individual's natural attack (ADR-0035); `None` uses the authored attack.
+    #[serde(default)]
+    pub(crate) natural_damage: Option<u16>,
+    /// The ridden individual's armor; a rider on foot keeps it at zero.
+    #[serde(default)]
+    pub(crate) defense: u16,
 }
 
 impl Character {
@@ -200,6 +208,8 @@ impl Character {
             riding: Riding::Mounted,
             aim_target: None,
             shot: None,
+            natural_damage: None,
+            defense: 0,
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -271,6 +281,9 @@ pub(crate) struct Entity {
     pub(crate) reload_until: Tick,
     /// Monotonic counter incremented whenever this entity fires a shot or melee strike (MOTION07).
     pub(crate) action_seq: u16,
+    /// A creature's or ridden dinosaur's public level; zero when it has none (ADR-0035).
+    #[serde(default)]
+    pub(crate) level: u16,
 }
 
 impl Entity {
@@ -338,6 +351,7 @@ impl Entity {
             action,
             weapon_id: shot.map_or_else(|| character.map_or(0, |c| c.weapon_id), |shot| shot.1),
             action_seq: self.action_seq,
+            level: self.level,
             aim_target: shot
                 .map(|shot| shot.0)
                 .or_else(|| character.and_then(|c| c.aim_target)),
