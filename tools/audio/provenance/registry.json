@@ -16382,6 +16382,54 @@
       "vorbis-q4"
     ]
   },
+  "sfx_ui_craft_01": {
+    "recipe": "recipes/ui/workshop.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d156d72e24f205669cf931bd2e7eefa28807c785c130aa96abce8a3d2e176a58",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "synthesis layers only (prototype until a recorded anvil take is pinned), TBG Audio Factory recipe",
+    "sources": [],
+    "synth_layers": [
+      "noise_burst",
+      "strike",
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ui_craft_02": {
+    "recipe": "recipes/ui/workshop.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d156d72e24f205669cf931bd2e7eefa28807c785c130aa96abce8a3d2e176a58",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "synthesis layers only (prototype until a recorded anvil take is pinned), TBG Audio Factory recipe",
+    "sources": [],
+    "synth_layers": [
+      "noise_burst",
+      "strike",
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "vorbis-q4"
+    ]
+  },
   "sfx_ui_evolve_01": {
     "recipe": "recipes/ui/interface.json",
     "recipe_version": 1,

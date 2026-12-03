@@ -70,7 +70,25 @@ def whoosh(seed: int, start_hz: float = 900.0, end_hz: float = 2600.0, q: float 
     return out / (np.abs(out).max() + 1e-9) * env
 
 
-KINDS = {"thump": thump, "noise_burst": noise_burst, "pluck": pluck, "whoosh": whoosh}
+def strike(seed: int, hz: float = 880.0, decay_ms: float = 420.0, seconds: float = 0.9,
+           detune: float = 0.004) -> np.ndarray:
+    """Inharmonic partials of a struck free bar: the ring of a hammer on an anvil."""
+    rng = np.random.default_rng(seed)
+    t = _time(seconds)
+    out = np.zeros(len(t))
+    for k, ratio in enumerate((1.0, 2.756, 5.404, 8.933)):
+        hz_k = hz * ratio * (1.0 + rng.uniform(-detune, detune))
+        if hz_k >= RATE * 0.45:
+            continue
+        tau = decay_ms / 1000.0 / (1.0 + 0.9 * k)
+        phase = rng.uniform(0.0, 2.0 * np.pi)
+        out += np.sin(2.0 * np.pi * hz_k * t + phase) * np.exp(-t / tau) / (1.0 + 1.4 * k)
+    out *= np.minimum(t / 0.0008, 1.0)
+    return out / (np.abs(out).max() + 1e-9)
+
+
+KINDS = {"thump": thump, "noise_burst": noise_burst, "pluck": pluck, "whoosh": whoosh,
+         "strike": strike}
 
 
 def render(kind: str, seed: int, **params) -> np.ndarray:
