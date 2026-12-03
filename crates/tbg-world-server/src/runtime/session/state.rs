@@ -39,8 +39,9 @@ pub(crate) struct SessionState {
     pub(super) last_resolved: u64,
     pub(super) previous: Vec<EntityHandle>,
     pub(super) force_view: bool,
-    /// The stable ledger this connection last received (ADR-0031); none before the first.
-    pub(super) stable_sent: Option<Vec<tbg_world_protocol::MountExperience>>,
+    /// The stable ledger this connection last received (ADR-0032). A new
+    /// connection starts from the empty ledger its client also assumes.
+    pub(super) stable_sent: Vec<tbg_world_protocol::MountExperience>,
 }
 
 impl SessionState {
@@ -77,7 +78,7 @@ impl SessionState {
             last_resolved: 0,
             previous: Vec::new(),
             force_view: true,
-            stable_sent: None,
+            stable_sent: Vec::new(),
         };
         let session = Session {
             hot_frozen,

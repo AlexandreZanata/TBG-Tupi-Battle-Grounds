@@ -35,7 +35,8 @@ fn ledger<'a>(
 
 impl SessionState {
     /// Send the ledger whenever it differs from the one this connection last
-    /// received. A full control reserve leaves it for the next projection.
+    /// received; a character without experience needs none. A full control
+    /// reserve leaves it for the next projection.
     pub(in crate::runtime) fn publish_stable(
         &mut self,
         region: &RegionState,
@@ -46,7 +47,7 @@ impl SessionState {
             return;
         };
         let rows = ledger(catalog, mounts);
-        if self.stable_sent.as_ref() == Some(&rows) {
+        if self.stable_sent == rows {
             return;
         }
         let Some(slot) = self.reserve_control() else {
@@ -56,7 +57,7 @@ impl SessionState {
             mounts: rows.clone(),
         };
         if self.send(ServerMsg::Stable(view), slot, now) {
-            self.stable_sent = Some(rows);
+            self.stable_sent = rows;
         }
     }
 }
