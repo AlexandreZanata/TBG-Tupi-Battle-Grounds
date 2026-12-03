@@ -34,8 +34,10 @@ pub use movement::{
     step_movement, step_movement_with,
 };
 pub use region::{
-    CharacterReservation, EncounterEvent, LoadoutCommand, MAX_CHARACTERS_PER_REGION,
-    MAX_ENTITIES_PER_REGION, MovementResult, PassageEntry, RegionState, RideCommand, StepResult,
+    BossAbility, BossAbilityKind, BossContribution, BossIdentity, BossPhase, BossRules,
+    BossSnapshot, BossTelegraph, CharacterReservation, EncounterEvent, LoadoutCommand,
+    MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MovementResult, PassageEntry, RegionState,
+    RideCommand, StepResult,
 };
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;

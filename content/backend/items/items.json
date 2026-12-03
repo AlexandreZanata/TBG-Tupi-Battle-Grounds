@@ -9,7 +9,8 @@
       "base_value": 4,
       "required_level": 1,
       "visual_asset_id": "forest_log_a",
-      "placeholder_visual": true
+      "placeholder_visual": true,
+      "exchange_value": 6
     },
     {
       "id": "animal_bone",
@@ -76,7 +77,8 @@
       "required_level": 1,
       "heal_amount": 45,
       "visual_asset_id": "forest_grass_a",
-      "placeholder_visual": true
+      "placeholder_visual": true,
+      "exchange_value": 6
     },
     {
       "id": "stamina_tonic",
@@ -300,7 +302,8 @@
       "hp_bonus": 20,
       "speed_bonus_bps": 600,
       "visual_asset_id": "raptor_saddle",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "mount_equipment": {"slot": "MountSaddle", "mount_families": ["raptor"]}
     },
     {
       "id": "reinforced_saddle",
@@ -318,7 +321,8 @@
       "hp_bonus": 45,
       "speed_bonus_bps": 900,
       "visual_asset_id": "raptor_saddle",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "mount_equipment": {"slot": "MountSaddle", "mount_families": ["raptor"]}
     },
     {
       "id": "carnotaurus_saddle",
@@ -336,7 +340,8 @@
       "hp_bonus": 40,
       "speed_bonus_bps": 500,
       "visual_asset_id": "carnotaurus_saddle",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "mount_equipment": {"slot": "MountSaddle", "mount_families": ["carnotaurus"]}
     },
     {
       "id": "ankylosaurus_saddle",
@@ -354,7 +359,8 @@
       "hp_bonus": 85,
       "speed_bonus_bps": 250,
       "visual_asset_id": "ankylosaurus_saddle",
-      "placeholder_visual": false
+      "placeholder_visual": false,
+      "mount_equipment": {"slot": "MountSaddle", "mount_families": ["ankylosaurus"]}
     },
     {
       "id": "terror_bird_feather",
@@ -387,7 +393,8 @@
       "base_value": 0,
       "required_level": 1,
       "visual_asset_id": "fixture_rig_probe_tall",
-      "placeholder_visual": true
+      "placeholder_visual": true,
+      "exchange_value": 1
     },
     {
       "id": "frontier_token_pouch",
@@ -443,6 +450,70 @@
       "required_level": 1,
       "visual_asset_id": "megatherium_alpha",
       "placeholder_visual": true
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "category": "Resource",
+      "stackable": true,
+      "max_stack": 99,
+      "base_value": 3,
+      "required_level": 1,
+      "visual_asset_id": "forest_log_a",
+      "placeholder_visual": true
+    },
+    {
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "category": "Resource",
+      "stackable": true,
+      "max_stack": 99,
+      "base_value": 10,
+      "required_level": 1,
+      "visual_asset_id": "forest_rock_a",
+      "placeholder_visual": true
+    },
+    {
+      "id": "resin",
+      "name": "Resin",
+      "category": "Resource",
+      "stackable": true,
+      "max_stack": 99,
+      "base_value": 4,
+      "required_level": 1,
+      "visual_asset_id": "forest_fern_a",
+      "placeholder_visual": true
+    },
+    {
+      "id": "reinforced_leather",
+      "name": "Reinforced Leather",
+      "category": "Resource",
+      "stackable": true,
+      "max_stack": 99,
+      "base_value": 35,
+      "required_level": 1,
+      "visual_asset_id": "toxodon",
+      "placeholder_visual": true
+    },
+    {
+      "id": "raptor_headguard",
+      "name": "Raptor Headguard Frame",
+      "category": "MountGear",
+      "stackable": false,
+      "max_stack": 1,
+      "base_value": 175,
+      "required_level": 2,
+      "bind_policy": "BindOnPickup",
+      "equip_slot": "MountArmor",
+      "max_durability": 100,
+      "visual_asset_id": "raptor_saddle",
+      "placeholder_visual": true,
+      "mount_equipment": {
+        "slot": "MountHeadArmor",
+        "mount_families": [
+          "raptor"
+        ]
+      }
     }
   ]
 }

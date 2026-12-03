@@ -3,7 +3,13 @@
 pub(crate) mod accounts;
 mod checkpoint;
 mod config;
+mod exp_admin;
 pub(crate) mod farmers;
+pub use exp_admin::{EXPANSION_USAGE, expansion_admin};
+pub(crate) mod exp_boss;
+pub(crate) mod exp_clans;
+pub(crate) mod exp_commerce;
+pub(crate) mod exp_events;
 pub(crate) mod ground;
 mod identity;
 mod reward;
@@ -303,6 +309,42 @@ impl Database {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::Authenticate(digest, complete))?;
         result.await.map_err(|_| StorageError::Unavailable)?
+    }
+
+    pub(crate) fn try_clan(
+        &self,
+        request: exp_clans::Request,
+    ) -> Result<Received<exp_clans::Reply>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Clan(request, complete))?;
+        Ok(result)
+    }
+
+    pub(crate) fn try_commerce(
+        &self,
+        request: exp_commerce::Request,
+    ) -> Result<Received<exp_commerce::Reply>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Commerce(request, complete))?;
+        Ok(result)
+    }
+
+    pub(crate) fn try_seasons(
+        &self,
+        request: exp_events::Refresh,
+    ) -> Result<Received<exp_events::Refreshed>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Seasons(request, complete))?;
+        Ok(result)
+    }
+
+    pub(crate) fn try_boss(
+        &self,
+        request: exp_boss::Request,
+    ) -> Result<Received<exp_boss::Reply>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Boss(request, complete))?;
+        Ok(result)
     }
 
     pub(crate) fn try_ground(

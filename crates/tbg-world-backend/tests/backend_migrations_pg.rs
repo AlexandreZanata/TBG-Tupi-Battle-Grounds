@@ -134,7 +134,7 @@ async fn backend_migrations_apply_once_on_the_preview_schema_and_refuse_drift() 
 
     assert_eq!(
         apply_backend_migrations(&mut client).await.unwrap(),
-        vec![1004, 1005, 1006]
+        vec![1004, 1005, 1006, 1007, 1008, 1009, 1010]
     );
     assert!(
         apply_backend_migrations(&mut client)

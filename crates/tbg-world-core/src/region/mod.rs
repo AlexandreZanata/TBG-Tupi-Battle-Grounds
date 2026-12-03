@@ -1,6 +1,11 @@
 //! The single mutation stream for a fixed-step region and its committed AOI.
 
 mod admission;
+mod boss;
+pub use boss::{
+    BossAbility, BossAbilityKind, BossContribution, BossIdentity, BossPhase, BossRules,
+    BossSnapshot, BossTelegraph,
+};
 mod checkpoint;
 mod combat;
 pub(crate) use checkpoint::RegionImage;
@@ -99,6 +104,8 @@ pub struct RegionState {
     pub(super) next_spawn: Option<SpawnOrdinal>,
     pub(super) entities: BTreeMap<EntityId, Entity>,
     farmers: Vec<EntityHandle>,
+    boss: Option<boss::BossActor>,
+    boss_identities: BTreeMap<CharacterId, BossIdentity>,
     pub(super) reusable_generations: BTreeMap<EntityId, EntityGeneration>,
     pub(super) spatial: SpatialIndex,
     pub(super) characters: BTreeMap<CharacterId, EntityHandle>,
@@ -137,6 +144,8 @@ impl RegionState {
             next_spawn: Some(SpawnOrdinal::FIRST),
             entities: BTreeMap::new(),
             farmers: Vec::new(),
+            boss: None,
+            boss_identities: BTreeMap::new(),
             reusable_generations: BTreeMap::new(),
             spatial: SpatialIndex::default(),
             characters: BTreeMap::new(),
@@ -225,6 +234,7 @@ impl RegionState {
         let encounter_event = self.advance_creature(tick);
         self.advance_fauna(tick);
         self.advance_farmers(tick);
+        self.advance_world_boss(tick);
         let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
         self.evolve_characters();
         self.tick = tick;

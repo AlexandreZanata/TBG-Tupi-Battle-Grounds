@@ -49,6 +49,21 @@ async fn command(args: &[OsString]) -> CommandResult {
     if args.first().is_some_and(|a| a == "--role") {
         return roles_cli::run_role_command(args).await;
     }
+    if let [command, actor, reason, arguments @ ..] = args
+        && command == "expansion-admin"
+    {
+        use tbg_world_server::persistence::{EXPANSION_USAGE, expansion_admin};
+        let actor = actor.to_str().ok_or(EXPANSION_USAGE)?;
+        let reason = reason.to_str().ok_or(EXPANSION_USAGE)?;
+        let arguments = arguments
+            .iter()
+            .map(|arg| arg.to_str().ok_or(EXPANSION_USAGE))
+            .collect::<Result<Vec<_>, _>>()?;
+        let config = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
+        let result = expansion_admin(&config, &content_root(), actor, reason, &arguments).await?;
+        println!("{result}");
+        return Ok(());
+    }
     match args {
         [command] if command == "migrate" => migrate().await,
         [command, expected] if command == "rebind-catalog" => rebind_catalog(expected).await,

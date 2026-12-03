@@ -25,8 +25,8 @@ use tbg_world_core::{
     content::{Catalog, DefinitionKind, RegionDefinition},
 };
 use tbg_world_protocol::{
-    ClientSequence, ClientView, EntityLife, EntityRow, ResultCode, RewardNotice, ServerMsg,
-    TransferNotice,
+    ClientSequence, ClientView, EntityLife, EntityRow, ExpansionNotice, ExpansionPanel, ResultCode,
+    RewardNotice, ServerMsg, TransferNotice,
 };
 
 use super::{ClientStatus, GameFrame, RenderEntity};
@@ -59,6 +59,9 @@ pub(super) struct ClientSync {
     last_attack: Option<u64>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
+    expansion: [Option<ExpansionNotice>; 5],
+    user_expansion: Option<u64>,
+    pub(super) expansion_result: Option<tbg_world_protocol::IntentResult>,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
     forage: Option<tbg_world_protocol::ForageView>,
     wallet: Option<(u64, u64)>,
@@ -98,12 +101,44 @@ impl ClientSync {
             last_attack: None,
             attack_result: None,
             attack_ready_tick: 0,
+            expansion: Default::default(),
+            user_expansion: None,
+            expansion_result: None,
             farm: None,
             forage: None,
             wallet: None,
             reward: None,
             experience: 0,
         }
+    }
+
+    pub(super) fn expansion(&self, panel: ExpansionPanel) -> Option<&ExpansionNotice> {
+        self.expansion[panel as usize].as_ref()
+    }
+
+    fn record_expansion(&mut self, notice: ExpansionNotice) {
+        let index = notice.panel as usize;
+        if let Ok(value) = serde_json::from_str::<serde_json::Value>(&notice.body) {
+            let wallet = match notice.panel {
+                ExpansionPanel::Clan | ExpansionPanel::Commerce => value["balance"]
+                    .as_u64()
+                    .zip(value["wallet_revision"].as_u64()),
+                ExpansionPanel::Boss => {
+                    let boss = &value["boss"];
+                    boss["wallet_balance"]
+                        .as_u64()
+                        .zip(boss["wallet_revision"].as_u64())
+                }
+                _ => None,
+            };
+            if let Some((balance, revision)) = wallet
+                && revision != 0
+                && self.wallet.is_none_or(|(_, previous)| revision >= previous)
+            {
+                self.wallet = Some((balance, revision));
+            }
+        }
+        self.expansion[index] = Some(notice);
     }
 
     pub(super) const fn status(&self) -> ClientStatus {
@@ -150,7 +185,13 @@ impl ClientSync {
                 self.not_ready_since = Some(now);
             }
             ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
-            ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
+            ServerMsg::RegionBegin(begin) => {
+                self.expansion[ExpansionPanel::Events as usize] = None;
+                self.expansion[ExpansionPanel::Boss as usize] = None;
+                self.expansion[ExpansionPanel::Commerce as usize] = None;
+                self.expansion[ExpansionPanel::ClanTags as usize] = None;
+                self.begin(catalog, begin, now)?;
+            }
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
@@ -164,6 +205,7 @@ impl ClientSync {
                 }
             }
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
+            ServerMsg::Expansion(notice) => self.record_expansion(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),

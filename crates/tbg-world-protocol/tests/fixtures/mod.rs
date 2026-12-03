@@ -13,3 +13,11 @@ pub fn section(source: &str, name: &str) -> Vec<u8> {
     assert!(!bytes.is_empty(), "fixture missing: {name}");
     bytes
 }
+
+/// Inherited payloads retain their exact 1.11 bytes under the 1.12 header.
+pub fn current(name: &str) -> Vec<u8> {
+    let mut bytes = section(include_str!("v1_11.hex"), name);
+    assert_eq!(&bytes[..6], b"TBGO\x01\x0b");
+    bytes[5] = 12;
+    bytes
+}

@@ -120,6 +120,7 @@ impl Owner {
             .or_insert_with(|| Resident {
                 appearance: super::appearance::AppearanceState::new(now),
                 farm: None,
+                expansion: None,
                 handle,
                 location: Location::new(&stored, now),
                 session: None,
@@ -167,6 +168,7 @@ impl Owner {
     pub(super) fn stage_inputs(&mut self, now: Instant) -> Vec<Staged> {
         self.finish_appearances(now);
         self.finish_farmers(now);
+        self.finish_expansion(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -185,7 +187,8 @@ impl Owner {
                 continue;
             }
             let count = counts.entry(character).or_insert(0);
-            if resident.farm.is_some()
+            if resident.expansion.is_some()
+                || resident.farm.is_some()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -200,6 +203,30 @@ impl Owner {
                 session.prepare(&input, &self.catalog, tick, resident.transfer.is_some())
             });
             if let Some(operation) = operation {
+                if let Operation::Expansion(request) = operation {
+                    let result = self
+                        .residents
+                        .get(&character)
+                        .and_then(|resident| resident.session.as_ref())
+                        .map(|session| {
+                            super::expansion::Pending::start(self, session, input, &request, route)
+                        });
+                    match result {
+                        Some(Ok(pending)) => {
+                            if let Some(resident) = self.residents.get_mut(&character) {
+                                resident.expansion = Some(pending);
+                            }
+                        }
+                        Some(Err((input, code))) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(code),
+                            route,
+                        }),
+                        None => {}
+                    }
+                    *count += 1;
+                    continue;
+                }
                 if let Operation::Farm {
                     farmer,
                     operation,
@@ -389,7 +416,7 @@ impl Owner {
                 | Operation::Loadout { .. }
                 | Operation::Attack(_)
                 | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
-                Operation::Appearance(_) | Operation::Farm { .. } => None,
+                Operation::Appearance(_) | Operation::Farm { .. } | Operation::Expansion(_) => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };

@@ -2,9 +2,9 @@
 
 **ID** — `C020`
 
-**Version** — 0.1.0
+**Version** — 0.2.0
 
-**Status** — Draft. Quest and world event implementation is planned beyond the Technical Preview.
+**Status** — Seasonal events are implemented in the Technical Preview. Quest progression remains planned.
 
 **Owner** — Origins gameplay and event maintainers.
 
@@ -15,7 +15,7 @@
 Plan objective progression and scheduled world events using trusted game
 events. The preview keeps its direct qualifying defeat reward under
 [C012](C012-combat-and-life-cycle.md) and [C016](C016-inventory-and-economy.md).
-It has no quest journal, scheduler or event rewards.
+The seasonal scheduler persists preview occurrences, regional presentation and World Boss admissions. The quest journal remains planned.
 
 ## Inputs and outputs
 
@@ -38,17 +38,18 @@ server-authored payout or typed rejection routed through C016.
 
 ## Limits and open decisions
 
-Set objective, active subscription, event density, duration and reward
-caps before implementation. Repetition rules, accepted time zones and
-compatibility migration for edited goals remain product decisions. Keep
-future scheduling outside the fixed step from
+The experimental seasonal content carries up to 16 definitions, each with
+an annual, monthly, weekly, UTC fixed-date or operator-managed schedule.
+The scheduler uses PostgreSQL IANA time zone data and skips missing civil
+dates, including February 29 in non-leap years. UTC start instants are
+the stable IDs of recurring occurrences. Manually created occurrences use
+a separate millisecond identity range. Keep scheduling outside the fixed step from
 [C004](C004-simulation-and-time.md).
 
 ## States and errors
 
 Future quest state is eligible → active → complete → settled, with
-explicit withdrawn or expired outcomes. Event state is scheduled →
-admitting → active → closed. An invalid occurrence, stale revision,
+explicit withdrawn or expired outcomes. Seasonal event states are Scheduled, Preparing, Active, Closing, Completed and Cancelled. Closing stops admission and preserves already authorized settlement. An invalid occurrence, stale revision,
 unqualified event or duplicate event cannot increment progress. A claim
 without its C016 commit stays pending or visibly failed.
 

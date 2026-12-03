@@ -19,11 +19,13 @@ pub(super) fn send_movement(
     bodies: Res<bodies::Bodies>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
+    expansion: Option<Res<super::expansion::Panel>>,
 ) {
     let Some(connection) = link.0.as_mut() else {
         return;
     };
-    let focused = window.single().is_ok_and(|window| window.focused);
+    let modal = super::expansion::open(expansion);
+    let focused = window.single().is_ok_and(|window| window.focused) && !modal;
     let now = session.clock.elapsed();
     let keyed = look.steering(input::direction(&keys, focused));
     if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
@@ -33,6 +35,7 @@ pub(super) fn send_movement(
     let climbing = session.sync.local_climbing();
     let steer = match scripted.0 {
         _ if climbing => due.then_some((0, 0)),
+        _ if modal => due.then_some((0, 0)),
         Some(walk) => Some(walk),
         None if keyed != (0, 0) => Some(keyed),
         None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),

@@ -92,6 +92,7 @@ impl Inputs {
             .map_err(|_| bad("public sequence discontinuity"))?;
         let seq = match frame {
             ClientMsg::Intent(i) => i.client_seq,
+            ClientMsg::Expansion(request) => request.client_seq,
             ClientMsg::Resync(r) => r.client_seq,
             ClientMsg::Pong { .. } => return Ok(false),
             ClientMsg::Hello(_) => return Err(bad("repeated hello")),

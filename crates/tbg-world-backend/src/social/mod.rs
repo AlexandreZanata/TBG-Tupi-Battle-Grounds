@@ -47,6 +47,21 @@ pub enum GuildRole {
     Leader,
     Officer,
     Member,
+    Recruit,
+}
+
+impl GuildRole {
+    pub fn can_invite(self) -> bool {
+        matches!(self, Self::Leader | Self::Officer)
+    }
+
+    pub fn can_remove(self, target: Self) -> bool {
+        matches!(
+            (self, target),
+            (Self::Leader, Self::Officer | Self::Member | Self::Recruit)
+                | (Self::Officer, Self::Member | Self::Recruit)
+        )
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

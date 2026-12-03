@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, RewardNotice,
-    WireError,
+    ExpansionNotice, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS,
+    RewardNotice, WireError,
     codec::{Direction, Reader, Writer, envelope, require_bigint, require_nonzero},
 };
 
@@ -20,6 +20,7 @@ pub(crate) const REWARD_NOTICE: u8 = 0x88;
 
 // Each of a row's eleven fixed fields needs at least one encoded byte.
 pub(crate) const FORAGE: u8 = 0x8a;
+pub(crate) const EXPANSION: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
 
@@ -34,6 +35,7 @@ pub enum ServerMsg {
     TransferNotice(TransferNotice),
     RewardNotice(RewardNotice),
     FarmNotice(FarmNotice),
+    Expansion(ExpansionNotice),
     Forage(crate::ForageView),
 }
 
@@ -260,6 +262,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
+        ServerMsg::Expansion(_) => (EXPANSION, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -279,6 +282,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
+        ServerMsg::Expansion(notice) => notice.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -311,6 +315,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
+        EXPANSION => ServerMsg::Expansion(ExpansionNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -328,6 +333,7 @@ impl ServerMsg {
                 require_nonzero(&[notice.source_epoch, notice.destination_region_id])
             }
             Self::RewardNotice(notice) => notice.validate(),
+            Self::Expansion(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5

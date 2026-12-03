@@ -5,7 +5,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    MAX_CLIENT_FRAME, WireError,
+    ExpansionRequest, MAX_CLIENT_FRAME, WireError,
     codec::{Direction, Reader, Writer, envelope, require_nonzero},
 };
 
@@ -13,6 +13,7 @@ pub(crate) const HELLO: u8 = 0x01;
 pub(crate) const INTENT: u8 = 0x02;
 pub(crate) const RESYNC: u8 = 0x03;
 pub(crate) const PONG: u8 = 0x04;
+pub(crate) const EXPANSION: u8 = 0x05;
 
 const MOVE: u8 = 0x01;
 const ATTACK_TARGET: u8 = 0x02;
@@ -38,6 +39,7 @@ const STEER_LIMIT: i8 = 127;
 pub enum ClientMsg {
     Hello(Hello),
     Intent(Intent),
+    Expansion(ExpansionRequest),
     Resync(Resync),
     Pong { nonce: u64 },
 }
@@ -131,6 +133,7 @@ pub fn encode_client(message: &ClientMsg) -> Result<Vec<u8>, WireError> {
     let opcode = match message {
         ClientMsg::Hello(_) => HELLO,
         ClientMsg::Intent(_) => INTENT,
+        ClientMsg::Expansion(_) => EXPANSION,
         ClientMsg::Resync(_) => RESYNC,
         ClientMsg::Pong { .. } => PONG,
     };
@@ -138,6 +141,7 @@ pub fn encode_client(message: &ClientMsg) -> Result<Vec<u8>, WireError> {
     match message {
         ClientMsg::Hello(hello) => writer.append(hello)?,
         ClientMsg::Intent(intent) => encode_intent(&mut writer, *intent)?,
+        ClientMsg::Expansion(request) => request.encode(&mut writer)?,
         ClientMsg::Resync(resync) => writer.append(resync)?,
         ClientMsg::Pong { nonce } => writer.append(nonce)?,
     }
@@ -149,6 +153,7 @@ pub fn decode_client(bytes: &[u8]) -> Result<ClientMsg, WireError> {
     let message = match opcode {
         HELLO => ClientMsg::Hello(reader.take()?),
         INTENT => ClientMsg::Intent(decode_intent(&mut reader)?),
+        EXPANSION => ClientMsg::Expansion(ExpansionRequest::decode(&mut reader)?),
         RESYNC => ClientMsg::Resync(reader.take()?),
         PONG => ClientMsg::Pong {
             nonce: reader.take()?,
@@ -174,6 +179,7 @@ impl ClientMsg {
         match self {
             Self::Hello(_) | Self::Pong { .. } => Ok(()),
             Self::Intent(intent) => intent.validate(),
+            Self::Expansion(request) => request.validate(),
             Self::Resync(resync) => resync.validate(),
         }
     }

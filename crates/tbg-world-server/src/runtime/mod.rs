@@ -4,6 +4,8 @@ mod appearance;
 mod checkpoint;
 pub(crate) mod cutover;
 mod drain;
+mod exp_boss;
+mod expansion;
 mod farmers;
 mod handoff;
 mod hunting;
@@ -204,6 +206,8 @@ impl WorldHandle {
             residents: BTreeMap::new(),
             rewards: Vec::new(),
             ground: hunting::GroundState::new()?,
+            boss: exp_boss::BossRuntime::new()?,
+            seasons: expansion::Seasons::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             ingress,
@@ -302,6 +306,7 @@ pub(super) struct Admission {
 pub(super) struct Resident {
     appearance: appearance::AppearanceState,
     farm: Option<farmers::Pending>,
+    expansion: Option<expansion::Pending>,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
     pub(super) session: Option<SessionState>,
@@ -330,6 +335,8 @@ pub(super) struct Owner {
     pub(super) residents: BTreeMap<CharacterId, Resident>,
     rewards: Vec<PendingReward>,
     ground: hunting::GroundState,
+    boss: exp_boss::BossRuntime,
+    seasons: expansion::Seasons,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
     pub(super) ingress: mpsc::Sender<QueuedInput>,

@@ -66,6 +66,8 @@ impl Owner {
                 self.advance_transfers(now);
                 self.advance_rewards(now);
                 self.advance_ground(now, drain.running() && self.gate.accepting());
+                self.advance_boss(now, drain.running());
+                self.advance_seasons(now, drain.running());
                 self.expire_combat_retention(now);
                 self.dispatch_respawns(now);
                 self.freeze_for_checkpoints(&mut drain, now);
@@ -82,7 +84,8 @@ impl Owner {
                     let confirmed = self.unconfirmed_count() == 0
                         && self.unconfirmed_transfers() == 0
                         && self.rewards.is_empty()
-                        && !self.ground.busy();
+                        && !self.ground.busy()
+                        && !self.boss_busy();
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {
@@ -150,7 +153,9 @@ impl Owner {
     }
 
     fn ingress_drained(&self) -> bool {
-        self.pending.is_empty() && self.input_rx.is_empty()
+        self.pending.is_empty()
+            && self.input_rx.is_empty()
+            && self.residents.values().all(|r| r.expansion.is_none())
     }
 
     fn advance(&mut self, now: Instant, due: Instant) -> bool {
@@ -171,6 +176,7 @@ impl Owner {
     fn checkpoints_can_progress(&self) -> bool {
         self.db.checkpoint_authority_available()
             && (self.ground.busy()
+                || self.boss_busy()
                 || self.rewards.iter().any(PendingReward::can_progress)
                 || self.residents.values().any(|resident| {
                     if let Some(transfer) = &resident.transfer {

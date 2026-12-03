@@ -227,6 +227,7 @@ impl Owner {
                     now,
                 )?,
                 farm: None,
+                expansion: None,
                 handle,
                 location: Location::new(&stored, now),
                 session,

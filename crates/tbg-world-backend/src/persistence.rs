@@ -1,4 +1,4 @@
-//! PostgreSQL migrator for backend schema `1004`-`1006` and the fenced `region_ownership` adapter (`BE022`).
+//! PostgreSQL migrator for backend schema and the fenced `region_ownership` adapter (`BE022`).
 
 use std::time::Duration;
 
@@ -40,6 +40,26 @@ pub const BACKEND_MIGRATIONS: &[BackendMigration] = &[
         version: 1006,
         name: "1006-be-wiring-runtime.sql",
         sql: MIGRATION_1006_SQL,
+    },
+    BackendMigration {
+        version: 1007,
+        name: "1007-exp-clans.sql",
+        sql: include_str!("../../../migrations/backend/1007-exp-clans.sql"),
+    },
+    BackendMigration {
+        version: 1008,
+        name: "1008-exp-commerce.sql",
+        sql: include_str!("../../../migrations/backend/1008-exp-commerce.sql"),
+    },
+    BackendMigration {
+        version: 1009,
+        name: "1009-exp-world-bosses.sql",
+        sql: include_str!("../../../migrations/backend/1009-exp-world-bosses.sql"),
+    },
+    BackendMigration {
+        version: 1010,
+        name: "1010-exp-seasonal-events.sql",
+        sql: include_str!("../../../migrations/backend/1010-exp-seasonal-events.sql"),
     },
 ];
 

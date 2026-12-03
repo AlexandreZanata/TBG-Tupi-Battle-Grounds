@@ -7,6 +7,14 @@
       "x_cm": 1200,
       "z_cm": 800,
       "interaction_radius_cm": 600
+    },
+    {
+      "id": "outpost_market_workbench",
+      "name": "Market Workbench",
+      "region_id": "capital",
+      "x_cm": 1100,
+      "z_cm": 1900,
+      "interaction_radius_cm": 275
     }
   ],
   "recipes": [
@@ -254,6 +262,53 @@
       "output_item_id": "hunter_cloak",
       "output_qty": 1,
       "upgrade_target_item_id": null
+    },
+    {
+      "id": "reinforce_leather_recipe",
+      "name": "Craft Reinforced Leather",
+      "required_level": 1,
+      "station_id": "outpost_market_workbench",
+      "inputs": [
+        {
+          "item_id": "toxodon_hide",
+          "qty": 2
+        },
+        {
+          "item_id": "resin",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "reinforced_leather",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "revision": 1
+    },
+    {
+      "id": "raptor_headguard_frame",
+      "name": "Craft Raptor Headguard Frame",
+      "required_level": 2,
+      "station_id": "outpost_market_workbench",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "iron_ore",
+          "qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 20,
+      "output_item_id": "raptor_headguard",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "revision": 1,
+      "duration_seconds": 20
     }
   ]
 }

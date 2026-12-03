@@ -180,6 +180,19 @@ size limit. A new client intention is unnecessary for proximity pickup.
 [Canonical 1.11 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_11.hex)
 pin the inherited bytes and a minimal ground view.
 
+### Version 1.12 (Origins expansion)
+
+Client opcode `0x05` carries a sequence, region epoch, bounded panel
+discriminator and one compact UTF-8 JSON request object in the remaining
+bytes. Server opcode `0x8b` carries the acknowledged sequence, panel and a
+bounded private reply object. Payload caps are 460 and 990 bytes inside
+the existing 512 and 1,024-byte frame limits. The runtime verifies the
+same contiguous session sequence, lease, epoch and response capacity as
+other intentions. The server derives world and character from the connection lease.
+A terminal intention receipt follows the private panel response. Clan,
+shop, event, boss and visible clan tag views are sent on request and do
+not increase the ordinary gameplay snapshot.
+
 ## Invariants
 
 | Stable ID | Requirement |

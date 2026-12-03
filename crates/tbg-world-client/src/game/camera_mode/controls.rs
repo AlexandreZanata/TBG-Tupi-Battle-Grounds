@@ -18,6 +18,7 @@ pub(super) struct Panels<'w> {
     stable: Res<'w, game::stable::StableUiState>,
     roster: Res<'w, game::roster::RosterState>,
     map: Res<'w, game::map::TacticalMap>,
+    expansion: Option<Res<'w, game::expansion::Panel>>,
     trader: Res<'w, game::farmers::InteractionState>,
     help: Res<'w, game::hud::ControlsHelpOpen>,
 }
@@ -59,6 +60,10 @@ pub(super) fn sample(
         || panels.roster.open
         || panels.map.open
         || panels.trader.open
+        || panels
+            .expansion
+            .as_ref()
+            .is_some_and(|panel| panel.captures_input())
         || panels.help.0;
     let toggle = keys.just_pressed(KeyCode::KeyV)
         && !panel

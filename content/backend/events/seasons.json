@@ -1,0 +1,123 @@
+{
+  "events": [
+    {
+      "id": "ancestral_festival",
+      "name": "Festival dos Ancestrais",
+      "description": "The frontier honors its ancestors. Face the Ancestral Brontosaurus for a share of the Tupi Coins pool.",
+      "enabled": false,
+      "schedule": {
+        "type": "annual",
+        "timezone": "America/Cuiaba",
+        "month": 6,
+        "day": 15,
+        "duration_days": 7
+      },
+      "affected_regions": [
+        "capital",
+        "outer-forest"
+      ],
+      "preparation_seconds": 60,
+      "visual_profile": {
+        "id": "ancestral_festival_v1",
+        "lighting_rgb": [
+          255,
+          193,
+          129
+        ],
+        "decorations": [
+          "forest_flower_a",
+          "forest_fern_a"
+        ]
+      },
+      "world_boss": {
+        "id": "ancestral_brontosaurus",
+        "region": "outer-forest"
+      }
+    },
+    {
+      "id": "blood_moon",
+      "name": "Lua de Sangue",
+      "description": "Crimson light falls over the outer forest.",
+      "enabled": false,
+      "schedule": {
+        "type": "monthly",
+        "timezone": "America/Cuiaba",
+        "day": 15,
+        "duration_days": 1
+      },
+      "affected_regions": [
+        "outer-forest"
+      ],
+      "preparation_seconds": 60,
+      "visual_profile": {
+        "id": "blood_moon_v1",
+        "lighting_rgb": [
+          235,
+          88,
+          113
+        ],
+        "decorations": [
+          "forest_rock_b"
+        ]
+      }
+    },
+    {
+      "id": "titan_awakening",
+      "name": "Despertar dos Titãs",
+      "description": "Titan tracks appear along the frontier.",
+      "enabled": false,
+      "schedule": {
+        "type": "weekly",
+        "timezone": "America/Cuiaba",
+        "weekday": 6,
+        "duration_days": 1
+      },
+      "affected_regions": [
+        "outer-forest"
+      ],
+      "preparation_seconds": 60,
+      "visual_profile": {
+        "id": "titan_awakening_v1",
+        "lighting_rgb": [
+          149,
+          131,
+          255
+        ],
+        "decorations": [
+          "forest_rock_a"
+        ]
+      }
+    },
+    {
+      "id": "forest_rebirth",
+      "name": "Renascimento da Floresta",
+      "description": "Soft green light returns to the trees around the frontier.",
+      "enabled": false,
+      "schedule": {
+        "type": "annual",
+        "timezone": "America/Cuiaba",
+        "month": 10,
+        "day": 1,
+        "duration_days": 7
+      },
+      "affected_regions": [
+        "capital",
+        "outer-forest"
+      ],
+      "preparation_seconds": 60,
+      "visual_profile": {
+        "id": "forest_rebirth_v1",
+        "lighting_rgb": [
+          152,
+          255,
+          173
+        ],
+        "decorations": [
+          "forest_flower_a",
+          "forest_fern_a",
+          "forest_shrub_a"
+        ]
+      }
+    }
+  ]
+}

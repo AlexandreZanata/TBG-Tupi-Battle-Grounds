@@ -10,6 +10,7 @@ pub(crate) mod catalog;
 mod combat_dispatch;
 mod diagnostics_overlay;
 mod effects;
+mod expansion;
 mod farmers;
 mod gateway;
 mod ground_items;
@@ -271,6 +272,7 @@ pub fn run(
         })
         .insert_non_send(Link::default())
         .init_resource::<GameFrame>()
+        .init_resource::<expansion::Panel>()
         .insert_resource(settings::storage::load())
         .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
         .add_systems(PreStartup, init_ui_font)
@@ -283,6 +285,7 @@ pub fn run(
                 autofarm::setup,
                 stable::setup,
                 farmers::setup,
+                expansion::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
             ),
@@ -317,7 +320,8 @@ pub fn run(
             Update,
             (
                 (
-                    map::input,
+                    expansion::input,
+                    map::input.run_if(not(expansion::open)),
                     mouse_orders.run_if(map::world_input_enabled),
                     (
                         hud::selector::update,
@@ -327,8 +331,9 @@ pub fn run(
                     )
                         .chain(),
                     mounting::input.run_if(map::world_input_enabled),
-                    auto_strike,
+                    auto_strike.run_if(not(expansion::open)),
                     publish,
+                    expansion::update,
                     scene::update,
                     riders::equip,
                     world_dressing::update,
@@ -349,9 +354,9 @@ pub fn run(
                     hunter_bag::update.run_if(map::world_input_enabled),
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
-                    autofarm::drive_autopilot,
+                    autofarm::drive_autopilot.run_if(not(expansion::open)),
                     stable::update.run_if(map::world_input_enabled),
-                    farmers::update,
+                    farmers::update.run_if(not(expansion::open)),
                     settings::panel::update.run_if(map::world_input_enabled),
                     (
                         map::populate_places,
@@ -371,6 +376,16 @@ pub fn run(
                     .chain(),
             )
                 .chain(),
+        )
+        .add_systems(
+            Update,
+            (
+                expansion::ambience,
+                expansion::locations,
+                expansion::decorations,
+                expansion::boss_telegraph,
+            )
+                .after(expansion::update),
         )
         .add_systems(Startup, (effects::setup, map::setup, nameplates::setup))
         .add_systems(

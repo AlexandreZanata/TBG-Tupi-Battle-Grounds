@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::ExchangeOfferDef;
+
 /// Eight canonical item categories (`BE004`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum ItemCategory {
@@ -83,6 +85,8 @@ pub struct ItemDef {
     pub stackable: bool,
     pub max_stack: u32,
     pub base_value: i64,
+    #[serde(default)]
+    pub exchange_value: Option<u32>,
     pub required_level: u32,
     #[serde(default)]
     pub bind_policy: BindPolicy,
@@ -109,6 +113,25 @@ pub struct ItemDef {
     pub visual_asset_id: String,
     #[serde(default)]
     pub placeholder_visual: bool,
+    #[serde(default)]
+    pub mount_equipment: Option<MountEquipmentDef>,
+}
+
+/// Authored mount compatibility for the presentation and equipment systems.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MountEquipmentDef {
+    pub slot: MountEquipmentSlot,
+    pub mount_families: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MountEquipmentSlot {
+    MountSaddle,
+    MountHeadArmor,
+    MountBodyArmor,
+    MountLegArmor,
+    MountAccessory,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -176,6 +199,8 @@ pub struct NpcShopDef {
     pub price_revision: u32,
     pub sell_multiplier_bps: u32,
     pub offers: Vec<NpcShopOfferDef>,
+    #[serde(default)]
+    pub exchanges: Vec<ExchangeOfferDef>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -205,6 +230,12 @@ pub struct CraftingRecipeDef {
     pub output_item_id: String,
     pub output_qty: u32,
     pub upgrade_target_item_id: Option<String>,
+    #[serde(default)]
+    pub revision: u32,
+    #[serde(default)]
+    pub duration_seconds: u32,
+    #[serde(default)]
+    pub requires_unlock: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

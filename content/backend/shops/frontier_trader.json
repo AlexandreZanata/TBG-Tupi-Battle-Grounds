@@ -23,6 +23,258 @@
         { "item_id": "ankylosaurus_saddle", "buy_price": 290, "initial_stock": 4 },
         { "item_id": "hunter_cloak", "buy_price": 90, "initial_stock": 8 }
       ]
+    },
+    {
+      "id": "resource_trader",
+      "name": "Resource Trader",
+      "region_id": "capital",
+      "x_cm": 1050,
+      "z_cm": 1350,
+      "interaction_radius_cm": 300,
+      "price_revision": 1,
+      "sell_multiplier_bps": 0,
+      "offers": [],
+      "exchanges": [
+        {
+          "id": "buy_wood",
+          "name": "Buy Wood",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 8
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "wood",
+              "quantity": 1
+            }
+          ],
+          "initial_stock": 24,
+          "restock_seconds": 600,
+          "per_day_limit": 40
+        },
+        {
+          "id": "sell_wood",
+          "name": "Sell Wood",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "item",
+              "id": "wood",
+              "quantity": 1
+            }
+          ],
+          "outputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 4
+            }
+          ],
+          "per_day_limit": 40
+        },
+        {
+          "id": "sell_bone",
+          "name": "Sell Animal Bone",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "item",
+              "id": "animal_bone",
+              "quantity": 1
+            }
+          ],
+          "outputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 4
+            }
+          ],
+          "per_day_limit": 40
+        },
+        {
+          "id": "exchange_fiber",
+          "name": "Exchange Fiber for Stone",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "item",
+              "id": "plant_fiber",
+              "quantity": 2
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "stone",
+              "quantity": 1
+            }
+          ]
+        },
+        {
+          "id": "last_iron_ore",
+          "name": "Buy Iron Ore",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 12
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "iron_ore",
+              "quantity": 1
+            }
+          ],
+          "initial_stock": 1
+        },
+        {
+          "id": "buy_iron_ore",
+          "name": "Buy Iron Ore (Regular Stock)",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 16
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "iron_ore",
+              "quantity": 1
+            }
+          ],
+          "initial_stock": 6,
+          "restock_seconds": 1200,
+          "per_day_limit": 6
+        },
+        {
+          "id": "buy_resin",
+          "name": "Buy Resin",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 6
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "resin",
+              "quantity": 1
+            }
+          ],
+          "initial_stock": 16,
+          "restock_seconds": 600
+        }
+      ]
+    },
+    {
+      "id": "mount_artisan",
+      "name": "Mount Artisan",
+      "region_id": "capital",
+      "x_cm": 1700,
+      "z_cm": 1350,
+      "interaction_radius_cm": 300,
+      "price_revision": 1,
+      "sell_multiplier_bps": 0,
+      "offers": [],
+      "exchanges": [
+        {
+          "id": "reinforce_leather",
+          "name": "Buy Reinforced Leather",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "item",
+              "id": "toxodon_hide",
+              "quantity": 2
+            },
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 10
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "reinforced_leather",
+              "quantity": 1
+            }
+          ],
+          "initial_stock": 10,
+          "restock_seconds": 600
+        },
+        {
+          "id": "buy_raptor_saddle",
+          "name": "Buy Raptor Saddle",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 130
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "raptor_saddle",
+              "quantity": 1
+            }
+          ],
+          "initial_stock": 5,
+          "restock_seconds": 600
+        }
+      ]
+    },
+    {
+      "id": "seasonal_trader",
+      "name": "Seasonal Trader",
+      "region_id": "capital",
+      "x_cm": 1700,
+      "z_cm": 1900,
+      "interaction_radius_cm": 300,
+      "price_revision": 1,
+      "sell_multiplier_bps": 0,
+      "offers": [],
+      "exchanges": [
+        {
+          "id": "festival_relic",
+          "name": "Festival Relic",
+          "revision": 1,
+          "inputs": [
+            {
+              "type": "currency",
+              "id": "tupi_coin",
+              "quantity": 10
+            }
+          ],
+          "outputs": [
+            {
+              "type": "item",
+              "id": "ancestral_relic",
+              "quantity": 1
+            }
+          ],
+          "initial_stock": 40,
+          "per_player_limit": 1,
+          "required_event": "ancestral_festival"
+        }
+      ]
     }
   ]
 }

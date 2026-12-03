@@ -113,6 +113,10 @@ impl ClientSync {
             return Err(SyncError::InvalidSequence);
         }
         self.last_receipt = result.client_seq;
+        if self.user_expansion == Some(result.client_seq) {
+            self.user_expansion = None;
+            self.expansion_result = Some(result);
+        }
         if self.last_attack == Some(result.client_seq) {
             self.attack_result = Some(result.result_code);
         }

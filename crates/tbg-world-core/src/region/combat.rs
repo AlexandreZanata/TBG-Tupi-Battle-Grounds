@@ -33,14 +33,14 @@ impl WeaponRules {
 #[derive(Clone, Copy)]
 pub(super) struct StrikeTimes {
     ready: Tick,
-    lock: Tick,
-    respawn: Tick,
+    pub(super) lock: Tick,
+    pub(super) respawn: Tick,
 }
 
 #[derive(Clone, Copy)]
-struct PlannedStrike {
+pub(super) struct PlannedStrike {
     action: EntityAction,
-    damage: u16,
+    pub(super) damage: u16,
     next_melee: Option<Tick>,
     next_attack: Option<Tick>,
     reload_until: Option<Tick>,
@@ -108,6 +108,12 @@ impl RegionState {
         reserve: &mut dyn FnMut(DefeatEvent) -> bool,
     ) -> (AttackOutcome, Option<DefeatEvent>) {
         let candidate = action.candidate;
+        if self
+            .boss()
+            .is_some_and(|(_, handle)| handle == candidate.target)
+        {
+            return (self.strike_world_boss(tick, action), None);
+        }
         if self
             .entity(candidate.target)
             .is_ok_and(|target| target.fauna_member().is_some())
@@ -191,7 +197,7 @@ impl RegionState {
     }
 
     /// Resolve whether an attack fires mount melee, ranged shot, or both together (`DualAttack`).
-    fn resolve_player_plan(
+    pub(super) fn resolve_player_plan(
         &self,
         tick: Tick,
         kind: AttackKind,
@@ -307,7 +313,7 @@ impl RegionState {
         self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
     }
 
-    fn apply_attacker_plan(
+    pub(super) fn apply_attacker_plan(
         &mut self,
         hitter: EntityHandle,
         target: EntityHandle,
@@ -338,7 +344,7 @@ impl RegionState {
         }
     }
 
-    fn apply_target_damage(
+    pub(super) fn apply_target_damage(
         &mut self,
         target: EntityHandle,
         damage: u16,

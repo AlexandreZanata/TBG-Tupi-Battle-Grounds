@@ -51,16 +51,26 @@ fn neighbors(x: i32, z: i32, r: i32) -> impl Iterator<Item = (i32, i32)> {
     })
 }
 async fn insert(tx: &Transaction<'_>, spawn: &Spawn, h: &Hunting) -> Result<(), StorageError> {
+    insert_scoped(tx, spawn, h, h.rules.lifetime_seconds, None).await
+}
+
+pub(super) async fn insert_scoped(
+    tx: &Transaction<'_>,
+    spawn: &Spawn,
+    h: &Hunting,
+    lifetime_seconds: i32,
+    boss: Option<i64>,
+) -> Result<(), StorageError> {
     // A skipped roll at the local population cap is never recreated by a delayed replay.
-    tx.execute("INSERT INTO tbg_origins.ground_drops(region_id,region_run_id,spawn_ordinal,part,x_cm,z_cm,item_id,quantity,rarity,radius_cm,expires_at)
+    tx.execute("INSERT INTO tbg_origins.ground_drops(region_id,region_run_id,spawn_ordinal,part,x_cm,z_cm,item_id,quantity,rarity,radius_cm,expires_at,boss_encounter_id)
              SELECT $1,$2::text::uuid,$3,$4,$5,$6,$7,$8,$9,$10,
              CASE WHEN (SELECT count(*)
              FROM tbg_origins.ground_drops
              WHERE region_id=$1
              AND claimant IS NULL
-             AND expires_at>clock_timestamp())<$11 THEN $13::timestamptz+make_interval(secs=>$12::int::double precision) ELSE clock_timestamp() END
+             AND expires_at>clock_timestamp())<$11 THEN $13::timestamptz+make_interval(secs=>$12::int::double precision) ELSE clock_timestamp() END,$14
              ON CONFLICT(world_id,region_run_id,spawn_ordinal,part) DO NOTHING",
- &[&spawn.region,&spawn.run,&spawn.ordinal,&spawn.part,&spawn.x,&spawn.z,&spawn.item,&spawn.quantity,&spawn.rarity,&h.rules.pickup_radius_cm,&h.rules.max_active_per_region,&h.rules.lifetime_seconds,&spawn.born]).await.map_err(statement_failure)?;
+ &[&spawn.region,&spawn.run,&spawn.ordinal,&spawn.part,&spawn.x,&spawn.z,&spawn.item,&spawn.quantity,&spawn.rarity,&h.rules.pickup_radius_cm,&h.rules.max_active_per_region,&lifetime_seconds,&spawn.born,&boss]).await.map_err(statement_failure)?;
     Ok(())
 }
 fn distance(p: &Player, d: &GroundDrop) -> i64 {
@@ -82,7 +92,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
             .or_default()
             .push(*p);
     }
-    let mut remaining: BTreeMap<Cell, Vec<GroundDrop>> = BTreeMap::new();
+    let mut remaining: BTreeMap<Cell, Vec<(GroundDrop, Option<Vec<i64>>)>> = BTreeMap::new();
     let mut regions = Vec::new();
     let mut xs = Vec::new();
     let mut zs = Vec::new();
@@ -93,7 +103,10 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
     }
     let rows = tx
         .query(
-            "SELECT d.id,d.region_id,d.x_cm,d.z_cm,d.item_id,d.quantity,d.rarity,d.radius_cm
+            "SELECT d.id,d.region_id,d.x_cm,d.z_cm,d.item_id,d.quantity,d.rarity,d.radius_cm,
+                    CASE WHEN d.boss_encounter_id IS NOT NULL THEN ARRAY(
+                      SELECT c.character_id FROM tbg_origins.world_boss_contributions c
+                      WHERE c.encounter_id=d.boss_encounter_id AND c.eligible) END
              FROM tbg_origins.ground_drops d
              JOIN unnest($1::bigint[],$2::int[],$3::int[]) AS c(region,x,z)
              ON (d.region_id,floor(d.x_cm/3200.0)::int,floor(d.z_cm/3200.0)::int)=(c.region,c.x,c.z)
@@ -108,6 +121,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
     for row in rows {
         let region: i64 = row.get(1);
         let radius: i32 = row.get(7);
+        let eligible: Option<Vec<i64>> = row.get(8);
         let drop = GroundDrop {
             id: row.get::<_, i64>(0) as u64,
             x_cm: row.get(2),
@@ -119,7 +133,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
         let mut candidates: Vec<_> = neighbors(drop.x_cm, drop.z_cm, radius)
             .filter_map(|(x, z)| positions.get(&(region, x, z)))
             .flatten()
-            .filter(|p| p.alive)
+            .filter(|p| p.alive && eligible.as_ref().is_none_or(|ids| ids.contains(&p.id)))
             .map(|p| (distance(p, &drop), p.id))
             .filter(|(d, _)| *d <= i64::from(radius).pow(2))
             .collect();
@@ -139,7 +153,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
                     drop.z_cm.div_euclid(CELL),
                 ))
                 .or_default()
-                .push(drop);
+                .push((drop, eligible));
         }
     }
     let ids: Vec<_> = round.players.iter().map(|p| p.id).collect();
@@ -154,7 +168,9 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
         let mut seen: Vec<_> = neighbors(p.x, p.z, SIGHT)
             .filter_map(|(x, z)| remaining.get(&(p.region, x, z)))
             .flatten()
-            .filter(|d| distance(&p, d) <= i64::from(SIGHT).pow(2))
+            .filter(|(_, eligible)| eligible.as_ref().is_none_or(|ids| ids.contains(&p.id)))
+            .map(|(drop, _)| drop)
+            .filter(|drop| distance(&p, drop) <= i64::from(SIGHT).pow(2))
             .collect();
         seen.sort_unstable_by_key(|d| (distance(&p, d), d.id));
         seen.truncate(tbg_world_protocol::MAX_VISIBLE_DROPS);

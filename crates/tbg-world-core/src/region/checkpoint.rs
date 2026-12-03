@@ -31,6 +31,8 @@ pub(crate) struct RegionImage {
     pending: VecDeque<PendingMove>,
     encounter: Option<EncounterImage>,
     corpse: Option<(Entity, Tick)>,
+    #[serde(default)]
+    boss: Option<super::boss::BossActor>,
     territories: Vec<TerritoryImage>,
 }
 
@@ -68,6 +70,7 @@ impl RegionState {
             pending: self.pending.clone(),
             encounter: self.encounter.map(|e| e.checkpoint()),
             corpse: self.encounter_corpse.clone(),
+            boss: self.boss.clone(),
             territories: self.territories.iter().map(|t| t.checkpoint()).collect(),
         }
     }
@@ -86,6 +89,7 @@ impl RegionState {
             || !image.valid_threats()
             || image.pending.len() > MAX_PENDING_PER_REGION
             || image.encounter.is_some() != self.encounter.is_some()
+            || !image.valid_boss()
             || image.farmers.len() != self.farmers.len()
             || image.territories.len() != self.territories.len()
         {
@@ -167,6 +171,8 @@ impl RegionState {
         self.threats = image.threats.into_iter().collect();
         self.pending = image.pending;
         self.encounter_corpse = image.corpse;
+        self.boss = image.boss;
+        self.boss_identities.clear();
         if let Some((encounter, state)) = self.encounter.as_mut().zip(image.encounter) {
             encounter.restore(state);
         }
@@ -187,6 +193,22 @@ impl RegionState {
 impl RegionImage {
     fn entity(&self, handle: EntityHandle) -> Option<&Entity> {
         self.entities.get(&handle.id).filter(|e| e.handle == handle)
+    }
+
+    fn valid_boss(&self) -> bool {
+        let mut actors = self
+            .entities
+            .values()
+            .filter(|entity| matches!(entity.kind, EntityKind::WorldBoss));
+        match (self.boss.as_ref(), actors.next(), actors.next()) {
+            (None, None, None) => true,
+            (Some(boss), Some(entity), None) => {
+                boss.handle == entity.handle
+                    && boss.snapshot.position == entity.pose.position
+                    && boss.snapshot.valid()
+            }
+            _ => false,
+        }
     }
 
     fn valid_counters(&self) -> bool {

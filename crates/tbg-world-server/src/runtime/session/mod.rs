@@ -101,6 +101,11 @@ impl SessionInput {
             .map_err(|_| SubmitError::Sequence)?;
         let (seq, request, control) = match message {
             ClientMsg::Intent(intent) => (intent.client_seq, Request::Intent(intent), None),
+            ClientMsg::Expansion(request) => (
+                request.client_seq,
+                Request::Expansion(Arc::new(request)),
+                None,
+            ),
             ClientMsg::Resync(resync) => (
                 resync.client_seq,
                 Request::Resync(resync),
@@ -135,6 +140,7 @@ pub(super) fn reserve(slots: &Arc<Semaphore>) -> Result<OwnedSemaphorePermit, Su
 pub(super) enum Request {
     Intent(tbg_world_protocol::Intent),
     Resync(tbg_world_protocol::Resync),
+    Expansion(Arc<tbg_world_protocol::ExpansionRequest>),
 }
 
 pub(crate) struct QueuedInput {
@@ -159,6 +165,7 @@ pub(in crate::runtime) enum Projection {
 
 pub(crate) enum Operation {
     Appearance(u8),
+    Expansion(Arc<tbg_world_protocol::ExpansionRequest>),
     Farm {
         farmer: u8,
         operation: u8,

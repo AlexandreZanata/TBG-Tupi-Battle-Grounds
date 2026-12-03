@@ -1,6 +1,7 @@
 //! Declarative backend catalog façade, level lookup, and marketplace fee calculation (`BE001`, `C014`).
 
 mod asset_registry;
+mod exchange;
 mod loader;
 mod types;
 mod validation;
@@ -8,12 +9,13 @@ mod world_cross_validate;
 
 use std::collections::BTreeMap;
 
+pub use exchange::{ExchangeOfferDef, ExchangeResource, MAX_EXCHANGE_COMPONENTS};
 pub use types::{
     AbilityDef, BindPolicy, ContentManifest, ContentManifestFile, CraftingRecipeDef,
     CraftingStationDef, CreatureDef, EquipSlot, ItemCategory, ItemDef, ItemQty, LevelCurveRow,
-    LootEntryDef, LootMode, LootTableDef, MountSpeciesDef, NpcShopDef, NpcShopOfferDef,
-    ProgressionConfig, QuestDef, QuestObjectiveDef, QuestObjectiveKind, TerritoryDef,
-    WorldEventDef,
+    LootEntryDef, LootMode, LootTableDef, MountEquipmentDef, MountEquipmentSlot, MountSpeciesDef,
+    NpcShopDef, NpcShopOfferDef, ProgressionConfig, QuestDef, QuestObjectiveDef,
+    QuestObjectiveKind, TerritoryDef, WorldEventDef,
 };
 pub use world_cross_validate::{WorldCrossValidationReport, canonical_id_key};
 
@@ -31,6 +33,9 @@ pub struct BackendCatalog {
     pub recipes: BTreeMap<String, CraftingRecipeDef>,
     pub quests: BTreeMap<String, QuestDef>,
     pub events: BTreeMap<String, WorldEventDef>,
+    pub seasons: Option<crate::world_events::seasonal::SeasonalEvents>,
+    /// Verified authored definitions. The preview's simulation validates their mechanics.
+    pub world_bosses: BTreeMap<String, Vec<u8>>,
     pub territories: BTreeMap<String, TerritoryDef>,
     pub progression: ProgressionConfig,
 }

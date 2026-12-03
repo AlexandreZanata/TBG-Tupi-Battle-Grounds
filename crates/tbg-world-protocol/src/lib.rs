@@ -3,6 +3,10 @@
 #![forbid(unsafe_code)]
 
 mod client;
+mod expansion;
+pub use expansion::{
+    ExpansionNotice, ExpansionPanel, ExpansionRequest, SeasonalEvent, SeasonalView,
+};
 mod forage;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 mod codec;

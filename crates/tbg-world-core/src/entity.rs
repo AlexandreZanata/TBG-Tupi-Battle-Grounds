@@ -113,6 +113,7 @@ pub(crate) enum EntityKind {
     Fauna(FaunaMember),
     /// A mount its rider left standing (ADR-0027); the rider holds its handle.
     ParkedMount,
+    WorldBoss,
 }
 
 /// Whether a character rides its mount (ADR-0027). On foot, the entity's
@@ -252,7 +253,10 @@ impl Entity {
 
     /// Creatures, farm or not, keep their bodies apart (ADR-0025).
     pub(crate) fn is_animal(&self) -> bool {
-        matches!(self.kind, EntityKind::Creature(_) | EntityKind::Fauna(_))
+        matches!(
+            self.kind,
+            EntityKind::Creature(_) | EntityKind::Fauna(_) | EntityKind::WorldBoss
+        )
     }
 
     pub(crate) fn view(&self, tick: Tick) -> EntityView<'_> {
@@ -263,7 +267,9 @@ impl Entity {
                 DefinitionKind::Rider
             }
             (EntityKind::Character(_) | EntityKind::ParkedMount, _) => DefinitionKind::Mount,
-            (EntityKind::Creature(_) | EntityKind::Fauna(_), _) => DefinitionKind::Creature,
+            (EntityKind::Creature(_) | EntityKind::Fauna(_) | EntityKind::WorldBoss, _) => {
+                DefinitionKind::Creature
+            }
         };
         let action = match riding {
             Some(Riding::Mounting { .. }) => EntityAction::Mounting,

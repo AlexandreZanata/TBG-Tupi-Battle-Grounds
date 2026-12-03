@@ -135,7 +135,7 @@ pub(super) fn update_crest(
         }
     }
 
-    let mut tok = format!("T$ {}", frame.wallet_balance.unwrap_or(0));
+    let mut tok = format!("TC {}", frame.wallet_balance.unwrap_or(0));
     if let Some(reward) = frame.reward
         && let RewardPhase::Committed(receipt) = reward.phase
     {

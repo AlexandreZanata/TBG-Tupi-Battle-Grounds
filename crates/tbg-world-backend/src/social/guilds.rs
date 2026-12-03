@@ -69,7 +69,7 @@ impl SocialStore {
             .get(&actor)
             .copied()
             .ok_or_else(|| BackendError::PermissionDenied("actor not in guild".into()))?;
-        if !matches!(role, GuildRole::Leader | GuildRole::Officer) {
+        if !role.can_invite() {
             return Err(BackendError::PermissionDenied(
                 "requires Leader or Officer".into(),
             ));
@@ -133,12 +133,7 @@ impl SocialStore {
             .get(&target)
             .copied()
             .ok_or_else(|| BackendError::NotFound("target not in guild".into()))?;
-        let allowed = matches!(
-            (actor_role, target_role),
-            (GuildRole::Leader, GuildRole::Officer | GuildRole::Member)
-                | (GuildRole::Officer, GuildRole::Member)
-        );
-        if !allowed {
+        if !actor_role.can_remove(target_role) {
             return Err(BackendError::PermissionDenied(
                 "insufficient guild rank to kick".into(),
             ));

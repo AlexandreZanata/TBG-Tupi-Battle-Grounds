@@ -7,8 +7,9 @@ use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
 use super::{
-    GameCatalog, GameFrame,
+    GameCatalog, GameFrame, Session,
     bodies::Bodies,
+    expansion,
     hud::display_name,
     i18n::{self, TextKey},
     orders::{Order, Orders},
@@ -93,6 +94,7 @@ struct Candidate<'a> {
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update(
     frame: Res<GameFrame>,
+    session: Res<Session>,
     catalog: Res<GameCatalog>,
     bodies: Res<Bodies>,
     orders: Res<Orders>,
@@ -117,6 +119,8 @@ pub(super) fn update(
         _ => None,
     };
 
+    let affiliation = expansion::data(&session, tbg_world_protocol::ExpansionPanel::ClanTags);
+    let visible_tags = affiliation["entities"].as_array();
     let mut shown: Vec<Candidate<'_>> = frame
         .entities
         .iter()
@@ -202,6 +206,26 @@ pub(super) fn update(
             }
         })
         .collect();
+    for entry in &mut shown {
+        let entity = entry.entity;
+        let key = (Some(entity.id), Some(entity.generation));
+        let row = visible_tags
+            .into_iter()
+            .flatten()
+            .find(|row| (row[0].as_u64(), row[1].as_u64()) == key);
+        if let Some(row) = row {
+            if let Some(character) = row[2].as_u64() {
+                entry.label = format!(
+                    "{} #{}",
+                    i18n::tr(locale, TextKey::ExplorerPrefix),
+                    character
+                );
+            }
+            if let Some(tag) = row[3].as_str() {
+                entry.label = format!("[{tag}] {}", entry.label);
+            }
+        }
+    }
     shown.sort_by(|a, b| {
         a.priority
             .cmp(&b.priority)

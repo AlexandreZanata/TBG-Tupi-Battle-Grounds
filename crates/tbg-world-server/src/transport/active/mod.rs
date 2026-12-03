@@ -348,7 +348,7 @@ impl Driver {
                 Self::submit(session, message)?;
                 self.next_resync = now + RESYNC_INTERVAL;
             }
-            ClientMsg::Intent(_) => Self::submit(session, message)?,
+            ClientMsg::Intent(_) | ClientMsg::Expansion(_) => Self::submit(session, message)?,
         }
         self.idle_deadline = now + IDLE_TIMEOUT;
         Ok(())

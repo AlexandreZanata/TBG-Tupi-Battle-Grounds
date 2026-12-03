@@ -11,6 +11,7 @@ use tokio::{sync::oneshot, time::Instant};
 type Completion = oneshot::Receiver<Result<ResultView, StorageError>>;
 pub(super) struct GroundState {
     pub hunting: Arc<Hunting>,
+    pub root: std::path::PathBuf,
     pub queued: Vec<Spawn>,
     pending: Option<(Completion, Vec<Spawn>)>,
     next: Instant,
@@ -31,6 +32,7 @@ impl GroundState {
             });
         Some(Self {
             hunting: Arc::new(Hunting::load(&root)?),
+            root,
             queued: Vec::new(),
             pending: None,
             next: Instant::now(),

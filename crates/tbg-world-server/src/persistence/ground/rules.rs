@@ -2,7 +2,7 @@
 use super::Spawn;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use std::{collections::BTreeMap, path::Path};
+use std::{collections::BTreeMap, path::Path, sync::Arc};
 use tbg_world_backend::{content::BackendCatalog, ids::SeededRng, loot::roll_loot_table};
 use tbg_world_core::DefeatEvent;
 #[derive(Deserialize)]
@@ -15,7 +15,7 @@ pub(crate) struct Rules {
     chance_percent: BTreeMap<String, u32>,
 }
 pub(crate) struct Hunting {
-    pub catalog: BackendCatalog,
+    pub catalog: Arc<BackendCatalog>,
     pub rules: Rules,
 }
 impl Hunting {
@@ -38,8 +38,15 @@ impl Hunting {
         {
             return None;
         }
-        Some(Self { catalog, rules })
+        Some(Self {
+            catalog: Arc::new(catalog),
+            rules,
+        })
     }
+    pub fn rarity(&self, item: &str) -> i16 {
+        i16::from(self.rules.rarity.get(item).copied().unwrap_or(0))
+    }
+
     pub fn roll(&self, event: &DefeatEvent) -> Vec<Spawn> {
         let id = event.species.replace('-', "_");
         let table = if id == "forest_creature" {
@@ -71,7 +78,7 @@ impl Hunting {
                 x: event.position.x_cm,
                 z: event.position.z_cm,
                 quantity: s.qty as i32,
-                rarity: i16::from(self.rules.rarity.get(&s.item_id).copied().unwrap_or(0)),
+                rarity: self.rarity(&s.item_id),
                 item: s.item_id,
             })
             .collect()

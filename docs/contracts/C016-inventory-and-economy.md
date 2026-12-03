@@ -14,7 +14,10 @@
 
 Settle one durable, nonnegative integer currency grant for a qualifying
 authoritative defeat. Existing PvE reward eligibility belongs to C012/C013.
-The preview currency is `reward_token`. The three Outpost farmers also settle private material barter in PostgreSQL under the farmer rule in GAME-DESIGN. Each transfer atomically updates a character bag, the farmer stock and an immutable receipt with balanced item quantities. The reward wallet is independent. Player-to-player trade, marketplace transfers, public
+The preview presents Tupi Coins (TC) through the original
+`reward_token` ledger and wallet. NPC commerce settles stock, wallet and
+inventory in one bounded transaction. World Boss rewards use immutable
+damage entitlements and settle through the same wallet in small batches. The three Outpost farmers also settle private material barter in PostgreSQL under the farmer rule in GAME-DESIGN. Each transfer atomically updates a character bag, the farmer stock and an immutable receipt with balanced item quantities. The reward wallet is independent. Player-to-player trade, marketplace transfers, public
 monetization and real-money balances are future work. Future item quantities
 and currency balances use bounded nonnegative integers under a reviewed
 capacity and ownership model.

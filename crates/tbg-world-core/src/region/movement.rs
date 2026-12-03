@@ -227,7 +227,7 @@ impl RegionState {
             EntityKind::Farmer(_) => CollisionCategory::OnFootPlayer,
             EntityKind::ParkedMount => CollisionCategory::ParkedMount,
             EntityKind::Fauna(_) => CollisionCategory::FarmCreature,
-            EntityKind::Creature(_) => CollisionCategory::HostileCreature,
+            EntityKind::Creature(_) | EntityKind::WorldBoss => CollisionCategory::HostileCreature,
         };
         Some(BodyCollider {
             center: entity.pose.position,

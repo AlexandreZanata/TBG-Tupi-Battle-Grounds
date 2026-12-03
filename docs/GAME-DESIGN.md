@@ -163,3 +163,18 @@ A passive animal flees its attacker. A defensive animal may retaliate against th
 Every eligible wildlife defeat rolls the species' configured ground-drop chance before its existing loot table. Proposed chances are 10/25/50% for juvenile/common/elder capybaras, 35/70% for common/ancestral toxodons and 45/80% for common/alpha terror birds. Irritators and megatheria use 35/70% for regular/alpha. The forest encounter uses 25%. Operators can edit the chances, rarity indicators, pickup distance, lifetime and active population cap in [the ground-loot configuration](../content/ground-loot.json). The existing [backend loot tables](../content/backend/loot_tables/loot_tables.json) supply the items, weights and quantity ranges.
 
 Any living player within 150 cm of the drop is eligible, including a player who did not strike the animal. The closest player with room for the full quantity receives it. Equal distances resolve by ascending character ID. Ground items expire 30 seconds after the authoritative defeat, including time spent offline. Up to 128 live drops per region and 32 per nearby viewer are proposed for this pilot. Claimed items occupy canonical economy slots and follow the item's ordinary stacking or instance rules. The default bag holds 30 slots. Merchant goods and hunting loot share those slots.
+
+## Proposed Origins expansion values
+
+- Clan names accept 3–32 characters. Tags accept 2–5 characters. The
+  initial capacity is 30. The creation fee defaults to zero TC and the
+  authenticated server applies the configured fee through the ledger.
+- The Ancestral Brontosaurus starts with 500,000 HP and requires five
+  distinct present accounts with effective damage to complete its
+  cooperative phase. The authored test profile uses a 30-minute
+  encounter, 80× boss-target damage scaling and a 10,000 TC pool.
+- The boss Ground Loot profile requests 20–40 scattered drops within 12 m.
+  The authoritative placement checks collision, spacing and capacity.
+  The authored lifetime is 60 seconds.
+- The four seasonal schedules ship disabled. Operators can start a
+  local test occurrence without enabling recurrence.

@@ -4,7 +4,8 @@ use std::time::Duration;
 
 use tbg_world_core::{Direction, content::Catalog, step_movement};
 use tbg_world_protocol::{
-    ClientMsg, EntityLife, EntityRow, Intent, IntentKind, Resync, TransferPhase,
+    ClientMsg, EntityLife, EntityRow, ExpansionPanel, ExpansionRequest, Intent, IntentKind, Resync,
+    TransferPhase,
 };
 
 use super::types::{
@@ -113,6 +114,33 @@ impl ClientSync {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
             kind: IntentKind::SelectAppearance { ordinal },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_expansion(
+        &self,
+        panel: ExpansionPanel,
+        body: String,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        let read_only = matches!(
+            panel,
+            ExpansionPanel::Events | ExpansionPanel::Boss | ExpansionPanel::ClanTags
+        );
+        let allowed = if read_only {
+            matches!(self.status, ClientStatus::Active)
+                && !self.view_stalled(now)
+                && self.outstanding.len() < IN_FLIGHT_LIMIT
+                && self.sequence.next_expected() < u64::MAX
+        } else {
+            self.can_act(now)
+        };
+        allowed.then_some(())?;
+        Some(ClientMsg::Expansion(ExpansionRequest {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            panel,
+            body,
         }))
     }
 
@@ -260,6 +288,23 @@ impl ClientSync {
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.sent_aim = *target;
+            }
+            ClientMsg::Expansion(request)
+                if self
+                    .prepare_expansion(request.panel, request.body.clone(), now)
+                    .as_ref()
+                    == Some(message) =>
+            {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                if matches!(
+                    request.panel,
+                    ExpansionPanel::Clan | ExpansionPanel::Commerce
+                ) {
+                    self.user_expansion = Some(seq);
+                    self.expansion_result = None;
+                }
             }
             ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
                 self.sequence

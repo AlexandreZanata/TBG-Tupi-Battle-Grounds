@@ -182,6 +182,9 @@ impl SessionState {
             Request::Intent(intent) if intent.region_epoch != self.epoch.get() => {
                 Some(Operation::Resolve(ResultCode::StaleView))
             }
+            Request::Expansion(ref request) if request.region_epoch != self.epoch.get() => {
+                Some(Operation::Resolve(ResultCode::StaleView))
+            }
             _ if transfer_fenced => Some(Operation::Resolve(ResultCode::Busy)),
             Request::Intent(intent) => Some(match intent.kind {
                 IntentKind::Move { dir_x, dir_z } => match Direction::new(dir_x, dir_z) {
@@ -260,6 +263,7 @@ impl SessionState {
                     }
                 }
             }),
+            Request::Expansion(ref request) => Some(Operation::Expansion(Arc::clone(request))),
             Request::Resync(resync) => {
                 if resync.known_region_epoch > self.epoch.get()
                     || (resync.known_region_epoch == self.epoch.get()
@@ -273,7 +277,7 @@ impl SessionState {
         }
     }
 
-    fn target(&self, id: u64, generation: u64) -> Option<EntityHandle> {
+    pub(in crate::runtime) fn target(&self, id: u64, generation: u64) -> Option<EntityHandle> {
         let actor = self.lease.entity();
         let handle = EntityHandle {
             id: EntityId::new(id)?,

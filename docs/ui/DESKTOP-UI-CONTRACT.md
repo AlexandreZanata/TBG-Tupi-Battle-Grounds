@@ -242,3 +242,12 @@ The isolated WebGL2 client rendered the HUD frame and connected twice at 1600 ×
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
 | Mount Stable, mounted reversal, stop and dismount | Preserve wood and thatch silhouettes, dry skin color, clothes, leaf coverage, moving shadows and readable UI. Select complete surface mip chains from the pixel footprint and discard old camera history across cuts. | Recorded at native 1920 × 1080 with Vulkan TAA. [Movement comparison and measurements](../evidence/ORIGINS-TEMPORAL-STABILITY.md) | Pending comparison on hardware | WebGL2 uses FXAA. Appearance during motion is pending comparison. |
+
+## Clans, Frontier Marketplace and seasonal encounters
+
+| Affected case | Shared presentation and motion | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Clan panel and player nameplates | K opens clan membership, search and administration in the shared HUD. Nameplates prefix the tag from the current public region view. | Pending visual capture | Pending visual capture | Pending visual capture |
+| Frontier Marketplace and wallet | U opens the nearby vendor or crafting station. The shared HUD displays inventory requirements, quantity, stock, transactional feedback and TC from the authoritative wallet. The Outpost uses reused farmer models and temporary stalls. | Pending visual capture | Pending visual capture | Pending visual capture |
+| Seasonal atmosphere and event notices | N opens the event calendar. Approved occurrence colors tint the existing ambient light, directional light and fog without rebuilding the region. Ending the event restores the baseline. | Pending visual capture | Pending visual capture | Pending visual capture |
+| World Boss placeholder and encounter status | The ordinary creature rig is scaled for the shared boss. The camera-independent ground ring is driven by the server's windup and expires at its authoritative tick. The HUD shows exact health, contribution and settlement. | Pending visual capture | Pending visual capture | Pending visual capture |

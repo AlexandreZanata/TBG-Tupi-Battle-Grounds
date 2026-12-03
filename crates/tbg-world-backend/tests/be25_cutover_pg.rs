@@ -64,7 +64,7 @@ async fn cutover_dry_run_apply_idempotency_server_writes_and_preview_claim() {
     // 2. Apply backend schema 1004..1006.
     assert_eq!(
         apply_backend_migrations(&mut mig).await.unwrap(),
-        vec![1004, 1005, 1006]
+        vec![1004, 1005, 1006, 1007, 1008, 1009, 1010]
     );
 
     let backend_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/backend");

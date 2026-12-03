@@ -30,6 +30,18 @@ impl<T> Job<T> {
 }
 
 pub(super) enum IdentityRequest {
+    Clan(
+        super::exp_clans::Request,
+        Completion<super::exp_clans::Reply>,
+    ),
+    Commerce(
+        super::exp_commerce::Request,
+        Completion<super::exp_commerce::Reply>,
+    ),
+    Seasons(
+        super::exp_events::Refresh,
+        Completion<super::exp_events::Refreshed>,
+    ),
     Farmer(
         super::farmers::Request,
         Completion<tbg_world_protocol::FarmNotice>,
@@ -43,9 +55,12 @@ pub(super) enum IdentityRequest {
 impl IdentityRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Farmer(..) | Self::Account(..) | Self::Authenticate(..) => {
-                Operation::Authenticate
-            }
+            Self::Clan(..)
+            | Self::Commerce(..)
+            | Self::Seasons(..)
+            | Self::Farmer(..)
+            | Self::Account(..)
+            | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
             Self::Revoke(..) => Operation::Revoke,
         }
@@ -53,6 +68,7 @@ impl IdentityRequest {
 }
 
 pub(super) enum CheckpointRequest {
+    Boss(super::exp_boss::Request, Completion<super::exp_boss::Reply>),
     Write(
         PreparedCheckpoint,
         Completion<tbg_world_core::CharacterRevision>,
@@ -83,7 +99,7 @@ impl CheckpointRequest {
             Self::Write(..) | Self::Experience { .. } => Operation::Checkpoint,
             Self::Reconcile { .. } => Operation::Reconcile,
             Self::Transfer(..) => Operation::Transfer,
-            Self::Ground(..) | Self::Reward(..) => Operation::Reward,
+            Self::Boss(..) | Self::Ground(..) | Self::Reward(..) => Operation::Reward,
         }
     }
 }
@@ -126,6 +142,33 @@ pub(super) async fn identity_worker(
             telemetry: &telemetry,
         };
         let needs_reset = match request {
+            IdentityRequest::Clan(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::exp_clans::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Commerce(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::exp_commerce::execute(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Seasons(catalog, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::Unavailable,
+                        super::exp_events::refresh(&mut client, catalog),
+                    )
+                    .await
+            }
             IdentityRequest::Farmer(request, completion) => {
                 attempt
                     .finish(
@@ -229,6 +272,15 @@ pub(super) async fn checkpoint_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         transfer::settle(&mut client, &binding, transfer, decision),
+                    )
+                    .await
+            }
+            CheckpointRequest::Boss(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::exp_boss::perform(&mut client, request),
                     )
                     .await
             }

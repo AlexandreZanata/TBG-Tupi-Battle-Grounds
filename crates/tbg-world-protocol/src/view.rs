@@ -33,6 +33,7 @@ impl ClientSequence {
     pub fn observe(&mut self, message: &ClientMsg) -> Result<(), WireError> {
         let seq = match message {
             ClientMsg::Intent(intent) => intent.client_seq,
+            ClientMsg::Expansion(request) => request.client_seq,
             ClientMsg::Resync(resync) => resync.client_seq,
             ClientMsg::Hello(_) => return Err(WireError::UnexpectedMessage),
             ClientMsg::Pong { .. } => return Ok(()),

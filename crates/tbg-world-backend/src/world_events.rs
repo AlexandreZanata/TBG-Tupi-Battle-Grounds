@@ -1,5 +1,7 @@
 //! Scheduled world event occurrences, participation tracking, and restart-safe idempotent claims (`BE015`).
 
+pub mod seasonal;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};

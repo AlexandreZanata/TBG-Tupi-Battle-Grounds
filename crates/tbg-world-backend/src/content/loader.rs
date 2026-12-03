@@ -140,7 +140,41 @@ impl BackendCatalog {
         let progression: ProgressionConfig =
             decode_json(parse("progression/levels.json")?, "progression/levels.json")?;
 
+        let seasons = verified_files
+            .get("events/seasons.json")
+            .map(|bytes| {
+                decode_json::<crate::world_events::seasonal::SeasonalEvents>(
+                    bytes,
+                    "events/seasons.json",
+                )
+            })
+            .transpose()?;
+        if let Some(seasons) = &seasons {
+            seasons.validate()?;
+        }
+
+        let world_bosses = verified_files
+            .iter()
+            .filter_map(|(path, bytes)| {
+                path.strip_prefix("world_bosses/")
+                    .and_then(|name| name.strip_suffix(".json"))
+                    .map(|name| (name.to_owned(), bytes.clone()))
+            })
+            .collect::<BTreeMap<_, _>>();
+        if let Some(seasons) = &seasons
+            && seasons
+                .events
+                .iter()
+                .filter_map(|event| event.world_boss.as_ref())
+                .any(|boss| !world_bosses.contains_key(&boss.id))
+        {
+            return Err(BackendError::ContentValidation(
+                "seasonal boss is missing from the manifest".into(),
+            ));
+        }
         let catalog = Self {
+            seasons,
+            world_bosses,
             revision: manifest.revision,
             bundle_sha256: sha256_bytes(&manifest_bytes),
             items: index_unique(items_doc.items, |d| d.id.clone(), "item")?,

@@ -371,7 +371,7 @@ async fn credit_backend_wallet(
     Ok(())
 }
 
-fn deterministic_uuid(domain: &[u8], seed: &[u8; 32]) -> String {
+pub(super) fn deterministic_uuid(domain: &[u8], seed: &[u8; 32]) -> String {
     let mut hash = Sha256::new();
     hash.update(domain);
     hash.update(seed);

@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use crate::error::{BackendError, BackendResult};
 
 use super::BackendCatalog;
+use super::exchange;
 use super::types::{BindPolicy, ItemCategory, QuestObjectiveDef, QuestObjectiveKind};
 
 impl BackendCatalog {
@@ -61,6 +62,24 @@ impl BackendCatalog {
             {
                 return Err(BackendError::ContentValidation(format!(
                     "equippable item {} must be non-stackable with equip_slot and durability",
+                    item.id
+                )));
+            }
+            if let Some(gear) = &item.mount_equipment
+                && (item.category != ItemCategory::MountGear
+                    || gear.mount_families.is_empty()
+                    || gear.mount_families.iter().any(|id| {
+                        !self.progression.mounts.iter().any(|mount| {
+                            mount
+                                .species_id
+                                .split_once('_')
+                                .is_some_and(|(family, _)| family == id)
+                                || mount.species_id == *id
+                        })
+                    }))
+            {
+                return Err(BackendError::ContentValidation(format!(
+                    "invalid mount equipment compatibility for {}",
                     item.id
                 )));
             }
@@ -133,6 +152,7 @@ impl BackendCatalog {
     fn validate_shops_recipes_quests(&self) -> BackendResult<()> {
         self.validate_shops()?;
         self.validate_stations_and_recipes()?;
+        self.validate_trade_recipe_cycles()?;
         self.validate_quests()?;
         self.validate_events()?;
         Ok(())
@@ -140,27 +160,51 @@ impl BackendCatalog {
 
     fn validate_shops(&self) -> BackendResult<()> {
         for shop in self.shops.values() {
-            if shop.price_revision == 0 || shop.sell_multiplier_bps > 10_000 {
+            if shop.price_revision == 0
+                || shop.sell_multiplier_bps > 10_000
+                || shop.interaction_radius_cm == 0
+                || shop.name.is_empty()
+                || shop.name.len() > 64
+                || !exchange::valid_key(&shop.id)
+                || shop.offers.len() + shop.exchanges.len() > 100
+            {
                 return Err(BackendError::ContentValidation(format!(
                     "invalid shop config {}",
                     shop.id
                 )));
             }
             for offer in &shop.offers {
-                if !self.items.contains_key(&offer.item_id) || offer.buy_price <= 0 {
+                if !self.items.get(&offer.item_id).is_some_and(|item| {
+                    offer.buy_price > 0
+                        && offer.buy_price >= item.market_value()
+                        && exchange::quote_labels_fit(
+                            [&shop.id, &shop.name, &item.id, &item.name],
+                            std::iter::once(item.id.as_str()),
+                        )
+                }) || offer
+                    .initial_stock
+                    .is_some_and(|quantity| i32::try_from(quantity).is_err())
+                {
                     return Err(BackendError::ContentValidation(format!(
                         "invalid offer {} in shop {}",
                         offer.item_id, shop.id
                     )));
                 }
             }
+            self.validate_exchanges(shop)?;
         }
         Ok(())
     }
 
     fn validate_stations_and_recipes(&self) -> BackendResult<()> {
         for station in self.stations.values() {
-            if station.region_id.trim().is_empty() || station.interaction_radius_cm == 0 {
+            if station.region_id.trim().is_empty()
+                || station.interaction_radius_cm == 0
+                || station.name.is_empty()
+                || station.name.len() > 64
+                || !exchange::valid_key(&station.id)
+                || self.shops.contains_key(&station.id)
+            {
                 return Err(BackendError::ContentValidation(format!(
                     "invalid crafting station config {}",
                     station.id
@@ -172,6 +216,15 @@ impl BackendCatalog {
                 || recipe.output_qty == 0
                 || recipe.cost_tokens < 0
                 || recipe.inputs.is_empty()
+                || recipe.inputs.len() + 1 > super::MAX_EXCHANGE_COMPONENTS
+                || recipe.required_level == 0
+                || recipe.required_level > 100
+                || recipe.duration_seconds > 86_400
+                || (recipe.duration_seconds > 0 && recipe.upgrade_target_item_id.is_some())
+                || !exchange::valid_key(&recipe.id)
+                || recipe.name.is_empty()
+                || recipe.name.len() > 64
+                || recipe.output_qty > 10_000
             {
                 return Err(BackendError::ContentValidation(format!(
                     "invalid recipe {}",
@@ -193,9 +246,32 @@ impl BackendCatalog {
                         recipe.id
                     ))
                 })?;
-                if target.stackable {
+                if target.stackable
+                    || recipe.output_item_id != *target_item_id
+                    || recipe.output_qty != 1
+                {
                     return Err(BackendError::ContentValidation(format!(
-                        "recipe {} upgrade_target_item_id {target_item_id} must be non-stackable",
+                        "recipe {} upgrade_target_item_id {target_item_id} must match a single non-stackable output",
+                        recipe.id
+                    )));
+                }
+            }
+            for station in self.stations.values().filter(|station| {
+                recipe
+                    .station_id
+                    .as_ref()
+                    .is_none_or(|id| id == &station.id)
+            }) {
+                if !exchange::quote_labels_fit(
+                    [&station.id, &station.name, &recipe.id, &recipe.name],
+                    recipe
+                        .inputs
+                        .iter()
+                        .map(|input| input.item_id.as_str())
+                        .chain(std::iter::once(recipe.output_item_id.as_str())),
+                ) {
+                    return Err(BackendError::ContentValidation(format!(
+                        "recipe {} exceeds the crafting quote frame budget",
                         recipe.id
                     )));
                 }
@@ -207,7 +283,7 @@ impl BackendCatalog {
                         input.item_id, recipe.id
                     )));
                 };
-                if !def.stackable || input.qty == 0 {
+                if !def.stackable || !(1..=10_000).contains(&input.qty) {
                     return Err(BackendError::ContentValidation(format!(
                         "invalid input {} in recipe {}",
                         input.item_id, recipe.id

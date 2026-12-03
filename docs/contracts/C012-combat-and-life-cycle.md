@@ -116,6 +116,22 @@ forest creature keep a 250 cm reach. Strikes on herd members follow the same
 eligibility, apply damage and cooldown, and grant the herd's experience on
 defeat instead of the C016 reward.
 
+## Origins expansion amendment
+
+| Stable ID | Requirement |
+| --- | --- |
+| `C012-I08` | A World Boss is one shared region actor with an exact integer health pool. A current authenticated lease can contribute only server-resolved effective damage. Credit stops at remaining HP, and one character represents each account for the life of the encounter. |
+| `C012-I09` | Preparation checks distinct authenticated accounts. The vulnerability phase requires configured effective contribution from distinct, alive, connected participants in the encounter territory. A loss of quorum can receive new contributors or fail after the configured regrouping interval. Preparation, territorial steering and area windups use fixed ticks. |
+| `C012-I10` | The region keeps a bounded slot for each boss lifetime. PostgreSQL checkpoints tie boss state and contribution to the same tick. The owner freezes a defeated lifetime in that slot until the immutable entitlement plan and scattered loot commit. A committed receipt confirms credit under C016 and C020. |
+
+The experimental Ancestral Brontosaurus uses the existing forest creature
+as its placeholder. Public entity rows project health as permille, and
+private encounter status carries exact health and personal contribution.
+On recovered process startup, the owner resumes its last committed boss
+checkpoint and checks the durable UTC deadline. Only the checkpointed
+combat stream survives an ungraceful termination. A sealed entitlement
+remains payable when a player disconnects or the encounter closes.
+
 ## Acceptance and evidence
 
 P10 fixtures cover exact reach, blocked line, same-region and generation

@@ -15,7 +15,8 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.9 adds account-bound character appearance selection.
 /// 1.10 adds farmer services and private item-barter receipts.
 /// 1.11 adds nearby ground items and private inventory snapshots.
-pub const VERSION_MINOR: u8 = 11;
+/// 1.12 adds sequenced expansion panel requests and private replies.
+pub const VERSION_MINOR: u8 = 12;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -136,10 +137,10 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
-        (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::FORAGE) => Ok(()),
-        (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::FORAGE) => Err(WireError::WrongDirection),
+        (Direction::Client, crate::client::HELLO..=crate::client::EXPANSION)
+        | (Direction::Server, crate::server::WELCOME..=crate::server::EXPANSION) => Ok(()),
+        (_, crate::client::HELLO..=crate::client::EXPANSION)
+        | (_, crate::server::WELCOME..=crate::server::EXPANSION) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }
@@ -186,6 +187,11 @@ impl Reader<'_> {
         Ok(value)
     }
 
+    pub(crate) fn take_text(&mut self) -> Result<String, WireError> {
+        String::from_utf8(std::mem::take(&mut self.remaining).to_vec())
+            .map_err(|_| WireError::Malformed)
+    }
+
     pub(crate) fn finish(self) -> Result<(), WireError> {
         if self.remaining.is_empty() {
             Ok(())
@@ -218,6 +224,10 @@ impl Writer {
     pub(crate) fn append<T: Serialize>(&mut self, value: &T) -> Result<(), WireError> {
         let mut scratch = [0; FIXED_GROUP_CAPACITY];
         let body = postcard::to_slice(value, &mut scratch).map_err(|_| WireError::Malformed)?;
+        self.append_bytes(body)
+    }
+
+    pub(crate) fn append_bytes(&mut self, body: &[u8]) -> Result<(), WireError> {
         if body.len() > self.limit - self.bytes.len() {
             return Err(WireError::Oversized);
         }

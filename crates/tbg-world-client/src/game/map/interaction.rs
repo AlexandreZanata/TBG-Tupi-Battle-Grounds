@@ -22,8 +22,12 @@ use tbg_world_protocol::{EntityLife, EntityRow, TransferNotice, TransferPhase};
 pub(in crate::game) fn world_input_enabled(
     state: Res<TacticalMap>,
     roster: Res<crate::game::roster::RosterState>,
+    expansion: Option<Res<crate::game::expansion::Panel>>,
 ) -> bool {
-    !state.captures_input() && !roster.open && !roster.consumed
+    !state.captures_input()
+        && !roster.open
+        && !roster.consumed
+        && !crate::game::expansion::open(expansion)
 }
 
 #[derive(bevy::ecs::system::SystemParam)]

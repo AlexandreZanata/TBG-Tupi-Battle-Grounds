@@ -22,6 +22,7 @@ use crate::assets::{AssetCatalog, AssetId, CatalogState, Registry, spawn_asset};
 pub(in crate::game) fn update(
     mut commands: Commands,
     frame: Res<GameFrame>,
+    session: Res<super::super::Session>,
     settings: Res<crate::game::settings::SettingsState>,
     look: Res<crate::game::camera_mode::Look>,
     game_catalog: Res<GameCatalog>,
@@ -44,6 +45,13 @@ pub(in crate::game) fn update(
         return;
     }
     let registry = asset_catalog.registry();
+    let expansion =
+        super::super::expansion::data(&session, tbg_world_protocol::ExpansionPanel::Boss);
+    let boss = &expansion["boss"];
+    let boss_key = boss["entity_id"]
+        .as_u64()
+        .zip(boss["entity_generation"].as_u64());
+    let boss_scale = boss["visual_scale_permille"].as_u64().unwrap_or(1000) as f32 / 1000.;
     visible.clear();
     visible.extend(frame.entities.iter().map(lifetime));
     visible.sort_unstable();
@@ -104,7 +112,12 @@ pub(in crate::game) fn update(
             position: position(entity),
             travel: entity.travel,
             server_yaw: entity.facing_radians,
-            scale: catalog::presentation_scale(&game_catalog.0, entity.content_ref),
+            scale: catalog::presentation_scale(&game_catalog.0, entity.content_ref)
+                * if boss_key == Some(key) {
+                    boss_scale
+                } else {
+                    1.0
+                },
             life: entity.life,
             hp: entity.hp,
             local: entity.local,
