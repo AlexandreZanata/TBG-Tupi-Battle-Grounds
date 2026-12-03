@@ -207,6 +207,15 @@ pub(crate) struct Character {
     /// ECO05: the gear installed on each owned dinosaur, by mount instance.
     #[serde(default)]
     pub(crate) gear: BTreeMap<u64, Vec<crate::region::GearPiece>>,
+    /// ECO06: the explorer's own health, apart from any dinosaur's.
+    #[serde(default)]
+    pub(crate) human: crate::region::HumanVitals,
+    /// ECO06: each owned dinosaur's health, by mount instance.
+    #[serde(default)]
+    pub(crate) mount_health: BTreeMap<u64, crate::region::MountHealth>,
+    /// ECO06: the explorer's lives so far; a death is identified by the life it ended.
+    #[serde(default)]
+    pub(crate) life: u32,
 }
 
 fn every_weapon() -> u16 {
@@ -240,6 +249,9 @@ impl Character {
             entitled_weapons: u16::MAX,
             arsenal: None,
             gear: BTreeMap::new(),
+            human: crate::region::HumanVitals::default(),
+            mount_health: BTreeMap::new(),
+            life: 0,
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -273,6 +285,9 @@ impl Character {
         self.entitled_weapons = previous.entitled_weapons;
         self.arsenal = previous.arsenal.clone();
         self.gear = previous.gear.clone();
+        self.human = previous.human;
+        self.mount_health = previous.mount_health.clone();
+        self.life = previous.life;
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }

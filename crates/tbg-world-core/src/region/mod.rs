@@ -13,6 +13,7 @@ mod farmers;
 mod fauna;
 pub(crate) mod mount_individual;
 pub use mount_individual::{MountGrowth, MountIndividual, MountPreview, OwnedMountView};
+mod life;
 mod loadout;
 mod movement;
 mod passage;
@@ -27,6 +28,9 @@ pub(crate) use arsenal::Arsenal;
 pub use arsenal::{ArmedWeapon, MAX_ARMED, WeaponProfile, upgraded_damage};
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
+pub use life::{
+    DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
+};
 pub use loadout::LoadoutCommand;
 pub(crate) use loadout::StableMountRule;
 pub use mount_gear::{
@@ -81,6 +85,8 @@ pub struct StepResult {
     pub defeats: Vec<DefeatEvent>,
     pub encounter_event: Option<EncounterEvent>,
     pub oldest_spawn_due_ticks: u64,
+    /// ECO06: dinosaurs incapacitated and explorers defeated this tick.
+    pub life_events: Vec<LifeEvent>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -133,6 +139,10 @@ pub struct RegionState {
     pub(super) weapons: Vec<WeaponRules>,
     pub(super) stable_mounts: Vec<StableMountRule>,
     pub(super) mount_rules: Option<mount_individual::MountGrowth>,
+    /// ECO06: dinosaurs that fell, shown on the ground until the tick they leave.
+    pub(super) fallen: Vec<(EntityHandle, Tick)>,
+    /// ECO06: defeats and incapacitations awaiting durable settlement.
+    pub(super) life_events: Vec<life::LifeEvent>,
 }
 
 impl RegionState {
@@ -180,6 +190,8 @@ impl RegionState {
             weapons: Vec::new(),
             stable_mounts: Vec::new(),
             mount_rules: None,
+            fallen: Vec::new(),
+            life_events: Vec::new(),
         }
     }
 
@@ -257,6 +269,7 @@ impl RegionState {
         let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
         self.evolve_characters();
         self.tick = tick;
+        self.clear_fallen();
         Ok(StepResult {
             tick,
             movement_results,
@@ -265,6 +278,7 @@ impl RegionState {
             defeats,
             encounter_event,
             oldest_spawn_due_ticks: 0,
+            life_events: self.take_life_events(),
         })
     }
 

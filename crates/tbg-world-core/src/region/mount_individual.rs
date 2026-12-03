@@ -251,11 +251,8 @@ impl RegionState {
             let first = actor.individuals.keys().next().cloned().unwrap_or_default();
             actor.swap_mount(&first);
         }
+        // ECO06: the pools start full until persistence installs the stored health.
         self.remount(handle);
-        self.refresh_mount(handle, HpPolicy::Ratio);
-        if let Ok(entity) = self.entity_mut(handle) {
-            entity.vitals.hp = entity.vitals.max_hp;
-        }
         Ok(())
     }
 

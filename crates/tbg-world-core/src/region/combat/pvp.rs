@@ -7,6 +7,7 @@ pub(crate) const COMBAT_TAG_TICKS: u16 = 60;
 pub(crate) const RESPAWN_SHIELD_TICKS: u16 = 80;
 
 pub(super) struct PlayerHit {
+    hitter: EntityHandle,
     target: EntityHandle,
     plan: PlannedStrike,
 }
@@ -70,13 +71,20 @@ impl RegionState {
             entity.vitals.locked_until = entity.vitals.locked_until.max(tag);
         }
         Ok(PlayerHit {
+            hitter,
             target: candidate.target,
             plan,
         })
     }
 
     pub(super) fn commit_player_hit(&mut self, hit: PlayerHit) {
-        self.apply_target_damage(hit.target, hit.plan.damage, hit.plan.lock, hit.plan.respawn);
+        self.apply_target_damage(
+            hit.target,
+            hit.plan.damage,
+            hit.plan.lock,
+            hit.plan.respawn,
+            Some(hit.hitter),
+        );
         if let Ok(target) = self.entity_mut(hit.target)
             && target.vitals.hp == 0
         {
