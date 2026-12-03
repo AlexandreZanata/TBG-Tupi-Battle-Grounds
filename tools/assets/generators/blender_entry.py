@@ -82,6 +82,9 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1",
                                      *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
 
+EXPORT_OVERRIDES[humanoid_family.TEMPLATE].update(export_morph=True, export_apply=False,
+                                               export_morph_normal=False, export_morph_tangent=False)
+
 
 def main():
     resolved_path, out_dir = (Path(value) for value in sys.argv[sys.argv.index("--") + 1 :][:2])

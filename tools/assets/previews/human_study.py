@@ -79,6 +79,19 @@ def render_file(source, output, mode):
         return model["armature"].matrix_world @ b.head.lerp(b.tail, t)
 
     _play(model, "Idle", 3)
+    if mode == "face-angles":
+        center = (0, -0.01, 1.635)
+        for name, direction in (("front", (0, -1, 0.025)), ("profile", (1, 0, 0.025)),
+                                ("three-quarter", (0.72, -1, 0.025))):
+            shot(name, center, direction, 0.295)
+        eyes = [obj.data.shape_keys for obj in model["objects"] if obj.type == "MESH" and obj.data.shape_keys]
+        if eyes:
+            for keys in eyes:
+                for name in ("BlinkLeft", "BlinkRight"):
+                    if block := keys.key_blocks.get(name):
+                        block.value = 1.0
+            shot("blink", center, (0, -1, 0.025), 0.295)
+        return
     shot("front", (0, 0, 0.90), (0, -1, 0.06), 1.99)
     shot("three-quarter", (0, 0, 0.90), (0.54, -1, 0.11), 1.99)
     shot("face", (0, -0.025, 1.628), (0.32, -1, 0.055), 0.315)

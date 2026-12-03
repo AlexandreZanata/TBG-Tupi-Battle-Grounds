@@ -5,7 +5,7 @@ import bpy
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from generators.sculpt import bake
-from .face import LEVELS
+from . import complexion
 from .patches import TILES
 
 # The atlas is two squares wide: the body bake on the left, the articulated patch tiles on the right.
@@ -32,11 +32,9 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
         relief = 0.17 * stipple + 0.18 * broad
         rough = 0.60 + 0.05 * broad
         if tile == "face":
-            ix = np.linspace(0, 1, len(LEVELS))
-            z = np.interp(v, ix, [r[0] for r in LEVELS])
+            z = 1.50 + 0.255 * v
             theta = (u - 0.5) * 2 * np.pi
-            theta -= 0.55 * np.sin(theta)
-            x = np.interp(v, ix, [r[1] for r in LEVELS]) * anatomy["face_width"] * np.sin(theta)
+            x = 0.086 * anatomy["face_width"] * np.sin(theta)
             front = np.clip(np.cos(theta) * 2, 0, 1)
 
             def gauss(cx, cz, dx, dz):
@@ -52,27 +50,38 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
                 + 0.64 * gauss(0.018, 1.558, 0.027, 0.017)
                 + 0.34 * gauss(0.059, 1.606, 0.014, 0.029)
             )
-            # The lip color follows the continuous skin surface, including the recessed corners.
-            corner = np.clip(1 - (x / 0.026) ** 4, 0, 1)
-            lip_z = 1.5904 + 0.0017 * (np.abs(x) / 0.026) ** 2
-            upper = gauss(0.007, 1.594, 0.016, 0.0027)
-            lower = gauss(0.002, 1.587, 0.020, 0.0028)
-            base = tint(
-                base,
-                np.clip((upper + lower) * corner * 0.81, 0, 0.88),
-                rgb("lip") * np.array([1.12, 1.01, 1.04]),
-            )
-            base = tint(
-                base,
-                0.72 * front * corner * np.exp(-(((z - lip_z) / 0.00095) ** 2)),
-                skin * np.array([0.42, 0.29, 0.27]),
-            )
+            # Freckling, capillaries, faint folds and the brow arc follow the front of the skull.
+            melanin = np.clip((broad + 0.5 * np.sin(u*90+v*63)) * 0.6 + 0.36, 0, 1)
+            freckles = np.clip((np.sin(u*692+4*np.sin(v*51))*np.cos(v*519+np.sin(u*91))-0.74)*4, 0, 1)
+            base = tint(base, 0.30 * melanin * freckles * gauss(0.044, 1.639, 0.03, 0.022), skin * (0.69, 0.54, 0.45))
+            texture = complexion.skin_detail(u, v, front, seed)
+            pores = texture.mean(axis=2)
+            base *= 1 + 0.68 * texture
+            rough += 0.22 * pores
+            relief += 3.0 * pores
+            brows = complexion.brow(x, z, front, seed)
+            base = tint(base, brows, rgb("hair") * 1.28)
+            rough += 0.09*brows
+            outfit = int(a["outfit"])
+            if outfit not in (1, 3, 5):
+                # Fine short hairs graduate from exposed skin into the opaque locks.
+                top = np.maximum(0, np.cos(theta))
+                temple = np.abs(np.sin(theta))
+                edge = 1.596 + 0.103*top**0.78 + 0.037*temple - 0.015*temple**9 - 0.006*top*np.sin(theta*2+0.7)
+                edge += (0.004 * top if outfit == 4 else 0)
+                follicles = 0.44 + 0.39*np.sin(390*theta + 620*(z-edge) + 1.3*np.sin(91*theta))
+                coverage = np.clip((z-edge+0.011)/0.016, 0, 1) * np.clip((1.76-z)/0.01, 0,1)
+                base = tint(base, np.clip(coverage*(0.58+0.42*follicles),0,0.92), rgb("hair")*1.18)
+            crease = gauss(0.031, 1.648, 0.021, 0.005) * np.maximum(0,np.sin(1300*(z+0.08*abs(x))))
+            age = min(1.0, 0.20 + 0.32*anatomy.get("stubble", 1.0))
+            relief -= 0.12 * age * crease
+            base = tint(base, 0.11*age*crease, skin * (0.63,0.55,0.50))
             density = (0.13, 0.35, 0.10)[style] * anatomy.get("stubble", 1.0)
             grain = np.maximum(0, stipple - 0.12) * 1.8
             base = tint(base, np.clip(density * beard * (0.36 + grain), 0, 0.8), rgb("hair") * 1.1)
             # Pigment follows the cheekbone, narrower and less saturated near the nose.
             stripe = gauss(0.049, 1.635, 0.016, 0.0036) * (0.64 + 0.36 * bands(x, 44)) * front
-            base = tint(base, 0.47 * stripe, rgb("paint"))
+            base = tint(base, 0.28 * stripe, rgb("paint"))
             rough -= 0.065 * gauss(0, 1.63, 0.020, 0.018)
         if tile == "lips":
             base = tint(base, np.full(u.shape, 0.72), rgb("lip") * np.array([1.08, 1.03, 1.12]))
@@ -87,21 +96,33 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
         if tile == "ear":
             # Ear cartilage and nail beds: a little pinker and lighter than the surrounding skin.
             base = tint(base, np.full(u.shape, 0.16), np.array([0.86, 0.60, 0.52]))
+    elif tile in ("vermilion", "oral_cavity"):
+        if tile == "vermilion":
+            # Natural lip color varies through the upper lip and dampens toward the red border.
+            rose = skin * np.array([1.00, 0.80, 0.81])
+            base = rose * (0.93 + 0.07*v + 0.025*broad + 0.03*stipple)[..., None]
+            relief = 0.16*bands(u + 0.015*broad, 26) + 0.04*stipple
+            rough = 0.51 + 0.05*broad
+        else:
+            base = skin * (0.26+0.035*broad)[...,None] * (0.89, 0.46, 0.44)
+            relief, rough = 0*u, 0.70
     elif tile in ("hair", "brow"):
-        flow = u + 0.025 * np.sin(v * 7 + u * 5) + 0.012 * np.sin(v * 16 + u * 9)
-        rake = bands(flow, 20) * 0.58 + bands(flow, 52) * 0.31 + 0.11 * stipple
-        base = rgb("hair") * (0.74 + 1.55 * rake[..., None]) + np.array([0.015, 0.011, 0.010])
-        relief = rake
-        # Hair keeps a soft sheen along its strands; matte skin and cloth surround it.
-        rough = 0.50 + 0.14 * rake
+        flow = u + 0.031*np.sin(5*v + 12*u) + 0.012*np.sin(11*v + 26*u)
+        fiber = 0.45*bands(flow, 29, 0.65*np.sin(6*v)) + 0.27*bands(flow+0.004*np.sin(v*8), 72)
+        fiber += 0.18*bands(flow+0.009*np.sin(v*4+3*u), 9) + 0.10*stipple
+        glints = np.clip((fiber-0.45)*1.9,0,1)
+        warmth = np.array([0.115,0.072,0.045])
+        base = rgb("hair") * (0.70+1.12*fiber[...,None]) + warmth * glints[...,None]
+        rough = 0.69 - 0.16 * glints + 0.045*broad
+        relief = fiber*1.7
     elif tile in ("eye", "iris"):
         x, y = 2 * u - 1, 2 * v - 1
         rad = np.hypot(x, y)
         if tile == "eye":
-            base = np.broadcast_to(np.array([0.66, 0.61, 0.53]), u.shape + (3,))
+            base = np.broadcast_to(np.array([0.69, 0.625, 0.56]), u.shape + (3,))
         else:
             rays = np.sin(np.arctan2(y, x) * 19 + np.cos(rad * 20)) * 0.5 + 0.5
-            base = rgb("eye") * (0.90 + 1.85 * rays[..., None])
+            base = rgb("eye") * (0.9 + 2.3 * rays[..., None])
             base = tint(base, np.clip((0.42 - rad) * 18, 0, 1), (0.035, 0.022, 0.014))
             base = tint(base, np.clip((rad - 0.81) * 4.5, 0, 0.9), (0.075, 0.047, 0.022))
             base = tint(
@@ -110,7 +131,7 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
                 (0.87, 0.81, 0.71),
             )
         relief = 0.0 * u
-        rough = 0.34 + 0.05 * u
+        rough = 0.26 + 0.045 * u
     elif tile == "metal":
         base = np.array([0.57, 0.42, 0.24]) * (0.86 + 0.14 * stipple[..., None])
         rough = 0.48 + 0.09 * broad
@@ -151,11 +172,17 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
         relief = seam + buff * 0.40
     dy, dx = np.gradient(relief)
     nx, ny = -dx * 0.20, -dy * 0.20
+    occlusion = np.full(u.shape, 0.97)
+    if tile == "face":
+        sculpt = complexion.sculpt_surface(u, v)
+        nx += 0.52 * np.clip(2 * sculpt[:,:,0] - 1, -0.38, 0.38)
+        ny += 0.52 * np.clip(2 * sculpt[:,:,1] - 1, -0.38, 0.38)
+        occlusion *= 0.72 + 0.28 * sculpt[:,:,2]
     nz = 1 / np.sqrt(1 + nx**2 + ny**2)
     normals = np.stack((nx * nz, ny * nz, nz), axis=2) * 0.5 + 0.5
     orm = np.stack(
         (
-            np.full(u.shape, 0.97),
+            occlusion,
             np.broadcast_to(rough, u.shape),
             np.full(u.shape, 0.66 if tile == "metal" else 0),
         ),

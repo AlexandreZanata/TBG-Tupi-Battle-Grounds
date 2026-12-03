@@ -36,6 +36,24 @@ def codes(data, template, budget=BUDGET):
     return {item["code"] for item in glb.inspect(data, expectation(template), budget, LIMITS)[1]}
 
 
+class HumanoidSeatTests(unittest.TestCase):
+    def test_art007_i04_and_i07_reject_detached_seat_aliases(self):
+        original = (ASSETS / "characters" / "human_base" / "lod0.glb").read_bytes()
+        expected = expectation("humanoid_base_v1")
+
+        def offset(doc, names):
+            for name in names:
+                item = node(doc, name)
+                item["translation"][1] += 3.0
+
+        for names in (("socket_saddle",), ("socket_seat", "socket_saddle")):
+            with self.subTest(names=names):
+                data = repack(original, lambda doc: offset(doc, names))
+                findings = []
+                glb._check_human_seat(glb.Glb(data), expected, 0, findings)
+                self.assertEqual([f["code"] for f in findings], ["sockets.seat_contact"])
+
+
 class OrientationProbe(unittest.TestCase):
     template = "probe_orientation_v1"
 

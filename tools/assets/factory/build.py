@@ -120,7 +120,7 @@ def _publish(recipe, out_dir, levels, generated):
         "recipe": recipe["source"],
         "template": recipe["template"],
         "seed": recipe["seed"],
-        "third_party_inputs": [],
+        "third_party_inputs": TEMPLATES[recipe["template"]].get("third_party_inputs", []),
         **generated,
     }
     (out_dir / "provenance.json").write_bytes(registry.render_canonical(provenance))

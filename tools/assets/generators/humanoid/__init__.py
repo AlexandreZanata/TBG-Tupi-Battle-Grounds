@@ -26,8 +26,8 @@ from .skeleton import BODY_BONES, Warp, bones as reference_bones, landmarks as r
 SCULPT_VOXEL = 0.003
 RUNTIME_SOURCE_VOXEL = 0.005
 BODY_TRIANGLES = 4700
-# The pilot's LOD 0 total: patches (face, hands, garments) first, the sculpted body takes the rest.
-PILOT_TRIANGLES = 18000
+# Each published costume keeps its original torso surface, body UVs and seat contact.
+SURVIVOR_BODY_TRIANGLES = (6510, 8508, 7378, 7100, 7874, 8332)
 AO_SIZE = 512
 REGIONS = {"head": "head", "neck": "neck", "spine_03": "chest", "spine_02": "chest", "spine_01": "belly",
            "pelvis": "hips"}
@@ -174,7 +174,9 @@ def build(recipe, study_triangles=None, study_sculpt_path=None):
 
         prims = survivor.masses(appearance, anatomy)
         patch = survivor.geometry(anatomy, detail=2, outfit=int(appearance["outfit"]), prims=prims)
-        triangles = (study_triangles or PILOT_TRIANGLES) - sum(len(face) - 2 for face in patch.faces)
+        triangles = SURVIVOR_BODY_TRIANGLES[int(appearance["outfit"])]
+        if study_triangles is not None:
+            triangles = study_triangles - sum(len(face) - 2 for face in patch.faces)
         if triangles < 850:
             raise ValueError("The articulated patches leave too few triangles for the body")
     else:
@@ -242,20 +244,33 @@ def build(recipe, study_triangles=None, study_sculpt_path=None):
     for obj in (sculpt, cage):
         bpy.data.objects.remove(obj)
 
-    seat = _crotch(body)
+    # Joining the facial patches replaces the mesh storage behind Blender vertex coordinate views.
+    seat = _crotch(body).copy()
     armature = rigging.create(root, final_bones, PARENTS, "Human")
     rigging.bind(body, armature, skin, PARENTS, "Human")
     if patch:
+        body_count = len(body.data.vertices)
         details = patch.object()
         for vertex, influences in zip(details.data.vertices, patch.skin):
             shifted = _warp_point(vertex.co.copy(), influences, warp, rest_reference)
             vertex.co = shifted - Vector((0, 0, ground))
         details.data.materials.append(body.active_material)
+        if patch.filament_faces:
+            from .survivor import groom
+            details.data.materials.append(groom.material(appearance, recipe["seed"]))
         rigging.bind(details, armature, patch.skin, PARENTS, "Survivor patches")
         bpy.ops.object.select_all(action="DESELECT")
         body.select_set(True)
         details.select_set(True)
         bpy.context.view_layer.objects.active = body
         bpy.ops.object.join()
+        body.shape_key_add(name="Neutral")
+        for name, offsets in patch.expressions.items():
+            block = body.shape_key_add(name=name)
+            for i, movement in enumerate(offsets):
+                if movement.any():
+                    # All head loops have full head weight. Apply the same linear body variation to their deltas.
+                    delta = Vector((movement[0] * warp.shoulders, movement[1], movement[2])) * warp.scale
+                    block.data[body_count + i].co += delta
     _sockets(armature, final_bones, seat)
     motion.bake(armature, final_bones, seat, warp.scale, survivor=pilot)

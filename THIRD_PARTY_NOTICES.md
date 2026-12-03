@@ -83,3 +83,7 @@ SOFTWARE.
 ## Twemoji standard emoji set (P75)
 
 The sixteen PNG graphics in `crates/tbg-client/assets/emoji/standard/` are by Twitter, Inc. and other contributors, from Twemoji v14.0.2. Graphics are licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/. Source and attribution: https://github.com/twitter/twemoji/tree/v14.0.2. Files are renamed to permanent game ids; source codepoints are frozen in `tbg_core::protocol::STANDARD_EMOJI_ASSETS`. No endorsement is implied.
+
+## MakeHuman anatomical head and facial actions
+
+The six Origins human appearances use an adapted portion of the MakeHuman hm08 base mesh, selected facial action units and facial material masks from MPFB 2.0.17. The source credits Data Collection AB, Joel Palmius, Jonas Hauquier and the MakeHuman community. The graphical assets are dedicated to the public domain under CC0 1.0. The Factory fits their head topology to the Origins rig and authors its own eyes, scalp, character proportions, materials and expression combinations. [MPFB source and license](https://github.com/makehumancommunity/mpfb2/tree/v2.0.17) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

@@ -4,7 +4,7 @@ import numpy as np
 
 from generators.sculpt import skinning
 
-from . import boots, face, field_hat, garments, hair, hands
+from . import boots, field_hat, head, garments, hair, hands
 from .fitting import Field
 from .patches import Patches
 from .. import wardrobe
@@ -24,7 +24,7 @@ def geometry(anatomy, detail=1, outfit=0, prims=()):
     def skin(points):
         return skinning.skin(np.array([tuple(point) for point in points]), prims, rest)
 
-    face.details(patch, anatomy)
+    head.build(patch, anatomy)
     hair.build(patch, anatomy, style, outfit)
     hands.build_all(patch)
     boots.build(patch, field, skin)

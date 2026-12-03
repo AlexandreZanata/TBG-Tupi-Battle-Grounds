@@ -698,6 +698,11 @@ TEMPLATES[toxodon_family.TEMPLATE] = {
 # AF06: the base human of `humanoid_v1`, sculpted and baked like the SR
 # creatures. Body variations warp one canonical runtime mesh (ART-004-I05).
 TEMPLATES[humanoid_family.TEMPLATE] = {
+    "authored_files": ["anatomical-head.npz", "anatomical-head-runtime.npz", "skin_detail.png", "anatomical-face-relief.png"],
+    "third_party_inputs": [{"author": "MakeHuman Community", "asset": "hm08 head and facial action units",
+                            "revision": "MPFB v2.0.17", "license": "CC0-1.0",
+                            "sha256": "92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe",
+                            "source": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.17/src/mpfb/data"}],
     "type": "character",
     "rig": humanoid_family.RIG,
     "sections": {

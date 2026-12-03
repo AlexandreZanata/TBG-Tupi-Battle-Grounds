@@ -1,325 +1,367 @@
 {
  "characters/farmer_carter/lod0.glb": {
-  "file": "fbf434e1929503e1f93f2c71.png",
-  "recipe": "856e2bf4e2942c97d701ed37f887cc3ce0d9d5333f20d44e76447b451bf5003c",
+  "file": "ae0026c565be4b3e40227c41.png",
+  "recipe": "ef96b92ff7501503160f519cf27c1f74d93cff7e0bc66ac431375d0842e54ccf",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 869521531,
+    "stamp": 2207474854,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 2136064776,
+    "stamp": 809097182,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 290181617,
+    "stamp": 575909530,
     "width": 2048
    }
   ]
  },
  "characters/farmer_carter/lod1.glb": {
-  "file": "46dd3b599278edb901eede93.png",
-  "recipe": "deeed2a849841f98802fe71374a0e4e833c94aed675ee5fa71a8e39df667a7ca",
+  "file": "250f0e4fb5d07ad7fc54c9b0.png",
+  "recipe": "13ecbb2d97b6821820da61f2b3134564ba503e436a7cb6a201a042186db9b7f5",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 2583995689,
+    "stamp": 3005045897,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 1522461434,
+    "stamp": 371065246,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 3454009854,
+    "stamp": 4255352838,
     "width": 512
    }
   ]
  },
  "characters/farmer_grower/lod0.glb": {
-  "file": "d34b1686b6477dbef16f5b54.png",
-  "recipe": "df085a172fd9acab60aa981cb16afe8ad4a25f80160eda05542c261b6f887d25",
+  "file": "93b84e921c3b2285772b4674.png",
+  "recipe": "060d8d583e5ad604bae6b9cc8866fd239c2f6978168eee71d2bbca4a8ef81fba",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 1229355312,
+    "stamp": 703290020,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 2887727848,
+    "stamp": 1568116295,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 3336426871,
+    "stamp": 521573051,
     "width": 2048
    }
   ]
  },
  "characters/farmer_grower/lod1.glb": {
-  "file": "cd4e0c9549450e61d8d560df.png",
-  "recipe": "e09a2f267e64cfbb3330b7cab009e52af148f1fc99d0f1f3b534093463f49621",
+  "file": "965e27e15acc8690bc2c69fe.png",
+  "recipe": "1de43e9daa6dfa82be1f08b0fe42fa22a21a5b00529d9531de2c508282309e37",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 244971576,
+    "stamp": 2507241246,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 2127935222,
+    "stamp": 612762215,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 4120897895,
+    "stamp": 3549377983,
     "width": 512
    }
   ]
  },
  "characters/farmer_storekeeper/lod0.glb": {
-  "file": "a68226869ff817c863b8b6c0.png",
-  "recipe": "18d059ff77c4db005fb494ea82e4d7c7ccdee107e5080611078a7824416a05ec",
+  "file": "5ef80b47c888eeb23fe87eec.png",
+  "recipe": "6438ba92571fa1b1621875c9c9819185714095e6263b4833e7b7e187c02b97bc",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 3645280025,
+    "stamp": 3692056193,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 635474811,
+    "stamp": 3491347765,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 472768504,
+    "stamp": 1114553038,
     "width": 2048
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "cutout",
+    "stamp": 1284192645,
+    "width": 256
    }
   ]
  },
  "characters/farmer_storekeeper/lod1.glb": {
-  "file": "7b37c8964a262b6c74d7131a.png",
-  "recipe": "80121275026dec268cbb076197344c98d4ae80df79f318913ea0bc223d48697a",
+  "file": "bc9b3c2766ad8ccdb2221781.png",
+  "recipe": "fc92e365949702f13ec475d4f41ef7fa93f382bbb307c12c132cdb94182399fe",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 3274575436,
+    "stamp": 1167869603,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 3232041589,
+    "stamp": 1166420619,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 759849125,
+    "stamp": 4267162278,
     "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "cutout",
+    "stamp": 1284192645,
+    "width": 256
    }
   ]
  },
  "characters/frontier_soldier/lod0.glb": {
-  "file": "0aceed29c61840b853d5c4e5.png",
-  "recipe": "c83d1cecbd8f3da620788c6dcda77be24fd8bac39ec5c3d9ea0aa48e6b2870fe",
+  "file": "96ffd3cf603a4bf01aa546db.png",
+  "recipe": "d22d5eb4478713e9e27ef27dfab7d5131b86ccb5830ef1df5f7f46a1747e8879",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 487803684,
+    "stamp": 3273617836,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 4183320376,
+    "stamp": 4127195120,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 3236180196,
+    "stamp": 3630472805,
     "width": 2048
    }
   ]
  },
  "characters/frontier_soldier/lod1.glb": {
-  "file": "965e712cbec78e588aed7fb2.png",
-  "recipe": "41ff1a65f1ca985fe62213672ee17d5dbde2bd2265dd70eabcf446bc2cfa3c8c",
+  "file": "4e6fa0feb9dc92909816d6b7.png",
+  "recipe": "2233cf0485bddc89272e34d83464b49b93b6ce3a77f623aec609766e4dbe9e7e",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 386390403,
+    "stamp": 2417995414,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 2886190317,
+    "stamp": 1702710191,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 1846986516,
+    "stamp": 547592084,
     "width": 512
    }
   ]
  },
  "characters/human_base/lod0.glb": {
-  "file": "9e8237053511ac5e7ce2fc9a.png",
-  "recipe": "9a7d2a9fedd7d7c33c40d0fe82093094f5c8c7028fb97c0484fb066cd0cb2743",
+  "file": "80d095d449d07bef86807f0b.png",
+  "recipe": "1397b2c1db6c42814cad9cc6d126899475dd6e483149fffff81943498775677b",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 1798171164,
+    "stamp": 113556271,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 1882084108,
+    "stamp": 1189754081,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 4145104741,
+    "stamp": 2486559939,
     "width": 2048
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "cutout",
+    "stamp": 2529649129,
+    "width": 256
    }
   ]
  },
  "characters/human_base/lod1.glb": {
-  "file": "f79d21022a61edfb91384c71.png",
-  "recipe": "cb935625315a63a3621daa7ca139682373b3fc186f7ddbd60cbceb91ecf6b02d",
+  "file": "b4b81433f7dda3a39c151812.png",
+  "recipe": "40f179f3508f92297edebe3997e7928b6d877253aca2e6f18b7247bfb21eab3b",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 3394385498,
+    "stamp": 1038490861,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 3187007617,
+    "stamp": 499923735,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 1355640001,
+    "stamp": 1346949271,
     "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "cutout",
+    "stamp": 2529649129,
+    "width": 256
    }
   ]
  },
  "characters/relic_scout/lod0.glb": {
-  "file": "1db2f6ce0b41114d30012377.png",
-  "recipe": "0ba81901449f1df784f6e220ba3f0f4f300752ace220a6ae3f87aab30af22938",
+  "file": "08fd57030b6d1b7f1305f882.png",
+  "recipe": "f90d37456a57ecc89409c745befc42dd4320399e13c9afba4076384309c806a1",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2884222515,
+    "stamp": 4020498350,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 2197324356,
+    "stamp": 834344200,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2321975537,
+    "stamp": 2260674859,
     "width": 2048
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "cutout",
+    "stamp": 3396053935,
+    "width": 256
    }
   ]
  },
  "characters/relic_scout/lod1.glb": {
-  "file": "09413ea4ac01dae0ac37dddb.png",
-  "recipe": "36b8a292074c297e87a356f7b4b174df2eaf01d4fa4aa7cd717844577fa7c3f9",
+  "file": "b6fe84bbd600739ac55fa433.png",
+  "recipe": "80fe3c21c61094ac4e2001afa5cc5c42a5af8c2a6ffe404fdc64ee44e3dd31e4",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 2568493870,
+    "stamp": 2742955830,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 2305682245,
+    "stamp": 2312105182,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 533715899,
+    "stamp": 1883271388,
     "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "cutout",
+    "stamp": 3396053935,
+    "width": 256
    }
   ]
  },
