@@ -14,7 +14,7 @@
 
 Settle one durable, nonnegative integer currency grant for a qualifying
 authoritative defeat. Existing PvE reward eligibility belongs to C012/C013.
-The preview currency is `reward_token`. The three Outpost farmers also settle private material barter in PostgreSQL under the farmer rule in GAME-DESIGN. Each transfer atomically updates a character bag, the farmer stock and an immutable receipt with balanced item quantities. The reward wallet is independent. Player-to-player trade, marketplace transfers, public
+The currency is Tupi Coins (TC, internal key `reward_token`; [ADR-0036](../decisions/ADR-0036-tupi-coins-monetary-authority.md), [guide](../economy/TUPI-COINS.md)). The three Outpost farmers also settle private material barter in PostgreSQL under the farmer rule in GAME-DESIGN. Each transfer atomically updates a character bag, the farmer stock and an immutable receipt with balanced item quantities. The reward wallet is independent. Player-to-player trade, marketplace transfers, public
 monetization and real-money balances are future work. Future item quantities
 and currency balances use bounded nonnegative integers under a reviewed
 capacity and ownership model.
@@ -136,8 +136,10 @@ public projection and metric labels.
 
 ## Persistence and compatibility
 
-Persist the immutable request fields and result via `reward_receipts` and
-`character_balances` from C015. Receipt storage includes format version,
+Persist the immutable request fields and result via `reward_receipts` and,
+under the ADR-0036 `ledger` authority, the monetary core (`wallet_accounts`,
+balanced ledger entries and a `monetary_issuance` record); `character_balances`
+from C015 is frozen history after the cutover. Receipt storage includes format version,
 world/defeat identity, origin region, catalog digest, beneficiary,
 reward and currency keys, delta, digest, prior/resulting wallet balances
 and revisions, and recording time. Replays return the recorded result,

@@ -87,6 +87,8 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 
 ## Backend economy and authority rules (Proposed)
 
+- **Tupi Coins (ADR-0036).** The game's one currency is Tupi Coins (TC, internal key `reward_token`): integer, initial balance 0, no real-money value. Only enabled server sources mint (today the forest-encounter reward of 1 TC); per-event caps are 1,000 (creature, quest), 100,000 (World Boss, budgeted) and 10,000 (NPC sales, budgeted) TC, with every source except creature rewards disabled until approved (**Proposed**). See `docs/economy/TUPI-COINS.md`.
+
 - **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.
 - **Kill reward proximity (`BE006`).** A character is eligible for a creature kill reward only when in the creature's authoritative region and within **2,000 cm** (20 m) of the defeat position.
 - **Item binding (`BE001`, `BE002`, `BE008`).** Unique items declare a `bind_policy` in `items.json`: `None` (default, freely tradable), `BindOnPickup` (sets `ItemInstance::bound = true` on mint/grant; e.g., `reinforced_saddle`), or `BindOnEquip` (sets `ItemInstance::bound = true` permanently the first time the item is equipped; e.g., `frontier_weapon`, `frontier_armor`). Stackable items never bind. Bound items are refused in direct trades, marketplace listings and mail attachments.

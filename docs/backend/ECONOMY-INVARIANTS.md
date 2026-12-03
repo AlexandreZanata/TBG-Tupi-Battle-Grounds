@@ -6,7 +6,12 @@ Everything below is enforced by `BackendEngine` **in memory**. Nothing is
 durable: no SQL adapter writes the `1004`–`1005` wallet, item, receipt or
 outbox tables, so a restart loses all of it, and the engine acknowledges an
 effect when its in-memory state changes, not after a durable commit. Making
-these invariants hold across PostgreSQL transactions is **Planned**.
+these invariants hold across PostgreSQL transactions is **Planned** for this
+engine. The live game server's Tupi Coins already hold them durably through
+the PostgreSQL monetary core of ADR-0036 ([guide](../economy/TUPI-COINS.md)),
+which also adds the `CharacterBank` account for the Explorer Bank; this
+in-memory engine must move to that core before its shops, trade, market or
+mail go live.
 
 ## 1. Invariants
 
