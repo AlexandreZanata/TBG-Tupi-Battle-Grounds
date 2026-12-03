@@ -241,6 +241,7 @@ fn eco06_mount_absorbs_falls_and_never_heals_while_the_explorer_lives_apart() {
     let view = capital.entity_view(reborn).unwrap();
     let (human, mounts) = capital.life(reborn).unwrap();
     assert_eq!((view.hp, human.hp), (DEFAULT_HUMAN_HP, DEFAULT_HUMAN_HP));
+    assert_eq!(capital.lives(reborn), 1, "a new life");
     assert_eq!(
         mounts[&INSTANCE],
         MountHealth {

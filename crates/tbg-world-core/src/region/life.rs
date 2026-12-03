@@ -100,9 +100,12 @@ impl RegionState {
         handle: EntityHandle,
         human_hp: u16,
         mounts: BTreeMap<u64, MountHealth>,
+        life: u32,
     ) -> Result<(), WorldError> {
         let actor = self.entity_mut(handle)?.character_mut()?;
         actor.human.hp = human_hp.min(actor.human.max_hp);
+        // Deaths are identified by the life they ended: the counter never goes back.
+        actor.life = actor.life.max(life);
         actor.mount_health = mounts;
         let incapacitated = actor
             .individuals

@@ -37,9 +37,10 @@ impl WorldState {
         handle: EntityHandle,
         human_hp: u16,
         mounts: std::collections::BTreeMap<u64, crate::MountHealth>,
+        life: u32,
     ) -> Result<(), WorldError> {
         self.owning_region(handle)?
-            .set_life(handle, human_hp, mounts)
+            .set_life(handle, human_hp, mounts, life)
     }
 
     /// ECO06: install the criminal record persistence confirmed (a login).

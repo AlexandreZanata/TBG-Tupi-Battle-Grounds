@@ -126,6 +126,12 @@ pub(crate) async fn load(db: &impl GenericClient, who: i64) -> Result<StoredLife
         stored.human_ready_s = seconds(row.get(3));
         stored.mount_ready_s = seconds(row.get(4));
         stored.protected_s = seconds(row.get(5));
+        // Defeated and gone before the respawn: the login is the next life, whole (as a
+        // respawn would be). Stored again with the new counter, so a repeated login agrees.
+        if stored.human_hp == Some(0) {
+            stored.human_hp = None;
+            stored.life = stored.life.saturating_add(1);
+        }
     }
     for row in db
         .query(

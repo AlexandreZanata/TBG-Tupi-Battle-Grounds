@@ -376,6 +376,7 @@ impl Owner {
             resident.handle,
             stored.human_hp.unwrap_or(u16::MAX),
             stored.mounts.clone(),
+            stored.life,
         );
         let _ = self.world.set_standing(resident.handle, stored.standing);
         resident.life.learn(now, &stored);
