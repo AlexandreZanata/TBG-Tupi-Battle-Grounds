@@ -314,6 +314,16 @@ These are shared node trees and text built from the authority's values. No platf
 
 Rarity colours are grey (common), green (uncommon), blue (rare), purple (legendary) and gold (mythic).
 
+## Tupi Coins (ADR-0036)
+
+There is one shared icon asset (`assets/ui/icons/tupi_coin.png`, a 32 px pixel coin upscaled with nearest-neighbour filtering) and one text format, built from the authority's confirmed values. No platform styling differs.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| HUD purse | A 15 px coin icon followed by `N TC`. A reward still settling shows `N TC (+…)`. A committed reward shows `N TC (+n)` and then the plain balance. | Pending capture | Pending | Pending (web phase deferred) |
+| Explorer Bank coin page | The tab is titled "Tupi Coins". The page shows `N TC` for the bank and for the wallet, with captions "Tupi Coins no banco"/"Tupi Coins in the bank" and "Tupi Coins na carteira"/"Tupi Coins in your wallet". The amount prompt reads `…   N TC`. | Pending capture | Pending | Pending (web phase deferred) |
+| Hunter's Bag item value | The value line reads "TC de valor"/"TC value" and the amounts end in `TC`. | Pending capture | Pending | Pending (web phase deferred) |
+
 ## Explorer City and third-person camera
 
 The native desktop milestone uses Linux as the reference for Windows. The third-person camera checks the volume between the camera and the rider for both leafy and woody parts of nearby trees at each mesh level. Obstructing branches and fronds fade out together and return as the rider passes. Gameplay collisions and positions still come from the server. The camera regression uses the player's reported Ancient Highlands position at (28, 20) metres. [Before](../evidence/media/origins-explorer-city/canopy-before.jpg) · [After on Linux](../evidence/media/origins-explorer-city/canopy-after.jpg). Windows visual verification is pending.

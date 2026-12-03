@@ -35,7 +35,7 @@ pub(super) fn description(entry: &Entry, locale: Locale, game: &GameCatalog, act
                     tr(locale, "Pilha máxima", "Stack limit"),
                     i.max_stack,
                     i.base_value,
-                    tr(locale, "fichas de valor", "token value")
+                    tr(locale, "TC de valor", "TC value")
                 )
             },
         ),
@@ -58,7 +58,7 @@ pub(super) fn description(entry: &Entry, locale: Locale, game: &GameCatalog, act
                 tr(locale, "Nível", "Level"),
                 r.required_level,
                 r.cost_tokens,
-                tr(locale, "fichas", "tokens"),
+                "TC",
                 r.output_qty
             )
         }
@@ -83,12 +83,7 @@ pub(super) fn description(entry: &Entry, locale: Locale, game: &GameCatalog, act
                 })
                 .collect::<Vec<_>>()
                 .join(" · ");
-            format!(
-                "{goals}\n{} XP  ·  {} {}",
-                q.reward_xp,
-                q.reward_tokens,
-                tr(locale, "fichas", "tokens")
-            )
+            format!("{goals}\n{} XP  ·  {} TC", q.reward_xp, q.reward_tokens)
         }
         Entry::Weapon(_) => String::new(),
     }

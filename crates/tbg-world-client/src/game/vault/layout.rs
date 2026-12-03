@@ -164,7 +164,22 @@ impl Ui<'_, '_, '_> {
     }
     fn coins(&mut self, parent: Entity, v: &VaultView, withdraw: bool, state: &VaultUi) {
         let balance = if withdraw { v.stored_coins } else { v.wallet };
-        self.label(parent, format!("T$ {balance}"), 22., GOLD);
+        // ADR-0036: Tupi Coins in the Explorer Bank (withdraw) or the wallet (deposit).
+        self.label(parent, format!("{balance} TC"), 22., GOLD);
+        self.label(
+            parent,
+            if withdraw {
+                tr(self.lang, "Tupi Coins no banco", "Tupi Coins in the bank")
+            } else {
+                tr(
+                    self.lang,
+                    "Tupi Coins na carteira",
+                    "Tupi Coins in your wallet",
+                )
+            },
+            12.,
+            FG,
+        );
         let line = self.line(parent);
         self.button(
             line,
@@ -250,7 +265,7 @@ pub(super) fn paint(
     for (page, pt, en) in [
         (Page::Weapons, "Armas", "Weapons"),
         (Page::Items, "Itens", "Items"),
-        (Page::Coins, "Moedas", "Coins"),
+        (Page::Coins, "Tupi Coins", "Tupi Coins"),
     ] {
         ui.button(
             nav,
@@ -280,7 +295,7 @@ pub(super) fn paint(
         ui.label(
             panel,
             format!(
-                "{}   T$ {}",
+                "{}   {} TC",
                 tr(l, "Digite o valor", "Type an amount"),
                 if state.amount.is_empty() {
                     "0"

@@ -315,7 +315,10 @@ pub(super) fn spawn_crest(
         .spawn((
             Node {
                 flex_shrink: 0.,
-                padding: UiRect::axes(px(8), px(3)),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                column_gap: px(4),
+                padding: UiRect::axes(px(6), px(3)),
                 border: UiRect::all(px(1.0)),
                 border_radius: BorderRadius::all(px(4)),
                 ..default()
@@ -325,10 +328,20 @@ pub(super) fn spawn_crest(
             ChildOf(arms),
         ))
         .id();
+    // ADR-0036: the Tupi Coins mark (owner-approved pixel coin) beside the confirmed balance.
+    commands.spawn((
+        ImageNode::new(assets.load("ui/icons/tupi_coin.png")),
+        Node {
+            width: px(15),
+            height: px(15),
+            ..default()
+        },
+        ChildOf(purse),
+    ));
     commands.spawn((
         TokensLabel,
         TextLayout::default().with_no_wrap(),
-        Text::new("T$ 0"),
+        Text::new("0 TC"),
         TextFont::from_font_size(12.0),
         TextColor(TEXT_GOLD),
         ChildOf(purse),
