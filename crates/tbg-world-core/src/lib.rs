@@ -6,6 +6,7 @@ pub mod collision;
 mod combat;
 pub mod content;
 mod entity;
+pub mod genetics;
 /// Carriage may be empty after an outpost deposit.
 pub const NO_WEAPON: u8 = u8::MAX;
 mod identity;
