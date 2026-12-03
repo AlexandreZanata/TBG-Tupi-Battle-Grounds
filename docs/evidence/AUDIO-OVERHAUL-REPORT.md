@@ -1,9 +1,9 @@
 # TBG Origins — relatório da reformulação de áudio (AUDIO00–AUDIO10)
 
 Relatório para o proprietário. Branch `phase/origins-audio-factory`, a partir de
-`origin/main` `601180c3`, com a `main` em `280da38c` integrada por merge em
+`origin/main` `601180c3`, com a `main` em `81d3403a` integrada por merge em
 2026-12-03. Decisão registrada no
-[ADR-0032](../decisions/ADR-0032-audio-factory-and-presentation-cues.md);
+[ADR-0033](../decisions/ADR-0033-audio-factory-and-presentation-cues.md);
 instruções de reprodução em [tools/audio/README.md](../../tools/audio/README.md).
 
 **Limite principal:** o agente não ouve áudio. Níveis, durações, hashes, licenças,
@@ -118,14 +118,14 @@ no roteiro. Nenhuma suíte completa foi executada.
 | `cargo check -p tbg-world-client --lib --target wasm32-unknown-unknown` | Passou: o backend Web Audio compila. Não foi executado em navegador. |
 | `python tools/audio/cli.py registry` | Consistente: todo arquivo existe, confere com o hash e tem origem registrada. |
 | Sessão local com dois clientes (`scripts/origins-audio-session.sh` e `cli.py session`; servidor e PostgreSQL descartáveis, build debug, Xvfb, RTX 4060) | Dois percursos completos. **Caça** (carabina, besta, bacamarte; 9 disparos): todos com ataque sonoro junto ao lançamento, desvio mediano 11,5 ms e máximo 40,5 ms, com quadros de ~80 ms. **Arsenal** (pistola dupla, arco, mosquete; 6 disparos, catálogo final de 530 sons): desvio mediano 7,5 ms e máximo 28,5 ms, com quadros de ~55 ms; dois impactos ouvidos um tempo de voo depois, em média 21 ms. O segundo jogador, parado no Posto, ouviu os mesmos tiros 17–19 dB mais baixos. Na primeira captura os passos da montaria tinham pico igual ao dos tiros; o ganho dos passos foi reduzido nas receitas. |
-| Depois do merge da `main` (`280da38c`) | `cargo fmt --all -- --check`, `cargo metadata --locked`, catálogo de jogo, registro de assets, cadeias de mip e `cli.py registry` passaram; os mesmos 22 testes de áudio passaram de novo. A checagem wasm e as sessões gravadas não foram repetidas nessa árvore. |
+| Depois do merge da `main` (`81d3403a`) | `cargo fmt --all -- --check`, `cargo metadata --locked`, catálogo de jogo, registro de assets, cadeias de mip e `cli.py registry` passaram; os mesmos 22 testes de áudio passaram de novo. A checagem wasm e as sessões gravadas não foram repetidas nessa árvore. |
 | Build Windows | Não executado. |
 
 Medições pedidas:
 
 | Medida | Valor |
 | --- | --- |
-| Tamanho do pacote de áudio | 6,66 MB em 530 arquivos (antes: 2,8 MB em 117). O limite de 5,0 MB citado no ADR-0030 foi ultrapassado; o ADR-0032 propõe 8 MB. |
+| Tamanho do pacote de áudio | 6,66 MB em 530 arquivos (antes: 2,8 MB em 117). O limite de 5,0 MB citado no ADR-0030 foi ultrapassado; o ADR-0033 propõe 8 MB. |
 | Sons simultâneos | Limite de 24 efeitos + 1 voz + ambiente, igual ao anterior; substituição por prioridade. Pico real em jogo não foi instrumentado. |
 | Memória de áudio | Não medida. Os clipes continuam decodificados sob demanda e em cache; os da arma equipada são pré-decodificados. |
 | Clipping | Nenhuma amostra em fundo de escala nas quatro capturas (pico máximo −2,7 dBFS). O limitador suave do mixer foi mantido. |

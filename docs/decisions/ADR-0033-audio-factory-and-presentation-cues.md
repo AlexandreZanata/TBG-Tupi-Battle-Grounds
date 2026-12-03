@@ -1,4 +1,4 @@
-# ADR-0032: Audio Factory and presentation-synchronized sound
+# ADR-0033: Audio Factory and presentation-synchronized sound
 
 - Status: Proposed. Listening sign-off, a Windows build and a browser run are pending.
 - Date: 2026-12-02
