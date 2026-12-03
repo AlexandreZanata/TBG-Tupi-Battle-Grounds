@@ -169,7 +169,10 @@ pub(super) struct GameFrame {
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
     pub reward: Option<RewardNotice>,
+    /// The selected mount's experience (ADR-0031).
     pub experience: u32,
+    /// Every own mount that has earned experience, by public ordinal (wire 1.12).
+    pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
 }
 
 #[derive(Resource)]

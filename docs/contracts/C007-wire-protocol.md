@@ -180,6 +180,21 @@ size limit. A new client intention is unnecessary for proximity pickup.
 [Canonical 1.11 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_11.hex)
 pin the inherited bytes and a minimal ground view.
 
+### Version 1.12 (stable ledger)
+
+Server opcode `0x8b` carries the recipient's private stable ledger
+(ADR-0031, ADR-0032): `count: u8`, then that many
+`(mountRef: u16, experience: u32)` pairs. `mountRef` is the public ordinal
+of one of the recipient's own mount definitions. Pairs ascend strictly by
+`mountRef`, at most 17 are sent, and a mount with zero experience is left
+out, so one ledger has one encoding. Each ledger replaces the previous one
+and belongs to the character, not to a region epoch. The control frame
+limit applies. No client intention changes. Every inherited layout matches
+1.11 with the minor version byte set to 12; a 1.11 peer is refused by the
+exact version check.
+[Canonical 1.12 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_12.hex)
+pin the inherited bytes, an empty ledger and a two-mount ledger.
+
 ## Invariants
 
 | Stable ID | Requirement |

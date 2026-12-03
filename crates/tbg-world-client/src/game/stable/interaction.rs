@@ -145,6 +145,9 @@ pub(in crate::game) fn update(
             StableLabel::MountSpeed(spd) => {
                 spd.replace("Vel.", i18n::tr(locale, i18n::TextKey::StableSpeedPrefix))
             }
+            StableLabel::MountExperience(key) => {
+                super::ledger::caption(&frame, &catalog, locale, key)
+            }
         };
         if text.0 != translated {
             text.0 = translated;

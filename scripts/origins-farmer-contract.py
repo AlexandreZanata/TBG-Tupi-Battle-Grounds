@@ -16,7 +16,7 @@ spec = importlib.util.spec_from_file_location(
 )
 wire = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wire)
-PREFIX = b"TBGO\x01\x0b"
+PREFIX = b"TBGO\x01\x0c"
 
 
 def position(row):
@@ -69,7 +69,7 @@ class Game:
                     }
                 )
             elif op == 0x83:
-                self.tick, self.rows = wire.view(body, 11)
+                self.tick, self.rows = wire.view(body, 12)
                 for row in self.rows.values():
                     if row[2] in self.spots:
                         self.spots[row[2]].add(position(row))

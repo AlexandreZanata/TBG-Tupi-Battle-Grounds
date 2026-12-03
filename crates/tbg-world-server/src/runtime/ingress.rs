@@ -425,7 +425,13 @@ impl Owner {
                 continue;
             };
             let projection = match self.world.region(resident.handle.region) {
-                Some(region) => session.publish(region, &self.catalog, &appearances),
+                Some(region) => {
+                    let projection = session.publish(region, &self.catalog, &appearances);
+                    if matches!(projection, Projection::Published(_)) {
+                        session.publish_stable(region, &self.catalog, now);
+                    }
+                    projection
+                }
                 None => Projection::Failed,
             };
             match projection {

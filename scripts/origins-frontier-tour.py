@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location(
 )
 witness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(witness)
-PREFIX = b"TBGO\x01\x0b"
+PREFIX = b"TBGO\x01\x0c"
 STEP = 0x03
 SHOOT = 0x06
 SELECT_WEAPON = 0x07
@@ -77,7 +77,7 @@ class Session:
                 header = integers(body, 8)
                 if header[0] != self.epoch:
                     continue
-                self.tick, self.rows = witness.view(body, 11)
+                self.tick, self.rows = witness.view(body, 12)
                 self.xp, self.ready = header[6], header[5]
                 self.at = position(self.rows[self.own])
                 return
@@ -290,7 +290,7 @@ async def run(args, report):
     package = (args.content / "catalog.json").read_bytes()
     report.update(
         catalog_sha256=hashlib.sha256(package).hexdigest(),
-        wire="1.11",
+        wire="1.12",
         ordered_sector_ids=[regions[k]["id"] for k in sorted(regions)],
     )
     async with websockets.connect(
