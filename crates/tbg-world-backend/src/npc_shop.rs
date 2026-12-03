@@ -93,6 +93,12 @@ impl NpcShopState {
             .shops
             .get(shop_id)
             .ok_or_else(|| BackendError::NotFound(format!("npc shop {shop_id}")))?;
+        if shop.merchant.is_some() {
+            // ECO02: a merchant trades only at its city counter, through the Origins authority.
+            return Err(BackendError::OutOfRange(format!(
+                "merchant {shop_id} trades at its city counter"
+            )));
+        }
         if profile.region_id != shop.region_id {
             return Err(BackendError::OutOfRange(format!(
                 "character in region {}, shop {} is in {}",

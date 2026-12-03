@@ -139,6 +139,7 @@ impl BackendCatalog {
     }
 
     fn validate_shops(&self) -> BackendResult<()> {
+        self.validate_merchants()?;
         for shop in self.shops.values() {
             if shop.price_revision == 0 || shop.sell_multiplier_bps > 10_000 {
                 return Err(BackendError::ContentValidation(format!(

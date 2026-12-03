@@ -2,12 +2,17 @@
 
 mod asset_registry;
 mod loader;
+mod merchant;
 mod types;
 mod validation;
 mod world_cross_validate;
 
 use std::collections::BTreeMap;
 
+pub use merchant::{
+    BarterOfferDef, MAX_BARTER_SIDE, MAX_MERCHANT_BARTERS, MAX_MERCHANT_STOCK, MAX_MERCHANT_TRADES,
+    MerchantDef, MerchantOwnerType, PricingMode, StockMode, TradeOfferDef,
+};
 pub use types::{
     AbilityDef, BindPolicy, ContentManifest, ContentManifestFile, CraftingRecipeDef,
     CraftingStationDef, CreatureDef, EquipSlot, ItemCategory, ItemDef, ItemQty, LevelCurveRow,

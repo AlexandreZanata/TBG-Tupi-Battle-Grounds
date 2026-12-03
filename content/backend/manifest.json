@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4,
+  "revision": 5,
   "files": [
     {
       "path": "items/items.json",
@@ -26,6 +26,11 @@
       "path": "shops/frontier_trader.json",
       "bytes": 1264,
       "sha256": "45d21549e3280c0671cdefe6918768acaa4e2681572026b9860043dfce7e5394"
+    },
+    {
+      "path": "shops/resource_market.json",
+      "bytes": 3078,
+      "sha256": "6c685bf2ce9a8790779d8ba5c1cfbd2e28a2d2c882b1df759504e87c95fd0267"
     },
     {
       "path": "crafting_recipes/recipes.json",

@@ -117,10 +117,16 @@ impl BackendCatalog {
             parse("loot_tables/loot_tables.json")?,
             "loot_tables/loot_tables.json",
         )?;
-        let shops_doc: ShopsDoc = decode_json(
-            parse("shops/frontier_trader.json")?,
-            "shops/frontier_trader.json",
-        )?;
+        // Every manifest file under `shops/` holds shops; a new merchant is a new file.
+        let mut shops_doc = ShopsDoc { shops: Vec::new() };
+        for (path, bytes) in verified_files
+            .iter()
+            .filter(|(p, _)| p.starts_with("shops/"))
+        {
+            let doc: ShopsDoc = decode_json(bytes, path)?;
+            shops_doc.shops.extend(doc.shops);
+        }
+        parse("shops/frontier_trader.json")?;
         let recipes_doc: RecipesDoc = decode_json(
             parse("crafting_recipes/recipes.json")?,
             "crafting_recipes/recipes.json",

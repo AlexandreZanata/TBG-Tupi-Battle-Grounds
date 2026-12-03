@@ -173,12 +173,22 @@ pub struct NpcShopDef {
     pub id: String,
     pub name: String,
     pub region_id: String,
+    /// Legacy worker-prototype position. A `merchant` takes its position from its counter.
+    #[serde(default)]
     pub x_cm: i32,
+    #[serde(default)]
     pub z_cm: i32,
+    #[serde(default)]
     pub interaction_radius_cm: u32,
     pub price_revision: u32,
+    /// Legacy worker-prototype sale rate; merchants declare explicit prices instead.
+    #[serde(default)]
     pub sell_multiplier_bps: u32,
+    #[serde(default)]
     pub offers: Vec<NpcShopOfferDef>,
+    /// ECO02 Universal NPC Commerce, served by the Origins authority at a city counter.
+    #[serde(default)]
+    pub merchant: Option<super::merchant::MerchantDef>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
