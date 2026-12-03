@@ -1,20 +1,20 @@
-//! Frontier look of the world camera: HDR tone, colour grade, soft bloom, sharpening and contact shade.
+//! Frontier look of the world camera: colour grade, sharpening and contact shade.
 
 use bevy::{
     anti_alias::contrast_adaptive_sharpening::ContrastAdaptiveSharpening,
-    camera::Hdr,
     ecs::system::EntityCommands,
     pbr::{ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel},
-    post_process::bloom::Bloom,
     prelude::*,
     render::view::{ColorGrading, ColorGradingGlobal, ColorGradingSection},
 };
 
 /// `temporal` is the native path whose depth, normal and history buffers can carry occlusion.
+///
+/// Every pass added here extends the frame by its encoding and submission, not by its
+/// pixels. HDR with bloom cost a tenth of the frame rate for a glow that could not be seen
+/// in daylight, so the camera stays on the in-shader tonemap.
 pub(super) fn configure(camera: &mut EntityCommands, temporal: bool) {
     camera.insert((
-        // Light stays linear until one shared tonemap, so bloom and the grade see true highlights.
-        Hdr,
         ColorGrading {
             global: ColorGradingGlobal {
                 post_saturation: 1.05,
@@ -26,12 +26,7 @@ pub(super) fn configure(camera: &mut EntityCommands, temporal: bool) {
             },
             ..default()
         },
-        // Energy-conserving scatter: sunlit thatch, water and fire glow without lifting the blacks.
-        Bloom {
-            intensity: 0.08,
-            ..Bloom::NATURAL
-        },
-        // Restores the edge contrast that antialiasing and bloom soften, most visibly in motion.
+        // Restores the edge contrast that antialiasing softens.
         ContrastAdaptiveSharpening {
             enabled: true,
             sharpening_strength: 0.35,
