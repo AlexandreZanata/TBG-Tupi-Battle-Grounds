@@ -23,16 +23,18 @@ impl RegionState {
         {
             return false;
         }
+        // Migration and development tools may serve the previous outpost catalogue.
+        if self.definition.settlement_services().is_empty() {
+            return self
+                .definition
+                .map_places()
+                .iter()
+                .find(|p| p.id == "outpost-vault")
+                .is_some_and(|p| p.in_radius(entity.pose.position));
+        }
         self.definition
-            .map_places()
-            .iter()
-            .find(|place| place.id == "outpost-vault")
-            .is_some_and(|place| {
-                let x = u64::from(entity.pose.position.x_cm.abs_diff(place.x_cm));
-                let z = u64::from(entity.pose.position.z_cm.abs_diff(place.z_cm));
-                let r = u64::from(place.radius_cm);
-                x <= r && z <= r && x * x + z * z <= r * r
-            })
+            .settlement_at(entity.pose.position)
+            .is_some_and(|service| service.id == "explorer_bank" && service.offers("bank"))
     }
 
     pub(crate) fn set_carried_weapons(

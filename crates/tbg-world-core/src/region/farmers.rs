@@ -68,6 +68,15 @@ impl RegionState {
         if character.passage_fenced || actor.vitals.hp == 0 {
             return None;
         }
+        if !self.definition.settlement_services().is_empty()
+            && !self
+                .definition
+                .settlement_services()
+                .iter()
+                .any(|s| s.id == "resource_farm" && s.offers("farmer"))
+        {
+            return None;
+        }
         let idx = usize::from(farmer.checked_sub(1)?);
         let worker = self.entity(*self.farmers.get(idx)?).ok()?;
         if !matches!(worker.kind,EntityKind::Farmer(n) if usize::from(n)==idx) {

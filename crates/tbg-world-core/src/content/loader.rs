@@ -13,8 +13,8 @@ use super::definition::{
 };
 use super::{
     CatalogDigest, CatalogError, CatalogErrorClass, ContentFile, ContentId, DefinitionKind,
-    MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES, MAX_MANIFEST_ENTRIES, MAX_PATH_BYTES, SCHEMA_VERSION,
-    valid_key,
+    MAX_MANIFEST_BYTES, MAX_MANIFEST_ENTRIES, MAX_PATH_BYTES, SCHEMA_VERSION,
+    definition_byte_limit, valid_key,
 };
 
 #[derive(Debug, Deserialize)]
@@ -124,7 +124,7 @@ pub(super) fn verify_files<'a>(
         if !valid_relative_path(file.path) {
             return Err(CatalogError::new(Error::UnsafePath, "files.path"));
         }
-        if file.bytes.len() > MAX_DEFINITION_BYTES {
+        if file.bytes.len() > definition_byte_limit(file.path) {
             return Err(CatalogError::new(Error::SizeLimit, "files.bytes"));
         }
         if supplied.insert(file.path, file.bytes).is_some() {

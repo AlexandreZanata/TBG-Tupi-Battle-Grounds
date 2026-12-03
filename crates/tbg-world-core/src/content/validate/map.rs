@@ -71,7 +71,7 @@ mod tests {
                 .all(|position| region.is_safe_zone(position))
         );
         let mut json: serde_json::Value = serde_json::from_str(CAPITAL).unwrap();
-        json["safe_zones"][0]["max_z_cm"] = serde_json::json!(3501);
+        json["safe_zones"][0]["max_z_cm"] = serde_json::json!(region.bounds().max().z_cm + 1);
         let outside: RegionSource = serde_json::from_value(json).unwrap();
         assert_eq!(validate(&outside).unwrap_err().field, "safe_zones");
     }

@@ -131,6 +131,8 @@ pub struct RegionSource {
     pub(in crate::content) territories: Vec<TerritoryDefinition>,
     #[serde(default, deserialize_with = "limited_vec::<_, _, 3>")]
     pub(in crate::content) farmers: Vec<crate::content::FarmerDefinition>,
+    #[serde(default, deserialize_with = "limited_vec::<_, _, 32>")]
+    pub(in crate::content) settlement_services: Vec<crate::content::SettlementService>,
     /// Optional central plaza for settlement regions (ADR-0029).
     #[serde(default)]
     pub(in crate::content) plaza: Option<PlazaDefinition>,

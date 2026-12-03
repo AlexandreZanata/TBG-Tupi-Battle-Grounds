@@ -63,6 +63,7 @@ pub(super) fn validate_region(
         default_spawn_position,
     };
     super::super::farmers::validate(&region)?;
+    super::super::settlement::validate(&region)?;
     Ok(region)
 }
 

@@ -5,6 +5,10 @@ mod farmers;
 mod fauna;
 pub use farmers::{FARMER_IDS, FarmerDefinition};
 mod geometry;
+mod settlement;
+pub use settlement::{
+    LocalizedText, ServiceAvailability, ServiceCapability, SettlementNpc, SettlementService,
+};
 mod loader;
 mod validate;
 mod validate_fauna;
@@ -32,6 +36,15 @@ use validate::validate_definitions;
 
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
+/// Region files can include an entire settlement and its bilingual service catalogue.
+pub fn definition_byte_limit(path: &str) -> usize {
+    if path.starts_with("regions/") {
+        64 * 1024
+    } else {
+        MAX_DEFINITION_BYTES
+    }
+}
+
 pub const MANIFEST_PATH: &str = "catalog.json";
 
 const SCHEMA_VERSION: u16 = 1;
