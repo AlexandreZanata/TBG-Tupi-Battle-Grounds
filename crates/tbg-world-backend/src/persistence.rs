@@ -1,4 +1,4 @@
-//! PostgreSQL migrator for backend schema `1004`-`1008` and the fenced `region_ownership` adapter (`BE022`).
+//! PostgreSQL migrator for backend schema `1004`-`1009` and the fenced `region_ownership` adapter (`BE022`).
 
 use std::time::Duration;
 
@@ -18,6 +18,8 @@ pub const MIGRATION_1007_SQL: &str =
     include_str!("../../../migrations/backend/1007-tupi-coins-authority.sql");
 pub const MIGRATION_1008_SQL: &str =
     include_str!("../../../migrations/backend/1008-npc-commerce.sql");
+pub const MIGRATION_1009_SQL: &str =
+    include_str!("../../../migrations/backend/1009-workshop-crafting.sql");
 
 /// Static metadata for each backend migration.
 #[derive(Debug, Clone, Copy)]
@@ -54,6 +56,11 @@ pub const BACKEND_MIGRATIONS: &[BackendMigration] = &[
         version: 1008,
         name: "1008-npc-commerce.sql",
         sql: MIGRATION_1008_SQL,
+    },
+    BackendMigration {
+        version: 1009,
+        name: "1009-workshop-crafting.sql",
+        sql: MIGRATION_1009_SQL,
     },
 ];
 
