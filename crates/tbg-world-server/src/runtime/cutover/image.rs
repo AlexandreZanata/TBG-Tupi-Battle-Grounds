@@ -90,6 +90,7 @@ impl Owner {
             let mounts = mount_experience(region, r.handle)?;
             if r.location.unconfirmed(actor.pose.position)
                 || !r.progress.settled(borrowed(&mounts))
+                || !r.armory.settled(region, r.handle)
                 || region.character_revision(r.handle).ok()? != revision
             {
                 return None;
@@ -270,6 +271,8 @@ impl Owner {
                 respawn_reservation: None,
                 respawn_control: None,
                 progress: Progress::new(row.mounts, now),
+                // ECO04: the actor kept its belt; provenance is reread on the next tick.
+                armory: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;

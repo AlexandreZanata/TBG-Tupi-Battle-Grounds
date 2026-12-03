@@ -35,12 +35,13 @@ impl Owner {
                 account_session,
                 stored,
                 stabled,
-                carried_weapons,
                 carriage_revision,
                 wallet,
                 expires_at,
                 reply,
                 roster,
+                belt,
+                carried_weapons,
                 entitled_weapons,
             } = admission;
             if reply.is_closed() {
@@ -51,8 +52,7 @@ impl Owner {
                     stored,
                     &stabled,
                     roster.as_deref(),
-                    entitled_weapons,
-                    carried_weapons,
+                    (belt, carried_weapons, entitled_weapons),
                     carriage_revision,
                     wallet,
                     expires_at,
@@ -73,8 +73,11 @@ impl Owner {
         stored: StoredCharacter,
         stabled: &[(String, u32)],
         roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
-        entitled_weapons: u16,
-        carried_weapons: u16,
+        (belt, carried_weapons, entitled_weapons): (
+            Option<Vec<tbg_world_protocol::WeaponCard>>,
+            u16,
+            u16,
+        ),
         carriage_revision: u64,
         wallet: Wallet,
         expires_at: CredentialExpiry,
@@ -106,12 +109,14 @@ impl Owner {
             }
             None => spawn_admitted(&mut self.world, &stored, stabled, roster)?,
         };
-        let catalog_weapons = self
-            .world
-            .region(handle.region)
-            .ok_or(AdmitError::InvalidLocation)?
-            .catalog_weapon_mask();
-        if already_resident.is_none_or(|r| carriage_revision >= r.carriage_revision) {
+        // ECO04: the belt is the carried instances; live wear of a resident is kept.
+        let install = already_resident.is_none_or(|r| carriage_revision >= r.carriage_revision);
+        if install && belt.is_none() {
+            let catalog_weapons = self
+                .world
+                .region(handle.region)
+                .ok_or(AdmitError::InvalidLocation)?
+                .catalog_weapon_mask();
             self.world
                 .set_entitled_weapons(handle, entitled_weapons)
                 .map_err(|_| AdmitError::InvalidLocation)?;
@@ -169,7 +174,16 @@ impl Owner {
                         .chain(stabled.iter().cloned()),
                     now,
                 ),
+                armory: Default::default(),
             });
+        if install
+            && let Some(belt) = &belt
+            && !Self::install_belt(&mut self.world, resident, belt)
+        {
+            return Err(AdmitError::InvalidLocation);
+        }
+        // A new session receives the belt on its first tick.
+        resident.armory.forget_sent();
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
         }
@@ -250,7 +264,7 @@ impl Owner {
                         &self.db,
                         session,
                         input,
-                        self.world.region(route.entity().region),
+                        (self.world.region(route.entity().region), &self.ground),
                         revision,
                         action,
                     ) {
@@ -594,6 +608,7 @@ impl Owner {
     }
 
     pub(super) fn dispatch_checkpoints(&mut self, now: Instant, final_checkpoint: bool) {
+        self.sync_armories(now, final_checkpoint);
         let mut retired = Vec::new();
         for (&character, resident) in &mut self.residents {
             if resident.transfer.is_some() {
@@ -614,7 +629,8 @@ impl Owner {
             let defeated = entity.life == EntityLife::Defeated;
             let expired = resident.vault.is_none()
                 && resident.retired_at.is_some_and(|deadline| now >= deadline)
-                && !region.retained_combat(resident.handle);
+                && !region.retained_combat(resident.handle)
+                && resident.armory.settled(region, resident.handle);
             if expired && !defeated && !resident.location.unconfirmed(position) {
                 retired.push((character, resident.handle));
                 continue;

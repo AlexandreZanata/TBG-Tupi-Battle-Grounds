@@ -13,6 +13,8 @@ pub(super) struct Plan<'a> {
     /// The player's side: inputs consumed (-) and outputs received (+).
     pub goods: Vec<(&'a str, i32)>,
     pub cost: i64,
+    /// ECO04: the output is one individual weapon, minted instead of stacked.
+    pub weapon: bool,
 }
 
 pub(super) fn resolve<'a>(
@@ -30,15 +32,18 @@ pub(super) fn resolve<'a>(
     let def = *recipes
         .get(usize::from(recipe))
         .ok_or(CraftResult::RecipeChanged)?;
+    let weapon = def.category == Some(RecipeCategory::Weapons);
     let open = match def.category {
         Some(RecipeCategory::Refinement) => req.counter.refine,
         Some(RecipeCategory::Components) => req.counter.components,
+        Some(RecipeCategory::Weapons) => req.counter.weapons,
         _ => false,
     };
     if def.status != RecipeStatus::Available || !open {
         return Err(CraftResult::Unavailable);
     }
-    if batch > station.max_batch.unwrap_or(DEFAULT_MAX_BATCH) {
+    // One weapon per operation: each is an individual with its own identity.
+    if batch > station.max_batch.unwrap_or(DEFAULT_MAX_BATCH) || (weapon && batch != 1) {
         return Err(CraftResult::BatchTooLarge);
     }
     let batch = i32::from(batch);
@@ -63,5 +68,6 @@ pub(super) fn resolve<'a>(
         batch,
         goods,
         cost,
+        weapon,
     })
 }

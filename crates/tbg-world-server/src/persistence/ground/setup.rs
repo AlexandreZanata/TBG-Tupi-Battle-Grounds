@@ -30,6 +30,10 @@ impl Database {
         tx.batch_execute(include_str!("../vault/legacy.sql"))
             .await
             .map_err(statement_failure)?;
+        // ECO04: historical weapon entitlements become individual instances, once.
+        tx.batch_execute(include_str!("../armory/legacy.sql"))
+            .await
+            .map_err(statement_failure)?;
         let world = tbg_world_core::WorldId::FIRST.get();
         // ADR-0036: historical balances move into the ledger only while the legacy
         // authority stands; afterwards `character_balances` is frozen and never read again.

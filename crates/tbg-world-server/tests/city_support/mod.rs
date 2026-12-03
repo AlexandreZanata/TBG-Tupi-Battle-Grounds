@@ -12,8 +12,9 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ClientMsg, CraftAction, CraftView, Hello, Intent, IntentKind, MarketAction, MarketView,
-    RegionBegin, ResultCode, ServerMsg, VaultAction, VaultView, decode_server, encode_client,
+    ArsenalView, ClientMsg, CraftAction, CraftView, Hello, Intent, IntentKind, MarketAction,
+    MarketView, RegionBegin, ResultCode, ServerMsg, VaultAction, VaultView, decode_server,
+    encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -85,14 +86,18 @@ impl Fixture {
     }
 
     pub async fn place(&self, who: i64, at: Position) {
+        self.place_in(who, "capital", at).await;
+    }
+
+    pub async fn place_in(&self, who: i64, region: &str, at: Position) {
         let moved = self
             .sql
             .execute(
                 "UPDATE tbg_origins.character_locations SET x_cm = $2, z_cm = $3,
                      region_id = (SELECT region_id FROM tbg_origins.regions
-                                  WHERE world_id = 1 AND region_content_id = 'capital')
+                                  WHERE world_id = 1 AND region_content_id = $4)
                  WHERE world_id = 1 AND character_id = $1",
-                &[&who, &at.x_cm, &at.z_cm],
+                &[&who, &at.x_cm, &at.z_cm, &region],
             )
             .await
             .unwrap();
@@ -190,6 +195,8 @@ pub struct WireClient {
     pub socket: Socket,
     pub begin: RegionBegin,
     pub seq: u64,
+    /// ECO04: the latest belt the authority pushed.
+    pub arsenal: Option<ArsenalView>,
 }
 
 impl WireClient {
@@ -213,6 +220,7 @@ impl WireClient {
             socket,
             begin,
             seq: 0,
+            arsenal: None,
         }
     }
 
@@ -235,6 +243,7 @@ impl WireClient {
                     m @ (ServerMsg::Market(_) | ServerMsg::Vault(_) | ServerMsg::Workshop(_)) => {
                         private = Some(m)
                     }
+                    ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     _ => {}
                 }
             }

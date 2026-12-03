@@ -46,6 +46,8 @@ pub(super) enum IdentityRequest {
         super::workshop::Request,
         Completion<tbg_world_protocol::CraftView>,
     ),
+    /// ECO04: the carried weapons after a pickup changed the bag.
+    Belt(i64, Completion<(u64, Vec<tbg_world_protocol::WeaponCard>)>),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
@@ -59,6 +61,7 @@ impl IdentityRequest {
             | Self::Farmer(..)
             | Self::Market(..)
             | Self::Workshop(..)
+            | Self::Belt(..)
             | Self::Account(..)
             | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
@@ -91,12 +94,18 @@ pub(super) enum CheckpointRequest {
         experience: i64,
         completion: Completion<()>,
     },
+    /// ECO04: wear of carried weapons, monotonic within each repair generation.
+    Wear {
+        character: i64,
+        reports: Vec<super::armory::Wear>,
+        completion: Completion<()>,
+    },
 }
 
 impl CheckpointRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Write(..) | Self::Experience { .. } => Operation::Checkpoint,
+            Self::Write(..) | Self::Experience { .. } | Self::Wear { .. } => Operation::Checkpoint,
             Self::Reconcile { .. } => Operation::Reconcile,
             Self::Transfer(..) => Operation::Transfer,
             Self::Ground(..) | Self::Reward(..) => Operation::Reward,
@@ -175,6 +184,15 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::workshop::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Belt(who, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::armory::reload(&mut client, who),
                     )
                     .await
             }
@@ -312,6 +330,19 @@ pub(super) async fn checkpoint_worker(
                             &mount,
                             experience,
                         ),
+                    )
+                    .await
+            }
+            CheckpointRequest::Wear {
+                character,
+                reports,
+                completion,
+            } => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::armory::record_wear(&client, character, &reports),
                     )
                     .await
             }

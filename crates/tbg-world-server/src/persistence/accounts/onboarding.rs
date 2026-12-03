@@ -162,7 +162,7 @@ pub(super) async fn complete(
         .iter()
         .find(|(key, _)| *key == choice.weapon)
         .map(|(_, ordinal)| *ordinal);
-    let (Some(ordinal), true, true) = (
+    let (Some(_), true, true) = (
         weapon,
         starters.mounts.contains(&choice.mount),
         appearance_index(&choice.appearance).is_some(),
@@ -194,17 +194,43 @@ pub(super) async fn complete(
         .await
         .map_err(db)?
         .get(0);
-    let bit = 1i32 << ordinal;
+    // ECO04: the starter weapon is one bound instance in the bag, never a catalog mask.
     tx.execute(
         "INSERT INTO tbg_origins.outpost_vaults (world_id, character_id, carried, entitled)
-         VALUES ($1, $2, $3, $3)
+         VALUES ($1, $2, 0, 0)
          ON CONFLICT (world_id, character_id) DO UPDATE
-         SET carried = EXCLUDED.carried, entitled = EXCLUDED.entitled,
-             revision = tbg_origins.outpost_vaults.revision + 1",
-        &[&WORLD, &character, &bit],
+         SET carried = 0, entitled = 0, revision = tbg_origins.outpost_vaults.revision + 1",
+        &[&WORLD, &character],
     )
     .await
     .map_err(db)?;
+    let weapon_item = choice.weapon.replace('-', "_");
+    let minted = tx
+        .execute(
+            "WITH slot AS (
+                 SELECT min(n)::smallint AS n FROM generate_series(0, 59) n
+                 WHERE NOT EXISTS (SELECT 1 FROM tbg_origins.inventory_slots s
+                     WHERE s.world_id = $1 AND s.character_id = $2 AND s.slot_index = n)),
+             made AS (
+                 INSERT INTO tbg_origins.item_instances (instance_id, world_id, item_id,
+                     owner_character_id, location_kind, location_ref, durability,
+                     max_durability, bound, origin)
+                 SELECT gen_random_uuid(), $1, d.item_id, $2, 'Inventory',
+                     'char:' || $2 || ':slot:' || slot.n, d.max_durability, d.max_durability,
+                     true, 'starter'
+                 FROM tbg_origins.item_definitions d, slot
+                 WHERE d.item_id = $3 AND d.category = 'Weapon' AND slot.n IS NOT NULL
+                 RETURNING instance_id, item_id, location_ref)
+             INSERT INTO tbg_origins.inventory_slots (world_id, character_id, slot_index,
+                 item_id, quantity, instance_id)
+             SELECT $1, $2, slot.n, made.item_id, 1, made.instance_id FROM made, slot",
+            &[&WORLD, &character, &weapon_item],
+        )
+        .await
+        .map_err(db)?;
+    if minted != 1 {
+        return Err(StorageError::Incompatible);
+    }
     tx.execute(
         "UPDATE tbg_origins.preview_accounts SET appearance_id = $1 WHERE character_id = $2",
         &[&choice.appearance, &character],

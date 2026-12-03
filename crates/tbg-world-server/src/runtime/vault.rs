@@ -1,6 +1,9 @@
 //! Admit the nearby owner's operations in order and reconcile committed carriage on the live actor.
 use super::{
-    CloseReason, Owner, detach,
+    CloseReason, Owner,
+    armory::Armory,
+    detach,
+    hunting::GroundState,
     session::{Operation, QueuedInput, SessionState},
 };
 use crate::persistence::{Database, StorageError, Wallet, vault::Request};
@@ -21,7 +24,7 @@ impl Pending {
         db: &Database,
         session: &SessionState,
         input: QueuedInput,
-        region: Option<&RegionState>,
+        (region, ground): (Option<&RegionState>, &GroundState),
         revision: u64,
         action: VaultAction,
     ) -> Result<Self, (QueuedInput, ResultCode)> {
@@ -37,9 +40,12 @@ impl Pending {
         let request = Request {
             character,
             epoch: session.ground_epoch(),
-            weapons: region.entitled_weapon_mask(session.lease.entity()),
+            weapons: 0,
             revision,
             action,
+            // ECO04: wear first, so a stored weapon keeps what it lost in the field.
+            wear: Armory::reports(region, session.lease.entity()),
+            hunting: ground.hunting.clone(),
         };
         match db.try_vault(request) {
             Ok(receiver) => Ok(Self {
@@ -71,12 +77,17 @@ impl Owner {
                 detach(&mut self.world, resident, now, CloseReason::Detached);
                 continue;
             };
-            if view.revision >= resident.carriage_revision
-                && self
-                    .world
-                    .set_carried_weapons(resident.handle, view.carried_weapons)
-                    .is_err()
-            {
+            // ECO04: the bank's cards are the belt; a schema without instances keeps masks.
+            let current = view.revision >= resident.carriage_revision;
+            let installed = !current
+                || if Self::instanced(&self.world, resident) {
+                    Self::install_belt(&mut self.world, resident, &view.weapons)
+                } else {
+                    self.world
+                        .set_carried_weapons(resident.handle, view.carried_weapons)
+                        .is_ok()
+                };
+            if !installed {
                 detach(&mut self.world, resident, now, CloseReason::Detached);
                 continue;
             }

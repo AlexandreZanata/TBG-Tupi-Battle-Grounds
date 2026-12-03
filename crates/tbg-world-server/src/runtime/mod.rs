@@ -1,6 +1,7 @@
 //! The Tokio owner for both authoritative regions and their bounded ingress.
 
 mod appearance;
+mod armory;
 mod checkpoint;
 pub(crate) mod cutover;
 mod drain;
@@ -284,8 +285,9 @@ impl WorldHandle {
                 stored: authenticated.character,
                 stabled: authenticated.stabled,
                 roster: authenticated.roster,
-                entitled_weapons: authenticated.entitled_weapons,
+                belt: authenticated.belt,
                 carried_weapons: authenticated.carried_weapons,
+                entitled_weapons: authenticated.entitled_weapons,
                 carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
                 account_session: authenticated.account_session,
@@ -307,11 +309,13 @@ pub(super) struct Admission {
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.
-    pub(super) carried_weapons: u16,
     pub(super) carriage_revision: u64,
     pub(super) stabled: Vec<(String, u32)>,
     /// ADR-0035: the owned dinosaurs as individuals and the owned weapons.
     pub(super) roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
+    /// ECO04: the carried weapon instances; `None` keeps the legacy masks.
+    pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
+    pub(super) carried_weapons: u16,
     pub(super) entitled_weapons: u16,
     pub(super) wallet: Wallet,
     pub(super) expires_at: CredentialExpiry,
@@ -336,6 +340,8 @@ pub(super) struct Resident {
     pub(super) respawn_reservation: Option<tbg_world_core::CharacterReservation>,
     pub(super) respawn_control: Option<OwnedSemaphorePermit>,
     pub(super) progress: Progress,
+    /// ECO04: the carried weapons' provenance, pushed belt and wear writes.
+    pub(super) armory: armory::Armory,
 }
 
 pub(super) struct Staged {

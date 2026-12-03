@@ -1,6 +1,7 @@
 //! Bounded asynchronous PostgreSQL storage for the Origins authority.
 
 pub(crate) mod accounts;
+pub(crate) mod armory;
 mod checkpoint;
 mod config;
 mod economy_report;
@@ -358,6 +359,15 @@ impl Database {
         self.submit_identity(IdentityRequest::Workshop(request, complete))?;
         Ok(result)
     }
+    /// ECO04: reread the carried weapons after a pickup changed the bag.
+    pub(crate) fn try_belt(
+        &self,
+        character: i64,
+    ) -> Result<Received<(u64, Vec<tbg_world_protocol::WeaponCard>)>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Belt(character, complete))?;
+        Ok(result)
+    }
     pub(crate) fn try_account(
         &self,
         operation: accounts::Request,
@@ -433,6 +443,21 @@ impl Database {
             character: checkpoint::bigint(character.get())?,
             mount: mount.to_owned(),
             experience: i64::from(experience),
+            completion,
+        })?;
+        Ok(result)
+    }
+
+    /// ECO04: record live weapon wear on the single-writer lane, off the simulation tick.
+    pub(crate) fn try_record_wear(
+        &self,
+        character: CharacterId,
+        reports: Vec<armory::Wear>,
+    ) -> Result<Received<()>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Wear {
+            character: checkpoint::bigint(character.get())?,
+            reports,
             completion,
         })?;
         Ok(result)

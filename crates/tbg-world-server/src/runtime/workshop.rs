@@ -1,7 +1,9 @@
 //! ECO03: admit a crafting request only at a station the living character reaches now, read
 //! receipts and history from anywhere, and deliver the private result to the requester.
 use super::{
-    CloseReason, Owner, detach,
+    CloseReason, Owner,
+    armory::Armory,
+    detach,
     hunting::GroundState,
     session::{Operation, QueuedInput, SessionState},
 };
@@ -20,6 +22,8 @@ pub(super) struct Pending {
     input: QueuedInput,
     slot: OwnedSemaphorePermit,
     receiver: oneshot::Receiver<Result<CraftView, StorageError>>,
+    /// ECO04: an armoury view carries the belt the authority arms.
+    armory: bool,
 }
 
 /// The station bound to the counter in reach, and which crafting tabs that counter opens.
@@ -35,8 +39,11 @@ fn resolve(
     let counter = Counter {
         refine: service.offers("refine"),
         components: service.offers("components"),
+        weapons: service.offers("craft"),
+        upgrade: service.offers("upgrade"),
+        repair: service.offers("repair"),
     };
-    (counter.refine || counter.components || service.offers("recipes"))
+    (counter.refine || counter.components || service.offers("recipes") || counter.armory())
         .then(|| (station.id.clone(), counter))
 }
 
@@ -73,12 +80,14 @@ impl Pending {
             revision,
             catalog,
             action,
+            wear: region.map_or_else(Vec::new, |r| Armory::reports(r, session.lease.entity())),
         };
         match db.try_workshop(request) {
             Ok(receiver) => Ok(Self {
                 input,
                 slot,
                 receiver,
+                armory: counter.armory(),
             }),
             Err(_) => Err((input, ResultCode::Busy)),
         }
@@ -110,6 +119,14 @@ impl Owner {
                     balance: view.wallet,
                     revision: view.wallet_revision,
                 };
+            }
+            // ECO04: a crafted, upgraded or repaired weapon arms the actor at once.
+            if pending.armory && !view.station.is_empty() {
+                let belt: Vec<_> = view.services.iter().map(|o| o.weapon.clone()).collect();
+                if !Self::install_belt(&mut self.world, resident, &belt) {
+                    detach(&mut self.world, resident, now, CloseReason::Detached);
+                    continue;
+                }
             }
             let Some(session) = resident.session.as_mut() else {
                 continue;

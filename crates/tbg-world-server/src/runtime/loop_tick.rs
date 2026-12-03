@@ -82,7 +82,8 @@ impl Owner {
                     let confirmed = self.unconfirmed_count() == 0
                         && self.unconfirmed_transfers() == 0
                         && self.rewards.is_empty()
-                        && !self.ground.busy();
+                        && !self.ground.busy()
+                        && self.armories_settled();
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {
@@ -171,6 +172,8 @@ impl Owner {
     fn checkpoints_can_progress(&self) -> bool {
         self.db.checkpoint_authority_available()
             && (self.ground.busy()
+                // ECO04: a weapon's wear is still being written.
+                || !self.armories_settled()
                 || self.rewards.iter().any(PendingReward::can_progress)
                 || self.residents.values().any(|resident| {
                     if let Some(transfer) = &resident.transfer {

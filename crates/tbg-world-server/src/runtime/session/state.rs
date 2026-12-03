@@ -271,6 +271,10 @@ impl SessionState {
                     command: LoadoutCommand::SelectWeapon(weapon_id),
                     epoch: self.epoch,
                 },
+                IntentKind::ArmWeapon { slot } => Operation::Loadout {
+                    command: LoadoutCommand::Arm(slot),
+                    epoch: self.epoch,
+                },
                 IntentKind::SelectMount { mount_ordinal } => {
                     match catalog.definition_id(mount_ordinal) {
                         Some(id) if id.kind == tbg_world_core::content::DefinitionKind::Mount => {

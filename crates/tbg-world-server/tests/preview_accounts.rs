@@ -504,6 +504,7 @@ mod contract {
         assert_eq!(rows[0].get::<_, i32>(5), 32);
         assert_eq!(rows[0].get::<_, &str>(6), "starter");
         assert_eq!(rows[0].get::<_, Option<&str>>(7), Some("raptor_saddle"));
+        // ECO04 (ADR-0039): the starter bow is one bound instance on the belt; no mask grants.
         let vault = sql
             .query_one(
                 "SELECT carried, entitled FROM tbg_origins.outpost_vaults WHERE character_id = $1",
@@ -511,9 +512,27 @@ mod contract {
             )
             .await
             .unwrap();
+        assert_eq!((vault.get::<_, i32>(0), vault.get::<_, i32>(1)), (0, 0));
+        let weapons = sql
+            .query(
+                "SELECT i.item_id, i.origin, i.bound, i.durability, i.location_kind
+                 FROM tbg_origins.item_instances i
+                 JOIN tbg_origins.inventory_slots s USING (instance_id)
+                 WHERE i.owner_character_id = $1",
+                &[&id],
+            )
+            .await
+            .unwrap();
+        assert_eq!(weapons.len(), 1, "only the starter weapon");
         assert_eq!(
-            (vault.get::<_, i32>(0), vault.get::<_, i32>(1)),
-            (1 << 6, 1 << 6)
+            (
+                weapons[0].get::<_, &str>(0),
+                weapons[0].get::<_, &str>(1),
+                weapons[0].get::<_, bool>(2),
+                weapons[0].get::<_, i32>(3),
+                weapons[0].get::<_, &str>(4),
+            ),
+            ("arco_explorador", "starter", true, 120, "Inventory")
         );
         // The human is permanent.
         host.post(
