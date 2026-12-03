@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Stage the ECO02 Resource Market demo on a disposable loopback world: two explorers at the
+# market counter, the first carrying materials a hunt left in its bag, and a dev authority.
+# Usage: scripts/origins-market-demo.sh SERVER CONTENT STAGE_DIR
+# STAGE_DIR receives a.key, b.key, endpoint and ready; touch STAGE_DIR/stop to end the world.
+set -euo pipefail
+umask 077
+script_dir=$(cd "$(dirname "$0")" && pwd)
+if [[ ${TBG_MARKET_IN_FIXTURE:-} != yes ]]; then
+    exec "$script_dir/origins-db-fixture.sh" env TBG_MARKET_IN_FIXTURE=yes "$0" "$@"
+fi
+server=$(realpath "$1")
+content=$(realpath "$2")
+mkdir -p "$3"
+stage=$(realpath "$3")
+read -r game ops < <(python3 - <<'PY'
+import socket
+with socket.socket() as a, socket.socket() as b:
+    a.bind(("127.0.0.1", 0)); b.bind(("127.0.0.1", 0))
+    print(a.getsockname()[1], b.getsockname()[1])
+PY
+)
+export TBG_ORIGINS_GAME_BIND="127.0.0.1:$game" TBG_ORIGINS_OPS_BIND="127.0.0.1:$ops"
+export TBG_ORIGINS_CONTENT_DIR="$content" TBG_ORIGINS_DB_URL="$TBG_ORIGINS_TEST_RUNTIME_URL"
+export TBG_ORIGINS_MIGRATOR_URL="$TBG_ORIGINS_TEST_MIGRATOR_URL"
+"$server" migrate >"$stage/migrate.log" 2>&1
+"$server" issue --dev "$stage/a.key" >/dev/null 2>&1
+"$server" issue --dev "$stage/b.key" >/dev/null 2>&1
+# The first explorer stands at the counter with what a hunt left in the bag; the second waits
+# beside it. Positions are the authored counter marker of `resource_market`.
+# The host may lack a PostgreSQL client: use the fixture container's own, found by its port.
+read -r db_user db_pass db_port db_name < <(python3 - "$TBG_ORIGINS_MIGRATOR_URL" <<'PY'
+import sys, urllib.parse
+u = urllib.parse.urlparse(sys.argv[1])
+print(urllib.parse.unquote(u.username), urllib.parse.unquote(u.password), u.port, u.path.lstrip("/"))
+PY
+)
+container=$(docker ps --filter "publish=$db_port" --format '{{.Names}}' | grep '^tbg-origins-fixture-' | head -n1)
+[[ -n $container ]] || { echo "fixture container not found" >&2; exit 1; }
+docker exec -i -e PGPASSWORD="$db_pass" "$container" \
+    psql -h 127.0.0.1 -U "$db_user" -d "$db_name" -v ON_ERROR_STOP=1 -q <<'SQL'
+WITH explorers AS (
+    SELECT character_id, row_number() OVER (ORDER BY character_id) AS n
+    FROM tbg_origins.characters WHERE world_id = 1)
+UPDATE tbg_origins.character_locations l
+SET region_id = (SELECT region_id FROM tbg_origins.regions
+                 WHERE world_id = 1 AND region_content_id = 'capital'),
+    x_cm = CASE WHEN e.n = 1 THEN -3445 ELSE -3445 END,
+    z_cm = CASE WHEN e.n = 1 THEN -300 ELSE -120 END
+FROM explorers e WHERE l.world_id = 1 AND l.character_id = e.character_id;
+INSERT INTO tbg_origins.inventory_slots (world_id, character_id, slot_index, item_id, quantity)
+SELECT 1, c.character_id, s.slot, s.item, s.quantity
+FROM (SELECT min(character_id) AS character_id FROM tbg_origins.characters WHERE world_id = 1) c,
+     (VALUES (0, 'wood', 12), (1, 'capybara_pelt', 3), (2, 'megatherium_hide', 4)) AS s(slot, item, quantity);
+SQL
+"$server" serve --dev >"$stage/server.log" 2>&1 &
+authority=$!
+trap 'kill "$authority" 2>/dev/null || true; wait "$authority" 2>/dev/null || true' EXIT
+for _ in {1..100}; do
+    curl -fsS "http://127.0.0.1:$ops/health" >/dev/null 2>&1 && break
+    sleep 0.12
+done
+echo "ws://127.0.0.1:$game/ws" >"$stage/endpoint"
+echo "$TBG_ORIGINS_MIGRATOR_URL" >"$stage/migrator"
+touch "$stage/ready"
+for _ in {1..5400}; do
+    [[ -f $stage/stop ]] && break
+    sleep 1
+done
+"$server" merchants all >"$stage/merchants.json" 2>"$stage/merchants.log" || true
+"$server" economy all >"$stage/economy.json" 2>"$stage/economy.log" || true
+rm -f "$stage/migrator"
