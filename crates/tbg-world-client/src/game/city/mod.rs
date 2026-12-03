@@ -68,7 +68,9 @@ impl ServiceContext {
             ("explorer_bank", "bank") => Handler::Bank,
             ("mount_stable", "mounts") => Handler::Stable,
             (_, "buy" | "sell" | "barter") => Handler::Market,
-            (_, "refine" | "components" | "recipes") => Handler::Workshop,
+            (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair") => {
+                Handler::Workshop
+            }
             _ => Handler::Preview,
         }
     }

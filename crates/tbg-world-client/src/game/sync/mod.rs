@@ -66,6 +66,8 @@ pub(super) struct ClientSync {
     last_craft: Option<u64>,
     craft_result: Option<tbg_world_protocol::ResultCode>,
     workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
+    /// ECO04: the carried weapon instances with live durability, pushed by the authority.
+    arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
@@ -114,6 +116,7 @@ impl ClientSync {
             last_craft: None,
             craft_result: None,
             workshop: None,
+            arsenal: None,
             attack_result: None,
             attack_ready_tick: 0,
             farm: None,
@@ -244,6 +247,7 @@ impl ClientSync {
                     self.workshop = Some(std::sync::Arc::new(view));
                 }
             }
+            ServerMsg::Arsenal(view) => self.arsenal = Some(std::sync::Arc::new(view)),
             ServerMsg::Stable(view) => {
                 self.stable = view.mounts;
                 self.individuals = view.individuals;
@@ -446,6 +450,7 @@ impl ClientSync {
             market_result: self.market_result,
             workshop: self.workshop.clone(),
             workshop_result: self.craft_result,
+            arsenal: self.arsenal.clone(),
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage

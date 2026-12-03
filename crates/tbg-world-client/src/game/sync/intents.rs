@@ -101,6 +101,16 @@ impl ClientSync {
         }))
     }
 
+    /// ECO04: arm the carried weapon instance at belt position `slot`.
+    pub(in crate::game) fn prepare_arm_weapon(&self, slot: u8, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::ArmWeapon { slot },
+        }))
+    }
+
     pub(in crate::game) fn prepare_appearance(
         &self,
         ordinal: u8,
@@ -267,6 +277,14 @@ impl ClientSync {
                 kind: IntentKind::SelectWeapon { weapon_id },
                 ..
             }) if self.prepare_select_weapon(*weapon_id, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::ArmWeapon { slot },
+                ..
+            }) if self.prepare_arm_weapon(*slot, now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;

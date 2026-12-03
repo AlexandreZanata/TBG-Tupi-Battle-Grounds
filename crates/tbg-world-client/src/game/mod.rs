@@ -185,6 +185,8 @@ pub(super) struct GameFrame {
     /// ECO03: the private workshop view and the last crafting request's result.
     pub workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
     pub workshop_result: Option<ResultCode>,
+    /// ECO04: the carried weapon instances, live durability and the armed position.
+    pub arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,

@@ -127,6 +127,28 @@ fn x(sync: &ClientSync, id: u64, time: Duration) -> f32 {
 }
 
 #[test]
+fn eco04_arming_a_belt_position_advances_the_sequence() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let arm = sync.prepare_arm_weapon(1, ms(10)).unwrap();
+    assert!(matches!(
+        arm,
+        ClientMsg::Intent(Intent {
+            client_seq: 1,
+            kind: IntentKind::ArmWeapon { slot: 1 },
+            ..
+        })
+    ));
+    // Recording it must succeed, or the connection drops on the next weapon key.
+    sync.record_sent(&catalog, &arm, ms(10)).unwrap();
+    let next = sync.prepare_arm_weapon(0, ms(20)).unwrap();
+    assert!(matches!(
+        next,
+        ClientMsg::Intent(Intent { client_seq: 2, .. })
+    ));
+}
+
+#[test]
 fn adr0027_on_foot_predicts_with_the_rider_and_rides_in_sequence() {
     let catalog = fixture_catalog();
     let rider = catalog.mount().rider();

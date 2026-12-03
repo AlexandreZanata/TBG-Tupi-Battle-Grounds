@@ -1,7 +1,10 @@
 //! ECO03 workshop counter: refine and make components against the authority's private view.
 //! Quantities, ingredients and costs shown are the last confirmed ones; a craft names the
-//! view's operation revision, so a retry after a lost reply never consumes twice.
+//! view's operation revision, so a retry after a lost reply never consumes twice. ECO04: the
+//! armoury's tabs craft individual weapons and upgrade and repair carried ones.
 
+mod armory;
+pub(in crate::game) use armory::seconds;
 mod layout;
 mod text;
 
@@ -17,6 +20,10 @@ pub(super) enum Mode {
     Refine,
     Components,
     Recipes,
+    /// ECO04 armoury: craft one individual weapon.
+    Forge,
+    Upgrade,
+    Repair,
 }
 
 impl Mode {
@@ -25,7 +32,24 @@ impl Mode {
             "refine" => Some(Self::Refine),
             "components" => Some(Self::Components),
             "recipes" => Some(Self::Recipes),
+            "craft" => Some(Self::Forge),
+            "upgrade" => Some(Self::Upgrade),
+            "repair" => Some(Self::Repair),
             _ => None,
+        }
+    }
+
+    /// The armoury's tabs, which work on individual weapons.
+    pub(super) fn armory(self) -> bool {
+        matches!(self, Self::Forge | Self::Upgrade | Self::Repair)
+    }
+
+    /// The tab's slot in the remembered selections (the armoury shares the forge's three).
+    fn index(self) -> usize {
+        match self {
+            Self::Refine | Self::Forge => 0,
+            Self::Components | Self::Upgrade => 1,
+            Self::Recipes | Self::Repair => 2,
         }
     }
 
@@ -35,6 +59,8 @@ impl Mode {
             Self::Refine => recipe.category == 1,
             Self::Components => recipe.category == 2,
             Self::Recipes => everything || recipe.status == 0,
+            Self::Forge => recipe.category == 3,
+            Self::Upgrade | Self::Repair => false,
         }
     }
 }
@@ -42,6 +68,8 @@ impl Mode {
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub(super) enum WorkshopButton {
     Select(u8),
+    /// ECO04: a carried weapon at the armoury, by its position in the view's services.
+    Weapon(u8),
     Batch(i32),
     Max,
     Confirm,
@@ -56,6 +84,8 @@ pub(in crate::game) struct WorkshopUi {
     pub open: bool,
     mode: Mode,
     selected: [u8; 3],
+    /// ECO04: the carried weapon chosen for an upgrade or a repair.
+    weapon: u8,
     batch: u16,
     page: usize,
     history: bool,
@@ -100,7 +130,7 @@ pub(super) fn held(view: &CraftView, item: &str) -> u16 {
 
 impl WorkshopUi {
     fn index(&self) -> usize {
-        self.mode as usize
+        self.mode.index()
     }
 
     pub(super) fn selected(&self) -> u8 {
@@ -125,8 +155,35 @@ impl WorkshopUi {
             .min(view.max_batch)
     }
 
+    /// The armoury service the open tab would request for the chosen weapon, if it can now.
+    pub(super) fn service(&self, view: &CraftView) -> Option<CraftAction> {
+        let offer = view.services.get(usize::from(self.weapon))?;
+        let quote = match self.mode {
+            Mode::Upgrade => offer.upgrade.as_ref()?,
+            Mode::Repair => offer.repair.as_ref()?,
+            _ => return None,
+        };
+        let affordable = view.wallet >= u64::from(quote.cost)
+            && quote
+                .inputs
+                .iter()
+                .all(|g| held(view, &g.item_id) >= g.quantity);
+        let instance = offer.weapon.instance;
+        affordable.then_some(if self.mode == Mode::Upgrade {
+            CraftAction::Upgrade { instance }
+        } else {
+            CraftAction::Repair { instance }
+        })
+    }
+
     /// Keep the selection on a recipe the open tab and filter list, else the first one listed.
     fn fit(&mut self, view: &CraftView) {
+        if usize::from(self.weapon) >= view.services.len() {
+            self.weapon = 0;
+        }
+        if matches!(self.mode, Mode::Upgrade | Mode::Repair) {
+            return;
+        }
         let listed = |i: usize| {
             view.recipes
                 .get(i)
@@ -150,6 +207,7 @@ impl WorkshopUi {
                 self.selected[self.index()] = i;
                 self.batch = 1;
             }
+            WorkshopButton::Weapon(i) => self.weapon = i,
             WorkshopButton::Batch(delta) => {
                 let next = i32::from(self.batch.max(1)) + delta;
                 self.batch = next.clamp(1, i32::from(self.limit(view).max(1))) as u16;
@@ -167,6 +225,11 @@ impl WorkshopUi {
                 return open.then_some(CraftAction::History { page: 0 });
             }
             WorkshopButton::HistoryPage(page) => return Some(CraftAction::History { page }),
+            WorkshopButton::Confirm
+                if self.pending.is_none() && matches!(self.mode, Mode::Upgrade | Mode::Repair) =>
+            {
+                return self.service(view);
+            }
             WorkshopButton::Confirm if self.pending.is_none() && self.limit(view) > 0 => {
                 return Some(CraftAction::Craft {
                     recipe: self.selected(),
