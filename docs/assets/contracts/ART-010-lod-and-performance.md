@@ -28,7 +28,7 @@ Proposed triangle ceilings after export, per LOD:
 
 | Asset | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
 | --- | ---: | ---: | ---: | ---: |
-| Humanoid | 5,000 | 2,500 | 1,000 | 300 |
+| Humanoid | 20,000 | 5,000 | 1,000 | 300 |
 | Small dinosaur | 6,000 | 3,000 | 1,200 | 400 |
 | Large dinosaur | 10,000 | 5,000 | 2,000 | 600 |
 | Equipment | 800 | 400 | 150 | 50 |
@@ -40,7 +40,7 @@ Proposed triangle ceilings after export, per LOD:
 | Influences per vertex | 4 |
 | Body materials | 1 or 2 |
 | Primitives per LOD | 2 for bodies, 1 for equipment |
-| Texture sides | 512, 1024 or 2048 |
+| Texture sides | 512, 1024 or 2048 (the human pilot atlas is 2048 × 1024: the body bake and the patch tiles side by side) |
 | Lights per character | 0 |
 | Files per asset, LOD 0 to 2 together | 16 MiB for bodies and environment, 1.5 MiB for equipment, 256 KiB for fixtures (4x owner-authorized visual quality increase, 2026-12-02) |
 | Any single GLB | 32 MiB hard bound (4x owner-authorized increase, 2026-12-02) |
@@ -63,6 +63,15 @@ The values live in
 ## Limits and open decisions
 
 Every number here is a proposal with no measurement.
+
+- Humanoid LOD 0 rose from 5,000 to 20,000 in the anatomy pass (2026-12-03).
+  The generator targets 18,000 for the pilot: the face, hands, boots and
+  garment edges are explicit patches and the sculpted body takes the rest,
+  because first person, mounting and the stable portraits frame the forearms,
+  hands and face from 1 to 3 m. LOD 1 targets 4,700 triangles and the client
+  swaps riders to it beyond 36 m.
+  The measured frame cost is in the
+  [human anatomy evidence](../../evidence/ORIGINS-HUMAN-ANATOMY.md).
 
 - The catalog today distinguishes `creature` from `character` but not small
   from large dinosaurs. The factory applies the large ceiling to all

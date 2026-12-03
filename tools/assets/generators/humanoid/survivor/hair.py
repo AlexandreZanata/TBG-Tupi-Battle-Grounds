@@ -14,9 +14,11 @@ def point(theta, t, face_width, raised=0, style=0):
     z = hairline + (1.752 - hairline) * t
     width, front, back = section(z)
     wave = (0.5 + 0.5 * cos(12 * (theta - 0.32 * sin(pi * t * 0.9)))) ** 2
+    # The hair thins to the hairline instead of ending in a thick lip.
+    edge = 0.22 + 0.78 * min(1.0, t / 0.23)
     bulge = (0.0025 + 0.0036 * sin(pi * t) + (0.0054 if style != 1 else 0.003) * wave + raised) * (
         1 - 0.76 * t * t
-    )
+    ) * edge
     return (
         (width * face_width + bulge) * sin(theta),
         0.004 - ((front if f > 0 else back) + bulge) * f,
@@ -28,7 +30,7 @@ def build(p, a, style, outfit):
     # Helmet, sun hat and visor carry the crown silhouette. The braid and granary bun already belong to their outfits.
     if outfit in (1, 3, 5):
         return
-    n = 36 * p.detail
+    n = 24 * p.detail
     rings = []
     for t in (0, 0.23, 0.51, 0.77, 0.92, 1):
         rings.append(
