@@ -1,9 +1,10 @@
-//! Bottom-center Evolution & experience progress ribbon (`ADR-0024`).
+//! The mount's Evolution and experience gauge in the explorer unit frame (`ADR-0024`).
 
-use bevy::{prelude::*, ui::RelativeCursorPosition};
+use bevy::prelude::*;
 
-use super::theme::TEXT_IVORY;
 use crate::game::{GameCatalog, GameFrame, i18n, settings::SettingsState};
+
+const XP_TRACK: Color = Color::srgb(0.13, 0.11, 0.07);
 
 #[derive(Component)]
 pub(in crate::game) struct ProgressLabel;
@@ -11,65 +12,109 @@ pub(in crate::game) struct ProgressLabel;
 #[derive(Component)]
 pub(in crate::game) struct ProgressFill;
 
-pub(super) fn spawn_progress_ribbon(commands: &mut Commands, assets: &AssetServer) {
-    let panel = commands
-        .spawn((
-            crate::game::hud::viewport::HudDock::BottomCentre,
-            RelativeCursorPosition::default(),
-            crate::game::map::GameplayHud,
-            Node {
-                position_type: PositionType::Absolute,
-                bottom: vh(2.1),
-                left: percent(50),
-                margin: UiRect::left(px(-175)),
-                width: px(350),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(4),
-                padding: UiRect::axes(px(10), px(4)),
-                border: UiRect::all(px(1.2)),
-                border_radius: BorderRadius::all(px(3)),
-                ..default()
-            },
-        ))
-        .id();
-    crate::game::hud::viewport::metal_frame(commands, panel, assets, "ui/field-kit/xp.png");
-    commands.spawn((
-        ProgressLabel,
-        Text::new(""),
-        TextFont::from_font_size(11.5),
-        TextColor(TEXT_IVORY),
-        ChildOf(panel),
-    ));
+/// The gauge sits under the health bar, next to the portrait of the mount it describes.
+pub(super) fn spawn_gauge(commands: &mut Commands, vitals: Entity) {
     let track = commands
         .spawn((
             Node {
                 width: percent(100),
-                height: px(5),
+                height: px(15),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border: UiRect::all(px(1.0)),
                 border_radius: BorderRadius::all(px(3)),
                 overflow: Overflow::clip(),
                 ..default()
             },
-            BackgroundColor(Color::srgba(1.0, 1.0, 1.0, 0.12)),
-            ChildOf(panel),
+            BackgroundColor(XP_TRACK),
+            BorderColor::all(Color::srgba(0.72, 0.55, 0.24, 0.62)),
+            ChildOf(vitals),
         ))
         .id();
     commands.spawn((
         ProgressFill,
         Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            top: px(0),
+            bottom: px(0),
             width: percent(0),
-            height: percent(100),
             ..default()
         },
-        BackgroundColor(Color::srgb(0.95, 0.68, 0.24)),
+        BackgroundGradient::from(LinearGradient::to_top(vec![
+            ColorStop::auto(Color::srgb(0.62, 0.40, 0.10)),
+            ColorStop::auto(Color::srgb(0.86, 0.60, 0.19)),
+            ColorStop::auto(Color::srgb(0.97, 0.76, 0.33)),
+        ])),
+        ChildOf(track),
+    ));
+    commands.spawn((
+        ProgressLabel,
+        Text::new(""),
+        TextFont::from_font_size(10.5),
+        TextColor(Color::WHITE),
+        TextLayout::default().with_no_wrap(),
+        TextShadow {
+            offset: Vec2::splat(1.),
+            color: Color::srgba(0., 0., 0., 0.8),
+        },
         ChildOf(track),
     ));
 }
 
-/// Form / species name, experience, and the Evolution progress ribbon.
+/// The name shown beside the portrait: the ridden mount and its form, or the walking explorer.
+pub(super) fn unit_name(frame: &GameFrame, gameplay: &GameCatalog, locale: i18n::Locale) -> String {
+    let catalog = &gameplay.0;
+    let Some(local) = frame.entities.iter().find(|entity| entity.local) else {
+        return String::new();
+    };
+    let Some(id) = catalog.definition_id(local.content_ref) else {
+        return String::new();
+    };
+    match id.kind {
+        tbg_world_core::content::DefinitionKind::Rider => {
+            i18n::tr(locale, i18n::TextKey::ProgressOnFoot).to_owned()
+        }
+        tbg_world_core::content::DefinitionKind::Mount if id.key != catalog.mount().key() => {
+            i18n::display_name(locale, id.key)
+        }
+        _ => format!("Raptor {}", i18n::form_name(locale, form(frame, gameplay))),
+    }
+}
+
+/// True for a Casa da Montaria mount that keeps its species and has no form to reach.
+fn keeps_species(gameplay: &GameCatalog, content_ref: u16) -> bool {
+    let catalog = &gameplay.0;
+    catalog
+        .definition_id(content_ref)
+        .is_some_and(|id| id.kind == tbg_world_core::content::DefinitionKind::Mount)
+        && crate::game::catalog::form_index(catalog, content_ref).is_none()
+}
+
+/// The Evolution form on screen, or the one the experience has earned while on foot.
+fn form(frame: &GameFrame, gameplay: &GameCatalog) -> usize {
+    let catalog = &gameplay.0;
+    frame
+        .entities
+        .iter()
+        .find(|entity| entity.local)
+        .and_then(|local| crate::game::catalog::form_index(catalog, local.content_ref))
+        .unwrap_or_else(|| {
+            catalog
+                .mount()
+                .evolution()
+                .iter()
+                .take_while(|stage| stage.experience() <= frame.experience)
+                .count()
+        })
+}
+
+/// Experience toward the next Evolution form, written inside the gauge.
 pub(in crate::game) fn progress(
     frame: Res<GameFrame>,
     gameplay: Res<GameCatalog>,
     settings: Res<SettingsState>,
+    mut ridden: Local<Option<u16>>,
     mut label: Single<&mut Text, With<ProgressLabel>>,
     mut fill: Single<&mut Node, With<ProgressFill>>,
 ) {
@@ -77,51 +122,47 @@ pub(in crate::game) fn progress(
     let Some(local) = frame.entities.iter().find(|entity| entity.local) else {
         return;
     };
-    let catalog = &gameplay.0;
-    let stages = catalog.mount().evolution();
-    let def_id = catalog.definition_id(local.content_ref);
-    let on_foot =
-        def_id.is_some_and(|id| id.kind == tbg_world_core::content::DefinitionKind::Rider);
-    let stable_mount_name = def_id
-        .filter(|id| id.kind == tbg_world_core::content::DefinitionKind::Mount)
-        .filter(|id| id.key != catalog.mount().key())
-        .map(|id| i18n::display_name(locale, id.key));
-
-    let form = crate::game::catalog::form_index(catalog, local.content_ref).unwrap_or_else(|| {
-        stages
-            .iter()
-            .take_while(|stage| stage.experience() <= frame.experience)
-            .count()
-    });
+    let mounted = gameplay
+        .0
+        .definition_id(local.content_ref)
+        .is_some_and(|id| id.kind == tbg_world_core::content::DefinitionKind::Mount);
+    if mounted {
+        *ridden = Some(local.content_ref);
+    }
+    // On foot the gauge keeps describing the mount left waiting.
+    if keeps_species(&gameplay, ridden.unwrap_or(local.content_ref)) {
+        let text = format!("XP {}", frame.experience);
+        if label.0 != text {
+            label.0 = text;
+        }
+        if fill.width != percent(0) {
+            fill.width = percent(0);
+        }
+        return;
+    }
+    let stages = gameplay.0.mount().evolution();
+    let form = form(&frame, &gameplay);
     let floor = form
         .checked_sub(1)
         .and_then(|index| stages.get(index))
         .map_or(0, |stage| stage.experience());
-    let form_name = i18n::form_name(locale, form);
-    let name = if on_foot {
-        i18n::tr(locale, i18n::TextKey::ProgressOnFoot).to_owned()
-    } else if let Some(custom) = stable_mount_name {
-        custom
-    } else {
-        format!("Raptor {form_name}")
-    };
     let (text, share) = match stages.get(form) {
         Some(next) => {
             let span = next.experience().saturating_sub(floor).max(1);
             let into = frame.experience.saturating_sub(floor).min(span);
-            let next_name = i18n::form_name(locale, form + 1);
             (
                 format!(
-                    "{name}  |  XP {} / {}  ({next_name})",
+                    "XP {} / {}  ·  {}",
                     frame.experience,
-                    next.experience()
+                    next.experience(),
+                    i18n::form_name(locale, form + 1)
                 ),
                 into as f32 / span as f32,
             )
         }
         None => (
             format!(
-                "{name}  |  XP {}  ({})",
+                "XP {}  ·  {}",
                 frame.experience,
                 i18n::tr(locale, i18n::TextKey::FormMax)
             ),

@@ -107,6 +107,7 @@ pub(super) fn setup(
         ))
         .with_children(|p| {
             p.spawn((
+                crate::game::hud::viewport::HudDock::ModalCentre,
                 Node {
                     width: px(746.),
                     max_width: percent(94.),
@@ -116,10 +117,21 @@ pub(super) fn setup(
                     row_gap: px(12.),
                     ..default()
                 },
-                theme::panel_finish(),
-                BorderColor::all(theme::PANEL_BORDER),
             ))
             .with_children(|p| {
+                // The same stamped frame as the field HUD, behind the dossier content.
+                p.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: px(0),
+                        right: px(0),
+                        top: px(0),
+                        bottom: px(0),
+                        ..default()
+                    },
+                    ZIndex(-1),
+                    crate::game::hud::viewport::sliced_skin(&server, "ui/field-kit/satchel.png"),
+                ));
                 p.spawn(Node {
                     justify_content: JustifyContent::SpaceBetween,
                     align_items: AlignItems::Center,

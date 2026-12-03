@@ -157,6 +157,18 @@ pub(super) fn read_item(id: &str) -> Option<&'static catalog::Item> {
 mod tests {
     use super::*;
     #[test]
+    fn fixed_width_buttons_fit_their_label_in_every_locale() {
+        // Tabs are 102–113 px wide and the sort button 72 px, at an 11 px font.
+        for locale in [Locale::PtBr, Locale::EnUs] {
+            for tab in Tab::ALL {
+                assert!(tab.label(locale).chars().count() <= 13, "{tab:?}");
+            }
+            for sort in [Sort::Catalog, Sort::Name, Sort::Quantity] {
+                assert!(sort.label(locale).chars().count() <= 10, "{sort:?}");
+            }
+        }
+    }
+    #[test]
     fn quantities_and_localized_order_are_distinct() {
         let row = Entry::Material("plant_fiber".to_owned(), 7, 0);
         assert_eq!(row.count(), 7);

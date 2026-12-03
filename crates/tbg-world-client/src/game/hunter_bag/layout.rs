@@ -26,7 +26,7 @@ pub(in crate::game) fn setup(mut commands: Commands) {
         Node {
             position_type: PositionType::Absolute,
             left: vw(1.65),
-            bottom: vh(10.7),
+            bottom: vh(2.2),
             width: px(1),
             height: px(1),
             ..default()
@@ -73,17 +73,17 @@ pub(super) fn paint(
 }
 fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame, items: &[Entry]) {
     let l = ui.lang;
-    let panel = ui.panel(
+    let panel = ui.frame(
         root,
         anchor(0., 108., 478., 362.),
         "ui/field-kit/satchel.png",
     );
-    ui.text(
+    ui.line(
         panel,
         tr(l, "BOLSA DO JOGADOR", "PLAYER SATCHEL"),
         18.,
         AMBER,
-        abs(19., 13., 360., 24.),
+        abs(19., 13., 390., 24.),
     );
     let close = ui.node(panel, abs(424., 10., 35., 24.));
     ui.button(close, "×", Action::Toggle, false, 31.);
@@ -120,18 +120,7 @@ fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame,
         );
         if let Some(e) = entry {
             if current {
-                ui.cmds.entity(slot).insert((
-                    BorderColor::all(CYAN),
-                    Node {
-                        border: UiRect::all(px(1.5)),
-                        ..abs(
-                            20. + (i % 5) as f32 * 88.,
-                            84. + (i / 5) as f32 * 69.,
-                            83.,
-                            64.,
-                        )
-                    },
-                ));
+                ui.ring(slot, CYAN, 1.5);
             }
             ui.target(slot, Action::Inspect(start + i));
             ui.image(slot, e.icon(), abs(14., 4., 54., 54.));
@@ -154,9 +143,9 @@ fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame,
                     Entry::Weapon(w) => i18n::short_weapon_name(l, *w),
                     _ => e.title(l),
                 };
-                ui.text(
+                ui.line(
                     slot,
-                    name,
+                    ellipsis(name, 14),
                     9.,
                     PAPER,
                     Node {
@@ -164,8 +153,7 @@ fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame,
                         left: px(5),
                         right: px(4),
                         bottom: px(3),
-                        overflow: Overflow::clip(),
-                        max_height: px(13),
+                        height: px(12),
                         ..default()
                     },
                 );
@@ -248,13 +236,13 @@ fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame,
 }
 fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState) {
     let l = ui.lang;
-    let base = ui.panel(root, anchor(0., 0., 414., 99.), "ui/field-kit/quickbar.png");
-    ui.text(
+    let base = ui.frame(root, anchor(0., 0., 414., 99.), "ui/field-kit/quickbar.png");
+    ui.line(
         base,
         tr(l, "ARMAS RÁPIDAS", "QUICK WEAPONS"),
         12.,
         AMBER,
-        abs(17., 10., 177., 18.),
+        abs(17., 10., 296., 18.),
     );
     let toggle = ui.node(base, abs(323., 6., 72., 25.));
     ui.button(
@@ -266,11 +254,10 @@ fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState) {
     );
     for w in WEAPONS {
         let active = w.id == active;
-        let mut n = abs(15. + f32::from(w.id) * 64., 34., 59., 53.);
-        n.border = UiRect::all(px(if active { 2. } else { 0. }));
+        let n = abs(15. + f32::from(w.id) * 64., 34., 59., 53.);
         let slot = ui.panel(base, n, "ui/field-kit/slot.png");
         if active {
-            ui.cmds.entity(slot).insert(BorderColor::all(AMBER));
+            ui.ring(slot, AMBER, 2.);
         }
         ui.target(slot, Action::Weapon(w.id));
         ui.image(slot, w.icon_path, abs(5., 6., 48., 42.));
@@ -292,21 +279,26 @@ fn item_card(
     active: u8,
 ) {
     let l = ui.lang;
-    let panel = ui.panel(root, anchor(422., 0., 305., 99.), "ui/field-kit/detail.png");
+    let panel = ui.frame(root, anchor(422., 0., 305., 99.), "ui/field-kit/detail.png");
     ui.image(panel, entry.icon(), abs(12., 14., 63., 62.));
-    ui.text(panel, entry.title(l), 13., PAPER, abs(82., 12., 208., 20.));
-    ui.text(
+    ui.line(panel, entry.title(l), 13., PAPER, abs(82., 12., 208., 20.));
+    let equip = entry.weapon().is_some_and(|w| w != active)
+        || matches!(entry,Entry::Bag(i) if *i!=state.active_bag);
+    // The description wraps inside its own box and yields the corner to the equip button.
+    let body = ui.node(
         panel,
+        Node {
+            overflow: Overflow::clip(),
+            ..abs(82., 34., if state.open && equip { 120. } else { 210. }, 54.)
+        },
+    );
+    ui.text(
+        body,
         detail::description(entry, l, catalog, active),
         11.,
         Color::srgb(0.77, 0.80, 0.76),
-        Node {
-            overflow: Overflow::clip(),
-            ..abs(82., 34., 210., 54.)
-        },
+        Node::default(),
     );
-    let equip = entry.weapon().is_some_and(|w| w != active)
-        || matches!(entry,Entry::Bag(i) if *i!=state.active_bag);
     if state.open && equip {
         let button = ui.node(panel, abs(209., 62., 77., 26.));
         ui.button(button, tr(l, "Equipar", "Equip"), Action::Equip, true, 77.);
