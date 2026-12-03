@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Page {
     Home,
+    Settings,
     Login,
     KeyLogin,
     Register,
@@ -28,7 +29,7 @@ pub(super) enum Field {
     Proof,
 }
 impl Field {
-    pub fn secret(self) -> bool {
+    pub(super) fn secret(self) -> bool {
         matches!(
             self,
             Self::Password | Self::Confirm | Self::Key | Self::Proof
@@ -44,7 +45,7 @@ impl Field {
     }
 }
 impl Page {
-    pub fn fields(self) -> &'static [Field] {
+    pub(super) fn fields(self) -> &'static [Field] {
         use Field::*;
         match self {
             Self::Login => &[Email, Password],
@@ -53,25 +54,25 @@ impl Page {
             Self::Verify => &[Proof, Password],
             Self::Forgot => &[Email],
             Self::Reset => &[Proof, Password, Confirm],
-            Self::KeyRegister | Self::Home | Self::Session => &[],
+            Self::KeyRegister | Self::Home | Self::Settings | Self::Session => &[],
         }
     }
-    pub fn signup(self) -> bool {
+    pub(super) fn signup(self) -> bool {
         matches!(self, Self::Register | Self::KeyRegister)
     }
 }
 
 #[derive(Default)]
 pub(super) struct Editor {
-    pub value: String,
-    pub caret: usize,
-    pub anchor: usize,
+    pub(super) value: String,
+    pub(super) caret: usize,
+    pub(super) anchor: usize,
 }
 impl Editor {
     fn selected(&self) -> std::ops::Range<usize> {
         self.caret.min(self.anchor)..self.caret.max(self.anchor)
     }
-    pub fn all(&mut self) {
+    pub(super) fn all(&mut self) {
         self.anchor = 0;
         self.caret = self.value.len();
     }
@@ -88,7 +89,7 @@ impl Editor {
                 .next()
                 .map_or(0, char::len_utf8)
     }
-    pub fn step(&mut self, right: bool, extend: bool) {
+    pub(super) fn step(&mut self, right: bool, extend: bool) {
         let range = self.selected();
         let next = if !extend && !range.is_empty() {
             if right { range.end } else { range.start }
@@ -99,19 +100,19 @@ impl Editor {
         };
         self.move_to(next, extend);
     }
-    pub fn move_to(&mut self, next: usize, extend: bool) {
+    pub(super) fn move_to(&mut self, next: usize, extend: bool) {
         self.caret = next;
         if !extend {
             self.anchor = next;
         }
     }
-    pub fn erase(&mut self, forward: bool) {
+    pub(super) fn erase(&mut self, forward: bool) {
         if self.anchor == self.caret {
             self.anchor = if forward { self.after() } else { self.before() };
         }
         self.replace("", usize::MAX);
     }
-    pub fn replace(&mut self, text: &str, limit: usize) -> bool {
+    pub(super) fn replace(&mut self, text: &str, limit: usize) -> bool {
         let range = self.selected();
         if text.chars().any(char::is_control) || self.value.len() - range.len() + text.len() > limit
         {
@@ -121,10 +122,10 @@ impl Editor {
         self.move_to(range.start + text.len(), false);
         true
     }
-    pub fn insert(&mut self, text: &str, field: Field) -> bool {
+    pub(super) fn insert(&mut self, text: &str, field: Field) -> bool {
         self.replace(text, field.max_bytes())
     }
-    pub fn shown(&self, field: Field, reveal: bool, focus: bool) -> String {
+    pub(super) fn shown(&self, field: Field, reveal: bool, focus: bool) -> String {
         let display = |s: &str| {
             if field.secret() && !reveal {
                 "•".repeat(s.chars().count())
@@ -170,24 +171,26 @@ pub(super) enum Notice {
     Failure(Problem),
 }
 #[derive(Resource)]
-pub(super) struct Form {
-    pub page: Page,
-    pub focus: Option<Field>,
-    pub editors: [Editor; 5],
-    pub appearance: usize,
-    pub generated: String,
-    pub backed_up: bool,
-    pub reveal: bool,
-    pub mail: Option<bool>,
-    pub notice: Notice,
-    pub version: u64,
-    pub play_after: bool,
-    pub signed_in: bool,
+pub(crate) struct Form {
+    pub(super) keyboard: Option<super::Choice>,
+    pub(super) page: Page,
+    pub(super) focus: Option<Field>,
+    pub(super) editors: [Editor; 5],
+    pub(super) appearance: usize,
+    pub(super) generated: String,
+    pub(super) backed_up: bool,
+    pub(super) reveal: bool,
+    pub(super) mail: Option<bool>,
+    pub(super) notice: Notice,
+    pub(super) version: u64,
+    pub(super) play_after: bool,
+    pub(super) signed_in: bool,
 }
 impl Form {
-    pub fn new(signed_in: bool) -> Self {
+    pub(super) fn new(signed_in: bool) -> Self {
         Self {
             page: Page::Home,
+            keyboard: None,
             focus: None,
             editors: Default::default(),
             appearance: 0,
@@ -201,7 +204,7 @@ impl Form {
             signed_in,
         }
     }
-    pub fn open(&mut self, page: Page) {
+    pub(super) fn open(&mut self, page: Page) {
         for field in [Field::Key, Field::Password, Field::Confirm, Field::Proof] {
             self.editors[field as usize] = Editor::default();
         }
@@ -210,6 +213,7 @@ impl Form {
         self.reveal = false;
         self.notice = Notice::None;
         self.page = page;
+        self.keyboard = None;
         self.focus = page.fields().first().copied();
         if page == Page::KeyRegister {
             match account::fresh_key() {
@@ -219,30 +223,20 @@ impl Form {
         }
         self.changed();
     }
-    pub fn changed(&mut self) {
+    pub(super) fn changed(&mut self) {
         self.version = self.version.wrapping_add(1);
     }
-    pub fn input(&mut self) -> Option<(&mut Editor, Field)> {
+    pub(super) fn input(&mut self) -> Option<(&mut Editor, Field)> {
         let f = self.focus?;
         Some((&mut self.editors[f as usize], f))
     }
-    pub fn field(&self, f: Field) -> &str {
+    pub(super) fn field(&self, f: Field) -> &str {
         &self.editors[f as usize].value
     }
-    pub fn cycle(&mut self, backward: bool) {
-        let fields = self.page.fields();
-        if fields.is_empty() {
-            return;
-        }
-        let at = fields
-            .iter()
-            .position(|f| Some(*f) == self.focus)
-            .unwrap_or(0);
-        self.focus =
-            Some(fields[(at + if backward { fields.len() - 1 } else { 1 }) % fields.len()]);
-        self.changed();
+    pub(crate) fn preview_appearance(&self) -> Option<&'static str> {
+        self.page.signup().then(|| LOOKS[self.appearance].0)
     }
-    pub fn request(&self, endpoint: &str) -> Result<(Job, Value), Problem> {
+    pub(super) fn request(&self, endpoint: &str) -> Result<(Job, Value), Problem> {
         let email = self.field(Field::Email).trim();
         let pass = self.field(Field::Password);
         if self.page.fields().contains(&Field::Email) && !valid_email(email) {
@@ -302,6 +296,9 @@ pub(super) const LOOKS: [(&str, &str, &str); 3] = [
     ("frontier_soldier", "Soldier", "Soldado"),
     ("relic_scout", "Adventurer", "Aventureira"),
 ];
+pub(super) fn look_index(id: &str) -> Option<usize> {
+    LOOKS.iter().position(|row| row.0 == id)
+}
 fn valid_email(s: &str) -> bool {
     let Some((name, domain)) = s.split_once('@') else {
         return false;

@@ -5,6 +5,8 @@ pub mod decode;
 mod emit;
 mod entity_events;
 mod interface_events;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod launcher_audio;
 pub mod mixer;
 mod moment_events;
 pub mod profile;

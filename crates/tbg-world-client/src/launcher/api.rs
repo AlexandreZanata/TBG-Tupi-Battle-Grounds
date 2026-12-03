@@ -40,7 +40,7 @@ pub(super) fn origin(endpoint: &str) -> Option<String> {
 
 pub(super) enum Reply {
     Options(bool),
-    Session(String),
+    Session(String, Option<usize>),
     Done,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -143,7 +143,10 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
                     .as_str()
                     .filter(|s| super::account::valid_token(s))
                     .ok_or(Problem::Offline)?;
-                Ok(Reply::Session(token.to_owned()))
+                let appearance = data["appearance"]
+                    .as_str()
+                    .and_then(super::form::look_index);
+                Ok(Reply::Session(token.to_owned(), appearance))
             }
         }
         _ => Ok(Reply::Done),

@@ -3,6 +3,7 @@
 //! Callers name assets by stable ID and never by file path:
 //! [`spawn_asset`], [`play_animation`], [`attach_equipment`] and [`request_lod`].
 
+mod blink;
 mod catalog;
 mod instance;
 pub mod layers;
@@ -27,6 +28,7 @@ impl Plugin for AssetRegistryPlugin {
     fn build(&self, app: &mut App) {
         surfaces::install(app);
         app.init_asset::<catalog::RegistryAsset>()
+            .add_systems(Update, (blink::bind, blink::animate).chain())
             .init_asset_loader::<catalog::RegistryLoader>()
             .add_systems(Startup, catalog::start_loading)
             .add_systems(

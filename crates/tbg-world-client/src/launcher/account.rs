@@ -24,7 +24,10 @@ pub(super) fn open(endpoint: &str) -> bool {
     let Some(origin) = super::api::origin(endpoint) else {
         return false;
     };
-    let url = format!("{origin}/account/");
+    open_url(&format!("{origin}/account/"))
+}
+
+pub(super) fn open_url(url: &str) -> bool {
     #[cfg(target_os = "windows")]
     let mut cmd = {
         let mut cmd = Command::new("rundll32");

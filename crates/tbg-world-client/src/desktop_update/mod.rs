@@ -21,6 +21,16 @@ struct Control {
 }
 #[derive(Component)]
 struct Caption;
+#[derive(Component)]
+struct LauncherCaption;
+#[derive(Message)]
+pub(crate) struct LauncherActivation;
+
+pub(crate) fn launcher_caption(commands: &mut Commands, text: Entity) {
+    commands
+        .entity(text)
+        .insert((Text::new(""), Caption, LauncherCaption));
+}
 #[derive(Resource)]
 struct Updater {
     install: Option<Installation>,
@@ -54,6 +64,7 @@ impl bevy::app::Plugin for Plugin {
             count: Default::default(),
             handoff: None,
         })
+        .add_message::<LauncherActivation>()
         .add_systems(Startup, tbg_origins_updater::ready)
         .add_systems(Update, update);
     }
@@ -168,7 +179,8 @@ fn update(
     settings: Res<SettingsState>,
     mouse: Res<ButtonInput<MouseButton>>,
     buttons: Query<(&Control, &RelativeCursorPosition)>,
-    mut labels: Query<&mut Text, With<Caption>>,
+    mut labels: Query<(&mut Text, Has<LauncherCaption>), With<Caption>>,
+    mut activations: MessageReader<LauncherActivation>,
     mut exit: MessageWriter<AppExit>,
     mut prev: Local<Option<(u64, Locale)>>,
 ) {
@@ -204,7 +216,10 @@ fn update(
                 .find(|(b, c)| (!b.game || settings.open) && c.cursor_over())
         })
         .flatten();
-    if let Some((btn, _)) = pressed
+    let game = pressed
+        .map(|(btn, _)| btn.game)
+        .or_else(|| activations.read().next().map(|_| false));
+    if let Some(game) = game
         && let Some(install) = state.install.clone()
     {
         let phase = std::mem::replace(&mut state.state, Phase::Idle);
@@ -228,7 +243,7 @@ fn update(
                     let _ = tx.send(Message::Downloaded(p));
                 });
             }
-            Phase::Ready(p) => match p.restart(btn.game) {
+            Phase::Ready(p) => match p.restart(game) {
                 Ok(lock) => {
                     state.handoff = Some(lock);
                     state.state = Phase::Restarting;
@@ -243,15 +258,24 @@ fn update(
     let n = state.count.load(Ordering::Relaxed);
     let locale = settings.active_locale();
     let key = (n >> 18, locale);
-    if *prev != Some(key) || labels.iter().any(|v| v.0.is_empty()) {
+    if *prev != Some(key) || labels.iter().any(|(v, _)| v.0.is_empty()) {
         let label = text(
             &state.state,
             state.install.as_ref().map(|i| (i.version, i.candidate)),
             locale == Locale::PtBr,
             n,
         );
-        for mut l in &mut labels {
-            l.0.clone_from(&label)
+        for (mut caption, launcher) in &mut labels {
+            caption.0 = if launcher && matches!(state.state, Phase::Idle) {
+                if locale == Locale::PtBr {
+                    "Verificar atualizações"
+                } else {
+                    "Check for updates"
+                }
+                .to_owned()
+            } else {
+                label.clone()
+            };
         }
         *prev = Some(key)
     }

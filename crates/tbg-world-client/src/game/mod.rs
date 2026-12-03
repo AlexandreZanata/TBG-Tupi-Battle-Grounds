@@ -2,6 +2,8 @@
 
 mod attack_style;
 mod audio;
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use audio::launcher_audio;
 mod autofarm;
 mod avatar;
 mod bodies;

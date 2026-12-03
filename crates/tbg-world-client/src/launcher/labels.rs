@@ -9,7 +9,8 @@ use crate::game::i18n::Locale;
 
 pub(super) fn title(page: Page, l: Locale) -> &'static str {
     match page {
-        Page::Home => w(l, "TBG Origins", "TBG Origins"),
+        Page::Home => w(l, "Main menu", "Menu principal"),
+        Page::Settings => w(l, "Settings", "Configurações"),
         Page::Login | Page::KeyLogin => w(l, "Sign in", "Entrar"),
         Page::Register | Page::KeyRegister => w(l, "Create an explorer", "Criar explorador"),
         Page::Verify => w(l, "Confirm your email", "Confirmar e-mail"),
@@ -20,7 +21,6 @@ pub(super) fn title(page: Page, l: Locale) -> &'static str {
 }
 pub(super) fn hint(page: Page, l: Locale) -> &'static str {
     match page {
-        Page::Home => w(l, "Online world", "Mundo online"),
         Page::Register => w(
             l,
             "Choose your character and a password of at least 12 characters.",

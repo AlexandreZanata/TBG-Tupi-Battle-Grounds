@@ -103,7 +103,7 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
         Choice::Back => {
             let page = match form.page {
                 Page::Home => return false,
-                Page::Session | Page::Login | Page::KeyLogin => Page::Home,
+                Page::Settings | Page::Session | Page::Login | Page::KeyLogin => Page::Home,
                 _ if form.mail == Some(false) => Page::KeyLogin,
                 _ => Page::Login,
             };
@@ -202,7 +202,9 @@ pub(super) fn controls(
     mut win: Single<&mut Window, With<PrimaryWindow>>,
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
-    buttons: Query<(&Choice, &RelativeCursorPosition)>,
+    buttons: Query<(&Choice, &RelativeCursorPosition, &UiGlobalTransform)>,
+    mut update: MessageWriter<crate::desktop_update::LauncherActivation>,
+    mut audio: MessageWriter<crate::game::launcher_audio::Activate>,
     mut typing: Typing,
     mut form: ResMut<Form>,
     opts: Res<LauncherOptions>,
@@ -219,8 +221,35 @@ pub(super) fn controls(
     if !enabled {
         return;
     }
-    if keys.just_pressed(KeyCode::Tab) {
-        form.cycle(keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]));
+    if keys.any_just_pressed([KeyCode::Tab, KeyCode::ArrowDown, KeyCode::ArrowUp]) {
+        let reverse = keys.just_pressed(KeyCode::ArrowUp)
+            || (keys.just_pressed(KeyCode::Tab)
+                && keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]));
+        let mut ordered: Vec<_> = buttons
+            .iter()
+            .map(|(b, _, pos)| (*b, pos.translation))
+            .collect();
+        ordered.sort_by(|a, b| a.1.y.total_cmp(&b.1.y).then(a.1.x.total_cmp(&b.1.x)));
+        if !ordered.is_empty() {
+            let current = form.keyboard.or(form.focus.map(Choice::Focus));
+            let next = match ordered.iter().position(|v| Some(v.0) == current) {
+                Some(i) if reverse => (i + ordered.len() - 1) % ordered.len(),
+                Some(i) => (i + 1) % ordered.len(),
+                None if reverse => ordered.len() - 1,
+                None => 0,
+            };
+            let choice = ordered[next].0;
+            form.keyboard = Some(choice);
+            let field = if let Choice::Focus(f) = choice {
+                Some(f)
+            } else {
+                None
+            };
+            if form.focus != field {
+                form.focus = field;
+                form.changed();
+            }
+        }
         return;
     }
     let click = mouse
@@ -228,18 +257,46 @@ pub(super) fn controls(
         .then(|| {
             buttons
                 .iter()
-                .find(|(_, c)| c.cursor_over())
-                .map(|(b, _)| *b)
+                .find(|(_, c, _)| c.cursor_over())
+                .map(|(b, _, _)| *b)
         })
         .flatten();
     let action = click.or_else(|| shortcut(&form, &keys));
     let Some(choice) = action else { return };
+    if click.is_some() {
+        form.keyboard = None;
+    }
+    if !matches!(choice, Choice::Focus(_)) {
+        audio.write(crate::game::launcher_audio::Activate(matches!(
+            choice,
+            Choice::Back | Choice::Quit
+        )));
+    }
     if navigate(&mut form, choice) {
         return;
     }
     match choice {
         Choice::Account => open_account(&mut form, &opts, &mut requests),
         Choice::Play => online(&mut form, &opts, &mut requests),
+        Choice::Updates => {
+            if tbg_origins_updater::Installation::detect().is_ok() {
+                update.write(crate::desktop_update::LauncherActivation);
+            } else if !account::open_url(
+                "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest",
+            ) {
+                form.notice = Notice::Failure(Problem::Offline);
+                form.changed();
+            }
+        }
+        Choice::Mute | Choice::Quieter | Choice::Louder => {
+            match choice {
+                Choice::Mute => settings.muted = !settings.muted,
+                Choice::Quieter => settings.master_volume = (settings.master_volume - 0.1).max(0.),
+                _ => settings.master_volume = (settings.master_volume + 0.1).min(1.),
+            }
+            settings::storage::save(&settings);
+            form.changed();
+        }
         Choice::Quit => {
             exit.write(AppExit::Success);
         }
@@ -310,7 +367,17 @@ fn shortcut(form: &Form, keys: &ButtonInput<KeyCode>) -> Option<Choice> {
     if form.page == Page::Home && keys.just_pressed(KeyCode::KeyA) {
         return Some(Choice::Account);
     }
-    if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter]) {
+    if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])
+        || (form.focus.is_none() && keys.just_pressed(KeyCode::Space))
+    {
+        if let Some(choice) = form.keyboard
+            && !matches!(choice, Choice::Focus(_))
+        {
+            return Some(choice);
+        }
+        if form.page == Page::Settings {
+            return Some(Choice::Back);
+        }
         return Some(if matches!(form.page, Page::Home | Page::Session) {
             Choice::Play
         } else {
@@ -324,17 +391,23 @@ pub(super) fn poll(
     mut requests: ResMut<Requests>,
     mut form: ResMut<Form>,
     opts: Res<LauncherOptions>,
+    mut settings: ResMut<SettingsState>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let Some((job, result)) = requests.poll() else {
         return;
     };
     match (job, result) {
-        (_, Ok(Reply::Session(token))) => {
+        (_, Ok(Reply::Session(token, appearance))) => {
             if account::save(&opts.token_file, &token).is_err() {
                 form.notice = Notice::Failure(Problem::Storage);
             } else {
                 form.signed_in = true;
+                if let Some(i) = appearance {
+                    form.appearance = i;
+                    settings.appearance = super::form::LOOKS[i].0.to_owned();
+                    settings::storage::save(&settings);
+                }
                 form.open(Page::Session);
                 form.notice = Notice::Saved;
                 if form.play_after {
