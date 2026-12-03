@@ -36,14 +36,20 @@ impl RegionState {
     }
 
     /// The selected mount earns the experience, also while its rider is on foot (ADR-0031).
+    /// An explorer who owns no dinosaur credits nothing to an animal that does not exist.
     pub(crate) fn grant_experience(&mut self, handle: EntityHandle, amount: u32) {
         if let Ok(character) = self
             .entity_mut(handle)
             .and_then(|entity| entity.character_mut())
         {
+            if character.riding == crate::entity::Riding::Unmounted {
+                return;
+            }
             character.experience = character.experience.saturating_add(amount);
         }
         self.evolve(handle);
+        // A level-up raises the ceiling without healing (ADR-0035).
+        self.refresh_mount(handle, super::mount_individual::HpPolicy::Keep);
     }
 
     pub(super) fn evolve_characters(&mut self) {
@@ -95,5 +101,6 @@ impl RegionState {
                 entity.vitals.hp = entity.vitals.hp.saturating_add(growth).min(form.max_hp);
             }
         }
+        self.refresh_mount(handle, super::mount_individual::HpPolicy::Ratio);
     }
 }

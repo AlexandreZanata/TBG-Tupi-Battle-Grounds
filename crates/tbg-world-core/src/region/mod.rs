@@ -7,6 +7,8 @@ pub(crate) use checkpoint::RegionImage;
 mod encounter;
 mod farmers;
 mod fauna;
+pub(crate) mod mount_individual;
+pub use mount_individual::{MountIndividual, OwnedMountView};
 mod loadout;
 mod movement;
 mod passage;
@@ -120,6 +122,7 @@ pub struct RegionState {
     pub(super) rider: Option<RiderRules>,
     pub(super) weapons: Vec<WeaponRules>,
     pub(super) stable_mounts: Vec<StableMountRule>,
+    pub(super) mount_rules: Option<mount_individual::MountRules>,
 }
 
 impl RegionState {
@@ -166,6 +169,7 @@ impl RegionState {
             rider: None,
             weapons: Vec::new(),
             stable_mounts: Vec::new(),
+            mount_rules: None,
         }
     }
 

@@ -191,6 +191,7 @@ impl RegionState {
         }
         self.spatial.update(handle, pose.position, landing);
         self.set_riding(handle, Riding::OnFoot { mount });
+        self.refresh_mount(handle, super::mount_individual::HpPolicy::Keep);
     }
 
     /// The rider takes the mount's place and form; the parked entity goes.
@@ -210,6 +211,7 @@ impl RegionState {
         entity.pose = pose;
         self.spatial.update(handle, from, pose.position);
         self.set_riding(handle, Riding::Mounted);
+        self.refresh_mount(handle, super::mount_individual::HpPolicy::Ratio);
     }
 
     fn set_riding(&mut self, handle: EntityHandle, riding: Riding) {
@@ -225,12 +227,21 @@ impl RegionState {
     /// Back on the mount after a respawn: the form follows experience again
     /// and a parked mount left behind goes away.
     pub(super) fn remount(&mut self, handle: EntityHandle) {
+        self.remount_form(handle);
+        self.refresh_mount(handle, super::mount_individual::HpPolicy::Ratio);
+    }
+
+    fn remount_form(&mut self, handle: EntityHandle) {
         let Ok(entity) = self.entity_mut(handle) else {
             return;
         };
         let Ok(actor) = entity.character_mut() else {
             return;
         };
+        if actor.riding == Riding::Unmounted {
+            // No dinosaur to climb back on: the explorer stays on foot.
+            return;
+        }
         let parked = actor.riding.parked();
         let experience = actor.experience;
         let mount_key = actor.mount_key.clone();

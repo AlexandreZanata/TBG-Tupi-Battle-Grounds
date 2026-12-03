@@ -167,6 +167,7 @@ impl RegionState {
         entity.profile = new_profile;
         entity.vitals.max_hp = new_max_hp;
         entity.vitals.hp = new_hp;
+        self.refresh_mount(handle, super::mount_individual::HpPolicy::Ratio);
         Ok(())
     }
 }

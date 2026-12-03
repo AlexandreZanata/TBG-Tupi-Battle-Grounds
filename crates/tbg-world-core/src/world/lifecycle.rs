@@ -80,6 +80,23 @@ impl WorldState {
         Ok(handle)
     }
 
+    /// As `spawn_reserved_with_mounts`, with the server's roster of owned dinosaurs
+    /// (ADR-0035). An empty roster admits an explorer on foot with no dinosaur.
+    pub fn spawn_reserved_with_roster(
+        &mut self,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
+        stabled: &[(String, u32)],
+        roster: &[(String, crate::MountIndividual)],
+    ) -> Result<EntityHandle, WorldError> {
+        let handle =
+            self.spawn_reserved_with_mounts(reservation, revision, position, experience, stabled)?;
+        self.owning_region(handle)?.admit_roster(handle, roster)?;
+        Ok(handle)
+    }
+
     pub fn set_effective_threats(
         &mut self,
         recipient: EntityHandle,

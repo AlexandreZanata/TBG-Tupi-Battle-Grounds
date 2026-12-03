@@ -186,6 +186,9 @@ impl WorldState {
             region.configure_rider(rider.clone());
             region.configure_weapons(weapons.clone());
             region.configure_stable_mounts(stable_mounts.clone());
+            region.configure_mount_rules(
+                crate::region::mount_individual::MountRules::from_catalog(catalog),
+            );
             let territories = region.definition().territories().to_vec();
             for territory in &territories {
                 region.configure_territory(territory, catalog.genetics())?;

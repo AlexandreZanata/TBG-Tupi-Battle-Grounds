@@ -136,6 +136,8 @@ pub(crate) enum Riding {
         ticks_left: u16,
         mount: EntityHandle,
     },
+    /// An explorer who owns no dinosaur walks on foot for good (ADR-0035).
+    Unmounted,
 }
 
 impl Riding {
@@ -143,13 +145,13 @@ impl Riding {
     pub(crate) fn parked(self) -> Option<EntityHandle> {
         match self {
             Self::OnFoot { mount } | Self::Mounting { mount, .. } => Some(mount),
-            Self::Mounted | Self::Dismounting { .. } => None,
+            Self::Mounted | Self::Dismounting { .. } | Self::Unmounted => None,
         }
     }
 
     /// Movement waits while the rider climbs up or down.
     pub(crate) fn moving(self) -> bool {
-        matches!(self, Self::Mounted | Self::OnFoot { .. })
+        matches!(self, Self::Mounted | Self::OnFoot { .. } | Self::Unmounted)
     }
 }
 
@@ -187,6 +189,15 @@ pub(crate) struct Character {
     /// The ridden individual's armor; a rider on foot keeps it at zero.
     #[serde(default)]
     pub(crate) defense: u16,
+    /// Owned dinosaurs by coat key (ADR-0035); filled when the server admits a roster.
+    #[serde(default)]
+    pub(crate) individuals: BTreeMap<String, crate::region::MountIndividual>,
+    /// Whether ownership comes from the server's roster rather than the legacy rules.
+    #[serde(default)]
+    pub(crate) roster: bool,
+    /// The selected dinosaur's level, also while its rider walks.
+    #[serde(default)]
+    pub(crate) mount_level: u16,
 }
 
 impl Character {
@@ -210,6 +221,9 @@ impl Character {
             shot: None,
             natural_damage: None,
             defense: 0,
+            individuals: BTreeMap::new(),
+            roster: false,
+            mount_level: 0,
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -237,6 +251,12 @@ impl Character {
         self.weapon_id = previous.weapon_id;
         self.carried_weapons = previous.carried_weapons;
         self.mount_key = previous.mount_key.clone();
+        self.individuals = previous.individuals.clone();
+        self.roster = previous.roster;
+        self.mount_level = previous.mount_level;
+        if previous.riding == Riding::Unmounted {
+            self.riding = Riding::Unmounted;
+        }
     }
 
     /// Every mount's experience: the selected mount first, then the others by key.
@@ -317,9 +337,10 @@ impl Entity {
         let riding = self.character().map(|character| character.riding).ok();
         let kind = match (&self.kind, riding) {
             (EntityKind::Farmer(_), _) => DefinitionKind::Farmer,
-            (EntityKind::Character(_), Some(Riding::OnFoot { .. } | Riding::Mounting { .. })) => {
-                DefinitionKind::Rider
-            }
+            (
+                EntityKind::Character(_),
+                Some(Riding::OnFoot { .. } | Riding::Mounting { .. } | Riding::Unmounted),
+            ) => DefinitionKind::Rider,
             (EntityKind::Character(_) | EntityKind::ParkedMount, _) => DefinitionKind::Mount,
             (EntityKind::Creature(_) | EntityKind::Fauna(_), _) => DefinitionKind::Creature,
         };

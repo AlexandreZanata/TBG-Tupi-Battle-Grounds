@@ -153,7 +153,9 @@ impl RegionState {
                         entity.profile,
                         actor.held_direction,
                         cat,
-                        actor.lease.filter(|_| actor.riding == Riding::Mounted),
+                        actor.lease.filter(|_| {
+                            matches!(actor.riding, Riding::Mounted | Riding::Unmounted)
+                        }),
                     ))
                 })
             else {
@@ -228,7 +230,7 @@ impl RegionState {
                     Riding::Mounted | Riding::Dismounting { .. } => {
                         CollisionCategory::MountedPlayer
                     }
-                    Riding::OnFoot { .. } | Riding::Mounting { .. } => {
+                    Riding::OnFoot { .. } | Riding::Mounting { .. } | Riding::Unmounted => {
                         CollisionCategory::OnFootPlayer
                     }
                 }
