@@ -15,7 +15,9 @@ pub(super) struct FirstPersonSkin;
 
 #[derive(Default)]
 pub(super) struct BodyMask {
-    bound: Option<(Entity, Entity, Handle<Mesh>)>,
+    owner: Option<Entity>,
+    parts: Vec<(Entity, Handle<Mesh>)>,
+    waiting_for_mesh: bool,
     variants: std::collections::HashMap<AssetId<Mesh>, Handle<Mesh>>,
 }
 pub(super) fn mask(
@@ -23,12 +25,13 @@ pub(super) fn mask(
     look: Res<Look>,
     avatars: Query<(Entity, &AvatarTarget, Option<&Equipped>), Without<Pooled>>,
     bones: Query<&AimBones>,
+    new_skins: Query<(), Added<SkinnedMesh>>,
     children: Query<&Children>,
     mut skins: Query<(&SkinnedMesh, &mut Mesh3d)>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut state: Local<BodyMask>,
 ) {
-    if !look.first && state.bound.is_none() {
+    if !look.first && state.owner.is_none() {
         return;
     }
     let human = avatars
@@ -41,20 +44,33 @@ pub(super) fn mask(
                 e.and_then(|e| e.rider_human)
             }
         });
-    if let Some((owner, part, original)) = &state.bound {
-        if human == Some(*owner) && skins.contains(*part) {
-            return;
+    if human.is_some()
+        && state.owner == human
+        && !state.parts.is_empty()
+        && !state.waiting_for_mesh
+        && new_skins.is_empty()
+        && state.parts.iter().all(|(part, _)| skins.contains(*part))
+    {
+        return;
+    }
+    if state.owner != human {
+        for (part, original) in state.parts.drain(..) {
+            if let Ok((_, mut handle)) = skins.get_mut(part) {
+                handle.0 = original;
+                commands.entity(part).remove::<FirstPersonSkin>();
+            }
         }
-        if let Ok((_, mut handle)) = skins.get_mut(*part) {
-            handle.0 = original.clone();
-            commands.entity(*part).remove::<FirstPersonSkin>();
-        }
-        state.bound = None;
+        state.owner = human;
     }
     let Some((owner, rig)) = human.and_then(|e| bones.get(e).ok().map(|rig| (e, rig))) else {
         return;
     };
+    state.waiting_for_mesh = false;
+    state.parts.retain(|(part, _)| skins.contains(*part));
     for part in children.iter_descendants(owner) {
+        if state.parts.iter().any(|(masked, _)| *masked == part) {
+            continue;
+        }
         let Ok((skin, mut current)) = skins.get_mut(part) else {
             continue;
         };
@@ -68,10 +84,11 @@ pub(super) fn mask(
         let variant = if let Some(v) = state.variants.get(&original.id()) {
             v.clone()
         } else {
-            let Some(masked) = meshes
-                .get(&original)
-                .and_then(|m| without_face(m, [head, neck]))
-            else {
+            let Some(source) = meshes.get(&original) else {
+                state.waiting_for_mesh = true;
+                continue;
+            };
+            let Some(masked) = without_face(source, [head, neck]) else {
                 continue;
             };
             let masked = meshes.add(masked);
@@ -80,8 +97,7 @@ pub(super) fn mask(
         };
         current.0 = variant;
         commands.entity(part).insert(FirstPersonSkin);
-        state.bound = Some((owner, part, original));
-        break;
+        state.parts.push((part, original));
     }
 }
 fn without_face(source: &Mesh, excluded: [usize; 2]) -> Option<Mesh> {
