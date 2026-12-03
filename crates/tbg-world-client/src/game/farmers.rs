@@ -95,7 +95,7 @@ pub(super) fn setup(mut commands: Commands) {
     }
 }
 
-fn nearby(frame: &GameFrame, catalog: &GameCatalog) -> Option<u8> {
+pub(super) fn nearby(frame: &GameFrame, catalog: &GameCatalog) -> Option<(f32, u8)> {
     let own = frame.entities.iter().find(|e| e.local && e.hp > 0)?;
     let region = frame.region_id.and_then(|id| catalog.0.region_by_id(id))?;
     frame
@@ -119,9 +119,23 @@ fn nearby(frame: &GameFrame, catalog: &GameCatalog) -> Option<u8> {
                 .flatten()
         })
         .min_by(|a, b| a.0.total_cmp(&b.0))
-        .map(|(_, id)| id)
 }
 
+pub(super) fn hit_worker(frame: &GameFrame, catalog: &GameCatalog, n: u8, p: Position) -> bool {
+    let Some(id) = n
+        .checked_sub(1)
+        .and_then(|n| FARMER_IDS.get(usize::from(n)))
+    else {
+        return false;
+    };
+    frame.entities.iter().any(|e| {
+        catalog
+            .0
+            .definition_id(e.content_ref)
+            .is_some_and(|d| d.kind == DefinitionKind::Farmer && d.key == *id)
+            && (p.x_cm as f32 - e.x_cm).hypot(p.z_cm as f32 - e.z_cm) <= 140.
+    })
+}
 struct Copy {
     role: &'static str,
     task: &'static str,
@@ -182,11 +196,9 @@ fn labels(pt: bool, id: usize) -> Copy {
 
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(super) fn update(
-    frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     settings: Res<SettingsState>,
-    map: Res<super::map::TacticalMap>,
-    keys: Res<ButtonInput<KeyCode>>,
+    city: Res<super::city::ServiceContext>,
     mouse: Res<ButtonInput<MouseButton>>,
     time: Res<Time>,
     mut state: ResMut<InteractionState>,
@@ -196,18 +208,14 @@ pub(super) fn update(
     mut buttons: Query<(&Choice, &RelativeCursorPosition, &mut Node), Without<FarmPanel>>,
     mut text: Query<(&Caption, &mut Text)>,
 ) {
-    let near = if settings.open || map.open {
-        None
-    } else {
-        nearby(&frame, &catalog)
-    };
+    let near = city.farmer();
     if state.near != near {
         state.near = near;
-        state.open = false;
         state.last_request = None;
         session.sync.farm = None;
     }
-    let Some(id) = near else {
+    state.open = matches!(city.handler(&catalog), super::city::Handler::Farmer(_));
+    let Some(id) = near.filter(|_| state.open) else {
         panel.display = Display::None;
         return;
     };
@@ -233,17 +241,8 @@ pub(super) fn update(
         })
         .map(|(b, _, _)| b.0);
     let mut operation = None;
-    if !busy && (clicked.is_some() || keys.just_pressed(KeyCode::KeyE)) {
-        if state.open {
-            if let Some(op) = clicked {
-                operation = snapshot.map(|_| op);
-            } else {
-                state.open = false;
-            }
-        } else {
-            state.open = true;
-            operation = Some(0);
-        }
+    if !busy && let Some(op) = clicked {
+        operation = snapshot.map(|_| op);
     }
     if state.open && snapshot.is_none() && !busy {
         operation = Some(0);

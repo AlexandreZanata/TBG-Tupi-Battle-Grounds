@@ -21,14 +21,18 @@ use tbg_world_protocol::{EntityLife, EntityRow, TransferNotice, TransferPhase};
 
 #[derive(bevy::ecs::system::SystemParam)]
 pub(in crate::game) struct WorldInput<'w> {
-    vault: Res<'w, crate::game::vault::VaultUi>,
+    city: Res<'w, crate::game::city::ServiceContext>,
     map: Res<'w, TacticalMap>,
     roster: Res<'w, crate::game::roster::RosterState>,
 }
 
 impl WorldInput<'_> {
     pub(in crate::game) fn enabled(&self) -> bool {
-        !self.vault.open && !self.map.captures_input() && !self.roster.open && !self.roster.consumed
+        !self.city.open
+            && !self.city.consumed
+            && !self.map.captures_input()
+            && !self.roster.open
+            && !self.roster.consumed
     }
 }
 
@@ -91,6 +95,7 @@ impl HitSurfaces<'_, '_> {
 
 #[derive(bevy::ecs::system::SystemParam)]
 pub(in crate::game) struct MapPanels<'w> {
+    city: Res<'w, crate::game::city::ServiceContext>,
     roster: Res<'w, crate::game::roster::RosterState>,
     bag: ResMut<'w, HunterBagState>,
     stable: ResMut<'w, StableUiState>,
@@ -136,6 +141,9 @@ pub(in crate::game) fn input(
     mut interruptions: Local<Interruptions>,
 ) {
     state.consumed = false;
+    if panels.city.open || panels.city.consumed {
+        return;
+    }
     let interrupted = interruptions.observed(session.sync.local_row(), frame.passage);
     if matches!(
         frame.status,

@@ -36,3 +36,26 @@ pub(in crate::game) struct HunterBagState {
     page: usize,
     inspected: Option<Entry>,
 }
+
+pub(in crate::game) fn settlement_quest_names(locale: Locale) -> Vec<String> {
+    catalog::QUESTS
+        .iter()
+        .take(3)
+        .map(|q| catalog::quest_title(locale, q).to_owned())
+        .collect()
+}
+
+pub(in crate::game) fn settlement_recipe_previews(
+    locale: Locale,
+    ids: &[&str],
+) -> Vec<(String, String)> {
+    ids.iter()
+        .filter_map(|key| catalog::RECIPES.iter().find(|r| r.id == *key))
+        .map(|r| {
+            (
+                catalog::icon(&r.output_item_id).into(),
+                catalog::recipe_title(locale, r).to_owned(),
+            )
+        })
+        .collect()
+}

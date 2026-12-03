@@ -4,8 +4,9 @@ use super::{Look, scene::WorldCamera};
 use crate::{
     assets::{AimBones, AssetInstance},
     game::{
-        GameFrame,
+        GameCatalog, GameFrame,
         avatar::{AvatarState, AvatarTarget, CameraOverride, follow_transform},
+        city::ServiceContext,
         mount_profile::MountProfile,
         riders::Equipped,
         scene::Pooled,
@@ -18,6 +19,8 @@ use bevy::{prelude::*, window::PrimaryWindow};
 #[derive(Default)]
 pub(super) struct Follow {
     root: Option<Vec3>,
+    counter_offset: Vec3,
+    counter_zoom: f32,
     first: bool,
     override_pose: Option<Transform>,
     size: UVec2,
@@ -33,6 +36,8 @@ fn vertical_fov(horizontal_deg: f32, aspect: f32) -> f32 {
 pub(super) fn place(
     time: Res<Time>,
     frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    services: Res<ServiceContext>,
     settings: Res<SettingsState>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut look: ResMut<Look>,
@@ -107,7 +112,29 @@ pub(super) fn place(
     // The avatar already follows the sub-tick LocalMotion::shown position.
     // Following that same root keeps stable framing at any presentation rate.
     follow.root = Some(root);
-    let third = follow_transform(root);
+    // Open counters can face any street. Frame the building and the mounted
+    // explorer together without rotating the player's movement axes.
+    let counter = services.building(&catalog).and_then(|service| {
+        catalog
+            .0
+            .region_by_id(frame.region_id?)?
+            .structures()
+            .iter()
+            .find(|structure| structure.key() == service.structure_id)
+            .map(|structure| structure.position())
+    });
+    let (offset, zoom) = counter
+        .map(|point| {
+            let facade = Vec3::new(point.x_cm as f32 * 0.01, root.y, point.z_cm as f32 * 0.01);
+            ((facade - root).clamp_length_max(8.0) * 0.55, 0.32)
+        })
+        .unwrap_or((Vec3::ZERO, 0.0));
+    let gain = if snap { 1.0 } else { 1.0 - (-dt * 3.6).exp() };
+    follow.counter_offset = follow.counter_offset.lerp(offset, gain);
+    follow.counter_zoom += (zoom - follow.counter_zoom) * gain;
+    let focus = root + follow.counter_offset;
+    let mut third = follow_transform(focus);
+    third.translation += (third.translation - (focus + Vec3::Y * 0.65)) * follow.counter_zoom;
     let human = if actor.on_foot {
         Some(id)
     } else {
