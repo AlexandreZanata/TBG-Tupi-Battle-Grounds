@@ -268,7 +268,8 @@ a:hover {
 }
 
 .hero-logo {
-  width: clamp(8.75rem, 15vw, 11.75rem);
+  width: clamp(13.5rem, 25vw, 22rem);
+  max-width: 100%;
   height: auto;
   margin-bottom: 1.1rem;
 }

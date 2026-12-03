@@ -57,11 +57,16 @@ python3 tools/assets/branding/export_desktop.py
 
 ## Landing page identity
 
-The project owner supplied the Origins logo for the promotional site.
-The [transparent master](landing-logo.webp) preserves the original
-lettering and relief at 768 px. The supplied PNG has SHA-256
+The project owner supplied the [square reference](landing-logo.webp).
+Its original PNG has SHA-256
 `dcffae7796b66a9dda334a174a6f3a3800add0e20bcc6d6833b04716071ada38`.
-The promotional site uses the official desktop skull as its browser icon.
+The promotional site uses the [horizontal ImageGen adaptation](landing-logo-wide.webp).
+Its last design instruction was to place T first, B in the center and G
+at the right, with ORIGINS below, while preserving the dinosaur skull,
+gold frame, emerald stone and transparent exterior of the 3:1 plaque.
+The generated PNG has SHA-256
+`66f6ab731e9593a7a7f6012f189687bf2db4f481ed9346c6731aa29ddee5b264`.
+The site uses the official desktop skull as its browser icon.
 
 Regenerate the promotional logo and browser icons with Python 3 and Pillow.
 
@@ -71,7 +76,8 @@ python3 tools/assets/branding/export_landing.py
 
 | File | Use |
 | --- | --- |
-| [192 px WebP](../../web/landing/media/origins-logo-192.webp) | Logo for the header, footer, supporting pages and standard-density hero |
-| [384 px WebP](../../web/landing/media/origins-logo-384.webp) | Hero logo for high-density displays |
+| [192 px WebP](../../web/landing/media/origins-logo-192.webp) | Logo for the header, footer and supporting pages |
+| [384 px WebP](../../web/landing/media/origins-logo-384.webp) | Hero logo for standard-density displays |
+| [768 px WebP](../../web/landing/media/origins-logo-768.webp) | Hero logo for high-density displays |
 | [32 px PNG](../../web/landing/media/icon-32.png) and [ICO](../../web/landing/favicon.ico) | Browser tab icons at 16, 32 and 48 px |
 | [180 px PNG](../../web/landing/apple-touch-icon.png) | Touch bookmark icon |

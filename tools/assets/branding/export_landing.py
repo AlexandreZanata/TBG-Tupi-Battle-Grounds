@@ -10,10 +10,11 @@ LANDING = ROOT / "web/landing"
 
 
 def export():
-    with Image.open(SOURCE / "landing-logo.webp") as logo:
-        for size in (192, 384):
-            logo.resize((size, size), Image.Resampling.LANCZOS).save(
-                LANDING / f"media/origins-logo-{size}.webp", quality=88, method=6
+    with Image.open(SOURCE / "landing-logo-wide.webp") as logo:
+        for width in (192, 384, 768):
+            height = width * logo.height // logo.width
+            logo.resize((width, height), Image.Resampling.LANCZOS).save(
+                LANDING / f"media/origins-logo-{width}.webp", quality=88, method=6
             )
 
     with Image.open(SOURCE / "desktop-icon.png") as icon:
