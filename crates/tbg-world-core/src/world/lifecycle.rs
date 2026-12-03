@@ -48,10 +48,27 @@ impl WorldState {
         position: Position,
         experience: u32,
     ) -> Result<EntityHandle, WorldError> {
+        self.spawn_reserved_with_mounts(reservation, revision, position, experience, &[])
+    }
+
+    /// As `spawn_reserved_experienced`, with what the character's other mounts
+    /// earned before (ADR-0031). `experience` belongs to the starter mount.
+    pub fn spawn_reserved_with_mounts(
+        &mut self,
+        reservation: CharacterReservation,
+        revision: CharacterRevision,
+        position: Position,
+        experience: u32,
+        stabled: &[(String, u32)],
+    ) -> Result<EntityHandle, WorldError> {
         let region = reservation.region;
         let character = reservation.character;
         self.release_character_reservation(reservation)?;
-        self.spawn_experienced_character(region, character, revision, position, experience)
+        let handle =
+            self.spawn_experienced_character(region, character, revision, position, experience)?;
+        self.owning_region(handle)?
+            .stable_experience(handle, stabled)?;
+        Ok(handle)
     }
 
     pub fn set_effective_threats(

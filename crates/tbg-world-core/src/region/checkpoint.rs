@@ -118,6 +118,7 @@ impl RegionState {
                 if !players.insert(c.id)
                     || image.reservations.contains(&c.id)
                     || bad_lease
+                    || !self.valid_mounts(c)
                     || usize::from(c.weapon_id) >= self.weapons.len()
                     || c.riding.parked().is_some_and(|mount| {
                         !image
@@ -151,6 +152,14 @@ impl RegionState {
             }
         }
         true
+    }
+
+    /// ADR-0031. Only selectable mounts hold experience, and the ridden one is never stabled.
+    fn valid_mounts(&self, character: &crate::entity::Character) -> bool {
+        character
+            .stabled_experience
+            .keys()
+            .all(|key| *key != character.mount_key && self.is_stable_mount(key))
     }
 
     pub(crate) fn restore_image(&mut self, image: RegionImage) {
