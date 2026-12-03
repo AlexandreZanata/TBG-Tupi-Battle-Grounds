@@ -4,43 +4,54 @@
 
 [Watch the Mount Stable route before and after](media/frontier-look/stable-route.mp4) · [Native-pixel crop of the stable](media/frontier-look/stable-native-pixels.jpg)
 
-The world camera now grades, glows, sharpens and shades contacts, and sunlit turf is green where it used to read as straw. The reference for the direction is a hand-painted fantasy world with modern lighting: saturated but natural color, visible depth where objects meet, and a crisp image while moving. Models, textures, animation and the HUD are unchanged.
+The world camera now grades and sharpens its image and shades contacts, and sunlit turf is green where it used to read as straw. The direction is a hand-painted fantasy world with modern lighting: saturated but natural color, visible depth where objects meet, and a crisp image while moving. Models, textures, animation and the HUD are unchanged.
 
 ## What changed
 
 | Change | Value | Targets |
 |---|---|---|
-| HDR camera with one LUT-free ACES tonemap | Linear light until the tonemap pass | All |
 | Color grade | Post saturation 1.05, midtone contrast 1.04 | All |
-| Bloom | 8% energy-conserving scatter, no threshold | All |
 | Contrast-adaptive sharpening | Strength 0.35, after antialiasing | All |
 | Turf tint in the terrain shader | Sunlit grass × (0.80, 1.02, 0.78), 40% on cool patches to 100% on warm ones | All |
 | Screen-space ambient occlusion | Medium quality, default radius | Renderers with compute passes and TAA |
 
-HDR alone reproduces the previous image: at the stable the mean color of a fixed region moved by about 1 of 255 levels. Ambient occlusion affects only indirect light, so it deepens the space under roofs, between planks and inside canopies and leaves sunlit faces alone. A first grade at saturation 1.15 and contrast 1.08 turned the meadow neon and was rejected. The turf tint follows the terrain's existing warm-to-cool field, so the meadow keeps its drift between patches.
+Ambient occlusion affects only indirect light, so it deepens the space under roofs, between planks and inside canopies and leaves sunlit faces alone. A first grade at saturation 1.15 and contrast 1.08 turned the meadow neon and was rejected. The turf tint follows the terrain's existing warm-to-cool field, so the meadow keeps its drift between patches.
 
-## Cost
+## Cost and what was dropped
 
-Source `4fb660b1` is the base. Both builds ran the Mount Stable route at 1920 × 1080 on the GPU-presented private display, with an NVIDIA GeForce RTX 4060 Laptop GPU on driver 595.104.02 and Vulkan.
+Source `4fb660b1` is the base. Both builds ran the Mount Stable route at 1920 × 1080 on the GPU-presented private display, with an NVIDIA GeForce RTX 4060 Laptop GPU on driver 595.104.02 and Vulkan. Three passes of each were interleaved without a recorder on a quiet host, with about 3.5 of 16 cores busy.
 
 | Build | Mean FPS | Frame p50 | Frame p95 | GPU passes | Render thread CPU per frame |
 |---|---:|---:|---:|---:|---:|
-| Base | 94.63, 98.17, 86.39 | 9.73, 9.41, 10.68 ms | 16.41, 15.40, 17.96 ms | 2.77, 2.74, 2.71 ms | 5.02, 4.98, 5.45 ms |
-| Frontier look | 83.51, 85.07, 82.46 | 11.05, 10.87, 11.24 ms | 18.24, 18.44, 18.12 ms | 3.61, 3.30, 3.36 ms | 5.82, 5.78, 6.12 ms |
+| Base | 135.63, 139.15, 138.20 | 7.25, 6.95, 7.13 ms | 10.05, 9.85, 9.84 ms | 1.96, 2.08, 1.90 ms | 4.23, 4.16, 4.20 ms |
+| Frontier look | 121.37, 124.48, 123.84 | 8.22, 7.93, 8.06 ms | 11.08, 10.80, 10.72 ms | 2.44, 2.44, 2.46 ms | 4.89, 4.80, 4.87 ms |
 
-Three passes of each build were interleaved without a recorder. Another project's jobs kept about 12 of the host's 16 cores busy throughout and held GPU memory, so every figure is slower than on a quiet machine: the base ran this route at 144–159 FPS earlier that day. The comparison between the two builds is the result, not the absolute numbers.
+The look costs 10% of the frame rate here: 137.7 to 123.2 FPS on average, a median frame 0.96 ms longer. Ambient occlusion takes 0.43 ms of GPU time and sharpening 0.06 ms. The mean stays above 120 FPS on this route. The 95th percentile was already above the 8.33 ms that a stable 120 FPS needs and is now about 1 ms further from it.
 
-The look costs 0.69 ms of GPU time and 0.76 ms of render-thread CPU per frame. Mean FPS fell from 93.1 to 83.7, about 10%, and the median frame grew from 9.94 to 11.05 ms. The new passes are ambient occlusion at 0.54–0.61 ms, bloom at 0.26–0.28 ms, the tonemap at 0.10–0.11 ms and sharpening at 0.08–0.09 ms. The opaque pass itself fell from 1.71–1.77 to 1.36–1.49 ms, most likely because tonemapping left its shader. Bloom also encodes the most render passes, so it is the first thing to drop if the frame budget needs the time back. Resident image descriptors stay at 555.35 MiB because no texture changed. A run on a quiet host and on the physical display is still needed against the 120 FPS target.
+The first version of this look also rendered in HDR with 8% bloom. One pass per variant on the same quiet host showed where the time went:
 
-Laplacian variance of the reference crop stayed within 2% of the base at rest and in motion (775 against 790 at rest, 627 against 621 in the mounted run), so the softness in motion reported earlier is not solved by the sharpening pass.
+| Variant | Mean FPS | Frame p50 |
+|---|---:|---:|
+| No look | 136.07 and 134.77 | 7.14 and 7.37 ms |
+| HDR only | 130.80 | 7.54 ms |
+| HDR, grade, sharpening | 131.21 | 7.42 ms |
+| … with bloom | 121.73 | 8.10 ms |
+| … with ambient occlusion | 121.49 | 7.97 ms |
+| … with bloom and ambient occlusion | 108.54 | 9.34 ms |
+| … with 256 px bloom and low-quality occlusion | 108.89 | 9.35 ms |
+| Grade, sharpening and occlusion without HDR | 121.64 | 8.08 ms |
+
+Bloom and ambient occlusion each cost about 7% and HDR about 3%. Cheaper settings of either did not help, because the frame is bound by the render thread and each extra pass costs its encoding and submission, not its pixels. Bloom at 8% could not be told apart from no bloom in the daylight stills, so bloom and HDR were removed. Ambient occlusion stayed because it is the change that adds visible depth. Resident image descriptors are unchanged at 555.35 MiB because no texture changed.
+
+Sharpening now shows in the measure used by the earlier reports. Laplacian variance of the reference crop rose from 782 to 983 at rest and from 624 to 768 in the mounted run, so the moving image is about as crisp as the old one was at rest. It still drops by about a fifth between rest and motion.
 
 ## What it shows and what it does not
 
-The plaza and the stable approach lose the straw cast. The lodge meadow was already green and changes little. Posts, the sign, the barrel and crate edges read slightly crisper to the eye at native pixels, although the sharpness measure above did not move, and the interior of the stable separates from its sunlit front. The stills come from one rider position per view and are not pixel-aligned: the rider stops within about 20 cm of the same cell.
+The plaza and the stable approach lose the straw cast. The lodge meadow was already green and changes little. The interior of the stable separates from its sunlit front, and posts, the sign, the barrel and crate edges are crisper. The stills come from one rider position per view and are not pixel-aligned: the rider stops within about 20 cm of the same cell.
 
-The grade, bloom, sharpening and turf tint are shared code for every target. Ambient occlusion needs compute passes, which WebGL2 lacks, so the browser renders without it. That difference needs the owner's approval under the visual correspondence rule. Windows and browser captures were not made. The look is a proposal for the owner's sign-off, not a measured match to any other game.
+The grade, sharpening and turf tint are shared code for every target. Ambient occlusion needs compute passes, which WebGL2 lacks, so the browser renders without it. That difference needs the owner's approval under the visual correspondence rule. Windows and browser captures were not made. The look is a proposal for the owner's sign-off, not a measured match to any other game.
 
-Still open from the earlier reports: the image is softer in motion than at rest, a faint ring ghost follows the dismount, and grass tufts flicker slightly in the wind. Terrain detail, foliage density, water and character models are untouched by this pass.
+Still open from the earlier reports: a faint ring ghost follows the dismount, and grass tufts flicker slightly in the wind. Terrain detail, foliage density, water and character models are untouched by this pass.
 
 ## Reproduce
 
