@@ -415,6 +415,7 @@ pub(super) fn poll(
     };
     match (job, result) {
         (_, Ok(Reply::Session(token, appearance, id))) => {
+            form.awaiting_confirmation = false;
             if account::save(&opts.token_file, &token).is_err() {
                 form.notice = Notice::Failure(Problem::Storage);
             } else {
@@ -446,13 +447,22 @@ pub(super) fn poll(
                 enter(&mut form, &opts, &mut exit);
             }
         }
-        (Job::Register | Job::Forgot, Ok(Reply::Done)) => {
-            form.open(if job == Job::Register {
-                Page::Verify
-            } else {
-                Page::Reset
-            });
+        // The emailed link confirms the account by itself: the explorer returns to sign-in with
+        // the email and password just typed, and only has to press Sign in after opening it.
+        (Job::Register, Ok(Reply::Done)) => {
+            let password = form.editors[super::Field::Password as usize].clone();
+            form.open(Page::Login);
+            form.editors[super::Field::Password as usize] = password;
+            form.focus = None;
+            form.awaiting_confirmation = true;
+            form.notice = Notice::ConfirmEmail;
+        }
+        (Job::Forgot, Ok(Reply::Done)) => {
+            form.open(Page::Reset);
             form.notice = Notice::MailSent;
+        }
+        (Job::Login, Err(Problem::Denied)) if form.awaiting_confirmation => {
+            form.notice = Notice::ConfirmFirst;
         }
         (Job::Reset | Job::Verify, Ok(Reply::Done)) => {
             form.open(Page::Login);

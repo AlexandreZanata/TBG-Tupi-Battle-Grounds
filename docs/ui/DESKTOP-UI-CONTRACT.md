@@ -318,6 +318,16 @@ Rarity colours are grey (common), green (uncommon), blue (rare), purple (legenda
 |---|---|---|---|---|
 | Quick weapons and bag slots | The slot frame is 9-sliced over the whole slot (12 px corners) instead of an aspect-kept 82 × 68 box. Each quick-weapon side render (101 × 36 px) sits inside the frame and above the weapon name; no weapon overflows its slot. | Pending capture | Pending | Pending |
 
+## Launcher sign-in, sign-up and email confirmation
+
+The account panel keeps its stage, frame and palette; the page gains one hierarchy shared by every account page: a gold **CONTA DO EXPLORADOR** eyebrow, a 24 px title, a full-width segmented switch (E-mail e senha | Chave do explorador, and the three looks on sign-up), labelled 38 px fields with an inline **Mostrar/Ocultar** beside secret fields and a **Colar Ctrl+V** link on the first label, a full-width 42 px primary action, text links for the secondary actions (Criar uma conta / Esqueci a senha / Já tenho uma conta), a rule, and the way out (‹ Voltar [Esc] / Portal web ›). Messages sit in a box with a coloured edge: failures and "not confirmed yet" in amber-red, saved/confirmed in green, next steps in gold. After sign-up the panel returns to sign-in with the email and password kept and says to open the emailed link; the link confirms the account in the web portal by itself.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Sign-in | As above; passwords masked by default. | [sign-in](../evidence/media/launcher-login/sign-in.jpg) | Pending | Pending (web phase deferred) |
+| Sign-up | Character looks as a segmented switch above the fields. | [sign-up](../evidence/media/launcher-login/sign-up.jpg) | Pending | Pending (web phase deferred) |
+| After sign-up / not confirmed | Gold "Quase lá…" box; amber "Sua conta ainda não foi confirmada…" box when sign-in comes first. | [check email](../evidence/media/launcher-login/check-email.jpg) · [not confirmed](../evidence/media/launcher-login/not-confirmed.jpg) | Pending | Pending (web phase deferred) |
+
 ## Explorer City and third-person camera
 
 The native desktop milestone uses Linux as the reference for Windows. The third-person camera checks the volume between the camera and the rider for both leafy and woody parts of nearby trees at each mesh level. Obstructing branches and fronds fade out together and return as the rider passes. Gameplay collisions and positions still come from the server. The camera regression uses the player's reported Ancient Highlands position at (28, 20) metres. [Before](../evidence/media/origins-explorer-city/canopy-before.jpg) · [After on Linux](../evidence/media/origins-explorer-city/canopy-after.jpg). Windows visual verification is pending.

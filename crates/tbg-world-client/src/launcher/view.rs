@@ -168,11 +168,22 @@ pub(super) fn rebuild(
             ChildOf(panel),
         ))
         .id();
+    if form.page.fields().len() > 0 || matches!(form.page, Page::KeyRegister | Page::Session) {
+        // The account pages share one eyebrow above their title.
+        label(
+            &mut c,
+            body,
+            w(l, "EXPLORER ACCOUNT", "CONTA DO EXPLORADOR"),
+            11.,
+            GOLD,
+            &font,
+        );
+    }
     label(
         &mut c,
         body,
         labels::title(form.page, l),
-        if home { 25. } else { 22. },
+        if home { 25. } else { 24. },
         INK,
         &font,
     );
@@ -194,18 +205,15 @@ pub(super) fn rebuild(
         labels::notice(form.notice, l)
     };
     if !msg.is_empty() {
-        label(
-            &mut c,
-            body,
-            msg,
-            13.,
-            if matches!(form.notice, Notice::Failure(_)) {
-                Color::srgb(1., 0.70, 0.48)
-            } else {
-                GOLD
-            },
-            &font,
-        );
+        let color = match form.notice {
+            _ if requests.busy() => GOLD,
+            Notice::Failure(_) | Notice::ConfirmFirst | Notice::Expired | Notice::BadImport => {
+                DANGER
+            }
+            Notice::Saved | Notice::Verified | Notice::Reset | Notice::Imported => SUCCESS,
+            _ => GOLD,
+        };
+        notice(&mut c, body, msg, color, &font);
     }
     if requests.busy() {
         let track = c

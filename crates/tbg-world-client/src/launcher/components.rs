@@ -10,6 +10,9 @@ pub(super) const GOLD: Color = Color::srgb(0.84, 0.71, 0.47);
 pub(super) const EDGE: Color = Color::srgb(0.43, 0.35, 0.23);
 const SURFACE: Color = Color::srgb(0.115, 0.15, 0.12);
 const PRIMARY: Color = Color::srgb(0.17, 0.31, 0.19);
+pub(super) const FIELD: Color = Color::srgb(0.055, 0.077, 0.064);
+pub(super) const DANGER: Color = Color::srgb(1., 0.70, 0.48);
+pub(super) const SUCCESS: Color = Color::srgb(0.62, 0.86, 0.58);
 
 #[derive(Component)]
 pub(super) struct Tooltip;
@@ -17,6 +20,8 @@ pub(super) struct Tooltip;
 #[derive(Component)]
 pub(super) struct ButtonTint {
     primary: bool,
+    /// A text link: no surface or border until hovered.
+    flat: bool,
     intensity: f32,
 }
 
@@ -58,6 +63,7 @@ fn control(c: &mut Commands, p: Entity, action: Choice, primary: bool, node: Nod
         RelativeCursorPosition::default(),
         ButtonTint {
             primary,
+            flat: false,
             intensity: 0.,
         },
         node,
@@ -92,6 +98,126 @@ pub(super) fn button(
         },
     );
     label(c, id, s, 13., if primary { INK } else { MUTED }, f);
+}
+
+/// The page's main action: full width, taller and louder than anything else on the panel.
+pub(super) fn primary(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &UiFont) {
+    let id = control(
+        c,
+        p,
+        action,
+        true,
+        Node {
+            width: percent(100),
+            min_height: px(42),
+            margin: UiRect::top(px(6)),
+            border: UiRect::all(px(1)),
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            flex_shrink: 0.,
+            ..default()
+        },
+    );
+    label(c, id, s, 16., INK, f);
+}
+
+/// A secondary action drawn as text; it gains a surface only under the pointer.
+pub(super) fn link(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &UiFont) {
+    let id = control(
+        c,
+        p,
+        action,
+        false,
+        Node {
+            padding: UiRect::axes(px(4), px(3)),
+            border: UiRect::all(px(1)),
+            align_items: AlignItems::Center,
+            flex_shrink: 0.,
+            ..default()
+        },
+    );
+    c.entity(id).insert((
+        ButtonTint {
+            primary: false,
+            flat: true,
+            intensity: 0.,
+        },
+        BackgroundColor(Color::NONE),
+        BorderColor::all(Color::NONE),
+    ));
+    label(c, id, s, 13., GOLD, f);
+}
+
+/// Mutually exclusive modes in one full-width strip; the chosen one is filled.
+pub(super) fn segmented(c: &mut Commands, p: Entity, items: &[(Choice, &str, bool)], f: &UiFont) {
+    let strip = c
+        .spawn((
+            Node {
+                width: percent(100),
+                padding: UiRect::all(px(3)),
+                column_gap: px(3),
+                border: UiRect::all(px(1)),
+                flex_shrink: 0.,
+                ..default()
+            },
+            BorderColor::all(EDGE),
+            BackgroundColor(FIELD),
+            ChildOf(p),
+        ))
+        .id();
+    for (action, s, on) in items {
+        let id = control(
+            c,
+            strip,
+            *action,
+            *on,
+            Node {
+                flex_grow: 1.,
+                flex_basis: px(0),
+                min_height: px(30),
+                border: UiRect::all(px(1)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+        );
+        label(c, id, s, 13., if *on { INK } else { MUTED }, f);
+    }
+}
+
+/// A thin rule between the form and its way out.
+pub(super) fn divider(c: &mut Commands, p: Entity) {
+    c.spawn((
+        Node {
+            width: percent(100),
+            height: px(1),
+            margin: UiRect::vertical(px(6)),
+            flex_shrink: 0.,
+            ..default()
+        },
+        BackgroundColor(EDGE.with_alpha(0.6)),
+        ChildOf(p),
+    ));
+}
+
+/// A message box with a coloured edge: failures, successes and next steps read apart.
+pub(super) fn notice(c: &mut Commands, p: Entity, s: &str, color: Color, f: &UiFont) {
+    let id = c
+        .spawn((
+            Node {
+                width: percent(100),
+                padding: UiRect::axes(px(10), px(7)),
+                margin: UiRect::top(px(4)),
+                border: UiRect::left(px(3)),
+                flex_shrink: 0.,
+                ..default()
+            },
+            BorderColor::all(color),
+            BackgroundColor(color.with_alpha(0.09)),
+            ChildOf(p),
+        ))
+        .id();
+    label(c, id, s, 13., color, f);
 }
 
 /// A selectable panel the caller fills with its own lines; it shares button feedback and
@@ -179,6 +305,12 @@ pub(super) fn hover(
             tint.intensity = target;
         } else {
             tint.intensity += delta * step;
+        }
+        if tint.flat {
+            let shade = Color::srgb(0.34, 0.43, 0.27).with_alpha(0.55 * tint.intensity);
+            surface.set_if_neq(BackgroundColor(shade));
+            border.set_if_neq(BorderColor::all(Color::NONE));
+            continue;
         }
         let base = if tint.primary { PRIMARY } else { SURFACE };
         surface.set_if_neq(BackgroundColor(

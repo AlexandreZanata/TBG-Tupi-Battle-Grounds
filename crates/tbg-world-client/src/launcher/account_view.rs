@@ -15,29 +15,26 @@ pub(super) struct FieldText(Field);
 
 pub(super) fn account(c: &mut Commands, body: Entity, form: &Form, l: Locale, font: &UiFont) {
     if form.page == Page::Session {
-        button(
+        primary(
             c,
             body,
             Choice::Play,
             w(l, "Play online", "Jogar online"),
-            true,
             font,
         );
-        let r = row(c, body);
-        button(
+        let r = spread(c, body);
+        link(
             c,
             r,
             Choice::Renew,
             w(l, "Renew session", "Renovar sessão"),
-            false,
             font,
         );
-        button(
+        link(
             c,
             r,
             Choice::Logout,
             w(l, "Sign out", "Sair da conta"),
-            false,
             font,
         );
     } else {
@@ -49,92 +46,92 @@ pub(super) fn account(c: &mut Commands, body: Entity, form: &Form, l: Locale, fo
             Page::Verify => w(l, "Confirm email", "Confirmar e-mail"),
             _ => w(l, "Sign in", "Entrar"),
         };
-        button(c, body, Choice::Submit, submit, true, font);
-        let r = row(c, body);
+        primary(c, body, Choice::Submit, submit, font);
+        let r = spread(c, body);
         match form.page {
             Page::Login | Page::KeyLogin => {
-                button(
+                link(
                     c,
                     r,
                     Choice::Signup,
                     w(l, "Create an account", "Criar uma conta"),
-                    false,
                     font,
                 );
                 if form.mail != Some(false) {
-                    button(
+                    link(
                         c,
                         r,
                         Choice::Go(Page::Forgot),
-                        w(l, "Forgot password", "Esqueci a senha"),
-                        false,
+                        w(l, "Forgot password?", "Esqueci a senha"),
                         font,
                     );
                 }
-                button(
-                    c,
-                    r,
-                    Choice::Go(Page::Verify),
-                    w(
-                        l,
-                        "I have a confirmation code",
-                        "Tenho um código de confirmação",
-                    ),
-                    false,
-                    font,
-                );
             }
-            Page::Forgot => button(
+            Page::Register | Page::KeyRegister => link(
+                c,
+                r,
+                Choice::Go(Page::Login),
+                w(l, "I already have an account", "Já tenho uma conta"),
+                font,
+            ),
+            Page::Forgot => link(
                 c,
                 r,
                 Choice::Go(Page::Reset),
                 w(l, "I have a recovery code", "Já tenho o código"),
-                false,
                 font,
             ),
             _ => {}
         }
     }
-    {
-        let r = row(c, body);
-        button(
-            c,
-            r,
-            Choice::Back,
-            w(l, "Back  [Esc]", "Voltar  [Esc]"),
-            false,
-            font,
-        );
-        button(
-            c,
-            r,
-            Choice::Web,
-            w(l, "Open web portal", "Abrir portal web"),
-            false,
-            font,
-        );
-    }
+    divider(c, body);
+    let r = spread(c, body);
+    link(
+        c,
+        r,
+        Choice::Back,
+        w(l, "‹ Back  [Esc]", "‹ Voltar  [Esc]"),
+        font,
+    );
+    link(
+        c,
+        r,
+        Choice::Web,
+        w(l, "Web portal ›", "Portal web ›"),
+        font,
+    );
 }
+
+/// A row whose two ends hold the actions: one on the left, one on the right.
+fn spread(c: &mut Commands, p: Entity) -> Entity {
+    let r = row(c, p);
+    c.entity(r).insert(Node {
+        width: percent(100),
+        column_gap: px(8),
+        flex_wrap: FlexWrap::Wrap,
+        row_gap: px(5),
+        align_items: AlignItems::Center,
+        justify_content: JustifyContent::SpaceBetween,
+        ..default()
+    });
+    r
+}
+
 fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
     if matches!(
         form.page,
         Page::Login | Page::KeyLogin | Page::Register | Page::KeyRegister
     ) {
         let signup = form.page.signup();
-        let r = row(c, p);
+        let mut modes = Vec::new();
         if !signup || form.mail != Some(false) {
-            button(
-                c,
-                r,
+            modes.push((
                 Choice::Go(if signup { Page::Register } else { Page::Login }),
-                w(l, "Email", "E-mail"),
+                w(l, "Email and password", "E-mail e senha"),
                 matches!(form.page, Page::Login | Page::Register),
-                f,
-            );
+            ));
         }
-        button(
-            c,
-            r,
+        modes.push((
             Choice::Go(if signup {
                 Page::KeyRegister
             } else {
@@ -142,47 +139,77 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             }),
             w(l, "Explorer key", "Chave do explorador"),
             matches!(form.page, Page::KeyLogin | Page::KeyRegister),
-            f,
-        );
+        ));
+        segmented(c, p, &modes, f);
     }
     if form.page.signup() {
-        label(c, p, w(l, "Character", "Personagem"), 13., GOLD, f);
-        let r = row(c, p);
-        for (i, look) in LOOKS.iter().enumerate() {
-            button(
+        label(c, p, w(l, "Character", "Personagem"), 12., MUTED, f);
+        let looks: Vec<_> = LOOKS
+            .iter()
+            .enumerate()
+            .map(|(i, look)| {
+                (
+                    Choice::Look(i),
+                    if l == Locale::PtBr { look.2 } else { look.1 },
+                    i == form.appearance,
+                )
+            })
+            .collect();
+        segmented(c, p, &looks, f);
+    }
+    for (index, field) in form.page.fields().iter().enumerate() {
+        // The label row names the field; the first one offers pasting from the clipboard.
+        let head = spread(c, p);
+        c.entity(head).insert(Node {
+            width: percent(100),
+            margin: UiRect::top(px(4)),
+            justify_content: JustifyContent::SpaceBetween,
+            align_items: AlignItems::End,
+            ..default()
+        });
+        label(c, head, labels::field(*field, l), 12., MUTED, f);
+        if index == 0 {
+            link(
                 c,
-                r,
-                Choice::Look(i),
-                if l == Locale::PtBr { look.2 } else { look.1 },
-                i == form.appearance,
+                head,
+                Choice::Paste,
+                w(l, "Paste  Ctrl+V", "Colar  Ctrl+V"),
                 f,
             );
         }
-    }
-    for field in form.page.fields() {
-        label(c, p, labels::field(*field, l), 12., MUTED, f);
+        let line = row(c, p);
+        c.entity(line).insert(Node {
+            width: percent(100),
+            column_gap: px(6),
+            align_items: AlignItems::Stretch,
+            ..default()
+        });
         let focused = form.focus == Some(*field);
         let input = c
             .spawn((
                 Choice::Focus(*field),
                 RelativeCursorPosition::default(),
                 Node {
-                    width: percent(100),
-                    min_height: px(32),
-                    padding: UiRect::axes(px(9), px(4)),
+                    flex_grow: 1.,
+                    min_width: px(0),
+                    min_height: px(38),
+                    padding: UiRect::axes(px(10), px(5)),
                     overflow: Overflow::clip(),
                     align_items: AlignItems::Center,
                     border: UiRect::all(px(1)),
                     ..default()
                 },
                 BorderColor::all(if focused { GOLD } else { EDGE }),
-                BackgroundColor(Color::srgb(0.055, 0.077, 0.064)),
-                ChildOf(p),
+                BackgroundColor(FIELD),
+                ChildOf(line),
             ))
             .id();
         let id = label(c, input, "", 15., INK, f);
         c.entity(id)
             .insert((FieldText(*field), TextLayout::default().with_no_wrap()));
+        if field.secret() && *field != Field::Proof {
+            button(c, line, Choice::Reveal, show(l, form.reveal), false, f);
+        }
     }
     if form.page == Page::KeyRegister {
         let key = if form.reveal {
@@ -190,6 +217,14 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
         } else {
             "•".repeat(32)
         };
+        label(
+            c,
+            p,
+            w(l, "Your explorer key", "Sua chave do explorador"),
+            12.,
+            MUTED,
+            f,
+        );
         label(c, p, &key, 13., INK, f);
         let r = row(c, p);
         button(
@@ -213,19 +248,6 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             form.backed_up,
             f,
         );
-    } else if !form.page.fields().is_empty() {
-        let r = row(c, p);
-        button(
-            c,
-            r,
-            Choice::Paste,
-            w(l, "Paste  [Ctrl+V]", "Colar  [Ctrl+V]"),
-            false,
-            f,
-        );
-        if form.page.fields().iter().any(|f| f.secret()) {
-            button(c, r, Choice::Reveal, show(l, form.reveal), false, f);
-        }
     }
 }
 fn show(l: Locale, reveal: bool) -> &'static str {
