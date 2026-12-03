@@ -28,6 +28,7 @@ use crate::game::{
     attack_style::strike_state,
     avatar::{AvatarState, AvatarTarget},
     bodies::Bodies,
+    cues::{Cue, CueKind, PresentationCues},
     orders::{Order, Orders},
     scene::Pooled,
     sync::ACTION_DUAL_ATTACK,
@@ -97,6 +98,7 @@ pub(super) fn update(
     orders: Res<Orders>,
     bodies: Res<Bodies>,
     mut strikes: ResMut<Strikes>,
+    mut cues: ResMut<PresentationCues>,
     mut avatars: Query<
         (
             Entity,
@@ -153,6 +155,12 @@ pub(super) fn update(
                 aim.and_then(|key| bodies.shape(key)),
                 |name| binding.is_some_and(|binding| binding.node(name).is_some()),
             ));
+            cues.push(Cue {
+                source: target.key,
+                at: state.shown,
+                kind: CueKind::Strike,
+                due: now,
+            });
         }
 
         state.last_action_seq = target.action_seq;
@@ -162,6 +170,12 @@ pub(super) fn update(
         if previous.is_some_and(|hits| hits != state.hits) {
             let at = state.shown + Vec3::Y * 0.6 * state.scale;
             particles::spray(&mut commands, &pool, &assets, at, Vec3::Y, false, 3, now);
+            cues.push(Cue {
+                source: target.key,
+                at,
+                kind: CueKind::Hit,
+                due: now,
+            });
         }
         let grew = seen
             .scales
@@ -169,6 +183,12 @@ pub(super) fn update(
             .is_some_and(|old| target.scale > old + 0.01);
         if grew {
             spawn_growth(&mut commands, &assets, state.shown, now);
+            cues.push(Cue {
+                source: target.key,
+                at: state.shown,
+                kind: CueKind::Growth,
+                due: now,
+            });
         }
         if target.action == WINDUP && !seen.warned.contains(&entity) {
             if let Some((length, width)) = target.charge {
@@ -190,6 +210,7 @@ pub(super) fn update(
         &mut bolts,
         &mut fading,
         &bodies_seen,
+        &mut cues,
         now,
     );
 }

@@ -11,6 +11,7 @@ use crate::{
     assets::ResolvedSockets,
     game::{
         avatar::{AvatarState, AvatarTarget},
+        cues::{Cue, CueKind, PresentationCues},
         mount_profile::{WeaponVisualProfile, weapon_profile},
         riders::Equipped,
         scene::{Pooled, WorldCamera},
@@ -25,6 +26,7 @@ pub(super) fn update_projectiles(
     bolts: &mut Query<(Entity, &mut Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     fading: &mut Query<(Entity, &Fading, &mut Transform), (Without<Telegraph>, Without<Bolt>)>,
     bodies: &[Body],
+    cues: &mut PresentationCues,
     now: f32,
 ) {
     for (entity, mut bolt, mut tf) in bolts.iter_mut() {
@@ -42,6 +44,16 @@ pub(super) fn update_projectiles(
         if t >= 1.0 {
             if bolt.first_contact {
                 bolt.first_contact = false;
+                // Sound and hit feedback share the frame at which the projectile visibly lands.
+                cues.push(Cue {
+                    source: bolt.shot.0,
+                    at: bolt.end,
+                    kind: CueKind::Impact {
+                        weapon_id: bolt.weapon,
+                        seq: bolt.shot.1,
+                    },
+                    due: now,
+                });
                 debug!(victim = ?bolt.target, weapon = bolt.weapon,
                     ?arrival, frame_time = now, endpoint = ?bolt.end, "Confirmed projectile arrived");
             }
@@ -86,6 +98,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
     pool: Res<EffectPool>,
     mut pending: ResMut<PendingShots>,
     mut impacts: ResMut<ImpactTiming>,
+    mut cues: ResMut<PresentationCues>,
     time: Res<Time>,
     mut vapor: ResMut<Assets<plume::Vapor>>,
     equipped_q: Query<&Equipped>,
@@ -136,6 +149,19 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
             .unwrap_or(shot.shooter);
         if let Ok(mut spring) = motion.get_mut(rider) {
             spring.kick(profile.recoil_kick);
+        }
+        // One audible release per barrel, on the frame its flash, recoil and projectile appear.
+        for (burst, &(_, delay)) in particles::bursts(profile.id).iter().enumerate() {
+            cues.push(Cue {
+                source: shot.key.0,
+                at: muzzle,
+                kind: CueKind::Shot {
+                    weapon_id: profile.id,
+                    seq: shot.key.1,
+                    burst: burst as u8,
+                },
+                due: launch_time + delay,
+            });
         }
         if let Some((node, transform)) = socket.filter(|_| profile.muzzle_flash) {
             particles::muzzle(
@@ -215,6 +241,7 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
                 first_contact: i == 0,
                 target: victim,
                 offset,
+                shot: shot.key,
             });
         }
     }

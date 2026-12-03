@@ -1,0 +1,60 @@
+{
+  "id": "ambient/river-basin",
+  "version": 1,
+  "kind": "bed",
+  "class": "ambient",
+  "region_key": "river-basin",
+  "path": "ambient/river_basin.ogg",
+  "direction": "River Basin: running water close by, frogs in the wet margin and night insects further off.",
+  "seconds": 30,
+  "crossfade_s": 3,
+  "quality": 2.5,
+  "target": {
+    "lufs": -26,
+    "peak_db": -4
+  },
+  "layers": [
+    {
+      "src": "fs_433589",
+      "at": [
+        4,
+        44
+      ],
+      "gain_db": 0,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 90
+        }
+      ]
+    },
+    {
+      "src": "fs_535066",
+      "at": [
+        3,
+        43
+      ],
+      "gain_db": -9,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 200
+        }
+      ]
+    },
+    {
+      "src": "fs_129678",
+      "at": [
+        0.3,
+        15.3
+      ],
+      "gain_db": -17,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 1500
+        }
+      ]
+    }
+  ]
+}

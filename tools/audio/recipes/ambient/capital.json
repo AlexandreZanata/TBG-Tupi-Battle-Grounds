@@ -1,0 +1,64 @@
+{
+  "id": "ambient/capital",
+  "version": 1,
+  "kind": "bed",
+  "class": "ambient",
+  "region_key": "capital",
+  "path": "ambient/capital.ogg",
+  "direction": "Explorer Outpost: wind through the trees, a nearby campfire and distant birds. A calm, inhabited clearing with no music.",
+  "seconds": 30,
+  "crossfade_s": 3,
+  "quality": 2.5,
+  "target": {
+    "lufs": -27,
+    "peak_db": -4
+  },
+  "layers": [
+    {
+      "src": "fs_538197",
+      "at": [
+        0.5,
+        31.5
+      ],
+      "gain_db": 0,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 60
+        }
+      ]
+    },
+    {
+      "src": "fs_62487",
+      "at": [
+        5,
+        45
+      ],
+      "gain_db": -7,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 150
+        }
+      ]
+    },
+    {
+      "src": "fs_385280",
+      "at": [
+        60,
+        100
+      ],
+      "gain_db": -12,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 400
+        },
+        {
+          "op": "lowpass",
+          "hz": 7000
+        }
+      ]
+    }
+  ]
+}

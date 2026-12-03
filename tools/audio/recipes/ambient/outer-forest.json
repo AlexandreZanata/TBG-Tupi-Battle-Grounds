@@ -1,0 +1,64 @@
+{
+  "id": "ambient/outer-forest",
+  "version": 1,
+  "kind": "bed",
+  "class": "ambient",
+  "region_key": "outer-forest",
+  "path": "ambient/outer_forest.ogg",
+  "direction": "Outer Forest: a dense, living canopy of birds and insects with a light wind in the leaves.",
+  "seconds": 30,
+  "crossfade_s": 3,
+  "quality": 2.5,
+  "target": {
+    "lufs": -26,
+    "peak_db": -4
+  },
+  "layers": [
+    {
+      "src": "fs_385280",
+      "at": [
+        8,
+        48
+      ],
+      "gain_db": 0,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 120
+        }
+      ]
+    },
+    {
+      "src": "fs_129678",
+      "at": [
+        0.3,
+        15.3
+      ],
+      "gain_db": -13,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 1500
+        }
+      ]
+    },
+    {
+      "src": "fs_538197",
+      "at": [
+        0.5,
+        31.5
+      ],
+      "gain_db": -9,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 80
+        },
+        {
+          "op": "lowpass",
+          "hz": 5000
+        }
+      ]
+    }
+  ]
+}
