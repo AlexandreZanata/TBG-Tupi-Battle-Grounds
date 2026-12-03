@@ -71,16 +71,26 @@ async fn materialize_legacy(
     Ok(())
 }
 
-/// The character's dinosaurs, or a refusal while its onboarding is still open. A character
-/// without an onboarding row is a development credential and keeps the legacy coats.
+/// What login learns about a character's dinosaurs.
+pub(super) struct Loaded {
+    /// The explorer has not completed onboarding: the session is valid, the world is not.
+    pub(super) onboarding_required: bool,
+    pub(super) roster: Option<Vec<(String, MountIndividual)>>,
+}
+
+/// The character's dinosaurs. A character without an onboarding row is a development
+/// credential and keeps the legacy coats.
 pub(super) async fn load(
     client: &Client,
     binding: &CatalogBinding,
     character: &StoredCharacter,
     stabled: &[(String, u32)],
-) -> Result<Option<Vec<(String, MountIndividual)>>, StorageError> {
+) -> Result<Loaded, StorageError> {
     if !binding.has_genetics() {
-        return Ok(None);
+        return Ok(Loaded {
+            onboarding_required: false,
+            roster: None,
+        });
     }
     let world = i64::try_from(character.world.get()).map_err(|_| StorageError::Incompatible)?;
     let id = i64::try_from(character.character.get()).map_err(|_| StorageError::Incompatible)?;
@@ -103,7 +113,10 @@ pub(super) async fn load(
         .map_err(statement)?;
     let state: &str = row.try_get(0).map_err(statement)?;
     if state != "completed" {
-        return Err(StorageError::RejectedCredential);
+        return Ok(Loaded {
+            onboarding_required: true,
+            roster: Some(Vec::new()),
+        });
     }
     let version: i16 = row.try_get(1).map_err(statement)?;
     if version == 0 && row.try_get::<_, bool>(2).map_err(statement)? {
@@ -152,5 +165,8 @@ pub(super) async fn load(
             },
         ));
     }
-    Ok(Some(roster))
+    Ok(Loaded {
+        onboarding_required: false,
+        roster: Some(roster),
+    })
 }

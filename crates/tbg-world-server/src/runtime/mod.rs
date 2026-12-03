@@ -261,6 +261,10 @@ impl WorldHandle {
         if !self.gate.accepting() {
             return Err(AdmitError::Busy);
         }
+        // ADR-0035: the world opens only after the explorer has been created.
+        if authenticated.onboarding_required {
+            return Err(AdmitError::Unavailable);
+        }
         let remaining = authenticated
             .expires_at
             .duration_since(SystemTime::now())

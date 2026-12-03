@@ -174,6 +174,29 @@ mod contract {
         }
     }
     type Socket = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<TcpStream>>;
+    /// ADR-0035: an account from before onboarding existed: its explorer is complete and its
+    /// coats become individuals at the next login. Saves account requests under the IP budget.
+    /// With `version` 1 the explorer counts as onboarded under ADR-0035 but owns no dinosaur.
+    async fn legacy(sql: &Client, character: &str, version: i16) {
+        let id: i64 = character.parse().unwrap();
+        sql.execute(
+            "UPDATE tbg_origins.character_onboarding
+             SET state='completed', completed_at=now(), config_version=$2
+             WHERE character_id=$1",
+            &[&id, &version],
+        )
+        .await
+        .unwrap();
+    }
+    /// ADR-0035: a new explorer confirms its permanent human, starter Raptor and bow first.
+    async fn onboard(host: &Host, session: &str, character: &str, appearance: &str) -> Value {
+        host.post(
+            json!({"action":"onboard","session":session,"character":character,
+                   "appearance":appearance,"mount":"starter-mount","weapon":"arco-explorador"}),
+            200,
+        )
+        .await
+    }
     async fn next_binary(socket: &mut Socket) -> ServerMsg {
         timeout(Duration::from_secs(5), async {
             loop {
@@ -261,6 +284,7 @@ mod contract {
         );
         assert!(row.get::<_, &[u8]>(1) != token(first));
         assert_eq!(login["appearance"], "frontier_soldier");
+        legacy(&sql, login["character"].as_str().unwrap(), 0).await;
         let mut initial = host.handshake(first, true).await;
         let ServerMsg::RegionBegin(begin) = next_binary(&mut initial).await else {
             panic!("missing first login region")
@@ -324,6 +348,8 @@ mod contract {
         assert_eq!(login["appearance"], "relic_scout");
         host.post(json!({"action":"check_session","session":session}), 204)
             .await;
+        // An onboarded explorer that owns no dinosaur still enters and walks (ADR-0035).
+        legacy(&sql, character, 1).await;
         let mut online = host.handshake(session, true).await;
         let ServerMsg::RegionBegin(begin) = next_binary(&mut online).await else {
             panic!("expected initial region")
@@ -335,6 +361,7 @@ mod contract {
                 200,
             )
             .await;
+        legacy(&sql, observer["character"].as_str().unwrap(), 0).await;
         let mut peer = host
             .handshake(observer["session"].as_str().unwrap(), true)
             .await;
@@ -352,8 +379,9 @@ mod contract {
             .send(Message::Binary(encode_client(&change).unwrap().into()))
             .await
             .unwrap();
-        observe_skin(&mut online, begin.self_entity_id, 1).await;
-        observe_skin(&mut peer, begin.self_entity_id, 1).await;
+        // ADR-0035: the human chosen at onboarding is permanent; the request changes nothing.
+        observe_skin(&mut online, begin.self_entity_id, 2).await;
+        observe_skin(&mut peer, begin.self_entity_id, 2).await;
         peer.close(None).await.ok();
 
         host.post(
@@ -377,7 +405,8 @@ mod contract {
         let fresh = host
             .post(json!({"action":"key_login","key":next}), 200)
             .await;
-        assert_eq!(fresh["appearance"], "frontier_soldier");
+        // ADR-0035: the in-game request above left the onboarding human in place.
+        assert_eq!(fresh["appearance"], "relic_scout");
         assert_eq!(fresh["character"], character);
         let session = fresh["session"].as_str().unwrap();
         sql.execute("UPDATE tbg_origins.preview_accounts SET session_expires=now()-interval '1 second' WHERE character_id=$1",&[&character.parse::<i64>().unwrap()]).await.unwrap();
@@ -394,5 +423,140 @@ mod contract {
         .await;
         host.post(json!({"action":"key_login","key":next}), 401)
             .await;
+    }
+
+    async fn stable_ledger(socket: &mut Socket) -> tbg_world_protocol::StableView {
+        timeout(Duration::from_secs(5), async {
+            loop {
+                if let ServerMsg::Stable(view) = next_binary(socket).await
+                    && !view.individuals.is_empty()
+                {
+                    return view;
+                }
+            }
+        })
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    #[ignore = "requires scripts/origins-db-fixture.sh"]
+    async fn adr0035_onboarding_grants_one_permanent_explorer_and_raptor() {
+        let (host, sql) = Host::start().await;
+        let login = host
+            .post(
+                json!({"action":"key_register","key":secret(),"appearance":"human_base"}),
+                200,
+            )
+            .await;
+        let session = login["session"].as_str().unwrap();
+        let character = login["character"].as_str().unwrap();
+        let status = host
+            .post(
+                json!({"action":"onboarding","session":session,"character":character}),
+                200,
+            )
+            .await;
+        assert_eq!(status["state"], "required");
+        // The world refuses an explorer who has not chosen yet.
+        host.handshake(session, false).await;
+        // Only catalog starters are accepted.
+        host.post(
+            json!({"action":"onboard","session":session,"character":character,
+                   "appearance":"relic_scout","mount":"starter-mount","weapon":"mosquete-cacador-alfa"}),
+            401,
+        )
+        .await;
+        let first = onboard(&host, session, character, "relic_scout").await;
+        let receipt = &first["receipt"];
+        assert_eq!(first["state"], "completed");
+        assert_eq!(receipt["mount"], "starter-mount");
+        assert_eq!(receipt["weapon"], "arco-explorador");
+        assert_eq!(receipt["level"], 1);
+        assert!(
+            receipt.get("seed").is_none(),
+            "the seed never leaves the server"
+        );
+        // A retry with other choices returns the same explorer, Raptor and genes.
+        let again = host
+            .post(
+                json!({"action":"onboard","session":session,"character":character,
+                       "appearance":"frontier_soldier","mount":"starter-mount","weapon":"arco-explorador"}),
+                200,
+            )
+            .await;
+        assert_eq!(again, first, "no reroll");
+        let id: i64 = character.parse().unwrap();
+        let rows = sql
+            .query(
+                "SELECT instance_id, vitality, strength, resistance, agility, octet_length(seed),
+                        origin, saddle_item_id
+                 FROM tbg_origins.mount_instances WHERE owner_character_id = $1",
+                &[&id],
+            )
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 1, "exactly one starter dinosaur");
+        let genes: Vec<i64> = (1..=4)
+            .map(|i| i64::from(rows[0].get::<_, i16>(i)))
+            .collect();
+        assert_eq!(receipt["genes"], json!(genes));
+        assert_eq!(rows[0].get::<_, i32>(5), 32);
+        assert_eq!(rows[0].get::<_, &str>(6), "starter");
+        assert_eq!(rows[0].get::<_, Option<&str>>(7), Some("raptor_saddle"));
+        let vault = sql
+            .query_one(
+                "SELECT carried, entitled FROM tbg_origins.outpost_vaults WHERE character_id = $1",
+                &[&id],
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            (vault.get::<_, i32>(0), vault.get::<_, i32>(1)),
+            (1 << 6, 1 << 6)
+        );
+        // The human is permanent.
+        host.post(
+            json!({"action":"appearance","session":session,"character":character,"appearance":"human_base"}),
+            401,
+        )
+        .await;
+        let instance: u64 = receipt["instance"].as_str().unwrap().parse().unwrap();
+        for _ in 0..2 {
+            // Each login (and the reconnect) sees the same individual.
+            let mut ws = host.handshake(session, true).await;
+            let ServerMsg::RegionBegin(begin) = next_binary(&mut ws).await else {
+                panic!("expected the first region")
+            };
+            let ledger = stable_ledger(&mut ws).await;
+            assert_eq!(ledger.individuals.len(), 1);
+            let raptor = ledger.individuals[0];
+            assert_eq!(raptor.instance_id, instance);
+            assert_eq!(raptor.level, 1);
+            assert_eq!(raptor.genes.map(i64::from).to_vec(), genes);
+            assert_eq!(
+                raptor.flags,
+                tbg_world_protocol::INSTANCE_ACTIVE | tbg_world_protocol::INSTANCE_SADDLED
+            );
+            timeout(Duration::from_secs(5), async {
+                loop {
+                    if let ServerMsg::Snapshot(view) = next_binary(&mut ws).await
+                        && let Some(me) = view
+                            .rows
+                            .iter()
+                            .find(|r| r.entity_id == begin.self_entity_id)
+                    {
+                        assert_eq!(me.level, 1, "the ridden level is public");
+                        assert_eq!(me.max_hp, raptor.max_hp);
+                        assert_eq!(me.appearance & 0x7f, 2, "Aventureira");
+                        return;
+                    }
+                }
+            })
+            .await
+            .unwrap();
+            ws.close(None).await.ok();
+            sleep(Duration::from_millis(300)).await;
+        }
     }
 }

@@ -41,6 +41,8 @@ pub struct AuthenticatedCharacter {
     pub roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
     /// ADR-0035: the weapons this character may carry or store, by catalog ordinal bit.
     pub entitled_weapons: u16,
+    /// ADR-0035: the account is signed in but has not chosen its explorer yet.
+    pub onboarding_required: bool,
     pub expires_at: SystemTime,
     pub wallet: Wallet,
     pub appearance: u8,
@@ -142,7 +144,10 @@ pub(super) async fn authenticate(
         .get(0);
     if backend && let Some(current)=client.query_opt("SELECT available AS balance,economy_revision FROM tbg_origins.wallet_accounts WHERE world_id=$1 AND character_id=$2 AND currency_key=$3", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id"),&binding.currency_key()]).await.map_err(super::statement_failure)? {wallet=read_wallet(&current)?;}
     let stabled = stabled_experience(client, binding, &character, backend).await?;
-    let roster = super::roster::load(client, binding, &character, &stabled).await?;
+    let super::roster::Loaded {
+        onboarding_required,
+        roster,
+    } = super::roster::load(client, binding, &character, &stabled).await?;
     let vault = client
         .query_opt(
             &format!(
@@ -176,6 +181,7 @@ pub(super) async fn authenticate(
         stabled,
         roster,
         entitled_weapons,
+        onboarding_required,
         expires_at,
         wallet,
         account_session: row
