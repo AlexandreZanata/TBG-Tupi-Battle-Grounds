@@ -558,5 +558,74 @@ mod contract {
             ws.close(None).await.ok();
             sleep(Duration::from_millis(300)).await;
         }
+
+        // A second explorer sees the first one's public level and the farm's wild levels, and
+        // receives only its own ledger.
+        let catalog =
+            load_catalog(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let other = host
+            .post(
+                json!({"action":"key_register","key":secret(),"appearance":"human_base"}),
+                200,
+            )
+            .await;
+        let other_session = other["session"].as_str().unwrap();
+        onboard(
+            &host,
+            other_session,
+            other["character"].as_str().unwrap(),
+            "human_base",
+        )
+        .await;
+        let mut first_ws = host.handshake(session, true).await;
+        let ServerMsg::RegionBegin(first_begin) = next_binary(&mut first_ws).await else {
+            panic!("expected the first explorer's region")
+        };
+        let mut second_ws = host.handshake(other_session, true).await;
+        let ledger = stable_ledger(&mut second_ws).await;
+        assert!(
+            ledger
+                .individuals
+                .iter()
+                .all(|row| row.instance_id != instance)
+        );
+        let juvenile = catalog
+            .genetics()
+            .unwrap()
+            .wildlife("capybara-juvenile")
+            .unwrap()
+            .levels()
+            .bounds()
+            .unwrap();
+        timeout(Duration::from_secs(8), async {
+            let (mut saw_peer, mut saw_wild) = (false, false);
+            while !(saw_peer && saw_wild) {
+                if let ServerMsg::Snapshot(view) = next_binary(&mut second_ws).await {
+                    for row in &view.rows {
+                        if row.entity_id == first_begin.self_entity_id {
+                            assert_eq!(row.level, 1, "a peer's ridden level is public");
+                            saw_peer = true;
+                        }
+                        let kind = catalog
+                            .definition_id(row.content_ref)
+                            .map(|id| (id.kind, id.key));
+                        if let Some((
+                            tbg_world_core::content::DefinitionKind::Creature,
+                            "capybara-juvenile",
+                        )) = kind
+                        {
+                            assert!(
+                                (juvenile.0..=juvenile.1).contains(&row.level),
+                                "wild level {}",
+                                row.level
+                            );
+                            saw_wild = true;
+                        }
+                    }
+                }
+            }
+        })
+        .await
+        .expect("the peer and a wild juvenile capybara are in view with their levels");
     }
 }
