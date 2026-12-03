@@ -31,6 +31,6 @@ The Linux video shows the 1280 × 720 release executable using the Explorer, nav
 
 A five-second menu sample at 1280 × 720 used the Mesa Vulkan overlay on the isolated X11 display, with video recording stopped. The 215 presented-frame intervals totaled 5.064 s, giving **42.45 FPS on average and 29.86 ms p95**.
 
-A disposable account on a loopback server signed in with its account key, retained the Adventurer appearance and entered the authoritative world. The launcher process exited with code 0. A separate five-second gameplay sample at 1280 × 720 with VSync off recorded 234 frames in 5.03 s, 46.54 FPS on average and p95 frame time of 24.79 ms.
+A disposable account on a loopback server signed in with its account key, retained the Adventurer appearance and entered the authoritative world. The launcher process exited with code 0. A separate five-second gameplay sample at 1280 × 720 with VSync off recorded 190 frames in 5.04 s, 37.73 FPS on average and p95 frame time of 32.32 ms. This final capture uses the corrected mounted clips (Adventurer GLB SHA-256 prefix 9840a660).
 
 The browser screenshot used Chromium, WebGL2 and SwiftShader in the debug Trunk build. It loaded the Explorer GLB and matching mip chain. Two rendered frames showed the moving character. During 35 animation-frame callback intervals on this software renderer, the browser averaged 3.9 Hz with a p95 interval of 283.4 ms. Hardware browser performance and Windows visual comparison remain open.
