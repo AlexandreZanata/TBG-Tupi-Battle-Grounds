@@ -1,7 +1,8 @@
 # TBG Origins — relatório da reformulação de áudio (AUDIO00–AUDIO10)
 
 Relatório para o proprietário. Branch `phase/origins-audio-factory`, a partir de
-`origin/main` `601180c3`. Decisão registrada no
+`origin/main` `601180c3`, com a `main` em `280da38c` integrada por merge em
+2026-12-03. Decisão registrada no
 [ADR-0032](../decisions/ADR-0032-audio-factory-and-presentation-cues.md);
 instruções de reprodução em [tools/audio/README.md](../../tools/audio/README.md).
 
@@ -117,6 +118,7 @@ no roteiro. Nenhuma suíte completa foi executada.
 | `cargo check -p tbg-world-client --lib --target wasm32-unknown-unknown` | Passou: o backend Web Audio compila. Não foi executado em navegador. |
 | `python tools/audio/cli.py registry` | Consistente: todo arquivo existe, confere com o hash e tem origem registrada. |
 | Sessão local com dois clientes (`scripts/origins-audio-session.sh` e `cli.py session`; servidor e PostgreSQL descartáveis, build debug, Xvfb, RTX 4060) | Dois percursos completos. **Caça** (carabina, besta, bacamarte; 9 disparos): todos com ataque sonoro junto ao lançamento, desvio mediano 11,5 ms e máximo 40,5 ms, com quadros de ~80 ms. **Arsenal** (pistola dupla, arco, mosquete; 6 disparos, catálogo final de 530 sons): desvio mediano 7,5 ms e máximo 28,5 ms, com quadros de ~55 ms; dois impactos ouvidos um tempo de voo depois, em média 21 ms. O segundo jogador, parado no Posto, ouviu os mesmos tiros 17–19 dB mais baixos. Na primeira captura os passos da montaria tinham pico igual ao dos tiros; o ganho dos passos foi reduzido nas receitas. |
+| Depois do merge da `main` (`280da38c`) | `cargo fmt --all -- --check`, `cargo metadata --locked`, catálogo de jogo, registro de assets, cadeias de mip e `cli.py registry` passaram; os mesmos 22 testes de áudio passaram de novo. A checagem wasm e as sessões gravadas não foram repetidas nessa árvore. |
 | Build Windows | Não executado. |
 
 Medições pedidas:
@@ -150,4 +152,5 @@ Medições pedidas:
   lançamento, não a latência do dispositivo de saída.
 - **Gravações.** São as prévias com perdas do Freesound (mesma licença CC0 dos
   originais). Os originais exigem conta.
-- **Nada foi publicado.** Sem push, sem instalação e sem alteração em produção.
+- **Nada foi instalado nem publicado em produção.** A branch foi enviada ao
+  GitHub para revisão em pull request, a pedido do proprietário; o merge é dele.
