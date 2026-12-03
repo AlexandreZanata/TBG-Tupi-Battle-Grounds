@@ -1,6 +1,6 @@
 # ADR-0032: Private Stable Ledger on Wire 1.12
 
-- **Status:** Proposed (owner request of 2026-12-02; unit and wire tests passed, no live capture and no deployment yet)
+- **Status:** Proposed (owner request of 2026-12-02; checks and a live Linux observation are in the evidence, no deployment yet)
 - **Date:** 2026-12-02
 - **Extends:** ADR-0031 (experience belongs to each mount), ADR-0030 (Casa da Montaria). Wire 1.11 -> 1.12. Content catalog, schema and handoff images are unchanged by this ADR.
 
@@ -12,7 +12,7 @@ ADR-0031 gave every mount its own experience but kept the wire unchanged, so a c
 
 1. **Message.** Server opcode `0x8b Stable` carries `StableView { mounts: Vec<MountExperience { mount_ref, experience }> }`: at most 17 pairs, strictly ascending by the mount's public ordinal, zero values omitted. It fits a control frame. See C007, Version 1.12.
 2. **Privacy.** The ledger is built from the recipient's own character (`RegionState::character_mount_experience`) and queued on that connection's reliable channel only. No public row gains a field.
-3. **When.** The authority compares the ledger with the one the connection last received at each published view and sends it only when it differs: once after admission, then after a gain or a swap. A full control reserve postpones it to the next view. A restored or new connection starts without a remembered ledger and receives it again.
+3. **When.** The authority compares the ledger with the one the connection last received at each published view and sends it only when it differs. A connection starts from the empty ledger on both sides, so a character without experience receives nothing; a character with experience receives it with its first view, then after each gain. A full control reserve postpones it to the next view. A restored or new connection starts empty again and receives the current ledger.
 4. **Scope.** The ledger belongs to the character. It is not fenced by a region epoch and survives passages on the client.
 5. **Client.** `GameFrame::mount_experience` holds the pairs. Each Mount Stable card shows `XP n`; the starter card adds the Evolution form its own experience has reached. The unit frame keeps reading `self_experience`.
 6. **Version.** The envelope requires an exact minor. `VERSION_MINOR` becomes 12, the canonical fixtures are re-pinned in `v1_12.hex`, and the helper scripts that speak the wire use the 1.12 prefix.
