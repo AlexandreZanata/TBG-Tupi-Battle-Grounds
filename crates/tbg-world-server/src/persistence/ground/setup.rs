@@ -7,6 +7,7 @@ use std::path::Path;
 use tbg_world_backend::{
     cutover::migrate_preview_wallets,
     persistence::apply_backend_migrations,
+    pg_store::monetary,
     pg_store::wallet::{reconcile_sql, sync_catalog_definitions_migrator},
 };
 impl Database {
@@ -30,12 +31,33 @@ impl Database {
             .await
             .map_err(statement_failure)?;
         let world = tbg_world_core::WorldId::FIRST.get();
-        migrate_preview_wallets(&tx, world)
+        // ADR-0036: historical balances move into the ledger only while the legacy
+        // authority stands; afterwards `character_balances` is frozen and never read again.
+        let authority = monetary::authority(&tx)
             .await
             .map_err(|_| StorageError::Incompatible)?;
+        if authority == monetary::Authority::Legacy {
+            migrate_preview_wallets(&tx, world)
+                .await
+                .map_err(|_| StorageError::Incompatible)?;
+        }
         reconcile_sql(&tx, world)
             .await
             .map_err(|_| StorageError::Incompatible)?;
+        let report = monetary::finalize_cutover(&tx, i64::try_from(world).unwrap_or(1))
+            .await
+            .map_err(|error| {
+                tracing::error!(%error, "Tupi Coins reconciliation refused the release");
+                StorageError::Incompatible
+            })?;
+        tracing::info!(
+            minted = report.minted,
+            migrated = report.migrated,
+            circulating = report.circulating(),
+            burned = report.burned,
+            fees = report.fees,
+            "Tupi Coins reconciled on the ledger authority"
+        );
         let rows = tx
             .query(
                 "SELECT character_id,bag

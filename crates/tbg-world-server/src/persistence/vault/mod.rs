@@ -199,7 +199,7 @@ impl Chest {
                 } else {
                     -amount
                 };
-                if !coins::transfer(tx, who, inventory.wallet, self.coins, delta).await? {
+                if !coins::transfer(tx, who, req.revision, delta).await? {
                     return Ok(false);
                 }
                 self.coins += delta;

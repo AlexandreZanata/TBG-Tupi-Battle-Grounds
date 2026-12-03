@@ -24,7 +24,7 @@ use tbg_world_server::{
     start,
 };
 
-const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | serve [--dev | --preview] | issue --dev|--preview TOKEN_FILE | --role gateway|worker [OPTIONS]";
+const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | economy 24h|7d|all | serve [--dev | --preview] | issue --dev|--preview TOKEN_FILE | --role gateway|worker [OPTIONS]";
 const CREDENTIAL_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 type CommandResult = Result<(), Box<dyn Error>>;
 
@@ -52,6 +52,7 @@ async fn command(args: &[OsString]) -> CommandResult {
     match args {
         [command] if command == "migrate" => migrate().await,
         [command, expected] if command == "rebind-catalog" => rebind_catalog(expected).await,
+        [command, period] if command == "economy" => economy(period).await,
         [command] if command == "serve" => serve(Mode::Closed).await,
         [command, mode] if command == "serve" && mode == "--dev" => serve(Mode::Development).await,
         [command, mode] if command == "serve" && mode == "--preview" => serve(Mode::Preview).await,
@@ -77,6 +78,18 @@ async fn migrate() -> CommandResult {
         Database::prepare_hunting(&database, &root).await?;
     }
     tracing::info!("Origins migrations and catalog mapping confirmed");
+    Ok(())
+}
+
+/// ADR-0036: print the operator's Tupi Coins report for `24h`, `7d` or `all`.
+async fn economy(period: &OsStr) -> CommandResult {
+    let window = period
+        .to_str()
+        .and_then(tbg_world_server::persistence::report_window)
+        .ok_or("economy expects 24h, 7d or all")?;
+    let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
+    let report = Database::economy_report(&database, window).await?;
+    println!("{}", serde_json::to_string_pretty(&report)?);
     Ok(())
 }
 

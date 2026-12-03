@@ -1,45 +1,56 @@
-//! Preserve C016 wallet revisions and post balanced transfers to a character-specific escrow account.
+//! The Explorer Bank's coin page (ADR-0036): Tupi Coins move between the owner's wallet and
+//! bank through the monetary core, so every move is one balanced ledger transaction.
 use super::{StorageError, statement_failure};
+use tbg_world_backend::{
+    error::BackendError,
+    ids::{Uuid128, sha256_bytes},
+    pg_store::monetary,
+};
 use tokio_postgres::Transaction;
+
+/// The owner's wallet, locked after the vault row (canonical order). Every character has its
+/// wallet since creation or the cutover; none is created here.
 pub(super) async fn lock(tx: &Transaction<'_>, who: i64) -> Result<(i64, i64), StorageError> {
-    tx.execute("INSERT INTO tbg_origins.wallet_accounts(world_id,character_id,currency_key,available,economy_revision)
-                SELECT world_id,character_id,currency_key,balance,economy_revision FROM tbg_origins.character_balances
-                WHERE world_id=1 AND character_id=$1 AND currency_key='reward_token' ON CONFLICT DO NOTHING",&[&who]).await.map_err(statement_failure)?;
-    let row=tx.query_one("SELECT available,economy_revision FROM tbg_origins.wallet_accounts
-                         WHERE world_id=1 AND character_id=$1 AND currency_key='reward_token' FOR UPDATE",&[&who]).await.map_err(statement_failure)?;
+    let row = tx
+        .query_opt(
+            "SELECT available, economy_revision FROM tbg_origins.wallet_accounts
+             WHERE world_id = 1 AND character_id = $1 AND currency_key = 'reward_token' FOR UPDATE",
+            &[&who],
+        )
+        .await
+        .map_err(statement_failure)?
+        .ok_or(StorageError::Incompatible)?;
     Ok((row.get(0), row.get(1)))
 }
+
+/// Deposit (positive) or withdraw (negative); `false` when the source cannot cover it.
 pub(super) async fn transfer(
     tx: &Transaction<'_>,
     who: i64,
-    wallet: i64,
-    stored: i64,
+    revision: u64,
     delta: i64,
 ) -> Result<bool, StorageError> {
-    let Some(next_wallet) = wallet.checked_sub(delta).filter(|v| *v >= 0) else {
-        return Ok(false);
+    let amount = delta
+        .checked_abs()
+        .and_then(|value| monetary::Coins::new(value).ok())
+        .ok_or(StorageError::RejectedOperation)?;
+    // The vault revision makes the operation unique; a replay never moves coins twice.
+    let digest = sha256_bytes(format!("TBG-EXPLORER-BANK:{who}:{revision}:{delta}").as_bytes());
+    let mut raw = [0u8; 16];
+    raw.copy_from_slice(&digest[..16]);
+    let operation = monetary::Operation {
+        id: Uuid128(raw),
+        kind: "explorer_bank",
+        world: 1,
     };
-    let Some(next_stored) = stored.checked_add(delta).filter(|v| *v >= 0) else {
-        return Ok(false);
+    let outcome = if delta > 0 {
+        monetary::deposit(tx, operation, who, amount).await
+    } else {
+        monetary::withdraw(tx, operation, who, amount).await
     };
-    let row=tx.query_one("INSERT INTO tbg_origins.wallet_transactions(tx_id,operation_id,kind)
-                          VALUES(gen_random_uuid(),gen_random_uuid(),'outpost_vault') RETURNING tx_id::text",&[]).await.map_err(statement_failure)?;
-    let key: String = row.get(0);
-    tx.execute(
-        "INSERT INTO tbg_origins.wallet_entries(tx_id,account_kind,account_ref,delta_amount)
-                VALUES($1::text::uuid,'Character',$2,$3),($1::text::uuid,'EscrowPool',$4,$5)",
-        &[
-            &key,
-            &format!("char:{who}"),
-            &(-delta),
-            &format!("outpost:1:{who}"),
-            &delta,
-        ],
-    )
-    .await
-    .map_err(statement_failure)?;
-    tx.execute("UPDATE tbg_origins.wallet_accounts SET available=$2,economy_revision=economy_revision+1,updated_at=clock_timestamp()
-                WHERE world_id=1 AND character_id=$1 AND currency_key='reward_token'",&[&who,&next_wallet]).await.map_err(statement_failure)?;
-    tx.execute("UPDATE tbg_origins.outpost_vaults SET stored_coins=$2 WHERE world_id=1 AND character_id=$1",&[&who,&next_stored]).await.map_err(statement_failure)?;
-    Ok(true)
+    match outcome {
+        Ok(monetary::Outcome::Applied { .. }) => Ok(true),
+        Err(BackendError::InsufficientFunds { .. }) => Ok(false),
+        Ok(monetary::Outcome::Replayed) | Err(_) => Err(StorageError::Conflict),
+    }
 }

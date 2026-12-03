@@ -3,6 +3,8 @@
 pub(crate) mod accounts;
 mod checkpoint;
 mod config;
+mod economy_report;
+pub use economy_report::report_window;
 pub(crate) mod farmers;
 pub(crate) mod ground;
 mod identity;

@@ -3,6 +3,7 @@
 use std::time::SystemTime;
 
 use sha2::{Digest, Sha256};
+use tbg_world_backend::pg_store::monetary;
 use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, WorldId};
 use tokio_postgres::{Client, Row, Transaction};
 
@@ -142,7 +143,13 @@ pub(super) async fn authenticate(
         .await
         .map_err(super::statement_failure)?
         .get(0);
-    if backend && let Some(current)=client.query_opt("SELECT available AS balance,economy_revision FROM tbg_origins.wallet_accounts WHERE world_id=$1 AND character_id=$2 AND currency_key=$3", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id"),&binding.currency_key()]).await.map_err(super::statement_failure)? {wallet=read_wallet(&current)?;}
+    if monetary::authority(client)
+        .await
+        .map_err(|_| StorageError::Unavailable)?
+        == monetary::Authority::Ledger
+    {
+        wallet = ledger_wallet(client, &row, binding, wallet).await?;
+    }
     let stabled = stabled_experience(client, binding, &character, backend).await?;
     let super::roster::Loaded {
         onboarding_required,
@@ -277,6 +284,43 @@ pub(super) async fn issue(
     })
 }
 
+/// ADR-0036: under the ledger authority the wallet is the only balance. A character whose
+/// wallet is missing (created by an older server during a release) receives an empty one
+/// only if its frozen legacy balance is zero; otherwise login is refused, never shown a
+/// stale balance.
+async fn ledger_wallet(
+    client: &Client,
+    row: &Row,
+    binding: &CatalogBinding,
+    legacy: Wallet,
+) -> Result<Wallet, StorageError> {
+    let (world, character) = (
+        row.get::<_, i64>("world_id"),
+        row.get::<_, i64>("character_id"),
+    );
+    if legacy.balance == 0 {
+        client
+            .execute(
+                "INSERT INTO tbg_origins.wallet_accounts
+                     (world_id, character_id, currency_key, available, reserved, economy_revision)
+                 VALUES ($1, $2, $3, 0, 0, 1) ON CONFLICT DO NOTHING",
+                &[&world, &character, &binding.currency_key()],
+            )
+            .await
+            .map_err(super::statement_failure)?;
+    }
+    let current = client
+        .query_opt(
+            "SELECT available AS balance, economy_revision FROM tbg_origins.wallet_accounts
+             WHERE world_id = $1 AND character_id = $2 AND currency_key = $3",
+            &[&world, &character, &binding.currency_key()],
+        )
+        .await
+        .map_err(super::statement_failure)?
+        .ok_or(StorageError::Incompatible)?;
+    read_wallet(&current)
+}
+
 pub(super) async fn initialize_character(
     tx: &Transaction<'_>,
     id: i64,
@@ -298,6 +342,21 @@ pub(super) async fn initialize_character(
     )
     .await
     .map_err(|_| StorageError::Unavailable)?;
+    // ADR-0036: a new explorer starts with an empty canonical wallet (initial balance 0).
+    if monetary::authority(tx)
+        .await
+        .map_err(|_| StorageError::Unavailable)?
+        == monetary::Authority::Ledger
+    {
+        tx.execute(
+            "INSERT INTO tbg_origins.wallet_accounts
+                 (world_id, character_id, currency_key, available, reserved, economy_revision)
+             VALUES (1, $1, 'reward_token', 0, 0, 1)",
+            &[&id],
+        )
+        .await
+        .map_err(|_| StorageError::Unavailable)?;
+    }
     Ok(())
 }
 
