@@ -3,6 +3,7 @@
 mod flora;
 mod geometry;
 mod habitats;
+mod microhabitats;
 mod rims;
 mod terrain_features;
 
@@ -23,6 +24,7 @@ use terrain_features::{obstacles, shores, structures};
 pub(in crate::game) use geometry::{
     pond_rim_offset, pond_signed_distance, rect, rect_distance, smoothstep,
 };
+pub(in crate::game) use microhabitats::{MicroHabitat, Theme};
 
 pub(super) struct Layout {
     pub placements: Vec<Placement>,
@@ -35,6 +37,8 @@ pub(super) struct Layout {
     pub paths: Vec<Vec<Vec2>>,
     pub meadows: Vec<Rect>,
     habitats: Vec<habitats::Habitat>,
+    /// Themed plant communities (ENV10), read by ambient wildlife and spot ambience.
+    pub micro: Vec<MicroHabitat>,
     pub plaza: Option<(Vec2, f32)>,
     pub pads: Vec<Rect>,
 }
@@ -143,6 +147,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
                 (catalog.creature().region_key() == region.key())
                     .then_some(catalog.creature().home_pad_key()),
             ),
+            micro: Vec::new(),
             plaza,
             pads: geometry::pads(region),
         },
@@ -158,5 +163,6 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
     cover_and_wall(&mut builder);
     habitats::trackways(&mut builder);
     rims::dress(&mut builder);
+    microhabitats::dress(&mut builder);
     builder.layout
 }
