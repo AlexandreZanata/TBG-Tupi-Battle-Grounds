@@ -32,10 +32,25 @@ pub(in crate::game) fn update(
         &RelativeCursorPosition,
         &StableMountButton,
         &mut BorderColor,
+        &mut Node,
     )>,
     mut labels: Query<(&StableLabel, &mut Text)>,
-    mut prompt_node: Single<&mut Node, (With<StablePromptButton>, Without<StableModal>)>,
-    mut modal_node: Single<&mut Node, (With<StableModal>, Without<StablePromptButton>)>,
+    mut prompt_node: Single<
+        &mut Node,
+        (
+            With<StablePromptButton>,
+            Without<StableModal>,
+            Without<StableMountButton>,
+        ),
+    >,
+    mut modal_node: Single<
+        &mut Node,
+        (
+            With<StableModal>,
+            Without<StablePromptButton>,
+            Without<StableMountButton>,
+        ),
+    >,
 ) {
     // 1. Check whether local player stands inside the region's Casa da Montaria yard!
     let in_zone = frame
@@ -83,8 +98,8 @@ pub(in crate::game) fn update(
                     state.open = false;
                 }
             }
-            for (cursor, btn, _) in &mount_btns {
-                if cursor.cursor_over() && in_zone {
+            for (cursor, btn, _, node) in &mount_btns {
+                if node.display != Display::None && cursor.cursor_over() && in_zone {
                     state.requested_mount = Some(btn.0);
                 }
             }
@@ -102,6 +117,10 @@ pub(in crate::game) fn update(
             kind: DefinitionKind::Mount,
             key: mount_key,
         })
+        && frame
+            .mount_experience
+            .iter()
+            .any(|row| row.mount_ref == ordinal)
         && let Some(connection) = link.0.as_mut()
     {
         let now = session.clock.elapsed();
@@ -154,7 +173,17 @@ pub(in crate::game) fn update(
         }
     }
 
-    for (cursor, btn, mut border) in &mut mount_btns {
+    for (cursor, btn, mut border, mut node) in &mut mount_btns {
+        let owned = frame.mount_experience.iter().any(|row| {
+            catalog
+                .0
+                .definition_id(row.mount_ref)
+                .is_some_and(|id| id.key == btn.0)
+        });
+        let display = if owned { Display::Flex } else { Display::None };
+        if node.display != display {
+            node.display = display;
+        }
         let is_current = active_mount_key.is_some_and(|key| {
             key == btn.0
                 || (btn.0 == catalog.0.mount().key()

@@ -15,6 +15,7 @@ const TARGET_PICK_RADIUS_PX: f32 = 42.0;
 pub(in crate::game) fn highlight(
     frame: Res<GameFrame>,
     orders: Res<Orders>,
+    catalog: Res<GameCatalog>,
     marker: Single<(&mut Transform, &mut Visibility), (With<TargetMarker>, Without<FollowMarker>)>,
     follow_marker: Single<
         (&mut Transform, &mut Visibility),
@@ -29,6 +30,20 @@ pub(in crate::game) fn highlight(
     {
         Some(target) => {
             transform.translation = position(target) + Vec3::Y * 0.02;
+            let torso = catalog
+                .0
+                .definition_id(target.content_ref)
+                .and_then(|id| catalog.0.species(id.key))
+                .filter(|(_, species)| species.attack().is_some_and(|a| a.contact.is_some()));
+            transform.scale = torso.map_or(Vec3::ONE, |(_, s)| {
+                Vec3::new(
+                    s.body_half_width_cm() as f32 / 70.0,
+                    s.body_half_length_cm() as f32 / 70.0,
+                    1.0,
+                )
+            });
+            transform.rotation = Quat::from_rotation_y(target.facing_radians)
+                * Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2);
             *visibility = Visibility::Visible;
         }
         None => *visibility = Visibility::Hidden,
@@ -59,20 +74,48 @@ pub(in crate::game) fn pointer_target(
     transform: &GlobalTransform,
     cursor: Vec2,
 ) -> Option<((u64, u64), bool)> {
-    frame
+    let ray = camera.viewport_to_world(transform, cursor).ok()?;
+    let mut ordinary: Option<(((u64, u64), bool), f32, f32)> = None;
+    let mut colossal: Option<(((u64, u64), bool), f32)> = None;
+    for entity in frame
         .entities
         .iter()
-        .filter(|entity| entity.life == EntityLife::Live && !entity.local)
-        .filter_map(|entity| {
-            let definition = catalog.0.definition_id(entity.content_ref)?;
-            let creature = definition.kind == DefinitionKind::Creature;
-            let scale = catalog::presentation_scale(&catalog.0, entity.content_ref);
-            let center = position(entity) + Vec3::Y * 0.65 * scale;
-            let screen = camera.world_to_viewport(transform, center).ok()?;
-            let distance = screen.distance_squared(cursor);
-            let radius = TARGET_PICK_RADIUS_PX * scale;
-            (distance <= radius.powi(2)).then_some(((lifetime(entity), creature), distance))
-        })
-        .min_by(|(_, left), (_, right)| left.total_cmp(right))
-        .map(|(target, _)| target)
+        .filter(|e| e.life == EntityLife::Live && !e.local)
+    {
+        let Some(definition) = catalog.0.definition_id(entity.content_ref) else {
+            continue;
+        };
+        let key = (
+            lifetime(entity),
+            definition.kind == DefinitionKind::Creature,
+        );
+        let scale = catalog::presentation_scale(&catalog.0, entity.content_ref);
+        let root = position(entity);
+        if let Some(titan) = super::super::titans::Titan::for_key(definition.key) {
+            if let Some(depth) = titan.pick(&ray, root, entity.facing_radians, scale)
+                && colossal.is_none_or(|(_, best)| depth < best)
+            {
+                colossal = Some((key, depth));
+            }
+            continue;
+        }
+        let center = root + Vec3::Y * 0.65 * scale;
+        let Ok(screen) = camera.world_to_viewport(transform, center) else {
+            continue;
+        };
+        let distance = screen.distance_squared(cursor);
+        if distance <= (TARGET_PICK_RADIUS_PX * scale).powi(2)
+            && ordinary.is_none_or(|(_, best, _)| distance < best)
+        {
+            ordinary = Some((key, distance, (center - ray.origin).dot(*ray.direction)));
+        }
+    }
+    match (ordinary, colossal) {
+        (Some((small, _, depth)), Some((large, surface))) => {
+            Some(if depth < surface { small } else { large })
+        }
+        (Some((small, ..)), None) => Some(small),
+        (None, Some((large, _))) => Some(large),
+        _ => None,
+    }
 }

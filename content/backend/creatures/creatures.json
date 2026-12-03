@@ -164,6 +164,36 @@
       "is_mini_boss": true,
       "respawn_seconds": 50,
       "visual_asset_id": "megatherium_alpha"
+    },
+    {
+      "id": "ancestral_brontosaurus",
+      "name": "Ancestral Brontosaurus",
+      "region_id": "outer-forest",
+      "spawn_group": "titan-clearing",
+      "max_hp": 1800,
+      "attack": 26,
+      "defense": 0,
+      "xp_reward": 400,
+      "token_reward": 0,
+      "loot_table_id": "toxodon_ancestral_boss",
+      "is_mini_boss": false,
+      "respawn_seconds": 80,
+      "visual_asset_id": "ancestral_brontosaurus"
+    },
+    {
+      "id": "tyrannosaurus_rex",
+      "name": "Tyrannosaurus Rex",
+      "region_id": "ancient-highlands",
+      "spawn_group": "fossil-escarpment",
+      "max_hp": 1250,
+      "attack": 34,
+      "defense": 0,
+      "xp_reward": 340,
+      "token_reward": 0,
+      "loot_table_id": "irritator_alpha_spoils",
+      "is_mini_boss": false,
+      "respawn_seconds": 80,
+      "visual_asset_id": "tyrannosaurus_rex"
     }
   ]
 }

@@ -35,6 +35,8 @@ impl Owner {
                 account_session,
                 stored,
                 stabled,
+                carried_weapons,
+                carriage_revision,
                 wallet,
                 expires_at,
                 reply,
@@ -46,6 +48,8 @@ impl Owner {
                 self.admit(
                     stored,
                     &stabled,
+                    carried_weapons,
+                    carriage_revision,
                     wallet,
                     expires_at,
                     now,
@@ -64,6 +68,8 @@ impl Owner {
         &mut self,
         stored: StoredCharacter,
         stabled: &[(String, u32)],
+        carried_weapons: u16,
+        carriage_revision: u64,
         wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
@@ -94,6 +100,16 @@ impl Owner {
             }
             None => spawn_admitted(&mut self.world, &stored, stabled)?,
         };
+        let catalog_weapons = self
+            .world
+            .region(handle.region)
+            .ok_or(AdmitError::InvalidLocation)?
+            .catalog_weapon_mask();
+        if already_resident.is_none_or(|r| carriage_revision >= r.carriage_revision) {
+            self.world
+                .set_carried_weapons(handle, carried_weapons & catalog_weapons)
+                .map_err(|_| AdmitError::InvalidLocation)?;
+        }
         let tick = self
             .world
             .region(handle.region)
@@ -124,6 +140,8 @@ impl Owner {
             .or_insert_with(|| Resident {
                 appearance: super::appearance::AppearanceState::new(now),
                 farm: None,
+                vault: None,
+                carriage_revision,
                 handle,
                 location: Location::new(&stored, now),
                 session: None,
@@ -147,6 +165,7 @@ impl Owner {
         resident.appearance.attach(appearance, account_session);
         resident.retired_at = None;
         resident.wallet = wallet;
+        resident.carriage_revision = resident.carriage_revision.max(carriage_revision);
         resident.combat_retained_until = None;
         Ok(session)
     }
@@ -176,6 +195,7 @@ impl Owner {
     pub(super) fn stage_inputs(&mut self, now: Instant) -> Vec<Staged> {
         self.finish_appearances(now);
         self.finish_farmers(now);
+        self.finish_vaults(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -195,6 +215,7 @@ impl Owner {
             }
             let count = counts.entry(character).or_insert(0);
             if resident.farm.is_some()
+                || resident.vault.is_some()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -209,6 +230,25 @@ impl Owner {
                 session.prepare(&input, &self.catalog, tick, resident.transfer.is_some())
             });
             if let Some(operation) = operation {
+                if let Operation::Vault { revision, action } = operation {
+                    match super::vault::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        self.world.region(route.entity().region),
+                        revision,
+                        action,
+                    ) {
+                        Ok(p) => resident.vault = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
                 if let Operation::Farm {
                     farmer,
                     operation,
@@ -398,7 +438,7 @@ impl Owner {
                 | Operation::Loadout { .. }
                 | Operation::Attack(_)
                 | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
-                Operation::Appearance(_) | Operation::Farm { .. } => None,
+                Operation::Appearance(_) | Operation::Farm { .. } | Operation::Vault { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
@@ -507,7 +547,8 @@ impl Owner {
             }
             let position = entity.pose.position;
             let defeated = entity.life == EntityLife::Defeated;
-            let expired = resident.retired_at.is_some_and(|deadline| now >= deadline)
+            let expired = resident.vault.is_none()
+                && resident.retired_at.is_some_and(|deadline| now >= deadline)
                 && !region.retained_combat(resident.handle);
             if expired && !defeated && !resident.location.unconfirmed(position) {
                 retired.push((character, resident.handle));

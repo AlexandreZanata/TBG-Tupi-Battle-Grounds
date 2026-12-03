@@ -43,7 +43,7 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
         return Err("hunters did not enter outer forest".into());
     }
     for i in 0..4 {
-        c.command(i, IntentKind::SelectWeapon { weapon_id: 2 })
+        c.command(i, IntentKind::SelectWeapon { weapon_id: 1 })
             .await?;
     }
     let forest = c.catalog.region("outer-forest").ok_or("missing forest")?;

@@ -36,7 +36,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::HelpButton => "H",
         TextKey::SettingsButton => "O",
         TextKey::ControlsHelpBody => {
-            "Controls\nWASD / Right Click: Move\nLeft Click: Target / Follow Player  |  Shift+Click: PvP\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount  |  V: Camera\nFirst person: click to aim and shoot  |  Esc: release cursor\nB: Bag  |  1–6: Weapons\nM: Tactical map  |  G: Mount Stable  |  O: Settings\nTab / Shift+Tab: Menu focus  |  Enter: Choose\nF6: Auto-Farm focus\nF8: Motion Lab  |  F11: Fullscreen"
+            "Controls\nWASD / Right Click: Move\nLeft Click: Target / Follow Player  |  Shift+Click: PvP\nSpace: Shoot  |  E: Bite\nF: Mount / Dismount  |  V: Camera\nFirst person: click to aim and shoot  |  Esc: release cursor\nB: Bag  |  1–2: Weapons\nM: Tactical map  |  G: Stable / Vault  |  O: Settings\nTab / Shift+Tab: Menu focus  |  Enter: Choose\nF6: Auto-Farm focus\nF8: Motion Lab  |  F11: Fullscreen"
         }
         TextKey::TargetFallback => "Target",
         TextKey::FormJuvenile => "Juvenile",
@@ -49,9 +49,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::BagTitleExplorer => "Explorer's Pack",
         TextKey::StablePrompt => "[G] Mount Stable - Swap Dinosaur",
         TextKey::StableTitle => "MOUNT STABLE - OUTPOST PADDOCK",
-        TextKey::StableSubtitle => {
-            "Park your current mount in the paddock and pick any unlocked dinosaur for testing."
-        }
+        TextKey::StableSubtitle => "Choose one of your mounts. Each dinosaur keeps its own coat.",
         TextKey::StableCloseButton => "Close [G]",
         TextKey::StableRoleAgile => "Agile | Evolves",
         TextKey::StableRoleHeavy => "Heavy Brawler",

@@ -1,0 +1,362 @@
+//! Paint the private vault ledger with localized captions and full-profile equipment renders.
+
+use super::{Page, VaultButton, VaultUi};
+use crate::game::{
+    GameFrame,
+    hud::selector::Choice,
+    hunter_bag::{item_icon, item_title, tr},
+    i18n::{self, Locale, UiFont},
+    mount_profile::WEAPONS,
+};
+use bevy::{prelude::*, ui::RelativeCursorPosition};
+use tbg_world_protocol::{VaultAction, VaultResult, VaultView};
+
+const GOLD: Color = Color::srgb(0.89, 0.75, 0.48);
+const FG: Color = Color::srgb(0.94, 0.91, 0.83);
+const INK: Color = Color::srgb(0.075, 0.103, 0.096);
+const PAGE_ROWS: usize = 4;
+
+struct Ui<'a, 'w, 's> {
+    cmd: &'a mut Commands<'w, 's>,
+    font: &'a UiFont,
+    assets: &'a AssetServer,
+    lang: Locale,
+    order: usize,
+}
+impl Ui<'_, '_, '_> {
+    fn label(&mut self, parent: Entity, text: impl Into<String>, size: f32, color: Color) {
+        self.cmd.spawn((
+            Text::new(text),
+            i18n::ui_text_font(self.font, size),
+            TextColor(color),
+            ChildOf(parent),
+        ));
+    }
+    fn line(&mut self, parent: Entity) -> Entity {
+        self.cmd
+            .spawn((
+                Node {
+                    width: percent(100),
+                    justify_content: JustifyContent::SpaceBetween,
+                    align_items: AlignItems::Center,
+                    column_gap: px(8),
+                    ..default()
+                },
+                ChildOf(parent),
+            ))
+            .id()
+    }
+    fn button(&mut self, parent: Entity, text: &str, action: VaultButton, selected: bool) {
+        let entity = self
+            .cmd
+            .spawn((
+                Node {
+                    padding: UiRect::axes(px(9), px(5)),
+                    border: UiRect::all(px(1)),
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+                BorderColor::all(if selected {
+                    GOLD
+                } else {
+                    Color::srgb(0.38, 0.33, 0.22)
+                }),
+                BackgroundColor(if selected {
+                    Color::srgb(0.18, 0.28, 0.20)
+                } else {
+                    INK
+                }),
+                action,
+                Choice::Vault(self.order, action),
+                RelativeCursorPosition::default(),
+                ChildOf(parent),
+            ))
+            .id();
+        self.order += 1;
+        self.label(entity, text, 13., FG);
+    }
+    fn asset(&mut self, parent: Entity, path: &'static str, w: f32, h: f32) {
+        self.cmd.spawn((
+            ImageNode::new(self.assets.load(path)),
+            Node {
+                width: px(w),
+                height: px(h),
+                ..default()
+            },
+            ChildOf(parent),
+        ));
+    }
+    fn column(&mut self, parent: Entity) -> Entity {
+        self.cmd
+            .spawn((
+                Node {
+                    width: percent(49),
+                    align_self: AlignSelf::Stretch,
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(6),
+                    padding: UiRect::all(px(9)),
+                    ..default()
+                },
+                BackgroundColor(INK),
+                ChildOf(parent),
+            ))
+            .id()
+    }
+    fn weapons(&mut self, parent: Entity, v: &VaultView, withdraw: bool, enabled: bool) {
+        let mask = if withdraw {
+            v.stored_weapons
+        } else {
+            v.carried_weapons
+        };
+        for w in WEAPONS.iter().filter(|w| mask & (1 << w.id) != 0) {
+            let line = self.line(parent);
+            self.asset(line, w.profile_path, 91., 32.5);
+            self.label(line, i18n::short_weapon_name(self.lang, w.id), 13., FG);
+            if enabled && (!withdraw || v.carried_count < 2) {
+                let (caption, action) = if withdraw {
+                    (
+                        tr(self.lang, "Retirar", "Take"),
+                        VaultAction::WithdrawWeapon(w.id),
+                    )
+                } else {
+                    (
+                        tr(self.lang, "Guardar", "Store"),
+                        VaultAction::DepositWeapon(w.id),
+                    )
+                };
+                self.button(line, caption, VaultButton::Transfer(action), false);
+            }
+        }
+        if mask == 0 {
+            self.label(parent, tr(self.lang, "Nenhuma arma", "No weapons"), 13., FG);
+        }
+    }
+    fn items(&mut self, parent: Entity, v: &VaultView, withdraw: bool, page: usize, enabled: bool) {
+        let rows = if withdraw { &v.storage } else { &v.bag };
+        for row in rows.iter().skip(page * PAGE_ROWS).take(PAGE_ROWS) {
+            let line = self.line(parent);
+            self.asset(line, item_icon(&row.item_id), 27., 27.);
+            self.label(
+                line,
+                format!("{} ×{}", item_title(self.lang, &row.item_id), row.quantity),
+                12.,
+                FG,
+            );
+            if enabled {
+                let (caption, action) = if withdraw {
+                    (
+                        tr(self.lang, "Retirar", "Take"),
+                        VaultAction::WithdrawItem(row.slot),
+                    )
+                } else {
+                    (
+                        tr(self.lang, "Guardar", "Store"),
+                        VaultAction::DepositItem(row.slot),
+                    )
+                };
+                self.button(line, caption, VaultButton::Transfer(action), false);
+            }
+        }
+        if rows.is_empty() {
+            self.label(parent, tr(self.lang, "Nenhum item", "No items"), 13., FG);
+        }
+    }
+    fn coins(&mut self, parent: Entity, v: &VaultView, withdraw: bool, state: &VaultUi) {
+        let balance = if withdraw { v.stored_coins } else { v.wallet };
+        self.label(parent, format!("T$ {balance}"), 22., GOLD);
+        let line = self.line(parent);
+        self.button(
+            line,
+            tr(self.lang, "Usar saldo", "Use balance"),
+            VaultButton::All(withdraw),
+            false,
+        );
+        if let Ok(n) = state.amount.parse::<u64>()
+            && n > 0
+            && n <= balance
+            && state.pending.is_none()
+        {
+            let (caption, action) = if withdraw {
+                (
+                    tr(self.lang, "Retirar", "Withdraw"),
+                    VaultAction::WithdrawCoins(n),
+                )
+            } else {
+                (
+                    tr(self.lang, "Depositar", "Deposit"),
+                    VaultAction::DepositCoins(n),
+                )
+            };
+            self.button(line, caption, VaultButton::Transfer(action), false);
+        }
+    }
+}
+
+pub(super) fn paint(
+    cmd: &mut Commands,
+    root: Entity,
+    state: &VaultUi,
+    frame: &GameFrame,
+    l: Locale,
+    font: &UiFont,
+    assets: &AssetServer,
+) {
+    cmd.entity(root).despawn_related::<Children>();
+    if !state.in_range {
+        return;
+    }
+    let mut ui = Ui {
+        cmd,
+        font,
+        assets,
+        lang: l,
+        order: 0,
+    };
+    if !state.open {
+        let anchor = ui
+            .cmd
+            .spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    bottom: vh(18.),
+                    ..default()
+                },
+                ChildOf(root),
+            ))
+            .id();
+        ui.button(
+            anchor,
+            tr(l, "[G] Abrir baú", "[G] Open vault"),
+            VaultButton::Toggle,
+            true,
+        );
+        return;
+    }
+    let panel = ui
+        .cmd
+        .spawn((
+            Node {
+                width: px(740),
+                max_width: vw(96),
+                row_gap: px(10),
+                padding: UiRect::all(px(18)),
+                border: UiRect::all(px(2)),
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+            BackgroundColor(Color::srgb(0.10, 0.14, 0.12)),
+            BorderColor::all(GOLD),
+            ChildOf(root),
+        ))
+        .id();
+    let heading = ui.line(panel);
+    ui.label(heading, tr(l, "Baú do Posto", "Outpost Vault"), 24., GOLD);
+    ui.button(
+        heading,
+        tr(l, "Fechar [G]", "Close [G]"),
+        VaultButton::Toggle,
+        false,
+    );
+    let nav = ui.line(panel);
+    for (page, pt, en) in [
+        (Page::Weapons, "Armas", "Weapons"),
+        (Page::Items, "Itens", "Items"),
+        (Page::Coins, "Moedas", "Coins"),
+    ] {
+        ui.button(
+            nav,
+            tr(l, pt, en),
+            VaultButton::Page(page),
+            state.page == page,
+        );
+    }
+    if state.pending.is_none() {
+        ui.button(
+            nav,
+            tr(l, "Atualizar", "Refresh"),
+            VaultButton::Refresh,
+            false,
+        );
+    }
+    let Some(v) = frame.vault.as_ref() else {
+        ui.label(
+            panel,
+            tr(l, "Aguardando o banco…", "Waiting for the vault…"),
+            15.,
+            FG,
+        );
+        return;
+    };
+    if state.page == Page::Coins {
+        ui.label(
+            panel,
+            format!(
+                "{}   T$ {}",
+                tr(l, "Digite o valor", "Type an amount"),
+                if state.amount.is_empty() {
+                    "0"
+                } else {
+                    &state.amount
+                }
+            ),
+            15.,
+            FG,
+        );
+    }
+    let cols = ui.line(panel);
+    let pages = v.bag.len().max(v.storage.len()).div_ceil(PAGE_ROWS).max(1);
+    let page = state.offset.min(pages - 1);
+    for withdraw in [false, true] {
+        let col = ui.column(cols);
+        let title = if withdraw {
+            tr(l, "NO BAÚ", "IN THE VAULT").to_owned()
+        } else if state.page == Page::Weapons {
+            format!("{}  {}/2", tr(l, "COM VOCÊ", "CARRIED"), v.carried_count)
+        } else {
+            tr(l, "COM VOCÊ", "CARRIED").to_owned()
+        };
+        ui.label(col, title, 14., GOLD);
+        match state.page {
+            Page::Weapons => ui.weapons(col, v, withdraw, state.pending.is_none()),
+            Page::Items => ui.items(col, v, withdraw, page, state.pending.is_none()),
+            Page::Coins => ui.coins(col, v, withdraw, state),
+        }
+    }
+    if state.page == Page::Items && pages > 1 {
+        let nav = ui.line(panel);
+        if page > 0 {
+            ui.button(nav, "‹", VaultButton::Prev, false);
+        }
+        ui.label(nav, format!("{} / {pages}", page + 1), 13., FG);
+        if page + 1 < pages {
+            ui.button(nav, "›", VaultButton::Next, false);
+        }
+    }
+    let status = if state.pending.is_some() {
+        tr(l, "Aguardando confirmação…", "Waiting for confirmation…")
+    } else {
+        match v.result {
+            VaultResult::Ready if state.page == Page::Weapons && v.carried_count == 2 => tr(
+                l,
+                "Guarde uma arma para retirar outra.",
+                "Store a weapon to take another.",
+            ),
+            VaultResult::Ready => "",
+            VaultResult::Applied => tr(l, "Transferência confirmada.", "Transfer confirmed."),
+            VaultResult::Stale => tr(
+                l,
+                "O saldo mudou. Confira os valores antes de repetir.",
+                "The balance changed. Review it before retrying.",
+            ),
+            VaultResult::Rejected => tr(
+                l,
+                "Transferência recusada. Confira saldo, espaço e posição.",
+                "Transfer declined. Check balance, space and location.",
+            ),
+        }
+    };
+    if !status.is_empty() {
+        ui.label(panel, status, 13., FG);
+    }
+}

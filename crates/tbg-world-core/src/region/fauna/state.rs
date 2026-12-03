@@ -72,6 +72,27 @@ impl BodyBox {
         [forward, (-forward.1, forward.0)]
     }
 
+    /// Project a rider onto the rounded trunk's spine for the movement narrow phase.
+    pub(in crate::region) fn nearest_spine(self, at: Position) -> (Position, i32) {
+        crate::movement::nearest_spine(
+            self.center,
+            self.facing,
+            self.half_length,
+            self.half_width,
+            at,
+        )
+    }
+
+    pub(super) fn clear_terrain(self, region: &crate::content::RegionDefinition) -> bool {
+        // A conservative axis-aligned envelope covers the complete torso during
+        // each of the eight possible turns, even between those poses.
+        self.half_length <= 300
+            || region.is_walkable(
+                self.center,
+                (self.half_length.pow(2) + self.half_width.pow(2)).isqrt() as i32 + 1,
+            )
+    }
+
     fn radius_along(self, axis: (i64, i64)) -> i64 {
         let [forward, side] = self.axes();
         let dot = |a: (i64, i64)| (a.0 * axis.0 + a.1 * axis.1).abs();
@@ -121,9 +142,10 @@ pub(super) enum Plan {
     Return(Position),
     Alert(EntityHandle),
     RestAtHome,
+    PlantedAttack(EntityHandle, crate::EntityAction),
 }
 
-#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct Member {
     pub(super) population: usize,
     pub(super) elite: bool,
@@ -146,7 +168,7 @@ pub(super) struct Member {
     pub(super) remove_at: Option<Tick>,
     pub(super) respawn_at: Option<Tick>,
     /// Characters a charge already hit.
-    pub(super) charged: [Option<EntityHandle>; 4],
+    pub(super) charged: Vec<Option<EntityHandle>>,
 }
 
 pub(crate) struct Territory {
@@ -233,7 +255,7 @@ impl RegionState {
                     next_charge: Tick::ZERO,
                     remove_at: None,
                     respawn_at: Some(Tick::ZERO),
-                    charged: [None; 4],
+                    charged: Vec::new(),
                 });
             }
             populations.push(population);
@@ -271,9 +293,13 @@ impl RegionState {
         before: BodyBox,
         next: BodyBox,
     ) -> bool {
-        // Authored animal half-axes are <=300 cm each. Their sum bounds any orientation,
-        // including the larger, diagonal neighbor; rider footprints are <=200 cm.
-        let reach = (next.half_length + next.half_width) as i32 + 600 + BODY_GAP_CM;
+        if !next.clear_terrain(&self.definition) {
+            return true;
+        }
+        let reach = (next.half_length + next.half_width) as i32
+            + crate::content::MAX_TORSO_HALF_LENGTH_CM
+            + 300
+            + BODY_GAP_CM;
         self.spatial.nearby(next.center, reach).any(|other| {
             if other == own {
                 return false;
@@ -304,6 +330,11 @@ impl RegionState {
         let territory = self.territories.get(member.territory)?;
         let state = territory.members.get(member.slot)?;
         Some(territory.species(state))
+    }
+
+    pub(in crate::region) fn colossal_body(&self, handle: EntityHandle) -> Option<BodyBox> {
+        self.species_of(handle)?.attack?.contact?;
+        self.animal_body(handle)
     }
 
     /// An animal's body box; the forest creature is a square of its footprint.

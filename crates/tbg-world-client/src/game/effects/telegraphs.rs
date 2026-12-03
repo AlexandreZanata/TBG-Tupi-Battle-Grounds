@@ -3,21 +3,82 @@
 use bevy::prelude::*;
 
 use super::Seen;
-use super::WINDUP;
-use super::assets::{Bolt, EffectAssets, Fading, Telegraph, WINDUP_SECONDS};
+use super::assets::{Bolt, EffectAssets, Fading, Telegraph};
 use crate::assets::{AnimationBinding, AssetInstance};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
     scene::Pooled,
 };
 
+#[derive(Clone, Copy, Debug)]
+pub(in crate::game) enum Warning {
+    Lane {
+        length: f32,
+        width: f32,
+        seconds: f32,
+    },
+    Contact {
+        radius: f32,
+        seconds: f32,
+        action: u8,
+    },
+}
+
+impl Warning {
+    fn mesh(self, assets: &EffectAssets) -> Handle<Mesh> {
+        match self {
+            Self::Lane { .. } => assets.strip.clone(),
+            Self::Contact { action, .. } => assets.warning_rings
+                [usize::from(action != tbg_world_protocol::ACTION_STOMP)]
+            .clone(),
+        }
+    }
+
+    fn transform(self, at: Vec3, yaw: f32, fill: bool, age: f32) -> Transform {
+        let progress = |seconds: f32| {
+            if fill {
+                (age / seconds).clamp(0.02, 1.0)
+            } else {
+                1.0
+            }
+        };
+        let at = at + Vec3::Y * if fill { 0.052 } else { 0.04 };
+        match self {
+            Self::Lane {
+                length,
+                width,
+                seconds,
+            } => {
+                let rotation = Quat::from_rotation_y(yaw);
+                Transform::from_translation(at + rotation * Vec3::Z * (width * 0.3))
+                    .with_rotation(rotation)
+                    .with_scale(Vec3::new(width, 1.0, length * progress(seconds)))
+            }
+            Self::Contact {
+                radius,
+                seconds,
+                action,
+            } => {
+                let heading = yaw
+                    + if action == tbg_world_protocol::ACTION_TAIL_SWEEP {
+                        std::f32::consts::PI
+                    } else {
+                        0.0
+                    };
+                Transform::from_translation(at)
+                    .with_rotation(Quat::from_rotation_y(heading))
+                    .with_scale(Vec3::splat(radius * progress(seconds)))
+            }
+        }
+    }
+}
 pub(super) fn spawn_telegraph(
     commands: &mut Commands,
     assets: &EffectAssets,
     owner: Entity,
     fill: bool,
     now: f32,
-    (length, width): (f32, f32),
+    warning: Warning,
 ) {
     let material = if fill {
         assets.warning_fill.clone()
@@ -25,10 +86,10 @@ pub(super) fn spawn_telegraph(
         assets.warning.clone()
     };
     commands.spawn((
-        Mesh3d(assets.strip.clone()),
+        Mesh3d(warning.mesh(assets)),
         MeshMaterial3d(material),
         bevy::light::NotShadowCaster,
-        Transform::from_scale(Vec3::new(width, 1.0, if fill { 0.001 } else { length })),
+        Transform::from_scale(Vec3::ZERO),
         Telegraph {
             owner,
             fill,
@@ -59,23 +120,16 @@ pub(super) fn update_telegraphs(
             commands.entity(entity).despawn();
             continue;
         };
-        let Some((length, width)) = target.charge.filter(|_| target.action == WINDUP) else {
+        let Some(warning) = target.warning else {
             commands.entity(entity).despawn();
             seen.warned.retain(|owner| *owner != telegraph.owner);
             continue;
         };
-        let rotation = Quat::from_rotation_y(state.yaw);
-        transform.translation = state.shown + Vec3::Y * 0.04 + rotation * Vec3::Z * (width * 0.3);
-        transform.rotation = rotation;
-        let progress = ((now - telegraph.born) / WINDUP_SECONDS).clamp(0.02, 1.0);
-        transform.scale = Vec3::new(
-            width,
-            1.0,
-            if telegraph.fill {
-                length * progress
-            } else {
-                length
-            },
+        *transform = warning.transform(
+            state.shown,
+            target.server_yaw,
+            telegraph.fill,
+            now - telegraph.born,
         );
     }
 }

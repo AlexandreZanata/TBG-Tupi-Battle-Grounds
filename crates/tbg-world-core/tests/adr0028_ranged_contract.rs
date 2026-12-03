@@ -256,6 +256,9 @@ fn a_lethal_shot_keeps_its_target_and_weapon_in_the_recipient_view() {
     let mut rig = Rig::at(&catalog, Position::new(home.x_cm - 200, home.z_cm));
     let region = rig.world.region(rig.forest).unwrap();
     let victim = region.creature_handle().unwrap();
+    rig.world
+        .set_carried_weapons(rig.actor, 1 | (1 << 4))
+        .unwrap();
 
     for _ in 0..5 {
         assert_eq!(

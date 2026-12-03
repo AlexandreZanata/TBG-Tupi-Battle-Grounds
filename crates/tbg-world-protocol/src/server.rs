@@ -20,6 +20,7 @@ pub(crate) const REWARD_NOTICE: u8 = 0x88;
 
 // Each of a row's eleven fixed fields needs at least one encoded byte.
 pub(crate) const FORAGE: u8 = 0x8a;
+pub(crate) const VAULT: u8 = 0x8c;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -40,6 +41,7 @@ pub enum ServerMsg {
     Forage(crate::ForageView),
     /// The recipient's own mounts and their experience (1.12, ADR-0031).
     Stable(crate::StableView),
+    Vault(crate::VaultView),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -262,6 +264,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Ping { .. } => (PING, MAX_CONTROL_FRAME),
         ServerMsg::ProtocolError(_) => (PROTOCOL_ERROR, MAX_CONTROL_FRAME),
         ServerMsg::TransferNotice(_) => (TRANSFER_NOTICE, MAX_CONTROL_FRAME),
+        ServerMsg::Vault(_) => (VAULT, crate::MAX_SERVER_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -282,6 +285,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
             notice.destination_region_id,
             notice.phase as u8,
         ))?,
+        ServerMsg::Vault(view) => view.encode(&mut writer)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -315,6 +319,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
                 phase: phase.try_into()?,
             })
         }
+        VAULT => ServerMsg::Vault(crate::VaultView::decode(&mut reader)?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -337,6 +342,7 @@ impl ServerMsg {
             }
             Self::RewardNotice(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
+            Self::Vault(view) => view.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5
@@ -414,7 +420,10 @@ impl Snapshot {
 /// 4 mounting and 5 dismounting were added in 1.5 (ADR-0027);
 /// 6 shoot and 7 reload were added in 1.6 (ADR-0028);
 /// 8 dual_attack was added for simultaneous mounted melee + ranged combat.
-pub const MAX_ACTION: u8 = 9;
+pub const MAX_ACTION: u8 = ACTION_TAIL_SWEEP;
+pub const ACTION_STOMP: u8 = 10;
+pub const ACTION_BITE: u8 = 11;
+pub const ACTION_TAIL_SWEEP: u8 = 12;
 
 impl EntityRow {
     fn validate(&self) -> Result<(), WireError> {
@@ -430,7 +439,7 @@ impl EntityRow {
         }
         if self.pvp_flags > 3
             || (self.appearance & 0x7f) > 2
-            || self.weapon_id > crate::client::MAX_WEAPON_ID
+            || (self.weapon_id > crate::client::MAX_WEAPON_ID && self.weapon_id != u8::MAX)
         {
             return Err(WireError::InvalidOrdinal);
         }

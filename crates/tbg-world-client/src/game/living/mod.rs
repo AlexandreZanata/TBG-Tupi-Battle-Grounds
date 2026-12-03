@@ -144,14 +144,14 @@ impl Living {
 pub(super) fn bind(
     mut commands: Commands,
     catalog: Res<AssetCatalog>,
-    rigs: Query<
-        (Entity, &AssetInstance, Has<AimBones>),
+    mut rigs: Query<
+        (Entity, &AssetInstance, Has<AimBones>, Option<&mut Living>),
         Or<(Changed<AimBones>, Changed<AnimalChain>)>,
     >,
     children: Query<&Children>,
     names: Query<&Name>,
 ) {
-    for (root, instance, humanoid) in &rigs {
+    for (root, instance, humanoid, live) in &mut rigs {
         let rig_name = catalog
             .entry(&instance.id)
             .and_then(|entry| entry.rig.as_deref());
@@ -163,12 +163,27 @@ pub(super) fn bind(
                 .iter_descendants(root)
                 .find(|bone| names.get(*bone).is_ok_and(|name| name.as_str() == wanted))
         });
-        commands.entity(root).insert(Living::new(rig, family));
+        if let Some(mut live) = live
+            && live.family == family
+        {
+            live.rig = rig;
+            live.marks = [pose::Mark::default(); SLOTS];
+        } else {
+            commands.entity(root).insert(Living::new(rig, family));
+        }
     }
 }
 
 fn effort_of(state: &AvatarState, target: &AvatarTarget) -> Effort {
-    if matches!(target.action, 1..=3 | ACTION_SHOOT | ACTION_DUAL_ATTACK) {
+    if matches!(
+        target.action,
+        1..=3
+            | ACTION_SHOOT
+            | ACTION_DUAL_ATTACK
+            | tbg_world_protocol::ACTION_STOMP
+            | tbg_world_protocol::ACTION_BITE
+            | tbg_world_protocol::ACTION_TAIL_SWEEP
+    ) {
         Effort::Combat
     } else if state.speed > 2.2 * state.scale.max(0.4) {
         Effort::Run

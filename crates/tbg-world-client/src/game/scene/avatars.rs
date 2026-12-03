@@ -92,7 +92,15 @@ pub(in crate::game) fn update(
                 lifetime(other) == aimed && (is_shooting || other.life == EntityLife::Live)
             })?;
             let scale = catalog::presentation_scale(&game_catalog.0, other.content_ref);
-            Some(position(other) + Vec3::Y * (0.55 * scale))
+            Some(
+                position(other)
+                    + Vec3::Y
+                        * super::super::titans::Titan::aim_height(
+                            &game_catalog.0,
+                            other.content_ref,
+                        )
+                        * scale,
+            )
         });
         let aim_at = if entity.local && look.first && look.captured && !is_shooting {
             Some(look.sight())
@@ -110,7 +118,11 @@ pub(in crate::game) fn update(
             local: entity.local,
             face: engaged.filter(|_| entity.local),
             action: entity.action,
-            charge: charge_shape(&game_catalog, entity.content_ref),
+            aim_height: super::super::titans::Titan::aim_height(
+                &game_catalog.0,
+                entity.content_ref,
+            ),
+            warning: warning_shape(&game_catalog, entity.content_ref, entity.action),
             ridden,
             saddled,
             on_foot,
@@ -214,14 +226,34 @@ fn asset_for<'a>(
         .or(Some("missing_preview_binding"))
 }
 
-/// A charging species' run length and body width, in meters.
-fn charge_shape(catalog: &GameCatalog, content_ref: u16) -> Option<(f32, f32)> {
+/// Ground warnings last until the server's planted contact or charge release.
+fn warning_shape(
+    catalog: &GameCatalog,
+    content_ref: u16,
+    action: u8,
+) -> Option<super::super::effects::Warning> {
+    use super::super::effects::Warning;
+    use tbg_world_protocol::{ACTION_BITE, ACTION_STOMP, ACTION_TAIL_SWEEP};
     let id = catalog.0.definition_id(content_ref)?;
     let (_, species) = catalog.0.species(id.key)?;
-    let charge = species.charge()?;
-    let length = (charge.step_cm * i32::from(charge.charge_ticks)) as f32 * CM_TO_METERS;
-    Some((
-        length,
-        2.0 * species.footprint_half_extent_cm() as f32 * CM_TO_METERS,
-    ))
+    let seconds = |ticks: u16| f32::from(ticks) / tbg_world_core::TICKS_PER_SECOND as f32;
+    if action == super::super::effects::WINDUP {
+        let charge = species.charge()?;
+        return Some(Warning::Lane {
+            length: (charge.step_cm * i32::from(charge.charge_ticks)) as f32 * CM_TO_METERS,
+            width: 2.0 * species.footprint_half_extent_cm() as f32 * CM_TO_METERS,
+            seconds: seconds(charge.windup_ticks),
+        });
+    }
+    let contact = species.attack()?.contact?;
+    let (cm, ticks) = match action {
+        ACTION_STOMP | ACTION_BITE => (contact.primary_radius_cm, contact.primary_ticks),
+        ACTION_TAIL_SWEEP => (contact.sweep_radius_cm, contact.sweep_ticks),
+        _ => return None,
+    };
+    Some(Warning::Contact {
+        radius: cm as f32 * CM_TO_METERS,
+        seconds: seconds(ticks),
+        action,
+    })
 }

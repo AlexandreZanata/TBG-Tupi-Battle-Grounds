@@ -27,6 +27,7 @@ const SELECT_WEAPON: u8 = 0x07;
 /// ADR-0030: swap the active mount at Casa da Montaria by public mount ordinal.
 const SELECT_MOUNT: u8 = 0x08;
 const AIM: u8 = 0x09;
+const VAULT: u8 = 0x0c;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
@@ -101,6 +102,10 @@ pub enum IntentKind {
     /// Equip a weapon from the Hunter's Bag (ADR-0030).
     Aim {
         target: Option<(u64, u64)>,
+    },
+    Vault {
+        revision: u64,
+        action: crate::VaultAction,
     },
     Farm {
         farmer: u8,
@@ -186,6 +191,7 @@ impl Intent {
         }
         require_nonzero(&[self.region_epoch])?;
         match self.kind {
+            IntentKind::Vault { revision, action } => action.validate(revision),
             IntentKind::Move { dir_x, dir_z } => {
                 if (-1..=1).contains(&dir_x) && (-1..=1).contains(&dir_z) {
                     Ok(())
@@ -256,6 +262,13 @@ impl Resync {
 
 fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
     match intent.kind {
+        IntentKind::Vault { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            VAULT,
+            revision,
+            action,
+        )),
         IntentKind::Aim { target } => {
             writer.append(&(intent.client_seq, intent.region_epoch, AIM, target))
         }
@@ -323,6 +336,10 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
 fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
     let (client_seq, region_epoch, opcode): (u64, u64, u8) = reader.take()?;
     let kind = match opcode {
+        VAULT => {
+            let (revision, action) = reader.take()?;
+            IntentKind::Vault { revision, action }
+        }
         MOVE => {
             let (dir_x, dir_z) = reader.take()?;
             IntentKind::Move { dir_x, dir_z }

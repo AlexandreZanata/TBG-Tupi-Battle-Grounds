@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 12,
+  "revision": 13,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -24,19 +24,19 @@
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
-      "sha256": "cf00423966916ac903bc04fbcb94a05a8983050bd7e6f6d4de89704ed77711c9"
+      "sha256": "635e9c2b6ea69f981cb8383ee6aedc2b3a2e648fe522c206bb92d01556cb9016"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "264439a98891958977937e8bc7a3330d7f1bb81f5688516e8ac4114d9c3cf6e8"
+      "sha256": "e94b3e96010a4c4a2ad73944c50ea577140cc838e9c98dfb332e1cc4654f2dee"
     },
     {
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "61092a5468d1807f852a66e5c1088e2b8378824f17c9c4154fb883b75ce469b9"
+      "sha256": "5606bff4716c105f8137e8ad3fd08c84a733a3bc264d521ab2534dac0e1c628f"
     },
     {
       "path": "regions/river-basin.json",

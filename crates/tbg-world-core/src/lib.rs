@@ -6,6 +6,8 @@ pub mod collision;
 mod combat;
 pub mod content;
 mod entity;
+/// Carriage may be empty after an outpost deposit.
+pub const NO_WEAPON: u8 = u8::MAX;
 mod identity;
 mod movement;
 pub mod navigation;

@@ -22,6 +22,9 @@ pub enum EntityAction {
     /// Mounted dinosaur melee attack and rider weapon shot fired simultaneously.
     DualAttack,
     Working,
+    Stomp,
+    Bite,
+    TailSweep,
 }
 
 /// Whether an attack candidate is a mounted melee strike or a ranged weapon shot (ADR-0028).

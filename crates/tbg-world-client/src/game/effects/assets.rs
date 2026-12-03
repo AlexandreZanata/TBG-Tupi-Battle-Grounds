@@ -8,6 +8,7 @@ use bevy::prelude::*;
 pub(in crate::game) struct EffectAssets {
     pub ring: Handle<Mesh>,
     pub strip: Handle<Mesh>,
+    pub warning_rings: [Handle<Mesh>; 2],
     pub growth: Handle<StandardMaterial>,
     pub warning: Handle<StandardMaterial>,
     pub warning_fill: Handle<StandardMaterial>,
@@ -46,8 +47,6 @@ pub(in crate::game) struct Telegraph {
     pub fill: bool,
     pub born: f32,
 }
-
-pub(super) const WINDUP_SECONDS: f32 = 0.8;
 
 #[derive(Component)]
 pub(in crate::game) struct Fading {
@@ -92,6 +91,10 @@ pub(in crate::game) fn setup(
     commands.init_resource::<super::PendingShots>();
     let assets = EffectAssets {
         ring: meshes.add(Annulus::new(0.42, 0.5)),
+        warning_rings: [
+            meshes.add(geometry::warning_ring(false)),
+            meshes.add(geometry::warning_ring(true)),
+        ],
         strip: meshes.add(
             Plane3d::default()
                 .mesh()

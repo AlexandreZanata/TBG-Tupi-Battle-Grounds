@@ -13,6 +13,8 @@ mod passage;
 mod progression;
 mod respawn;
 mod riding;
+mod stable_ownership;
+mod vault;
 mod view;
 
 pub(crate) use combat::WeaponRules;
@@ -100,6 +102,8 @@ pub struct RegionState {
     pub(super) entities: BTreeMap<EntityId, Entity>,
     farmers: Vec<EntityHandle>,
     pub(super) reusable_generations: BTreeMap<EntityId, EntityGeneration>,
+    /// Extra AOI reach needed for rounded colossal trunks in this region.
+    extended_body_reach_cm: i32,
     pub(super) spatial: SpatialIndex,
     pub(super) characters: BTreeMap<CharacterId, EntityHandle>,
     pub(super) reservations: BTreeSet<CharacterId>,
@@ -129,6 +133,14 @@ impl RegionState {
             world,
             id,
             run,
+            extended_body_reach_cm: definition
+                .species()
+                .iter()
+                .flat_map(|s| std::iter::once(s).chain(s.elite()))
+                .filter(|s| s.attack().is_some_and(|a| a.contact.is_some()))
+                .map(|s| s.body_half_length_cm())
+                .max()
+                .unwrap_or(0),
             definition,
             tick: Tick::ZERO,
             rng: SimulationRng::new(seed),

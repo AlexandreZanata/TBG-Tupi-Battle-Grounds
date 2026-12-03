@@ -65,6 +65,20 @@
         218,
         233
       ]
+    },
+    {
+      "id": "fossil-escarpment",
+      "icon": "den",
+      "pt_br": "Escarpa dos Fósseis",
+      "en_us": "Fossil Escarpment",
+      "x_cm": 3400,
+      "z_cm": 1000,
+      "radius_cm": 650,
+      "ink": [
+        211,
+        158,
+        95
+      ]
     }
   ],
   "default_spawn_pad": "basin-arrival",
@@ -137,6 +151,16 @@
         "min_z_cm": -1650,
         "max_x_cm": 950,
         "max_z_cm": -1350
+      }
+    },
+    {
+      "id": "fossil-escarpment",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 3170,
+        "min_z_cm": 770,
+        "max_x_cm": 3630,
+        "max_z_cm": 1230
       }
     }
   ],
@@ -231,6 +255,51 @@
         }
       },
       "elite_every_spawns": 2
+    },
+    {
+      "id": "tyrannosaurus-rex",
+      "temperament": "territorial",
+      "step_cm": 12,
+      "run_step_cm": 27,
+      "footprint_half_extent_cm": 160,
+      "body_half_length_cm": 315,
+      "body_half_width_cm": 115,
+      "max_hp": 1250,
+      "experience": 340,
+      "attack": {
+        "range_cm": 145,
+        "damage_hp": 34,
+        "cooldown_ticks": 56,
+        "contact": { "primary": "bite", "primary_ticks": 12, "primary_radius_cm": 460, "sweep_ticks": 9, "sweep_radius_cm": 490 }
+      },
+      "tuning": {
+        "leash_margin_cm": 450,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 96,
+        "wander_ticks": 76,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 180,
+        "aggro_cm": 1100,
+        "corpse_ticks": 130
+      },
+      "charge": {
+        "windup_ticks": 32,
+        "charge_ticks": 18,
+        "step_cm": 42,
+        "damage_hp": 46,
+        "cooldown_ticks": 180,
+        "min_cm": 650,
+        "max_cm": 1020
+      }
     }
   ],
   "territories": [
@@ -246,6 +315,21 @@
           "species": "megatherium",
           "count": 3,
           "respawn_ticks": 1000
+        }
+      ]
+    },
+    {
+      "id": "fossil-escarpment",
+      "home_pad": "fossil-escarpment",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 210,
+      "spawn_interval_ticks": 120,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "tyrannosaurus-rex",
+          "count": 1,
+          "respawn_ticks": 1600
         }
       ]
     }

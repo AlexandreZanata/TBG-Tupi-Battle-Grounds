@@ -6,6 +6,9 @@ use crate::{
 pub const MAX_VISIBLE_DROPS: usize = 32;
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct InventoryView {
+    pub carried_count: u8,
+    pub carried_weapons: u16,
+    pub carriage_revision: u64,
     pub capacity: u16,
     pub used_slots: u16,
     pub stacks: Vec<InventoryStack>,
@@ -42,6 +45,9 @@ impl ForageView {
                     .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
         };
         if self.epoch == 0
+            || inv.carriage_revision == 0
+            || inv.carried_count > 2
+            || inv.carried_weapons.count_ones() > u32::from(inv.carried_count)
             || inv.capacity > 60
             || inv.capacity == 0
             || inv.used_slots > inv.capacity
@@ -61,6 +67,9 @@ impl ForageView {
         w.append(&(
             self.epoch,
             self.inventory.capacity,
+            self.inventory.carried_count,
+            self.inventory.carried_weapons,
+            self.inventory.carriage_revision,
             self.inventory.used_slots,
             self.drops.len() as u8,
         ))?;
@@ -75,7 +84,15 @@ impl ForageView {
         Ok(())
     }
     pub(crate) fn decode(r: &mut Reader) -> Result<Self, WireError> {
-        let (epoch, capacity, used_slots, count): (u64, u16, u16, u8) = r.take()?;
+        let (epoch, capacity,carried_count, carried_weapons, carriage_revision, used_slots, count): (
+            u64,
+            u16,
+            u8,
+            u16,
+            u64,
+            u16,
+            u8,
+        ) = r.take()?;
         if used_slots > capacity || capacity > 60 || usize::from(count) > MAX_VISIBLE_DROPS {
             return Err(WireError::InvalidCount);
         }
@@ -102,6 +119,9 @@ impl ForageView {
             epoch,
             inventory: InventoryView {
                 capacity,
+                carried_count,
+                carried_weapons,
+                carriage_revision,
                 used_slots,
                 stacks,
             },

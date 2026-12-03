@@ -32,7 +32,7 @@ impl RegionState {
             return;
         };
         let (position, defeated) = (entity.pose.position, entity.vitals.hp == 0);
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let species = self.territories[territory].species(&member).clone();
         if defeated {
             let member = &mut self.territories[territory].members[slot];
@@ -59,11 +59,13 @@ impl RegionState {
         threat: EntityHandle,
         tick: Tick,
     ) {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let species = self.territories[territory].species(&member).clone();
-        if matches!(member.plan, Plan::Windup(..) | Plan::Charge(..))
-            || (matches!(member.plan, Plan::Return(_) | Plan::RestAtHome)
-                && species.temperament != Temperament::Passive)
+        if matches!(
+            member.plan,
+            Plan::Windup(..) | Plan::Charge(..) | Plan::PlantedAttack(..)
+        ) || (matches!(member.plan, Plan::Return(_) | Plan::RestAtHome)
+            && species.temperament != Temperament::Passive)
         {
             return;
         }
@@ -95,7 +97,7 @@ impl RegionState {
         target: EntityHandle,
         tick: Tick,
     ) {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let pursue = self.territories[territory]
             .species(&member)
             .tuning
@@ -123,7 +125,7 @@ impl RegionState {
         tick: Tick,
     ) {
         for slot in 0..self.territories[territory].members.len() {
-            let member = self.territories[territory].members[slot];
+            let member = self.territories[territory].members[slot].clone();
             let species = self.territories[territory].species(&member);
             let radius = species.tuning.alarm_cm;
             let response = species.tuning.herd;
@@ -173,14 +175,14 @@ impl RegionState {
         facing: Facing,
         tick: Tick,
     ) {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let Some(charge) = self.territories[territory].species(&member).charge else {
             return;
         };
         let member = &mut self.territories[territory].members[slot];
         member.plan = Plan::Charge(target, facing);
         member.until = after(tick, charge.charge_ticks).unwrap_or(tick);
-        member.charged = [None; 4];
+        member.charged.clear();
         self.act(handle, EntityAction::Charge, charge.charge_ticks, tick);
     }
 
@@ -194,7 +196,7 @@ impl RegionState {
         (target, facing): (EntityHandle, Facing),
         tick: Tick,
     ) -> MovePose {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let species = self.territories[territory].species(&member).clone();
         let Some(charge) = species.charge else {
             return pose;
@@ -206,6 +208,9 @@ impl RegionState {
         let mut next = step_movement(&self.definition, pose, profile, direction);
         let territory_state = &self.territories[territory];
         if !territory_state.inside_leash(next.position, species.tuning.leash_margin_cm)
+            || !species
+                .body(next.position, facing)
+                .clear_terrain(&self.definition)
             || self.overlaps_animal(Some(handle), species.body(next.position, facing))
         {
             next = pose;
@@ -223,6 +228,7 @@ impl RegionState {
         if tick >= member.until || next.position == pose.position {
             let member = &mut self.territories[territory].members[slot];
             member.plan = Plan::Recover(target);
+            member.charged.clear();
             member.until = after(tick, RECOVER_TICKS).unwrap_or(tick);
         }
         next
@@ -239,6 +245,9 @@ impl RegionState {
         charge: FaunaCharge,
         tick: Tick,
     ) {
+        let torso = self
+            .colossal_body(handle)
+            .map(|body| super::state::BodyBox { center: at, ..body });
         let struck: Vec<EntityHandle> = self
             .spatial
             .candidates(at)
@@ -247,11 +256,16 @@ impl RegionState {
                     entity.character().is_ok_and(|character| {
                         !character.passage_fenced && character.lease.is_some()
                     }) && entity.vitals.hp > 0
-                        && in_radius(
-                            at,
-                            entity.pose.position,
-                            extent + entity.profile.half_extent_cm() + BODY_GAP_CM,
-                        )
+                        && {
+                            let (center, radius) = torso.map_or((at, extent), |body| {
+                                body.nearest_spine(entity.pose.position)
+                            });
+                            in_radius(
+                                center,
+                                entity.pose.position,
+                                radius + entity.profile.half_extent_cm() + BODY_GAP_CM,
+                            )
+                        }
                 })
             })
             .collect();
@@ -260,9 +274,7 @@ impl RegionState {
             if member.charged.contains(&Some(target)) {
                 continue;
             }
-            if let Some(free) = member.charged.iter_mut().find(|entry| entry.is_none()) {
-                *free = Some(target);
-            }
+            member.charged.push(Some(target));
             if let Some(times) = self.strike_times(tick) {
                 self.apply_damage(handle, target, times, charge.damage_hp);
             }

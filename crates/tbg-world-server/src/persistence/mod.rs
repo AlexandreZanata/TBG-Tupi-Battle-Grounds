@@ -12,6 +12,7 @@ mod reward;
 mod schema;
 mod telemetry;
 mod transfer;
+pub(crate) mod vault;
 mod workers;
 
 use std::fmt;
@@ -314,6 +315,15 @@ impl Database {
         let (complete, result) = oneshot::channel();
         self.reserve_writer()?
             .dispatch(CheckpointRequest::Ground(request, complete))?;
+        Ok(result)
+    }
+    pub(crate) fn try_vault(
+        &self,
+        request: vault::Request,
+    ) -> Result<oneshot::Receiver<Result<tbg_world_protocol::VaultView, StorageError>>, StorageError>
+    {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Vault(request, complete))?;
         Ok(result)
     }
     pub(crate) fn try_farmer(

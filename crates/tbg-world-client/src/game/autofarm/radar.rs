@@ -9,7 +9,7 @@ use tbg_world_protocol::EntityLife;
 use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies};
 use crate::game::{GameCatalog, GameFrame};
 
-pub(super) const SPECIES_ICON_PATHS: [&str; 12] = [
+pub(super) const SPECIES_ICON_PATHS: [&str; 14] = [
     "ui/icons/species_capybara_juvenile.png",
     "ui/icons/species_capybara.png",
     "ui/icons/species_capybara_elder.png",
@@ -22,6 +22,8 @@ pub(super) const SPECIES_ICON_PATHS: [&str; 12] = [
     "ui/icons/species_irritator_alpha.png",
     "ui/icons/species_megatherium.png",
     "ui/icons/species_megatherium_alpha.png",
+    "ui/icons/species_ancestral_brontosaurus.png",
+    "ui/icons/species_tyrannosaurus_rex.png",
 ];
 
 pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
@@ -37,6 +39,8 @@ pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
         "irritator-alpha" => ("Alpha Irritator", 9),
         "megatherium" => ("Megatherium", 10),
         "megatherium-alpha" => ("Alpha Megatherium", 11),
+        "ancestral-brontosaurus" => ("Brontosaurus", 12),
+        "tyrannosaurus-rex" => ("Tyrannosaurus Rex", 13),
         _ => ("Creature", 5),
     }
 }

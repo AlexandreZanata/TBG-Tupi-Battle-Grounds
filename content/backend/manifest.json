@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3,
+  "revision": 4,
   "files": [
     {
       "path": "items/items.json",
@@ -14,8 +14,8 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 4525,
-      "sha256": "a399c9471c99d8c2cb44067e8c155d396b708b9a079bc3be01136be2b50d8636"
+      "bytes": 5384,
+      "sha256": "2ffe3bf97b4de995088e6dee1545dc4026a5a7a55cfdc0bc8bde37cbaf0dc127"
     },
     {
       "path": "loot_tables/loot_tables.json",
@@ -51,6 +51,16 @@
       "path": "progression/levels.json",
       "bytes": 3942,
       "sha256": "9d352b5000ce39767631063894958c8a3f1b09b8c06d2312c9695ebb0b0dffc8"
+    },
+    {
+      "path": "world_bosses/ancestral_brontosaurus.json",
+      "bytes": 1502,
+      "sha256": "2baf1e9dbe1b5168aebfb46a8bb3b4174dd9cd81c02828c780381af2ff17692b"
+    },
+    {
+      "path": "world_bosses/tyrannosaurus_rex.json",
+      "bytes": 1349,
+      "sha256": "d15e923c1f526055db02f0b63eca9be8d5b00635461c486dc8508fe671998576"
     }
   ]
 }

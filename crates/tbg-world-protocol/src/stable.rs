@@ -14,8 +14,7 @@ pub struct MountExperience {
     pub experience: u32,
 }
 
-/// Private to the recipient. A mount that has earned nothing is left out, so
-/// one ledger has exactly one encoding.
+/// Private to the recipient. An owned mount is listed even before it earns any experience.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct StableView {
     pub mounts: Vec<MountExperience>,
@@ -30,9 +29,6 @@ impl StableView {
         for row in &self.mounts {
             if row.mount_ref <= previous {
                 return Err(WireError::InvalidOrdinal);
-            }
-            if row.experience == 0 {
-                return Err(WireError::NonCanonical);
             }
             previous = row.mount_ref;
         }

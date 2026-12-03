@@ -48,7 +48,7 @@ impl AssetInstance {
 }
 
 #[derive(Component)]
-pub(super) struct RequestedLod(pub usize);
+pub(crate) struct RequestedLod(pub usize);
 
 /// The child that holds the current LOD scene or the placeholder.
 #[derive(Component)]
@@ -287,11 +287,31 @@ pub(super) fn bind_attachments(
 /// old scene cannot take them along (ART-007-I05).
 pub(super) fn apply_lod_requests(
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    gltfs: Res<Assets<Gltf>>,
+    mut catalog: ResMut<AssetCatalog>,
+    mut graphs: ResMut<Assets<AnimationGraph>>,
     mut instances: Query<(Entity, &mut AssetInstance, &RequestedLod, Option<&Children>)>,
     attachments: Query<(Entity, &AttachedTo)>,
     presentations: Query<(), With<Presentation>>,
 ) {
     for (entity, mut instance, requested, children) in &mut instances {
+        if requested.0 != instance.lod
+            && instance.state == InstanceState::Ready
+            && matches!(
+                catalog.prepare(
+                    &instance.id,
+                    requested.0,
+                    &asset_server,
+                    &gltfs,
+                    &mut graphs
+                ),
+                Prepared::Pending
+            )
+        {
+            // Continue presenting the old scene while the replacement GLB is transferred.
+            continue;
+        }
         commands.entity(entity).remove::<RequestedLod>();
         if requested.0 == instance.lod {
             continue;
@@ -310,7 +330,7 @@ pub(super) fn apply_lod_requests(
         }
         commands
             .entity(entity)
-            .remove::<(AnimationBinding, ResolvedSockets, AimBones)>();
+            .remove::<(AnimationBinding, ResolvedSockets, AimBones, AnimalChain)>();
         instance.lod = requested.0;
         instance.state = InstanceState::Loading;
     }

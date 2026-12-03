@@ -284,3 +284,7 @@ P07 maps server connection state to domain intentions using the bounded
 `tbg-world-protocol` codec. P08 uses the same codec in native and browser adapters.
 Additions to the registry, typed operation receipts, delta baselines or
 version negotiation require a coherent wire revision.
+
+### Version 1.13
+
+The private Outpost Vault response carries the owner's bag, stored items, wallet and weapon carriage. Forage includes the owner's current carried ordinals, occupied places and revision. Stable rows can represent owned mounts with zero experience. [Personal Outpost Vault](C016-outpost-vault.md) and [canonical 1.13 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_13.hex)

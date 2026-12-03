@@ -219,6 +219,9 @@ fn frontier_arsenal_enforces_range_damage_cooldown_and_remote_equipment() {
         let a = player(&mut world, region, 1, Position::new(-3900, 0));
         let b = player(&mut world, region, 2, Position::new(-3900 + range, 0));
         world
+            .set_carried_weapons(a.entity(), 1 | (1 << slot))
+            .unwrap();
+        world
             .enqueue_loadout(
                 a,
                 ClientSeq::new(1).unwrap(),
@@ -270,6 +273,9 @@ fn frontier_arsenal_enforces_range_damage_cooldown_and_remote_equipment() {
             2,
             Position::new(-3900 + range + 200, 0),
         );
+        outside
+            .set_carried_weapons(a.entity(), 1 | (1 << slot))
+            .unwrap();
         outside
             .enqueue_loadout(
                 a,

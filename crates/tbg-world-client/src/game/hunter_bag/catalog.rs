@@ -75,11 +75,11 @@ pub(super) static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
     .quests
 });
 
-pub(super) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
+pub(in crate::game) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
     if locale == Locale::PtBr { pt } else { en }
 }
 
-pub(super) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
+pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
     let entry = ITEMS.iter().find(|i| i.id == key);
     let en = entry.map_or(key, |i| i.name.as_str());
     tr(
@@ -120,7 +120,7 @@ pub(super) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
         en,
     )
 }
-pub(super) fn icon(key: &str) -> &'static str {
+pub(in crate::game) fn icon(key: &str) -> &'static str {
     if let Some(w) = crate::game::mount_profile::WEAPONS
         .iter()
         .find(|w| w.asset_id == key)

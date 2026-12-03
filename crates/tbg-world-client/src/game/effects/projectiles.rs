@@ -209,7 +209,9 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         let dest = avatars
             .iter()
             .find(|(target, _)| target.key == victim)
-            .map_or(snapshot, |(_, state)| aim_point(state.shown, state.scale));
+            .map_or(snapshot, |(target, state)| {
+                aim_point(state.shown, target.aim_height * state.scale)
+            });
         let dir = (dest - muzzle).normalize_or(bore);
         let dist = muzzle.distance(dest);
         let flight_s = (dist / profile.projectile_speed_mps).clamp(0.05, MAX_FLIGHT_S);

@@ -152,7 +152,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--endpoint", required=True)
     cli.add_argument("--content", required=True, type=Path)
-    cli.add_argument("--minor", choices=[7, 8, 9, 10, 11, 12], required=True, type=int)
+    cli.add_argument("--minor", choices=[7, 8, 9, 10, 11, 12, 13], required=True, type=int)
     cli.add_argument("--seconds", type=int, default=150)
     for key in ["output", "ready", "stop"]:
         cli.add_argument("--" + key, type=Path, required=True)

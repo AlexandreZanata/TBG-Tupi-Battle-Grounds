@@ -1,0 +1,7 @@
+# Owned dinosaurs and the Outpost Vault
+
+The owner requested one immutable coat per owned dinosaur species and a two-weapon field loadout on 2026-12-03. This updates the Mount Stable and Hunter's Bag decisions in ADR-0030 and the private ledger in ADR-0032.
+
+The starter mount belongs to every explorer. Additional animals require a grant in the existing account mount roster or a historical mount experience record. The server sends the owner's mount ordinals, including owned dinosaurs with zero experience. Both the selection handler and the client use the owner's roster. Released coat ordinals remain readable. When multiple legacy coats belong to one species, the coat with the most historical XP represents the animal. Ties use the released catalog order. Experience displayed for the species adds the existing balances; underlying records are kept. Future gains go to its fixed coat. Wild Brontosaurus and Tyrannosaurus are outside the stable roster.
+
+The two carried weapons occupy quick slots 1 and 2, ordered by their catalog ordinal. Each slot shows a studio profile of its actual equipment model and its localized name. Storage at the Outpost Vault frees a slot. The vault counter at the southeast plaza plot uses the same regional landmark and service radius on the server and on the three desktop clients. All transfers are private, checked against the character and revision, and confirmed by the authority.

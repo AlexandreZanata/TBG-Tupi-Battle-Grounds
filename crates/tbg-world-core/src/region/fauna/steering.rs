@@ -18,7 +18,7 @@ impl RegionState {
         pose: MovePose,
         tick: Tick,
     ) -> MovePose {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let species = self.territories[territory].species(&member).clone();
         if species.temperament == Temperament::Territorial
             && matches!(member.plan, Plan::Graze | Plan::Wander(_))
@@ -27,9 +27,13 @@ impl RegionState {
         {
             self.chase(territory, slot, intruder, tick);
         }
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let engaged = match member.plan {
-            Plan::Pursue(t) | Plan::Windup(t, _) | Plan::Charge(t, _) | Plan::Recover(t) => Some(t),
+            Plan::Pursue(t)
+            | Plan::PlantedAttack(t, _)
+            | Plan::Windup(t, _)
+            | Plan::Charge(t, _)
+            | Plan::Recover(t) => Some(t),
             _ => None,
         };
         if let Some(target) = engaged
@@ -81,6 +85,12 @@ impl RegionState {
                 }
                 self.turn_in_place(handle, pose, facing)
             }
+            Plan::PlantedAttack(target, action) => {
+                if tick >= member.until {
+                    self.resolve_planted_attack(territory, slot, target, action, tick);
+                }
+                pose
+            }
             Plan::Charge(target, facing) => {
                 self.charge_step(territory, slot, handle, pose, (target, facing), tick)
             }
@@ -103,11 +113,16 @@ impl RegionState {
         target: EntityHandle,
         tick: Tick,
     ) -> MovePose {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let species = self.territories[territory].species(&member).clone();
         let Some((at, extent)) = self.live_threat(target) else {
             return pose;
         };
+        if let Some(contact) = species.attack.and_then(|attack| attack.contact) {
+            if self.try_planted_attack(territory, slot, (target, at, extent), pose, contact, tick) {
+                return pose;
+            }
+        }
         if let Some(charge) = species.charge
             && tick >= member.next_charge
             && self.charge_window(pose.position, at, charge)
@@ -129,7 +144,10 @@ impl RegionState {
         // there, so a long animal does not walk into its target.
         let front = species.half_length.max(species.run.half_extent_cm());
         let reach = i64::from(attack.range_cm + front + extent);
-        if edge <= reach * reach && self.definition.clear_attack_line(pose.position, at) {
+        if attack.contact.is_none()
+            && edge <= reach * reach
+            && self.definition.clear_attack_line(pose.position, at)
+        {
             self.fauna_strike(handle, target, attack, tick);
             let facing = facing_toward(pose.position, at).unwrap_or(pose.facing);
             return self.turn_in_place(handle, pose, facing);
@@ -183,7 +201,7 @@ impl RegionState {
     }
 
     pub(super) fn graze(&mut self, territory: usize, slot: usize, tick: Tick) {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let ticks = self.jitter(
             self.territories[territory]
                 .species(&member)
@@ -201,7 +219,7 @@ impl RegionState {
             self.graze(territory, slot, tick);
             return;
         }
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let species = self.territories[territory].species(&member).clone();
         let spot = self.random_spot(territory, species.walk.half_extent_cm());
         let member = &mut self.territories[territory].members[slot];

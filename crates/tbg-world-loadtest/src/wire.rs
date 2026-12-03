@@ -5,9 +5,9 @@ use std::{net::SocketAddr, time::Duration};
 use futures_util::{SinkExt, StreamExt};
 use tbg_world_core::{Position, content::Catalog};
 use tbg_world_protocol::{
-    ClientMsg, ClientSequence, ClientView, EntityLife, Hello, Intent, IntentKind,
-    MAX_SNAPSHOT_FRAME, ResultCode, RewardPhase, ServerMsg, Snapshot, TransferPhase, Welcome,
-    decode_server, encode_client,
+    ClientMsg, ClientSequence, ClientView, EntityLife, Hello, Intent, IntentKind, MAX_SERVER_FRAME,
+    ResultCode, RewardPhase, ServerMsg, Snapshot, TransferPhase, Welcome, decode_server,
+    encode_client,
 };
 use tokio::{
     net::TcpStream,
@@ -67,8 +67,8 @@ impl Wire {
             .read_buffer_size(4096)
             .write_buffer_size(0)
             .max_write_buffer_size(16384)
-            .max_frame_size(Some(MAX_SNAPSHOT_FRAME))
-            .max_message_size(Some(MAX_SNAPSHOT_FRAME));
+            .max_frame_size(Some(MAX_SERVER_FRAME))
+            .max_message_size(Some(MAX_SERVER_FRAME));
         let url = format!("ws://{endpoint}/ws");
         let (socket, _) = timeout_at(
             deadline,
@@ -202,7 +202,10 @@ impl Wire {
             {
                 self.transfer_pending = notice.phase == TransferPhase::Pending;
             }
-            ServerMsg::FarmNotice(_) | ServerMsg::Forage(_) | ServerMsg::Stable(_) => {}
+            ServerMsg::FarmNotice(_)
+            | ServerMsg::Forage(_)
+            | ServerMsg::Stable(_)
+            | ServerMsg::Vault(_) => {}
             ServerMsg::RewardNotice(notice) => {
                 if matches!(notice.phase, RewardPhase::Committed(_)) {
                     totals.confirmed_rewards += 1;

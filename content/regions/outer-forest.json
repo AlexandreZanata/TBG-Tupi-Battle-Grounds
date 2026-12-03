@@ -18,7 +18,21 @@
     {"id": "terror-bird-roost", "icon": "roost", "pt_br": "Clareira das Aves do Terror", "en_us": "Terror Bird Roost", "x_cm": 6050, "z_cm": -4575, "radius_cm": 740, "ink": [244, 169, 96]},
     {"id": "predator-den", "icon": "den", "pt_br": "Covil do Predador", "en_us": "Predator Den", "x_cm": 1800, "z_cm": 1000, "radius_cm": 800, "ink": [221, 132, 133]},
     {"id": "capital-gate", "icon": "passage", "pt_br": "Passagem para o Posto", "en_us": "Outpost Passage", "x_cm": -3690, "z_cm": 0, "radius_cm": 220, "ink": [120, 218, 233]},
-    {"id": "basin-gate", "icon": "passage", "pt_br": "Trilha para a Bacia", "en_us": "River Basin Trail", "x_cm": -3000, "z_cm": -1550, "radius_cm": 220, "ink": [120, 218, 233]}
+    {"id": "basin-gate", "icon": "passage", "pt_br": "Trilha para a Bacia", "en_us": "River Basin Trail", "x_cm": -3000, "z_cm": -1550, "radius_cm": 220, "ink": [120, 218, 233]},
+    {
+      "id": "titan-clearing",
+      "icon": "wallow",
+      "pt_br": "Clareira dos Titãs",
+      "en_us": "Titan Clearing",
+      "x_cm": 6000,
+      "z_cm": 500,
+      "radius_cm": 650,
+      "ink": [
+        158,
+        182,
+        119
+      ]
+    }
   ],
   "default_spawn_pad": "forest-arrival",
   "obstacles": [
@@ -146,7 +160,17 @@
         "max_z_cm": -4425
       }
     },
-    {"id": "basin-arrival", "role": "arrival", "bounds": {"min_x_cm": -3150, "min_z_cm": -1000, "max_x_cm": -2850, "max_z_cm": -700}}
+    {"id": "basin-arrival", "role": "arrival", "bounds": {"min_x_cm": -3150, "min_z_cm": -1000, "max_x_cm": -2850, "max_z_cm": -700}},
+    {
+      "id": "titan-clearing",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 5770,
+        "min_z_cm": 270,
+        "max_x_cm": 6230,
+        "max_z_cm": 730
+      }
+    }
   ],
   "passages": [
     {
@@ -369,6 +393,42 @@
         }
       },
       "elite_every_spawns": 3
+    },
+    {
+      "id": "ancestral-brontosaurus",
+      "temperament": "defensive",
+      "step_cm": 7,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 195,
+      "body_half_length_cm": 485,
+      "body_half_width_cm": 175,
+      "max_hp": 1800,
+      "experience": 400,
+      "attack": {
+        "range_cm": 160,
+        "damage_hp": 26,
+        "cooldown_ticks": 80,
+        "contact": { "primary": "stomp", "primary_ticks": 17, "primary_radius_cm": 645, "sweep_ticks": 11, "sweep_radius_cm": 720 }
+      },
+      "tuning": {
+        "leash_margin_cm": 260,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 150,
+        "wander_ticks": 76,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 100,
+        "aggro_cm": 0,
+        "corpse_ticks": 130
+      }
     }
   ],
   "territories": [
@@ -418,6 +478,21 @@
           "species": "terror-bird",
           "count": 4,
           "respawn_ticks": 700
+        }
+      ]
+    },
+    {
+      "id": "titan-clearing",
+      "home_pad": "titan-clearing",
+      "habitat_half_extent_cm": 620,
+      "spread_cm": 210,
+      "spawn_interval_ticks": 120,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "ancestral-brontosaurus",
+          "count": 1,
+          "respawn_ticks": 1600
         }
       ]
     }

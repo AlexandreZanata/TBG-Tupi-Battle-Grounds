@@ -19,9 +19,10 @@ pub use definition::{
     RegionDefinition, RewardDefinition, RiderDefinition, StableMountDefinition,
     StructureDefinition, StructureKind, WeaponDefinition,
 };
+pub(crate) use fauna::MAX_TORSO_HALF_LENGTH_CM;
 pub use fauna::{
-    FaunaAttack, FaunaCharge, FaunaTuning, Resident, SpeciesDefinition, Temperament,
-    TerritoryDefinition,
+    ColossalContact, FaunaAttack, FaunaCharge, FaunaTuning, PrimaryContact, Resident,
+    SpeciesDefinition, Temperament, TerritoryDefinition,
 };
 pub use geometry::Bounds;
 
@@ -379,7 +380,11 @@ fn public_definitions(
             .flat_map(|r| r.farmers())
             .map(|f| (DefinitionKind::Farmer, f.id.clone())),
     );
-    public.extend(frontier.into_iter().map(|(_, row)| row));
+    // The two revision 13 titan species follow the released frontier residents.
+    let (released, additions): (Vec<_>, Vec<_>) = frontier
+        .into_iter()
+        .partition(|(family, _)| matches!(*family, "irritator" | "megatherium"));
+    public.extend(released.into_iter().chain(additions).map(|(_, row)| row));
     public
 }
 

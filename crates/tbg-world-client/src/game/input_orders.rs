@@ -12,6 +12,7 @@ use super::{
 pub(super) fn send_movement(
     keys: Res<ButtonInput<KeyCode>>,
     scripted: Res<profiling::ScriptedWalk>,
+    vault: Res<super::vault::VaultUi>,
     look: Res<super::camera_mode::Look>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
@@ -32,7 +33,7 @@ pub(super) fn send_movement(
     let due = session.sync.movement_due(now);
     let climbing = session.sync.local_climbing();
     let steer = match scripted.0 {
-        _ if climbing => due.then_some((0, 0)),
+        _ if vault.open || climbing => due.then_some((0, 0)),
         Some(walk) => Some(walk),
         None if keyed != (0, 0) => Some(keyed),
         None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),

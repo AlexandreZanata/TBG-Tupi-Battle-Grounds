@@ -62,7 +62,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // ADR-0030 (revision 7) adds the Hunter's Bag arsenal and Casa da Montaria
     // stable mounts (appended after ordinal 10 so earlier ordinals never move).
     // Revision 12 adds wildlife response profiles and the open, multi-lane Forest Gate.
-    assert_eq!(catalog.revision(), 12);
+    // Revision 13 appends the two colossal region residents at 26 and 27.
+    assert_eq!(catalog.revision(), 13);
     assert_eq!(
         catalog
             .regions()
@@ -81,7 +82,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 25);
+    assert_eq!(catalog.public_definition_count(), 27);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -108,6 +109,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Creature, "irritator-alpha", 23),
         (DefinitionKind::Creature, "megatherium", 24),
         (DefinitionKind::Creature, "megatherium-alpha", 25),
+        (DefinitionKind::Creature, "ancestral-brontosaurus", 26),
+        (DefinitionKind::Creature, "tyrannosaurus-rex", 27),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -123,7 +126,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(26), None);
+    assert_eq!(catalog.definition_id(28), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

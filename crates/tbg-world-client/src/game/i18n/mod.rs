@@ -208,6 +208,10 @@ pub fn region_name(locale: Locale, region: &RegionDefinition) -> &str {
 
 pub fn display_name(locale: Locale, key: &str) -> String {
     let translated = match (locale, key) {
+        (Locale::PtBr, "ancestral-brontosaurus") => Some("Brontossauro Ancestral"),
+        (Locale::EnUs, "ancestral-brontosaurus") => Some("Ancestral Brontosaurus"),
+        (Locale::PtBr, "tyrannosaurus-rex") => Some("Tiranossauro Rex"),
+        (Locale::EnUs, "tyrannosaurus-rex") => Some("Tyrannosaurus Rex"),
         (Locale::PtBr, "irritator") => Some("Irritator"),
         (Locale::EnUs, "irritator") => Some("Irritator"),
         (Locale::PtBr, "irritator-alpha") => Some("Irritator Alfa"),
@@ -268,6 +272,8 @@ pub fn display_name(locale: Locale, key: &str) -> String {
 
 pub fn weapon_name(locale: Locale, id: u8) -> &'static str {
     match (locale, id) {
+        (Locale::PtBr, tbg_world_core::NO_WEAPON) => "Desarmado",
+        (Locale::EnUs, tbg_world_core::NO_WEAPON) => "Unarmed",
         (Locale::PtBr, 0) | (Locale::EnUs, 0) => "Besta Tupi",
         (Locale::PtBr, 1) => "Bacamarte de Sílex",
         (Locale::EnUs, 1) => "Flintlock Blunderbuss",
@@ -286,17 +292,17 @@ pub fn weapon_name(locale: Locale, id: u8) -> &'static str {
 
 pub fn short_weapon_name(locale: Locale, id: u8) -> &'static str {
     match (locale, id) {
-        (Locale::PtBr, 0) | (Locale::EnUs, 0) => "[1] Besta Tupi",
-        (Locale::PtBr, 1) => "[2] Bacamarte",
-        (Locale::EnUs, 1) => "[2] Blunderbuss",
-        (Locale::PtBr, 2) => "[3] Carabina",
-        (Locale::EnUs, 2) => "[3] Carbine",
-        (Locale::PtBr, 3) => "[4] Pistola",
-        (Locale::EnUs, 3) => "[4] Flintlock",
-        (Locale::PtBr, 4) => "[5] Arco de Ipê",
-        (Locale::EnUs, 4) => "[5] Warbow",
-        (Locale::PtBr, 5) => "[6] Mosquete",
-        (Locale::EnUs, 5) => "[6] Musket",
+        (Locale::PtBr, 0) | (Locale::EnUs, 0) => "Besta Tupi",
+        (Locale::PtBr, 1) => "Bacamarte",
+        (Locale::EnUs, 1) => "Blunderbuss",
+        (Locale::PtBr, 2) => "Carabina",
+        (Locale::EnUs, 2) => "Carbine",
+        (Locale::PtBr, 3) => "Pistola",
+        (Locale::EnUs, 3) => "Flintlock",
+        (Locale::PtBr, 4) => "Arco de Ipê",
+        (Locale::EnUs, 4) => "Warbow",
+        (Locale::PtBr, 5) => "Mosquete",
+        (Locale::EnUs, 5) => "Musket",
         (Locale::PtBr, _) => "Arma",
         (Locale::EnUs, _) => "Weapon",
     }
@@ -336,6 +342,10 @@ pub fn compass_dirs(locale: Locale) -> [&'static str; 8] {
 
 pub fn short_species_label<'a>(locale: Locale, key: &'a str) -> &'a str {
     match (locale, key) {
+        (Locale::PtBr, "ancestral-brontosaurus") => "Brontossauro Ancestral",
+        (Locale::EnUs, "ancestral-brontosaurus") => "Ancestral Brontosaurus",
+        (Locale::PtBr, "tyrannosaurus-rex") => "Tiranossauro Rex",
+        (Locale::EnUs, "tyrannosaurus-rex") => "Tyrannosaurus Rex",
         (Locale::PtBr, "irritator") => "Irritator",
         (Locale::EnUs, "irritator") => "Irritator",
         (Locale::PtBr, "irritator-alpha") => "Irritator Alfa",

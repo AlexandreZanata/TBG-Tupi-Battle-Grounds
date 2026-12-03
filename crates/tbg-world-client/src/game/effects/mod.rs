@@ -10,6 +10,7 @@ mod plume;
 mod pool;
 mod projectiles;
 mod telegraphs;
+pub(in crate::game) use telegraphs::Warning;
 
 pub(super) use assets::setup;
 pub(super) use contacts::{ImpactTiming, prepare_shots};
@@ -51,6 +52,20 @@ impl Plugin for ShotVisualsPlugin {
                     .after(spawn_from_muzzle_sockets)
                     .run_if(any_with_component::<particles::BurstLight>),
             );
+    }
+}
+
+/// A short, spatially attenuated impulse from a planted stomp.
+#[derive(Resource)]
+pub(in crate::game) struct GroundImpact {
+    at: Vec3,
+    time: f32,
+}
+impl GroundImpact {
+    pub(in crate::game) fn elevation(&self, listener: Vec3, time: f32) -> f32 {
+        let phase = ((time - self.time) / 0.30).clamp(0.0, 1.0);
+        let near = (1.0 - self.at.distance(listener) / 16.0).clamp(0.0, 1.0);
+        (phase * std::f32::consts::TAU * 1.5).sin() * (1.0 - phase).powi(2) * near * 0.065
     }
 }
 
@@ -118,11 +133,14 @@ pub(super) fn update(
 ) {
     let now = time.elapsed_secs();
     bodies_seen.clear();
-    bodies_seen.extend(
-        avatars
-            .iter()
-            .map(|(entity, target, state, ..)| (entity, target.key, state.shown, state.scale)),
-    );
+    bodies_seen.extend(avatars.iter().map(|(entity, target, state, ..)| {
+        (
+            entity,
+            target.key,
+            state.shown,
+            state.scale * target.aim_height,
+        )
+    }));
     seen.hits
         .retain(|entity, _| bodies_seen.iter().any(|body| body.0 == *entity));
     seen.scales
@@ -140,21 +158,48 @@ pub(super) fn update(
     for (entity, target, mut state, instance, binding) in &mut avatars {
         let seq_advanced = target.action_seq != state.last_action_seq;
         let echo = target.local && now - seen.local_strike_at < OWN_STRIKE_ECHO_S;
+        let planted = match target.action {
+            tbg_world_protocol::ACTION_STOMP => Some("heavy_stomp"),
+            tbg_world_protocol::ACTION_BITE => Some("heavy_bite"),
+            tbg_world_protocol::ACTION_TAIL_SWEEP => Some("tail_sweep"),
+            _ => None,
+        };
+        if planted.is_some() && target.action != state.last_action {
+            state.attack_pending = planted;
+        }
         let rising_strike = target.action == STRIKE && state.last_action != STRIKE && !echo;
         let rising_dual = target.action == ACTION_DUAL_ATTACK && seq_advanced && !echo;
         if (target.local && local_requested) || rising_strike || rising_dual {
             let aim = if target.local { engaged } else { None }
                 .or_else(|| nearest(&bodies_seen, entity, state.shown));
             let aimed = aim.and_then(|key| bodies_seen.iter().find(|body| body.1 == key));
-            state.attack_pending = Some(strike_state(
+            let colossal_contact = matches!(
                 instance.id.as_str(),
-                bodies.shape(target.key),
-                aimed
-                    .and_then(|body| instances.get(body.0).ok())
-                    .map(|instance| instance.id.as_str()),
-                aim.and_then(|key| bodies.shape(key)),
-                |name| binding.is_some_and(|binding| binding.node(name).is_some()),
-            ));
+                "ancestral_brontosaurus" | "tyrannosaurus_rex"
+            );
+            if !colossal_contact {
+                state.attack_pending = Some(strike_state(
+                    instance.id.as_str(),
+                    bodies.shape(target.key),
+                    aimed
+                        .and_then(|body| instances.get(body.0).ok())
+                        .map(|instance| instance.id.as_str()),
+                    aim.and_then(|key| bodies.shape(key)),
+                    |name| binding.is_some_and(|binding| binding.node(name).is_some()),
+                ));
+            } else if state.last_action == tbg_world_protocol::ACTION_STOMP {
+                let center = state.shown + Vec3::Y * 0.045;
+                for foot in [-1.0, 1.0] {
+                    let at = center
+                        + Quat::from_rotation_y(target.server_yaw)
+                            * Vec3::new(foot * 1.6, 0.0, 1.9);
+                    particles::spray(&mut commands, &pool, &assets, at, Vec3::Y, false, 7, now);
+                }
+                commands.insert_resource(GroundImpact {
+                    at: center,
+                    time: now,
+                });
+            }
             cues.push(Cue {
                 source: target.key,
                 at: state.shown,
@@ -190,15 +235,15 @@ pub(super) fn update(
                 due: now,
             });
         }
-        if target.action == WINDUP && !seen.warned.contains(&entity) {
-            if let Some((length, width)) = target.charge {
-                let heel = state.shown + Vec3::Y * 0.05;
-                particles::spray(&mut commands, &pool, &assets, heel, Vec3::Y, false, 5, now);
-                for fill in [false, true] {
-                    spawn_telegraph(&mut commands, &assets, entity, fill, now, (length, width));
-                }
-                seen.warned.push(entity);
+        if let Some(warning) = target.warning
+            && !seen.warned.contains(&entity)
+        {
+            let heel = state.shown + Vec3::Y * 0.05;
+            particles::spray(&mut commands, &pool, &assets, heel, Vec3::Y, false, 5, now);
+            for fill in [false, true] {
+                spawn_telegraph(&mut commands, &assets, entity, fill, now, warning);
             }
+            seen.warned.push(entity);
         }
     }
 

@@ -119,7 +119,10 @@ impl RegionState {
                     || image.reservations.contains(&c.id)
                     || bad_lease
                     || !self.valid_mounts(c)
-                    || usize::from(c.weapon_id) >= self.weapons.len()
+                    || c.carried_weapons.count_ones() > 2
+                    || c.carried_weapons & !self.catalog_weapon_mask() != 0
+                    || !(c.carries(c.weapon_id)
+                        || (c.carried_weapons == 0 && c.weapon_id == crate::NO_WEAPON))
                     || c.riding.parked().is_some_and(|mount| {
                         !image
                             .entity(mount)

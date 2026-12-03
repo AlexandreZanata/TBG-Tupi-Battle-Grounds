@@ -69,6 +69,11 @@ impl SessionState {
                         tbg_world_core::EntityAction::Reload => 7,
                         tbg_world_core::EntityAction::DualAttack => 8,
                         tbg_world_core::EntityAction::Working => 9,
+                        tbg_world_core::EntityAction::Stomp => tbg_world_protocol::ACTION_STOMP,
+                        tbg_world_core::EntityAction::Bite => tbg_world_protocol::ACTION_BITE,
+                        tbg_world_core::EntityAction::TailSweep => {
+                            tbg_world_protocol::ACTION_TAIL_SWEEP
+                        }
                     },
                     weapon_id: entity.weapon_id,
                     action_seq: entity.action_seq,

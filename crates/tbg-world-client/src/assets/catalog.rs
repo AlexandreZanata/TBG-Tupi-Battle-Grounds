@@ -217,15 +217,19 @@ pub(super) fn track_registry(
 pub(super) fn release_unused_models(
     mut catalog: ResMut<AssetCatalog>,
     mut removed: RemovedComponents<AssetInstance>,
-    instances: Query<Ref<AssetInstance>>,
+    instances: Query<(Ref<AssetInstance>, Option<&super::instance::RequestedLod>)>,
 ) {
     // Removal or a LOD change can orphan a model; steady frames skip the scan.
-    if removed.read().count() == 0 && !instances.iter().any(|instance| instance.is_changed()) {
+    if removed.read().count() == 0 && !instances.iter().any(|(instance, _)| instance.is_changed()) {
         return;
     }
     let live: HashSet<ModelKey> = instances
         .iter()
-        .map(|instance| (instance.id.clone(), instance.lod))
+        .flat_map(|(instance, pending)| {
+            std::iter::once(instance.lod)
+                .chain(pending.map(|r| r.0))
+                .map(move |lod| (instance.id.clone(), lod))
+        })
         .collect();
     catalog.models.retain(|key, _| live.contains(key));
     catalog.graphs.retain(|key, _| live.contains(key));

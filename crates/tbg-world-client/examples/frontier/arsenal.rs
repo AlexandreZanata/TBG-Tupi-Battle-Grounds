@@ -2,6 +2,57 @@
 
 use super::*;
 
+async fn carried(c: &mut Crew<'_>, slot: u8) -> Result<(), String> {
+    use tbg_world_protocol::VaultAction;
+    if c.actors[0]
+        .vault
+        .as_ref()
+        .is_some_and(|v| v.carried_weapons & (1 << slot) != 0)
+    {
+        return Ok(());
+    }
+    let origin = c.position(0)?;
+    let at = c
+        .region(0)?
+        .map_places()
+        .iter()
+        .find(|p| p.id == "outpost-vault")
+        .ok_or("arsenal scenario must start in the Outpost")?
+        .position();
+    c.travel(&[(0, at)], 100, 90).await?;
+    for _ in 0..4 {
+        let action = match &c.actors[0].vault {
+            None => (0, VaultAction::Inspect),
+            Some(v) if v.carried_weapons & (1 << slot) != 0 => break,
+            Some(v) if v.carried_count == 2 => (
+                v.revision,
+                VaultAction::DepositWeapon(v.carried_weapons.trailing_zeros() as u8),
+            ),
+            Some(v) => (v.revision, VaultAction::WithdrawWeapon(slot)),
+        };
+        if c.command(
+            0,
+            IntentKind::Vault {
+                revision: action.0,
+                action: action.1,
+            },
+        )
+        .await?
+            != ResultCode::Accepted
+        {
+            return Err("outpost loadout transfer rejected".into());
+        }
+    }
+    if !c.actors[0]
+        .vault
+        .as_ref()
+        .is_some_and(|v| v.carried_weapons & (1 << slot) != 0)
+    {
+        return Err("weapon unavailable after vault visit".into());
+    }
+    c.travel(&[(0, origin)], 40, 90).await
+}
+
 pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     let edge = c
         .region(0)?
@@ -31,6 +82,7 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     .await?;
     let peer = c.same_actors(0, 1)?;
     for slot in 3..=5 {
+        carried(c, slot).await?;
         let result = observe_shot(c, slot, peer, false).await;
         c.record(&format!("pvp_slot_{slot}"), result)?;
     }
@@ -63,6 +115,7 @@ pub(super) async fn run(c: &mut Crew<'_>) -> Result<(), String> {
     }
     c.observe(Duration::from_secs(2)).await?;
     for slot in 3..=5 {
+        carried(c, slot).await?;
         let result = match approach_prey(c, slot).await {
             Ok(k) => observe_shot(c, slot, k, true).await,
             Err(e) => Err(e),

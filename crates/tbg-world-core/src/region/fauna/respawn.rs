@@ -14,7 +14,7 @@ impl RegionState {
     /// The territory paces respawns; the first population fills at once.
     pub(super) fn respawn_member(&mut self, territory: usize, slot: usize, tick: Tick) {
         let state = &self.territories[territory];
-        let member = state.members[slot];
+        let member = state.members[slot].clone();
         let initial = member.respawn_at == Some(Tick::ZERO);
         if !initial && tick < state.next_spawn {
             return;
@@ -33,7 +33,8 @@ impl RegionState {
         };
         for _ in 0..SPAWN_ATTEMPTS {
             let position = self.random_spot(territory, species.walk.half_extent_cm());
-            if self.overlaps_animal(None, species.body(position, Facing::North)) {
+            let body = species.body(position, Facing::North);
+            if !body.clear_terrain(&self.definition) || self.overlaps_animal(None, body) {
                 continue;
             }
             // Capacity or placement failures retry on a later tick.

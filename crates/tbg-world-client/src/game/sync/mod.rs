@@ -12,6 +12,7 @@ pub(super) mod tests;
 
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
+    decode_facing,
 };
 
 use std::{
@@ -60,6 +61,7 @@ pub(super) struct ClientSync {
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
+    vault: Option<std::sync::Arc<tbg_world_protocol::VaultView>>,
     forage: Option<tbg_world_protocol::ForageView>,
     wallet: Option<(u64, u64)>,
     reward: Option<RewardNotice>,
@@ -100,6 +102,7 @@ impl ClientSync {
             attack_result: None,
             attack_ready_tick: 0,
             farm: None,
+            vault: None,
             forage: None,
             wallet: None,
             reward: None,
@@ -156,16 +159,44 @@ impl ClientSync {
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
-            ServerMsg::Forage(view) => {
+            ServerMsg::Forage(mut view) => {
                 if self
                     .view
                     .region()
                     .is_some_and(|r| r.region_epoch == view.epoch)
                 {
+                    if let Some(vault) = self
+                        .vault
+                        .as_ref()
+                        .filter(|v| v.revision > view.inventory.carriage_revision)
+                    {
+                        super::vault::reconcile(&mut view.inventory, vault);
+                    }
                     self.forage = Some(view);
                 }
             }
-            // The ledger belongs to the character, not to a region epoch.
+            ServerMsg::Vault(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    if self
+                        .wallet
+                        .is_none_or(|(_, revision)| revision <= view.wallet_revision)
+                    {
+                        self.wallet = Some((view.wallet, view.wallet_revision));
+                    }
+                    if let Some(forage) = self
+                        .forage
+                        .as_mut()
+                        .filter(|f| f.inventory.carriage_revision <= view.revision)
+                    {
+                        super::vault::reconcile(&mut forage.inventory, &view);
+                    }
+                    self.vault = Some(std::sync::Arc::new(view));
+                }
+            }
             ServerMsg::Stable(view) => self.stable = view.mounts,
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
@@ -359,6 +390,7 @@ impl ClientSync {
             target: self.target,
             attack_result: self.attack_result,
             attack_ready_tick: self.attack_ready_tick,
+            vault: self.vault.clone(),
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage

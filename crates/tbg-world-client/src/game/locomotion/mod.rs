@@ -193,7 +193,9 @@ pub(super) fn drive(
             apply(&mut player, binding, &weights);
             continue;
         }
-        let share = if target.action == WINDUP && binding.node("windup").is_some() {
+        let share = if target.action == WINDUP
+            && (binding.node("windup").is_some() || binding.node("roar").is_some())
+        {
             locomotion.one_shot = None;
             windup(&mut locomotion, binding, &clips, dt, &mut weights);
             0.0
@@ -237,6 +239,8 @@ pub(super) fn drive(
         // first frame after the action still need the current support phase.
         let run_state = if target.action == CHARGE && binding.node("charge").is_some() {
             "charge"
+        } else if binding.node("fast_walk").is_some() {
+            "fast_walk"
         } else {
             "run"
         };

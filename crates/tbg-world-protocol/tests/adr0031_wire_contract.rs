@@ -7,7 +7,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_12.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_13.hex"), name)
 }
 
 fn ledger(rows: &[(u16, u32)]) -> ServerMsg {
@@ -68,15 +68,8 @@ fn adr0031_one_ledger_has_one_encoding() {
         Err(WireError::InvalidOrdinal),
         "ordinal zero names no definition"
     );
-    assert_eq!(
-        encode_server(&ledger(&[(2, 0)])),
-        Err(WireError::NonCanonical),
-        "a mount that earned nothing is left out"
-    );
-    // The same rules hold for bytes that did not come from this encoder.
-    let mut zero = fixture("stable_pair");
-    zero[10] = 0;
-    assert_eq!(decode_server(&zero), Err(WireError::NonCanonical));
+    let owned = ledger(&[(2, 0)]);
+    assert_eq!(decode_server(&encode_server(&owned).unwrap()), Ok(owned));
     let mut trailing = fixture("stable_pair");
     trailing.push(0);
     assert_eq!(decode_server(&trailing), Err(WireError::TrailingBytes));

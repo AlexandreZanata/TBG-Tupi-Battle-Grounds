@@ -45,9 +45,12 @@ pub(crate) mod settings;
 mod stable;
 mod sync;
 mod terrain;
+mod titan_skins;
+mod titans;
 #[cfg(not(target_arch = "wasm32"))]
 mod tour;
 mod transport;
+mod vault;
 mod water;
 mod world_dressing;
 mod world_layout;
@@ -168,6 +171,7 @@ pub(super) struct GameFrame {
     pub target: Option<(u64, u64)>,
     pub attack_result: Option<ResultCode>,
     pub attack_ready_tick: u64,
+    pub vault: Option<std::sync::Arc<tbg_world_protocol::VaultView>>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
@@ -289,10 +293,15 @@ pub fn run(
                 hunter_bag::setup,
                 autofarm::setup,
                 stable::setup,
+                vault::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
             ),
+        )
+        .add_systems(
+            Update,
+            vault::update.after(publish).before(hunter_bag::update),
         )
         .add_systems(PreUpdate, poll_network)
         .add_systems(Update, crate::display::toggle_fullscreen)
@@ -355,7 +364,7 @@ pub fn run(
                     hud::toggle_help.run_if(map::world_input_enabled),
                     (hud::update, hud::identity::update).chain(),
                     hud::progress,
-                    hunter_bag::update.run_if(map::world_input_enabled),
+                    hunter_bag::update,
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,

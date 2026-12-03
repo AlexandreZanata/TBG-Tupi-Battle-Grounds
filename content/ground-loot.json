@@ -22,6 +22,8 @@
     "irritator_alpha": 70,
     "megatherium": 35,
     "megatherium_alpha": 70,
-    "forest_creature": 25
+    "forest_creature": 25,
+    "ancestral_brontosaurus": 75,
+    "tyrannosaurus_rex": 75
   }
 }

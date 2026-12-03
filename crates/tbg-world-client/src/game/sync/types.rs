@@ -52,7 +52,7 @@ pub(super) fn prediction_step(now: Duration) -> u128 {
     now.as_millis() / u128::from(TICK_DURATION_MS)
 }
 
-pub(super) fn decode_facing(facing: u8) -> Option<Facing> {
+pub(in crate::game) fn decode_facing(facing: u8) -> Option<Facing> {
     Some(match facing {
         0 => Facing::North,
         1 => Facing::NorthEast,

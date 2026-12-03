@@ -19,6 +19,7 @@
   "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
   "map_places": [
     {"id": "outpost-capybara-pen", "icon": "farm", "pt_br": "Fazenda de Caça", "en_us": "Hunting Farm", "x_cm": -2020, "z_cm": 2275, "radius_cm": 920, "ink": [176, 199, 134]},
+    {"id": "outpost-vault", "icon": "lodge", "pt_br": "Baú do Posto", "en_us": "Outpost Vault", "x_cm": 1500, "z_cm": 1760, "radius_cm": 270, "ink": [231, 188, 103]},
     {"id": "mount-stable", "icon": "stable", "pt_br": "Casa da Montaria", "en_us": "Mount Stable", "x_cm": 1550, "z_cm": -1190, "radius_cm": 280, "ink": [236, 203, 142]},
     {"id": "explorer-lodge", "icon": "lodge", "pt_br": "Cabana do Explorador", "en_us": "Explorer Lodge", "x_cm": -1270, "z_cm": -1200, "radius_cm": 320, "ink": [224, 188, 139]},
     {"id": "forest-gate", "icon": "passage", "pt_br": "Portão da Floresta", "en_us": "Forest Gate", "x_cm": 3200, "z_cm": 0, "radius_cm": 160, "ink": [120, 218, 233]},
@@ -41,6 +42,7 @@
     { "min_x_cm": -2900, "min_z_cm": -900, "max_x_cm": -1700, "max_z_cm": 300 }
   ],
   "obstacles": [
+    { "min_x_cm": 1220, "min_z_cm": 1200, "max_x_cm": 1780, "max_z_cm": 1540 },
     { "min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240 },
     { "min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520 },
     { "min_x_cm": 2450, "min_z_cm": -3050, "max_x_cm": 3100, "max_z_cm": -2400 },
@@ -153,6 +155,7 @@
     }
   ],
   "structures": [
+    { "id": "outpost-vault", "asset_id": "outpost_vault_a", "kind": "building", "x_cm": 1500, "z_cm": 1370, "yaw_deg": 180 },
     {
       "id": "explorer-lodge",
       "asset_id": "outpost_lodge_a",

@@ -27,7 +27,7 @@ spec = importlib.util.spec_from_file_location(
 )
 wire = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wire)
-PREFIX = b"TBGO\x01\x0c"
+PREFIX = b"TBGO\x01\x0d"
 
 
 def ports(count):
@@ -90,7 +90,7 @@ class Peer:
                 ]
                 self.own = entity, generation
             elif op == 0x83:
-                tick, _rows = wire.view(body, 12)
+                tick, _rows = wire.view(body, 13)
                 if tick < self.max_tick:
                     raise ValueError("visible simulation time reversed")
                 self.times.append(time.monotonic())

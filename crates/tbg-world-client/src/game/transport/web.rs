@@ -3,7 +3,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use js_sys::{ArrayBuffer, Uint8Array};
-use tbg_world_protocol::{ClientMsg, Hello, MAX_SNAPSHOT_FRAME};
+use tbg_world_protocol::{ClientMsg, Hello, MAX_SERVER_FRAME};
 use wasm_bindgen::{JsCast, closure::Closure};
 use web_sys::{BinaryType, CloseEvent, Event as BrowserEvent, MessageEvent, WebSocket};
 use web_time::Instant;
@@ -211,7 +211,7 @@ fn message_callback(
         // C008-I01: the browser owns the original message. Enforce the
         // Rust-side limit before copying any bytes into WebAssembly.
         let size = buffer.byte_length() as usize;
-        if size > MAX_SNAPSHOT_FRAME {
+        if size > MAX_SERVER_FRAME {
             finish(&socket, &inbox, CloseCause::Protocol);
             return;
         }

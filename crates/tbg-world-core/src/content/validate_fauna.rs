@@ -84,7 +84,8 @@ fn validate_species(species: &SpeciesDefinition, elite: bool) -> Result<(), Cata
     tuning(
         key,
         "body_half_length_cm",
-        (species.body_half_width_cm..=300).contains(&species.body_half_length_cm),
+        (species.body_half_width_cm..=super::MAX_TORSO_HALF_LENGTH_CM)
+            .contains(&species.body_half_length_cm),
     )?;
     tuning(key, "max_hp", (1..=10_000).contains(&species.max_hp))?;
     tuning(
@@ -134,6 +135,16 @@ fn validate_species(species: &SpeciesDefinition, elite: bool) -> Result<(), Cata
     )?;
     validate_temperament(species)?;
     if let Some(attack) = species.attack {
+        if let Some(contact) = attack.contact {
+            let ticks = [contact.primary_ticks, contact.sweep_ticks];
+            let radii = [contact.primary_radius_cm, contact.sweep_radius_cm];
+            tuning(
+                key,
+                "attack.contact",
+                ticks.iter().all(|t| (1..attack.cooldown_ticks).contains(t))
+                    && radii.iter().all(|r| (100..=1_000).contains(r)),
+            )?;
+        }
         tuning(key, "attack.range_cm", (1..=500).contains(&attack.range_cm))?;
         tuning(
             key,
@@ -275,6 +286,12 @@ fn validate_territory(
         for form in std::iter::once(species).chain(species.elite()) {
             extent = extent.max(form.footprint_half_extent_cm);
             reach = reach.max(form.attack.map_or(0, |attack| attack.range_cm));
+            if let Some(contact) = form.attack.and_then(|a| a.contact) {
+                reach = reach
+                    .max(contact.primary_radius_cm)
+                    .max(contact.sweep_radius_cm);
+                extent = extent.max(form.body_half_length_cm);
+            }
             reach = reach.max(form.charge.map_or(0, |charge| charge.max_cm));
         }
     }

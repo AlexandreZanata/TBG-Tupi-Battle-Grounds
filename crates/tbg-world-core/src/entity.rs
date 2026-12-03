@@ -174,6 +174,7 @@ pub(crate) struct Character {
     pub(crate) riding: Riding,
     /// Equipped ranged weapon slot index (0 = starter Besta Tupi; ADR-0030).
     pub(crate) weapon_id: u8,
+    pub(crate) carried_weapons: u16,
     /// Selected dinosaur mount family key (`starter-mount` or Casa da Montaria key).
     pub(crate) mount_key: String,
     pub(crate) aim_target: Option<EntityHandle>,
@@ -181,6 +182,10 @@ pub(crate) struct Character {
 }
 
 impl Character {
+    pub(crate) fn carries(&self, id: u8) -> bool {
+        1u16.checked_shl(u32::from(id))
+            .is_some_and(|bit| self.carried_weapons & bit != 0)
+    }
     pub(crate) fn new(id: CharacterId, revision: CharacterRevision) -> Self {
         Self {
             id,
@@ -196,6 +201,7 @@ impl Character {
             aim_target: None,
             shot: None,
             weapon_id: 0,
+            carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
         }
     }
@@ -208,7 +214,7 @@ impl Character {
         }
         let arriving = self.stabled_experience.remove(mount_key).unwrap_or(0);
         let leaving = std::mem::replace(&mut self.mount_key, mount_key.to_owned());
-        if self.experience > 0 {
+        if self.experience > 0 || leaving != "starter-mount" {
             self.stabled_experience.insert(leaving, self.experience);
         }
         self.experience = arriving;
@@ -219,6 +225,7 @@ impl Character {
         self.experience = previous.experience;
         self.stabled_experience = previous.stabled_experience.clone();
         self.weapon_id = previous.weapon_id;
+        self.carried_weapons = previous.carried_weapons;
         self.mount_key = previous.mount_key.clone();
     }
 
@@ -227,6 +234,7 @@ impl Character {
         std::iter::once((self.mount_key.as_str(), self.experience)).chain(
             self.stabled_experience
                 .iter()
+                .filter(|(_, experience)| **experience > 0)
                 .map(|(key, experience)| (key.as_str(), *experience)),
         )
     }

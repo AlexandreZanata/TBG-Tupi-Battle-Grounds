@@ -34,6 +34,8 @@ pub struct StoredCharacter {
 pub struct AuthenticatedCharacter {
     pub character: StoredCharacter,
     /// ADR-0031: what the character's other mounts earned, in mount key order.
+    pub carried_weapons: u16,
+    pub carriage_revision: u64,
     pub stabled: Vec<(String, u32)>,
     pub expires_at: SystemTime,
     pub wallet: Wallet,
@@ -55,15 +57,27 @@ async fn stabled_experience(
     client: &Client,
     binding: &CatalogBinding,
     character: &StoredCharacter,
+    backend: bool,
 ) -> Result<Vec<(String, u32)>, StorageError> {
     let world = i64::try_from(character.world.get()).map_err(|_| StorageError::Incompatible)?;
     let id = i64::try_from(character.character.get()).map_err(|_| StorageError::Incompatible)?;
+    let legacy = "SELECT mount_content_id, experience FROM tbg_origins.mount_experience WHERE world_id=$1 AND character_id=$2";
+    // The account backend may give a named mount before it earns experience. Legacy ledgers
+    // can also prove ownership. A mirrored balance is counted once per coat.
+    let grants = if backend {
+        " UNION ALL SELECT CASE WHEN mount_id IN
+        ('starter-mount','carnotaurus-forest','carnotaurus-crimson','carnotaurus-obsidian','ankylosaurus-moss','ankylosaurus-iron','ankylosaurus-ember')
+        THEN mount_id ELSE species_id END, mount_xp FROM tbg_origins.character_mounts WHERE world_id=$1 AND character_id=$2"
+    } else {
+        ""
+    };
+    let query = format!(
+        "SELECT mount_content_id, MAX(experience) FROM ({legacy}{grants}) AS owned
+        WHERE mount_content_id <> $3 GROUP BY mount_content_id ORDER BY mount_content_id LIMIT $4"
+    );
     let rows = client
         .query(
-            "SELECT mount_content_id, experience FROM tbg_origins.mount_experience
-             WHERE world_id = $1 AND character_id = $2 AND mount_content_id <> $3
-               AND experience > 0
-             ORDER BY mount_content_id LIMIT $4",
+            &query,
             &[&world, &id, &binding.mount_key, &MAX_STABLED_ROWS],
         )
         .await
@@ -123,8 +137,11 @@ pub(super) async fn authenticate(
         .map_err(super::statement_failure)?
         .get(0);
     if backend && let Some(current)=client.query_opt("SELECT available AS balance,economy_revision FROM tbg_origins.wallet_accounts WHERE world_id=$1 AND character_id=$2 AND currency_key=$3", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id"),&binding.currency_key()]).await.map_err(super::statement_failure)? {wallet=read_wallet(&current)?;}
-    let stabled = stabled_experience(client, binding, &character).await?;
+    let stabled = stabled_experience(client, binding, &character, backend).await?;
+    let (carried_weapons,carriage_revision)=client.query_opt("SELECT carried | physical,revision FROM tbg_origins.outpost_vaults WHERE world_id=$1 AND character_id=$2", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id")]).await.map_err(super::statement_failure)?.map_or((3,1),|row|(row.get::<_,i32>(0) as u16,row.get::<_,i64>(1) as u64));
     Ok(AuthenticatedCharacter {
+        carried_weapons,
+        carriage_revision,
         character,
         stabled,
         expires_at,

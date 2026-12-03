@@ -30,6 +30,10 @@ impl<T> Job<T> {
 }
 
 pub(super) enum IdentityRequest {
+    Vault(
+        super::vault::Request,
+        Completion<tbg_world_protocol::VaultView>,
+    ),
     Farmer(
         super::farmers::Request,
         Completion<tbg_world_protocol::FarmNotice>,
@@ -43,7 +47,7 @@ pub(super) enum IdentityRequest {
 impl IdentityRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Farmer(..) | Self::Account(..) | Self::Authenticate(..) => {
+            Self::Vault(..) | Self::Farmer(..) | Self::Account(..) | Self::Authenticate(..) => {
                 Operation::Authenticate
             }
             Self::Issue(..) => Operation::Issue,
@@ -127,6 +131,15 @@ pub(super) async fn identity_worker(
             telemetry: &telemetry,
         };
         let needs_reset = match request {
+            IdentityRequest::Vault(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::vault::perform(&mut client, request),
+                    )
+                    .await
+            }
             IdentityRequest::Farmer(request, completion) => {
                 attempt
                     .finish(

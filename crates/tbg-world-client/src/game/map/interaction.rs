@@ -19,11 +19,21 @@ use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use tbg_world_core::{Position, RegionId, content::Catalog};
 use tbg_world_protocol::{EntityLife, EntityRow, TransferNotice, TransferPhase};
 
-pub(in crate::game) fn world_input_enabled(
-    state: Res<TacticalMap>,
-    roster: Res<crate::game::roster::RosterState>,
-) -> bool {
-    !state.captures_input() && !roster.open && !roster.consumed
+#[derive(bevy::ecs::system::SystemParam)]
+pub(in crate::game) struct WorldInput<'w> {
+    vault: Res<'w, crate::game::vault::VaultUi>,
+    map: Res<'w, TacticalMap>,
+    roster: Res<'w, crate::game::roster::RosterState>,
+}
+
+impl WorldInput<'_> {
+    pub(in crate::game) fn enabled(&self) -> bool {
+        !self.vault.open && !self.map.captures_input() && !self.roster.open && !self.roster.consumed
+    }
+}
+
+pub(in crate::game) fn world_input_enabled(input: WorldInput) -> bool {
+    input.enabled()
 }
 
 #[derive(bevy::ecs::system::SystemParam)]

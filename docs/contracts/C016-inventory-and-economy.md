@@ -174,3 +174,7 @@ P10 introduces reward authorization and transactional settlement over the
 P07–P09 database/session/transfer boundaries. Client UI exposes a pending
 state separately from the committed result under C022. Broader economy
 features require typed operations with the same repeat-safety properties.
+
+The [Outpost Vault and two-weapon loadout](../decisions/ADR-0034-owned-stable-and-vault.md) separate carried equipment from personal storage at the lobby counter. A vault transfer needs the owning character at the counter and a matching revision.
+
+The Outpost Vault extends C016's settlement rules to personal storage, pickup and field weapon carriage. [Personal Outpost Vault](C016-outpost-vault.md)

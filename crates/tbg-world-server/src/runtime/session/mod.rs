@@ -159,6 +159,10 @@ pub(in crate::runtime) enum Projection {
 }
 
 pub(crate) enum Operation {
+    Vault {
+        revision: u64,
+        action: tbg_world_protocol::VaultAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

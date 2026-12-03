@@ -13,6 +13,7 @@ mod loop_tick;
 mod progress;
 mod reward;
 mod session;
+mod vault;
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
@@ -276,6 +277,8 @@ impl WorldHandle {
                 peer,
                 stored: authenticated.character,
                 stabled: authenticated.stabled,
+                carried_weapons: authenticated.carried_weapons,
+                carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
@@ -296,6 +299,8 @@ pub(super) struct Admission {
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.
+    pub(super) carried_weapons: u16,
+    pub(super) carriage_revision: u64,
     pub(super) stabled: Vec<(String, u32)>,
     pub(super) wallet: Wallet,
     pub(super) expires_at: CredentialExpiry,
@@ -305,6 +310,8 @@ pub(super) struct Admission {
 pub(super) struct Resident {
     appearance: appearance::AppearanceState,
     farm: Option<farmers::Pending>,
+    vault: Option<vault::Pending>,
+    carriage_revision: u64,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
     pub(super) session: Option<SessionState>,

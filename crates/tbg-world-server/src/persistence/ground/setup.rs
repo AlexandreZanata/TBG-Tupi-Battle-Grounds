@@ -20,6 +20,15 @@ impl Database {
         sync_catalog_definitions_migrator(&tx, &hunting.catalog, "origins-hunting")
             .await
             .map_err(|_| StorageError::Incompatible)?;
+        let weapons =
+            crate::load_catalog_for_migration(root).map_err(|_| StorageError::Incompatible)?;
+        for (index, w) in weapons.mount().weapons().into_iter().enumerate() {
+            let key = w.key().replace('-', "_");
+            tx.execute("INSERT INTO tbg_origins.outpost_weapon_ordinals(item_id,ordinal) VALUES($1,$2) ON CONFLICT(item_id) DO UPDATE SET ordinal=EXCLUDED.ordinal", &[&key,&(index as i16)]).await.map_err(statement_failure)?;
+        }
+        tx.batch_execute(include_str!("../vault/legacy.sql"))
+            .await
+            .map_err(statement_failure)?;
         let world = tbg_world_core::WorldId::FIRST.get();
         migrate_preview_wallets(&tx, world)
             .await

@@ -106,6 +106,52 @@ impl Entry {
     }
 }
 
+pub(super) fn carried(
+    frame: &GameFrame,
+) -> impl Iterator<Item = &'static crate::game::mount_profile::WeaponVisualProfile> {
+    let mask = frame
+        .inventory
+        .as_ref()
+        .map_or(0, |bag| bag.carried_weapons);
+    WEAPONS
+        .iter()
+        .filter(move |weapon| mask & (1 << weapon.id) != 0)
+}
+
+pub(super) enum FieldSlot<'a> {
+    Weapon(&'static crate::game::mount_profile::WeaponVisualProfile),
+    Item(&'a str),
+}
+
+pub(super) fn field_slots(frame: &GameFrame) -> Vec<FieldSlot<'_>> {
+    let Some(bag) = &frame.inventory else {
+        return Vec::new();
+    };
+    let mut slots: Vec<_> = carried(frame).map(FieldSlot::Weapon).collect();
+    let limit = usize::from(bag.carried_count.min(2));
+    for item in bag
+        .stacks
+        .iter()
+        .filter(|s| read_item(&s.item_id).is_some_and(|i| i.category == "Weapon"))
+    {
+        if slots.len() >= limit {
+            break;
+        }
+        if !WEAPONS.iter().any(|w| w.asset_id == item.item_id) {
+            slots.push(FieldSlot::Item(&item.item_id));
+        }
+    }
+    for item in &bag.stacks {
+        if slots.len() >= limit {
+            break;
+        }
+        if let Some(w) = WEAPONS.iter().find(|w| w.asset_id == item.item_id) {
+            slots.push(FieldSlot::Weapon(w));
+        }
+    }
+    slots
+}
+
 pub(super) fn contents(frame: &GameFrame, state: &HunterBagState, l: Locale) -> Vec<Entry> {
     match state.tab {
         Tab::Inventory => {
@@ -128,8 +174,7 @@ pub(super) fn contents(frame: &GameFrame, state: &HunterBagState, l: Locale) -> 
             }
             rows
         }
-        Tab::Equipment => WEAPONS
-            .iter()
+        Tab::Equipment => carried(frame)
             .map(|w| Entry::Weapon(w.id))
             .chain(HUNTER_BAGS.iter().map(|b| Entry::Bag(b.id)))
             .collect(),

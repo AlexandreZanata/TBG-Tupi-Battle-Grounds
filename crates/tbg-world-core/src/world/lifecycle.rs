@@ -8,6 +8,15 @@ use crate::{
 use super::{WorldError, WorldState};
 
 impl WorldState {
+    /// Install the authoritative result of admission or a committed vault operation.
+    pub fn set_carried_weapons(
+        &mut self,
+        handle: EntityHandle,
+        mask: u16,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .set_carried_weapons(handle, mask)
+    }
     /// Charge a destination against both occupancy limits before publishing it.
     pub fn reserve_character(
         &mut self,

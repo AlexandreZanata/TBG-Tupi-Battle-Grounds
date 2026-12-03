@@ -16,10 +16,12 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.10 adds farmer services and private item-barter receipts.
 /// 1.11 adds nearby ground items and private inventory snapshots.
 /// 1.12 adds the recipient's private stable ledger: each mount's own experience (ADR-0031).
-pub const VERSION_MINOR: u8 = 12;
+/// 1.13 scopes carried weapons, the outpost vault, and unlocked mounts with zero experience.
+pub const VERSION_MINOR: u8 = 13;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
+pub const MAX_SERVER_FRAME: usize = 20 * 1024;
 pub const MAX_SNAPSHOT_FRAME: usize = 9 * 1024;
 pub const MAX_SNAPSHOT_ROWS: usize = 128;
 pub const MAX_ENTITY_ROW: usize = 64;
@@ -102,7 +104,7 @@ pub(crate) enum Direction {
 pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader<'_>), WireError> {
     let max = match direction {
         Direction::Client => MAX_CLIENT_FRAME,
-        Direction::Server => MAX_SNAPSHOT_FRAME,
+        Direction::Server => MAX_SERVER_FRAME,
     };
     if bytes.len() > max {
         return Err(WireError::Oversized);
@@ -121,8 +123,16 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
     }
     let opcode = header[6];
     validate_opcode(opcode, direction)?;
+    if matches!(opcode, crate::server::SNAPSHOT | crate::server::FORAGE)
+        && bytes.len() > MAX_SNAPSHOT_FRAME
+    {
+        return Err(WireError::Oversized);
+    }
     if matches!(direction, Direction::Server)
-        && !matches!(opcode, crate::server::SNAPSHOT | crate::server::FORAGE)
+        && !matches!(
+            opcode,
+            crate::server::SNAPSHOT | crate::server::FORAGE | crate::server::VAULT
+        )
         && bytes.len() > MAX_CONTROL_FRAME
     {
         return Err(WireError::Oversized);
@@ -138,9 +148,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::STABLE) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::VAULT) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::STABLE) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::VAULT) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }

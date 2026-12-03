@@ -200,9 +200,18 @@ impl RegionState {
         radius_cm: i32,
     ) -> Vec<BodyCollider> {
         self.spatial
-            .nearby(center, radius_cm)
+            .nearby(center, radius_cm + self.extended_body_reach_cm)
             .filter(|&candidate| candidate != exclude)
-            .filter_map(|candidate| self.blocking_collider(candidate))
+            .filter_map(|candidate| {
+                let mut collider = self.blocking_collider(candidate)?;
+                if self.extended_body_reach_cm > 0
+                    && collider.category == CollisionCategory::FarmCreature
+                    && let Some(body) = self.colossal_body(candidate)
+                {
+                    (collider.center, collider.radius_cm) = body.nearest_spine(center);
+                }
+                Some(collider)
+            })
             .collect()
     }
 

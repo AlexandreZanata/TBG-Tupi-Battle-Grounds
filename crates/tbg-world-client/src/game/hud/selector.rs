@@ -11,6 +11,7 @@ use crate::game::{
     roster::RosterState,
     settings::{SettingsState, panel::VolumeBus},
     stable::StableUiState,
+    vault::{VaultButton, VaultUi},
 };
 use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
@@ -21,6 +22,7 @@ use bevy::{
 pub(in crate::game) enum Choice {
     Satchel(usize, crate::game::hunter_bag::Action),
     Mount(usize),
+    Vault(usize, VaultButton),
     Farm(usize),
     Language(usize),
     Level(VolumeBus, i8),
@@ -35,12 +37,14 @@ pub(in crate::game) enum Choice {
 enum Menu {
     Bag,
     Stable,
+    Vault,
     Farm,
     Settings,
 }
 impl Choice {
     fn index(self, menu: Menu) -> Option<usize> {
         Some(match (menu, self) {
+            (Menu::Vault, Self::Vault(i, _)) => i,
             (Menu::Bag, Self::Satchel(i, _)) => i,
             (Menu::Stable, Self::Mount(i))
             | (Menu::Farm, Self::Farm(i))
@@ -77,6 +81,7 @@ pub(in crate::game) fn world_shortcuts(f: Res<KeyboardFocus>) -> bool {
 pub(in crate::game) struct Menus<'w> {
     bag: ResMut<'w, HunterBagState>,
     stable: ResMut<'w, StableUiState>,
+    vault: ResMut<'w, VaultUi>,
     settings: ResMut<'w, SettingsState>,
     farm: ResMut<'w, AutoFarmState>,
     frame: Res<'w, GameFrame>,
@@ -86,6 +91,7 @@ impl Menus<'_> {
     fn accept(&mut self, choice: Choice) {
         match choice {
             Choice::Satchel(_, action) => self.bag.action = Some(action),
+            Choice::Vault(_, button) => self.vault.activation = Some(button),
             Choice::Mount(i) => {
                 self.stable.requested_mount = crate::game::mount_profile::STABLE_MOUNTS
                     .get(i)
@@ -154,6 +160,8 @@ pub(in crate::game) fn update(
         None
     } else if menus.settings.open {
         Some(Menu::Settings)
+    } else if menus.vault.open {
+        Some(Menu::Vault)
     } else if menus.stable.open {
         Some(Menu::Stable)
     } else if menus.bag.open {
@@ -171,18 +179,25 @@ pub(in crate::game) fn update(
     if let Some(menu) = menu {
         let change = keys.just_pressed(KeyCode::Tab) || keys.just_pressed(KeyCode::F6);
         if change {
-            let count = targets
+            let mut indices: Vec<_> = targets
                 .iter()
-                .filter(|(c, _, n, _)| !n.is_empty() && c.index(menu).is_some())
-                .count();
-            if count > 0 {
+                .filter(|(_, _, n, _)| !n.is_empty())
+                .filter_map(|(choice, _, _, _)| choice.index(menu))
+                .collect();
+            indices.sort_unstable();
+            indices.dedup();
+            if !indices.is_empty() {
                 let back = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
-                f.index = Some(match f.index {
-                    None if back => count - 1,
-                    None => 0,
-                    Some(i) if back => (i + count - 1) % count,
-                    Some(i) => (i + 1) % count,
-                });
+                let current = f
+                    .index
+                    .and_then(|index| indices.iter().position(|v| *v == index));
+                let next = match (current, back) {
+                    (None, true) => indices.len() - 1,
+                    (None, false) => 0,
+                    (Some(i), true) => (i + indices.len() - 1) % indices.len(),
+                    (Some(i), false) => (i + 1) % indices.len(),
+                };
+                f.index = Some(indices[next]);
                 f.captured = true;
             }
         }

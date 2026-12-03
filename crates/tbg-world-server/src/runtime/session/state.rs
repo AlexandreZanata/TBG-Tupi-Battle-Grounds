@@ -238,6 +238,7 @@ impl SessionState {
                         epoch: self.epoch,
                     },
                 },
+                IntentKind::Vault { revision, action } => Operation::Vault { revision, action },
                 IntentKind::Farm {
                     farmer,
                     operation,

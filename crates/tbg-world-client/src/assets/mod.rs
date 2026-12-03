@@ -77,6 +77,8 @@ pub fn attach_equipment(
     entity
 }
 
+pub(crate) use instance::RequestedLod;
+
 /// Switches the displayed LOD; attachments survive the swap (ART-007-I05).
 pub fn request_lod(commands: &mut Commands, entity: Entity, lod: usize) {
     commands.entity(entity).insert(instance::RequestedLod(lod));

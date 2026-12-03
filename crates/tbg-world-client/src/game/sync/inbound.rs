@@ -33,6 +33,7 @@ impl ClientSync {
             Err(_) => return Err(SyncError::UnexpectedControl),
         }
         self.forage = None;
+        self.vault = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
         self.motion = None;

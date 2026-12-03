@@ -8,11 +8,14 @@ mod fixtures;
 
 #[test]
 fn empty_ground_and_bag_match_the_initial_epoch_frame() {
-    let bytes = fixtures::section(include_str!("fixtures/v1_12.hex"), "forage_min");
+    let bytes = fixtures::section(include_str!("fixtures/v1_13.hex"), "forage_min");
     let message = ServerMsg::Forage(ForageView {
         epoch: 1,
         inventory: InventoryView {
             capacity: 30,
+            carried_count: 2,
+            carried_weapons: 3,
+            carriage_revision: 1,
             ..Default::default()
         },
         drops: vec![],
@@ -26,6 +29,9 @@ fn crowded_ground_and_inventory_share_an_epoch_without_exceeding_frame_budget() 
     let item = "h".repeat(63);
     let inventory = InventoryView {
         capacity: 60,
+        carried_count: 2,
+        carried_weapons: 3,
+        carriage_revision: 1,
         used_slots: 60,
         stacks: vec![
             InventoryStack {

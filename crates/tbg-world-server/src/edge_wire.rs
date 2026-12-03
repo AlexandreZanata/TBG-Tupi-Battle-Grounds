@@ -4,13 +4,13 @@ use std::{
     io::{self, ErrorKind},
     net::{IpAddr, Ipv6Addr},
 };
-use tbg_world_protocol::{MAX_CLIENT_FRAME, MAX_SNAPSHOT_FRAME};
+use tbg_world_protocol::{MAX_CLIENT_FRAME, MAX_SERVER_FRAME};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
 /// Increment on an incompatible framing or lifecycle change before publishing a release.
 pub const EDGE_WIRE_VERSION: u16 = 1;
 
-pub const MAX_FRAME: usize = MAX_SNAPSHOT_FRAME + 128;
+pub const MAX_FRAME: usize = MAX_SERVER_FRAME + 128;
 
 pub enum ToRuntime {
     Open { ip: IpAddr, hello: Vec<u8> },
@@ -120,7 +120,7 @@ pub async fn read_response<R: AsyncRead + Unpin>(r: &mut R) -> io::Result<FromRu
             generation: number(&body[32..40])?,
             processed: number(&body[40..])?,
         }),
-        (0x82, 1..=MAX_SNAPSHOT_FRAME) => Ok(FromRuntime::Server(body)),
+        (0x82, 1..=MAX_SERVER_FRAME) => Ok(FromRuntime::Server(body)),
         (0x83, 8) => Ok(FromRuntime::Frozen {
             processed: number(&body)?,
         }),
@@ -146,7 +146,7 @@ pub async fn write_response<W: AsyncWrite + Unpin>(w: &mut W, msg: &FromRuntime)
             )
             .await
         }
-        FromRuntime::Server(raw) if !raw.is_empty() && raw.len() <= MAX_SNAPSHOT_FRAME => {
+        FromRuntime::Server(raw) if !raw.is_empty() && raw.len() <= MAX_SERVER_FRAME => {
             send(w, 0x82, &[raw]).await
         }
         FromRuntime::Frozen { processed } => send(w, 0x83, &[&processed.to_be_bytes()]).await,

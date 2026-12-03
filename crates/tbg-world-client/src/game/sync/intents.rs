@@ -116,6 +116,20 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_vault(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::VaultAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Vault { revision, action },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -215,6 +229,14 @@ impl ClientSync {
                 kind: IntentKind::SelectWeapon { weapon_id },
                 ..
             }) if self.prepare_select_weapon(*weapon_id, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Vault { revision, action },
+                ..
+            }) if self.prepare_vault(*revision, *action, now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;

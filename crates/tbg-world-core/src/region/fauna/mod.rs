@@ -1,6 +1,7 @@
 //! Farm fauna runtime orchestration (ADR-0024, ADR-0025).
 
 mod checkpoint;
+mod colossal;
 pub(in crate::region) use checkpoint::TerritoryImage;
 mod combat;
 mod navigation;
@@ -26,7 +27,7 @@ impl RegionState {
     }
 
     fn advance_member(&mut self, territory: usize, slot: usize, tick: Tick) {
-        let member = self.territories[territory].members[slot];
+        let member = self.territories[territory].members[slot].clone();
         let Some(handle) = member.handle else {
             if member.respawn_at.is_some_and(|due| tick >= due) {
                 self.respawn_member(territory, slot, tick);

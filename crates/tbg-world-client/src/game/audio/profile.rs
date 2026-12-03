@@ -98,7 +98,12 @@ impl Role {
                 Self::WeaponHandling
             }
             (_, "bodyfall") => Self::BodyFall,
-            (_, "call" | "windup" | "attack" | "death") if is_boss(entity_key) => Self::BossVocal,
+            (_, "call" | "windup" | "attack" | "death")
+                if is_boss(entity_key)
+                    || matches!(entity_key, "ancestral-brontosaurus" | "tyrannosaurus-rex") =>
+            {
+                Self::BossVocal
+            }
             (_, "attack" | "windup" | "death") => Self::CreatureAttack,
             _ => Self::CreatureVocal,
         }

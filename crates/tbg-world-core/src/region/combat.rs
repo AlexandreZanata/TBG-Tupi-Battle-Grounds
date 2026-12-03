@@ -55,10 +55,7 @@ impl RegionState {
     }
 
     fn active_weapon(&self, weapon_id: u8) -> Option<WeaponRules> {
-        self.weapons
-            .get(usize::from(weapon_id))
-            .or_else(|| self.weapons.first())
-            .copied()
+        self.weapons.get(usize::from(weapon_id)).copied()
     }
 
     pub(super) fn resolve_combat(
@@ -238,7 +235,7 @@ impl RegionState {
                 })
             }
             AttackKind::Ranged => {
-                if !riding.moving() {
+                if weapon.is_none() || !riding.moving() {
                     return Err(AttackOutcome::RuleRejected);
                 }
                 if melee_ready && ranged_ready {

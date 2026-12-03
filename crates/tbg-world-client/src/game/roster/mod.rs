@@ -30,7 +30,11 @@ impl Plugin for RosterPlugin {
             .add_systems(Update, input.before(map::input))
             .add_systems(Update, dispatch.after(input))
             .add_systems(Update, remember_confirmed_appearance)
-            .add_systems(Update, mesh_lod::select)
+            .add_systems(Update, (mesh_lod::select, mesh_lod::titans))
+            .add_systems(
+                Update,
+                (super::titan_skins::bind, super::titan_skins::apply).chain(),
+            )
             .add_systems(Update, layout::update.after(input));
     }
 }

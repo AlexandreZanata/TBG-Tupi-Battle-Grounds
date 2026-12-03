@@ -43,10 +43,32 @@ pub struct HerdResponse {
     pub assist_companions: bool,
 }
 
+/// A planted colossal attack has one contact on the authored clip timeline.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PrimaryContact {
+    Stomp,
+    Bite,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColossalContact {
+    pub primary: PrimaryContact,
+    pub primary_ticks: u16,
+    pub primary_radius_cm: i32,
+    pub sweep_ticks: u16,
+    pub sweep_radius_cm: i32,
+}
+
+pub(crate) const MAX_TORSO_HALF_LENGTH_CM: i32 = 500;
+
 /// A close strike: `range_cm` is measured between body edges.
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FaunaAttack {
+    #[serde(default)]
+    pub contact: Option<ColossalContact>,
     pub range_cm: i32,
     pub damage_hp: u16,
     pub cooldown_ticks: u16,
@@ -145,6 +167,22 @@ impl SpeciesDefinition {
 
     pub fn footprint_half_extent_cm(&self) -> i32 {
         self.footprint_half_extent_cm
+    }
+
+    /// The aimed torso point and radius used by server and client for a colossal target.
+    pub fn trunk_contact(
+        &self,
+        pose: crate::MovePose,
+        at: crate::Position,
+    ) -> Option<(crate::Position, i32)> {
+        self.attack?.contact?;
+        Some(crate::movement::nearest_spine(
+            pose.position,
+            pose.facing,
+            i64::from(self.body_half_length_cm),
+            i64::from(self.body_half_width_cm),
+            at,
+        ))
     }
 
     pub fn body_half_length_cm(&self) -> i32 {

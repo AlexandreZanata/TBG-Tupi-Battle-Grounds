@@ -1,4 +1,4 @@
-//! UI node tree construction for the Casa da Montaria prompt and 7-mount modal.
+//! UI node tree construction for the Casa da Montaria prompt and owned-mount cards.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
@@ -59,7 +59,7 @@ pub(in crate::game) fn setup(
         ChildOf(prompt),
     ));
 
-    // 2. Centered Mount Stable Selection Modal displaying all 7 unlocked 3D dinosaur photos!
+    // Only cards included in the private ownership view become visible.
     let modal = commands
         .spawn((
             StableModal,
@@ -150,7 +150,7 @@ pub(in crate::game) fn setup(
         ChildOf(close_btn),
     ));
 
-    // Grid of 7 Dinosaur Cards (4 top + 3 bottom)
+    // One visible card per owned species.
     let grid = commands
         .spawn((
             Node {
@@ -173,7 +173,8 @@ pub(in crate::game) fn setup(
                 crate::game::hud::selector::Choice::Mount(index),
                 RelativeCursorPosition::default(),
                 Node {
-                    width: px(140),
+                    display: Display::None,
+                    width: px(164),
                     height: px(194),
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Center,

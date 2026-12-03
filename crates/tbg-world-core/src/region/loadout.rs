@@ -76,6 +76,9 @@ impl RegionState {
         if actor.passage_fenced {
             return Err(WorldError::TransferPending);
         }
+        if !actor.carries(weapon_id) {
+            return Err(WorldError::InvalidContent);
+        }
         actor.weapon_id = weapon_id;
         Ok(())
     }
@@ -85,6 +88,9 @@ impl RegionState {
         let (position, experience, current_hp, old_max_hp, riding, fenced) = {
             let entity = self.entity(handle)?;
             let actor = entity.character()?;
+            if !actor.owns_stable_mount(mount_key) {
+                return Err(WorldError::InvalidRide);
+            }
             // ADR-0031. The form follows what the chosen mount earned itself.
             let experience = if actor.mount_key == mount_key {
                 actor.experience

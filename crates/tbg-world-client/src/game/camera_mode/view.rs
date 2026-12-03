@@ -36,6 +36,7 @@ pub(super) fn place(
     settings: Res<SettingsState>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut look: ResMut<Look>,
+    ground_impact: Option<Res<crate::game::effects::GroundImpact>>,
     custom: Option<Res<CameraOverride>>,
     local: Query<
         (
@@ -163,6 +164,9 @@ pub(super) fn place(
     let at = third.translation.lerp(eye, t) + Vec3::Y * (std::f32::consts::PI * t).sin() * lift;
     *camera =
         Transform::from_translation(at).with_rotation(third.rotation.slerp(look.rotation(), t));
+    if let Some(impact) = ground_impact {
+        camera.translation.y += impact.elevation(root, time.elapsed_secs());
+    }
     let first_fov = vertical_fov(
         tune.horizontal_fov_deg,
         window.width() / window.height().max(1.),

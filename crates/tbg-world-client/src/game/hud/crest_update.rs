@@ -8,7 +8,7 @@ use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
 use super::theme::{READY_FILL, RELOAD_FILL, status_label};
 use super::{ControlsHelpOpen, HudWeaponIcons};
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
-use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n, mount_profile::weapon_profile};
+use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n};
 
 /// Toggle the collapsible `[H]` controls reference card via button or `H` key.
 pub(in crate::game) fn toggle_help(
@@ -90,10 +90,16 @@ pub(super) fn update_crest(
             crest.hp_text.0 = hp_str;
         }
 
-        let wp = weapon_profile(player.weapon_id);
-        let w_idx = usize::from(wp.id).min(icons.0.len().saturating_sub(1));
-        if crest.weapon_icon.image != icons.0[w_idx] {
-            crest.weapon_icon.image = icons.0[w_idx].clone();
+        let icon = icons.0.get(usize::from(player.weapon_id));
+        crest.weapon_icon.color = if icon.is_some() {
+            Color::WHITE
+        } else {
+            Color::NONE
+        };
+        if let Some(image) = icon
+            && crest.weapon_icon.image != *image
+        {
+            crest.weapon_icon.image = image.clone();
         }
         let reload_ticks = gameplay
             .0

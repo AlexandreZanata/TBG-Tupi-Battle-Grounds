@@ -58,18 +58,17 @@ pub(super) fn paint(
     if state.open {
         drawer(&mut ui, root, state, frame, rows);
     }
-    quickbar(&mut ui, root, active, state);
+    quickbar(&mut ui, root, active, state, frame);
     let selected = state
         .inspected
         .as_ref()
         .and_then(|old| rows.iter().find(|e| e.same_item(old)));
-    let weapon = Entry::Weapon(active);
-    let entry = if state.open {
-        selected.unwrap_or(&weapon)
-    } else {
-        &weapon
-    };
-    item_card(&mut ui, root, state, entry, catalog, active);
+    let equipped = WEAPONS
+        .get(usize::from(active))
+        .map(|weapon| Entry::Weapon(weapon.id));
+    if let Some(entry) = selected.filter(|_| state.open).or(equipped.as_ref()) {
+        item_card(&mut ui, root, state, entry, catalog, active);
+    }
 }
 fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame, items: &[Entry]) {
     let l = ui.lang;
@@ -234,7 +233,7 @@ fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame,
         }
     }
 }
-fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState) {
+fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState, frame: &GameFrame) {
     let l = ui.lang;
     let base = ui.frame(root, anchor(0., 0., 414., 99.), "ui/field-kit/quickbar.png");
     ui.line(
@@ -252,21 +251,53 @@ fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState) {
         state.open,
         72.,
     );
-    for w in WEAPONS {
-        let active = w.id == active;
-        let n = abs(15. + f32::from(w.id) * 64., 34., 59., 53.);
-        let slot = ui.panel(base, n, "ui/field-kit/slot.png");
-        if active {
+    let weapons = model::field_slots(frame);
+    for index in 0..2 {
+        let slot = ui.panel(
+            base,
+            abs(14. + index as f32 * 195., 32., 189., 59.),
+            "ui/field-kit/slot.png",
+        );
+        if let Some(model::FieldSlot::Item(key)) = weapons.get(index) {
+            ui.image(slot, super::item_icon(key), abs(76., 3., 36., 36.));
+            ui.line(
+                slot,
+                super::item_title(l, key),
+                12.,
+                PAPER,
+                abs(12., 39., 170., 17.),
+            );
+            continue;
+        }
+        let Some(model::FieldSlot::Weapon(w)) = weapons.get(index) else {
+            ui.line(
+                slot,
+                tr(l, "Espaço livre", "Empty slot"),
+                11.,
+                PAPER,
+                abs(13., 23., 154., 18.),
+            );
+            continue;
+        };
+        let selected = w.id == active;
+        if selected {
             ui.ring(slot, AMBER, 2.);
         }
         ui.target(slot, Action::Weapon(w.id));
-        ui.image(slot, w.icon_path, abs(5., 6., 48., 42.));
+        ui.image(slot, w.profile_path, abs(35., 2., 116., 41.4));
         ui.text(
             slot,
-            format!("{}", w.id + 1),
-            11.,
-            if active { AMBER } else { PAPER },
-            abs(4., 2., 12., 14.),
+            (index + 1).to_string(),
+            12.,
+            AMBER,
+            abs(9., 6., 15., 16.),
+        );
+        ui.line(
+            slot,
+            i18n::short_weapon_name(l, w.id),
+            12.,
+            PAPER,
+            abs(12., 39., 170., 17.),
         );
     }
 }
@@ -280,8 +311,12 @@ fn item_card(
 ) {
     let l = ui.lang;
     let panel = ui.frame(root, anchor(422., 0., 305., 99.), "ui/field-kit/detail.png");
-    ui.image(panel, entry.icon(), abs(12., 14., 63., 62.));
-    ui.line(panel, entry.title(l), 13., PAPER, abs(82., 12., 208., 20.));
+    if let Some(weapon) = entry.weapon().and_then(|id| WEAPONS.get(usize::from(id))) {
+        ui.image(panel, weapon.profile_path, abs(11., 30., 96., 34.3));
+    } else {
+        ui.image(panel, entry.icon(), abs(12., 14., 63., 62.));
+    }
+    ui.line(panel, entry.title(l), 13., PAPER, abs(110., 10., 188., 30.));
     let equip = entry.weapon().is_some_and(|w| w != active)
         || matches!(entry,Entry::Bag(i) if *i!=state.active_bag);
     // The description wraps inside its own box and yields the corner to the equip button.
@@ -289,7 +324,7 @@ fn item_card(
         panel,
         Node {
             overflow: Overflow::clip(),
-            ..abs(82., 34., if state.open && equip { 120. } else { 210. }, 54.)
+            ..abs(110., 41., if state.open && equip { 98. } else { 184. }, 48.)
         },
     );
     ui.text(

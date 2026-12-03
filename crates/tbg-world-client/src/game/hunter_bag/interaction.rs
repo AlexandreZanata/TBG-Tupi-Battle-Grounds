@@ -20,6 +20,8 @@ struct View {
     open: bool,
     selected_bag: u8,
     active: u8,
+    carried: u16,
+    carried_count: u8,
     tab: Tab,
     sort: Sort,
     page: usize,
@@ -33,6 +35,7 @@ pub(in crate::game) struct Painted {
 }
 #[derive(SystemParam)]
 pub(in crate::game) struct BagUi<'w, 's> {
+    input: crate::game::map::WorldInput<'w>,
     keys: Res<'w, ButtonInput<KeyCode>>,
     mouse: Res<'w, ButtonInput<MouseButton>>,
     window: Single<'w, 's, &'static Window, With<PrimaryWindow>>,
@@ -92,31 +95,28 @@ pub(in crate::game) fn update(
     mut link: NonSendMut<Link>,
     mut previous: Local<Painted>,
 ) {
-    if state.action.is_some()
+    // Keep painting authoritative inventory changes while a modal owns the controls.
+    let accepts_input = ui.input.enabled();
+    if accepts_input
+        && state.action.is_some()
         && let Some(action) = state.action.take()
     {
         accept(action, &mut state, &previous.entries, &frame);
     }
-    if ui.window.focused {
+    if accepts_input && ui.window.focused {
         if ui.keys.just_pressed(KeyCode::KeyB) {
             state.open = !state.open;
         }
         if ui.keys.just_pressed(KeyCode::Escape) && state.open {
             state.open = false;
         }
-        if let Some(i) = [
-            KeyCode::Digit1,
-            KeyCode::Digit2,
-            KeyCode::Digit3,
-            KeyCode::Digit4,
-            KeyCode::Digit5,
-            KeyCode::Digit6,
-        ]
-        .into_iter()
-        .position(|k| ui.keys.just_pressed(k))
+        if let Some(index) = [KeyCode::Digit1, KeyCode::Digit2]
+            .into_iter()
+            .position(|k| ui.keys.just_pressed(k))
+            && let Some(model::FieldSlot::Weapon(weapon)) = model::field_slots(&frame).get(index)
         {
             accept(
-                Action::Weapon(i as u8),
+                Action::Weapon(weapon.id),
                 &mut state,
                 &previous.entries,
                 &frame,
@@ -131,8 +131,10 @@ pub(in crate::game) fn update(
             accept(*action, &mut state, &previous.entries, &frame);
         }
     }
-    if state.requested_weapon.is_some()
+    if accepts_input
+        && state.requested_weapon.is_some()
         && let Some(slot) = state.requested_weapon.take()
+        && model::carried(&frame).any(|w| w.id == slot)
         && let Some(connection) = link.0.as_mut()
     {
         let now = session.clock.elapsed();
@@ -146,7 +148,7 @@ pub(in crate::game) fn update(
         .find(|p| p.local)
         .map(|p| p.weapon_id)
         .filter(|id| usize::from(*id) < WEAPONS.len())
-        .unwrap_or_default();
+        .unwrap_or(tbg_world_core::NO_WEAPON);
     let locale = ui.settings.active_locale();
     let inventory = if state.open {
         frame.inventory.as_ref()
@@ -158,6 +160,11 @@ pub(in crate::game) fn update(
         open: state.open,
         selected_bag: state.active_bag,
         active,
+        carried_count: frame.inventory.as_ref().map_or(0, |bag| bag.carried_count),
+        carried: frame
+            .inventory
+            .as_ref()
+            .map_or(0, |bag| bag.carried_weapons),
         tab: state.tab,
         sort: state.sort,
         page: state.page,
