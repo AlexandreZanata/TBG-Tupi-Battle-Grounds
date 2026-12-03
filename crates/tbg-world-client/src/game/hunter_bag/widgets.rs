@@ -23,14 +23,19 @@ impl Kit<'_, '_, '_> {
     pub fn node(&mut self, parent: Entity, n: Node) -> Entity {
         self.cmds.spawn((n, ChildOf(parent))).id()
     }
-    pub fn panel(&mut self, parent: Entity, n: Node, skin: &'static str) -> Entity {
+    /// An item slot whose frame spans the whole slot. Bevy keeps an image's aspect ratio, so an
+    /// unsliced 82 × 68 skin would shrink to a small box that wide weapon renders overflow.
+    pub fn slot(&mut self, parent: Entity, n: Node) -> Entity {
+        let skin = ImageNode::new(self.assets.load("ui/field-kit/slot.png")).with_mode(
+            bevy::ui::widget::NodeImageMode::Sliced(TextureSlicer {
+                border: BorderRect::all(12.),
+                center_scale_mode: SliceScaleMode::Stretch,
+                sides_scale_mode: SliceScaleMode::Stretch,
+                max_corner_scale: 1.,
+            }),
+        );
         self.cmds
-            .spawn((
-                n,
-                ImageNode::new(self.assets.load(skin)),
-                RelativeCursorPosition::default(),
-                ChildOf(parent),
-            ))
+            .spawn((n, skin, RelativeCursorPosition::default(), ChildOf(parent)))
             .id()
     }
     /// A stamped panel whose corners keep their drawn size at any panel size.
