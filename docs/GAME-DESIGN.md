@@ -245,3 +245,27 @@ The cooperative event key is `awakening_of_the_titans`. Its EXP World Boss defin
 ## Explorer City · Proposed
 
 The capital now spans 88.5 × 103.5 m and has sixteen outdoor establishments in eight districts. Players arrive on the existing six plaza pads. Main streets reach every counter with 1.5 m of navigation clearance on either side. The bank, stable and three farm workers retain their current services. Future crafting, commerce, clan, expedition and event options identify their availability before accepting input. The outer forest portal and the former sanctuary boundaries remain in service. New counters stand in protected ground. [City layout](city/CITY-LAYOUT.md) · [Service contracts](city/BUILDING-CATALOG.md)
+
+## Proposed — Independent life and frontier justice (ECO06)
+
+[ADR-0041](decisions/ADR-0041-life-and-justice.md). Every value below is **Proposed** and changes only with playtest or `tbg-balance` evidence.
+
+| Rule | Value |
+|------|-------|
+| Explorer maximum health | 120 |
+| Fallen dinosaur shown on the ground | 3 s |
+| Gear wear on a dinosaur's fall | 10 % of full durability, each installed piece |
+| Weapon wear on the explorer's death | 5 % (wild), 10 % (PvP) of full durability |
+| Stable recovery delay after a fall | 120 s |
+| Free basic recovery | 25 % of the dinosaur's maximum |
+| Healing herb / Tônico Restaurador | 45 / 80 HP, explorer |
+| Mount balm / mount restorative tonic | 100 / 250 HP, standing dinosaur |
+| Healing cooldown | 30 s per group (explorer, mount), out of combat only |
+| Self-defense window after being struck | 30 s |
+| Initiator combat tag | 30 s |
+| Outsider time | 600 s |
+| Bandit time | 1800 s, +900 s per further unlawful kill, cap 7200 s |
+| Notoriety by unlawful kills in the streak | 1 Procurado, 2–3 Perigoso, 4–6 Criminoso habitual, 7+ Fora da lei |
+| PvP loot | min(10, ⌊10 % of eligible material units⌋) |
+| Loot exclusive to the winner | 30 s, then back to the victim |
+| Victim loot protection | 10 min |
