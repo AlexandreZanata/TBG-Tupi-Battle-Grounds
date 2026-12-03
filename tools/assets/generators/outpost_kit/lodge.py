@@ -157,7 +157,7 @@ def _veranda(b, rng):
     # Stretched tanned leather hide awning draped on the right porch flank + rope ties.
     b.box((2.20, -2.92, 2.26), (1.92, 0.62, 0.065), "leather", rot=Euler((radians(38.0), 0.0, 0.0), "XYZ"))
     # Rolled leather hide/pelt draped naturally over the left veranda railing.
-    b.box((-2.22, -2.74, 1.26), (0.86, 0.26, 0.14), "leather")
+    b.box((-2.22, -2.74, 1.32), (0.86, 0.26, 0.10), "leather")
     b.box((-2.22, -2.86, 1.06), (0.82, 0.08, 0.42), "leather", rot=Euler((radians(-8.0), 0.0, 0.0), "XYZ"))
 
 

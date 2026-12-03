@@ -23,7 +23,7 @@ REGIONS = {
 }
 
 # Inset UV coordinates away from trimsheet boundaries to avoid bilinear bleed.
-UV_PAD = 0.008
+UV_PAD = 1.0 / 64.0
 
 
 def _region_box(name):

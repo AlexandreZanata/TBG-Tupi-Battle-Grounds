@@ -236,3 +236,9 @@ The online launcher and in-game Settings share one Portuguese/English update con
 The isolated WebGL2 client rendered the HUD frame and connected twice at 1600 × 900. The server sent 150 snapshots and five private inventory updates. The world view failed to become ready on the final run. The four browser presentation cases above are pending.
 
 [Pilot verification and limitations](../evidence/ORIGINS-OPEN-WORLD-PILOT.md)
+
+### Origins world materials and camera in motion
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Mount Stable, mounted reversal, stop and dismount | Preserve wood and thatch silhouettes, dry skin color, clothes, leaf coverage, moving shadows and readable UI. Select complete surface mip chains from the pixel footprint and discard old camera history across cuts. | Recorded at native 1920 × 1080 with Vulkan TAA. [Movement comparison and measurements](../evidence/ORIGINS-TEMPORAL-STABILITY.md) | Pending comparison on hardware | WebGL2 uses FXAA. Appearance during motion is pending comparison. |

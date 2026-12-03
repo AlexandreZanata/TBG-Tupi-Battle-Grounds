@@ -1,24 +1,21 @@
-# Desktop release and landing manifest
+# Desktop releases and the public landing
 
-The tagged workflow builds Linux and Windows from one commit. A new tag produces a GitHub Release draft with two archives and a SHA-256 sidecar for each. The Linux tarball includes the matched server and content. The Windows ZIP contains the desktop client and launcher.
+## Automatic release after merge
 
-Download both verified archives and both checksum files from the authenticated draft. Use their original bytes, including the Windows sidecar's line endings. For v0.4.0, run the following from the release checkout.
+1. In the release PR, set `packaging/release-version` to the next version, such as `0.6.0`, and include `docs/releases/origins-v0.6.0.md`. Merging the version change into `main` starts the release build. Linux and Windows packages, their checksum sidecars, and the dedicated Linux gateway and authority all come from that integration commit. [Version announcement](../../packaging/release-version) · [Build workflow](../../.github/workflows/origins-release.yml)
+2. When the packages and main CI pass, Actions pins `origins-vX.Y.Z` to the commit and exposes the five artifacts as a public prerelease. The dedicated archive includes the complete landing site and a download manifest calculated from the Linux and Windows package bytes. [Staging script](../../scripts/origins-stage-public-release.sh) · [Manifest generator](../../scripts/origins-download-manifest.py)
+3. **The VPS must have the reviewed pull service installed and its timer enabled.** The service polls public GitHub over outbound HTTPS, verifies the version, commit, sizes and hashes, and invokes the verified candidate’s promotion procedure. An incompatible release waits for active players to leave. The VPS publishes a ready receipt only after checking the current release, the serving edge, health, account access and the candidate gameplay protocol. The receipt includes the exact tag and full commit. [Watcher installation and receipt format](../../ops/origins/RELEASE-PULL.md) · [Public receipt](https://tupibg.com/origins-rollout.json)
+4. The promotion workflow checks the public receipt after a successful release build and on its scheduled retries. Once the receipt matches, Actions marks that release stable and Latest. On its next poll, the VPS switches the landing and its Linux and Windows download manifest to the new generation. While it waits, the previous downloads remain available. [Promotion workflow](../../.github/workflows/origins-promote-release.yml) · [Public download manifest](https://tupibg.com/downloads.json)
+
+## Inspecting package bytes
+
+From the release checkout, download the two desktop archives and their sidecars into a temporary directory. The helper verifies each sidecar against its archive and generates a manifest from the original bytes and lengths.
 
 ```sh
-tag=origins-v0.4.0
+tag="origins-v$(cat packaging/release-version)"
 asset_dir=$(mktemp -d)
-gh release download "$tag" --dir "$asset_dir" --pattern 'tbg-origins-0.4.0-*'
-python3 scripts/origins-download-manifest.py "$tag" "$asset_dir"
-git diff -- web/landing/downloads.json
+gh release download "$tag" --dir "$asset_dir" --pattern '*-x86_64.*'
+python3 scripts/origins-download-manifest.py "$tag" "$asset_dir" --output "$asset_dir/downloads.json"
 ```
 
-The helper reads the checked-in manifest, preserves its wire protocol and visual acceptance fields, and computes the archive hashes and all four file sizes locally. It replaces the manifest after both sidecars match their archives. Commit the resulting `web/landing/downloads.json` through the release PR. The v0.3.0 manifest can keep serving the older public release while the v0.4.0 draft builds.
-
-Activate the matching server and confirm that a release client can enter the world. Publish the draft and mark it latest. Deploy the landing from the checkout containing the final manifest and the v0.4.0 site files.
-
-```sh
-gh release edit origins-v0.4.0 --draft=false --latest
-ops/origins/deploy-landing.sh tupibg-vps origins-site-0.4.0
-```
-
-The deploy command points `/srv/tbg/landing/current` to the versioned static site and copies its manifest to `/srv/tbg/downloads/current.json`. Check `https://tupibg.com/downloads.json` and its Linux and Windows archive URLs after promotion. The original native reference captures are linked from the [Survival Frontier report](../evidence/SURVIVAL-FRONTIER-INTEGRATION.md).
+Earlier releases used a draft and a separately deployed landing manifest. The original Linux reference captures are linked from the [Survival Frontier report](../evidence/SURVIVAL-FRONTIER-INTEGRATION.md).

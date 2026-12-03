@@ -1595,17 +1595,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1479044,
+          "bytes": 1130600,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_crates_a/lod0.glb",
-          "sha256": "31d3ff76dfcdc21af15c5b94431aa9457355210c514dab206daa86a6fa82dc2d",
+          "sha256": "24ddc81edaf4fd79a079e794a04d21ab88dc4885d5d679376bcac959de49e5c8",
           "triangles": 932
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_crates_a/provenance.json",
-        "sha256": "7e07bfbc41df6dd242a7720437dcdfdfec79a12cea23489785f969b990715089"
+        "sha256": "c3d68630f74d5bd7478927d9f4000af4f2d67320168fd4149a13414b3db708f2"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1615,17 +1615,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1485652,
+          "bytes": 1139164,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_fence_a/lod0.glb",
-          "sha256": "5a47232d16d5bb81c86cb472b06897a46e3466ac154a4d7c4c58f54e383a1edf",
+          "sha256": "9e69b91184bb806fea66a603830e449f0b4369020510620da718ad93e9de1208",
           "triangles": 980
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_fence_a/provenance.json",
-        "sha256": "ec62b1ab8d17d4dcf45c4fca9512f1e0cd0506db586c4ec396411f3ab7440db7"
+        "sha256": "830accca72cb968bf080548dc03df44ccaeceb3f24fe1a2b113a0b2c7fcf7588"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1635,17 +1635,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1453456,
+          "bytes": 1111588,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_gate_post_a/lod0.glb",
-          "sha256": "e73a0ddc309e7a266666631590e83bfd0fe93328cec72659d9a82b9bc0542398",
+          "sha256": "6701215365db87ff38567b1abcbbd94115e60caa04bef2cc6366cb349311d90f",
           "triangles": 776
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_gate_post_a/provenance.json",
-        "sha256": "7eeb3b7bde220afb6c9dd079b38f8b8356f1b5ceb1e1008e5c32fdb626a7db35"
+        "sha256": "982e13294b26051b7fb545825b6fd035a31a3a2e81a26d139454402b403fa410"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1655,17 +1655,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 4829096,
+          "bytes": 3643960,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_lodge_a/lod0.glb",
-          "sha256": "24cf5c354176768ab72341caa84f91f58c931baedd09d2215eeffa7ed557b0d5",
+          "sha256": "716a441f8e253bef3ea0604800e14d594b33812b116c4b691e37afe99c9983aa",
           "triangles": 8200
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_lodge_a/provenance.json",
-        "sha256": "e3d2845eaf9ad0c6129d4dd9aa2c696d5043c79e9de48fd060560c895939852a"
+        "sha256": "ed2d1e5cbb24fbd1102e43ac69e130a03f81d900d41a098f0fa92be9b45b684e"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1675,17 +1675,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1437896,
+          "bytes": 1095588,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_signpost_a/lod0.glb",
-          "sha256": "ea6d1e8613f53a6f598e3d1b04bc5ed291ed714c96f50a544306a010708ed874",
+          "sha256": "3f1062fc8a7c28e25ae3a784457ba6d7e5a8ba15b8841a4d59d055e2813d2db8",
           "triangles": 496
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_signpost_a/provenance.json",
-        "sha256": "f4a1a3cc9572e4eee368b2ce95c702f5e932b705fc5ea7c5983195b2703cd34f"
+        "sha256": "d0236f145934e66d900c52144d195ac62a92585e7c44290bdfc44586606e612e"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1695,17 +1695,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 4462668,
+          "bytes": 3275860,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_stable_a/lod0.glb",
-          "sha256": "a04e21c4d216485405831864e2506eb5f5ab82f892978b0e2510df83c49ee3e2",
+          "sha256": "10f0a057c32751b6ba8858c5cff59826608b5c882566bfc02e4c4a224e372d05",
           "triangles": 3324
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_stable_a/provenance.json",
-        "sha256": "59a55d4c38d2ffcc97d25156eb13708ee026d54c2d3e23ce8672ac3d8ce86b69"
+        "sha256": "0fe42dde92ce9ecde4bf78f7936409f1c80d931f9cfb393222b891d6eaa9a2ed"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1899,17 +1899,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 15765480,
+          "bytes": 13465776,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest/lod0.glb",
-          "sha256": "38c76c9ae6cdc633d609e27e716c95925e35eef0fb2996a50d5b19d428f1db10",
+          "sha256": "a73036cc4864fc7bf6278c3269accd6bc6f9005b13b40b1f76c25b024abbbc5c",
           "triangles": 8798
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest/provenance.json",
-        "sha256": "8fff1bb7bd9f18a4efc397fa8a186860727cb1e12af29883799e9d9e139c725e"
+        "sha256": "27cfb3338937ae9e99c318511cbfef6d7be0f14b6185a67dbe329127339cbfc8"
       },
       "rig": "theropod_light_v1",
       "sockets": {
@@ -1937,17 +1937,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 16005236,
+          "bytes": 13717408,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_a/lod0.glb",
-          "sha256": "5d79ee8a4c3e61644b40da72969d1e552cd46d34b238065f7d4046a4c280fdf6",
+          "sha256": "e3bed4811b286ab4eb28df4b6d525cb49d64697c40ceed38a8a7354ea82ef497",
           "triangles": 8798
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_a/provenance.json",
-        "sha256": "d4761b647b0366f33f8477bdb4322193e0dd5435a6f186bcb1afb71968623101"
+        "sha256": "d6491feae0136eca6b3e30c15df689adea2472cf270e8fc5148425a3c1b8bae7"
       },
       "rig": "theropod_light_v1",
       "sockets": {
@@ -1980,17 +1980,17 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 16371064,
+          "bytes": 14095440,
           "media_type": "model/gltf-binary",
           "path": "creatures/raptor_forest_c/lod0.glb",
-          "sha256": "b85046b3587834154bb5bcf79c58333277adee5adce6cfb89bbfff5030be7e16",
+          "sha256": "38e2aaeae0b4e80c8ebe2578b2e49ee2b239a9b29d86c634fa9ab62c8bf95cee",
           "triangles": 8798
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/raptor_forest_c/provenance.json",
-        "sha256": "9b86b7f82abb0ff0f31454ccc3e95342dccb324fcb5421ae9d40fc54ecf3988d"
+        "sha256": "0bd4a9400317d54e75930dfbcf23842b17133358cb09be1d647d4877d6869965"
       },
       "rig": "theropod_light_v1",
       "sockets": {
@@ -2280,6 +2280,6 @@
     }
   },
   "retired": [],
-  "revision": 290,
+  "revision": 299,
   "schema_version": 1
 }

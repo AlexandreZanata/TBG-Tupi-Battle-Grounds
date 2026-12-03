@@ -11,6 +11,9 @@ import bevy_pbr::render::{
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
+@if(PREPASS_PIPELINE)
+import bevy_pbr::{prepass::io as prepass_io, render::pbr_prepass_functions};
+
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var<uniform> camera_fade: vec4<f32>;
 
 fn discard_camera_cover(pixel: vec2<f32>) {
@@ -45,8 +48,6 @@ fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOut
     return out;
 }
 
-@if(PREPASS_PIPELINE)
-import bevy_pbr::{prepass::io as prepass_io, render::pbr_prepass_functions};
 
 @if(PREPASS_PIPELINE && PREPASS_FRAGMENT)
 @fragment
