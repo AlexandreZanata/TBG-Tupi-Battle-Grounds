@@ -3,6 +3,7 @@
 mod admission;
 mod checkpoint;
 mod combat;
+mod counter;
 pub(crate) use checkpoint::RegionImage;
 mod encounter;
 mod entitlement;

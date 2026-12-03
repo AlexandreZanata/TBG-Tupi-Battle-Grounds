@@ -50,6 +50,10 @@ impl Database {
                 tracing::error!(%error, "Tupi Coins reconciliation refused the release");
                 StorageError::Incompatible
             })?;
+        // ECO02: every open commerce counter has a merchant; stock and treasury seed once.
+        crate::persistence::market::seed::check_bindings(&weapons, &hunting)?;
+        crate::persistence::market::seed::seed(&tx, &hunting, i64::from(weapons.revision()))
+            .await?;
         tracing::info!(
             minted = report.minted,
             migrated = report.migrated,

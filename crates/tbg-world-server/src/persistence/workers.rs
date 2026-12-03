@@ -38,6 +38,10 @@ pub(super) enum IdentityRequest {
         super::farmers::Request,
         Completion<tbg_world_protocol::FarmNotice>,
     ),
+    Market(
+        super::market::Request,
+        Completion<tbg_world_protocol::MarketView>,
+    ),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
@@ -47,9 +51,11 @@ pub(super) enum IdentityRequest {
 impl IdentityRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Vault(..) | Self::Farmer(..) | Self::Account(..) | Self::Authenticate(..) => {
-                Operation::Authenticate
-            }
+            Self::Vault(..)
+            | Self::Farmer(..)
+            | Self::Market(..)
+            | Self::Account(..)
+            | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
             Self::Revoke(..) => Operation::Revoke,
         }
@@ -146,6 +152,15 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::farmers::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Market(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::market::perform(&mut client, request),
                     )
                     .await
             }

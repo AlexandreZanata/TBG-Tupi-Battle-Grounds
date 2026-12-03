@@ -239,6 +239,15 @@ impl SessionState {
                     },
                 },
                 IntentKind::Vault { revision, action } => Operation::Vault { revision, action },
+                IntentKind::Market {
+                    revision,
+                    prices,
+                    action,
+                } => Operation::Market {
+                    revision,
+                    prices,
+                    action,
+                },
                 IntentKind::Farm {
                     farmer,
                     operation,

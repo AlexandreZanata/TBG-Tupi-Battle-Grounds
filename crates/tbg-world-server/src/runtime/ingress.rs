@@ -150,6 +150,7 @@ impl Owner {
                 appearance: super::appearance::AppearanceState::new(now),
                 farm: None,
                 vault: None,
+                market: None,
                 carriage_revision,
                 handle,
                 location: Location::new(&stored, now),
@@ -205,6 +206,7 @@ impl Owner {
         self.finish_appearances(now);
         self.finish_farmers(now);
         self.finish_vaults(now);
+        self.finish_markets(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -225,6 +227,7 @@ impl Owner {
             let count = counts.entry(character).or_insert(0);
             if resident.farm.is_some()
                 || resident.vault.is_some()
+                || resident.market.is_some()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -249,6 +252,29 @@ impl Owner {
                         action,
                     ) {
                         Ok(p) => resident.vault = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Market {
+                    revision,
+                    prices,
+                    action,
+                } = operation
+                {
+                    match super::market::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (self.world.region(route.entity().region), &self.ground),
+                        (revision, prices, action),
+                    ) {
+                        Ok(p) => resident.market = Some(p),
                         Err((input, result)) => staged.push(Staged {
                             input,
                             operation: Operation::Resolve(result),
@@ -447,7 +473,10 @@ impl Owner {
                 | Operation::Loadout { .. }
                 | Operation::Attack(_)
                 | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
-                Operation::Appearance(_) | Operation::Farm { .. } | Operation::Vault { .. } => None,
+                Operation::Appearance(_)
+                | Operation::Farm { .. }
+                | Operation::Vault { .. }
+                | Operation::Market { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };

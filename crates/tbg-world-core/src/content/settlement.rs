@@ -113,9 +113,14 @@ fn label_ok(text: &LocalizedText, max: usize) -> bool {
 }
 
 fn connected(service: &str, capability: &str) -> bool {
+    // ECO02: buy, sell and barter at any counter are served by Universal NPC Commerce; the
+    // authority refuses to start when an available commerce counter has no bound merchant.
     matches!(
         (service, capability),
-        ("explorer_bank", "bank") | ("mount_stable", "mounts") | ("resource_farm", "farmer")
+        ("explorer_bank", "bank")
+            | ("mount_stable", "mounts")
+            | ("resource_farm", "farmer")
+            | (_, "buy" | "sell" | "barter")
     )
 }
 

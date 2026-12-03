@@ -268,9 +268,9 @@
       "description": {"pt_br": "Consulte as bancas de fibras, ossos, couros e materiais da fronteira.", "en_us": "Browse the frontier stalls for fibers, hides, bones and expedition supplies."},
       "npc": {"id": "resident-resource-market", "name": "Davi", "role": {"pt_br": "Mercador de recursos", "en_us": "Resource merchant"}, "model": "farmer_carter", "animation": "idle", "x_cm": -3610, "z_cm": -405, "yaw_deg": 90},
       "capabilities": [
-        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "coming_soon"},
-        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "coming_soon"},
-        {"id": "barter", "label": {"pt_br": "Escambo", "en_us": "Barter"}, "availability": "coming_soon"}
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
+        {"id": "barter", "label": {"pt_br": "Escambo", "en_us": "Barter"}, "availability": "available"}
       ]
     },
     {

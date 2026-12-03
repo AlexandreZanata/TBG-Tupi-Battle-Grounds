@@ -8,6 +8,7 @@ pub use economy_report::report_window;
 pub(crate) mod farmers;
 pub(crate) mod ground;
 mod identity;
+pub(crate) mod market;
 #[cfg(test)]
 mod mount_experience_pg_test;
 mod reward;
@@ -336,6 +337,15 @@ impl Database {
     {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::Farmer(request, complete))?;
+        Ok(result)
+    }
+    pub(crate) fn try_market(
+        &self,
+        request: market::Request,
+    ) -> Result<oneshot::Receiver<Result<tbg_world_protocol::MarketView, StorageError>>, StorageError>
+    {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Market(request, complete))?;
         Ok(result)
     }
     pub(crate) fn try_account(

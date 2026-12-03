@@ -10,6 +10,7 @@ mod hunting;
 mod ingress;
 mod life;
 mod loop_tick;
+mod market;
 mod progress;
 mod reward;
 mod session;
@@ -320,6 +321,7 @@ pub(super) struct Resident {
     appearance: appearance::AppearanceState,
     farm: Option<farmers::Pending>,
     vault: Option<vault::Pending>,
+    market: Option<market::Pending>,
     carriage_revision: u64,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
