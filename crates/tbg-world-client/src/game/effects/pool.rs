@@ -141,12 +141,22 @@ impl EffectPool {
         });
         let projectiles = std::array::from_fn(|slot| {
             let profile = weapon_profile(slot as u8);
-            Ring::new([10, 22, 12, 8, 9, 5][slot], || {
+            // One pooled projectile per shot in flight; a weapon added later gets a small pool.
+            let size = match slot {
+                0 => 10,
+                1 => 22,
+                2 => 12,
+                3 => 8,
+                4 | 6 => 9,
+                _ => 5,
+            };
+            let shaft = super::fires_shaft(slot as u8);
+            Ring::new(size, || {
                 let mut projectile =
                     commands.spawn((Visibility::Hidden, Transform::default(), NotShadowCaster));
-                if matches!(slot, 0 | 4) {
+                if shaft {
                     projectile.insert((
-                        Mesh3d(if slot == 4 {
+                        Mesh3d(if super::fires_arrow(slot as u8) {
                             assets.arrow.clone()
                         } else {
                             assets.bolt.clone()
@@ -155,7 +165,7 @@ impl EffectPool {
                     ));
                 }
                 let root = projectile.id();
-                let (material, size, offset) = if matches!(slot, 0 | 4) {
+                let (material, size, offset) = if shaft {
                     (&assets.air, Vec3::new(0.012, 0.012, 0.43), 0.36)
                 } else {
                     (&assets.tracer[slot], profile.projectile_size, 0.0)

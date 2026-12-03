@@ -19,6 +19,16 @@ pub(super) use projectiles::spawn_from_muzzle_sockets;
 
 use std::{collections::BTreeMap, time::Duration};
 
+/// Bows loose a visible arrow: the Ipê warbow (4) and the Explorer's Bow (6, ADR-0035).
+pub(super) fn fires_arrow(weapon: u8) -> bool {
+    matches!(weapon, 4 | 6)
+}
+
+/// Bolts and arrows fly without a muzzle flash or a fiery tracer.
+pub(super) fn fires_shaft(weapon: u8) -> bool {
+    weapon == 0 || fires_arrow(weapon)
+}
+
 use bevy::prelude::*;
 
 use assets::{Bolt, Fading, Telegraph, spawn_growth};
