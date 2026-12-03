@@ -17,7 +17,8 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.11 adds nearby ground items and private inventory snapshots.
 /// 1.12 adds the recipient's private stable ledger: each mount's own experience (ADR-0031).
 /// 1.13 scopes carried weapons, the outpost vault, and unlocked mounts with zero experience.
-pub const VERSION_MINOR: u8 = 13;
+/// 1.14 adds the public level of every row and the owner's dinosaur individuals (ADR-0035).
+pub const VERSION_MINOR: u8 = 14;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;

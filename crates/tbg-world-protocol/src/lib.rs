@@ -27,7 +27,10 @@ pub use server::{
     MAX_ACTION, ProtocolErrorCode, RegionBegin, ResultCode, RiderPose, ServerMsg, Snapshot,
     TransferNotice, TransferPhase, Welcome, decode_server, encode_server,
 };
-pub use stable::{MAX_STABLE_ROWS, MountExperience, StableView};
+pub use stable::{
+    INSTANCE_ACTIVE, INSTANCE_SADDLED, MAX_STABLE_ROWS, MountExperience, MountInstanceRow,
+    StableView,
+};
 pub use view::{ClientSequence, ClientView};
 
 /// Development characters can use their saved local appearance; lower bits always identify the actor to peers.

@@ -40,6 +40,17 @@ The file holds the profiles, growth curves, rarity thresholds, reward scaling, t
 
 At birth a creature draws its level from its territory's or species' range and its genes. It then sizes its HP, armor, natural attacks, walk and run steps, experience and drop multiplier. The animal is first inserted with the authored values and resized in the same tick, before any view or combat sees it. Passive animals stay passive: genes never change a temperament. A common animal of a high level never becomes an Alpha. The Alpha is still chosen by the spawn cadence and has its own range. The public `EntityView::level` carries the level, and a defeat event carries the level and the drop multiplier.
 
+### 5. Wire 1.14
+
+- Every `EntityRow` ends with `level: u16`: a creature's level, or the level of the dinosaur the explorer rides. Zero means no level is shown, for example a rider on foot or a farmer.
+- The owner's private stable ledger (0x8b) keeps its experience rows and adds `individuals`, one `MountInstanceRow` per owned dinosaur in increasing `instance_id` order. A row carries:
+  - the public registry number (the instance id) and the coat ordinal;
+  - level, plus the experience earned toward the next level and that level's cost;
+  - the four genes, quality and rarity;
+  - effective max HP, natural damage, armor and step, and flags for ridden and saddled.
+- The values are all computed by the authority; the seed never travels. Genes above 100, rarity above mythic, HP above 10,000, armor above 300 and duplicate instances are refused on both encode and decode.
+- `tests/fixtures/v1_14.hex` re-encodes every 1.13 frame. Rows gain one byte each and the ledger gains its individual count. The row-offset and header-pin contracts move by that byte. The ADR-0028 bound now uses `MAX_ACTION + 1`, because wire 1.13 already made codes 10–12 the titans' attacks.
+
 ## Consequences
 
 - The ADR-0024, ADR-0025 and ADR-0029 farm contracts now strike until the individual falls and expect the experience of its level. The sector contract counts the habitat's family only, since an individual neighbour can now stand in view. The content contract expects revision 14.

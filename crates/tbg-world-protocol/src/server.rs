@@ -107,6 +107,8 @@ pub struct EntityRow {
     pub rider: Option<RiderPose>,
     pub pvp_flags: u8,
     pub appearance: u8,
+    /// A creature's or ridden dinosaur's level; zero when none is shown (ADR-0035).
+    pub level: u16,
 }
 
 /// Recipient-local, one-based snapshot row references. Zero denotes absent.

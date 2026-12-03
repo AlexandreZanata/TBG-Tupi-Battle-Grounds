@@ -7,7 +7,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_13.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_14.hex"), name)
 }
 
 fn ledger(rows: &[(u16, u32)]) -> ServerMsg {
@@ -19,6 +19,7 @@ fn ledger(rows: &[(u16, u32)]) -> ServerMsg {
                 experience,
             })
             .collect(),
+        individuals: Vec::new(),
     })
 }
 
