@@ -17,7 +17,11 @@ use bevy::{prelude::*, window::PrimaryWindow};
 
 #[derive(Default)]
 pub(super) struct Follow {
-    focus: Option<Vec3>,
+    root: Option<Vec3>,
+    first: bool,
+    override_pose: Option<Transform>,
+    size: UVec2,
+    lens: f32,
     eye: Option<Vec3>,
     blend: f32,
     epoch: Option<u64>,
@@ -45,11 +49,40 @@ pub(super) fn place(
     >,
     rigs: Query<&AimBones>,
     globals: Query<&GlobalTransform>,
-    camera: Single<(&mut Transform, &mut Projection), With<WorldCamera>>,
+    camera: Single<
+        (
+            &mut Transform,
+            &mut Projection,
+            Option<&mut bevy::anti_alias::taa::TemporalAntiAliasing>,
+        ),
+        With<WorldCamera>,
+    >,
     mut follow: Local<Follow>,
 ) {
-    let (mut camera, mut projection) = camera.into_inner();
-    if let Some(override_tf) = custom.and_then(|o| o.0) {
+    let (mut camera, mut projection, mut taa) = camera.into_inner();
+    let override_tf = custom.and_then(|o| o.0);
+    let size = window.physical_size();
+    let previous_override = follow.override_pose;
+    let lens = settings.camera.horizontal_fov_deg;
+    let cut = follow.epoch != Some(frame.epoch)
+        || follow.first != look.first
+        || follow.size != size
+        || (look.first && follow.lens != lens)
+        || previous_override.is_some() != override_tf.is_some()
+        || previous_override.zip(override_tf).is_some_and(|(a, b)| {
+            a.translation.distance_squared(b.translation) > 36.0
+                || a.rotation.angle_between(b.rotation) > std::f32::consts::FRAC_PI_4
+        });
+    if cut && let Some(taa) = taa.as_deref_mut() {
+        taa.reset = true;
+    }
+    follow.first = look.first;
+    follow.lens = lens;
+    follow.size = size;
+    follow.override_pose = override_tf;
+    let epoch_changed = follow.epoch != Some(frame.epoch);
+    follow.epoch = Some(frame.epoch);
+    if let Some(override_tf) = override_tf {
         *camera = override_tf;
         return;
     }
@@ -58,23 +91,22 @@ pub(super) fn place(
         return;
     };
     let tune = settings.camera;
-    let dt = time.delta_secs().min(0.1);
-    let snap = follow.epoch != Some(frame.epoch)
+    let dt = time.delta_secs();
+    let snap = epoch_changed
+        || previous_override.is_some()
         || state.discontinuity
-        || follow.focus.is_none_or(|p| p.distance(state.shown) > 6.);
-    follow.epoch = Some(frame.epoch);
+        || follow
+            .root
+            .is_none_or(|p| p.distance_squared(state.shown) > 36.);
+    if snap && let Some(taa) = taa.as_deref_mut() {
+        taa.reset = true;
+    }
     let root = state.shown;
     let first = look.first;
-    let third_focus = if snap {
-        root
-    } else {
-        follow
-            .focus
-            .unwrap_or(root)
-            .lerp(root, 1. - (-dt / 0.065).exp())
-    };
-    follow.focus = Some(third_focus);
-    let third = follow_transform(third_focus);
+    // The avatar already follows the sub-tick LocalMotion::shown position.
+    // Following that same root keeps stable framing at any presentation rate.
+    follow.root = Some(root);
+    let third = follow_transform(root);
     let human = if actor.on_foot {
         Some(id)
     } else {
@@ -82,9 +114,13 @@ pub(super) fn place(
     };
     look.human = human;
     let rig = human.and_then(|h| rigs.get(h).ok());
-    let head = rig
-        .and_then(|b| globals.get(b.head).ok())
-        .map(GlobalTransform::translation);
+    // Global transforms describe the last completed skeleton pose. Rebase its
+    // eye offset onto this frame's interpolated actor root before looking ahead.
+    let head = rig.and_then(|bones| {
+        let head = globals.get(bones.head).ok()?.translation();
+        let evaluated_root = globals.get(id).ok()?.translation();
+        Some(root + (head - evaluated_root))
+    });
     let forward = Quat::from_rotation_y(state.yaw) * Vec3::Z;
     let nominal = if actor.ridden {
         MountProfile::for_asset_id(model.id.as_str()).base_seat_m * state.scale + 0.77

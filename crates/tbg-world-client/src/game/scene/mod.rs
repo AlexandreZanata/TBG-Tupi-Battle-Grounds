@@ -1,5 +1,6 @@
 //! Shared region, mounted entities and camera presentation for C022.
 
+mod antialias;
 mod avatars;
 pub(super) mod farmers;
 mod markers;
@@ -68,6 +69,7 @@ pub(super) fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
+    adapter: Option<Res<bevy::render::renderer::RenderAdapter>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.init_resource::<RegionScene>();
@@ -111,7 +113,7 @@ pub(super) fn setup(
         brightness: 1_240.0,
         ..default()
     });
-    commands.spawn((
+    let mut camera = commands.spawn((
         WorldCamera,
         Camera3d::default(),
         sky::dawn(&mut images),
@@ -135,6 +137,8 @@ pub(super) fn setup(
         Tonemapping::AcesFitted,
         super::avatar::follow_transform(Vec3::ZERO),
     ));
+    antialias::configure(&mut camera, adapter.as_deref());
+    // Bevy aligns directional cascades to shadow-map texels in light space.
     commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
     commands.spawn((
         DirectionalLight {

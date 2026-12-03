@@ -22,6 +22,14 @@ impl MaterialExtension for Breeze {
         "shaders/leaf_surface.wesl".into()
     }
 
+    fn prepass_vertex_shader() -> ShaderRef {
+        Self::vertex_shader()
+    }
+
+    fn prepass_fragment_shader() -> ShaderRef {
+        Self::fragment_shader()
+    }
+
     fn vertex_shader() -> ShaderRef {
         "shaders/foliage.wesl".into()
     }
