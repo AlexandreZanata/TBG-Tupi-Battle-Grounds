@@ -2,8 +2,13 @@
 
 #![forbid(unsafe_code)]
 
+mod armory;
 mod client;
 mod forage;
+pub use armory::{
+    ArsenalView, MAX_ARMED_WEAPONS, MAX_MAKER_NAME, MAX_WEAPON_CARDS, ServiceQuote, WEAPON_IN_BAG,
+    WEAPON_IN_VAULT, WeaponCard, WeaponOffer, WeaponStats,
+};
 mod market;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 pub use market::{
@@ -18,8 +23,9 @@ mod stable;
 mod vault;
 mod workshop;
 pub use workshop::{
-    CraftAction, CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView, MAX_CRAFT_BATCH,
-    MAX_WORKSHOP_HISTORY, MAX_WORKSHOP_INPUTS, MAX_WORKSHOP_RECIPES, MAX_WORKSHOP_STOCK,
+    CRAFT_OPERATION, CraftAction, CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView,
+    MAX_CRAFT_BATCH, MAX_WORKSHOP_HISTORY, MAX_WORKSHOP_INPUTS, MAX_WORKSHOP_RECIPES,
+    MAX_WORKSHOP_STOCK, REPAIR_OPERATION, UPGRADE_OPERATION,
 };
 mod view;
 pub use vault::{MAX_BAG_SLOTS, MAX_VAULT_SLOTS, VaultAction, VaultResult, VaultSlot, VaultView};

@@ -32,6 +32,8 @@ const VAULT: u8 = 0x0c;
 const MARKET: u8 = 0x0d;
 /// ECO03 wire 1.16: a request at the workshop counter the player stands at.
 const CRAFT: u8 = 0x0e;
+/// ECO04: arm the carried weapon instance at a belt position.
+const ARM_WEAPON: u8 = 0x0f;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
@@ -133,6 +135,10 @@ pub enum IntentKind {
     },
     SelectWeapon {
         weapon_id: u8,
+    },
+    /// ECO04: arm the carried weapon instance at belt position `slot` (0 or 1).
+    ArmWeapon {
+        slot: u8,
     },
     /// Swap dinosaur mount at Casa da Montaria (ADR-0030).
     SelectMount {
@@ -262,6 +268,9 @@ impl Intent {
                     Err(WireError::InvalidOrdinal)
                 }
             }
+            IntentKind::ArmWeapon { slot } => (usize::from(slot) < crate::MAX_ARMED_WEAPONS)
+                .then_some(())
+                .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectMount { mount_ordinal } => {
                 if mount_ordinal > 0 {
                     Ok(())
@@ -374,6 +383,9 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             SELECT_WEAPON,
             weapon_id,
         )),
+        IntentKind::ArmWeapon { slot } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, ARM_WEAPON, slot))
+        }
         IntentKind::SelectMount { mount_ordinal } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
@@ -448,6 +460,9 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
             let weapon_id = reader.take()?;
             IntentKind::SelectWeapon { weapon_id }
         }
+        ARM_WEAPON => IntentKind::ArmWeapon {
+            slot: reader.take()?,
+        },
         SELECT_MOUNT => {
             let mount_ordinal = reader.take()?;
             IntentKind::SelectMount { mount_ordinal }
