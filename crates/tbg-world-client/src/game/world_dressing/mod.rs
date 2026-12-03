@@ -9,6 +9,7 @@ use tbg_world_core::RegionId;
 
 use super::{
     GameCatalog, GameFrame,
+    cues::Surface,
     terrain::Terrain,
     water::WaterMaterial,
     world_layout::{self, Layout},
@@ -29,9 +30,39 @@ pub(super) struct Dressing {
     ground_generation: Option<u32>,
 }
 
+/// Half-weight distances of the painted wet margin, worn route and plaza edge (ground splat).
+const WET_MARGIN_M: f32 = 0.7;
+const WORN_PATH_M: f32 = 1.0;
+const PLAZA_EDGE_M: f32 = 1.0;
+
 impl Dressing {
     pub(in crate::game) fn height_at(&self, at: Vec2) -> Option<f32> {
         self.layout.as_ref().map(|layout| layout.height(at))
+    }
+
+    /// The ground a foot meets at `at`, from the same layout that paints the terrain.
+    pub(in crate::game) fn surface_at(&self, at: Vec2) -> Surface {
+        let Some(layout) = self.layout.as_ref() else {
+            return Surface::Grass;
+        };
+        let shore = layout
+            .water
+            .iter()
+            .map(|water| world_layout::pond_signed_distance(*water, at))
+            .fold(f32::MAX, f32::min);
+        if shore <= 0.0 {
+            return Surface::Water;
+        }
+        if shore <= WET_MARGIN_M {
+            return Surface::Mud;
+        }
+        let plaza = layout
+            .plaza
+            .is_some_and(|(center, radius)| at.distance(center) < radius - PLAZA_EDGE_M);
+        if plaza || layout.path_distance(at) < WORN_PATH_M {
+            return Surface::Dirt;
+        }
+        Surface::Grass
     }
 }
 

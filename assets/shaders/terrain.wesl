@@ -143,6 +143,9 @@ fn fragment(
     }
     let turf_luma = dot(color, vec3<f32>(0.27, 0.62, 0.11));
     color = mix(color, vec3<f32>(turf_luma * 1.05, turf_luma, turf_luma * 0.94), 0.10 * blend.x);
+    // Frontier turf reads as living leaf green in full sun instead of dry straw. The warm
+    // patches take most of the correction, so the meadow keeps its cool and warm drift.
+    color *= mix(vec3<f32>(1.0), vec3<f32>(0.80, 1.02, 0.78), blend.x * (0.40 + 0.60 * macro_warm));
 
     var rock_field = 0.0;
     var contact = 0.0;

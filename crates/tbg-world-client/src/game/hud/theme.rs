@@ -15,17 +15,6 @@ pub(super) const HP_BG: Color = Color::srgb(0.20, 0.12, 0.10);
 pub(super) const READY_FILL: Color = Color::srgb(0.45, 0.77, 0.64);
 pub(super) const RELOAD_FILL: Color = Color::srgb(0.90, 0.66, 0.33);
 
-pub(in crate::game) fn panel_finish() -> BackgroundGradient {
-    BackgroundGradient::from(LinearGradient::new(
-        LinearGradient::TO_BOTTOM_RIGHT,
-        vec![
-            ColorStop::auto(Color::srgb(0.19, 0.20, 0.16)),
-            ColorStop::percent(Color::srgb(0.102, 0.124, 0.11), 32.),
-            ColorStop::auto(Color::srgb(0.068, 0.084, 0.078)),
-        ],
-    ))
-}
-
 pub(in crate::game) fn display_name(locale: i18n::Locale, key: &str) -> String {
     i18n::display_name(locale, key)
 }

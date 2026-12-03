@@ -13,6 +13,22 @@ The bundled Battleground font subsets and their upstream attribution/license
 are described in `assets/fonts/OFL.txt`; that OFL text ships in native assets.
 Do not substitute OS fonts when comparing desktop packages.
 
+## TBG Origins game audio
+
+Sound effects and ambience are built by the [Audio Factory](tools/audio/README.md)
+from 74 field and Foley recordings published on [Freesound](https://freesound.org/)
+under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks
+for no attribution; the recordists are credited anyway. Each recording's page,
+author, licence and SHA-256 is in
+[`tools/audio/provenance/sources.json`](tools/audio/provenance/sources.json),
+and [`registry.json`](tools/audio/provenance/registry.json) lists the
+recordings behind every shipped file. The factory used Freesound's own preview
+encodings of those sounds.
+
+Character voices are original synthetic voices generated locally with
+Qwen3-TTS (`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign` and `-Base`, Apache-2.0).
+No real person's voice was cloned.
+
 ## Native authentication dependencies (P68-A)
 
 The Linux candidate uses keyring-core 1.0.1 and

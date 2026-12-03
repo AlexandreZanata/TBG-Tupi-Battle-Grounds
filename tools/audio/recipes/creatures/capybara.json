@@ -1,0 +1,398 @@
+{
+  "id": "creature/capybara",
+  "version": 1,
+  "class": "creature",
+  "entity_key": "capybara",
+  "dir": "sfx/creatures",
+  "direction": "Real capybara calls first; guinea pig (same family, Caviidae) lowered for purrs and squeals. Small, soft and close: farm fauna, never dramatic. The capybara is passive and has no attack cue.",
+  "retire": [
+    [
+      "capybara",
+      "attack"
+    ],
+    [
+      "capybara-juvenile",
+      "attack"
+    ],
+    [
+      "capybara-elder",
+      "attack"
+    ]
+  ],
+  "profiles": [
+    {
+      "entity_key": "capybara-juvenile",
+      "shift_st": 4.0,
+      "gain": 0.85
+    },
+    {
+      "entity_key": "capybara-elder",
+      "shift_st": -3.0
+    }
+  ],
+  "cues": [
+    {
+      "event": "call",
+      "variants": 3,
+      "target": {
+        "lufs": -21,
+        "peak_db": -5
+      },
+      "layers": [
+        {
+          "src": "fs_849980",
+          "takes": [
+            [
+              0.73,
+              1.04
+            ],
+            [
+              1.05,
+              1.25
+            ],
+            [
+              1.25,
+              1.82
+            ]
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 180
+            },
+            {
+              "op": "saturate",
+              "drive_db": 1
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 6,
+          "fade_out_ms": 40
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -44,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "idle",
+      "variants": 2,
+      "max_distance_m": 10,
+      "priority": 20,
+      "target": {
+        "lufs": -28,
+        "peak_db": -10
+      },
+      "layers": [
+        {
+          "src": "fs_583077",
+          "takes": [
+            [
+              0.33,
+              1.18
+            ],
+            [
+              3.78,
+              4.79
+            ]
+          ],
+          "speed_st": -5,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 120
+            },
+            {
+              "op": "lowpass",
+              "hz": 5000
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 60,
+          "fade_out_ms": 150
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -40,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ]
+    },
+    {
+      "event": "alert",
+      "variants": 2,
+      "target": {
+        "lufs": -19,
+        "peak_db": -4
+      },
+      "layers": [
+        {
+          "src": "fs_849980",
+          "takes": [
+            [
+              0.73,
+              1.04
+            ],
+            [
+              1.05,
+              1.25
+            ]
+          ],
+          "speed_st": -3,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 160
+            },
+            {
+              "op": "decay",
+              "start_ms": 90,
+              "t60_ms": 180
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 2,
+          "fade_out_ms": 40
+        },
+        {
+          "src": "fs_867550",
+          "at": [
+            0.02,
+            0.3
+          ],
+          "speed_st": 2,
+          "gain_db": -11,
+          "fade_out_ms": 60
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -44,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "hit",
+      "variants": 2,
+      "target": {
+        "lufs": -20,
+        "peak_db": -4
+      },
+      "layers": [
+        {
+          "src": "fs_435748",
+          "takes": [
+            [
+              0.09,
+              0.32
+            ],
+            [
+              0.49,
+              0.69
+            ]
+          ],
+          "speed_st": -8,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 200
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 3,
+          "fade_out_ms": 50
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -44,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "death",
+      "variants": 2,
+      "target": {
+        "lufs": -20,
+        "peak_db": -4
+      },
+      "layers": [
+        {
+          "src": "fs_435748",
+          "takes": [
+            [
+              0.85,
+              1.11
+            ],
+            [
+              0.09,
+              0.32
+            ]
+          ],
+          "speed_st": -10,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 180
+            },
+            {
+              "op": "decay",
+              "start_ms": 160,
+              "t60_ms": 380
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 4,
+          "fade_out_ms": 120
+        },
+        {
+          "src": "fs_583077",
+          "takes": [
+            [
+              9.11,
+              9.7
+            ],
+            [
+              2.29,
+              2.9
+            ]
+          ],
+          "speed_st": -7,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 120
+            }
+          ],
+          "gain_db": -9,
+          "offset_ms": 260,
+          "fade_in_ms": 60,
+          "fade_out_ms": 200
+        }
+      ],
+      "chain": [
+        {
+          "op": "trim",
+          "threshold_db": -42,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ]
+    },
+    {
+      "event": "bodyfall",
+      "variants": 1,
+      "max_distance_m": 10,
+      "target": {
+        "lufs": -25,
+        "peak_db": -8
+      },
+      "layers": [
+        {
+          "src": "fs_675923",
+          "at": [
+            4.61,
+            4.89
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 4,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3000
+            }
+          ],
+          "gain_db": 0
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 70
+        },
+        {
+          "op": "trim",
+          "threshold_db": -44,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "step",
+      "class": "footstep",
+      "variants": 3,
+      "max_distance_m": 8,
+      "target": {
+        "lufs": -31,
+        "peak_db": -12
+      },
+      "layers": [
+        {
+          "src": "fs_127955",
+          "takes": [
+            [
+              0.75,
+              0.86
+            ],
+            [
+              1.59,
+              1.7
+            ],
+            [
+              2.01,
+              2.12
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 2,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 5000
+            }
+          ],
+          "gain_db": 0,
+          "fade_out_ms": 30
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 120
+        },
+        {
+          "op": "trim",
+          "threshold_db": -40,
+          "pre_ms": 0,
+          "post_ms": 20
+        }
+      ],
+      "gain": 0.42
+    }
+  ]
+}

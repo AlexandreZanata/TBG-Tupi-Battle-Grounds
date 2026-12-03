@@ -96,6 +96,16 @@ pub(super) struct BurstLight {
     life: f32,
 }
 
+/// Lateral barrel offset (m) and delay (s) of each release in one confirmed shot.
+/// The double pistol fires its second barrel a moment after the first.
+pub(super) fn bursts(weapon: u8) -> &'static [(f32, f32)] {
+    if weapon == 3 {
+        &[(-0.016, 0.), (0.016, 0.048)]
+    } else {
+        &[(0., 0.)]
+    }
+}
+
 pub(super) fn muzzle(
     commands: &mut Commands,
     pool: &EffectPool,
@@ -112,12 +122,7 @@ pub(super) fn muzzle(
         5 => (0.81, 0.075, 24_000., 9),
         _ => (0.39, 0.050, 16_000., 4),
     };
-    let bursts: &[(f32, f32)] = if weapon == 3 {
-        &[(-0.016, 0.), (0.016, 0.048)]
-    } else {
-        &[(0., 0.)]
-    };
-    for &(offset_x, delay) in bursts {
+    for &(offset_x, delay) in bursts(weapon) {
         let mut tf = socket.1.compute_transform();
         tf.translation = socket.1.transform_point(Vec3::X * offset_x);
         tf.scale = Vec3::splat(length);

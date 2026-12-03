@@ -33,6 +33,17 @@ impl Kit<'_, '_, '_> {
             ))
             .id()
     }
+    /// A stamped panel whose corners keep their drawn size at any panel size.
+    pub fn frame(&mut self, parent: Entity, n: Node, skin: &'static str) -> Entity {
+        self.cmds
+            .spawn((
+                n,
+                crate::game::hud::viewport::sliced_skin(self.assets, skin),
+                RelativeCursorPosition::default(),
+                ChildOf(parent),
+            ))
+            .id()
+    }
     pub fn text(
         &mut self,
         parent: Entity,
@@ -50,6 +61,47 @@ impl Kit<'_, '_, '_> {
                 ChildOf(parent),
             ))
             .id()
+    }
+    /// One clipped line: a long title is cut at its slot and never wraps over a neighbour.
+    pub fn line(
+        &mut self,
+        parent: Entity,
+        value: impl Into<String>,
+        size: f32,
+        color: Color,
+        slot: Node,
+    ) {
+        let clip = self.node(
+            parent,
+            Node {
+                overflow: Overflow::clip(),
+                ..slot
+            },
+        );
+        self.cmds.spawn((
+            Text::new(value),
+            ui_text_font(self.font, size),
+            TextColor(color),
+            TextLayout::default().with_no_wrap(),
+            ChildOf(clip),
+        ));
+    }
+    /// A selection ring drawn over the slot, leaving the stamped slot art where it is.
+    pub fn ring(&mut self, slot: Entity, color: Color, width: f32) {
+        self.cmds.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                right: px(0),
+                top: px(0),
+                bottom: px(0),
+                border: UiRect::all(px(width)),
+                border_radius: BorderRadius::all(px(5)),
+                ..default()
+            },
+            BorderColor::all(color),
+            ChildOf(slot),
+        ));
     }
     pub fn image(&mut self, parent: Entity, path: &'static str, n: Node) {
         self.cmds
@@ -126,6 +178,16 @@ impl Kit<'_, '_, '_> {
         ));
     }
 }
+/// Shorten a caption to `max` characters, ending in an ellipsis when it was cut.
+pub(super) fn ellipsis(text: &str, max: usize) -> String {
+    if text.chars().count() <= max {
+        return text.to_owned();
+    }
+    let mut cut: String = text.chars().take(max.saturating_sub(1)).collect();
+    cut.truncate(cut.trim_end().len());
+    cut.push('…');
+    cut
+}
 pub(super) fn abs(x: f32, y: f32, w: f32, h: f32) -> Node {
     Node {
         position_type: PositionType::Absolute,
@@ -151,5 +213,20 @@ pub(super) fn row() -> Node {
         align_items: AlignItems::Center,
         column_gap: px(5),
         ..default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ellipsis;
+
+    #[test]
+    fn captions_are_cut_on_character_boundaries_with_an_ellipsis() {
+        assert_eq!(ellipsis("Besta Tupi", 15), "Besta Tupi");
+        assert_eq!(ellipsis("Sela de anquilossauro", 15), "Sela de anquil…");
+        // Accented letters count as one character and are never split.
+        assert_eq!(ellipsis("Mochila de Explorador é", 9), "Mochila…");
+        assert_eq!(ellipsis("Criação", 7), "Criação");
+        assert_eq!(ellipsis("Criações", 7), "Criaçõ…");
     }
 }

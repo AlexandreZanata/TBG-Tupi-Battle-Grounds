@@ -26,6 +26,8 @@ from .skeleton import BODY_BONES, Warp, bones as reference_bones, landmarks as r
 SCULPT_VOXEL = 0.003
 RUNTIME_SOURCE_VOXEL = 0.005
 BODY_TRIANGLES = 4700
+# The pilot's LOD 0 total: patches (face, hands, garments) first, the sculpted body takes the rest.
+PILOT_TRIANGLES = 18000
 AO_SIZE = 512
 REGIONS = {"head": "head", "neck": "neck", "spine_03": "chest", "spine_02": "chest", "spine_01": "belly",
            "pelvis": "hips"}
@@ -109,9 +111,11 @@ def _landmarks(warp, ground, prims):
         "torso_x": 0.215 * warp.scale * warp.width(1.2),
         "armhole_x": 0.150 * warp.scale * warp.width(1.4),
         "armpit_z": z("spine_03", 1.330),
+        "armhole_z": z("spine_03", 1.450),
         "neck_z": z("spine_03", 1.430),
-        "neck_y": (warp.point("neck", (0.0, 0.012, 1.45))).y,
-        "neck_r": 0.066 * warp.scale,
+        # A scooped neckline: garments.NECKLINE holds the same opening.
+        "neck_y": (warp.point("neck", (0.0, 0.002, 1.45))).y,
+        "neck_r": 0.082 * warp.scale,
         "hem_z": z("pelvis", 0.770),
         "belt_z": z("pelvis", 1.035),
         "wrap_low_z": at("shin_l", "ankle_l").z + 0.04 * warp.scale,
@@ -168,11 +172,11 @@ def build(recipe, study_triangles=None, study_sculpt_path=None):
     if pilot:
         from . import survivor
 
-        patch = survivor.geometry(anatomy, detail=2 if study_triangles else 1, outfit=int(appearance["outfit"]))
-        triangles = (study_triangles or 4900) - sum(len(face) - 2 for face in patch.faces)
+        prims = survivor.masses(appearance, anatomy)
+        patch = survivor.geometry(anatomy, detail=2, outfit=int(appearance["outfit"]), prims=prims)
+        triangles = (study_triangles or PILOT_TRIANGLES) - sum(len(face) - 2 for face in patch.faces)
         if triangles < 850:
             raise ValueError("The articulated patches leave too few triangles for the body")
-        prims = survivor.masses(appearance, anatomy)
     else:
         prims = flesh.primitives() + wardrobe.masses(int(appearance["outfit"]))
     rest_reference = reference_bones()

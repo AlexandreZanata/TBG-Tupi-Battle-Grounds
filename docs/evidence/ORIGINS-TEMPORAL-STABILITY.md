@@ -10,7 +10,7 @@ We recorded a private Linux release client at 1920 × 1080 with native Vulkan on
 | New renderer and mip chains, original art | 22.09 | 49.84 ms | 555.35 MiB | Bevy TAA |
 | New renderer and finished materials | 20.29 | 59.36 ms | 555.35 MiB | Bevy TAA |
 
-These are three single passes with live screen capture and VSync off. The final pass took 14.04 seconds for 285 frames. The small difference in average FPS between the original and final passes does not establish a speedup. The image descriptor total rose by 105.69 MiB. It covers GPU image assets only. Driver heaps, temporal-history render targets and other private allocations are outside this counter. The cost of individual changes cannot be inferred from the combined passes.
+These are three single passes with live screen capture and VSync off. They ran on a software X display, whose presentation and recorder account for most of each frame. [The frame-cost measurement](ORIGINS-STABLE-FRAME-COST.md) separates those costs and reports the same route on a GPU-presented private display. The final pass took 14.04 seconds for 285 frames. The small difference in average FPS between the original and final passes does not establish a speedup. The image descriptor total rose by 105.69 MiB. It covers GPU image assets only. Driver heaps, temporal-history render targets and other private allocations are outside this counter. The cost of individual changes cannot be inferred from the combined passes.
 
 ## Surface filtering
 

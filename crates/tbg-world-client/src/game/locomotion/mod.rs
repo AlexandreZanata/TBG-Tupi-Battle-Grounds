@@ -2,6 +2,7 @@
 
 mod actions;
 mod contacts;
+mod cues;
 mod follow_through;
 mod foot_contact;
 mod gait;
@@ -125,6 +126,8 @@ pub(super) fn drive(
     catalog: Res<AssetCatalog>,
     content: Res<super::GameCatalog>,
     frame: Res<super::GameFrame>,
+    ground: Res<super::world_dressing::Dressing>,
+    mut moments: ResMut<super::cues::PresentationCues>,
     graphs: Res<Assets<AnimationGraph>>,
     clips: Res<Assets<AnimationClip>>,
     mut avatars: Query<(
@@ -133,13 +136,15 @@ pub(super) fn drive(
         &mut Locomotion,
         &AnimationBinding,
         &AssetInstance,
+        Option<&super::living::Living>,
         Has<super::scene::Pooled>,
     )>,
     mut players: Query<(&mut AnimationPlayer, &AnimationGraphHandle)>,
     mut weights: Local<Vec<(AnimationNodeIndex, f32, f32)>>,
 ) {
     let dt = time.delta_secs();
-    for (target, mut state, mut locomotion, binding, instance, pooled) in &mut avatars {
+    let now = time.elapsed_secs();
+    for (target, mut state, mut locomotion, binding, instance, living, pooled) in &mut avatars {
         let Ok((mut player, graph)) = players.get_mut(binding.player()) else {
             continue;
         };
@@ -173,7 +178,18 @@ pub(super) fn drive(
             locomotion.windup_time = None;
         }
         if state.visual_life == EntityLife::Defeated {
+            let fallen_for = locomotion.dead_time;
             dead(&mut locomotion, binding, &clips, dt, &mut weights);
+            let death_clip_s = binding.node("death").and_then(|node| clips.duration(node));
+            cues::body_fall(
+                &mut moments,
+                target,
+                &state,
+                &locomotion,
+                fallen_for,
+                death_clip_s,
+                now,
+            );
             apply(&mut player, binding, &weights);
             continue;
         }
@@ -202,7 +218,10 @@ pub(super) fn drive(
             start_one_shots(&mut locomotion, &mut state, binding, &clips);
             let (one, layered) = advance_one_shot(&mut locomotion, dt, &mut weights);
             if target.on_foot || target.ridden {
+                let stroke = locomotion.weapon.reload_phase();
                 locomotion.weapon.advance(target, &frame, &content, dt);
+                let latched = locomotion.weapon.reload_phase();
+                cues::reload_latch(&mut moments, target, &state, stroke, latched, now);
                 if target.on_foot {
                     locomotion.weapon.sample(
                         false,
@@ -255,7 +274,9 @@ pub(super) fn drive(
             walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
             run_mps: speed_of(run_state),
             run_state,
+            idle_action: living.map(super::living::Living::clip),
         };
+        let stride_before = locomotion.phase;
         move_cycle(
             &mut locomotion,
             binding,
@@ -264,6 +285,16 @@ pub(super) fn drive(
             dt,
             share,
             &mut weights,
+        );
+        cues::footfalls(
+            &mut moments,
+            &ground,
+            target,
+            &state,
+            &locomotion,
+            stride_before,
+            share,
+            now,
         );
         apply(&mut player, binding, &weights);
     }

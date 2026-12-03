@@ -9,7 +9,6 @@ use crate::game::{
     GameFrame, hunter_bag::HunterBagState, i18n, orders::Orders, settings::SettingsState,
 };
 
-const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
 const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
 const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
 const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
@@ -105,7 +104,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
             Node {
                 position_type: PositionType::Absolute,
                 left: vw(1.65),
-                bottom: vh(10.7),
+                bottom: vh(2.2),
                 margin: UiRect::bottom(vw(7.2)),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(5),
@@ -115,11 +114,14 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(PANEL_BG),
-            crate::game::hud::theme::panel_finish(),
-            BorderColor::all(BORDER_BRASS),
         ))
         .id();
+    crate::game::hud::viewport::metal_frame(
+        &mut commands,
+        root,
+        &asset_server,
+        "ui/field-kit/detail.png",
+    );
 
     let header = commands
         .spawn((

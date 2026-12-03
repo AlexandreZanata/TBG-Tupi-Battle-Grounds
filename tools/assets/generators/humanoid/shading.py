@@ -13,6 +13,9 @@ import bpy
 from generators.sculpt.bake import Nodes, color as _color
 
 COLOR_SIZE = 1024
+# The armhole is the plane through (armhole_x, armhole_z) with this (x, z) normal: the arm side is skin.
+# It runs from the top of the shoulder down to the armpit; garments.tunic_edges rolls a hem along it.
+ARMHOLE_NORMAL = (0.966, 0.258)
 
 
 def _xyz(n, coords):
@@ -62,6 +65,22 @@ def _steps(n, x, z, center, size):
     return n.math("LESS_THAN", stepped, 3.0)
 
 
+def _folds(n, x, y, z, marks):
+    """Soft cloth folds: pleats gathered above and below the belt, creases behind the knees and over the
+    boot instep. Heights are 0-1 bumps for the bake; masks keep them off bare skin."""
+    angle = n.math("ARCTAN2", x, y)
+    pleats = n.math("MULTIPLY", n.math("SINE", n.math("MULTIPLY", angle, 22.0)), 0.5)
+    near_belt = n.math("MAXIMUM", _band(n, z, marks["belt_z"] + 0.03, marks["belt_z"] + 0.11, 0.03),
+                       _band(n, z, marks["hem_z"] + 0.06, marks["belt_z"] - 0.03, 0.03))
+    torso = n.ramp(n.math("ABSOLUTE", x), 0.20, 0.17)
+    belt_folds = n.math("MULTIPLY", n.math("MULTIPLY", pleats, near_belt), torso)
+    ripple = n.math("SINE", n.math("MULTIPLY", z, 260.0))
+    knees = n.math("MULTIPLY", _band(n, z, 0.47, 0.56, 0.03), n.ramp(y, 0.0, 0.04))
+    ankles = n.math("MULTIPLY", _band(n, z, 0.075, 0.13, 0.015), n.ramp(y, 0.0, -0.03))
+    creases = n.math("MULTIPLY", n.math("MULTIPLY", ripple, n.math("MAXIMUM", knees, ankles)), 0.6)
+    return n.math("ADD", belt_folds, creases)
+
+
 def skin_material(appearance, marks, seed):
     """`marks` holds warped landmark heights and points (see __init__._landmarks)."""
     material = bpy.data.materials.new("Human SR sculpt")
@@ -75,10 +94,10 @@ def skin_material(appearance, marks, seed):
 
     # Torso-only masks: clothing never reaches the arms in the A-pose.
     torso = n.ramp(ax, marks["torso_x"] + 0.02, marks["torso_x"] - 0.01)
-    tunic = n.math("MULTIPLY", torso, _band(n, z, marks["hem_z"], marks["neck_z"] + 0.05, 0.004))
-    sleeveless = n.ramp(ax, marks["armhole_x"] + 0.01, marks["armhole_x"] - 0.01)
-    tunic = n.math("MULTIPLY", tunic, n.math("MAXIMUM", sleeveless, n.ramp(z, marks["armpit_z"] + 0.01,
-                                                                           marks["armpit_z"] - 0.01)))
+    tunic = n.math("MULTIPLY", torso, _band(n, z, marks["hem_z"], marks["neck_z"] + 0.16, 0.004))
+    armhole = n.math("ADD", n.math("MULTIPLY", n.math("SUBTRACT", ax, marks["armhole_x"]), ARMHOLE_NORMAL[0]),
+                     n.math("MULTIPLY", n.math("SUBTRACT", z, marks["armhole_z"]), ARMHOLE_NORMAL[1]))
+    tunic = n.math("MULTIPLY", tunic, n.ramp(armhole, 0.004, -0.004))
     # A round neck: the tunic stops at a ring around the neck, trimmed with the woven band.
     neck_xy = n.new("ShaderNodeVectorMath", _operation="LENGTH")
     combine = n.new("ShaderNodeCombineXYZ")
@@ -86,12 +105,12 @@ def skin_material(appearance, marks, seed):
     n.link(n.math("SUBTRACT", y, marks["neck_y"]), combine.inputs[1])
     n.link(combine.outputs[0], neck_xy.inputs[0])
     ring = neck_xy.outputs["Value"]
-    above = n.ramp(z, marks["neck_z"] - 0.06, marks["neck_z"] - 0.03)
+    above = n.ramp(z, marks["neck_z"] - 0.10, marks["neck_z"] - 0.07)
     hole = n.math("MULTIPLY", above, n.ramp(ring, marks["neck_r"] + 0.004, marks["neck_r"]))
     tunic = n.math("MULTIPLY", tunic, n.math("SUBTRACT", 1.0, hole))
     hem = n.math("MULTIPLY", tunic, _band(n, z, marks["hem_z"], marks["hem_z"] + 0.055, 0.002))
     neckline = n.math("MULTIPLY", n.math("MULTIPLY", tunic, above),
-                      n.ramp(ring, marks["neck_r"] + 0.034, marks["neck_r"] + 0.026))
+                      n.ramp(ring, marks["neck_r"] + 0.018, marks["neck_r"] + 0.013))
     belt = n.math("MULTIPLY", torso, _band(n, z, marks["belt_z"] - 0.028, marks["belt_z"] + 0.028, 0.003))
     # Diagonal stitched leather bandolier strap across chest & back (left shoulder to right hip).
     diag_dist = n.math("ABSOLUTE", n.math("SUBTRACT", n.math("ADD", n.math("MULTIPLY", x, 0.85),
@@ -151,7 +170,6 @@ def skin_material(appearance, marks, seed):
     leather_grain = _noise(n, coords, 85.0, detail=4.0, offset=offset)
     weave = _weave(n, n.math("ADD", x, y), z, 0.0035)
     hem_motif = _steps(n, n.math("ADD", x, n.math("MULTIPLY", y, 0.6)), z, marks["hem_z"] + 0.0275, 0.048)
-    neck_motif = _steps(n, n.math("ADD", x, n.math("MULTIPLY", y, 0.6)), z, marks["neck_z"] - 0.0175, 0.034)
     # Combed hair strands flowing front-to-back over the skull toward the nape knot.
     strands = _noise(n, coords, 180.0, stretch=(1.0, 0.14, 0.45), detail=3.0, offset=offset)
     straps = n.math("LESS_THAN", n.math("FRACT", n.math("MULTIPLY", n.math("ADD", z, n.math("MULTIPLY", ax, 0.5)),
@@ -172,9 +190,10 @@ def skin_material(appearance, marks, seed):
     wrap_color = tuple(v * 0.68 for v in tunic_raw[:3]) + (1.0,)
     tunic_color = n.mix(wrap, tunic_color, wrap_color)
     base = n.mix(tunic, base, tunic_color)
-    for band, motif in ((hem, hem_motif), (neckline, neck_motif)):
-        base = n.mix(band, base, _color(appearance, "pattern_dark"))
-        base = n.mix(n.math("MULTIPLY", band, motif), base, _color(appearance, "pattern"))
+    base = n.mix(hem, base, _color(appearance, "pattern_dark"))
+    base = n.mix(n.math("MULTIPLY", hem, hem_motif), base, _color(appearance, "pattern"))
+    # The scooped neckline curves over the shoulders, where a stepped motif would distort.
+    base = n.mix(neckline, base, _color(appearance, "pattern_dark"))
 
     leather = _color(appearance, "leather")
     leather_worn = n.mix(n.math("MULTIPLY", leather_grain, 0.30), leather,
@@ -199,10 +218,10 @@ def skin_material(appearance, marks, seed):
     cloth = n.math("MAXIMUM", tunic, n.math("MAXIMUM", hem, neckline))
     worn = n.math("MAXIMUM", n.math("MAXIMUM", belt, bandolier),
                   n.math("MAXIMUM", bracers, n.math("MAXIMUM", shins, sandals)))
-    # Calibrated non-plastic PBR roughness: warm matte skin (0.68-0.76), matte woven cloth (0.90),
+    # Calibrated non-plastic PBR roughness: skin with a soft sheen (0.62-0.70), matte woven cloth (0.90+),
     # oiled saddle leather (0.58), silky matte hair (0.68), glossy cornea eye (0.08).
-    rough = n.math("MULTIPLY_ADD", pores, 0.08, 0.68)
-    rough = n.math("ADD", rough, n.math("MULTIPLY", cloth, 0.22))
+    rough = n.math("MULTIPLY_ADD", pores, 0.08, 0.62)
+    rough = n.math("ADD", rough, n.math("MULTIPLY", cloth, 0.28))
     rough = n.math("SUBTRACT", rough, n.math("MULTIPLY", worn, 0.10))
     rough = n.math("MULTIPLY_ADD", hair, -0.02, rough)
     rough = n.math("MULTIPLY_ADD", eye, -0.66, rough, clamp=True)
@@ -210,8 +229,10 @@ def skin_material(appearance, marks, seed):
     shader.inputs["Metallic"].default_value = 0.0
 
     height = n.math("MULTIPLY", pores, 0.10)
-    height = n.math("ADD", height, n.math("MULTIPLY", n.math("MULTIPLY", weave, cloth), 0.72))
-    height = n.math("ADD", height, n.math("MULTIPLY", n.math("MULTIPLY", cloth_grain, cloth), 0.35))
+    # The 3.5 mm weave is below the bake's texel size, so it stays in the colour; only the soft grain
+    # and the folds give the cloth relief.
+    height = n.math("ADD", height, n.math("MULTIPLY", n.math("MULTIPLY", cloth_grain, cloth), 0.22))
+    height = n.math("ADD", height, n.math("MULTIPLY", _folds(n, x, y, z, marks), 0.55))
     height = n.math("ADD", height, n.math("MULTIPLY", n.math("MAXIMUM", hem, neckline), 0.45))
     height = n.math("ADD", height, n.math("MULTIPLY", worn, 0.95))
     height = n.math("ADD", height, n.math("MULTIPLY", n.math("MULTIPLY", leather_grain, worn), 0.30))

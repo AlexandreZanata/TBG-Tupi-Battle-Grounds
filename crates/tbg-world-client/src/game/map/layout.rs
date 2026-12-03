@@ -88,18 +88,22 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
         .id();
     let panel = commands
         .spawn((
+            crate::game::hud::viewport::HudDock::ModalCentre,
             Node {
-                padding: UiRect::all(px(17)),
-                border: UiRect::all(px(1.5)),
+                padding: UiRect::all(px(18)),
                 row_gap: px(12),
                 flex_direction: FlexDirection::Column,
                 ..default()
             },
-            BorderColor::all(PANEL_BORDER),
-            BackgroundColor(PANEL_BG),
             ChildOf(overlay),
         ))
         .id();
+    crate::game::hud::viewport::metal_frame(
+        &mut commands,
+        panel,
+        &assets,
+        "ui/field-kit/satchel.png",
+    );
     header(&mut commands, panel, MapScale::Full);
     let row = commands
         .spawn((

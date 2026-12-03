@@ -26,7 +26,17 @@ impl RegionState {
         Ok(self.entity(handle)?.character()?.experience)
     }
 
-    pub(super) fn grant_experience(&mut self, handle: EntityHandle, amount: u32) {
+    /// ADR-0031. Each mount's own experience for one character: the selected
+    /// mount first, then the ones left at the stable in key order.
+    pub fn character_mount_experience(
+        &self,
+        handle: EntityHandle,
+    ) -> Result<impl Iterator<Item = (&str, u32)>, WorldError> {
+        Ok(self.entity(handle)?.character()?.mount_experience())
+    }
+
+    /// The selected mount earns the experience, also while its rider is on foot (ADR-0031).
+    pub(crate) fn grant_experience(&mut self, handle: EntityHandle, amount: u32) {
         if let Ok(character) = self
             .entity_mut(handle)
             .and_then(|entity| entity.character_mut())

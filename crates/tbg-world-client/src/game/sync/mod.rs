@@ -64,6 +64,7 @@ pub(super) struct ClientSync {
     wallet: Option<(u64, u64)>,
     reward: Option<RewardNotice>,
     experience: u32,
+    stable: Vec<tbg_world_protocol::MountExperience>,
 }
 
 impl Default for ClientSync {
@@ -103,6 +104,7 @@ impl ClientSync {
             wallet: None,
             reward: None,
             experience: 0,
+            stable: Vec::new(),
         }
     }
 
@@ -163,6 +165,8 @@ impl ClientSync {
                     self.forage = Some(view);
                 }
             }
+            // The ledger belongs to the character, not to a region epoch.
+            ServerMsg::Stable(view) => self.stable = view.mounts,
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
@@ -364,6 +368,7 @@ impl ClientSync {
             wallet_balance: self.wallet.map(|wallet| wallet.0),
             reward: self.reward,
             experience: self.experience,
+            mount_experience: self.stable.clone(),
         }
     }
 

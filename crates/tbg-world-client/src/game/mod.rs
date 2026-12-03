@@ -8,6 +8,7 @@ mod bodies;
 mod camera_mode;
 pub(crate) mod catalog;
 mod combat_dispatch;
+mod cues;
 mod diagnostics_overlay;
 mod effects;
 mod farmers;
@@ -20,6 +21,7 @@ mod ik;
 pub(crate) mod input;
 mod input_orders;
 pub(crate) mod lab_motion;
+mod living;
 mod locomotion;
 mod map;
 #[cfg(not(target_arch = "wasm32"))]
@@ -168,7 +170,10 @@ pub(super) struct GameFrame {
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
     pub reward: Option<RewardNotice>,
+    /// The selected mount's experience (ADR-0031).
     pub experience: u32,
+    /// Every own mount that has earned experience, by public ordinal (wire 1.12).
+    pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
 }
 
 #[derive(Resource)]
@@ -294,6 +299,7 @@ pub fn run(
         .init_resource::<mounting::Mounting>()
         .init_resource::<bodies::Bodies>()
         .init_resource::<effects::ImpactTiming>()
+        .init_resource::<cues::PresentationCues>()
         .init_resource::<ik::MotionPerfStats>()
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
         .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
@@ -334,6 +340,7 @@ pub fn run(
                     world_dressing::update,
                     effects::prepare_shots,
                     avatar::present,
+                    living::drive,
                     locomotion::drive,
                     riders::pose,
                     bodies::update,
@@ -376,9 +383,12 @@ pub fn run(
         .add_systems(
             PostUpdate,
             (
+                living::bind,
+                living::restore,
                 scene::farmers::bind,
                 scene::farmers::work,
                 locomotion::mount_follow_through,
+                living::apply,
                 secondary_motion::apply_secondary_motion,
                 riders::aim_upper_body,
                 ik::solve_rider_ik,

@@ -7,12 +7,13 @@ use std::{
 
 use bevy::prelude::*;
 
-use super::decode::{AudioClip, TARGET_SAMPLE_RATE};
+use super::{
+    decode::{AudioClip, TARGET_SAMPLE_RATE},
+    profile::{self, MAX_ACTIVE_SFX, OPEN_CUTOFF_HZ, SfxShape},
+};
 
 pub const SAMPLE_RATE: u32 = TARGET_SAMPLE_RATE;
-pub const MAX_HEARING_DISTANCE_M: f32 = 28.0;
 
-const MAX_ACTIVE_SFX: usize = 24;
 const AMBIENT_CROSSFADE_S: f32 = 2.0;
 const DUCK_TARGET_GAIN: f32 = 0.55;
 const DUCK_ATTACK_STEP: f32 = 1.0 / (0.12 * SAMPLE_RATE as f32);
@@ -61,32 +62,91 @@ impl BusGains {
     }
 }
 
-/// Computes `(distance_attenuation_gain, stereo_pan)` for a world delta `(dx_m, dz_m)`
-/// relative to a listener facing `listener_yaw` radians (0 = +Z forward, right = -X/+Z basis).
-pub fn spatial_gain_and_pan(dx_m: f32, dz_m: f32, listener_yaw: f32) -> (f32, f32) {
-    let dist = dx_m.hypot(dz_m);
-    if !dist.is_finite() || dist >= MAX_HEARING_DISTANCE_M {
-        return (0.0, 0.0);
+#[derive(Clone, Copy, Default)]
+struct Biquad {
+    coefficients: [f32; 5],
+    left: [f32; 2],
+    right: [f32; 2],
+}
+
+impl Biquad {
+    /// Transposed direct form II on one channel.
+    fn step(coefficients: [f32; 5], memory: &mut [f32; 2], input: f32) -> f32 {
+        let [b0, b1, b2, a1, a2] = coefficients;
+        let output = b0 * input + memory[0];
+        memory[0] = b1 * input - a1 * output + memory[1];
+        memory[1] = b2 * input - a2 * output;
+        output
     }
-    let ratio = (1.0 - dist / MAX_HEARING_DISTANCE_M).clamp(0.0, 1.0);
-    let gain = ratio * ratio;
-    if dist < 0.05 {
-        return (gain, 0.0);
+
+    fn process(&mut self, (left, right): (f32, f32)) -> (f32, f32) {
+        (
+            Self::step(self.coefficients, &mut self.left, left),
+            Self::step(self.coefficients, &mut self.right, right),
+        )
     }
-    // World forward is +Z rotated around Y by `yaw`: forward = (sin(yaw), cos(yaw)),
-    // right = (-cos(yaw), sin(yaw)) in +X right-handed coordinates seen from behind player.
-    let right_x = -listener_yaw.cos();
-    let right_z = listener_yaw.sin();
-    let pan = ((dx_m * right_x + dz_m * right_z) / dist).clamp(-0.85, 0.85);
-    (gain, pan)
 }
 
 #[derive(Clone)]
 struct ActiveOneShot {
     clip: Arc<AudioClip>,
-    frame_pos: usize,
+    /// Read position in source frames. A pitch-varied play advances by `rate` per output frame.
+    position: f64,
+    rate: f64,
     gain_l: f32,
     gain_r: f32,
+    /// Level before panning, the loudness both backends compare when a voice is replaced.
+    level: f32,
+    priority: u8,
+    distance_filter: Option<Biquad>,
+}
+
+impl ActiveOneShot {
+    fn centered(clip: Arc<AudioClip>) -> Self {
+        Self {
+            clip,
+            position: 0.0,
+            rate: 1.0,
+            gain_l: 1.0,
+            gain_r: 1.0,
+            level: 1.0,
+            priority: u8::MAX,
+            distance_filter: None,
+        }
+    }
+
+    fn finished(&self) -> bool {
+        self.position >= clip_frames(&self.clip) as f64
+    }
+
+    fn played_s(&self) -> f32 {
+        (self.position / self.rate.max(0.01) / f64::from(SAMPLE_RATE)) as f32
+    }
+
+    /// The next output frame, or `None` once the clip has ended.
+    fn next_frame(&mut self) -> Option<(f32, f32)> {
+        let total = clip_frames(&self.clip);
+        let index = self.position as usize;
+        if index >= total {
+            return None;
+        }
+        let frame = read_frame(&self.clip, index);
+        let fraction = (self.position - index as f64) as f32;
+        let frame = if fraction > 0.0 && index + 1 < total {
+            let next = read_frame(&self.clip, index + 1);
+            (
+                frame.0 + (next.0 - frame.0) * fraction,
+                frame.1 + (next.1 - frame.1) * fraction,
+            )
+        } else {
+            frame
+        };
+        self.position += self.rate;
+        Some(match self.distance_filter.as_mut() {
+            Some(filter) => filter.process(frame),
+            None => frame,
+        })
+    }
 }
 
 #[derive(Clone)]
@@ -152,44 +212,59 @@ impl MixerEngine {
         };
     }
 
-    /// Triggers a spatialized one-shot sound effect (`gain` in `[0, 1.5]`, `pan` in `[-1, 1]`).
-    pub fn play_sfx(&mut self, clip: Arc<AudioClip>, gain: f32, pan: f32) {
-        if !gain.is_finite() || gain <= 0.002 {
+    /// Triggers a positioned one-shot. When every voice is busy the newcomer replaces the
+    /// least important one, or is dropped if all of them matter more.
+    pub fn play_shaped(&mut self, clip: Arc<AudioClip>, shape: SfxShape) {
+        if !shape.gain.is_finite() || shape.gain <= 0.002 {
             return;
         }
-        let clamped_gain = gain.clamp(0.0, 1.5);
-        let (gain_l, gain_r) = constant_power_pan(pan, clamped_gain);
+        let level = shape.gain.clamp(0.0, 1.5);
+        let (gain_l, gain_r) = constant_power_pan(shape.pan, level);
+        let rate = if shape.rate.is_finite() {
+            f64::from(shape.rate.clamp(0.5, 2.0))
+        } else {
+            1.0
+        };
+        // The coefficients are computed here, on the caller's thread, never in the callback.
+        let distance_filter = (shape.cutoff_hz < OPEN_CUTOFF_HZ).then(|| Biquad {
+            coefficients: profile::lowpass(shape.cutoff_hz, SAMPLE_RATE as f32),
+            ..Default::default()
+        });
         let shot = ActiveOneShot {
             clip,
-            frame_pos: 0,
+            position: 0.0,
+            rate,
             gain_l,
             gain_r,
+            level,
+            priority: shape.priority,
+            distance_filter,
         };
         if self.sfx_pool.len() < MAX_ACTIVE_SFX {
             self.sfx_pool.push(shot);
-        } else if let Some((lowest_idx, _)) = self
-            .sfx_pool
-            .iter()
-            .enumerate()
-            .min_by(|(_, a), (_, b)| (a.gain_l + a.gain_r).total_cmp(&(b.gain_l + b.gain_r)))
-        {
-            self.sfx_pool[lowest_idx] = shot;
+        } else if let Some(weakest) = profile::steal(
+            self.sfx_pool
+                .iter()
+                .map(|s| (s.priority, s.level, s.played_s())),
+            shape.priority,
+        ) {
+            self.sfx_pool[weakest] = shot;
         }
     }
 
     /// Plays a centered player voice bark, replacing any older line cleanly.
     pub fn play_voice(&mut self, clip: Arc<AudioClip>) {
-        self.voice_slot = Some(ActiveOneShot {
-            clip,
-            frame_pos: 0,
-            gain_l: 1.0,
-            gain_r: 1.0,
-        });
+        self.voice_slot = Some(ActiveOneShot::centered(clip));
     }
 
     #[cfg(test)]
     pub fn current_duck_factor(&self) -> f32 {
         self.ambient_duck
+    }
+
+    #[cfg(test)]
+    pub fn active_sfx_priorities(&self) -> Vec<u8> {
+        self.sfx_pool.iter().map(|shot| shot.priority).collect()
     }
 
     #[cfg(test)]
@@ -236,11 +311,11 @@ impl MixerEngine {
             stereo[1] = soft_limit(raw_r);
         }
 
-        self.sfx_pool.retain(|s| s.frame_pos < clip_frames(&s.clip));
+        self.sfx_pool.retain(|s| !s.finished());
         if self
             .voice_slot
             .as_ref()
-            .is_some_and(|v| v.frame_pos >= clip_frames(&v.clip))
+            .is_some_and(ActiveOneShot::finished)
         {
             self.voice_slot = None;
         }
@@ -254,12 +329,12 @@ impl MixerEngine {
         self.ambient_fading = None;
         self.crossfade_progress = 1.0;
         for shot in &mut self.sfx_pool {
-            shot.frame_pos += frames;
+            shot.position += frames as f64 * shot.rate;
         }
-        self.sfx_pool.retain(|s| s.frame_pos < clip_frames(&s.clip));
+        self.sfx_pool.retain(|s| !s.finished());
         if let Some(voice) = self.voice_slot.as_mut() {
-            voice.frame_pos += frames;
-            if voice.frame_pos >= clip_frames(&voice.clip) {
+            voice.position += frames as f64;
+            if voice.finished() {
                 self.voice_slot = None;
             }
         }
@@ -304,7 +379,7 @@ impl MixerEngine {
         let mut out_l = 0.0;
         let mut out_r = 0.0;
         for shot in &mut self.sfx_pool {
-            if let Some((l, r)) = sample_oneshot(&shot.clip, &mut shot.frame_pos) {
+            if let Some((l, r)) = shot.next_frame() {
                 out_l += l * shot.gain_l;
                 out_r += r * shot.gain_r;
             }
@@ -316,7 +391,7 @@ impl MixerEngine {
         let Some(voice) = self.voice_slot.as_mut() else {
             return (0.0, 0.0);
         };
-        sample_oneshot(&voice.clip, &mut voice.frame_pos).unwrap_or((0.0, 0.0))
+        voice.next_frame().unwrap_or((0.0, 0.0))
     }
 }
 
@@ -351,16 +426,6 @@ fn sample_looping(clip: &AudioClip, frame_pos: &mut usize) -> (f32, f32) {
     let idx = *frame_pos % total;
     *frame_pos = (idx + 1) % total;
     read_frame(clip, idx)
-}
-
-fn sample_oneshot(clip: &AudioClip, frame_pos: &mut usize) -> Option<(f32, f32)> {
-    let total = clip_frames(clip);
-    if *frame_pos >= total {
-        return None;
-    }
-    let idx = *frame_pos;
-    *frame_pos += 1;
-    Some(read_frame(clip, idx))
 }
 
 fn read_frame(clip: &AudioClip, frame_idx: usize) -> (f32, f32) {

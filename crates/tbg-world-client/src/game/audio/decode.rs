@@ -48,6 +48,19 @@ pub struct AudioManifestEntry {
     pub sample_rate: u32,
     #[serde(default = "default_channels")]
     pub channels: u8,
+    /// Schema 2: `weapon`, `creature`, `footstep`, `foley`, `impact` or `ui`. Empty on older entries.
+    #[serde(default)]
+    pub class: String,
+    /// Authored level relative to the other cues of the mix.
+    #[serde(default = "default_gain")]
+    pub gain: f32,
+    #[serde(default)]
+    pub max_distance_m: Option<f32>,
+    #[serde(default)]
+    pub priority: Option<u8>,
+    /// Ground a footstep belongs to. Empty fits any ground.
+    #[serde(default)]
+    pub surface: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -62,6 +75,10 @@ fn default_sample_rate() -> u32 {
 
 fn default_channels() -> u8 {
     1
+}
+
+fn default_gain() -> f32 {
+    1.0
 }
 
 /// Decodes raw `.ogg` Vorbis bytes into interleaved `f32` samples normalized to 48 kHz.
@@ -192,30 +209,57 @@ impl AudioBank {
             .or_else(|| self.entries.iter().find(|e| e.category == "ambient"))
     }
 
-    pub fn sfx_for_entity(&self, entity_key: &str, event: &str) -> Option<&AudioManifestEntry> {
-        if let Some(exact) = self
-            .entries
-            .iter()
-            .find(|e| e.category == "sfx" && e.entity_key == entity_key && e.event == event)
-        {
-            return Some(exact);
-        }
-        let family = species_family_fallback(entity_key);
-        if family != entity_key {
-            return self
-                .entries
-                .iter()
-                .find(|e| e.category == "sfx" && e.entity_key == family && e.event == event);
-        }
-        None
+    pub fn entry(&self, index: usize) -> Option<&AudioManifestEntry> {
+        self.entries.get(index)
     }
 
+    #[cfg(test)]
+    pub fn sfx_for_entity(&self, entity_key: &str, event: &str) -> Option<&AudioManifestEntry> {
+        let first = *self.sfx_variants(entity_key, event, "").first()?;
+        self.entries.get(first)
+    }
+
+    #[cfg(test)]
     pub fn weapon_sfx(&self, weapon_key: &str, event: &str) -> Option<&AudioManifestEntry> {
-        self.sfx_for_entity(weapon_key, event).or_else(|| {
-            (event == "reload")
-                .then(|| self.sfx_for_entity("weapon", event))
-                .flatten()
-        })
+        let first = *self.weapon_variants(weapon_key, event).first()?;
+        self.entries.get(first)
+    }
+
+    /// Entry indices of every variant of an entity event: the exact key, else its species family.
+    /// A footstep prefers its `surface`, then an any-ground variant, then whatever exists.
+    pub fn sfx_variants(&self, entity_key: &str, event: &str, surface: &str) -> Vec<usize> {
+        let keyed = |key: &str| -> Vec<usize> {
+            self.entries
+                .iter()
+                .enumerate()
+                .filter(|(_, e)| e.category == "sfx" && e.entity_key == key && e.event == event)
+                .map(|(index, _)| index)
+                .collect()
+        };
+        let mut found = keyed(entity_key);
+        if found.is_empty() {
+            let family = species_family_fallback(entity_key);
+            if family != entity_key {
+                found = keyed(family);
+            }
+        }
+        for wanted in [surface, ""] {
+            if found.iter().any(|&i| self.entries[i].surface == wanted) {
+                found.retain(|&i| self.entries[i].surface == wanted);
+                break;
+            }
+        }
+        found
+    }
+
+    /// A weapon's own variants. Handling sounds fall back to the shared `weapon` set, but each
+    /// weapon keeps its own shot.
+    pub fn weapon_variants(&self, weapon_key: &str, event: &str) -> Vec<usize> {
+        let own = self.sfx_variants(weapon_key, event, "");
+        if own.is_empty() && event != "shot" {
+            return self.sfx_variants("weapon", event, "");
+        }
+        own
     }
 
     pub fn voices_for(
@@ -261,6 +305,12 @@ impl AudioBank {
         self.cache.insert(id.to_owned(), clip);
     }
 
+    /// Whether a decode was already attempted, including one that failed.
+    #[allow(dead_code)]
+    pub fn is_cached(&self, id: &str) -> bool {
+        self.cache.contains_key(id)
+    }
+
     #[allow(dead_code)]
     pub fn cached_clip(&self, id: &str) -> Option<Arc<AudioClip>> {
         self.cache.get(id).and_then(|item| item.clone())
@@ -279,6 +329,12 @@ pub fn species_family_fallback(entity_key: &str) -> &str {
         "capybara"
     } else if entity_key.starts_with("toxodon") {
         "toxodon"
+    } else if entity_key.starts_with("megatherium") {
+        "megatherium"
+    } else if entity_key.starts_with("irritator") {
+        "irritator"
+    } else if entity_key.starts_with("terror-bird") {
+        "terror-bird"
     } else {
         entity_key
     }

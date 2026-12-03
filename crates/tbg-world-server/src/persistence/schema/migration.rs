@@ -44,6 +44,10 @@ const MIGRATIONS: &[Migration] = &[
         version: 7,
         sql: include_str!("../../../../../migrations/0007-ground-loot.sql"),
     },
+    Migration {
+        version: 8,
+        sql: include_str!("../../../../../migrations/0008-mount-experience.sql"),
+    },
 ];
 
 pub(in crate::persistence) async fn migrate(

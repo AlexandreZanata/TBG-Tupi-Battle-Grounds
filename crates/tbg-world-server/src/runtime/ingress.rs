@@ -34,6 +34,7 @@ impl Owner {
                 appearance,
                 account_session,
                 stored,
+                stabled,
                 wallet,
                 expires_at,
                 reply,
@@ -44,6 +45,7 @@ impl Owner {
             let result = if self.gate.accepting() && !expires_at.expired(now) {
                 self.admit(
                     stored,
+                    &stabled,
                     wallet,
                     expires_at,
                     now,
@@ -61,6 +63,7 @@ impl Owner {
     fn admit(
         &mut self,
         stored: StoredCharacter,
+        stabled: &[(String, u32)],
         wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
@@ -71,7 +74,7 @@ impl Owner {
         if stored.world != WorldId::FIRST || !self.db.is_available() {
             return Err(AdmitError::Unavailable);
         }
-        self.rebuild_landing(&stored, now)?;
+        self.rebuild_landing(&stored, stabled, now)?;
         let already_resident = self.residents.get(&stored.character);
         let wallet = already_resident.map_or(wallet, |resident| {
             if resident.wallet.revision > wallet.revision {
@@ -89,7 +92,7 @@ impl Owner {
                 }
                 resident.handle
             }
-            None => spawn_admitted(&mut self.world, &stored)?,
+            None => spawn_admitted(&mut self.world, &stored, stabled)?,
         };
         let tick = self
             .world
@@ -114,6 +117,7 @@ impl Owner {
             self.ingress.clone(),
         );
         state.hot_peer = peer;
+        let starter = self.catalog.mount().key().to_owned();
         let resident = self
             .residents
             .entry(stored.character)
@@ -130,7 +134,12 @@ impl Owner {
                 combat_retained_until: None,
                 respawn_control: None,
                 respawn_reservation: None,
-                progress: Progress::new(stored.experience, now),
+                // ADR-0031: the login rides the starter mount; the rest stay stabled.
+                progress: Progress::new(
+                    std::iter::once((starter.clone(), stored.experience))
+                        .chain(stabled.iter().cloned()),
+                    now,
+                ),
             });
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
@@ -416,7 +425,13 @@ impl Owner {
                 continue;
             };
             let projection = match self.world.region(resident.handle.region) {
-                Some(region) => session.publish(region, &self.catalog, &appearances),
+                Some(region) => {
+                    let projection = session.publish(region, &self.catalog, &appearances);
+                    if matches!(projection, Projection::Published(_)) {
+                        session.publish_stable(region, &self.catalog, now);
+                    }
+                    projection
+                }
                 None => Projection::Failed,
             };
             match projection {
@@ -485,9 +500,11 @@ impl Owner {
             let Ok(entity) = region.entity_view(resident.handle) else {
                 continue;
             };
-            resident
-                .progress
-                .sync(&self.db, character, resident.handle, entity.experience, now);
+            if let Ok(mounts) = region.character_mount_experience(resident.handle) {
+                resident
+                    .progress
+                    .sync(&self.db, character, resident.handle, mounts, now);
+            }
             let position = entity.pose.position;
             let defeated = entity.life == EntityLife::Defeated;
             let expired = resident.retired_at.is_some_and(|deadline| now >= deadline)

@@ -8,8 +8,11 @@ from generators.sculpt import bake
 from .face import LEVELS
 from .patches import TILES
 
+# The atlas is two squares wide: the body bake on the left, the articulated patch tiles on the right.
+ATLAS_SQUARES = 2
 
-def pigment(tile, u, v, a, anatomy, style, seed):
+
+def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
     def rgb(k):
         return np.array([a[k + "_" + ch] for ch in "rgb"])
 
@@ -22,11 +25,12 @@ def pigment(tile, u, v, a, anatomy, style, seed):
     rng = np.random.default_rng(seed)
     stipple = rng.uniform(-1, 1, u.shape)
     broad = np.sin(u * 35 + np.sin(v * 21)) * np.cos(v * 19 + u * 3)
-    skin = rgb("skin") * np.array([1.08, 1.045, 1.035])
+    # Patches continue the baked body skin, so the wrists and the neck show no seam in tone.
+    skin = rgb("skin") * np.array([1.08, 1.045, 1.035]) if skin_ref is None else np.asarray(skin_ref)
     if tile in ("face", "skin", "ear", "lips", "lid"):
         base = skin * (1 + (0.024 * broad + 0.020 * stipple)[..., None])
         relief = 0.17 * stipple + 0.18 * broad
-        rough = 0.64 + 0.05 * broad
+        rough = 0.60 + 0.05 * broad
         if tile == "face":
             ix = np.linspace(0, 1, len(LEVELS))
             z = np.interp(v, ix, [r[0] for r in LEVELS])
@@ -81,13 +85,15 @@ def pigment(tile, u, v, a, anatomy, style, seed):
             edge = np.clip((v - 0.77) * 5, 0, 1)
             base = tint(base, edge * (0.13 + 0.49 * upper), skin * np.array([0.37, 0.24, 0.21]))
         if tile == "ear":
-            base = tint(base, np.full(u.shape, 0.12), np.array([0.70, 0.41, 0.34]))
+            # Ear cartilage and nail beds: a little pinker and lighter than the surrounding skin.
+            base = tint(base, np.full(u.shape, 0.16), np.array([0.86, 0.60, 0.52]))
     elif tile in ("hair", "brow"):
         flow = u + 0.025 * np.sin(v * 7 + u * 5) + 0.012 * np.sin(v * 16 + u * 9)
         rake = bands(flow, 20) * 0.58 + bands(flow, 52) * 0.31 + 0.11 * stipple
         base = rgb("hair") * (0.74 + 1.55 * rake[..., None]) + np.array([0.015, 0.011, 0.010])
         relief = rake
-        rough = 0.76 + 0.10 * rake
+        # Hair keeps a soft sheen along its strands; matte skin and cloth surround it.
+        rough = 0.50 + 0.14 * rake
     elif tile in ("eye", "iris"):
         x, y = 2 * u - 1, 2 * v - 1
         rad = np.hypot(x, y)
@@ -158,29 +164,43 @@ def pigment(tile, u, v, a, anatomy, style, seed):
     return np.clip(base, 0, 1), normals, np.clip(orm, 0, 1)
 
 
+def _skin_reference(color, appearance):
+    """Median baked body skin (stored sRGB) near the recipe's skin tone."""
+    target = np.array([appearance["skin_" + ch] for ch in "rgb"]) * 0.95
+    pixels = color[..., :3].reshape(-1, 3)
+    close = pixels[np.abs(pixels - target).max(axis=1) < 0.09]
+    return np.median(close, axis=0) if len(close) > 500 else None
+
+
 def integrate(maps, appearance, anatomy, style, seed):
+    """Keep the body bake as the left square and paint the patch tiles into a square beside it."""
     size = max(1024, maps["color"].size[0])
+    width = size * ATLAS_SQUARES
     buffers = {}
     spaces = {}
+    # Gaps between tiles hold neutral values so lower mips never blend toward black or flat normals.
+    neutral = {"color": (0.45, 0.32, 0.24, 1.0), "normal": (0.5, 0.5, 1.0, 1.0), "orm": (1.0, 0.8, 0.0, 1.0)}
     for key, im in maps.items():
         spaces[key] = im.colorspace_settings.name
         im.colorspace_settings.name = "Non-Color"
         if im.size[0] != size:
             im.scale(size, size)
-        buffers[key] = bake.pixels(im).copy()
-    # Repack the original body islands into the left half; they retain all vertical texels.
-    for k, im in buffers.items():
-        im[:, : size // 2] = im[:, ::2]
+        buffer = np.empty((size, width, 4), dtype=np.float32)
+        buffer[:] = neutral[key]
+        buffer[:, :size] = bake.pixels(im)
+        buffers[key] = buffer
+    skin_ref = _skin_reference(buffers["color"][:, :size], appearance)
     for idx, (tile, (x0, y0, x1, y1)) in enumerate(TILES.items()):
         if tile == "lips":
             tile = {1: "field_canvas", 3: "straw"}.get(int(appearance["outfit"]), tile)
-        lo_x, lo_y, hi_x, hi_y = [round(k * size) for k in (x0, y0, x1, y1)]
+        lo_x, hi_x = round(x0 * width), round(x1 * width)
+        lo_y, hi_y = round(y0 * size), round(y1 * size)
         pad = 2
         xs = (np.arange(lo_x - pad, hi_x + pad) + 0.5 - lo_x) / (hi_x - lo_x)
         ys = (np.arange(lo_y - pad, hi_y + pad) + 0.5 - lo_y) / (hi_y - lo_y)
         u, v = np.meshgrid(np.clip(xs, 0, 1), np.clip(ys, 0, 1))
         for kind, value in zip(
-            ("color", "normal", "orm"), pigment(tile, u, v, appearance, anatomy, style, seed + idx)
+            ("color", "normal", "orm"), pigment(tile, u, v, appearance, anatomy, style, seed + idx, skin_ref)
         ):
             dest = buffers[kind]
             # Quantize high-frequency microrelief separately from the albedo's smooth facial gradients.

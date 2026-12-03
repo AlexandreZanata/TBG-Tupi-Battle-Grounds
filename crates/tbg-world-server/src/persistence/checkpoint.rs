@@ -97,14 +97,19 @@ pub(super) async fn load(
     world: i64,
     character: i64,
 ) -> Result<StoredCharacter, StorageError> {
+    let starter = super::identity::STARTER_EXPERIENCE;
     let row = client
         .query_opt(
-            "SELECT l.world_id, l.character_id, l.region_id, l.character_revision,
-                    l.x_cm, l.z_cm, c.mount_content_id, l.experience
-             FROM tbg_origins.character_locations l
-             JOIN tbg_origins.characters c USING (world_id, character_id)
-             WHERE l.world_id = $1 AND l.character_id = $2
-             FOR UPDATE OF l",
+            &format!(
+                "SELECT location.world_id, location.character_id, location.region_id,
+                    location.character_revision, location.x_cm, location.z_cm,
+                    c.mount_content_id, {starter}
+             FROM tbg_origins.character_locations location
+             JOIN tbg_origins.characters c
+               ON c.world_id = location.world_id AND c.character_id = location.character_id
+             WHERE location.world_id = $1 AND location.character_id = $2
+             FOR UPDATE OF location"
+            ),
             &[&world, &character],
         )
         .await
@@ -113,9 +118,40 @@ pub(super) async fn load(
     read_character(&row, binding)
 }
 
+/// ADR-0031: a monotonic write of one mount's experience. The starter mount's
+/// value is also kept where readers found it before this rule.
+pub(super) async fn record_experience(
+    client: &Client,
+    starter: &str,
+    world: i64,
+    character: i64,
+    mount: &str,
+    experience: i64,
+) -> Result<(), StorageError> {
+    let saved = client
+        .execute(
+            "INSERT INTO tbg_origins.mount_experience
+                 (world_id, character_id, mount_content_id, experience)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (world_id, character_id, mount_content_id) DO UPDATE
+               SET experience = GREATEST(tbg_origins.mount_experience.experience,
+                                         EXCLUDED.experience)",
+            &[&world, &character, &mount, &experience],
+        )
+        .await
+        .map_err(statement_failure)?;
+    if saved != 1 {
+        return Err(StorageError::Conflict);
+    }
+    if mount != starter {
+        return Ok(());
+    }
+    record_starter_experience(client, world, character, experience).await
+}
+
 /// ADR-0024 / BE25 Decision 2: writes to `character_progression.xp` when backend
 /// schema `1004+` is installed, keeping `character_locations.experience` for preview-only DBs.
-pub(super) async fn record_experience(
+async fn record_starter_experience(
     client: &Client,
     world: i64,
     character: i64,

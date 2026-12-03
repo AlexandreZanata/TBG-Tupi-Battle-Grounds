@@ -8,6 +8,7 @@ pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISI
 mod codec;
 mod reward;
 mod server;
+mod stable;
 mod view;
 
 pub use client::{
@@ -24,6 +25,7 @@ pub use server::{
     ResultCode, RiderPose, ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome,
     decode_server, encode_server,
 };
+pub use stable::{MAX_STABLE_ROWS, MountExperience, StableView};
 pub use view::{ClientSequence, ClientView};
 
 /// Development characters can use their saved local appearance; lower bits always identify the actor to peers.
