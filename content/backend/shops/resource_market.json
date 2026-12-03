@@ -4,7 +4,7 @@
       "id": "resource_trader",
       "name": "Davi, Resource Merchant",
       "region_id": "capital",
-      "price_revision": 1,
+      "price_revision": 2,
       "merchant": {
         "service_id": "resource_market",
         "owner_type": "system",
@@ -25,7 +25,11 @@
           { "id": "trade_megatherium_hide", "item_id": "megatherium_hide", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 10, "maximum_stock": 150 },
           { "id": "trade_oxbow_alpha_tooth", "item_id": "oxbow_alpha_tooth", "merchant_buy_price": 22, "merchant_sell_price": 54, "initial_stock": 0, "maximum_stock": 20 },
           { "id": "trade_highland_alpha_claw", "item_id": "highland_alpha_claw", "merchant_buy_price": 27, "merchant_sell_price": 68, "initial_stock": 0, "maximum_stock": 20 },
-          { "id": "trade_rare_fossil", "item_id": "rare_fossil", "merchant_buy_price": 55, "merchant_sell_price": 135, "initial_stock": 1, "maximum_stock": 10 }
+          { "id": "trade_rare_fossil", "item_id": "rare_fossil", "merchant_buy_price": 55, "merchant_sell_price": 135, "initial_stock": 1, "maximum_stock": 10 },
+          { "id": "trade_treated_wood", "item_id": "treated_wood", "merchant_buy_price": 5, "merchant_sell_price": 12, "initial_stock": 0, "maximum_stock": 60 },
+          { "id": "trade_treated_leather", "item_id": "treated_leather", "merchant_buy_price": 14, "merchant_sell_price": 30, "initial_stock": 0, "maximum_stock": 40 },
+          { "id": "trade_bone_plate", "item_id": "bone_plate", "merchant_buy_price": 12, "merchant_sell_price": 26, "initial_stock": 0, "maximum_stock": 60 },
+          { "id": "trade_fiber_rope", "item_id": "fiber_rope", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 0, "maximum_stock": 60 }
         ],
         "barters": [
           { "id": "wood_for_fiber", "inputs": [{ "item_id": "wood", "qty": 1 }], "outputs": [{ "item_id": "plant_fiber", "qty": 1 }] },

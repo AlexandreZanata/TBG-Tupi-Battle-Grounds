@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 6,
+  "revision": 7,
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 12345,
-      "sha256": "6c34e427228b0504cac3db3893616efb2e762730a16838ed75f5a0854c8da7b6"
+      "bytes": 17885,
+      "sha256": "05471a064249ba1dd8b64cb7b5b9c56a2fcf3ca6c49294b0c60151fcbed7eefc"
     },
     {
       "path": "abilities/abilities.json",
@@ -29,13 +29,13 @@
     },
     {
       "path": "shops/resource_market.json",
-      "bytes": 3078,
-      "sha256": "6c685bf2ce9a8790779d8ba5c1cfbd2e28a2d2c882b1df759504e87c95fd0267"
+      "bytes": 3726,
+      "sha256": "662cfddeca24d159e7b156888208a0de9528e2c8afabae284cc428d3536b4b81"
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 6805,
-      "sha256": "384fd8628591cedc808c076983381f99354f77833f648ff97cb8c0f520e5f04a"
+      "bytes": 10757,
+      "sha256": "429bc216cded0fa1fb813b5f922b41ed509ac698a7ecf4417ab72bf513cfd857"
     },
     {
       "path": "quests/starter_quests.json",

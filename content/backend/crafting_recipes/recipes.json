@@ -8,6 +8,15 @@
       "z_cm": 800,
       "interaction_radius_cm": 600
     }
+,
+    {
+      "id": "capital_forge",
+      "name": "Frontier Forge",
+      "region_id": "capital",
+      "service_id": "frontier_forge",
+      "max_batch": 20,
+      "fee_sink": "system_fee"
+    }
   ],
   "recipes": [
     {
@@ -252,6 +261,142 @@
       ],
       "cost_tokens": 35,
       "output_item_id": "hunter_cloak",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_treated_wood",
+      "name": "Treat Wood",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "wood", "qty": 2 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "treated_wood",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_treated_leather",
+      "name": "Tan Capybara Leather",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "capybara_pelt", "qty": 3 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "treated_leather",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_reinforced_leather",
+      "name": "Harden Toxodon Leather",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "toxodon_hide", "qty": 2 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_leather",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_bone_plate",
+      "name": "Press Bone Plate",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "animal_bone", "qty": 3 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_fiber_rope",
+      "name": "Twist Fiber Rope",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "plant_fiber", "qty": 4 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "fiber_rope",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_iron_ingot",
+      "name": "Smelt Iron Ingot",
+      "category": "refinement",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "iron_ore", "qty": 3 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "iron_ingot",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_reinforced_bone_plate",
+      "name": "Lash Reinforced Bone Plate",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "bone_plate", "qty": 2 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_metal_fittings",
+      "name": "Forge Metal Fittings",
+      "category": "components",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "iron_ingot", "qty": 1 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "metal_fittings",
+      "output_qty": 2,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_metal_plate",
+      "name": "Hammer Metal Plate",
+      "category": "components",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "iron_ingot", "qty": 2 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "metal_plate",
       "output_qty": 1,
       "upgrade_target_item_id": null
     }

@@ -160,8 +160,9 @@ impl BackendCatalog {
     }
 
     fn validate_stations_and_recipes(&self) -> BackendResult<()> {
+        self.validate_workshops()?;
         for station in self.stations.values() {
-            if station.region_id.trim().is_empty() || station.interaction_radius_cm == 0 {
+            if station.region_id.trim().is_empty() {
                 return Err(BackendError::ContentValidation(format!(
                     "invalid crafting station config {}",
                     station.id

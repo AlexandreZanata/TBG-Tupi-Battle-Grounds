@@ -5,6 +5,7 @@ mod loader;
 mod merchant;
 mod types;
 mod validation;
+mod workshop;
 mod world_cross_validate;
 
 use std::collections::BTreeMap;
@@ -19,6 +20,10 @@ pub use types::{
     LootEntryDef, LootMode, LootTableDef, MountSpeciesDef, NpcShopDef, NpcShopOfferDef,
     ProgressionConfig, QuestDef, QuestObjectiveDef, QuestObjectiveKind, TerritoryDef,
     WorldEventDef,
+};
+pub use workshop::{
+    DEFAULT_MAX_BATCH, FeeSink, ItemOrigin, MAX_RECIPE_INPUTS, MAX_STATION_RECIPES,
+    ProductionStage, RecipeCategory, RecipeStatus,
 };
 pub use world_cross_validate::{WorldCrossValidationReport, canonical_id_key};
 
