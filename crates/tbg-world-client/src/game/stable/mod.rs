@@ -11,7 +11,6 @@ pub(super) use layout::setup;
 
 use bevy::prelude::*;
 
-pub(super) const PANEL_BG: Color = crate::game::hud::theme::PANEL_BG;
 pub(super) const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
 pub(super) const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
 pub(super) const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;

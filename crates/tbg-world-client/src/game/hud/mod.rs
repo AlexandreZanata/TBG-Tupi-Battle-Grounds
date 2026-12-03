@@ -21,7 +21,6 @@ use super::{
 };
 use crate::assets::{AssetCatalog, AssetInstance};
 use crest::{CrestNodes, spawn_controls_drawer, spawn_crest, update_crest};
-use progress::spawn_progress_ribbon;
 use target_plate::{TargetNodes, spawn_target_plate, update_target_plate};
 
 #[derive(Resource, Default)]
@@ -46,9 +45,8 @@ pub(super) fn setup(
 
     let locale = settings.active_locale();
     spawn_crest(&mut commands, initial_icon, locale, &asset_server);
-    spawn_controls_drawer(&mut commands, locale);
+    spawn_controls_drawer(&mut commands, locale, &asset_server);
     spawn_target_plate(&mut commands);
-    spawn_progress_ribbon(&mut commands, &asset_server);
 }
 
 /// Update top-left Dino Storm crest, active weapon gauge, and top-center target plate.

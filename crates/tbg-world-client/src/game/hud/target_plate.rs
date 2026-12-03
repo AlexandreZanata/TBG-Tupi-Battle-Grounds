@@ -5,8 +5,8 @@ use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
 use super::crest::{
-    AlertBanner, CompassLabel, ControlsHelpText, CooldownFill, HpFill, HpText, RegionLabel,
-    TokensLabel, WeaponNameLabel,
+    AlertBanner, CompassLabel, ControlsHelpText, CooldownFill, HpFill, HpText, TokensLabel,
+    UnitLabel, WeaponNameLabel,
 };
 use super::theme::{HP_BG, PANEL_BG, TEXT_IVORY, display_name};
 use crate::game::{
@@ -60,7 +60,7 @@ pub(in crate::game) struct TargetNodes<'w, 's> {
         &'static mut Text,
         (
             With<TargetNameLabel>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,
@@ -90,7 +90,7 @@ pub(in crate::game) struct TargetNodes<'w, 's> {
         &'static mut Text,
         (
             With<TargetHpText>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,
@@ -107,7 +107,7 @@ pub(in crate::game) struct TargetNodes<'w, 's> {
         (&'static mut Text, &'static mut Node),
         (
             With<TargetSubLabel>,
-            Without<RegionLabel>,
+            Without<UnitLabel>,
             Without<CompassLabel>,
             Without<HpText>,
             Without<WeaponNameLabel>,

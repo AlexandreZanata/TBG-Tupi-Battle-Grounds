@@ -1,14 +1,126 @@
-//! UI node builders for the top-left frontier crest and collapsible `[H]` controls drawer.
+//! UI node builders for the top-left explorer unit frame and collapsible `[H]` controls drawer.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::crest::{
     AlertBanner, CompassLabel, ControlsDrawer, ControlsHelpText, CooldownFill, HelpToggleButton,
-    HpFill, HpText, RegionLabel, TokensLabel, WeaponIcon, WeaponNameLabel,
+    HpFill, HpText, TokensLabel, UnitLabel, WeaponIcon, WeaponNameLabel,
 };
 use super::theme::{HP_BG, HP_FILL, PANEL_BORDER, READY_FILL, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED};
+use super::viewport::{line, metal_frame};
 use crate::game::{i18n, settings::panel::SettingsToggleButton};
 
+const KEYCAP_BG: Color = Color::srgba(0.18, 0.14, 0.10, 0.92);
+const GROOVE: Color = Color::srgba(0.86, 0.76, 0.52, 0.16);
+
+/// A brass key cap that toggles one panel; its letter is the keyboard shortcut.
+fn keycap(
+    commands: &mut Commands,
+    row: Entity,
+    toggle: impl Bundle,
+    label: impl Bundle,
+    key: &str,
+) {
+    let cap = commands
+        .spawn((
+            toggle,
+            RelativeCursorPosition::default(),
+            Node {
+                min_width: px(22),
+                height: px(20),
+                flex_shrink: 0.,
+                padding: UiRect::horizontal(px(6)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border: UiRect::all(px(1.0)),
+                border_radius: BorderRadius::all(px(4)),
+                ..default()
+            },
+            BackgroundColor(KEYCAP_BG),
+            BorderColor::all(PANEL_BORDER),
+            ChildOf(row),
+        ))
+        .id();
+    commands.spawn((
+        label,
+        Text::new(key),
+        TextFont::from_font_size(11.0),
+        TextColor(TEXT_GOLD),
+        TextLayout::default().with_no_wrap(),
+        ChildOf(cap),
+    ));
+}
+
+/// A gauge whose caption sits inside the track, so no translation can outgrow it.
+fn gauge(
+    commands: &mut Commands,
+    parent: Entity,
+    height: f32,
+    track: Color,
+    fill: impl Bundle,
+    caption: impl Bundle,
+    font_size: f32,
+) {
+    let track = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                height: px(height),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border: UiRect::all(px(1.0)),
+                border_radius: BorderRadius::all(px(3)),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BackgroundColor(track),
+            BorderColor::all(Color::srgba(0.55, 0.40, 0.22, 0.65)),
+            ChildOf(parent),
+        ))
+        .id();
+    commands.spawn((
+        fill,
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            top: px(0),
+            bottom: px(0),
+            width: percent(100),
+            ..default()
+        },
+        ChildOf(track),
+    ));
+    commands.spawn((
+        caption,
+        Text::new(""),
+        TextFont::from_font_size(font_size),
+        TextColor(Color::WHITE),
+        TextLayout::default().with_no_wrap(),
+        TextShadow {
+            offset: Vec2::splat(1.),
+            color: Color::srgba(0., 0., 0., 0.75),
+        },
+        ChildOf(track),
+    ));
+}
+
+fn row(commands: &mut Commands, parent: Entity, gap: f32) -> Entity {
+    commands
+        .spawn((
+            Node {
+                width: percent(100),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::SpaceBetween,
+                column_gap: px(gap),
+                ..default()
+            },
+            ChildOf(parent),
+        ))
+        .id()
+}
+
+/// The explorer's unit frame: mount portrait and name, health, the mount's own
+/// experience, the weapon in hand and the way to the next passage.
 pub(super) fn spawn_crest(
     commands: &mut Commands,
     initial_icon: Handle<Image>,
@@ -24,215 +136,113 @@ pub(super) fn spawn_crest(
                 position_type: PositionType::Absolute,
                 left: vw(1.65),
                 top: vh(2.4),
-                width: px(334),
+                width: px(368),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(6),
-                padding: UiRect::axes(px(14), px(10)),
-                border: UiRect::all(px(1.5)),
-                border_radius: BorderRadius::all(px(6)),
+                row_gap: px(8),
+                padding: UiRect::axes(px(16), px(13)),
                 ..default()
             },
         ))
         .id();
-    crate::game::hud::viewport::metal_frame(commands, root, assets, "ui/field-kit/crest.png");
+    metal_frame(commands, root, assets, "ui/field-kit/crest.png");
 
-    let top_row = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                column_gap: px(6),
-                ..default()
-            },
-            ChildOf(root),
-        ))
-        .id();
-
-    commands.spawn((
-        RegionLabel,
-        Text::new("Connecting..."),
-        TextFont::from_font_size(16.0),
-        TextColor(TEXT_IVORY),
-        ChildOf(top_row),
-    ));
-
-    let right_pills = commands
-        .spawn((
-            Node {
-                align_items: AlignItems::Center,
-                column_gap: px(6),
-                ..default()
-            },
-            ChildOf(top_row),
-        ))
-        .id();
-
-    let roster_btn = commands
-        .spawn((
-            crate::game::roster::RosterToggle,
-            RelativeCursorPosition::default(),
-            Node {
-                padding: UiRect::axes(px(6), px(2)),
-                border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(4)),
-                ..default()
-            },
-            BackgroundColor(Color::srgba(0.18, 0.14, 0.10, 0.92)),
-            BorderColor::all(PANEL_BORDER),
-            ChildOf(right_pills),
-        ))
-        .id();
-    commands.spawn((
-        super::identity::RosterLabel,
-        Text::new(i18n::tr(locale, i18n::TextKey::RosterButton)),
-        TextFont::from_font_size(11.0),
-        TextColor(TEXT_GOLD),
-        ChildOf(roster_btn),
-    ));
-
-    let help_btn = commands
-        .spawn((
-            HelpToggleButton,
-            RelativeCursorPosition::default(),
-            Node {
-                padding: UiRect::axes(px(6), px(2)),
-                border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(4)),
-                ..default()
-            },
-            BackgroundColor(Color::srgba(0.18, 0.14, 0.10, 0.92)),
-            BorderColor::all(PANEL_BORDER),
-            ChildOf(right_pills),
-        ))
-        .id();
-    commands.spawn((
-        Text::new(i18n::tr(locale, i18n::TextKey::HelpButton)),
-        TextFont::from_font_size(11.0),
-        TextColor(TEXT_GOLD),
-        ChildOf(help_btn),
-    ));
-
-    let settings_btn = commands
-        .spawn((
-            SettingsToggleButton,
-            RelativeCursorPosition::default(),
-            Node {
-                padding: UiRect::axes(px(6), px(2)),
-                border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(4)),
-                ..default()
-            },
-            BackgroundColor(Color::srgba(0.18, 0.14, 0.10, 0.92)),
-            BorderColor::all(PANEL_BORDER),
-            ChildOf(right_pills),
-        ))
-        .id();
-    commands.spawn((
-        Text::new(i18n::tr(locale, i18n::TextKey::SettingsButton)),
-        TextFont::from_font_size(11.0),
-        TextColor(TEXT_GOLD),
-        ChildOf(settings_btn),
-    ));
-
-    let identity = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                align_items: AlignItems::Center,
-                column_gap: px(10),
-                ..default()
-            },
-            ChildOf(root),
-        ))
-        .id();
+    let identity = row(commands, root, 12.);
     super::identity::portrait(commands, identity);
     let vitals = commands
         .spawn((
             Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.,
+                flex_basis: px(0),
+                min_width: px(0),
                 row_gap: px(5),
                 ..default()
             },
             ChildOf(identity),
         ))
         .id();
-    let hp_track = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                height: px(16),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(3)),
-                overflow: Overflow::clip(),
-                ..default()
-            },
-            BackgroundColor(HP_BG),
-            BorderColor::all(Color::srgba(0.55, 0.40, 0.22, 0.65)),
-            ChildOf(vitals),
-        ))
-        .id();
-
-    commands.spawn((
-        HpFill,
+    let head = row(commands, vitals, 6.);
+    line(
+        commands,
+        head,
         Node {
-            position_type: PositionType::Absolute,
-            left: px(0),
-            top: px(0),
-            bottom: px(0),
-            width: percent(100),
+            flex_grow: 1.,
+            flex_basis: px(0),
             ..default()
         },
-        BackgroundColor(HP_FILL),
-        BackgroundGradient::from(LinearGradient::to_top(vec![
-            ColorStop::auto(Color::srgb(0.52, 0.15, 0.11)),
-            ColorStop::auto(Color::srgb(0.77, 0.28, 0.19)),
-            ColorStop::auto(Color::srgb(0.90, 0.41, 0.27)),
-        ])),
-        ChildOf(hp_track),
-    ));
+        UnitLabel,
+        i18n::tr(locale, i18n::TextKey::StatusConnecting),
+        TextFont::from_font_size(15.0),
+        TEXT_IVORY,
+    );
+    let keys = commands
+        .spawn((
+            Node {
+                flex_shrink: 0.,
+                align_items: AlignItems::Center,
+                column_gap: px(5),
+                ..default()
+            },
+            ChildOf(head),
+        ))
+        .id();
+    keycap(
+        commands,
+        keys,
+        crate::game::roster::RosterToggle,
+        super::identity::RosterLabel,
+        i18n::tr(locale, i18n::TextKey::RosterButton),
+    );
+    keycap(
+        commands,
+        keys,
+        HelpToggleButton,
+        (),
+        i18n::tr(locale, i18n::TextKey::HelpButton),
+    );
+    keycap(
+        commands,
+        keys,
+        SettingsToggleButton,
+        (),
+        i18n::tr(locale, i18n::TextKey::SettingsButton),
+    );
+    gauge(
+        commands,
+        vitals,
+        17.,
+        HP_BG,
+        (
+            HpFill,
+            BackgroundColor(HP_FILL),
+            BackgroundGradient::from(LinearGradient::to_top(vec![
+                ColorStop::auto(Color::srgb(0.52, 0.15, 0.11)),
+                ColorStop::auto(Color::srgb(0.77, 0.28, 0.19)),
+                ColorStop::auto(Color::srgb(0.90, 0.41, 0.27)),
+            ])),
+        ),
+        HpText,
+        11.5,
+    );
+    super::progress::spawn_gauge(commands, vitals);
 
     commands.spawn((
-        HpText,
-        Text::new("100 / 100"),
-        TextFont::from_font_size(11.5),
-        TextColor(Color::WHITE),
-        ChildOf(hp_track),
+        Node {
+            width: percent(100),
+            height: px(1),
+            ..default()
+        },
+        BackgroundColor(GROOVE),
+        ChildOf(root),
     ));
 
-    let bottom_row = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::SpaceBetween,
-                column_gap: px(8),
-                ..default()
-            },
-            ChildOf(vitals),
-        ))
-        .id();
-
-    let weapon_box = commands
-        .spawn((
-            Node {
-                align_items: AlignItems::Center,
-                column_gap: px(6),
-                flex_grow: 1.0,
-                ..default()
-            },
-            ChildOf(bottom_row),
-        ))
-        .id();
-
+    let arms = row(commands, root, 8.);
     let icon_frame = commands
         .spawn((
             Node {
-                width: px(38),
-                height: px(38),
+                width: px(34),
+                height: px(34),
+                flex_shrink: 0.,
                 padding: UiRect::all(px(2)),
                 border: UiRect::all(px(1.0)),
                 border_radius: BorderRadius::all(px(4)),
@@ -240,7 +250,7 @@ pub(super) fn spawn_crest(
             },
             BackgroundColor(Color::srgba(0.24, 0.19, 0.14, 0.96)),
             BorderColor::all(PANEL_BORDER),
-            ChildOf(weapon_box),
+            ChildOf(arms),
         ))
         .id();
     commands.spawn((
@@ -253,27 +263,31 @@ pub(super) fn spawn_crest(
         },
         ChildOf(icon_frame),
     ));
-
-    let weapon_col = commands
+    let weapon = commands
         .spawn((
             Node {
                 flex_direction: FlexDirection::Column,
-                row_gap: px(3),
-                flex_grow: 1.0,
+                flex_grow: 1.,
+                flex_basis: px(0),
+                min_width: px(0),
+                row_gap: px(4),
                 ..default()
             },
-            ChildOf(weapon_box),
+            ChildOf(arms),
         ))
         .id();
-
-    commands.spawn((
+    line(
+        commands,
+        weapon,
+        Node {
+            width: percent(100),
+            ..default()
+        },
         WeaponNameLabel,
-        Text::new("Besta Tupi"),
-        TextFont::from_font_size(11.5),
-        TextColor(TEXT_IVORY),
-        ChildOf(weapon_col),
-    ));
-
+        "",
+        TextFont::from_font_size(12.0),
+        TEXT_IVORY,
+    );
     let cd_track = commands
         .spawn((
             Node {
@@ -284,7 +298,7 @@ pub(super) fn spawn_crest(
                 ..default()
             },
             BackgroundColor(Color::srgba(1.0, 1.0, 1.0, 0.12)),
-            ChildOf(weapon_col),
+            ChildOf(weapon),
         ))
         .id();
     commands.spawn((
@@ -297,50 +311,45 @@ pub(super) fn spawn_crest(
         BackgroundColor(READY_FILL),
         ChildOf(cd_track),
     ));
-
-    let token_pill = commands
+    let purse = commands
         .spawn((
             Node {
                 flex_shrink: 0.,
-                padding: UiRect::axes(px(7), px(3)),
+                padding: UiRect::axes(px(8), px(3)),
                 border: UiRect::all(px(1.0)),
                 border_radius: BorderRadius::all(px(4)),
                 ..default()
             },
             BackgroundColor(Color::srgba(0.18, 0.14, 0.07, 0.90)),
             BorderColor::all(Color::srgba(0.84, 0.65, 0.25, 0.72)),
-            ChildOf(bottom_row),
+            ChildOf(arms),
         ))
         .id();
     commands.spawn((
         TokensLabel,
         TextLayout::default().with_no_wrap(),
-        Text::new("0"),
+        Text::new("T$ 0"),
         TextFont::from_font_size(12.0),
         TextColor(TEXT_GOLD),
-        ChildOf(token_pill),
+        ChildOf(purse),
     ));
 
-    let navigation = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::SpaceBetween,
-                ..default()
-            },
-            ChildOf(root),
-        ))
-        .id();
-    commands.spawn((
+    let navigation = row(commands, root, 10.);
+    line(
+        commands,
+        navigation,
+        Node {
+            flex_grow: 1.,
+            flex_basis: px(0),
+            ..default()
+        },
         CompassLabel,
-        Text::new(""),
+        "",
         TextFont::from_font_size(11.5),
-        TextColor(TEXT_MUTED),
-        ChildOf(navigation),
-    ));
-
+        TEXT_MUTED,
+    );
     super::identity::badge(commands, navigation);
+    // A transient notice may wrap; the sliced frame grows with it.
     commands.spawn((
         AlertBanner,
         Text::new(""),
@@ -354,29 +363,31 @@ pub(super) fn spawn_crest(
     ));
 }
 
-pub(super) fn spawn_controls_drawer(commands: &mut Commands, locale: i18n::Locale) {
+pub(super) fn spawn_controls_drawer(
+    commands: &mut Commands,
+    locale: i18n::Locale,
+    assets: &AssetServer,
+) {
     let help = commands
         .spawn((
             ControlsDrawer,
+            crate::game::hud::viewport::HudDock::TopLeft,
             crate::game::map::GameplayHud,
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
                 left: vw(1.65),
                 top: vh(22.0),
-                width: px(266),
+                width: px(368),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(3),
-                padding: UiRect::axes(px(10), px(8)),
-                border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(6)),
+                padding: UiRect::axes(px(16), px(13)),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(Color::srgba(0.06, 0.05, 0.04, 0.92)),
-            BorderColor::all(PANEL_BORDER),
         ))
         .id();
+    metal_frame(commands, help, assets, "ui/field-kit/detail.png");
     commands.spawn((
         ControlsHelpText,
         Text::new(i18n::tr(locale, i18n::TextKey::ControlsHelpBody)),

@@ -25,13 +25,13 @@ pub(super) fn portrait(commands: &mut Commands, row: Entity) {
     let frame = commands
         .spawn((
             Node {
-                width: px(57),
-                height: px(57),
+                width: px(64),
+                height: px(64),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 flex_shrink: 0.,
                 border: UiRect::all(px(1.5)),
-                border_radius: BorderRadius::all(px(12)),
+                border_radius: BorderRadius::all(px(10)),
                 overflow: Overflow::clip(),
                 ..default()
             },
@@ -64,6 +64,7 @@ pub(super) fn badge(commands: &mut Commands, row: Entity) {
     commands.spawn((
         NearbyBadge,
         Text::new(""),
+        TextLayout::default().with_no_wrap(),
         TextFont::from_font_size(11.),
         TextColor(Color::srgb_u8(143, 220, 213)),
         ChildOf(row),
