@@ -52,6 +52,7 @@ pub use region::{
 };
 pub use region::{
     DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
+    PVE_DEATH_WEAR_PERCENT, PVP_DEATH_WEAR_PERCENT,
 };
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;

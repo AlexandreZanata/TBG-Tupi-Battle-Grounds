@@ -35,6 +35,7 @@ pub use justice::{
 };
 pub use life::{
     DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
+    PVE_DEATH_WEAR_PERCENT, PVP_DEATH_WEAR_PERCENT,
 };
 pub use loadout::LoadoutCommand;
 pub(crate) use loadout::StableMountRule;

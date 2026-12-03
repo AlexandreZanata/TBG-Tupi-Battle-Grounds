@@ -396,6 +396,7 @@ impl RegionState {
         }
         let (id, life) = (character.id, character.life);
         entity.vitals.respawn_at = Some(respawn);
+        self.wear_on_death(target, by.is_some());
         self.life_events.push(super::LifeEvent::HumanDefeated {
             character: id,
             life,

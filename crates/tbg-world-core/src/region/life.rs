@@ -17,6 +17,15 @@ pub const DEFAULT_HUMAN_HP: u16 = 120;
 const FALLEN_TICKS: u64 = 60;
 /// Share of each installed piece's full durability an incapacitation costs (ECO06, Proposed).
 pub const INCAPACITATION_WEAR_PERCENT: u16 = 10;
+/// Share of each carried weapon's full durability a death costs: in the wild, and to another
+/// explorer (ECO06, Proposed).
+pub const PVE_DEATH_WEAR_PERCENT: u16 = 5;
+pub const PVP_DEATH_WEAR_PERCENT: u16 = 10;
+
+fn worn(durability: u16, max: u16, percent: u16) -> u16 {
+    let cost = (u32::from(max) * u32::from(percent)).div_ceil(100);
+    durability.saturating_sub(u16::try_from(cost).unwrap_or(u16::MAX))
+}
 
 /// The explorer's own health, never the dinosaur's.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -270,12 +279,28 @@ impl RegionState {
         };
         if let Some(pieces) = actor.gear.get_mut(&instance) {
             for piece in pieces.iter_mut() {
-                let cost = (u32::from(piece.max_durability)
-                    * u32::from(INCAPACITATION_WEAR_PERCENT))
-                .div_ceil(100);
-                piece.durability = piece
-                    .durability
-                    .saturating_sub(u16::try_from(cost).unwrap_or(u16::MAX));
+                piece.durability = worn(
+                    piece.durability,
+                    piece.max_durability,
+                    INCAPACITATION_WEAR_PERCENT,
+                );
+            }
+        }
+    }
+
+    /// A death costs every carried weapon a share of its full durability, once.
+    pub(super) fn wear_on_death(&mut self, handle: EntityHandle, pvp: bool) {
+        let percent = if pvp {
+            PVP_DEATH_WEAR_PERCENT
+        } else {
+            PVE_DEATH_WEAR_PERCENT
+        };
+        let Ok(actor) = self.entity_mut(handle).and_then(|e| e.character_mut()) else {
+            return;
+        };
+        if let Some(arsenal) = actor.arsenal.as_mut() {
+            for weapon in &mut arsenal.weapons {
+                weapon.durability = worn(weapon.durability, weapon.max_durability, percent);
             }
         }
     }
