@@ -33,6 +33,8 @@ pub(super) enum Handler {
     Market,
     /// ECO03: refine, components or recipes at a workshop counter.
     Workshop,
+    /// ECO05: install and remove saddles and armor at Casa da Montaria.
+    Gear,
     Preview,
 }
 #[derive(Resource, Default)]
@@ -67,8 +69,9 @@ impl ServiceContext {
         match (service.id.as_str(), cap.id.as_str()) {
             ("explorer_bank", "bank") => Handler::Bank,
             ("mount_stable", "mounts") => Handler::Stable,
+            ("mount_stable", "saddles" | "armor") => Handler::Gear,
             (_, "buy" | "sell" | "barter") => Handler::Market,
-            (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair") => {
+            (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair" | "gear") => {
                 Handler::Workshop
             }
             _ => Handler::Preview,

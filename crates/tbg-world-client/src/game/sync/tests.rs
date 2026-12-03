@@ -149,6 +149,31 @@ fn eco04_arming_a_belt_position_advances_the_sequence() {
 }
 
 #[test]
+fn eco05_a_gear_request_is_recorded_and_advances_the_sequence() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let action = tbg_world_protocol::GearAction::Unequip { mount: 7, slot: 2 };
+    let gear = sync.prepare_mount_gear(3, action, ms(10)).unwrap();
+    assert!(matches!(
+        gear,
+        ClientMsg::Intent(Intent {
+            client_seq: 1,
+            kind: IntentKind::MountGear { revision: 3, .. },
+            ..
+        })
+    ));
+    // Recording it must succeed, or the connection drops on the stable's first click.
+    sync.record_sent(&catalog, &gear, ms(10)).unwrap();
+    let next = sync
+        .prepare_mount_gear(0, tbg_world_protocol::GearAction::Inspect, ms(20))
+        .unwrap();
+    assert!(matches!(
+        next,
+        ClientMsg::Intent(Intent { client_seq: 2, .. })
+    ));
+}
+
+#[test]
 fn adr0027_on_foot_predicts_with_the_rider_and_rides_in_sequence() {
     let catalog = fixture_catalog();
     let rider = catalog.mount().rider();

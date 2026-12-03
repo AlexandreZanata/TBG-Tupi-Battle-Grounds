@@ -31,6 +31,7 @@ mod map;
 mod market;
 #[cfg(not(target_arch = "wasm32"))]
 mod motion_trace;
+mod mount_gear;
 mod mount_profile;
 mod mount_status;
 mod mounting;
@@ -185,6 +186,9 @@ pub(super) struct GameFrame {
     /// ECO03: the private workshop view and the last crafting request's result.
     pub workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
     pub workshop_result: Option<ResultCode>,
+    /// ECO05: the stable's gear view and the last gear request's result.
+    pub gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
+    pub gear_result: Option<ResultCode>,
     /// ECO04: the carried weapon instances, live durability and the armed position.
     pub arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
@@ -315,6 +319,7 @@ pub fn run(
                 vault::setup,
                 market::setup,
                 workshop::setup,
+                mount_gear::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
@@ -326,6 +331,7 @@ pub fn run(
                 vault::update.after(publish).before(hunter_bag::update),
                 market::update.after(publish).before(hunter_bag::update),
                 workshop::update.after(publish).before(hunter_bag::update),
+                mount_gear::update.after(publish).before(hunter_bag::update),
             ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.
@@ -339,6 +345,7 @@ pub fn run(
                     .after(vault::update)
                     .after(market::update)
                     .after(workshop::update)
+                    .after(mount_gear::update)
                     .after(stable::update)
                     .after(farmers::update),
             ),

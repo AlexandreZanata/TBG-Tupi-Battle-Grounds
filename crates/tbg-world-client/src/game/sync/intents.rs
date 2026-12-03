@@ -178,6 +178,21 @@ impl ClientSync {
         }))
     }
 
+    /// ECO05: inspect, equip or unequip mount gear at Casa da Montaria.
+    pub(in crate::game) fn prepare_mount_gear(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::GearAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::MountGear { revision, action },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -334,6 +349,16 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.last_craft = Some(seq);
                 self.craft_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::MountGear { revision, action },
+                ..
+            }) if self.prepare_mount_gear(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_gear = Some(seq);
+                self.gear_result = None;
             }
             ClientMsg::Intent(Intent {
                 kind:

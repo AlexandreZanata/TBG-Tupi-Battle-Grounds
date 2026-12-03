@@ -1,11 +1,14 @@
-//! Attach and dynamically swap per-family saddles, seated humans, and Hunter's Bag weapons.
+//! Attach and dynamically swap per-family saddles, body armor, seated humans, and Hunter's
+//! Bag weapons.
 
 use std::{collections::BTreeMap, sync::LazyLock};
 
 use bevy::prelude::*;
 
 use super::{AimTracker, Equipped, Seat, SeatedRider};
-use crate::assets::{AssetId, AssetInstance, AttachedTo, AttachmentPose, spawn_asset};
+use crate::assets::{
+    AssetCatalog, AssetId, AssetInstance, AttachedTo, AttachmentPose, spawn_asset,
+};
 use crate::game::{
     avatar::AvatarTarget,
     ik::RiderIkState,
@@ -34,9 +37,31 @@ static EQUIPMENT_IDS: LazyLock<BTreeMap<&'static str, AssetId>> = LazyLock::new(
         .collect()
 });
 
+/// ECO05 body armor by public variant. Whether a variant fits the dinosaur is the registry's
+/// rig check, never the asset's name: a variant without a fitted model is not drawn.
+const BODY_ARMOR: [(u8, &str); 1] = [(1, "raptor_bone_barding")];
+
+static ARMOR_IDS: LazyLock<BTreeMap<u8, AssetId>> = LazyLock::new(|| {
+    BODY_ARMOR
+        .iter()
+        .filter_map(|(visual, key)| AssetId::parse(key).map(|id| (*visual, id)))
+        .collect()
+});
+
+/// The armor asset to draw on `mount` for its row's variant, if the registry fits it there.
+fn armor_for(catalog: &AssetCatalog, mount: &AssetId, visual: u8) -> Option<&'static AssetId> {
+    let id = ARMOR_IDS.get(&visual)?;
+    catalog
+        .registry()?
+        .check_attachment(mount, "saddle", id)
+        .is_ok()
+        .then_some(id)
+}
+
 /// Attach/remove per-family saddles, riders, and active Hunter's Bag weapons as lifetimes change.
 pub(in crate::game) fn equip(
     mut commands: Commands,
+    catalog: Res<AssetCatalog>,
     settings: Res<crate::game::settings::SettingsState>,
     avatars: Query<(Entity, &AvatarTarget, &AssetInstance, Option<&Equipped>), Without<Pooled>>,
 ) {
@@ -92,6 +117,29 @@ pub(in crate::game) fn equip(
             }
             _ => {}
         }
+
+        // 1b. ECO05 body armor on the same socket, scaled with the animal like the saddle.
+        let armor = target
+            .saddled
+            .then(|| armor_for(&catalog, &instance.id, target.armor))
+            .flatten();
+        let shown = armor.map_or(0, |_| target.armor);
+        if after.armor_visual != shown
+            && let Some(old) = after.armor.take()
+        {
+            commands.entity(old).despawn();
+        }
+        if after.armor.is_none()
+            && let Some(id) = armor
+        {
+            let item = spawn_asset(&mut commands, id.clone(), Transform::IDENTITY);
+            commands.entity(item).insert(AttachedTo {
+                owner,
+                socket: "saddle".to_owned(),
+            });
+            after.armor = Some(item);
+        }
+        after.armor_visual = shown;
 
         // 2. Seated human at `socket_rider` with SecondaryMotion, AimTracker, and RiderIkState.
         match (target.ridden, after.seat) {
@@ -220,6 +268,7 @@ pub(in crate::game) fn equip(
             || before.rider_human != after.rider_human
             || before.weapon != after.weapon
             || before.weapon_id != after.weapon_id
+            || before.armor != after.armor
         {
             commands.entity(owner).insert(after);
         }

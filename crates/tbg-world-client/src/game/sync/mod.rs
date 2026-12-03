@@ -66,6 +66,10 @@ pub(super) struct ClientSync {
     last_craft: Option<u64>,
     craft_result: Option<tbg_world_protocol::ResultCode>,
     workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
+    /// ECO05: the latest stable gear request, its result code and the gear view.
+    last_gear: Option<u64>,
+    gear_result: Option<tbg_world_protocol::ResultCode>,
+    gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
     /// ECO04: the carried weapon instances with live durability, pushed by the authority.
     arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     attack_result: Option<ResultCode>,
@@ -116,6 +120,9 @@ impl ClientSync {
             last_craft: None,
             craft_result: None,
             workshop: None,
+            last_gear: None,
+            gear_result: None,
+            gear: None,
             arsenal: None,
             attack_result: None,
             attack_ready_tick: 0,
@@ -248,6 +255,15 @@ impl ClientSync {
                 }
             }
             ServerMsg::Arsenal(view) => self.arsenal = Some(std::sync::Arc::new(view)),
+            ServerMsg::Gear(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    self.gear = Some(std::sync::Arc::new(view));
+                }
+            }
             ServerMsg::Stable(view) => {
                 self.stable = view.mounts;
                 self.individuals = view.individuals;
@@ -450,6 +466,8 @@ impl ClientSync {
             market_result: self.market_result,
             workshop: self.workshop.clone(),
             workshop_result: self.craft_result,
+            gear: self.gear.clone(),
+            gear_result: self.gear_result,
             arsenal: self.arsenal.clone(),
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self

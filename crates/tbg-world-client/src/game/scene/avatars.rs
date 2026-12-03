@@ -125,6 +125,11 @@ pub(in crate::game) fn update(
             warning: warning_shape(&game_catalog, entity.content_ref, entity.action),
             ridden,
             saddled,
+            armor: if saddled {
+                entity.pvp_flags >> tbg_world_protocol::GEAR_ARMOR_SHIFT
+            } else {
+                0
+            },
             on_foot,
             aim_at,
             weapon_id: entity.weapon_id,

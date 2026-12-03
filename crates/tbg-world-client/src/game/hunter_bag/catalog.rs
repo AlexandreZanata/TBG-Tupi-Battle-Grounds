@@ -117,6 +117,7 @@ pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "reinforced_saddle" => "Sela reforçada",
             "carnotaurus_saddle" => "Sela de carnotauro",
             "ankylosaurus_saddle" => "Sela de anquilossauro",
+            "raptor_bone_barding" => "Barda de osso do raptor",
             "terror_bird_feather" => "Pena de ave do terror",
             "terror_bird_talon" => "Garra de ave do terror",
             "ancestral_relic" => "Relíquia ancestral",
@@ -172,6 +173,7 @@ pub(in crate::game) fn icon(key: &str) -> &'static str {
         "reinforced_saddle" => "ui/field-kit/reinforced_saddle.png",
         "carnotaurus_saddle" => "ui/field-kit/carnotaurus_saddle.png",
         "ankylosaurus_saddle" => "ui/field-kit/ankylosaurus_saddle.png",
+        "raptor_bone_barding" => "ui/field-kit/raptor_bone_barding.png",
         _ => "ui/field-kit/unknown.png",
     }
 }
