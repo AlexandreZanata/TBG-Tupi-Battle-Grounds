@@ -11,6 +11,7 @@ mod camera_mode;
 pub(crate) mod catalog;
 mod city;
 mod combat_dispatch;
+mod counter_kit;
 mod cues;
 mod diagnostics_overlay;
 mod effects;
@@ -55,6 +56,7 @@ mod tour;
 mod transport;
 mod vault;
 mod water;
+mod workshop;
 mod world_dressing;
 mod world_layout;
 
@@ -180,6 +182,9 @@ pub(super) struct GameFrame {
     /// ECO02: the private view of the merchant at the counter, and the last request's result.
     pub market: Option<std::sync::Arc<tbg_world_protocol::MarketView>>,
     pub market_result: Option<ResultCode>,
+    /// ECO03: the private workshop view and the last crafting request's result.
+    pub workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
+    pub workshop_result: Option<ResultCode>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
@@ -307,6 +312,7 @@ pub fn run(
                 city::setup,
                 vault::setup,
                 market::setup,
+                workshop::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
@@ -317,6 +323,7 @@ pub fn run(
             (
                 vault::update.after(publish).before(hunter_bag::update),
                 market::update.after(publish).before(hunter_bag::update),
+                workshop::update.after(publish).before(hunter_bag::update),
             ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.
@@ -329,6 +336,7 @@ pub fn run(
                 city::paint
                     .after(vault::update)
                     .after(market::update)
+                    .after(workshop::update)
                     .after(stable::update)
                     .after(farmers::update),
             ),

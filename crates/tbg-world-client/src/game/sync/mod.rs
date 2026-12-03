@@ -62,6 +62,10 @@ pub(super) struct ClientSync {
     last_market: Option<u64>,
     market_result: Option<tbg_world_protocol::ResultCode>,
     market: Option<std::sync::Arc<tbg_world_protocol::MarketView>>,
+    /// ECO03: the latest crafting request, its result code and the workshop view.
+    last_craft: Option<u64>,
+    craft_result: Option<tbg_world_protocol::ResultCode>,
+    workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
@@ -107,6 +111,9 @@ impl ClientSync {
             last_market: None,
             market_result: None,
             market: None,
+            last_craft: None,
+            craft_result: None,
+            workshop: None,
             attack_result: None,
             attack_ready_tick: 0,
             farm: None,
@@ -220,6 +227,21 @@ impl ClientSync {
                         self.wallet = Some((view.wallet, view.wallet_revision));
                     }
                     self.market = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::Workshop(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    if self
+                        .wallet
+                        .is_none_or(|(_, revision)| revision <= view.wallet_revision)
+                    {
+                        self.wallet = Some((view.wallet, view.wallet_revision));
+                    }
+                    self.workshop = Some(std::sync::Arc::new(view));
                 }
             }
             ServerMsg::Stable(view) => {
@@ -422,6 +444,8 @@ impl ClientSync {
             vault: self.vault.clone(),
             market: self.market.clone(),
             market_result: self.market_result,
+            workshop: self.workshop.clone(),
+            workshop_result: self.craft_result,
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage

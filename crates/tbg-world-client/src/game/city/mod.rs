@@ -31,6 +31,8 @@ pub(super) enum Handler {
     Farmer(u8),
     /// ECO02: buy, sell or barter at a merchant counter.
     Market,
+    /// ECO03: refine, components or recipes at a workshop counter.
+    Workshop,
     Preview,
 }
 #[derive(Resource, Default)]
@@ -66,6 +68,7 @@ impl ServiceContext {
             ("explorer_bank", "bank") => Handler::Bank,
             ("mount_stable", "mounts") => Handler::Stable,
             (_, "buy" | "sell" | "barter") => Handler::Market,
+            (_, "refine" | "components" | "recipes") => Handler::Workshop,
             _ => Handler::Preview,
         }
     }

@@ -11,6 +11,15 @@ pub(super) struct Item {
     pub category: String,
     pub max_stack: u16,
     pub base_value: u32,
+    /// ECO03 presentation, absent on items from earlier bundles.
+    #[serde(default)]
+    pub name_pt: Option<String>,
+    #[serde(default)]
+    pub description_en: Option<String>,
+    #[serde(default)]
+    pub description_pt: Option<String>,
+    #[serde(default)]
+    pub rarity: u8,
 }
 #[derive(Deserialize)]
 pub(super) struct Amount {
@@ -116,7 +125,7 @@ pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "oxbow_alpha_tooth" => "Dente de alfa da várzea",
             "megatherium_hide" => "Pele de megatério",
             "highland_alpha_claw" => "Garra de alfa do planalto",
-            _ => en,
+            _ => entry.and_then(|i| i.name_pt.as_deref()).unwrap_or(en),
         },
         en,
     )
@@ -142,6 +151,16 @@ pub(in crate::game) fn icon(key: &str) -> &'static str {
         "oxbow_alpha_tooth" => "ui/field-kit/oxbow_alpha_tooth.png",
         "megatherium_hide" => "ui/field-kit/megatherium_hide.png",
         "highland_alpha_claw" => "ui/field-kit/highland_alpha_claw.png",
+        "treated_wood" => "ui/field-kit/treated_wood.png",
+        "treated_leather" => "ui/field-kit/treated_leather.png",
+        "reinforced_leather" => "ui/field-kit/reinforced_leather.png",
+        "bone_plate" => "ui/field-kit/bone_plate.png",
+        "fiber_rope" => "ui/field-kit/fiber_rope.png",
+        "reinforced_bone_plate" => "ui/field-kit/reinforced_bone_plate.png",
+        "iron_ore" => "ui/field-kit/iron_ore.png",
+        "iron_ingot" => "ui/field-kit/iron_ingot.png",
+        "metal_fittings" => "ui/field-kit/metal_fittings.png",
+        "metal_plate" => "ui/field-kit/metal_plate.png",
         "ancestral_relic" => "ui/field-kit/ancestral_relic.png",
         "frontier_armor" => "ui/field-kit/frontier_armor.png",
         "frontier_token_pouch" => "ui/field-kit/frontier_token_pouch.png",

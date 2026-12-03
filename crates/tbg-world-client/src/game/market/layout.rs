@@ -3,147 +3,19 @@
 use super::{MarketButton, MarketUi, Mode, text};
 use crate::game::{
     GameCatalog, GameFrame, city,
+    counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui, rarity},
     hunter_bag::{item_facts, item_icon, item_title, tr},
-    i18n::{self, Locale, UiFont},
+    i18n::{Locale, UiFont},
 };
-use bevy::{prelude::*, ui::RelativeCursorPosition};
-use serde::Deserialize;
-use std::{collections::BTreeMap, sync::LazyLock};
+use bevy::prelude::*;
 use tbg_world_protocol::{BarterGood, MarketOffer, MarketView};
 
-const INK: Color = Color::srgb(0.052, 0.077, 0.066);
-const CARD: Color = Color::srgb(0.09, 0.13, 0.105);
-const PICK: Color = Color::srgb(0.17, 0.23, 0.17);
-const GOLD: Color = Color::srgb(0.89, 0.72, 0.44);
-const EDGE: Color = Color::srgb(0.41, 0.34, 0.23);
-const PAPER: Color = Color::srgb(0.95, 0.92, 0.83);
-const MUTED: Color = Color::srgb(0.73, 0.76, 0.66);
-const GOOD: Color = Color::srgb(0.55, 0.82, 0.52);
-const BAD: Color = Color::srgb(0.92, 0.52, 0.42);
+fn goods(list: &[BarterGood]) -> impl Iterator<Item = (&str, u16)> {
+    list.iter()
+        .map(|g| (g.item_id.as_str(), u16::from(g.quantity)))
+}
+
 const ROWS: usize = 7;
-
-#[derive(Deserialize)]
-struct Loot {
-    rarity: BTreeMap<String, u8>,
-}
-
-/// The same rarity table the authority uses for ground drops.
-static RARITY: LazyLock<BTreeMap<String, u8>> = LazyLock::new(|| {
-    serde_json::from_str::<Loot>(include_str!("../../../../../content/ground-loot.json"))
-        .map(|l| l.rarity)
-        .unwrap_or_default()
-});
-
-fn rarity(id: &str) -> u8 {
-    RARITY.get(id).copied().unwrap_or(0)
-}
-
-struct Ui<'a, 'w, 's> {
-    cmd: &'a mut Commands<'w, 's>,
-    font: &'a UiFont,
-    assets: &'a AssetServer,
-    l: Locale,
-}
-
-impl Ui<'_, '_, '_> {
-    fn node(&mut self, parent: Entity, node: Node, bg: Color) -> Entity {
-        self.cmd
-            .spawn((
-                ChildOf(parent),
-                node,
-                BackgroundColor(bg),
-                BorderColor::all(EDGE),
-            ))
-            .id()
-    }
-    fn row(&mut self, parent: Entity, gap: f32) -> Entity {
-        let node = Node {
-            column_gap: px(gap),
-            align_items: AlignItems::Center,
-            ..default()
-        };
-        self.node(parent, node, Color::NONE)
-    }
-    fn col(&mut self, parent: Entity, gap: f32, width: Val) -> Entity {
-        let node = Node {
-            flex_direction: FlexDirection::Column,
-            row_gap: px(gap),
-            width,
-            min_width: px(0),
-            ..default()
-        };
-        self.node(parent, node, Color::NONE)
-    }
-    fn label(&mut self, parent: Entity, value: impl Into<String>, size: f32, color: Color) {
-        self.cmd.spawn((
-            ChildOf(parent),
-            Text::new(value),
-            i18n::ui_text_font(self.font, size),
-            TextColor(color),
-        ));
-    }
-    fn image(&mut self, parent: Entity, path: &'static str, size: f32) {
-        self.cmd.spawn((
-            ChildOf(parent),
-            ImageNode::new(self.assets.load(path)),
-            Node {
-                width: px(size),
-                height: px(size),
-                flex_shrink: 0.,
-                ..default()
-            },
-        ));
-    }
-    fn button(&mut self, parent: Entity, caption: &str, action: Option<MarketButton>, on: bool) {
-        let node = Node {
-            padding: UiRect::axes(px(10), px(5)),
-            border: UiRect::all(px(1)),
-            align_items: AlignItems::Center,
-            ..default()
-        };
-        let id = self.node(parent, node, if on { PICK } else { CARD });
-        let color = match (action.is_some(), on) {
-            (false, _) => MUTED,
-            (true, true) => GOLD,
-            (true, false) => PAPER,
-        };
-        if let Some(action) = action {
-            self.cmd
-                .entity(id)
-                .insert((action, RelativeCursorPosition::default()));
-        }
-        self.label(id, caption, 13., color);
-    }
-    /// A full-width selectable line.
-    fn line(&mut self, parent: Entity, action: MarketButton, on: bool) -> Entity {
-        let node = Node {
-            width: percent(100),
-            padding: UiRect::axes(px(8), px(4)),
-            column_gap: px(8),
-            border: UiRect::all(px(1)),
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::SpaceBetween,
-            ..default()
-        };
-        let id = self.node(parent, node, if on { PICK } else { CARD });
-        self.cmd
-            .entity(id)
-            .insert((action, RelativeCursorPosition::default()));
-        id
-    }
-    fn goods(&mut self, parent: Entity, goods: &[BarterGood]) -> String {
-        let l = self.l;
-        let names: Vec<String> = goods
-            .iter()
-            .map(|g| format!("{}× {}", g.quantity, item_title(l, &g.item_id)))
-            .collect();
-        let row = self.row(parent, 4.);
-        for g in goods {
-            self.image(row, item_icon(&g.item_id), 22.);
-        }
-        names.join(" + ")
-    }
-}
 
 /// The wire indices of the offers this tab shows.
 fn listed(view: &MarketView, mode: Mode) -> Vec<usize> {
@@ -193,11 +65,11 @@ fn barter_line(ui: &mut Ui, parent: Entity, view: &MarketView, i: usize, on: boo
     let b = &view.barters[i];
     let line = ui.line(parent, MarketButton::Select(i as u8), on);
     let left = ui.col(line, 2., Val::Auto);
-    let given = ui.goods(left, &b.inputs);
+    let given = ui.goods(left, goods(&b.inputs));
     ui.label(left, given, 12., PAPER);
     ui.label(line, "→", 16., GOLD);
     let right = ui.col(line, 2., Val::Auto);
-    let taken = ui.goods(right, &b.outputs);
+    let taken = ui.goods(right, goods(&b.outputs));
     ui.label(right, taken, 12., PAPER);
 }
 
@@ -277,7 +149,7 @@ fn barter_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView
     let l = ui.l;
     let b = view.barters.get(usize::from(state.selected()))?;
     ui.label(parent, tr(l, "Você entrega", "You give"), 12., MUTED);
-    let given = ui.goods(parent, &b.inputs);
+    let given = ui.goods(parent, goods(&b.inputs));
     ui.label(parent, given, 14., PAPER);
     ui.label(
         parent,
@@ -285,7 +157,7 @@ fn barter_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView
         12.,
         MUTED,
     );
-    let taken = ui.goods(parent, &b.outputs);
+    let taken = ui.goods(parent, goods(&b.outputs));
     ui.label(parent, taken, 14., GOLD);
     let note = tr(
         l,

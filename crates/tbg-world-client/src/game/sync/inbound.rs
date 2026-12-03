@@ -35,6 +35,7 @@ impl ClientSync {
         self.forage = None;
         self.vault = None;
         self.market = None;
+        self.workshop = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
         self.motion = None;
@@ -120,6 +121,9 @@ impl ClientSync {
         }
         if self.last_market == Some(result.client_seq) {
             self.market_result = Some(result.result_code);
+        }
+        if self.last_craft == Some(result.client_seq) {
+            self.craft_result = Some(result.result_code);
         }
         self.outstanding.retain(|seq| *seq != result.client_seq);
         if result.result_code != ResultCode::Accepted {

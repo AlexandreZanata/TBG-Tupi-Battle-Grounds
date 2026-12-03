@@ -1,4 +1,5 @@
-//! Interface cues read from state the client already shows: bag, wallet, experience, loot, passage.
+//! Interface cues read from state the client already shows: bag, wallet, experience, loot,
+//! passage and confirmed crafts.
 
 use tbg_world_protocol::TransferPhase;
 
@@ -15,6 +16,8 @@ pub(super) struct InterfaceMemory {
     experience: u32,
     carried: Option<u32>,
     passage_seq: u64,
+    /// ECO03: the last workshop receipt heard; a craft sounds only once its receipt arrives.
+    craft: Option<u64>,
 }
 
 /// What the character may remark on after this frame's interface cues.
@@ -62,6 +65,13 @@ pub(super) fn scan(
     memory.experience = frame.experience;
     memory.carried = carried.or(memory.carried);
     memory.passage_seq = frame.passage_notice_seq;
+    let receipt = frame.workshop.as_ref().and_then(|view| {
+        (view.result == tbg_world_protocol::CraftResult::Applied)
+            .then(|| view.receipt.as_ref().map(|r| r.revision))
+            .flatten()
+    });
+    let crafted = receipt.is_some() && receipt != memory.craft;
+    memory.craft = receipt.or(memory.craft);
     if !primed {
         return Gains::default();
     }
@@ -76,6 +86,9 @@ pub(super) fn scan(
     }
     if passage {
         emitter.interface("portal");
+    }
+    if crafted {
+        emitter.interface("craft");
     }
     Gains {
         experience: gained_xp,

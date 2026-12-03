@@ -48,6 +48,18 @@ pub(in crate::game) fn item_facts(locale: Locale, id: &str) -> Option<(&'static 
     })
 }
 
+/// The catalog description and rarity (0 common … 3 legendary) of an item, when it has them.
+pub(in crate::game) fn item_notes(locale: Locale, id: &str) -> (Option<&'static str>, u8) {
+    model::read_item(id).map_or((None, 0), |i| {
+        let text = if locale == Locale::PtBr {
+            i.description_pt.as_deref()
+        } else {
+            i.description_en.as_deref()
+        };
+        (text, i.rarity)
+    })
+}
+
 pub(in crate::game) fn settlement_quest_names(locale: Locale) -> Vec<String> {
     catalog::QUESTS
         .iter()

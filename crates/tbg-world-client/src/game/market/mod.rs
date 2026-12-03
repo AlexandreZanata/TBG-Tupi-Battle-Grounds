@@ -4,6 +4,7 @@
 
 mod layout;
 mod text;
+pub(in crate::game) use text::when;
 
 use super::{GameCatalog, GameFrame, Link, Session, city, hunter_bag, i18n, send};
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
