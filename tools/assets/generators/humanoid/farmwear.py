@@ -4,7 +4,18 @@ from generators.sculpt.bake import color
 from .flesh import _blob, _cone
 
 
-def masses(style, open_hat=False):
+FRONT = (0.0, -1.0, 0.0)
+
+
+def _strap(points, radius, bones):
+    """A flat strap through surface points: its section is wide across the chest and thin along `FRONT`."""
+    return [_cone(a, b, radius, radius, bones, k=.008, aspect=(.45, 1.2), up=FRONT)
+            for a, b in zip(points, points[1:])]
+
+
+def masses(style, tailored=False):
+    """`tailored` places chest gear on the anatomical pilot, which is slimmer than the legacy torso,
+    and leaves the head to the pilot's own hat patches."""
     head = ("head",)
     chest = ("spine_02", "spine_03")
     hips = ("pelvis",)
@@ -17,7 +28,10 @@ def masses(style, open_hat=False):
             _blob((-.132, .015, 1.010), (.065, .057, .085), hips, k=.010),
             _blob((.095, -.103, 1.192), (.041, .015, .060), chest, k=.006),
         ]
-        return field[3:] if open_hat else field
+        if not tailored:
+            return field
+        # The patch pocket is sewn flat to the left chest, tilted with the ribs under it.
+        return [field[3], _blob((.0934, -.060, 1.193), (.040, .011, .056), chest, axis=(.33, -.93, -.16), k=.006)]
     if style == 4:
         # Crossed apron straps and pockets follow the torso; the rolled ledger sits at the hip.
         apron = [
@@ -25,8 +39,15 @@ def masses(style, open_hat=False):
             _blob((0, -.090, .975), (.142, .038, .095), hips, k=.013),
             _blob((0, .104, 1.606), (.079, .079, .066), head, k=.010),
         ]
+        if tailored:
+            # The bib hangs flat a finger off the chest instead of ballooning in front of it.
+            apron[0] = _blob((0, -.087, 1.170), (.127, .022, .172), chest, k=.015)
         for sign in (-1, 1):
-            apron.append(_cone((sign*.104, -.089, 1.40),(sign*.063,-.125,1.236),.019,.023,chest,k=.005))
+            if tailored:
+                apron += _strap([(sign*.104, -.058, 1.40), (sign*.085, -.079, 1.32), (sign*.066, -.090, 1.245)],
+                                .018, chest)
+            else:
+                apron.append(_cone((sign*.104, -.089, 1.40),(sign*.063,-.125,1.236),.019,.023,chest,k=.005))
             apron.append(_blob((sign*.071,-.127,1.031),(.047,.024,.043),hips,k=.007))
         return apron
     # A driver's turned cap with a visor, high collar, shoulder yoke and strapped rear satchel.
@@ -38,7 +59,11 @@ def masses(style, open_hat=False):
         _blob((-.137,.005,.981),(.054,.043,.062),hips,k=.012),
         _cone((.137,-.103,1.397),(-.119,-.116,1.025),.020,.022,chest,k=.008),
     ]
-    return driver[2:] if open_hat else driver
+    if not tailored:
+        return driver
+    # The satchel strap follows the chest from the left shoulder to the right hip.
+    return driver[2:5] + _strap([(.137, -.045, 1.397), (.073, -.078, 1.304), (.009, -.088, 1.211),
+                                 (-.055, -.084, 1.118), (-.119, -.056, 1.025)], .020, chest)
 
 
 def surface(n, style, base, coords, x, y, z, appearance, bandolier, grain):

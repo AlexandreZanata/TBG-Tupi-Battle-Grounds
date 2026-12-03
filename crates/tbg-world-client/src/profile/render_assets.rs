@@ -37,6 +37,8 @@ pub(super) struct ImageBudget {
     textures_with_unknown_layout: usize,
     formats: BTreeMap<String, FormatBudget>,
     representative_surfaces: Vec<SurfaceAllocation>,
+    /// Every counted allocation, largest first, so the total can be attributed.
+    resident_images: Vec<SurfaceAllocation>,
 }
 
 #[derive(Serialize)]
@@ -157,22 +159,32 @@ fn measure(
             .0
             .get_path(id)
             .map(|p| p.to_string().replace('\\', "/"));
+        let allocation = |source: String, role: String| SurfaceAllocation {
+            source,
+            role,
+            format: format!("{:?}", d.format),
+            width: d.size.width,
+            height: d.size.height,
+            layers: d.size.depth_or_array_layers,
+            mip_levels: d.mip_level_count,
+            descriptor_bytes: allocated,
+        };
         if let Some((source, role)) = representative(path.as_deref(), d.label) {
-            report.representative_surfaces.push(SurfaceAllocation {
-                source,
-                role,
-                format: format!("{:?}", d.format),
-                width: d.size.width,
-                height: d.size.height,
-                layers: d.size.depth_or_array_layers,
-                mip_levels: d.mip_level_count,
-                descriptor_bytes: allocated,
-            });
+            report
+                .representative_surfaces
+                .push(allocation(source, role));
         }
+        report.resident_images.push(allocation(
+            path.unwrap_or_else(|| "runtime image".to_owned()),
+            d.label.unwrap_or("unlabeled").to_owned(),
+        ));
     }
     report
         .representative_surfaces
         .sort_by(|a, b| (&a.source, &a.role).cmp(&(&b.source, &b.role)));
+    report.resident_images.sort_by(|a, b| {
+        (b.descriptor_bytes, &a.source, &a.role).cmp(&(a.descriptor_bytes, &b.source, &b.role))
+    });
     let mut ids = HashSet::new();
     let instances = materials.map_or(0, |materials| {
         ids.extend(
