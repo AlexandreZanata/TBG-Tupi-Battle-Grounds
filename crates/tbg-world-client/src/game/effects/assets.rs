@@ -36,6 +36,8 @@ pub(in crate::game) struct Bolt {
     pub first_contact: bool,
     pub target: (u64, u64),
     pub offset: Vec3,
+    /// Shooter lifetime and action sequence of the confirmed shot this projectile belongs to.
+    pub shot: ((u64, u64), u16),
 }
 
 #[derive(Component)]

@@ -71,7 +71,8 @@ libc = "=0.2.191"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # Browser socket, Web Audio playback, locale detection, and persistent settings APIs.
-web-sys = { version = "=0.3.107", features = ["AudioBuffer", "AudioBufferSourceNode", "AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "BinaryType", "CloseEvent", "Event", "GainNode", "MessageEvent", "Navigator", "Storage", "WebSocket"] }
+# StereoPannerNode and BiquadFilter* position each effect and filter it by distance like the native mixer.
+web-sys = { version = "=0.3.107", features = ["AudioBuffer", "AudioBufferSourceNode", "AudioContext", "AudioDestinationNode", "AudioNode", "AudioParam", "BinaryType", "BiquadFilterNode", "BiquadFilterType", "CloseEvent", "Event", "GainNode", "MessageEvent", "Navigator", "StereoPannerNode", "Storage", "WebSocket"] }
 # Inspect ArrayBuffer bounds before transferring browser bytes into client memory.
 js-sys = "=0.3.107"
 # Browser bootstrap and callback ownership.

@@ -8,6 +8,7 @@ mod bodies;
 mod camera_mode;
 pub(crate) mod catalog;
 mod combat_dispatch;
+mod cues;
 mod diagnostics_overlay;
 mod effects;
 mod farmers;
@@ -294,6 +295,7 @@ pub fn run(
         .init_resource::<mounting::Mounting>()
         .init_resource::<bodies::Bodies>()
         .init_resource::<effects::ImpactTiming>()
+        .init_resource::<cues::PresentationCues>()
         .init_resource::<ik::MotionPerfStats>()
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
         .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())

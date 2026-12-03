@@ -10,7 +10,10 @@ use bevy::prelude::*;
 use tbg_world_protocol::EntityLife;
 
 use super::{
-    ConfirmedShot, PresentedTravel, effects::ImpactTiming, locomotion::Locomotion,
+    ConfirmedShot, PresentedTravel,
+    cues::{Cue, CueKind, PresentationCues},
+    effects::ImpactTiming,
+    locomotion::Locomotion,
     scene::WorldCamera,
 };
 
@@ -241,6 +244,7 @@ pub(super) fn present(
     catalog: Res<super::GameCatalog>,
     impacts: Res<ImpactTiming>,
     look: Res<super::camera_mode::Look>,
+    mut cues: ResMut<PresentationCues>,
     mut avatars: Query<
         (
             &AvatarTarget,
@@ -262,6 +266,12 @@ pub(super) fn present(
         state.follow(target, dt, impacts.waiting(target.key, now));
         if !was_defeated && state.visual_life == EntityLife::Defeated {
             debug!(victim = ?target.key, frame_time = now, "Visible defeat began");
+            cues.push(Cue {
+                source: target.key,
+                at: state.shown,
+                kind: CueKind::Defeat,
+                due: now,
+            });
         }
         if state.visual_life != EntityLife::Defeated {
             let desired = if look.first
