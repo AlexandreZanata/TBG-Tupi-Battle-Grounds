@@ -4,8 +4,8 @@ use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::super::{i18n, mount_profile::STABLE_MOUNTS, settings::SettingsState};
 use super::{
-    BORDER_BRASS, CARD_BG, StableCloseButton, StableLabel, StableModal,
-    StableMountButton, StableUiState, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
+    BORDER_BRASS, CARD_BG, StableCloseButton, StableLabel, StableModal, StableMountButton,
+    StableUiState, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
 };
 
 pub(super) fn family_index(catalog_key: &str) -> u8 {

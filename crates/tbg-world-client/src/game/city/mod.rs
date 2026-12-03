@@ -9,10 +9,10 @@ use super::{
     roster::RosterState, scene::WorldCamera, settings::SettingsState,
 };
 pub(super) use attendants::update as dress;
-pub(super) use forge::update as chimney_smoke;
 use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
 };
+pub(super) use forge::update as chimney_smoke;
 pub(super) use panel::{paint, setup};
 use tbg_world_core::{
     Position, RegionId,
@@ -66,7 +66,10 @@ impl ServiceContext {
             _ => Handler::Preview,
         }
     }
-    pub(in crate::game) fn building<'a>(&self, catalog: &'a GameCatalog) -> Option<&'a SettlementService> {
+    pub(in crate::game) fn building<'a>(
+        &self,
+        catalog: &'a GameCatalog,
+    ) -> Option<&'a SettlementService> {
         let Target::Building(i) = self.near? else {
             return None;
         };
