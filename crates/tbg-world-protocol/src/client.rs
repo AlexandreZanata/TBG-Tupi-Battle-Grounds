@@ -5,7 +5,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    MAX_CLIENT_FRAME, WireError,
+    MAX_CLIENT_FRAME, MountIntent, WireError,
     codec::{Direction, Reader, Writer, envelope, require_nonzero},
 };
 
@@ -28,6 +28,7 @@ const SELECT_WEAPON: u8 = 0x07;
 const SELECT_MOUNT: u8 = 0x08;
 const AIM: u8 = 0x09;
 const FARM: u8 = 0x0b;
+const CUSTOMIZE: u8 = 0x0c;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
@@ -76,6 +77,7 @@ pub struct Intent {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum IntentKind {
+    Customize(MountIntent),
     Move {
         dir_x: i8,
         dir_z: i8,
@@ -186,6 +188,7 @@ impl Intent {
         }
         require_nonzero(&[self.region_epoch])?;
         match self.kind {
+            IntentKind::Customize(command) => command.validate(),
             IntentKind::Move { dir_x, dir_z } => {
                 if (-1..=1).contains(&dir_x) && (-1..=1).contains(&dir_z) {
                     Ok(())
@@ -256,6 +259,9 @@ impl Resync {
 
 fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
     match intent.kind {
+        IntentKind::Customize(command) => {
+            writer.append(&(intent.client_seq, intent.region_epoch, CUSTOMIZE, command))
+        }
         IntentKind::Aim { target } => {
             writer.append(&(intent.client_seq, intent.region_epoch, AIM, target))
         }
@@ -323,6 +329,7 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
 fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
     let (client_seq, region_epoch, opcode): (u64, u64, u8) = reader.take()?;
     let kind = match opcode {
+        CUSTOMIZE => IntentKind::Customize(reader.take()?),
         MOVE => {
             let (dir_x, dir_z) = reader.take()?;
             IntentKind::Move { dir_x, dir_z }

@@ -60,9 +60,9 @@ async def admit(session):
     )
     await socket.send(prefix + b"\x01\x00" + digest + bytes.fromhex(session))
     message = await asyncio.wait_for(socket.recv(), 5)
-    check(message[:7] == prefix + b"\x81", "WS 1.12 authenticated Welcome")
+    check(message[:7] == prefix + b"\x81", "WS 1.13 authenticated Welcome")
     begin = await asyncio.wait_for(socket.recv(), 5)
-    check(begin[:7] == prefix + b"\x82", "WS 1.12 region baseline")
+    check(begin[:7] == prefix + b"\x82", "WS 1.13 region baseline")
     cursor = [8]
     epoch, _, entity, generation, _ = [wire.take(begin, cursor) for _ in range(5)]
     return socket, (entity, generation), epoch
@@ -147,5 +147,5 @@ if __name__ == "__main__":
     output = Path(report)
     evidence = []
     digest = hashlib.sha256((Path(content) / "catalog.json").read_bytes()).digest()
-    prefix = b"TBGO\x01\x0c"
+    prefix = b"TBGO\x01\x0d"
     asyncio.run(run())

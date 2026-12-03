@@ -21,6 +21,8 @@ pub(crate) const REWARD_NOTICE: u8 = 0x88;
 // Each of a row's eleven fixed fields needs at least one encoded byte.
 pub(crate) const FORAGE: u8 = 0x8a;
 pub(crate) const STABLE: u8 = 0x8b;
+const MOUNT_CUSTOMIZATION: u8 = 0x8c;
+pub(crate) const MOUNT_STYLES: u8 = 0x8d;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
 
@@ -40,6 +42,8 @@ pub enum ServerMsg {
     Forage(crate::ForageView),
     /// The recipient's own mounts and their experience (1.12, ADR-0031).
     Stable(crate::StableView),
+    MountCustomization(crate::MountCustomizationView),
+    MountStyles(crate::MountStyles),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -264,6 +268,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::TransferNotice(_) => (TRANSFER_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
+        ServerMsg::MountCustomization(_) => (MOUNT_CUSTOMIZATION, MAX_CONTROL_FRAME),
+        ServerMsg::MountStyles(_) => (MOUNT_STYLES, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
     };
@@ -284,6 +290,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ))?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
+        ServerMsg::MountCustomization(view) => view.encode(&mut writer)?,
+        ServerMsg::MountStyles(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
     }
@@ -317,6 +325,10 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         }
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
+        MOUNT_CUSTOMIZATION => {
+            ServerMsg::MountCustomization(crate::MountCustomizationView::decode(&mut reader)?)
+        }
+        MOUNT_STYLES => ServerMsg::MountStyles(crate::MountStyles::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
@@ -338,6 +350,8 @@ impl ServerMsg {
             Self::RewardNotice(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
             Self::Stable(view) => view.validate(),
+            Self::MountCustomization(view) => view.validate(),
+            Self::MountStyles(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5
                 && v.revision <= i64::MAX as u64

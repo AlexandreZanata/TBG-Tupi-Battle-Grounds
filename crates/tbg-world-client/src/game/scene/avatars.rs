@@ -12,6 +12,7 @@ use super::super::{
     catalog,
     locomotion::Locomotion,
     orders::{Order, Orders},
+    riders::MountStyleTarget,
     sync::{ACTION_DUAL_ATTACK, ACTION_SHOOT},
 };
 use super::{
@@ -29,7 +30,7 @@ pub(in crate::game) fn update(
     assets: Res<SceneAssets>,
     orders: Res<Orders>,
     mut scene: ResMut<RegionScene>,
-    mut targets: Query<&mut AvatarTarget>,
+    mut targets: Query<(&mut AvatarTarget, Option<&mut MountStyleTarget>)>,
     mut visible: Local<Vec<(u64, u64)>>,
 ) {
     if scene.region != frame.region_id {
@@ -130,11 +131,20 @@ pub(in crate::game) fn update(
         let Some(asset_name) = asset_name else {
             continue;
         };
+        let style = saddled.then(|| MountStyleTarget {
+            content_ref: entity.content_ref,
+            style: frame.mount_styles.get(&key).copied().unwrap_or_default(),
+        });
         if let Some(avatar) = scene.avatars.get(&key) {
             // An Evolution keeps the same model and grows it in place.
             if avatar.asset.as_str() == asset_name && avatar.local == entity.local {
-                if let Ok(mut current) = targets.get_mut(avatar.entity) {
+                if let Ok((mut current, mount_style)) = targets.get_mut(avatar.entity) {
                     *current = target;
+                    if let (Some(style), Some(mut previous)) = (style, mount_style)
+                        && *previous != style
+                    {
+                        *previous = style;
+                    }
                 }
                 continue;
             }
@@ -162,6 +172,9 @@ pub(in crate::game) fn update(
         commands
             .entity(root)
             .insert((target, AvatarState::new(&target), Locomotion::default()));
+        if let Some(style) = style {
+            commands.entity(root).insert(style);
+        }
         if entity.local {
             commands.spawn((
                 Mesh3d(assets.local_marker_mesh.clone()),

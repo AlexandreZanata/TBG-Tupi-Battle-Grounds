@@ -35,6 +35,7 @@ impl Owner {
                 account_session,
                 stored,
                 stabled,
+                customization,
                 wallet,
                 expires_at,
                 reply,
@@ -46,6 +47,7 @@ impl Owner {
                 self.admit(
                     stored,
                     &stabled,
+                    customization,
                     wallet,
                     expires_at,
                     now,
@@ -64,6 +66,7 @@ impl Owner {
         &mut self,
         stored: StoredCharacter,
         stabled: &[(String, u32)],
+        customization: Vec<crate::persistence::customization::MountState>,
         wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
@@ -124,6 +127,8 @@ impl Owner {
             .or_insert_with(|| Resident {
                 appearance: super::appearance::AppearanceState::new(now),
                 farm: None,
+                customization: Default::default(),
+                customization_pending: None,
                 handle,
                 location: Location::new(&stored, now),
                 session: None,
@@ -143,6 +148,17 @@ impl Owner {
             });
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
+        }
+        let restored =
+            super::customization::restore(self.catalog.mount().customization(), customization);
+        for (mount, style) in restored {
+            if resident
+                .customization
+                .get(&mount)
+                .is_none_or(|old| old.revision <= style.revision)
+            {
+                resident.customization.insert(mount, style);
+            }
         }
         resident.appearance.attach(appearance, account_session);
         resident.retired_at = None;
@@ -176,6 +192,7 @@ impl Owner {
     pub(super) fn stage_inputs(&mut self, now: Instant) -> Vec<Staged> {
         self.finish_appearances(now);
         self.finish_farmers(now);
+        self.finish_customization(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -194,7 +211,8 @@ impl Owner {
                 continue;
             }
             let count = counts.entry(character).or_insert(0);
-            if resident.farm.is_some()
+            if resident.customization_pending.is_some()
+                || resident.farm.is_some()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -209,6 +227,15 @@ impl Owner {
                 session.prepare(&input, &self.catalog, tick, resident.transfer.is_some())
             });
             if let Some(operation) = operation {
+                if let Operation::Customize(_) = operation {
+                    *count = APPLICATIONS_PER_SESSION;
+                    staged.push(Staged {
+                        input,
+                        operation,
+                        route,
+                    });
+                    continue;
+                }
                 if let Operation::Farm {
                     farmer,
                     operation,
@@ -392,13 +419,35 @@ impl Owner {
             if session.lease != route {
                 continue;
             }
+            let (input, operation) = match operation {
+                Operation::Customize(intent) => {
+                    let Some(region) = self.world.region(route.entity().region) else {
+                        continue;
+                    };
+                    match super::customization::Pending::start(
+                        &self.db,
+                        session,
+                        region,
+                        &self.catalog,
+                        input,
+                        intent,
+                    ) {
+                        Ok(pending) => {
+                            resident.customization_pending = Some(pending);
+                            continue;
+                        }
+                        Err((input, result)) => (input, Operation::Resolve(result)),
+                    }
+                }
+                other => (input, other),
+            };
             let result = match operation {
                 Operation::Move { .. }
                 | Operation::Ride { .. }
                 | Operation::Loadout { .. }
                 | Operation::Attack(_)
                 | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
-                Operation::Appearance(_) | Operation::Farm { .. } => None,
+                Operation::Customize(_) | Operation::Appearance(_) | Operation::Farm { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
@@ -420,6 +469,7 @@ impl Owner {
             .values()
             .map(|r| (r.handle, r.appearance.wire()))
             .collect();
+        let styles = super::customization::public_styles(self);
         for resident in self.residents.values_mut() {
             let Some(session) = resident.session.as_mut() else {
                 continue;
@@ -429,6 +479,7 @@ impl Owner {
                     let projection = session.publish(region, &self.catalog, &appearances);
                     if matches!(projection, Projection::Published(_)) {
                         session.publish_stable(region, &self.catalog, now);
+                        session.publish_mount_styles(&styles, now);
                     }
                     projection
                 }

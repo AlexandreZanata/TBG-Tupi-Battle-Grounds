@@ -3,6 +3,7 @@
 pub(crate) mod accounts;
 mod checkpoint;
 mod config;
+pub(crate) mod customization;
 pub(crate) mod farmers;
 pub(crate) mod ground;
 mod identity;
@@ -316,6 +317,15 @@ impl Database {
             .dispatch(CheckpointRequest::Ground(request, complete))?;
         Ok(result)
     }
+    pub(crate) fn try_customization(
+        &self,
+        request: customization::Request,
+    ) -> Result<Received<customization::Reply>, StorageError> {
+        let (completion, received) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Customization(request, completion))?;
+        Ok(received)
+    }
+
     pub(crate) fn try_farmer(
         &self,
         request: farmers::Request,

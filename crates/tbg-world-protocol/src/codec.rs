@@ -16,7 +16,8 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.10 adds farmer services and private item-barter receipts.
 /// 1.11 adds nearby ground items and private inventory snapshots.
 /// 1.12 adds the recipient's private stable ledger: each mount's own experience (ADR-0031).
-pub const VERSION_MINOR: u8 = 12;
+/// 1.13 adds private construction and change-only public mount appearance.
+pub const VERSION_MINOR: u8 = 13;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -138,9 +139,11 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::STABLE) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::MOUNT_STYLES) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::STABLE) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::MOUNT_STYLES) => {
+            Err(WireError::WrongDirection)
+        }
         _ => Err(WireError::UnknownOpcode),
     }
 }

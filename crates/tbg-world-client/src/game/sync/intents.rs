@@ -135,6 +135,27 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_mount_customization(
+        &self,
+        mount_ref: u16,
+        action: tbg_world_protocol::MountAction,
+        revision: u64,
+        operation: [u8; 16],
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Customize(tbg_world_protocol::MountIntent {
+                mount_ref,
+                action,
+                revision,
+                operation,
+            }),
+        }))
+    }
+
     pub(in crate::game) fn prepare_select_mount(
         &self,
         mount_ordinal: u16,
@@ -260,6 +281,25 @@ impl ClientSync {
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.sent_aim = *target;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Customize(command),
+                ..
+            }) if self
+                .prepare_mount_customization(
+                    command.mount_ref,
+                    command.action,
+                    command.revision,
+                    command.operation,
+                    now,
+                )
+                .as_ref()
+                == Some(message) =>
+            {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.mount_request = Some((seq, None));
             }
             ClientMsg::Resync(_) if self.prepare_resync(now).as_ref() == Some(message) => {
                 self.sequence

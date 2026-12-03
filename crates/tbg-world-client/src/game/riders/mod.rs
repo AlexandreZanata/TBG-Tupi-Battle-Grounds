@@ -2,11 +2,15 @@
 //! (`ADR-0027`, `ADR-0028`, `ADR-0030`, `MOTION01-06`). Presentation only.
 
 mod aim;
+mod customize;
 mod equip;
 mod pose;
 mod transition;
 
 pub(super) use aim::aim_upper_body;
+pub(in crate::game) use customize::MountStyleTarget;
+use customize::MountTack;
+pub(super) use customize::customize;
 pub(super) use equip::equip;
 pub(super) use pose::pose;
 
@@ -21,8 +25,6 @@ pub(super) const MAX_AIM_PITCH: f32 = 0.42;
 /// What one mount or on-foot rider avatar wears.
 #[derive(Component, Default, Clone, Copy)]
 pub(super) struct Equipped {
-    pub saddle: Option<Entity>,
-    pub saddle_fit: Option<&'static str>,
     pub seat: Option<Entity>,
     pub rider_human: Option<Entity>,
     pub weapon: Option<Entity>,

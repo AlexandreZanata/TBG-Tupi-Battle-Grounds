@@ -110,5 +110,244 @@
       "footprint_half_extent_cm": 54,
       "max_hp": 185
     }
-  ]
+  ],
+  "customization": {
+    "families": [
+      {
+        "id": "raptor",
+        "members": [
+          "starter-mount",
+          "starter-mount-adult",
+          "starter-mount-alpha"
+        ],
+        "rig": "theropod_light_v1",
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
+      },
+      {
+        "id": "carnotaurus",
+        "members": [
+          "carnotaurus-forest",
+          "carnotaurus-crimson",
+          "carnotaurus-obsidian"
+        ],
+        "rig": "carnotaurus_heavy_v1",
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
+      },
+      {
+        "id": "ankylosaurus",
+        "members": [
+          "ankylosaurus-moss",
+          "ankylosaurus-iron",
+          "ankylosaurus-ember"
+        ],
+        "rig": "ankylosaurus_tank_v1",
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
+      }
+    ],
+    "equipment": [
+      {
+        "ordinal": 1,
+        "id": "raptor_explorer_saddle",
+        "item": "raptor_saddle",
+        "name_pt_br": "Sela de Explorador · Raptor",
+        "name_en_us": "Explorer Saddle · Raptor",
+        "description": "Fitted explorer tack with the original seat and stirrup sockets.",
+        "description_pt_br": "Sela de explorador com assento e estribos nos encaixes originais.",
+        "icon": "raptor_saddle",
+        "rarity": "common",
+        "slot": "saddle",
+        "species": [
+          "raptor"
+        ],
+        "rigs": [
+          "theropod_light_v1"
+        ],
+        "attachment": {
+          "mode": "rigid_socket",
+          "socket": "saddle"
+        },
+        "visuals": {
+          "starter-mount": "raptor_saddle",
+          "starter-mount-adult": "raptor_adult_saddle",
+          "starter-mount-alpha": "raptor_alpha_saddle"
+        },
+        "tint_rgb": [
+          233,
+          183,
+          111
+        ],
+        "required_level": 1
+      },
+      {
+        "ordinal": 2,
+        "id": "carnotaurus_explorer_saddle",
+        "item": "carnotaurus_saddle",
+        "name_pt_br": "Sela de Explorador · Carnotauro",
+        "name_en_us": "Explorer Saddle · Carnotaurus",
+        "description": "Fitted explorer tack with the original seat and stirrup sockets.",
+        "description_pt_br": "Sela de explorador com assento e estribos nos encaixes originais.",
+        "icon": "carnotaurus_saddle",
+        "rarity": "common",
+        "slot": "saddle",
+        "species": [
+          "carnotaurus"
+        ],
+        "rigs": [
+          "carnotaurus_heavy_v1"
+        ],
+        "attachment": {
+          "mode": "rigid_socket",
+          "socket": "saddle"
+        },
+        "visuals": {
+          "carnotaurus-forest": "carnotaurus_saddle",
+          "carnotaurus-crimson": "carnotaurus_saddle",
+          "carnotaurus-obsidian": "carnotaurus_saddle"
+        },
+        "tint_rgb": [
+          233,
+          183,
+          111
+        ],
+        "required_level": 1
+      },
+      {
+        "ordinal": 3,
+        "id": "ankylosaurus_explorer_saddle",
+        "item": "ankylosaurus_saddle",
+        "name_pt_br": "Sela de Explorador · Anquilossauro",
+        "name_en_us": "Explorer Saddle · Ankylosaurus",
+        "description": "Fitted explorer tack with the original seat and stirrup sockets.",
+        "description_pt_br": "Sela de explorador com assento e estribos nos encaixes originais.",
+        "icon": "ankylosaurus_saddle",
+        "rarity": "common",
+        "slot": "saddle",
+        "species": [
+          "ankylosaurus"
+        ],
+        "rigs": [
+          "ankylosaurus_tank_v1"
+        ],
+        "attachment": {
+          "mode": "rigid_socket",
+          "socket": "saddle"
+        },
+        "visuals": {
+          "ankylosaurus-moss": "ankylosaurus_saddle",
+          "ankylosaurus-iron": "ankylosaurus_saddle",
+          "ankylosaurus-ember": "ankylosaurus_saddle"
+        },
+        "tint_rgb": [
+          233,
+          183,
+          111
+        ],
+        "required_level": 1
+      },
+      {
+        "ordinal": 4,
+        "id": "raptor_reinforced_saddle",
+        "item": "reinforced_saddle",
+        "name_pt_br": "Sela Reforçada · Raptor",
+        "name_en_us": "Reinforced Saddle · Raptor",
+        "description": "Fitted tack with a darker leather finish.",
+        "description_pt_br": "Sela ajustada ao Raptor com acabamento em couro escuro.",
+        "icon": "reinforced_saddle",
+        "rarity": "uncommon",
+        "slot": "saddle",
+        "species": [
+          "raptor"
+        ],
+        "rigs": [
+          "theropod_light_v1"
+        ],
+        "attachment": {
+          "mode": "rigid_socket",
+          "socket": "saddle"
+        },
+        "visuals": {
+          "starter-mount": "raptor_saddle",
+          "starter-mount-adult": "raptor_adult_saddle",
+          "starter-mount-alpha": "raptor_alpha_saddle"
+        },
+        "tint_rgb": [
+          120,
+          157,
+          204
+        ],
+        "required_level": 1
+      }
+    ],
+    "skins": [
+      {
+        "ordinal": 1,
+        "id": "raptor_ember",
+        "token_item": "raptor_ember_skin",
+        "name_pt_br": "Brasa",
+        "name_en_us": "Ember",
+        "description": "A warm pigment variant for every Raptor form.",
+        "description_pt_br": "Pigmentação quente para todas as formas de Raptor.",
+        "icon": "rare_fossil",
+        "rarity": "uncommon",
+        "species": [
+          "raptor"
+        ],
+        "target": "body",
+        "tint_rgb": [
+          255,
+          133,
+          91
+        ]
+      },
+      {
+        "ordinal": 2,
+        "id": "raptor_moss",
+        "token_item": "raptor_moss_skin",
+        "name_pt_br": "Musgo",
+        "name_en_us": "Moss",
+        "description": "A cool green pigment variant for every Raptor form.",
+        "description_pt_br": "Pigmentação verde para todas as formas de Raptor.",
+        "icon": "plant_fiber",
+        "rarity": "uncommon",
+        "species": [
+          "raptor"
+        ],
+        "target": "body",
+        "tint_rgb": [
+          118,
+          220,
+          153
+        ]
+      },
+      {
+        "ordinal": 3,
+        "id": "raptor_saddle_sun",
+        "token_item": "raptor_saddle_sun_skin",
+        "name_pt_br": "Couro Solar",
+        "name_en_us": "Sun-dyed Tack",
+        "description": "Warm dyed leather for Raptor saddles.",
+        "description_pt_br": "Tingimento quente para o couro das selas de Raptor.",
+        "icon": "raptor_saddle",
+        "rarity": "uncommon",
+        "species": [
+          "raptor"
+        ],
+        "target": "saddle",
+        "tint_rgb": [
+          255,
+          164,
+          96
+        ]
+      }
+    ]
+  }
 }

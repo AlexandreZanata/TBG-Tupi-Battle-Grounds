@@ -98,7 +98,12 @@ impl BackendCatalog {
             }
         }
         for table in self.loot_tables.values() {
-            for entry in table.guaranteed.iter().chain(table.entries.iter()) {
+            for entry in table
+                .guaranteed
+                .iter()
+                .chain(&table.entries)
+                .chain(&table.bonus)
+            {
                 if !self.items.contains_key(&entry.item_id) {
                     return Err(BackendError::ContentValidation(format!(
                         "loot table {} references unknown item {}",
@@ -111,6 +116,12 @@ impl BackendCatalog {
                         table.id
                     )));
                 }
+            }
+            if table.bonus.len() > 8 || table.bonus.iter().any(|entry| entry.weight > 100) {
+                return Err(BackendError::ContentValidation(format!(
+                    "invalid independent bonus roll in {}",
+                    table.id
+                )));
             }
         }
         for creature in self.creatures.values() {

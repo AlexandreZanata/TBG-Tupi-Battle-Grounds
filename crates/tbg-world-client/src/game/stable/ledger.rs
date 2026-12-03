@@ -28,15 +28,44 @@ pub(super) fn caption(
 ) -> String {
     let earned = experience(frame, catalog, key);
     let starter = catalog.0.mount();
+    let level = super::localize(locale, "Nível", "Level");
     if key != starter.key() {
-        return format!("XP {earned}");
+        return format!("{level} 1  ·  XP {earned}");
     }
     let form = starter
         .evolution()
         .iter()
         .take_while(|stage| stage.experience() <= earned)
         .count();
-    format!("XP {earned}  ·  {}", i18n::form_name(locale, form))
+    format!(
+        "{level} {}  ·  XP {earned}  ·  {}",
+        form + 1,
+        i18n::form_name(locale, form)
+    )
+}
+
+/// Use this mount's saved experience to select the same visible form as gameplay.
+pub(super) fn preview_form(
+    frame: &GameFrame,
+    catalog: &GameCatalog,
+    key: &str,
+) -> Option<(u16, f32)> {
+    let base = catalog.0.mount();
+    let form = if key == base.key() {
+        let earned = experience(frame, catalog, key);
+        base.evolution()
+            .iter()
+            .take_while(|stage| stage.experience() <= earned)
+            .last()
+            .map_or(key, |stage| stage.key())
+    } else {
+        key
+    };
+    let ordinal = super::mount_ref(catalog, form)?;
+    Some((
+        ordinal,
+        crate::game::catalog::presentation_scale(&catalog.0, ordinal),
+    ))
 }
 
 #[cfg(test)]
@@ -75,19 +104,19 @@ mod tests {
         };
         assert_eq!(
             caption(&frame, &catalog, i18n::Locale::EnUs, "starter-mount"),
-            format!("XP {}  ·  Adult", adult + 20)
+            format!("Level 2  ·  XP {}  ·  Adult", adult + 20)
         );
         assert_eq!(
             caption(&frame, &catalog, i18n::Locale::PtBr, "starter-mount"),
-            format!("XP {}  ·  Adulto", adult + 20)
+            format!("Nível 2  ·  XP {}  ·  Adulto", adult + 20)
         );
         assert_eq!(
             caption(&frame, &catalog, i18n::Locale::PtBr, "carnotaurus-forest"),
-            "XP 45"
+            "Nível 1  ·  XP 45"
         );
         assert_eq!(
             caption(&frame, &catalog, i18n::Locale::PtBr, "ankylosaurus-moss"),
-            "XP 0"
+            "Nível 1  ·  XP 0"
         );
     }
 }

@@ -80,6 +80,35 @@ impl RegionState {
         Ok(())
     }
 
+    /// One authorization sample after the current tick's movement and combat.
+    pub fn can_customize_mount(&self, handle: EntityHandle) -> bool {
+        self.entity(handle).is_ok_and(|entity| {
+            self.definition
+                .stable()
+                .is_some_and(|zone| zone.contains(entity.pose.position))
+                && entity.vitals.hp > 0
+                && self.tick >= entity.vitals.locked_until
+                && entity.character().is_ok_and(|actor| {
+                    !actor.passage_fenced
+                        && !matches!(
+                            actor.riding,
+                            Riding::Mounting { .. } | Riding::Dismounting { .. }
+                        )
+                })
+        })
+    }
+
+    pub fn active_mount_key(&self, handle: EntityHandle) -> Option<&str> {
+        Some(
+            self.entity(handle)
+                .ok()?
+                .character()
+                .ok()?
+                .mount_key
+                .as_str(),
+        )
+    }
+
     fn select_mount(&mut self, handle: EntityHandle, mount_key: &str) -> Result<(), WorldError> {
         let stable_zone = self.definition.stable().ok_or(WorldError::InvalidRide)?;
         let (position, experience, current_hp, old_max_hp, riding, fenced) = {

@@ -16,7 +16,7 @@ spec = importlib.util.spec_from_file_location(
 )
 wire = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wire)
-PREFIX = b"TBGO\x01\x0c"
+PREFIX = b"TBGO\x01\x0d"
 
 
 def position(row):

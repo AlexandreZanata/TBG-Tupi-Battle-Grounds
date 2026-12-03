@@ -1,11 +1,16 @@
 //! Pure loading and validation of the versioned Origins gameplay catalog.
 
+mod customization;
 mod definition;
 mod farmers;
 mod fauna;
 pub use farmers::{FARMER_IDS, FarmerDefinition};
 mod geometry;
 mod loader;
+pub use customization::{
+    MountAttachment, MountAttachmentMode, MountCustomizationCatalog, MountEquipmentDefinition,
+    MountFamily, MountRarity, MountSkinDefinition, MountSkinTarget, MountSlot,
+};
 mod validate;
 mod validate_fauna;
 

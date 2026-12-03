@@ -89,12 +89,12 @@ impl MountProfile {
         }
     }
 
-    pub fn fitted_saddle(self, scale: f32) -> &'static str {
+    pub fn fitted_saddle(self, form: &str) -> &'static str {
         // Evolution scales the 40 cm body to 46 cm or 52 cm. The human remains
         // full-size, so the larger animals use progressively shorter leathers.
-        match self.family {
-            MountFamily::Raptor if scale >= 1.225 => RAPTOR_ALPHA_SADDLE,
-            MountFamily::Raptor if scale >= 1.075 => RAPTOR_ADULT_SADDLE,
+        match form {
+            "starter-mount-alpha" => RAPTOR_ALPHA_SADDLE,
+            "starter-mount-adult" => RAPTOR_ADULT_SADDLE,
             _ => self.saddle_asset,
         }
     }

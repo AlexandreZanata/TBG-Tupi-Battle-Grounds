@@ -5,7 +5,7 @@ use bevy::{
     prelude::*,
 };
 
-use super::{AimTracker, Equipped, SEAT, SeatedRider};
+use super::{AimTracker, Equipped, MountTack, SEAT, SeatedRider};
 use crate::assets::{AnimationBinding, AssetInstance, ResolvedSockets};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
@@ -32,6 +32,7 @@ pub(in crate::game) fn pose(
             &Locomotion,
             &AssetInstance,
             &Equipped,
+            Option<&MountTack>,
         ),
         Without<Pooled>,
     >,
@@ -65,7 +66,7 @@ pub(in crate::game) fn pose(
             &AvatarState,
             &AssetInstance,
             &ResolvedSockets,
-            &Equipped,
+            &MountTack,
         ),
         Without<Pooled>,
     >,
@@ -78,7 +79,7 @@ pub(in crate::game) fn pose(
         .map(GlobalTransform::translation)
         .unwrap_or(Vec3::ZERO);
 
-    for (target, state, locomotion, instance, equipped) in &mounts {
+    for (target, state, locomotion, instance, equipped, tack) in &mounts {
         let Some(human) = equipped.rider_human else {
             continue;
         };
@@ -89,6 +90,7 @@ pub(in crate::game) fn pose(
         };
 
         let profile = MountProfile::for_asset_id(instance.id.as_str());
+        let seat_offset = profile.seat_offset + tack.map_or(Vec3::ZERO, MountTack::seat_adjustment);
         let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
         let scale = state.scale.max(0.1);
         rider.idle_time += dt;
@@ -124,8 +126,7 @@ pub(in crate::game) fn pose(
         aim.mounted = true;
         aim.target = target.aim_at;
         aim.owner_yaw = state.yaw;
-        aim.origin =
-            state.shown + (Vec3::Y * (profile.base_seat_m + 0.47) + profile.seat_offset) * scale;
+        aim.origin = state.shown + (Vec3::Y * (profile.base_seat_m + 0.47) + seat_offset) * scale;
 
         secondary.active = rider.dismount.is_none();
         secondary.lod = lod;
@@ -148,7 +149,7 @@ pub(in crate::game) fn pose(
         };
 
         ik.lod = lod;
-        ik.saddle_entity = equipped.saddle;
+        ik.saddle_entity = tack.and_then(MountTack::saddle);
         ik.weapon_entity = equipped.weapon;
         ik.stowed = equipped.stowed;
         ik.weapon_id = target.weapon_id;
@@ -177,14 +178,13 @@ pub(in crate::game) fn pose(
             ik.offhand_target_weight = 0.0;
         }
 
-        *transform = Transform::from_translation((profile.seat_offset - SEAT) / scale)
+        *transform = Transform::from_translation((seat_offset - SEAT) / scale)
             .with_scale(Vec3::splat(1.0 / scale));
         if rider.dismount.is_some()
             && let Some(ground) = target.rider.landing
             && let Some(seat) = equipped.seat.and_then(|e| globals.get(e).ok())
         {
-            let local =
-                super::transition::root(seat, profile.seat_offset, ground, dismount_progress);
+            let local = super::transition::root(seat, seat_offset, ground, dismount_progress);
             transform.translation = seat.affine().inverse().transform_point3(local.translation);
         }
     }
@@ -239,9 +239,14 @@ pub(in crate::game) fn pose(
         };
         let profile = MountProfile::for_asset_id(mount.id.as_str());
         let p = locomotion.climb_progress().unwrap_or(0.0);
-        *transform = super::transition::root(seat, profile.seat_offset, state.shown, 1.0 - p);
+        *transform = super::transition::root(
+            seat,
+            profile.seat_offset + tack.seat_adjustment(),
+            state.shown,
+            1.0 - p,
+        );
         if let Some(mut ik) = ik {
-            ik.saddle_entity = tack.saddle;
+            ik.saddle_entity = tack.saddle();
             ik.profile = Some(profile);
             ik.offhand_target = OffhandTarget::SaddleHorn;
             ik.offhand_target_weight = super::transition::smooth(p / 0.22);

@@ -202,7 +202,11 @@ impl Wire {
             {
                 self.transfer_pending = notice.phase == TransferPhase::Pending;
             }
-            ServerMsg::FarmNotice(_) | ServerMsg::Forage(_) | ServerMsg::Stable(_) => {}
+            ServerMsg::FarmNotice(_)
+            | ServerMsg::Forage(_)
+            | ServerMsg::Stable(_)
+            | ServerMsg::MountStyles(_)
+            | ServerMsg::MountCustomization(_) => {}
             ServerMsg::RewardNotice(notice) => {
                 if matches!(notice.phase, RewardPhase::Committed(_)) {
                     totals.confirmed_rewards += 1;

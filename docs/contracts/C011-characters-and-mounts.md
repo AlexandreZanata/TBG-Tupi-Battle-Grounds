@@ -16,8 +16,8 @@ Define a persistent character with one preview mount it can ride or leave (ADR-0
 authoritative local movement. The first content set has one prehistoric mount,
 proposed key `starter-mount`, shared by all preview characters. Character
 creation is a server-owned development operation under C010 and C015. Mount
-swapping, classes, equipment bonuses and progression trees are
-planned beyond the foundation.
+swapping and per-mount experience are available at Casa da Montaria.
+The stable owns the cosmetic and equipment transactions described below.
 
 ## Inputs and outputs
 
@@ -71,7 +71,16 @@ footprint, mount reach, climb times and landing offset.
 | `C011-I04` | Sweep the square footprint along X, then Z, from the last accepted center. Reject the full component if it would cross an obstacle or the allowed bounds. Check Z from the resulting X position. Use C005 geometry with closed obstacle contact and allow a footprint fully within the closed region boundary. Other entities do not block movement in the preview. |
 | `C011-I05` | Reset held direction to neutral on attach, detach, lease replacement, death, respawn and region handoff. A client or stale generation cannot supply a transform, mount definition, facing, HP, speed, reward or revision. |
 | `C011-I06` | Derive facing from the last accepted nonzero displacement with C007's eight-direction convention. A wholly blocked or zero step keeps the previous facing. Use the same movement and facing rules for C009 local prediction. |
-| `C011-I07` | Keep gameplay attributes in versioned content. Appearance changes cannot modify collision, speed, base HP or reward eligibility. The preview exposes no paid or cosmetic progression operation. |
+| `C011-I07` | Keep gameplay attributes in versioned content. Appearance changes preserve ownership, experience, Evolution, collision, speed, base HP and reward eligibility. |
+
+### Stable customization
+
+| Stable ID | Requirement |
+| --- | --- |
+| `C011-I08` | A mount's customization belongs to its existing world, character and ownership mount key. Skin unlocks are character-wide. Active mount selection follows its existing login policy. |
+| `C011-I09` | The region owner admits changes only inside the configured stable while alive, outside combat, transfer and mount transitions. At most one customization operation per character is in progress. |
+| `C011-I10` | Equipment applies only to explicitly supported species, rigs, sockets and exact forms. The client uses compatible default visuals when a selected appearance lacks a usable variant. Ownership and the selected style survive Evolution. |
+| `C011-I11` | A saddle swap moves the owned instance from the C016 inventory and returns the old instance atomically. Skin unlock consumes one token and adds one entitlement atomically. Retry returns the recorded outcome for the same operation. |
 
 ## Limits and open decisions
 

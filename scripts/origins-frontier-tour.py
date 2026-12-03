@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location(
 )
 witness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(witness)
-PREFIX = b"TBGO\x01\x0c"
+PREFIX = b"TBGO\x01\x0d"
 STEP = 0x03
 SHOOT = 0x06
 SELECT_WEAPON = 0x07
@@ -290,7 +290,7 @@ async def run(args, report):
     package = (args.content / "catalog.json").read_bytes()
     report.update(
         catalog_sha256=hashlib.sha256(package).hexdigest(),
-        wire="1.12",
+        wire="1.13",
         ordered_sector_ids=[regions[k]["id"] for k in sorted(regions)],
     )
     async with websockets.connect(

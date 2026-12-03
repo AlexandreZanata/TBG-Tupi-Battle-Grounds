@@ -41,6 +41,8 @@ pub(crate) struct SessionState {
     pub(super) force_view: bool,
     /// The stable ledger this connection last received (ADR-0032). A new
     /// connection starts from the empty ledger its client also assumes.
+    pub(super) mount_styles_sent:
+        std::collections::BTreeMap<EntityHandle, tbg_world_protocol::MountStyle>,
     pub(super) stable_sent: Vec<tbg_world_protocol::MountExperience>,
 }
 
@@ -79,6 +81,7 @@ impl SessionState {
             previous: Vec::new(),
             force_view: true,
             stable_sent: Vec::new(),
+            mount_styles_sent: Default::default(),
         };
         let session = Session {
             hot_frozen,
@@ -132,6 +135,11 @@ impl SessionState {
             applied: self.last_applied,
             resolved: self.last_resolved,
             previous: self.previous.clone(),
+            mount_styles_sent: self
+                .mount_styles_sent
+                .iter()
+                .map(|(&handle, &style)| (handle, style))
+                .collect(),
         })
     }
 
@@ -147,6 +155,7 @@ impl SessionState {
         self.last_applied = saved.applied;
         self.last_resolved = saved.resolved;
         self.previous = saved.previous;
+        self.mount_styles_sent = saved.mount_styles_sent.into_iter().collect();
         socket.begin.region_epoch = self.epoch.get();
         *socket.input.inner.sequence.lock().ok()? =
             ClientSequence::after_committed(saved.resolved)?;
@@ -238,6 +247,7 @@ impl SessionState {
                         epoch: self.epoch,
                     },
                 },
+                IntentKind::Customize(command) => Operation::Customize(command),
                 IntentKind::Farm {
                     farmer,
                     operation,
@@ -292,6 +302,7 @@ impl SessionState {
         self.view_seq = 0;
         self.last_applied = 0;
         self.previous.clear();
+        self.mount_styles_sent.clear();
         self.snapshots.send_replace(None);
         self.force_view = true;
         Some(())

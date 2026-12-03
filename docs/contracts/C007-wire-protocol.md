@@ -195,6 +195,24 @@ exact version check.
 [Canonical 1.12 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_12.hex)
 pin the inherited bytes, an empty ledger and a two-mount ledger.
 
+### Version 1.13 (stable customization)
+
+The Preview uses gameplay catalog revision 13. Client intention tag `0x0c`
+carries a stable mount ordinal and a bounded action. Browse sends a zero
+revision and an empty operation ID. A mutation sends a nonzero expected
+revision and a UUIDv7 operation ID. Equipped item instances are checked
+against the authenticated owner's inventory.
+
+Server opcode `0x8c` is the private result for a client sequence and mount
+ordinal. It includes the committed style and at most 16 bag equipment
+options and 64 compatible collection options, ordered by ordinal. Server
+opcode `0x8d` carries at most 16 change-only style rows for the current
+region epoch, ordered by entity ID and generation. Each row has public
+catalog ordinals and a customization revision. A row with zero ordinals
+clears the previous style. A new region epoch discards the previous style
+cache. The authenticated player's inventory instances and entitlements are
+private. Inherited layouts match 1.12 with minor byte 13.
+
 ## Invariants
 
 | Stable ID | Requirement |

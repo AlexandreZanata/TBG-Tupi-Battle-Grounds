@@ -390,9 +390,22 @@ pub async fn reconcile_sql(
     world_id: WorldId,
 ) -> BackendResult<SqlReconciliationReport> {
     let world = i64_id(world_id, "world_id")?;
+    let mount_slots: bool = client
+        .query_one(
+            "SELECT to_regclass('tbg_origins.mount_equipment_slots') IS NOT NULL",
+            &[],
+        )
+        .await
+        .map_err(|e| map_pg_err("inspect mount equipment schema", e))?
+        .get(0);
+    let mounted_instances = if mount_slots {
+        "UNION ALL SELECT instance_id FROM tbg_origins.mount_equipment_slots WHERE world_id = $1"
+    } else {
+        ""
+    };
     let row = client
         .query_one(
-            "SELECT
+            &format!("SELECT
                 (SELECT count(*) FROM tbg_origins.wallet_transactions),
                 (SELECT count(*) FROM (
                     SELECT tx_id FROM tbg_origins.wallet_entries
@@ -412,6 +425,7 @@ pub async fn reconcile_sql(
                         SELECT instance_id FROM tbg_origins.inventory_slots WHERE world_id = $1 AND instance_id IS NOT NULL
                         UNION ALL
                         SELECT instance_id FROM tbg_origins.equipment_slots WHERE world_id = $1
+                        {mounted_instances}
                         UNION ALL
                         SELECT instance_id FROM tbg_origins.storage_slots WHERE world_id = $1 AND instance_id IS NOT NULL
                         UNION ALL
@@ -424,7 +438,7 @@ pub async fn reconcile_sql(
                     GROUP BY instance_id HAVING count(*) > 1
                 ) dup),
                 (SELECT COALESCE(SUM(available + reserved), 0)::bigint
-                 FROM tbg_origins.wallet_accounts WHERE world_id = $1)",
+                 FROM tbg_origins.wallet_accounts WHERE world_id = $1)"),
             &[&world],
         )
         .await

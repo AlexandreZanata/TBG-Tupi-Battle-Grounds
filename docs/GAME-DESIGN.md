@@ -39,6 +39,13 @@ Owner rule of 2026-12-02: experience belongs to the dinosaur that earned it. It 
 - The player sees the selected mount's experience in the unit frame (`Snapshot::self_experience`). A login starts on the starter mount; the other mounts keep their experience at the stable.
 - **Proposed (ADR-0032, wire 1.12):** Casa da Montaria shows every own mount's experience on its card, and the starter card also names the Evolution form that experience has reached. The values come from a private stable ledger the server sends to the owner only; other players never receive it.
 
+## Proposed — Modular mount customization
+
+- Casa da Montaria displays the level as the existing Evolution stage number, starting at one. It lets a character preview cosmetics and install owned equipment on each existing mount. Appearance and equipment stay with that mount through selection, Evolution and reconnect. Cosmetic choices leave gameplay attributes and experience intact.
+- The stable admits changes while the character is alive and clear of combat, transfer and mount transitions. An installed saddle can return to the bag, including an atomic exchange when the incoming saddle frees the last slot. Each mount has a fitted basic saddle as a fallback.
+- A matching token permanently unlocks a skin for the character. Selecting an unlocked body skin or saddle finish consumes no further items. Restoring the default appearance resets the colors and returns all installed equipment to the bag if it fits.
+- The initial Ground Loot collection includes four saddles, two Raptor skins and one saddle finish. The [authoring guide](backend/MOUNT-CUSTOMIZATION-CONTENT.md) lists their sources and supported forms.
+
 ## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
 - **Body separation margin (`BODY_MARGIN_CM`)**: `4 cm` minimum horizontal clearance between blocking body colliders (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature`). `DecorativeEntity` never blocks.

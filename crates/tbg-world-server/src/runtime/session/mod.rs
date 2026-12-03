@@ -1,5 +1,6 @@
 //! Bounded session ingress channels, sequencing validation, and public session handles.
 
+mod mount_styles;
 mod projection;
 mod stable;
 mod state;
@@ -159,6 +160,7 @@ pub(in crate::runtime) enum Projection {
 }
 
 pub(crate) enum Operation {
+    Customize(tbg_world_protocol::MountIntent),
     Appearance(u8),
     Farm {
         farmer: u8,

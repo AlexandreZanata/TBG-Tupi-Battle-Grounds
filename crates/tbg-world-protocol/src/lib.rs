@@ -6,6 +6,12 @@ mod client;
 mod forage;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 mod codec;
+mod customization;
+pub use customization::{
+    MAX_MOUNT_OPTIONS, MAX_MOUNT_SKINS, MAX_STYLE_ROWS, MountAction, MountCustomizationView,
+    MountIntent, MountItemOption, MountResult, MountSkinOption, MountStyle, MountStyleRow,
+    MountStyles,
+};
 mod reward;
 mod server;
 mod stable;

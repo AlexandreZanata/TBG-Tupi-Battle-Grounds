@@ -36,6 +36,9 @@ use remote::RemoteTrack;
 use types::{EntityKey, PendingMove, SyncError, VIEW_DEADLINE};
 
 pub(super) struct ClientSync {
+    mount_customization: Option<tbg_world_protocol::MountCustomizationView>,
+    mount_request: Option<(u64, Option<ResultCode>)>,
+    mount_styles: BTreeMap<EntityKey, tbg_world_protocol::MountStyle>,
     status: ClientStatus,
     view: ClientView,
     sequence: ClientSequence,
@@ -77,6 +80,9 @@ impl ClientSync {
     pub(super) fn new() -> Self {
         Self {
             status: ClientStatus::Connecting,
+            mount_customization: None,
+            mount_styles: BTreeMap::new(),
+            mount_request: None,
             view: ClientView::default(),
             sequence: ClientSequence::new(),
             last_receipt: 0,
@@ -106,6 +112,18 @@ impl ClientSync {
             experience: 0,
             stable: Vec::new(),
         }
+    }
+
+    pub(in crate::game) fn mount_customization(
+        &self,
+    ) -> Option<&tbg_world_protocol::MountCustomizationView> {
+        self.mount_customization.as_ref()
+    }
+
+    pub(in crate::game) fn mount_request_rejected(&self, sequence: u64) -> bool {
+        self.mount_request.is_some_and(|(sent, result)| {
+            sent == sequence && result.is_some_and(|code| code != ResultCode::Accepted)
+        })
     }
 
     pub(super) const fn status(&self) -> ClientStatus {
@@ -152,7 +170,17 @@ impl ClientSync {
                 self.not_ready_since = Some(now);
             }
             ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
-            ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
+            ServerMsg::RegionBegin(begin) => {
+                if self
+                    .view
+                    .region()
+                    .is_none_or(|current| begin.region_epoch > current.region_epoch)
+                {
+                    self.mount_styles.clear();
+                    self.mount_customization = None;
+                }
+                self.begin(catalog, begin, now)?;
+            }
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
@@ -167,6 +195,23 @@ impl ClientSync {
             }
             // The ledger belongs to the character, not to a region epoch.
             ServerMsg::Stable(view) => self.stable = view.mounts,
+            ServerMsg::MountCustomization(view) => self.mount_customization = Some(view),
+            ServerMsg::MountStyles(styles) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|begin| begin.region_epoch == styles.region_epoch)
+                {
+                    for row in styles.rows {
+                        let key = (row.entity_id, row.entity_generation);
+                        if row.style.customized() {
+                            self.mount_styles.insert(key, row.style);
+                        } else {
+                            self.mount_styles.remove(&key);
+                        }
+                    }
+                }
+            }
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
@@ -346,6 +391,7 @@ impl ClientSync {
             })
             .collect();
         GameFrame {
+            mount_styles: self.mount_styles.clone(),
             region_id: region.and_then(|begin| RegionId::new(begin.region_id)),
             epoch: region.map_or(0, |begin| begin.region_epoch),
             entities,

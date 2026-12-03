@@ -35,6 +35,7 @@ pub struct AuthenticatedCharacter {
     pub character: StoredCharacter,
     /// ADR-0031: what the character's other mounts earned, in mount key order.
     pub stabled: Vec<(String, u32)>,
+    pub(crate) customization: Vec<super::customization::MountState>,
     pub expires_at: SystemTime,
     pub wallet: Wallet,
     pub appearance: u8,
@@ -124,7 +125,10 @@ pub(super) async fn authenticate(
         .get(0);
     if backend && let Some(current)=client.query_opt("SELECT available AS balance,economy_revision FROM tbg_origins.wallet_accounts WHERE world_id=$1 AND character_id=$2 AND currency_key=$3", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id"),&binding.currency_key()]).await.map_err(super::statement_failure)? {wallet=read_wallet(&current)?;}
     let stabled = stabled_experience(client, binding, &character).await?;
+    let id = i64::try_from(character.character.get()).map_err(|_| StorageError::Incompatible)?;
+    let customization = super::customization::load_all(client, id).await?;
     Ok(AuthenticatedCharacter {
+        customization,
         character,
         stabled,
         expires_at,

@@ -14,7 +14,8 @@ use bevy::prelude::*;
 pub use catalog::{AssetCatalog, CatalogState};
 pub use instance::{
     AimBones, AnimalChain, AnimationBinding, AnimationRequest, AssetInstance, AttachedTo,
-    AttachmentPose, FallbackReason, InstanceState, ResolvedSockets,
+    AttachmentPose, FallbackReason, InstanceState, InstanceSurfaces, ResolvedSockets,
+    StagedAttachment, SurfaceStyle,
 };
 pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
 
@@ -35,6 +36,7 @@ impl Plugin for AssetRegistryPlugin {
                     catalog::track_registry,
                     instance::apply_lod_requests,
                     instance::resolve_instances,
+                    instance::material::apply,
                     instance::bind_attachments,
                     instance::apply_animation_requests,
                     catalog::release_unused_models,

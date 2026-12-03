@@ -1,12 +1,13 @@
 //! Scene binding, bone-socket extraction, and placeholder fallback helpers (AF01).
 
-use bevy::prelude::*;
 use bevy::world_serialization::WorldInstanceReady;
+use bevy::{gltf::GltfMaterialName, prelude::*};
 
 use super::super::catalog::AssetCatalog;
 use super::super::layers;
 use super::{
-    AimBones, AnimationBinding, AssetInstance, InstanceState, Presentation, ResolvedSockets,
+    AimBones, AnimationBinding, AssetInstance, InstanceState, InstanceSurfaces, Presentation,
+    ResolvedSockets,
 };
 
 pub(super) fn spawn_placeholder(
@@ -41,6 +42,7 @@ pub(super) fn bind_scene(
     mut graphs: ResMut<Assets<AnimationGraph>>,
     players: Query<(), With<AnimationPlayer>>,
     transforms: Query<&Transform>,
+    materials: Query<(&MeshMaterial3d<StandardMaterial>, Option<&GltfMaterialName>)>,
     mut instances: Query<&mut AssetInstance>,
 ) {
     let scene = ready.entity;
@@ -53,9 +55,19 @@ pub(super) fn bind_scene(
     let Some(entry) = catalog.entry(&instance.id) else {
         return;
     };
+    let customized = entry.sockets.contains_key("saddle")
+        || entry.asset_type == crate::assets::AssetType::Equipment;
+    let mut surfaces = InstanceSurfaces::default();
     let mut by_name = std::collections::HashMap::new();
     let mut player = None;
     for entity in children.iter_descendants(scene) {
+        if customized && let Ok((material, name)) = materials.get(entity) {
+            surfaces.base.push(super::material::SurfaceSlot {
+                entity,
+                base: material.0.clone(),
+                name: name.map(|name| name.0.clone()),
+            });
+        }
         if let Ok(name) = names.get(entity) {
             by_name.entry(name.as_str()).or_insert(entity);
         }
@@ -225,5 +237,8 @@ pub(super) fn bind_scene(
         });
     }
     commands.entity(root).insert(sockets);
+    if customized {
+        commands.entity(root).insert(surfaces);
+    }
     instance.state = InstanceState::Ready;
 }

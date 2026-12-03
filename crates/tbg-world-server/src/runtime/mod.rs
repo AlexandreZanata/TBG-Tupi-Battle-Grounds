@@ -2,6 +2,7 @@
 
 mod appearance;
 mod checkpoint;
+mod customization;
 pub(crate) mod cutover;
 mod drain;
 mod farmers;
@@ -276,6 +277,7 @@ impl WorldHandle {
                 peer,
                 stored: authenticated.character,
                 stabled: authenticated.stabled,
+                customization: authenticated.customization,
                 appearance: authenticated.appearance,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
@@ -297,6 +299,7 @@ pub(super) struct Admission {
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.
     pub(super) stabled: Vec<(String, u32)>,
+    pub(super) customization: Vec<crate::persistence::customization::MountState>,
     pub(super) wallet: Wallet,
     pub(super) expires_at: CredentialExpiry,
     pub(super) reply: oneshot::Sender<Result<Session, AdmitError>>,
@@ -305,6 +308,8 @@ pub(super) struct Admission {
 pub(super) struct Resident {
     appearance: appearance::AppearanceState,
     farm: Option<farmers::Pending>,
+    customization: BTreeMap<String, tbg_world_protocol::MountStyle>,
+    customization_pending: Option<customization::Pending>,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
     pub(super) session: Option<SessionState>,

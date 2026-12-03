@@ -443,6 +443,39 @@
       "required_level": 1,
       "visual_asset_id": "megatherium_alpha",
       "placeholder_visual": true
+    },
+    {
+      "id": "raptor_ember_skin",
+      "name": "Ember Raptor Appearance Token",
+      "category": "RareCollectible",
+      "stackable": true,
+      "max_stack": 20,
+      "base_value": 25,
+      "required_level": 1,
+      "visual_asset_id": "forest_rock_b",
+      "placeholder_visual": true
+    },
+    {
+      "id": "raptor_moss_skin",
+      "name": "Moss Raptor Appearance Token",
+      "category": "RareCollectible",
+      "stackable": true,
+      "max_stack": 20,
+      "base_value": 25,
+      "required_level": 1,
+      "visual_asset_id": "forest_fern_a",
+      "placeholder_visual": true
+    },
+    {
+      "id": "raptor_saddle_sun_skin",
+      "name": "Sun-Finish Raptor Saddle Token",
+      "category": "RareCollectible",
+      "stackable": true,
+      "max_stack": 20,
+      "base_value": 25,
+      "required_level": 1,
+      "visual_asset_id": "raptor_saddle",
+      "placeholder_visual": true
     }
   ]
 }

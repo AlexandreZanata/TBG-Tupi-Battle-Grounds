@@ -13,3 +13,12 @@ pub fn section(source: &str, name: &str) -> Vec<u8> {
     assert!(!bytes.is_empty(), "fixture missing: {name}");
     bytes
 }
+
+/// Version 1.13 keeps the inherited payloads; the header selects the new feature set.
+#[allow(dead_code)]
+pub fn current(name: &str) -> Vec<u8> {
+    let mut bytes = section(include_str!("v1_12.hex"), name);
+    assert_eq!(&bytes[..6], b"TBGO\x01\x0c");
+    bytes[5] = 13;
+    bytes
+}

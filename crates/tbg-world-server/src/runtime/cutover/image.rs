@@ -15,9 +15,9 @@ use std::{
 use tbg_world_core::{CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick};
 use tokio::time::Instant;
 
-/// 2: residents carry each mount's own experience (ADR-0031). An authority
+/// 3: add committed mount styles to the per-mount experience image. An authority
 /// that writes another version hands off through the cold path.
-const VERSION: u8 = 2;
+const VERSION: u8 = 3;
 
 /// Each mount's experience as the region holds it, the selected mount first.
 fn mount_experience(
@@ -56,6 +56,7 @@ pub(super) struct ResidentImage {
     revision: CharacterRevision,
     /// ADR-0031: every mount's experience, the selected mount first.
     mounts: Vec<(String, u32)>,
+    customization: BTreeMap<String, tbg_world_protocol::MountStyle>,
     balance: u64,
     wallet_revision: u64,
     appearance: u8,
@@ -77,6 +78,7 @@ pub(in crate::runtime) struct SessionImage {
     pub applied: u64,
     pub resolved: u64,
     pub previous: Vec<EntityHandle>,
+    pub mount_styles_sent: Vec<(EntityHandle, tbg_world_protocol::MountStyle)>,
 }
 
 impl Owner {
@@ -105,6 +107,7 @@ impl Owner {
                 entity: r.handle,
                 revision,
                 mounts,
+                customization: r.customization.clone(),
                 balance: r.wallet.balance,
                 wallet_revision: r.wallet.revision,
                 appearance,
@@ -226,6 +229,7 @@ impl Owner {
                     if saved.generation != lease.generation().get()
                         || saved.applied > saved.resolved
                         || saved.previous.len() > tbg_world_protocol::MAX_SNAPSHOT_ROWS
+                        || saved.mount_styles_sent.len() > tbg_world_protocol::MAX_SNAPSHOT_ROWS
                         || !tickets.insert(saved.peer.ticket)
                     {
                         return None;
@@ -253,6 +257,8 @@ impl Owner {
                     now,
                 )?,
                 farm: None,
+                customization: row.customization,
+                customization_pending: None,
                 handle,
                 location: Location::new(&stored, now),
                 session,
@@ -298,6 +304,14 @@ mod tests {
                     ("carnotaurus-forest".to_owned(), 45),
                     ("starter-mount".to_owned(), 120),
                 ],
+                customization: BTreeMap::from([(
+                    "starter-mount".to_owned(),
+                    tbg_world_protocol::MountStyle {
+                        skin: 1,
+                        revision: 3,
+                        ..Default::default()
+                    },
+                )]),
                 balance: 12,
                 wallet_revision: 1,
                 appearance: 0,
@@ -312,13 +326,17 @@ mod tests {
 
     #[test]
     fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
-        assert_eq!(VERSION, 2, "ADR-0031 changed what a resident row holds");
+        assert_eq!(VERSION, 3, "Mount customization changes the resident image");
         let text = serde_json::to_string(&sealed()).unwrap();
         let mounts = r#""mounts":[["carnotaurus-forest",45],["starter-mount",120]]"#;
         assert!(text.contains(mounts), "{text}");
         let restored: Image = serde_json::from_str(&text).expect("the current shape decodes");
         assert_eq!(restored.version, VERSION);
         assert_eq!(restored.residents[0].mounts, sealed().residents[0].mounts);
+        assert_eq!(
+            restored.residents[0].customization,
+            sealed().residents[0].customization
+        );
 
         // A version 1 resident held one shared `experience`; it must not decode.
         let shared = text.replace(mounts, r#""experience":120"#);

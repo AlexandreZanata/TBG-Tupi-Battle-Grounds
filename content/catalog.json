@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 12,
+  "revision": 13,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -18,7 +18,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "b7c2566889ba903a70918810fb872db8d6d55da7fd1b0440739505158ef38f57"
+      "sha256": "7c5fe2c8742ad044eef183649942e3fec427560ad137fe347359faa6f13339b2"
     },
     {
       "path": "regions/ancient-highlands.json",

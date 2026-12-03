@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const MAGIC: &[u8; 8] = b"TBGHOT01";
+const MAGIC: &[u8; 8] = b"TBGHOT02";
 const MAX_WORLD: usize = 16 * 1024 * 1024;
 const MAX_META: usize = 1024 * 1024;
 const HEADER: usize = 48;

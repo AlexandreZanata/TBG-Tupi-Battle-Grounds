@@ -53,6 +53,10 @@ impl IdentityRequest {
 }
 
 pub(super) enum CheckpointRequest {
+    Customization(
+        super::customization::Request,
+        Completion<super::customization::Reply>,
+    ),
     Write(
         PreparedCheckpoint,
         Completion<tbg_world_core::CharacterRevision>,
@@ -85,6 +89,7 @@ impl CheckpointRequest {
             Self::Reconcile { .. } => Operation::Reconcile,
             Self::Transfer(..) => Operation::Transfer,
             Self::Ground(..) | Self::Reward(..) => Operation::Reward,
+            Self::Customization(..) => Operation::Checkpoint,
         }
     }
 }
@@ -230,6 +235,15 @@ pub(super) async fn checkpoint_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         transfer::settle(&mut client, &binding, transfer, decision),
+                    )
+                    .await
+            }
+            CheckpointRequest::Customization(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::customization::execute(&mut client, request),
                     )
                     .await
             }

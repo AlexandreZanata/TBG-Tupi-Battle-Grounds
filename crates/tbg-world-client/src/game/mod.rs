@@ -9,6 +9,7 @@ mod camera_mode;
 pub(crate) mod catalog;
 mod combat_dispatch;
 mod cues;
+mod customization;
 mod diagnostics_overlay;
 mod effects;
 mod farmers;
@@ -155,6 +156,7 @@ pub(super) struct RenderEntity {
 
 #[derive(Default, Resource)]
 pub(super) struct GameFrame {
+    pub mount_styles: std::collections::BTreeMap<(u64, u64), tbg_world_protocol::MountStyle>,
     pub region_id: Option<RegionId>,
     pub epoch: u64,
     pub entities: Vec<RenderEntity>,
@@ -324,18 +326,24 @@ pub fn run(
             (
                 (
                     map::input,
-                    mouse_orders.run_if(map::world_input_enabled),
+                    mouse_orders
+                        .run_if(map::world_input_enabled)
+                        .run_if(stable::world_controls_enabled),
                     (
                         hud::selector::update,
                         combat_input
                             .run_if(map::world_input_enabled)
-                            .run_if(hud::selector::world_shortcuts),
+                            .run_if(hud::selector::world_shortcuts)
+                            .run_if(stable::world_controls_enabled),
                     )
                         .chain(),
-                    mounting::input.run_if(map::world_input_enabled),
-                    auto_strike,
+                    mounting::input
+                        .run_if(map::world_input_enabled)
+                        .run_if(stable::world_controls_enabled),
+                    auto_strike.run_if(stable::world_controls_enabled),
                     publish,
                     scene::update,
+                    riders::customize,
                     riders::equip,
                     world_dressing::update,
                     effects::prepare_shots,
@@ -357,7 +365,7 @@ pub fn run(
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
-                    stable::update.run_if(map::world_input_enabled),
+                    stable::update,
                     farmers::update,
                     settings::panel::update.run_if(map::world_input_enabled),
                     (
@@ -378,6 +386,12 @@ pub fn run(
                     .chain(),
             )
                 .chain(),
+        )
+        .add_systems(Update, stable::present.after(stable::update))
+        .add_systems(
+            PostUpdate,
+            stable::layer_preview
+                .before(bevy::camera::visibility::VisibilitySystems::CheckVisibility),
         )
         .add_systems(Startup, (effects::setup, map::setup, nameplates::setup))
         .add_systems(

@@ -1,4 +1,4 @@
-//! Attach and dynamically swap per-family saddles, seated humans, and Hunter's Bag weapons.
+//! Attach and dynamically swap seated humans and Hunter's Bag weapons.
 
 use std::{collections::BTreeMap, sync::LazyLock};
 
@@ -9,52 +9,41 @@ use crate::assets::{AssetId, AssetInstance, AttachedTo, AttachmentPose, spawn_as
 use crate::game::{
     avatar::AvatarTarget,
     ik::RiderIkState,
-    mount_profile::{MountProfile, WEAPONS, weapon_profile},
+    mount_profile::{WEAPONS, weapon_profile},
     scene::Pooled,
     secondary_motion::SecondaryMotion,
 };
 
 // Equipment choices are packaged catalogs. Keep the validated IDs borrowed until an instance needs ownership.
 static EQUIPMENT_IDS: LazyLock<BTreeMap<&'static str, AssetId>> = LazyLock::new(|| {
-    let saddles = [
-        MountProfile::RAPTOR,
-        MountProfile::CARNOTAURUS,
-        MountProfile::ANKYLOSAURUS,
-    ];
     crate::game::roster::entries()
         .iter()
         .map(|look| look.id.as_str())
         .chain(WEAPONS.iter().map(|weapon| weapon.asset_id))
-        .chain(saddles.map(|mount| mount.saddle_asset))
-        .chain([
-            crate::game::mount_profile::RAPTOR_ADULT_SADDLE,
-            crate::game::mount_profile::RAPTOR_ALPHA_SADDLE,
-        ])
         .filter_map(|key| AssetId::parse(key).map(|id| (key, id)))
         .collect()
 });
 
-/// Attach/remove per-family saddles, riders, and active Hunter's Bag weapons as lifetimes change.
+/// Attach and remove riders and active weapons as lifetimes change.
 pub(in crate::game) fn equip(
     mut commands: Commands,
     settings: Res<crate::game::settings::SettingsState>,
-    avatars: Query<(Entity, &AvatarTarget, &AssetInstance, Option<&Equipped>), Without<Pooled>>,
+    avatars: Query<
+        (Entity, &AvatarTarget, Option<&Equipped>),
+        (With<AssetInstance>, Without<Pooled>),
+    >,
 ) {
     let ids = &*EQUIPMENT_IDS;
-    for (owner, target, instance, equipped) in &avatars {
+    for (owner, target, equipped) in &avatars {
         let look = crate::game::roster::visible(target.appearance, target.local, &settings);
         let choice = crate::game::roster::entries()
             .iter()
             .position(|e| e.id == look.id)
             .unwrap_or(0);
-        let profile = MountProfile::for_asset_id(instance.id.as_str());
-        let fit = profile.fitted_saddle(target.scale);
         let weapon_cfg = weapon_profile(target.weapon_id);
-        let (Some(rider_id), Some(saddle_id), Some(weapon_id_asset)) = (
-            ids.get(look.id.as_str()),
-            ids.get(fit),
-            ids.get(weapon_cfg.asset_id),
-        ) else {
+        let (Some(rider_id), Some(weapon_id_asset)) =
+            (ids.get(look.id.as_str()), ids.get(weapon_cfg.asset_id))
+        else {
             continue;
         };
 
@@ -70,30 +59,6 @@ pub(in crate::game) fn equip(
             after.rider_human = None;
         }
         after.appearance = choice;
-
-        // 1. Mount-specific fitted saddle on `socket_saddle`.
-        if after.saddle_fit != Some(fit)
-            && let Some(old) = after.saddle.take()
-        {
-            commands.entity(old).despawn();
-        }
-        match (target.saddled, after.saddle) {
-            (true, None) => {
-                let item = spawn_asset(&mut commands, saddle_id.clone(), Transform::IDENTITY);
-                commands.entity(item).insert(crate::assets::AttachedTo {
-                    owner,
-                    socket: "saddle".to_owned(),
-                });
-                after.saddle = Some(item);
-                after.saddle_fit = Some(fit);
-            }
-            (false, Some(item)) => {
-                commands.entity(item).despawn();
-                after.saddle = None;
-                after.saddle_fit = None;
-            }
-            _ => {}
-        }
 
         // 2. Seated human at `socket_rider` with SecondaryMotion, AimTracker, and RiderIkState.
         match (target.ridden, after.seat) {
@@ -247,7 +212,6 @@ pub(in crate::game) fn equip(
         after.stowed = stowed;
 
         if before.stowed != after.stowed
-            || before.saddle != after.saddle
             || before.seat != after.seat
             || before.rider_human != after.rider_human
             || before.weapon != after.weapon

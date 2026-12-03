@@ -116,6 +116,11 @@ impl ClientSync {
         if self.last_attack == Some(result.client_seq) {
             self.attack_result = Some(result.result_code);
         }
+        if let Some((sequence, code)) = self.mount_request.as_mut()
+            && *sequence == result.client_seq
+        {
+            *code = Some(result.result_code);
+        }
         self.outstanding.retain(|seq| *seq != result.client_seq);
         if result.result_code != ResultCode::Accepted {
             if self.outstanding_resync == Some(result.client_seq) {

@@ -47,10 +47,10 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::ProgressOnFoot => "A pé (montaria aguarda)",
         TextKey::BagTitleHunter => "Bolsa de Caçador",
         TextKey::BagTitleExplorer => "Mochila de Explorador",
-        TextKey::StablePrompt => "[G] Casa da Montaria - Trocar Dinossauro",
+        TextKey::StablePrompt => "[G] Casa da Montaria · Personalizar montarias",
         TextKey::StableTitle => "CASA DA MONTARIA - ESTÁBULO DO OUTPOST",
         TextKey::StableSubtitle => {
-            "Deixe sua montaria atual no cercado e escolha qualquer dinossauro liberado para teste."
+            "Veja a prévia deste dinossauro ou escolha-o como montaria ativa."
         }
         TextKey::StableCloseButton => "Fechar [G]",
         TextKey::StableRoleAgile => "Ágil | Evolução",

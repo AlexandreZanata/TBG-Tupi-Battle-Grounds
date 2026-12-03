@@ -1,6 +1,8 @@
 //! Per-entity asset state: loading, socket resolution, animation, and fallback (AF01).
 
 mod binding;
+pub(super) mod material;
+pub use material::{InstanceSurfaces, SurfaceStyle};
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -169,6 +171,10 @@ pub struct AttachedTo {
     pub socket: String,
 }
 
+/// Equipment prepares its meshes and sockets without becoming visible yet.
+#[derive(Component)]
+pub struct StagedAttachment;
+
 pub(super) fn resolve_instances(
     mut commands: Commands,
     mut catalog: ResMut<AssetCatalog>,
@@ -256,10 +262,11 @@ pub(super) fn bind_attachments(
         &AttachedTo,
         Option<&ChildOf>,
         Option<&AttachmentPose>,
+        Has<StagedAttachment>,
     )>,
     owners: Query<(&AssetInstance, Option<&ResolvedSockets>)>,
 ) {
-    for (entity, attached, parent, pose) in &attachments {
+    for (entity, attached, parent, pose, staged) in &attachments {
         let Ok((owner, sockets)) = owners.get(attached.owner) else {
             commands.entity(entity).despawn();
             continue;
@@ -269,7 +276,7 @@ pub(super) fn bind_attachments(
             .and_then(|sockets| sockets.entities.get(&attached.socket).copied());
         let target = socket.unwrap_or(attached.owner);
         if parent.map(ChildOf::parent) != Some(target) {
-            let visibility = if socket.is_some() {
+            let visibility = if socket.is_some() && !staged {
                 Visibility::Inherited
             } else {
                 Visibility::Hidden
@@ -308,9 +315,12 @@ pub(super) fn apply_lod_requests(
                 commands.entity(*child).despawn();
             }
         }
-        commands
-            .entity(entity)
-            .remove::<(AnimationBinding, ResolvedSockets, AimBones)>();
+        commands.entity(entity).remove::<(
+            AnimationBinding,
+            ResolvedSockets,
+            AimBones,
+            InstanceSurfaces,
+        )>();
         instance.lod = requested.0;
         instance.state = InstanceState::Loading;
     }

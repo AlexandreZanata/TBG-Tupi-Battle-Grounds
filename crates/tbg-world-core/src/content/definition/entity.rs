@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 
-use super::super::limited_vec;
+use super::super::{MountCustomizationCatalog, limited_vec};
 
 pub(in crate::content) const MAX_EVOLUTION_STAGES: usize = 4;
 pub(in crate::content) const MAX_ARSENAL_WEAPONS: usize = 8;
@@ -33,6 +33,8 @@ pub struct MountDefinition {
     /// Additional playable mounts available at Casa da Montaria (ADR-0030).
     #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_STABLE_MOUNTS>")]
     pub(in crate::content) stable_mounts: Vec<StableMountDefinition>,
+    #[serde(default)]
+    pub(in crate::content) customization: MountCustomizationCatalog,
 }
 
 /// An additional playable dinosaur mount selectable at Casa da Montaria (ADR-0030).
@@ -207,6 +209,10 @@ impl MountDefinition {
         } else {
             self.arsenal.get(index - 1)
         }
+    }
+
+    pub fn customization(&self) -> &MountCustomizationCatalog {
+        &self.customization
     }
 
     pub fn stable_mounts(&self) -> &[StableMountDefinition] {

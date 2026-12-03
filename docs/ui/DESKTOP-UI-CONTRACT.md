@@ -269,3 +269,21 @@ dock scale run on every desktop target.
 | Bottom bars | The experience ribbon is gone from the bottom edge. Quick weapons, the item card and the satchel sit 2.2 vh above it, the Auto-Farm chip rides above them and the Mount Stable prompt is centred above the bars. Selection uses a ring over the slot art. Slot captions are one line with an ellipsis. | Same captures | Pending | Pending |
 | Dialog scale | Mount Stable, settings, roster and the tactical map follow the HUD scale above their authored size and never shrink below it. The controls card and the stable prompt scale with the HUD. | Same captures | Pending | Pending |
 | Mount Stable experience (ADR-0032, wire 1.12) | Each of the seven cards shows its own mount's experience from the private stable ledger as one unwrapped `XP n` line. The starter card adds the Evolution form that experience has reached. A mount that has earned nothing reads `XP 0`. | Captured at 1920 × 1080 in pt-BR and en-US after earning on two mounts against a 1.12 authority. [Captures and checks](../evidence/ORIGINS-STABLE-LEDGER.md) | Pending | Pending |
+
+## Modular mount customization
+
+The customization panel replaces the Mount Stable card grid. Its inspection
+shows experience for the selected mount from the private stable ledger and
+resolves the starter's Evolution form from that value. The existing
+field-kit frame, localized labels and stable entrance are shared. Mounted
+presentation follows [ART-007](../assets/contracts/ART-007-sockets-and-mounting.md)
+and [ART-008](../assets/contracts/ART-008-modular-equipment.md).
+
+| Visible case | Shared desktop presentation and motion | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Stable entry, navigation and results | G or the yard prompt opens the stable. Compare the mount list, per-mount level, experience and role, tab selection, item icons and rarity text, equipped and locked options, pending confirmation, rejection and retry. Armor and Accessories show their future slots. Check the shared panel in pt-BR and en-US at 1280 × 720 and 1920 × 1080. | Pending rendered capture and input exercise. | Pending. | Pending. |
+| Private 3D inspection | The panel uses an isolated 420 × 280 view of the registered mount, its Idle clip, fitted saddle and material setup. Drag orbits and the wheel zooms. Compare returns to the saved look during an inspection, including while testing a locked skin. Closing the panel releases the preview subjects and suspends its camera. | Pending capture of the orbit, zoom, comparison and open/close sequence. | Pending. | Pending. |
+| Skin and saddle finish in the world | A confirmed style changes the intended body or saddle surface. The previous surface remains visible during loading. Verify the local and nearby same-species bodies separately and compare Idle, Walk and Run phase, pose, silhouette and saddle appearance before and after the change. | Pending two-client captures and matched motion samples. | Pending. | Pending. |
+| Fitted saddle replacement and fallback | The existing seat, stirrups, hand support and movement use the fitted saddle for the exact Evolution form. Watch the current saddle while its replacement loads, then check the seat, weapon and both feet in Idle, Walk, Run, mount and dismount. The basic saddle supplies the compatible fallback. | Pending both-side contact captures and matched transition clips. | Pending. | Pending. |
+| Evolution and mount selection | Compare the starter before and after each Evolution boundary with its saved skin and logical saddle. Check the selected fit on the new form and the same rider and gait timing. Switch between two owned mounts and observe each mount's own saved style. | Pending captures for the three Raptor forms and a second mount family. | Pending. | Pending. |
+| Nearby appearance and recovery | The visible mount lifetime uses its accepted style on entry to the area of interest, after a customization commit, after switching mounts, and after re-entry, passage or reconnect. Compare acceptance and visual swap timing on both clients. The stable's private inventory and collection stay in the owner's panel. | Pending two-client captures through these transitions. | Pending. | Pending. |

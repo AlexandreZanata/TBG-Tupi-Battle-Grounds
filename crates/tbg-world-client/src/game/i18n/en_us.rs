@@ -47,11 +47,9 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::ProgressOnFoot => "On foot (mount waits)",
         TextKey::BagTitleHunter => "Hunter's Bag",
         TextKey::BagTitleExplorer => "Explorer's Pack",
-        TextKey::StablePrompt => "[G] Mount Stable - Swap Dinosaur",
+        TextKey::StablePrompt => "[G] Mount Stable · Customize mounts",
         TextKey::StableTitle => "MOUNT STABLE - OUTPOST PADDOCK",
-        TextKey::StableSubtitle => {
-            "Park your current mount in the paddock and pick any unlocked dinosaur for testing."
-        }
+        TextKey::StableSubtitle => "Preview this dinosaur here or select it as your active mount.",
         TextKey::StableCloseButton => "Close [G]",
         TextKey::StableRoleAgile => "Agile | Evolves",
         TextKey::StableRoleHeavy => "Heavy Brawler",

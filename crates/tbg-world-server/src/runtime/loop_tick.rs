@@ -150,7 +150,12 @@ impl Owner {
     }
 
     fn ingress_drained(&self) -> bool {
-        self.pending.is_empty() && self.input_rx.is_empty()
+        self.pending.is_empty()
+            && self.input_rx.is_empty()
+            && self
+                .residents
+                .values()
+                .all(|resident| resident.customization_pending.is_none())
     }
 
     fn advance(&mut self, now: Instant, due: Instant) -> bool {

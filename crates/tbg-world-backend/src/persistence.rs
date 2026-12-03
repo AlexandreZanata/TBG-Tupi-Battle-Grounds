@@ -41,6 +41,11 @@ pub const BACKEND_MIGRATIONS: &[BackendMigration] = &[
         name: "1006-be-wiring-runtime.sql",
         sql: MIGRATION_1006_SQL,
     },
+    BackendMigration {
+        version: 1011,
+        name: "1011-mount-customization.sql",
+        sql: include_str!("../../../migrations/backend/1011-mount-customization.sql"),
+    },
 ];
 
 /// Server migrations whose objects (`worlds`, `regions`, `characters`) the

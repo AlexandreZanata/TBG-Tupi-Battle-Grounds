@@ -37,6 +37,17 @@ pub(super) fn validate_definitions(
     validate_rider(mount)?;
     validate_weapons(mount)?;
     validate_stable_mounts(mount)?;
+    let forms = std::iter::once(mount.key())
+        .chain(mount.evolution().iter().map(|stage| stage.key()))
+        .chain(mount.stable_mounts().iter().map(|stable| stable.key()))
+        .collect();
+    if !mount.customization().valid(&forms) {
+        return Err(invalid(
+            Error::InvalidDefinition,
+            mount.key(),
+            "customization",
+        ));
+    }
     // Pads and passages must admit the largest Evolution form or stable mount.
     let largest_extent = mount
         .evolution

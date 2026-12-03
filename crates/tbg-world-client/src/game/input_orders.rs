@@ -4,7 +4,7 @@ use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 
 use super::{
     ClientStatus, GameCatalog, GameFrame, Link, Session, bodies, input, orders, profiling, scene,
-    send,
+    send, stable,
 };
 
 /// Scripted profile walk, then movement keys, then mouse orders (ADR-0024).
@@ -12,6 +12,7 @@ use super::{
 pub(super) fn send_movement(
     keys: Res<ButtonInput<KeyCode>>,
     scripted: Res<profiling::ScriptedWalk>,
+    stable: Res<stable::StableUiState>,
     look: Res<super::camera_mode::Look>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
@@ -32,7 +33,7 @@ pub(super) fn send_movement(
     let due = session.sync.movement_due(now);
     let climbing = session.sync.local_climbing();
     let steer = match scripted.0 {
-        _ if climbing => due.then_some((0, 0)),
+        _ if climbing || stable.open => due.then_some((0, 0)),
         Some(walk) => Some(walk),
         None if keyed != (0, 0) => Some(keyed),
         None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),

@@ -151,15 +151,20 @@ pub(in crate::game) fn send(
     connection: &mut Connection,
     message: &ClientMsg,
     now: std::time::Duration,
-) {
+) -> bool {
     match connection.try_send(message) {
-        Ok(()) => {
-            if let Err(error) = sync.record_sent(catalog, message, now) {
+        Ok(()) => match sync.record_sent(catalog, message, now) {
+            Ok(()) => true,
+            Err(error) => {
                 sync.close(error.label());
+                false
             }
+        },
+        Err(SendError::Busy) => false,
+        Err(_) => {
+            sync.close("Connection could not send");
+            false
         }
-        Err(SendError::Busy) => {}
-        Err(_) => sync.close("Connection could not send"),
     }
 }
 

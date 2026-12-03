@@ -156,6 +156,9 @@ pub struct LootTableDef {
     pub rolls: u32,
     pub guaranteed: Vec<LootEntryDef>,
     pub entries: Vec<LootEntryDef>,
+    /// Additional independent percentage rolls after regular rewards.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bonus: Vec<LootEntryDef>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
