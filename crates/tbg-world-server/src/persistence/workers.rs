@@ -46,6 +46,11 @@ pub(super) enum IdentityRequest {
         super::workshop::Request,
         Completion<tbg_world_protocol::CraftView>,
     ),
+    /// ECO05: a stable gear request.
+    MountGear(
+        super::mount_gear::Request,
+        Completion<super::mount_gear::Outcome>,
+    ),
     /// ECO04: the carried weapons after a pickup changed the bag.
     Belt(i64, Completion<(u64, Vec<tbg_world_protocol::WeaponCard>)>),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
@@ -61,6 +66,7 @@ impl IdentityRequest {
             | Self::Farmer(..)
             | Self::Market(..)
             | Self::Workshop(..)
+            | Self::MountGear(..)
             | Self::Belt(..)
             | Self::Account(..)
             | Self::Authenticate(..) => Operation::Authenticate,
@@ -184,6 +190,15 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::workshop::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::MountGear(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::mount_gear::perform(&mut client, request),
                     )
                     .await
             }

@@ -257,6 +257,9 @@ impl SessionState {
                     catalog,
                     action,
                 },
+                IntentKind::MountGear { revision, action } => {
+                    Operation::MountGear { revision, action }
+                }
                 IntentKind::Farm {
                     farmer,
                     operation,

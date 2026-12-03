@@ -77,7 +77,9 @@ impl SessionState {
                     },
                     weapon_id: entity.weapon_id,
                     action_seq: entity.action_seq,
-                    pvp_flags: region.player_combat_flags(entity.handle),
+                    // ECO05: the saddle and armor visuals ride beside the PvP bits.
+                    pvp_flags: region.player_combat_flags(entity.handle)
+                        | region.gear_visuals(entity.handle),
                     appearance: appearances.get(&entity.handle).copied().unwrap_or(0),
                     rider: {
                         let hint = tbg_world_protocol::RiderPose {

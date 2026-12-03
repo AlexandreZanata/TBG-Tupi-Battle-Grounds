@@ -273,6 +273,7 @@ impl Owner {
                 progress: Progress::new(row.mounts, now),
                 // ECO04: the actor kept its belt; provenance is reread on the next tick.
                 armory: Default::default(),
+                gear: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;

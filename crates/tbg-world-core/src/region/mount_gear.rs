@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::{RegionState, mount_individual::HpPolicy};
 use crate::entity::{EntityKind, Riding};
 use crate::genetics::{EffectiveStats, MAX_DAMAGE, MAX_DEFENSE, MAX_HP, MAX_STEP_CM, MIN_STEP_CM};
-use crate::{EntityHandle, WorldError, upgraded_damage};
+use crate::{ControlLease, EntityHandle, WorldError, upgraded_damage};
 
 /// One of each: saddle, head, body, legs, accessory.
 pub const MAX_GEAR_SLOTS: usize = 5;
@@ -115,11 +115,13 @@ impl RegionState {
     }
 
     /// Install the gear persistence confirmed. Live wear of the same piece and repair
-    /// generation is kept, the saddle flags follow, and stats refresh without healing.
+    /// generation is kept, the saddle flags follow, and stats refresh without healing; a
+    /// character entering the world (`spawned`) keeps its share of HP instead.
     pub(crate) fn set_mount_gear(
         &mut self,
         handle: EntityHandle,
         mut gear: BTreeMap<u64, Vec<GearPiece>>,
+        spawned: bool,
     ) -> Result<(), WorldError> {
         if gear.values().any(|pieces| {
             pieces.len() > MAX_GEAR_SLOTS
@@ -149,8 +151,36 @@ impl RegionState {
                 .is_some_and(|pieces| pieces.iter().any(|p| p.slot == SADDLE_SLOT));
         }
         actor.gear = gear;
-        self.refresh_mount(handle, HpPolicy::Keep);
+        let policy = if spawned {
+            HpPolicy::Ratio
+        } else {
+            HpPolicy::Keep
+        };
+        self.refresh_mount(handle, policy);
         Ok(())
+    }
+
+    /// Where gear may change: alive at Casa da Montaria's counter while it offers saddles or
+    /// armor, not climbing on or off, and not tagged for combat. Yields the ridden dinosaur's
+    /// instance, whose gear changes only on foot.
+    pub fn gear_access(&self, lease: ControlLease) -> Option<Option<u64>> {
+        let service = self.counter_in_reach(lease)?;
+        if service.id != "mount_stable" || !(service.offers("saddles") || service.offers("armor")) {
+            return None;
+        }
+        let actor = self.entity(lease.entity()).ok()?.character().ok()?;
+        let climbing = matches!(
+            actor.riding,
+            Riding::Mounting { .. } | Riding::Dismounting { .. }
+        );
+        if climbing || self.player_combat_flags(lease.entity()) & 1 != 0 {
+            return None;
+        }
+        Some(
+            (actor.riding == Riding::Mounted)
+                .then(|| actor.individuals.get(&actor.mount_key).map(|i| i.instance))
+                .flatten(),
+        )
     }
 
     /// One received hit wears every piece of the ridden dinosaur by one point; a piece that

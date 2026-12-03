@@ -12,6 +12,7 @@ mod ingress;
 mod life;
 mod loop_tick;
 mod market;
+mod mount_gear;
 mod progress;
 mod reward;
 mod session;
@@ -286,6 +287,7 @@ impl WorldHandle {
                 stabled: authenticated.stabled,
                 roster: authenticated.roster,
                 belt: authenticated.belt,
+                gear: authenticated.gear,
                 carried_weapons: authenticated.carried_weapons,
                 entitled_weapons: authenticated.entitled_weapons,
                 carriage_revision: authenticated.carriage_revision,
@@ -315,6 +317,8 @@ pub(super) struct Admission {
     pub(super) roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
     /// ECO04: the carried weapon instances; `None` keeps the legacy masks.
     pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
+    /// ECO05: the gear installed on the owned dinosaurs, without catalog stats.
+    pub(super) gear: Vec<tbg_world_protocol::GearCard>,
     pub(super) carried_weapons: u16,
     pub(super) entitled_weapons: u16,
     pub(super) wallet: Wallet,
@@ -342,6 +346,8 @@ pub(super) struct Resident {
     pub(super) progress: Progress,
     /// ECO04: the carried weapons' provenance, pushed belt and wear writes.
     pub(super) armory: armory::Armory,
+    /// ECO05: the stable gear request in flight and gear rereads.
+    pub(super) gear: mount_gear::GearState,
 }
 
 pub(super) struct Staged {

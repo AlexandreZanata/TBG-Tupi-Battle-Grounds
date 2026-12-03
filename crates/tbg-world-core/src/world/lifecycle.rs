@@ -18,13 +18,16 @@ impl WorldState {
             .set_carried_weapons(handle, mask)
     }
 
-    /// ECO05: install the mount gear persistence confirmed, by mount instance.
+    /// ECO05: install the mount gear persistence confirmed, by mount instance; `spawned` when
+    /// the character is entering the world (its HP share is kept instead of its HP).
     pub fn set_mount_gear(
         &mut self,
         handle: EntityHandle,
         gear: std::collections::BTreeMap<u64, Vec<crate::GearPiece>>,
+        spawned: bool,
     ) -> Result<(), WorldError> {
-        self.owning_region(handle)?.set_mount_gear(handle, gear)
+        self.owning_region(handle)?
+            .set_mount_gear(handle, gear, spawned)
     }
 
     /// ECO04: install the carried weapon instances persistence confirmed.

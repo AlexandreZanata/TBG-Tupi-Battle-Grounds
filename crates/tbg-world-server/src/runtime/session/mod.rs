@@ -175,6 +175,11 @@ pub(crate) enum Operation {
         catalog: u32,
         action: tbg_world_protocol::CraftAction,
     },
+    /// ECO05: a gear request at Casa da Montaria.
+    MountGear {
+        revision: u64,
+        action: tbg_world_protocol::GearAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

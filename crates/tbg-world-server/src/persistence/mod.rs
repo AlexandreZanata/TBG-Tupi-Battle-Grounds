@@ -12,6 +12,7 @@ mod identity;
 pub(crate) mod market;
 #[cfg(test)]
 mod mount_experience_pg_test;
+pub(crate) mod mount_gear;
 mod reward;
 mod roster;
 mod schema;
@@ -357,6 +358,15 @@ impl Database {
     {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::Workshop(request, complete))?;
+        Ok(result)
+    }
+    /// ECO05: inspect, equip or unequip mount gear at Casa da Montaria.
+    pub(crate) fn try_mount_gear(
+        &self,
+        request: mount_gear::Request,
+    ) -> Result<Received<mount_gear::Outcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::MountGear(request, complete))?;
         Ok(result)
     }
     /// ECO04: reread the carried weapons after a pickup changed the bag.

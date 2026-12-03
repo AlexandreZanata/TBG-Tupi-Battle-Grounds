@@ -12,9 +12,9 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ArsenalView, ClientMsg, CraftAction, CraftView, Hello, Intent, IntentKind, MarketAction,
-    MarketView, RegionBegin, ResultCode, ServerMsg, VaultAction, VaultView, decode_server,
-    encode_client,
+    ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
+    IntentKind, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg, StableView,
+    VaultAction, VaultView, decode_server, encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -197,6 +197,8 @@ pub struct WireClient {
     pub seq: u64,
     /// ECO04: the latest belt the authority pushed.
     pub arsenal: Option<ArsenalView>,
+    /// ECO05: the latest stable ledger the authority pushed.
+    pub stable: Option<StableView>,
 }
 
 impl WireClient {
@@ -221,6 +223,7 @@ impl WireClient {
             begin,
             seq: 0,
             arsenal: None,
+            stable: None,
         }
     }
 
@@ -240,10 +243,12 @@ impl WireClient {
                     ServerMsg::IntentResult(r) if r.client_seq == seq => {
                         return (r.result_code, private);
                     }
-                    m @ (ServerMsg::Market(_) | ServerMsg::Vault(_) | ServerMsg::Workshop(_)) => {
-                        private = Some(m)
-                    }
+                    m @ (ServerMsg::Market(_)
+                    | ServerMsg::Vault(_)
+                    | ServerMsg::Workshop(_)
+                    | ServerMsg::Gear(_)) => private = Some(m),
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
+                    ServerMsg::Stable(view) => self.stable = Some(view),
                     _ => {}
                 }
             }
@@ -273,6 +278,17 @@ impl WireClient {
         match self.request(kind).await {
             (_, Some(ServerMsg::Workshop(view))) => view,
             other => panic!("expected a workshop view, got {:?}", other.0),
+        }
+    }
+
+    /// ECO05: a gear request at Casa da Montaria.
+    pub async fn gear(&mut self, revision: u64, action: GearAction) -> GearView {
+        match self
+            .request(IntentKind::MountGear { revision, action })
+            .await
+        {
+            (_, Some(ServerMsg::Gear(view))) => view,
+            other => panic!("expected a gear view, got {:?}", other.0),
         }
     }
 
