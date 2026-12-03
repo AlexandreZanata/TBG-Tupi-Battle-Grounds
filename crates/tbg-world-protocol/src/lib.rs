@@ -16,6 +16,11 @@ mod reward;
 mod server;
 mod stable;
 mod vault;
+mod workshop;
+pub use workshop::{
+    CraftAction, CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView, MAX_CRAFT_BATCH,
+    MAX_WORKSHOP_HISTORY, MAX_WORKSHOP_INPUTS, MAX_WORKSHOP_RECIPES, MAX_WORKSHOP_STOCK,
+};
 mod view;
 pub use vault::{MAX_BAG_SLOTS, MAX_VAULT_SLOTS, VaultAction, VaultResult, VaultSlot, VaultView};
 

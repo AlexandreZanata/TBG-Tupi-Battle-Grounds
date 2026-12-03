@@ -30,6 +30,8 @@ const AIM: u8 = 0x09;
 const VAULT: u8 = 0x0c;
 /// ECO02 wire 1.15: a request at the merchant counter the player stands at.
 const MARKET: u8 = 0x0d;
+/// ECO03 wire 1.16: a request at the workshop counter the player stands at.
+const CRAFT: u8 = 0x0e;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
@@ -114,6 +116,12 @@ pub enum IntentKind {
         revision: u64,
         prices: u32,
         action: crate::MarketAction,
+    },
+    /// ECO03: `revision` identifies the operation; `catalog` is the viewed recipe list.
+    Craft {
+        revision: u64,
+        catalog: u32,
+        action: crate::CraftAction,
     },
     Farm {
         farmer: u8,
@@ -205,6 +213,11 @@ impl Intent {
                 prices,
                 action,
             } => action.validate(revision, prices),
+            IntentKind::Craft {
+                revision,
+                catalog,
+                action,
+            } => action.validate(revision, catalog),
             IntentKind::Move { dir_x, dir_z } => {
                 if (-1..=1).contains(&dir_x) && (-1..=1).contains(&dir_z) {
                     Ok(())
@@ -275,6 +288,18 @@ impl Resync {
 
 fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
     match intent.kind {
+        IntentKind::Craft {
+            revision,
+            catalog,
+            action,
+        } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            CRAFT,
+            revision,
+            catalog,
+            action,
+        )),
         IntentKind::Market {
             revision,
             prices,
@@ -364,6 +389,14 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         VAULT => {
             let (revision, action) = reader.take()?;
             IntentKind::Vault { revision, action }
+        }
+        CRAFT => {
+            let (revision, catalog, action) = reader.take()?;
+            IntentKind::Craft {
+                revision,
+                catalog,
+                action,
+            }
         }
         MARKET => {
             let (revision, prices, action) = reader.take()?;
