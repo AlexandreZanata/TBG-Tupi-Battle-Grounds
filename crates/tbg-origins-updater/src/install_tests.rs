@@ -313,3 +313,20 @@ fn native_process_readiness_distinguishes_a_crash_from_a_verified_start() {
     ));
     ready.wait().unwrap();
 }
+
+#[test]
+fn candidate_accepts_the_matching_stable_release_once() {
+    let tmp = tempfile::tempdir().unwrap();
+    let stable = seed(tmp.path(), Platform::Linux);
+    let version = stable.version;
+    assert!(!stable.accepts(version));
+    fs::write(
+        tmp.path().join("VERSION"),
+        "version abc1234\nchannel candidate\n",
+    )
+    .unwrap();
+    let candidate =
+        Installation::from_exe(&tmp.path().join("bin/tbg-world-client"), Platform::Linux).unwrap();
+    assert!(candidate.accepts(version));
+    assert!(!candidate.accepts("0.4.1".parse().unwrap()));
+}

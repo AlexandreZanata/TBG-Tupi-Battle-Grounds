@@ -23,6 +23,7 @@ pub struct Installation {
     managed: bool,
     platform: Platform,
     pub version: Version,
+    pub candidate: bool,
 }
 pub struct Prepared {
     install: Installation,
@@ -97,6 +98,10 @@ fn durable(dir: &Path) -> Result<()> {
     Ok(())
 }
 impl Installation {
+    pub fn accepts(&self, stable: Version) -> bool {
+        stable > self.version || (self.candidate && stable == self.version)
+    }
+
     pub fn detect() -> Result<Self> {
         Self::from_exe(&env::current_exe()?, Platform::native()?)
     }
@@ -115,6 +120,9 @@ impl Installation {
             return Err(Error::Unsupported);
         }
         let version = package_version(&dir)?;
+        let candidate = small(&dir.join("VERSION"))?
+            .lines()
+            .any(|line| line == "channel candidate");
         let managed = platform == Platform::Linux
             && parent.file_name().and_then(|s| s.to_str()) == Some("versions")
             && ancestor.join("current").is_symlink();
@@ -128,6 +136,7 @@ impl Installation {
             base,
             managed,
             version,
+            candidate,
             platform,
         })
     }
@@ -173,7 +182,7 @@ impl Installation {
         self.stage(r, |f| r.fetch(f, progress))
     }
     fn stage(&self, r: &Release, fetch: impl FnOnce(&mut File) -> Result<()>) -> Result<Prepared> {
-        if r.platform != self.platform || r.version <= self.version {
+        if r.platform != self.platform || !self.accepts(r.version) {
             return Err(Error::InvalidPackage);
         }
         let lock = self.locking()?;

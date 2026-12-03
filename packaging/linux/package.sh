@@ -35,6 +35,9 @@ release_tag=${RELEASE_TAG:-$(git -C "$root" tag --points-at HEAD --list 'origins
 if [ -n "$release_tag" ]; then
     printf '%s\n' "$release_tag" | grep -Eq '^origins-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || { echo "Invalid Origins release tag" >&2; exit 1; }
     printf '%s\n' "${release_tag#origins-v}" > "$target/RELEASE"
+    if [ "${ORIGINS_CANDIDATE_INSTALL:-0}" = 1 ]; then
+        printf 'channel candidate\n' >> "$target/VERSION"
+    fi
 fi
 (cd "$target" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
 tar -C "$output" -czf "$output/$name.tar.gz" "$name"
