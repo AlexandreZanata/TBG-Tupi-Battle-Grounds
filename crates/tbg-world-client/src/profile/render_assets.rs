@@ -36,6 +36,19 @@ pub(super) struct ImageBudget {
     descriptor_bytes: u64,
     textures_with_unknown_layout: usize,
     formats: BTreeMap<String, FormatBudget>,
+    representative_surfaces: Vec<SurfaceAllocation>,
+}
+
+#[derive(Serialize)]
+struct SurfaceAllocation {
+    source: String,
+    role: String,
+    format: String,
+    width: u32,
+    height: u32,
+    layers: u32,
+    mip_levels: u32,
+    descriptor_bytes: u64,
 }
 #[derive(Default, Serialize)]
 struct FormatBudget {
@@ -47,8 +60,10 @@ struct FormatBudget {
 pub(super) fn install(app: &mut App) {
     let probe = AssetProbe::default();
     app.insert_resource(probe.clone());
+    let asset_server = app.world().resource::<AssetServer>().clone();
     if let Some(render) = app.get_sub_app_mut(RenderApp) {
         render
+            .insert_resource(ProfilePaths(asset_server))
             .insert_resource(probe)
             .add_systems(Render, measure.in_set(RenderSystems::Cleanup));
     } else {
@@ -65,7 +80,44 @@ impl AssetProbe {
     }
 }
 
+#[derive(Resource)]
+struct ProfilePaths(AssetServer);
+
+fn representative(path: Option<&str>, label: Option<&str>) -> Option<(String, String)> {
+    let label = label.unwrap_or_default();
+    if let Some(role) = label.strip_prefix("Origins terrain ") {
+        return Some(("terrain array".to_owned(), role.to_owned()));
+    }
+    let path = path?;
+    let source = path.split_once("#Texture")?.0;
+    let family = source.split('/').nth(1)?;
+    let interesting = matches!(
+        family,
+        "outpost_stable_a"
+            | "forest_tree_a"
+            | "forest_tree_b"
+            | "forest_cecropia_a"
+            | "forest_fern_a"
+            | "human_base"
+            | "frontier_soldier"
+            | "relic_scout"
+            | "farmer_grower"
+            | "farmer_storekeeper"
+            | "farmer_carter"
+    ) || family.starts_with("raptor_forest");
+    interesting.then(|| {
+        (
+            path.to_owned(),
+            label
+                .strip_prefix("Origins glTF ")
+                .unwrap_or("unlabeled GLB image")
+                .to_owned(),
+        )
+    })
+}
+
 fn measure(
+    paths: Res<ProfilePaths>,
     probe: Res<AssetProbe>,
     images: Res<RenderAssets<GpuImage>>,
     materials: Option<Res<RenderMaterialInstances>>,
@@ -75,7 +127,7 @@ fn measure(
     }
     let mut report = ImageBudget::default();
     let mut seen = HashSet::new();
-    for (_, image) in images.iter() {
+    for (id, image) in images.iter() {
         if !seen.insert(image.texture.id()) {
             continue;
         }
@@ -89,6 +141,7 @@ fn measure(
             continue;
         };
         let (block_w, block_h) = d.format.block_dimensions();
+        let mut allocated = 0;
         for mip in 0..d.mip_level_count {
             let size = d.size.mip_level_size(mip, d.dimension);
             let bytes = u64::from(size.width.div_ceil(block_w))
@@ -97,9 +150,29 @@ fn measure(
                 * u64::from(block_bytes)
                 * u64::from(d.sample_count);
             group.bytes += bytes;
-            report.descriptor_bytes += bytes;
+            allocated += bytes;
+        }
+        report.descriptor_bytes += allocated;
+        let path = paths
+            .0
+            .get_path(id)
+            .map(|p| p.to_string().replace('\\', "/"));
+        if let Some((source, role)) = representative(path.as_deref(), d.label) {
+            report.representative_surfaces.push(SurfaceAllocation {
+                source,
+                role,
+                format: format!("{:?}", d.format),
+                width: d.size.width,
+                height: d.size.height,
+                layers: d.size.depth_or_array_layers,
+                mip_levels: d.mip_level_count,
+                descriptor_bytes: allocated,
+            });
         }
     }
+    report
+        .representative_surfaces
+        .sort_by(|a, b| (&a.source, &a.role).cmp(&(&b.source, &b.role)));
     let mut ids = HashSet::new();
     let instances = materials.map_or(0, |materials| {
         ids.extend(

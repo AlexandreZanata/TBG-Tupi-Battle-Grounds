@@ -219,6 +219,11 @@ fn layered(source: &Image, stone: &Image, channel: Channel) -> Option<Image> {
         RenderAssetUsages::RENDER_WORLD,
     );
     image.data = Some(data);
+    image.texture_descriptor.label = Some(match channel {
+        Channel::Srgb => "Origins terrain albedo",
+        Channel::Normal => "Origins terrain normal",
+        Channel::Linear => "Origins terrain ORM",
+    });
     image.texture_descriptor.mip_level_count = levels;
     image.data_order = TextureDataOrder::LayerMajor;
     image.texture_view_descriptor = Some(TextureViewDescriptor {
