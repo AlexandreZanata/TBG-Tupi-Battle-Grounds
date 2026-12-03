@@ -5,6 +5,7 @@
 
 mod interaction;
 mod layout;
+mod ledger;
 
 pub(super) use interaction::update;
 pub(super) use layout::setup;
@@ -44,4 +45,6 @@ pub(super) enum StableLabel {
     MountName(&'static str),
     MountRole(u8),
     MountSpeed(&'static str),
+    /// The card's own experience from the private stable ledger (ADR-0031).
+    MountExperience(&'static str),
 }

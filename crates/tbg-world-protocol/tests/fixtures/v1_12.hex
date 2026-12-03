@@ -1,0 +1,331 @@
+# Origins 1.12 canonical frames inherited from 1.11.
+
+[welcome_min]
+54 42 47 4f 01 0c 81 00 01 01 01 00 01
+
+[welcome_max]
+54 42 47 4f 01 0c 81 00 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff 7f ff
+ff ff ff ff ff ff ff 7f
+
+[snapshot_min]
+54 42 47 4f 01 0c 83 00 01 01 00 00 00 00 00 01 01 01 01 00 00 00 01 01
+01 00 00 00 00 00 00
+
+[snapshot_max]
+54 42 47 4f 01 0c 83 00 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 fe ff ff ff ff ff ff ff ff 01
+fe ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff ff ff
+0f 80 01 80 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff
+ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00
+00 00 81 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00
+00 82 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03
+ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00
+83 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 84
+ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff
+ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 85 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 86 ff ff
+ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff
+0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 87 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 88 ff ff ff ff
+ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe
+ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 89 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 8a ff ff ff ff ff ff
+ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff
+ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 8b ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 8c ff ff ff ff ff ff ff ff
+01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f
+07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 8d ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+90 4e 90 4e 02 03 02 ff ff 03 00 00 00 8e ff ff ff ff ff ff ff ff 01 ff
+ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90
+4e 90 4e 02 03 02 ff ff 03 00 00 00 8f ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e
+90 4e 02 03 02 ff ff 03 00 00 00 90 ff ff ff ff ff ff ff ff 01 ff ff ff
+ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90
+4e 02 03 02 ff ff 03 00 00 00 91 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e
+02 03 02 ff ff 03 00 00 00 92 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff
+ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02
+03 02 ff ff 03 00 00 00 93 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03
+02 ff ff 03 00 00 00 94 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff
+ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02
+ff ff 03 00 00 00 95 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff
+ff 03 00 00 00 96 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff
+01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff
+03 00 00 00 97 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03
+00 00 00 98 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff
+ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00
+00 00 99 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00
+00 9a ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03
+ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00
+9b ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 9c
+ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff
+ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 9d ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 9e ff ff
+ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff
+0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 9f ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 a0 ff ff ff ff
+ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe
+ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 a1 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 a2 ff ff ff ff ff ff
+ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff
+ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 a3 ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 a4 ff ff ff ff ff ff ff ff
+01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f
+07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 a5 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+90 4e 90 4e 02 03 02 ff ff 03 00 00 00 a6 ff ff ff ff ff ff ff ff 01 ff
+ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90
+4e 90 4e 02 03 02 ff ff 03 00 00 00 a7 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e
+90 4e 02 03 02 ff ff 03 00 00 00 a8 ff ff ff ff ff ff ff ff 01 ff ff ff
+ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90
+4e 02 03 02 ff ff 03 00 00 00 a9 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e
+02 03 02 ff ff 03 00 00 00 aa ff ff ff ff ff ff ff ff 01 ff ff ff ff ff
+ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02
+03 02 ff ff 03 00 00 00 ab ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03
+02 ff ff 03 00 00 00 ac ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff
+ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02
+ff ff 03 00 00 00 ad ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff
+ff 03 00 00 00 ae ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff
+01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff
+03 00 00 00 af ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03
+00 00 00 b0 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff
+ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00
+00 00 b1 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00
+00 b2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03
+ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00
+b3 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 b4
+ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff
+ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 b5 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 b6 ff ff
+ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff
+0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 b7 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 b8 ff ff ff ff
+ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe
+ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 b9 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 ba ff ff ff ff ff ff
+ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff
+ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 bb ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 bc ff ff ff ff ff ff ff ff
+01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f
+07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 bd ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+90 4e 90 4e 02 03 02 ff ff 03 00 00 00 be ff ff ff ff ff ff ff ff 01 ff
+ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90
+4e 90 4e 02 03 02 ff ff 03 00 00 00 bf ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e
+90 4e 02 03 02 ff ff 03 00 00 00 c0 ff ff ff ff ff ff ff ff 01 ff ff ff
+ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90
+4e 02 03 02 ff ff 03 00 00 00 c1 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e
+02 03 02 ff ff 03 00 00 00 c2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff
+ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02
+03 02 ff ff 03 00 00 00 c3 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03
+02 ff ff 03 00 00 00 c4 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff
+ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02
+ff ff 03 00 00 00 c5 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff
+ff 03 00 00 00 c6 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff
+01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff
+03 00 00 00 c7 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03
+00 00 00 c8 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff
+ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00
+00 00 c9 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00
+00 ca ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03
+ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00
+cb ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 cc
+ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff
+ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 cd ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 ce ff ff
+ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff
+0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 cf ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 d0 ff ff ff ff
+ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe
+ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 d1 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 d2 ff ff ff ff ff ff
+ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff
+ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 d3 ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 d4 ff ff ff ff ff ff ff ff
+01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f
+07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 d5 ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+90 4e 90 4e 02 03 02 ff ff 03 00 00 00 d6 ff ff ff ff ff ff ff ff 01 ff
+ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90
+4e 90 4e 02 03 02 ff ff 03 00 00 00 d7 ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e
+90 4e 02 03 02 ff ff 03 00 00 00 d8 ff ff ff ff ff ff ff ff 01 ff ff ff
+ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90
+4e 02 03 02 ff ff 03 00 00 00 d9 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e
+02 03 02 ff ff 03 00 00 00 da ff ff ff ff ff ff ff ff 01 ff ff ff ff ff
+ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02
+03 02 ff ff 03 00 00 00 db ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03
+02 ff ff 03 00 00 00 dc ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff
+ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02
+ff ff 03 00 00 00 dd ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff
+ff 03 00 00 00 de ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff
+01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff
+03 00 00 00 df ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03
+00 00 00 e0 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff
+ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00
+00 00 e1 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00
+00 e2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03
+ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00
+e3 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 e4
+ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff
+ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 e5 ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 e6 ff ff
+ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff
+0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 e7 ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 e8 ff ff ff ff
+ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe
+ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 e9 ff ff ff ff ff
+ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff
+ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 ea ff ff ff ff ff ff
+ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff
+ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 eb ff ff ff ff ff ff ff
+ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff
+0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 ec ff ff ff ff ff ff ff ff
+01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f
+07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 ed ff ff ff ff ff ff ff ff 01
+ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07
+90 4e 90 4e 02 03 02 ff ff 03 00 00 00 ee ff ff ff ff ff ff ff ff 01 ff
+ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90
+4e 90 4e 02 03 02 ff ff 03 00 00 00 ef ff ff ff ff ff ff ff ff 01 ff ff
+ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e
+90 4e 02 03 02 ff ff 03 00 00 00 f0 ff ff ff ff ff ff ff ff 01 ff ff ff
+ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90
+4e 02 03 02 ff ff 03 00 00 00 f1 ff ff ff ff ff ff ff ff 01 ff ff ff ff
+ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e
+02 03 02 ff ff 03 00 00 00 f2 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff
+ff ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02
+03 02 ff ff 03 00 00 00 f3 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff
+ff ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03
+02 ff ff 03 00 00 00 f4 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff
+ff ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02
+ff ff 03 00 00 00 f5 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff
+ff 01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff
+ff 03 00 00 00 f6 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff
+01 ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff
+03 00 00 00 f7 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01
+ff ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03
+00 00 00 f8 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff
+ff 03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00
+00 00 f9 ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff
+03 ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00
+00 fa ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03
+ff ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00
+fb ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff
+ff ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 fc
+ff ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff
+ff ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 fd ff
+ff ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff
+ff 0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 fe ff ff
+ff ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff
+0f fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00 ff ff ff ff
+ff ff ff ff ff 01 ff ff ff ff ff ff ff ff ff 01 ff ff 03 ff ff ff ff 0f
+fe ff ff ff 0f 07 90 4e 90 4e 02 03 02 ff ff 03 00 00 00
+
+[combat_view]
+54 42 47 4f 01 0c 83 00 07 0c e6 01 0b 0c f0 01 2a 03 01 01 02 00 00 00
+1e 50 01 01 00 00 00 00 00 02 01 01 1d 50 03 07 1e 02 01 00 00 00 00 00
+03 07 02 02 01 07 00 50 03 01 00 00 00 00 00
+
+[reward_pending]
+54 42 47 4f 01 0c 88 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10
+01 01
+
+[reward_unavailable]
+54 42 47 4f 01 0c 88 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10
+80 01 03
+
+[reward_committed]
+54 42 47 4f 01 0c 88 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01
+01 02 01 00 01 01 02
+
+[reward_largest]
+54 42 47 4f 01 0c 88 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff 7f 02 ff ff ff ff ff ff ff ff 3f 80 80 80 80 80
+80 80 80 40 ff ff ff ff ff ff ff ff 7f fe ff ff ff ff ff ff ff 7f ff ff
+ff ff ff ff ff ff 7f
+
+[steer_max]
+54 42 47 4f 01 0c 02 00 01 01 03 7f 81
+
+[steer_out_of_range]
+54 42 47 4f 01 0c 02 00 01 01 03 80 00
+
+[dismount]
+54 42 47 4f 01 0c 02 00 01 01 04
+
+[mount]
+54 42 47 4f 01 0c 02 00 01 01 05
+
+[shoot_target]
+54 42 47 4f 01 0c 02 00 01 01 06 02 01
+
+[select_weapon]
+54 42 47 4f 01 0c 02 00 01 01 07 02
+
+[select_mount]
+54 42 47 4f 01 0c 02 00 01 01 08 0b
+
+[aim_select]
+54 42 47 4f 01 0c 02 00 01 01 09 01 02 03
+
+[aim_clear]
+54 42 47 4f 01 0c 02 00 01 01 09 00
+
+[select_appearance]
+54 42 47 4f 01 0c 02 00 01 01 0a 02
+
+[forage_min]
+54 42 47 4f 01 0c 8a 00 01 1e 00 00
+
+[stable_min]
+54 42 47 4f 01 0c 8b 00 00
+
+[stable_pair]
+54 42 47 4f 01 0c 8b 00 02 02 78 0b 2d
