@@ -218,5 +218,5 @@ async function confirmLink(token) {
   busy=false; action="login"; render(); byId("status").textContent=t(message);
 }
 render();
-loadOptions();
-if (confirmToken) { const token=confirmToken; confirmToken=""; confirmLink(token); }
+// Confirm after the options render, so their redraw cannot wipe the outcome.
+loadOptions().then(()=>{ if (confirmToken) { const token=confirmToken; confirmToken=""; confirmLink(token); } });
