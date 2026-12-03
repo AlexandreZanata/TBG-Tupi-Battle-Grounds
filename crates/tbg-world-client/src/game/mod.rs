@@ -437,6 +437,12 @@ pub fn run(
         motion_trace::install(&mut app);
         app.add_plugins(crate::desktop_update::Plugin);
     }
+    #[cfg(target_arch = "wasm32")]
+    app.add_plugins(
+        bevy::core_pipeline::fullscreen_material::FullscreenMaterialPlugin::<
+            scene::web_sharpening::WorldSharpening,
+        >::default(),
+    );
     app.run();
     Ok(())
 }

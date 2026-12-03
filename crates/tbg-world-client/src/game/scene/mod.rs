@@ -8,6 +8,8 @@ mod markers;
 mod sky;
 mod sky_fill;
 mod surface;
+#[cfg(target_arch = "wasm32")]
+pub(super) mod web_sharpening;
 pub(super) use surface::finish as finish_surfaces;
 
 pub(super) use avatars::update;
