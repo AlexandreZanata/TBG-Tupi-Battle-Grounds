@@ -1,6 +1,6 @@
 # ADR-0032: Audio Factory and presentation-synchronized sound
 
-- Status: Proposed. Listening sign-off, Windows and desktop web evidence are pending.
+- Status: Proposed. Listening sign-off, a Windows build and a browser run are pending.
 - Date: 2026-12-02
 - Owner request: replace prototype-grade sounds with natural, recognizable,
   precisely synchronized audio, and make their production reproducible.
@@ -43,10 +43,16 @@ The triggers had three faults.
    Schema 1 entries keep working.
 5. **The [Audio Factory](../../tools/audio/README.md) produces the content.**
    Recipes layer pinned CC0 recordings with synthesis support, master each
-   cue to a contextual loudness and record provenance per file. Character
-   voices are original Qwen3-TTS designs selected by speech recognition and
-   speaker similarity.
-6. **Extinct animals are reconstructions.** Their voices are designed from
+   cue to a contextual loudness and record provenance per file.
+6. **One anchored voice per character.** VoiceDesign renders a reference from
+   a text description and the Base model speaks every line from it. Takes are
+   kept when speech recognition hears the line and chosen by pitch distance
+   to the reference. Describing the voice again for every line was rejected:
+   the Portuguese explorer drifted between 109 and 279 Hz.
+7. **Twelve voice groups.** Dismount, low health, a near mini-boss, loot, a
+   new region and defeat join the six existing groups, each from a state the
+   client already observes.
+8. **Extinct animals are reconstructions.** Their voices are designed from
    living relatives and analogues and are labelled as fiction.
 
 ## Consequences
@@ -61,6 +67,10 @@ The triggers had three faults.
 - Stone and wood footsteps wait for ground data the client does not have.
 - Stable Audio 3 Small SFX is gated and was not used. A provider for it can
   join the factory once the owner accepts its terms.
+- The clone pass takes no acting instruction. Delivery follows the reference
+  style and the punctuation of each line.
+- The audio package grows from 2.8 MB to 6.66 MB in 530 files. Proposed
+  budget: 8 MB, replacing the 5.0 MB noted in ADR-0030.
 
 ## Reopen when
 
