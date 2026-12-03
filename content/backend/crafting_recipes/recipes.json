@@ -35,6 +35,15 @@
       "max_upgrade": 3,
       "fee_sink": "system_fee"
     }
+,
+    {
+      "id": "capital_apothecary",
+      "name": "Frontier Apothecary",
+      "region_id": "capital",
+      "service_id": "frontier_apothecary",
+      "max_batch": 10,
+      "fee_sink": "system_fee"
+    }
   ],
   "recipes": [
     {
@@ -1018,6 +1027,75 @@
       "output_item_id": "raptor_bone_barding",
       "output_qty": 1,
       "upgrade_target_item_id": "raptor_bone_barding"
+    }
+,
+    {
+      "id": "apothecary_restorative_tonic",
+      "name": "Brew Restorative Tonic",
+      "category": "consumables",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_apothecary",
+      "inputs": [
+        {
+          "item_id": "healing_herb",
+          "qty": 2
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "stamina_tonic",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    }
+,
+    {
+      "id": "apothecary_mount_balm",
+      "name": "Prepare Mount Healing Balm",
+      "category": "consumables",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_apothecary",
+      "inputs": [
+        {
+          "item_id": "healing_herb",
+          "qty": 3
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "mount_healing_balm",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    }
+,
+    {
+      "id": "apothecary_mount_tonic",
+      "name": "Brew Mount Restorative Tonic",
+      "category": "consumables",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_apothecary",
+      "inputs": [
+        {
+          "item_id": "mount_healing_balm",
+          "qty": 2
+        },
+        {
+          "item_id": "healing_herb",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "mount_restorative_tonic",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
     }
   ]
 }

@@ -57,6 +57,7 @@ fn row(req: &Request, recipe: &CraftingRecipeDef) -> CraftRecipe {
             Some(RecipeCategory::Weapons) => 3,
             Some(RecipeCategory::Saddles) => 4,
             Some(RecipeCategory::Armor) => 5,
+            Some(RecipeCategory::Consumables) => 6,
             _ => 1,
         },
         status: match recipe.status {

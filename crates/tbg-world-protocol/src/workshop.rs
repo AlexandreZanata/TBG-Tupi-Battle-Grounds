@@ -116,7 +116,7 @@ pub struct CraftGood {
     pub quantity: u16,
 }
 
-/// 1 refinement, 2 components, 3 weapons, 4 saddles, 5 armor; status 0 available,
+/// 1 refinement, 2 components, 3 weapons, 4 saddles, 5 armor, 6 consumables (1.19); status 0 available,
 /// 1 awaiting a source, 2 disabled. A weapon recipe carries the model's profile, a gear
 /// recipe its piece.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -222,15 +222,15 @@ fn gear_recipe_ok(g: &GearRecipe) -> bool {
 }
 
 fn recipe_ok(r: &CraftRecipe) -> bool {
-    (1..=5).contains(&r.category)
+    (1..=6).contains(&r.category)
         && r.status <= 2
         && key(&r.output.item_id)
         && r.output.quantity > 0
         && !r.inputs.is_empty()
         && goods_ok(&r.inputs, true)
         && (r.category == 3) == r.stats.is_some()
-        && (r.category >= 4) == r.gear.is_some()
-        && (r.category >= 3) == (r.max_durability > 0)
+        && matches!(r.category, 4 | 5) == r.gear.is_some()
+        && (3..=5).contains(&r.category) == (r.max_durability > 0)
         && r.gear.as_ref().is_none_or(gear_recipe_ok)
 }
 

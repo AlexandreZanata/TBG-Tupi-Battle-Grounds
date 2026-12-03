@@ -76,11 +76,15 @@
       "required_level": 1,
       "heal_amount": 45,
       "visual_asset_id": "forest_grass_a",
-      "placeholder_visual": true
+      "placeholder_visual": true,
+      "name_pt": "Erva curativa",
+      "description_en": "A forest herb chewed or pressed on a wound: heals the explorer a little.",
+      "description_pt": "Erva da floresta mascada ou aplicada na ferida: cura um pouco o explorador.",
+      "heal_target": "human"
     },
     {
       "id": "stamina_tonic",
-      "name": "Frontier Stamina Tonic",
+      "name": "Restorative Tonic",
       "category": "Consumable",
       "stackable": true,
       "max_stack": 20,
@@ -88,7 +92,11 @@
       "required_level": 2,
       "heal_amount": 80,
       "visual_asset_id": "forest_shrub_a",
-      "placeholder_visual": true
+      "placeholder_visual": true,
+      "name_pt": "Tônico Restaurador",
+      "description_en": "Herbs and fiber steeped at the Botica: heals the explorer.",
+      "description_pt": "Ervas e fibras em infusão na Botica: cura o explorador.",
+      "heal_target": "human"
     },
     {
       "id": "besta_tupi",
@@ -370,7 +378,9 @@
       "origin": "workshop",
       "rarity": 0,
       "mount_slot": "saddle",
-      "compatible_rigs": ["theropod_light_v1"],
+      "compatible_rigs": [
+        "theropod_light_v1"
+      ],
       "gear_visual": 1
     },
     {
@@ -397,7 +407,9 @@
       "origin": "workshop",
       "rarity": 1,
       "mount_slot": "saddle",
-      "compatible_rigs": ["theropod_light_v1"],
+      "compatible_rigs": [
+        "theropod_light_v1"
+      ],
       "gear_visual": 2
     },
     {
@@ -424,7 +436,9 @@
       "origin": "workshop",
       "rarity": 1,
       "mount_slot": "saddle",
-      "compatible_rigs": ["carnotaurus_heavy_v1"],
+      "compatible_rigs": [
+        "carnotaurus_heavy_v1"
+      ],
       "gear_visual": 1
     },
     {
@@ -451,7 +465,9 @@
       "origin": "workshop",
       "rarity": 2,
       "mount_slot": "saddle",
-      "compatible_rigs": ["ankylosaurus_tank_v1"],
+      "compatible_rigs": [
+        "ankylosaurus_tank_v1"
+      ],
       "gear_visual": 1
     },
     {
@@ -795,6 +811,38 @@
         "theropod_light_v1"
       ],
       "gear_visual": 0
+    },
+    {
+      "id": "mount_healing_balm",
+      "name": "Mount Healing Balm",
+      "category": "Consumable",
+      "stackable": true,
+      "max_stack": 20,
+      "base_value": 30,
+      "required_level": 1,
+      "heal_amount": 100,
+      "heal_target": "mount",
+      "visual_asset_id": "forest_shrub_a",
+      "placeholder_visual": true,
+      "name_pt": "Bálsamo de montaria",
+      "description_en": "A thick herbal balm rubbed into a dinosaur's wounds.",
+      "description_pt": "Bálsamo espesso de ervas aplicado nas feridas do dinossauro."
+    },
+    {
+      "id": "mount_restorative_tonic",
+      "name": "Mount Restorative Tonic",
+      "category": "Consumable",
+      "stackable": true,
+      "max_stack": 10,
+      "base_value": 70,
+      "required_level": 1,
+      "heal_amount": 250,
+      "heal_target": "mount",
+      "visual_asset_id": "forest_shrub_a",
+      "placeholder_visual": true,
+      "name_pt": "Tônico restaurador de montaria",
+      "description_en": "A strong brew of balm and herbs that restores a dinosaur.",
+      "description_pt": "Infusão forte de bálsamo e ervas que restaura o dinossauro."
     }
   ]
 }

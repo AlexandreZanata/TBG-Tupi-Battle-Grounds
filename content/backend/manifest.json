@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 9,
+  "revision": 10,
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 24525,
-      "sha256": "c09c86bf32693b4e1cf7db3f151b4c9e423ece60c3070e6b859c510d1d6735ae"
+      "bytes": 26229,
+      "sha256": "4f9f6e827acaf79284de02fc5cdab94ab8e23ecce679ca537da84babd797cfd8"
     },
     {
       "path": "abilities/abilities.json",
@@ -33,9 +33,14 @@
       "sha256": "662cfddeca24d159e7b156888208a0de9528e2c8afabae284cc428d3536b4b81"
     },
     {
+      "path": "shops/frontier_apothecary.json",
+      "bytes": 1487,
+      "sha256": "22603964ad3875f8a33ced2f5494de2647efe45deff7aa5b0c0b5a5d0c54383c"
+    },
+    {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 29785,
-      "sha256": "7cc322060fb407010882542d27331b29608da8221a236970a1494c6a7bf3b9a7"
+      "bytes": 31615,
+      "sha256": "7da382af1a225993acdd18609f89cadc15a5fa70b0c087a27218dc9dca3022db"
     },
     {
       "path": "quests/starter_quests.json",

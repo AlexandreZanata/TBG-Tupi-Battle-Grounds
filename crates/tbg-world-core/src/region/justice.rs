@@ -27,6 +27,7 @@ pub const INITIATOR_TAG_TICKS: u16 = 30 * TICKS_PER_SECOND as u16;
 
 /// Public standing, shown on every row (colors and icons in the client).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Reputation {
     #[default]
     Citizen,

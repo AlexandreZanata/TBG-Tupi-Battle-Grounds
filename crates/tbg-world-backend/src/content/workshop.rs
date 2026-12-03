@@ -100,13 +100,14 @@ pub enum RecipeCategory {
 }
 
 impl RecipeCategory {
-    /// Settled by the Origins workshop today: stackable goods, weapons, mount gear and their
-    /// upgrades and repairs.
+    /// Settled by the Origins workshop today: stackable goods (ECO06: the Botica's
+    /// consumables among them), weapons, mount gear and their upgrades and repairs.
     pub fn served(self) -> bool {
         matches!(
             self,
             Self::Refinement
                 | Self::Components
+                | Self::Consumables
                 | Self::Weapons
                 | Self::Saddles
                 | Self::Armor
