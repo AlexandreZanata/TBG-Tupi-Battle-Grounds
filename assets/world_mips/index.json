@@ -4206,6 +4206,33 @@
    }
   ]
  },
+ "equipment/raptor_bone_barding/lod0.glb": {
+  "file": "78b3b10116b8492051bd0025.png",
+  "recipe": "44c2ed2e830d8d2b9d2939e42aaa32ece2222764ed4c855f5302114f09b25038",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2845182777,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3808376159,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 729368486,
+    "width": 256
+   }
+  ]
+ },
  "equipment/raptor_saddle/lod0.glb": {
   "file": "80789d50a1cb29e2113baad4.png",
   "recipe": "ab72ebca9b5c8d66b8bacff0e8c50c5d26575c7479e2c364bdba6fb7ccaf2619",
