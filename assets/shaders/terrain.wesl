@@ -1,8 +1,9 @@
 // Splat-mapped terrain (ADR-0025 + AAA Visual Polish): six tiled layers
 // (grass, forest soil, dirt path, wet soil, bedrock, gravel) from three texture arrays,
-// height-blended per pixel so grass naturally overgrows path edges. Multi-scale
-// world-space macro tonal variation, subtle canopy-edge dappled shade and wet
-// shoreline roughness keep performance identical with rich organic realism.
+// height-blended per pixel so grass naturally overgrows path edges and thins to
+// tussocks at a worn route rim. Multi-scale world-space macro tonal variation,
+// texture-scale occlusion in direct light, trodden route treads, subtle canopy-edge
+// dappled shade and wet shoreline roughness add no texture binding or render pass.
 
 import bevy_pbr::render::{
     mesh_view_bindings::{globals, view},
@@ -84,9 +85,13 @@ fn fragment(
     var height = vec4<f32>(-1.0);
     let leading = max(max(weights.x, weights.y), max(weights.z, weights.w));
     var dominant = 0u;
-    // Sub-metre organic boundary breakup eliminates 1 m vertex-lattice sawtooth edges
-    // along dirt paths, plaza rims and shorelines while preserving pure layer interiors.
-    let edge_noise = (leaf_field(world * 1.45) - 0.5) * 0.22 + (leaf_field(world * 3.70) - 0.5) * 0.09;
+    // Sub-metre organic boundary breakup hides the 1 m vertex lattice along dirt paths
+    // and plaza rims while preserving pure layer interiors.
+    let meander = (leaf_field(world * 0.90 + vec2<f32>(3.1, 7.7)) - 0.5) * 0.30
+                + (leaf_field(world * 2.30) - 0.5) * 0.16
+                + (leaf_field(world * 5.50 + vec2<f32>(11.0, 5.0)) - 0.5) * 0.12;
+    // The worn rim where turf meets a route: 1 where both hold the same vertex weight.
+    let rim = clamp(4.0 * weights.x * weights.z, 0.0, 1.0);
     for (var layer = 0u; layer < 4u; layer = layer + 1u) {
         if weights[layer] < 0.004 { continue; }
         if weights[layer] == leading { dominant = layer; }
@@ -98,7 +103,15 @@ fn fragment(
         albedo[layer] = textureSampleGrad(albedo_array, terrain_sampler, uvs[layer], layer, us[layer], vs[layer]);
         let boundary = weights[layer] * (1.0 - weights[layer]) * 4.0;
         let layer_jit = (leaf_field(world * 1.65 + vec2<f32>(f32(layer) * 17.3, f32(layer) * 9.1)) - 0.5) * 0.18;
-        height[layer] = albedo[layer].a * terrain.settings.w + weights[layer] + (edge_noise + layer_jit) * boundary * 0.42;
+        var relief = albedo[layer].a * terrain.settings.w;
+        if layer == 0u {
+            // The turf edge meanders below the lattice scale, and toward a route the
+            // turf thins to its tallest tussocks, which stay as separate tufts on bare
+            // earth instead of fading into it. The other layers share one score, so only
+            // a turf-only offset moves the boundary.
+            relief += meander * boundary + (albedo[layer].a - 0.72) * 0.9 * rim;
+        }
+        height[layer] = relief + weights[layer] + layer_jit * boundary * 0.42;
     }
 
     // Height blending: crisp organic grass-over-path and pebble-over-mud edges.
@@ -106,6 +119,8 @@ fn fragment(
     var blend = max(height - vec4<f32>(peak), vec4<f32>(0.0));
     blend = blend / max(blend.x + blend.y + blend.z + blend.w, 1e-4);
 
+    // Contrast gain per layer: grass, forest soil, dirt path, wet soil.
+    let detail_gain = array<f32, 4>(1.4, 1.2, 1.4, 1.0);
     var color = vec3<f32>(0.0);
     var tangent_normal = vec3<f32>(0.0);
     var surface = vec3<f32>(0.0);
@@ -115,11 +130,19 @@ fn fragment(
         let n = textureSampleGrad(normal_array, normal_sampler, uvs[layer], layer, us[layer], vs[layer]).xyz * 2.0 - 1.0;
         let axis = axes[layer];
         let detail = vec3<f32>(axis.x * n.x - axis.y * n.y, axis.y * n.x + axis.x * n.y, n.z);
-        color += albedo[layer].rgb * blend[layer];
+        // Distance filters the fine texture toward its mean. A gain around the layer's own
+        // mean colour (its last mip) keeps blades, clumps and pebbles readable from the
+        // gameplay camera without touching the mip selection.
+        let mean = textureSampleLevel(albedo_array, terrain_sampler, vec2<f32>(0.5), layer, 16.0).rgb;
+        let relative = albedo[layer].rgb / max(mean, vec3<f32>(0.02));
+        color += mean * pow(relative, vec3<f32>(detail_gain[layer])) * blend[layer];
         tangent_normal += detail * blend[layer];
         surface += textureSampleGrad(orm_array, orm_sampler, uvs[layer], layer, us[layer], vs[layer]).xyz * blend[layer];
         pixel_height += albedo[layer].a * blend[layer];
     }
+    // Texture-scale occlusion also shades direct sun, so tussock gaps, pebble rims and
+    // leaf edges keep their relief in full light; ambient occlusion alone goes flat there.
+    color *= mix(1.0, surface.r, 0.55);
 
     // A counter-rotated, eight-metre colour layer breaks repeated grass tufts and trail stones.
     let broad_basis = mat2x2<f32>(vec2<f32>(0.094, -0.071), vec2<f32>(0.071, 0.094));
@@ -143,9 +166,14 @@ fn fragment(
     }
     let turf_luma = dot(color, vec3<f32>(0.27, 0.62, 0.11));
     color = mix(color, vec3<f32>(turf_luma * 1.05, turf_luma, turf_luma * 0.94), 0.10 * blend.x);
-    // Frontier turf reads as living leaf green in full sun instead of dry straw. The warm
-    // patches take most of the correction, so the meadow keeps its cool and warm drift.
-    color *= mix(vec3<f32>(1.0), vec3<f32>(0.80, 1.02, 0.78), blend.x * (0.40 + 0.60 * macro_warm));
+    // Frontier turf reads as living leaf green in full sun instead of dry straw. The turf
+    // texture is already leaf green, so only a light pull remains; the warm patches take
+    // most of it, so the meadow keeps its cool and warm drift.
+    color *= mix(vec3<f32>(1.0), vec3<f32>(0.84, 1.015, 0.82), blend.x * (0.40 + 0.60 * macro_warm));
+    // Lawn patchiness between the texture repeat and the one-metre lattice: cooler,
+    // denser turf alternates with warmer, sun-dried patches.
+    let lawn = leaf_field(world * 0.85 + field * 1.7);
+    color *= mix(vec3<f32>(1.0), mix(vec3<f32>(0.88, 0.94, 0.96), vec3<f32>(1.10, 1.05, 0.90), lawn), blend.x * 0.8);
 
     var rock_field = 0.0;
     var contact = 0.0;
@@ -177,23 +205,30 @@ fn fragment(
         tangent_normal = mix(tangent_normal, vec3<f32>(relief.xy * 0.55, relief.z), stone);
         surface = mix(surface, mix(bed_surface, gravel_surface, gravel), stone);
     }
-    // Along travelled routes, loose gravel gathers outside the compacted wheel beds.
+    // Trodden routes: feet pack a smoother, darker tread along the centre line, loose
+    // grit gathers on the shoulders and at the rim, and the earth just inside the turf
+    // stays damp and dark.
     if blend.z > 0.025 {
-        let sediment = clamp(macro_warm * 0.63 + macro_patch * 0.37, 0.0, 1.0);
         let scuff = leaf_field(world * 0.68 + field * 0.49);
-        let crossfall = route_distance + (sediment - 0.5) * 0.35 + (scuff - 0.5) * 0.22;
-        let rut = (1.0 - smoothstep(0.05, 0.25, abs(crossfall - 0.71)))
-                  * smoothstep(0.27, 0.67, scuff);
-        let compact = (0.15 * (1.0 - smoothstep(0.0, 1.30, crossfall)) + 0.85 * rut) * blend.z;
+        let tread = (1.0 - smoothstep(0.10, 1.10, route_distance + (scuff - 0.5) * 0.60)) * blend.z;
         let gravel_scale = 0.49;
         let grit = textureSampleGrad(albedo_array, terrain_sampler, warped * gravel_scale, 5,
                                      dx * gravel_scale, dy * gravel_scale);
-        let pockets = smoothstep(0.41, 0.66, sediment);
-        let stone_tip = smoothstep(0.48, 0.80, grit.a) * pockets * blend.z * (1.0 - compact);
-        color = mix(color, grit.rgb * vec3<f32>(1.15, 0.98, 0.73), stone_tip * 0.32);
-        color *= mix(vec3<f32>(1.0), vec3<f32>(0.80, 0.83, 0.86), compact);
-        tangent_normal = vec3<f32>(tangent_normal.xy * (1.0 - 0.33 * compact), tangent_normal.z);
-        surface.g -= 0.085 * compact;
+        let pockets = max(rim, smoothstep(0.45, 0.70, macro_patch));
+        let loose = smoothstep(0.52, 0.80, grit.a) * (blend.z - tread) * (0.35 + 0.65 * pockets);
+        color = mix(color, grit.rgb * vec3<f32>(1.10, 1.0, 0.86), loose * 0.42);
+        let damp = rim * blend.z;
+        // Loose dry dust drifts over packed earth in patches finer than the texture repeat.
+        let dust = leaf_field(world * 1.30 + field * 2.1) * 0.6 + leaf_field(world * 3.10) * 0.4;
+        let dusty = smoothstep(0.48, 0.80, dust) * (blend.z - tread);
+        let packed = (1.0 - smoothstep(0.22, 0.50, dust)) * blend.z;
+        color *= mix(vec3<f32>(1.0), vec3<f32>(1.15, 1.11, 1.05), dusty);
+        color *= mix(vec3<f32>(1.0), vec3<f32>(0.90, 0.90, 0.91), packed);
+        surface.g += 0.06 * dusty - 0.05 * packed;
+        color *= mix(vec3<f32>(1.0), vec3<f32>(0.84, 0.85, 0.86), tread);
+        color *= mix(vec3<f32>(1.0), vec3<f32>(0.74, 0.72, 0.70), damp * 0.80);
+        tangent_normal = vec3<f32>(tangent_normal.xy * (1.0 - 0.45 * tread), tangent_normal.z);
+        surface.g -= 0.10 * tread + 0.10 * damp;
     }
     // Soil immediately below a trunk, stone, fence or building retains a soft contact foot.
     color *= 1.0 - 0.23 * contact;

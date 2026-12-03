@@ -47,3 +47,30 @@ fn wet_margin_follows_the_rendered_pond_on_oblique_shores() {
         assert!(pond_signed_distance(area, center + rim * 0.8) < 0.0);
     }
 }
+
+#[test]
+fn turf_cover_keeps_off_the_trodden_tread_and_lines_route_rims() {
+    let catalog = crate::game::catalog::load().unwrap();
+    for region in catalog.regions() {
+        let layout = build(region, &catalog);
+        let mut rim = 0;
+        for placement in &layout.placements {
+            if !matches!(placement.id.as_str(), "forest_grass_a" | "forest_flower_a") {
+                continue;
+            }
+            let at = placement.transform.translation.xz();
+            // Shore grass belongs to the pond rim, not to the turf.
+            if layout.water.iter().any(|water| water.contains(at)) {
+                continue;
+            }
+            let distance = layout.path_distance(at);
+            assert!(distance >= 0.84, "{} tuft on a tread at {at}", region.key());
+            rim += usize::from(distance < 1.8);
+        }
+        assert!(
+            layout.paths.is_empty() || rim > 0,
+            "{} has bare route rims",
+            region.key()
+        );
+    }
+}

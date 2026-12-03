@@ -12,7 +12,7 @@
   "generator": {
     "blender": "4.5.17",
     "name": "tools/assets/terrain",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "layer_order": [
     "grass",
@@ -27,30 +27,30 @@
       "description": "A - Tropical Natural: natural green grass, brown soil, dry leaves and organic transitions.",
       "files": {
         "albedo_height": {
-          "bytes": 5760584,
+          "bytes": 6669000,
           "channels": 4,
           "color_space": "srgb_rgb_linear_alpha",
           "height": 4096,
           "path": "terrain/A/albedo_height.png",
-          "sha256": "de435bb5e214f847379fb99951f0292cfae6b630cc164dea6c3bc05fca185175",
+          "sha256": "52221cbb7a808f49711e6538720d84929216673f1e00952630c98573bafad46c",
           "width": 1024
         },
         "normal": {
-          "bytes": 10545942,
+          "bytes": 10654445,
           "channels": 3,
           "color_space": "linear",
           "height": 4096,
           "path": "terrain/A/normal.png",
-          "sha256": "cf8b724cc13cc464b6b3b96cc8c3903097f743b9aa9994a4165c6602c34025d8",
+          "sha256": "556ccaafdbb2334bd834d3a02eada92eff15309f8ad81f68d703489bef8fe810",
           "width": 1024
         },
         "orm": {
-          "bytes": 5431937,
+          "bytes": 5982704,
           "channels": 3,
           "color_space": "linear",
           "height": 4096,
           "path": "terrain/A/orm.png",
-          "sha256": "6828d5d29947bd37b65d9872dcae577c0fa6bfca215f17492aebb3a3f8b6dec1",
+          "sha256": "3a681429629a8ce32607733b82d488552aab93028e79a8cff05964437af9bfc9",
           "width": 1024
         }
       },
@@ -88,30 +88,30 @@
       "description": "B - Dense Ancestral Forest: darker greens, rich humid organic soil and more leaf litter.",
       "files": {
         "albedo_height": {
-          "bytes": 5415640,
+          "bytes": 6362365,
           "channels": 4,
           "color_space": "srgb_rgb_linear_alpha",
           "height": 4096,
           "path": "terrain/B/albedo_height.png",
-          "sha256": "3f11e6b586725a2309947965603cc874666d3f49b7da91c352dedc69926a2876",
+          "sha256": "1a6b1cd41c7328e27f07d7aa7372c51336be62a634281540958bf12f61c8e6ff",
           "width": 1024
         },
         "normal": {
-          "bytes": 10566721,
+          "bytes": 10636586,
           "channels": 3,
           "color_space": "linear",
           "height": 4096,
           "path": "terrain/B/normal.png",
-          "sha256": "60a4052eaf3a940fe483002384401f417c146fd37872fc210b612271ab1cb7c9",
+          "sha256": "a85e13dbff7a67e7f5c6ea3a6a2d508f24dc5efebfd59335b332cfda586db278",
           "width": 1024
         },
         "orm": {
-          "bytes": 5360055,
+          "bytes": 5900219,
           "channels": 3,
           "color_space": "linear",
           "height": 4096,
           "path": "terrain/B/orm.png",
-          "sha256": "12cf35c80b2b805ae9b840985f1c9fa789e7458a8bea2c5d87b542d196d85d12",
+          "sha256": "c9098bd837b3f8a7b80b16cf2b58828021c2de53d4b5eb4c86ad5d82a68a3a1c",
           "width": 1024
         }
       },
@@ -149,30 +149,30 @@
       "description": "C - Golden Wildlands: olive grass, ochre earth and a dry tropical savanna feel.",
       "files": {
         "albedo_height": {
-          "bytes": 5839222,
+          "bytes": 6821889,
           "channels": 4,
           "color_space": "srgb_rgb_linear_alpha",
           "height": 4096,
           "path": "terrain/C/albedo_height.png",
-          "sha256": "819e05688272321b308ba77f379545440cf55bf8d6d2a693af8cf732df3c3587",
+          "sha256": "428fc74d830827d3741f7c265c72862a3357f5fdeec2c5928edb6f733c61777b",
           "width": 1024
         },
         "normal": {
-          "bytes": 10594563,
+          "bytes": 10637285,
           "channels": 3,
           "color_space": "linear",
           "height": 4096,
           "path": "terrain/C/normal.png",
-          "sha256": "9b39731f602df25ddc7126940f565439d1eae3bc550e23a5f0352db602083f29",
+          "sha256": "72465f36abeada9ba07b02e204cec8f983b533ecbb88a27631e8ba07d8ef395b",
           "width": 1024
         },
         "orm": {
-          "bytes": 5339758,
+          "bytes": 5900306,
           "channels": 3,
           "color_space": "linear",
           "height": 4096,
           "path": "terrain/C/orm.png",
-          "sha256": "a8275e144ecd349656d01a045f5716cccd4e50d77d8a854b341e468843279f26",
+          "sha256": "583c78ff5458636f918fabb71c9df268f8bf63e5faeae1089f6e31f0c1ec9dce",
           "width": 1024
         }
       },
