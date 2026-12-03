@@ -59,6 +59,8 @@ pub struct AudioTriggers {
     bark_cursors: HashMap<&'static str, usize>,
     last_experience: u32,
     rng_state: u32,
+    /// The creature that last gave a wildlife call and when, so its jaw can open with the sound.
+    voiced: Option<((u64, u64), f32)>,
 }
 
 impl Default for AudioTriggers {
@@ -75,11 +77,16 @@ impl Default for AudioTriggers {
             bark_cursors: HashMap::new(),
             last_experience: 0,
             rng_state: 0x5A17_C0DE,
+            voiced: None,
         }
     }
 }
 
 impl AudioTriggers {
+    pub(in crate::game) fn voiced(&self) -> Option<((u64, u64), f32)> {
+        self.voiced
+    }
+
     fn next_unit_f32(&mut self) -> f32 {
         // 32-bit xorshift keeps wildlife call and bark cadence lively without non-deterministic RNG crates.
         let mut x = self.rng_state;
@@ -383,7 +390,7 @@ fn drive_common(
             let dx_m = (entity.draw_x_cm - listener_x_cm) * 0.01;
             let dz_m = (entity.draw_z_cm - listener_z_cm) * 0.01;
             if dx_m.hypot(dz_m) <= WILDLIFE_CALL_MAX_M && gain > 0.02 {
-                wildlife_candidates.push((def_id.key, gain, pan));
+                wildlife_candidates.push((key, def_id.key, gain, pan));
             }
         }
     }
@@ -395,7 +402,8 @@ fn drive_common(
     if !wildlife_candidates.is_empty() {
         let idx = ((triggers.next_unit_f32() * wildlife_candidates.len() as f32) as usize)
             % wildlife_candidates.len();
-        let (species_key, gain, pan) = wildlife_candidates[idx];
+        let (voice, species_key, gain, pan) = wildlife_candidates[idx];
+        triggers.voiced = Some((voice, now));
         play_entity_sfx(
             bank,
             sink,

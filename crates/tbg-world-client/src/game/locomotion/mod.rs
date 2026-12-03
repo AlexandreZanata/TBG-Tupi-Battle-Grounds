@@ -133,13 +133,14 @@ pub(super) fn drive(
         &mut Locomotion,
         &AnimationBinding,
         &AssetInstance,
+        Option<&super::living::Living>,
         Has<super::scene::Pooled>,
     )>,
     mut players: Query<(&mut AnimationPlayer, &AnimationGraphHandle)>,
     mut weights: Local<Vec<(AnimationNodeIndex, f32, f32)>>,
 ) {
     let dt = time.delta_secs();
-    for (target, mut state, mut locomotion, binding, instance, pooled) in &mut avatars {
+    for (target, mut state, mut locomotion, binding, instance, living, pooled) in &mut avatars {
         let Ok((mut player, graph)) = players.get_mut(binding.player()) else {
             continue;
         };
@@ -255,6 +256,7 @@ pub(super) fn drive(
             walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
             run_mps: speed_of(run_state),
             run_state,
+            idle_action: living.map(super::living::Living::clip),
         };
         move_cycle(
             &mut locomotion,
