@@ -2,7 +2,7 @@
 
 [Watch one build on both capture paths](media/stable-frame-cost-061.mp4) · [Earlier motion report](ORIGINS-TEMPORAL-STABILITY.md)
 
-The 20 FPS and roughly 50 ms per frame recorded for the Mount Stable route belong to the capture path. The same release client, route and 1920 × 1080 window ran at 144–159 FPS when the private display presented through the GPU. On the software X display used for the earlier report, the render thread spent about three quarters of its time handing finished frames to the X server. The renderer and the game logic are unchanged by this work, so players see the same frame rate as before.
+The 20 FPS and roughly 50 ms per frame recorded for the Mount Stable route belong to the capture path. The same release client, route and 1920 × 1080 window ran at 144–159 FPS when the private display presented through the GPU. On the software X display used for the earlier report, the render thread spent two thirds to three quarters of its time handing finished frames to the X server. The renderer and the game logic are unchanged by this work, so players see the same frame rate as before.
 
 ## Result
 
@@ -26,7 +26,7 @@ Each row is one 15-second profile with VSync off. Mean FPS and frame times inclu
 
 ## Where the 50 ms went
 
-Xvfb has no GPU scan-out, so the NVIDIA Vulkan driver copies every finished frame through system memory. A parent-side sampler stopped the render thread about 100 times per second during the route. On Xvfb, 76.2% of 854 samples had `wgpu_core` surface presentation on the stack, with the instruction pointer in libc for 66.3% and in the NVIDIA driver for 19.6%. On the GPU-presented display the same thread showed presentation in 24.4% of 887 samples and waited for the next extraction in 40.2%.
+Xvfb has no GPU scan-out, so the NVIDIA Vulkan driver copies every finished frame through system memory. A parent-side sampler stopped the render thread about 100 times per second during the route. On Xvfb, 76.2% of 854 samples had `wgpu_core` surface presentation on the stack, with the instruction pointer in libc for 66.3% and in the NVIDIA driver for 19.6%. A second pass with the committed scripts, on a busier host, gave 67.5% of 698 samples. On the GPU-presented display the same thread showed presentation in 24.4% of 887 samples and waited for the next extraction in 40.2%.
 
 | Part of one frame on Xvfb | Cost | Evidence |
 |---|---:|---|
