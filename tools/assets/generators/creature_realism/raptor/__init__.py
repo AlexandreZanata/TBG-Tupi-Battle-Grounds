@@ -29,6 +29,7 @@ from generators.creature_realism.raptor import (  # noqa: E402
     rig_and_weights,
     sculpt_detail,
     shading,
+    skin_finish,
     topology,
 )
 from generators.creature_realism.raptor.topology import (  # noqa: E402
@@ -324,6 +325,10 @@ def _bake_2048_maps(body_obj, sources, cage_obj):
         bpy.ops.object.bake(**opts)
 
     baking.finish(maps, occlusion, roughness)
+    surface_maps = {key: baking.pixels(maps[key]) for key in ("color", "normal", "orm")}
+    skin_finish.finish(**surface_maps)
+    for key, pixels in surface_maps.items():
+        baking.store(maps[key], pixels)
     mat.node_tree.nodes.remove(mat.node_tree.nodes["bake_target"])
     for img in (roughness, occlusion):
         bpy.data.images.remove(img)

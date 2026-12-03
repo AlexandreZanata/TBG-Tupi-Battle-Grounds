@@ -19,7 +19,7 @@ def apply(color, height, rough, ao, size, seed):
         # Bent growth lines and broad silvered fibres share relief, roughness and albedo.
         shift = rng.uniform(0, 6.28)
         bend = 1.35 * np.sin(v * 32 + shift) + 0.73 * np.sin(v * 73 + u * 16)
-        ridges = (0.5 + 0.5 * np.sin(u * (580 if material == "thatch" else 290) + bend)) ** 4
+        ridges = (0.5 + 0.5 * np.sin(u * (285 if material == "thatch" else 166) + bend)) ** 2
         weather = np.clip(0.38 + 0.35 * np.sin(u * 41 + 1.1 * np.sin(v * 18 + shift))
                           + 0.27 * np.sin(u * 93 + v * 6 - shift), 0, 1)
         if material == "thatch":
@@ -27,12 +27,12 @@ def apply(color, height, rough, ao, size, seed):
             tip = weather * (0.48 + 0.52 * ridges)
             patch *= (0.97 - 0.16 * weather[..., None])
             patch += tip[..., None] * np.array([0.079, 0.071, 0.042])
-            height[rows, cols] += 0.18 * ridges
+            height[rows, cols] += 0.08 * ridges
             rough[rows, cols] = np.clip(rough[rows, cols] + 0.04 * weather, 0, 1)
         else:
             bleached = weather * (0.62 + 0.38 * ridges)
             patch *= 1.05 + 0.20 * bleached[..., None]
             patch += bleached[..., None] * np.array([0.037, 0.039, 0.033])
-            height[rows, cols] += 0.12 * (ridges - 0.5)
+            height[rows, cols] += 0.065 * (ridges - 0.5)
             rough[rows, cols] = np.clip(rough[rows, cols] + 0.07 * weather, 0, 1)
             ao[rows, cols] *= 0.95 + 0.05 * ridges

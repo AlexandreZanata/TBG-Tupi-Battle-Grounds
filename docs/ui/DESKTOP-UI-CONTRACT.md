@@ -237,3 +237,22 @@ The online launcher and in-game Settings share one Portuguese/English update con
 The isolated WebGL2 client rendered the HUD frame and connected twice at 1600 × 900. The server sent 150 snapshots and five private inventory updates. The world view failed to become ready on the final run. The four browser presentation cases above are pending.
 
 [Pilot verification and limitations](../evidence/ORIGINS-OPEN-WORLD-PILOT.md)
+
+### Origins world materials and camera in motion
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Mount Stable, mounted reversal, stop and dismount | Preserve wood and thatch silhouettes, dry skin color, clothes, leaf coverage, moving shadows and readable UI. Select complete surface mip chains from the pixel footprint and discard old camera history across cuts. | Recorded at native 1920 × 1080 with Vulkan TAA. [Movement comparison and measurements](../evidence/ORIGINS-TEMPORAL-STABILITY.md) | Pending comparison on hardware | WebGL2 uses FXAA. Appearance during motion is pending comparison. |
+
+### Explorer unit frame and field panels
+
+These rows supersede the crest, the bottom-centre Evolution ribbon and the
+panel positions of the ADR-0030 HUD row above. The same node tree, skins and
+dock scale run on every desktop target.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Unit frame, top left | One stamped frame holds the mount portrait, the mount name or the connection state, key caps J, H and O, health, the active mount's experience gauge with its next Evolution form, the weapon in hand with its reload bar, the token purse, the passage compass and the nearby count. Names and captions stay on one clipped line. A notice may wrap and the frame grows with it. | Captured at 1920 × 1080 and 1280 × 720 in pt-BR and en-US, mounted, on foot and after a stable swap. [Captures and checks](../evidence/ORIGINS-HUD-UNIT-FRAME.md) | Pending | Pending |
+| Frame skins | Field-kit skins are nine-sliced with a 30 px corner, so the cut corners keep their drawn size and every frame follows its panel in any language. The unit frame, minimap, satchel, quick weapons, item card, Auto-Farm chip, controls card, Mount Stable, settings, roster and tactical map share them. | Same captures | Pending | Pending |
+| Bottom bars | The experience ribbon is gone from the bottom edge. Quick weapons, the item card and the satchel sit 2.2 vh above it, the Auto-Farm chip rides above them and the Mount Stable prompt is centred above the bars. Selection uses a ring over the slot art. Slot captions are one line with an ellipsis. | Same captures | Pending | Pending |
+| Dialog scale | Mount Stable, settings, roster and the tactical map follow the HUD scale above their authored size and never shrink below it. The controls card and the stable prompt scale with the HUD. | Same captures | Pending | Pending |

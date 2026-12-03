@@ -25,17 +25,60 @@ pub struct StoredCharacter {
     pub region: RegionId,
     pub revision: CharacterRevision,
     pub position: Position,
-    /// ADR-0024; the stored value can trail the region by unsaved gains.
+    /// ADR-0024, ADR-0031: the starter mount's experience. The stored value
+    /// can trail the region by unsaved gains.
     pub experience: u32,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuthenticatedCharacter {
     pub character: StoredCharacter,
+    /// ADR-0031: what the character's other mounts earned, in mount key order.
+    pub stabled: Vec<(String, u32)>,
     pub expires_at: SystemTime,
     pub wallet: Wallet,
     pub appearance: u8,
     pub(crate) account_session: Option<CredentialDigest>,
+}
+
+/// Bound on the mounts read for one character; the catalog allows 16 stable mounts.
+const MAX_STABLED_ROWS: i64 = 64;
+
+/// The starter mount's stored experience: its own row, or the value kept before ADR-0031.
+pub(super) const STARTER_EXPERIENCE: &str = "GREATEST(location.experience, COALESCE((
+        SELECT m.experience FROM tbg_origins.mount_experience m
+        WHERE m.world_id = c.world_id AND m.character_id = c.character_id
+          AND m.mount_content_id = c.mount_content_id), 0)) AS experience";
+
+/// ADR-0031. Experience left with every mount except the starter the login rides.
+async fn stabled_experience(
+    client: &Client,
+    binding: &CatalogBinding,
+    character: &StoredCharacter,
+) -> Result<Vec<(String, u32)>, StorageError> {
+    let world = i64::try_from(character.world.get()).map_err(|_| StorageError::Incompatible)?;
+    let id = i64::try_from(character.character.get()).map_err(|_| StorageError::Incompatible)?;
+    let rows = client
+        .query(
+            "SELECT mount_content_id, experience FROM tbg_origins.mount_experience
+             WHERE world_id = $1 AND character_id = $2 AND mount_content_id <> $3
+               AND experience > 0
+             ORDER BY mount_content_id LIMIT $4",
+            &[&world, &id, &binding.mount_key, &MAX_STABLED_ROWS],
+        )
+        .await
+        .map_err(super::statement_failure)?;
+    rows.iter()
+        .map(|row| {
+            let mount: String = row.try_get(0).map_err(|_| StorageError::Incompatible)?;
+            let experience = row
+                .try_get::<_, i64>(1)
+                .ok()
+                .and_then(|value| u32::try_from(value).ok())
+                .ok_or(StorageError::Incompatible)?;
+            Ok((mount, experience))
+        })
+        .collect()
 }
 
 pub(super) async fn authenticate(
@@ -45,9 +88,9 @@ pub(super) async fn authenticate(
 ) -> Result<AuthenticatedCharacter, StorageError> {
     let row = client
         .query_opt(
-            "SELECT d.world_id, d.character_id, location.region_id, location.character_revision,
+            &format!("SELECT d.world_id, d.character_id, location.region_id, location.character_revision,
                     location.x_cm, location.z_cm, c.mount_content_id, d.expires_at,
-                    w.balance, w.economy_revision, location.experience, d.appearance_id, d.managed
+                    w.balance, w.economy_revision, {STARTER_EXPERIENCE}, d.appearance_id, d.managed
              FROM (
                 SELECT world_id, character_id, expires_at, 'human_base' AS appearance_id, false AS managed
                 FROM tbg_origins.dev_credentials WHERE token_digest = $1 AND revoked_at IS NULL
@@ -59,7 +102,7 @@ pub(super) async fn authenticate(
              JOIN tbg_origins.character_locations location USING (world_id, character_id)
              JOIN tbg_origins.character_balances w USING (world_id, character_id)
              WHERE d.expires_at > clock_timestamp()
-               AND w.currency_key = $2",
+               AND w.currency_key = $2"),
             &[&&digest[..], &binding.currency_key()],
         )
         .await
@@ -80,8 +123,10 @@ pub(super) async fn authenticate(
         .map_err(super::statement_failure)?
         .get(0);
     if backend && let Some(current)=client.query_opt("SELECT available AS balance,economy_revision FROM tbg_origins.wallet_accounts WHERE world_id=$1 AND character_id=$2 AND currency_key=$3", &[&row.get::<_,i64>("world_id"),&row.get::<_,i64>("character_id"),&binding.currency_key()]).await.map_err(super::statement_failure)? {wallet=read_wallet(&current)?;}
+    let stabled = stabled_experience(client, binding, &character).await?;
     Ok(AuthenticatedCharacter {
         character,
+        stabled,
         expires_at,
         wallet,
         account_session: row

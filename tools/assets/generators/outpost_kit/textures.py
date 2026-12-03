@@ -17,7 +17,7 @@ import numpy as np
 
 from generators.sculpt.bake import linear
 
-from .builder import REGIONS
+from .builder import REGIONS, UV_PAD
 
 NORMAL_STRENGTH = 2.8
 
@@ -66,22 +66,23 @@ def _paint_timber(params, rng, size, color, height, rough, metal, ao):
     fine = _noise(rng, h, w, max(2, size // 180))
     macro = _fbm(rng, h, w, [max(4, size // 20), max(3, size // 48)])
     # Fibrous vertical wood grain + dark weather checks along v.
-    grain = 0.5 + 0.5 * np.sin((u * (0.48 * 512.0 / size) + macro * 7.5))
-    check = np.clip((np.abs(np.sin(u * (0.16 * 512.0 / size) + macro * 4.5)) - 0.94) / 0.06, 0.0, 1.0)
+    grain = 0.5 + 0.5 * np.sin(u * (0.26 * 512.0 / size) + macro * 8.0 + 0.65 * fine)
+    check = np.clip((np.abs(np.sin(u * (0.12 * 512.0 / size) + macro * 5.0)) - 0.79) / 0.19, 0.0, 1.0)
+    check *= check * (3.0 - 2.0 * check)
     # Rich natural Brazilian hardwood brightness + mossy/earthy splash near post footing!
     grad = 0.88 + 0.26 * (v / max(h - 1, 1))
-    out = base[None, None, :] * 1.18 * (0.68 + 0.44 * grain[..., None]) * (0.86 + 0.24 * macro[..., None]) * grad[..., None]
-    out *= (1.0 - 0.56 * check[..., None])
+    out = base[None, None, :] * 1.18 * (0.78 + 0.26 * grain[..., None]) * (0.86 + 0.24 * macro[..., None]) * grad[..., None]
+    out *= (1.0 - 0.31 * check[..., None])
     # Damp ground-splash darkening + velvety green moss climbing lower 24% of timber posts.
     moss_mask = np.clip((0.24 - v / max(h - 1, 1)) * 4.2, 0.0, 1.0) * np.clip((macro - 0.36) * 2.6, 0.0, 1.0)
     moss_col = np.array([linear(0.22), linear(0.36), linear(0.13)])
     out = out * (1.0 - 0.62 * moss_mask[..., None]) + moss_col[None, None, :] * (0.62 * moss_mask[..., None])
 
     color[rows, cols] = out
-    height[rows, cols] = 0.38 * grain + 0.22 * fine - 0.72 * check
+    height[rows, cols] = 0.27 * grain + 0.11 * fine - 0.35 * check
     rough[rows, cols] = np.clip(0.84 - 0.10 * grain + 0.12 * check + 0.06 * moss_mask, 0.64, 0.96)
     metal[rows, cols] = 0.0
-    ao[rows, cols] = np.clip(1.0 - 0.48 * check - 0.14 * (1.0 - grain), 0.42, 1.0)
+    ao[rows, cols] = np.clip(1.0 - 0.26 * check - 0.08 * (1.0 - grain), 0.42, 1.0)
 
 
 def _paint_planks(params, rng, size, color, height, rough, metal, ao):
@@ -98,30 +99,30 @@ def _paint_planks(params, rng, size, color, height, rough, metal, ao):
     plank_tones = np.array([0.84, 1.06, 0.93, 1.12, 0.88, 1.02, 0.95])
     tone = plank_tones[plank_idx % len(plank_tones)]
     macro = _fbm(rng, h, w, [max(4, size // 28), max(2, size // 96)])
-    grain = 0.5 + 0.5 * np.sin((v * (0.52 * 512.0 / size) + macro * 6.0))
+    grain = 0.5 + 0.5 * np.sin(v * (0.30 * 512.0 / size) + macro * 5.4)
     # Horizontal plank gap groove + subtle bevel shadow.
-    gap_h = (local_v < 0.065) | (local_v > 0.955)
+    gap_h = np.clip(1.0 - np.minimum(local_v, 1.0 - local_v) / 0.095, 0., 1.)
     bevel_h = np.clip(np.minimum(local_v, 1.0 - local_v) / 0.12, 0.0, 1.0)
     # Staggered end butt-joint seam.
     butt_u = (u + plank_shift) % max(1, w)
-    gap_v = butt_u < max(2, int(w * 0.012))
-    gap = gap_h | gap_v
+    gap_v = np.clip(1.0 - np.minimum(butt_u, w - butt_u) / max(2., w * 0.011), 0., 1.)
+    gap = np.maximum(gap_h, gap_v)
     # Small dark forged nail heads near plank butt ends.
     nail_u = np.abs(butt_u - max(4, int(w * 0.045))) < max(1.5, w * 0.008)
     nail_v = (np.abs(local_v - 0.28) < 0.055) | (np.abs(local_v - 0.72) < 0.055)
-    nail = nail_u & nail_v & (~gap)
+    nail = nail_u & nail_v & (gap < 0.05)
 
     # Slightly warmer natural seasoned cedar midtone so shaded cabins stay readable and rich!
-    out = base[None, None, :] * 1.22 * tone[..., None] * (0.76 + 0.34 * grain[..., None]) * (0.86 + 0.24 * macro[..., None])
-    out = np.where(gap[..., None], out * 0.20, out * (0.82 + 0.20 * bevel_h[..., None]))
+    out = base[None, None, :] * 1.22 * tone[..., None] * (0.82 + 0.26 * grain[..., None]) * (0.86 + 0.24 * macro[..., None])
+    out *= (0.87 + 0.13 * bevel_h - 0.37 * gap)[..., None]
     out = np.where(nail[..., None], np.array([0.04, 0.038, 0.036])[None, None, :], out)
 
     color[rows, cols] = out
-    height[rows, cols] = np.where(gap, -0.75, 0.25 * grain + 0.30 * bevel_h + 0.15 * macro)
+    height[rows, cols] = 0.18 * grain + 0.20 * bevel_h + 0.12 * macro - 0.37 * gap
     height[rows, cols] = np.where(nail, 0.55, height[rows, cols])
-    rough[rows, cols] = np.where(gap, 0.95, np.where(nail, 0.45, np.clip(0.80 - 0.08 * grain, 0.64, 0.92)))
+    rough[rows, cols] = np.where(nail, 0.45, 0.84 - 0.05 * grain + 0.08 * gap)
     metal[rows, cols] = np.where(nail, 0.72, 0.0)
-    ao[rows, cols] = np.where(gap, 0.36, 0.76 + 0.24 * bevel_h)
+    ao[rows, cols] = 0.79 + 0.19 * bevel_h - 0.17 * gap
 
 
 def _paint_thatch(params, rng, size, color, height, rough, metal, ao):
@@ -132,17 +133,18 @@ def _paint_thatch(params, rng, size, color, height, rough, metal, ao):
     # Fine parallel reed stalks running vertically along roof pitch (v) with
     # overlapping horizontal bundle tiers for authentic hand-thatched depth.
     coarse = _fbm(rng, h, w, [max(4, size // 24), max(2, size // 64)])
-    stalk_a = 0.5 + 0.5 * np.sin(u * (1.85 * 512.0 / size) + coarse * 5.2)
-    stalk_b = 0.5 + 0.5 * np.sin(u * (3.70 * 512.0 / size) - coarse * 3.1 + v * 0.04)
-    stalks = 0.60 * stalk_a + 0.40 * stalk_b
+    # Most of the relief belongs to overlapping sheaves. Individual reeds only tint them.
+    sheaf = 0.5 + 0.5 * np.sin(u * (0.31 * 512.0 / size) + coarse * 7.6)
+    reeds = 0.5 + 0.5 * np.sin((0.83 * u + 0.025 * v) * 512.0 / size + coarse * 9.3)
+    stalks = 0.76 * sheaf + 0.24 * reeds
     # Overlapping bundled reed courses (4 horizontal tiers across region).
     tier_h = max(6.0, h / 4.0)
     wavy_v = v + (coarse - 0.5) * tier_h * 0.28
     tier_f = (wavy_v % tier_h) / tier_h
     eave_shadow = np.clip(tier_f / 0.22, 0.0, 1.0)
     # Sun-bleached golden highlights on upper stalks, darker weathered ochre below.
-    warm_tip = base * np.array([1.28, 1.22, 1.05])
-    deep_shadow = base * np.array([0.46, 0.42, 0.36])
+    warm_tip = base * np.array([1.14, 1.09, 0.95])
+    deep_shadow = base * np.array([0.60, 0.55, 0.46])
     out = (
         deep_shadow[None, None, :] * (1.0 - stalks[..., None])
         + warm_tip[None, None, :] * stalks[..., None]
@@ -150,7 +152,7 @@ def _paint_thatch(params, rng, size, color, height, rough, metal, ao):
     out *= (0.58 + 0.42 * eave_shadow[..., None]) * (0.85 + 0.26 * coarse[..., None])
 
     color[rows, cols] = out
-    height[rows, cols] = 0.52 * stalks + 0.35 * eave_shadow + 0.14 * coarse
+    height[rows, cols] = 0.23 * stalks + 0.37 * eave_shadow + 0.17 * coarse
     rough[rows, cols] = np.clip(0.92 - 0.08 * stalks, 0.78, 0.97)
     metal[rows, cols] = 0.0
     ao[rows, cols] = np.clip(0.48 + 0.52 * eave_shadow * (0.72 + 0.28 * stalks), 0.38, 1.0)
@@ -292,10 +294,10 @@ def _paint_sign(params, rng, size, color, height, rough, metal, ao):
     ao[rows, cols] = np.where(carved, 0.55, 0.92)
 
 
-def _normal(height, scale_boost=1.0):
-    s = NORMAL_STRENGTH * scale_boost
-    dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * s
-    dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * s
+def _normal(height, strength):
+    dy, dx = np.gradient(height)
+    dy *= 2.0 * strength
+    dx *= 2.0 * strength
     normal = np.stack((-dx, -dy, np.ones_like(height)), axis=-1)
     normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
     return normal * 0.5 + 0.5
@@ -332,4 +334,20 @@ def paint(params, seed, size=512, weathered=False):
     orm[..., 0] = ao.reshape(half, 2, half, 2).mean(axis=(1, 3))
     orm[..., 1] = rough.reshape(half, 2, half, 2).mean(axis=(1, 3))
     orm[..., 2] = metal.reshape(half, 2, half, 2).mean(axis=(1, 3))
-    return rgba(color), rgba(_normal(height_half, scale_boost=max(1.0, half / 384.0))), rgba(orm)
+    normal = np.empty((half, half, 3))
+    strengths = {"timber": 1.15, "planks": 1.35, "thatch": 1.30}
+    for name in REGIONS:
+        rows, cols = _slices(name, half)
+        normal[rows, cols] = _normal(height_half[rows, cols], strengths.get(name, NORMAL_STRENGTH)
+                                     * max(1.0, half / 384.0))
+        # Extend this trim's last sampled texels into its gutter, including tangent vectors.
+        for image in (color, normal, orm):
+            edge = image.shape[0]
+            rows, cols = _slices(name, edge)
+            patch = image[rows, cols]
+            gutter = max(1, round(UV_PAD * edge))
+            patch[:gutter] = patch[gutter]
+            patch[-gutter:] = patch[-gutter-1]
+            patch[:, :gutter] = patch[:, gutter:gutter+1]
+            patch[:, -gutter:] = patch[:, -gutter-1:-gutter]
+    return rgba(color), rgba(normal), rgba(orm)

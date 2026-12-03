@@ -46,17 +46,12 @@ pub(super) fn update_crest(
     delta: f32,
     crest: &mut CrestNodes,
 ) {
-    let region_str = match frame.status {
-        ClientStatus::Active => frame
-            .region_id
-            .and_then(|id| gameplay.0.region_by_id(id))
-            .map(|region| i18n::region_name(locale, region))
-            .unwrap_or("TBG Origins")
-            .to_owned(),
+    let unit = match frame.status {
+        ClientStatus::Active => super::progress::unit_name(frame, gameplay, locale),
         other => status_label(locale, other).to_owned(),
     };
-    if crest.region_label.0 != region_str {
-        crest.region_label.0 = region_str;
+    if crest.unit_label.0 != unit {
+        crest.unit_label.0 = unit;
     }
 
     let compass = compact_compass(frame, gameplay, locale).unwrap_or_default();

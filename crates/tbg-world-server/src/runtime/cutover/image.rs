@@ -15,6 +15,30 @@ use std::{
 use tbg_world_core::{CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick};
 use tokio::time::Instant;
 
+/// 2: residents carry each mount's own experience (ADR-0031). An authority
+/// that writes another version hands off through the cold path.
+const VERSION: u8 = 2;
+
+/// Each mount's experience as the region holds it, the selected mount first.
+fn mount_experience(
+    region: &tbg_world_core::RegionState,
+    handle: EntityHandle,
+) -> Option<Vec<(String, u32)>> {
+    Some(
+        region
+            .character_mount_experience(handle)
+            .ok()?
+            .map(|(mount, experience)| (mount.to_owned(), experience))
+            .collect(),
+    )
+}
+
+fn borrowed(mounts: &[(String, u32)]) -> impl Iterator<Item = (&str, u32)> {
+    mounts
+        .iter()
+        .map(|(mount, experience)| (mount.as_str(), *experience))
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Image {
@@ -30,7 +54,8 @@ pub(super) struct ResidentImage {
     character: CharacterId,
     entity: EntityHandle,
     revision: CharacterRevision,
-    experience: u32,
+    /// ADR-0031: every mount's experience, the selected mount first.
+    mounts: Vec<(String, u32)>,
     balance: u64,
     wallet_revision: u64,
     appearance: u8,
@@ -61,8 +86,9 @@ impl Owner {
             let region = self.world.region(r.handle.region)?;
             let actor = region.entity_view(r.handle).ok()?;
             let revision = r.location.settled_revision()?;
+            let mounts = mount_experience(region, r.handle)?;
             if r.location.unconfirmed(actor.pose.position)
-                || !r.progress.settled(actor.experience)
+                || !r.progress.settled(borrowed(&mounts))
                 || region.character_revision(r.handle).ok()? != revision
             {
                 return None;
@@ -78,7 +104,7 @@ impl Owner {
                 character,
                 entity: r.handle,
                 revision,
-                experience: actor.experience,
+                mounts,
                 balance: r.wallet.balance,
                 wallet_revision: r.wallet.revision,
                 appearance,
@@ -92,7 +118,7 @@ impl Owner {
         let mut nonce = [0; 16];
         getrandom::fill(&mut nonce).ok()?;
         Some(Image {
-            version: 1,
+            version: VERSION,
             nonce,
             digest: self.world.catalog_digest(),
             residents,
@@ -158,7 +184,7 @@ impl Owner {
     }
 
     pub(super) fn rebuild_sessions(&mut self, image: Image, now: Instant) -> Option<()> {
-        if image.version != 1
+        if image.version != VERSION
             || image.digest != self.world.catalog_digest()
             || image.residents.len()
                 != self
@@ -177,7 +203,7 @@ impl Owner {
             let region = self.world.region(handle.region)?;
             if self.world.resident_handle(row.character) != Some(handle)
                 || region.character_revision(handle).ok()? != row.revision
-                || region.character_experience(handle).ok()? != row.experience
+                || mount_experience(region, handle)? != row.mounts
             {
                 return None;
             }
@@ -187,7 +213,7 @@ impl Owner {
                 region: handle.region,
                 revision: row.revision,
                 position: region.entity_view(handle).ok()?.pose.position,
-                experience: row.experience,
+                experience: region.character_experience(handle).ok()?,
             };
             let wallet = Wallet {
                 balance: row.balance,
@@ -237,7 +263,7 @@ impl Owner {
                 combat_retained_until: time(row.combat_ms)?,
                 respawn_reservation: None,
                 respawn_control: None,
-                progress: Progress::new(row.experience, now),
+                progress: Progress::new(row.mounts, now),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;
@@ -246,5 +272,57 @@ impl Owner {
         self.residents = residents;
         self.hot.awaiting = awaiting;
         Some(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tbg_world_core::{EntityGeneration, EntityId, RegionId, WorldId};
+
+    fn sealed() -> Image {
+        Image {
+            version: VERSION,
+            nonce: [3; 16],
+            digest: [9; 32],
+            residents: vec![ResidentImage {
+                character: CharacterId::FIRST,
+                entity: EntityHandle {
+                    world: WorldId::FIRST,
+                    region: RegionId::FIRST,
+                    id: EntityId::FIRST,
+                    generation: EntityGeneration::FIRST,
+                },
+                revision: CharacterRevision::FIRST,
+                mounts: vec![
+                    ("carnotaurus-forest".to_owned(), 45),
+                    ("starter-mount".to_owned(), 120),
+                ],
+                balance: 12,
+                wallet_revision: 1,
+                appearance: 0,
+                account: None,
+                appearance_cooldown_ms: 0,
+                retired_ms: None,
+                combat_ms: None,
+                session: None,
+            }],
+        }
+    }
+
+    #[test]
+    fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
+        assert_eq!(VERSION, 2, "ADR-0031 changed what a resident row holds");
+        let text = serde_json::to_string(&sealed()).unwrap();
+        let mounts = r#""mounts":[["carnotaurus-forest",45],["starter-mount",120]]"#;
+        assert!(text.contains(mounts), "{text}");
+        let restored: Image = serde_json::from_str(&text).expect("the current shape decodes");
+        assert_eq!(restored.version, VERSION);
+        assert_eq!(restored.residents[0].mounts, sealed().residents[0].mounts);
+
+        // A version 1 resident held one shared `experience`; it must not decode.
+        let shared = text.replace(mounts, r#""experience":120"#);
+        assert_ne!(shared, text);
+        assert!(serde_json::from_str::<Image>(&shared).is_err());
     }
 }
