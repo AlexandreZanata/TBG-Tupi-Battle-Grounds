@@ -2545,6 +2545,33 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "raptor_bone_barding": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "theropod_light_v1"
+        ],
+        "socket": "saddle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 152200,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/raptor_bone_barding/lod0.glb",
+          "sha256": "20281d1b742c925fa8f619e804c2bb32584f7b8fd2d8a2e382b40b2dfb0ee3a0",
+          "triangles": 760
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/raptor_bone_barding/provenance.json",
+        "sha256": "33032e765b201bcb2402fc5991598582347ff4d0b67a87f9993c7225b79972e3"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "raptor_forest": {
       "animations": {
         "attack": "Attack",
@@ -3035,6 +3062,6 @@
     }
   },
   "retired": [],
-  "revision": 368,
+  "revision": 371,
   "schema_version": 1
 }

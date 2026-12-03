@@ -271,6 +271,29 @@ TEMPLATES[carnotaurus_family.TEMPLATE] = {
     "aabb": None,
 }
 
+# ECO05: the raptor bone barding, rigid body armor attached at the mount's `socket_saddle`.
+TEMPLATES["equipment_raptor_barding_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        # Display (sRGB) colors.
+        **_rgb("leather", 0.50, 0.32, 0.18),
+        **_rgb("tooling", 0.30, 0.18, 0.10),
+        **_rgb("pigment", 0.60, 0.21, 0.11),
+        **_rgb("pigment_dark", 0.11, 0.08, 0.07),
+        **_rgb("bone", 0.84, 0.78, 0.65),
+        **_rgb("bone_edge", 0.56, 0.47, 0.35),
+        **_rgb("cord", 0.38, 0.28, 0.16),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": ["theropod_light_v1"], "socket": "saddle"},
+}
+
 # Heavy saddle fitted to Carnotaurus's deeper chest girth while matching human rider stirrups.
 TEMPLATES["equipment_carnotaurus_saddle_v1"] = {
     "type": "equipment",

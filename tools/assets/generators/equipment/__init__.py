@@ -8,8 +8,9 @@ import bpy
 from generators import ankylosaurus_family, carnotaurus_family
 from generators.sculpt import bake as baking
 
-from . import (alpha_musket, bags, blunderbuss, carbine, crossbow, crossbow_texture, firearm_texture,
-               saddle, texture, twin_flintlock, warbow, warbow_texture)
+from . import (alpha_musket, bags, barding, barding_texture, blunderbuss, carbine, crossbow,
+               crossbow_texture, firearm_texture, saddle, texture, twin_flintlock, warbow,
+               warbow_texture)
 
 SHARP_DEG = 40.0
 
@@ -104,6 +105,12 @@ def build_saddle(recipe):
     _build_rigid(raptor_mesh, texture.paint, texture.SIZE,
                  recipe["id"], "Raptor saddle", "Raptor saddle", recipe,
                  sockets=saddle.sockets(**fitting))
+
+
+def build_raptor_barding(recipe):
+    """ECO05 raptor bone barding: caparisons, lamellar plates and cords on the saddle's back."""
+    _build_rigid(barding.mesh, barding_texture.paint, barding_texture.SIZE,
+                 recipe["id"], "Raptor bone barding", "Raptor bone barding", recipe)
 
 
 def build_carnotaurus_saddle(recipe):
