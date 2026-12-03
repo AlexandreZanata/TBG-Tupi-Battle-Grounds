@@ -180,6 +180,11 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::GearAction,
     },
+    /// ECO06: a recovery, consumption, loot claim, inspection or wanted board page.
+    Life {
+        revision: u64,
+        action: tbg_world_protocol::LifeAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

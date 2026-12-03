@@ -48,6 +48,9 @@ pub struct AuthenticatedCharacter {
     /// ECO05: the gear installed on the owned dinosaurs, without catalog stats (the authority
     /// fills them); empty on a schema without mount gear.
     pub gear: Vec<tbg_world_protocol::GearCard>,
+    /// ECO06: the explorer's and dinosaurs' stored health and record; `None` on a schema
+    /// without independent life.
+    pub life: Option<super::life::StoredLife>,
     /// ADR-0035: the account is signed in but has not chosen its explorer yet.
     pub onboarding_required: bool,
     pub expires_at: SystemTime,
@@ -207,9 +210,15 @@ pub(super) async fn authenticate(
     } else {
         Vec::new()
     };
+    let life = if roster.is_some() && super::life::enabled(client).await? {
+        Some(super::life::load(client, row.get::<_, i64>("character_id")).await?)
+    } else {
+        None
+    };
     Ok(AuthenticatedCharacter {
         belt,
         gear,
+        life,
         carried_weapons,
         carriage_revision,
         character,

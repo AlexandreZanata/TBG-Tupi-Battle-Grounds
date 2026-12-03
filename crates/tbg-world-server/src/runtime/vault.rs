@@ -31,6 +31,19 @@ impl Pending {
         let Some(region) = region.filter(|r| r.vault_in_reach(session.lease)) else {
             return Err((input, ResultCode::RuleRejected));
         };
+        // ECO06 (ADR-0041 §8): a Bandit may take out of the vault but not put into it.
+        let bandit = region
+            .standing(session.lease.entity())
+            .is_ok_and(|s| s.reputation == tbg_world_core::Reputation::Bandit);
+        let deposit = matches!(
+            action,
+            VaultAction::DepositWeapon(_)
+                | VaultAction::DepositCoins(_)
+                | VaultAction::DepositItem(_)
+        );
+        if bandit && deposit {
+            return Err((input, ResultCode::RuleRejected));
+        }
         let Some(slot) = session.reserve_control() else {
             return Err((input, ResultCode::Busy));
         };

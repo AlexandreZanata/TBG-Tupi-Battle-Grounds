@@ -418,8 +418,31 @@ impl RegionState {
         Ok(reached)
     }
 
+    /// The selected dinosaur's instance (ridden, parked or fallen).
+    pub fn selected_mount(&self, handle: EntityHandle) -> Option<u64> {
+        let actor = self.entity(handle).ok()?.character().ok()?;
+        actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+    }
+
+    /// The explorer's life counter: the lives started so far.
+    pub fn lives(&self, handle: EntityHandle) -> u32 {
+        self.entity(handle)
+            .and_then(|e| e.character())
+            .map_or(0, |c| c.life)
+    }
+
+    /// Whether the explorer is in combat (a recent player fight or a creature's blow), and
+    /// for how many more seconds.
+    pub fn combat_seconds(&self, handle: EntityHandle) -> u32 {
+        self.entity(handle).map_or(0, |e| {
+            let until = e.vitals.pvp_tag_until.max(e.vitals.locked_until);
+            let ticks = until.get().saturating_sub(self.tick.get());
+            u32::try_from(ticks.div_ceil(u64::from(crate::TICKS_PER_SECOND))).unwrap_or(u32::MAX)
+        })
+    }
+
     /// An owned dinosaur's maximum health with its gear.
-    pub(crate) fn mount_max_hp(&self, handle: EntityHandle, instance: u64) -> Option<u16> {
+    pub fn mount_max_hp(&self, handle: EntityHandle, instance: u64) -> Option<u16> {
         self.owned_mounts(handle)
             .ok()?
             .into_iter()

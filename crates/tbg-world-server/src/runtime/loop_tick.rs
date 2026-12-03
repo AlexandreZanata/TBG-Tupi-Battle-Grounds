@@ -83,7 +83,8 @@ impl Owner {
                         && self.unconfirmed_transfers() == 0
                         && self.rewards.is_empty()
                         && !self.ground.busy()
-                        && self.armories_settled();
+                        && self.armories_settled()
+                        && self.lives_settled();
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {
@@ -174,6 +175,8 @@ impl Owner {
             && (self.ground.busy()
                 // ECO04: a weapon's wear is still being written.
                 || !self.armories_settled()
+                // ECO06: a life write or request is still settling.
+                || !self.lives_settled()
                 || self.rewards.iter().any(PendingReward::can_progress)
                 || self.residents.values().any(|resident| {
                     if let Some(transfer) = &resident.transfer {

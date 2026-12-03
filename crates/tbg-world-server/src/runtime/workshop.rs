@@ -56,6 +56,11 @@ fn resolve(
     ground: &GroundState,
 ) -> Option<(String, Counter)> {
     let service = region.counter_in_reach(session.lease)?;
+    // ECO06: the counter's declared reputations decide who it serves.
+    let reputation = region.standing(session.lease.entity()).ok()?.reputation;
+    if !service.admits(reputation) {
+        return None;
+    }
     let station = ground.hunting.catalog.stations.values().find(|s| {
         s.region_id == region.definition().key() && s.service_id.as_deref() == Some(&service.id)
     })?;
