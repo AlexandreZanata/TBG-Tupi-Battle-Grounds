@@ -361,6 +361,16 @@ impl ClientSync {
                 self.gear_result = None;
             }
             ClientMsg::Intent(Intent {
+                kind: IntentKind::Life { revision, action },
+                ..
+            }) if self.prepare_life(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_life = Some(seq);
+                self.life_result = None;
+            }
+            ClientMsg::Intent(Intent {
                 kind:
                     IntentKind::Farm {
                         farmer,

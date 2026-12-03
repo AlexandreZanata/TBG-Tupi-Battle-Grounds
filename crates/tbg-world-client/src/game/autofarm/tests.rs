@@ -30,6 +30,7 @@ fn entity(id: u64, content_ref: u16, x_cm: f32, z_cm: f32, local: bool) -> Rende
         pvp_flags: 0,
         appearance: 0,
         level: 0,
+        standing: 0,
     }
 }
 

@@ -122,6 +122,7 @@ impl Stage {
             pvp_flags: 0,
             appearance: 0,
             level: 0,
+            standing: 0,
         }
     }
 

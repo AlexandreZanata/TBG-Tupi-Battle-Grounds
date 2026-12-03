@@ -209,6 +209,7 @@ pub(super) fn fire(
     cam: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<game::orders::Orders>,
+    mut gate: ResMut<game::life::AttackGate>,
     mut link: NonSendMut<Link>,
 ) {
     if !look.captured || !look.first {
@@ -276,6 +277,12 @@ pub(super) fn fire(
         && let Some(shot) = session.sync.prepare_shoot(now)
         && let Some(conn) = link.0.as_mut()
     {
+        // ECO06: a first unprovoked shot at a citizen only warns (ADR-0041 §7).
+        if !gate.allow(session.sync.citizen_target(&catalog.0), now) {
+            look.queued = None;
+            orders.cancel();
+            return;
+        }
         game::send(&mut session.sync, &catalog.0, conn, &shot, now);
         look.queued = None;
     }
