@@ -1,5 +1,7 @@
-//! Read a snapshot row's ECO06 `standing` byte (reputation, notoriety, initiator tag).
+//! Read a snapshot row's ECO06 `standing` byte (reputation, notoriety, initiator tag) and the
+//! one palette every standing surface shares: HUD badge, nameplates and the wanted board.
 
+use bevy::prelude::Color;
 use tbg_world_core::Reputation;
 use tbg_world_protocol::{STANDING_INITIATOR, STANDING_NOTORIETY_SHIFT, STANDING_REPUTATION_MASK};
 
@@ -26,6 +28,24 @@ pub(in crate::game) fn decode(standing: u8) -> RowStanding {
         reputation: reputation(standing & STANDING_REPUTATION_MASK),
         notoriety: (standing >> STANDING_NOTORIETY_SHIFT) & 0b111,
         initiator: standing & STANDING_INITIATOR != 0,
+    }
+}
+
+/// Citizens read calm green, outsiders amber and bandits red on every surface.
+pub(in crate::game) fn tint(reputation: Reputation) -> Color {
+    match reputation {
+        Reputation::Citizen => Color::srgb(0.55, 0.82, 0.52),
+        Reputation::Outsider => Color::srgb(0.96, 0.70, 0.30),
+        Reputation::Bandit => Color::srgb(0.95, 0.40, 0.33),
+    }
+}
+
+/// A darker plate behind the badge text in the same hue.
+pub(in crate::game) fn plate(reputation: Reputation) -> Color {
+    match reputation {
+        Reputation::Citizen => Color::srgba(0.12, 0.24, 0.13, 0.92),
+        Reputation::Outsider => Color::srgba(0.30, 0.20, 0.07, 0.92),
+        Reputation::Bandit => Color::srgba(0.32, 0.09, 0.07, 0.92),
     }
 }
 

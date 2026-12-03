@@ -6,11 +6,14 @@ use bevy::prelude::*;
 use tbg_world_core::content::DefinitionKind;
 use tbg_world_protocol::EntityLife;
 
+use tbg_world_core::Reputation;
+
 use super::{
     GameCatalog, GameFrame,
     bodies::Bodies,
     hud::display_name,
     i18n::{self, TextKey},
+    life,
     orders::{Order, Orders},
     scene::WorldCamera,
     settings::SettingsState,
@@ -27,6 +30,10 @@ pub(super) struct PlateName;
 
 #[derive(Component)]
 pub(super) struct PlateFill;
+
+/// ECO06: an explorer's reputation line ("Forasteiro", "Bandido · Perigoso").
+#[derive(Component)]
+pub(super) struct PlateStanding;
 
 pub(super) fn setup(mut commands: Commands) {
     for index in 0..PLATES {
@@ -54,6 +61,21 @@ pub(super) fn setup(mut commands: Commands) {
             TextShadow {
                 offset: Vec2::splat(1.),
                 color: Color::srgba(0., 0., 0., 0.7),
+            },
+            ChildOf(plate),
+        ));
+        commands.spawn((
+            PlateStanding,
+            Text::new(""),
+            TextFont::from_font_size(11.0),
+            TextColor(Color::WHITE),
+            TextShadow {
+                offset: Vec2::splat(1.),
+                color: Color::srgba(0., 0., 0., 0.7),
+            },
+            Node {
+                display: Display::None,
+                ..default()
             },
             ChildOf(plate),
         ));
@@ -88,6 +110,27 @@ struct Candidate<'a> {
     label: String,
     text_color: Color,
     bar_color: Color,
+    /// ECO06: an outsider's or bandit's line, in its reputation's tint.
+    standing: Option<(String, Color)>,
+}
+
+impl Candidate<'_> {
+    /// Tint an explorer's plate by its row standing; citizens keep the plate as it was.
+    fn with_standing(mut self, locale: i18n::Locale) -> Self {
+        let standing = life::standing::decode(self.entity.standing);
+        if standing.initiator {
+            // The font has no crossed swords; "!" marks who struck first.
+            self.label = format!("! {}", self.label);
+        }
+        if standing.reputation != Reputation::Citizen {
+            let tint = life::standing::tint(standing.reputation);
+            let line = life::text::standing(locale, standing.reputation, standing.notoriety);
+            self.text_color = tint;
+            self.bar_color = tint;
+            self.standing = Some((line, tint));
+        }
+        self
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -99,7 +142,11 @@ pub(super) fn update(
     settings: Res<SettingsState>,
     camera: Single<(&Camera, &GlobalTransform), With<WorldCamera>>,
     mut plates: Query<(&Plate, &mut Node, &Children)>,
-    mut names: Query<(&mut Text, &mut TextColor), With<PlateName>>,
+    mut names: Query<(&mut Text, &mut TextColor), (With<PlateName>, Without<PlateStanding>)>,
+    mut standings: Query<
+        (&mut Text, &mut TextColor, &mut Node),
+        (With<PlateStanding>, Without<Plate>, Without<PlateFill>),
+    >,
     mut fills: Query<(&mut Node, &mut BackgroundColor), (With<PlateFill>, Without<Plate>)>,
     tracks: Query<&Children, Without<Plate>>,
 ) {
@@ -141,16 +188,22 @@ pub(super) fn update(
                 if elite {
                     label.push_str("  ♦");
                 }
-                Some(Candidate {
+                let plate = Candidate {
                     entity,
                     priority: 0,
                     dist_sq,
                     label,
                     text_color: Color::srgb(1.0, 0.88, 0.64),
                     bar_color: Color::srgb(0.86, 0.22, 0.16),
+                    standing: None,
+                };
+                Some(if is_player_kind {
+                    plate.with_standing(locale)
+                } else {
+                    plate
                 })
             } else if is_followed && is_player_kind {
-                Some(Candidate {
+                let plate = Candidate {
                     entity,
                     priority: 1,
                     dist_sq,
@@ -161,9 +214,11 @@ pub(super) fn update(
                     ),
                     text_color: Color::srgb(0.54, 0.94, 1.0),
                     bar_color: Color::srgb(0.20, 0.62, 0.98),
-                })
+                    standing: None,
+                };
+                Some(plate.with_standing(locale))
             } else if is_player_kind && entity.life == EntityLife::Live {
-                Some(Candidate {
+                let plate = Candidate {
                     entity,
                     priority: 2,
                     dist_sq,
@@ -174,7 +229,9 @@ pub(super) fn update(
                     ),
                     text_color: Color::srgb(0.68, 0.90, 1.0),
                     bar_color: Color::srgb(0.18, 0.54, 0.92),
-                })
+                    standing: None,
+                };
+                Some(plate.with_standing(locale))
             } else if elite {
                 Some(Candidate {
                     entity,
@@ -183,6 +240,7 @@ pub(super) fn update(
                     label: format!("♦  {}", display_name(locale, id.key)),
                     text_color: Color::srgb(1.0, 0.78, 0.42),
                     bar_color: Color::srgb(0.90, 0.34, 0.16),
+                    standing: None,
                 })
             } else if id.kind == DefinitionKind::Mount && entity.life == EntityLife::Parked {
                 Some(Candidate {
@@ -196,6 +254,7 @@ pub(super) fn update(
                     ),
                     text_color: Color::srgb(0.82, 0.78, 0.68),
                     bar_color: Color::srgb(0.45, 0.56, 0.66),
+                    standing: None,
                 })
             } else {
                 None
@@ -231,6 +290,21 @@ pub(super) fn update(
                     text.0 = candidate.label.clone();
                 }
                 color.0 = candidate.text_color;
+            }
+            if let Ok((mut text, mut color, mut line)) = standings.get_mut(child) {
+                let (value, tint) = candidate
+                    .standing
+                    .clone()
+                    .unwrap_or((String::new(), Color::WHITE));
+                line.display = if value.is_empty() {
+                    Display::None
+                } else {
+                    Display::Flex
+                };
+                if text.0 != value {
+                    text.0 = value;
+                }
+                color.0 = tint;
             }
             if let Ok(track) = tracks.get(child) {
                 for fill in track.iter() {

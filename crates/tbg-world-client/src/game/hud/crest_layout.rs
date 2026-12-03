@@ -52,7 +52,7 @@ fn keycap(
 }
 
 /// A gauge whose caption sits inside the track, so no translation can outgrow it.
-fn gauge(
+pub(in crate::game) fn gauge(
     commands: &mut Commands,
     parent: Entity,
     height: f32,
@@ -225,6 +225,18 @@ pub(super) fn spawn_crest(
         11.5,
     );
     super::progress::spawn_gauge(commands, vitals);
+    // ECO06: the explorer's and the dinosaur's own health, reputation and healing timers.
+    commands.spawn((
+        super::crest::VitalsSlot,
+        Node {
+            width: percent(100),
+            flex_direction: FlexDirection::Column,
+            row_gap: px(4),
+            display: Display::None,
+            ..default()
+        },
+        ChildOf(root),
+    ));
 
     commands.spawn((
         Node {
@@ -390,7 +402,7 @@ pub(super) fn spawn_controls_drawer(
             Node {
                 position_type: PositionType::Absolute,
                 left: vw(1.65),
-                top: vh(22.0),
+                top: vh(29.5),
                 width: px(368),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(3),
