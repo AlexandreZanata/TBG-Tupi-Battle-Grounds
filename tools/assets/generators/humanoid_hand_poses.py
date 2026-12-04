@@ -81,6 +81,41 @@ POSES = {
         "index": (-1.0, 40.0, 44.0, 20.0), "middle": (0.0, 44.0, 50.0, 24.0), "ring": (1.0, 54.0, 64.0, 30.0),
         "pinky": (3.0, 60.0, 70.0, 32.0), "thumb": (50.0, 16.0, 20.0, 14.0),
     },
+    # ART-015 V2 contact-closure grips, fitted on `human_base` by `tools/assets/previews/hand_contact.py
+    # --close` against the weapon each names (every digit closed joint by joint until it touched the
+    # stock, the distal joint coupled to the middle one); re-fit when that weapon's grip changes.
+    # Straight stock wrist (musket and crossbow), the palm on the right flank 6 cm behind the guard and the
+    # fingers 31 degrees below the bore (the steepest wrap a level aim reaches inside the wrist's twist
+    # range): middle, ring and pinky wrap under the wrist, the index lies straight along the flank toward
+    # the guard, the thumb lies over the comb.
+    "StockWristGrip": {
+        "index": (-2.0, 7.0, 10.0, 19.5), "middle": (0.0, 62.0, 76.0, 44.0), "ring": (-1.0, 58.0, 71.0, 41.5),
+        "pinky": (-3.0, 54.0, 66.0, 39.0), "thumb": (38.0, -6.0, 0.0, 35.0),
+    },
+    # The same wrist grip at the shot: the index closes until its pad presses the guard (re-fitted with the
+    # other digits held). ponytail: the long-gun trigger blade sits 10.5 cm ahead of the asset's trigger
+    # palm (long_gun.py trigger_y), beyond this hand's reach from a strain-free wrist; moving trigger_y and
+    # the guard bow back in the generator lets this pose close on the blade itself.
+    "StockWristTrigger": {
+        "index": (-2.0, 10.0, 12.0, 21.0), "middle": (0.0, 62.0, 76.0, 44.0), "ring": (-1.0, 58.0, 71.0, 41.5),
+        "pinky": (-3.0, 54.0, 66.0, 39.0), "thumb": (38.0, -6.0, 0.0, 35.0),
+    },
+    # Musket forend in the open palm: the thumb straight along the near side, the index pointing forward,
+    # the other fingers curled up the far side.
+    "ForendCradle": {
+        "index": (0.0, 12.0, 16.0, 9.0), "middle": (0.0, 32.0, 70.0, 40.5), "ring": (1.0, 53.0, 65.0, 38.0),
+        "pinky": (2.0, 54.0, 66.0, 39.0), "thumb": (28.0, -6.0, 0.0, 0.0),
+    },
+    # Crossbow stock ahead of the lock: a deeper stock, so the fingers wrap further up its far side.
+    "CrossbowCradle": {
+        "index": (0.0, 17.0, 22.0, 28.5), "middle": (0.0, 52.0, 70.0, 40.5), "ring": (1.0, 58.0, 71.0, 41.5),
+        "pinky": (2.0, 64.0, 78.0, 46.0), "thumb": (32.0, -6.0, 0.0, 0.0),
+    },
+    # Longbow handle (arco-longo-ipe): the handle across the palm, every finger closed round it.
+    "BowHandleGrip": {
+        "index": (2.0, 42.0, 88.0, 51.0), "middle": (0.0, 62.0, 88.0, 51.0), "ring": (-1.0, 63.0, 83.0, 48.5),
+        "pinky": (-3.0, 54.0, 72.0, 42.5), "thumb": (36.0, 3.0, 12.0, 47.0),
+    },
     # Reins or saddle horn: a loose fist with the thumb on top.
     "SaddleGrip": {
         "index": (1.0, 54.0, 76.0, 40.0), "middle": (0.0, 58.0, 80.0, 42.0), "ring": (-1.0, 62.0, 82.0, 44.0),
