@@ -37,6 +37,7 @@ usage: tbg-world-client --asset-lab [options]
   --camera-pitch R         Pose Lab: orbit pitch in radians (default 0.35)
   --stroke S               Pose Lab with --profile-grip: aim:SECONDS, release:T or reload:T
   --hand-pose NAME         Pose Lab: hold both hands in a named hands.json pose
+  --aim-pitch R            Pose Lab with --stroke: aim this far above the horizon (radians)
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
 ";
 
@@ -85,6 +86,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             }
             "--stroke" => options.stroke = Some(value()?),
             "--hand-pose" => options.hand_pose = Some(value()?),
+            "--aim-pitch" => options.aim_pitch = number(&value()?, "--aim-pitch")?,
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),
             "--animation" => options.animation = Some(value()?),

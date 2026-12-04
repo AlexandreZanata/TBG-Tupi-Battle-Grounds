@@ -113,6 +113,8 @@ fn leaving_the_weapon_pose_discards_the_right_arm_cache_on_a_skipped_lod_frame()
         shin_len: 0.4,
         upperarm_len: 0.3,
         forearm_len: 0.25,
+        wrist_rest: [Quat::IDENTITY; 2],
+        arm_poles: [[Vec3::ZERO; 2]; 2],
     };
     let offset = Quat::from_rotation_z(0.36);
     let rider = app

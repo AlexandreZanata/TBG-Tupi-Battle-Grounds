@@ -1,54 +1,295 @@
-//! Support hand on the weapon (ART-015) and the relaxed hand on the saddle horn (`MOTION06`,
-//! `MOTION12`). The support hand follows its profile's keys between weapon and body sockets.
+//! Support hand on the weapon (ART-015 V2) and the relaxed hand on the saddle horn (`MOTION06`,
+//! `MOTION12`).
+//!
+//! The support hand follows its profile's keys as full palm frames (position and orientation in
+//! the frame of what it touches), rides a moving part when a key says so, and reports its contact
+//! phase: its fingers close on a grip only once the palm has really arrived there, so a hand
+//! never holds the air.
 
 use bevy::prelude::*;
 
 use super::{
     OffhandTarget, RiderIkState,
+    arm::{Arm, Grip},
     math::{apply_two_bone_chain, compose_to_world},
-    weapon_pose::{Arm, arm, body_palm, reach_palm, weapon_palm, weapon_socket},
+    weapon_pose::{arm, body_palm, other, weapon_palm, weapon_socket},
 };
 use crate::assets::{AimBones, ResolvedSockets};
 use crate::game::presentation::{
-    hands::HandPose,
-    profile::{HandKey, Profile, Side},
-    timeline::{support, support_pose, timeline},
+    hands::{HANDS, HandPose},
+    profile::{HandKey, PalmFrame, Profile, Side, Timeline},
+    timeline::{hand_keys, joint_travel, smooth, timeline},
 };
 
-/// What the support solve did: active chains, the palm it aimed for, and its hand pose.
-#[derive(Default)]
+/// Which hand a track of keys drives (ART-015 V2): the support hand always has keys of its own;
+/// the carrying hand only when a choreography takes it off its grip.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Role {
+    Primary,
+    Support,
+}
+
+impl Role {
+    fn track(self, timeline: &Timeline) -> &[HandKey] {
+        match self {
+            Self::Primary => &timeline.primary,
+            Self::Support => &timeline.support,
+        }
+    }
+
+    /// The weapon socket key of this hand's resting grip.
+    fn home(self) -> &'static str {
+        match self {
+            Self::Primary => "hand_primary",
+            Self::Support => "hand_support",
+        }
+    }
+
+    fn palm(self, profile: &Profile) -> PalmFrame {
+        match self {
+            Self::Primary => profile.palm_primary,
+            Self::Support => profile.palm_support,
+        }
+    }
+
+    fn pose(self, profile: &Profile) -> HandPose {
+        match self {
+            Self::Primary => profile.grip_primary,
+            Self::Support => profile.grip_support,
+        }
+    }
+}
+
+/// Where a hand is in its work with the weapon (ART-015 V2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::game) enum ContactPhase {
+    #[default]
+    Free,
+    Approaching,
+    Contacting,
+    Gripping,
+    Supporting,
+    Releasing,
+    Returning,
+}
+
+impl ContactPhase {
+    pub(in crate::game) fn name(self) -> &'static str {
+        match self {
+            Self::Free => "free",
+            Self::Approaching => "approaching",
+            Self::Contacting => "contacting",
+            Self::Gripping => "gripping",
+            Self::Supporting => "supporting",
+            Self::Releasing => "releasing",
+            Self::Returning => "returning",
+        }
+    }
+
+    /// The phase between two keys `s` of the way from `from` to `to`, given the palm's miss.
+    fn between(from: bool, to: bool, s: f32, miss: f32) -> Self {
+        match (from, to) {
+            (true, true) if miss < CONTACT_MISS => Self::Supporting,
+            (true, true) => Self::Approaching,
+            (false, true) if s > 0.8 => Self::Contacting,
+            (false, true) => Self::Approaching,
+            (true, false) if s < 0.2 => Self::Releasing,
+            (true, false) => Self::Returning,
+            (false, false) => Self::Free,
+        }
+    }
+}
+
+/// A palm this close to its contact counts as on it (meters).
+pub(in crate::game) const CONTACT_MISS: f32 = 0.02;
+/// Between these misses a contact grip opens toward a relaxed hand (meters).
+const OPEN_FROM: f32 = 0.015;
+const OPEN_AT: f32 = 0.045;
+
+/// What the support solve did: active chains, the palm it aimed for, its hand pose and phase.
+#[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Support {
     pub chains: u16,
     pub goal: Option<Vec3>,
     pub reached: Option<Vec3>,
     pub pose: Option<(Side, HandPose)>,
+    pub phase: ContactPhase,
+    /// Distance between the palm reached and the contact asked for (meters).
+    pub miss: f32,
+    /// Share of contact the keys ask for at this moment (0 in the air, 1 holding).
+    pub contact: f32,
+    /// What the support arm reached, when it solved.
+    pub arm: Option<super::arm::Reached>,
 }
 
-/// World position of a support key's anchor: a weapon socket, or `body.<socket>` of the holder.
-#[allow(clippy::too_many_arguments)]
-fn anchor(
+/// One hand target: the palm frame (a `None` rotation keeps the arm's own hand), the hand pose,
+/// and how much of a contact it is.
+pub(super) struct Goal {
+    pub at: Vec3,
+    pub rotation: Option<Quat>,
+    /// Share of the way the hand is on its resting grip (1 holding it, where it may turn round
+    /// it; 0 away from it).
+    pub on_grip: f32,
+    pub pose: HandPose,
+    pub contact: f32,
+    from_contact: bool,
+    to_contact: bool,
+    s: f32,
+}
+
+impl Goal {
+    pub(super) fn phase(&self, miss: f32) -> ContactPhase {
+        ContactPhase::between(self.from_contact, self.to_contact, self.s, miss)
+    }
+
+    /// The hand pose once the palm's miss is known: a contact whose palm has not arrived opens
+    /// toward a relaxed hand instead of closing on the air.
+    pub(super) fn fingers(&self, miss: f32) -> HandPose {
+        let open = self.contact * smooth((miss - OPEN_FROM) / (OPEN_AT - OPEN_FROM));
+        let relaxed = HANDS.pose("RelaxedHand").unwrap_or_default();
+        self.pose.lerp(&relaxed, open)
+    }
+}
+
+/// The things a hand key may refer to this frame.
+pub(super) struct Frame<'a> {
+    pub weapon: Entity,
+    pub weapon_world: GlobalTransform,
+    pub weapon_sockets: Option<&'a ResolvedSockets>,
+    pub body: &'a ResolvedSockets,
+    /// The hand's resting palm on the weapon (asset frame).
+    pub resting: Transform,
+    pub travel: &'a dyn Fn(usize) -> Vec3,
+}
+
+/// A key on the hand's resting grip that leaves the palm frame to it.
+fn on_grip(key: &HandKey, role: Role) -> bool {
+    key.rotation.is_none() && key.at == role.home()
+}
+
+/// The keys of `role`'s hand around this moment of `stroke`, if it has any.
+fn keyed(
+    profile: &Profile,
+    stroke: Option<super::WeaponStroke>,
+    role: Role,
+) -> Option<(&HandKey, &HandKey, f32)> {
+    let (timeline, t) = stroke.and_then(|stroke| timeline(profile, stroke))?;
+    hand_keys(role.track(timeline), t)
+}
+
+/// Share of the way the carrying hand holds its grip at this moment (1 when it has no keys).
+pub(super) fn primary_hold(profile: &Profile, stroke: Option<super::WeaponStroke>) -> f32 {
+    keyed(profile, stroke, Role::Primary).map_or(1.0, |(from, to, s)| {
+        let held = |key| {
+            if on_grip(key, Role::Primary) {
+                1.0
+            } else {
+                0.0
+            }
+        };
+        held(from) + (held(to) - held(from)) * s
+    })
+}
+
+/// A key's palm frame in world space: its reference (a weapon socket riding a joint's travel, or
+/// `body.<socket>`), plus its offset, in that reference's frame.
+fn place(
     key: &HandKey,
-    weapon: Entity,
-    weapon_world: &GlobalTransform,
-    weapon_sockets: Option<&ResolvedSockets>,
-    body: &ResolvedSockets,
-    resting: Vec3,
+    role: Role,
+    frame: &Frame,
     parents: &Query<&ChildOf>,
     transforms: &Query<&mut Transform>,
-) -> Vec3 {
-    let at = if let Some(name) = key.at.strip_prefix("body.") {
-        body.entities
+) -> (Vec3, Option<Quat>) {
+    let travel = key.follow.map_or(Vec3::ZERO, |joint| (frame.travel)(joint));
+    if let Some(name) = key.at.strip_prefix("body.") {
+        let socket = frame
+            .body
+            .entities
             .get(name)
-            .and_then(|e| compose_to_world(*e, parents, transforms))
-            .map(|g| g.translation())
-    } else {
-        weapon_socket(weapon, weapon_sockets, &key.at, parents, transforms)
-            .map(|local| weapon_world.transform_point(local.translation))
-            // The primary palm is the weapon's origin when the file has no palm socket.
-            .or_else(|| (key.at == "hand_primary").then(|| weapon_world.translation()))
+            .and_then(|e| compose_to_world(*e, parents, transforms));
+        if let Some(socket) = socket {
+            let (_, rotation, at) = socket.to_scale_rotation_translation();
+            return (
+                at + rotation * key.offset,
+                key.rotation.map(|r| (rotation * r).normalize()),
+            );
+        }
+    }
+    // The hand's own grip is its profile palm; another socket is the file's.
+    let local = (key.at != role.home())
+        .then(|| {
+            weapon_socket(
+                frame.weapon,
+                frame.weapon_sockets,
+                &key.at,
+                parents,
+                transforms,
+            )
+        })
+        .flatten()
+        .map(|t| t.translation)
+        // The primary palm is the weapon's origin when the file has no palm socket.
+        .or_else(|| (key.at == "hand_primary" && role != Role::Primary).then_some(Vec3::ZERO))
+        // A socket the weapon does not export keeps the hand at its resting grip.
+        .unwrap_or(frame.resting.translation);
+    let rotation = frame.weapon_world.rotation();
+    (
+        frame
+            .weapon_world
+            .transform_point(local + travel + key.offset),
+        Some((rotation * key.rotation.unwrap_or(frame.resting.rotation)).normalize()),
+    )
+}
+
+/// Where `role`'s hand goes at this moment of `stroke`: its keys, else its resting grip.
+pub(super) fn goal(
+    profile: &Profile,
+    stroke: Option<super::WeaponStroke>,
+    role: Role,
+    frame: &Frame,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> Goal {
+    let Some((from, to, s)) = keyed(profile, stroke, role) else {
+        let travel = role
+            .palm(profile)
+            .follow
+            .map_or(Vec3::ZERO, |joint| (frame.travel)(joint));
+        return Goal {
+            at: frame
+                .weapon_world
+                .transform_point(frame.resting.translation + travel),
+            rotation: Some((frame.weapon_world.rotation() * frame.resting.rotation).normalize()),
+            on_grip: 1.0,
+            pose: role.pose(profile),
+            contact: 1.0,
+            from_contact: true,
+            to_contact: true,
+            s: 0.0,
+        };
     };
-    // A socket the weapon does not export keeps the hand at its resting grip.
-    at.unwrap_or(resting) + weapon_world.rotation() * key.offset
+    let (a, ra) = place(from, role, frame, parents, transforms);
+    let (b, rb) = place(to, role, frame, parents, transforms);
+    let rotation = match (ra, rb) {
+        (Some(ra), Some(rb)) => Some(ra.slerp(rb, s)),
+        (Some(r), None) | (None, Some(r)) => Some(r),
+        (None, None) => None,
+    };
+    let as_weight = |c: bool| if c { 1.0 } else { 0.0 };
+    Goal {
+        at: a.lerp(b, s),
+        rotation,
+        on_grip: if on_grip(from, role) && on_grip(to, role) {
+            1.0
+        } else {
+            0.0
+        },
+        pose: from.pose.lerp(&to.pose, s),
+        contact: as_weight(from.contact) + (as_weight(to.contact) - as_weight(from.contact)) * s,
+        from_contact: from.contact,
+        to_contact: to.contact,
+        s,
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -78,79 +319,85 @@ pub(super) fn solve_offhand(
                 return Support::default();
             };
             let weapon_sockets = sockets_q.get(weapon).ok();
-            let side = match profile.primary {
-                Side::Left => Side::Right,
-                Side::Right => Side::Left,
-            };
+            let side = other(profile.primary);
             let arm = arm(bones, side);
-            let resting = weapon_palm(
-                weapon,
-                weapon_sockets,
-                "hand_support",
-                profile.palm_support,
-                parents,
-                transforms,
-            );
-            let resting_at = weapon_world.transform_point(resting.translation);
-            let rotation = weapon_world.rotation() * resting.rotation;
             let stroke = ik.stroke.filter(|_| !ik.stowed);
-            let keyed = stroke
-                .and_then(|stroke| timeline(profile, stroke))
-                .and_then(|(timeline, t)| {
-                    support(timeline, t).filter(|_| !timeline.support.is_empty())
-                });
-            let (goal, pose) = match keyed {
-                Some((from, to, s)) => {
-                    let place = |key| {
-                        anchor(
-                            key,
-                            weapon,
-                            &weapon_world,
-                            weapon_sockets,
-                            body,
-                            resting_at,
-                            parents,
-                            transforms,
-                        )
-                    };
-                    (place(from).lerp(place(to), s), support_pose(from, to, s))
-                }
-                None => (resting_at, profile.grip_support),
+            let travel = |joint| joint_travel(profile, stroke, joint);
+            let frame = Frame {
+                weapon,
+                weapon_world,
+                weapon_sockets,
+                body,
+                resting: weapon_palm(
+                    weapon,
+                    weapon_sockets,
+                    "hand_support",
+                    profile.palm_support,
+                    parents,
+                    transforms,
+                ),
+                travel: &travel,
             };
+            let goal = goal(profile, stroke, Role::Support, &frame, parents, transforms);
             let pole = weapon_world.rotation() * profile.support_elbow;
-            let reached = place_support(
-                bones,
+            let grip = profile.palm_support.grip.filter(|_| goal.on_grip >= 1.0);
+            let grip = goal.rotation.zip(grip).map(|(rotation, grip)| Grip {
+                center: goal.at + rotation * Vec3::Y * grip.radius,
+                axis: (weapon_world.rotation() * grip.axis).normalize(),
+                roll: grip.roll,
+            });
+            let reached = place_hand(
                 &arm,
                 body,
-                Transform::from_translation(goal).with_rotation(rotation),
+                &goal,
+                grip.as_ref(),
                 pole,
                 ik.offhand_weight,
                 parents,
                 transforms,
             );
+            // Measured against the palm frame asked for after turning round the grip.
+            let miss = reached.map_or(f32::MAX, |r| {
+                r.palm.translation().distance(r.target.translation)
+            });
+            let arm_reached = reached;
+            let (reached, aimed) = (
+                reached.map(|r| r.palm.translation()),
+                reached.map_or(goal.at, |r| r.target.translation),
+            );
             Support {
                 chains: u16::from(reached.is_some()),
-                goal: Some(goal),
+                goal: Some(aimed),
                 reached,
-                pose: Some((side, pose)),
+                pose: Some((side, goal.fingers(miss))),
+                phase: goal.phase(miss),
+                miss,
+                contact: goal.contact,
+                arm: arm_reached,
             }
         }
     }
 }
 
 #[allow(clippy::too_many_arguments)]
-fn place_support(
-    bones: &AimBones,
+pub(super) fn place_hand(
     arm: &Arm,
     body: &ResolvedSockets,
-    palm: Transform,
+    goal: &Goal,
+    grip: Option<&Grip>,
     pole: Vec3,
     weight: f32,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
-) -> Option<Vec3> {
+) -> Option<super::arm::Reached> {
     let local = body_palm(body, arm, parents, transforms);
-    reach_palm(bones, arm, local, palm, pole, weight, parents, transforms).map(|g| g.translation())
+    // A key without a palm frame keeps the hand the arm brings.
+    let rotation = goal.rotation.or_else(|| {
+        let hand = compose_to_world(arm.hand, parents, transforms)?.rotation();
+        Some(hand * local.map_or(Quat::IDENTITY, |l| l.rotation))
+    })?;
+    let palm = Transform::from_translation(goal.at).with_rotation(rotation);
+    super::arm::reach_palm(arm, local, palm, grip, pole, weight, parents, transforms)
 }
 
 /// Relaxed left hand resting on the saddle horn while riding.
@@ -189,15 +436,48 @@ fn saddle_horn(
         parents,
         transforms,
     );
+    let at = compose_to_world(palm, parents, transforms).map(|g| g.translation());
     Support {
         chains: u16::from(reached),
         goal: Some(target),
-        reached: compose_to_world(palm, parents, transforms).map(|g| g.translation()),
-        pose: Some((
-            Side::Left,
-            crate::game::presentation::hands::HANDS
-                .pose("SaddleGrip")
-                .unwrap_or_default(),
-        )),
+        reached: at,
+        pose: Some((Side::Left, HANDS.pose("SaddleGrip").unwrap_or_default())),
+        phase: ContactPhase::Gripping,
+        miss: at.map_or(0.0, |a| a.distance(target)),
+        contact: 1.0,
+        arm: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ContactPhase;
+
+    #[test]
+    fn a_hand_supports_only_where_both_keys_hold_and_the_palm_arrived() {
+        assert_eq!(
+            ContactPhase::between(true, true, 0.5, 0.005),
+            ContactPhase::Supporting
+        );
+        assert_eq!(
+            ContactPhase::between(true, true, 0.5, 0.08),
+            ContactPhase::Approaching
+        );
+        assert_eq!(
+            ContactPhase::between(false, true, 0.9, 0.0),
+            ContactPhase::Contacting
+        );
+        assert_eq!(
+            ContactPhase::between(true, false, 0.1, 0.0),
+            ContactPhase::Releasing
+        );
+        assert_eq!(
+            ContactPhase::between(true, false, 0.6, 0.0),
+            ContactPhase::Returning
+        );
+        assert_eq!(
+            ContactPhase::between(false, false, 0.6, 0.0),
+            ContactPhase::Free
+        );
     }
 }

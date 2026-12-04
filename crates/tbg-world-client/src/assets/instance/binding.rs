@@ -240,6 +240,14 @@ pub(super) fn bind_scene(
             shin_len: len_of(foot_l, 0.415),
             upperarm_len: len_of(forearm_l, 0.290),
             forearm_len: len_of(hand_l, 0.255),
+            // The bind pose's wrists: the neutral the anatomical wrist range is measured from.
+            wrist_rest: [hand_l, hand_r].map(|hand| {
+                transforms
+                    .get(hand)
+                    .map_or(Quat::IDENTITY, |tf| tf.rotation)
+            }),
+            arm_poles: [[upperarm_l, forearm_l], [upperarm_r, forearm_r]]
+                .map(|bones| bones.map(|bone| elbow_pole(bone, scene, &parents, &transforms))),
         });
     }
     if let Some(hands) = hand_bones(&by_name) {
@@ -262,6 +270,38 @@ fn hand_bones(by_name: &std::collections::HashMap<&str, Entity>) -> Option<HandB
         }
     }
     Some(HandBones { joints })
+}
+
+/// A bone's rest rotation in the asset frame (its own and its parents' up to the scene root).
+fn rest_in_asset(
+    entity: Entity,
+    scene: Entity,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&Transform>,
+) -> Quat {
+    let mut rotation = transforms
+        .get(entity)
+        .map_or(Quat::IDENTITY, |tf| tf.rotation);
+    let mut current = parents.get(entity).ok().map(ChildOf::parent);
+    while let Some(parent) = current.filter(|parent| *parent != scene) {
+        if let Ok(tf) = transforms.get(parent) {
+            rotation = tf.rotation * rotation;
+        }
+        current = parents.get(parent).ok().map(ChildOf::parent);
+    }
+    rotation
+}
+
+/// The bone's own axis, across its length, pointing where an arm bends at rest: the asset's back
+/// (`humanoid_v2` is bound in an A-pose with the elbows behind, as the clip bake bends them).
+fn elbow_pole(
+    bone: Entity,
+    scene: Entity,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&Transform>,
+) -> Vec3 {
+    let back = rest_in_asset(bone, scene, parents, transforms).inverse() * Vec3::NEG_Z;
+    Vec3::new(back.x, 0.0, back.z).normalize_or_zero()
 }
 
 /// ART-015 component joints found in the scene, with their rest pose in the asset frame.

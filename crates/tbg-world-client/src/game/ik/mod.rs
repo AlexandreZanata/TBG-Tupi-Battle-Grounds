@@ -1,13 +1,18 @@
-//! Analytical two-bone leg IK (stirrups) and weapon-led hand IK: the carrying hand on the
-//! weapon's primary palm, the support hand on its profile's keys (`MOTION03`, `MOTION06`,
-//! `MOTION12`, ART-015).
+//! Analytical two-bone leg IK (stirrups) and the weapon contact chain (ART-015 V2, `MOTION03`,
+//! `MOTION06`, `MOTION12`): stance → weapon placement with body clearance and reach → primary
+//! arm (the weapon follows its palm) → support arm on its profile's keys → hand poses.
 
+mod anatomy;
+mod arm;
 mod hand_ik;
+mod stance;
 mod weapon_pose;
+pub(in crate::game) use hand_ik::ContactPhase;
 pub(in crate::game) use weapon_pose::WeaponStroke;
 mod clearance;
 mod leg_ik;
 mod math;
+pub(in crate::game) mod volumes;
 pub(in crate::game) use math::{compose_to_world, solve_two_bone_positions};
 
 #[cfg(test)]
@@ -24,7 +29,7 @@ use super::{
     },
     secondary_motion::AnimLodTier,
 };
-use crate::assets::{AimBones, ResolvedSockets};
+use crate::assets::{AimBones, AssetInstance, ResolvedSockets};
 
 /// Live animation & IK microsecond timings + LOD counts exposed to F8 Diagnostic Lab.
 #[derive(Resource, Default, Clone, Copy, Debug)]
@@ -39,6 +44,29 @@ pub(super) struct MotionPerfStats {
     pub active_leg_ik: u16,
     pub active_hand_ik: u16,
     pub local_palm_error_mm: Option<f32>,
+}
+
+/// What the weapon contact chain reached this frame, for diagnostics and the Pose Lab dump.
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::game) struct ContactReport {
+    /// Deepest weapon volume left inside the body or mount (meters).
+    pub weapon_depth: f32,
+    /// The settle found a clear, reachable placement (else the last valid one was shown).
+    pub placement_valid: bool,
+    pub primary_short: f32,
+    pub primary_strain: f32,
+    /// The carrying hand's phase and palm miss while a choreography has it off its grip
+    /// (`Supporting` and 0 while it holds its grip).
+    pub primary_phase: ContactPhase,
+    pub primary_miss: f32,
+    pub primary_contact: f32,
+    pub support_phase: ContactPhase,
+    pub support_miss: f32,
+    pub support_contact: f32,
+    pub support_short: f32,
+    pub support_strain: f32,
+    /// Wrists the palms asked for (flexion, radial deviation, twist; radians), primary first.
+    pub wrists: [[f32; 3]; 2],
 }
 
 /// Which target drives the rider's support hand.
@@ -72,8 +100,10 @@ pub(in crate::game) struct RiderIkState {
     /// Weight of the weapon-led arm pose and the stroke it fades out with.
     pose_weight: f32,
     last_stroke: Option<WeaponStroke>,
-    /// Shoulder-to-eye placement blend of the carrying palm across view switches.
-    sight: weapon_pose::SightBlend,
+    /// The last placement the settle could solve, shown while a frame cannot be.
+    last_valid: weapon_pose::LastValid,
+    /// What the contact chain reached on its last solved frame.
+    pub report: ContactReport,
     /// The socket-driven weapon whose arm deltas the cache holds.
     cached_pose_weapon: Option<(Entity, u8)>,
     detail: f32,
@@ -94,8 +124,9 @@ pub(in crate::game) struct RiderIkState {
     pub debug_grip_l: Option<Vec3>,
 }
 
-/// Legs, then the left and right arm chains with their wrists.
-const JOINTS: usize = 10;
+/// Legs, the left and right arm chains with their wrists, then the spine, neck and head the
+/// stance turns.
+const JOINTS: usize = 15;
 /// Without a socket-driven weapon the right arm stays the clip's.
 const UNPOSED_JOINTS: usize = 7;
 
@@ -111,6 +142,11 @@ fn chain(bones: &AimBones) -> [Entity; JOINTS] {
         bones.upperarm_r,
         bones.forearm_r,
         bones.hand_r,
+        bones.spine_01,
+        bones.spine_02,
+        bones.spine_03,
+        bones.neck,
+        bones.head,
     ]
 }
 
@@ -126,12 +162,14 @@ fn side_index(side: Side) -> usize {
 fn hand_goals(
     ik: &RiderIkState,
     profile: &Profile,
+    free: Option<&weapon_pose::FreeHand>,
     support: &hand_ik::Support,
 ) -> [Option<HandPose>; 2] {
     let mut goals = [None, None];
     if ik.weapon_entity.is_some() && !ik.stowed {
-        let grip = match ik.stroke {
-            Some(WeaponStroke::Release(t)) if t < 0.12 => profile.grip_fire,
+        let grip = match (free, ik.stroke) {
+            (Some(free), _) => free.pose,
+            (None, Some(WeaponStroke::Release(t))) if t < 0.12 => profile.grip_fire,
             _ => profile.grip_primary,
         };
         goals[side_index(profile.primary)] = Some(grip);
@@ -154,7 +192,9 @@ pub(super) fn solve_rider_ik(
         &AimBones,
         &mut RiderIkState,
         &crate::game::riders::AimTracker,
+        Option<&AssetInstance>,
     )>,
+    instances: Query<&AssetInstance>,
     sockets_q: Query<&ResolvedSockets>,
     parents: Query<&ChildOf>,
     mut transforms: Query<&mut Transform>,
@@ -172,7 +212,7 @@ pub(super) fn solve_rider_ik(
     perf.active_hand_ik = 0;
     perf.local_palm_error_mm = None;
 
-    for (rider_entity, bones, mut ik, aim) in &mut riders {
+    for (rider_entity, bones, mut ik, aim, body_asset) in &mut riders {
         match ik.lod {
             AnimLodTier::Local => perf.lod_local += 1,
             AnimLodTier::Near => perf.lod_near += 1,
@@ -203,7 +243,6 @@ pub(super) fn solve_rider_ik(
             ik.last_stroke = None;
             ik.pose_weight = 0.0;
         }
-        ik.sight.step(eye.is_some(), dt);
         let pose = live.or(ik.last_stroke);
         let posed_weapon = ik
             .weapon_entity
@@ -263,23 +302,54 @@ pub(super) fn solve_rider_ik(
             leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
         let sockets = sockets_q.get(rider_entity).ok();
         let mut weapon_world = None;
+        let mut free = None;
         if let (Some((weapon, _)), Some(stroke), Some(sockets)) = (posed_weapon, pose, sockets) {
-            weapon_world = weapon_pose::apply(
+            stance::apply(
                 bones,
-                sockets,
-                weapon,
-                sockets_q.get(weapon).ok(),
-                profile,
-                stroke,
+                profile.stance,
                 ik.pose_weight,
-                eye,
-                &mut ik.sight,
                 aim,
                 &parents,
                 &mut transforms,
             );
-            if weapon_world.is_some() {
+            let mount = mount_volume(&ik, &parents, &transforms);
+            let holder = weapon_pose::Holder {
+                bones,
+                sockets,
+                body_id: body_asset.map_or("human_base", |a| a.id.as_str()),
+                mount,
+                aim,
+                eye,
+            };
+            let held = weapon_pose::Held {
+                entity: weapon,
+                sockets: sockets_q.get(weapon).ok(),
+                asset_id: instances.get(weapon).map_or("", |a| a.id.as_str()),
+            };
+            let weight = ik.pose_weight;
+            let placed = weapon_pose::apply(
+                &holder,
+                &held,
+                profile,
+                stroke,
+                weight,
+                &mut ik.last_valid,
+                &parents,
+                &mut transforms,
+            );
+            if let Some(placed) = placed {
                 ik.adjusted_weapon = Some(weapon);
+                weapon_world = Some(placed.world);
+                ik.report.weapon_depth = placed.depth;
+                ik.report.placement_valid = placed.valid;
+                ik.report.primary_short = placed.primary.short;
+                ik.report.primary_strain = placed.primary.strain;
+                free = placed.free;
+                ik.report.primary_phase = free.map_or(ContactPhase::Supporting, |f| f.phase);
+                ik.report.primary_miss = free.map_or(0.0, |f| f.miss);
+                ik.report.primary_contact = free.map_or(1.0, |f| f.contact);
+                let w = placed.primary.wrist;
+                ik.report.wrists[0] = [w.flexion, w.radial, w.twist];
             }
         }
         let support = hand_ik::solve_offhand(
@@ -294,13 +364,21 @@ pub(super) fn solve_rider_ik(
         );
         perf.active_hand_ik += support.chains;
         ik.debug_grip_l = support.goal;
+        ik.report.support_phase = support.phase;
+        ik.report.support_miss = support.miss;
+        ik.report.support_contact = support.contact;
+        if let Some(arm) = support.arm {
+            ik.report.support_short = arm.short;
+            ik.report.support_strain = arm.strain;
+            ik.report.wrists[1] = [arm.wrist.flexion, arm.wrist.radial, arm.wrist.twist];
+        }
         if ik.lod == AnimLodTier::Local
             && ik.offhand_target == OffhandTarget::WeaponForend
             && let (Some(goal), Some(reached)) = (support.goal, support.reached)
         {
             perf.local_palm_error_mm = Some(1000.0 * reached.distance(goal));
         }
-        ik.hand_goal = hand_goals(&ik, profile, &support);
+        ik.hand_goal = hand_goals(&ik, profile, free.as_ref(), &support);
         let mut changes = [Quat::IDENTITY; JOINTS];
         for (i, &joint) in joints.iter().enumerate() {
             if let Ok(mut tf) = transforms.get_mut(joint) {
@@ -313,4 +391,19 @@ pub(super) fn solve_rider_ik(
     }
 
     perf.ik_us = start.elapsed().as_micros() as u32;
+}
+
+/// The mount's torso capsule in world space while the rider sits on it.
+fn mount_volume(
+    ik: &RiderIkState,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> Option<volumes::Capsule> {
+    let (saddle, profile) = (ik.saddle_entity?, ik.profile?);
+    let frame = compose_to_world(saddle, parents, transforms)?;
+    Some(volumes::Capsule {
+        a: frame.transform_point(profile.torso_capsule_a),
+        b: frame.transform_point(profile.torso_capsule_b),
+        r: profile.torso_capsule_radius * frame.scale().x.abs().max(0.1),
+    })
 }

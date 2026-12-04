@@ -6,7 +6,6 @@
 
 use bevy::prelude::*;
 
-use super::hands::HandPose;
 use super::profile::{HandKey, Profile, Timeline, WeaponKey};
 use crate::assets::ARTICULATED_JOINTS;
 use crate::game::ik::WeaponStroke;
@@ -58,9 +57,9 @@ pub(in crate::game) fn excursion(keys: &[WeaponKey], t: f32) -> (Vec3, Vec3) {
     })
 }
 
-/// Support-hand keys around `t`: `(from, to, blend)`.
-pub(in crate::game) fn support(timeline: &Timeline, t: f32) -> Option<(&HandKey, &HandKey, f32)> {
-    span(&timeline.support, |k| k.t, t)
+/// A hand's keys around `t`: `(from, to, blend)`.
+pub(in crate::game) fn hand_keys(keys: &[HandKey], t: f32) -> Option<(&HandKey, &HandKey, f32)> {
+    span(keys, |k| k.t, t)
 }
 
 /// The rotation a `(muzzle up, muzzle left, roll)` turn adds in the aim basis.
@@ -124,9 +123,22 @@ pub(in crate::game) fn components(
     values
 }
 
-/// The hand pose of the support hand at `t`, from its keys.
-pub(in crate::game) fn support_pose(from: &HandKey, to: &HandKey, s: f32) -> HandPose {
-    from.pose.lerp(&to.pose, s)
+/// How far an articulated joint's travel has moved a point riding it, in the asset frame (a
+/// translating part only: the drawn string a draw hand holds).
+pub(in crate::game) fn joint_travel(
+    profile: &Profile,
+    stroke: Option<WeaponStroke>,
+    joint: usize,
+) -> Vec3 {
+    let value = components(profile, stroke)[joint];
+    profile
+        .joints
+        .iter()
+        .find(|(index, _)| *index == joint)
+        .map_or(Vec3::ZERO, |(_, motion)| match motion {
+            super::profile::JointMotion::Translate(offset) => *offset * value,
+            _ => Vec3::ZERO,
+        })
 }
 
 /// Markers crossed when the phase moved from `before` to `after`, as `(before, after]`.

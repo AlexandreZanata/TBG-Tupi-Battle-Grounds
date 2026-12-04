@@ -18,6 +18,8 @@ pub(crate) struct LabMotion {
     frames: u32,
     pub(crate) active_hands: usize,
     expected_hands: usize,
+    /// The last propagated pose of every subject, for the offline contact validator.
+    pose: serde_json::Value,
 }
 
 /// Pose Lab state: a frozen weapon stroke and an optional hand pose for every lab subject.
@@ -25,6 +27,7 @@ pub(crate) struct LabMotion {
 struct LabPose {
     stroke: Option<WeaponStroke>,
     hands: Option<HandPose>,
+    pitch: f32,
 }
 
 /// `aim:SECONDS`, `release:T` or `reload:T`.
@@ -55,7 +58,11 @@ pub(crate) fn install(app: &mut App, options: &crate::asset_lab::LabOptions) {
         expected_hands: options.instances,
         ..default()
     })
-    .insert_resource(LabPose { stroke, hands })
+    .insert_resource(LabPose {
+        stroke,
+        hands,
+        pitch: options.aim_pitch.clamp(-0.94, 0.92),
+    })
     .init_resource::<MotionPerfStats>()
     .add_systems(PostUpdate, start.before(AnimationSystems))
     .add_systems(
@@ -72,7 +79,99 @@ pub(crate) fn install(app: &mut App, options: &crate::asset_lab::LabOptions) {
             .chain()
             .after(AnimationSystems)
             .before(bevy::transform::TransformSystems::Propagate),
+    )
+    .add_systems(
+        PostUpdate,
+        snapshot.after(bevy::transform::TransformSystems::Propagate),
     );
+}
+
+fn affine(g: &GlobalTransform) -> serde_json::Value {
+    let (scale, rotation, translation) = g.to_scale_rotation_translation();
+    let r = |v: f32| (f64::from(v) * 1e6).round() / 1e6;
+    serde_json::json!({
+        "t": translation.to_array().map(r),
+        "r": rotation.to_array().map(r),
+        "s": scale.to_array().map(r),
+    })
+}
+
+/// Every named node under `root` with its world transform, the weapon's own subtree apart.
+fn nodes(
+    root: Entity,
+    skip: Option<Entity>,
+    children: &Query<&Children>,
+    named: &Query<(&Name, &GlobalTransform)>,
+) -> serde_json::Map<String, serde_json::Value> {
+    let mut out = serde_json::Map::new();
+    let mut stack = vec![root];
+    while let Some(entity) = stack.pop() {
+        if Some(entity) == skip {
+            continue;
+        }
+        if let Ok((name, global)) = named.get(entity) {
+            out.entry(name.as_str().to_owned())
+                .or_insert_with(|| affine(global));
+        }
+        if let Ok(list) = children.get(entity) {
+            stack.extend(list.iter());
+        }
+    }
+    out
+}
+
+/// Record the propagated pose: bones, sockets, the held weapon and what the contact chain reached.
+fn snapshot(
+    mut motion: ResMut<LabMotion>,
+    subjects: Query<(
+        Entity,
+        &RiderIkState,
+        Option<&crate::assets::AssetInstance>,
+        Option<&crate::assets::AimBones>,
+    )>,
+    instances: Query<&crate::assets::AssetInstance>,
+    children: Query<&Children>,
+    named: Query<(&Name, &GlobalTransform)>,
+    globals: Query<&GlobalTransform>,
+) {
+    let mut list = Vec::new();
+    for (entity, ik, asset, bones) in &subjects {
+        let weapon = ik.weapon_entity.and_then(|w| {
+            Some(serde_json::json!({
+                "asset": instances.get(w).ok()?.id.as_str(),
+                "world": affine(globals.get(w).ok()?),
+                "nodes": nodes(w, None, &children, &named),
+            }))
+        });
+        let report = ik.report;
+        list.push(serde_json::json!({
+            "asset": asset.map(|a| a.id.as_str()),
+            "stroke": format!("{:?}", ik.stroke),
+            "nodes": nodes(entity, ik.weapon_entity, &children, &named),
+            "weapon": weapon,
+            "bind": bones.map(|b| serde_json::json!({
+                "arm_poles": b.arm_poles.map(|arm| arm.map(|p| p.to_array())),
+                "wrist_rest": b.wrist_rest.map(|q| q.to_array()),
+            })),
+            "report": {
+                "weapon_depth_m": report.weapon_depth,
+                "placement_valid": report.placement_valid,
+                "primary_short_m": report.primary_short,
+                "primary_phase": report.primary_phase.name(),
+                "primary_miss_m": report.primary_miss,
+                "primary_contact": report.primary_contact,
+                "primary_strain_rad": report.primary_strain,
+                "support_phase": report.support_phase.name(),
+                "support_miss_m": report.support_miss,
+                "support_contact": report.support_contact,
+                "support_short_m": report.support_short,
+                "support_strain_rad": report.support_strain,
+                "wrist_primary_deg": report.wrists[0].map(f32::to_degrees),
+                "wrist_support_deg": report.wrists[1].map(f32::to_degrees),
+            },
+        }));
+    }
+    motion.pose = serde_json::Value::Array(list);
 }
 
 pub(crate) fn enable_grip(
@@ -120,6 +219,7 @@ fn hold_stroke(
             _ => None,
         };
         aim.owner_yaw = transform.rotation().to_euler(EulerRot::YXZ).0;
+        aim.pitch = pose.pitch;
     }
 }
 
@@ -161,6 +261,7 @@ impl LabMotion {
             "active_offhand_chains": self.active_hands,
             "animation_schedule_wall_us_mean": self.animation_wall.as_secs_f64() * 1e6 / frames,
             "offhand_solver_us_mean": self.ik_us as f64 / frames,
+            "pose": self.pose,
         })
     }
 }

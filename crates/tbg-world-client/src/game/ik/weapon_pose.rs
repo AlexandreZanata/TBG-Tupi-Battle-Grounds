@@ -1,15 +1,25 @@
-//! Weapon-led primary hand (ART-015): the weapon is placed from the aim and its profile, the
-//! carrying hand's palm frame is solved onto the weapon's primary palm socket, and the weapon
-//! then follows the palm the arm actually reached, so it never floats out of the hand.
+//! Weapon placement (ART-015 V2). The weapon hangs from its ready contact (a stock's butt in the
+//! shoulder pocket, a drawn string at the face), follows its choreography in the aim basis, is
+//! kept out of its holder's body and mount and inside both arms' reach, and is finally carried by
+//! the palm the primary arm actually reached, so it never floats out of the hand.
+//!
+//! The flow is one-way and bounded: weapon → clearance and reach (a few corrective steps) →
+//! primary arm → weapon follows that palm. The support hand is solved afterwards against this
+//! final weapon and never moves it, so there is no loop between the hands and the weapon. While a
+//! choreography takes the carrying hand off its grip (its own keys), the weapon stays where the
+//! choreography puts it, inside the support arm's reach, and that hand follows its keys.
 
-use super::math::{apply_two_bone_chain, compose_to_world};
+use super::arm::{Arm, Grip, Reached, reach_palm};
+use super::clearance::push_out;
+use super::hand_ik::{self, ContactPhase, Role};
+use super::math::compose_to_world;
+use super::volumes::{Capsule, Part, VOLUMES, place_body, place_weapon};
 use crate::{
     assets::{AimBones, ResolvedSockets},
     game::{
-        presentation::{
-            profile::{PalmFallback, Profile, Side},
-            timeline::{turn_rotation, weapon_motion},
-        },
+        presentation::hands::HandPose,
+        presentation::profile::{PalmFrame, Profile, ReadyFrom, Side},
+        presentation::timeline::{joint_travel, turn_rotation, weapon_motion},
         riders::AimTracker,
     },
 };
@@ -23,60 +33,39 @@ pub(in crate::game) enum WeaponStroke {
     Reload(f32),
 }
 
-/// How far the carrying palm has moved from its shoulder placement to its eye placement, and the
-/// eye placement last seen (aim basis, from the shoulder), so a view switch glides with the
-/// camera instead of popping, in both directions.
-#[derive(Clone, Copy, Debug, Default)]
-pub(in crate::game) struct SightBlend {
-    weight: f32,
-    from_shoulder: Option<Vec3>,
-}
-
-impl SightBlend {
-    /// Ease toward the eye placement while the view is first person, back otherwise.
-    pub(super) fn step(&mut self, first_person: bool, dt: f32) {
-        let goal = if first_person { 1.0 } else { 0.0 };
-        self.weight += (goal - self.weight) * (1.0 - (-dt * 14.0).exp());
-        if !first_person && self.weight < 0.01 {
-            *self = Self::default();
-        }
-    }
-
-    /// The ready palm from the shoulder, in the aim basis.
-    fn ready(&mut self, profile_ready: Vec3, eye_ready: Option<Vec3>) -> Vec3 {
-        if eye_ready.is_some() {
-            self.from_shoulder = eye_ready;
-        }
-        self.from_shoulder
-            .map_or(profile_ready, |eye| profile_ready.lerp(eye, self.weight))
-    }
-}
-
-/// The bones and sockets of one arm, chosen by the profile's carrying side.
-pub(super) struct Arm {
-    pub upper: Entity,
-    pub lower: Entity,
-    pub hand: Entity,
-    pub attach: &'static str,
-    pub palm: &'static str,
-}
-
 pub(super) fn arm(bones: &AimBones, side: Side) -> Arm {
     match side {
         Side::Left => Arm {
+            side,
             upper: bones.upperarm_l,
             lower: bones.forearm_l,
             hand: bones.hand_l,
             attach: "weapon_left",
             palm: "palm_l",
+            wrist_rest: bones.wrist_rest[0],
+            poles: bones.arm_poles[0],
+            upper_len: bones.upperarm_len,
+            lower_len: bones.forearm_len,
         },
         Side::Right => Arm {
+            side,
             upper: bones.upperarm_r,
             lower: bones.forearm_r,
             hand: bones.hand_r,
             attach: "weapon_right",
             palm: "palm_r",
+            wrist_rest: bones.wrist_rest[1],
+            poles: bones.arm_poles[1],
+            upper_len: bones.upperarm_len,
+            lower_len: bones.forearm_len,
         },
+    }
+}
+
+pub(super) fn other(side: Side) -> Side {
+    match side {
+        Side::Left => Side::Right,
+        Side::Right => Side::Left,
     }
 }
 
@@ -94,29 +83,44 @@ pub(super) fn weapon_socket(
     Some(socket_world.reparented_to(&weapon_world))
 }
 
-/// A palm frame of the weapon in its own asset frame: the file's socket, else the profile's.
+/// A palm frame of the weapon in its own asset frame: the profile's point (or the socket it
+/// names), else the file's palm socket, always with the profile's orientation (an asset socket's
+/// axes were authored for the mesh, not for a wrist that has to reach them).
 pub(super) fn weapon_palm(
     weapon: Entity,
     sockets: Option<&ResolvedSockets>,
     key: &str,
-    fallback: PalmFallback,
+    frame: PalmFrame,
     parents: &Query<&ChildOf>,
     transforms: &Query<&mut Transform>,
 ) -> Transform {
-    if let Some(frame) = weapon_socket(weapon, sockets, key, parents, transforms) {
-        return frame;
-    }
     let socket = |key| weapon_socket(weapon, sockets, key, parents, transforms);
-    let at = fallback
+    let at = frame
         .at
         .or_else(|| {
-            fallback
+            frame
                 .socket
                 .and_then(|key| socket(key).or_else(|| socket("grip_left")))
                 .map(|t| t.translation)
         })
+        .or_else(|| socket(key).map(|t| t.translation))
         .unwrap_or(Vec3::ZERO);
-    Transform::from_translation(at).with_rotation(fallback.rotation)
+    Transform::from_translation(at).with_rotation(frame.rotation)
+}
+
+/// A palm frame's grip in world space, for the weapon placed at `weapon`.
+pub(super) fn grip_world(
+    frame: &PalmFrame,
+    palm: &Transform,
+    weapon: &GlobalTransform,
+) -> Option<Grip> {
+    let grip = frame.grip?;
+    let rotation = weapon.rotation();
+    Some(Grip {
+        center: weapon.transform_point(palm.translation + palm.rotation * Vec3::Y * grip.radius),
+        axis: (rotation * grip.axis).normalize(),
+        roll: grip.roll,
+    })
 }
 
 /// The body's palm socket relative to its hand bone (ART-015 palm frame), if the rig has one.
@@ -133,91 +137,18 @@ pub(super) fn body_palm(
     transforms.get(entity).ok().copied()
 }
 
-/// Rotate `hand` so its world rotation becomes `world`, blended by `weight`.
-fn orient_hand(
-    hand: Entity,
-    world: Quat,
-    weight: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) {
-    let Some(parent) = parents
-        .get(hand)
-        .ok()
-        .and_then(|p| compose_to_world(p.parent(), parents, transforms))
-    else {
-        return;
-    };
-    let local = (parent.rotation().inverse() * world).normalize();
-    if let Ok(mut tf) = transforms.get_mut(hand) {
-        tf.rotation = tf.rotation.slerp(local, weight.clamp(0.0, 1.0)).normalize();
-    }
-}
-
-/// Solve the arm so its palm frame lands on `palm` (world position and rotation), blended by
-/// `weight`. Returns the palm frame the arm reached.
-#[allow(clippy::too_many_arguments)]
-pub(super) fn reach_palm(
+/// The chest's frame (+X the body's left, +Y up its spine, +Z forward) from its joints, so a
+/// pose offset turns with the chest whatever the bones' own axis conventions.
+pub(super) fn chest_frame(
     bones: &AimBones,
-    arm: &Arm,
-    body_palm: Option<Transform>,
-    palm: Transform,
-    pole: Vec3,
-    weight: f32,
     parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) -> Option<GlobalTransform> {
-    let hand_scale = compose_to_world(arm.hand, parents, transforms)?.scale();
-    // A rig without palm sockets reaches with its wrist and keeps the clip's hand rotation.
-    let (wrist, hand_rotation) = match body_palm {
-        Some(local) => {
-            let rotation = palm.rotation * local.rotation.inverse();
-            (
-                palm.translation - rotation * (local.translation * hand_scale),
-                Some(rotation),
-            )
-        }
-        None => (palm.translation, None),
-    };
-    apply_two_bone_chain(
-        arm.upper,
-        arm.lower,
-        arm.hand,
-        wrist,
-        pole,
-        weight,
-        bones.upperarm_len,
-        bones.forearm_len,
-        None,
-        parents,
-        transforms,
-    );
-    if let Some(rotation) = hand_rotation {
-        orient_hand(arm.hand, rotation, weight, parents, transforms);
-    }
-    let hand = compose_to_world(arm.hand, parents, transforms)?;
-    Some(hand * GlobalTransform::from(body_palm.unwrap_or_default()))
-}
-
-/// Half-frame tangents the first-person carrying palm stays within: 75 % of the default 85°
-/// horizontal lens, 80 % of its 16:9 vertical, so the hand and the weapon above it stay in view.
-const VIEW_X: f32 = 0.687;
-const VIEW_Y: f32 = 0.412;
-/// The palm never comes closer to the eye than this along the view (near plane, cheek).
-const VIEW_NEAR: f32 = 0.25;
-/// Share of a reload or recoil turn kept in first person: the hand is held at the frame edge, so
-/// a full tip would swing the stock into the eye.
-const FIRST_PERSON_TURN: f32 = 0.4;
-
-/// First person keeps the carrying palm inside the frame around the sight line (`view`, looking
-/// along -Z): an excursion that would take the weapon out of the frame (a crossbow lowered to
-/// cock, a long gun tipped to load) stops at the frame's edge, so the player sees the hands work.
-pub(super) fn keep_in_view(eye: Vec3, view: Quat, point: Vec3) -> Vec3 {
-    let local = view.inverse() * (point - eye);
-    let forward = (-local.z).max(VIEW_NEAR);
-    let x = local.x.clamp(-forward * VIEW_X, forward * VIEW_X);
-    let y = local.y.clamp(-forward * VIEW_Y, forward * VIEW_Y);
-    eye + view * Vec3::new(x, y, -forward)
+    transforms: &Query<&mut Transform>,
+) -> Option<Quat> {
+    let at = |e| compose_to_world(e, parents, transforms).map(|g| g.translation());
+    let up = (at(bones.neck)? - at(bones.spine_03)?).normalize_or(Vec3::Y);
+    let across = at(bones.upperarm_l)? - at(bones.upperarm_r)?;
+    let left = (across - up * across.dot(up)).normalize_or(Vec3::X);
+    Some(Quat::from_mat3(&Mat3::from_cols(left, up, left.cross(up))).normalize())
 }
 
 pub(super) fn aim_rotation(eye: Option<&crate::game::camera_mode::Look>, aim: &AimTracker) -> Quat {
@@ -227,139 +158,419 @@ pub(super) fn aim_rotation(eye: Option<&crate::game::camera_mode::Look>, aim: &A
     Quat::from_rotation_y(aim.owner_yaw + aim.yaw) * Quat::from_rotation_x(-pitch)
 }
 
-/// Place the weapon and its carrying hand. Returns the weapon's world transform.
+/// Corrective steps a placement may take to leave the body and come within reach.
+const SETTLE_STEPS: usize = 4;
+/// The largest single corrective step (meters).
+const SETTLE_STEP: f32 = 0.12;
+/// A placement is valid when no weapon volume is deeper than this in the body …
+const CLEAR_DEPTH: f32 = 0.008;
+/// … and the primary palm is within this of a comfortable reach.
+const REACH_SLACK: f32 = 0.02;
+
+/// What placing the weapon needs to know about the holder this frame.
+pub(super) struct Holder<'a> {
+    pub bones: &'a AimBones,
+    pub sockets: &'a ResolvedSockets,
+    /// The human's asset id, for its measured volumes.
+    pub body_id: &'a str,
+    /// The mount's torso capsule in world space while seated.
+    pub mount: Option<Capsule>,
+    pub aim: &'a AimTracker,
+    pub eye: Option<&'a crate::game::camera_mode::Look>,
+}
+
+/// The held weapon this frame.
+pub(super) struct Held<'a> {
+    pub entity: Entity,
+    pub sockets: Option<&'a ResolvedSockets>,
+    pub asset_id: &'a str,
+}
+
+/// What placing the weapon did: its world transform and whether the placement was valid.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Placed {
+    pub world: GlobalTransform,
+    pub primary: Reached,
+    /// Deepest weapon volume left inside the body after settling (meters).
+    pub depth: f32,
+    pub valid: bool,
+    /// The carrying hand's own work while a choreography has it off its grip.
+    pub free: Option<FreeHand>,
+}
+
+/// The carrying hand following its keys: its finger pose, contact phase and palm miss.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct FreeHand {
+    pub pose: HandPose,
+    pub phase: ContactPhase,
+    pub miss: f32,
+    pub contact: f32,
+}
+
+/// The weapon's last valid placement relative to the primary shoulder, in the aim's heading, kept
+/// so a frame the settle cannot solve falls back to it instead of showing an impossible pose.
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::game) struct LastValid {
+    offset: Option<(Vec3, Quat)>,
+}
+
+fn trunk_volumes(
+    holder: &Holder,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> Vec<Capsule> {
+    let world = |bone: super::volumes::Bone| {
+        compose_to_world(bone.entity(holder.bones), parents, transforms)
+    };
+    let mut out: Vec<Capsule> = VOLUMES
+        .body(holder.body_id)
+        .iter()
+        .filter(|c| c.part != Part::Arm)
+        .filter_map(|c| place_body(c, world))
+        .collect();
+    out.extend(holder.mount);
+    out
+}
+
+/// How deep the weapon at `world` sits in the head (meters).
+fn head_depth(
+    holder: &Holder,
+    weapon: &[Capsule],
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> f32 {
+    let world = |bone: super::volumes::Bone| {
+        compose_to_world(bone.entity(holder.bones), parents, transforms)
+    };
+    let head: Vec<Capsule> = VOLUMES
+        .body(holder.body_id)
+        .iter()
+        .filter(|c| c.name.starts_with("head"))
+        .filter_map(|c| place_body(c, world))
+        .collect();
+    push_out(weapon, &head, Vec3::Y).1
+}
+
+/// Bring the cheek to the stock, taking back what would put the head inside the weapon.
+#[allow(clippy::too_many_arguments)]
+fn rest_cheek(
+    holder: &Holder,
+    profile: &Profile,
+    weapon: &GlobalTransform,
+    volumes: &[Capsule],
+    weight: f32,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) {
+    let Some(cheek) = profile.cheek else {
+        return;
+    };
+    let placed: Vec<Capsule> = volumes.iter().map(|c| place_weapon(c, weapon)).collect();
+    let bend = super::stance::weld(
+        holder.bones,
+        profile.primary,
+        weapon.transform_point(cheek.at),
+        cheek.max,
+        weight,
+        parents,
+        transforms,
+    );
+    for _ in 0..3 {
+        if head_depth(holder, &placed, parents, transforms) <= CLEAR_DEPTH {
+            return;
+        }
+        super::stance::unweld(holder.bones, bend, 1.0 / 3.0, parents, transforms);
+    }
+}
+
+fn pull_within(shoulder: Vec3, point: Vec3, longest: f32) -> Vec3 {
+    let to = point - shoulder;
+    let distance = to.length();
+    if distance > longest {
+        -to / distance * (distance - longest)
+    } else {
+        Vec3::ZERO
+    }
+}
+
+/// Place the weapon and its carrying hand.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply(
-    bones: &AimBones,
-    sockets: &ResolvedSockets,
-    weapon: Entity,
-    weapon_sockets: Option<&ResolvedSockets>,
+    holder: &Holder,
+    held: &Held,
     profile: &Profile,
     stroke: WeaponStroke,
     weight: f32,
-    eye: Option<&crate::game::camera_mode::Look>,
-    sight: &mut SightBlend,
-    aim: &AimTracker,
+    last: &mut LastValid,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
-) -> Option<GlobalTransform> {
-    let arm = arm(bones, profile.primary);
-    let attach = *sockets.entities.get(arm.attach)?;
-    if parents.get(weapon).ok()?.parent() != attach {
+) -> Option<Placed> {
+    let primary = arm(holder.bones, profile.primary);
+    let attach = *holder.sockets.entities.get(primary.attach)?;
+    if parents.get(held.entity).ok()?.parent() != attach {
         return None;
     }
-    let shoulder = compose_to_world(arm.upper, parents, transforms)?;
-    let rotation = aim_rotation(eye, aim);
+    let shoulder = compose_to_world(primary.upper, parents, transforms)?.translation();
+    let support_shoulder = compose_to_world(
+        arm(holder.bones, other(profile.primary)).upper,
+        parents,
+        transforms,
+    )?
+    .translation();
+    let chest = chest_frame(holder.bones, parents, transforms)?;
+    let aim = aim_rotation(holder.eye, holder.aim);
     let (offset, turn) = weapon_motion(profile, stroke);
-    let turn = turn * (1.0 - sight.weight * (1.0 - FIRST_PERSON_TURN));
-    let shoulder_at = shoulder.translation();
-    let eye_ready =
-        eye.map(|view| rotation.inverse() * (view.eye + rotation * profile.sight - shoulder_at));
-    let ready = shoulder_at + rotation * sight.ready(profile.ready, eye_ready);
-    let weapon_rotation = rotation * turn_rotation(turn) * Quat::from_rotation_z(profile.roll);
+    let ready_rotation = aim * Quat::from_rotation_z(profile.roll);
+    let rotation = aim * turn_rotation(turn) * Quat::from_rotation_z(profile.roll);
     let palm_in_weapon = weapon_palm(
-        weapon,
-        weapon_sockets,
+        held.entity,
+        held.sockets,
         "hand_primary",
         profile.palm_primary,
         parents,
         transforms,
     );
-    let target = ready + rotation * offset;
-    // The frame is the sight line's, not the camera's: aiming with the camera they agree, and an
-    // auto-hunt aimed off to the side keeps its weapon where it is instead of pulling it inward.
-    let sight_frame = rotation * Quat::from_rotation_y(std::f32::consts::PI);
-    let target = eye.map_or(target, |view| {
-        target.lerp(keep_in_view(view.eye, sight_frame, target), sight.weight)
-    });
-    let palm = Transform::from_translation(target)
-        .with_rotation(weapon_rotation * palm_in_weapon.rotation);
+    // Ready: the weapon's contact point on the body point; the choreography then moves the
+    // primary palm in the aim basis and turns the weapon about it.
+    let point = profile.ready.point.unwrap_or(palm_in_weapon.translation);
+    let anchor = match profile.ready.from {
+        ReadyFrom::Shoulder => shoulder + chest * profile.ready.at,
+        ReadyFrom::Head => {
+            compose_to_world(holder.bones.head, parents, transforms)?.translation()
+                + aim * profile.ready.at
+        }
+    };
+    let ready_palm = anchor + ready_rotation * (palm_in_weapon.translation - point);
+    let palm = ready_palm + aim * offset;
+    let mut origin = palm - rotation * palm_in_weapon.translation;
+
+    let scale = compose_to_world(attach, parents, transforms)?.scale();
+    let weapon_volumes = VOLUMES.weapon(held.asset_id);
+    let body = trunk_volumes(holder, parents, transforms);
+    let body_palm = body_palm(holder.sockets, &primary, parents, transforms);
+    let palm_reach = super::anatomy::reach(primary.upper_len, primary.lower_len)
+        + body_palm.map_or(0.0, |p| p.translation.length());
+    let support_palm = weapon_palm(
+        held.entity,
+        held.sockets,
+        "hand_support",
+        profile.palm_support,
+        parents,
+        transforms,
+    );
+    // Off its grip the carrying hand no longer holds the weapon in its reach; the support hand
+    // does, in full.
+    let hold = hand_ik::primary_hold(profile, Some(stroke));
+    let mut depth = 0.0;
+    for _ in 0..SETTLE_STEPS {
+        let world = GlobalTransform::from(
+            Transform::from_translation(origin)
+                .with_rotation(rotation)
+                .with_scale(scale),
+        );
+        let placed: Vec<Capsule> = weapon_volumes
+            .iter()
+            .map(|c| place_weapon(c, &world))
+            .collect();
+        let (push, deepest) = push_out(&placed, &body, chest * Vec3::Z);
+        depth = deepest;
+        let primary_pull = pull_within(
+            shoulder,
+            world.transform_point(palm_in_weapon.translation),
+            palm_reach,
+        ) * hold;
+        // Two-handed weapons keep their support grip within the other arm's reach too, softly:
+        // the primary contact and the body clearance win.
+        let support_pull = pull_within(
+            support_shoulder,
+            world.transform_point(support_palm.translation),
+            palm_reach,
+        ) * (1.0 - 0.5 * hold);
+        let step = push + primary_pull + support_pull;
+        if step.length() < 1e-3 {
+            break;
+        }
+        origin += step.clamp_length_max(SETTLE_STEP);
+    }
+
+    let valid_now = depth <= CLEAR_DEPTH
+        && (hold < 1.0
+            || (origin + rotation * palm_in_weapon.translation).distance(shoulder)
+                <= palm_reach + REACH_SLACK);
+    let heading = Quat::from_rotation_y(holder.aim.owner_yaw + holder.aim.yaw);
+    let (origin, rotation) = match (valid_now, last.offset) {
+        (true, _) => {
+            last.offset = Some((
+                heading.inverse() * (origin - shoulder),
+                heading.inverse() * rotation,
+            ));
+            (origin, rotation)
+        }
+        (false, Some((offset, turn))) => (shoulder + heading * offset, heading * turn),
+        (false, None) => (origin, rotation),
+    };
+
+    let settled = GlobalTransform::from(
+        Transform::from_translation(origin)
+            .with_rotation(rotation)
+            .with_scale(scale),
+    );
+    let target = Transform::from_translation(settled.transform_point(palm_in_weapon.translation))
+        .with_rotation(rotation * palm_in_weapon.rotation);
+    rest_cheek(
+        holder,
+        profile,
+        &settled,
+        weapon_volumes,
+        weight,
+        parents,
+        transforms,
+    );
+    if hold < 1.0 {
+        let free = Free {
+            holder,
+            held,
+            primary: &primary,
+            palm: palm_in_weapon,
+            pole: aim * profile.primary_elbow,
+            attach,
+            settled,
+            depth,
+            valid: valid_now,
+        };
+        return free_hand(&free, profile, stroke, weight, parents, transforms);
+    }
+    let grip = grip_world(&profile.palm_primary, &palm_in_weapon, &settled);
     let reached = reach_palm(
-        bones,
-        &arm,
-        body_palm(sockets, &arm, parents, transforms),
-        palm,
-        rotation * profile.primary_elbow,
+        &primary,
+        body_palm,
+        target,
+        grip.as_ref(),
+        aim * profile.primary_elbow,
         weight,
         parents,
         transforms,
     )?;
-    // The weapon follows the palm the arm reached, keeping the aimed orientation.
-    let origin = reached.translation() - weapon_rotation * palm_in_weapon.translation;
-    let parent = compose_to_world(attach, parents, transforms)?;
-    let world = GlobalTransform::from(
-        Transform::from_translation(origin)
-            .with_rotation(weapon_rotation)
-            .with_scale(parent.scale()),
-    );
+    // The weapon is carried by the palm the arm reached: it moves with the palm from where the
+    // palm was asked to be (turned round its grip), so the grip never slides in the hand. The
+    // attach socket hangs from that hand, so it is read again after the arm moved.
+    let attach_world = compose_to_world(attach, parents, transforms)?;
+    let (_, palm_rotation, palm_at) = reached.palm.to_scale_rotation_translation();
+    let palm_now =
+        GlobalTransform::from(Transform::from_translation(palm_at).with_rotation(palm_rotation));
+    let world =
+        palm_now * GlobalTransform::from(reached.target.compute_affine().inverse()) * settled;
     // While the pose fades in or out the weapon blends from the clip's carry to the aim.
-    let posed = world.reparented_to(&parent);
+    let posed = world.reparented_to(&attach_world);
     let local = Transform {
         translation: posed.translation * weight,
         rotation: Quat::IDENTITY.slerp(posed.rotation, weight),
         scale: Vec3::ONE.lerp(posed.scale, weight),
     };
-    let mut tf = transforms.get_mut(weapon).ok()?;
+    let mut tf = transforms.get_mut(held.entity).ok()?;
     *tf = local;
-    Some(parent * GlobalTransform::from(local))
+    Some(Placed {
+        world: attach_world * GlobalTransform::from(local),
+        primary: reached,
+        depth,
+        valid: valid_now,
+        free: None,
+    })
+}
+
+/// What the carrying hand needs to work off its grip.
+struct Free<'a> {
+    holder: &'a Holder<'a>,
+    held: &'a Held<'a>,
+    primary: &'a Arm,
+    /// Its resting palm on the weapon (asset frame).
+    palm: Transform,
+    pole: Vec3,
+    attach: Entity,
+    /// Where the choreography and the clearance put the weapon, and how well.
+    settled: GlobalTransform,
+    depth: f32,
+    valid: bool,
+}
+
+/// The carrying hand off its grip: the weapon stays where it settled, and the hand follows its
+/// keys like the support hand does.
+fn free_hand(
+    free: &Free,
+    profile: &Profile,
+    stroke: WeaponStroke,
+    weight: f32,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) -> Option<Placed> {
+    let settled = free.settled;
+    let travel = |joint| joint_travel(profile, Some(stroke), joint);
+    let frame = hand_ik::Frame {
+        weapon: free.held.entity,
+        weapon_world: settled,
+        weapon_sockets: free.held.sockets,
+        body: free.holder.sockets,
+        resting: free.palm,
+        travel: &travel,
+    };
+    let goal = hand_ik::goal(
+        profile,
+        Some(stroke),
+        Role::Primary,
+        &frame,
+        parents,
+        transforms,
+    );
+    let reached = hand_ik::place_hand(
+        free.primary,
+        free.holder.sockets,
+        &goal,
+        None,
+        free.pole,
+        weight,
+        parents,
+        transforms,
+    )?;
+    let miss = reached
+        .palm
+        .translation()
+        .distance(reached.target.translation);
+    // The weapon hangs from the hand's attach socket: read it after the arm moved.
+    let attach_world = compose_to_world(free.attach, parents, transforms)?;
+    let posed = settled.reparented_to(&attach_world);
+    let local = Transform {
+        translation: posed.translation * weight,
+        rotation: Quat::IDENTITY.slerp(posed.rotation, weight),
+        scale: Vec3::ONE.lerp(posed.scale, weight),
+    };
+    *transforms.get_mut(free.held.entity).ok()? = local;
+    Some(Placed {
+        world: attach_world * GlobalTransform::from(local),
+        primary: reached,
+        depth: free.depth,
+        valid: free.valid,
+        free: Some(FreeHand {
+            pose: goal.fingers(miss),
+            phase: goal.phase(miss),
+            miss,
+            contact: goal.contact,
+        }),
+    })
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::game::presentation::profile::WEAPONS;
-    use bevy::prelude::*;
-
     #[test]
-    fn a_view_switch_glides_between_the_shoulder_and_the_eye_placements() {
-        let (shoulder, eye) = (Vec3::new(-0.2, 0.0, 0.45), Vec3::new(0.1, 0.2, 0.5));
-        let mut sight = super::SightBlend::default();
-        assert_eq!(sight.ready(shoulder, None), shoulder);
-        // Entering first person starts at the shoulder placement and settles at the eye.
-        sight.step(true, 1.0 / 120.0);
-        let first = sight.ready(shoulder, Some(eye));
-        assert!(first.distance(shoulder) < 0.06);
-        for _ in 0..120 {
-            sight.step(true, 1.0 / 120.0);
-        }
-        assert!(sight.ready(shoulder, Some(eye)).distance(eye) < 1e-3);
-        // Leaving first person glides back from the last eye placement.
-        sight.step(false, 1.0 / 120.0);
-        let leaving = sight.ready(shoulder, None);
-        assert!(leaving.distance(eye) < 0.06);
-        for _ in 0..120 {
-            sight.step(false, 1.0 / 120.0);
-        }
-        assert_eq!(sight.ready(shoulder, None), shoulder);
-    }
-
-    #[test]
-    fn first_person_excursions_stop_at_the_frame_edge() {
-        let eye = Vec3::new(3.0, 2.4, -1.0);
-        let view = Quat::from_rotation_y(0.7) * Quat::from_rotation_x(-0.2);
-        let inside = eye + view * Vec3::new(0.08, -0.07, -0.55);
-        assert!(super::keep_in_view(eye, view, inside).abs_diff_eq(inside, 1e-5));
-        // A crossbow lowered 40 cm to cock comes back to the lower edge, at the same depth.
-        let lowered = eye + view * Vec3::new(0.08, -0.47, -0.55);
-        let kept = view.inverse() * (super::keep_in_view(eye, view, lowered) - eye);
-        assert!((kept.y + 0.55 * super::VIEW_Y).abs() < 1e-4 && (kept.z + 0.55).abs() < 1e-4);
-        // Nothing reaches behind the eye.
-        let behind = view.inverse() * (super::keep_in_view(eye, view, eye + view * Vec3::Z) - eye);
-        assert!(-behind.z >= super::VIEW_NEAR - 1e-5);
-    }
-
-    #[test]
-    fn first_person_grip_stays_inside_the_horizontal_and_vertical_frame() {
-        for profile in &WEAPONS.profiles {
-            let grip = profile.sight;
-            let horizontal = (85_f32.to_radians() * 0.5).tan();
-            assert!(grip.z > 0.1 && grip.x.abs() < grip.z * horizontal);
-            for aspect in [4. / 3., 16. / 9., 21. / 9.] {
-                assert!(
-                    grip.y.abs() < grip.z * horizontal / aspect,
-                    "{}",
-                    profile.key
-                );
-            }
-        }
+    fn a_far_palm_is_pulled_back_exactly_to_the_reach() {
+        use bevy::prelude::Vec3;
+        let shoulder = Vec3::new(0.0, 1.4, 0.0);
+        let far = Vec3::new(0.0, 1.4, 0.9);
+        let pulled = far + super::pull_within(shoulder, far, 0.6);
+        assert!((pulled.distance(shoulder) - 0.6).abs() < 1e-5);
+        let near = Vec3::new(0.1, 1.3, 0.3);
+        assert_eq!(
+            super::pull_within(shoulder, near, 0.6),
+            bevy::prelude::Vec3::ZERO
+        );
     }
 }

@@ -55,6 +55,8 @@ pub struct LabOptions {
     pub stroke: Option<String>,
     /// Pose Lab: hold both hands in a named `hands.json` pose.
     pub hand_pose: Option<String>,
+    /// Pose Lab: the frozen stroke aims this far above the horizon (radians).
+    pub aim_pitch: f32,
 }
 
 impl Default for LabOptions {
@@ -81,6 +83,7 @@ impl Default for LabOptions {
             camera_pitch: 0.35,
             stroke: None,
             hand_pose: None,
+            aim_pitch: 0.0,
         }
     }
 }

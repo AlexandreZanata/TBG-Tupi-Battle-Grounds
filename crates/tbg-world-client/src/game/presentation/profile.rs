@@ -1,9 +1,10 @@
 //! Weapon presentation profiles (ART-015): how each ranged weapon is held, aimed, fired and
 //! reloaded, read from `assets/presentation/weapons.json` by the weapon's stable key.
 //!
-//! A weapon names a family (`long`, `sidearm`, `crossbow`, `bow`) and may override a few
-//! values. Code never branches on a weapon ordinal: a new weapon is a new entry here plus
-//! its asset (ART-015 "Objective and scope").
+//! A weapon names a family (`long`, `sidearm`, `crossbow`, `bow`) and may override any of its
+//! values: the weapon's `overrides` object is merged into the family's, key by key, an array
+//! replacing the family's whole. Code never branches on a weapon ordinal: a new weapon is a new
+//! entry here plus its asset (ART-015 "Objective and scope").
 
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
@@ -25,13 +26,32 @@ pub(in crate::game) enum Side {
     Right,
 }
 
-/// A palm frame (ART-015) the weapon offers a hand when its file carries no palm socket.
+/// A palm frame (ART-015 V2) the weapon offers a hand. Its orientation is always the profile's,
+/// authored against the arm's anatomy; the asset's palm socket, where the file has one, gives
+/// only its point.
 #[derive(Clone, Copy, Debug)]
-pub(in crate::game) struct PalmFallback {
+pub(in crate::game) struct PalmFrame {
     /// Asset-frame point, or `None` to start at the named legacy socket.
     pub at: Option<Vec3>,
     pub socket: Option<&'static str>,
     pub rotation: Quat,
+    /// The articulated joint whose travel the palm rides (the draw hand on a bowstring).
+    pub follow: Option<usize>,
+    /// How the hand may turn round what it holds, if it may.
+    pub grip: Option<GripFrame>,
+}
+
+/// A grip a hand may turn round (ART-015 V2): a stock's wrist, a forend or a bow's handle is a
+/// cylinder, so a real hand keeps contact anywhere round its axis and the arm chooses where, within
+/// `roll` of the authored palm, to keep its wrist comfortable.
+#[derive(Clone, Copy, Debug)]
+pub(in crate::game) struct GripFrame {
+    /// The cylinder's axis (asset frame, unit).
+    pub axis: Vec3,
+    /// Its radius: the axis runs this far beyond the palm along the palm's normal (meters).
+    pub radius: f32,
+    /// Roll either side of the authored palm (radians, min ≤ 0 ≤ max).
+    pub roll: (f32, f32),
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -57,6 +77,53 @@ pub(in crate::game) struct HandKey {
     pub at: String,
     pub offset: Vec3,
     pub pose: HandPose,
+    /// The palm frame in the reference's own frame (the weapon's, or the body socket's). `None`
+    /// keeps the resting support grip's frame on the weapon and the arm's own hand on the body.
+    pub rotation: Option<Quat>,
+    /// The hand holds or presses its reference here, so its fingers close only once the palm
+    /// has arrived; a key without contact is a hand travelling through the air.
+    pub contact: bool,
+    /// The articulated joint whose travel the reference rides (a drawn string), by index.
+    pub follow: Option<usize>,
+}
+
+/// The body point a weapon's ready pose hangs from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::game) enum ReadyFrom {
+    /// The primary shoulder joint, the offset in the chest's frame (a stock in the shoulder).
+    Shoulder,
+    /// The head, the offset in the aim basis (a bowstring at the anchor under the eye).
+    Head,
+}
+
+/// Where the weapon sits at ready: `point` of the weapon (asset frame, the primary palm when
+/// absent) placed at `at` from the `from` body point.
+#[derive(Clone, Copy, Debug)]
+pub(in crate::game) struct Ready {
+    pub from: ReadyFrom,
+    pub at: Vec3,
+    pub point: Option<Vec3>,
+}
+
+/// The torso's share of a weapon pose (ART-015 V2): the chest turns toward the weapon side, the
+/// neck gives the face back to the aim, and the head may nod toward the weapon.
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::game) struct Stance {
+    /// Chest yaw (radians, positive turns left), bounded by the trunk's twist budget.
+    pub twist: f32,
+    /// Share of the twist the neck turns back.
+    pub head: f32,
+    /// Head pitch down toward the weapon (radians).
+    pub nod: f32,
+}
+
+/// A stock the cheek rests on (ART-015 V2): the neck bends, within `max`, to bring the primary
+/// side's cheek to `at` on the comb (asset frame), so the eye comes down behind the sights.
+#[derive(Clone, Copy, Debug)]
+pub(in crate::game) struct Cheek {
+    pub at: Vec3,
+    /// The most the neck bends for it (radians).
+    pub max: f32,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -70,6 +137,10 @@ pub(in crate::game) enum JointMotion {
 pub(in crate::game) struct Timeline {
     pub weapon: Vec<WeaponKey>,
     pub support: Vec<HandKey>,
+    /// The carrying hand's own keys (ART-015 V2), when a choreography takes it off its grip: a
+    /// muzzle-loader's hand fetching, pouring and ramming while the other hand holds the barrel.
+    /// Empty keeps it on its grip throughout.
+    pub primary: Vec<HandKey>,
     /// Per `ARTICULATED_JOINTS` index, `(t, value)` knots.
     pub components: Vec<(usize, Vec<[f32; 2]>)>,
     /// `(MARKERS index, t)`, sorted by time.
@@ -82,16 +153,17 @@ pub(in crate::game) struct Profile {
     pub primary: Side,
     /// Socket-driven arms in third person too, not only in first person.
     pub third_person_pose: bool,
-    pub ready: Vec3,
-    pub sight: Vec3,
+    pub ready: Ready,
+    pub stance: Stance,
+    pub cheek: Option<Cheek>,
     pub roll: f32,
     pub primary_elbow: Vec3,
     pub support_elbow: Vec3,
     pub grip_primary: HandPose,
     pub grip_fire: HandPose,
     pub grip_support: HandPose,
-    pub palm_primary: PalmFallback,
-    pub palm_support: PalmFallback,
+    pub palm_primary: PalmFrame,
+    pub palm_support: PalmFrame,
     pub stow: (Vec3, Vec3, f32),
     pub joints: Vec<(usize, JointMotion)>,
     pub aim_settle_s: f32,
@@ -115,10 +187,38 @@ impl Profile {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawFrame {
     at: serde_json::Value,
     normal: [f32; 3],
     fingers: [f32; 3],
+    #[serde(default)]
+    follow: Option<String>,
+    #[serde(default)]
+    grip: Option<RawGripFrame>,
+}
+
+#[derive(Deserialize, Clone, Copy)]
+#[serde(deny_unknown_fields)]
+struct RawGripFrame {
+    axis: [f32; 3],
+    radius: f32,
+    /// Degrees either side.
+    roll: [f32; 2],
+}
+
+fn grip_frame(raw: RawGripFrame) -> Result<GripFrame, String> {
+    let [min, max] = raw.roll;
+    if !(min <= 0.0 && max >= 0.0 && max - min <= 180.0) || !(0.0..0.1).contains(&raw.radius) {
+        return Err(
+            "a grip rolls through 0 by at most 180 degrees round a radius under 0.1 m".to_owned(),
+        );
+    }
+    Ok(GripFrame {
+        axis: Vec3::from_array(raw.axis).normalize_or(Vec3::Z),
+        radius: raw.radius,
+        roll: (min.to_radians(), max.to_radians()),
+    })
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -152,12 +252,47 @@ struct RawWeaponKey {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawHandKey {
     t: f32,
     at: String,
     #[serde(default)]
     offset: [f32; 3],
     pose: String,
+    #[serde(default)]
+    normal: Option<[f32; 3]>,
+    #[serde(default)]
+    fingers: Option<[f32; 3]>,
+    #[serde(default)]
+    contact: Option<bool>,
+    #[serde(default)]
+    follow: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawReady {
+    from: String,
+    at: [f32; 3],
+    #[serde(default)]
+    point: Option<[f32; 3]>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawStance {
+    twist: f32,
+    head: f32,
+    #[serde(default)]
+    nod: f32,
+}
+
+#[derive(Deserialize, Clone, Copy)]
+#[serde(deny_unknown_fields)]
+struct RawCheek {
+    at: [f32; 3],
+    /// Degrees.
+    max: f32,
 }
 
 #[derive(Deserialize)]
@@ -168,6 +303,8 @@ struct RawTimeline {
     clip_weight: Option<f32>,
     weapon: Vec<RawWeaponKey>,
     support: Vec<RawHandKey>,
+    #[serde(default)]
+    primary: Vec<RawHandKey>,
     components: BTreeMap<String, Vec<[f32; 2]>>,
     markers: Vec<(String, f32)>,
 }
@@ -192,11 +329,14 @@ struct RawPalms {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawFamily {
     primary_hand: String,
     third_person_pose: bool,
-    ready: [f32; 3],
-    sight: [f32; 3],
+    ready: RawReady,
+    stance: RawStance,
+    #[serde(default)]
+    cheek: Option<RawCheek>,
     roll: f32,
     primary_elbow: [f32; 3],
     support_elbow: [f32; 3],
@@ -210,29 +350,36 @@ struct RawFamily {
     voice_reload_start: bool,
 }
 
-#[derive(Deserialize, Default)]
-struct RawOverrides {
-    third_person_pose: Option<bool>,
-    voice_reload_start: Option<bool>,
-    stow: Option<RawStow>,
-    fire_recoil: Option<RawRecoil>,
-    /// Per-weapon joint travels (a ramrod's length, a stave's bend) replacing the family's.
-    #[serde(default)]
-    joints: BTreeMap<String, RawJoint>,
-}
-
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct RawWeapon {
     family: String,
+    /// Any family value, merged key by key into the family's.
     #[serde(default)]
-    overrides: RawOverrides,
+    overrides: serde_json::Value,
 }
 
 #[derive(Deserialize)]
 struct RawBook {
     schema_version: u32,
-    families: BTreeMap<String, RawFamily>,
+    families: BTreeMap<String, serde_json::Value>,
     weapons: BTreeMap<String, RawWeapon>,
+}
+
+/// `overrides` merged into `base`: objects key by key, anything else replaced.
+fn merged(mut base: serde_json::Value, overrides: &serde_json::Value) -> serde_json::Value {
+    if let (Some(into), Some(from)) = (base.as_object_mut(), overrides.as_object()) {
+        for (key, value) in from {
+            let slot = into.entry(key.clone()).or_insert(serde_json::Value::Null);
+            *slot = merged(slot.take(), value);
+        }
+        return base;
+    }
+    if overrides.is_null() {
+        base
+    } else {
+        overrides.clone()
+    }
 }
 
 fn pose(name: &str) -> Result<HandPose, String> {
@@ -255,7 +402,7 @@ pub(in crate::game) fn palm_rotation(normal: Vec3, fingers: Vec3) -> Quat {
     Quat::from_mat3(&Mat3::from_cols(y.cross(z), y, z)).normalize()
 }
 
-fn frame(raw: &RawFrame) -> Result<PalmFallback, String> {
+fn frame(raw: &RawFrame) -> Result<PalmFrame, String> {
     let (at, socket) = match &raw.at {
         serde_json::Value::Array(_) => {
             let at: [f32; 3] = serde_json::from_value(raw.at.clone()).map_err(|e| e.to_string())?;
@@ -264,10 +411,12 @@ fn frame(raw: &RawFrame) -> Result<PalmFallback, String> {
         serde_json::Value::String(name) => (None, Some(socket_name(name)?)),
         _ => return Err("a palm `at` is a point or a socket key".to_owned()),
     };
-    Ok(PalmFallback {
+    Ok(PalmFrame {
         at,
         socket,
         rotation: palm_rotation(Vec3::from_array(raw.normal), Vec3::from_array(raw.fingers)),
+        follow: raw.follow.as_deref().map(joint_index).transpose()?,
+        grip: raw.grip.map(grip_frame).transpose()?,
     })
 }
 
@@ -283,6 +432,39 @@ fn ordered(t: &[f32]) -> bool {
     t.windows(2).all(|pair| pair[0] <= pair[1]) && t.iter().all(|t| (0.0..=1.0).contains(t))
 }
 
+fn hand_keys(raw: &[RawHandKey]) -> Result<Vec<HandKey>, String> {
+    let mut keys = Vec::new();
+    for key in raw {
+        let rotation = match (key.normal, key.fingers) {
+            (Some(normal), Some(fingers)) => Some(palm_rotation(
+                Vec3::from_array(normal),
+                Vec3::from_array(fingers),
+            )),
+            (None, None) => None,
+            _ => {
+                return Err(format!(
+                    "{}: a key frame needs both normal and fingers",
+                    key.at
+                ));
+            }
+        };
+        keys.push(HandKey {
+            t: key.t,
+            at: key.at.clone(),
+            offset: Vec3::from_array(key.offset),
+            pose: pose(&key.pose)?,
+            rotation,
+            contact: key.contact.unwrap_or(!key.at.starts_with("body.")),
+            follow: key.follow.as_deref().map(joint_index).transpose()?,
+        });
+    }
+    let times: Vec<f32> = keys.iter().map(|k| k.t).collect();
+    if !ordered(&times) {
+        return Err("hand keys must be ordered inside 0..1".to_owned());
+    }
+    Ok(keys)
+}
+
 fn timeline(raw: &RawTimeline) -> Result<Timeline, String> {
     let weapon: Vec<WeaponKey> = raw
         .weapon
@@ -293,15 +475,8 @@ fn timeline(raw: &RawTimeline) -> Result<Timeline, String> {
             turn: Vec3::from_array(k.turn) * std::f32::consts::PI / 180.0,
         })
         .collect();
-    let mut support = Vec::new();
-    for key in &raw.support {
-        support.push(HandKey {
-            t: key.t,
-            at: key.at.clone(),
-            offset: Vec3::from_array(key.offset),
-            pose: pose(&key.pose)?,
-        });
-    }
+    let support = hand_keys(&raw.support)?;
+    let primary = hand_keys(&raw.primary)?;
     let mut components = Vec::new();
     for (name, knots) in &raw.components {
         let times: Vec<f32> = knots.iter().map(|k| k[0]).collect();
@@ -328,6 +503,7 @@ fn timeline(raw: &RawTimeline) -> Result<Timeline, String> {
     Ok(Timeline {
         weapon,
         support,
+        primary,
         components,
         markers,
     })
@@ -362,36 +538,53 @@ fn stow(raw: RawStow) -> (Vec3, Vec3, f32) {
     )
 }
 
-fn resolve(key: &str, family: &RawFamily, overrides: &RawOverrides) -> Result<Profile, String> {
+fn ready(raw: &RawReady) -> Result<Ready, String> {
+    let from = match raw.from.as_str() {
+        "shoulder" => ReadyFrom::Shoulder,
+        "head" => ReadyFrom::Head,
+        other => return Err(format!("unknown ready origin {other}")),
+    };
+    Ok(Ready {
+        from,
+        at: Vec3::from_array(raw.at),
+        point: raw.point.map(Vec3::from_array),
+    })
+}
+
+fn resolve(key: &str, family: &RawFamily) -> Result<Profile, String> {
     let primary = match family.primary_hand.as_str() {
         "left" => Side::Left,
         "right" => Side::Right,
         other => return Err(format!("{key}: unknown primary hand {other}")),
     };
     let mut joints = Vec::new();
-    let inherited = family
-        .joints
-        .iter()
-        .filter(|(name, _)| !overrides.joints.contains_key(*name));
-    for (name, raw) in inherited.chain(&overrides.joints) {
+    for (name, raw) in &family.joints {
         joints.push(joint_motion(name, raw)?);
     }
     let mut aim_components = Vec::new();
     for (name, value) in &family.aim.components {
         aim_components.push((joint_index(name)?, value.clamp(0.0, 1.0)));
     }
-    let fire_recoil = overrides
-        .fire_recoil
-        .or(family.fire.recoil)
+    let fire_recoil = family
+        .fire
+        .recoil
         .ok_or_else(|| format!("{key}: fire needs a recoil"))?;
+    let reload = timeline(&family.reload).map_err(|e| format!("{key} reload: {e}"))?;
+    let fire = timeline(&family.fire).map_err(|e| format!("{key} fire: {e}"))?;
     Ok(Profile {
         key: key.to_owned(),
         primary,
-        third_person_pose: overrides
-            .third_person_pose
-            .unwrap_or(family.third_person_pose),
-        ready: Vec3::from_array(family.ready),
-        sight: Vec3::from_array(family.sight),
+        third_person_pose: family.third_person_pose,
+        ready: ready(&family.ready).map_err(|e| format!("{key}: {e}"))?,
+        stance: Stance {
+            twist: family.stance.twist.to_radians(),
+            head: family.stance.head.clamp(0.0, 1.0),
+            nod: family.stance.nod.to_radians(),
+        },
+        cheek: family.cheek.map(|c| Cheek {
+            at: Vec3::from_array(c.at),
+            max: c.max.clamp(0.0, 40.0).to_radians(),
+        }),
         roll: family.roll.to_radians(),
         primary_elbow: Vec3::from_array(family.primary_elbow),
         support_elbow: Vec3::from_array(family.support_elbow),
@@ -400,17 +593,15 @@ fn resolve(key: &str, family: &RawFamily, overrides: &RawOverrides) -> Result<Pr
         grip_support: pose(&family.grip.support)?,
         palm_primary: frame(&family.palms.primary)?,
         palm_support: frame(&family.palms.support)?,
-        stow: stow(overrides.stow.unwrap_or(family.stow)),
+        stow: stow(family.stow),
         joints,
         aim_settle_s: family.aim.settle_s.max(0.01),
         aim_components,
         recoil: recoil(fire_recoil),
-        fire: timeline(&family.fire)?,
-        reload: timeline(&family.reload)?,
+        fire,
+        reload,
         reload_clip_weight: family.reload.clip_weight.unwrap_or(1.0).clamp(0.0, 1.0),
-        voice_reload_start: overrides
-            .voice_reload_start
-            .unwrap_or(family.voice_reload_start),
+        voice_reload_start: family.voice_reload_start,
     })
 }
 
@@ -421,8 +612,8 @@ pub(in crate::game) struct Book {
 impl Book {
     fn parse(text: &str) -> Result<Self, String> {
         let raw: RawBook = serde_json::from_str(text).map_err(|error| error.to_string())?;
-        if raw.schema_version != 1 {
-            return Err("weapons.json schema_version must be 1".to_owned());
+        if raw.schema_version != 2 {
+            return Err("weapons.json schema_version must be 2".to_owned());
         }
         let mut profiles = Vec::new();
         for (key, weapon) in &raw.weapons {
@@ -430,7 +621,10 @@ impl Book {
                 .families
                 .get(&weapon.family)
                 .ok_or_else(|| format!("{key}: unknown family {}", weapon.family))?;
-            profiles.push(resolve(key, family, &weapon.overrides)?);
+            let family: RawFamily =
+                serde_json::from_value(merged(family.clone(), &weapon.overrides))
+                    .map_err(|error| format!("{key}: {error}"))?;
+            profiles.push(resolve(key, &family)?);
         }
         Ok(Self { profiles })
     }
@@ -445,10 +639,9 @@ impl Book {
 }
 
 pub(in crate::game) static WEAPONS: LazyLock<Book> = LazyLock::new(|| {
-    Book::parse(include_str!(
-        "../../../../../assets/presentation/weapons.json"
-    ))
-    .expect("bundled weapon presentation profiles")
+    let bundled = include_str!("../../../../../assets/presentation/weapons.json");
+    let text = super::authoring_override("weapons.json").unwrap_or_else(|| bundled.to_owned());
+    Book::parse(&text).expect("weapon presentation profiles")
 });
 
 /// The presentation profile of an authoritative weapon id.
@@ -480,6 +673,12 @@ mod tests {
             assert!(last.offset.length() < 1e-6 && last.turn.length() < 1e-6);
             for (_, knots) in &profile.reload.components {
                 assert_eq!(knots.last().unwrap()[1], 0.0, "{}", profile.key);
+            }
+            // A carrying hand taken off its grip starts and ends the choreography holding it.
+            for keys in [&profile.reload.primary, &profile.fire.primary] {
+                for key in [keys.first(), keys.last()].into_iter().flatten() {
+                    assert!(key.at == "hand_primary" && key.rotation.is_none() && key.contact);
+                }
             }
         }
     }
