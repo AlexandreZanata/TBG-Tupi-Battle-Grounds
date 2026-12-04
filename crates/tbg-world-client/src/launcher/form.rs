@@ -272,8 +272,11 @@ impl Form {
     pub(super) fn field(&self, f: Field) -> &str {
         &self.editors[f as usize].value
     }
+    pub(crate) fn is_registration(&self) -> bool {
+        self.page.signup()
+    }
     pub(crate) fn preview_appearance(&self) -> Option<&'static str> {
-        (self.page.signup() || self.page.onboarding()).then(|| LOOKS[self.appearance].0)
+        (self.is_registration() || self.page.onboarding()).then(|| LOOKS[self.appearance].0)
     }
     pub(super) fn request(&self, endpoint: &str) -> Result<(Job, Value), Problem> {
         let email = self.field(Field::Email).trim();
