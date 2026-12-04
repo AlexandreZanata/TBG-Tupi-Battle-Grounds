@@ -269,3 +269,31 @@ The capital now spans 88.5 × 103.5 m and has sixteen outdoor establishments in 
 | PvP loot | min(10, ⌊10 % of eligible material units⌋) |
 | Loot exclusive to the winner | 30 s, then back to the victim |
 | Victim loot protection | 10 min |
+
+## Proposed — Prehistoric Wildlife (content revision 16)
+
+[ADR-0042](decisions/ADR-0042-prehistoric-wildlife.md). Ten species and one elite form join the frontier at public ordinals 28–38. Every value below is **Proposed** and changes only with playtest or `tbg-balance` evidence. Movement is in cm per tick at 20 ticks per second. Wild residents award experience only.
+
+| Species (habitat) | Temperament | Levels | HP / XP | Walk / run | Attack: damage / reach / cooldown | Charge: damage, lane |
+|---|---|---:|---:|---:|---|---|
+| Gasparinisaura (Fern Grove) | Passive, flees with its group | 1–4 | 30 / 20 | 7 / 18 | — | — |
+| Jakapil (Fern Grove) | Defensive, short counter | 3–6 | 75 / 40 | 5 / 12 | 8 / 35 cm / 28 ticks | — |
+| Buitreraptor (Dense Forest Corridor) | Territorial pair | 4–8 | 85 / 45 | 8 / 20 | 12 / 40 cm / 22 ticks | — |
+| Mussaurus (Conifer Vale) | Defensive group | 5–9 | 125 / 55 | 5 / 12 | 12 / 55 cm / 34 ticks | — |
+| Bauruemys (Primordial Marsh) | Passive, slow, armored | 4–7 | 90 / 40 | 3 / 6 | — | — |
+| Campinasuchus (Dry Banks) | Territorial | 7–11 | 160 / 70 | 5 / 16 | 20 / 45 cm / 30 ticks | 24, 2.0–4.5 m |
+| Austroraptor (Riparian Woods) | Territorial | 11–15 | 245 / 95 | 9 / 23 | 27 / 55 cm / 28 ticks | 32, 3.0–6.5 m |
+| Stegouros (Fossil Slopes) | Defensive, telegraphed rear tail blow | 10–14 | 230 / 90 | 4 / 10 | 18 / bite 1.75 m, tail sweep 2.90 m after 16 ticks / 44 ticks | — |
+| Secernosaurus (Highland Vale) | Defensive herd | 12–16 | 280 / 100 | 6 / 15 | 18 / 55 cm / 36 ticks | — |
+| Aucasaurus (Predator Clearing) | Territorial | 16–20 | 500 / 155 | 10 / 25 | 35 / bite 3.05 m, rear sweep 3.30 m / 40 ticks | 42, 4.0–8.0 m |
+| Alpha Aucasaurus, every third spawn | Territorial elite | 20–23 | 820 / 260 | 10 / 26 | 46 / bite 3.40 m, rear sweep 3.70 m / 44 ticks | 54, 4.2–8.5 m |
+
+| Material | Base value | Market buy / sell, stock cap | Crafting use |
+|---|---:|---|---|
+| Dinosaur hide | 14 | 8 / 20, 100 | 3 → 1 reinforced leather |
+| Osteoderm fragment | 12 | 7 / 17, 100 | 3 + 1 fiber rope → 1 reinforced bone plate |
+| Theropod feather | 15 | 9 / 22, 80 | Ipê Warbow alternative fletching (4 per bow) |
+| Shell fragment | 11 | 6 / 15, 100 | 4 + 1 fiber rope → 1 reinforced bone plate |
+| Predator tooth | 22 | 13 / 32, 40 | Market good |
+
+Ground-loot chance is 25 % (Gasparinisaura), 30 % (Jakapil, Bauruemys), 35 % (Buitreraptor, Mussaurus), 40 % (Campinasuchus, Stegouros), 45 % (Austroraptor, Secernosaurus), 50 % (Aucasaurus) and 80 % (Alpha).

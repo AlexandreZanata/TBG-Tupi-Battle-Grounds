@@ -234,7 +234,8 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         (view.station.as_str(), view.max_batch, view.max_upgrade),
         ("capital_armory", 1, 3)
     );
-    assert_eq!(view.recipes.len(), 6);
+    // ADR-0042 adds the theropod-fletched Ipê Warbow next to the six weapon recipes.
+    assert_eq!(view.recipes.len(), 7);
     assert!(
         view.recipes
             .iter()
@@ -246,7 +247,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         .filter(|r| r.status == 0)
         .map(|r| r.output.item_id.as_str())
         .collect();
-    assert_eq!(available, ["arco_longo_ipe", "besta_tupi"]);
+    assert_eq!(available, ["arco_longo_ipe", "arco_longo_ipe", "besta_tupi"]);
     let besta = carried(&view, "besta_tupi").clone();
     assert_eq!(
         (

@@ -1096,6 +1096,94 @@
       "output_item_id": "mount_restorative_tonic",
       "output_qty": 1,
       "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_reinforced_leather_dinosaur",
+      "name": "Harden Dinosaur Leather",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "dinosaur_hide",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_leather",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_osteoderm_plate",
+      "name": "Lash Osteoderm Plate",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 3
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_shell_plate",
+      "name": "Lash Shell Plate",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "shell_fragment",
+          "qty": 4
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_arco_longo_ipe_theropod",
+      "name": "Craft Ipê Warbow (theropod fletching)",
+      "category": "weapons",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        {
+          "item_id": "treated_wood",
+          "qty": 4
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "theropod_feather",
+          "qty": 4
+        }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
     }
   ]
 }
