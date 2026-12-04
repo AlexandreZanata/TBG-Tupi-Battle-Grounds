@@ -224,14 +224,14 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 7] = &[
         projectile_emissive: LinearRgba::rgb(4.0, 2.8, 1.1),
         projectile_size: Vec3::new(0.018, 0.018, 0.92),
     },
-    // ADR-0035: the starter bow reuses the Ipê warbow's model and draw animation.
+    // ADR-0035 starter bow, with its own articulated model since ART-015.
     WeaponVisualProfile {
         id: 6,
         key: "arco-explorador",
-        asset_id: "arco_longo_ipe",
+        asset_id: "arco_explorador",
         display_name: "Explorer's Bow",
-        icon_path: "ui/icons/arco_longo_ipe.png",
-        profile_path: "ui/weapon_profiles/arco_longo_ipe.png",
+        icon_path: "ui/icons/arco_explorador.png",
+        profile_path: "ui/weapon_profiles/arco_explorador.png",
         pellets: 1,
         spread_rad: 0.0,
         projectile_speed_mps: 30.0,

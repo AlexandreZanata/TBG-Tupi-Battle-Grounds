@@ -207,6 +207,21 @@ _SADDLE_SOCKETS = {
 }
 _WEAPON_SOCKETS = {"grip_left": "asset_root", "grip_right": "asset_root", "projectile_origin": "asset_root"}
 
+# ART-015 articulated ranged weapons: palm frames, sight, reload contacts and joints per family.
+_WEAPON_RIGS = ["humanoid_v1", "humanoid_v2"]
+_HELD_SOCKETS = {**_WEAPON_SOCKETS, "hand_primary": "asset_root", "hand_support": "asset_root",
+                 "sight": "asset_root"}
+_BOW_SOCKETS = {**_HELD_SOCKETS, "hand_support": "bow_string", "arrow_rest": "asset_root"}
+_BOW_BONES = ["weapon_root", "bow_limb_upper", "bow_limb_lower", "bow_string", "bow_arrow"]
+_CROSSBOW_SOCKETS = {**_HELD_SOCKETS, "reload_string": "asset_root", "reload_latch": "asset_root",
+                     "reload_groove": "asset_root"}
+_CROSSBOW_BONES = ["weapon_root", "crossbow_string", "crossbow_bolt"]
+_FLINTLOCK_SOCKETS = {**_HELD_SOCKETS, "reload_pan": "asset_root", "reload_hammer": "asset_root"}
+_LONG_FLINTLOCK_SOCKETS = {**_FLINTLOCK_SOCKETS, "reload_muzzle": "asset_root", "reload_ramrod": "ramrod"}
+_LONG_FLINTLOCK_BONES = ["weapon_root", "flint_hammer", "flint_frizzen", "ramrod"]
+_TWIN_PISTOL_SOCKETS = {**_FLINTLOCK_SOCKETS, "reload_breech": "asset_root"}
+_TWIN_PISTOL_BONES = ["weapon_root", "flint_hammer", "flint_frizzen", "pistol_barrels"]
+
 # AF07: the raptor saddle, a rigid item attached at the mount's `socket_saddle`.
 TEMPLATES["equipment_saddle_v1"] = {
     "type": "equipment",
@@ -490,130 +505,153 @@ TEMPLATES[megatherium_family.TEMPLATE] = {
     "aabb": None,
 }
 
-# ADR-0028: Besta Tupi starter ranged weapon, attached at the human's `socket_weapon_right`.
+# ADR-0028 Besta Tupi starter crossbow: recurved wooden prod, bone nut, latched string (ART-015).
 TEMPLATES["equipment_crossbow_v1"] = {
     "type": "equipment",
     "rig": None,
     "sections": {"appearance": {
-        # Display (sRGB) colors matching the Besta Tupi reference board.
-        **_rgb("wood", 0.36, 0.23, 0.12),
-        **_rgb("leather", 0.34, 0.16, 0.08),
-        **_rgb("bone", 0.80, 0.74, 0.60),
-        **_rgb("metal", 0.28, 0.30, 0.32),
-        **_rgb("fiber", 0.72, 0.61, 0.42),
+        **_rgb("wood", 0.46, 0.30, 0.16),
+        **_rgb("leather", 0.44, 0.21, 0.10),
+        **_rgb("bone", 0.84, 0.78, 0.64),
+        **_rgb("metal", 0.38, 0.40, 0.43),
+        **_rgb("fiber", 0.78, 0.66, 0.45),
     }},
-    "bones": [],
+    "bones": list(_CROSSBOW_BONES),
     "animations": {},
     "loops": [],
-    "sockets": dict(_WEAPON_SOCKETS),
+    "sockets": dict(_CROSSBOW_SOCKETS),
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+    "attach": {"mode": "socket", "rigs": list(_WEAPON_RIGS), "socket": "weapon_right"},
 }
 
-# Primitive frontier blunderbuss (short-range cone blast, Carnotaurus synergy).
+# Flint blunderbuss: flared bell with a brass collar and two leather lashings (ART-015).
 TEMPLATES["equipment_blunderbuss_v1"] = {
     "type": "equipment",
     "rig": None,
     "sections": {"appearance": {
-        **_rgb("wood", 0.34, 0.20, 0.11),
-        **_rgb("leather", 0.38, 0.20, 0.10),
-        **_rgb("bone", 0.84, 0.78, 0.64),
-        **_rgb("metal", 0.24, 0.25, 0.28),
-        **_rgb("brass", 0.78, 0.58, 0.24),
-        **_rgb("feather", 0.78, 0.24, 0.12),
+        **_rgb("wood", 0.46, 0.28, 0.15),
+        **_rgb("leather", 0.44, 0.23, 0.11),
+        **_rgb("bone", 0.86, 0.80, 0.66),
+        **_rgb("metal", 0.46, 0.48, 0.52),
+        **_rgb("brass", 0.82, 0.63, 0.28),
+        **_rgb("stone", 0.32, 0.30, 0.28),
+        **_rgb("fiber", 0.72, 0.62, 0.44),
     }},
-    "bones": [],
+    "bones": list(_LONG_FLINTLOCK_BONES),
     "animations": {},
     "loops": [],
-    "sockets": dict(_WEAPON_SOCKETS),
+    "sockets": dict(_LONG_FLINTLOCK_SOCKETS),
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+    "attach": {"mode": "socket", "rigs": list(_WEAPON_RIGS), "socket": "weapon_right"},
 }
 
-# Dino-Storm-inspired Tupi explorer precision carbine (long-range crit, Raptor synergy).
+# Light Explorer's Carbine: buckhorn and bone sights, barred feathers under the fore-end (ART-015).
 TEMPLATES["equipment_carbine_v1"] = {
     "type": "equipment",
     "rig": None,
     "sections": {"appearance": {
-        **_rgb("wood", 0.42, 0.26, 0.14),
-        **_rgb("leather", 0.32, 0.16, 0.08),
+        **_rgb("wood", 0.50, 0.32, 0.17),
+        **_rgb("leather", 0.40, 0.20, 0.10),
         **_rgb("bone", 0.88, 0.82, 0.68),
-        **_rgb("metal", 0.26, 0.28, 0.31),
-        **_rgb("brass", 0.82, 0.64, 0.26),
-        **_rgb("feather", 0.86, 0.22, 0.12),
+        **_rgb("metal", 0.48, 0.50, 0.54),
+        **_rgb("brass", 0.84, 0.66, 0.29),
+        **_rgb("stone", 0.32, 0.30, 0.28),
+        **_rgb("fiber", 0.72, 0.62, 0.44),
+        **_rgb("feather", 0.88, 0.22, 0.11),
     }},
-    "bones": [],
+    "bones": list(_LONG_FLINTLOCK_BONES),
     "animations": {},
     "loops": [],
-    "sockets": dict(_WEAPON_SOCKETS),
+    "sockets": dict(_LONG_FLINTLOCK_SOCKETS),
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+    "attach": {"mode": "socket", "rigs": list(_WEAPON_RIGS), "socket": "weapon_right"},
 }
 
-# Compact twin-barrel brass flintlock pistol (fast mobility sidearm, Raptor synergy).
+# Twin-barrel break-action flintlock sidearm: barrels tip on a hinge pin, one side lock (ART-015).
 TEMPLATES["equipment_twin_flintlock_v1"] = {
     "type": "equipment",
     "rig": None,
     "sections": {"appearance": {
-        **_rgb("wood", 0.42, 0.22, 0.12),
-        **_rgb("leather", 0.46, 0.24, 0.11),
-        **_rgb("bone", 0.86, 0.80, 0.66),
+        **_rgb("wood", 0.34, 0.19, 0.10),
+        **_rgb("bone", 0.80, 0.73, 0.58),
         **_rgb("metal", 0.38, 0.40, 0.44),
-        **_rgb("brass", 0.88, 0.69, 0.30),
-        **_rgb("feather", 0.82, 0.24, 0.12),
+        **_rgb("brass", 0.82, 0.64, 0.30),
+        **_rgb("stone", 0.32, 0.30, 0.28),
     }},
-    "bones": [],
+    "bones": list(_TWIN_PISTOL_BONES),
     "animations": {},
     "loops": [],
-    "sockets": dict(_WEAPON_SOCKETS),
+    "sockets": dict(_TWIN_PISTOL_SOCKETS),
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+    "attach": {"mode": "socket", "rigs": list(_WEAPON_RIGS), "socket": "weapon_right"},
 }
 
-# Silent recurved Ipe warbow with braided plant-fiber cord and Terror Bird fletched arrow.
+# Recurved 1.45 m Ipe warbow with bone siyahs, held in the left hand like every bow (ART-015).
 TEMPLATES["equipment_warbow_v1"] = {
     "type": "equipment",
     "rig": None,
     "sections": {"appearance": {
-        **_rgb("wood", 0.58, 0.39, 0.16),
+        **_rgb("wood", 0.72, 0.48, 0.18),
         **_rgb("leather", 0.38, 0.19, 0.09),
         **_rgb("bone", 0.88, 0.82, 0.67),
         **_rgb("metal", 0.44, 0.46, 0.50),
         **_rgb("fiber", 0.80, 0.69, 0.46),
         **_rgb("feather", 0.88, 0.24, 0.11),
     }},
-    "bones": [],
+    "bones": list(_BOW_BONES),
     "animations": {},
     "loops": [],
-    "sockets": dict(_WEAPON_SOCKETS),
+    "sockets": dict(_BOW_SOCKETS),
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+    "attach": {"mode": "socket", "rigs": list(_WEAPON_RIGS), "socket": "weapon_left"},
 }
 
-# Heavy long-range Alpha Hunter Musket reinforced with Toxodon-bone plates and brass sniper sight.
+# The starter Explorer's Bow: a plain 1.25 m self bow held in the left hand (ART-015).
+TEMPLATES["equipment_explorer_bow_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("wood", 0.56, 0.38, 0.22),
+        **_rgb("rawhide", 0.80, 0.68, 0.50),
+        **_rgb("fiber", 0.66, 0.50, 0.30),
+        **_rgb("feather", 0.46, 0.36, 0.27),
+        **_rgb("stone", 0.30, 0.28, 0.27),
+        **_rgb("shaft", 0.80, 0.70, 0.46),
+    }},
+    "bones": list(_BOW_BONES),
+    "animations": {},
+    "loops": [],
+    "sockets": dict(_BOW_SOCKETS),
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": list(_WEAPON_RIGS), "socket": "weapon_left"},
+}
+
+# Heavy long-range Alpha Hunter Musket: bone butt plate and fore-end cap, brass furniture, tang diopter (ART-015).
 TEMPLATES["equipment_alpha_musket_v1"] = {
     "type": "equipment",
     "rig": None,
     "sections": {"appearance": {
-        **_rgb("wood", 0.32, 0.18, 0.10),
-        **_rgb("leather", 0.36, 0.18, 0.09),
-        **_rgb("bone", 0.90, 0.84, 0.68),
+        **_rgb("wood", 0.30, 0.17, 0.10),
+        **_rgb("leather", 0.36, 0.20, 0.10),
+        **_rgb("bone", 0.78, 0.71, 0.57),
         **_rgb("metal", 0.40, 0.42, 0.46),
-        **_rgb("brass", 0.86, 0.68, 0.28),
-        **_rgb("feather", 0.84, 0.22, 0.11),
+        **_rgb("brass", 0.80, 0.62, 0.30),
+        **_rgb("stone", 0.32, 0.30, 0.28),
+        **_rgb("fiber", 0.72, 0.62, 0.44),
     }},
-    "bones": [],
+    "bones": list(_LONG_FLINTLOCK_BONES),
     "animations": {},
     "loops": [],
-    "sockets": dict(_WEAPON_SOCKETS),
+    "sockets": dict(_LONG_FLINTLOCK_SOCKETS),
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "weapon_right"},
+    "attach": {"mode": "socket", "rigs": list(_WEAPON_RIGS), "socket": "weapon_right"},
 }
 
 # Hunter's Bags (Bolsas de Cacador): 6-slot leather satchel & 12-slot explorer pack.
@@ -636,7 +674,7 @@ TEMPLATES["equipment_bag_satchel_v1"] = {
     "sockets": {},
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "hip"},
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1", "humanoid_v2"], "socket": "hip"},
 }
 
 TEMPLATES["equipment_bag_pack_v1"] = {
@@ -649,7 +687,7 @@ TEMPLATES["equipment_bag_pack_v1"] = {
     "sockets": {},
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "back"},
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1", "humanoid_v2"], "socket": "back"},
 }
 
 
@@ -719,7 +757,7 @@ TEMPLATES[toxodon_family.TEMPLATE] = {
 }
 
 
-# AF06: the base human of `humanoid_v1`, sculpted and baked like the SR
+# AF06: the base human of `humanoid_v2` (v1 plus per-digit joints), sculpted and baked like the SR
 # creatures. Body variations warp one canonical runtime mesh (ART-004-I05).
 TEMPLATES[humanoid_family.TEMPLATE] = {
     "authored_files": ["anatomical-head.npz", "anatomical-head-runtime.npz", "skin_detail.png", "anatomical-face-relief.png"],
@@ -741,6 +779,13 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "jaw_width": (0.88, 1.14, 1.0),
             "nose_length": (0.85, 1.18, 1.0),
             "stubble": (0.0, 2.5, 1.0),
+            # Proposed (ART-002): the female base blend of body masses and face, weathering with age, and
+            # the resting tone baked into the neutral face (brows, mouth corners, one-sided brow lift).
+            "female": (0.0, 1.0, 0.0),
+            "age": (0.0, 1.0, 0.35),
+            "brow_set": (-1.0, 1.0, 0.0),
+            "mouth_set": (-1.0, 1.0, 0.0),
+            "asymmetry": (-1.0, 1.0, 0.0),
         },
         "appearance": {
             "outfit": (0, 5, 0),

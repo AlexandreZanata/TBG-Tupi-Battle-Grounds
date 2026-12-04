@@ -32,6 +32,11 @@ usage: tbg-world-client --asset-lab [options]
   --capture-after SECONDS  settle time before capturing (default 1.5)
   --no-panel               hide the text panel
   --camera-distance M      orbit distance in meters (default 5.5)
+  --camera-target X,Y,Z    Pose Lab: orbit this point in meters instead of the chest
+  --camera-yaw R           Pose Lab: orbit yaw in radians (default 0.6)
+  --camera-pitch R         Pose Lab: orbit pitch in radians (default 0.35)
+  --stroke S               Pose Lab with --profile-grip: aim:SECONDS, release:T or reload:T
+  --hand-pose NAME         Pose Lab: hold both hands in a named hands.json pose
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
 ";
 
@@ -64,6 +69,22 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--camera-distance" => {
                 options.camera_distance = number(&value()?, "--camera-distance")?
             }
+            "--camera-yaw" => options.camera_yaw = number(&value()?, "--camera-yaw")?,
+            "--camera-pitch" => options.camera_pitch = number(&value()?, "--camera-pitch")?,
+            "--camera-target" => {
+                let text = value()?;
+                let parts: Vec<&str> = text.split(',').collect();
+                let [x, y, z] = parts[..] else {
+                    return Err("--camera-target expects X,Y,Z".to_owned());
+                };
+                options.camera_target = Some(Vec3::new(
+                    number(x, "--camera-target")?,
+                    number(y, "--camera-target")?,
+                    number(z, "--camera-target")?,
+                ));
+            }
+            "--stroke" => options.stroke = Some(value()?),
+            "--hand-pose" => options.hand_pose = Some(value()?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),
             "--animation" => options.animation = Some(value()?),

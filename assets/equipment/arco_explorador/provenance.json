@@ -1,0 +1,43 @@
+{
+  "asset_id": "arco_explorador",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "d492b18d17966331da855c52e6b4fe4b65a4fed663b609a764dedc238b7f9d92",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/equipment/arco_explorador.json",
+    "sha256": "463ddaefe1e742341b90921e4bd314a644b3214b9edae0be5c385d1b35881d87"
+  },
+  "schema_version": 1,
+  "seed": 3306,
+  "template": "equipment_explorer_bow_v1",
+  "third_party_inputs": []
+}

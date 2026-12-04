@@ -44,9 +44,48 @@ def skin_detail(u, v, front, seed):
     return pixels * (0.62 + 0.38 * front)[..., None]
 
 
-def brow(x, z, front, seed):
+def _segment(x, z, a, b):
+    """Distance from each (x, z) to the segment a-b, and the position along it (0 to 1)."""
+    ax, az = a
+    dx, dz = b[0] - ax, b[1] - az
+    t = np.clip(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1)
+    return np.hypot(x - ax - t * dx, z - az - t * dz), t
+
+
+def _groove(x, z, points, width):
+    """A tapered furrow through `points` on both sides of the face, strongest in its middle."""
+    depth = np.zeros_like(x)
+    ax = np.abs(x)
+    for a, b in zip(points, points[1:]):
+        d, t = _segment(ax, z, a, b)
+        depth = np.maximum(depth, np.exp(-((d / width) ** 2)) * (0.55 + 0.45 * np.sin(np.pi * t)))
+    return depth
+
+
+def folds(x, z, front, age, frown):
+    """Expression lines and folds as a 0-1 depth: always faint, deeper with age and a knitted brow.
+
+    Each is a short furrow on the canonical face: nasolabial folds, crow's feet, forehead and glabellar
+    lines, and with age the lines from the mouth corners down to the jaw.
+    """
+    nasolabial = _groove(x, z, ((0.0185, 1.627), (0.0255, 1.606), (0.0300, 1.589)), 0.0021)
+    crow = sum(_groove(x, z, ((0.0445, 1.6565), (0.0445 + 0.009 * np.cos(a), 1.6565 + 0.009 * np.sin(a))),
+                       0.0007) for a in (-0.42, 0.0, 0.40))
+    ax = np.abs(x)
+    forehead = sum(np.exp(-(((z - level - 220 * x * x) / 0.0007) ** 2)) * np.clip((0.038 - ax) / 0.012, 0, 1)
+                   for level in (1.693, 1.700, 1.708))
+    glabella = _groove(x, z, ((0.0045, 1.667), (0.0060, 1.681)), 0.0007)
+    marionette = _groove(x, z, ((0.0265, 1.588), (0.0300, 1.571)), 0.0016)
+    depth = (0.30 + 0.70 * age) * nasolabial + age * (0.80 * crow + 0.70 * forehead + 0.65 * marionette)
+    depth += (0.25 * age + 0.6 * max(frown, 0.0)) * glabella
+    return np.clip(depth, 0, 1) * front
+
+
+def brow(x, z, front, seed, female=0.0):
+    """Individual brow hairs; the female brow is finer and more arched, its tail thinner."""
     rng = np.random.default_rng(seed)
     opacity = np.zeros_like(x)
+    count = int(235 - 70 * female)
     for sign in (-1, 1):
         cut = (
             (sign * x > 0.007)
@@ -59,20 +98,20 @@ def brow(x, z, front, seed):
 
         def arch(at):
             return (
-                1.671 + 0.0044 * np.exp(-(((at - 0.036) / 0.013) ** 2)) - 0.0012 * sign
+                1.671 + (0.0044 + 0.0022 * female) * np.exp(-(((at - 0.036) / 0.013) ** 2)) - 0.0012 * sign
             )
 
         u = np.clip((px - 0.009) / 0.047, 0, 1)
-        width = 0.0011 + 0.0021 * np.sin(np.pi * u) ** 0.6
+        width = (0.0011 + 0.0021 * np.sin(np.pi * u) ** 0.6) * (1 - 0.30 * female * u)
         local = (
-            0.52 * np.exp(-(((pz - arch(px)) / width) ** 2)) * np.sin(np.pi * u) ** 0.38
+            (0.52 - 0.14 * female) * np.exp(-(((pz - arch(px)) / width) ** 2)) * np.sin(np.pi * u) ** 0.38
         )
-        for _ in range(235):
+        for _ in range(count):
             start = rng.uniform(0.009, 0.056)
             t = (start - 0.009) / 0.047
             fullness = max(0.09, np.sin(np.pi * t) ** 0.6)
             x0 = start
-            z0 = arch(x0) + rng.uniform(-0.0043, 0.0015) * fullness
+            z0 = arch(x0) + rng.uniform(-0.0043, 0.0015) * fullness * (1 - 0.35 * female)
             dx = rng.uniform(0.0017, 0.0058) * (0.36 + t)
             dz = rng.uniform(0.0019, 0.0047) * (1 - t) - 0.0013 * t
             along = np.clip(

@@ -41,6 +41,7 @@ mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
+mod presentation;
 mod profiling;
 mod riders;
 mod roster;
@@ -457,7 +458,9 @@ pub fn run(
                 living::apply,
                 secondary_motion::apply_secondary_motion,
                 riders::aim_upper_body,
+                presentation::drive_components,
                 ik::solve_rider_ik,
+                presentation::pose_fingers,
             )
                 .chain()
                 .after(bevy::app::AnimationSystems)

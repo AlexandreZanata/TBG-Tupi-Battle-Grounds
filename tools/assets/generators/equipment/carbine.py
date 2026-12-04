@@ -1,226 +1,105 @@
-"""Carabina de Explorador: Dino-Storm-inspired Tupi frontier precision carbine (ART-008, ART-010).
+"""Carabina de Explorador (Explorer's Carbine): light 1.16 m frontier rifle for long shots (ART-015).
 
-Authoring space is Blender's (+Z up, front toward -Y, left toward +X) with the
-origin at the right-hand grip behind the trigger, matching `socket_weapon_right`
-and every humanoid ranged clip (`Aim`, `Shoot`, `Reload`, `RideAim`, `RideShoot`,
-`RideReload`) without a per-pair offset.
-
-Signature silhouette and crafting identity:
-- Long slender octagonal-to-round darkened forged-iron rifle barrel with recessed bore
-- Tall carved ivory-bone front sight blade and forged rear buckhorn sight
-- Slim carved tropical hardwood rifle stock with Tupi geometric inlays and bone buttplate
-- Burnished frontier brass receiver collar, barrel bands, nose cap and lever-loop guard
-- Side flintlock plate, cocked hammer gripping flint stone, brass flashpan and frizzen
-- Full under-barrel loading ramrod with brass tip
-- Twin sculpted barred Terror Bird feathers lashed beneath the forend with leather cord
-
-All shells are closed, outward-wound and stay comfortably under the 800-tri budget.
+A slender browned octagon-to-round barrel with an open buckhorn rear sight
+and a tall carved bone front blade, a light full stock of reddish hardwood
+with stepped-diamond Tupi carving on the butt, bone butt plate and fore-end
+cap, brass bands, pipes and guard, and two barred Terror Bird feathers
+hanging from a leather thong under the fore-end. The wrist, lock and palm
+frames are the musket's, so both long guns sit the same in the hand.
+Articulated: cock, frizzen and the hardwood ramrod.
 """
-
-from math import cos, sin, tau
 
 from mathutils import Vector
 
-from .blunderbuss import Builder, circle_ring, rect_ring
+from . import flintlock_parts as fp
+from . import long_gun
+from .alpha_musket import GUN as MUSKET
+
+NAME = "Carabina de Explorador"
+TEXTURES = {0: (2048, 2048, 512), 1: (512, 256, 128)}
+
+# Wrist, lock panel and butt shared with the musket (the fitted grip); a lighter fore-end and shorter butt.
+_REAR = [s for s in MUSKET.stock if -0.13 < s[0] < 0.25]
+FEATHER_Y = -0.300
 
 
-def _stock(build):
-    """Slender frontier explorer rifle stock with subtle cheek comb and long forend."""
-    # Stations from rear butt (+Y) to forend nose (-Y): (y, z_bot, z_top, half_w)
-    stations = (
-        (0.265, -0.092, 0.012, 0.019),   # classic slim rifle butt
-        (0.175, -0.068, 0.020, 0.018),   # carved Tupi cheek-comb flank
-        (0.075, -0.040, 0.025, 0.0155),  # slender grip wrist
-        (0.005, -0.026, 0.030, 0.0165),  # right-hand grip center (origin!)
-        (-0.075, -0.016, 0.044, 0.0195), # receiver bedding
-        (-0.220, -0.004, 0.044, 0.0185), # rear forend
-        (-0.385, 0.004, 0.044, 0.0170),  # support-hand forend
-        (-0.515, 0.010, 0.044, 0.0155),  # tapered forend tip
-    )
-    rings = [rect_ring(y, zb, zt, hw, bevel=0.0045) for y, zb, zt, hw in stations]
-    build.tube(rings, "wood")
+def _feathers(gun, lod):
+    """Two barred feathers hanging back from a leather thong round the fore-end."""
+    if lod:
+        return []
+    parts = [fp.band("feather_thong", FEATHER_Y - 0.006, FEATHER_Y + 0.006, gun.clasp, (0.0, -0.006), "leather",
+                     count=24, margin=0.0014, params={"stitch_u": ()}, importance=1.1)]
+    hang = fp.interp(gun.stock, FEATHER_Y, 2) - 0.0016
+    for index, (x, length, back) in enumerate(((0.0040, 0.118, 0.30), (-0.0040, 0.102, 0.42))):
+        along = Vector((0.0, back, -1.0)).normalized()
+        across = Vector((0.0, -along.z, along.y))
+        root = Vector((0.0, FEATHER_Y + 0.004 * index, hang))
+        profile = ((0.0, 0.0012), (0.10, 0.0050), (0.45, 0.0088), (0.80, 0.0072), (0.95, 0.0035), (1.0, 0.0))
+        left = [root + along * (t * length) + across * w for t, w in profile]
+        right = [root + along * (t * length) - across * (w * 0.55) for t, w in reversed(profile[1:-1])]
+        outline = [(p.y, p.z) for p in left + right]
+        parts.append(fp.plate(f"feather_{index}", outline, x, 0.0012, "feather", chamfer=0.0,
+                              params={"barred": 0.65, "bar_mm": 12.0}, importance=1.2, sharp=60.0))
+    return parts
 
 
-def _bone_parts(build):
-    """Curved ivory-bone buttplate and prominent carved bone front sight blade."""
-    butt = (
-        (0.262, -0.094, 0.014, 0.0205),
-        (0.284, -0.095, 0.010, 0.0195),
-        (0.296, -0.086, 0.002, 0.0145),
-    )
-    build.tube([rect_ring(y, zb, zt, hw, bevel=0.004) for y, zb, zt, hw in butt], "bone")
-    # Prominent carved bone front sight fin near the muzzle (crisp white accent on dark iron!).
-    sight = (
-        (-0.775, 0.066, 0.076, 0.0045),
-        (-0.798, 0.066, 0.094, 0.0038),
-        (-0.816, 0.066, 0.074, 0.0032),
-    )
-    build.tube([rect_ring(y, zb, zt, hw, bevel=0.001) for y, zb, zt, hw in sight], "bone")
+GUN = long_gun.LongGun(
+    stock=[
+        (-0.660, 0.0005, -0.0188, 0.0148, 0.0140, 0.0055),
+        (-0.648, 0.0010, -0.0196, 0.0156, 0.0146, 0.0060),
+        (-0.450, 0.0014, -0.0198, 0.0144, 0.0136, 0.0062),
+        (-0.250, 0.0018, -0.0206, 0.0148, 0.0140, 0.0066),
+        (-0.160, 0.0024, -0.0262, 0.0182, 0.0164, 0.0074),
+    ] + _REAR + [
+        (0.252, -0.0112, -0.0980, 0.0200, 0.0132, 0.0094),
+        (0.320, -0.0128, -0.1170, 0.0210, 0.0140, 0.0090),
+        (0.372, -0.0150, -0.1300, 0.0214, 0.0144, 0.0085),
+        (0.380, -0.0155, -0.1315, 0.0212, 0.0142, 0.0080),
+    ],
+    stock_ys=(-0.660, -0.648, -0.60, -0.50, -0.40, -0.30, -0.25, -0.16, -0.12, -0.085, -0.060, 0.0, 0.060, 0.088,
+              0.102, 0.118, 0.131, 0.145, 0.158, 0.172, 0.190, 0.210, 0.238, 0.252, 0.285, 0.320, 0.350, 0.372,
+              0.380),
+    lod1_ys=(-0.660, -0.40, -0.16, -0.085, 0.060, 0.118, 0.172, 0.210, 0.320, 0.380),
+    barrel=[(0.000, 0.0160, 0.0), (-0.006, 0.0160, 0.0), (-0.0075, 0.0150, 0.0), (-0.140, 0.0142, 0.0),
+            (-0.260, 0.0136, 0.0), (-0.262, 0.0146, 0.5), (-0.270, 0.0146, 0.8), (-0.272, 0.0134, 1.0),
+            (-0.560, 0.0124, 1.0), (-0.760, 0.0118, 1.0), (-0.775, 0.0122, 1.0), (-0.780, 0.0122, 1.0)],
+    bore=0.0078,
+    lock_flank=MUSKET.lock_flank,
+    trigger_y=MUSKET.trigger_y,
+    guard_bow=MUSKET.guard_bow,
+    rod=(-0.0200, -0.770, -0.125, 0.0038),
+    pipes=[(-0.600, -0.578), (-0.420, -0.400), (-0.240, -0.220)],
+    bands=[(-0.112, -0.100), (-0.520, -0.508)],
+    wrap=(),
+    primary_y=MUSKET.primary_y,
+    support_y=-0.220,
+    rear_sight=(-0.190, 0.0170),
+    front_sight=(-0.760, 0.0064, 0.020),
+    front_material="bone",
+    rear_kind="buckhorn",
+    carve=[(0.256, 0.276, "diamond", 0.014), (0.290, 0.316, "zigzag", 0.010), (0.330, 0.350, "diamond", 0.014),
+           (-0.600, -0.584, "zigzag", 0.008)],
+    handled=[(0.090, 0.175), (0.200, 0.290), (-0.300, -0.140)],
+    nose_y=-0.660,
+    butt_y=0.380,
+    extras=[_feathers],
+    primary=MUSKET.primary,
+    # Fitted with tools/assets/previews/weapon_hand_fit.py to LongWeaponSupport (ART-015-I02).
+    support=((-0.0045, -0.2166, -0.0439), (-0.526, -0.376, 0.763), (-0.839, 0.379, -0.391)),
+)
 
 
-def _leather_wraps(build):
-    """Stitched leather wraps at the grip wrist, support hand, and feather-tie band."""
-    bands = (
-        (-0.022, 0.036, -0.028, 0.034, 0.0195),  # pistol grip leather wrap
-        (-0.255, -0.345, -0.004, 0.048, 0.0210), # left support-hand leather wrap
-        (-0.448, -0.492, 0.006, 0.062, 0.0205),  # leather thong band securing Terror Bird plumes
-    )
-    for y0, y1, zb, zt, hw in bands:
-        build.tube([rect_ring(y0, zb, zt, hw, bevel=0.0045), rect_ring(y1, zb, zt, hw, bevel=0.0045)], "leather")
+def parts(lod=0):
+    return GUN.parts(lod)
 
 
-def _precision_barrel_and_sights(build):
-    """Long octagonal-to-round darkened iron rifle barrel with recessed bore and rear sight."""
-    zc = 0.056
-    sides = 8
-    # Phase pi/8 aligns flat faces vertically/horizontally like an authentic octagonal frontier barrel!
-    phase = tau / (2 * sides)
-    profile = (
-        (0.015, 0.019, 0.019),    # breech plug
-        (-0.020, 0.0205, 0.0205), # heavy octagonal breech
-        (-0.310, 0.0175, 0.0175), # octagonal-to-round transition wedding ring
-        (-0.620, 0.0155, 0.0155), # slender mid barrel
-        (-0.835, 0.0145, 0.0145), # precision crowned muzzle
-        (-0.833, 0.0095, 0.0095), # inner bore lip
-        (-0.775, 0.0080, 0.0080), # recessed dark rifled bore
-    )
-    rings = [circle_ring(y, zc, rx, rz, sides=sides, phase=phase) for y, rx, rz in profile]
-    build.tube(rings, "metal")
-    # Forged iron rear buckhorn sight ears behind the forend.
-    build.box(-0.013, -0.005, -0.205, -0.175, 0.070, 0.086, "metal")
-    build.box(0.005, 0.013, -0.205, -0.175, 0.070, 0.086, "metal")
+def joints():
+    return GUN.joints()
 
 
-def _brass_fittings_and_lever(build):
-    """Frontier brass barrel bands, forend cap, breech bolster and cowboy lever-loop guard."""
-    zc = 0.056
-    # Receiver/breech brass collar.
-    build.tube(
-        [circle_ring(-0.012, zc, 0.0225, 0.0225, sides=8), circle_ring(-0.044, zc, 0.0218, 0.0218, sides=8)],
-        "brass",
-    )
-    # Mid-forend brass barrel band.
-    build.tube(
-        [
-            rect_ring(-0.352, 0.002, 0.075, 0.020, bevel=0.005),
-            rect_ring(-0.378, 0.003, 0.075, 0.020, bevel=0.005),
-        ],
-        "brass",
-    )
-    # Forend nose-cap brass ferrule.
-    build.tube(
-        [
-            rect_ring(-0.502, 0.008, 0.073, 0.0185, bevel=0.005),
-            rect_ring(-0.532, 0.010, 0.072, 0.0175, bevel=0.005),
-        ],
-        "brass",
-    )
-    # Extended frontier lever-loop brass trigger guard (classic Dino Storm carbine silhouette!).
-    pts = (
-        Vector((0.0, -0.084, -0.008)),
-        Vector((0.0, -0.078, -0.052)),
-        Vector((0.0, -0.028, -0.060)),
-        Vector((0.0, 0.036, -0.052)),
-        Vector((0.0, 0.070, -0.036)),
-        Vector((0.0, 0.056, -0.024)),
-    )
-    rings = []
-    for i, p in enumerate(pts):
-        nxt = pts[min(i + 1, len(pts) - 1)]
-        prv = pts[max(i - 1, 0)]
-        tangent = (nxt - prv).normalized()
-        up = tangent.cross(Vector((1.0, 0.0, 0.0))).normalized()
-        rings.append([
-            p + Vector((-0.007, 0.0, 0.0)) - up * 0.004,
-            p + Vector((0.007, 0.0, 0.0)) - up * 0.004,
-            p + Vector((0.007, 0.0, 0.0)) + up * 0.004,
-            p + Vector((-0.007, 0.0, 0.0)) + up * 0.004,
-        ])
-    build.tube(rings, "brass")
-    # Forged iron trigger blade.
-    build.box(-0.0035, 0.0035, -0.038, -0.028, -0.042, -0.008, "metal")
+def sockets():
+    return GUN.sockets()
 
 
-def _flintlock_and_ramrod(build):
-    """Side flintlock plate, swept hammer gripping flint, frizzen pan, and long ramrod."""
-    build.box(-0.026, -0.016, -0.095, 0.022, 0.018, 0.054, "metal")
-    build.box(-0.034, -0.020, -0.068, -0.046, 0.044, 0.056, "brass")
-    build.box(-0.032, -0.022, -0.086, -0.074, 0.050, 0.084, "metal")
-    h_pts = (
-        Vector((-0.030, -0.018, 0.038)),
-        Vector((-0.031, 0.002, 0.062)),
-        Vector((-0.031, -0.006, 0.090)),
-        Vector((-0.031, -0.024, 0.096)),
-    )
-    h_rings = [
-        [
-            p + Vector((-0.0045, -0.006, -0.0045)),
-            p + Vector((0.0045, -0.006, -0.0045)),
-            p + Vector((0.0045, 0.006, 0.0045)),
-            p + Vector((-0.0045, 0.006, 0.0045)),
-        ]
-        for p in h_pts
-    ]
-    build.tube(h_rings, "metal")
-    build.box(-0.035, -0.027, -0.038, -0.020, 0.085, 0.097, "bone")
-    # Slender under-barrel wooden ramrod + brass tip extending cleanly toward the muzzle.
-    build.tube(
-        [circle_ring(-0.515, 0.030, 0.0045, sides=4), circle_ring(-0.790, 0.030, 0.0045, sides=4)],
-        "wood",
-    )
-    build.tube(
-        [circle_ring(-0.788, 0.030, 0.0065, sides=4), circle_ring(-0.812, 0.030, 0.0072, sides=4)],
-        "brass",
-    )
-
-
-def _terror_bird_feathers(build):
-    """Twin sculpted barred Terror Bird plumes tied beneath the forend leather thong."""
-    # Each plume is a thin closed 4-sided diamond ribbon sweeping gently down and aft.
-    plumes = (
-        # Primary long scarlet-ochre Terror Bird plume (draping on the outward `-X` side).
-        (
-            (Vector((-0.014, -0.470, 0.012)), 0.004, 0.003),
-            (Vector((-0.022, -0.452, -0.025)), 0.015, 0.0035),
-            (Vector((-0.028, -0.424, -0.068)), 0.019, 0.0030),
-            (Vector((-0.031, -0.390, -0.106)), 0.012, 0.0022),
-            (Vector((-0.032, -0.365, -0.130)), 0.0025, 0.0015),
-        ),
-        # Secondary shorter companion plume fanned slightly backward & on `+X` side.
-        (
-            (Vector((0.014, -0.472, 0.012)), 0.004, 0.003),
-            (Vector((0.020, -0.448, -0.020)), 0.013, 0.0032),
-            (Vector((0.025, -0.415, -0.056)), 0.015, 0.0028),
-            (Vector((0.027, -0.382, -0.088)), 0.009, 0.0020),
-            (Vector((0.028, -0.360, -0.106)), 0.0022, 0.0014),
-        ),
-    )
-    for spec in plumes:
-        rings = []
-        for idx, (pt, half_w, half_t) in enumerate(spec):
-            p0 = spec[max(0, idx - 1)][0]
-            p1 = spec[min(len(spec) - 1, idx + 1)][0]
-            along = (p1 - p0).normalized()
-            side = Vector((1.0, 0.0, 0.0))
-            width_dir = along.cross(side).normalized()
-            thick_dir = width_dir.cross(along).normalized()
-            rings.append([
-                pt - width_dir * half_w,
-                pt - thick_dir * half_t,
-                pt + width_dir * half_w,
-                pt + thick_dir * half_t,
-            ])
-        build.tube(rings, "feather")
-
-
-def mesh():
-    """Complete Carabina de Explorador as one closed triangulated bmesh."""
-    build = Builder()
-    _stock(build)
-    _bone_parts(build)
-    _leather_wraps(build)
-    _precision_barrel_and_sights(build)
-    _brass_fittings_and_lever(build)
-    _flintlock_and_ramrod(build)
-    _terror_bird_feathers(build)
-    return build.finish()
+def describe():
+    return GUN.describe()

@@ -239,8 +239,10 @@ fn a_shot_sounds_at_its_muzzle_release_once_and_never_on_the_snapshot_edge() {
             .is_empty()
     );
 
+    // ART-015: the crossbow's reload sounds on its step markers (drawn by the presenter), so
+    // the composite reload cue no longer plays at the start of the action.
     stage.frame.entities[0].action = ACTION_RELOAD;
-    assert_eq!(stage.run(&[], 4.0), ["crossbow_reload"]);
+    assert!(stage.run(&[], 4.0).is_empty());
     assert!(stage.run(&[], 4.1).is_empty());
 }
 

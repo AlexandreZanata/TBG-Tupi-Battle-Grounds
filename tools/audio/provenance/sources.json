@@ -63,6 +63,27 @@
     "description": "Chirping crickets.",
     "note": ""
   },
+  "fs_137259": {
+    "provider": "freesound",
+    "sound_id": 137259,
+    "title": "Salt pour.wav",
+    "author": "xenognosis",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/xenognosis/sounds/137259/",
+    "url": "https://cdn.freesound.org/previews/137/137259_2515465-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "0e9bbff41079fe8868682e7b7e578715ed220b9c6df34861a18bf8cf0d44872c",
+    "tags": [
+      "pour",
+      "salt",
+      "sand",
+      "shake",
+      "shaker"
+    ],
+    "description": "Miked at 3-4\" distance. Salt poured into metal and glass receptacles. H4 Zoom Recorder.",
+    "note": "fine grain pour for priming powder into the pan (low rumble removed by high-pass)"
+  },
   "fs_138480": {
     "provider": "freesound",
     "sound_id": 138480,
@@ -402,6 +423,32 @@
     "description": "a sparkler burning close to the mic. recorded with a rode ntg3.",
     "note": ""
   },
+  "fs_345003": {
+    "provider": "freesound",
+    "sound_id": 345003,
+    "title": "chopsticks.wav",
+    "author": "DJSnowgoat",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/DJSnowgoat/sounds/345003/",
+    "url": "https://cdn.freesound.org/previews/345/345003_6079560-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "deb1c077d4bad3999f6067417647c6704d568e5ee858480e31cd574c516175fc",
+    "tags": [
+      "asian",
+      "chinese",
+      "chopstick",
+      "chopsticks",
+      "click",
+      "eating",
+      "ethnic",
+      "japanese",
+      "percussion",
+      "tool"
+    ],
+    "description": "Hitting chopsticks together at different time intervals.",
+    "note": "wooden chopstick rattles as arrow and bolt shafts knocking in a quiver"
+  },
   "fs_34708": {
     "provider": "freesound",
     "sound_id": 34708,
@@ -448,6 +495,28 @@
     ],
     "description": "The ignition and fire of a single musket rifle",
     "note": ""
+  },
+  "fs_347884": {
+    "provider": "freesound",
+    "sound_id": 347884,
+    "title": "Razorback Archery.wav",
+    "author": "arcandio",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/arcandio/sounds/347884/",
+    "url": "https://cdn.freesound.org/previews/347/347884_1959192-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "3b64e79a4acd0b17396cbedabf012bea8aa50f0b7a36e8adb751324f95a02dd9",
+    "tags": [
+      "archery",
+      "arrow",
+      "bow",
+      "loose",
+      "thwack",
+      "twang"
+    ],
+    "description": "30# PSE Razorback bow with lightweight 1000 spine arrows. Shot 5 yards, in a basement range.",
+    "note": "arrow handling between shots: shaft slides and nock clicks (shots themselves are clipped and unused)"
   },
   "fs_353799": {
     "provider": "freesound",
@@ -908,6 +977,34 @@
     "description": "A dinosaur falls to the ground. Heavy impact. Made with dufflebag, laundry bag, leather couch cushions and a plastic bag. Second impact has a slightly different EQ",
     "note": ""
   },
+  "fs_462579": {
+    "provider": "freesound",
+    "sound_id": 462579,
+    "title": "pulling out a sword or knife and putting it back",
+    "author": "JoeDoe22",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/JoeDoe22/sounds/462579/",
+    "url": "https://cdn.freesound.org/previews/462/462579_8775109-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "87bb571a7a315332d083255e6cd7692ecf3b394dee30970c9a46aa483b5b4242",
+    "tags": [
+      "back",
+      "blade",
+      "combat",
+      "draw",
+      "fight",
+      "holster",
+      "knife",
+      "knight",
+      "medieval",
+      "metal",
+      "pull",
+      "scabbard"
+    ],
+    "description": "Pulling out a sword or a knife from a sheath and putting it back in. Recorded with Zoom H4n.",
+    "note": "metal slide into a sheath as the ramrod run down the bore"
+  },
   "fs_479691": {
     "provider": "freesound",
     "sound_id": 479691,
@@ -967,6 +1064,27 @@
     ],
     "description": "Foley of chains and leather. supposed to be saddle with a lot of hardware -- maybe chainmail.",
     "note": ""
+  },
+  "fs_486294": {
+    "provider": "freesound",
+    "sound_id": 486294,
+    "title": "R26-14-Hitting Metal with Wood..wav",
+    "author": "craigsmith",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/craigsmith/sounds/486294/",
+    "url": "https://cdn.freesound.org/previews/486/486294_2524442-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "f7a45038f7f248c4e8d66d8d400acb51b280e1ad8a3976dfd1bf174c6d923495",
+    "tags": [
+      "Foley",
+      "Metal",
+      "Optical",
+      "Vintage",
+      "Wood"
+    ],
+    "description": "Hitting metal pipe or object with wood. Some scraping and splintering.",
+    "note": "wood on metal knocks as ramrod seating thumps"
   },
   "fs_490556": {
     "provider": "freesound",
@@ -1065,6 +1183,26 @@
     ],
     "description": "grizzly bears eating and growling in yellowstone national park provided as public domain by the national-park-service",
     "note": ""
+  },
+  "fs_52202": {
+    "provider": "freesound",
+    "sound_id": 52202,
+    "title": "Single Barreled Shotgun Loading.wav",
+    "author": "sentryx86",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/sentryx86/sounds/52202/",
+    "url": "https://cdn.freesound.org/previews/52/52202_626508-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "7be0e0fd0633948c3be85d79fd325863ed6c79d458118ee1fb9b79d57ac50beb",
+    "tags": [
+      "barreled",
+      "loaded",
+      "shotgun",
+      "single"
+    ],
+    "description": "Sound of a single barreled break-action shot gun being opened, cocked, dry-fired, opened, loaded, then opened again ejecting the shell",
+    "note": "break-action hammer cock and hinge close (steady 717 Hz whine, notched in recipes)"
   },
   "fs_523967": {
     "provider": "freesound",
@@ -1168,6 +1306,28 @@
     ],
     "description": "frogs in a small pond",
     "note": ""
+  },
+  "fs_536067": {
+    "provider": "freesound",
+    "sound_id": 536067,
+    "title": "Bow Loading",
+    "author": "EminYILDIRIM",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/EminYILDIRIM/sounds/536067/",
+    "url": "https://cdn.freesound.org/previews/536/536067_10912485-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "b36270a0087f4cc78f013f7c654ae9cbc372bb5e551b12373ebd391c5da08bf6",
+    "tags": [
+      "Bow",
+      "Loading",
+      "arrow",
+      "bow",
+      "pull",
+      "stretch"
+    ],
+    "description": "Recorded at 24bit 96kHz WAV. using the ZoomH6 Recorder. If you like my recording, please feel free to rate and comment",
+    "note": "arrow nock click onto the string (bow nock)"
   },
   "fs_536068": {
     "provider": "freesound",
@@ -1280,6 +1440,25 @@
     "description": "Bow string thwang after being released",
     "note": ""
   },
+  "fs_542559": {
+    "provider": "freesound",
+    "sound_id": 542559,
+    "title": "OWI_Bow string thwang.wav",
+    "author": "matthewHoldenSound",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/matthewHoldenSound/sounds/542559/",
+    "url": "https://cdn.freesound.org/previews/542/542559_11064542-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "7848f1ec50d967f11929da53146c37e590bf50c577bafd6282c12b0412fd2bba",
+    "tags": [
+      "bow",
+      "string",
+      "weapon"
+    ],
+    "description": "bowstring thwang",
+    "note": "low bowstring thwang, sped up for the Explorer bow string"
+  },
   "fs_55342": {
     "provider": "freesound",
     "sound_id": 55342,
@@ -1300,6 +1479,34 @@
     ],
     "description": "Cocking the hammer on a Spencer rifle. It was an Italian knock-off of an original. May require some trimming and buffing. I think I recorded this with an AKG Perception 200 using Cool Edit -- and I did it to get my room-mate to leave (after we recorded the sounds of several of his guns and a sword . . .).",
     "note": ""
+  },
+  "fs_559079": {
+    "provider": "freesound",
+    "sound_id": 559079,
+    "title": "Foley_Leather_Stress_Mono.wav",
+    "author": "Nox_Sound",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/559079/",
+    "url": "https://cdn.freesound.org/previews/559/559079_9250976-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "cd549a9356bce905828cbb54f95418f0f1dbaaff1c1f39182429c79294b9664d",
+    "tags": [
+      "crack",
+      "cracking",
+      "creak",
+      "creaking",
+      "foley",
+      "leather",
+      "mono",
+      "rodeNTG4",
+      "stress",
+      "stretch",
+      "stretching",
+      "tension"
+    ],
+    "description": "Leather Stress (x6). Can be use for a stress rope/bow too. You can edit it with Reaper/Audacity/etc. Gear : Rode NTG4+ File: 48khz, 24 bit, Mono, Wav.",
+    "note": "leather and rope stress takes (bow draw tension, crossbow fibre strain, quiver strap)"
   },
   "fs_575584": {
     "provider": "freesound",
@@ -1511,6 +1718,27 @@
     "description": "Flintlock fire",
     "note": ""
   },
+  "fs_675634": {
+    "provider": "freesound",
+    "sound_id": 675634,
+    "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav",
+    "author": "craigsmith",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/craigsmith/sounds/675634/",
+    "url": "https://cdn.freesound.org/previews/675/675634_2524442-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "bae69a29989ac4ce99edbb4ff72765174ac516f456b4c90d1aadb9f8b85b94c6",
+    "tags": [
+      "35mm-Mag",
+      "GUNS",
+      "MECHANISM",
+      "Optical",
+      "Vintage"
+    ],
+    "description": "Winchester rifle cocking lever; cocking hammer; indoors",
+    "note": "metal hammer and lever clicks: two-stage cock pairs, frizzen snaps (voice slate 0-4.4 s unused)"
+  },
   "fs_675923": {
     "provider": "freesound",
     "sound_id": 675923,
@@ -1552,6 +1780,33 @@
     ],
     "description": "Recorded with Zoom H4N",
     "note": ""
+  },
+  "fs_734609": {
+    "provider": "freesound",
+    "sound_id": 734609,
+    "title": "Arrow - Bow manipulation & tree branch",
+    "author": "Vrymaa",
+    "license": "CC0-1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "page": "https://freesound.org/people/Vrymaa/sounds/734609/",
+    "url": "https://cdn.freesound.org/previews/734/734609_13973196-hq.ogg",
+    "format": "Freesound HQ preview (Ogg Vorbis) of the original upload",
+    "sha256": "9fa2db4b325ee55a961fb627798c1548471fd44c5cd453578de4e032c30a5591",
+    "tags": [
+      "archer",
+      "archery",
+      "arrow",
+      "bow",
+      "branch",
+      "game",
+      "hit",
+      "impact",
+      "knight",
+      "rpg",
+      "wood"
+    ],
+    "description": "Tree branch / Arrow armed on a bow. You can use my other \"leather\" sounds to create the noise of the rope being tensed. * No background noise. * No reverb nor echo. * Clean sound, close range. Recorded with Iphone 8 or Thomann micro t.bone SC 420.",
+    "note": "single wooden taps and knocks (bow riser, crossbow latch and groove, powder-horn knock)"
   },
   "fs_759858": {
     "provider": "freesound",

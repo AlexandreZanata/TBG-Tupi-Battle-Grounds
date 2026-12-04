@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "e0ba61b1c7da58b1dbd60bd7766111786a752c3125edbf56e60551ae2d2d8e50",
+  "generator_sources_sha256": "d492b18d17966331da855c52e6b4fe4b65a4fed663b609a764dedc238b7f9d92",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/equipment/carabina_explorador.json",
-    "sha256": "9db271ab887e6eb5f53e5d9ca19c8029359e34343633130f7cd338909c8d1844"
+    "sha256": "e61b5285ca3cbd10ea93264d2528ead4fdb85cbc470086c8b6a4225454efdc54"
   },
   "schema_version": 1,
   "seed": 3302,
