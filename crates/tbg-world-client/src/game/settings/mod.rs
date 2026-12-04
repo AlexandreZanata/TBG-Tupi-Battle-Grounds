@@ -15,6 +15,7 @@ mod recovery;
 pub mod storage;
 #[cfg(test)]
 mod tests;
+pub mod window_trial;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MapButton {
@@ -46,6 +47,9 @@ pub struct SettingsState {
     pub periodic_barks: bool,
     #[serde(skip)]
     pub open: bool,
+    /// Fullscreen entered but not yet kept; never persisted (see [`window_trial`]).
+    #[serde(skip)]
+    pub window_trial: Option<window_trial::WindowTrial>,
     /// Incremented whenever the user explicitly changes active locale inside Settings.
     #[serde(skip)]
     pub locale_changed_seq: u32,
@@ -69,6 +73,7 @@ impl Default for SettingsState {
             muted: false,
             periodic_barks: true,
             open: false,
+            window_trial: None,
             locale_changed_seq: 0,
         }
     }

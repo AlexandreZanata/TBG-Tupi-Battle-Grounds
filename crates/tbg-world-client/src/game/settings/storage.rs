@@ -42,7 +42,7 @@ pub fn save(settings: &SettingsState) {
         let _ = settings;
         return;
     }
-    let Ok(json) = serde_json::to_string_pretty(settings) else {
+    let Ok(json) = serde_json::to_string_pretty(&*settings.for_storage()) else {
         return;
     };
     #[cfg(target_arch = "wasm32")]

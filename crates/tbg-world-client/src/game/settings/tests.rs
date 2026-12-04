@@ -25,6 +25,7 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
         muted: true,
         periodic_barks: false,
         open: true,
+        window_trial: None,
         locale_changed_seq: 9,
     };
     let json = serde_json::to_string(&original).expect("serialize settings");

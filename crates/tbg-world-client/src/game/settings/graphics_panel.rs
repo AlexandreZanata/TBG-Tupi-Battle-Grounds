@@ -34,22 +34,29 @@ impl Action {
     }
 
     pub(in crate::game) fn apply(self, settings: &mut SettingsState) {
-        let display = &mut settings.display;
         match self {
             Self::Preset(preset) => settings.detail = preset,
-            Self::WindowMode => display.fullscreen = !display.fullscreen,
+            // Entering fullscreen is a trial the player confirms (see `window_trial`).
+            Self::WindowMode => settings.set_fullscreen(!settings.display.fullscreen),
             Self::Vsync => {
+                let display = &mut settings.display;
                 display.vsync = if display.vsync == Vsync::On {
                     Vsync::Off
                 } else {
                     Vsync::On
                 };
             }
-            Self::FrameLimit => display.frame_limit = display.frame_limit.next(),
-            Self::BackgroundSaver => display.background_saver = !display.background_saver,
+            Self::FrameLimit => settings.display.frame_limit = settings.display.frame_limit.next(),
+            Self::BackgroundSaver => {
+                settings.display.background_saver = !settings.display.background_saver
+            }
             Self::Defaults => {
                 settings.detail = Detail::default();
-                *display = default();
+                let fullscreen = settings.display.fullscreen;
+                settings.display = default();
+                // Restoring defaults leaves fullscreen through the same safe path.
+                settings.display.fullscreen = fullscreen;
+                settings.set_fullscreen(false);
             }
         }
     }

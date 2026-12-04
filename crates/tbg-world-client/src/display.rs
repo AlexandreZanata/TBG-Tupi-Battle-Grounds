@@ -107,7 +107,9 @@ pub(crate) fn apply_preferences(
         return;
     }
     if window.focused && keys.just_pressed(KeyCode::F11) {
-        settings.display.fullscreen = !settings.display.fullscreen;
+        // Entering fullscreen is a trial; only a kept or windowed mode is persisted.
+        let wanted = !settings.display.fullscreen;
+        settings.set_fullscreen(wanted);
         crate::game::settings::storage::save(&settings);
     }
     if *applied != Some(settings.display) {

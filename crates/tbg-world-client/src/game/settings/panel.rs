@@ -1,7 +1,11 @@
 //! Brass-framed frontier Settings modal (`[O]` / gear button) with live locale & volume controls.
 
 use bevy::{
-    ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
+    ecs::system::SystemParam,
+    input::mouse::{MouseScrollUnit, MouseWheel},
+    prelude::*,
+    ui::RelativeCursorPosition,
+    window::PrimaryWindow,
 };
 
 use super::SettingsState;
@@ -33,6 +37,24 @@ pub(in crate::game) struct SettingsToggleButton;
 
 #[derive(Component)]
 pub(in crate::game) struct SettingsModal;
+
+/// Everything under the title bar. It scrolls when the window is too short for the panel.
+#[derive(Component)]
+pub(in crate::game) struct SettingsBody;
+
+/// Layout `top` of the modal and the margin kept free below it.
+const MODAL_TOP_PX: f32 = 84.0;
+const MODAL_BOTTOM_MARGIN_PX: f32 = 12.0;
+/// A panel never shrinks below this many pixels, however small the window.
+const MODAL_MIN_HEIGHT_PX: f32 = 160.0;
+
+/// Tallest layout height the modal may take so that, scaled by the HUD, it ends inside the
+/// window. A modal keeps its authored size on small windows (`HudDock::ModalTop`), so the
+/// scale here is never below one.
+pub(in crate::game) fn modal_max_height(window_width: f32, window_height: f32) -> f32 {
+    let scale = crate::game::hud::viewport::hud_scale(window_width, window_height).max(1.0);
+    ((window_height - MODAL_TOP_PX - MODAL_BOTTOM_MARGIN_PX) / scale).max(MODAL_MIN_HEIGHT_PX)
+}
 
 #[derive(Component)]
 pub(in crate::game) struct SettingsTextLabel(pub TextKey);
@@ -234,6 +256,24 @@ pub(in crate::game) fn setup(
         TextColor(TEXT_IVORY),
         ChildOf(close),
     ));
+
+    // Below the title the content scrolls instead of being cut off by a short window.
+    let modal = commands
+        .spawn((
+            SettingsBody,
+            ScrollPosition::default(),
+            Node {
+                width: percent(100),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(10),
+                flex_shrink: 1.0,
+                min_height: px(0),
+                overflow: Overflow::scroll_y(),
+                ..default()
+            },
+            ChildOf(modal),
+        ))
+        .id();
 
     commands.spawn((
         SettingsTextLabel(TextKey::SettingsLanguage),
@@ -662,11 +702,68 @@ fn volume_field(settings: &SettingsState, bus: VolumeBus) -> f32 {
     }
 }
 
+/// Keep the panel inside short windows and let the wheel scroll its content.
+#[allow(clippy::type_complexity)]
+pub(in crate::game) fn fit_and_scroll(
+    window: Single<&Window, With<PrimaryWindow>>,
+    photo: Res<crate::photo::PhotoMode>,
+    settings: Res<SettingsState>,
+    mut modal: Single<
+        (&mut Node, &RelativeCursorPosition),
+        (With<SettingsModal>, Without<SettingsBody>),
+    >,
+    mut body: Single<&mut ScrollPosition, With<SettingsBody>>,
+    mut wheel: MessageReader<MouseWheel>,
+) {
+    let limit = Val::Px(modal_max_height(window.width(), window.height()));
+    if modal.0.max_height != limit {
+        modal.0.max_height = limit;
+    }
+    // The wheel scrolls the panel only while it is open, visible and under the cursor.
+    let listening = settings.open && !photo.active() && window.focused && modal.1.cursor_over();
+    for event in wheel.read() {
+        if !listening {
+            continue;
+        }
+        let delta = match event.unit {
+            MouseScrollUnit::Line => event.y * 24.0,
+            MouseScrollUnit::Pixel => event.y,
+        };
+        body.y = (body.y - delta).max(0.0);
+    }
+}
+
 pub(in crate::game) fn volume_field_mut(settings: &mut SettingsState, bus: VolumeBus) -> &mut f32 {
     match bus {
         VolumeBus::Master => &mut settings.master_volume,
         VolumeBus::Ambient => &mut settings.ambient_volume,
         VolumeBus::Sfx => &mut settings.sfx_volume,
         VolumeBus::Voice => &mut settings.voice_volume,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::modal_max_height;
+
+    #[test]
+    fn the_panel_fits_a_short_window_and_keeps_its_margin() {
+        // 1024x520: the HUD scale floor of 0.85 leaves the modal at its authored scale.
+        let limit = modal_max_height(1024.0, 520.0);
+        assert!((limit - (520.0 - 84.0 - 12.0)).abs() < 1e-3);
+        assert!(84.0 + limit + 12.0 <= 520.0 + 1e-3);
+    }
+
+    #[test]
+    fn a_large_hud_scale_shrinks_the_layout_height_so_the_scaled_panel_still_fits() {
+        // 3000x1670 scales the HUD by 1.55; the scaled modal must end inside the window.
+        let (width, height) = (3000.0, 1670.0);
+        let limit = modal_max_height(width, height);
+        assert!(84.0 + limit * 1.55 + 12.0 <= height + 1e-2);
+    }
+
+    #[test]
+    fn a_tiny_window_never_collapses_the_panel() {
+        assert_eq!(modal_max_height(640.0, 200.0), 160.0);
     }
 }

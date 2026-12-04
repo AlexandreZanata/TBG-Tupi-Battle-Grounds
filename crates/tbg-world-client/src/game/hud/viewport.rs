@@ -20,14 +20,17 @@ pub(in crate::game) struct HudViewport<'w, 's> {
     last_scale: Local<'s, f32>,
 }
 
+/// How far the field HUD is scaled for a window of this logical size.
+pub(in crate::game) fn hud_scale(width: f32, height: f32) -> f32 {
+    (width / 1500.).min(height / 835.).clamp(0.85, 1.55)
+}
+
 impl HudViewport<'_, '_> {
     pub(super) fn resize(&mut self) {
         let Ok(window) = self.windows.single() else {
             return;
         };
-        let scale = (window.width() / 1500.)
-            .min(window.height() / 835.)
-            .clamp(0.85, 1.55);
+        let scale = hud_scale(window.width(), window.height());
         if *self.last_scale == scale {
             return;
         }

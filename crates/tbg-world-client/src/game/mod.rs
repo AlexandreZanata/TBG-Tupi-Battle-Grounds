@@ -316,7 +316,12 @@ pub fn run(
         .add_plugins(mount_status::MountStatusPlugin)
         .add_systems(
             Update,
-            settings::graphics_panel::update.after(settings::panel::update),
+            (
+                settings::graphics_panel::update,
+                settings::window_trial::update,
+                settings::panel::fit_and_scroll,
+            )
+                .after(settings::panel::update),
         )
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
@@ -356,6 +361,7 @@ pub fn run(
                 mount_gear::setup,
                 farmers::setup,
                 settings::panel::setup,
+                settings::window_trial::setup,
                 diagnostics_overlay::setup,
             ),
         )
