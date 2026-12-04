@@ -38,6 +38,7 @@ fn forecast() -> ClimateSync {
         day_duration_ms: 5_400_000,
         transition_elapsed_ms: 5_000,
         transition_duration_ms: 10_000,
+        lunar_phase_offset_turns: 8_912,
         current: ClimateParameters {
             wind_direction_turns: 65_000,
             ..ClimateParameters::default()
@@ -76,6 +77,10 @@ fn current_conditions_and_virtual_time_match_across_independent_connections() {
     let from_first = first.frame(ms(510)).climate.unwrap();
     let from_second = second.frame(ms(1_300)).climate.unwrap();
     assert_eq!(from_first, from_second);
+    assert_eq!(
+        from_first.lunar_phase_offset_turns,
+        forecast().lunar_phase_offset_turns
+    );
     assert_eq!(from_first.virtual_time_ms, 86_398_000);
     let weather = from_first.weather.unwrap();
     assert_eq!(weather.precipitation_permille, 550);
@@ -128,6 +133,11 @@ fn climate_requires_the_active_world_region_and_epoch() {
         transition_elapsed_ms: 9_000,
         ..forecast()
     };
+    let changed_offset = ClimateSync {
+        revision: 5,
+        lunar_phase_offset_turns: forecast().lunar_phase_offset_turns.wrapping_add(1),
+        ..forecast()
+    };
     receive(
         &mut sync,
         &catalog,
@@ -137,6 +147,7 @@ fn climate_requires_the_active_world_region_and_epoch() {
             ServerMsg::ClimateSync(wrong_region),
             ServerMsg::ClimateSync(old_revision),
             ServerMsg::ClimateSync(duplicate_revision),
+            ServerMsg::ClimateSync(changed_offset),
             ServerMsg::ClimateSync(next),
             begin(1, 1),
         ],
@@ -151,6 +162,10 @@ fn climate_requires_the_active_world_region_and_epoch() {
     );
     let during_transfer = sync.frame(ms(200)).climate.unwrap();
     assert!(during_transfer.weather.is_none());
+    assert_eq!(
+        during_transfer.lunar_phase_offset_turns,
+        initial.lunar_phase_offset_turns
+    );
     assert_eq!(during_transfer.virtual_time_ms, 86_391_600);
     receive(&mut sync, &catalog, 200, &[ServerMsg::ClimateSync(next)]);
     let destination = sync.frame(ms(200)).climate.unwrap();

@@ -80,11 +80,11 @@ output. The development endpoint is `ws://127.0.0.1:8787/ws`.
 `serve` without `--dev` brings up local operations with development
 admission disabled. Native peers can omit `Origin`. Browser peers must send
 the explicitly configured, byte-exact `TBG_ORIGINS_BROWSER_ORIGIN`.
-Living Skies requires wire 1.20 and catalog revision 17. Upgrade an existing
+Living Skies with Lunar Frontier requires wire 1.21 and catalog revision 18. Upgrade an existing
 Origins preview database offline by stopping the authority and invoking
 `tbg-world-server rebind-catalog OLD_DIGEST_HEX` with the previous catalog
-digest and the new `content/` directory. This applies migration 0011 and
-provisions its climate record inside the catalog rebind transaction. `migrate`
+digest and the new `content/` directory. This applies any pending migrations and
+preserves or provisions the climate record inside the catalog rebind transaction. `migrate`
 is the entry point for a fresh database. See the [climate architecture](climate/ARCHITECTURE.md).
 
 The isolated

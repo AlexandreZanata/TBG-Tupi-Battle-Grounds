@@ -214,6 +214,16 @@ The 111-byte payload limit excludes the eight-byte envelope. The climate
 sample has its own transport slot. Snapshot and reliable control bodies
 keep their inherited layouts.
 
+### Version 1.21 (ADR-0044)
+
+The exact envelope uses minor byte `21` (`0x15`). `ClimateSync` appends
+`lunar_phase_offset_turns: u16` in one full turn of 65,536 units after its
+two weather parameter records. The client advances this offset with the
+absolute virtual time and the catalog lunar period. It stays the same in
+each region and after restart. It contains no private climate seed.
+The maximum canonical climate payload is now 114 B, or 122 B with the
+header. The 1.20 frames remain historical fixtures. [C030](C030-lunar-frontier.md)
+
 ## Invariants
 
 | Stable ID | Requirement |

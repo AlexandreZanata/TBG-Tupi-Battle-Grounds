@@ -12,6 +12,7 @@ const WEATHER_CORRECTION_MS: u64 = 750;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::game) struct ClimateFrame {
     pub(in crate::game) virtual_time_ms: u64,
+    pub(in crate::game) lunar_phase_offset_turns: u16,
     pub(in crate::game) weather: Option<WeatherState>,
 }
 
@@ -20,6 +21,7 @@ pub(super) struct ClientClimate {
     world_id: Option<u64>,
     clock: Option<ClimateClock>,
     forecast: Option<Forecast>,
+    lunar_phase_offset_turns: u16,
 }
 
 impl ClientClimate {
@@ -41,6 +43,8 @@ impl ClientClimate {
         now: Duration,
     ) {
         if self.world_id != Some(sync.world_id)
+            || (self.clock.is_some()
+                && self.lunar_phase_offset_turns != sync.lunar_phase_offset_turns)
             || !region.is_some_and(|region| {
                 region.region_id == sync.region_id && region.region_epoch == sync.region_epoch
             })
@@ -56,6 +60,7 @@ impl ClientClimate {
             sync.day_duration_ms,
             now,
         ));
+        self.lunar_phase_offset_turns = sync.lunar_phase_offset_turns;
         self.forecast = Some(Forecast {
             revision: sync.revision,
             received: now,
@@ -70,6 +75,7 @@ impl ClientClimate {
     pub(super) fn sample(&self, now: Duration) -> Option<ClimateFrame> {
         Some(ClimateFrame {
             virtual_time_ms: self.clock?.sample(now),
+            lunar_phase_offset_turns: self.lunar_phase_offset_turns,
             weather: self.forecast.map(|forecast| forecast.sample(now)),
         })
     }

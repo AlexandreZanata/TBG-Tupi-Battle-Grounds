@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, time::Duration};
 
 use tbg_world_core::{
     ControlLease, RegionId, WorldState,
-    climate::{ClimateConfig, ClockAnchor, WeatherState, WorldTime},
+    climate::{ClimateConfig, ClockAnchor, WeatherState, WorldTime, lunar_phase_offset_turns},
 };
 use tbg_world_protocol::{ClimateParameters, ClimateSync};
 use tokio::time::Instant;
@@ -22,6 +22,7 @@ struct ClimateClock {
     anchor: ClockAnchor,
     utc_at_start_ms: i64,
     started: Instant,
+    lunar_phase_offset_turns: u16,
 }
 
 impl ClimateClock {
@@ -73,6 +74,7 @@ impl ClimateNotice {
             transition_duration_ms: FORECAST_MS,
             current: parameters(self.forecast.current),
             target: parameters(self.forecast.target),
+            lunar_phase_offset_turns: self.clock.lunar_phase_offset_turns,
         }
     }
 }
@@ -97,6 +99,7 @@ impl ClimateRuntime {
             anchor: record.clock,
             utc_at_start_ms: utc_now_ms.max(record.clock.epoch_utc_ms()),
             started: now,
+            lunar_phase_offset_turns: lunar_phase_offset_turns(record.seed, record.world),
         };
         let regions = world
             .regions()

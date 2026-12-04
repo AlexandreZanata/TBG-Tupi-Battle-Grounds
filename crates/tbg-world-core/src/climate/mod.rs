@@ -4,12 +4,14 @@ mod circadian;
 mod clock;
 mod config;
 mod field;
+mod lunar;
 mod seed;
 mod weather;
 
 pub use circadian::CircadianState;
 pub use clock::{ClockAnchor, MAX_DAY_DURATION_MS, MIN_DAY_DURATION_MS, VIRTUAL_DAY_MS, WorldTime};
 pub use config::{CLIMATE_ALGORITHM_VERSION, ClimateConfig};
+pub use lunar::{LunarPhase, LunarTuning, lunar_phase_offset_turns};
 pub use seed::{ClimateDomain, derive_seed};
 pub use weather::{
     MAX_TEMPERATURE_DECI_CELSIUS, MAX_WIND_SPEED_CM_S, MIN_TEMPERATURE_DECI_CELSIUS,

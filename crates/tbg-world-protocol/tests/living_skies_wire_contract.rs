@@ -1,4 +1,4 @@
-//! Pin C029-I04 and C007 wire 1.20 bytes, field bounds, and compatibility.
+//! Pin C029-I04 and C007 wire 1.21 bytes, field bounds, and compatibility.
 
 use tbg_world_protocol::{
     ClimateParameters, ClimateSync, HEADER_LEN, MAX_CLIMATE_FRAME, ServerMsg, WireError,
@@ -45,23 +45,27 @@ fn sample() -> ClimateSync {
             storm_permille: 110,
             surface_wetness_permille: 465,
         },
+        lunar_phase_offset_turns: 0x8123,
     }
 }
 
 #[test]
 fn climate_sync_has_exact_bytes_and_rejects_legacy_or_client_direction() {
-    let frame = fixtures::section(include_str!("fixtures/v1_20.hex"), "climate_sync");
+    let frame = fixtures::section(include_str!("fixtures/v1_21.hex"), "climate_sync");
     let message = ServerMsg::ClimateSync(sample());
-    assert_eq!(frame.len() - HEADER_LEN, 63);
+    assert_eq!(frame.len() - HEADER_LEN, 66);
     assert_eq!(encode_server(&message).unwrap(), frame);
     assert_eq!(decode_server(&frame), Ok(message));
     assert_eq!(decode_client(&frame), Err(WireError::WrongDirection));
 
-    let mut old_climate = frame.clone();
-    old_climate[5] = 19;
+    let old_climate = fixtures::section(include_str!("fixtures/v1_20.hex"), "climate_sync");
     assert_eq!(decode_server(&old_climate), Err(WireError::Version));
+    assert_eq!(
+        decode_server(&frame[..old_climate.len()]),
+        Err(WireError::Truncated)
+    );
     let mut old_hello = fixtures::section(include_str!("fixtures/v1.hex"), "hello_min");
-    old_hello[5] = 19;
+    old_hello[5] = 20;
     assert_eq!(decode_hello(&old_hello, &[0; 32]), Err(WireError::Version));
     assert!(matches!(
         decode_server(&fixtures::inherited("welcome_min")),
@@ -101,6 +105,7 @@ fn climate_bounds_apply_to_encode_and_decode() {
         transition_duration_ms: 600_000,
         current: weather,
         target: weather,
+        lunar_phase_offset_turns: u16::MAX,
     };
     let valid = ServerMsg::ClimateSync(full);
     let mut frame = encode_server(&valid).unwrap();

@@ -2,10 +2,15 @@
   "schema_version": 1,
   "id": "world-climate",
   "algorithm_version": 1,
-  "revision": 1,
+  "revision": 2,
   "day_duration_ms": 5400000,
   "initial_phase_virtual_ms": 28800000,
   "lunar_cycle_days": 8,
+  "lunar": {
+    "orbit_inclination_millidegrees": 5000,
+    "max_illuminance_lux": 780,
+    "shadow_min_illuminance_lux": 140
+  },
   "window_ms": 600000,
   "transition_ms": 90000,
   "front_step": [380, -110],

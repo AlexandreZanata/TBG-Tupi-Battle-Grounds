@@ -5,9 +5,9 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tbg_world_core::{
-    Position,
-    climate::ClockAnchor,
-    content::{Catalog, SHIPPED_DEFINITIONS, SHIPPED_MANIFEST},
+    Position, WorldId,
+    climate::{ClockAnchor, lunar_phase_offset_turns},
+    content::{CLIMATE_REVISION, Catalog, SHIPPED_DEFINITIONS, SHIPPED_MANIFEST},
 };
 use tbg_world_protocol::{ClientMsg, ClimateSync, Intent, IntentKind, ServerMsg};
 use tbg_world_server::{ServerConfig, load_catalog, persistence::Database, start};
@@ -22,10 +22,25 @@ use city_support::{
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn c029_climate_survives_restart_and_follows_the_established_region() {
     let catalog = load_catalog(content()).unwrap();
-    let fixture = Fixture::open(&catalog).await;
+    let predecessor = edited_catalog(Some(CLIMATE_REVISION), |world| {
+        world["revision"] = json!(1);
+        world.as_object_mut().unwrap().remove("lunar");
+    });
+    let fixture = Fixture::open(&predecessor).await;
+    let precedent = climate_record(&fixture.sql).await;
+    Database::rebind_catalog(&fixture.migrator, predecessor.digest(), &catalog)
+        .await
+        .unwrap();
     let before = climate_record(&fixture.sql).await;
-    assert_eq!(before.0.len(), 8);
+    assert!(precedent.0 == before.0, "rebind replaced the private seed");
+    assert_eq!(
+        (precedent.1, precedent.2, precedent.3),
+        (before.1, before.2, before.3)
+    );
+    assert_eq!(before.6, precedent.6 + 1);
     assert_eq!(before.4, 5_400_000);
+    let seed = u64::from_le_bytes(before.0.as_slice().try_into().unwrap());
+    let lunar_offset = lunar_phase_offset_turns(seed, WorldId::FIRST);
 
     let issuer = Database::open(&fixture.runtime, &catalog).await.unwrap();
     let traveller_token = token();
@@ -57,6 +72,8 @@ async fn c029_climate_survives_restart_and_follows_the_established_region() {
     assert_eq!(initial.region_id, 1);
     assert_eq!(observation.current, initial.current);
     assert_eq!(observation.target, initial.target);
+    assert_eq!(initial.lunar_phase_offset_turns, lunar_offset);
+    assert_eq!(observation.lunar_phase_offset_turns, lunar_offset);
     assert!(observation.virtual_time_ms >= initial.virtual_time_ms);
 
     let source_epoch = traveller.begin.region_epoch;
@@ -84,6 +101,7 @@ async fn c029_climate_survives_restart_and_follows_the_established_region() {
     assert_eq!(destination.region_epoch, source_epoch + 1);
     assert!(destination.revision > initial.revision);
     assert!(destination.virtual_time_ms >= observation.virtual_time_ms);
+    assert_eq!(destination.lunar_phase_offset_turns, lunar_offset);
 
     drop(traveller);
     drop(observer);
@@ -101,6 +119,7 @@ async fn c029_climate_survives_restart_and_follows_the_established_region() {
     assert_eq!(resumed.world_id, destination.world_id);
     assert!(stopped.elapsed() >= Duration::from_millis(250));
     assert!(resumed.virtual_time_ms >= destination.virtual_time_ms + 3_500);
+    assert_eq!(resumed.lunar_phase_offset_turns, lunar_offset);
     assert!(
         before == climate_record(&fixture.sql).await,
         "climate anchor changed across restart"
@@ -132,18 +151,28 @@ async fn c029_climate_survives_restart_and_follows_the_established_region() {
     let sample = next_climate(&mut traveller).await;
     assert_eq!(sample.day_duration_ms, 2_700_000);
     assert!(sample.virtual_time_ms >= adjusted.3 as u64);
+    assert_eq!(sample.lunar_phase_offset_turns, lunar_offset);
     drop(traveller);
     assert!(server.shutdown().await.unwrap().clean);
 }
 
 fn faster_catalog() -> Catalog {
+    edited_catalog(None, |tuning| {
+        tuning["day_duration_ms"] = json!(2_700_000);
+        tuning["revision"] = json!(tuning["revision"].as_u64().unwrap() + 1);
+    })
+}
+
+fn edited_catalog(revision: Option<u32>, edit_climate: impl FnOnce(&mut Value)) -> Catalog {
     let mut manifest: Value = serde_json::from_slice(SHIPPED_MANIFEST).unwrap();
+    if let Some(revision) = revision {
+        manifest["revision"] = json!(revision);
+    }
     let mut files = SHIPPED_DEFINITIONS.to_vec();
     let path = "climate/world.json";
     let climate = files.iter_mut().find(|file| file.path == path).unwrap();
     let mut tuning: Value = serde_json::from_slice(climate.bytes).unwrap();
-    tuning["day_duration_ms"] = json!(2_700_000);
-    tuning["revision"] = json!(tuning["revision"].as_u64().unwrap() + 1);
+    edit_climate(&mut tuning);
     let bytes = serde_json::to_vec(&tuning).unwrap();
     climate.bytes = &bytes;
     let entry = manifest["entries"]

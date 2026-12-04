@@ -3,9 +3,10 @@
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tbg_world_core::Position;
+use tbg_world_core::climate::LunarTuning;
 use tbg_world_core::content::{
     CLIMATE_REVISION, Catalog, CatalogError, CatalogErrorClass, ContentFile, ContentId,
-    DefinitionKind, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
+    DefinitionKind, LUNAR_REVISION, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
 };
 
 use tbg_world_core::content::{SHIPPED_DEFINITIONS, SHIPPED_MANIFEST as MANIFEST};
@@ -19,7 +20,14 @@ fn files<'a>() -> Vec<ContentFile<'a>> {
 }
 
 fn load_changed(path: &str, edit: impl FnOnce(&mut Value)) -> Result<Catalog, CatalogError> {
-    let mut catalog = manifest();
+    load_with_manifest(manifest(), path, edit)
+}
+
+fn load_with_manifest(
+    mut catalog: Value,
+    path: &str,
+    edit: impl FnOnce(&mut Value),
+) -> Result<Catalog, CatalogError> {
     let original = SHIPPED_DEFINITIONS
         .iter()
         .find(|file| file.path == path)
@@ -68,7 +76,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 16 appends the ten Prehistoric Wildlife species and the Alpha Aucasaurus at
     // 28..=38 (ADR-0042).
     // Living Skies adds a climate definition without changing any public ordinals.
-    assert_eq!(catalog.revision(), CLIMATE_REVISION);
+    // Lunar Frontier adds authored lunar tuning to the existing climate definition.
+    assert_eq!(catalog.revision(), LUNAR_REVISION);
     assert_eq!(
         catalog
             .regions()
@@ -183,6 +192,37 @@ fn c014_climate_bundle_matches_region_keys_and_historical_catalogs_remain_readab
             .climate()
             .is_none()
     );
+}
+
+#[test]
+fn c014_lunar_tuning_is_bounded_and_previous_climate_bundle_still_loads() {
+    let climate = Catalog::shipped().unwrap();
+    let climate = climate.climate().unwrap();
+    assert_eq!(climate.lunar_cycle_days(), 8);
+    assert_eq!(climate.lunar(), LunarTuning::default());
+
+    let missing_lunar = |world: &mut Value| {
+        world.as_object_mut().unwrap().remove("lunar");
+    };
+    let error = load_changed("climate/world.json", missing_lunar).unwrap_err();
+    assert_eq!(error.field, "climate.lunar");
+
+    for (key, value) in [
+        ("orbit_inclination_millidegrees", 31_000),
+        ("max_illuminance_lux", 3_001),
+        ("shadow_min_illuminance_lux", 781),
+    ] {
+        let invalid = load_changed("climate/world.json", |world| {
+            world["lunar"][key] = json!(value);
+        })
+        .unwrap_err();
+        assert_eq!(invalid.field, "climate.lunar");
+    }
+
+    let mut predecessor = manifest();
+    predecessor["revision"] = json!(CLIMATE_REVISION);
+    let previous = load_with_manifest(predecessor, "climate/world.json", missing_lunar).unwrap();
+    assert_eq!(previous.climate().unwrap().lunar(), LunarTuning::default());
 }
 
 #[test]

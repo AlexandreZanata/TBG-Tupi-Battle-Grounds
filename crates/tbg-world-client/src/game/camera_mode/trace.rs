@@ -94,6 +94,7 @@ fn write(
     let climate = frame.climate.map(|sample| {
         serde_json::json!({
             "virtual_time_ms": sample.virtual_time_ms,
+            "lunar_phase_offset_turns": sample.lunar_phase_offset_turns,
             "weather": sample.weather,
         })
     });

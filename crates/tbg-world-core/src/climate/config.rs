@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 
-use super::{MAX_DAY_DURATION_MS, MIN_DAY_DURATION_MS, VIRTUAL_DAY_MS};
+use super::{LunarTuning, MAX_DAY_DURATION_MS, MIN_DAY_DURATION_MS, VIRTUAL_DAY_MS};
 use crate::content::RegionDefinition;
 
 pub const CLIMATE_ALGORITHM_VERSION: u16 = 1;
@@ -18,6 +18,7 @@ pub struct ClimateConfig {
     day_duration_ms: u64,
     initial_phase_virtual_ms: u64,
     lunar_cycle_days: u8,
+    lunar: Option<LunarTuning>,
     pub(super) window_ms: u64,
     pub(super) transition_ms: u64,
     pub(super) front_step: [i32; 2],
@@ -45,7 +46,15 @@ impl ClimateConfig {
         self.lunar_cycle_days
     }
 
-    pub(crate) fn invalid_field(&self, regions: &[RegionDefinition]) -> Option<&'static str> {
+    pub fn lunar(&self) -> LunarTuning {
+        self.lunar.unwrap_or_default()
+    }
+
+    pub(crate) fn invalid_field(
+        &self,
+        regions: &[RegionDefinition],
+        requires_lunar: bool,
+    ) -> Option<&'static str> {
         if self.algorithm_version != CLIMATE_ALGORITHM_VERSION || self.revision == 0 {
             return Some("climate.version");
         }
@@ -54,6 +63,9 @@ impl ClimateConfig {
             || !(1..=64).contains(&self.lunar_cycle_days)
         {
             return Some("climate.clock");
+        }
+        if !self.lunar.map_or(!requires_lunar, LunarTuning::valid) {
+            return Some("climate.lunar");
         }
         if !self.valid_front() {
             return Some("climate.front");

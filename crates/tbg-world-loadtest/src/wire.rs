@@ -50,6 +50,7 @@ pub(crate) struct Wire {
     inflight: Option<u64>,
     snapshot: Option<Snapshot>,
     climate_revision: Option<u64>,
+    lunar_phase_offset_turns: Option<u16>,
     transfer_pending: bool,
     pub welcome: Option<Welcome>,
     pub traffic: Traffic,
@@ -91,6 +92,7 @@ impl Wire {
             inflight: None,
             snapshot: None,
             climate_revision: None,
+            lunar_phase_offset_turns: None,
             transfer_pending: false,
             welcome: None,
             traffic: Traffic::default(),
@@ -201,10 +203,14 @@ impl Wire {
                     || self
                         .climate_revision
                         .is_some_and(|previous| sample.revision <= previous)
+                    || self
+                        .lunar_phase_offset_turns
+                        .is_some_and(|offset| offset != sample.lunar_phase_offset_turns)
                 {
                     return Err(Fault::Protocol);
                 }
                 self.climate_revision = Some(sample.revision);
+                self.lunar_phase_offset_turns = Some(sample.lunar_phase_offset_turns);
             }
             ServerMsg::IntentResult(result) if self.inflight == Some(result.client_seq) => {
                 self.inflight = None;

@@ -23,8 +23,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.17 adds individual weapons: cards, the live belt, arming by position, weapon crafts,
 /// upgrades and repairs (ECO04).
 /// 1.18 adds individual mount gear (ECO05), 1.19 adds private life and justice (ECO06),
-/// and 1.20 adds region-scoped climate synchronization (ADR-0043).
-pub const VERSION_MINOR: u8 = 20;
+/// 1.20 adds region-scoped climate synchronization (ADR-0043), and 1.21 adds the
+/// public Lunar Frontier calendar offset.
+pub const VERSION_MINOR: u8 = 21;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;

@@ -58,6 +58,8 @@ pub const MANIFEST_PATH: &str = "catalog.json";
 pub const GENETICS_REVISION: u32 = 15;
 /// The first catalog revision that binds authored Living Skies profiles.
 pub const CLIMATE_REVISION: u32 = 17;
+/// The first catalog revision with authored Lunar Frontier lighting.
+pub const LUNAR_REVISION: u32 = 18;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -303,7 +305,9 @@ impl Catalog {
         }
         let public = public_definitions(&creature, &mount, &regions);
         if let Some(climate) = &climate {
-            if let Some(field) = climate.invalid_field(&regions) {
+            if let Some(field) =
+                climate.invalid_field(&regions, manifest.revision >= LUNAR_REVISION)
+            {
                 return Err(CatalogError::for_definition(
                     CatalogErrorClass::InvalidTuning,
                     field,

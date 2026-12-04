@@ -34,6 +34,10 @@ fn c029_clock_advances_through_zero_clients_and_hot_utc_rollback() {
     resumed.restore_floor(expected, restart, config);
     assert_eq!(resumed.utc_at(restart), expected);
     assert_eq!(
+        resumed.clock.lunar_phase_offset_turns,
+        climate.clock.lunar_phase_offset_turns
+    );
+    assert_eq!(
         climate.regions[&region_id].forecast.current,
         resumed.regions[&region_id].forecast.current,
     );
@@ -66,6 +70,14 @@ fn c029_writer_rebases_weather_and_virtual_time_at_frame_selection() {
     assert_eq!(after.transition_duration_ms, FORECAST_MS);
     assert_eq!(after.current, before.current);
     assert_eq!(after.target, before.target);
+    assert_eq!(
+        after.lunar_phase_offset_turns,
+        before.lunar_phase_offset_turns
+    );
+    assert_eq!(
+        after.lunar_phase_offset_turns,
+        lunar_phase_offset_turns(record.seed, record.world)
+    );
     let exhausted = notice.packet(start + Duration::from_secs(50));
     assert_eq!(exhausted.transition_elapsed_ms, FORECAST_MS);
 }

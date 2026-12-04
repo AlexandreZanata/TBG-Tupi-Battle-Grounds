@@ -1,11 +1,11 @@
-//! Bound the climate sample and weather extrapolation data carried by wire 1.20.
+//! Bound the climate sample and weather extrapolation data carried by wire 1.21.
 
 use serde::{Deserialize, Serialize};
 
 use crate::{WireError, codec::require_nonzero};
 
-/// Header plus the largest canonical ClimateSync payload (111 bytes).
-pub const MAX_CLIMATE_FRAME: usize = crate::HEADER_LEN + 111;
+/// Header plus the largest canonical ClimateSync payload (114 bytes).
+pub const MAX_CLIMATE_FRAME: usize = crate::HEADER_LEN + 114;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ClimateSync {
@@ -22,6 +22,8 @@ pub struct ClimateSync {
     pub transition_duration_ms: u32,
     pub current: ClimateParameters,
     pub target: ClimateParameters,
+    /// Public lunar calendar origin, with 65,536 steps per full turn.
+    pub lunar_phase_offset_turns: u16,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]

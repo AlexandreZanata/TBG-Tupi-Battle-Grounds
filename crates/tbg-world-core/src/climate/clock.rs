@@ -69,11 +69,4 @@ impl WorldTime {
     pub fn solar_phase(self) -> u16 {
         (u64::from(self.ms_of_day) * 65_536 / VIRTUAL_DAY_MS) as u16
     }
-
-    /// Phase zero is a new moon. Half a cycle is a full moon.
-    pub fn lunar_phase(self, cycle_days: u8) -> u16 {
-        let days = u64::from(cycle_days.max(1));
-        let elapsed = (self.day % days) * VIRTUAL_DAY_MS + u64::from(self.ms_of_day);
-        (elapsed * 65_536 / (days * VIRTUAL_DAY_MS)) as u16
-    }
 }
