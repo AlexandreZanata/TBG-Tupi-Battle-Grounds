@@ -84,7 +84,12 @@ fn explorer(ui: &mut Ui, parent: Entity, view: &LifeView) {
     ui.label(names, tr(l, "Explorador", "Explorer"), 14., GOLD);
     ui.label(
         names,
-        format!("{} {}", tr(l, "Vida nº", "Life no."), view.life),
+        // The wire counts lives already ended; players count from their first life.
+        format!(
+            "{} {}",
+            tr(l, "Vida nº", "Life no."),
+            view.life.saturating_add(1)
+        ),
         11.,
         MUTED,
     );
