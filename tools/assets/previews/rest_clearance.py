@@ -13,7 +13,8 @@ hand's goal. This tool skins the rider's mesh as the GPU does (`contact_validato
 
 and reads the arms' geometry in the chest (`spine_03`) frame: how far each elbow sits from the midline, which
 way each elbow bends compared with straight out to its own side, the distance between the hands, and which way
-the saddle-horn pole (`SADDLE_ELBOW_POLE` in `ik/hand_ik.rs`) points.
+the support elbow's pole points: the one the solve used (`support_pole`, written since the rest fix), else, for
+a diagnosis-era report, the old saddle-horn pole (`SADDLE_ELBOW_POLE` applied in the `spine_03` frame).
 
     blender -b --factory-startup -t 2 --python tools/assets/previews/rest_clearance.py -- \\
         REPORT.json [REPORT.json ...] [--json summary.json] [--table summary.md]
@@ -35,7 +36,8 @@ DIGITS = ("thumb", "index", "middle", "ring", "pinky")
 SHOULDER_M = 0.10
 REACH_M = 0.08
 BANDS_MM = (5.0, 15.0, 30.0)
-# `SADDLE_ELBOW_POLE` in crates/tbg-world-client/src/game/ik/hand_ik.rs, in the chest frame.
+# The diagnosis-era `SADDLE_ELBOW_POLE` of crates/tbg-world-client/src/game/ik/hand_ik.rs, which play applied
+# in the `spine_03` bone frame; read only for reports without a `support_pole`.
 SADDLE_ELBOW_POLE = np.array([0.62, -0.58, -0.45])
 
 
@@ -195,14 +197,23 @@ class Probe:
             result["arms"][side] = entry
         hands = [np.asarray(nodes[f"hand_{s}"]["t"]) for s in ("l", "r")]
         result["hand_gap_m"] = round(float(np.linalg.norm(hands[0] - hands[1])), 3)
-        pole = rotation @ SADDLE_ELBOW_POLE
+        support = frame.get("support_pole")
+        if support:
+            # The support side is the arm whose elbow the solve reported.
+            elbow = np.asarray(support[0])
+            side = min(("l", "r"), key=lambda s: np.linalg.norm(np.asarray(nodes[f"forearm_{s}"]["t"]) - elbow))
+            pole, palm = np.asarray(support[1]), nodes[f"socket_palm_{side}"]
+            outward = lateral if side == "l" else -lateral
+        else:
+            side, pole = "l", rotation @ SADDLE_ELBOW_POLE
+            palm, outward = nodes.get("socket_grip_left", nodes["hand_l"]), lateral
+        result["support_side"] = side
         result["saddle_pole_outward_deg"] = round(float(np.degrees(np.arccos(np.clip(
-            (pole / np.linalg.norm(pole)) @ lateral, -1, 1)))), 1)
+            (pole / np.linalg.norm(pole)) @ outward, -1, 1)))), 1)
         goal = frame.get("support_goal")
         if goal:
             result["support_goal_from_midline_m"] = round(float((np.asarray(goal) - origin) @ lateral), 3)
-            result["support_miss_m"] = round(float(np.linalg.norm(
-                np.asarray(nodes.get("socket_grip_left", nodes["hand_l"])["t"]) - np.asarray(goal))), 3)
+            result["support_miss_m"] = round(float(np.linalg.norm(np.asarray(palm["t"]) - np.asarray(goal))), 3)
         if frame.get("weapon"):
             depth, points = self.weapon(frame, verts, tris, owners)
             result["weapon"] = {"asset": frame["weapon"]["asset"], "body": depth}

@@ -48,6 +48,9 @@ VIEWS = {
 OVERLAY = ["--skeleton", "--sockets", "--volumes"]
 RELEASE_S = 0.6
 FADES_MS = (-50, 17, 50, 100, 200, 400, 1000)
+# A capture whose client drew fewer frames than this before it fired was starved by a loaded machine: the
+# scene may not be on screen yet, and a fade frame may land a frame of 100 ms or more off its time.
+MIN_FRAMES = 20
 FADE_STROKES = ("aim:2", "reload:1")
 
 
@@ -89,7 +92,7 @@ def samples(characters, weapons):
 def run(options, stem, body, args, view):
     base = Path(options.out) / stem
     report = base.with_name(base.name + ".json")
-    if report.exists() and not options.force:
+    if report.exists() and not options.force and frames(report) >= MIN_FRAMES:
         return report
     yaw, pitch, distance = VIEWS[view]
     command = [str(options.client), "--asset-lab", "--asset-root", str(ROOT / "assets"), "--asset", body,
@@ -107,10 +110,16 @@ def run(options, stem, body, args, view):
     for _ in range(3):
         with open(f"{base}.log", "w") as log:
             subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, check=False)
-        if report.exists():
+        if report.exists() and frames(report) >= MIN_FRAMES:
             return report
+        report.unlink(missing_ok=True)
     print(f"FAILED {stem}: see {base}.log")
     return None
+
+
+def frames(report):
+    """How many frames the client drew before the capture fired."""
+    return json.loads(report.read_text()).get("observed", {}).get("frame_samples", 0)
 
 
 def main():
