@@ -23,6 +23,35 @@ pub(in crate::game) enum WeaponStroke {
     Reload(f32),
 }
 
+/// How far the carrying palm has moved from its shoulder placement to its eye placement, and the
+/// eye placement last seen (aim basis, from the shoulder), so a view switch glides with the
+/// camera instead of popping, in both directions.
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::game) struct SightBlend {
+    weight: f32,
+    from_shoulder: Option<Vec3>,
+}
+
+impl SightBlend {
+    /// Ease toward the eye placement while the view is first person, back otherwise.
+    pub(super) fn step(&mut self, first_person: bool, dt: f32) {
+        let goal = if first_person { 1.0 } else { 0.0 };
+        self.weight += (goal - self.weight) * (1.0 - (-dt * 14.0).exp());
+        if !first_person && self.weight < 0.01 {
+            *self = Self::default();
+        }
+    }
+
+    /// The ready palm from the shoulder, in the aim basis.
+    fn ready(&mut self, profile_ready: Vec3, eye_ready: Option<Vec3>) -> Vec3 {
+        if eye_ready.is_some() {
+            self.from_shoulder = eye_ready;
+        }
+        self.from_shoulder
+            .map_or(profile_ready, |eye| profile_ready.lerp(eye, self.weight))
+    }
+}
+
 /// The bones and sockets of one arm, chosen by the profile's carrying side.
 pub(super) struct Arm {
     pub upper: Entity,
@@ -170,6 +199,27 @@ pub(super) fn reach_palm(
     Some(hand * GlobalTransform::from(body_palm.unwrap_or_default()))
 }
 
+/// Half-frame tangents the first-person carrying palm stays within: 75 % of the default 85°
+/// horizontal lens, 80 % of its 16:9 vertical, so the hand and the weapon above it stay in view.
+const VIEW_X: f32 = 0.687;
+const VIEW_Y: f32 = 0.412;
+/// The palm never comes closer to the eye than this along the view (near plane, cheek).
+const VIEW_NEAR: f32 = 0.25;
+/// Share of a reload or recoil turn kept in first person: the hand is held at the frame edge, so
+/// a full tip would swing the stock into the eye.
+const FIRST_PERSON_TURN: f32 = 0.4;
+
+/// First person keeps the carrying palm inside the frame around the sight line (`view`, looking
+/// along -Z): an excursion that would take the weapon out of the frame (a crossbow lowered to
+/// cock, a long gun tipped to load) stops at the frame's edge, so the player sees the hands work.
+pub(super) fn keep_in_view(eye: Vec3, view: Quat, point: Vec3) -> Vec3 {
+    let local = view.inverse() * (point - eye);
+    let forward = (-local.z).max(VIEW_NEAR);
+    let x = local.x.clamp(-forward * VIEW_X, forward * VIEW_X);
+    let y = local.y.clamp(-forward * VIEW_Y, forward * VIEW_Y);
+    eye + view * Vec3::new(x, y, -forward)
+}
+
 pub(super) fn aim_rotation(eye: Option<&crate::game::camera_mode::Look>, aim: &AimTracker) -> Quat {
     let pitch = eye.map_or(aim.pitch, |view| {
         (view.rotation() * Vec3::NEG_Z).y.asin().clamp(-0.94, 0.92)
@@ -188,6 +238,7 @@ pub(super) fn apply(
     stroke: WeaponStroke,
     weight: f32,
     eye: Option<&crate::game::camera_mode::Look>,
+    sight: &mut SightBlend,
     aim: &AimTracker,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
@@ -200,9 +251,11 @@ pub(super) fn apply(
     let shoulder = compose_to_world(arm.upper, parents, transforms)?;
     let rotation = aim_rotation(eye, aim);
     let (offset, turn) = weapon_motion(profile, stroke);
-    let ready = eye.map_or(shoulder.translation() + rotation * profile.ready, |view| {
-        view.eye + rotation * profile.sight
-    });
+    let turn = turn * (1.0 - sight.weight * (1.0 - FIRST_PERSON_TURN));
+    let shoulder_at = shoulder.translation();
+    let eye_ready =
+        eye.map(|view| rotation.inverse() * (view.eye + rotation * profile.sight - shoulder_at));
+    let ready = shoulder_at + rotation * sight.ready(profile.ready, eye_ready);
     let weapon_rotation = rotation * turn_rotation(turn) * Quat::from_rotation_z(profile.roll);
     let palm_in_weapon = weapon_palm(
         weapon,
@@ -212,7 +265,14 @@ pub(super) fn apply(
         parents,
         transforms,
     );
-    let palm = Transform::from_translation(ready + rotation * offset)
+    let target = ready + rotation * offset;
+    // The frame is the sight line's, not the camera's: aiming with the camera they agree, and an
+    // auto-hunt aimed off to the side keeps its weapon where it is instead of pulling it inward.
+    let sight_frame = rotation * Quat::from_rotation_y(std::f32::consts::PI);
+    let target = eye.map_or(target, |view| {
+        target.lerp(keep_in_view(view.eye, sight_frame, target), sight.weight)
+    });
+    let palm = Transform::from_translation(target)
         .with_rotation(weapon_rotation * palm_in_weapon.rotation);
     let reached = reach_palm(
         bones,
@@ -248,6 +308,44 @@ pub(super) fn apply(
 mod tests {
     use crate::game::presentation::profile::WEAPONS;
     use bevy::prelude::*;
+
+    #[test]
+    fn a_view_switch_glides_between_the_shoulder_and_the_eye_placements() {
+        let (shoulder, eye) = (Vec3::new(-0.2, 0.0, 0.45), Vec3::new(0.1, 0.2, 0.5));
+        let mut sight = super::SightBlend::default();
+        assert_eq!(sight.ready(shoulder, None), shoulder);
+        // Entering first person starts at the shoulder placement and settles at the eye.
+        sight.step(true, 1.0 / 120.0);
+        let first = sight.ready(shoulder, Some(eye));
+        assert!(first.distance(shoulder) < 0.06);
+        for _ in 0..120 {
+            sight.step(true, 1.0 / 120.0);
+        }
+        assert!(sight.ready(shoulder, Some(eye)).distance(eye) < 1e-3);
+        // Leaving first person glides back from the last eye placement.
+        sight.step(false, 1.0 / 120.0);
+        let leaving = sight.ready(shoulder, None);
+        assert!(leaving.distance(eye) < 0.06);
+        for _ in 0..120 {
+            sight.step(false, 1.0 / 120.0);
+        }
+        assert_eq!(sight.ready(shoulder, None), shoulder);
+    }
+
+    #[test]
+    fn first_person_excursions_stop_at_the_frame_edge() {
+        let eye = Vec3::new(3.0, 2.4, -1.0);
+        let view = Quat::from_rotation_y(0.7) * Quat::from_rotation_x(-0.2);
+        let inside = eye + view * Vec3::new(0.08, -0.07, -0.55);
+        assert!(super::keep_in_view(eye, view, inside).abs_diff_eq(inside, 1e-5));
+        // A crossbow lowered 40 cm to cock comes back to the lower edge, at the same depth.
+        let lowered = eye + view * Vec3::new(0.08, -0.47, -0.55);
+        let kept = view.inverse() * (super::keep_in_view(eye, view, lowered) - eye);
+        assert!((kept.y + 0.55 * super::VIEW_Y).abs() < 1e-4 && (kept.z + 0.55).abs() < 1e-4);
+        // Nothing reaches behind the eye.
+        let behind = view.inverse() * (super::keep_in_view(eye, view, eye + view * Vec3::Z) - eye);
+        assert!(-behind.z >= super::VIEW_NEAR - 1e-5);
+    }
 
     #[test]
     fn first_person_grip_stays_inside_the_horizontal_and_vertical_frame() {

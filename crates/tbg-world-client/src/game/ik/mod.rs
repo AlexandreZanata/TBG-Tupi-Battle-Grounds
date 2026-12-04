@@ -72,6 +72,8 @@ pub(in crate::game) struct RiderIkState {
     /// Weight of the weapon-led arm pose and the stroke it fades out with.
     pose_weight: f32,
     last_stroke: Option<WeaponStroke>,
+    /// Shoulder-to-eye placement blend of the carrying palm across view switches.
+    sight: weapon_pose::SightBlend,
     /// The socket-driven weapon whose arm deltas the cache holds.
     cached_pose_weapon: Option<(Entity, u8)>,
     detail: f32,
@@ -201,6 +203,7 @@ pub(super) fn solve_rider_ik(
             ik.last_stroke = None;
             ik.pose_weight = 0.0;
         }
+        ik.sight.step(eye.is_some(), dt);
         let pose = live.or(ik.last_stroke);
         let posed_weapon = ik
             .weapon_entity
@@ -270,6 +273,7 @@ pub(super) fn solve_rider_ik(
                 stroke,
                 ik.pose_weight,
                 eye,
+                &mut ik.sight,
                 aim,
                 &parents,
                 &mut transforms,
