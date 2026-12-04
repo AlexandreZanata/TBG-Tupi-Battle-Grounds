@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 26229,
-      "sha256": "4f9f6e827acaf79284de02fc5cdab94ab8e23ecce679ca537da84babd797cfd8"
+      "bytes": 26230,
+      "sha256": "0b9527ef216a634b43f205a13b71c1724b0d07c73c18bfdd5d9696641c04bbe0"
     },
     {
       "path": "abilities/abilities.json",
