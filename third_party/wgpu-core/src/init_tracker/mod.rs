@@ -185,6 +185,11 @@ where
         }
     }
 
+    /// Whether no range of this tracker's resource is uninitialized.
+    pub(crate) fn is_fully_initialized(&self) -> bool {
+        self.uninitialized_ranges.is_empty()
+    }
+
     /// Checks for uninitialized ranges within a given query range.
     ///
     /// If `query_range` includes any uninitialized portions of this init

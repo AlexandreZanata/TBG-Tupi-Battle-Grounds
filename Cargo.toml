@@ -26,6 +26,7 @@ serde = { version = "=1.0.229", features = ["derive"] }
 # and preprocess every point and spot light shadow view in one pass per stage
 # (third_party/bevy_pbr/ORIGINS-PATCH.md).
 bevy_pbr = { path = "third_party/bevy_pbr" }
-# Register bind-group memory-init actions and usages once per pass, and skip empty pre-pass
-# command buffers (third_party/wgpu-core/ORIGINS-PATCH.md).
+# Register bind-group memory-init actions and usages once per pass, skip empty pre-pass
+# command buffers, and check texture init state without a lock once it is fully initialized
+# (third_party/wgpu-core/ORIGINS-PATCH.md).
 wgpu-core = { path = "third_party/wgpu-core" }

@@ -165,7 +165,7 @@ impl Queue {
                 ClearError::Device(e) => e,
                 _ => DeviceError::Lost,
             })?;
-            texture.initialization_status.write().mips[0].drain(0..1);
+            texture.write_initialization_status().mips[0].drain(0..1);
         }
 
         // Transition the texture to PRESENT in the device tracker.
@@ -935,7 +935,7 @@ impl Queue {
         } else {
             destination.origin.z..destination.origin.z + size.depth_or_array_layers
         };
-        let mut dst_initialization_status = dst.initialization_status.write();
+        let mut dst_initialization_status = dst.write_initialization_status();
         if dst_initialization_status.mips[destination.mip_level as usize]
             .check(init_layer_range.clone())
             .is_some()
@@ -1197,7 +1197,7 @@ impl Queue {
         } else {
             destination.origin.z..destination.origin.z + size.depth_or_array_layers
         };
-        let mut dst_initialization_status = dst.initialization_status.write();
+        let mut dst_initialization_status = dst.write_initialization_status();
         if dst_initialization_status.mips[destination.mip_level as usize]
             .check(init_layer_range.clone())
             .is_some()

@@ -24,7 +24,7 @@ use crate::{
     },
     hal_label,
     init_tracker::{BufferInitTracker, TextureInitTracker},
-    lock::{rank, Mutex, RwLock},
+    lock::{rank, Mutex, RwLock, RwLockWriteGuard},
     ray_tracing::{BlasCompactReadyPendingClosure, BlasPrepareCompactError},
     resource_log,
     snatch::{SnatchGuard, Snatchable, Snatchable2},
@@ -1430,6 +1430,9 @@ pub struct Texture {
     pub(crate) _hal_usage: wgt::TextureUses,
     pub(crate) format_features: wgt::TextureFormatFeatures,
     pub(crate) initialization_status: RwLock<TextureInitTracker>,
+    /// Set while every subresource is known to be initialized, so a pass can skip the
+    /// texture's init check without taking `initialization_status` (Origins patch).
+    pub(crate) initialized_hint: InitializedHint,
     pub(crate) full_range: TextureSelector,
     pub(crate) tracking_data: TrackingData,
     pub(crate) clear_mode: RwLock<TextureClearMode>,
@@ -1438,7 +1441,38 @@ pub struct Texture {
     pub(crate) bind_groups: Mutex<WeakVec<BindGroup>>,
 }
 
+/// A texture's "fully initialized" flag, read without a lock by every pass that binds it.
+///
+/// Encoder threads bind the same bindless material textures in parallel; a shared read
+/// lock per texture and pass made them write the same lock words. The flag sits on its
+/// own cache line so these reads do not contend with the lock or the reference count.
+#[derive(Debug, Default)]
+#[repr(align(64))]
+pub(crate) struct InitializedHint(core::sync::atomic::AtomicBool);
+
+impl InitializedHint {
+    pub(crate) fn is_set(&self) -> bool {
+        self.0.load(core::sync::atomic::Ordering::Acquire)
+    }
+
+    /// Call only while holding `initialization_status` and after seeing it fully
+    /// initialized: a writer then clears the flag after this, never before.
+    pub(crate) fn set(&self) {
+        self.0.store(true, core::sync::atomic::Ordering::Release);
+    }
+}
+
 impl Texture {
+    /// Locks the init status for writing and clears the hint first, so no pass skips its
+    /// init check on the strength of a state this writer is about to change.
+    pub(crate) fn write_initialization_status(&self) -> RwLockWriteGuard<'_, TextureInitTracker> {
+        let status = self.initialization_status.write();
+        self.initialized_hint
+            .0
+            .store(false, core::sync::atomic::Ordering::Release);
+        status
+    }
+
     pub(crate) fn new(
         device: &Arc<Device>,
         inner: TextureInner,
@@ -1462,6 +1496,7 @@ impl Texture {
                     TextureInitTracker::new(desc.mip_level_count, 0)
                 },
             ),
+            initialized_hint: InitializedHint::default(),
             full_range: TextureSelector {
                 mips: 0..desc.mip_level_count,
                 layers: 0..desc.array_layer_count(),
@@ -1487,6 +1522,7 @@ impl Texture {
                 rank::TEXTURE_INITIALIZATION_STATUS,
                 TextureInitTracker::new(0, 0),
             ),
+            initialized_hint: InitializedHint::default(),
             full_range: TextureSelector {
                 mips: 0..desc.mip_level_count,
                 layers: 0..desc.array_layer_count(),
