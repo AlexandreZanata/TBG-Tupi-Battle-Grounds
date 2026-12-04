@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 29244,
-      "sha256": "74747abf863b204a7ec393ea91cfe54e1fc8e969c91ab6c80053a36d6cbe981c"
+      "bytes": 29283,
+      "sha256": "4679bf894123ce68d80f2fbb1dca8c3de1c2dec5d3067330f0ff90ae9936aa08"
     },
     {
       "path": "abilities/abilities.json",
@@ -39,8 +39,8 @@
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 33758,
-      "sha256": "404131c2aec01d58bbdac51a64612fe8d48fd184f1e8586e7657f4e6c9407513"
+      "bytes": 34280,
+      "sha256": "8d23c3023e130553cac35d9cff0212d19e76c7b2ab545cb77b30613df13badb7"
     },
     {
       "path": "quests/starter_quests.json",

@@ -1160,6 +1160,28 @@
       "upgrade_target_item_id": null
     },
     {
+      "id": "component_tooth_plate",
+      "name": "Stud Tooth Plate",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "predator_tooth",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
       "id": "weapon_arco_longo_ipe_theropod",
       "name": "Craft Ipê Warbow (theropod fletching)",
       "category": "weapons",

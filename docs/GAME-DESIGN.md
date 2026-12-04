@@ -294,6 +294,6 @@ The capital now spans 88.5 × 103.5 m and has sixteen outdoor establishments in 
 | Osteoderm fragment | 12 | 7 / 17, 100 | 3 + 1 fiber rope → 1 reinforced bone plate |
 | Theropod feather | 15 | 9 / 22, 80 | Ipê Warbow alternative fletching (4 per bow) |
 | Shell fragment | 11 | 6 / 15, 100 | 4 + 1 fiber rope → 1 reinforced bone plate |
-| Predator tooth | 22 | 13 / 32, 40 | Market good |
+| Predator tooth | 22 | 13 / 32, 40 | 2 + 1 fiber rope → 1 reinforced bone plate |
 
 Ground-loot chance is 25 % (Gasparinisaura), 30 % (Jakapil, Bauruemys), 35 % (Buitreraptor, Mussaurus), 40 % (Campinasuchus, Stegouros), 45 % (Austroraptor, Secernosaurus), 50 % (Aucasaurus) and 80 % (Alpha).
