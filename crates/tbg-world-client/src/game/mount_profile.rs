@@ -113,6 +113,24 @@ impl MountProfile {
             _ => self.saddle_asset,
         }
     }
+
+    /// Carapace/torso exclusion capsule for upper-body arms and held weapons in saddle space.
+    /// Ankylosaurus has a wide, flat carapace (top at +0.035 m) whose wide leg-IK cylinder
+    /// would otherwise protrude 20 cm above the back into the saddle seat and horn.
+    pub fn upper_torso_capsule(self) -> (Vec3, Vec3, f32) {
+        match self.family {
+            MountFamily::Ankylosaurus => (
+                Vec3::new(0.0, -0.38, -0.24),
+                Vec3::new(0.0, -0.36, 0.24),
+                0.405,
+            ),
+            _ => (
+                self.torso_capsule_a,
+                self.torso_capsule_b,
+                self.torso_capsule_radius,
+            ),
+        }
+    }
 }
 
 /// Visual & feel profile for each ranged weapon in the Hunter's Bag (ADR-0030, MOTION07).

@@ -75,10 +75,11 @@ fn draw(
         if let Some((saddle, profile)) = ik.saddle_entity.zip(ik.profile)
             && let Ok(frame) = globals.get(saddle)
         {
+            let (torso_a, torso_b, torso_r) = profile.upper_torso_capsule();
             let torso = Capsule {
-                a: frame.transform_point(profile.torso_capsule_a),
-                b: frame.transform_point(profile.torso_capsule_b),
-                r: profile.torso_capsule_radius * frame.scale().x.abs().max(0.1),
+                a: frame.transform_point(torso_a),
+                b: frame.transform_point(torso_b),
+                r: torso_r * frame.scale().x.abs().max(0.1),
             };
             capsule(&mut gizmos, &torso, MOUNT);
             if let Some(horn) = sockets

@@ -102,8 +102,29 @@ def nearest_region(surface, tris, owners, points):
     places = []
     for point in points:
         index = surface.tree.find_nearest(hc.Vector(point))[2]
-        places.append(region(owners[tris[index][0]]) if index is not None else "-")
+        places.append(region(owners[tris[index][0]]) if index is not None and index < len(tris) else "trunk")
     return places
+
+
+def cap_boundary(verts, tris, center):
+    """Close open sleeve seams left when removing an arm's triangles so ray-parity stays exact."""
+    joined = hc.welded(verts, tris)
+    orig_e = np.concatenate([
+        np.stack([tris[:, 0], tris[:, 1]], axis=1),
+        np.stack([tris[:, 1], tris[:, 2]], axis=1),
+        np.stack([tris[:, 2], tris[:, 0]], axis=1),
+    ], axis=0)
+    weld_e = np.concatenate([
+        np.stack([joined[:, 0], joined[:, 1]], axis=1),
+        np.stack([joined[:, 1], joined[:, 2]], axis=1),
+        np.stack([joined[:, 2], joined[:, 0]], axis=1),
+    ], axis=0)
+    rev_set = set(map(tuple, weld_e[:, ::-1]))
+    c_idx = len(verts)
+    cap = [[ov, ou, c_idx] for (wu, wv), (ou, ov) in zip(weld_e, orig_e) if (wu, wv) not in rev_set]
+    if not cap:
+        return verts, tris
+    return np.vstack([verts, center[None, :]]), np.vstack([tris, np.array(cap, dtype=tris.dtype)])
 
 
 def into_capsule(points, capsule):
@@ -160,7 +181,8 @@ class Probe:
         far = np.linalg.norm(verts - shoulder, axis=1) > SHOULDER_M
         points = verts[on_arm & far]
         rest = tris[~on_arm[tris].any(axis=1)]
-        surface = hc.Surface(verts, rest)
+        capped_verts, capped_tris = cap_boundary(verts, rest, shoulder)
+        surface = hc.Surface(capped_verts, capped_tris)
         depths, _ = surface.signed(points, reach=REACH_M)
         inside = depths < -BANDS_MM[0] / 1000.0
         where = np.full(len(points), "-", dtype=object)

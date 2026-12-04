@@ -258,7 +258,9 @@ pub(super) fn respawn_subjects(
         }
         state.subjects.push(entity);
     }
-    if options.hand_pose.is_some() && !options.profile_grip {
+    if (options.hand_pose.is_some() || (options.play && !state.attach_probe))
+        && !options.profile_grip
+    {
         for &subject in &state.subjects {
             crate::game::lab_motion::enable_hands(&mut commands, subject);
         }

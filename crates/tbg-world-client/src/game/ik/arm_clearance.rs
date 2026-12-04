@@ -36,7 +36,7 @@ impl Region {
     /// clear. The face and neck get the least.
     const fn allowance(self) -> f32 {
         match self {
-            Self::Thorax | Self::Abdomen => 0.03,
+            Self::Thorax | Self::Abdomen => 0.024,
             Self::Hip => 0.035,
             Self::Shoulder | Self::Arm => 0.015,
             Self::Neck | Self::Head => 0.005,

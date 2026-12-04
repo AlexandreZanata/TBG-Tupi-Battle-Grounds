@@ -345,12 +345,9 @@ fn mount_volumes(
             r: r * scale,
         })
     };
+    let (torso_a, torso_b, torso_r) = profile.upper_torso_capsule();
     [
-        capsule(
-            profile.torso_capsule_a,
-            profile.torso_capsule_b,
-            profile.torso_capsule_radius,
-        ),
+        capsule(torso_a, torso_b, torso_r),
         capsule(
             profile.neck_capsule_a,
             profile.neck_capsule_b,

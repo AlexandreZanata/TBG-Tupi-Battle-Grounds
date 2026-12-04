@@ -200,7 +200,7 @@ fn transition_clocks_keep_rest_plus_pose_coupled_and_ease_offhand_smoothly() {
     assert!((ik.pose_weight() - 1.0).abs() < 1e-5);
 
     ik.stroke = None;
-    for _ in 0..25 {
+    for _ in 0..30 {
         ik.tick_clocks(prof, false, dt);
         assert!((ik.rest_weight() + ik.pose_weight() - 1.0).abs() < 1e-5);
     }

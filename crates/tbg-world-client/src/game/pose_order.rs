@@ -44,6 +44,12 @@ mod tests {
 
     fn noop() {}
 
+    #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    struct CameraSet;
+
+    #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    struct MuzzleSet;
+
     /// One-frame lag guard: the layers run in the order the module documents, followed by camera
     /// placement, transform propagation, and post-propagation muzzle effects.
     #[test]
@@ -56,40 +62,57 @@ mod tests {
         schedule.add_systems(pose_chain());
         schedule.add_systems(
             camera_mode::place_system()
+                .in_set(CameraSet)
                 .after(PoseChainSet)
                 .before(TransformSystems::Propagate),
         );
-        schedule.add_systems(effects::spawn_from_muzzle_sockets.after(TransformSystems::Propagate));
+        schedule.add_systems(
+            effects::spawn_from_muzzle_sockets
+                .in_set(MuzzleSet)
+                .after(TransformSystems::Propagate),
+        );
         schedule.initialize(&mut world).expect("pose chain builds");
         // The executable lists systems in dependency order.
-        let order: Vec<String> = schedule
+        let order: Vec<_> = schedule
             .systems()
             .expect("initialized")
-            .map(|(_, system)| system.name().to_string())
+            .map(|(key, _)| key)
             .collect();
-        let position = |needle: &str| {
-            order
+        let span = |set: bevy::ecs::schedule::InternedSystemSet| {
+            let indices: Vec<usize> = schedule
+                .graph()
+                .systems_in_set(set)
+                .expect("set present")
                 .iter()
-                .position(|name| name.ends_with(needle))
-                .unwrap_or_else(|| panic!("{needle} is in the pose chain"))
+                .map(|key| {
+                    order
+                        .iter()
+                        .position(|id| id == key)
+                        .expect("system in schedule")
+                })
+                .collect();
+            let min = *indices.iter().min().expect("non-empty set");
+            let max = *indices.iter().max().expect("non-empty set");
+            (indices.len(), min, max)
         };
-        let layers = [
-            "living::apply",
-            "apply_secondary_motion",
-            "aim_upper_body",
-            "drive_components",
-            "solve_rider_ik",
-            "pose_fingers",
-            "view::place",
-            "spawn_from_muzzle_sockets",
-        ];
-        for pair in layers.windows(2) {
-            assert!(
-                position(pair[0]) < position(pair[1]),
-                "{} must run before {}",
-                pair[0],
-                pair[1]
-            );
-        }
+        let anim = span(AnimationSystems.intern());
+        let pose = span(PoseChainSet.intern());
+        let cam = span(CameraSet.intern());
+        let prop = span(TransformSystems::Propagate.intern());
+        let muzzle = span(MuzzleSet.intern());
+        assert_eq!(pose.0, 11, "all 11 chained pose layers must be present");
+        assert!(anim.2 < pose.1, "animation must run before pose chain");
+        assert!(
+            pose.2 < cam.1,
+            "pose chain must run before camera placement"
+        );
+        assert!(
+            cam.2 < prop.1,
+            "camera placement must run before transform propagate"
+        );
+        assert!(
+            prop.2 < muzzle.1,
+            "transform propagate must run before muzzle effects"
+        );
     }
 }

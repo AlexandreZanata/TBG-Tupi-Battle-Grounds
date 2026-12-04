@@ -31,17 +31,17 @@
     "standing": {
      "support": "weapon",
      "elbow": [-0.35, -0.75, -0.55],
-     "support_elbow": [0.85, -0.45, -0.3],
-     "idle": {"at": "pelvis", "offset": [-0.15, 0.19, 0.18], "direction": [0.887, 0.208, 0.413], "roll": -30.0},
-     "walk": {"at": "pelvis", "offset": [-0.15, 0.2, 0.19], "direction": [0.871, 0.276, 0.406], "roll": -30.0},
-     "run": {"at": "pelvis", "offset": [-0.15, 0.23, 0.2], "direction": [0.803, 0.375, 0.464], "roll": -30.0},
+     "support_elbow": [0.92, -0.35, 0.05],
+     "idle": {"at": "pelvis", "offset": [-0.14, 0.2, 0.22], "direction": [0.887, 0.208, 0.413], "roll": -30.0},
+     "walk": {"at": "pelvis", "offset": [-0.14, 0.21, 0.23], "direction": [0.871, 0.276, 0.406], "roll": -30.0},
+     "run": {"at": "pelvis", "offset": [-0.14, 0.23, 0.25], "direction": [0.803, 0.375, 0.464], "roll": -30.0},
      "sway": {"breath": 0.005, "step": [0.008, 0.007, 0.01]}
     },
     "mounted": {
      "support": "horn",
-     "elbow": [-0.45, -0.55, -0.7],
-     "idle": {"at": "pelvis", "offset": [-0.22, 0.08, 0.15], "direction": [-0.048, 0.94, 0.339], "roll": -60.0},
-     "run": {"at": "pelvis", "offset": [-0.22, 0.1, 0.13], "direction": [-0.027, 0.966, 0.257], "roll": -60.0},
+     "elbow": [-0.6, -0.5, -0.55],
+     "idle": {"at": "pelvis", "offset": [-0.24, 0.09, 0.16], "direction": [-0.048, 0.94, 0.339], "roll": -60.0},
+     "run": {"at": "pelvis", "offset": [-0.24, 0.11, 0.14], "direction": [-0.027, 0.966, 0.257], "roll": -60.0},
      "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.006]}
     }
    },
@@ -116,7 +116,7 @@
    "stance": {"twist": -10.0, "head": 0.8, "nod": 0.0},
    "roll": 4.6,
    "primary_elbow": [-0.55, -0.72, -0.26],
-   "support_elbow": [0.45, -0.82, -0.35],
+   "support_elbow": [0.65, -0.72, -0.22],
    "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "PistolForeEndCradle"},
    "palms": {
     "primary": {"at": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0], "fingers": [0.0, -0.42, 0.91]},
@@ -139,8 +139,8 @@
     },
     "mounted": {
      "support": "horn",
-     "elbow": [-0.8, -0.3, -0.5],
-     "idle": {"at": "pelvis", "offset": [-0.22, 0.04, 0.2], "direction": [-0.583, -0.423, 0.694], "roll": 45.0},
+     "elbow": [-0.85, -0.3, -0.35],
+     "idle": {"at": "pelvis", "offset": [-0.25, 0.05, 0.21], "direction": [-0.583, -0.423, 0.694], "roll": 45.0},
      "sway": {"breath": 0.004, "step": [0.006, 0.006, 0.008]}
     }
    },
@@ -211,17 +211,17 @@
    "rest": {
     "standing": {
      "support": "weapon",
-     "elbow": [-0.35, -0.75, -0.55],
-     "support_elbow": [0.95, -0.25, -0.2],
-     "idle": {"at": "pelvis", "offset": [-0.15, 0.22, 0.26], "direction": [0.84, 0.139, 0.525], "roll": -30.0},
-     "walk": {"at": "pelvis", "offset": [-0.15, 0.23, 0.26], "direction": [0.83, 0.208, 0.518], "roll": -30.0},
-     "run": {"at": "pelvis", "offset": [-0.15, 0.25, 0.26], "direction": [0.779, 0.309, 0.546], "roll": -30.0},
+     "elbow": [-0.48, -0.68, -0.45],
+     "support_elbow": [0.96, -0.22, 0.05],
+     "idle": {"at": "pelvis", "offset": [-0.14, 0.23, 0.29], "direction": [0.84, 0.139, 0.525], "roll": -32.0},
+     "walk": {"at": "pelvis", "offset": [-0.14, 0.24, 0.29], "direction": [0.83, 0.208, 0.518], "roll": -32.0},
+     "run": {"at": "pelvis", "offset": [-0.14, 0.26, 0.3], "direction": [0.779, 0.309, 0.546], "roll": -32.0},
      "sway": {"breath": 0.005, "step": [0.008, 0.007, 0.01]}
     },
     "mounted": {
      "support": "horn",
      "elbow": [-0.5, -0.5, -0.7],
-     "idle": {"at": "pelvis", "offset": [-0.24, 0.02, 0.18], "direction": [-0.58, -0.4, 0.71], "roll": 15.0},
+     "idle": {"at": "pelvis", "offset": [-0.26, 0.07, 0.18], "direction": [-0.62, -0.18, 0.76], "roll": 15.0},
      "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.006]}
     }
    },
@@ -270,7 +270,7 @@
    "stance": {"twist": -65.0, "head": 1.0, "nod": 0.0},
    "roll": 10.0,
    "primary_elbow": [0.62, -0.72, 0.05],
-   "support_elbow": [-0.55, 0.15, -0.82],
+   "support_elbow": [-0.86, 0.18, -0.48],
    "grip": {"primary": "BowHandleGrip", "fire": "BowHandleGrip", "support": "BowStringGrip"},
    "palms": {
     "primary": {
@@ -295,9 +295,9 @@
     },
     "standing": {
      "support": "free",
-     "elbow": [0.25, -0.55, -0.8],
-     "idle": {"at": "pelvis", "offset": [0.27, -0.1, 0.08], "direction": [0.05, -0.42, 0.9], "roll": -8.0},
-     "walk": {"at": "pelvis", "offset": [0.27, -0.08, 0.1], "direction": [0.05, -0.48, 0.87], "roll": -8.0},
+     "elbow": [0.68, -0.48, -0.35],
+     "idle": {"at": "pelvis", "offset": [0.29, -0.1, 0.09], "direction": [0.05, -0.42, 0.9], "roll": -8.0},
+     "walk": {"at": "pelvis", "offset": [0.31, -0.08, 0.11], "direction": [0.05, -0.48, 0.87], "roll": -8.0},
      "run": {"at": "pelvis", "offset": [0.25, 0.02, 0.16], "direction": [0.05, -0.65, 0.76], "roll": -8.0},
      "sway": {"breath": 0.005, "step": [0.01, 0.008, 0.014]}
     }
@@ -329,7 +329,7 @@
     "weapon": [
      {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
      {"t": 0.3, "offset": [0.03, -0.06, -0.06], "turn": [-6.0, 4.0, 18.0]},
-     {"t": 0.62, "offset": [0.02, -0.04, -0.04], "turn": [-4.0, 2.0, 14.0]},
+     {"t": 0.62, "offset": [-0.03, -0.03, -0.08], "turn": [-4.0, 2.0, 14.0]},
      {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
     ],
     "support": [
@@ -351,8 +351,8 @@
    "overrides": {
     "rest": {
      "standing": {
-      "idle": {"offset": [-0.15, 0.19, 0.18], "direction": [0.847, 0.208, 0.489]},
-      "walk": {"offset": [-0.15, 0.2, 0.19], "direction": [0.832, 0.276, 0.481]},
+      "idle": {"offset": [-0.14, 0.2, 0.23], "direction": [0.847, 0.208, 0.489], "roll": -36.0},
+      "walk": {"offset": [-0.14, 0.21, 0.24], "direction": [0.832, 0.276, 0.481], "roll": -36.0},
       "sway": {"breath": 0.004, "step": [0.007, 0.007, 0.009]}
      },
      "mounted": {
@@ -447,12 +447,12 @@
    "overrides": {
     "rest": {
      "standing": {
-      "idle": {"offset": [0.27, -0.06, 0.08], "direction": [0.05, -0.3, 0.95], "roll": -6.0},
-      "walk": {"offset": [0.27, -0.05, 0.1], "direction": [0.05, -0.35, 0.93]},
+      "idle": {"offset": [0.29, -0.06, 0.09], "direction": [0.05, -0.3, 0.95], "roll": -6.0},
+      "walk": {"offset": [0.29, -0.05, 0.11], "direction": [0.05, -0.35, 0.93]},
       "run": {"offset": [0.25, 0.04, 0.16], "direction": [0.05, -0.5, 0.86]}
      },
      "mounted": {
-      "idle": {"offset": [0.13, -0.04, 0.24], "direction": [0.0, -0.22, 0.97], "roll": 24.0}
+      "idle": {"offset": [0.18, -0.02, 0.25], "direction": [0.0, -0.34, 0.94], "roll": 14.0}
      }
     },
     "joints": {
@@ -476,9 +476,9 @@
    "overrides": {
     "rest": {
      "standing": {
-      "idle": {"offset": [-0.15, 0.2, 0.17], "direction": [0.907, 0.208, 0.366]},
-      "walk": {"offset": [-0.15, 0.21, 0.18], "direction": [0.891, 0.276, 0.36]},
-      "run": {"offset": [-0.15, 0.24, 0.19], "direction": [0.819, 0.375, 0.435]},
+      "idle": {"offset": [-0.14, 0.21, 0.21], "direction": [0.907, 0.208, 0.366]},
+      "walk": {"offset": [-0.14, 0.22, 0.22], "direction": [0.891, 0.276, 0.36]},
+      "run": {"offset": [-0.14, 0.24, 0.24], "direction": [0.819, 0.375, 0.435]},
       "sway": {"breath": 0.004, "step": [0.006, 0.006, 0.008]}
      },
      "mounted": {

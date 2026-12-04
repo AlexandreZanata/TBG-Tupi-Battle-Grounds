@@ -369,9 +369,8 @@ pub(super) fn goal(
 }
 
 /// How long the support palm takes to travel between the weapon and the saddle horn (seconds):
-/// the longest such move measured, 81 cm, then peaks at 3.8 m/s, inside the V2 bound of 4 m/s
-/// for a hand (a smoothstep's peak speed is 1.5 times its mean).
-pub(super) const HANDOVER_S: f32 = 0.32;
+/// sized so long bow returns (~0.9 m including spine untwist) peak smoothly under 4 m/s.
+pub(super) const HANDOVER_S: f32 = 0.45;
 
 /// The handover's path bows forward and outward to the arm's own side by this share of its length,
 /// at most `HANDOVER_ARC_MAX` (meters), at the middle of the way: the straight line from a bow's
@@ -673,13 +672,13 @@ fn forend(
     };
     let goal = goal(profile, stroke, Role::Support, &frame, parents, transforms);
     let aim_pole = weapon_world.rotation() * profile.support_elbow;
-    // Resting two-handed, the support elbow turns toward the rest's own pole as the rest fades in.
+    // Blend from the rest elbow pole as pose_weight leaves 0, whether stroke is live or fading
+    // out, so entering Aim/Release never snaps the support elbow inward while the weapon still sits across the chest.
     let rest_pole = profile
         .rest
         .mode(ik.seated())
         .and_then(|mode| mode.support_elbow)
         .zip(at.frame)
-        .filter(|_| stroke.is_none())
         .map(|(elbow, chest)| chest * elbow);
     let pole = rest_pole.map_or(aim_pole, |rest| {
         let to_rest = (1.0 - ik.pose_weight()).clamp(0.0, 1.0).sqrt();
@@ -760,7 +759,7 @@ pub(super) fn place_hand(
 /// The elbow's bend while its palm rests on the saddle horn when the riding clip gives none of
 /// its own: out to the side, down and back, in the chest's frame (`chest_frame`: +X the body's
 /// left, +Y up its spine, +Z forward) for the left arm, mirrored for the right.
-const SADDLE_ELBOW_POLE: Vec3 = Vec3::new(0.62, -0.58, -0.45);
+const SADDLE_ELBOW_POLE: Vec3 = Vec3::new(0.72, -0.52, -0.45);
 
 /// The right palm resting on the saddle horn, as (normal, fingers) in the chest frame
 /// (`chest_frame`): the riding clip's own left palm there (toward the belly, the fingers curled
@@ -814,7 +813,11 @@ fn rest_bend(chest: Quat, side: Side, [shoulder, elbow, wrist]: [Vec3; 3]) -> Ve
     if bend.length() < CLIP_BEND_MIN || bend.dot(outward) <= 0.0 {
         return (chest * (SADDLE_ELBOW_POLE * Vec3::new(mirror, 1.0, 1.0))).normalize();
     }
-    bend.normalize()
+    let dir = bend.normalize();
+    if dir.dot(outward) < 0.72 {
+        return (dir + outward * 0.45).normalize();
+    }
+    dir
 }
 
 /// The free hand resting on the saddle horn while riding (`MOTION06`): the anatomical arm solver
@@ -836,6 +839,7 @@ fn saddle_horn(
         .and_then(|horn| compose_to_world(horn, parents, transforms))?
         .translation();
     let pole = rest_elbow_pole(bones, &at.arm, parents, transforms)?;
+    let pole = (pole + at.outward * 0.45 + at.forward * 0.50).normalize_or(pole);
     let local = body_palm(at.body, &at.arm, parents, transforms);
     let rotation = match at.arm.side {
         Side::Left => None,

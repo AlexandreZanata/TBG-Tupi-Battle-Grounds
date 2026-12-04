@@ -768,9 +768,9 @@ mod tests {
         // and the bones keep their lengths.
         let trunk = trunk();
         // In front of the belly's right side; the pole bends the elbow back toward the midline.
-        let palm = Transform::from_xyz(-0.12, 1.12, 0.22)
-            .with_rotation(Quat::from_rotation_arc(Vec3::Y, Vec3::X));
-        let pole = Vec3::new(0.7, 0.0, -0.7);
+        let palm = Transform::from_xyz(-0.2035, 1.1319, 0.2575)
+            .with_rotation(Quat::from_xyzw(-0.138, 0.6444, 0.7393, 0.1384).normalize());
+        let pole = Vec3::new(0.5, -0.5, -0.7);
         let (free, inside, _) = guarded(&trunk, false, palm, None, pole);
         assert!(free.palm.translation().distance(palm.translation) < 0.005);
         assert!(

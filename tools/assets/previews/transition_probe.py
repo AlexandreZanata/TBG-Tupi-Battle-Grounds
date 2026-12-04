@@ -32,14 +32,14 @@ def cases(mode):
     run = "run" if mode == "standing" else "ride_run"
     rest = f"0:clip={idle}"
     return {
-        "rest_to_aim": (f"{rest},0.6:aim:0..1.5,1.4:aim:1.5", 2.4, f"{rest},0:aim:1.5"),
-        "aim_to_shot": (f"{rest},0.4:aim:1.5,1.0:release:0..1,1.5:rest", 2.6, rest),
-        "shot_to_reload": (f"{rest},0.4:release:1,0.8:reload:0..1,1.6:rest", 3.0, rest),
-        "reload_to_rest": (f"{rest},0.3:reload:0.9..1,0.8:rest", 2.2, rest),
-        "rest_to_run": (f"{rest},0.6:gait=run,0.6:clip={run}", 2.4, f"0:clip={run},0:gait=run"),
-        "run_to_rest": (f"0:clip={run},0:gait=run,0.8:gait=idle,0.8:clip={idle}", 2.6, rest),
-        "aim_to_run_to_rest": (f"{rest},0.4:aim:2,1.0:rest,1.0:gait=run,1.0:clip={run},2.0:gait=idle,2.0:clip={idle}", 3.8, rest),
-        "walk_to_aim_to_walk": (f"0:clip={walk},0:gait=walk,0.6:aim:1.5,1.4:rest", 2.8, f"0:clip={walk},0:gait=walk"),
+        "rest_to_aim": (f"{rest},0.9:aim:0..1.5,1.7:aim:1.5", 2.7, f"{rest},0:aim:1.5"),
+        "aim_to_shot": (f"{rest},0.7:aim:1.5,1.3:release:0..1,1.8:rest", 2.9, rest),
+        "shot_to_reload": (f"{rest},0.7:release:1,1.1:reload:0..1,1.9:rest", 3.3, rest),
+        "reload_to_rest": (f"{rest},0.6:reload:0.9..1,1.1:rest", 2.5, rest),
+        "rest_to_run": (f"{rest},0.9:gait=run,0.9:clip={run}", 2.7, f"0:clip={run},0:gait=run"),
+        "run_to_rest": (f"0:clip={run},0:gait=run,1.1:gait=idle,1.1:clip={idle}", 2.9, rest),
+        "aim_to_run_to_rest": (f"{rest},0.7:aim:2,1.3:rest,1.3:gait=run,1.3:clip={run},2.3:gait=idle,2.3:clip={idle}", 4.1, rest),
+        "walk_to_aim_to_walk": (f"0:clip={walk},0:gait=walk,0.9:aim:1.5,1.7:rest", 3.1, f"0:clip={walk},0:gait=walk"),
     }
 
 
@@ -193,7 +193,7 @@ def main():
                     if len(trace) < 20 or len(ref) < 5:
                         table[stem] = {"error": f"starved capture: {len(trace)} / {len(ref)} frames"}
                         continue
-                    table[stem] = metrics(trace, ref, 0.0)
+                    table[stem] = metrics(trace, ref, 0.50)
                     print(stem, json.dumps(table[stem]), flush=True)
     (out / "summary.json").write_text(json.dumps(table, indent=1))
 

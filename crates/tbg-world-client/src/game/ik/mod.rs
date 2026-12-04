@@ -106,7 +106,7 @@ impl Gait {
 /// Transition clocks (seconds): smoothstep across `rest <-> stroke` and `clip <-> rest_carry`.
 const POSE_IN_S: f32 = 0.24;
 const POSE_OUT_S: f32 = hand_ik::HANDOVER_S;
-const CARRY_IN_S: f32 = 0.32;
+const CARRY_IN_S: f32 = 0.45;
 const CARRY_OUT_S: f32 = 0.24;
 
 /// Per-rider IK inputs updated each frame by `riders::pose`.
@@ -806,12 +806,9 @@ fn mount_volumes(
         b: frame.transform_point(b),
         r: r * scale,
     };
+    let (torso_a, torso_b, torso_r) = profile.upper_torso_capsule();
     [
-        Some(capsule(
-            profile.torso_capsule_a,
-            profile.torso_capsule_b,
-            profile.torso_capsule_radius,
-        )),
+        Some(capsule(torso_a, torso_b, torso_r)),
         Some(capsule(
             profile.neck_capsule_a,
             profile.neck_capsule_b,
