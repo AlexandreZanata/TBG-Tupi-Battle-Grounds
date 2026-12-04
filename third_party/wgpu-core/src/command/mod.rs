@@ -1106,6 +1106,61 @@ impl CommandEncoder {
         }
     }
 
+    /// Merges a finished render pass's usage into `base` and opens a hal command buffer that
+    /// records the resulting barriers, for the caller to place in front of the pass. Returns
+    /// `false` without opening one when there is no barrier: an empty buffer still costs the
+    /// driver a begin, an end, a submit entry and a pool reset.
+    pub(crate) fn open_pre_pass_with_barriers_from_scope(
+        encoder: &mut InnerCommandEncoder,
+        base: &mut Tracker,
+        head: &UsageScope,
+        snatch_guard: &SnatchGuard,
+    ) -> Result<bool, DeviceError> {
+        base.buffers.set_from_usage_scope(&head.buffers);
+        base.textures.set_from_usage_scope(&head.textures);
+        Self::open_pre_pass_with_drained_barriers(encoder, base, snatch_guard)
+    }
+
+    /// [`Self::open_pre_pass_with_barriers_from_scope`] for a compute pass's trackers.
+    pub(crate) fn open_pre_pass_with_barriers_from_tracker(
+        encoder: &mut InnerCommandEncoder,
+        base: &mut Tracker,
+        head: &Tracker,
+        snatch_guard: &SnatchGuard,
+    ) -> Result<bool, DeviceError> {
+        base.buffers.set_from_tracker(&head.buffers);
+        base.textures.set_from_tracker(&head.textures);
+        Self::open_pre_pass_with_drained_barriers(encoder, base, snatch_guard)
+    }
+
+    fn open_pre_pass_with_drained_barriers(
+        encoder: &mut InnerCommandEncoder,
+        base: &mut Tracker,
+        snatch_guard: &SnatchGuard,
+    ) -> Result<bool, DeviceError> {
+        let buffer_barriers = base
+            .buffers
+            .drain_transitions(snatch_guard)
+            .collect::<Vec<_>>();
+        let (transitions, textures) = base.textures.drain_transitions(snatch_guard);
+        if buffer_barriers.is_empty() && transitions.is_empty() {
+            return Ok(false);
+        }
+        let texture_barriers = transitions
+            .into_iter()
+            .enumerate()
+            .map(|(i, p)| p.into_hal(textures[i].unwrap().raw()))
+            .collect::<Vec<_>>();
+
+        let flags = encoder.device.instance_flags;
+        let raw = encoder.open_pass(hal_label(Some("(wgpu internal) Pre Pass"), flags))?;
+        unsafe {
+            raw.transition_buffers(&buffer_barriers);
+            raw.transition_textures(&texture_barriers);
+        }
+        Ok(true)
+    }
+
     pub(crate) fn insert_barriers_from_device_tracker(
         raw: &mut dyn hal::DynCommandEncoder,
         base: &mut DeviceTracker,

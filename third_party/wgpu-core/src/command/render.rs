@@ -2722,6 +2722,25 @@ pub(super) fn encode_render_pass(
     let encoder = &mut parent_state.raw_encoder;
     let tracker = &mut parent_state.tracker;
 
+    // A pre-pass buffer with no surface fixup, query reset or indirect validation carries
+    // only barriers, and is opened only when there are some.
+    if pending_discard_init_fixups.is_empty()
+        && pending_query_resets.is_empty()
+        && device.indirect_validation.is_none()
+    {
+        let opened = CommandEncoder::open_pre_pass_with_barriers_from_scope(
+            encoder,
+            tracker,
+            &scope,
+            parent_state.snatch_guard,
+        )
+        .map_pass_err(pass_scope)?;
+        if opened {
+            encoder.close_and_swap().map_pass_err(pass_scope)?;
+        }
+        return Ok(());
+    }
+
     {
         let transit = encoder
             .open_pass(hal_label(
