@@ -40,6 +40,24 @@ impl Dressing {
         self.layout.as_ref().map(|layout| layout.height(at))
     }
 
+    /// Micro-habitats of the dressed region (ENV10), for ambient wildlife and spot ambience.
+    pub(in crate::game) fn micro(&self) -> &[world_layout::MicroHabitat] {
+        self.layout.as_ref().map_or(&[], |layout| &layout.micro)
+    }
+
+    /// Pond areas of the dressed region.
+    pub(in crate::game) fn ponds(&self) -> &[Rect] {
+        self.layout.as_ref().map_or(&[], |layout| &layout.water)
+    }
+
+    /// Signed distance to the nearest pond shore (negative inside the water).
+    pub(in crate::game) fn pond_distance(&self, at: Vec2) -> f32 {
+        self.ponds()
+            .iter()
+            .map(|water| world_layout::pond_signed_distance(*water, at))
+            .fold(f32::MAX, f32::min)
+    }
+
     /// The ground a foot meets at `at`, from the same layout that paints the terrain.
     pub(in crate::game) fn surface_at(&self, at: Vec2) -> Surface {
         let Some(layout) = self.layout.as_ref() else {
@@ -100,12 +118,19 @@ pub(super) fn update(
     }
     dressing.region = key;
     dressing.detail = settings.detail;
-    props.wind = settings.detail != super::settings::quality::Detail::Medium;
+    props.wind = matches!(
+        settings.detail,
+        super::settings::quality::Detail::High | super::settings::quality::Detail::Ultra
+    );
     let Some(region) = key.and_then(|id| catalog.0.region_by_id(id)) else {
         props.replace(Vec::new(), None);
         return;
     };
     let mut layout = world_layout::build(region, &catalog.0);
+    for habitat in &layout.micro {
+        // Lets captures and reviewers find each micro-habitat without a debug overlay.
+        debug!(?habitat, "micro-habitat");
+    }
     let root = commands
         .spawn((
             Name::new("Dressed region"),

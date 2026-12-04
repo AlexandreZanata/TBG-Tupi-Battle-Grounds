@@ -17,6 +17,7 @@ PIPELINE_VERSION = 2
 
 
 # Vorbis quality 4 is transparent for short mono effects and keeps the package small.
+# A recipe or cue may set `quality` lower for diffuse textures such as spot ambience.
 SFX_QUALITY = 4.0
 
 
@@ -108,8 +109,9 @@ def build(recipe_id: str, manifest: dict, registry: dict) -> list[dict]:
                 audio = render.render_variant(recipe_id, cue, variant, profile["shift_st"])
                 name = f"{stem}_{variant + 1:02d}"
                 relative = f"{recipe['dir']}/{name}.ogg"
+                quality = float(cue.get("quality", recipe.get("quality", SFX_QUALITY)))
                 encode.write_master(MASTERS / recipe["dir"] / f"{name}.wav", audio)
-                data = encode.write_ogg(ASSETS / relative, audio, quality=SFX_QUALITY)
+                data = encode.write_ogg(ASSETS / relative, audio, quality=quality)
                 measured = dsp.stats(encode.read_ogg(ASSETS / relative))
                 row = {
                     "id": f"sfx_{name}",
@@ -159,7 +161,7 @@ def build(recipe_id: str, manifest: dict, registry: dict) -> list[dict]:
                     "processing": sorted(
                         {step["op"] for layer in cue["layers"] for step in layer.get("pre", []) + layer.get("ops", [])}
                         | {step["op"] for step in cue.get("chain", [])}
-                        | {"varispeed", "mix", "normalize", "fade", "vorbis-q4"}
+                        | {"varispeed", "mix", "normalize", "fade", f"vorbis-q{quality:g}"}
                     ),
                 }
     # A recipe may retire legacy cues it does not replace, such as an attack for a passive animal.

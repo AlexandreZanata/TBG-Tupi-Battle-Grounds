@@ -1,4 +1,4 @@
-"""Base human clip library for `humanoid_v1`, baked at 30 Hz (AF06, AF07, ART-006).
+"""Base human clip library for `humanoid_v2`, baked at 30 Hz (AF06, AF07, ART-006).
 
 A clip frame is a `Body`: the pelvis offset and turn, the torso lean, and
 armature-space targets for both ankles and wrists that two-bone solves
@@ -23,7 +23,7 @@ from math import cos, pi, radians, sin, sqrt, tau
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from generators import gait, mounting
+from generators import gait, humanoid_digits as digits, humanoid_hand_poses as hand_poses, mounting
 from generators.equipment.saddle import HORN, SEAT_ALONG, STIRRUP
 from generators.humanoid_family import RUN_SPEED_MM_PER_S, WALK_SPEED_MM_PER_S
 
@@ -35,6 +35,18 @@ UP = Vector((0.0, 0.0, 1.0))
 FORWARD = Vector((0.0, -1.0, 0.0))
 SIDES = ("l", "r")
 SIGN = {"l": 1.0, "r": -1.0}
+# Named hand poses per clip as (left, right); clips not listed close both hands by their `curl` channel.
+# The client re-poses the hand that holds a weapon from its presentation profile, so these are what
+# remote, distant and unarmed bodies show.
+WEAPON_CLIPS = ("Aim", "Shoot", "Reload", "RideAim", "RideShoot", "RideReload")
+CLIP_HANDS = {clip: ("LongWeaponSupport", "SidearmGrip") for clip in WEAPON_CLIPS}
+CLIP_HANDS.update({
+    "Idle": ("RelaxedHand", "SidearmGrip"), "Walk": ("RelaxedHand", "SidearmGrip"),
+    "Run": ("RelaxedHand", "SidearmGrip"), "RideIdle": ("SaddleGrip", "SidearmGrip"),
+    "RideWalk": ("SaddleGrip", "SidearmGrip"), "RideRun": ("SaddleGrip", "SidearmGrip"),
+    "Mount": ("SaddleGrip", "SaddleGrip"), "Dismount": ("SaddleGrip", "SaddleGrip"),
+    "Hit": ("OpenHand", "SidearmGrip"), "Death": ("OpenHand", "OpenHand"),
+})
 FRAMES = {
     "Idle": 72, "Walk": 28, "Run": 18, "Hit": 12, "Death": 48,
     "Mount": 42, "Dismount": 33, "RideIdle": 60, "RideWalk": 30, "RideRun": 22,
@@ -177,7 +189,19 @@ class Rig:
         self._set_world(f"foot_{side}", shin, foot)
         self._set_world(f"toe_{side}", foot, toe)
 
-    def arm(self, side, limb):
+    def hand(self, side, pose):
+        """Pose the digits of one hand from a `humanoid_hand_poses` table (angles from the rest hand)."""
+        s = SIGN[side]
+        joints, seconds = hand_poses.deltas(hand_poses.clamp(pose))
+        for digit, angle in seconds:
+            if angle:
+                self.turn(f"{digit}_01_{side}", Vector(digits.axis_to_world(digits.secondary_axis(digit), s)), angle)
+        for digit, joint, delta in joints:
+            if delta:
+                axis = Vector(digits.axis_to_world(digits.flexion_axis(digit, joint), s))
+                self.turn(f"{digit}_{joint + 1:02d}_{side}", axis, delta)
+
+    def arm(self, side, limb, pose=None):
         forearm = self._solve(f"upperarm_{side}", f"forearm_{side}", limb.target, limb.pole, Vector((0.0, 1.0, 0.0)))
         axis = Vector((0.0, SIGN[side], 0.0))
         if limb.weapon_rot is not None:
@@ -188,9 +212,8 @@ class Rig:
             self._set_world(f"hand_{side}", forearm, world_rot @ self._rest_rotation(f"hand_{side}"))
         else:
             self.turn(f"hand_{side}", axis, limb.pitch)
-        # Fingers and thumb close around the grip about the hand's rest width axis.
-        self.turn(f"fingers_{side}", axis, 78.0 * limb.curl)
-        self.turn(f"thumb_{side}", axis, 40.0 * limb.curl)
+        # Every knuckle closes on its own joint: a named grip, or the clip's curl between relaxed and closed.
+        self.hand(side, hand_poses.POSES[pose] if pose else hand_poses.curl_pose(limb.curl))
 
     def apply(self, body, clip, phase):
         for bone in self.bones:
@@ -216,14 +239,10 @@ class Rig:
             self.turn(f"clavicle_{side}", UP, -SIGN[side] * protract)
             self.turn(f"clavicle_{side}", FORWARD, SIGN[side] * elevate)
         bpy.context.view_layer.update()
-        for side in SIDES:
+        named = CLIP_HANDS.get(clip, (None, None))
+        for side, pose in zip(SIDES, named):
             self.leg(side, body.feet[side], 0.0 if clip in ("Walk", "Run") else body.yaw)
-            self.arm(side, body.hands[side])
-        if self.survivor and clip in ("Aim", "Shoot", "Reload", "RideAim", "RideShoot", "RideReload"):
-            # Oppose the separate support thumb around the forend without moving the palm or its IK socket.
-            self.turn("thumb_l", ACROSS, -15.0)
-            self.turn("thumb_l", FORWARD, 35.0)
-            self.turn("thumb_l", UP, -15.0)
+            self.arm(side, body.hands[side], pose)
 
 
 # ---- on foot (ground space) ------------------------------------------------

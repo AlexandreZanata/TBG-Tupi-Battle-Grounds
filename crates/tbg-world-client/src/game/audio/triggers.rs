@@ -32,7 +32,10 @@ use super::output_web::WebAudioBackend;
 use super::{mixer::SharedMixer, native_playback::NativePlayback};
 
 /// Weapon events decoded ahead for the local loadout so the first shot starts on its frame.
-const WARMED_WEAPON_EVENTS: [&str; 5] = ["shot", "impact", "reload", "mech", "equip"];
+const WARMED_WEAPON_EVENTS: [&str; 14] = [
+    "shot", "impact", "reload", "mech", "equip", "contact", "draw", "nock", "latch", "ramrod",
+    "prime", "cock", "close", "ready",
+];
 
 /// Edge memory, cooldowns and variation state of everything the client voices.
 #[derive(Resource, Default)]
@@ -70,6 +73,8 @@ pub(in crate::game) struct AudioWorld<'w, 's> {
     cues: ResMut<'w, PresentationCues>,
     bank: ResMut<'w, AudioBank>,
     triggers: ResMut<'w, AudioTriggers>,
+    /// Calls of decorative ambient animals and micro-habitat spots (ENV15).
+    ambient: Option<ResMut<'w, crate::game::ambient_life::AmbientCalls>>,
 }
 
 /// Native driver: runs after `PostUpdate`, so the muzzle and contact moments of this frame
@@ -210,6 +215,13 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
     moments.voice_unseen_shots(frame, &mut emitter, now);
     if let Some(caller) = wildlife::voice(frame, catalog, entities, wildlife, &mut emitter, now) {
         *voiced = Some((caller, now));
+    }
+    // Ambient animals sound from where they really are; their low manifest priority lets
+    // every gameplay sound take a voice first.
+    if let Some(calls) = world.ambient.as_deref_mut() {
+        for call in calls.drain() {
+            emitter.entity(call.key, call.events(), "", call.at, call.gain);
+        }
     }
     let gains = interface_events::scan(frame, world.bag.as_deref(), interface, &mut emitter);
     if gains.experience {

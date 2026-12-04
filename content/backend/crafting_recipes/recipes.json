@@ -25,6 +25,24 @@
       "max_batch": 1,
       "max_upgrade": 3,
       "fee_sink": "system_fee"
+    },
+    {
+      "id": "capital_saddlery",
+      "name": "Mount Artisan",
+      "region_id": "capital",
+      "service_id": "mount_artisan",
+      "max_batch": 1,
+      "max_upgrade": 3,
+      "fee_sink": "system_fee"
+    }
+,
+    {
+      "id": "capital_apothecary",
+      "name": "Frontier Apothecary",
+      "region_id": "capital",
+      "service_id": "frontier_apothecary",
+      "max_batch": 10,
+      "fee_sink": "system_fee"
     }
   ],
   "recipes": [
@@ -732,6 +750,462 @@
       "output_item_id": "mosquete_cacador_alfa",
       "output_qty": 1,
       "upgrade_target_item_id": "mosquete_cacador_alfa"
+    },
+    {
+      "id": "gear_raptor_saddle",
+      "name": "Craft Trail Raptor Saddle",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "treated_leather", "qty": 2 },
+        { "item_id": "fiber_rope", "qty": 2 },
+        { "item_id": "treated_wood", "qty": 2 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "raptor_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_reinforced_saddle",
+      "name": "Craft Reinforced Raptor Saddle",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 2 },
+        { "item_id": "bone_plate", "qty": 2 },
+        { "item_id": "fiber_rope", "qty": 2 }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "reinforced_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_carnotaurus_saddle",
+      "name": "Craft Carnotaurus War Saddle",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 3 },
+        { "item_id": "treated_wood", "qty": 2 },
+        { "item_id": "reinforced_bone_plate", "qty": 1 }
+      ],
+      "cost_tokens": 15,
+      "output_item_id": "carnotaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_ankylosaurus_saddle",
+      "name": "Craft Ankylosaurus Fortress Saddle",
+      "category": "saddles",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 3 },
+        { "item_id": "metal_plate", "qty": 2 },
+        { "item_id": "metal_fittings", "qty": 2 }
+      ],
+      "cost_tokens": 20,
+      "output_item_id": "ankylosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_raptor_bone_barding",
+      "name": "Craft Raptor Bone Barding",
+      "category": "armor",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 2 },
+        { "item_id": "reinforced_bone_plate", "qty": 2 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "raptor_bone_barding",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_raptor_head_guard",
+      "name": "Craft Raptor Head Guard",
+      "category": "armor",
+      "status": "disabled",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "bone_plate", "qty": 2 },
+        { "item_id": "treated_leather", "qty": 1 }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "raptor_head_guard",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_raptor_leg_wraps",
+      "name": "Craft Raptor Leg Wraps",
+      "category": "armor",
+      "status": "disabled",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "treated_leather", "qty": 2 },
+        { "item_id": "fiber_rope", "qty": 1 },
+        { "item_id": "reinforced_bone_plate", "qty": 1 }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "raptor_leg_wraps",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_upgrade_raptor_saddle",
+      "name": "Upgrade Trail Raptor Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "treated_leather", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "raptor_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "raptor_saddle"
+    },
+    {
+      "id": "gear_upgrade_reinforced_saddle",
+      "name": "Upgrade Reinforced Raptor Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "bone_plate", "qty": 1 }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "reinforced_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "reinforced_saddle"
+    },
+    {
+      "id": "gear_upgrade_carnotaurus_saddle",
+      "name": "Upgrade Carnotaurus War Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "reinforced_bone_plate", "qty": 1 }
+      ],
+      "cost_tokens": 6,
+      "output_item_id": "carnotaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "carnotaurus_saddle"
+    },
+    {
+      "id": "gear_upgrade_ankylosaurus_saddle",
+      "name": "Upgrade Ankylosaurus Fortress Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "reinforced_bone_plate", "qty": 1 }
+      ],
+      "cost_tokens": 8,
+      "output_item_id": "ankylosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "ankylosaurus_saddle"
+    },
+    {
+      "id": "gear_upgrade_raptor_bone_barding",
+      "name": "Upgrade Raptor Bone Barding",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_bone_plate", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 6,
+      "output_item_id": "raptor_bone_barding",
+      "output_qty": 1,
+      "upgrade_target_item_id": "raptor_bone_barding"
+    },
+    {
+      "id": "gear_repair_raptor_saddle",
+      "name": "Repair Trail Raptor Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "raptor_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "raptor_saddle"
+    },
+    {
+      "id": "gear_repair_reinforced_saddle",
+      "name": "Repair Reinforced Raptor Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "reinforced_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "reinforced_saddle"
+    },
+    {
+      "id": "gear_repair_carnotaurus_saddle",
+      "name": "Repair Carnotaurus War Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "treated_wood", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "carnotaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "carnotaurus_saddle"
+    },
+    {
+      "id": "gear_repair_ankylosaurus_saddle",
+      "name": "Repair Ankylosaurus Fortress Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "bone_plate", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "ankylosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "ankylosaurus_saddle"
+    },
+    {
+      "id": "gear_repair_raptor_bone_barding",
+      "name": "Repair Raptor Bone Barding",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "bone_plate", "qty": 1 },
+        { "item_id": "fiber_rope", "qty": 1 }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "raptor_bone_barding",
+      "output_qty": 1,
+      "upgrade_target_item_id": "raptor_bone_barding"
+    }
+,
+    {
+      "id": "apothecary_restorative_tonic",
+      "name": "Brew Restorative Tonic",
+      "category": "consumables",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_apothecary",
+      "inputs": [
+        {
+          "item_id": "healing_herb",
+          "qty": 2
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "stamina_tonic",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    }
+,
+    {
+      "id": "apothecary_mount_balm",
+      "name": "Prepare Mount Healing Balm",
+      "category": "consumables",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_apothecary",
+      "inputs": [
+        {
+          "item_id": "healing_herb",
+          "qty": 3
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "mount_healing_balm",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    }
+,
+    {
+      "id": "apothecary_mount_tonic",
+      "name": "Brew Mount Restorative Tonic",
+      "category": "consumables",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_apothecary",
+      "inputs": [
+        {
+          "item_id": "mount_healing_balm",
+          "qty": 2
+        },
+        {
+          "item_id": "healing_herb",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "mount_restorative_tonic",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_reinforced_leather_dinosaur",
+      "name": "Harden Dinosaur Leather",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "dinosaur_hide",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_leather",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_osteoderm_plate",
+      "name": "Lash Osteoderm Plate",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 3
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_shell_plate",
+      "name": "Lash Shell Plate",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "shell_fragment",
+          "qty": 4
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_tooth_plate",
+      "name": "Stud Tooth Plate",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "predator_tooth",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "reinforced_bone_plate",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_arco_longo_ipe_theropod",
+      "name": "Craft Ipê Warbow (theropod fletching)",
+      "category": "weapons",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        {
+          "item_id": "treated_wood",
+          "qty": 4
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "theropod_feather",
+          "qty": 4
+        }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
     }
   ]
 }

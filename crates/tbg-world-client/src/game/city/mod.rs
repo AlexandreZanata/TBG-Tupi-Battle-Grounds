@@ -15,7 +15,7 @@ use bevy::{
 pub(super) use forge::update as chimney_smoke;
 pub(super) use panel::{paint, setup, text as panel_text};
 use tbg_world_core::{
-    Position, RegionId,
+    Position, RegionId, Reputation,
     content::{RegionDefinition, ServiceAvailability, SettlementService},
 };
 
@@ -33,6 +33,14 @@ pub(super) enum Handler {
     Market,
     /// ECO03: refine, components or recipes at a workshop counter.
     Workshop,
+    /// ECO05: install and remove saddles and armor at Casa da Montaria.
+    Gear,
+    /// ECO06: both bodies' health, recovery and healing at the stable or the Botica.
+    Recovery,
+    /// ECO06: the wanted board at the explorer lodge.
+    Wanted,
+    /// ECO06: an available capability the explorer's reputation bars (ADR-0041 §8).
+    Restricted,
     Preview,
 }
 #[derive(Resource, Default)]
@@ -42,6 +50,8 @@ pub(in crate::game) struct ServiceContext {
     pub(in crate::game) open: bool,
     pub(super) tab: usize,
     pub(in crate::game) consumed: bool,
+    /// ECO06: the explorer's reputation by the latest life view; counters check it.
+    pub(in crate::game) reputation: Reputation,
 }
 impl ServiceContext {
     pub(in crate::game) fn close(&mut self) {
@@ -64,11 +74,18 @@ impl ServiceContext {
         if !matches!(cap.availability, ServiceAvailability::Available) {
             return Handler::Preview;
         }
+        // The authority refuses too; this only keeps a barred panel from opening at all.
+        if !cap.admits(self.reputation) {
+            return Handler::Restricted;
+        }
         match (service.id.as_str(), cap.id.as_str()) {
             ("explorer_bank", "bank") => Handler::Bank,
             ("mount_stable", "mounts") => Handler::Stable,
+            ("mount_stable", "saddles" | "armor") => Handler::Gear,
+            (_, "recovery") => Handler::Recovery,
+            (_, "wanted") => Handler::Wanted,
             (_, "buy" | "sell" | "barter") => Handler::Market,
-            (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair") => {
+            (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair" | "gear") => {
                 Handler::Workshop
             }
             _ => Handler::Preview,
@@ -167,6 +184,9 @@ pub(super) fn route(
     mut context: ResMut<ServiceContext>,
 ) {
     context.consumed = false;
+    context.reputation = frame.life.as_ref().map_or(Reputation::Citizen, |view| {
+        super::life::standing::reputation(view.record.reputation)
+    });
     let region = frame.region_id.and_then(|id| catalog.0.region_by_id(id));
     let near = if frame.status == ClientStatus::Active
         && !ui.map.captures_input()

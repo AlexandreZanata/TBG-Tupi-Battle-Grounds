@@ -1,6 +1,9 @@
-"""Render the ECO03 forge material icons (128 px, transparent) with Blender.
+"""Render the ECO03 forge material icons and the ECO06 Botica mount remedies (128 px,
+transparent) with Blender.
 
-    blender -b -P tools/ui/forge_icons.py -- OUT_DIR
+    blender -b -P tools/ui/forge_icons.py -- OUT_DIR [ITEM,ITEM...]
+
+Naming items renders only those, so the other icons are not re-rendered.
 
 Each icon is modelled procedurally from primitives with physically based materials, lit by
 a warm key and a cool rim like the field-kit set, rendered at 256 px in Cycles and saved as
@@ -14,7 +17,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-OUT = Path(sys.argv[sys.argv.index("--") + 1])
+ARGS = sys.argv[sys.argv.index("--") + 1:]
+OUT = Path(ARGS[0])
+ONLY = set(ARGS[1].split(",")) if len(ARGS) > 1 else None
 
 
 def reset():
@@ -207,6 +212,81 @@ def metal_plate():
             finish(bpy.context.object, rivet, 0)
 
 
+def glass(name, tint):
+    """Thick, slightly tinted bottle glass."""
+    mat = material(name, tint, 0.08)
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Transmission Weight"].default_value = 0.92
+    bsdf.inputs["IOR"].default_value = 1.48
+    return mat
+
+
+def leaf_sprig(at, angle, mat, length=0.34):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=length / 2, location=at, segments=24, ring_count=12)
+    leaf = bpy.context.object
+    leaf.scale = (1.0, 0.36, 0.08)
+    leaf.rotation_euler = (0.35, 0.0, angle)
+    finish(leaf, mat, 0)
+
+
+def mount_healing_balm():
+    """A squat, glazed clay pot of dark herbal salve with fresh leaves, tied with twine and a
+    bone tag."""
+    clay = material("clay", (0.24, 0.10, 0.05), 0.7, grain=("noise", (0.36, 0.16, 0.07)),
+                    scale=9.0, bump=0.35)
+    glaze = material("glaze", (0.08, 0.16, 0.10), 0.25, grain=("noise", (0.14, 0.26, 0.15)),
+                     scale=6.0, bump=0.1)
+    finish(cylinder(0.62, 0.66, at=(0, 0, 0.33), vertices=48), clay, 0.08)
+    finish(cylinder(0.635, 0.16, at=(0, 0, 0.5), vertices=48), glaze, 0.02)
+    finish(torus(0.6, 0.07, at=(0, 0, 0.66)), clay, 0)
+    salve = material("salve", (0.10, 0.24, 0.06), 0.3, grain=("noise", (0.20, 0.38, 0.10)),
+                     scale=14.0, bump=0.6)
+    finish(cylinder(0.55, 0.1, at=(0, 0, 0.64), vertices=48), salve, 0.04)
+    leaf = material("leaf", (0.06, 0.20, 0.04), 0.5, grain=("noise", (0.14, 0.34, 0.07)),
+                    scale=20.0, bump=0.25)
+    for i, a in enumerate((0.3, 1.5, 2.7, 3.9, 5.1)):
+        leaf_sprig((0.3 * math.cos(a), 0.3 * math.sin(a), 0.74), a + 0.5, leaf, 0.62 - 0.04 * i)
+    twine = material("twine", ROPE[0], 0.8, grain=("wave", ROPE[1]), scale=40.0, bump=0.3)
+    finish(torus(0.64, 0.04, at=(0, 0, 0.3)), twine, 0)
+    bone = material("bone", BONE[0], 0.55, grain=("noise", BONE[1]), scale=12.0, bump=0.3)
+    finish(box((0.06, 0.2, 0.3), at=(0.52, -0.42, 0.16), rot=(0.0, 0.2, -0.7)), bone, 0.02)
+
+
+def mount_restorative_tonic():
+    """A round flask of deep amber-red tonic in a rope net, corked, with a claw charm."""
+    bottle = glass("flask", (0.42, 0.50, 0.40))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.55, location=(0, 0, 0.55), segments=48,
+                                         ring_count=24)
+    body = bpy.context.object
+    body.scale = (1.0, 1.0, 0.92)
+    finish(body, bottle, 0)
+    finish(cylinder(0.16, 0.42, at=(0, 0, 1.12), vertices=32), bottle, 0.03)
+    tonic = material("tonic", (0.30, 0.04, 0.02), 0.12)
+    nodes = tonic.node_tree.nodes["Principled BSDF"]
+    nodes.inputs["Emission Color"].default_value = (0.75, 0.16, 0.03, 1)
+    nodes.inputs["Emission Strength"].default_value = 0.35
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.5, location=(0, 0, 0.5), segments=48,
+                                         ring_count=24)
+    liquid = bpy.context.object
+    liquid.scale = (1.0, 1.0, 0.82)
+    finish(liquid, tonic, 0)
+    rope = material("rope", ROPE[1], 0.85, grain=("wave", ROPE[0]), scale=40.0, bump=0.4)
+    for z, r in ((0.2, 0.47), (0.55, 0.57), (0.88, 0.45), (1.05, 0.18)):
+        finish(torus(r, 0.035, at=(0, 0, z)), rope, 0)
+    for k in range(6):
+        a = k * math.pi / 3
+        strand = cylinder(0.025, 0.9, at=(0.55 * math.cos(a), 0.55 * math.sin(a), 0.55),
+                          rot=(0.0, 0.0, 0.0), vertices=8)
+        finish(strand, rope, 0)
+    cork = material("cork", (0.40, 0.26, 0.13), 0.85, grain=("noise", (0.26, 0.16, 0.08)),
+                    scale=30.0, bump=0.5)
+    finish(cylinder(0.14, 0.22, at=(0, 0, 1.4), vertices=24), cork, 0.04)
+    bone = material("bone", BONE[0], 0.5, grain=("noise", BONE[1]), scale=12.0, bump=0.3)
+    bpy.ops.mesh.primitive_cone_add(radius1=0.07, depth=0.36, location=(0.42, -0.42, 0.62),
+                                    rotation=(0.3, 2.6, 0.6))
+    finish(bpy.context.object, bone, 0.01)
+
+
 ICONS = {
     "treated_wood": treated_wood,
     "treated_leather": treated_leather,
@@ -219,6 +299,8 @@ ICONS = {
                            iron_ingot((0.05, 0.02, 0.5), (0, 0, -0.05))),
     "metal_fittings": metal_fittings,
     "metal_plate": metal_plate,
+    "mount_healing_balm": mount_healing_balm,
+    "mount_restorative_tonic": mount_restorative_tonic,
 }
 
 
@@ -252,6 +334,8 @@ def stage(scene):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for item, build in ICONS.items():
+        if ONLY is not None and item not in ONLY:
+            continue
         scene = reset()
         build()
         stage(scene)
@@ -264,4 +348,5 @@ def main():
         image.save()
 
 
-main()
+if __name__ == "__main__":
+    main()

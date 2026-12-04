@@ -2,6 +2,7 @@
 //! the character's crafting revision as the operation identity, and a savepoint around every
 //! craft so a refusal consumes nothing. The authority supplies the station and its reach.
 //! ECO04: the same core makes individual weapons and upgrades and repairs carried ones.
+//! ECO05: at the mount artisan it makes saddles and armor and services owned gear pieces.
 mod craft;
 mod plan;
 mod receipts;
@@ -26,12 +27,15 @@ pub(crate) struct Counter {
     pub weapons: bool,
     pub upgrade: bool,
     pub repair: bool,
+    /// ECO05: a mount artisan: it crafts saddles and armor and services gear, not weapons.
+    pub artisan: bool,
+    pub gear: bool,
 }
 
 impl Counter {
     /// An armoury counter: its views carry the belt the authority arms.
     pub(crate) fn armory(self) -> bool {
-        self.weapons || self.upgrade || self.repair
+        !self.artisan && (self.weapons || self.upgrade || self.repair)
     }
 }
 
@@ -47,6 +51,8 @@ pub(crate) struct Request {
     pub action: CraftAction,
     /// ECO04: live wear of the carried weapons, recorded before anything is read or changed.
     pub wear: Vec<armory::Wear>,
+    /// ECO05: every dinosaur coat with its public ordinal, for the coats a gear recipe fits.
+    pub coats: Vec<(String, u16)>,
 }
 
 impl Request {

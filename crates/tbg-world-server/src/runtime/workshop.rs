@@ -24,6 +24,29 @@ pub(super) struct Pending {
     receiver: oneshot::Receiver<Result<CraftView, StorageError>>,
     /// ECO04: an armoury view carries the belt the authority arms.
     armory: bool,
+    /// ECO05: work at the mount artisan changes installed gear the actor wears.
+    artisan: bool,
+}
+
+/// Every dinosaur coat the rig map names, with its public ordinal (the coats a gear recipe
+/// fits).
+pub(super) fn coats(
+    catalog: &tbg_world_core::content::Catalog,
+    ground: &GroundState,
+) -> Vec<(String, u16)> {
+    ground
+        .hunting
+        .catalog
+        .mount_rigs
+        .keys()
+        .filter_map(|key| {
+            let ordinal = catalog.content_ref(tbg_world_core::content::ContentId {
+                kind: tbg_world_core::content::DefinitionKind::Mount,
+                key,
+            })?;
+            Some((key.clone(), ordinal))
+        })
+        .collect()
 }
 
 /// The station bound to the counter in reach, and which crafting tabs that counter opens.
@@ -33,18 +56,32 @@ fn resolve(
     ground: &GroundState,
 ) -> Option<(String, Counter)> {
     let service = region.counter_in_reach(session.lease)?;
+    // ECO06: the counter's declared reputations decide who it serves.
+    let reputation = region.standing(session.lease.entity()).ok()?.reputation;
+    if !service.admits(reputation) {
+        return None;
+    }
     let station = ground.hunting.catalog.stations.values().find(|s| {
         s.region_id == region.definition().key() && s.service_id.as_deref() == Some(&service.id)
     })?;
+    // ECO05: a counter offering gear is a mount artisan: it crafts saddles and armor.
+    let artisan = service.offers("gear");
+    let craft = service.offers("craft");
     let counter = Counter {
         refine: service.offers("refine"),
         components: service.offers("components"),
-        weapons: service.offers("craft"),
+        weapons: craft && !artisan,
         upgrade: service.offers("upgrade"),
         repair: service.offers("repair"),
+        artisan,
+        gear: craft && artisan,
     };
-    (counter.refine || counter.components || service.offers("recipes") || counter.armory())
-        .then(|| (station.id.clone(), counter))
+    let open = counter.refine
+        || counter.components
+        || service.offers("recipes")
+        || counter.armory()
+        || artisan;
+    open.then(|| (station.id.clone(), counter))
 }
 
 impl Pending {
@@ -52,7 +89,7 @@ impl Pending {
         db: &Database,
         session: &SessionState,
         input: QueuedInput,
-        (region, ground): (Option<&RegionState>, &GroundState),
+        (region, ground, coats): (Option<&RegionState>, &GroundState, Vec<(String, u16)>),
         (revision, catalog, action): (u64, u32, CraftAction),
     ) -> Result<Self, (QueuedInput, ResultCode)> {
         // An open panel grants nothing: reach is checked again for every request that works.
@@ -81,6 +118,7 @@ impl Pending {
             catalog,
             action,
             wear: region.map_or_else(Vec::new, |r| Armory::reports(r, session.lease.entity())),
+            coats,
         };
         match db.try_workshop(request) {
             Ok(receiver) => Ok(Self {
@@ -88,6 +126,7 @@ impl Pending {
                 slot,
                 receiver,
                 armory: counter.armory(),
+                artisan: counter.artisan,
             }),
             Err(_) => Err((input, ResultCode::Busy)),
         }
@@ -96,7 +135,7 @@ impl Pending {
 
 impl Owner {
     pub(super) fn finish_workshops(&mut self, now: Instant) {
-        for resident in self.residents.values_mut() {
+        for (&character, resident) in &mut self.residents {
             let Some(pending) = resident.workshop.as_mut() else {
                 continue;
             };
@@ -127,6 +166,13 @@ impl Owner {
                     detach(&mut self.world, resident, now, CloseReason::Detached);
                     continue;
                 }
+            }
+            // ECO05: an upgraded or repaired piece may be installed: the actor rereads its gear.
+            if pending.artisan
+                && view.result == CraftResult::Applied
+                && let Ok(who) = i64::try_from(character.get())
+            {
+                Self::reload_gear(&self.db, &self.ground, resident, who);
             }
             let Some(session) = resident.session.as_mut() else {
                 continue;

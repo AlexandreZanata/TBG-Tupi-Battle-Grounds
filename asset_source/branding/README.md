@@ -26,7 +26,58 @@ and exporter by SHA-256. Generated paths follow their packaging role.
 | `exports/logo_simplified.png`, `exports/logo_monochrome.png` | Small placement and single-ink reproduction |
 | `exports/logo_dark_surface.png`, `exports/logo_light_surface.png` | Wordmarks tuned for the named background |
 | `exports/logo_symbol.svg`, `exports/logo_symbol.png` | Independent field seal |
-| `exports/icons/icon_*.png` | App icons at 16, 24, 32, 48, 64, 128, 180, 256 and 512 px |
-| `../../packaging/windows/tbg-origins.ico` | Seven embedded Windows icon resolutions |
-| `../../packaging/linux/tbg-origins.png` | Desktop entry's installed 256 px icon |
-| `../../assets/branding/icon_32.png`, `../../web/landing/` | Web client favicon, landing favicons, header wordmark and footer seal |
+| `exports/icons/icon_*.png` | Field seal reference exports at 16 to 512 px |
+| `../../assets/branding/icon_32.png` | Field seal favicon for the browser game |
+
+## Official desktop icon and Tupi Coin
+
+The project owner supplied the two original PNGs and authorized distribution
+of the icons with TBG Origins under the [project license](../../LICENSE).
+The checked-in desktop master is a lossless 512 px reduction of the
+application art. The coin master trims and cleans the transparent rim,
+keeps the gold relief and centers it on a 256 px square with transparent
+padding.
+
+| Owner-supplied original | Original SHA-256 | Prepared master |
+| --- | --- | --- |
+| Gold Dinosaur Skull Medallion.png | `97ba27a6938054ab9671ba7df4e48ad7927910fd32b5c00d65c7833fcc759d6e` | [Desktop icon](desktop-icon.png) |
+| Tupi Coin_ Ancient Dinosaur Skull Emblem.png | `0844fb958d5dcf57f44cbc185e5574ac5434a055340ac0d20744c90892e8ead7` | [Tupi Coin](tupi-coin.png) |
+
+Run the desktop and currency export with Python 3 and Pillow:
+
+```sh
+python3 tools/assets/branding/export_desktop.py
+```
+
+| File | Use |
+| --- | --- |
+| [Windows ICO](../../packaging/windows/tbg-origins.ico) | Embedded executable icon at 16, 24, 32, 48, 64, 128 and 256 px |
+| [Linux PNG](../../packaging/linux/tbg-origins.png) | 256 px icon for the installed desktop entry |
+| [Tupi Coin PNG](../../assets/ui/icons/tupi_coin.png) | 128 px transparent sprite used by the HUD purse, market and workshop |
+
+## Landing page identity
+
+The project owner supplied the [square reference](landing-logo.webp).
+Its original PNG has SHA-256
+`dcffae7796b66a9dda334a174a6f3a3800add0e20bcc6d6833b04716071ada38`.
+The promotional site uses the [horizontal ImageGen adaptation](landing-logo-wide.webp).
+Its last design instruction was to place T first, B in the center and G
+at the right, with ORIGINS below, while preserving the dinosaur skull,
+gold frame, emerald stone and transparent exterior of the 3:1 plaque.
+The generated PNG has SHA-256
+`66f6ab731e9593a7a7f6012f189687bf2db4f481ed9346c6731aa29ddee5b264`.
+The site uses the official desktop skull as its browser icon.
+
+Regenerate the promotional logo and browser icons with Python 3 and Pillow.
+
+```sh
+python3 tools/assets/branding/export_landing.py
+```
+
+| File | Use |
+| --- | --- |
+| [192 px WebP](../../web/landing/media/origins-logo-192.webp) | Logo for the header, footer and supporting pages |
+| [384 px WebP](../../web/landing/media/origins-logo-384.webp) | Hero logo for standard-density displays |
+| [768 px WebP](../../web/landing/media/origins-logo-768.webp) | Hero logo for high-density displays |
+| [32 px PNG](../../web/landing/media/icon-32.png) and [ICO](../../web/landing/favicon.ico) | Browser tab icons at 16, 32 and 48 px |
+| [180 px PNG](../../web/landing/apple-touch-icon.png) | Touch bookmark icon |

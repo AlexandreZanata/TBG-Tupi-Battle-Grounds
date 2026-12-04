@@ -19,6 +19,7 @@ VIEWS = {
     'carabina_explorador': (.97, -.12, .23),
     'pistola_silex_dupla': (.68, -.18, .72),
     'arco_longo_ipe': (.85, -.45, .23),
+    'arco_explorador': (.85, -.45, .23),
     'mosquete_cacador_alfa': (.91, -.14, .38),
 }
 
@@ -27,7 +28,8 @@ def render(name, direction):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     bpy.ops.import_scene.gltf(filepath=str(ROOT / 'assets/equipment' / name / 'lod0.glb'))
-    meshes = [ob for ob in scene.objects if ob.type == 'MESH' and not ob.hide_render]
+    # visible_get() skips the importer's hidden bone-shape mesh of skinned (ART-015) weapons.
+    meshes = [ob for ob in scene.objects if ob.type == 'MESH' and ob.visible_get() and not ob.hide_render]
     points = np.asarray([list(ob.matrix_world @ v.co) for ob in meshes for v in ob.data.vertices])
     normal = Vector(direction).normalized()
     camera_rotation = (-normal).to_track_quat('-Z', 'Y')

@@ -10,7 +10,9 @@ mod target_plate;
 pub(in crate::game) mod theme;
 pub(in crate::game) mod viewport;
 
+pub(in crate::game) use crest::VitalsSlot;
 pub(super) use crest::toggle_help;
+pub(in crate::game) use crest_layout::gauge;
 pub(super) use progress::progress;
 pub(super) use theme::display_name;
 

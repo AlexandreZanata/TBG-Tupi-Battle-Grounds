@@ -220,6 +220,7 @@ fn interpolate(
         pvp_flags: latest.pvp_flags,
         appearance: latest.appearance,
         level: latest.level,
+        standing: latest.standing,
         rider: sample.rider_at(target_ms),
     }
 }

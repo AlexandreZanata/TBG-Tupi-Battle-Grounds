@@ -66,6 +66,8 @@ cue has an `event`, a number of `variants`, layers and a mastering chain.
 - `profiles` render the same recipe for a relative of the species with a size
   shift, such as a juvenile. `retire` drops legacy cues that have no
   replacement, such as an attack for a passive animal.
+- `quality` (recipe or cue) lowers the Vorbis quality from 4 for diffuse
+  textures, such as the positioned spot ambience in `recipes/spots/`.
 
 Every seed derives from the recipe id, event and variant. The same recipe,
 sources and pipeline version produce the same audio.

@@ -97,7 +97,7 @@ fn title(l: Locale, card: &WeaponCard) -> String {
     }
 }
 
-fn needs(ui: &mut Ui, parent: Entity, view: &CraftView, goods: &[CraftGood]) {
+pub(super) fn needs(ui: &mut Ui, parent: Entity, view: &CraftView, goods: &[CraftGood]) {
     let l = ui.l;
     if goods.is_empty() {
         let none = tr(l, "Sem materiais", "No materials");
@@ -121,7 +121,7 @@ fn needs(ui: &mut Ui, parent: Entity, view: &CraftView, goods: &[CraftGood]) {
     }
 }
 
-fn price(l: Locale, cost: u32) -> String {
+pub(super) fn price(l: Locale, cost: u32) -> String {
     if cost == 0 {
         tr(l, "sem custo", "no cost").to_owned()
     } else {
@@ -247,7 +247,7 @@ pub(super) fn weapons(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &Cr
     ui.label(parent, away, 11., MUTED);
 }
 
-fn quote_body(ui: &mut Ui, parent: Entity, view: &CraftView, quote: &ServiceQuote) {
+pub(super) fn quote_body(ui: &mut Ui, parent: Entity, view: &CraftView, quote: &ServiceQuote) {
     let l = ui.l;
     ui.label(parent, tr(l, "Materiais", "Materials"), 12., MUTED);
     needs(ui, parent, view, &quote.inputs);

@@ -1,7 +1,8 @@
 //! Settle one craft inside the caller's savepoint. Lock order, shared with commerce, the bank
 //! and loot: the character's progression and bag rows, then its wallet (only when the recipe
 //! costs coins), then the receipt and the outbox event, published only after commit. A weapon
-//! recipe mints one individual instance into the bag, or the vault when the belt is full.
+//! recipe mints one individual instance into the bag, or the vault when the belt is full; a
+//! saddle or armor recipe mints one into a free bag slot (ECO05).
 use super::{Request, armory, goods, plan::Plan};
 use crate::persistence::{StorageError, statement_failure, uuid_text};
 use sha2::{Digest, Sha256};
@@ -176,14 +177,21 @@ pub(super) async fn apply(
         .goods
         .iter()
         .copied()
-        .filter(|(_, d)| !plan.weapon || *d < 0)
+        .filter(|(_, d)| !(plan.weapon || plan.gear) || *d < 0)
         .collect();
     if !goods::apply(tx, who, &moved).await? {
         return Ok(CraftResult::InventoryFull);
     }
-    let weapon = if plan.weapon {
+    let weapon = if plan.weapon || plan.gear {
         let capacity = goods::lock(tx, who).await?;
-        let Some(to) = armory::destination(tx, who, capacity).await? else {
+        let to = if plan.gear {
+            armory::free_bag_slot(tx, who, capacity)
+                .await?
+                .map(armory::Destination::Bag)
+        } else {
+            armory::destination(tx, who, capacity).await?
+        };
+        let Some(to) = to else {
             return Ok(CraftResult::InventoryFull);
         };
         let item = req

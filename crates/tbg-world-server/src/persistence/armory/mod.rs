@@ -235,7 +235,26 @@ pub(crate) async fn destination(
     })
 }
 
-/// Mint one crafted weapon at full durability into its destination, signed by its maker.
+/// The first free bag slot (ECO05 gear goes to the bag only: the bank stores weapons).
+pub(crate) async fn free_bag_slot(
+    tx: &Transaction<'_>,
+    who: i64,
+    bag: i16,
+) -> Result<Option<i16>, StorageError> {
+    Ok(tx
+        .query_one(
+            "SELECT min(n)::smallint FROM generate_series(0, $2::smallint - 1) n
+             WHERE NOT EXISTS (SELECT 1 FROM tbg_origins.inventory_slots s
+                 WHERE s.world_id = 1 AND s.character_id = $1 AND s.slot_index = n)",
+            &[&who, &bag],
+        )
+        .await
+        .map_err(statement_failure)?
+        .get(0))
+}
+
+/// Mint one crafted weapon or gear piece at full durability into its destination, signed by
+/// its maker.
 pub(crate) async fn mint(
     tx: &Transaction<'_>,
     who: i64,

@@ -22,7 +22,7 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.16 adds crafting at workshop counters and the recipient's workshop view (ECO03).
 /// 1.17 adds individual weapons: cards, the live belt, arming by position, weapon crafts,
 /// upgrades and repairs (ECO04).
-pub const VERSION_MINOR: u8 = 17;
+pub const VERSION_MINOR: u8 = 19;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -141,6 +141,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::VAULT
                 | crate::server::MARKET
                 | crate::server::WORKSHOP
+                | crate::server::GEAR
+                | crate::server::LIFE
+                | crate::server::WANTED
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -157,9 +160,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::ARSENAL) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::WANTED) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::ARSENAL) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::WANTED) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }

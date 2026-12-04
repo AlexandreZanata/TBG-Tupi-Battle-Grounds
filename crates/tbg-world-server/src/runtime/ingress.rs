@@ -41,6 +41,8 @@ impl Owner {
                 reply,
                 roster,
                 belt,
+                gear,
+                life,
                 carried_weapons,
                 entitled_weapons,
             } = admission;
@@ -52,7 +54,8 @@ impl Owner {
                     stored,
                     &stabled,
                     roster.as_deref(),
-                    (belt, carried_weapons, entitled_weapons),
+                    (belt, gear, carried_weapons, entitled_weapons),
+                    life,
                     carriage_revision,
                     wallet,
                     expires_at,
@@ -73,11 +76,13 @@ impl Owner {
         stored: StoredCharacter,
         stabled: &[(String, u32)],
         roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
-        (belt, carried_weapons, entitled_weapons): (
+        (belt, gear, carried_weapons, entitled_weapons): (
             Option<Vec<tbg_world_protocol::WeaponCard>>,
+            Vec<tbg_world_protocol::GearCard>,
             u16,
             u16,
         ),
+        life: Option<crate::persistence::life::StoredLife>,
         carriage_revision: u64,
         wallet: Wallet,
         expires_at: CredentialExpiry,
@@ -91,6 +96,7 @@ impl Owner {
         }
         self.rebuild_landing(&stored, stabled, roster, now)?;
         let already_resident = self.residents.get(&stored.character);
+        let fresh = already_resident.is_none();
         let wallet = already_resident.map_or(wallet, |resident| {
             if resident.wallet.revision > wallet.revision {
                 resident.wallet
@@ -175,6 +181,8 @@ impl Owner {
                     now,
                 ),
                 armory: Default::default(),
+                gear: Default::default(),
+                life: Default::default(),
             });
         if install
             && let Some(belt) = &belt
@@ -184,6 +192,7 @@ impl Owner {
         }
         // A new session receives the belt on its first tick.
         resident.armory.forget_sent();
+        let character = stored.character;
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
         }
@@ -192,6 +201,15 @@ impl Owner {
         resident.wallet = wallet;
         resident.carriage_revision = resident.carriage_revision.max(carriage_revision);
         resident.combat_retained_until = None;
+        // ECO05: an explorer entering the world wears its dinosaurs' gear from the start; a
+        // resident keeps its live gear and wear.
+        if fresh && !gear.is_empty() && !self.install_spawned_gear(character, gear) {
+            return Err(AdmitError::InvalidLocation);
+        }
+        // ECO06: the stored health and record, after the gear that sets the maxima.
+        if fresh && let Some(life) = life {
+            self.install_spawned_life(character, life, now);
+        }
         Ok(session)
     }
 
@@ -223,6 +241,7 @@ impl Owner {
         self.finish_vaults(now);
         self.finish_markets(now);
         self.finish_workshops(now);
+        self.finish_gear(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -245,6 +264,8 @@ impl Owner {
                 || resident.vault.is_some()
                 || resident.market.is_some()
                 || resident.workshop.is_some()
+                || resident.gear.pending.is_some()
+                || resident.life.holds_input()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -284,14 +305,68 @@ impl Owner {
                     action,
                 } = operation
                 {
+                    let coats = super::workshop::coats(&self.catalog, &self.ground);
                     match super::workshop::Pending::start(
                         &self.db,
                         session,
                         input,
-                        (self.world.region(route.entity().region), &self.ground),
+                        (
+                            self.world.region(route.entity().region),
+                            &self.ground,
+                            coats,
+                        ),
                         (revision, catalog, action),
                     ) {
                         Ok(p) => resident.workshop = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Life { revision, action } = operation {
+                    let started = match action {
+                        tbg_world_protocol::LifeAction::Wanted { page }
+                            if resident.life.board.is_none() =>
+                        {
+                            super::life_service::Board::start(&self.db, session, input, page)
+                                .map(|b| resident.life.board = Some(b))
+                        }
+                        tbg_world_protocol::LifeAction::Wanted { .. } => {
+                            Err((input, ResultCode::Busy))
+                        }
+                        _ if resident.life.pending.is_some() => Err((input, ResultCode::Busy)),
+                        _ => super::life_service::Pending::start(
+                            &self.db,
+                            session,
+                            input,
+                            (self.world.region(route.entity().region), &self.ground),
+                            (revision, action),
+                        )
+                        .map(|p| resident.life.pending = Some(p)),
+                    };
+                    if let Err((input, result)) = started {
+                        staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        });
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::MountGear { revision, action } = operation {
+                    match super::mount_gear::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (self.world.region(route.entity().region), &self.ground),
+                        (revision, action),
+                    ) {
+                        Ok(p) => resident.gear.pending = Some(p),
                         Err((input, result)) => staged.push(Staged {
                             input,
                             operation: Operation::Resolve(result),
@@ -396,6 +471,7 @@ impl Owner {
         let mut passages = Vec::new();
         let mut reserved = Vec::new();
         let mut defeats = Vec::new();
+        let mut life_events = Vec::new();
         let mut oldest_spawn_due_ticks = 0;
         for (index, &region) in self.regions.iter().enumerate() {
             let started = Instant::now();
@@ -462,6 +538,7 @@ impl Owner {
                 self.ground.queued.extend(self.ground.hunting.roll(event));
             }
             defeats.extend(step.defeats);
+            life_events.extend(step.life_events);
             self.health.ticks = self.health.ticks.saturating_add(1);
             for item in step.movement_results {
                 let result = if item.resolution.is_ok() {
@@ -486,6 +563,7 @@ impl Owner {
         }
         self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
         self.collect_passages(passages);
+        self.settle_life_events(life_events, Instant::now());
         reserved.retain(|job| defeats.contains(&job.event));
         Some((results, reserved))
     }
@@ -517,6 +595,8 @@ impl Owner {
                 | Operation::Farm { .. }
                 | Operation::Vault { .. }
                 | Operation::Market { .. }
+                | Operation::MountGear { .. }
+                | Operation::Life { .. }
                 | Operation::Craft { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
@@ -609,6 +689,7 @@ impl Owner {
 
     pub(super) fn dispatch_checkpoints(&mut self, now: Instant, final_checkpoint: bool) {
         self.sync_armories(now, final_checkpoint);
+        self.sync_life(now, final_checkpoint);
         let mut retired = Vec::new();
         for (&character, resident) in &mut self.residents {
             if resident.transfer.is_some() {

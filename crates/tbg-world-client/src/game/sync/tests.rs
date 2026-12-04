@@ -56,6 +56,7 @@ pub(in crate::game) fn row(id: u64, generation: u64, x_cm: i32) -> EntityRow {
         pvp_flags: 0,
         appearance: 0,
         level: 0,
+        standing: 0,
     }
 }
 
@@ -142,6 +143,31 @@ fn eco04_arming_a_belt_position_advances_the_sequence() {
     // Recording it must succeed, or the connection drops on the next weapon key.
     sync.record_sent(&catalog, &arm, ms(10)).unwrap();
     let next = sync.prepare_arm_weapon(0, ms(20)).unwrap();
+    assert!(matches!(
+        next,
+        ClientMsg::Intent(Intent { client_seq: 2, .. })
+    ));
+}
+
+#[test]
+fn eco05_a_gear_request_is_recorded_and_advances_the_sequence() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let action = tbg_world_protocol::GearAction::Unequip { mount: 7, slot: 2 };
+    let gear = sync.prepare_mount_gear(3, action, ms(10)).unwrap();
+    assert!(matches!(
+        gear,
+        ClientMsg::Intent(Intent {
+            client_seq: 1,
+            kind: IntentKind::MountGear { revision: 3, .. },
+            ..
+        })
+    ));
+    // Recording it must succeed, or the connection drops on the stable's first click.
+    sync.record_sent(&catalog, &gear, ms(10)).unwrap();
+    let next = sync
+        .prepare_mount_gear(0, tbg_world_protocol::GearAction::Inspect, ms(20))
+        .unwrap();
     assert!(matches!(
         next,
         ClientMsg::Intent(Intent { client_seq: 2, .. })

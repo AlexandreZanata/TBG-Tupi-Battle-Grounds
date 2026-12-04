@@ -4,7 +4,9 @@
 //! before the resident retires, hands over or the process cuts over.
 use std::time::Duration;
 
-use tbg_world_core::{ArmedWeapon, CharacterId, EntityHandle, RegionState, WorldState};
+use std::collections::BTreeMap;
+
+use tbg_world_core::{ArmedWeapon, CharacterId, EntityHandle, GearPiece, RegionState, WorldState};
 use tbg_world_protocol::{ArsenalView, ServerMsg, WEAPON_IN_BAG, WeaponCard, WeaponStats};
 use tokio::sync::oneshot::{self, error::TryRecvError};
 use tokio::time::Instant;
@@ -23,6 +25,8 @@ pub(crate) struct Armory {
     cards: Vec<WeaponCard>,
     /// What PostgreSQL holds per instance: (instance, repairs, durability).
     saved: Vec<([u8; 16], u32, u16)>,
+    /// ECO05: the same for the installed mount gear.
+    gear_saved: Vec<([u8; 16], u32, u16)>,
     worn_since: Option<Instant>,
     flight: Option<(Vec<Wear>, oneshot::Receiver<Result<(), StorageError>>)>,
     retry_at: Option<Instant>,
@@ -48,6 +52,23 @@ fn wear_of(region: &RegionState, handle: EntityHandle) -> Vec<ArmedWeapon> {
         .ok()
         .flatten()
         .map_or_else(Vec::new, |(weapons, _)| weapons)
+}
+
+/// Live wear of every carried weapon and every installed gear piece.
+fn live_wear(region: &RegionState, handle: EntityHandle) -> Vec<Wear> {
+    let weapons = wear_of(region, handle).into_iter().map(|w| Wear {
+        instance: w.instance.to_be_bytes(),
+        durability: w.durability,
+        repairs: w.maintenance,
+    });
+    let gear = region.mount_gear(handle).unwrap_or_default();
+    weapons
+        .chain(gear.values().flatten().map(|p| Wear {
+            instance: p.instance.to_be_bytes(),
+            durability: p.durability,
+            repairs: p.maintenance,
+        }))
+        .collect()
 }
 
 impl Armory {
@@ -82,36 +103,58 @@ impl Armory {
         Ok(())
     }
 
-    /// The live wear of every carried weapon, sent ahead of a bank or workshop operation.
-    pub(super) fn reports(region: &RegionState, handle: EntityHandle) -> Vec<Wear> {
-        wear_of(region, handle)
-            .iter()
-            .map(|w| Wear {
-                instance: w.instance.to_be_bytes(),
-                durability: w.durability,
-                repairs: w.maintenance,
-            })
-            .collect()
+    /// ECO05: remember what PostgreSQL holds for the installed gear just confirmed.
+    pub(super) fn remember_gear(&mut self, gear: &BTreeMap<u64, Vec<GearPiece>>) {
+        self.gear_saved = gear
+            .values()
+            .flatten()
+            .map(|p| (p.instance.to_be_bytes(), p.maintenance, p.durability))
+            .collect();
     }
 
-    fn unsaved(&self, live: &[ArmedWeapon]) -> Vec<Wear> {
+    /// Whether installed gear is worn without its stored state (after a cutover).
+    pub(super) fn gear_unknown(&self, region: &RegionState, handle: EntityHandle) -> bool {
+        self.gear_saved.is_empty()
+            && region
+                .mount_gear(handle)
+                .is_ok_and(|g| g.values().any(|p| !p.is_empty()))
+    }
+
+    /// The live wear of every carried weapon and installed gear piece, sent ahead of a bank,
+    /// workshop or stable operation.
+    pub(super) fn reports(region: &RegionState, handle: EntityHandle) -> Vec<Wear> {
+        live_wear(region, handle)
+    }
+
+    fn saved_entry(&mut self, instance: [u8; 16], repairs: u32) -> Option<&mut u16> {
+        self.saved
+            .iter_mut()
+            .chain(self.gear_saved.iter_mut())
+            .find(|(i, r, _)| *i == instance && *r == repairs)
+            .map(|(_, _, d)| d)
+    }
+
+    fn saved_durability(&self, instance: [u8; 16], repairs: u32) -> Option<u16> {
+        self.saved
+            .iter()
+            .chain(&self.gear_saved)
+            .find(|(i, r, _)| *i == instance && *r == repairs)
+            .map(|(_, _, d)| *d)
+    }
+
+    fn unsaved(&self, live: &[Wear]) -> Vec<Wear> {
         live.iter()
             .filter(|w| {
-                self.saved.iter().any(|(i, r, d)| {
-                    *i == w.instance.to_be_bytes() && *r == w.maintenance && w.durability < *d
-                })
+                self.saved_durability(w.instance, w.repairs)
+                    .is_some_and(|d| w.durability < d)
             })
-            .map(|w| Wear {
-                instance: w.instance.to_be_bytes(),
-                durability: w.durability,
-                repairs: w.maintenance,
-            })
+            .copied()
             .collect()
     }
 
-    /// True once no write is in flight and every carried weapon's wear is stored.
+    /// True once no write is in flight and every weapon's and gear piece's wear is stored.
     pub(super) fn settled(&self, region: &RegionState, handle: EntityHandle) -> bool {
-        self.flight.is_none() && self.unsaved(&wear_of(region, handle)).is_empty()
+        self.flight.is_none() && self.unsaved(&live_wear(region, handle)).is_empty()
     }
 
     fn land(&mut self, now: Instant) {
@@ -121,13 +164,10 @@ impl Armory {
         match receiver.try_recv() {
             Err(TryRecvError::Empty) => return,
             Ok(Ok(())) => {
-                for wear in reports.iter() {
-                    if let Some(saved) = self
-                        .saved
-                        .iter_mut()
-                        .find(|(i, r, _)| *i == wear.instance && *r == wear.repairs)
-                    {
-                        saved.2 = saved.2.min(wear.durability);
+                let reports = reports.clone();
+                for wear in &reports {
+                    if let Some(saved) = self.saved_entry(wear.instance, wear.repairs) {
+                        *saved = (*saved).min(wear.durability);
                     }
                 }
             }
@@ -142,7 +182,7 @@ impl Armory {
         &mut self,
         db: &Database,
         character: CharacterId,
-        live: &[ArmedWeapon],
+        live: &[Wear],
         urgent: bool,
         now: Instant,
     ) {
@@ -159,10 +199,8 @@ impl Armory {
         let worn = reports.iter().any(|w| {
             w.durability == 0
                 || self
-                    .saved
-                    .iter()
-                    .find(|(i, r, _)| *i == w.instance && *r == w.repairs)
-                    .is_some_and(|(_, _, d)| d.saturating_sub(w.durability) >= WEAR_BATCH)
+                    .saved_durability(w.instance, w.repairs)
+                    .is_some_and(|d| d.saturating_sub(w.durability) >= WEAR_BATCH)
         });
         if !(urgent || worn || now.duration_since(since) >= WEAR_IDLE) {
             return;
@@ -254,13 +292,19 @@ impl Owner {
             let Some(region) = self.world.region(resident.handle.region) else {
                 continue;
             };
-            let live = wear_of(region, resident.handle);
+            let live = live_wear(region, resident.handle);
             // A cutover image keeps the actor's belt but not its provenance: reread it.
             if resident.armory.cards.is_empty()
-                && !live.is_empty()
+                && !wear_of(region, resident.handle).is_empty()
                 && let Ok(who) = i64::try_from(character.get())
             {
                 Self::reload_belt(&self.db, resident, who);
+            }
+            // ECO05: likewise the installed gear's stored state.
+            if resident.armory.gear_unknown(region, resident.handle)
+                && let Ok(who) = i64::try_from(character.get())
+            {
+                super::Owner::reload_gear(&self.db, &self.ground, resident, who);
             }
             let urgent = draining || resident.retired_at.is_some() || resident.transfer.is_some();
             resident

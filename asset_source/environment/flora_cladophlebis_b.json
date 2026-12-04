@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_cladophlebis_b",
+  "template": "flora_cladophlebis_v1",
+  "seed": 1623,
+  "placeholder": false,
+  "shape": {
+    "height_m": 1.25,
+    "width_scale": 0.9,
+    "density": 1.3,
+    "curvature": 0.35,
+    "leaf_age": 0.38,
+    "tint_r": 0.97,
+    "tint_g": 1.02,
+    "tint_b": 0.98
+  }
+}

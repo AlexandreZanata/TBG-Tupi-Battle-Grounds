@@ -4,7 +4,7 @@ mod fixtures;
 use tbg_world_protocol::*;
 #[test]
 fn appearance_intention_uses_only_the_current_connection_and_catalog_ordinal() {
-    let bytes = fixtures::section(include_str!("fixtures/v1_17.hex"), "select_appearance");
+    let bytes = fixtures::section(include_str!("fixtures/v1_19.hex"), "select_appearance");
     let make = |ordinal| {
         ClientMsg::Intent(Intent {
             client_seq: 1,
