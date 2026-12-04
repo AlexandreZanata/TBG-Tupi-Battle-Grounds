@@ -31,16 +31,16 @@ and exporter by SHA-256. Generated paths follow their packaging role.
 
 ## Official desktop icon and Tupi Coin
 
-The project owner supplied the two original PNGs and authorized distribution
-of the icons with TBG Origins under the [project license](../../LICENSE).
-The checked-in desktop master is a lossless 512 px reduction of the
-application art. The coin master trims and cleans the transparent rim,
-keeps the gold relief and centers it on a 256 px square with transparent
-padding.
+The project owner selected the ImageGen fossil relief as the official
+application icon. The art direction uses a gold theropod skull with four
+bold teeth, two recessed cavities and a chamfered frame on deep green.
+The 512 px master retains the transparent perimeter. The owner-supplied
+coin master uses a transparent, padded 256 px canvas. The published art
+uses the [project license](../../LICENSE).
 
-| Owner-supplied original | Original SHA-256 | Prepared master |
+| Approved artwork | Original SHA-256 | Prepared master |
 | --- | --- | --- |
-| Gold Dinosaur Skull Medallion.png | `97ba27a6938054ab9671ba7df4e48ad7927910fd32b5c00d65c7833fcc759d6e` | [Desktop icon](desktop-icon.png) |
+| Minted Fossil | `aa4785c50048c519aba690b907df77d767c9a0644b1fdb92646d1277db7b0edc` | [Desktop icon](desktop-icon.png) |
 | Tupi Coin_ Ancient Dinosaur Skull Emblem.png | `0844fb958d5dcf57f44cbc185e5574ac5434a055340ac0d20744c90892e8ead7` | [Tupi Coin](tupi-coin.png) |
 
 Run the desktop and currency export with Python 3 and Pillow:
@@ -66,7 +66,7 @@ at the right, with ORIGINS below, while preserving the dinosaur skull,
 gold frame, emerald stone and transparent exterior of the 3:1 plaque.
 The generated PNG has SHA-256
 `66f6ab731e9593a7a7f6012f189687bf2db4f481ed9346c6731aa29ddee5b264`.
-The site uses the official desktop skull as its browser icon.
+The site uses the official Minted Fossil as its browser icon.
 
 Regenerate the promotional logo and browser icons with Python 3 and Pillow.
 
