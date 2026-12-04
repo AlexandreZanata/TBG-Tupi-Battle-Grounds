@@ -11,7 +11,7 @@
     "export_cameras": false,
     "export_def_bones": true,
     "export_draco_mesh_compression_enable": false,
-    "export_extras": false,
+    "export_extras": true,
     "export_force_sampling": true,
     "export_format": "GLB",
     "export_frame_range": false,
@@ -29,7 +29,7 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "f1ae54c837792ec834637c036f3e9e4ef62045b599cd47aacf81397d6b2f444e",
+  "generator_sources_sha256": "f8abcb8a6202a39f02fac594282402f9a1982594d4ee0bba08517684fcf85e89",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {

@@ -2926,77 +2926,281 @@
   ]
  },
  "environment/forest_cecropia_a/lod0.glb": {
-  "file": "a3a0ca023489b93f2c8d3d65.png",
-  "recipe": "bad3dcfb39a26da0d4d5bb0b11edc64a6770537e7ae5a898a3a7cbb0191abba9",
+  "file": "1601babe96381243baa0eb1c.png",
+  "recipe": "ae54a222e1313687deefd99959aa02d2b8b779f084f15f4fde786c590e1d7709",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 1432263563,
+    "stamp": 3425103656,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 579668096,
+    "stamp": 670093761,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 38273167,
+    "stamp": 4023959603,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 802608865,
+    "stamp": 612264092,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 445712554,
+    "stamp": 2715590941,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 2008005072,
+    "stamp": 3767769712,
     "width": 1024
    }
   ]
  },
- "environment/forest_fern_a/lod0.glb": {
-  "file": "0510bac4fe8ad823222ef22e.png",
-  "recipe": "79848772e70dc65dd792ceab0abc11e3ceb6da30a1f61e1ef2fe418566a5439a",
+ "environment/forest_cecropia_a/lod1.glb": {
+  "file": "1601babe96381243baa0eb1c.png",
+  "recipe": "ae54a222e1313687deefd99959aa02d2b8b779f084f15f4fde786c590e1d7709",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 1452403713,
+    "stamp": 3425103656,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 3956445306,
+    "stamp": 670093761,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
-    "role": "cutout",
-    "stamp": 1622176434,
+    "role": "albedo",
+    "stamp": 4023959603,
     "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 612264092,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2715590941,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3767769712,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_cecropia_a/lod2.glb": {
+  "file": "1601babe96381243baa0eb1c.png",
+  "recipe": "ae54a222e1313687deefd99959aa02d2b8b779f084f15f4fde786c590e1d7709",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3425103656,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 670093761,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4023959603,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 612264092,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2715590941,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3767769712,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_fern_a/lod0.glb": {
+  "file": "fd2a43439a874c4d72b20f00.png",
+  "recipe": "6d2b92f026e29242b67bd1dda0bf9099bd0e04769dd2f45790ec87fb6e1764bd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 589801470,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 792985932,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3497262890,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_fern_a/lod1.glb": {
+  "file": "fd2a43439a874c4d72b20f00.png",
+  "recipe": "6d2b92f026e29242b67bd1dda0bf9099bd0e04769dd2f45790ec87fb6e1764bd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 589801470,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 792985932,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3497262890,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_fern_a/lod2.glb": {
+  "file": "fd2a43439a874c4d72b20f00.png",
+  "recipe": "6d2b92f026e29242b67bd1dda0bf9099bd0e04769dd2f45790ec87fb6e1764bd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 589801470,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 792985932,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3497262890,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_flower_a/lod0.glb": {
+  "file": "dca5fa1de4b59f652c9e35de.png",
+  "recipe": "1ad9552cdb42f8c56f0b0463f4162017f28e2ee24034107923523568beea7431",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1807424510,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2869606750,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2551653789,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_flower_a/lod1.glb": {
+  "file": "dca5fa1de4b59f652c9e35de.png",
+  "recipe": "1ad9552cdb42f8c56f0b0463f4162017f28e2ee24034107923523568beea7431",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1807424510,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2869606750,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2551653789,
+    "width": 512
    }
   ]
  },
@@ -3027,78 +3231,417 @@
    }
   ]
  },
+ "environment/forest_grass_a/lod0.glb": {
+  "file": "af7af8afed5fd8d797dc7967.png",
+  "recipe": "a462b0bf2369b2f8b6c0d9d7be5137e47d3144d702386ffd63b1ed4bb8ece102",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4202117235,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2639406718,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2417995822,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_grass_a/lod1.glb": {
+  "file": "af7af8afed5fd8d797dc7967.png",
+  "recipe": "a462b0bf2369b2f8b6c0d9d7be5137e47d3144d702386ffd63b1ed4bb8ece102",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4202117235,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2639406718,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2417995822,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_lilypad_a/lod0.glb": {
+  "file": "c7795e2f061791eb34fa7cf6.png",
+  "recipe": "027363507e2f7803d83771f8709a2bae0e27fe9340f74b39e897b72e095af186",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3240074783,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3739660077,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1688992101,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_lilypad_a/lod1.glb": {
+  "file": "c7795e2f061791eb34fa7cf6.png",
+  "recipe": "027363507e2f7803d83771f8709a2bae0e27fe9340f74b39e897b72e095af186",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3240074783,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3739660077,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1688992101,
+    "width": 512
+   }
+  ]
+ },
  "environment/forest_log_a/lod0.glb": {
-  "file": "0bed4c64ad90e9e094b94607.png",
-  "recipe": "9986943ad5f2f85dca40ec9c48972a00597244ee8873d1857478e3d48051880a",
+  "file": "b53656b881e5043c0f01da35.png",
+  "recipe": "2508d8ceee901c4ad94992ed9005cdaca93de3cc3dc67352e388cf508de8fc46",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 402431588,
+    "stamp": 515548565,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 1025895295,
+    "stamp": 1706453078,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2333780830,
+    "stamp": 3925234758,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_log_a/lod1.glb": {
+  "file": "b53656b881e5043c0f01da35.png",
+  "recipe": "2508d8ceee901c4ad94992ed9005cdaca93de3cc3dc67352e388cf508de8fc46",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 515548565,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1706453078,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3925234758,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_log_a/lod2.glb": {
+  "file": "b53656b881e5043c0f01da35.png",
+  "recipe": "2508d8ceee901c4ad94992ed9005cdaca93de3cc3dc67352e388cf508de8fc46",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 515548565,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1706453078,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3925234758,
     "width": 1024
    }
   ]
  },
  "environment/forest_parana_pine_a/lod0.glb": {
-  "file": "9f6a47cf81ce0525a3e12349.png",
-  "recipe": "bdeed6a02b941cb7c8ed8b83c19aadf8efb8cd9695f7b7a9e1abdfcced98cab9",
+  "file": "4fbc5c90f99d0a0384bbc648.png",
+  "recipe": "cf52cf6d388819e0d056b66e7425e34752d2112b8162123b9b999032bb03b60e",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 257694309,
+    "stamp": 3727539445,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 551114586,
+    "stamp": 108097651,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 623159050,
+    "stamp": 1047729096,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 1844560136,
+    "stamp": 1772301076,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 2055206524,
+    "stamp": 3206371812,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 1760182269,
+    "stamp": 613843351,
     "width": 1024
+   }
+  ]
+ },
+ "environment/forest_parana_pine_a/lod1.glb": {
+  "file": "4fbc5c90f99d0a0384bbc648.png",
+  "recipe": "cf52cf6d388819e0d056b66e7425e34752d2112b8162123b9b999032bb03b60e",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3727539445,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 108097651,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1047729096,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1772301076,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3206371812,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 613843351,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_parana_pine_a/lod2.glb": {
+  "file": "4fbc5c90f99d0a0384bbc648.png",
+  "recipe": "cf52cf6d388819e0d056b66e7425e34752d2112b8162123b9b999032bb03b60e",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3727539445,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 108097651,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1047729096,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1772301076,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3206371812,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 613843351,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_reed_a/lod0.glb": {
+  "file": "0f98c52d2e04b8749a8dd1d4.png",
+  "recipe": "86487194d6e4b43c744df832a340d77e92018f7c80031eb4657f856020d1e70c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 627155787,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 960445598,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 490821046,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_reed_a/lod1.glb": {
+  "file": "0f98c52d2e04b8749a8dd1d4.png",
+  "recipe": "86487194d6e4b43c744df832a340d77e92018f7c80031eb4657f856020d1e70c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 627155787,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 960445598,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 490821046,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_reed_a/lod2.glb": {
+  "file": "0f98c52d2e04b8749a8dd1d4.png",
+  "recipe": "86487194d6e4b43c744df832a340d77e92018f7c80031eb4657f856020d1e70c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 627155787,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 960445598,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 490821046,
+    "width": 512
    }
   ]
  },
@@ -3211,28 +3754,145 @@
   ]
  },
  "environment/forest_shrub_a/lod0.glb": {
-  "file": "1bf00120131fb75c49472003.png",
-  "recipe": "3a0a5f13748b833092f4573b69d7a99eb3479dd883a8ac25afcc18b2391b3776",
+  "file": "0cac589809d4ce1fc0563c91.png",
+  "recipe": "af8e11ffd29ac5e12c96e02231875f3b90f4754b80a5b3e08020438071a6bd21",
   "textures": [
    {
-    "height": 1024,
+    "height": 512,
     "index": 0,
     "role": "normal",
-    "stamp": 3843528163,
-    "width": 1024
+    "stamp": 1225084288,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2108229521,
+    "width": 256
    },
    {
     "height": 512,
-    "index": 1,
-    "role": "orm",
-    "stamp": 529449786,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4236064833,
     "width": 512
    },
    {
     "height": 1024,
-    "index": 2,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2377474380,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 646369012,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
     "role": "cutout",
-    "stamp": 3452947956,
+    "stamp": 3870271690,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_shrub_a/lod1.glb": {
+  "file": "0cac589809d4ce1fc0563c91.png",
+  "recipe": "af8e11ffd29ac5e12c96e02231875f3b90f4754b80a5b3e08020438071a6bd21",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1225084288,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2108229521,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4236064833,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2377474380,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 646369012,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3870271690,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_shrub_a/lod2.glb": {
+  "file": "0cac589809d4ce1fc0563c91.png",
+  "recipe": "af8e11ffd29ac5e12c96e02231875f3b90f4754b80a5b3e08020438071a6bd21",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1225084288,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2108229521,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4236064833,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2377474380,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 646369012,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3870271690,
     "width": 1024
    }
   ]
@@ -3265,241 +3925,433 @@
   ]
  },
  "environment/forest_tree_a/lod0.glb": {
-  "file": "fdd4035f47194f8809dfb5f8.png",
-  "recipe": "74f4b0217aa27760ef7856fc04887d5550c7532f4b12deb8749c6dfb8488abed",
+  "file": "7ccb7e03f9a67dd9dd885216.png",
+  "recipe": "6ac7594a574cb37a988483db3c4f21eff9754b37f44037f29ddcb60dc700dc7b",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 1405460804,
+    "stamp": 1628705464,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 952943060,
+    "stamp": 1191735526,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2559754100,
+    "stamp": 1208955434,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 4175058285,
+    "stamp": 2270976323,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 3372857928,
+    "stamp": 2074505450,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 2952560118,
+    "stamp": 2993001504,
     "width": 1024
    }
   ]
  },
  "environment/forest_tree_a/lod1.glb": {
-  "file": "19edd61ad58c6d91f37f4bf1.png",
-  "recipe": "4f763c82201cc5812da07da8faf96a805776c25f8a98d11186f64aa0eeaf9cb9",
+  "file": "7ccb7e03f9a67dd9dd885216.png",
+  "recipe": "6ac7594a574cb37a988483db3c4f21eff9754b37f44037f29ddcb60dc700dc7b",
   "textures": [
    {
-    "height": 512,
+    "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2982081981,
-    "width": 512
+    "stamp": 1628705464,
+    "width": 1024
    },
    {
-    "height": 256,
+    "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 734610213,
-    "width": 256
+    "stamp": 1191735526,
+    "width": 512
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 729626143,
-    "width": 512
+    "stamp": 1208955434,
+    "width": 1024
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 2410997011,
-    "width": 512
-   },
-   {
-    "height": 256,
-    "index": 4,
-    "role": "orm",
-    "stamp": 2102292390,
-    "width": 256
+    "stamp": 2270976323,
+    "width": 1024
    },
    {
     "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2074505450,
+    "width": 512
+   },
+   {
+    "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 654138363,
+    "stamp": 2993001504,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_a/lod2.glb": {
+  "file": "7ccb7e03f9a67dd9dd885216.png",
+  "recipe": "6ac7594a574cb37a988483db3c4f21eff9754b37f44037f29ddcb60dc700dc7b",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1628705464,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1191735526,
     "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1208955434,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2270976323,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2074505450,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 2993001504,
+    "width": 1024
    }
   ]
  },
  "environment/forest_tree_b/lod0.glb": {
-  "file": "b58c15415bf1c4f8c7c18298.png",
-  "recipe": "2a8071990f5b3224ef1691e3656a10bcae5eec111ef837b8bb020ef4740a3bd4",
+  "file": "120fff5467b4801f65e0b2b3.png",
+  "recipe": "0178956edfd27d7ab59e01cd662c3910c138633b03eafc5b48307ab90b74d381",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2236364212,
+    "stamp": 1484270952,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 1852556801,
+    "stamp": 2848347236,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 12442834,
+    "stamp": 4234327635,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 3463130812,
+    "stamp": 3481447082,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 1146272677,
+    "stamp": 4217603414,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 3750954303,
+    "stamp": 1842365187,
     "width": 1024
    }
   ]
  },
  "environment/forest_tree_b/lod1.glb": {
-  "file": "381e39a5b3093dcabed2ac49.png",
-  "recipe": "9ab34edbfd9b98133ca8c4797d5bd943d784ef52639b3d188aa79fdc5da26c06",
+  "file": "120fff5467b4801f65e0b2b3.png",
+  "recipe": "0178956edfd27d7ab59e01cd662c3910c138633b03eafc5b48307ab90b74d381",
   "textures": [
    {
-    "height": 512,
+    "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2267540211,
-    "width": 512
+    "stamp": 1484270952,
+    "width": 1024
    },
    {
-    "height": 256,
+    "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 793369509,
-    "width": 256
+    "stamp": 2848347236,
+    "width": 512
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2052088973,
-    "width": 512
+    "stamp": 4234327635,
+    "width": 1024
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 1728945944,
-    "width": 512
-   },
-   {
-    "height": 256,
-    "index": 4,
-    "role": "orm",
-    "stamp": 1748170559,
-    "width": 256
+    "stamp": 3481447082,
+    "width": 1024
    },
    {
     "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 4217603414,
+    "width": 512
+   },
+   {
+    "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 1498939211,
+    "stamp": 1842365187,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_b/lod2.glb": {
+  "file": "120fff5467b4801f65e0b2b3.png",
+  "recipe": "0178956edfd27d7ab59e01cd662c3910c138633b03eafc5b48307ab90b74d381",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1484270952,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2848347236,
     "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4234327635,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3481447082,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 4217603414,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 1842365187,
+    "width": 1024
    }
   ]
  },
  "environment/forest_tree_fern_a/lod0.glb": {
-  "file": "f45b59f2953e28bfc5b37e7d.png",
-  "recipe": "a15f93c12163293ea239d59d60d802d61ad26d3e8f7a803142d9182befeb0ee7",
+  "file": "b7eb43da03a6714bc093bace.png",
+  "recipe": "0f55af5010f12728346bb4b56249ac0f3161cf610e6b63772b5b5e6e4395f2c4",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2528328236,
+    "stamp": 4086645721,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 1600915984,
+    "stamp": 936266905,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 3513176880,
+    "stamp": 3904343313,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 1452403713,
+    "stamp": 313793544,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 3956445306,
+    "stamp": 377815432,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 897510331,
+    "stamp": 1262644802,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_fern_a/lod1.glb": {
+  "file": "b7eb43da03a6714bc093bace.png",
+  "recipe": "0f55af5010f12728346bb4b56249ac0f3161cf610e6b63772b5b5e6e4395f2c4",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4086645721,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 936266905,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3904343313,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 313793544,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 377815432,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 1262644802,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_fern_a/lod2.glb": {
+  "file": "b7eb43da03a6714bc093bace.png",
+  "recipe": "0f55af5010f12728346bb4b56249ac0f3161cf610e6b63772b5b5e6e4395f2c4",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4086645721,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 936266905,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3904343313,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 313793544,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 377815432,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 1262644802,
     "width": 1024
    }
   ]
