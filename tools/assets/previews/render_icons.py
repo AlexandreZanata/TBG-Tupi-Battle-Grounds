@@ -48,6 +48,18 @@ ICONS = [
     ("species_megatherium", "creatures/megatherium/lod0.glb", (0.86, -0.86, 0.26), 1.90, 0.04),
     ("species_megatherium_alpha", "creatures/megatherium_alpha/lod0.glb", (0.86, -0.86, 0.26), 1.90, 0.04),
     ("species_forest_creature", "creatures/raptor_forest_c/lod0.glb", (0.85, -0.85, 0.30), 1.90, 0.03),
+    # ADR-0042 Prehistoric Wildlife portraits, from the front quarter; long tails need a tighter zoom.
+    ("species_gasparinisaura", "creatures/gasparinisaura/lod0.glb", (0.84, -0.88, 0.24), 1.62, 0.03),
+    ("species_jakapil", "creatures/jakapil/lod0.glb", (0.84, -0.88, 0.26), 1.62, 0.03),
+    ("species_buitreraptor", "creatures/buitreraptor/lod0.glb", (0.84, -0.88, 0.22), 1.58, 0.03),
+    ("species_mussaurus", "creatures/mussaurus/lod0.glb", (0.84, -0.88, 0.24), 1.66, 0.03),
+    ("species_bauruemys", "creatures/bauruemys/lod0.glb", (0.84, -0.88, 0.34), 1.70, 0.03),
+    ("species_campinasuchus", "creatures/campinasuchus/lod0.glb", (0.84, -0.88, 0.28), 1.62, 0.03),
+    ("species_austroraptor", "creatures/austroraptor/lod0.glb", (0.84, -0.88, 0.22), 1.58, 0.03),
+    ("species_stegouros", "creatures/stegouros/lod0.glb", (0.84, -0.88, 0.32), 1.66, 0.03),
+    ("species_secernosaurus", "creatures/secernosaurus/lod0.glb", (0.84, -0.88, 0.26), 1.66, 0.03),
+    ("species_aucasaurus", "creatures/aucasaurus/lod0.glb", (0.84, -0.88, 0.22), 1.64, 0.03),
+    ("species_aucasaurus_alpha", "creatures/aucasaurus_alpha/lod0.glb", (0.84, -0.88, 0.22), 1.64, 0.03),
 ]
 
 
