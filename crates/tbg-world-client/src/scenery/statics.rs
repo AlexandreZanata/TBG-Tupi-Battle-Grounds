@@ -6,17 +6,26 @@
 //! renderer batches all copies and no scene hierarchy, animation player or
 //! per-instance asset state exists for scenery. Models still resolve by
 //! registry ID (C014); the registry path is the only file location used.
+//!
+//! Material labels (ENV03, [`super::botany`]) decide which primitives sway and which canopy
+//! primitives may clear the chase camera; one [`super::canopy::CanopyGroup`] per plant ties
+//! the canopy of every LOD level to a single fade state.
 
 use std::collections::HashMap;
 
 use bevy::{
     asset::AssetPath,
-    camera::visibility::VisibilityRange,
+    camera::{
+        primitives::{Aabb, MeshAabb},
+        visibility::{NoAutoAabb, VisibilityRange},
+    },
     gltf::{Gltf, GltfMesh, GltfNode},
     light::NotShadowCaster,
+    math::Vec3A,
     prelude::*,
 };
 
+use super::botany::Label;
 use crate::assets::{AssetCatalog, AssetId};
 
 /// Presentation policy for one prop: shadows and the distance it stays drawn.
@@ -37,6 +46,7 @@ struct Part {
     mesh: Handle<Mesh>,
     material: Handle<StandardMaterial>,
     transform: Transform,
+    label: Label,
 }
 
 #[derive(Resource, Default)]
@@ -44,7 +54,11 @@ pub(crate) struct StaticProps {
     pending: Vec<Placement>,
     models: HashMap<AssetId, Vec<Handle<Gltf>>>,
     parts: HashMap<AssetId, Vec<Vec<Part>>>,
-    wind_materials: HashMap<(Handle<StandardMaterial>, bool), Handle<super::wind::Foliage>>,
+    shapes: HashMap<AssetId, Shape>,
+    wind_materials: HashMap<
+        (Handle<StandardMaterial>, Option<super::botany::Wind>),
+        Handle<super::wind::Foliage>,
+    >,
     pub(crate) wind: bool,
     /// Spawned parts become children of this entity, so a scene can be removed at once.
     parent: Option<Entity>,
@@ -85,12 +99,24 @@ pub(crate) fn load(
     let StaticProps {
         pending, models, ..
     } = &mut *props;
+    // A placement whose model is not registered can never spawn: drop it once, with one
+    // warning per ID, so the region still settles and the log stays readable.
+    let mut missing = std::collections::BTreeSet::new();
+    pending.retain(|placement| {
+        let known = registry.get(&placement.id).is_some();
+        if !known {
+            missing.insert(placement.id.to_string());
+        }
+        known
+    });
+    for id in missing {
+        warn!("Static prop {id} is not in the asset registry");
+    }
     for placement in pending.iter() {
         if models.contains_key(&placement.id) {
             continue;
         }
         let Some(entry) = registry.get(&placement.id) else {
-            warn!("Static prop {} is not in the asset registry", placement.id);
             continue;
         };
         if !entry.lods.is_empty() {
@@ -105,12 +131,14 @@ pub(crate) fn load(
 }
 
 /// Spawn every placement whose model has finished loading.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn spawn(
     mut commands: Commands,
     server: Res<AssetServer>,
     gltfs: Res<Assets<Gltf>>,
     meshes: Res<Assets<GltfMesh>>,
     nodes: Res<Assets<GltfNode>>,
+    mesh_data: Res<Assets<Mesh>>,
     standards: Res<Assets<StandardMaterial>>,
     mut foliage: Option<ResMut<Assets<super::wind::Foliage>>>,
     mut props: ResMut<StaticProps>,
@@ -121,6 +149,7 @@ pub(crate) fn spawn(
     let StaticProps {
         models,
         parts: resolved,
+        shapes,
         ..
     } = &mut *props;
     for (id, levels) in models.iter() {
@@ -135,53 +164,49 @@ pub(crate) fn spawn(
                     .and_then(|g| parts(g, &meshes, &nodes, &server))
             })
             .collect();
-        if let Some(groups) = groups {
+        if let Some(groups) = groups
+            && let Some(shape) = Shape::of(&groups[0], &mesh_data)
+        {
+            shapes.insert(id.clone(), shape);
             resolved.insert(id.clone(), groups);
         }
     }
     let StaticProps {
         pending,
         parts,
+        shapes,
         parent,
         wind,
         wind_materials,
         ..
     } = &mut *props;
+    let (wind_on, has_foliage) = (*wind, foliage.is_some());
     pending.retain(|placement| {
-        let Some(levels) = parts.get(&placement.id) else {
+        let (Some(levels), Some(shape)) = (parts.get(&placement.id), shapes.get(&placement.id))
+        else {
             return true;
         };
-        let flex = match placement.id.as_str() {
-            "forest_grass_a" | "forest_flower_a" | "forest_reed_a" | "forest_fern_a" => {
-                Some(Vec4::new(0.046, 0.025, 0.025, 0.60))
-            }
-            "forest_tree_fern_a" | "forest_shrub_a" => Some(Vec4::new(0.049, 0.031, 0.48, 1.8)),
-            "forest_cecropia_a" | "forest_parana_pine_a" | "forest_tree_a" | "forest_tree_b" => {
-                Some(Vec4::new(0.092, 0.040, 3.0, 7.3))
-            }
-            _ => None,
+        let legacy = legacy_wind(placement.id.as_str());
+        let sway = |part: &Part| {
+            wind_on
+                && part
+                    .label
+                    .wind
+                    .or(legacy)
+                    .and_then(super::botany::Wind::shader_parameters)
+                    .is_some()
         };
-        let sways = *wind && flex.is_some() && foliage.is_some();
-        // The woody branches can cross the near plane just as completely as leaf cards.
-        // Mark every primitive of these botanical models, including their distant LOD.
-        let camera_cover = matches!(
-            placement.id.as_str(),
-            "forest_tree_a"
-                | "forest_tree_b"
-                | "forest_tree_fern_a"
-                | "forest_cecropia_a"
-                | "forest_parana_pine_a"
-                | "forest_shrub_a"
-        );
-        let fading = foliage.is_some() && camera_cover;
-        if (sways || fading)
-            && levels
-                .iter()
-                .flatten()
-                .any(|part| !standards.contains(&part.material))
+        let extended = |part: &Part| has_foliage && (sway(part) || part.label.canopy);
+        if levels
+            .iter()
+            .flatten()
+            .any(|part| extended(part) && !standards.contains(&part.material))
         {
             return true;
         }
+        let fading = has_foliage && shape.canopy.is_some();
+        let group = fading.then(|| commands.spawn_empty().id());
+        let mut members = Vec::new();
         for (level, part) in levels
             .iter()
             .enumerate()
@@ -191,29 +216,23 @@ pub(crate) fn spawn(
                 Mesh3d(part.mesh.clone()),
                 placement.transform * part.transform,
             ));
-            if (sways || fading)
-                && let Some(flex) = flex
+            if extended(part)
                 && let Some(store) = foliage.as_deref_mut()
                 && let Some(base) = standards.get(&part.material)
             {
+                let class = part.label.wind.or(legacy).filter(|_| wind_on);
                 let handle = wind_materials
-                    .entry((part.material.clone(), *wind))
-                    .or_insert_with(|| {
-                        store.add(super::wind::Foliage {
-                            base: base.clone(),
-                            extension: super::wind::Breeze {
-                                flex: if *wind {
-                                    flex
-                                } else {
-                                    Vec4::new(0., 0., flex.z, flex.w)
-                                },
-                                camera_fade: Vec4::ZERO,
-                            },
-                        })
-                    });
+                    .entry((part.material.clone(), class))
+                    .or_insert_with(|| store.add(foliage_material(base, class)))
+                    .clone();
                 entity.insert(MeshMaterial3d(handle.clone()));
-                if camera_cover {
-                    entity.insert(super::canopy::Crown::new(handle.clone()));
+                if part.label.canopy && group.is_some() {
+                    members.push((entity.id(), handle));
+                }
+                if let Some(bounds) =
+                    class.and_then(|class| swaying_bounds(part, class, &mesh_data))
+                {
+                    entity.insert((bounds, NoAutoAabb));
                 }
             } else {
                 entity.insert(MeshMaterial3d(part.material.clone()));
@@ -230,8 +249,97 @@ pub(crate) fn spawn(
                 entity.insert(range);
             }
         }
+        if let (Some(group), Some(bounds)) = (group, shape.canopy) {
+            let t = &placement.transform;
+            let trunk = shape
+                .trunk
+                .map(|(radius, height)| super::canopy::Trunk {
+                    base: t.translation,
+                    height: height * t.scale.y,
+                    radius: radius * t.scale.x.max(t.scale.z),
+                })
+                .filter(|trunk| trunk.radius >= super::canopy::MIN_BLOCKING_TRUNK_M);
+            let mut entity = commands.entity(group);
+            entity.insert(super::canopy::CanopyGroup::new(bounds, t, trunk, members));
+            if let Some(parent) = *parent {
+                entity.insert(ChildOf(parent));
+            }
+        }
         false
     });
+}
+
+/// Wind for models published before ENV03 labels existed; their canopy never fades.
+fn legacy_wind(id: &str) -> Option<super::botany::Wind> {
+    use super::botany::Wind;
+    Some(match id {
+        "forest_grass_a" | "forest_flower_a" => Wind::Grass,
+        "forest_reed_a" => Wind::Horsetail,
+        "forest_fern_a" => Wind::Fern,
+        "forest_tree_fern_a" => Wind::Palm,
+        "forest_shrub_a" => Wind::Shrub,
+        "forest_cecropia_a" | "forest_tree_a" | "forest_tree_b" => Wind::Tree,
+        "forest_parana_pine_a" => Wind::Conifer,
+        _ => return None,
+    })
+}
+
+fn foliage_material(
+    base: &StandardMaterial,
+    class: Option<super::botany::Wind>,
+) -> super::wind::Foliage {
+    let (flex, motion) = class
+        .and_then(super::botany::Wind::shader_parameters)
+        .unwrap_or((Vec4::ZERO, Vec4::ZERO));
+    super::wind::Foliage {
+        base: base.clone(),
+        extension: super::wind::Breeze {
+            flex,
+            camera_fade: Vec4::ZERO,
+            motion,
+        },
+    }
+}
+
+/// Culling bounds that contain the bent mesh: sway moves leaves up to this far.
+fn swaying_bounds(part: &Part, class: super::botany::Wind, meshes: &Assets<Mesh>) -> Option<Aabb> {
+    let (flex, motion) = class.shader_parameters()?;
+    let mut aabb = meshes.get(&part.mesh)?.get_aabb()?;
+    let reach = (flex.x.abs() + flex.y.abs() + motion.y) * 1.5;
+    aabb.half_extents += Vec3A::splat(reach);
+    Some(aabb)
+}
+
+/// Model-level facts read once from the labels of LOD0.
+#[derive(Clone, Copy, Default)]
+struct Shape {
+    /// Model-space box around every canopy primitive, if the model has fadeable canopy.
+    canopy: Option<(Vec3, Vec3)>,
+    /// Main trunk radius and height at scale 1, from the woody material.
+    trunk: Option<(f32, f32)>,
+}
+
+impl Shape {
+    /// `None` until every canopy mesh of LOD0 has loaded.
+    fn of(lod0: &[Part], meshes: &Assets<Mesh>) -> Option<Self> {
+        let mut canopy: Option<(Vec3, Vec3)> = None;
+        for part in lod0.iter().filter(|part| part.label.canopy) {
+            let aabb = meshes.get(&part.mesh)?.get_aabb()?;
+            let (min, max) = (Vec3::from(aabb.min()), Vec3::from(aabb.max()));
+            for corner in (0..8).map(|i| {
+                Vec3::new(
+                    if i & 1 == 0 { min.x } else { max.x },
+                    if i & 2 == 0 { min.y } else { max.y },
+                    if i & 4 == 0 { min.z } else { max.z },
+                )
+            }) {
+                let p = part.transform.transform_point(corner);
+                canopy = Some(canopy.map_or((p, p), |(lo, hi)| (lo.min(p), hi.max(p))));
+            }
+        }
+        let trunk = lod0.iter().find_map(|part| part.label.trunk);
+        Some(Self { canopy, trunk })
+    }
 }
 
 /// Adjacent mesh levels crossfade in the same interval. The first tier retains
@@ -297,6 +405,12 @@ fn parts(
                 mesh: primitive.mesh.clone(),
                 material: server.load(standard),
                 transform,
+                label: Label::from_extras(
+                    primitive
+                        .material_extras
+                        .as_ref()
+                        .map(|extras| extras.value.as_str()),
+                ),
             });
         }
     }

@@ -12,8 +12,9 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ClientMsg, CraftAction, CraftView, Hello, Intent, IntentKind, MarketAction, MarketView,
-    RegionBegin, ResultCode, ServerMsg, VaultAction, VaultView, decode_server, encode_client,
+    ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
+    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg,
+    StableView, VaultAction, VaultView, decode_server, encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -85,14 +86,18 @@ impl Fixture {
     }
 
     pub async fn place(&self, who: i64, at: Position) {
+        self.place_in(who, "capital", at).await;
+    }
+
+    pub async fn place_in(&self, who: i64, region: &str, at: Position) {
         let moved = self
             .sql
             .execute(
                 "UPDATE tbg_origins.character_locations SET x_cm = $2, z_cm = $3,
                      region_id = (SELECT region_id FROM tbg_origins.regions
-                                  WHERE world_id = 1 AND region_content_id = 'capital')
+                                  WHERE world_id = 1 AND region_content_id = $4)
                  WHERE world_id = 1 AND character_id = $1",
-                &[&who, &at.x_cm, &at.z_cm],
+                &[&who, &at.x_cm, &at.z_cm, &region],
             )
             .await
             .unwrap();
@@ -190,6 +195,12 @@ pub struct WireClient {
     pub socket: Socket,
     pub begin: RegionBegin,
     pub seq: u64,
+    /// ECO04: the latest belt the authority pushed.
+    pub arsenal: Option<ArsenalView>,
+    /// ECO05: the latest stable ledger the authority pushed.
+    pub stable: Option<StableView>,
+    /// ECO06: the latest life view the authority pushed.
+    pub life: Option<LifeView>,
 }
 
 impl WireClient {
@@ -213,6 +224,9 @@ impl WireClient {
             socket,
             begin,
             seq: 0,
+            arsenal: None,
+            stable: None,
+            life: None,
         }
     }
 
@@ -232,9 +246,23 @@ impl WireClient {
                     ServerMsg::IntentResult(r) if r.client_seq == seq => {
                         return (r.result_code, private);
                     }
-                    m @ (ServerMsg::Market(_) | ServerMsg::Vault(_) | ServerMsg::Workshop(_)) => {
-                        private = Some(m)
+                    m @ (ServerMsg::Market(_)
+                    | ServerMsg::Vault(_)
+                    | ServerMsg::Workshop(_)
+                    | ServerMsg::Gear(_)) => private = Some(m),
+                    ServerMsg::Life(view) => {
+                        self.life = Some(view.clone());
+                        if private
+                            .as_ref()
+                            .is_none_or(|m| matches!(m, ServerMsg::Life(_)))
+                        {
+                            private = Some(ServerMsg::Life(view));
+                        }
                     }
+                    m @ ServerMsg::Wanted(_) => private = Some(m),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
+                    ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
+                    ServerMsg::Stable(view) => self.stable = Some(view),
                     _ => {}
                 }
             }
@@ -265,6 +293,41 @@ impl WireClient {
             (_, Some(ServerMsg::Workshop(view))) => view,
             other => panic!("expected a workshop view, got {:?}", other.0),
         }
+    }
+
+    /// ECO05: a gear request at Casa da Montaria.
+    pub async fn gear(&mut self, revision: u64, action: GearAction) -> GearView {
+        match self
+            .request(IntentKind::MountGear { revision, action })
+            .await
+        {
+            (_, Some(ServerMsg::Gear(view))) => view,
+            other => panic!("expected a gear view, got {:?}", other.0),
+        }
+    }
+
+    /// ECO06: a life request; the view answering it.
+    pub async fn life(&mut self, revision: u64, action: LifeAction) -> (ResultCode, LifeView) {
+        match self.request(IntentKind::Life { revision, action }).await {
+            (code, Some(ServerMsg::Life(view))) => (code, view),
+            other => panic!("expected a life view, got {:?}", other.0),
+        }
+    }
+
+    /// Read what the authority pushes for a moment, keeping the latest life view and region.
+    pub async fn drain(&mut self, window: Duration) {
+        let _ = timeout(window, async {
+            loop {
+                match receive(&mut self.socket).await {
+                    ServerMsg::Life(view) => self.life = Some(view),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
+                    ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
+                    ServerMsg::Stable(view) => self.stable = Some(view),
+                    _ => {}
+                }
+            }
+        })
+        .await;
     }
 
     pub async fn vault(&mut self, revision: u64, action: VaultAction) -> VaultView {

@@ -1,7 +1,7 @@
 //! Paint the workshop counter: recipes on the left, the selected product with its ingredients
 //! needed, held and missing, the batch, cost and result on the right, feedback with the
-//! produced goods, and the private crafting history.
-use super::{Mode, WorkshopButton, WorkshopUi, held, text};
+//! produced goods, and the private crafting history. The armoury's tabs paint in `armory`.
+use super::{Mode, WorkshopButton, WorkshopUi, armory, held, text};
 use crate::game::{
     GameCatalog, GameFrame, city,
     counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui, rarity},
@@ -50,7 +50,7 @@ fn recipe_line(ui: &mut Ui, parent: Entity, view: &CraftView, i: usize, on: bool
     ui.label(right, needs, 11., if ready { GOOD } else { MUTED });
 }
 
-fn list(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &CraftView) {
+pub(super) fn list(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &CraftView) {
     let l = ui.l;
     if state.mode == Mode::Recipes {
         let filter = ui.row(parent, 6.);
@@ -196,11 +196,24 @@ fn receipt_line(ui: &mut Ui, parent: Entity, r: &CraftReceipt) {
     let left = ui.row(line, 8.);
     ui.image(left, item_icon(&r.output.item_id), 26.);
     let names = ui.col(left, 1., Val::Auto);
-    let made = format!(
-        "{} × {}",
-        r.output.quantity,
-        item_title(l, &r.output.item_id)
-    );
+    // ECO04: a service names what it did to the weapon.
+    let made = match r.operation {
+        tbg_world_protocol::UPGRADE_OPERATION => format!(
+            "{}: {}",
+            tr(l, "Aprimorada", "Upgraded"),
+            item_title(l, &r.output.item_id)
+        ),
+        tbg_world_protocol::REPAIR_OPERATION => format!(
+            "{}: {}",
+            tr(l, "Reparada", "Repaired"),
+            item_title(l, &r.output.item_id)
+        ),
+        _ => format!(
+            "{} × {}",
+            r.output.quantity,
+            item_title(l, &r.output.item_id)
+        ),
+    };
     ui.label(names, made, 13., PAPER);
     let used: Vec<String> = r
         .consumed
@@ -241,12 +254,46 @@ fn history(ui: &mut Ui, parent: Entity, view: &CraftView) {
     ui.button(nav, tr(l, "Anteriores", "Older"), older, false);
 }
 
-/// The success card: the confirmed product, never shown before the commit.
+/// The success card: the confirmed product, never shown before the commit. A weapon shows
+/// the instance as the authority left it.
 fn produced(ui: &mut Ui, parent: Entity, view: &CraftView) {
     let applied = view.result == tbg_world_protocol::CraftResult::Applied;
     let Some(r) = view.receipt.as_ref().filter(|_| applied) else {
         return;
     };
+    if let Some(card) = &r.weapon {
+        let node = Node {
+            padding: UiRect::axes(px(10), px(6)),
+            column_gap: px(10),
+            border: UiRect::all(px(1)),
+            align_items: AlignItems::Center,
+            ..default()
+        };
+        let line = ui.node(parent, node, CARD);
+        armory::render(ui, line, card.weapon_id, 96.);
+        let names = ui.col(line, 2., Val::Auto);
+        let level = if card.upgrade > 0 {
+            format!(" +{}", card.upgrade)
+        } else {
+            String::new()
+        };
+        let head = format!("{}{level}", item_title(ui.l, &card.item_id));
+        ui.label(names, head, 16., GOOD);
+        ui.label(names, armory::profile(ui.l, &card.stats), 12., PAPER);
+        armory::wear(ui, names, card.durability, card.max_durability, 120.);
+        let place = if card.place == tbg_world_protocol::WEAPON_IN_VAULT {
+            tr(
+                ui.l,
+                "Guardada no cofre do banco",
+                "Stored in your bank vault",
+            )
+        } else {
+            tr(ui.l, "No cinto", "On your belt")
+        };
+        let origin = text::origin(ui.l, card.origin, &card.maker);
+        ui.label(names, format!("{origin}  ·  {place}"), 11., MUTED);
+        return;
+    }
     let node = Node {
         padding: UiRect::axes(px(10), px(6)),
         column_gap: px(10),
@@ -318,14 +365,25 @@ pub(super) fn paint(
         Color::NONE,
     );
     let heading = ui.row(top, 10.);
-    ui.image(heading, "ui/map_icons/frontier_forge.png", 30.);
+    let (icon, name) = if state.artisan {
+        (
+            "ui/map_icons/mount_artisan.png",
+            tr(l, "Artesão de Montarias", "Mount Artisan"),
+        )
+    } else if state.mode.armory() {
+        (
+            "ui/map_icons/weapon_workshop.png",
+            tr(l, "Oficina do Armeiro", "Weaponsmith Workshop"),
+        )
+    } else {
+        (
+            "ui/map_icons/frontier_forge.png",
+            tr(l, "Ferraria da Fronteira", "Frontier Forge"),
+        )
+    };
+    ui.image(heading, icon, 30.);
     let names = ui.col(heading, 1., Val::Auto);
-    ui.label(
-        names,
-        tr(l, "Ferraria da Fronteira", "Frontier Forge"),
-        21.,
-        GOLD,
-    );
+    ui.label(names, name, 21., GOLD);
     let who = context.building(game).map_or_else(String::new, |s| {
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
@@ -343,25 +401,51 @@ pub(super) fn paint(
     ui.button(top, caption, Some(toggle), state.history);
     let view = frame.workshop.as_deref().filter(|v| !v.station.is_empty());
     let Some(view) = view else {
-        let wait = tr(l, "Consultando a ferreira…", "Asking the smith…");
+        let wait = if state.artisan {
+            tr(l, "Consultando o artesão…", "Asking the artisan…")
+        } else if state.mode.armory() {
+            tr(l, "Consultando o armeiro…", "Asking the weaponsmith…")
+        } else {
+            tr(l, "Consultando a ferreira…", "Asking the smith…")
+        };
         ui.label(panel, wait, 14., MUTED);
         return;
     };
-    let limits = format!(
-        "{} {}  ·  {} {}",
-        tr(l, "Até", "Up to"),
-        format_args!(
-            "{} {}",
-            view.max_batch,
-            tr(l, "por operação", "per operation")
-        ),
-        tr(l, "Espaços livres na bolsa", "Free bag slots"),
-        view.free_slots
-    );
+    let limits = if state.artisan || state.mode.armory() {
+        let one = if state.artisan {
+            tr(l, "Uma peça por operação", "One piece per operation")
+        } else {
+            tr(l, "Uma arma por operação", "One weapon per operation")
+        };
+        format!(
+            "{}  ·  {} +{}  ·  {} {}",
+            one,
+            tr(l, "Aprimoramento até", "Upgrades up to"),
+            view.max_upgrade,
+            tr(l, "Espaços livres na bolsa", "Free bag slots"),
+            view.free_slots
+        )
+    } else {
+        format!(
+            "{} {}  ·  {} {}",
+            tr(l, "Até", "Up to"),
+            format_args!(
+                "{} {}",
+                view.max_batch,
+                tr(l, "por operação", "per operation")
+            ),
+            tr(l, "Espaços livres na bolsa", "Free bag slots"),
+            view.free_slots
+        )
+    };
     ui.label(panel, limits, 12., MUTED);
     let pending = state.pending.is_some();
     if state.history {
         history(&mut ui, panel, view);
+    } else if state.artisan {
+        super::saddlery::body(&mut ui, panel, state, (view, game), pending);
+    } else if state.mode.armory() {
+        armory::body(&mut ui, panel, state, view, pending);
     } else {
         let body = ui.row(panel, 14.);
         let left = ui.col(body, 4., percent(52));
@@ -370,7 +454,13 @@ pub(super) fn paint(
         detail(&mut ui, right, state, view, pending);
     }
     if pending {
-        let wait = tr(l, "Aguardando a ferraria…", "Waiting for the forge…");
+        let wait = if state.artisan {
+            tr(l, "Aguardando o artesão…", "Waiting for the artisan…")
+        } else if state.mode.armory() {
+            tr(l, "Aguardando o armeiro…", "Waiting for the weaponsmith…")
+        } else {
+            tr(l, "Aguardando a ferraria…", "Waiting for the forge…")
+        };
         ui.label(panel, wait, 13., MUTED);
     } else {
         produced(&mut ui, panel, view);

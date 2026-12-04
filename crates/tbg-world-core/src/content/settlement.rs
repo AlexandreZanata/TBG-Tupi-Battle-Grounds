@@ -32,6 +32,18 @@ pub struct ServiceCapability {
     pub id: String,
     pub label: LocalizedText,
     pub availability: ServiceAvailability,
+    /// ECO06: who may use it; absent serves every reputation.
+    #[serde(default)]
+    pub allowed_reputations: Option<Vec<crate::Reputation>>,
+}
+
+impl ServiceCapability {
+    /// Whether an explorer of this reputation may use the capability.
+    pub fn admits(&self, reputation: crate::Reputation) -> bool {
+        self.allowed_reputations
+            .as_ref()
+            .is_none_or(|allowed| allowed.contains(&reputation))
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -65,6 +77,14 @@ impl SettlementService {
         self.capabilities
             .iter()
             .any(|c| c.id == capability && c.availability == ServiceAvailability::Available)
+    }
+
+    /// ECO06: whether every available capability of the counter serves this reputation.
+    pub fn admits(&self, reputation: crate::Reputation) -> bool {
+        self.capabilities
+            .iter()
+            .filter(|c| c.availability == ServiceAvailability::Available)
+            .all(|c| c.admits(reputation))
     }
 }
 
@@ -114,8 +134,9 @@ fn label_ok(text: &LocalizedText, max: usize) -> bool {
 
 fn connected(service: &str, capability: &str) -> bool {
     // ECO02/ECO03: buy, sell and barter are served by Universal NPC Commerce, and refine,
-    // components and recipes by the Universal Crafting Core; the authority refuses to start
-    // when an available counter has no bound merchant or station.
+    // components and recipes by the Universal Crafting Core; ECO04 adds weapon crafting,
+    // upgrades and repairs to that core. The authority refuses to start when an available
+    // counter has no bound merchant or station.
     matches!(
         (service, capability),
         ("explorer_bank", "bank")
@@ -123,6 +144,12 @@ fn connected(service: &str, capability: &str) -> bool {
             | ("resource_farm", "farmer")
             | (_, "buy" | "sell" | "barter")
             | (_, "refine" | "components" | "recipes")
+            | (_, "craft" | "upgrade" | "repair" | "gear")
+            // ECO05: the stable installs and removes mount gear through its own service.
+            | ("mount_stable", "saddles" | "armor")
+            // ECO06: the stable and the Botica recover and heal; the lodge pages the board.
+            | ("mount_stable" | "frontier_apothecary", "recovery")
+            | ("explorer_lodge", "wanted")
     )
 }
 
@@ -177,6 +204,9 @@ pub(super) fn validate(region: &RegionDefinition) -> Result<(), CatalogError> {
                 !valid_key(&c.id)
                     || !capabilities.insert(&c.id)
                     || !label_ok(&c.label, 64)
+                    || c.allowed_reputations
+                        .as_ref()
+                        .is_some_and(|l| l.is_empty() || l.len() > 3)
                     || (c.availability == ServiceAvailability::Available
                         && !connected(&service.id, &c.id))
             })

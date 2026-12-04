@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "jakapil",
+  "template": "paleo_jakapil_v1",
+  "seed": 4702,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "jakapil"
+    }
+  ]
+}

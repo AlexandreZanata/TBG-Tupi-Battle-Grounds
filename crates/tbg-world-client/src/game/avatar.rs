@@ -52,6 +52,8 @@ pub(super) struct AvatarTarget {
     pub ridden: bool,
     /// A mount of any kind, ridden or parked: it carries a saddle.
     pub saddled: bool,
+    /// ECO05: the public body armor variant of a ridden or parked dinosaur (0 none).
+    pub armor: u8,
     /// A human rider walking on foot: wears equipped ranged weapon directly (ADR-0027, ADR-0028).
     pub on_foot: bool,
     /// World-space torso point the hunter aims toward (ADR-0028).
@@ -353,6 +355,7 @@ mod tests {
             warning: None,
             ridden: false,
             saddled: false,
+            armor: 0,
             on_foot: false,
             aim_at: None,
             weapon_id: 0,

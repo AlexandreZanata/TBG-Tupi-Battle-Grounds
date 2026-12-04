@@ -68,10 +68,36 @@ excluding equipment.
 | `theropod_light_v1` | Each scale factor | 0.75 to 1.35 | 1.0 |
 | `humanoid_v1` | `height_m` | 1.5 to 2.0 | 1.75 |
 | `humanoid_v1` | Each scale factor | 0.85 to 1.2 | 1.0 |
+| `humanoid_base_v1` | `female` | 0 to 1 | 0 (**Proposed**) |
+| `humanoid_base_v1` | `age` | 0 to 1 | 0.35 (**Proposed**) |
+| `humanoid_base_v1` | `brow_set`, `mouth_set`, `asymmetry` | -1 to 1 | 0 (**Proposed**) |
 
 Rest poses are proposed as a neutral balanced stance for theropods and an
 A-pose with arms about 40° below horizontal for humanoids. The validator
 compares the exported height with `height_m` within a proposed 2%.
+
+**Proposed — human body variation.** The survivor humans blend one set of
+anatomical masses between a male base (`female` 0) and a female base
+(`female` 1). At 1 the waist is 0.91 and the ribcage 0.94 of the male
+width, the ribcage 0.93 as deep, the neck 0.88, the iliac crest and hip
+tissue 1.16 wider, the seat 1.10 wider but only 1.07 deeper, the limb
+bones 0.91 and the deltoids 0.86 as thick, with a modest bust and a
+sternum bridge. The face follows the same blend: a smaller nose and chin,
+a less flared jaw angle, fuller cheeks and lips, a softer brow and a
+slimmer neck. Female recipes use heights of 1.60 to 1.68 m and male ones
+1.68 to 1.85 m. Hands keep the shared digit layout and scale with height
+only. `age` weathers the face (folds, jowls, greying, lentigines). The
+skeleton stays `humanoid_v2`; joints still come from the warped anatomy.
+`brow_set` and `mouth_set` bake a resting tone into the neutral face, and
+`asymmetry` lifts one brow and narrows the other eye slightly. That is the
+one declared facial asymmetry allowed by ART-002-I05; the body stays
+symmetric. Garment paint lines are authored on the 1.75 m reference body.
+The body bake undoes the variation before testing them, so boot tops,
+aprons and collars land on the same garment parts at every height. The
+survivor beard is a patch that only grows above `stubble` 1.8 and below
+`female` 0.5, like the outfit hair. The remeshed survivor body already
+varies its vertex count between recipes, so ART-002-I03 holds there for
+the skeleton and the atlas layout but not for the vertex count (open).
 
 The validator may report the ratio between the visual stance width and the
 gameplay footprint as advice. It is never a gate, because the two are

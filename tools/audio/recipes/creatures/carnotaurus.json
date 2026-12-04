@@ -691,5 +691,16 @@
       "class": "footstep",
       "gain": 0.5
     }
+  ],
+  "profiles": [
+    {
+      "entity_key": "aucasaurus",
+      "shift_st": 2.0
+    },
+    {
+      "entity_key": "aucasaurus-alpha",
+      "shift_st": -1.0,
+      "gain": 1.1
+    }
   ]
 }

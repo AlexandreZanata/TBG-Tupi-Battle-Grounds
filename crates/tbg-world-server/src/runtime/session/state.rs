@@ -257,6 +257,10 @@ impl SessionState {
                     catalog,
                     action,
                 },
+                IntentKind::MountGear { revision, action } => {
+                    Operation::MountGear { revision, action }
+                }
+                IntentKind::Life { revision, action } => Operation::Life { revision, action },
                 IntentKind::Farm {
                     farmer,
                     operation,
@@ -269,6 +273,10 @@ impl SessionState {
                 IntentKind::SelectAppearance { ordinal } => Operation::Appearance(ordinal),
                 IntentKind::SelectWeapon { weapon_id } => Operation::Loadout {
                     command: LoadoutCommand::SelectWeapon(weapon_id),
+                    epoch: self.epoch,
+                },
+                IntentKind::ArmWeapon { slot } => Operation::Loadout {
+                    command: LoadoutCommand::Arm(slot),
                     epoch: self.epoch,
                 },
                 IntentKind::SelectMount { mount_ordinal } => {

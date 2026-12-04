@@ -1,4 +1,5 @@
 //! Assign one authored paint atlas per wild lifetime while sharing the rig and other PBR maps.
+//! Titans and the ADR-0042 Prehistoric Wildlife share the manifest and the generation cycle.
 
 use std::{collections::BTreeMap, sync::LazyLock};
 
@@ -151,10 +152,18 @@ pub(super) fn apply(
 mod tests {
     use super::*;
     #[test]
-    fn both_families_keep_their_lifetime_palette_at_every_lod() {
+    fn every_family_keeps_its_lifetime_palette_at_every_lod() {
+        // Titans ship four mesh levels, ADR-0042 wildlife three; each lists one atlas per level.
         for (family, variants) in FAMILIES.iter() {
             assert_eq!(variants.len(), 3);
-            for lod in 0..4 {
+            let lods = variants.values().map(Vec::len).max().unwrap();
+            assert!(
+                variants
+                    .values()
+                    .all(|paths| paths.is_empty() || paths.len() == lods)
+            );
+            assert!(lods >= 3);
+            for lod in 0..lods {
                 assert_eq!(atlas(family, 1, lod), None);
                 assert_eq!(atlas(family, 4, lod), None);
                 for generation in [2, 3] {

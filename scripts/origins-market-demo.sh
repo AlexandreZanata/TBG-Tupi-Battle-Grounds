@@ -16,8 +16,9 @@ mkdir -p "$3"
 stage=$(realpath "$3")
 scene=${4:-market}
 case $scene in
-    market) at_x=-3445 at_z=-300 bag="(0, 'wood', 12), (1, 'capybara_pelt', 3), (2, 'megatherium_hide', 4)" ;;
-    forge) at_x=-650 at_z=-3765 bag="(0, 'animal_bone', 22), (1, 'plant_fiber', 9), (2, 'capybara_pelt', 6), (3, 'toxodon_hide', 4)" ;;
+    # Slots from 10: since ECO04 a development explorer carries two weapon instances in 0 and 1.
+    market) at_x=-3445 at_z=-300 bag="(10, 'wood', 12), (11, 'capybara_pelt', 3), (12, 'megatherium_hide', 4)" ;;
+    forge) at_x=-650 at_z=-3765 bag="(10, 'animal_bone', 22), (11, 'plant_fiber', 9), (12, 'capybara_pelt', 6), (13, 'toxodon_hide', 4)" ;;
     *) echo "unknown scene $scene" >&2; exit 2 ;;
 esac
 read -r game ops < <(python3 - <<'PY'

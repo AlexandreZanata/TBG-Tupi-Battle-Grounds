@@ -1,4 +1,4 @@
-//! Footfall, body-fall and reload-latch moments read off the driven animation state.
+//! Footfall, body-fall and weapon-marker moments read off the driven animation state.
 
 use bevy::prelude::*;
 
@@ -6,6 +6,7 @@ use super::Locomotion;
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
     cues::{Cue, CueKind, PresentationCues},
+    presentation,
     world_dressing::Dressing,
 };
 
@@ -13,8 +14,9 @@ use crate::game::{
 const AUDIBLE_GAIT_WEIGHT: f32 = 0.3;
 /// Largest stride advance treated as walking. More is a teleport or a stalled frame.
 const MAX_PHASE_STEP: f32 = 0.45;
-/// Reload stroke fraction at which the lock closes.
-const RELOAD_LATCH_PHASE: f32 = 0.72;
+/// Largest weapon-phase advance in one frame that still sounds its markers. More is a
+/// reconnection or a resumed timeline, whose moments already sounded or were never seen.
+const MAX_MARKER_STEP: f32 = 0.35;
 // ponytail: the published clips carry no ground-contact marker. This fraction of the Death
 // clip approximates the body reaching the soil. Replace it with an authored event time when
 // the Asset Factory exports one per clip.
@@ -96,25 +98,40 @@ pub(super) fn body_fall(
     }
 }
 
-/// The frame at which the reload stroke crossed its latch.
-pub(super) fn reload_latch(
+/// One cue for each profile marker the shot or reload phase crossed this frame (ART-015).
+pub(super) fn weapon_markers(
     cues: &mut PresentationCues,
     target: &AvatarTarget,
     state: &AvatarState,
-    before: Option<f32>,
-    after: Option<f32>,
+    before: Option<(usize, f32)>,
+    after: Option<(usize, f32)>,
     now: f32,
 ) {
-    let (Some(before), Some(after)) = (before, after) else {
+    let Some((action, phase)) = after else {
         return;
     };
-    if before < RELOAD_LATCH_PHASE && after >= RELOAD_LATCH_PHASE {
+    // A new action starts its timeline from zero.
+    let from = match before {
+        Some((prior, at)) if prior == action => at,
+        _ => 0.0,
+    };
+    if state.discontinuity || phase - from > MAX_MARKER_STEP {
+        return;
+    }
+    let profile = presentation::profile::for_weapon(target.weapon_id);
+    let timeline = if action == 1 {
+        &profile.fire
+    } else {
+        &profile.reload
+    };
+    for marker in presentation::timeline::crossed(&timeline.markers, from, phase) {
         cues.push(Cue {
             source: target.key,
             at: state.shown + Vec3::Y * 1.2,
-            kind: CueKind::Mech {
+            kind: CueKind::Foley {
                 weapon_id: target.weapon_id,
                 seq: target.action_seq,
+                marker,
             },
             due: now,
         });

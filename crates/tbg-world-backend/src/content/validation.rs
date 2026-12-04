@@ -173,7 +173,9 @@ impl BackendCatalog {
             if !self.items.contains_key(&recipe.output_item_id)
                 || recipe.output_qty == 0
                 || recipe.cost_tokens < 0
-                || recipe.inputs.is_empty()
+                // ECO04: a basic repair (the starter bow's) may need no materials.
+                || (recipe.inputs.is_empty()
+                    && recipe.category != Some(super::RecipeCategory::Repair))
             {
                 return Err(BackendError::ContentValidation(format!(
                     "invalid recipe {}",

@@ -1,0 +1,107 @@
+{
+  "id": "fauna/dragonfly",
+  "version": 1,
+  "class": "creature",
+  "entity_key": "ambient-dragonfly",
+  "dir": "sfx/fauna",
+  "direction": "A Mesozoic dragonfly (such as Sinaeschnidia, about 12 cm across the wings) passing close: the papery clatter of four wings beating about thirty times a second. Real dragonfly wing recordings, lowered for the larger dragonflies of the period, shaped into a short swell and fall, with a faint air whoosh for motion. Ambient wildlife: short, low and close, never competing with gameplay.",
+  "cues": [
+    {
+      "event": "buzz",
+      "variants": 4,
+      "max_distance_m": 5,
+      "priority": 14,
+      "target": {
+        "lufs": -36,
+        "peak_db": -13
+      },
+      "layers": [
+        {
+          "src": "fs_570203",
+          "at": [
+            0.78,
+            1.38
+          ],
+          "variants": [
+            0
+          ],
+          "speed_st": -2.0,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 250
+            },
+            {
+              "op": "lowpass",
+              "hz": 9000
+            }
+          ],
+          "fade_in_ms": 140,
+          "fade_out_ms": 200
+        },
+        {
+          "src": "fs_447319",
+          "takes": [
+            [
+              0.3,
+              1.22
+            ],
+            [
+              1.875,
+              2.9
+            ],
+            [
+              9.13,
+              10.3
+            ]
+          ],
+          "variants": [
+            1,
+            2,
+            3
+          ],
+          "speed_st": -5.0,
+          "vary_st": 0.8,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 250
+            },
+            {
+              "op": "lowpass",
+              "hz": 9000
+            }
+          ],
+          "fade_in_ms": 160,
+          "fade_out_ms": 220
+        },
+        {
+          "synth": "whoosh",
+          "params": {
+            "start_hz": 500,
+            "end_hz": 1400,
+            "q": 1.4,
+            "seconds": 0.8,
+            "peak_at": 0.5
+          },
+          "gain_db": -14,
+          "vary_db": 2
+        }
+      ],
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 200
+        },
+        {
+          "op": "trim",
+          "threshold_db": -44,
+          "pre_ms": 0,
+          "post_ms": 40
+        }
+      ],
+      "fade_in_ms": 10,
+      "fade_out_ms": 60
+    }
+  ]
+}

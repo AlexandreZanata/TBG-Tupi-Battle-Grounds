@@ -3,7 +3,7 @@ use crate::game::{
     hunter_bag::{item_title, tr},
     i18n::Locale,
 };
-use tbg_world_protocol::{CraftResult, CraftView, ResultCode};
+use tbg_world_protocol::{CraftResult, CraftView, REPAIR_OPERATION, ResultCode, UPGRADE_OPERATION};
 
 /// A feedback line and whether it reports success.
 pub(super) fn outcome(
@@ -47,9 +47,25 @@ pub(super) fn outcome(
                 r.output.quantity,
                 item_title(l, &r.output.item_id)
             );
-            let head = tr(l, "Fabricado", "Crafted");
+            let head = match r.operation {
+                UPGRADE_OPERATION => tr(l, "Aprimorada", "Upgraded"),
+                REPAIR_OPERATION => tr(l, "Reparada", "Repaired"),
+                _ => tr(l, "Fabricado", "Crafted"),
+            };
             Some((format!("{head}: {made}  ·  #{}", r.revision), true))
         }
+        CraftResult::NotOwned => failure(
+            "Essa arma não está no seu cinto.",
+            "That weapon is not on your belt.",
+        ),
+        CraftResult::MaxLevel => failure(
+            "A arma já está no nível máximo desta oficina.",
+            "The weapon is already at this workshop's highest level.",
+        ),
+        CraftResult::NotDamaged => failure(
+            "A arma já está com a durabilidade completa.",
+            "The weapon already has full durability.",
+        ),
         CraftResult::MissingItems => failure(
             "Faltam materiais livres na bolsa.",
             "Not enough free materials in your bag.",
@@ -83,10 +99,29 @@ pub(super) fn outcome(
 }
 
 pub(super) fn category(l: Locale, category: u8) -> &'static str {
-    if category == 2 {
-        tr(l, "Componente", "Component")
-    } else {
-        tr(l, "Refinamento", "Refinement")
+    match category {
+        2 => tr(l, "Componente", "Component"),
+        3 => tr(l, "Arma", "Weapon"),
+        4 => tr(l, "Sela", "Saddle"),
+        5 => tr(l, "Armadura", "Armor"),
+        _ => tr(l, "Refinamento", "Refinement"),
+    }
+}
+
+/// How the server says the weapon came to exist.
+pub(super) fn origin(l: Locale, origin: u8, maker: &str) -> String {
+    match origin {
+        1 => tr(
+            l,
+            "Arma histórica do explorador",
+            "The explorer's historical weapon",
+        )
+        .into(),
+        2 => tr(l, "Arma inicial", "Starter weapon").into(),
+        3 => format!("{} {maker}", tr(l, "Feita por", "Made by")),
+        4 => tr(l, "Encontrada em uma caçada", "Found on a hunt").into(),
+        5 => tr(l, "Recompensa", "Reward").into(),
+        _ => tr(l, "Procedência desconhecida", "Unknown provenance").into(),
     }
 }
 

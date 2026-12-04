@@ -1,6 +1,7 @@
 //! Bounded asynchronous PostgreSQL storage for the Origins authority.
 
 pub(crate) mod accounts;
+pub(crate) mod armory;
 mod checkpoint;
 mod config;
 mod economy_report;
@@ -8,9 +9,11 @@ pub use economy_report::report_window;
 pub(crate) mod farmers;
 pub(crate) mod ground;
 mod identity;
+pub(crate) mod life;
 pub(crate) mod market;
 #[cfg(test)]
 mod mount_experience_pg_test;
+pub(crate) mod mount_gear;
 mod reward;
 mod roster;
 mod schema;
@@ -358,6 +361,24 @@ impl Database {
         self.submit_identity(IdentityRequest::Workshop(request, complete))?;
         Ok(result)
     }
+    /// ECO05: inspect, equip or unequip mount gear at Casa da Montaria.
+    pub(crate) fn try_mount_gear(
+        &self,
+        request: mount_gear::Request,
+    ) -> Result<Received<mount_gear::Outcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::MountGear(request, complete))?;
+        Ok(result)
+    }
+    /// ECO04: reread the carried weapons after a pickup changed the bag.
+    pub(crate) fn try_belt(
+        &self,
+        character: i64,
+    ) -> Result<Received<(u64, Vec<tbg_world_protocol::WeaponCard>)>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Belt(character, complete))?;
+        Ok(result)
+    }
     pub(crate) fn try_account(
         &self,
         operation: accounts::Request,
@@ -433,6 +454,71 @@ impl Database {
             character: checkpoint::bigint(character.get())?,
             mount: mount.to_owned(),
             experience: i64::from(experience),
+            completion,
+        })?;
+        Ok(result)
+    }
+
+    /// ECO06: store the live health, fallen dinosaurs and record on the single-writer lane.
+    pub(crate) fn try_record_life(
+        &self,
+        snapshot: life::Snapshot,
+    ) -> Result<Received<()>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::LifeWrite {
+            snapshot,
+            completion,
+        })?;
+        Ok(result)
+    }
+
+    /// ECO06: a recovery, consumption, claim or inspection, ordered after the life writes.
+    pub(crate) fn try_life(
+        &self,
+        request: life::Request,
+    ) -> Result<Received<life::Outcome>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Life(request, completion))?;
+        Ok(result)
+    }
+
+    /// ECO06: record a death and move PvP loot into escrow.
+    pub(crate) fn try_seize(
+        &self,
+        seizure: life::Seizure,
+    ) -> Result<Received<Vec<tbg_world_protocol::LootGood>>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Seize(seizure, completion))?;
+        Ok(result)
+    }
+
+    /// ECO06: return unclaimed loot to its victims.
+    pub(crate) fn try_expire_loot(&self) -> Result<Received<usize>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::ExpireLoot(completion))?;
+        Ok(result)
+    }
+
+    /// ECO06: one page of the wanted board.
+    pub(crate) fn try_wanted(
+        &self,
+        page: u8,
+    ) -> Result<Received<(u8, Vec<life::Bandit>)>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Wanted(page, complete))?;
+        Ok(result)
+    }
+
+    /// ECO04: record live weapon wear on the single-writer lane, off the simulation tick.
+    pub(crate) fn try_record_wear(
+        &self,
+        character: CharacterId,
+        reports: Vec<armory::Wear>,
+    ) -> Result<Received<()>, StorageError> {
+        let (completion, result) = oneshot::channel();
+        self.submit_checkpoint(CheckpointRequest::Wear {
+            character: checkpoint::bigint(character.get())?,
+            reports,
             completion,
         })?;
         Ok(result)

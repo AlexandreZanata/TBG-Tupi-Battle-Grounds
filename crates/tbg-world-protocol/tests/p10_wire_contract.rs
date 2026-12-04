@@ -8,7 +8,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_16.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_19.hex"), name)
 }
 
 fn reward(region_run: [u8; 16], spawn_ordinal: u64, phase: RewardPhase) -> ServerMsg {
@@ -48,6 +48,7 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 pvp_flags: 0,
                 appearance: 0,
                 level: 0,
+                standing: 0,
             },
             EntityRow {
                 entity_id: 2,
@@ -66,6 +67,7 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 pvp_flags: 0,
                 appearance: 0,
                 level: 0,
+                standing: 0,
             },
             EntityRow {
                 entity_id: 3,
@@ -84,11 +86,12 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
                 pvp_flags: 0,
                 appearance: 0,
                 level: 0,
+                standing: 0,
             },
         ],
     });
     let exact = fixture("combat_view");
-    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x10\x83\x00");
+    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x13\x83\x00");
     assert_eq!(encode_server(&snapshot), Ok(exact.clone()));
     assert_eq!(decode_server(&exact), Ok(snapshot));
 }
@@ -97,7 +100,8 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
 fn welcome_and_snapshot_reject_impossible_wallet_and_public_health() {
     let bytes = fixture("snapshot_min");
     // ADR-0035 (1.14) appends the row's level after the appearance byte.
-    let size = bytes.len() - 4;
+    // ECO06 (1.19, ADR-0041) appends the row's standing, one more byte at the end.
+    let size = bytes.len() - 5;
     for (offset, invalid, error) in [
         // ADR-0030 (1.7): weapon_id and action_seq follow action at the end of each row.
         (size - 4, 0, WireError::Malformed),
@@ -180,7 +184,7 @@ fn reward_phases_use_exact_identity_and_commit_fields() {
     ];
     for (name, notice) in samples {
         let exact = fixture(name);
-        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x10\x88\x00");
+        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x13\x88\x00");
         assert_eq!(encode_server(&notice), Ok(exact.clone()));
         assert_eq!(decode_server(&exact), Ok(notice));
     }

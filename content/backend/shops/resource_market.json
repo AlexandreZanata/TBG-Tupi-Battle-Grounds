@@ -4,7 +4,7 @@
       "id": "resource_trader",
       "name": "Davi, Resource Merchant",
       "region_id": "capital",
-      "price_revision": 2,
+      "price_revision": 3,
       "merchant": {
         "service_id": "resource_market",
         "owner_type": "system",
@@ -29,7 +29,12 @@
           { "id": "trade_treated_wood", "item_id": "treated_wood", "merchant_buy_price": 5, "merchant_sell_price": 12, "initial_stock": 0, "maximum_stock": 60 },
           { "id": "trade_treated_leather", "item_id": "treated_leather", "merchant_buy_price": 14, "merchant_sell_price": 30, "initial_stock": 0, "maximum_stock": 40 },
           { "id": "trade_bone_plate", "item_id": "bone_plate", "merchant_buy_price": 12, "merchant_sell_price": 26, "initial_stock": 0, "maximum_stock": 60 },
-          { "id": "trade_fiber_rope", "item_id": "fiber_rope", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 0, "maximum_stock": 60 }
+          { "id": "trade_fiber_rope", "item_id": "fiber_rope", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 0, "maximum_stock": 60 },
+          { "id": "trade_dinosaur_hide", "item_id": "dinosaur_hide", "merchant_buy_price": 8, "merchant_sell_price": 20, "initial_stock": 0, "maximum_stock": 100 },
+          { "id": "trade_osteoderm_fragment", "item_id": "osteoderm_fragment", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 0, "maximum_stock": 100 },
+          { "id": "trade_theropod_feather", "item_id": "theropod_feather", "merchant_buy_price": 9, "merchant_sell_price": 22, "initial_stock": 0, "maximum_stock": 80 },
+          { "id": "trade_shell_fragment", "item_id": "shell_fragment", "merchant_buy_price": 6, "merchant_sell_price": 15, "initial_stock": 0, "maximum_stock": 100 },
+          { "id": "trade_predator_tooth", "item_id": "predator_tooth", "merchant_buy_price": 13, "merchant_sell_price": 32, "initial_stock": 0, "maximum_stock": 40 }
         ],
         "barters": [
           { "id": "wood_for_fiber", "inputs": [{ "item_id": "wood", "qty": 1 }], "outputs": [{ "item_id": "plant_fiber", "qty": 1 }] },

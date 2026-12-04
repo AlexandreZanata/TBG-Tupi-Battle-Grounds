@@ -13,6 +13,10 @@ pub(super) struct Plan<'a> {
     /// The player's side: inputs consumed (-) and outputs received (+).
     pub goods: Vec<(&'a str, i32)>,
     pub cost: i64,
+    /// ECO04: the output is one individual weapon, minted instead of stacked.
+    pub weapon: bool,
+    /// ECO05: the output is one individual saddle or armor piece, minted into the bag.
+    pub gear: bool,
 }
 
 pub(super) fn resolve<'a>(
@@ -30,15 +34,23 @@ pub(super) fn resolve<'a>(
     let def = *recipes
         .get(usize::from(recipe))
         .ok_or(CraftResult::RecipeChanged)?;
+    let weapon = def.category == Some(RecipeCategory::Weapons);
+    let gear = matches!(
+        def.category,
+        Some(RecipeCategory::Saddles | RecipeCategory::Armor)
+    );
     let open = match def.category {
         Some(RecipeCategory::Refinement) => req.counter.refine,
         Some(RecipeCategory::Components) => req.counter.components,
+        Some(RecipeCategory::Weapons) => req.counter.weapons,
+        Some(RecipeCategory::Saddles | RecipeCategory::Armor) => req.counter.gear,
         _ => false,
     };
     if def.status != RecipeStatus::Available || !open {
         return Err(CraftResult::Unavailable);
     }
-    if batch > station.max_batch.unwrap_or(DEFAULT_MAX_BATCH) {
+    // One piece per operation: each is an individual with its own identity.
+    if batch > station.max_batch.unwrap_or(DEFAULT_MAX_BATCH) || ((weapon || gear) && batch != 1) {
         return Err(CraftResult::BatchTooLarge);
     }
     let batch = i32::from(batch);
@@ -63,5 +75,7 @@ pub(super) fn resolve<'a>(
         batch,
         goods,
         cost,
+        weapon,
+        gear,
     })
 }

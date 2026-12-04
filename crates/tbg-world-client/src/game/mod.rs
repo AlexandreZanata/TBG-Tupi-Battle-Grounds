@@ -1,5 +1,6 @@
 //! Compose the shared desktop game view and its authoritative connection.
 
+mod ambient_life;
 mod attack_style;
 mod audio;
 #[cfg(not(target_arch = "wasm32"))]
@@ -25,12 +26,14 @@ mod ik;
 pub(crate) mod input;
 mod input_orders;
 pub(crate) mod lab_motion;
+mod life;
 mod living;
 mod locomotion;
 mod map;
 mod market;
 #[cfg(not(target_arch = "wasm32"))]
 mod motion_trace;
+mod mount_gear;
 mod mount_profile;
 mod mount_status;
 mod mounting;
@@ -39,6 +42,7 @@ mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
+mod presentation;
 mod profiling;
 mod riders;
 mod roster;
@@ -163,6 +167,8 @@ pub(super) struct RenderEntity {
     pub appearance: u8,
     /// Public level of a creature or ridden dinosaur; zero when none is shown (ADR-0035).
     pub level: u16,
+    /// ECO06: reputation, notoriety and initiator tag of an explorer's row (ADR-0041).
+    pub standing: u8,
 }
 
 #[derive(Default, Resource)]
@@ -185,6 +191,15 @@ pub(super) struct GameFrame {
     /// ECO03: the private workshop view and the last crafting request's result.
     pub workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
     pub workshop_result: Option<ResultCode>,
+    /// ECO05: the stable's gear view and the last gear request's result.
+    pub gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
+    pub gear_result: Option<ResultCode>,
+    /// ECO04: the carried weapon instances, live durability and the armed position.
+    pub arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
+    /// ECO06: the owner's life view (both bodies, cooldowns, record, loot, last death) and
+    /// the last page of the wanted board.
+    pub life: Option<std::sync::Arc<tbg_world_protocol::LifeView>>,
+    pub wanted: Option<std::sync::Arc<tbg_world_protocol::WantedView>>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
@@ -286,8 +301,11 @@ pub fn run(
         .add_plugins(mount_status::MountStatusPlugin)
         .add_systems(Update, settings::quality::update)
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
+        .add_plugins(scene::AtmospherePlugin)
+        .add_plugins(ambient_life::AmbientLifePlugin)
         .add_plugins(audio::AudioPlugin)
         .add_plugins(effects::ShotVisualsPlugin)
+        .add_plugins(life::LifePlugin)
         .init_resource::<map::TacticalMap>()
         .insert_resource(GameCatalog(Arc::new(catalog)))
         .insert_resource(Session {
@@ -313,6 +331,7 @@ pub fn run(
                 vault::setup,
                 market::setup,
                 workshop::setup,
+                mount_gear::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
@@ -324,6 +343,7 @@ pub fn run(
                 vault::update.after(publish).before(hunter_bag::update),
                 market::update.after(publish).before(hunter_bag::update),
                 workshop::update.after(publish).before(hunter_bag::update),
+                mount_gear::update.after(publish).before(hunter_bag::update),
             ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.
@@ -337,6 +357,7 @@ pub fn run(
                     .after(vault::update)
                     .after(market::update)
                     .after(workshop::update)
+                    .after(mount_gear::update)
                     .after(stable::update)
                     .after(farmers::update),
             ),
@@ -440,7 +461,9 @@ pub fn run(
                 living::apply,
                 secondary_motion::apply_secondary_motion,
                 riders::aim_upper_body,
+                presentation::drive_components,
                 ik::solve_rider_ik,
+                presentation::pose_fingers,
             )
                 .chain()
                 .after(bevy::app::AnimationSystems)

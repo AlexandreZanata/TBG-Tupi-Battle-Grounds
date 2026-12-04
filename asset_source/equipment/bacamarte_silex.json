@@ -11,7 +11,7 @@
     "leather_g": 0.23,
     "leather_b": 0.11,
     "bone_r": 0.86,
-    "bone_g": 0.80,
+    "bone_g": 0.8,
     "bone_b": 0.66,
     "metal_r": 0.46,
     "metal_g": 0.48,
@@ -19,9 +19,12 @@
     "brass_r": 0.82,
     "brass_g": 0.63,
     "brass_b": 0.28,
-    "feather_r": 0.78,
-    "feather_g": 0.24,
-    "feather_b": 0.12
+    "stone_r": 0.32,
+    "stone_g": 0.3,
+    "stone_b": 0.28,
+    "fiber_r": 0.72,
+    "fiber_g": 0.62,
+    "fiber_b": 0.44
   },
   "placeholder": false
 }

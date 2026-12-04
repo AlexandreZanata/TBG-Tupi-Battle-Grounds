@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "buitreraptor",
+  "template": "paleo_buitreraptor_v1",
+  "seed": 4703,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "buitreraptor"
+    }
+  ]
+}

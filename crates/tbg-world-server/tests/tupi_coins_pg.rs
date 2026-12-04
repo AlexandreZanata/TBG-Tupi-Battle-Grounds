@@ -168,9 +168,11 @@ mod contract {
         )
         .await
         .unwrap();
+        // ECO04: converting weapon entitlements already gave this character its vault row.
         sql.execute(
             "INSERT INTO tbg_origins.outpost_vaults (world_id, character_id, stored_coins)
-             VALUES (1, $1, 20)",
+             VALUES (1, $1, 20)
+             ON CONFLICT (world_id, character_id) DO UPDATE SET stored_coins = EXCLUDED.stored_coins",
             &[&banker],
         )
         .await
@@ -235,7 +237,8 @@ mod contract {
 
         // Deposit and withdraw: the Explorer Bank row is the vault row.
         sql.execute(
-            "INSERT INTO tbg_origins.outpost_vaults (world_id, character_id) VALUES (1, $1)",
+            "INSERT INTO tbg_origins.outpost_vaults (world_id, character_id) VALUES (1, $1)
+             ON CONFLICT DO NOTHING",
             &[&b],
         )
         .await

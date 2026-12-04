@@ -18,12 +18,15 @@ fn receipt(revision: u64) -> CraftReceipt {
         consumed: (0..MAX_WORKSHOP_INPUTS).map(|_| good(150)).collect(),
         coins: 9_000,
         unix_seconds: u64::MAX,
+        operation: CRAFT_OPERATION,
+        weapon: None,
+        gear: None,
     }
 }
 
 #[test]
 fn eco03_largest_workshop_view_round_trips_within_one_frame() {
-    assert_eq!(VERSION_MINOR, 16);
+    assert!(VERSION_MINOR >= 16, "workshop views exist from 1.16 on");
     let view = CraftView {
         epoch: 1,
         station: "capital_forge".into(),
@@ -33,6 +36,8 @@ fn eco03_largest_workshop_view_round_trips_within_one_frame() {
         wallet_revision: 3,
         free_slots: 9,
         max_batch: 20,
+        max_upgrade: 0,
+        services: Vec::new(),
         recipes: (0..MAX_WORKSHOP_RECIPES)
             .map(|_| CraftRecipe {
                 category: 1,
@@ -40,8 +45,12 @@ fn eco03_largest_workshop_view_round_trips_within_one_frame() {
                 output: good(2),
                 cost: 0,
                 inputs: (0..MAX_WORKSHOP_INPUTS).map(|_| good(3)).collect(),
+                stats: None,
+                max_durability: 0,
+                gear: None,
             })
             .collect(),
+        gear_services: Vec::new(),
         stock: (0..MAX_WORKSHOP_STOCK).map(|_| good(0)).collect(),
         result: CraftResult::Applied,
         receipt: Some(receipt(3)),

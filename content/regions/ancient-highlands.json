@@ -79,6 +79,48 @@
         158,
         95
       ]
+    },
+    {
+      "id": "fossil-slopes",
+      "icon": "den",
+      "pt_br": "Encostas Fossilizadas",
+      "en_us": "Fossil Slopes",
+      "x_cm": -2200,
+      "z_cm": -1500,
+      "radius_cm": 700,
+      "ink": [
+        204,
+        170,
+        120
+      ]
+    },
+    {
+      "id": "highland-vale",
+      "icon": "wallow",
+      "pt_br": "Vale das Terras Altas",
+      "en_us": "Highland Vale",
+      "x_cm": -500,
+      "z_cm": 3500,
+      "radius_cm": 900,
+      "ink": [
+        170,
+        196,
+        120
+      ]
+    },
+    {
+      "id": "predator-clearing",
+      "icon": "den",
+      "pt_br": "Clareira dos Predadores",
+      "en_us": "Predator Clearing",
+      "x_cm": 2300,
+      "z_cm": -3500,
+      "radius_cm": 500,
+      "ink": [
+        221,
+        110,
+        100
+      ]
     }
   ],
   "default_spawn_pad": "basin-arrival",
@@ -161,6 +203,36 @@
         "min_z_cm": 770,
         "max_x_cm": 3630,
         "max_z_cm": 1230
+      }
+    },
+    {
+      "id": "fossil-slopes",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -2350,
+        "min_z_cm": -1650,
+        "max_x_cm": -2050,
+        "max_z_cm": -1350
+      }
+    },
+    {
+      "id": "highland-vale",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -650,
+        "min_z_cm": 3350,
+        "max_x_cm": -350,
+        "max_z_cm": 3650
+      }
+    },
+    {
+      "id": "predator-clearing",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2150,
+        "min_z_cm": -3650,
+        "max_x_cm": 2450,
+        "max_z_cm": -3350
       }
     }
   ],
@@ -300,6 +372,186 @@
         "min_cm": 650,
         "max_cm": 1020
       }
+    },
+    {
+      "id": "stegouros",
+      "temperament": "defensive",
+      "step_cm": 4,
+      "run_step_cm": 10,
+      "footprint_half_extent_cm": 50,
+      "body_half_length_cm": 105,
+      "body_half_width_cm": 42,
+      "max_hp": 230,
+      "experience": 90,
+      "attack": {
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 10,
+          "primary_radius_cm": 175,
+          "sweep_ticks": 16,
+          "sweep_radius_cm": 290
+        },
+        "range_cm": 70,
+        "damage_hp": 18,
+        "cooldown_ticks": 44
+      },
+      "tuning": {
+        "leash_margin_cm": 350,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 70,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      }
+    },
+    {
+      "id": "secernosaurus",
+      "temperament": "defensive",
+      "step_cm": 6,
+      "run_step_cm": 15,
+      "footprint_half_extent_cm": 60,
+      "body_half_length_cm": 145,
+      "body_half_width_cm": 40,
+      "max_hp": 280,
+      "experience": 100,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 18,
+        "cooldown_ticks": 36
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 120,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 1200,
+        "pursue_ticks": 80,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      }
+    },
+    {
+      "id": "aucasaurus",
+      "temperament": "territorial",
+      "step_cm": 10,
+      "run_step_cm": 25,
+      "footprint_half_extent_cm": 90,
+      "body_half_length_cm": 230,
+      "body_half_width_cm": 55,
+      "max_hp": 500,
+      "experience": 155,
+      "attack": {
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 10,
+          "primary_radius_cm": 305,
+          "sweep_ticks": 9,
+          "sweep_radius_cm": 330
+        },
+        "range_cm": 75,
+        "damage_hp": 35,
+        "cooldown_ticks": 40
+      },
+      "charge": {
+        "windup_ticks": 22,
+        "charge_ticks": 14,
+        "step_cm": 38,
+        "damage_hp": 42,
+        "cooldown_ticks": 150,
+        "min_cm": 400,
+        "max_cm": 800
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 60,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 120,
+        "aggro_cm": 900,
+        "corpse_ticks": 120
+      },
+      "elite": {
+        "id": "aucasaurus-alpha",
+        "temperament": "territorial",
+        "step_cm": 10,
+        "run_step_cm": 26,
+        "footprint_half_extent_cm": 100,
+        "body_half_length_cm": 255,
+        "body_half_width_cm": 62,
+        "max_hp": 820,
+        "experience": 260,
+        "attack": {
+          "contact": {
+            "primary": "bite",
+            "primary_ticks": 11,
+            "primary_radius_cm": 340,
+            "sweep_ticks": 10,
+            "sweep_radius_cm": 370
+          },
+          "range_cm": 85,
+          "damage_hp": 46,
+          "cooldown_ticks": 44
+        },
+        "charge": {
+          "windup_ticks": 24,
+          "charge_ticks": 15,
+          "step_cm": 40,
+          "damage_hp": 54,
+          "cooldown_ticks": 160,
+          "min_cm": 420,
+          "max_cm": 850
+        },
+        "tuning": {
+          "leash_margin_cm": 500,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 60,
+          "home_recovery_ticks": 80,
+          "herd": {
+            "flee_together": false,
+            "alert_together": false,
+            "defend_kin": false,
+            "assist_companions": false
+          },
+          "graze_ticks": 60,
+          "wander_ticks": 60,
+          "flee_ticks": 0,
+          "alarm_cm": 0,
+          "pursue_ticks": 140,
+          "aggro_cm": 950,
+          "corpse_ticks": 140
+        }
+      },
+      "elite_every_spawns": 3
     }
   ],
   "territories": [
@@ -330,6 +582,51 @@
           "species": "tyrannosaurus-rex",
           "count": 1,
           "respawn_ticks": 1600
+        }
+      ]
+    },
+    {
+      "id": "fossil-slopes",
+      "home_pad": "fossil-slopes",
+      "habitat_half_extent_cm": 700,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 50,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "stegouros",
+          "count": 2,
+          "respawn_ticks": 900
+        }
+      ]
+    },
+    {
+      "id": "highland-vale",
+      "home_pad": "highland-vale",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 520,
+      "spawn_interval_ticks": 50,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "secernosaurus",
+          "count": 3,
+          "respawn_ticks": 900
+        }
+      ]
+    },
+    {
+      "id": "predator-clearing",
+      "home_pad": "predator-clearing",
+      "habitat_half_extent_cm": 500,
+      "spread_cm": 220,
+      "spawn_interval_ticks": 120,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "aucasaurus",
+          "count": 1,
+          "respawn_ticks": 1400
         }
       ]
     }

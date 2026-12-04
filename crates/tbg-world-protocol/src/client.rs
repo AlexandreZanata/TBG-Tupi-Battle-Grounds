@@ -32,6 +32,12 @@ const VAULT: u8 = 0x0c;
 const MARKET: u8 = 0x0d;
 /// ECO03 wire 1.16: a request at the workshop counter the player stands at.
 const CRAFT: u8 = 0x0e;
+/// ECO04: arm the carried weapon instance at a belt position.
+const ARM_WEAPON: u8 = 0x0f;
+/// ECO05 wire 1.18: inspect, install or remove mount gear at Casa da Montaria.
+const MOUNT_GEAR: u8 = 0x10;
+/// ECO06 wire 1.19: recover a fallen dinosaur, use a consumable, claim loot, read the board.
+const LIFE: u8 = 0x11;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
@@ -134,9 +140,23 @@ pub enum IntentKind {
     SelectWeapon {
         weapon_id: u8,
     },
+    /// ECO04: arm the carried weapon instance at belt position `slot` (0 or 1).
+    ArmWeapon {
+        slot: u8,
+    },
     /// Swap dinosaur mount at Casa da Montaria (ADR-0030).
     SelectMount {
         mount_ordinal: u16,
+    },
+    /// ECO05: `revision` identifies an equip or unequip at the stable.
+    MountGear {
+        revision: u64,
+        action: crate::GearAction,
+    },
+    /// ECO06: `revision` identifies a recovery, consumption or loot claim.
+    Life {
+        revision: u64,
+        action: crate::LifeAction,
     },
 }
 
@@ -208,6 +228,8 @@ impl Intent {
         require_nonzero(&[self.region_epoch])?;
         match self.kind {
             IntentKind::Vault { revision, action } => action.validate(revision),
+            IntentKind::MountGear { revision, action } => action.validate(revision),
+            IntentKind::Life { revision, action } => action.validate(revision),
             IntentKind::Market {
                 revision,
                 prices,
@@ -262,6 +284,9 @@ impl Intent {
                     Err(WireError::InvalidOrdinal)
                 }
             }
+            IntentKind::ArmWeapon { slot } => (usize::from(slot) < crate::MAX_ARMED_WEAPONS)
+                .then_some(())
+                .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectMount { mount_ordinal } => {
                 if mount_ordinal > 0 {
                     Ok(())
@@ -374,11 +399,28 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             SELECT_WEAPON,
             weapon_id,
         )),
+        IntentKind::ArmWeapon { slot } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, ARM_WEAPON, slot))
+        }
         IntentKind::SelectMount { mount_ordinal } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             SELECT_MOUNT,
             mount_ordinal,
+        )),
+        IntentKind::MountGear { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            MOUNT_GEAR,
+            revision,
+            action,
+        )),
+        IntentKind::Life { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            LIFE,
+            revision,
+            action,
         )),
     }
 }
@@ -448,9 +490,20 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
             let weapon_id = reader.take()?;
             IntentKind::SelectWeapon { weapon_id }
         }
+        ARM_WEAPON => IntentKind::ArmWeapon {
+            slot: reader.take()?,
+        },
         SELECT_MOUNT => {
             let mount_ordinal = reader.take()?;
             IntentKind::SelectMount { mount_ordinal }
+        }
+        MOUNT_GEAR => {
+            let (revision, action) = reader.take()?;
+            IntentKind::MountGear { revision, action }
+        }
+        LIFE => {
+            let (revision, action) = reader.take()?;
+            IntentKind::Life { revision, action }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

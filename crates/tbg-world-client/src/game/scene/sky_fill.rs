@@ -35,7 +35,7 @@ fn cube(edge: u32, diffuse: bool) -> Image {
                 for x in 0..size {
                     let u = (x as f32 + 0.5) * (2.0 / size as f32) - 1.0;
                     let v = (y as f32 + 0.5) * (2.0 / size as f32) - 1.0;
-                    let mut ray = super::sky::direction(face, u, v);
+                    let mut ray = direction(face, u, v);
                     ray.z = -ray.z;
                     let h = (ray.y / (0.12 + rough * 0.86) + 0.5).clamp(0.0, 1.0);
                     let t = h * h * (3.0 - 2.0 * h);
@@ -72,4 +72,17 @@ fn cube(edge: u32, diffuse: bool) -> Image {
     });
     image.sampler = ImageSampler::linear();
     image
+}
+
+/// The world direction of a cubemap texel (face order +x, -x, +y, -y, +z, -z).
+fn direction(face: u32, u: f32, v: f32) -> Vec3 {
+    match face {
+        0 => Vec3::new(1.0, -v, -u),
+        1 => Vec3::new(-1.0, -v, u),
+        2 => Vec3::new(u, 1.0, v),
+        3 => Vec3::new(u, -1.0, -v),
+        4 => Vec3::new(u, -v, 1.0),
+        _ => Vec3::new(-u, -v, -1.0),
+    }
+    .normalize()
 }

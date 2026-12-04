@@ -42,6 +42,15 @@ pub struct AuthenticatedCharacter {
     pub roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
     /// ADR-0035: the weapons this character may carry or store, by catalog ordinal bit.
     pub entitled_weapons: u16,
+    /// ECO04: the carried weapon instances, without their profile (the authority fills it);
+    /// `None` on a schema without individual weapons, where the masks still apply.
+    pub belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
+    /// ECO05: the gear installed on the owned dinosaurs, without catalog stats (the authority
+    /// fills them); empty on a schema without mount gear.
+    pub gear: Vec<tbg_world_protocol::GearCard>,
+    /// ECO06: the explorer's and dinosaurs' stored health and record; `None` on a schema
+    /// without independent life.
+    pub life: Option<super::life::StoredLife>,
     /// ADR-0035: the account is signed in but has not chosen its explorer yet.
     pub onboarding_required: bool,
     pub expires_at: SystemTime,
@@ -173,7 +182,7 @@ pub(super) async fn authenticate(
         )
         .await
         .map_err(super::statement_failure)?;
-    let (carried_weapons, carriage_revision, entitled_weapons) =
+    let (mut carried_weapons, carriage_revision, mut entitled_weapons) =
         vault.map_or((3, 1, u16::MAX), |row| {
             (
                 u16::try_from(row.get::<_, i32>(0)).unwrap_or(0),
@@ -181,7 +190,35 @@ pub(super) async fn authenticate(
                 u16::try_from(row.get::<_, i32>(2)).unwrap_or(u16::MAX),
             )
         });
+    // ECO04: once weapons are instances, the belt is what the bag holds and masks grant nothing.
+    let belt = if super::armory::instanced(client).await? {
+        let belt = super::armory::belt(client, row.get::<_, i64>("character_id")).await?;
+        carried_weapons = belt
+            .iter()
+            .filter_map(|c| 1u16.checked_shl(u32::from(c.weapon_id)))
+            .fold(0, |mask, bit| mask | bit);
+        entitled_weapons = carried_weapons;
+        Some(belt)
+    } else {
+        None
+    };
+    let gear = if roster.is_some() && super::mount_gear::enabled(client).await? {
+        let who = row.get::<_, i64>("character_id");
+        let mut cards = super::mount_gear::cards(client, who).await?;
+        cards.retain(|c| c.place == tbg_world_protocol::GEAR_INSTALLED);
+        cards
+    } else {
+        Vec::new()
+    };
+    let life = if roster.is_some() && super::life::enabled(client).await? {
+        Some(super::life::load(client, row.get::<_, i64>("character_id")).await?)
+    } else {
+        None
+    };
     Ok(AuthenticatedCharacter {
+        belt,
+        gear,
+        life,
         carried_weapons,
         carriage_revision,
         character,
@@ -273,6 +310,23 @@ pub(super) async fn issue(
     let position = binding.capital_spawn_for(character);
     initialize_character(&tx, id, position).await?;
     insert_credential(&tx, id, digest, ttl_micros).await?;
+    // ECO04: a development explorer starts with the historical default (two weapons carried,
+    // every catalog weapon owned) as bound instances, like a converted legacy character.
+    if super::armory::instanced(&tx).await? {
+        tx.execute(
+            "INSERT INTO tbg_origins.outpost_vaults (world_id, character_id, carried, entitled)
+             VALUES (1, $1, 3, 65535)",
+            &[&id],
+        )
+        .await
+        .map_err(super::statement_failure)?;
+        tx.execute(
+            "SELECT tbg_origins.convert_weapon_entitlements(1, $1)",
+            &[&id],
+        )
+        .await
+        .map_err(super::statement_failure)?;
+    }
     tx.commit().await.map_err(commit_failure)?;
     Ok(StoredCharacter {
         world: WorldId::FIRST,

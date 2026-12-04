@@ -2,11 +2,14 @@
 
 mod inbound;
 mod intents;
+mod life;
 mod playback;
 mod prediction;
 mod remote;
 mod types;
 
+#[cfg(test)]
+mod life_tests;
 #[cfg(test)]
 pub(super) mod tests;
 
@@ -66,6 +69,18 @@ pub(super) struct ClientSync {
     last_craft: Option<u64>,
     craft_result: Option<tbg_world_protocol::ResultCode>,
     workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
+    /// ECO05: the latest stable gear request, its result code and the gear view.
+    last_gear: Option<u64>,
+    gear_result: Option<tbg_world_protocol::ResultCode>,
+    gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
+    /// ECO04: the carried weapon instances with live durability, pushed by the authority.
+    arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
+    /// ECO06: the latest life request, its result code, the owner's life view (pushed by the
+    /// authority whenever it changes) and the last page of the wanted board.
+    last_life: Option<u64>,
+    life_result: Option<tbg_world_protocol::ResultCode>,
+    life: Option<std::sync::Arc<tbg_world_protocol::LifeView>>,
+    wanted: Option<std::sync::Arc<tbg_world_protocol::WantedView>>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
@@ -114,6 +129,14 @@ impl ClientSync {
             last_craft: None,
             craft_result: None,
             workshop: None,
+            last_gear: None,
+            gear_result: None,
+            gear: None,
+            arsenal: None,
+            last_life: None,
+            life_result: None,
+            life: None,
+            wanted: None,
             attack_result: None,
             attack_ready_tick: 0,
             farm: None,
@@ -242,6 +265,19 @@ impl ClientSync {
                         self.wallet = Some((view.wallet, view.wallet_revision));
                     }
                     self.workshop = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::Arsenal(view) => self.arsenal = Some(std::sync::Arc::new(view)),
+            // ECO06: the life view follows the character, not the region, so no epoch gate.
+            ServerMsg::Life(view) => self.life = Some(std::sync::Arc::new(view)),
+            ServerMsg::Wanted(view) => self.wanted = Some(std::sync::Arc::new(view)),
+            ServerMsg::Gear(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    self.gear = Some(std::sync::Arc::new(view));
                 }
             }
             ServerMsg::Stable(view) => {
@@ -412,6 +448,7 @@ impl ClientSync {
                         pvp_flags: row.pvp_flags,
                         appearance: row.appearance,
                         level: row.level,
+                        standing: row.standing,
                         rider: track.samples.back()?.rider_at(
                             self.anchor
                                 .map_or(0.0, |a| a.estimated_server_ms(sample_time)),
@@ -446,6 +483,11 @@ impl ClientSync {
             market_result: self.market_result,
             workshop: self.workshop.clone(),
             workshop_result: self.craft_result,
+            gear: self.gear.clone(),
+            gear_result: self.gear_result,
+            arsenal: self.arsenal.clone(),
+            life: self.life.clone(),
+            wanted: self.wanted.clone(),
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage
