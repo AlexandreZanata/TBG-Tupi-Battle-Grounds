@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "explorer_torch",
+  "template": "equipment_explorer_torch_v1",
+  "seed": 35101,
+  "placeholder": false
+}

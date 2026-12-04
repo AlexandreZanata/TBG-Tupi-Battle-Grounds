@@ -21,6 +21,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
 from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
+from generators.equipment import lightgear  # noqa: E402
 from generators.explorer_city import buildings as city_buildings  # noqa: E402
 from generators.creature_realism import raptor as realism_raptor  # noqa: E402
 from generators.forest_kit import relics  # noqa: E402
@@ -76,6 +77,7 @@ BUILDERS = {
     "equipment_bag_pack_v1": equipment.build_explorer_pack,
     humanoid_family.TEMPLATE: humanoid.build,
     "env_rock_v1": forest_kit.builder("rock"),
+    **dict.fromkeys(lightgear.MODELS, lightgear.build),
     **{f"env_{kind}_v1": outpost_kit.builder(kind) for kind in outpost_kit.KINDS},
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
@@ -95,6 +97,7 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      humanoid_family.TEMPLATE,
                                      "env_camp_hearth_v1", "env_roost_track_v1", "env_fossil_ribs_v1", "env_roost_nest_v1", "env_strata_v1",
                                      "env_ancestral_gateway_ruin", "env_explorer_city_v1", "env_rock_v1",
+                                     *lightgear.MODELS,
                                      *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
 
 # ENV08-ENV12 packages register their templates here and export their own LOD chains into out_dir.
@@ -139,8 +142,8 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         ancestral_gateway.build(recipe, distant=True)
         export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])
-    if recipe["template"] in equipment.ARTICULATED_TEMPLATES:
-        # ART-015: the third-person LOD of an articulated weapon, same joints and sockets.
+    if recipe["template"] in equipment.ARTICULATED_TEMPLATES or recipe["template"] in lightgear.MODELS:
+        # The third-person LOD preserves joints and attachment markers.
         bpy.ops.wm.read_factory_settings(use_empty=True)
         BUILDERS[recipe["template"]](recipe, lod=1)
         export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])

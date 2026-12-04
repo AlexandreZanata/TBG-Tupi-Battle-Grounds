@@ -12,6 +12,12 @@ The Audio Factory produced three 3.60-second hearth takes from moxobna's pinned 
 
 The equipment audit found the existing `item_instances`, `inventory_slots`, `equipment_slots`, crafting revisions, outbox receipts and forge. A belt lantern can exercise the full crafting, ownership and fuel path without occupying a hand. Existing equipment recipes serve weapons and mount pieces, and a light instance will need its own supported workshop output and bag view. Wood, plant fiber, fiber rope, treated leather and bone plates have established acquisition paths. Ore remains unavailable. Handheld fire needs authored sockets and an authoritative hand-occupancy rule for the starter bow and other two-handed weapons.
 
+The Asset Factory now builds the Explorer Torch, Resin Torch, Clay Oil
+Lamp, Frontier Belt Lantern, Saddle Lantern and Portable Campfire. Each
+has a 256×256 inventory icon, two GLB LODs with the same attachment and
+flame marker names, and a provenance record. The shader supplies flame
+and light for future live equipment instances.
+
 ## Phase gates
 
 | Phase | Scope and acceptance |
@@ -21,7 +27,7 @@ The equipment audit found the existing `item_instances`, `inventory_slots`, `equ
 | LUN02 | Inclined continuous orbit, eight phase references, disk and terrain-scale sky rendering. Capture phase changes through the renderer. |
 | LUN03 | Terrain, water, fog and shadow response. Verify phase, altitude and cloud attenuation, and preserve night visibility. |
 | LUN04 | Bounded flame and light budgets using the native renderer and real scene distances. Verify pooling, fades and allocation bounds. |
-| LUN05 | Asset Factory handheld models, icons, sockets and first- and third-person review. Requires LUN04 and the item and hand contracts. |
+| LUN05 | Asset Factory models and icons for all six pieces, with attachment and flame markers across both LODs. First- and third-person fit review requires the item and hand contracts. |
 | LUN06 | Live forge outputs, owned instances, fuel projection and durable settlement, including replay, full bags and reconnect. |
 | LUN07 | Authored grip and transitions for handheld lights with server-side two-handed weapon interlocks. |
 | LUN08 | Belt and saddle lights with per-rig attachments, handoff and nearby player visibility. |
@@ -46,6 +52,7 @@ Use [Origins validation](../VALIDATION.md) and the [Living Skies test plan](TEST
 - `cargo check --offline --locked -p tbg-world-server -p tbg-world-loadtest -p tbg-world-client --bins` and `cargo build --release --offline --locked -p tbg-world-client --bin tbg-world-client` passed on Linux.
 - Focused `tbg-world-client --lib` filters `game::sync::climate`, `game::scene::atmosphere`, `game::lighting` and `game::hud::lunar` passed 5, 11, 5 and 1 tests respectively.
 - The Audio Factory registry validated 965 entries. The three hearth takes total 97 KiB. Audible in-game listening and mix sign-off are pending.
+- `python3 tools/assets/cli.py validate explorer_torch resin_torch clay_oil_lamp frontier_belt_lantern saddle_lantern portable_campfire` passed. The 12 GLBs total 1,259,944 bytes and the six icons total 248,842 bytes. The Linux Asset Lab reported `Ready`, one material, 730 triangles and both named markers on the Explorer Torch. It also loaded the Frontier Belt Lantern on the base explorer's `hip` socket during idle. [Torch](lunar-evidence/assetlab-explorer-torch.jpg) · [Belt socket](lunar-evidence/assetlab-belt-lantern.jpg)
 
 ### Linux render captures
 
@@ -90,7 +97,7 @@ light sources in combat also remain open.
 
 ## Remaining work
 
-LUN05–LUN09 remain open for portable item models and attachments, combat
+LUN05–LUN09 still require playable attachments and rig review, combat
 occupancy, owned light instances, authoritative fuel and forge integration,
 and player-placed campfires with persistence and AOI. Further civic sites,
 portable rain and audio effects, Windows and the full visual and performance
