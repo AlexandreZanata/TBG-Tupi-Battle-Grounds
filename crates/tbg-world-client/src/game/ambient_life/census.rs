@@ -41,15 +41,13 @@ pub(super) fn census(
         if counts[group.index()] >= caps[group.index()] {
             continue;
         }
-        // One new group per census and kind, rotating through the species.
+        // One new group per census and kind; the group's species take turns leading.
         let room = caps[group.index()] - counts[group.index()];
-        let start = population.rotation;
-        population.rotation = population.rotation.wrapping_add(1);
-        for offset in 0..SPECIES.len() {
-            let index = (start + offset) % SPECIES.len();
+        let turn = population.rotation[group.index()];
+        population.rotation[group.index()] = turn.wrapping_add(1);
+        for index in species::rotation(group, turn) {
             let kind = &SPECIES[index];
-            let known = AssetId::parse(kind.id).is_some_and(|id| registry.get(&id).is_some());
-            if kind.group != group || !known {
+            if !AssetId::parse(kind.id).is_some_and(|id| registry.get(&id).is_some()) {
                 continue;
             }
             if spawn(
