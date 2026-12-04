@@ -17,6 +17,7 @@ use super::{
     decode::AudioBank,
     emit::{Emitter, Listener},
     entity_events::{self, EntityMemory},
+    hearth::HearthCrackle,
     interface_events::{self, InterfaceMemory},
     mixer::BusGains,
     moment_events::{self, MomentLog},
@@ -46,6 +47,7 @@ pub(in crate::game) struct AudioTriggers {
     entities: EntityMemory,
     moments: MomentLog,
     wildlife: Wildlife,
+    hearth: HearthCrackle,
     interface: InterfaceMemory,
     variation: Variation,
     warmed_weapon: Option<u8>,
@@ -75,6 +77,7 @@ pub(in crate::game) struct AudioWorld<'w, 's> {
     triggers: ResMut<'w, AudioTriggers>,
     /// Calls of decorative ambient animals and micro-habitat spots (ENV15).
     ambient: Option<ResMut<'w, crate::game::ambient_life::AmbientCalls>>,
+    hearths: Query<'w, 's, &'static crate::game::lighting::Emitter>,
 }
 
 /// Native driver: runs after `PostUpdate`, so the muzzle and contact moments of this frame
@@ -163,6 +166,7 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
         entities,
         moments,
         wildlife,
+        hearth,
         interface,
         variation,
         warmed_weapon,
@@ -222,6 +226,9 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
         for call in calls.drain() {
             emitter.entity(call.key, call.events(), "", call.at, call.gain);
         }
+    }
+    if !settings.muted {
+        hearth.update(frame, &world.hearths, &mut emitter, now);
     }
     let gains = interface_events::scan(frame, world.bag.as_deref(), interface, &mut emitter);
     if gains.experience {

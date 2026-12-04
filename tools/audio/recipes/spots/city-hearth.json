@@ -1,0 +1,30 @@
+{
+  "id": "spot/city-hearth",
+  "version": 1,
+  "class": "foley",
+  "entity_key": "city-hearth",
+  "dir": "sfx/spots",
+  "quality": 2.3,
+  "direction": "Small wood fire heard close to an Explorer City hearth. Three distinct takes from the same pinned CC0 source used in the city bed, taken outside the bed's time range and mixed quietly under gameplay.",
+  "cues": [
+    {
+      "event": "crackle",
+      "variants": 3,
+      "max_distance_m": 12,
+      "priority": 10,
+      "target": { "lufs": -34, "peak_db": -14 },
+      "layers": [
+        {
+          "src": "fs_62487",
+          "takes": [[3.0, 6.6], [12.2, 15.8], [65.5, 69.1]],
+          "ops": [
+            { "op": "highpass", "hz": 135, "order": 4 },
+            { "op": "lowpass", "hz": 8200 }
+          ]
+        }
+      ],
+      "fade_in_ms": 220,
+      "fade_out_ms": 550
+    }
+  ]
+}

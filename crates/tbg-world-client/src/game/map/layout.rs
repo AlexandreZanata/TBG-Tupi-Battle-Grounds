@@ -41,7 +41,11 @@ fn label(commands: &mut Commands, parent: Entity, value: &str, size: f32, color:
         .id()
 }
 
-pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
+pub(in crate::game) fn setup(
+    mut commands: Commands,
+    assets: Res<AssetServer>,
+    mut images: ResMut<Assets<Image>>,
+) {
     let icons = super::icons::MapIcons::new(&assets);
     commands.init_resource::<super::landmarks::PinRegion>();
     let mini = commands
@@ -68,6 +72,7 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
     rose(&mut commands, sheet);
     let coords = label(&mut commands, mini, "", 10., TEXT_IVORY);
     commands.entity(coords).insert(Readout(Caption::Location));
+    crate::game::hud::lunar::spawn(&mut commands, mini, &mut images);
 
     let overlay = commands
         .spawn((

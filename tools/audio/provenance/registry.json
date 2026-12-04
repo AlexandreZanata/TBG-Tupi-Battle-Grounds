@@ -35381,5 +35381,89 @@
       "varispeed",
       "vorbis-q4"
     ]
+  },
+  "sfx_city_hearth_crackle_01": {
+    "recipe": "recipes/spots/city-hearth.json",
+    "recipe_version": 1,
+    "recipe_sha256": "ae529b51f412146471d8a89cf35d8d47c71be945c09ba0e07768fb1f4fd01c50",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_62487",
+        "license": "CC0-1.0",
+        "author": "moxobna",
+        "title": "1103campfire1.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2.3"
+    ]
+  },
+  "sfx_city_hearth_crackle_02": {
+    "recipe": "recipes/spots/city-hearth.json",
+    "recipe_version": 1,
+    "recipe_sha256": "ae529b51f412146471d8a89cf35d8d47c71be945c09ba0e07768fb1f4fd01c50",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_62487",
+        "license": "CC0-1.0",
+        "author": "moxobna",
+        "title": "1103campfire1.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2.3"
+    ]
+  },
+  "sfx_city_hearth_crackle_03": {
+    "recipe": "recipes/spots/city-hearth.json",
+    "recipe_version": 1,
+    "recipe_sha256": "ae529b51f412146471d8a89cf35d8d47c71be945c09ba0e07768fb1f4fd01c50",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_62487",
+        "license": "CC0-1.0",
+        "author": "moxobna",
+        "title": "1103campfire1.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2.3"
+    ]
   }
 }

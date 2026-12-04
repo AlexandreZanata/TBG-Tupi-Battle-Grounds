@@ -42,6 +42,7 @@ See the [roadmap](../ROADMAP.md) for implementation gates and the [P13 evidence 
 | [C027 — Legacy preservation](C027-legacy-preservation.md) | Migration and delivery | P03 | [C026](C026-validation-and-agents.md) | Partially implemented |
 | [C028 — Privacy and monetization](C028-privacy-and-monetization.md) | Product and privacy | P05 | [C001](C001-product-and-scope.md), [C010](C010-accounts-and-sessions.md), [C023](C023-security-and-administration.md) | Draft |
 | [C029 — Living Skies](C029-living-skies.md) | World climate and presentation | CLM00 | [C004](C004-simulation-and-time.md), [C007](C007-wire-protocol.md), [C014](C014-content-and-assets.md), [C015](C015-persistence-and-migrations.md), [C022](C022-rendering-and-presentation.md) | Foundation implemented |
+| [C030 — Lunar Frontier](C030-lunar-frontier.md) | Celestial light and expedition equipment | LUN00 | [C029](C029-living-skies.md), [C016](C016-inventory-and-economy.md), [C022](C022-rendering-and-presentation.md) | Partially implemented |
 
 Visual asset production has its own contracts, ART-001 to ART-014, in the
 [asset contract index](../assets/CONTRACTS.md). They complement C014, C022

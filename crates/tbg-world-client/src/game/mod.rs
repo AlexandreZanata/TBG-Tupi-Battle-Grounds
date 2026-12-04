@@ -27,6 +27,7 @@ pub(crate) mod input;
 mod input_orders;
 pub(crate) mod lab_motion;
 mod life;
+mod lighting;
 mod living;
 mod locomotion;
 mod map;
@@ -303,6 +304,7 @@ pub fn run(
         .add_systems(Update, settings::quality::update)
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
+        .add_plugins(lighting::LightingPlugin)
         .add_plugins(ambient_life::AmbientLifePlugin)
         .add_plugins(audio::AudioPlugin)
         .add_plugins(effects::ShotVisualsPlugin)
@@ -378,7 +380,7 @@ pub fn run(
         .init_resource::<cues::PresentationCues>()
         .init_resource::<ik::MotionPerfStats>()
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
-        .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
+        .add_plugins(water::WaterPlugin)
         .add_plugins(gateway::GatewayPlugin)
         .add_plugins(ground_items::GroundItemsPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
@@ -442,6 +444,7 @@ pub fn run(
                         map::update,
                         map::update_places,
                         map::update_markers,
+                        hud::lunar::update,
                         map::draw_route,
                         map::update_zone,
                     )

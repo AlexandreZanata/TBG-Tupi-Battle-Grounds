@@ -5,10 +5,10 @@ use std::net::SocketAddr;
 use bevy::prelude::Resource;
 use tbg_world_core::climate::{VIRTUAL_DAY_MS, WeatherState, WorldTime};
 
-use super::profiles::TimeOfDay;
+use super::{SkySample, profiles::TimeOfDay};
 
 #[derive(Clone, Copy, Default, Resource)]
-pub(super) struct Preview(Option<(WorldTime, Option<WeatherState>)>);
+pub(super) struct Preview(Option<SkySample>);
 
 impl Preview {
     pub(super) fn from_env(endpoint: &str) -> Self {
@@ -21,11 +21,16 @@ impl Preview {
         let day = read("TBG_CLIMATE_PREVIEW_DAY").parse::<u32>().unwrap_or(0);
         let virtual_ms =
             u64::from(day) * VIRTUAL_DAY_MS + clock_time(&at).unwrap_or(hour * 3_600_000);
-        let time = WorldTime::at(virtual_ms);
-        Self(Some((time, weather(&read("TBG_WEATHER")))))
+        Self(Some(SkySample {
+            time: WorldTime::at(virtual_ms),
+            weather: weather(&read("TBG_WEATHER")),
+            lunar_phase_offset_turns: read("TBG_CLIMATE_PREVIEW_LUNAR_OFFSET_TURNS")
+                .parse()
+                .unwrap_or(0),
+        }))
     }
 
-    pub(super) fn sample(self) -> Option<(WorldTime, Option<WeatherState>)> {
+    pub(super) fn sample(self) -> Option<SkySample> {
         self.0
     }
 }

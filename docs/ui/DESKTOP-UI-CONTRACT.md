@@ -454,6 +454,20 @@ light and fog. This advances the sky, light and atmosphere cases from ENV04–06
 | Moon and stars | The lunar orbit and phase follow virtual time. Stars fade at dawn and cloud cover lowers celestial visibility. A cool ambient floor keeps nearby forms readable. | [New moon](../climate/evidence/explorer-city-new-moon.jpg), [chase camera](../climate/evidence/explorer-city-new-moon-chase.jpg), [full-moon illumination](../climate/evidence/ancient-highlands-full-moon.jpg) and [moon disk](../climate/evidence/ancient-highlands-moon-disc.jpg). | Hardware capture pending | Deferred |
 | Clouds, fog and storm shading | Weather drives coverage, shading, wind drift and scene fog. Cloud layers keep texture phase as wind changes. Graphics tiers adjust cloud detail with the same fog and world time. | [River Basin first light and dense fog](../climate/evidence/river-basin-first-light.jpg), with scoped drift and fog tests. Storm and graphics-tier captures pending. | Hardware capture pending | Deferred |
 
+## Lunar Frontier (ADR-0044)
+
+The authoritative lunar offset travels with the Living Skies clock. Native
+views share the moon disk, lunar light direction, water glint and detailed
+fire presentation. The minimap readout is hidden with the HUD by F10.
+[Lunar Frontier track](../climate/LUNAR-FRONTIER.md)
+
+| Affected case | Shared presentation and motion | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Moon, terrain and fog | Continuous phase and inclined orbit. The detailed disk, its terminator and the current shadow caster follow the respective celestial directions. Cloud and fog attenuate the moonlight. | Native capture pending | Hardware capture pending | Deferred |
+| Basin water | The existing wave normals carry the reflected sun or moon glint. Daytime caustics and reflected sky fade with the night. | Native capture pending | Hardware capture pending | Deferred |
+| City hearths, lamps and windows | Luminance rises gradually after dusk with deterministic variation by fixture. Fire moves with wind and weakens in rain. Nearby point lights blend into their quality budget, with emissive flames and windows at distance. | Native capture pending | Hardware capture pending | Deferred |
+| Minimap and photo mode | The minimap shows localised phase and the current virtual hour from the synchronized world clock, with the southern phase icon. F10 hides it with the rest of the HUD. | Native capture pending | Hardware capture pending | Deferred |
+
 ## Prehistoric Wildlife (WILDLIFE01–03, ADR-0042)
 
 The native desktop milestone uses Linux as the reference for Windows; the web phase is deferred. Every case below is shared assets, shared JSON and shared client code. Positions, temperaments, attacks, contact frames, levels and loot come from the authority. No platform styling or asset differs. See the [species guide](../fauna/PREHISTORIC-WILDLIFE.md) and the [evidence](../evidence/ORIGINS-PREHISTORIC-WILDLIFE.md).

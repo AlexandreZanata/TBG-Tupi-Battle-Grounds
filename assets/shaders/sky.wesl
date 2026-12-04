@@ -1,6 +1,6 @@
 // Cinematic sky dome (ENV04, ENV05), shared by the native Linux and Windows renderers.
 // Gradient, haze band, distant ridgelines and two cloud layers from one tiling noise texture.
-// The sun disk and shadows use the same direction from the client world clock.
+// Solar and lunar disks use independent directions shared with the celestial shadow key.
 // No ray marching: a cumulus layer is shaded
 // from its own density (thicker cores get darker bases) plus, on the high tier, one extra tap
 // towards the sun for lit tops; a thin cirrus layer streaks above it.
@@ -12,11 +12,12 @@ import bevy_pbr::render::{
 };
 
 // See `SkyDome::params` in game/scene/sky.rs for the layout.
-@group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> sky: array<vec4<f32>, 13>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> sky: array<vec4<f32>, 14>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var noise_map: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var noise_sampler: sampler;
 
 const CIRRUS_AXIS: vec2<f32> = vec2<f32>(0.955, 0.297);
+const LUNAR_RADIUS: f32 = 0.0115;
 
 // The direction field has no azimuth seam or singularity at the zenith.
 fn stars(ray: vec3<f32>) -> f32 {
@@ -34,15 +35,41 @@ fn stars(ray: vec3<f32>) -> f32 {
     return point * step(0.82, f32(hash >> 24u) / 255.0);
 }
 
-fn moon_disk(ray: vec3<f32>, moon: vec3<f32>, sun: vec3<f32>) -> vec2<f32> {
-    let right = normalize(cross(vec3<f32>(0.0, 1.0, 0.0), moon) + vec3<f32>(1e-5, 0.0, 0.0));
+fn moon_disk(ray: vec3<f32>, moon: vec3<f32>, right: vec3<f32>, sun: vec3<f32>) -> vec2<f32> {
     let up = cross(moon, right);
-    let uv = vec2<f32>(dot(ray, right), dot(ray, up)) / 0.013;
+    let uv = vec2<f32>(dot(ray, right), dot(ray, up)) / LUNAR_RADIUS;
     let radius_squared = dot(uv, uv);
-    let disk = (1.0 - smoothstep(0.86, 1.06, radius_squared)) * step(0.0, dot(ray, moon));
+    let disk = 1.0 - smoothstep(0.85, 1.05, radius_squared);
     let normal = right * uv.x + up * uv.y - moon * sqrt(max(0.0, 1.0 - radius_squared));
-    let lit = smoothstep(-0.03, 0.14, dot(normal, sun));
-    return vec2<f32>(disk, lit);
+    let incidence = dot(normal, sun);
+    let terminator = smoothstep(-0.045, 0.090, incidence);
+    // The sky image's unused alpha channel carries the moon albedo at every mip level.
+    let surface_uv = vec2<f32>(0.5) + vec2<f32>(uv.x, -uv.y) * 0.40;
+    let albedo = textureSampleLevel(noise_map, noise_sampler, surface_uv, 1.5).a;
+    let diffuse = 0.40 + 0.60 * max(incidence, 0.0);
+    return vec2<f32>(albedo * diffuse, disk * terminator);
+}
+
+fn shade_moon(color: vec3<f32>, ray: vec3<f32>, moon: vec3<f32>, sun: vec3<f32>, veil: f32) -> vec3<f32> {
+    let cone = dot(ray, moon);
+    let visible = sky[9].w * veil;
+    if visible <= 0.001 || cone < 0.9985 {
+        return color;
+    }
+    let night = 1.0 - sky[8].w;
+    let elevation = smoothstep(0.0, 0.30, moon.y);
+    let tint = mix(vec3<f32>(1.0, 0.60, 0.34), vec3<f32>(0.91, 0.96, 1.0), elevation);
+    let air = mix(0.50, 1.0, elevation);
+    let halo = smoothstep(0.9985, 1.0, cone);
+    let halo_flux = 0.055 * halo * halo * sky[13].w * (0.18 + 0.82 * night);
+    let background = color + tint * halo_flux * visible * air;
+    if cone < 0.99991 {
+        return background;
+    }
+    let tangent = normalize(sky[13].xyz + vec3<f32>(1e-6));
+    let lunar = moon_disk(ray, moon, tangent, sun);
+    let radiance = tint * lunar.x * air * mix(0.80, 1.72, night);
+    return mix(background, radiance, visible * lunar.y);
 }
 
 // One distant ridge tier: 1 where the ray passes below the ridge line at this azimuth.
@@ -118,16 +145,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOut
     color = mix(color, sun_hue * (2.2 + sky[12].w), disk);
 
     let night_veil = (1.0 - coverage * 0.98) * (1.0 - cirrus * 0.64);
-    // The daylight and moon-rise checks are material-wide, so star derivatives remain uniform.
+    // The daylight check is material-wide, so star derivatives remain uniform.
     if daylight < 0.999 {
         let star_mask = (1.0 - daylight) * smoothstep(0.04, 0.30, h) * night_veil;
         color += vec3<f32>(0.72, 0.82, 1.0) * (stars(ray) * star_mask * 0.17);
     }
-    if sky[9].w > 0.001 {
-        let lunar = moon_disk(ray, moon, sun);
-        let moon_mask = lunar.x * sky[9].w * night_veil;
-        color = mix(color, vec3<f32>(0.55, 0.67, 0.86) * (0.10 + 1.20 * lunar.y), moon_mask * lunar.y);
-    }
+    color = shade_moon(color, ray, moon, sun, night_veil);
 
     // Layered distant ranges, far to near, each lighter with distance (aerial perspective).
     let roughness = sky[6].w;

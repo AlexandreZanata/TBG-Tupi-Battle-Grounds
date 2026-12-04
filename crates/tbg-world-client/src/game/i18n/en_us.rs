@@ -76,5 +76,13 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::OnFootTag => "On foot",
         TextKey::FollowingHint => "Following · WASD / Esc to stop",
         TextKey::NearbyPlayersSuffix => "online nearby",
+        TextKey::MoonNew => "New moon",
+        TextKey::MoonWaxingCrescent => "Waxing crescent",
+        TextKey::MoonFirstQuarter => "First quarter",
+        TextKey::MoonWaxingGibbous => "Waxing gibbous",
+        TextKey::MoonFull => "Full moon",
+        TextKey::MoonWaningGibbous => "Waning gibbous",
+        TextKey::MoonLastQuarter => "Last quarter",
+        TextKey::MoonWaningCrescent => "Waning crescent",
     }
 }

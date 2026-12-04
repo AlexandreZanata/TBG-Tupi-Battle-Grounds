@@ -188,6 +188,14 @@ pub enum TextKey {
     OnFootTag,
     FollowingHint,
     NearbyPlayersSuffix,
+    MoonNew,
+    MoonWaxingCrescent,
+    MoonFirstQuarter,
+    MoonWaxingGibbous,
+    MoonFull,
+    MoonWaningGibbous,
+    MoonLastQuarter,
+    MoonWaningCrescent,
 }
 
 /// Translate a compile-checked `TextKey` for `locale`.

@@ -58,6 +58,10 @@ targets of C024. Measured: [PERF00–PERF02](perf/evidence/PERF00-PERF02.md).
 and shared desktop presentation under [ADR-0043](decisions/ADR-0043-living-skies.md).
 The [status report](climate/STATUS.md) records the authority and presentation gates.
 
+[Lunar Frontier LUN00–LUN12](climate/LUNAR-FRONTIER.md) extends the same clock
+and climate with a persistent lunar calendar, celestial rendering, civic fire
+and the expedition equipment track. [ADR-0044](decisions/ADR-0044-lunar-frontier.md)
+
 ## Asset Factory track
 
 The complementary track AF00 to AF11 produces and validates the visual

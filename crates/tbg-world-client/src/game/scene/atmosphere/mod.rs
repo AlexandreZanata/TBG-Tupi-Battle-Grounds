@@ -1,6 +1,7 @@
 //! Compose region, celestial motion and the authoritative weather forecast into the shared sky.
 
 mod celestial;
+mod lighting;
 mod preview;
 mod profiles;
 mod weather;
@@ -21,6 +22,7 @@ use crate::game::{
     settings::{SettingsState, quality::Detail},
 };
 use celestial::{Celestial, smooth};
+pub(in crate::game) use lighting::CelestialLight;
 use preview::Preview;
 use profiles::Atmosphere;
 use weather::CloudDrift;
@@ -38,10 +40,18 @@ pub(in crate::game) struct SkyMaterial(pub(in crate::game) Handle<Sky>);
 
 pub(in crate::game) struct AtmospherePlugin;
 
+#[derive(Clone, Copy)]
+struct SkySample {
+    time: WorldTime,
+    weather: Option<WeatherState>,
+    lunar_phase_offset_turns: u16,
+}
+
 impl Plugin for AtmospherePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<Sky>::default())
             .init_resource::<Preview>()
+            .init_resource::<CelestialLight>()
             .add_systems(Startup, read_preview)
             .add_systems(Update, apply.after(publish));
     }
@@ -132,20 +142,28 @@ fn apply(
     mut sun: Query<(&mut DirectionalLight, &mut Transform), With<Sun>>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut clear: ResMut<ClearColor>,
+    mut celestial_light: ResMut<CelestialLight>,
     mut presentation: Local<Presentation>,
 ) {
     let Some(sky) = sky else { return };
-    let (world_time, weather) = preview.sample().unwrap_or_else(|| {
-        frame
-            .climate
-            .map_or((WorldTime::at(FALLBACK_TIME_MS), None), |climate| {
-                (WorldTime::at(climate.virtual_time_ms), climate.weather)
-            })
+    let sample = preview.sample().unwrap_or_else(|| {
+        frame.climate.map_or_else(
+            || SkySample {
+                time: WorldTime::at(FALLBACK_TIME_MS),
+                weather: None,
+                lunar_phase_offset_turns: 0,
+            },
+            |climate| SkySample {
+                time: WorldTime::at(climate.virtual_time_ms),
+                weather: climate.weather,
+                lunar_phase_offset_turns: climate.lunar_phase_offset_turns,
+            },
+        )
     });
     let dt = time.delta_secs();
     let tier = tier(settings.detail);
     if tier != 0 {
-        let wind = weather.or(presentation.blend.shown_weather);
+        let wind = sample.weather.or(presentation.blend.shown_weather);
         presentation.clouds.advance(wind, dt);
     }
     presentation.until_update -= dt;
@@ -164,17 +182,28 @@ fn apply(
         .region_id
         .and_then(|id| catalog.0.region_by_id(id))
         .map_or("outer-forest", |region| region.key());
-    let (base, weather) =
-        presentation
-            .blend
-            .sample(frame.region_id, profiles::region(key), weather, blend_dt);
-    let air = profiles::at_hour(base, world_time);
+    let (base, weather) = presentation.blend.sample(
+        frame.region_id,
+        profiles::region(key),
+        sample.weather,
+        blend_dt,
+    );
+    let air = profiles::at_hour(base, sample.time);
     let air = weather.map_or(air, |state| weather::shade(air, state));
-    let lunar_days = catalog
-        .0
-        .climate()
-        .map(|climate| climate.lunar_cycle_days());
-    let celestial = Celestial::at(world_time, lunar_days);
+    let (lunar_days, lunar) = catalog.0.climate().map_or_else(
+        || (8, Default::default()),
+        |climate| (climate.lunar_cycle_days(), climate.lunar()),
+    );
+    let phase = sample
+        .time
+        .lunar_phase_with_offset(lunar_days, sample.lunar_phase_offset_turns);
+    let inclination = f32::from(lunar.orbit_inclination_millidegrees) * 0.001;
+    let celestial = Celestial::at(sample.time, phase, inclination.to_radians(), weather);
+    let transmitted = CelestialLight::sample(celestial, base.sun_lux, &air, lunar);
+    let key_light = transmitted.key(celestial, &air, lunar);
+    if *celestial_light != transmitted {
+        *celestial_light = transmitted;
+    }
     let params = sky_parameters(&air, celestial, tier, presentation.clouds.packed());
     if skies
         .get(&sky.0)
@@ -185,9 +214,7 @@ fn apply(
     }
     for (mut fog, mut skylight) in &mut camera {
         fog.color = srgb(air.haze);
-        let glow = air.fog_sun;
-        fog.directional_light_color =
-            Color::srgba(glow.x, glow.y, glow.z, glow.w * celestial.sun_strength);
+        fog.directional_light_color = key_light.fog_color;
         fog.falloff = FogFalloff::Linear {
             start: air.fog.x,
             end: air.fog.y,
@@ -195,20 +222,10 @@ fn apply(
         skylight.intensity = air.skylight;
     }
     for (mut light, mut transform) in &mut sun {
-        let solar = celestial.solar_light();
-        let direction = if solar { celestial.sun } else { celestial.moon };
-        transform.look_to(-direction, Vec3::Y);
-        light.color = if solar {
-            srgb(air.sun)
-        } else {
-            Color::srgb(0.62, 0.76, 1.0)
-        };
-        light.illuminance = if solar {
-            air.sun_lux * celestial.sun_strength
-        } else {
-            490.0 * celestial.moon_strength
-        };
-        light.shadow_maps_enabled = solar && light.illuminance >= 50.0;
+        transform.look_to(-key_light.direction, key_light.up);
+        light.color = key_light.color;
+        light.illuminance = key_light.illuminance;
+        light.shadow_maps_enabled = key_light.shadows;
     }
     ambient.color = srgb(air.ambient);
     ambient.brightness = air.ambient_lux;
@@ -225,7 +242,7 @@ fn linear(c: Vec3) -> Vec3 {
 }
 
 /// Pack one shared atmosphere into the dome's uniform layout.
-fn sky_parameters(a: &Atmosphere, celestial: Celestial, tier: u8, cloud: [Vec4; 2]) -> [Vec4; 13] {
+fn sky_parameters(a: &Atmosphere, celestial: Celestial, tier: u8, cloud: [Vec4; 2]) -> [Vec4; 14] {
     [
         linear(a.zenith).extend(a.brightness),
         linear(a.horizon).extend(a.warmth * celestial.daybreak),
@@ -240,6 +257,7 @@ fn sky_parameters(a: &Atmosphere, celestial: Celestial, tier: u8, cloud: [Vec4; 
         cloud[0],
         cloud[1],
         linear(a.sun).extend(celestial.sun_strength),
+        celestial.moon_right.extend(celestial.illuminated_fraction),
     ]
 }
 
