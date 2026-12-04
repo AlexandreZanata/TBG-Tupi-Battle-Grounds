@@ -35,6 +35,19 @@ const BEHIND_MARGIN_M: f32 = 0.8;
 /// them would make the chase camera pump in and out.
 pub(crate) const MIN_BLOCKING_TRUNK_M: f32 = 0.08;
 
+/// Canopy lower than this (grass, flowers, small ferns) owns no fade group. The chase camera
+/// keeps a fixed offset, so the corridor's floor is 0.5 m up at the rider (on-foot focus
+/// 1.05 m minus the corridor half-height) and rises 0.68 m per metre towards the camera:
+/// knee-high cover touches it only within about half a metre of the rider, where it hides
+/// nothing and the shader counts most of its fragments as behind the rider anyway.
+pub(crate) const MIN_BLOCKING_CANOPY_M: f32 = 0.6;
+
+/// Whether a plant's canopy (the model-space LOD0 canopy box `bounds`, placed by
+/// `transform`) stands tall enough to block the chase camera's view of the rider.
+pub(crate) fn may_block(bounds: (Vec3, Vec3), transform: &Transform) -> bool {
+    bounds.1.y * transform.scale.y >= MIN_BLOCKING_CANOPY_M
+}
+
 /// A rigid trunk segment that the camera may not see through.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Trunk {
@@ -283,6 +296,30 @@ mod tests {
         let edge = crown(Vec3::new(2.8, 0.0, 6.0));
         assert!(!edge.obstructs(camera, rider, 1.0));
         assert!(edge.obstructs(camera, rider, RELEASE_SCALE));
+    }
+
+    #[test]
+    fn knee_high_cover_owns_no_fade_group_and_taller_plants_do() {
+        // Canopy boxes of the published grass (0.42 m) and reed (1.18 m) at their layout scales.
+        let grass = (Vec3::new(-0.3, 0.0, -0.3), Vec3::new(0.3, 0.42, 0.3));
+        let reed = (Vec3::new(-0.2, 0.0, -0.2), Vec3::new(0.2, 1.18, 0.2));
+        assert!(!may_block(grass, &Transform::from_scale(Vec3::splat(1.27))));
+        assert!(may_block(reed, &Transform::from_scale(Vec3::splat(0.6))));
+        // A knee-high plant reaches the corridor only at the rider's feet; a metre towards the
+        // camera the corridor passes over it, while a 1.2 m plant there still blocks.
+        let camera = Vec3::new(0.0, 8.3, 10.6);
+        let on_foot = Vec3::new(0.0, 1.05, 0.0);
+        let plant = |top: f32, z: f32| {
+            CanopyGroup::new(
+                (Vec3::new(-0.3, 0.0, -0.3), Vec3::new(0.3, top, 0.3)),
+                &Transform::from_xyz(0.0, 0.0, z),
+                None,
+                Vec::new(),
+            )
+        };
+        assert!(!plant(0.58, 1.0).obstructs(camera, on_foot, RELEASE_SCALE));
+        assert!(!plant(0.58, 3.0).obstructs(camera, on_foot, RELEASE_SCALE));
+        assert!(plant(1.2, 1.0).obstructs(camera, on_foot, 1.0));
     }
 
     #[test]
