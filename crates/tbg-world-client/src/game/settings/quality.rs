@@ -121,7 +121,9 @@ pub(in crate::game) fn dress(
         let Some(range) = &mut p.presentation.visible_until else {
             return true;
         };
-        let cover = matches!(p.id.as_str(), "forest_grass_a" | "forest_flower_a");
+        // Walk-through cover is every short-range prop without a shadow: grass, flowers,
+        // ferns, reeds, lily pads and the micro-habitat ground plants.
+        let cover = !p.presentation.shadows;
         match detail {
             Detail::Ultra => *range *= 1.28,
             Detail::High => (),

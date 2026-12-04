@@ -16,34 +16,42 @@ import bevy_pbr::render::pbr_functions::visibility_range_dither;
 import bevy_pbr::{prepass::io as prepass_io, render::pbr_prepass_functions};
 
 import bevy_pbr::render::mesh_view_bindings::view;
+import bevy_pbr::render::mesh_bindings::mesh;
 import bevy_pbr::render::view_transformations::{frag_coord_to_uv, position_world_to_view};
 
 @if(!PREPASS_PIPELINE)
 import bevy_pbr::render::mesh_view_bindings::lights;
 
-// x: fade amount 0..1, y: focus depth (m), z: hole radius and w: hole rise (screen heights).
-@group(constants::MATERIAL_BIND_GROUP) @binding(101) var<uniform> camera_fade: vec4<f32>;
+// The canopy fade lives in the mesh tag (scenery/canopy.rs `fade_tag`): fade level in the low
+// byte, focus depth in metres in the next. These match `LEVELS` there and the hole of a faded
+// crown, in screen heights, centred slightly above the focus.
+const FADE_LEVELS: f32 = 12.0;
+const HOLE_RADIUS: f32 = 0.20;
+const HOLE_RISE: f32 = 0.05;
 
 // A faded crown opens a dithered hole only where it covers the rider on screen and only in
 // front of the rider; the rest of the crown keeps its silhouette. The pattern is identical in
 // the depth prepass and the main pass, and the shadow pass never calls this.
-fn discard_camera_cover(pixel: vec2<f32>, world: vec3<f32>) {
-    if camera_fade.x <= 0.0 { return; }
+fn discard_camera_cover(pixel: vec2<f32>, world: vec3<f32>, instance_index: u32) {
+    let tag = mesh[instance_index].tag;
+    let amount = f32(tag & 0xffu) / FADE_LEVELS;
+    if amount <= 0.0 { return; }
+    let focus = f32((tag >> 8u) & 0xffu);
     let depth = -position_world_to_view(world).z;
-    let behind = smoothstep(camera_fade.y - 0.6, camera_fade.y + 0.6, depth);
-    var offset = frag_coord_to_uv(pixel) - vec2<f32>(0.5, 0.5 - camera_fade.w);
+    let behind = smoothstep(focus - 0.6, focus + 0.6, depth);
+    var offset = frag_coord_to_uv(pixel) - vec2<f32>(0.5, 0.5 - HOLE_RISE);
     offset.x *= view.viewport.z / max(view.viewport.w, 1.0);
     let reach = length(offset * vec2<f32>(1.0, 0.82));
-    let hole = 1.0 - smoothstep(camera_fade.z, camera_fade.z * 1.9, reach);
+    let hole = 1.0 - smoothstep(HOLE_RADIUS, HOLE_RADIUS * 1.9, reach);
     let threshold = fract(52.9829189 * fract(dot(floor(pixel), vec2<f32>(0.06711056, 0.00583715))));
-    if threshold < camera_fade.x * hole * (1.0 - behind) { discard; }
+    if threshold < amount * hole * (1.0 - behind) { discard; }
 }
 
 @if(!PREPASS_PIPELINE)
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOutput {
 @if(VISIBILITY_RANGE_DITHER) { visibility_range_dither(in.position, in.visibility_range_dither); }
-    discard_camera_cover(in.position.xy, in.world_position.xyz);
+    discard_camera_cover(in.position.xy, in.world_position.xyz, in.instance_index);
     var pbr = pbr_input_from_standard_material(in, front);
     pbr.material.base_color = alpha_discard(pbr.material.flags, pbr.material.alpha_cutoff, pbr.material.base_color);
     let color = pbr.material.base_color.rgb;
@@ -79,7 +87,7 @@ fn fragment(in: prepass_io::VertexOutput) -> prepass_io::FragmentOutput {
     pbr_prepass_functions::prepass_sample_color_and_alpha_discard(in);
     // The visibility corridor is local to the player's camera. Keep the full tree shadow.
 @if(MOTION_VECTOR_PREPASS || NORMAL_PREPASS)
-    discard_camera_cover(in.position.xy, in.world_position.xyz);
+    discard_camera_cover(in.position.xy, in.world_position.xyz, in.instance_index);
 @if(UNCLIPPED_DEPTH_ORTHO_EMULATION)
     out.frag_depth = in.unclipped_depth;
 @if(MOTION_VECTOR_PREPASS)

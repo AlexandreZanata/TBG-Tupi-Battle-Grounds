@@ -8,8 +8,12 @@
 //! registry ID (C014); the registry path is the only file location used.
 //!
 //! Material labels (ENV03, [`super::botany`]) decide which primitives sway and which canopy
-//! primitives may clear the chase camera; one [`super::canopy::CanopyGroup`] per plant ties
-//! the canopy of every LOD level to a single fade state.
+//! primitives may clear the chase camera; one [`super::canopy::CanopyGroup`] per plant tall
+//! enough to block the camera ties the canopy of every LOD level to a single fade state.
+//!
+//! Every mesh entity is culled, extracted and queued for each view and render phase every
+//! frame, so light models draw a single level (fewer entities and no crossfade pairs) and
+//! knee-high cover owns no fade group.
 
 use std::collections::HashMap;
 
@@ -22,6 +26,7 @@ use bevy::{
     gltf::{Gltf, GltfMesh, GltfNode},
     light::NotShadowCaster,
     math::Vec3A,
+    mesh::MeshTag,
     prelude::*,
 };
 
@@ -62,6 +67,8 @@ pub(crate) struct StaticProps {
     pub(crate) wind: bool,
     /// Spawned parts become children of this entity, so a scene can be removed at once.
     parent: Option<Entity>,
+    /// Placements, mesh entities and fade groups spawned since the last replacement.
+    census: [usize; 3],
 }
 
 impl StaticProps {
@@ -81,6 +88,7 @@ impl StaticProps {
     pub(crate) fn replace(&mut self, pending: Vec<Placement>, parent: Option<Entity>) {
         self.pending = pending;
         self.parent = parent;
+        self.census = [0; 3];
     }
 }
 
@@ -178,9 +186,11 @@ pub(crate) fn spawn(
         parent,
         wind,
         wind_materials,
+        census,
         ..
     } = &mut *props;
     let (wind_on, has_foliage) = (*wind, foliage.is_some());
+    let settling = !pending.is_empty();
     pending.retain(|placement| {
         let (Some(levels), Some(shape)) = (parts.get(&placement.id), shapes.get(&placement.id))
         else {
@@ -196,18 +206,31 @@ pub(crate) fn spawn(
                     .and_then(super::botany::Wind::shader_parameters)
                     .is_some()
         };
+        let fading = has_foliage
+            && shape
+                .canopy
+                .is_some_and(|bounds| super::canopy::may_block(bounds, &placement.transform));
+        // Canopy keeps the leaf surface (light through leaves) whether or not it may fade.
         let extended = |part: &Part| has_foliage && (sway(part) || part.label.canopy);
-        if levels
+        let shown = &levels[..shape.levels_shown(levels.len())];
+        if shown
             .iter()
             .flatten()
             .any(|part| extended(part) && !standards.contains(&part.material))
         {
             return true;
         }
-        let fading = has_foliage && shape.canopy.is_some();
+        // A chain cut to one level keeps the far end the full chain had.
+        let visible_until = placement
+            .presentation
+            .visible_until
+            .or((levels.len() > 1).then_some(LAST_LEVEL_END_M));
         let group = fading.then(|| commands.spawn_empty().id());
+        census[0] += 1;
+        census[1] += shown.iter().map(Vec::len).sum::<usize>();
+        census[2] += usize::from(fading);
         let mut members = Vec::new();
-        for (level, part) in levels
+        for (level, part) in shown
             .iter()
             .enumerate()
             .flat_map(|(level, group)| group.iter().map(move |part| (level, part)))
@@ -225,9 +248,11 @@ pub(crate) fn spawn(
                     .entry((part.material.clone(), class))
                     .or_insert_with(|| store.add(foliage_material(base, class)))
                     .clone();
-                entity.insert(MeshMaterial3d(handle.clone()));
+                entity.insert(MeshMaterial3d(handle));
                 if part.label.canopy && group.is_some() {
-                    members.push((entity.id(), handle));
+                    // The fade rewrites this tag, never the material (see canopy::fade_tag).
+                    entity.insert(MeshTag::new(0));
+                    members.push(entity.id());
                 }
                 if let Some(bounds) =
                     class.and_then(|class| swaying_bounds(part, class, &mesh_data))
@@ -243,9 +268,7 @@ pub(crate) fn spawn(
             if let Some(parent) = *parent {
                 entity.insert(ChildOf(parent));
             }
-            if let Some(range) =
-                lod_range(level, levels.len(), placement.presentation.visible_until)
-            {
+            if let Some(range) = lod_range(level, shown.len(), visible_until) {
                 entity.insert(range);
             }
         }
@@ -267,6 +290,10 @@ pub(crate) fn spawn(
         }
         false
     });
+    if settling && pending.is_empty() {
+        let [placements, meshes, groups] = *census;
+        debug!(placements, meshes, groups, "static scenery settled");
+    }
 }
 
 /// Wind for models published before ENV03 labels existed; their canopy never fades.
@@ -293,11 +320,7 @@ fn foliage_material(
         .unwrap_or((Vec4::ZERO, Vec4::ZERO));
     super::wind::Foliage {
         base: base.clone(),
-        extension: super::wind::Breeze {
-            flex,
-            camera_fade: Vec4::ZERO,
-            motion,
-        },
+        extension: super::wind::Breeze { flex, motion },
     }
 }
 
@@ -310,6 +333,14 @@ fn swaying_bounds(part: &Part, class: super::botany::Wind, meshes: &Assets<Mesh>
     Some(aabb)
 }
 
+/// Models up to this many LOD0 triangles (grass, flowers, ferns, reeds, lily pads) draw LOD0
+/// only. Each LOD level is one more entity that every view and render phase pays for on
+/// the CPU every frame; for a model this light that costs more than its triangles save.
+const SINGLE_LEVEL_TRIANGLES: usize = 1000;
+
+/// Far end of the last LOD level of a chain without its own draw range.
+const LAST_LEVEL_END_M: f32 = 134.0;
+
 /// Model-level facts read once from the labels of LOD0.
 #[derive(Clone, Copy, Default)]
 struct Shape {
@@ -317,11 +348,30 @@ struct Shape {
     canopy: Option<(Vec3, Vec3)>,
     /// Main trunk radius and height at scale 1, from the woody material.
     trunk: Option<(f32, f32)>,
+    /// Triangles of every LOD0 primitive together.
+    triangles: usize,
 }
 
 impl Shape {
-    /// `None` until every canopy mesh of LOD0 has loaded.
+    /// How many of a model's `count` LOD levels to spawn.
+    fn levels_shown(&self, count: usize) -> usize {
+        if self.triangles <= SINGLE_LEVEL_TRIANGLES {
+            count.min(1)
+        } else {
+            count
+        }
+    }
+
+    /// `None` until every mesh of LOD0 has loaded.
     fn of(lod0: &[Part], meshes: &Assets<Mesh>) -> Option<Self> {
+        let mut triangles = 0;
+        for part in lod0 {
+            let mesh = meshes.get(&part.mesh)?;
+            triangles += mesh
+                .indices()
+                .map_or(mesh.count_vertices(), |indices| indices.len())
+                / 3;
+        }
         let mut canopy: Option<(Vec3, Vec3)> = None;
         for part in lod0.iter().filter(|part| part.label.canopy) {
             let aabb = meshes.get(&part.mesh)?.get_aabb()?;
@@ -338,7 +388,11 @@ impl Shape {
             }
         }
         let trunk = lod0.iter().find_map(|part| part.label.trunk);
-        Some(Self { canopy, trunk })
+        Some(Self {
+            canopy,
+            trunk,
+            triangles,
+        })
     }
 }
 
@@ -348,7 +402,7 @@ fn lod_range(level: usize, count: usize, visible_until: Option<f32>) -> Option<V
     if count == 1 && visible_until.is_none() {
         return None;
     }
-    let cutoff = visible_until.unwrap_or(134.0);
+    let cutoff = visible_until.unwrap_or(LAST_LEVEL_END_M);
     let step = 28.0_f32.min((cutoff - 7.).max(1.) / count as f32);
     let transition = |level: usize| {
         let near = step * level as f32;
@@ -415,4 +469,32 @@ fn parts(
         }
     }
     (!result.is_empty()).then_some(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn light_models_draw_one_level_out_to_the_range_their_chain_had() {
+        let shape = |triangles| Shape {
+            triangles,
+            ..default()
+        };
+        // Published grass LOD0 has 308 triangles, a fern 952, a tree over 8000.
+        assert_eq!(shape(308).levels_shown(2), 1);
+        assert_eq!(shape(952).levels_shown(3), 1);
+        assert_eq!(shape(8478).levels_shown(3), 3);
+        // The single level ends where the cover's range (or a chain's last level) ended.
+        let range = lod_range(0, 1, Some(42.0)).unwrap();
+        assert_eq!(
+            (range.start_margin, range.end_margin),
+            (0.0..0.0, 36.0..42.0)
+        );
+        let chain_end = lod_range(2, 3, None).unwrap().end_margin;
+        assert_eq!(
+            lod_range(0, 1, Some(LAST_LEVEL_END_M)).unwrap().end_margin,
+            chain_end
+        );
+    }
 }

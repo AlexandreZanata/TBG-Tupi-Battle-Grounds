@@ -13,6 +13,7 @@ The vanishing-trunk bug is fixed. The canopy fades per plant, and only the part 
 | Audio | 111 new cues and 4 improved region beds |
 | Graphics profiles | 4: Low (new), Medium, High and Ultra |
 | Outer Forest on High, best run | 99.8 FPS mean, 11.45 ms p95; PR #128 gave 132.2 FPS and 8.84 ms on the same loaded host ([measurements](#measurements)) |
+| Outer Forest on High, after the frame-rate pass | 100.0 FPS mean, 13.75 ms p95 over four interleaved rounds; before the pass 83.0 FPS and 16.34 ms, PR #128 102.8 FPS and 13.93 ms on the same host ([frame-rate pass](#frame-rate-pass)) |
 | GPU memory, forest | 1.9 GB, up from 1.1 GB |
 
 ## Method
@@ -189,7 +190,7 @@ The large animals in the route are the server's creatures. The Asset Lab capture
 | | Low | Medium | High (default) | Ultra |
 |---|---|---|---|---|
 | Decorative draw range | × 0.55 | × 0.72 | × 1 | × 1.28 |
-| Grass and flowers kept | half | three quarters | all | all |
+| Walk-through cover kept (plants that cast no shadow) | half | three quarters | all | all |
 | Texture anisotropy | 2 | 4 | 8 | 16 |
 | Wind on plants | off | off | on | on |
 | Clouds | static | drifting | drifting, sun-shaded | drifting, sun-shaded |
@@ -231,15 +232,82 @@ Earlier base runs on the same host gave 129–141 FPS in the city and 105–133 
 - **Memory.** Texture memory grows by about 800 MiB in the forest, mostly from the 1024 px tree textures and the per-variant flora textures. GPU memory peaks at 2.1 GB of 8 GB.
 - **Load time.** The forest is ready after 2.0–4.8 s instead of 1.1–1.3 s. One city capture still showed the loading view 4 s after arrival.
 
-An optimization pass is needed before release; see the limitations. Low cuts the entity count by a quarter but did not prove faster on this loaded host. These runs cannot separate the profiles from the noise.
+Low cuts the entity count by a quarter but did not prove faster on this loaded host. These runs cannot separate the profiles from the noise. The frame-rate pass below recovers most of the forest regression.
+
+### Frame-rate pass
+
+**Cause.** A user-space instruction sampler (2 kHz, 14 s in the middle of the walk) and one-variable probe builds on the forest walk located the cost:
+
+- **Entity count was the smaller cost.** Cutting mesh entities by a third (below) left the render-world CPU time per frame almost unchanged.
+- **The foliage material was the main cost.** `Foliage` extended the bindless `StandardMaterial` with a plain uniform, and an extended material is bindless only when both parts are. Every plant material, about 80 with the per-variant flora textures, therefore had its own bind group and its own indirect batch in every pass. In a probe build, drawing every plant with `StandardMaterial` raised the forest from 110.9 to 127.2 FPS at the same load.
+- **The canopy fade.** Each fade step swapped material handles, and every change of the chase distance rewrote every faded material. Skipping the fade gained 3–4 FPS in a probe.
+
+**Changes.**
+
+- **Bindless foliage.** `Breeze` is now bindless (an index table and a data array), with a uniform fallback where bindless is unavailable, so every foliage material shares one bind group. With it, the all-`StandardMaterial` probe is no longer faster: 110.8 against 115.7 FPS.
+- **Fade in the mesh tag.** The fade level and focus depth travel in each canopy mesh's `MeshTag`. A fade step no longer creates material variants, rebuilds a bind group or re-queues meshes.
+- **Light models draw one level.** Plants whose full-detail mesh has at most 1 000 triangles draw that mesh out to the far end of their old LOD chain, with no crossfade. This covers grass, flowers, small ferns, reeds and most ground cover. Heavier plants keep three levels.
+- **Fewer fade groups.** Canopy lower than 0.6 m never fades. The camera corridor's floor is 0.5 m up at the rider and rises towards the camera, so such cover hides nothing. The forest has 835 fade groups instead of about 5 500 (estimated from the entity counts).
+- **Low and Medium thin all walk-through cover.** Every plant that casts no shadow is thinned, not only grass and flowers.
+
+Wind, leaf lighting, the fade hole and shadows draw as before ([camera stills before and after](media/origins-environment/forest-perf-camera-before-after.jpg)). In the forest on High, mesh entities fall from 15 190 to 9 607 and all entities from about 23 100 to 12 850. Opaque triangles rise from about 195 k to 236 k, because light cover keeps full detail.
+
+**Measurements.** The setup is the same as above. The runs interleave the branch before the pass (`env5`, PR #139 with its own shaders), the pass (`opt`) and PR #128 (`base`):
+
+- **Rounds 1–3.** A Blender process from other work loaded the host (load 7–11).
+- **Rounds 4–7.** These ran at load 4–8. A Windows virtual machine still used about half a core.
+
+| Run | Load | Mean FPS | p50 ms | p95 ms | 1 % low FPS | Main-world update p50 ms | GPU passes ms | Mesh entities | Material instances | Opaque tris (k) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| forest-env5-4 | 4.7 | 90.3 | 10.87 | 14.62 | 60.6 | 4.22 | 3.70 | 15 191 | 602 | 197 |
+| forest-opt-4 | 4.5 | 93.8 | 10.04 | 15.06 | 49.7 | 5.49 | 3.28 | 9 602 | 543 | 235 |
+| forest-base-4 | 5.6 | 94.6 | 10.13 | 14.14 | 53.1 | 4.96 | 3.17 | 6 282 | 436 | 178 |
+| forest-env5-5 | 5.1 | 75.3 | 12.74 | 17.83 | 44.2 | 5.76 | 4.25 | 15 191 | 605 | 194 |
+| forest-opt-5 | 6.2 | 97.4 | 9.88 | 13.64 | 59.2 | 5.51 | 3.25 | 9 607 | 544 | 235 |
+| forest-base-5 | 7.8 | 96.5 | 9.22 | 17.07 | 38.1 | 4.24 | 2.80 | 6 282 | 438 | 178 |
+| forest-env5-6 | 6.2 | 80.1 | 12.16 | 18.19 | 40.2 | 4.95 | 3.61 | 15 185 | 596 | 199 |
+| forest-opt-6 | 5.9 | 107.6 | 9.15 | 12.02 | 67.6 | 4.52 | 3.33 | 9 601 | 542 | 237 |
+| forest-base-6 | 5.1 | 109.3 | 8.92 | 12.82 | 54.8 | 3.79 | 2.81 | 6 282 | 444 | 179 |
+| forest-env5-7 | 4.6 | 86.4 | 11.74 | 14.72 | 56.2 | 4.78 | 3.77 | 15 190 | 600 | 195 |
+| forest-opt-7 | 4.0 | 101.3 | 9.43 | 14.27 | 54.0 | 4.77 | 3.33 | 9 607 | 546 | 236 |
+| forest-base-7 | 4.7 | 110.8 | 9.05 | 11.68 | 69.6 | 3.95 | 2.76 | 6 282 | 443 | 179 |
+| forest-opt Low | 8.7 | 89.5 | 9.93 | 17.59 | 41.9 | 5.13 | 3.03 | 6 763 | 343 | 145 |
+| forest-opt Medium | 6.7 | 105.5 | 9.00 | 12.57 | 67.9 | 4.49 | 3.04 | 8 070 | 408 | 172 |
+| forest-opt Ultra | 7.0 | 99.7 | 9.50 | 13.76 | 57.2 | 4.93 | 3.19 | 9 611 | 539 | 231 |
+| city-env5-1 | 7.1 | 77.6 | 11.67 | 19.56 | 33.9 | 5.45 | 4.21 | 8 055 | 513 | 143 |
+| city-opt-1 | 7.0 | 100.6 | 9.20 | 14.34 | 53.2 | 4.86 | 3.10 | 5 207 | 465 | 180 |
+| city-base-1 | 6.8 | 96.2 | 9.42 | 18.21 | 36.5 | 4.98 | 2.56 | 3 607 | 445 | 170 |
+
+| Forest, High, mean of rounds | Mean FPS | p50 ms | p95 ms | 1 % low FPS | Main-world update p50 ms |
+|---|---|---|---|---|---|
+| 4–7: before the pass | 83.0 | 11.88 | 16.34 | 50.3 | 4.93 |
+| 4–7: after the pass | 100.0 | 9.62 | 13.75 | 57.6 | 5.07 |
+| 4–7: PR #128 | 102.8 | 9.33 | 13.93 | 53.9 | 4.23 |
+| 1–3 (Blender load): before the pass | 63.4 | 14.14 | 26.72 | 26.6 | 6.19 |
+| 1–3 (Blender load): after the pass | 61.0 | 16.30 | 23.91 | 27.5 | 10.09 |
+| 1–3 (Blender load): PR #128 | 75.7 | 13.00 | 22.29 | 33.5 | 6.70 |
+
+**What the runs show:**
+
+- **Most of the forest regression is recovered.** Over rounds 4–7:
+  - the median frame falls from 11.88 to 9.62 ms, against 9.33 ms for PR #128;
+  - the p95 frame falls from 16.34 to 13.75 ms, against 13.93 ms;
+  - the mean rises from 83.0 to 100.0 FPS, against 102.8 FPS.
+
+  The pass beat the branch before it in every round and stayed within 9 % of PR #128.
+- **City.** The pass gives 100.6 FPS, against 77.6 before it and 96.2 for PR #128 (one run each, load 7).
+- **Profiles.** Medium and Low cut mesh entities to 8 070 and 6 763. Low ran at load 8.7, so these single runs still cannot rank the profiles.
+- **Under the Blender load the order did not hold.** In rounds 1–3 the pass averaged 61.0 FPS, against 63.4 before it, though its p95 was lower. Its main-world update rose to 8–12 ms in those rounds, against 5–8 ms before the pass. This is not explained yet and needs a recheck on a quiet host.
+- **120 FPS is not proven.** Even PR #128 measured only 95–111 FPS in rounds 4–7, against 132 FPS on a quieter evening. These runs show the gap closing, not the absolute target.
 
 ## Limitations and pending work
 
 - **Windows and web.** Every contract row is still pending a Windows capture on hardware. Web is deferred by the desktop milestone. Shared code and Linux captures do not prove parity.
-- **Frame rate.** The overhaul costs about 2.5 ms per frame in the forest, mostly on the CPU, and High does not hold 120 FPS there. Ways to cut the entity count, the likely cause:
-  - merge each level's wood and canopy into one mesh, with a per-vertex canopy flag for the fade;
-  - skip shadow casting on the last level and on ground cover;
-  - batch the static cover per cell.
+- **Frame rate.** The [frame-rate pass](#frame-rate-pass) brings the forest within about 0.3 ms of PR #128's median frame, but the host was too loaded to prove 120 FPS on High. Open points:
+  - **Main-world update under heavy load.** It rose in three rounds that ran under a Blender load; recheck on a quiet host.
+  - **Texture tracking.** In a sampled run, wgpu's texture init and usage tracking takes about 1.7 ms of CPU per frame across threads, against 0.3 ms on PR #128. Every bind of a bindless slab touches each of its textures, and the per-variant flora textures nearly quadruple their number. A material tint factor would cut this along with the bytes.
+  - **Triangles.** Light cover draws its full mesh to the end of its range, so the opaque pass carries about a fifth more triangles. The GPU passes still take only about 3.3 ms.
+  - **Not measured.** Windows, and a whole-mesh merge of wood and canopy per level (the remaining entity cut), are still open.
 - **Camera rotation.** The chase camera follows the rider's heading and has no free orbit, so the video shows rotation through the ride and the first-person look.
 - **Draw calls.** The renderer draws through GPU-driven indirect batches, and the profiler exposes no draw-call count. The tables report proxies instead: mesh entities, material instances, opaque triangles and the GPU pass times.
 - **Noisy host.** The measurements ran on a shared development machine while other work used the CPU and GPU. Each run records the host load. Runs of the same build differ by up to a fifth, so treat small differences as noise.
