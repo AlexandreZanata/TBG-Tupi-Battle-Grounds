@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "fauna_yabeinosaurus_a",
+  "template": "fauna_yabeinosaurus_v1",
+  "seed": 1255,
+  "definitions": [],
+  "anatomy": {
+    "length_m": 0.3
+  }
+}

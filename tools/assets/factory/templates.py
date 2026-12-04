@@ -9,6 +9,7 @@ from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEM
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
                         irritator_family, megatherium_family, sauropod_colossal_family,
                         terror_bird_family, theropod_colossal_family, toxodon_family)
+from generators import ambient_fauna_family, prehistoric_flora_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -857,3 +858,8 @@ TEMPLATES[theropod_colossal_family.TEMPLATE] = {
     "markers": {},
     "aabb": None,
 }
+
+
+# ENV08 prehistoric plant families and ENV11-12 ambient fauna declare their own templates.
+TEMPLATES.update(prehistoric_flora_family.TEMPLATES)
+TEMPLATES.update(ambient_fauna_family.TEMPLATES)
