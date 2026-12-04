@@ -88,7 +88,7 @@ impl Page {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Editor {
     pub(super) value: String,
     pub(super) caret: usize,
@@ -187,6 +187,10 @@ pub(super) enum Notice {
     Saved,
     MailSent,
     Verified,
+    /// A registration is waiting for its emailed link to be opened.
+    ConfirmEmail,
+    /// Sign-in was refused right after a registration: most likely the link is not opened yet.
+    ConfirmFirst,
     Reset,
     Out,
     Copied,
@@ -216,6 +220,8 @@ pub(crate) struct Form {
     pub(super) play_after: bool,
     pub(super) signed_in: bool,
     pub(super) onboarding: onboarding::Draft,
+    /// A registration from this launcher awaits its emailed confirmation link.
+    pub(super) awaiting_confirmation: bool,
 }
 impl Form {
     pub(super) fn new(signed_in: bool) -> Self {
@@ -234,6 +240,7 @@ impl Form {
             play_after: false,
             signed_in,
             onboarding: onboarding::Draft::default(),
+            awaiting_confirmation: false,
         }
     }
     pub(super) fn open(&mut self, page: Page) {

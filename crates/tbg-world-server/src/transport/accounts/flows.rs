@@ -60,6 +60,10 @@ pub(super) async fn submit(
             let phc = password_check(state, db, Request::PendingHash(proof), password).await?;
             finish(state, run(db, Request::Verify { proof, phc }).await?, None)
         }
+        Form::Confirm { token } => {
+            let proof = input::proof(&token)?;
+            finish(state, run(db, Request::Confirm { proof }).await?, None)
+        }
         Form::Forgot { email } => {
             let mail = state.mail.reserve()?;
             let token = input::fresh()?;

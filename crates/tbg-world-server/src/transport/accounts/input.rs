@@ -19,6 +19,11 @@ pub(super) enum Form {
         token: String,
         password: String,
     },
+    /// The emailed link alone confirms a registration: owning the mailbox is the proof, and
+    /// the password chosen at registration becomes the account's.
+    Confirm {
+        token: String,
+    },
     Forgot {
         email: String,
     },
@@ -90,6 +95,7 @@ impl Form {
                 canonical_email(email)
             }
             Self::Forgot { email } => canonical_email(email),
+            Self::Confirm { token } => proof(token),
             Self::Verify { token, password } | Self::Reset { token, password } => {
                 validate_password(password)?;
                 proof(token)

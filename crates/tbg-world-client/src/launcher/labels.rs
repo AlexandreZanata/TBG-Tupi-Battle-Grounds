@@ -116,6 +116,16 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
             "Email confirmed. Sign in to enter the world.",
             "E-mail confirmado. Entre na conta para jogar.",
         ),
+        Notice::ConfirmEmail => w(
+            l,
+            "Almost there: we emailed you a link. Open it to confirm your account, then press Sign in here.",
+            "Quase lá: enviamos um link para o seu e-mail. Abra-o para confirmar a conta e depois clique em Entrar aqui.",
+        ),
+        Notice::ConfirmFirst => w(
+            l,
+            "Your account is not confirmed yet. Open the link we emailed you (check spam too), then press Sign in again.",
+            "Sua conta ainda não foi confirmada. Abra o link enviado ao seu e-mail (veja também o spam) e clique em Entrar de novo.",
+        ),
         Notice::Reset => w(
             l,
             "Password updated. Sign in with your new password.",

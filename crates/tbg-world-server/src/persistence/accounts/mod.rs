@@ -65,6 +65,10 @@ pub(crate) enum Request {
         proof: Hash,
         phc: String,
     },
+    /// Confirm a registration from its emailed link, with the password chosen at sign-up.
+    Confirm {
+        proof: Hash,
+    },
     Forgot {
         email: String,
         proof: Hash,
@@ -138,6 +142,7 @@ pub(super) async fn perform(
         } => enroll::register(&tx, &email, &phc, proof, &appearance).await?,
         Request::PendingHash(proof) => enroll::pending(&tx, proof).await?,
         Request::Verify { proof, phc } => enroll::verify(&tx, binding, proof, &phc).await?,
+        Request::Confirm { proof } => enroll::confirm(&tx, binding, proof).await?,
         Request::Forgot { email, proof } => enroll::forgot(&tx, &email, proof).await?,
         Request::Reset { proof, phc } => enroll::reset(&tx, proof, &phc).await?,
         Request::KeyRegister {
