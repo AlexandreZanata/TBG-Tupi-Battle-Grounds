@@ -26,6 +26,7 @@ use bevy::{
     gltf::{Gltf, GltfMesh, GltfNode},
     light::NotShadowCaster,
     math::Vec3A,
+    mesh::MeshTag,
     prelude::*,
 };
 
@@ -247,9 +248,11 @@ pub(crate) fn spawn(
                     .entry((part.material.clone(), class))
                     .or_insert_with(|| store.add(foliage_material(base, class)))
                     .clone();
-                entity.insert(MeshMaterial3d(handle.clone()));
+                entity.insert(MeshMaterial3d(handle));
                 if part.label.canopy && group.is_some() {
-                    members.push((entity.id(), handle));
+                    // The fade rewrites this tag, never the material (see canopy::fade_tag).
+                    entity.insert(MeshTag::new(0));
+                    members.push(entity.id());
                 }
                 if let Some(bounds) =
                     class.and_then(|class| swaying_bounds(part, class, &mesh_data))
@@ -317,11 +320,7 @@ fn foliage_material(
         .unwrap_or((Vec4::ZERO, Vec4::ZERO));
     super::wind::Foliage {
         base: base.clone(),
-        extension: super::wind::Breeze {
-            flex,
-            camera_fade: Vec4::ZERO,
-            motion,
-        },
+        extension: super::wind::Breeze { flex, motion },
     }
 }
 

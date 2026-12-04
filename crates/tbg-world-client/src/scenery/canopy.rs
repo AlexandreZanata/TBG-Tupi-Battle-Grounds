@@ -7,15 +7,14 @@
 //! pulls the camera in instead (see [`trunk_clearance`]). Groups fade independently, quickly
 //! when they start blocking and smoothly when the view clears, with hysteresis against
 //! oscillation. All LOD levels of a group share one fade level, so an LOD swap can never reset
-//! it. Fading reuses a bounded palette of material variants shared by every tree; the shader
-//! opens a dithered hole only around the rider on screen and only in front of the rider, so a
-//! blocking crown keeps its silhouette and the shadow pass keeps the whole tree.
+//! it. A fade writes its level into each member's [`MeshTag`] (see [`fade_tag`]), so it never
+//! touches a material: no material variant, bind group rebuild or render re-queue per fade.
+//! The shader opens a dithered hole only around the rider on screen and only in front of the
+//! rider, so a blocking crown keeps its silhouette and the shadow pass keeps the whole tree.
 
-use super::wind::Foliage;
-use bevy::{ecs::system::SystemParam, prelude::*};
-use std::collections::HashMap;
+use bevy::{ecs::system::SystemParam, mesh::MeshTag, prelude::*};
 
-/// Fade levels shared by every tree; a level change swaps a material handle, never an asset.
+/// Fade levels shared by every tree; `FADE_LEVELS` in `leaf_surface.wesl` must match.
 const LEVELS: f32 = 12.0;
 /// Half-size of the corridor around the camera-to-rider segment: rider and mount width.
 const CORRIDOR: Vec3 = Vec3::new(0.85, 0.55, 0.85);
@@ -25,9 +24,6 @@ const RELEASE_SCALE: f32 = 1.15;
 const HOLD_S: f32 = 0.45;
 const FADE_RATE: f32 = 15.0;
 const RESTORE_RATE: f32 = 3.2;
-/// Screen-space hole of a faded crown, in screen heights, centred slightly above the focus.
-const HOLE_RADIUS: f32 = 0.20;
-const HOLE_RISE: f32 = 0.05;
 /// Crown fragments farther than the focus minus this margin are behind the rider.
 const BEHIND_MARGIN_M: f32 = 0.8;
 
@@ -63,7 +59,7 @@ pub(crate) struct CanopyGroup {
     inverse: Quat,
     semi_axes: Vec3,
     pub(crate) trunk: Option<Trunk>,
-    members: Vec<(Entity, Handle<Foliage>)>,
+    members: Vec<Entity>,
     amount: f32,
     level: u8,
     blocked: bool,
@@ -76,7 +72,7 @@ impl CanopyGroup {
         bounds: (Vec3, Vec3),
         transform: &Transform,
         trunk: Option<Trunk>,
-        members: Vec<(Entity, Handle<Foliage>)>,
+        members: Vec<Entity>,
     ) -> Self {
         let (min, max) = bounds;
         let local_center = (min + max) * 0.5;
@@ -131,34 +127,31 @@ fn segment_distance(point: Vec3, a: Vec3, b: Vec3) -> f32 {
     (a + axis * t).distance(point)
 }
 
-#[derive(Default)]
-pub(crate) struct Palette {
-    variants: HashMap<(AssetId<Foliage>, u8), Handle<Foliage>>,
-    /// Focus depth bucket written into every variant, in metres.
-    depth: u16,
+/// The mesh tag `leaf_surface.wesl` reads for a canopy primitive: the fade level in the low
+/// byte (0 draws the crown whole) and the focus depth, in whole metres, in the next byte.
+pub(crate) fn fade_tag(level: u8, focus_depth: u16) -> u32 {
+    u32::from(level) | u32::from(focus_depth.min(255)) << 8
 }
 
 #[derive(SystemParam)]
 pub(crate) struct Canopies<'w, 's> {
     groups: Query<'w, 's, &'static mut CanopyGroup>,
-    members: Query<'w, 's, &'static mut MeshMaterial3d<Foliage>>,
-    materials: ResMut<'w, Assets<Foliage>>,
-    palette: Local<'s, Palette>,
+    tags: Query<'w, 's, &'static mut MeshTag>,
+    /// Focus depth written into the tags of fading crowns, in metres.
+    depth: Local<'s, u16>,
 }
 
 impl Canopies<'_, '_> {
     /// Advance every crown's fade for the corridor from `camera` to the rider's `target`.
     pub(crate) fn update(&mut self, camera: Vec3, target: Vec3, first: bool, now: f32, dt: f32) {
-        self.track_depth(camera.distance(target));
+        let depth = (camera.distance(target) - BEHIND_MARGIN_M)
+            .clamp(1.0, 60.0)
+            .round() as u16;
+        let moved = depth != *self.depth;
+        *self.depth = depth;
         let fade = 1.0 - (-dt * FADE_RATE).exp();
         let restore = 1.0 - (-dt * RESTORE_RATE).exp();
-        let Self {
-            groups,
-            members,
-            materials,
-            palette,
-        } = self;
-        for mut group in groups.iter_mut() {
+        for mut group in self.groups.iter_mut() {
             let scale = if group.blocked { RELEASE_SCALE } else { 1.0 };
             let hit = !first && group.obstructs(camera, target, scale);
             if hit {
@@ -178,58 +171,17 @@ impl Canopies<'_, '_> {
                 group.amount = desired;
             }
             let level = (group.amount * LEVELS).round() as u8;
-            if level != group.level {
+            if level != group.level || (moved && level > 0) {
                 group.level = level;
-                for (entity, base) in &group.members {
-                    if let Ok(mut handle) = members.get_mut(*entity)
-                        && let Some(next) = variant(materials, palette, base, level)
-                    {
-                        handle.0 = next;
+                let tag = fade_tag(level, depth);
+                for entity in &group.members {
+                    if let Ok(mut mesh_tag) = self.tags.get_mut(*entity) {
+                        mesh_tag.value = tag;
                     }
                 }
             }
         }
     }
-
-    /// Keep every variant's "behind the rider" depth in step with the chase distance.
-    fn track_depth(&mut self, focus_distance: f32) {
-        let bucket = (focus_distance - BEHIND_MARGIN_M).clamp(1.0, 60.0).round() as u16;
-        if bucket == self.palette.depth {
-            return;
-        }
-        self.palette.depth = bucket;
-        for handle in self.palette.variants.values() {
-            if let Some(mut material) = self.materials.get_mut(handle) {
-                material.extension.camera_fade.y = f32::from(bucket);
-            }
-        }
-    }
-}
-
-/// The shared variant of `base` at `level`; level 0 is the untouched base material.
-fn variant(
-    materials: &mut Assets<Foliage>,
-    palette: &mut Palette,
-    base: &Handle<Foliage>,
-    level: u8,
-) -> Option<Handle<Foliage>> {
-    if level == 0 {
-        return Some(base.clone());
-    }
-    let key = (base.id(), level);
-    if let Some(handle) = palette.variants.get(&key) {
-        return Some(handle.clone());
-    }
-    let mut material = materials.get(base)?.clone();
-    material.extension.camera_fade = Vec4::new(
-        f32::from(level) / LEVELS,
-        f32::from(palette.depth.max(1)),
-        HOLE_RADIUS,
-        HOLE_RISE,
-    );
-    let handle = materials.add(material);
-    palette.variants.insert(key, handle.clone());
-    Some(handle)
 }
 
 /// The farthest the chase camera may sit from `focus` towards `camera` without a trunk
@@ -281,6 +233,14 @@ mod tests {
             }),
             Vec::new(),
         )
+    }
+
+    #[test]
+    fn the_fade_tag_carries_level_and_focus_depth_in_the_bytes_the_shader_reads() {
+        // leaf_surface.wesl: amount = (tag & 0xff) / FADE_LEVELS, focus = (tag >> 8) & 0xff.
+        let tag = fade_tag(LEVELS as u8, 60);
+        assert_eq!((tag & 0xff, (tag >> 8) & 0xff), (12, 60));
+        assert_eq!(fade_tag(0, 9) & 0xff, 0, "level 0 draws the crown whole");
     }
 
     #[test]
