@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use tbg_world_core::{RegionId, content::RegionDefinition};
 
 use super::{Emitter, FixtureKind, IGNITION_GROUPS, fire::FireAssets};
-use crate::game::{ClientStatus, GameCatalog, GameFrame, world_dressing::Dressing};
+use crate::game::{GameCatalog, GameFrame, world_dressing::Dressing};
 
 struct Attachment {
     structure: &'static str,
@@ -78,9 +78,7 @@ pub(super) fn dress(
     assets: Res<FireAssets>,
     mut installed: Local<Installed>,
 ) {
-    let region_id = frame
-        .region_id
-        .filter(|_| frame.status == ClientStatus::Active);
+    let region_id = frame.region_id.filter(|_| super::shows_world(frame.status));
     if installed.region == region_id {
         return;
     }
