@@ -28,6 +28,8 @@ pub(super) struct Follow {
     eye: Option<Vec3>,
     blend: f32,
     epoch: Option<u64>,
+    /// Chase distance allowed by trunks between the camera and the rider (ENV02 pull-in).
+    reach: Option<f32>,
 }
 fn vertical_fov(horizontal_deg: f32, aspect: f32) -> f32 {
     2. * ((horizontal_deg.to_radians() * 0.5).tan() / aspect.max(0.1)).atan()
@@ -55,6 +57,7 @@ pub(super) fn place(
     >,
     rigs: Query<&AimBones>,
     globals: Query<&GlobalTransform>,
+    canopies: Query<&crate::scenery::canopy::CanopyGroup>,
     camera: Single<
         (
             &mut Transform,
@@ -135,6 +138,14 @@ pub(super) fn place(
     let focus = root + follow.counter_offset;
     let mut third = follow_transform(focus);
     third.translation += (third.translation - (focus + Vec3::Y * 0.65)) * follow.counter_zoom;
+    pull_in(
+        &mut third,
+        focus + Vec3::Y * 0.65,
+        &canopies,
+        &mut follow.reach,
+        snap,
+        dt,
+    );
     let human = if actor.on_foot {
         Some(id)
     } else {
@@ -207,6 +218,36 @@ pub(super) fn place(
         p.near = near;
     }
 }
+/// A trunk between the chase camera and the rider moves the camera in front of it: quickly
+/// when the trunk arrives, gently back out once the sight line clears. Canopy never pulls in;
+/// it fades instead. First person never reaches this code path's result (`t` blends it out).
+fn pull_in(
+    third: &mut Transform,
+    focus: Vec3,
+    canopies: &Query<&crate::scenery::canopy::CanopyGroup>,
+    reach: &mut Option<f32>,
+    snap: bool,
+    dt: f32,
+) {
+    const MARGIN_M: f32 = 0.55;
+    const CLOSEST_M: f32 = 2.6;
+    let full = third.translation.distance(focus);
+    let trunks = canopies.iter().filter_map(|group| group.trunk.as_ref());
+    let wanted = crate::scenery::canopy::trunk_clearance(trunks, focus, third.translation)
+        .map_or(full, |hit| (hit - MARGIN_M).clamp(CLOSEST_M, full));
+    let current = reach.unwrap_or(full).min(full);
+    let rate = if wanted < current { 7.0 } else { 1.4 };
+    let next = if snap {
+        wanted
+    } else {
+        current + (wanted - current) * (1.0 - (-dt * rate).exp())
+    };
+    *reach = Some(next);
+    if next < full - 0.001 {
+        third.translation = focus + (third.translation - focus) * (next / full);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -229,6 +270,12 @@ pub(super) fn canopies(
 ) {
     if let Some((actor, state)) = avatars.iter().find(|(a, _)| a.local) {
         let target = state.shown + Vec3::Y * if actor.ridden { 1.55 } else { 1.05 };
-        foliage.update(camera.translation, target, look.first, time.delta_secs());
+        foliage.update(
+            camera.translation,
+            target,
+            look.first,
+            time.elapsed_secs(),
+            time.delta_secs(),
+        );
     }
 }

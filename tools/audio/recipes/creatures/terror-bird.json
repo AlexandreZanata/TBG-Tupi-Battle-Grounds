@@ -722,6 +722,19 @@
       "entity_key": "terror-bird-alpha",
       "shift_st": -3.0,
       "gain": 1.1
+    },
+    {
+      "entity_key": "gasparinisaura",
+      "shift_st": 6.0,
+      "gain": 0.7,
+      "events": [
+        "call",
+        "hit",
+        "death",
+        "bodyfall",
+        "step",
+        "run_step"
+      ]
     }
   ]
 }

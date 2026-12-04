@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 10,
+  "revision": 11,
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 26230,
-      "sha256": "0b9527ef216a634b43f205a13b71c1724b0d07c73c18bfdd5d9696641c04bbe0"
+      "bytes": 29284,
+      "sha256": "0cbe7688dd65d90f1644e651753b6a64239bfbd0dc9963e6acaaaf396abd62f0"
     },
     {
       "path": "abilities/abilities.json",
@@ -14,13 +14,13 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 5384,
-      "sha256": "2ffe3bf97b4de995088e6dee1545dc4026a5a7a55cfdc0bc8bde37cbaf0dc127"
+      "bytes": 9744,
+      "sha256": "235ab2e9a1ba69c8154cd0c285de174bd34501a2f336af408dfbfbc0a6e86a8e"
     },
     {
       "path": "loot_tables/loot_tables.json",
-      "bytes": 4888,
-      "sha256": "620a36e3cbb3d8240248b502f514ed42362966e1b1357fb653cc04ddf6952427"
+      "bytes": 8807,
+      "sha256": "d6b913d6b8fdd546e89f3f1c906942f2d8d182be0de111994b51e6cba0d3caf5"
     },
     {
       "path": "shops/frontier_trader.json",
@@ -29,8 +29,8 @@
     },
     {
       "path": "shops/resource_market.json",
-      "bytes": 3726,
-      "sha256": "662cfddeca24d159e7b156888208a0de9528e2c8afabae284cc428d3536b4b81"
+      "bytes": 4570,
+      "sha256": "f7a59349dafc6de1ceb2f1663e47185d364a15b66f946f6dc8c81e7a79c6dcf6"
     },
     {
       "path": "shops/frontier_apothecary.json",
@@ -39,8 +39,8 @@
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 31615,
-      "sha256": "7da382af1a225993acdd18609f89cadc15a5fa70b0c087a27218dc9dca3022db"
+      "bytes": 34280,
+      "sha256": "8d23c3023e130553cac35d9cff0212d19e76c7b2ab545cb77b30613df13badb7"
     },
     {
       "path": "quests/starter_quests.json",

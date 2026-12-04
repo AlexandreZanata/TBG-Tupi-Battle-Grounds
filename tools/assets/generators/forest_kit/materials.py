@@ -43,25 +43,6 @@ def _bark(n, coords, params):
     return tone, height, n.math("MULTIPLY_ADD", groove, -0.1, 0.92)
 
 
-def _leaves(n, coords, nz, params):
-    """Leaf clusters: clumped cells, sunlit tops, shaded undersides."""
-    clumps = n.new("ShaderNodeTexVoronoi", _feature="F1", _voronoi_dimensions="3D")
-    clumps.inputs["Scale"].default_value = 3.4
-    n.link(coords, clumps.inputs["Vector"])
-    leaves = n.new("ShaderNodeTexVoronoi", _feature="DISTANCE_TO_EDGE", _voronoi_dimensions="3D")
-    leaves.inputs["Scale"].default_value = 16.0
-    n.link(coords, leaves.inputs["Vector"])
-    variation = _noise(n, coords, 1.4, 3.0)
-    tone = n.mix(n.ramp(variation, 0.35, 0.7), color(params, "leaf"), color(params, "leaf_alt"))
-    tone = n.mix(n.math("MULTIPLY", n.ramp(nz, 0.2, 0.9), 0.35), tone,
-                 tuple(min(1.0, v * 1.45) for v in color(params, "leaf_alt")[:3]) + (1.0,))
-    tone = n.mix(n.ramp(nz, -0.1, -0.7), tone, tuple(v * 0.45 for v in color(params, "leaf")[:3]) + (1.0,))
-    cell = n.ramp(clumps.outputs["Distance"], 0.65, 0.25)
-    tone = n.mix(n.math("MULTIPLY", n.math("SUBTRACT", 1.0, cell), 0.35), tone, (0.02, 0.03, 0.015, 1.0))
-    height = n.math("ADD", n.math("MULTIPLY", cell, 1.0), n.math("MULTIPLY", n.ramp(leaves.outputs["Distance"], 0.0, 0.2), 0.5))
-    return tone, height, n.math("MULTIPLY_ADD", cell, -0.12, 0.78)
-
-
 def _stone(n, coords, nz, params):
     strata = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Z")
     strata.inputs["Scale"].default_value = 4.2
@@ -113,19 +94,6 @@ def _finish(n, material, tone, height, rough, strength):
     return material
 
 
-def tree(params, landmarks):
-    material, n, coords, (x, y, z), (nx, ny, nz) = _setup("Forest kit tree")
-    bark, bark_height, bark_rough = _bark(n, coords, params)
-    leaf, leaf_height, leaf_rough = _leaves(n, coords, nz, params)
-    owner = n.new("ShaderNodeAttribute")
-    owner.attribute_name = "leaf_mask"
-    canopy = n.ramp(owner.outputs["Fac"], 0.35, 0.65)
-    tone = n.mix(canopy, bark, leaf)
-    height = n.mix(canopy, bark_height, leaf_height)
-    rough = n.mix(canopy, bark_rough, leaf_rough)
-    return _finish(n, material, tone, height, rough, 1.1)
-
-
 def rock(params, landmarks):
     material, n, coords, _, (nx, ny, nz) = _setup("Forest kit rock")
     tone, height, rough = _stone(n, coords, nz, params)
@@ -145,9 +113,3 @@ def log(params, landmarks):
     wood = n.mix(n.ramp(rings, -0.4, 0.8), color(params, "bark"), (0.58, 0.42, 0.24, 1.0))
     tone = n.mix(end, tone, wood)
     return _finish(n, material, tone, height, rough, 1.10)
-
-
-def shrub(params, landmarks):
-    material, n, coords, _, (nx, ny, nz) = _setup("Forest kit shrub")
-    tone, height, rough = _leaves(n, coords, nz, params)
-    return _finish(n, material, tone, height, rough, 0.8)

@@ -24,6 +24,17 @@
     "megatherium_alpha": 70,
     "forest_creature": 25,
     "ancestral_brontosaurus": 75,
-    "tyrannosaurus_rex": 75
+    "tyrannosaurus_rex": 75,
+    "gasparinisaura": 25,
+    "jakapil": 30,
+    "buitreraptor": 35,
+    "mussaurus": 35,
+    "bauruemys": 30,
+    "campinasuchus": 40,
+    "austroraptor": 45,
+    "stegouros": 40,
+    "secernosaurus": 45,
+    "aucasaurus": 50,
+    "aucasaurus_alpha": 80
   }
 }

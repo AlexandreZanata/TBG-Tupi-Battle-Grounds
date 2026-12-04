@@ -707,5 +707,17 @@
       ],
       "gain": 0.5
     }
+  ],
+  "profiles": [
+    {
+      "entity_key": "buitreraptor",
+      "shift_st": 4.0,
+      "gain": 0.8
+    },
+    {
+      "entity_key": "austroraptor",
+      "shift_st": -2.0,
+      "gain": 1.05
+    }
   ]
 }
