@@ -145,6 +145,8 @@ def run(options):
         "scenario": scenario(paths["content"], options.scenario),
         "host": host(),
         "presentation": "sway-headless-vulkan-144hz",
+        "compositor_render_device": os.environ.get("WLR_RENDER_DRM_DEVICE"),
+        "compositor_renderer_requested": os.environ.get("WLR_RENDERER"),
         "preset": options.preset,
         "resolution": options.resolution,
         "duration": options.duration,
@@ -202,13 +204,13 @@ def run(options):
     write_json(out / "manifest.json", manifest)
 
 
-def fixture_url(name):
+def fixture_url(name, port):
     value = os.environ.get(f"TBG_ORIGINS_TEST_{name}_URL", "")
     parsed = urlsplit(value)
     if (
         parsed.scheme != "postgresql"
         or parsed.hostname != "127.0.0.1"
-        or not parsed.port
+        or parsed.port != port
         or parsed.username != f"tbg_origins_{name.lower()}"
         or not parsed.password
         or parsed.path != "/tbg_origins_test"
@@ -224,11 +226,10 @@ def game_ports():
         return game.getsockname()[1], ops.getsockname()[1]
 
 
-def seed_world(plan):
+def fixture_container(docker_env):
     container = os.environ.get("TBG_ORIGINS_TEST_POSTGRES_CONTAINER", "")
     if not re.fullmatch(r"[a-f0-9]{12,64}", container):
         raise ValueError("a disposable PostgreSQL container is required")
-    docker_env = local_docker_environment()
     labels = subprocess.check_output(
         [
             "docker",
@@ -242,6 +243,16 @@ def seed_world(plan):
     ).strip()
     if not re.fullmatch(r"tbg-origins-fixture-[a-f0-9]{12}", labels):
         raise ValueError("the database must belong to the Origins fixture")
+    mapping = subprocess.check_output(
+        ["docker", "port", container, "5432/tcp"], text=True, env=docker_env
+    ).strip()
+    loopback = re.fullmatch(r"127\.0\.0\.1:(\d+)", mapping)
+    if not loopback:
+        raise ValueError("fixture PostgreSQL must be published only on loopback")
+    return container, int(loopback[1])
+
+
+def seed_world(plan, container, docker_env):
     scene = plan["scenario"]
     x, z = scene["position_cm"]
     query = """
@@ -328,10 +339,12 @@ def fixture(plan_path):
     plan = read_json(plan_path)
     out = Path(plan["out"])
     game, ops = game_ports()
+    docker_env = local_docker_environment()
+    container, database_port = fixture_container(docker_env)
     env = cleaner_environment()
     env.update(
-        TBG_ORIGINS_DB_URL=fixture_url("RUNTIME"),
-        TBG_ORIGINS_MIGRATOR_URL=fixture_url("MIGRATOR"),
+        TBG_ORIGINS_DB_URL=fixture_url("RUNTIME", database_port),
+        TBG_ORIGINS_MIGRATOR_URL=fixture_url("MIGRATOR", database_port),
         TBG_ORIGINS_GAME_BIND=f"127.0.0.1:{game}",
         TBG_ORIGINS_OPS_BIND=f"127.0.0.1:{ops}",
         TBG_ORIGINS_CONTENT_DIR=plan["content"],
@@ -354,7 +367,7 @@ def fixture(plan_path):
             check=True,
             stdout=subprocess.DEVNULL,
         )
-        seed_world(plan)
+        seed_world(plan, container, docker_env)
         private_plan = Path(temp) / "launch.json"
         write_json(private_plan, {**plan, "token": str(token), "game_port": game})
         display_env = cleaner_environment()
