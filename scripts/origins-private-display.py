@@ -3,12 +3,12 @@
 
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 CONFIG = """xwayland force
 output HEADLESS-1 mode --custom 2048x1200@144Hz
@@ -54,7 +54,7 @@ def run(command, runtime):
         if "HEADLESS-1 connected" not in modes:
             raise RuntimeError("the game display does not belong to the headless compositor")
         print("Private Xwayland output:", outputs[0]["current_mode"], flush=True)
-        return subprocess.run(command, env=env).returncode
+        return subprocess.run(command, env=env, check=False).returncode
     finally:
         compositor.terminate()
         try:
