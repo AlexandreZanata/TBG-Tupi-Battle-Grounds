@@ -61,6 +61,15 @@ resync request under C007/C008.
   display threshold. Transport deadlines and resync rate limits remain under
   [C008](C008-transport-and-backpressure.md). P08 validates thresholds and
   visual correction behavior under delayed and coalesced delivery.
+- **Proposed outbound pacing** — The client stays inside the
+  [C008](C008-transport-and-backpressure.md) inbound rate of 30 application
+  messages/s (burst 40) on its own clock: it spends from a 27 messages/s bucket
+  with a burst of 36, and intents other than steering leave four messages for
+  held steering, which needs one intent per 50 ms tick. An engaged auto-strike
+  waits for a snapshot whose `lastResolvedClientSeq` covers the previous attempt
+  before reading its ready tick, and retries a refused strike after four ticks.
+  Retrying on each receipt kept refused strikes near 20/s, which with steering
+  exceeded the C008 rate and closed Auto-Farm sessions as `RateLimited`.
 - **Proposed view readiness deadline** — 2 s from an authenticated connection
   awaiting its first begin, a reliable begin that invalidates an active
   baseline, or entry into resync pending. Another begin or heartbeat while

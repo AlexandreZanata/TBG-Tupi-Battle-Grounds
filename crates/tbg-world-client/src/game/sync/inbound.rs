@@ -8,7 +8,7 @@ use tbg_world_protocol::{
     TransferPhase, WireError,
 };
 
-use super::types::{SyncError, VIEW_STALE};
+use super::types::{ATTACK_RETRY_TICKS, SyncError, VIEW_STALE};
 use super::{ClientStatus, ClientSync};
 
 impl ClientSync {
@@ -52,6 +52,7 @@ impl ClientSync {
         self.last_attack = None;
         self.attack_result = None;
         self.attack_ready_tick = 0;
+        self.attack_retry_tick = 0;
         self.not_ready_since.get_or_insert(now);
         self.status = ClientStatus::AwaitingBaseline;
         Ok(())
@@ -120,6 +121,9 @@ impl ClientSync {
         self.last_receipt = result.client_seq;
         if self.last_attack == Some(result.client_seq) {
             self.attack_result = Some(result.result_code);
+            if result.result_code != ResultCode::Accepted {
+                self.attack_retry_tick = self.server_tick.unwrap_or(0) + ATTACK_RETRY_TICKS;
+            }
         }
         if self.last_market == Some(result.client_seq) {
             self.market_result = Some(result.result_code);
