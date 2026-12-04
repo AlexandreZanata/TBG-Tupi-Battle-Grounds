@@ -84,6 +84,26 @@ and ECS counters for software or unconfirmed presentation. The runner
 writes one manifest and one profile per repeat. The comparator emits JSON,
 CSV and Markdown, with medians and ranges across repetitions.
 
+## Review follow-up (2026-12-04)
+
+A review of `29b15c76..3543d52f` added local, separately revertible changes on
+`phase/origins-gfx-review`. None changes the server, the protocol or a preset
+table.
+
+| Gap found | Change | Closing check still needed |
+| --- | --- | --- |
+| A click on the hidden graphics panel in F10 photo mode saved `Low` | Every settings panel and the field selector ignore input while `PhotoMode` is active | A photo-mode run on hardware with a recorded click |
+| The report comparator accepted rounds that disagreed with the manifest (preset, warm-up, duration), the same capture as three rounds, and legacy files without saying what they lack | `compare` validates every round against its manifest, rejects shared samples and states the gaps of legacy reports | One three-round pair per scenario on the accelerated display |
+| `ProfileReady` only gated the start, and a scripted walk counted as route evidence | Report version 3 records connected frames, disconnects, regions, missing local frames and the route; the comparator rejects a lost session, another region or a stalled route | The same pair on a disposable PostgreSQL fixture |
+| The current client wrote `ExtraHigh`, the previous client resets the whole file on it | The top preset is written as `Ultra`; `ExtraHigh` and `Extra-High` still load; a damaged field resets only itself | Rollback to the previous release build on a real settings file |
+| F11 and the panel persisted fullscreen at once | Fullscreen is a ten-second trial that is never stored until kept; the panel scrolls at short windows | Capture at 1024×520 and a compositor where fullscreen fails |
+| A preset change rebuilt ground, water, portals, map and props; a failed GLB left placements pending | Only vegetation is retuned; a failed model is dropped with a warning | Peak RSS and frame-time spike of a preset switch in City and Outer Forest |
+| `--profile` always disabled VSync and the frame limit | `--profile` stays the capacity capture; `--profile-respect-display` (lab: `--capture-mode presented`, `--vsync`, `--frame-limit`) records with the active controls | Presented High 1920×1080 runs on 60 Hz and 144 Hz displays |
+
+Capacity captures answer how much the renderer can do. Presented captures
+answer what the player sees under the chosen VSync and cap. A report states
+its mode and the comparator refuses to mix them.
+
 ## Local validation
 
 Results and limits are recorded in

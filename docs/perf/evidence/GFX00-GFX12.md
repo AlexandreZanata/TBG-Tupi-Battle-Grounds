@@ -85,6 +85,27 @@ configured seed. The run recorded 11,072 frames with no discards, 184.54
 mean FPS, 6.99 ms p95 and 98.64 FPS 1% low. This scenario has one candidate
 sample. It carries no before/after result.
 
+## Review follow-up checks (2026-12-04)
+
+Run under the shared two-job host lock on Linux, release profile, in
+`/data/tbg-origins-gfx-review`:
+
+- `cargo test --release --offline --locked -p tbg-world-client --lib --
+  game::settings profile:: display:: game::world_dressing scenery::statics
+  photo game::scene::atmosphere game::lighting` passed (61 tests).
+- `python3 -m pytest scripts/tests` passed (31 tests). On the original
+  `origins_performance_report.py` the six rejection cases for mismatched
+  preset, warm-up, duration, repeated captures and legacy files did not
+  raise.
+- `cargo fmt -p tbg-world-client -- --check`, `ruff check` and `ruff format
+  --check` (line length 100) on the three scripts and `git diff --check`
+  passed.
+
+No lab capture was run in this follow-up: it set up no accelerated private
+display and had no Windows host, so the before/after frame-time and
+preset-switch memory effects of these changes are not measured. The earlier City result
+(141.27 → 121.94 FPS median) is unchanged and its cause stays open.
+
 ## Still pending
 
 The all-tier paired visual and performance matrix, driver-resident VRAM,
