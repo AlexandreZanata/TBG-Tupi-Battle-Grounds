@@ -39,6 +39,7 @@ pub(crate) struct PropPresentation {
     pub(crate) visible_until: Option<f32>,
 }
 
+#[derive(Clone)]
 pub(crate) struct Placement {
     pub(crate) id: AssetId,
     pub(crate) transform: Transform,
@@ -119,6 +120,20 @@ impl Model {
         }
     }
 
+    /// True when the first level can never load. A failed deeper level only shortens the chain,
+    /// so the model still settles with the levels that did load.
+    fn unusable(&mut self, failed: impl Fn(&Handle<Gltf>) -> bool) -> bool {
+        match self.handles.iter().position(failed) {
+            Some(0) => true,
+            Some(level) => {
+                self.handles.truncate(level);
+                self.deferred.clear();
+                false
+            }
+            None => false,
+        }
+    }
+
     fn draw_range(&self, authored_range: Option<f32>) -> Option<f32> {
         authored_range.or((self.authored_levels > 1).then_some(LAST_LEVEL_END_M))
     }
@@ -152,6 +167,35 @@ impl StaticProps {
         }
     }
 
+    /// Forget every model whose first level failed to load and leave its placements out, so a
+    /// broken file cannot keep the scene pending for ever. Returns the dropped model IDs.
+    pub(crate) fn drop_failed(&mut self, failed: impl Fn(&Handle<Gltf>) -> bool) -> Vec<AssetId> {
+        let mut lost = Vec::new();
+        self.models.retain(|id, model| {
+            let unusable = model.unusable(&failed);
+            if unusable {
+                lost.push(id.clone());
+            }
+            !unusable
+        });
+        if !lost.is_empty() {
+            self.pending
+                .retain(|placement| !lost.contains(&placement.id));
+        }
+        lost.sort();
+        lost
+    }
+
+    #[cfg(test)]
+    pub(crate) fn pending(&self) -> &[Placement] {
+        &self.pending
+    }
+
+    #[cfg(test)]
+    pub(crate) fn parent(&self) -> Option<Entity> {
+        self.parent
+    }
+
     /// Replace the pending placements; loaded models stay shared.
     pub(crate) fn replace(&mut self, pending: Vec<Placement>, parent: Option<Entity>) {
         self.pending = pending;
@@ -179,14 +223,16 @@ pub(crate) fn load(
     // warning per ID, so the region still settles and the log stays readable.
     let mut missing = std::collections::BTreeSet::new();
     pending.retain(|placement| {
-        let known = registry.get(&placement.id).is_some();
+        let known = registry
+            .get(&placement.id)
+            .is_some_and(|entry| !entry.lods.is_empty());
         if !known {
             missing.insert(placement.id.to_string());
         }
         known
     });
     for id in missing {
-        warn!("Static prop {id} is not in the asset registry");
+        warn!("Static prop {id} is not in the asset registry or has no model level");
     }
     for placement in pending.iter() {
         if models.contains_key(&placement.id) {
@@ -216,6 +262,12 @@ pub(crate) fn spawn(
 ) {
     if props.pending.is_empty() {
         return;
+    }
+    let failed = |handle: &Handle<Gltf>| {
+        matches!(server.load_state(handle), bevy::asset::LoadState::Failed(_))
+    };
+    for id in props.drop_failed(failed) {
+        warn!("Static prop {id} failed to load; its placements are left out");
     }
     for model in props.models.values_mut() {
         if model.ready().is_none() {
@@ -524,6 +576,70 @@ fn parts(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn handle(n: u8) -> Handle<Gltf> {
+        let ids = [
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000001"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000002"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000003"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000004"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000005"),
+        ];
+        ids[usize::from(n)].clone()
+    }
+
+    #[test]
+    fn a_model_that_fails_to_load_leaves_the_scene_settled_instead_of_pending_for_ever() {
+        let placement = |id: &str| Placement {
+            id: AssetId::parse(id).unwrap(),
+            transform: Transform::default(),
+            presentation: PropPresentation {
+                shadows: false,
+                visible_until: None,
+            },
+        };
+        let model = |handles: Vec<Handle<Gltf>>| Model {
+            authored_levels: handles.len(),
+            handles,
+            deferred: vec!["far_level.glb".to_owned()],
+            shape: None,
+            parts: Vec::new(),
+        };
+        let mut props = StaticProps::new(vec![placement("broken"), placement("broken")]);
+        props.models.insert(
+            AssetId::parse("broken").unwrap(),
+            model(vec![handle(0), handle(1)]),
+        );
+        let failing = |h: &Handle<Gltf>| *h == handle(0) || *h == handle(3);
+        assert!(!props.settled());
+        assert_eq!(
+            props.drop_failed(failing),
+            vec![AssetId::parse("broken").unwrap()]
+        );
+        assert!(
+            props.settled(),
+            "a broken file must not keep the region pending"
+        );
+        assert!(props.models.is_empty());
+
+        // A failed deeper level only shortens the chain; a healthy model is untouched.
+        props.pending = vec![placement("shortened"), placement("fine")];
+        props.models.insert(
+            AssetId::parse("shortened").unwrap(),
+            model(vec![handle(2), handle(3)]),
+        );
+        props
+            .models
+            .insert(AssetId::parse("fine").unwrap(), model(vec![handle(4)]));
+        assert!(props.drop_failed(failing).is_empty());
+        let shortened = &props.models[&AssetId::parse("shortened").unwrap()];
+        assert_eq!(shortened.handles, vec![handle(2)]);
+        assert!(
+            shortened.deferred.is_empty(),
+            "no deferred level after a failed one"
+        );
+        assert_eq!(props.pending.len(), 2);
+    }
 
     #[test]
     fn light_models_draw_one_level_out_to_the_range_their_chain_had() {
