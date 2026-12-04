@@ -212,7 +212,7 @@ larger, so the same finger curl sinks just past the 2 mm limit.
 - **Desktop web**: deferred by the owner's desktop milestone (2026-12-03).
 - **Full suite**: not run (owner policy: only on explicit request).
 - **Outside this change.** In 4 of 9 recording takes the server closed the
-  session with *Connection rate limited* during Auto-Farm combat (base
-  presentation code is not involved: this branch changes no input,
-  Auto-Farm or protocol code). Those takes were discarded and re-recorded;
+  session with *Connection rate limited* during Auto-Farm combat, with
+  both candidate builds. This branch changes no input, Auto-Farm or
+  protocol code. Those takes were discarded and re-recorded;
   the cause is not investigated here.
