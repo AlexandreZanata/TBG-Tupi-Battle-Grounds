@@ -93,6 +93,11 @@ async fn metrics(State(ops): State<Operations>) -> String {
         ("snapshots_sent_total", transport.snapshots_sent),
         ("snapshot_bytes_total", transport.snapshot_bytes),
         ("snapshot_bytes_max", transport.largest_snapshot_bytes),
+        ("climate_frames_total", transport.climate_frames),
+        (
+            "climate_payload_bytes_max",
+            transport.largest_climate_payload_bytes,
+        ),
         ("protocol_errors_total", transport.protocol_errors),
         ("rtt_samples_total", transport.rtt_samples),
         ("rtt_micros_total", transport.rtt_total_micros),
@@ -147,6 +152,7 @@ async fn metrics(State(ops): State<Operations>) -> String {
     for (region, timing) in &world.region_timings {
         write_step_timing(&mut report, region, timing);
     }
+    write_latency(&mut report, "climate_evaluation", &world.climate_evaluation);
     write_latency(&mut report, "rtt", &transport.rtt);
     for (operation, stats) in database.operations() {
         write_latency(&mut report, &format!("db_{operation}_wait"), &stats.wait);

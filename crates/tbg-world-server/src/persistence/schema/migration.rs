@@ -1,12 +1,13 @@
 //! PostgreSQL migration checksums, initial schema verification, and catalog rebinding.
 
 use sha2::{Digest, Sha256};
+use tbg_world_core::climate::ClimateConfig;
 use tbg_world_core::content::{Catalog, CatalogDigest, RewardDefinition};
 use tbg_world_core::{Position, RegionId, WorldId};
 use tokio::time::timeout;
 use tokio_postgres::{Client, GenericClient, Transaction};
 
-use super::super::{DatabaseConfig, DatabasePurpose, StorageError, commit_failure};
+use super::super::{DatabaseConfig, DatabasePurpose, StorageError, climate, commit_failure};
 use super::{AUTHORITY_LOCK, CatalogBinding, MIGRATION_DEADLINE, MIGRATION_LOCK, durable_positive};
 
 struct Migration {
@@ -56,6 +57,10 @@ const MIGRATIONS: &[Migration] = &[
         version: 10,
         sql: include_str!("../../../../../migrations/0010-genetic-core.sql"),
     },
+    Migration {
+        version: 11,
+        sql: include_str!("../../../../../migrations/0011-living-skies.sql"),
+    },
 ];
 
 pub(in crate::persistence) async fn migrate(
@@ -66,7 +71,7 @@ pub(in crate::persistence) async fn migrate(
     let mut client = config.connect(DatabasePurpose::Migrate, None).await?;
     timeout(
         MIGRATION_DEADLINE,
-        migrate_transaction(&mut client, &binding),
+        migrate_transaction(&mut client, &binding, catalog.climate()),
     )
     .await
     .map_err(|_| StorageError::UnknownOutcome)?
@@ -75,6 +80,7 @@ pub(in crate::persistence) async fn migrate(
 async fn migrate_transaction(
     client: &mut Client,
     binding: &CatalogBinding,
+    profile: Option<&ClimateConfig>,
 ) -> Result<(), StorageError> {
     let tx = offline_transaction(client).await?;
     let applied = if has_schema(&tx).await? {
@@ -86,9 +92,8 @@ async fn migrate_transaction(
         initialize(&tx, binding).await?;
         1
     };
-    for migration in &MIGRATIONS[applied..] {
-        apply_migration(&tx, migration).await?;
-    }
+    apply_pending(&tx, applied).await?;
+    climate::configure(&tx, WorldId::FIRST, profile).await?;
     verify(&tx, binding).await?;
     tx.commit().await.map_err(commit_failure)
 }
@@ -102,7 +107,7 @@ pub(in crate::persistence) async fn rebind_catalog(
     let mut client = config.connect(DatabasePurpose::Migrate, None).await?;
     timeout(
         MIGRATION_DEADLINE,
-        rebind_transaction(&mut client, expected, &binding, replacement.reward()),
+        rebind_transaction(&mut client, expected, &binding, replacement),
     )
     .await
     .map_err(|_| StorageError::UnknownOutcome)?
@@ -112,12 +117,13 @@ async fn rebind_transaction(
     client: &mut Client,
     expected: CatalogDigest,
     binding: &CatalogBinding,
-    reward: &RewardDefinition,
+    replacement: &Catalog,
 ) -> Result<(), StorageError> {
     let tx = offline_transaction(client).await?;
-    require_current_schema(&tx).await?;
+    let applied = verify_schema(&tx).await?;
     sync_catalog_regions_for_rebind(&tx, binding, expected).await?;
-    verify_stored_references(&tx, binding, reward).await?;
+    apply_pending(&tx, applied).await?;
+    verify_stored_references(&tx, binding, replacement.reward()).await?;
     verify_stored_placements(&tx, binding).await?;
     let updated = tx
         .execute(
@@ -130,6 +136,8 @@ async fn rebind_transaction(
     if updated != 1 {
         return Err(StorageError::Conflict);
     }
+    climate::configure(&tx, WorldId::FIRST, replacement.climate()).await?;
+    verify(&tx, binding).await?;
     tx.commit().await.map_err(commit_failure)
 }
 
@@ -217,6 +225,13 @@ async fn initialize(tx: &Transaction<'_>, binding: &CatalogBinding) -> Result<()
         )
         .await
         .map_err(|_| StorageError::Incompatible)?;
+    }
+    Ok(())
+}
+
+async fn apply_pending(tx: &Transaction<'_>, applied: usize) -> Result<(), StorageError> {
+    for migration in &MIGRATIONS[applied..] {
+        apply_migration(tx, migration).await?;
     }
     Ok(())
 }

@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, RewardNotice,
-    WireError,
+    ClimateSync, MAX_CLIMATE_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME,
+    MAX_SNAPSHOT_ROWS, RewardNotice, WireError,
     codec::{Direction, Reader, Writer, envelope, require_bigint, require_nonzero},
 };
 
@@ -32,6 +32,7 @@ pub(crate) const GEAR: u8 = 0x90;
 /// ECO06 wire 1.19: the recipient's life and record; a page of the wanted board.
 pub(crate) const LIFE: u8 = 0x91;
 pub(crate) const WANTED: u8 = 0x92;
+pub(crate) const CLIMATE_SYNC: u8 = 0x93;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -59,6 +60,7 @@ pub enum ServerMsg {
     Gear(crate::GearView),
     Life(crate::LifeView),
     Wanted(crate::WantedView),
+    ClimateSync(ClimateSync),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -294,6 +296,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Gear(_) => (GEAR, crate::MAX_SERVER_FRAME),
         ServerMsg::Life(_) => (LIFE, crate::MAX_SERVER_FRAME),
         ServerMsg::Wanted(_) => (WANTED, crate::MAX_SERVER_FRAME),
+        ServerMsg::ClimateSync(_) => (CLIMATE_SYNC, MAX_CLIMATE_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -321,6 +324,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Gear(view) => view.encode(&mut writer)?,
         ServerMsg::Life(view) => view.encode(&mut writer)?,
         ServerMsg::Wanted(view) => view.encode(&mut writer)?,
+        ServerMsg::ClimateSync(sample) => writer.append(sample)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -361,6 +365,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         GEAR => ServerMsg::Gear(crate::GearView::decode(&mut reader)?),
         LIFE => ServerMsg::Life(crate::LifeView::decode(&mut reader)?),
         WANTED => ServerMsg::Wanted(crate::WantedView::decode(&mut reader)?),
+        CLIMATE_SYNC => ServerMsg::ClimateSync(reader.take()?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -390,6 +395,7 @@ impl ServerMsg {
             Self::Gear(view) => view.validate(),
             Self::Life(view) => view.validate(),
             Self::Wanted(view) => view.validate(),
+            Self::ClimateSync(sample) => sample.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5

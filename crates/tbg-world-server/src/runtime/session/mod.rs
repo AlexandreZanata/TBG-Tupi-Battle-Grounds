@@ -53,6 +53,7 @@ pub struct Session {
     pub begin: RegionBegin,
     pub reliable: mpsc::Receiver<Reliable>,
     pub snapshots: watch::Receiver<Option<Arc<Snapshot>>>,
+    pub(crate) climate: watch::Receiver<Option<super::ClimateNotice>>,
     pub revoked: watch::Receiver<Option<CloseReason>>,
     pub input: SessionInput,
 }

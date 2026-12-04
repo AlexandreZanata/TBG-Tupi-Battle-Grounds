@@ -1,12 +1,18 @@
 {
   "schema_version": 1,
-  "revision": 16,
+  "revision": 17,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
       "kind": "attack",
       "id": "contact-strike",
       "sha256": "08bf74f0dd3a9dfd0bc666be5b887ba6510ff01a345f89fd62ed15813301df83"
+    },
+    {
+      "path": "climate/world.json",
+      "kind": "climate",
+      "id": "world-climate",
+      "sha256": "8980e6c2657361ca706e50c0104f3fa23e255add39518d5b58d1b687e26fb065"
     },
     {
       "path": "creatures/forest-creature.json",

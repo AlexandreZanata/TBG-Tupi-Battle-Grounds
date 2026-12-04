@@ -19,6 +19,8 @@ use std::fmt;
 
 use serde::Deserialize;
 
+use crate::climate::ClimateConfig;
+
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
     MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PlazaDefinition,
@@ -54,6 +56,8 @@ pub fn definition_byte_limit(path: &str) -> usize {
 pub const MANIFEST_PATH: &str = "catalog.json";
 /// The first catalog revision whose creatures and mounts are individuals (ADR-0035).
 pub const GENETICS_REVISION: u32 = 15;
+/// The first catalog revision that binds authored Living Skies profiles.
+pub const CLIMATE_REVISION: u32 = 17;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -73,6 +77,8 @@ pub struct ContentFile<'a> {
 #[serde(rename_all = "snake_case")]
 pub enum DefinitionKind {
     Attack,
+    /// Authoritative clock and regional weather tuning. Never a public entity.
+    Climate,
     Creature,
     /// Genetics, growth and level ladders (ADR-0035); never public.
     Genetics,
@@ -161,6 +167,7 @@ pub struct Catalog {
     creature: CreatureDefinition,
     attack: AttackDefinition,
     reward: RewardDefinition,
+    climate: Option<ClimateConfig>,
     genetics: Option<GeneticsDefinition>,
     onboarding: Option<OnboardingDefinition>,
     public: Vec<(DefinitionKind, String)>,
@@ -217,6 +224,7 @@ impl Catalog {
         let mut creature = None;
         let mut attack = None;
         let mut reward = None;
+        let mut climate = None;
         let mut genetics = None;
         let mut onboarding = None;
 
@@ -242,6 +250,9 @@ impl Catalog {
                 }
                 DefinitionKind::Attack => {
                     attack = Some(read_definition::<AttackDefinition>(entry, bytes)?)
+                }
+                DefinitionKind::Climate => {
+                    climate = Some(read_definition::<ClimateConfig>(entry, bytes)?)
                 }
                 DefinitionKind::Reward => {
                     reward = Some(read_definition::<RewardDefinition>(entry, bytes)?)
@@ -291,6 +302,20 @@ impl Catalog {
             ));
         }
         let public = public_definitions(&creature, &mount, &regions);
+        if let Some(climate) = &climate {
+            if let Some(field) = climate.invalid_field(&regions) {
+                return Err(CatalogError::for_definition(
+                    CatalogErrorClass::InvalidTuning,
+                    field,
+                    &climate.id,
+                ));
+            }
+        } else if manifest.revision >= CLIMATE_REVISION {
+            return Err(CatalogError::new(
+                CatalogErrorClass::InvalidTopology,
+                "climate",
+            ));
+        }
 
         Ok(Self {
             digest: sha256(manifest_bytes),
@@ -300,6 +325,7 @@ impl Catalog {
             creature,
             attack,
             reward,
+            climate,
             genetics,
             onboarding,
             public,
@@ -311,6 +337,11 @@ impl Catalog {
     }
     pub fn revision(&self) -> u32 {
         self.revision
+    }
+
+    /// Present from `CLIMATE_REVISION` on. Earlier bundles remain readable for rebind.
+    pub fn climate(&self) -> Option<&ClimateConfig> {
+        self.climate.as_ref()
     }
 
     /// Present from `GENETICS_REVISION` on.

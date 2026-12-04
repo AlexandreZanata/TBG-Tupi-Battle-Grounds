@@ -3,6 +3,7 @@
 mod appearance;
 mod armory;
 mod checkpoint;
+mod climate;
 pub(crate) mod cutover;
 mod drain;
 mod farmers;
@@ -41,7 +42,9 @@ use tokio::sync::{OwnedSemaphorePermit, mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
-use crate::metrics::StepTiming;
+pub(crate) use climate::ClimateNotice;
+
+use crate::metrics::{Latency, StepTiming};
 use crate::persistence::{AuthenticatedCharacter, Database, StoredCharacter, Wallet};
 
 pub(super) const STEP: Duration = Duration::from_millis(TICK_DURATION_MS as u64);
@@ -70,6 +73,7 @@ pub struct RuntimeHealth {
     pub lag_micros_total: u64,
     pub lag_micros_max: u64,
     pub(crate) owner_timing: StepTiming,
+    pub(crate) climate_evaluation: Latency,
     pub(crate) region_timings: Vec<(String, StepTiming)>,
     pub sessions: usize,
     /// Resident characters, including those retained after a disconnect.
@@ -201,11 +205,23 @@ impl WorldHandle {
             ..RuntimeHealth::default()
         });
         let gate = Arc::new(AdmissionGate::default());
+        let climate = match (db.climate(), catalog.climate()) {
+            (Some(record), Some(config)) => {
+                let now = Instant::now();
+                let utc = crate::persistence::climate::utc_ms(SystemTime::now())?;
+                Some(climate::ClimateRuntime::new(
+                    record, config, &world, now, utc,
+                )?)
+            }
+            (None, None) => None,
+            _ => return None,
+        };
         let mut owner = Owner {
             hot: cutover::Cutover::new(hot_receiver, path),
             db,
             world,
             catalog,
+            climate,
             regions,
             residents: BTreeMap::new(),
             rewards: Vec::new(),
@@ -367,6 +383,7 @@ pub(super) struct Owner {
     hot: cutover::Cutover,
     pub(super) world: WorldState,
     pub(super) catalog: Catalog,
+    climate: Option<climate::ClimateRuntime>,
     pub(super) regions: Vec<RegionId>,
     pub(super) db: Database,
     pub(super) residents: BTreeMap<CharacterId, Resident>,

@@ -52,6 +52,12 @@ Forest. New species wait for the owner's choice of proposal (SR11).
 average, stable, without lowering texture quality, plus the server
 targets of C024. Measured: [PERF00–PERF02](perf/evidence/PERF00-PERF02.md).
 
+## Living Skies track
+
+[CLM00–CLM11](climate/ROADMAP.md) adds persistent world time, regional weather
+and shared desktop presentation under [ADR-0043](decisions/ADR-0043-living-skies.md).
+The [status report](climate/STATUS.md) records the authority and presentation gates.
+
 ## Asset Factory track
 
 The complementary track AF00 to AF11 produces and validates the visual

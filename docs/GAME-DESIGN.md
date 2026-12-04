@@ -2,6 +2,12 @@
 
 This file tracks **Proposed** gameplay rules and tuning parameters introduced alongside Origins architectural decisions until promoted into full canon.
 
+## Proposed — Living Skies (ADR-0043)
+
+- **World time.** One real 90-minute cycle represents a 24-hour virtual day. The world clock advances without players and through server downtime. An eight-day virtual lunar cycle drives future night presentation.
+- **Regional weather.** Explorer City, Outer Forest, River Basin and Ancient Highlands share one moving weather field with different local climates. The initial authoring uses ten-minute weather windows and 90-second transitions, with cloud, rain, fog, wind, storm and wetness expressed as concurrent intensities.
+- **Environmental scope.** Clock and climate drive the presentation of the world and its decorative fauna. Climate leaves combat, creature availability, economy and PvP under their established rules. [Living Skies contract](contracts/C029-living-skies.md)
+
 ## Proposed — Hunter's Bag Arsenal (ADR-0030)
 
 Players carry weapons inside their equipped Hunter's Bag (1 equipped weapon slot active at a time; bags determine inventory capacity) and switch weapons authoritatively via `IntentKind::SelectWeapon`:

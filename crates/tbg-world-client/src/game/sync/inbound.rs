@@ -32,6 +32,7 @@ impl ClientSync {
             Err(WireError::StaleView) => return Ok(()),
             Err(_) => return Err(SyncError::UnexpectedControl),
         }
+        self.climate.change_region();
         self.forage = None;
         self.vault = None;
         self.market = None;

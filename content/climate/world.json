@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "world-climate",
+  "algorithm_version": 1,
+  "revision": 1,
+  "day_duration_ms": 5400000,
+  "initial_phase_virtual_ms": 28800000,
+  "lunar_cycle_days": 8,
+  "window_ms": 600000,
+  "transition_ms": 90000,
+  "front_step": [380, -110],
+  "regions": [
+    {
+      "region": "capital",
+      "position": [0, 0],
+      "temperature_deci_celsius": 255,
+      "diurnal_swing_deci_celsius": 45,
+      "humidity_permille": 500,
+      "morning_mist_permille": 240,
+      "wind_speed_cm_s": 250,
+      "prevailing_wind_turns": 24576,
+      "weights": [50, 30, 8, 10, 2]
+    },
+    {
+      "region": "outer-forest",
+      "position": [340, 100],
+      "temperature_deci_celsius": 235,
+      "diurnal_swing_deci_celsius": 35,
+      "humidity_permille": 700,
+      "morning_mist_permille": 460,
+      "wind_speed_cm_s": 175,
+      "prevailing_wind_turns": 24576,
+      "weights": [25, 25, 20, 25, 5]
+    },
+    {
+      "region": "river-basin",
+      "position": [660, -30],
+      "temperature_deci_celsius": 245,
+      "diurnal_swing_deci_celsius": 30,
+      "humidity_permille": 820,
+      "morning_mist_permille": 600,
+      "wind_speed_cm_s": 260,
+      "prevailing_wind_turns": 24576,
+      "weights": [15, 20, 25, 30, 10]
+    },
+    {
+      "region": "ancient-highlands",
+      "position": [1010, 170],
+      "temperature_deci_celsius": 165,
+      "diurnal_swing_deci_celsius": 55,
+      "humidity_permille": 430,
+      "morning_mist_permille": 260,
+      "wind_speed_cm_s": 650,
+      "prevailing_wind_turns": 24576,
+      "weights": [40, 30, 10, 15, 5]
+    }
+  ]
+}

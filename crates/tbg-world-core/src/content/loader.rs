@@ -8,6 +8,8 @@ use serde::de::{self, IgnoredAny, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use sha2::{Digest, Sha256};
 
+use crate::climate::ClimateConfig;
+
 use super::definition::{
     AttackDefinition, CreatureDefinition, MountDefinition, RegionSource, RewardDefinition,
 };
@@ -91,10 +93,11 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
 
     let (mut attacks, mut creatures, mut mounts, mut regions, mut rewards, mut riders) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
-    let (mut genetics, mut onboarding) = (0usize, 0usize);
+    let (mut genetics, mut onboarding, mut climates) = (0usize, 0usize, 0usize);
     for entry in &manifest.entries {
         match entry.kind {
             DefinitionKind::Attack => attacks += 1,
+            DefinitionKind::Climate => climates += 1,
             DefinitionKind::Creature => creatures += 1,
             DefinitionKind::Mount => mounts += 1,
             DefinitionKind::Region => regions += 1,
@@ -112,6 +115,7 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
         || riders != 0
         || genetics > 1
         || onboarding > 1
+        || climates > 1
     {
         return Err(CatalogError::new(Error::InvalidTopology, "entries"));
     }
@@ -223,6 +227,7 @@ definition_headers!(
     MountDefinition,
     CreatureDefinition,
     AttackDefinition,
+    ClimateConfig,
     RewardDefinition,
     GeneticsDefinition,
     OnboardingDefinition

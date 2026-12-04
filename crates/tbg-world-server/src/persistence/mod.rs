@@ -3,6 +3,7 @@
 pub(crate) mod accounts;
 pub(crate) mod armory;
 mod checkpoint;
+pub(crate) mod climate;
 mod config;
 mod economy_report;
 pub use economy_report::report_window;
@@ -172,6 +173,7 @@ pub struct Database {
     checkpoints: Option<CheckpointWriter>,
     binding: Arc<CatalogBinding>,
     telemetry: Arc<Telemetry>,
+    climate: Option<climate::ClimateRecord>,
 }
 
 impl Database {
@@ -214,10 +216,21 @@ impl Database {
             runtime_client(config, &binding, exit_two),
         )?;
 
+        let mut climate = None;
         let checkpoints = if authority {
             let (driver_exit, lost) = watch::channel(false);
             let client = runtime_client(config, &binding, driver_exit).await?;
             schema::admit_authority(&client).await?;
+            if let Some(profile) = catalog.climate() {
+                climate = Some(
+                    tokio::time::timeout(
+                        OPERATION_DEADLINE,
+                        climate::load(&client, WorldId::FIRST, profile),
+                    )
+                    .await
+                    .map_err(|_| StorageError::Unavailable)??,
+                );
+            }
             let (requests, receiver) = mpsc::channel(CHECKPOINT_QUEUE);
             let (released, closed) = watch::channel(false);
             tokio::spawn(checkpoint_worker(
@@ -255,7 +268,12 @@ impl Database {
             checkpoints,
             binding,
             telemetry,
+            climate,
         })
+    }
+
+    pub(crate) fn climate(&self) -> Option<climate::ClimateRecord> {
+        self.climate
     }
 
     /// Observe the writer draining and PostgreSQL confirming release of its lock.

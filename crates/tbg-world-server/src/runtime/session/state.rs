@@ -14,7 +14,7 @@ use tbg_world_protocol::{
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
 use tokio::time::Instant;
 
-use super::super::{AdmissionGate, CredentialExpiry};
+use super::super::{AdmissionGate, ClimateNotice, CredentialExpiry, climate::ClimateRuntime};
 use super::{
     CONTROL_RESERVE, CloseReason, InputBinding, MAX_PENDING, Operation, QueuedInput,
     RELIABLE_CAPACITY, Reliable, Request, Session, SessionInput, reserve,
@@ -31,6 +31,8 @@ pub(crate) struct SessionState {
     reliable: mpsc::Sender<Reliable>,
     controls: Arc<Semaphore>,
     pub(super) snapshots: watch::Sender<Option<Arc<tbg_world_protocol::Snapshot>>>,
+    climate: watch::Sender<Option<ClimateNotice>>,
+    climate_revision: u64,
     revoked: watch::Sender<Option<CloseReason>>,
     next_request: u64,
     pub(super) epoch: RegionEpoch,
@@ -56,6 +58,7 @@ impl SessionState {
         let closed = Arc::new(AtomicBool::new(false));
         let (reliable, reliable_rx) = mpsc::channel(RELIABLE_CAPACITY);
         let (snapshots, snapshots_rx) = watch::channel(None);
+        let (climate, climate_rx) = watch::channel(None);
         let (revoked, revoked_rx) = watch::channel(None);
         let binding = lease.binding();
         let controls = Arc::new(Semaphore::new(CONTROL_RESERVE));
@@ -70,6 +73,8 @@ impl SessionState {
             reliable,
             controls: Arc::clone(&controls),
             snapshots,
+            climate,
+            climate_revision: 0,
             revoked,
             next_request: 1,
             epoch: RegionEpoch::FIRST,
@@ -92,6 +97,7 @@ impl SessionState {
             begin: state.begin(tick),
             reliable: reliable_rx,
             snapshots: snapshots_rx,
+            climate: climate_rx,
             revoked: revoked_rx,
             input: SessionInput {
                 inner: Arc::new(InputBinding {
@@ -129,6 +135,7 @@ impl SessionState {
             expires_unix_ms: u64::try_from(expiry.as_millis()).ok()?,
             epoch: self.epoch.get(),
             view_seq: self.view_seq,
+            climate_revision: self.climate_revision,
             applied: self.last_applied,
             resolved: self.last_resolved,
             previous: self.previous.clone(),
@@ -144,6 +151,7 @@ impl SessionState {
         self.next_request = saved.resolved.checked_add(1)?;
         self.epoch = RegionEpoch::new(saved.epoch)?;
         self.view_seq = saved.view_seq;
+        self.climate_revision = saved.climate_revision;
         self.last_applied = saved.applied;
         self.last_resolved = saved.resolved;
         self.previous = saved.previous;
@@ -438,6 +446,18 @@ impl SessionState {
         }
         self.last_resolved = input.seq.get();
         true
+    }
+
+    pub(in crate::runtime) fn publish_climate(&mut self, climate: Option<&ClimateRuntime>) {
+        let Some(revision) = self.climate_revision.checked_add(1) else {
+            return;
+        };
+        if let Some(notice) =
+            climate.and_then(|climate| climate.notice(self.lease, self.epoch.get(), revision))
+        {
+            self.climate_revision = revision;
+            self.climate.send_replace(Some(notice));
+        }
     }
 
     pub(in crate::runtime) fn ground_epoch(&self) -> u64 {

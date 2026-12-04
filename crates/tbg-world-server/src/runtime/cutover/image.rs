@@ -15,9 +15,8 @@ use std::{
 use tbg_world_core::{CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick};
 use tokio::time::Instant;
 
-/// 2: residents carry each mount's own experience (ADR-0031). An authority
-/// that writes another version hands off through the cold path.
-const VERSION: u8 = 3;
+/// 4 carries the climate clock floor and the last per-session climate revision.
+const VERSION: u8 = 4;
 
 /// Each mount's experience as the region holds it, the selected mount first.
 fn mount_experience(
@@ -45,6 +44,7 @@ pub(crate) struct Image {
     pub version: u8,
     nonce: [u8; 16],
     pub digest: [u8; 32],
+    pub(super) climate_utc_floor_ms: Option<i64>,
     residents: Vec<ResidentImage>,
 }
 
@@ -75,6 +75,7 @@ pub(in crate::runtime) struct SessionImage {
     pub expires_unix_ms: u64,
     pub epoch: u64,
     pub view_seq: u64,
+    pub climate_revision: u64,
     pub applied: u64,
     pub resolved: u64,
     pub previous: Vec<EntityHandle>,
@@ -124,6 +125,7 @@ impl Owner {
             version: VERSION,
             nonce,
             digest: self.world.catalog_digest(),
+            climate_utc_floor_ms: self.climate.as_ref().map(|climate| climate.utc_at(now)),
             residents,
         })
     }
@@ -153,6 +155,7 @@ impl Owner {
         let processed = saved.resolved;
         let credential = saved.peer.credential;
         state.continue_hot(saved, &mut socket)?;
+        state.publish_climate(self.climate.as_ref());
         let ready = Ready {
             session: socket,
             credential,
@@ -296,6 +299,7 @@ mod tests {
             version: VERSION,
             nonce: [3; 16],
             digest: [9; 32],
+            climate_utc_floor_ms: None,
             residents: vec![ResidentImage {
                 character: CharacterId::FIRST,
                 entity: EntityHandle {

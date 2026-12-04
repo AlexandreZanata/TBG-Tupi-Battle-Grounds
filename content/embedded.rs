@@ -8,6 +8,10 @@ pub const SHIPPED_DEFINITIONS: &[ContentFile<'static>] = &[
         bytes: include_bytes!("attacks/contact-strike.json"),
     },
     ContentFile {
+        path: "climate/world.json",
+        bytes: include_bytes!("climate/world.json"),
+    },
+    ContentFile {
         path: "creatures/forest-creature.json",
         bytes: include_bytes!("creatures/forest-creature.json"),
     },

@@ -4,8 +4,8 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tbg_world_core::Position;
 use tbg_world_core::content::{
-    Catalog, CatalogError, CatalogErrorClass, ContentFile, ContentId, DefinitionKind,
-    MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
+    CLIMATE_REVISION, Catalog, CatalogError, CatalogErrorClass, ContentFile, ContentId,
+    DefinitionKind, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
 };
 
 use tbg_world_core::content::{SHIPPED_DEFINITIONS, SHIPPED_MANIFEST as MANIFEST};
@@ -67,7 +67,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 15 adds the genetics and onboarding catalogs and the starter bow (ADR-0035).
     // Revision 16 appends the ten Prehistoric Wildlife species and the Alpha Aucasaurus at
     // 28..=38 (ADR-0042).
-    assert_eq!(catalog.revision(), 16);
+    // Living Skies adds a climate definition without changing any public ordinals.
+    assert_eq!(catalog.revision(), CLIMATE_REVISION);
     assert_eq!(
         catalog
             .regions()
@@ -133,6 +134,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     }
     for (kind, key) in [
         (DefinitionKind::Attack, "contact-strike"),
+        (DefinitionKind::Climate, "world-climate"),
         (DefinitionKind::Region, "capital"),
         (DefinitionKind::Region, "outer-forest"),
         (DefinitionKind::Reward, "forest-encounter-reward"),
@@ -147,6 +149,40 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);
     assert_eq!(catalog.creature().reward_key(), catalog.reward().key());
     assert_eq!(catalog.reward().delta(), 1);
+}
+
+#[test]
+fn c014_climate_bundle_matches_region_keys_and_historical_catalogs_remain_readable() {
+    let catalog = Catalog::shipped().unwrap();
+    let climate = catalog.climate().unwrap();
+    assert_eq!(climate.day_duration_ms(), 5_400_000);
+    for region in catalog.regions() {
+        assert!(climate.sample(3, region.key(), 0, 0).is_some());
+    }
+
+    let error = load_changed("climate/world.json", |world| {
+        world["regions"][0]["region"] = json!("nonexistent");
+    })
+    .unwrap_err();
+    assert_eq!(error.field, "climate.regions");
+
+    let mut predecessor = manifest();
+    predecessor["revision"] = json!(CLIMATE_REVISION - 1);
+    predecessor["entries"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|entry| entry["kind"] != "climate");
+    let bytes = serde_json::to_vec(&predecessor).unwrap();
+    let definitions: Vec<_> = files()
+        .into_iter()
+        .filter(|file| file.path != "climate/world.json")
+        .collect();
+    assert!(
+        Catalog::load_for_migration(&bytes, &definitions)
+            .unwrap()
+            .climate()
+            .is_none()
+    );
 }
 
 #[test]

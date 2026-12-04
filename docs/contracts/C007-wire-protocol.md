@@ -195,6 +195,25 @@ exact version check.
 [Canonical 1.12 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_12.hex)
 pin the inherited bytes, an empty ledger and a two-mount ledger.
 
+### Version 1.20 (ADR-0043)
+
+The exact wire envelope uses minor byte `20` (`0x14`). Both peers require
+this version and the admitted catalog digest. The existing incompatible-client
+path rejects older Hello frames.
+
+Server opcode `0x93 ClimateSync` carries `world_id`, `region_id`,
+`region_epoch`, `revision` and `virtual_time_ms` as `u64` in that order,
+followed by `day_duration_ms`, `transition_elapsed_ms` and
+`transition_duration_ms` as `u32`. Two parameter records `current` and
+`target` follow. Each record carries temperature (`i16` tenths of a degree
+Celsius), then `u16` humidity, cloud cover, cloud density, precipitation,
+fog, visibility, wind bearing, sustained wind, gust, storm and wetness.
+Fractions are in permille, wind speed is in cm/s and bearing increases
+clockwise from positive Z over 65,536 values. See [C029](C029-living-skies.md).
+The 111-byte payload limit excludes the eight-byte envelope. The climate
+sample has its own transport slot. Snapshot and reliable control bodies
+keep their inherited layouts.
+
 ## Invariants
 
 | Stable ID | Requirement |

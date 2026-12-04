@@ -289,13 +289,17 @@ impl Owner {
                         TransferDecision::Commit => {
                             self.health.transfers_committed =
                                 self.health.transfers_committed.saturating_add(1);
-                            publish_arrival(
+                            let arrived = publish_arrival(
                                 &mut self.world,
                                 resident,
                                 &mut transfer,
                                 receipt.current,
                                 now,
-                            )
+                            );
+                            if arrived && let Some(session) = resident.session.as_mut() {
+                                session.publish_climate(self.climate.as_ref());
+                            }
+                            arrived
                         }
                         TransferDecision::Abort => {
                             self.health.transfers_aborted =

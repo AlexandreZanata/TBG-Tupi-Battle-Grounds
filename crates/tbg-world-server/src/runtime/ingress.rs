@@ -153,6 +153,7 @@ impl Owner {
             self.ingress.clone(),
         );
         state.hot_peer = peer;
+        state.publish_climate(self.climate.as_ref());
         let starter = self.catalog.mount().key().to_owned();
         let resident = self
             .residents
@@ -607,8 +608,11 @@ impl Owner {
             if input.overloaded && result == Some(ResultCode::Busy) {
                 self.health.overload_rejections = self.health.overload_rejections.saturating_add(1);
             }
+            let refresh_climate = matches!(operation, Operation::Resync(_));
             if !result.is_some_and(|result| session.resolve(input, operation, result, now)) {
                 detach(&mut self.world, resident, now, CloseReason::Detached);
+            } else if refresh_climate {
+                session.publish_climate(self.climate.as_ref());
             }
         }
     }
@@ -670,6 +674,9 @@ impl Owner {
                 }
                 Completion::Respawned(stored) => {
                     if finish_respawn(&mut self.world, resident, stored, now) {
+                        if let Some(session) = resident.session.as_mut() {
+                            session.publish_climate(self.climate.as_ref());
+                        }
                         self.health.player_respawns = self.health.player_respawns.saturating_add(1);
                     } else {
                         self.health.checkpoint_failures =

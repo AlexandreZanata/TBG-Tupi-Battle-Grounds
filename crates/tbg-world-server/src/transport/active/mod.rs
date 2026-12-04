@@ -8,7 +8,8 @@ use std::sync::{Arc, atomic::Ordering::Relaxed};
 use super::socket::Socket;
 use axum::extract::ws::Message;
 use tbg_world_protocol::{
-    ClientMsg, RegionBegin, ServerMsg, Snapshot, WireError, decode_client, encode_server,
+    ClientMsg, HEADER_LEN, MAX_CLIMATE_FRAME, RegionBegin, ServerMsg, Snapshot, WireError,
+    decode_client, encode_server,
 };
 use tokio::{
     sync::watch,
@@ -29,6 +30,7 @@ use super::{
 pub(super) struct Driver {
     epoch: u64,
     selected_view: u64,
+    selected_climate: u64,
     view_deadline: Option<Instant>,
     snapshot_at: Instant,
     idle_deadline: Instant,
@@ -70,6 +72,7 @@ impl Driver {
         Self {
             epoch,
             selected_view: 0,
+            selected_climate: 0,
             view_deadline: Some(now + WRITE_TIMEOUT),
             snapshot_at: now,
             idle_deadline: now + IDLE_TIMEOUT,
@@ -114,6 +117,11 @@ impl Driver {
                 return Ok(());
             }
             let schedule = self.write_schedule(session.snapshots.borrow().as_deref(), now);
+            let climate_at = (self.control.is_none()
+                && session.climate.borrow().is_some_and(|notice| {
+                    self.climate_eligible(notice.region_epoch, notice.revision)
+                }))
+            .then(|| self.outbound.ready_at(MAX_CLIMATE_FRAME, now));
             let (deadline, deadline_reason) = self.deadline(session.input.expires_at());
             if let Some(reason) = *session.revoked.borrow() {
                 return Err(End::lease(reason));
@@ -134,8 +142,14 @@ impl Driver {
                 _ = sleep_until(self.next_ping), if self.heartbeat.is_none() && self.control.is_none() => {
                     self.queue_ping()?;
                 }
+                _ = wait_until(climate_at.unwrap_or(deadline)), if climate_at.is_some() => {
+                    self.send_climate(socket, session, metrics, deadline).await?;
+                }
                 _ = wait_until(schedule.snapshot.unwrap_or(deadline)), if schedule.snapshot.is_some() => {
                     self.send_snapshot(socket, session, metrics, deadline).await?;
+                }
+                changed = session.climate.changed() => {
+                    changed.map_err(|_| End::lease(observed_close(session)))?;
                 }
                 changed = session.snapshots.changed() => {
                     changed.map_err(|_| End::lease(observed_close(session)))?;
@@ -271,6 +285,43 @@ impl Driver {
                 self.view_deadline.get_or_insert(now + WRITE_TIMEOUT);
             }
         }
+    }
+
+    fn climate_eligible(&self, epoch: u64, revision: u64) -> bool {
+        epoch == self.epoch && revision > self.selected_climate
+    }
+
+    async fn send_climate(
+        &mut self,
+        socket: &mut Socket<'_>,
+        session: &mut Session,
+        metrics: &Counters,
+        deadline: Instant,
+    ) -> Result<(), End> {
+        let notice = *session.climate.borrow_and_update();
+        let Some(notice) =
+            notice.filter(|notice| self.climate_eligible(notice.region_epoch, notice.revision))
+        else {
+            return Ok(());
+        };
+        let now = Instant::now();
+        let bytes = encode_server(&ServerMsg::ClimateSync(notice.packet(now)))
+            .map_err(|_| End::Unavailable)?;
+        let payload_len = bytes.len() - HEADER_LEN;
+        if !self.outbound.spend(bytes.len(), now) {
+            return Ok(());
+        }
+        owned_write(
+            socket,
+            session,
+            metrics,
+            bytes,
+            deadline.min(now + WRITE_TIMEOUT),
+        )
+        .await?;
+        self.selected_climate = notice.revision;
+        metrics.sent_climate(payload_len);
+        Ok(())
     }
 
     async fn send_snapshot(

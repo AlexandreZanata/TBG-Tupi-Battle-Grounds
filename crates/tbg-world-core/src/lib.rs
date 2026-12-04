@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod climate;
 pub mod collision;
 mod combat;
 pub mod content;

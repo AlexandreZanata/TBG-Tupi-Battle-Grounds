@@ -1,5 +1,7 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
+mod climate;
+mod climate_clock;
 mod inbound;
 mod intents;
 mod life;
@@ -9,10 +11,13 @@ mod remote;
 mod types;
 
 #[cfg(test)]
+mod climate_tests;
+#[cfg(test)]
 mod life_tests;
 #[cfg(test)]
 pub(super) mod tests;
 
+pub(super) use climate::ClimateFrame;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -34,6 +39,7 @@ use tbg_world_protocol::{
 };
 
 use super::{ClientStatus, GameFrame, RenderEntity};
+use climate::ClientClimate;
 use playback::PlaybackClock;
 use prediction::LocalMotion;
 use remote::RemoteTrack;
@@ -51,6 +57,7 @@ pub(super) struct ClientSync {
     motion: Option<LocalMotion>,
     tracks: BTreeMap<EntityKey, RemoteTrack>,
     anchor: Option<PlaybackClock>,
+    climate: ClientClimate,
     server_tick: Option<u64>,
     not_ready_since: Option<Duration>,
     last_snapshot_at: Option<Duration>,
@@ -113,6 +120,7 @@ impl ClientSync {
             motion: None,
             tracks: BTreeMap::new(),
             anchor: None,
+            climate: ClientClimate::default(),
             server_tick: None,
             not_ready_since: None,
             last_snapshot_at: None,
@@ -190,12 +198,14 @@ impl ClientSync {
         match message {
             ServerMsg::Welcome(welcome) if matches!(self.status, ClientStatus::Connecting) => {
                 self.wallet = Some((welcome.wallet_balance, welcome.wallet_revision));
+                self.climate.enter_world(welcome.world_id);
                 self.status = ClientStatus::AwaitingRegion;
                 self.not_ready_since = Some(now);
             }
             ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
             ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
+            ServerMsg::ClimateSync(sync) => self.climate.receive(self.view.region(), sync, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
             ServerMsg::Forage(mut view) => {
@@ -467,6 +477,7 @@ impl ClientSync {
         GameFrame {
             region_id: region.and_then(|begin| RegionId::new(begin.region_id)),
             epoch: region.map_or(0, |begin| begin.region_epoch),
+            climate: self.climate.sample(now),
             entities,
             status: self.status,
             server_tick: self.server_tick,
