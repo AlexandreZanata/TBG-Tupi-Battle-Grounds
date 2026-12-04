@@ -93,7 +93,7 @@ fn slot_card(ui: &mut Ui, parent: Entity, mount: &MountLoadout, slot: u8, pendin
         return;
     };
     let row = ui.row(card, 4.);
-    ui.image(row, item_icon(&piece.item_id), 26.);
+    ui.trade_image(row, item_icon(&piece.item_id), 44., 3.);
     ui.label(row, title(l, piece), 11.5, PAPER);
     wear(ui, card, piece.durability, piece.max_durability);
     let action = (!pending).then_some(GearButton::Unequip(slot));
@@ -186,7 +186,7 @@ fn bag(ui: &mut Ui, parent: Entity, state: &GearUi, view: &GearView) {
         let on = state.piece == Some(card.instance);
         let line = ui.line(parent, GearButton::Piece(i as u8), on);
         let left = ui.row(line, 6.);
-        ui.image(left, item_icon(&card.item_id), 28.);
+        ui.trade_image(left, item_icon(&card.item_id), 52., 4.);
         let names = ui.col(left, 1., Val::Auto);
         ui.label(names, title(l, card), 12.5, PAPER);
         let what = format!(

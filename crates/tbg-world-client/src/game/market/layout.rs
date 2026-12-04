@@ -10,12 +10,28 @@ use crate::game::{
 use bevy::prelude::*;
 use tbg_world_protocol::{BarterGood, MarketOffer, MarketView};
 
-fn goods(list: &[BarterGood]) -> impl Iterator<Item = (&str, u16)> {
-    list.iter()
-        .map(|g| (g.item_id.as_str(), u16::from(g.quantity)))
+fn barter_goods(ui: &mut Ui, parent: Entity, goods: &[BarterGood], size: f32) -> String {
+    let tiles = ui.node(
+        parent,
+        Node {
+            column_gap: px(6.),
+            row_gap: px(6.),
+            flex_wrap: FlexWrap::Wrap,
+            ..default()
+        },
+        Color::NONE,
+    );
+    for good in goods {
+        ui.trade_image(tiles, item_icon(&good.item_id), size, 3.);
+    }
+    goods
+        .iter()
+        .map(|good| format!("{}× {}", good.quantity, item_title(ui.l, &good.item_id)))
+        .collect::<Vec<_>>()
+        .join(" + ")
 }
 
-const ROWS: usize = 7;
+const ROWS: usize = 6;
 
 /// The wire indices of the offers this tab shows.
 fn listed(view: &MarketView, mode: Mode) -> Vec<usize> {
@@ -43,7 +59,7 @@ fn offer_line(ui: &mut Ui, parent: Entity, view: &MarketView, mode: Mode, i: usi
     let l = ui.l;
     let line = ui.line(parent, MarketButton::Select(i as u8), on);
     let left = ui.row(line, 8.);
-    ui.image(left, item_icon(&o.item_id), 30.);
+    ui.trade_image(left, item_icon(&o.item_id), 44., 3.);
     let names = ui.col(left, 1., Val::Auto);
     ui.label(names, item_title(l, &o.item_id), 14., PAPER);
     let category = item_facts(l, &o.item_id).map_or("", |f| f.0);
@@ -65,11 +81,11 @@ fn barter_line(ui: &mut Ui, parent: Entity, view: &MarketView, i: usize, on: boo
     let b = &view.barters[i];
     let line = ui.line(parent, MarketButton::Select(i as u8), on);
     let left = ui.col(line, 2., Val::Auto);
-    let given = ui.goods(left, goods(&b.inputs));
+    let given = barter_goods(ui, left, &b.inputs, 40.);
     ui.label(left, given, 12., PAPER);
     ui.label(line, "→", 16., GOLD);
     let right = ui.col(line, 2., Val::Auto);
-    let taken = ui.goods(right, goods(&b.outputs));
+    let taken = barter_goods(ui, right, &b.outputs, 40.);
     ui.label(right, taken, 12., PAPER);
 }
 
@@ -106,7 +122,7 @@ fn offer_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView)
         return None;
     }
     let head = ui.row(parent, 10.);
-    ui.image(head, item_icon(&o.item_id), 48.);
+    ui.trade_image(head, item_icon(&o.item_id), 88., 6.);
     let names = ui.col(head, 2., Val::Auto);
     ui.label(names, item_title(l, &o.item_id), 17., GOLD);
     let (category, stack, value) = item_facts(l, &o.item_id).unwrap_or(("", 0, 0));
@@ -149,7 +165,7 @@ fn barter_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView
     let l = ui.l;
     let b = view.barters.get(usize::from(state.selected()))?;
     ui.label(parent, tr(l, "Você entrega", "You give"), 12., MUTED);
-    let given = ui.goods(parent, goods(&b.inputs));
+    let given = barter_goods(ui, parent, &b.inputs, 82.);
     ui.label(parent, given, 14., PAPER);
     ui.label(
         parent,
@@ -157,7 +173,7 @@ fn barter_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView
         12.,
         MUTED,
     );
-    let taken = ui.goods(parent, goods(&b.outputs));
+    let taken = barter_goods(ui, parent, &b.outputs, 82.);
     ui.label(parent, taken, 14., GOLD);
     let note = tr(
         l,
@@ -242,7 +258,7 @@ fn history(ui: &mut Ui, parent: Entity, view: &MarketView) {
         };
         let line = ui.node(parent, node, CARD);
         let left = ui.row(line, 8.);
-        ui.image(left, item_icon(&r.item_id), 26.);
+        ui.trade_image(left, item_icon(&r.item_id), 42., 3.);
         let what = format!(
             "{}  ·  {} × {}",
             text::kind(l, r.kind),
@@ -345,7 +361,16 @@ pub(super) fn paint(
     if state.history {
         history(&mut ui, panel, view);
     } else {
-        let body = ui.row(panel, 14.);
+        let body = ui.node(
+            panel,
+            Node {
+                width: percent(100.),
+                align_items: AlignItems::FlexStart,
+                column_gap: px(14.),
+                ..default()
+            },
+            Color::NONE,
+        );
         let left = ui.col(body, 4., percent(55));
         list(&mut ui, left, state, view);
         let right = ui.col(body, 8., percent(45));

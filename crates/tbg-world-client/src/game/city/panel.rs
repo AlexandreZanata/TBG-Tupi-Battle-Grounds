@@ -277,31 +277,59 @@ impl Ui<'_, '_, '_> {
             return;
         }
         self.label(panel, previews::purpose(&s.id, &cap.id, self.l), 14., PAPER);
-        let samples = previews::samples(&s.id, &cap.id, self.l);
-        if !samples.is_empty() {
-            self.label(
-                panel,
-                localized(self.l, "Referências do catálogo", "Catalog references"),
-                12.,
-                MUTED,
+        self.samples(panel, &s.id, &cap.id);
+    }
+
+    fn samples(&mut self, parent: Entity, service: &str, capability: &str) {
+        let samples = previews::samples(service, capability, self.l);
+        if samples.is_empty() {
+            return;
+        }
+        self.label(
+            parent,
+            localized(self.l, "Referências do catálogo", "Catalog references"),
+            12.,
+            MUTED,
+        );
+        let merchandise = matches!(
+            service,
+            "resource_market"
+                | "player_market"
+                | "weapon_workshop"
+                | "frontier_forge"
+                | "mount_artisan"
+                | "mount_stable"
+                | "resource_farm"
+                | "frontier_apothecary"
+        ) && capability != "skins";
+        let grid = self.box_at(
+            parent,
+            Node {
+                column_gap: px(8),
+                row_gap: px(8),
+                flex_wrap: FlexWrap::Wrap,
+                ..default()
+            },
+            Color::NONE,
+        );
+        for sample in samples {
+            let card = self.box_at(
+                grid,
+                Node {
+                    width: px(if merchandise { 192. } else { 160. }),
+                    padding: UiRect::all(px(7)),
+                    align_items: AlignItems::Center,
+                    column_gap: px(8),
+                    ..default()
+                },
+                CARD,
             );
-            let row = self.row(panel, 8.);
-            for sample in samples {
-                let card = self.box_at(
-                    row,
-                    Node {
-                        max_width: px(172),
-                        min_width: px(148),
-                        padding: UiRect::all(px(7)),
-                        align_items: AlignItems::Center,
-                        column_gap: px(7),
-                        ..default()
-                    },
-                    CARD,
-                );
+            if merchandise {
+                counter_kit::trade_image(self.cmd, card, self.assets, sample.image, 56., 4.);
+            } else {
                 self.image(card, sample.image, 30., 30.);
-                self.label(card, sample.title, 12., PAPER);
             }
+            self.label(card, sample.title, 12., PAPER);
         }
     }
 }

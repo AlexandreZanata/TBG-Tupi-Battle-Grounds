@@ -157,6 +157,45 @@ pub(in crate::game) fn header_node() -> Node {
     }
 }
 
+/// White backing for actual exchange items, with the service frame around it.
+pub(in crate::game) fn trade_image(
+    commands: &mut Commands,
+    parent: Entity,
+    assets: &AssetServer,
+    path: impl Into<String>,
+    size: f32,
+    inset: f32,
+) -> Entity {
+    trade_image_rect(commands, parent, assets, path, Vec2::splat(size), inset)
+}
+
+pub(in crate::game) fn trade_image_rect(
+    commands: &mut Commands,
+    parent: Entity,
+    assets: &AssetServer,
+    path: impl Into<String>,
+    size: Vec2,
+    inset: f32,
+) -> Entity {
+    commands
+        .spawn((
+            Node {
+                width: px(size.x),
+                height: px(size.y),
+                flex_shrink: 0.,
+                padding: UiRect::all(px(inset)),
+                border: UiRect::all(px(1.)),
+                border_radius: theme::small_radius(),
+                ..default()
+            },
+            BackgroundColor(Color::WHITE),
+            BorderColor::all(theme::BRONZE),
+            ImageNode::new(assets.load(path.into())),
+            ChildOf(parent),
+        ))
+        .id()
+}
+
 #[derive(Deserialize)]
 struct Loot {
     rarity: BTreeMap<String, u8>,
@@ -255,6 +294,34 @@ impl Ui<'_, '_, '_> {
             },
         ));
     }
+    pub(in crate::game) fn trade_image(
+        &mut self,
+        parent: Entity,
+        path: impl Into<String>,
+        size: f32,
+        inset: f32,
+    ) {
+        trade_image(self.cmd, parent, self.assets, path, size, inset);
+    }
+
+    pub(in crate::game) fn trade_image_rect(
+        &mut self,
+        parent: Entity,
+        path: impl Into<String>,
+        width: f32,
+        height: f32,
+        inset: f32,
+    ) {
+        trade_image_rect(
+            self.cmd,
+            parent,
+            self.assets,
+            path,
+            Vec2::new(width, height),
+            inset,
+        );
+    }
+
     pub(in crate::game) fn button<B: Component>(
         &mut self,
         parent: Entity,
@@ -321,9 +388,19 @@ impl Ui<'_, '_, '_> {
             .iter()
             .map(|(item, qty)| format!("{qty}× {}", item_title(l, item)))
             .collect();
-        let row = self.row(parent, 4.);
+        let row = self.node(
+            parent,
+            Node {
+                align_items: AlignItems::Center,
+                flex_wrap: FlexWrap::Wrap,
+                column_gap: px(5.),
+                row_gap: px(5.),
+                ..default()
+            },
+            Color::NONE,
+        );
         for (item, _) in &goods {
-            self.image(row, item_icon(item), 22.);
+            self.trade_image(row, item_icon(item), 34., 2.);
         }
         names.join(" + ")
     }

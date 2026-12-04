@@ -4,7 +4,7 @@ use super::{Page, VaultButton, VaultUi};
 use crate::frontier_ui as theme;
 use crate::game::{
     GameFrame,
-    counter_kit::{dialog, dialog_body, header_node},
+    counter_kit::{dialog, dialog_body, header_node, trade_image, trade_image_rect},
     hud::selector::Choice,
     hunter_bag::{item_icon, item_title, tr},
     i18n::{self, Locale, UiFont},
@@ -71,16 +71,22 @@ impl Ui<'_, '_, '_> {
         self.order += 1;
         self.label(entity, text, 13., FG);
     }
-    fn asset(&mut self, parent: Entity, path: &'static str, w: f32, h: f32) {
-        self.cmd.spawn((
-            ImageNode::new(self.assets.load(path)),
-            Node {
-                width: px(w),
-                height: px(h),
-                ..default()
-            },
-            ChildOf(parent),
-        ));
+    fn trade_image(&mut self, parent: Entity, path: &'static str, size: f32, inset: f32) {
+        trade_image(self.cmd, parent, self.assets, path, size, inset);
+    }
+    fn item_copy(&mut self, parent: Entity) -> Entity {
+        self.cmd
+            .spawn((
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    flex_grow: 1.,
+                    min_width: px(0.),
+                    row_gap: px(3.),
+                    ..default()
+                },
+                ChildOf(parent),
+            ))
+            .id()
     }
     fn column(&mut self, parent: Entity) -> Entity {
         self.cmd
@@ -109,8 +115,16 @@ impl Ui<'_, '_, '_> {
         };
         for w in WEAPONS.iter().filter(|w| mask & (1 << w.id) != 0) {
             let line = self.line(parent);
-            self.asset(line, w.profile_path, 91., 32.5);
-            self.label(line, i18n::short_weapon_name(self.lang, w.id), 13., FG);
+            trade_image_rect(
+                self.cmd,
+                line,
+                self.assets,
+                w.profile_path,
+                Vec2::new(122., 50.),
+                4.,
+            );
+            let copy = self.item_copy(line);
+            self.label(copy, i18n::short_weapon_name(self.lang, w.id), 13., FG);
             if enabled && (!withdraw || v.carried_count < 2) {
                 let (caption, action) = if withdraw {
                     (
@@ -143,7 +157,14 @@ impl Ui<'_, '_, '_> {
             shown += 1;
             let line = self.line(parent);
             if let Some(w) = WEAPONS.get(usize::from(card.weapon_id)) {
-                self.asset(line, w.profile_path, 91., 32.5);
+                trade_image_rect(
+                    self.cmd,
+                    line,
+                    self.assets,
+                    w.profile_path,
+                    Vec2::new(122., 50.),
+                    4.,
+                );
             }
             let name = i18n::short_weapon_name(self.lang, card.weapon_id);
             let title = if card.upgrade > 0 {
@@ -151,13 +172,14 @@ impl Ui<'_, '_, '_> {
             } else {
                 name.to_owned()
             };
-            self.label(line, title, 13., FG);
+            let copy = self.item_copy(line);
+            self.label(copy, title, 13., FG);
             let wear = if card.durability == 0 {
                 tr(self.lang, "Quebrada", "Broken").to_owned()
             } else {
                 format!("{}/{}", card.durability, card.max_durability)
             };
-            self.label(line, wear, 12., FG);
+            self.label(copy, wear, 12., theme::SECONDARY);
             if enabled && (!withdraw || v.carried_count < 2) {
                 let (caption, action) = if withdraw {
                     (
@@ -181,9 +203,10 @@ impl Ui<'_, '_, '_> {
         let rows = if withdraw { &v.storage } else { &v.bag };
         for row in rows.iter().skip(page * PAGE_ROWS).take(PAGE_ROWS) {
             let line = self.line(parent);
-            self.asset(line, item_icon(&row.item_id), 27., 27.);
+            self.trade_image(line, item_icon(&row.item_id), 44., 3.);
+            let copy = self.item_copy(line);
             self.label(
-                line,
+                copy,
                 format!("{} ×{}", item_title(self.lang, &row.item_id), row.quantity),
                 12.,
                 FG,

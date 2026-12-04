@@ -32,6 +32,11 @@ Both fonts ship with the same SIL Open Font License notice.
   player-controlled overlays. Tall interfaces use an internal scroll area.
   Real equipment assets, the shared atlas symbols and the live preview
   provide visual context at the point of use.
+- Put actual merchandise on white tiles with an aged bronze border. Set
+  compact rows apart from the larger preview of the selected item. Preserve
+  the wide silhouette of weapon profiles, and keep names, prices and
+  quantities on the surrounding dark surface. Use the same treatment for
+  offers, barter inputs and results, recipe ingredients and bank transfers.
 
 ## Native scope
 
