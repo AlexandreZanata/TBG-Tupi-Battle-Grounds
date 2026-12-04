@@ -1,257 +1,257 @@
 {
  "characters/farmer_carter/lod0.glb": {
-  "file": "ae0026c565be4b3e40227c41.png",
-  "recipe": "ef96b92ff7501503160f519cf27c1f74d93cff7e0bc66ac431375d0842e54ccf",
+  "file": "658ac5149de59b5a9f23bf18.png",
+  "recipe": "bd9e7a7deec8a2944e9bcee04fa7215ced6f633e656338ab1d5b2b83fe8828d5",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2207474854,
+    "stamp": 43235764,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 809097182,
+    "stamp": 72971737,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 575909530,
+    "stamp": 3985293891,
     "width": 2048
    }
   ]
  },
  "characters/farmer_carter/lod1.glb": {
-  "file": "250f0e4fb5d07ad7fc54c9b0.png",
-  "recipe": "13ecbb2d97b6821820da61f2b3134564ba503e436a7cb6a201a042186db9b7f5",
+  "file": "6e305544a0a11f68ba6e0c5b.png",
+  "recipe": "e29c9ad06859e8e8e47bc2864619b4227b78f208e6d02ef737449d9482b84e3f",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 3005045897,
+    "stamp": 826717169,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 371065246,
+    "stamp": 3122757678,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 4255352838,
+    "stamp": 3125746351,
     "width": 512
    }
   ]
  },
  "characters/farmer_grower/lod0.glb": {
-  "file": "93b84e921c3b2285772b4674.png",
-  "recipe": "060d8d583e5ad604bae6b9cc8866fd239c2f6978168eee71d2bbca4a8ef81fba",
+  "file": "631483525fb5bd37f1ae7602.png",
+  "recipe": "feb50d70a57ab7a95a709bb61f324779817801128de8d46cc16d65a3cb2355c5",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 703290020,
+    "stamp": 2497430210,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 1568116295,
+    "stamp": 2493583625,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 521573051,
+    "stamp": 2903304492,
     "width": 2048
    }
   ]
  },
  "characters/farmer_grower/lod1.glb": {
-  "file": "965e27e15acc8690bc2c69fe.png",
-  "recipe": "1de43e9daa6dfa82be1f08b0fe42fa22a21a5b00529d9531de2c508282309e37",
+  "file": "d101ade56826f03fc28db443.png",
+  "recipe": "70795d6e23d77f7c4ced9b0b505eb6b0fb10d2f9ba063f782982bcb827032189",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 2507241246,
+    "stamp": 3232378541,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 612762215,
+    "stamp": 2237532956,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 3549377983,
+    "stamp": 1306304252,
     "width": 512
    }
   ]
  },
  "characters/farmer_storekeeper/lod0.glb": {
-  "file": "5ef80b47c888eeb23fe87eec.png",
-  "recipe": "6438ba92571fa1b1621875c9c9819185714095e6263b4833e7b7e187c02b97bc",
+  "file": "892988428e8b786f42eafb18.png",
+  "recipe": "ae050ee9911f52e666e9dbb70326b6cd67ec28f73e00c92ca8fb43d8f4a5f049",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 3692056193,
+    "stamp": 409232404,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 3491347765,
+    "stamp": 3623227066,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 1114553038,
+    "stamp": 282689423,
     "width": 2048
    },
    {
     "height": 256,
     "index": 3,
     "role": "cutout",
-    "stamp": 1284192645,
+    "stamp": 3144117793,
     "width": 256
    }
   ]
  },
  "characters/farmer_storekeeper/lod1.glb": {
-  "file": "bc9b3c2766ad8ccdb2221781.png",
-  "recipe": "fc92e365949702f13ec475d4f41ef7fa93f382bbb307c12c132cdb94182399fe",
+  "file": "7e141b9a180988d5425704cc.png",
+  "recipe": "bdc50dfeaa44fff2838c61b10c59671b633f22ccf1d94dee3502cea1996b7988",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1167869603,
+    "stamp": 2307349701,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 1166420619,
+    "stamp": 1250554962,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 4267162278,
+    "stamp": 2506128518,
     "width": 512
    },
    {
     "height": 256,
     "index": 3,
     "role": "cutout",
-    "stamp": 1284192645,
+    "stamp": 3144117793,
     "width": 256
    }
   ]
  },
  "characters/frontier_soldier/lod0.glb": {
-  "file": "96ffd3cf603a4bf01aa546db.png",
-  "recipe": "d22d5eb4478713e9e27ef27dfab7d5131b86ccb5830ef1df5f7f46a1747e8879",
+  "file": "962e278f1942655ceda11c65.png",
+  "recipe": "b6cf42d18059ce31681601997cc9504b54916f4cac5813bafade5d416a9e7db9",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 3273617836,
+    "stamp": 4053532061,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 4127195120,
+    "stamp": 3841246628,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 3630472805,
+    "stamp": 3634421352,
     "width": 2048
    }
   ]
  },
  "characters/frontier_soldier/lod1.glb": {
-  "file": "4e6fa0feb9dc92909816d6b7.png",
-  "recipe": "2233cf0485bddc89272e34d83464b49b93b6ce3a77f623aec609766e4dbe9e7e",
+  "file": "4d13ddd899b0620a46983775.png",
+  "recipe": "f38906f8036349020bb1d10c5e2762625e389f63a264d2af48bb2a253e65f982",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 2417995414,
+    "stamp": 1341025887,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 1702710191,
+    "stamp": 3873340506,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 547592084,
+    "stamp": 3326296876,
     "width": 512
    }
   ]
  },
  "characters/human_base/lod0.glb": {
-  "file": "80d095d449d07bef86807f0b.png",
-  "recipe": "1397b2c1db6c42814cad9cc6d126899475dd6e483149fffff81943498775677b",
+  "file": "d1b51b3b301b13701935c28a.png",
+  "recipe": "9521093e4928a1efe05b1e6cf5e783b14586e20c403633fbacfe69449b82731f",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 113556271,
+    "stamp": 1389467349,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 1189754081,
+    "stamp": 1782039705,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2486559939,
+    "stamp": 2875566529,
     "width": 2048
    },
    {
@@ -264,28 +264,28 @@
   ]
  },
  "characters/human_base/lod1.glb": {
-  "file": "b4b81433f7dda3a39c151812.png",
-  "recipe": "40f179f3508f92297edebe3997e7928b6d877253aca2e6f18b7247bfb21eab3b",
+  "file": "b4384931b8d1cbc7920f5aa0.png",
+  "recipe": "d168260002127498a72f944128858c7d4ea4a4a1f1a1f2518b90ee343c1f3977",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1038490861,
+    "stamp": 4132166303,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 499923735,
+    "stamp": 495135194,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 1346949271,
+    "stamp": 4001917078,
     "width": 512
    },
    {
@@ -298,28 +298,28 @@
   ]
  },
  "characters/relic_scout/lod0.glb": {
-  "file": "08fd57030b6d1b7f1305f882.png",
-  "recipe": "f90d37456a57ecc89409c745befc42dd4320399e13c9afba4076384309c806a1",
+  "file": "29846ee5154a4696a8f3d22b.png",
+  "recipe": "f4a593184d2e688f7925f069c564057a45e829cd09e8ee77e4c44d1ff3dc63bf",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 4020498350,
+    "stamp": 2482806763,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 834344200,
+    "stamp": 2512002119,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2260674859,
+    "stamp": 3442673733,
     "width": 2048
    },
    {
@@ -332,28 +332,28 @@
   ]
  },
  "characters/relic_scout/lod1.glb": {
-  "file": "b6fe84bbd600739ac55fa433.png",
-  "recipe": "80fe3c21c61094ac4e2001afa5cc5c42a5af8c2a6ffe404fdc64ee44e3dd31e4",
+  "file": "dfb7e23e6d0db5bd4c312b35.png",
+  "recipe": "ad7dcde173cc8d342ae34c246bcffed92a75fbe51c6b0273a098a1dedde74751",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 2742955830,
+    "stamp": 2269246118,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 2312105182,
+    "stamp": 950909027,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 1883271388,
+    "stamp": 3977281369,
     "width": 512
    },
    {
@@ -742,6 +742,286 @@
     "role": "albedo",
     "stamp": 938375148,
     "width": 1024
+   }
+  ]
+ },
+ "creatures/fauna_callobatrachus_a/lod0.glb": {
+  "file": "7aaa4635135f23e10d52b6bf.png",
+  "recipe": "6489e53b531cb6d05f45a69b55718985441d6942c4c5e8a7a41537c41b462223",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2942058026,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1530625753,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_callobatrachus_a/lod1.glb": {
+  "file": "d6819fd08b3c6c095a17bd8b.png",
+  "recipe": "f9d5050087a5162dca0ef6785affbac43997c94985d26d7fcb19053c12d21e30",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3983628047,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3670857562,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_confuciusornis_a/lod0.glb": {
+  "file": "d6f2c2dec9cc7e183bd42650.png",
+  "recipe": "4c9cdcf71e9f9b34019fa4f64d5efba84e740920ccf0cdffc256adb2be87fcbf",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 1512494067,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 833730535,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_confuciusornis_a/lod1.glb": {
+  "file": "0d3368183db1a6e20800adda.png",
+  "recipe": "c62a25d5c1fce25209ed6f9a9e5499b617782ae18104f1cf3ac529f35a02a708",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 1277417333,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3396737079,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_eoenantiornis_a/lod0.glb": {
+  "file": "362b81013a8c5b5d6fe853f5.png",
+  "recipe": "af61e930a7fdb68522cf3e09dcca0dee125e90a18845eb354bcd1c8769648054",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 2441354190,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1749438616,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_eoenantiornis_a/lod1.glb": {
+  "file": "9459a8c31a7c7c902bf6af9c.png",
+  "recipe": "a7adc6296f19088e8c71b760f785a800798e63b5207c92da4b0fdadfbf1a5a71",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 1665823111,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3098373338,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_eomaia_a/lod0.glb": {
+  "file": "247dc5dda0d445639cb471b3.png",
+  "recipe": "d0c3ea514cdb7798eaa3cb4a5c13c8a353b25b62557b488279f293a3510177e6",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3547028025,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 131300281,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_eomaia_a/lod1.glb": {
+  "file": "28bcf843121ff15d5aabbccc.png",
+  "recipe": "50d714b9ed5b70e2758e0a476d8c442fbc71fa6a0bb0f6ee5beffe86ad2ecccf",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 1682251342,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1112091526,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_ichthyornis_a/lod0.glb": {
+  "file": "e48e1c99e4991960dbfe5c0b.png",
+  "recipe": "266571aa19996b2b7f0550f273808b204100be3c1f254c6de1462ba63b42ea65",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 4037073120,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1354326931,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_ichthyornis_a/lod1.glb": {
+  "file": "20fd9faaee74d14698fd4e93.png",
+  "recipe": "9c636081b2680e73876811fdbe9e2057767c33ada6e819558febc4bd284f51f7",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 161456352,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3419436034,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_sinaeschnidia_a/lod0.glb": {
+  "file": "4f658f0f4cc1cc687eb583ea.png",
+  "recipe": "086dbd7bd7bfc5c34df7eff5c80e830485232eb1c871cb178c5e23174225e77c",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 2606876936,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2118933723,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_sinaeschnidia_a/lod1.glb": {
+  "file": "65720be686229249f545edec.png",
+  "recipe": "f5872b1f55b9c71745ea7f92180089b6f0bd3f7ba4cd80e30f777ba4240be523",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 2074474021,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 426870532,
+    "width": 128
+   }
+  ]
+ },
+ "creatures/fauna_yabeinosaurus_a/lod0.glb": {
+  "file": "5b8ea4a9a738f800b005cad4.png",
+  "recipe": "7109cb9d865fbe94acbd490818d564c508be06707f6f81d27f3328a83395b6cd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3409032324,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2786897148,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_yabeinosaurus_a/lod1.glb": {
+  "file": "1fd9b8420d57ecab127f4afb.png",
+  "recipe": "3079a200465761f2fa179bae4579597985fa5d9347adaf51149be41f6119d3e4",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2309904007,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4249911607,
+    "width": 256
    }
   ]
  },
@@ -2925,78 +3205,3954 @@
    }
   ]
  },
- "environment/forest_cecropia_a/lod0.glb": {
-  "file": "a3a0ca023489b93f2c8d3d65.png",
-  "recipe": "bad3dcfb39a26da0d4d5bb0b11edc64a6770537e7ae5a898a3a7cbb0191abba9",
+ "environment/flora_archaefructus_a/lod0.glb": {
+  "file": "2a9b586d281061fbd9f5119a.png",
+  "recipe": "c1b1572b9374408b4345286a6ea546fc374f0ef1992ec29995bf92018f6f9de0",
   "textures": [
    {
-    "height": 1024,
+    "height": 512,
     "index": 0,
     "role": "normal",
-    "stamp": 1432263563,
-    "width": 1024
+    "stamp": 425090379,
+    "width": 512
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 579668096,
+    "stamp": 820978890,
     "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2662429133,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_archaefructus_a/lod1.glb": {
+  "file": "ac452b515fa25e2b8c8987c7.png",
+  "recipe": "359019cbadc7086703f4592b3f3b835626b41d9014e8925f09e051874d2295df",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1155161302,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3825572692,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 41853164,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_archaefructus_a/lod2.glb": {
+  "file": "9ead219d2609e06f6d9e6727.png",
+  "recipe": "74776ce8fa8243ef7ac321d5983c1359a0fd4f93f5c07b9a7ff76eba2f1932e8",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3864299858,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2296768342,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2617608391,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_archaefructus_b/lod0.glb": {
+  "file": "d2b4a66c4a0bcd8012fac5ea.png",
+  "recipe": "73acc9efc80de4dbc9287191ac9d57347a1311b258fe68f8417c9775439f7760",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 425090379,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 820978890,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1533103135,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_archaefructus_b/lod1.glb": {
+  "file": "1e03794e709a786ca296e9cf.png",
+  "recipe": "0d364f66c656b3980792ecc1b63e4e006ec4a589e68df6be6a00252653243ec4",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1155161302,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3825572692,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1328648104,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_archaefructus_b/lod2.glb": {
+  "file": "ff3cb4f97329457053948b14.png",
+  "recipe": "6c38affbdf7036e16c03f9a1673b3f85ea1669a4d4a130f7dce7624f94589aca",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3864299858,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2296768342,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1892948976,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_archaefructus_c/lod0.glb": {
+  "file": "95332faf527e9808c5d95fb0.png",
+  "recipe": "b030ab7340820e47fa2ed8056bd204c489df075431fcd23da4ef88e83ba856b6",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 425090379,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 820978890,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2509152491,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_archaefructus_c/lod1.glb": {
+  "file": "c69f134b137f7e722fbe882e.png",
+  "recipe": "fdb7ab746e50376f59a2c07e53ac57d6daff65434569ba8e976dd2818d5f59a7",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1155161302,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3825572692,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1463492781,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_archaefructus_c/lod2.glb": {
+  "file": "f0bdf8c4ebe69e7d8f26b096.png",
+  "recipe": "86558f3f21d90bb471fee1c70c4d913929f20ad9896095ee14578bc06c4dc3da",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3864299858,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2296768342,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2891250248,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_a/lod0.glb": {
+  "file": "d09116b7c0abab1de948fdeb.png",
+  "recipe": "973def167f01cac9edf25588990299941658aafb8fdcc902ca90cae98e5a950b",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3532208747,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3538825058,
+    "width": 1024
    },
    {
     "height": 1024,
     "index": 2,
-    "role": "albedo",
-    "stamp": 38273167,
+    "role": "cutout",
+    "stamp": 2878456155,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 802608865,
+    "stamp": 1364090913,
     "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 158479215,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1937613221,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_a/lod1.glb": {
+  "file": "92bb2396f2eaf325e0381214.png",
+  "recipe": "9fce2f65a1231d7c5116cd1c94099d46b1e88a32c27e658dba1b0f9837d50f26",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 975725415,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3503896355,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2596756218,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 322867255,
+    "width": 512
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 445712554,
+    "stamp": 2972738417,
     "width": 512
    },
    {
-    "height": 1024,
+    "height": 512,
     "index": 5,
-    "role": "cutout",
-    "stamp": 2008005072,
-    "width": 1024
+    "role": "albedo",
+    "stamp": 3836249157,
+    "width": 512
    }
   ]
  },
- "environment/forest_fern_a/lod0.glb": {
-  "file": "0510bac4fe8ad823222ef22e.png",
-  "recipe": "79848772e70dc65dd792ceab0abc11e3ceb6da30a1f61e1ef2fe418566a5439a",
+ "environment/flora_brachyphyllum_a/lod2.glb": {
+  "file": "30e42102cf03290027da149e.png",
+  "recipe": "f5f6d29e84348d8271e8247cb211c36eed0b3ef52c9b7100082dca1012f4a17c",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 988004750,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1751413644,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 35050148,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1156001052,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 504494276,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 4247048080,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_b/lod0.glb": {
+  "file": "061f9d06bb786874d302148c.png",
+  "recipe": "d1f29608bef1597d9381652dd4878ad991978a3e700d4cdc4e48e4c5848749c0",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 1452403713,
+    "stamp": 3532208747,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3538825058,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3828354677,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1364090913,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 158479215,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3533770963,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_b/lod1.glb": {
+  "file": "22f172afad64da59ec93e2b7.png",
+  "recipe": "5d86e2e4cb398974ec56ae4c08ae29fd62064282599c4efb16bac3b63d272e6a",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 975725415,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3503896355,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4291054803,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 322867255,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2972738417,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1184561891,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_b/lod2.glb": {
+  "file": "9aca1708f1bb29aef1bcae77.png",
+  "recipe": "c93533d9edf7a6ef0d7ec8c421f3ccb4326fb213d03e83cf2a927e0333e493d9",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 988004750,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1751413644,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2271771586,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1156001052,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 504494276,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 4075277799,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_c/lod0.glb": {
+  "file": "31de3ed258f645b3aca81ac1.png",
+  "recipe": "c2dc826ed2ff4640156044f504c19609f7f0af30cec9e8693a60288ab21e5977",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3532208747,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3538825058,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2130928868,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1364090913,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 158479215,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 4174722790,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_c/lod1.glb": {
+  "file": "7da627b446627336066df8f8.png",
+  "recipe": "b388770e9cced86def783f85d6367587eecb26956bc17b881b8df5a95a028b63",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 975725415,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3503896355,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2740424862,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 322867255,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2972738417,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3261994342,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_brachyphyllum_c/lod2.glb": {
+  "file": "dc817a688712f0890b33f9cf.png",
+  "recipe": "e114868f4039bd03fd8d5e1cfc4e635bd3bf76f291ee12df53bd9e4071dba50e",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 988004750,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1751413644,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2784007874,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1156001052,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 504494276,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3184514924,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_a/lod0.glb": {
+  "file": "135ba1ec7d9331c38c012818.png",
+  "recipe": "127e81d580801da86742b11404017b269333be41c62ad8dfdb5bb109f0468795",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2487728006,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1862391050,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3818505647,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_a/lod1.glb": {
+  "file": "7b2fb43ecab5dca97427b51f.png",
+  "recipe": "4fb58d8c48066e939d1515362bfa5efa3a0c5dec7e0464a9c67b712541525b8b",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4193301158,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2440446651,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4134270821,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_a/lod2.glb": {
+  "file": "3a98a7522ae2ca9a817f5376.png",
+  "recipe": "ab9f2206fe61a349477c8484b13855b8ab9c63b9d7711002512d07fc8b7fd7bc",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3460849690,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1782662443,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1818781559,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_b/lod0.glb": {
+  "file": "7dfc80b4a5230204418e833e.png",
+  "recipe": "7ab0d97fdc1a2a7688be894836d64fe73e57bcc5f92715f7fcf50bbc409bf19e",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2487728006,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1862391050,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2174147679,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_b/lod1.glb": {
+  "file": "d28d392fc3bc2df3801d6fbd.png",
+  "recipe": "37598d00c47cd3a4f2c3f317c4ff8490dbf9981ce3221af1f43301d583617968",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4193301158,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2440446651,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3141279482,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_b/lod2.glb": {
+  "file": "189d3f9841983d4b580e439e.png",
+  "recipe": "8ec24386afd1e1d116812f65ed83884ba82ef87edcd5434fb7aaf615fcac58b2",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3460849690,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1782662443,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2998509974,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_c/lod0.glb": {
+  "file": "ca3c6fb3a2ef1ca2bbf9a602.png",
+  "recipe": "05940897bd037a0cb46cef88b0d8bf9ff9eaea11922811b98c550c1cdec0a81b",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2487728006,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1862391050,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1642289031,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_c/lod1.glb": {
+  "file": "44b0d553597dbec426192fbd.png",
+  "recipe": "206d5865bbf19e08bcd2b3d240d3486f22cf232dd2be2ced946898945f073284",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4193301158,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2440446651,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2676989100,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_cladophlebis_c/lod2.glb": {
+  "file": "55cf4ee0cb525fa0f18d68e8.png",
+  "recipe": "af226f0b8a62d69974263ae0e88add5fe9abc47cc6567457640e14e31b05c5c3",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3460849690,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1782662443,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2574818756,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_equisetites_a/lod0.glb": {
+  "file": "10e565c80e0c1fe2a9e45b35.png",
+  "recipe": "b9e9591906f1a2db4bc76322c40f791fa09875829fa1e2a85b9bae1f125249c2",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3130292805,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3403309540,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 973027420,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3096736171,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1844711611,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 541391870,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_equisetites_a/lod1.glb": {
+  "file": "2401c8eef01e4aff7a13f265.png",
+  "recipe": "b8c485e218760009c5324dacaa5564c8eaf668359e79b6b23f199d961ec3059e",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1556619592,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1307565991,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1784594390,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3486487929,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3098322471,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1418541834,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_equisetites_a/lod2.glb": {
+  "file": "3b80bbfab011296768d10243.png",
+  "recipe": "d755e923a41137a39c132b106243ad404b9175cf43eb9f380c3aa97822d360f1",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2883099572,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3417567925,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 837131004,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 135509618,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2325720274,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3902888836,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_equisetites_b/lod0.glb": {
+  "file": "ffc75d485be5fa7311d6a1ef.png",
+  "recipe": "4ac23316a0942d86692e8687be72072c2df98e7e219573091bac000c2269d434",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3130292805,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3403309540,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1011380683,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3096736171,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1844711611,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1250743249,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_equisetites_b/lod1.glb": {
+  "file": "a9ae310ad364379ed9826768.png",
+  "recipe": "7d166cf925f3d199f2520980c4240e95dc4d8bd07e2ec3f40296ff4484a64c9f",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1556619592,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1307565991,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 32717433,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3486487929,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3098322471,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1408147366,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_equisetites_b/lod2.glb": {
+  "file": "bd6de1a25fe46acf70f06cf7.png",
+  "recipe": "447dea9206295992051337830b94f7bfb53dede205bffdefda5fc6575e45705a",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2883099572,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3417567925,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2525162845,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 135509618,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2325720274,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 451489942,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_equisetites_c/lod0.glb": {
+  "file": "e996d6cc56696fd75b5135d6.png",
+  "recipe": "d42410fb35183f0483af41f9fcc9a185a7170fb34ce03d27aee451cb2d270c54",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3130292805,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3403309540,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2127471939,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3096736171,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1844711611,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3439332886,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_equisetites_c/lod1.glb": {
+  "file": "82040fe2d98c8df6224ccc55.png",
+  "recipe": "928bbbca83a2abcd1fab1a0c9e291563450b7abcf9cc919fcc03c924f03eba05",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1556619592,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1307565991,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2349859061,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3486487929,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3098322471,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3673306533,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_equisetites_c/lod2.glb": {
+  "file": "cdccfa802f1b324bb494ef27.png",
+  "recipe": "77841cd3548f9ee250bc40988621bc24aa8f86e5efeebaa1bcc621eb4b289ff1",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2883099572,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3417567925,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1375227672,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 135509618,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2325720274,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 450688406,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_a/lod0.glb": {
+  "file": "09f801650cc3d51a60964f77.png",
+  "recipe": "0f438dd28cb646427769c772aaa8f16f4e0c3c112c9e38814a67560357fe917b",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2555497099,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3781750375,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2962267020,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3424015625,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1748872686,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3261912472,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_a/lod1.glb": {
+  "file": "cd0719fe5b015918baa0f401.png",
+  "recipe": "f0ff6429fcd35bf1a7458c26f21b5f7d47cbeadd5def3dd93b20872485b65982",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 950058346,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 804552690,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3479702565,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3528795804,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1655127366,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2825282110,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_a/lod2.glb": {
+  "file": "fe1b52ac81068870650a207f.png",
+  "recipe": "9f44ab0fa1d5372175ed78de6974fd6b2717f3724ba0193a0d299dae346aa109",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2871960312,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3367956064,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 654062461,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 374517123,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2240956530,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 352088704,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_b/lod0.glb": {
+  "file": "9564f3a2e16861f9fa25d7da.png",
+  "recipe": "b475fb295d7dd5c540b8265979155274ef6b541e9119da6e08ba1eb159a26cbb",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2555497099,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3781750375,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2072625578,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3424015625,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1748872686,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 518813725,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_b/lod1.glb": {
+  "file": "a5f043cbcaceb8f70edbeb50.png",
+  "recipe": "87bc3ce56e563243d92a9b0c60d6bc88f009889c48d18c1593e4c5aab3ca10bb",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 950058346,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 804552690,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1816316967,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3528795804,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1655127366,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2862746606,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_b/lod2.glb": {
+  "file": "185507191f2e139a497e50cb.png",
+  "recipe": "480645a228ed439f20858b07558c0145e51a4297dea524d67518340259a74dca",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2871960312,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3367956064,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3206545945,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 374517123,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2240956530,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 4148352710,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_c/lod0.glb": {
+  "file": "06533d14c22d617d671bee3a.png",
+  "recipe": "7adc92387d6bc0503b17edda6a9342dd0162febf718d6635748ed3add143f2b7",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2555497099,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3781750375,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3400431407,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3424015625,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1748872686,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3266321125,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_c/lod1.glb": {
+  "file": "2525ddb5cb900e57403fb8d1.png",
+  "recipe": "7008dba057ea2c5d7d2432b268086295e2721bec201339b468c0026734b4b985",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 950058346,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 804552690,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2085278386,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3528795804,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1655127366,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2686198407,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_ginkgoites_c/lod2.glb": {
+  "file": "386c919f88c8f53e179df144.png",
+  "recipe": "c8e07f41e34d0ff30cfcc3aed0e5de10a5800d88ff7331e54ceb11ce088c487d",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2871960312,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3367956064,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2974493983,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 374517123,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2240956530,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2383858693,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_lycopodites_a/lod0.glb": {
+  "file": "617a6160dbee32ba68336757.png",
+  "recipe": "96a7a0a0c9f0d8ff90a541d3306e9bde3dbb412a04470b10df9bb0983a451b63",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2628900693,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3789851839,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4250360588,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_lycopodites_a/lod1.glb": {
+  "file": "452bdc5a225af003c648ac62.png",
+  "recipe": "db25e7f10587f380506f62a077206ec61ab0a4951f0b6870e5867ae04a1e2848",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 341580873,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3890344734,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3772669859,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_lycopodites_b/lod0.glb": {
+  "file": "c4d6a55addc2ed084cabc766.png",
+  "recipe": "b5c2049f76caeed5f3fc12974411858201cc9bba99f608570524b290314af1a2",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2628900693,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3789851839,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 125773411,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_lycopodites_b/lod1.glb": {
+  "file": "89d5020bd2ec6a9cd9ae4eeb.png",
+  "recipe": "60e4039715a4b51d4de751471c38a405a27c9a1512042568cf73b0e40bb29e6b",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 341580873,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3890344734,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 775718990,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_lycopodites_c/lod0.glb": {
+  "file": "7ac3d0e497e20503596e0829.png",
+  "recipe": "b471c0093d8656f2074576078be29402efd67a0e0ff55cecc62aa8a235eaa6ef",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2628900693,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3789851839,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 697048247,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_lycopodites_c/lod1.glb": {
+  "file": "c9bd8c1aab15d551595f87d9.png",
+  "recipe": "bc1459915b47c8ae29e365bdf712977a684f561a298dbfd70e56ce1b74f23f9d",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 341580873,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3890344734,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2944866257,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_nilssonia_a/lod0.glb": {
+  "file": "fa891ed886de83e187dada8b.png",
+  "recipe": "5abeb244c606b8881841b13dcf740bea6c35da3fef874e268bbe54897594a25d",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1484715490,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3993170214,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3074510159,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1055018313,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 590732420,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2574106487,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_nilssonia_a/lod1.glb": {
+  "file": "3988cf05c04f54e14a329cbe.png",
+  "recipe": "e1305919f6013b84618f014f0a7efd4298313f0f3f0a47ccfb1e201adaa10995",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1918089619,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3327004317,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1255141403,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3610790160,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2559149963,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1432540823,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_nilssonia_a/lod2.glb": {
+  "file": "85abf74d2a18e5c8757a4356.png",
+  "recipe": "a3792ad167ad8d0ee5e6dc196a357bd210e010bbe0a997fb806a314aeae19193",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3137446896,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1346001837,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3348036799,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1059237947,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 4054871062,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 24732584,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_nilssonia_b/lod0.glb": {
+  "file": "3ba909822b41266a523e532c.png",
+  "recipe": "9a5f3fd8ad141c46a4481eec14183487ab8e4ea730af6c0efb850aebe2e6f8bc",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1484715490,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3993170214,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3444820256,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1055018313,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 590732420,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 482560128,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_nilssonia_b/lod1.glb": {
+  "file": "d548d44bed8e17ab20fd1cc1.png",
+  "recipe": "8ba070b4a59d3a086a9b8b222f46a40d7d1f1b30411af90b96243a8ff1483e11",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1918089619,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3327004317,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1065302869,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3610790160,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2559149963,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3990033552,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_nilssonia_b/lod2.glb": {
+  "file": "c1045a69a5cc51c47d98bab0.png",
+  "recipe": "94d1d4dcd5833dbf7d7c5a253427c793127043f132cd01ffbdaa9450442ef450",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3137446896,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1346001837,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2377212919,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1059237947,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 4054871062,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3276249914,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_nilssonia_c/lod0.glb": {
+  "file": "33d7e863e46f77694d440a29.png",
+  "recipe": "868571598a49e4e71a3ee5330be3d1028c16713b4ba37aefe867e485c3d3f444",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1484715490,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3993170214,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 375378278,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1055018313,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 590732420,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3918813834,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_nilssonia_c/lod1.glb": {
+  "file": "9a4ff2d518a3ffda0fcb6b2d.png",
+  "recipe": "b4b59d105a69fd40caf7dac5f0e69fe108c0747541a37d608f1fc4e64a621a06",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1918089619,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3327004317,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 875694517,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3610790160,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2559149963,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 581553836,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_nilssonia_c/lod2.glb": {
+  "file": "225e064ed7f2c0e87ef10963.png",
+  "recipe": "c3167f4ac7ccbb36b43213430e9cc0e9cfa2cd6934d36189c4a24bcbfbe914b8",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3137446896,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1346001837,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 713893902,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1059237947,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 4054871062,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3972646784,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_tempskya_a/lod0.glb": {
+  "file": "e9e78646f16c1120d8fd474d.png",
+  "recipe": "e475bc28ab27b9b894259469a1fcb28d325bebfb847d87d76dc429873dc35bdd",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 101611084,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3257419953,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 829289136,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3030059946,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1917883099,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2808552772,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_tempskya_a/lod1.glb": {
+  "file": "bd924f205b660f06d3d833bb.png",
+  "recipe": "60f38681bd88caeab0e6751e7e4162d3ccac23f70de221337d0f1daad986c993",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2461668807,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1631490606,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4291153108,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1148753614,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3451766333,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3445403420,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_tempskya_a/lod2.glb": {
+  "file": "d6dc0eef44970369b66c947e.png",
+  "recipe": "6caf3cfdf4cc3ccaa1f646b5325b47c1484294d66aea37aff9744e474afadc2b",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2997095515,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3814888527,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 491024367,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3185653264,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 262349611,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3809479597,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_tempskya_b/lod0.glb": {
+  "file": "8a529dd2ad03234c9904408d.png",
+  "recipe": "f0159d750010f34ba6cbf4abb05839846e098eb0a5857c7a83efcf9ce638f162",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 101611084,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3257419953,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4154407924,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3030059946,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1917883099,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 803783979,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_tempskya_b/lod1.glb": {
+  "file": "7f55a2af75d12f1ffc96b1ff.png",
+  "recipe": "f94729838c64b636819e3c9c9f0f5484b560e3923b3e8a65428b47e7c96a8b06",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2461668807,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1631490606,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1857989215,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1148753614,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3451766333,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2733713251,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_tempskya_b/lod2.glb": {
+  "file": "88aa97beb5c9a8f0342a2b7e.png",
+  "recipe": "bd2eb2b9b8828e7588b6bee23db501e4407508eb87464dca6215b9903ba09f52",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2997095515,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3814888527,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1937538584,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3185653264,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 262349611,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 160571007,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_tempskya_c/lod0.glb": {
+  "file": "d6a173927dd83ef722594aee.png",
+  "recipe": "613ac400bc2d41c2dceaffe070266396e707891bfc47607a397edc4e47b70413",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 101611084,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3257419953,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 22160009,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3030059946,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1917883099,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 986828754,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/flora_tempskya_c/lod1.glb": {
+  "file": "ed0fe1dbc068b66b44c3a1b3.png",
+  "recipe": "0b7a2510ffbd0c6b2e6958b6ee65ebc2be96271426a89461959c386117038aab",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2461668807,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1631490606,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 902994964,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1148753614,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3451766333,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3476907377,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_tempskya_c/lod2.glb": {
+  "file": "3f9a902110ae342f9887df39.png",
+  "recipe": "58b20c88a91c1871351903c6a46ae6631dd687dbb9cc459c1032eee816b2805e",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2997095515,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3814888527,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4271206708,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3185653264,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 262349611,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 10853664,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_weichselia_a/lod0.glb": {
+  "file": "3fe24796abe6f224afcd535c.png",
+  "recipe": "75f4f252a1d1bdfebe72c994d6b596b3af9c48326edeee279430b2f12ec657a7",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1252188646,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 889580759,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2013487452,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1674177275,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2749087405,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2137933212,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_weichselia_a/lod1.glb": {
+  "file": "a9f8214026ac34b98d7287d0.png",
+  "recipe": "8033c6f04be60b46f30481d55aeb4fe8b6a085c7e8aba2a6247dd6c424f79500",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 683409510,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1853372900,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1453824501,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 443121028,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 954403188,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3707038155,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_weichselia_a/lod2.glb": {
+  "file": "c795c64123c57a6ec9a7f8e0.png",
+  "recipe": "e3e7a61d193101515e15239ab7dc6ac81c9c023e0462e44b98fb9f2c7d26909a",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4085325330,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1045748048,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1863870976,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 277795306,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1238473627,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2822108213,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_weichselia_b/lod0.glb": {
+  "file": "019bd6f0178c0d985c409b19.png",
+  "recipe": "e0a949abb8c06e63e816f9feaa82fb0ef1f180d08a4f15b6b94b2abb6eeba126",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1252188646,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 889580759,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4184067108,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1674177275,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2749087405,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 606476858,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_weichselia_b/lod1.glb": {
+  "file": "0e99fc6852d50c52d083a222.png",
+  "recipe": "7e40d1e584f83cc2b1de41787ed6a78075bc731fb5aec8e295140a59d6776fae",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 683409510,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1853372900,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3511432453,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 443121028,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 954403188,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3317884579,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_weichselia_b/lod2.glb": {
+  "file": "be14df625b090300bb098178.png",
+  "recipe": "d1fac6b9f952baa9e28ae915f2a6c3fc4fad8308f8fde48930dba064a5ac494e",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4085325330,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1045748048,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3376972265,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 277795306,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1238473627,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1244112289,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_weichselia_c/lod0.glb": {
+  "file": "fb92648db32f0363f74c2e50.png",
+  "recipe": "cd0d545f56e36f4f25cd4ac0cdcd16bed34f4e8b3193c2554327585f8c64ab37",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1252188646,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 889580759,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3959596441,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1674177275,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2749087405,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1428358658,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_weichselia_c/lod1.glb": {
+  "file": "25dbda87da301685f900a17a.png",
+  "recipe": "d2e21c19c227c57361b1afdf4e6586c3341be06f77d3f82646359095abe10a87",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 683409510,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1853372900,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4225346700,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 443121028,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 954403188,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1097891852,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_weichselia_c/lod2.glb": {
+  "file": "1444f8e2d47270e762c14ed7.png",
+  "recipe": "71be9b9a7d06be2e7f54f1c2ec6f34bf6bfa79cf64f112d1c757bb17ba3c77a3",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4085325330,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1045748048,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3819682108,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 277795306,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1238473627,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1702661369,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_williamsonia_a/lod0.glb": {
+  "file": "d85a9b73d9b8c83403840ebf.png",
+  "recipe": "8e7b985b4e6a025ac65be51d3fc4876b9b8d8cf7c511ee575e6b69bab89946e0",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3875670349,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1716615536,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 4222043709,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2195838569,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2846437037,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 1081298457,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_williamsonia_a/lod1.glb": {
+  "file": "78e1a8fae02c4724eefc7f1a.png",
+  "recipe": "99fe6daf735815467c255ac7b9b64e05ee01cf3d84d45aa1b9d63cd26ffa4c96",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 151762268,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3818273080,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3150761637,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 627472697,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1378550645,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3288232074,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_williamsonia_a/lod2.glb": {
+  "file": "ea63c8990957abb85806dc63.png",
+  "recipe": "0c5157d416bbcf8535af7044fd7dcdd1ab96b614802ed053da84721fee845490",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2804437110,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1763551393,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3644636149,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 892579563,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1574572089,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 223181380,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_williamsonia_b/lod0.glb": {
+  "file": "473fff3db29e58b44f4c8b49.png",
+  "recipe": "a8695a341270d562aaf09a5b49e49c2e87254267d9fc83d6186de66abb1e6fe8",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3875670349,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1716615536,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2662449872,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2195838569,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2846437037,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2318943698,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_williamsonia_b/lod1.glb": {
+  "file": "248120c03c6a0cc81404f6c5.png",
+  "recipe": "f112ef514b5c37b959aa0d9f62773f14de999f1aa11038ae66183ece9bf9a807",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 151762268,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3818273080,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2324197289,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 627472697,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1378550645,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3516924995,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_williamsonia_b/lod2.glb": {
+  "file": "8f32d5d10c246fc1c9962968.png",
+  "recipe": "d4773245edf93ba4a36a85bae82e2be07b89345b83fd56109febee81ad839134",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2804437110,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1763551393,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1249988854,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 892579563,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1574572089,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2729080444,
+    "width": 128
+   }
+  ]
+ },
+ "environment/flora_williamsonia_c/lod0.glb": {
+  "file": "47fb0e6941d731630f15f38b.png",
+  "recipe": "0d494aad42436ac45bdde564be92a771a9a3013961f430da71fc493e9f180c66",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3875670349,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1716615536,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1731614607,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2195838569,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2846437037,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 2273688188,
+    "width": 512
+   }
+  ]
+ },
+ "environment/flora_williamsonia_c/lod1.glb": {
+  "file": "b7eb1010629529109bfa6949.png",
+  "recipe": "3777313f684c11568ef237c5552016d6a3d11b13909b751dc528bfdbddc2d58d",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 151762268,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3818273080,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3619539436,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "normal",
+    "stamp": 627472697,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1378550645,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 3615628956,
+    "width": 256
+   }
+  ]
+ },
+ "environment/flora_williamsonia_c/lod2.glb": {
+  "file": "76da6089bd47ba97e01bdd55.png",
+  "recipe": "fc3effb9a6497df246cf9e942bca979a096b7a89ca0ea96921e72a839909d8df",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2804437110,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1763551393,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3560335970,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 3,
+    "role": "normal",
+    "stamp": 892579563,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 4,
+    "role": "orm",
+    "stamp": 1574572089,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 5,
+    "role": "albedo",
+    "stamp": 4181733444,
+    "width": 128
+   }
+  ]
+ },
+ "environment/forest_cecropia_a/lod0.glb": {
+  "file": "1601babe96381243baa0eb1c.png",
+  "recipe": "ae54a222e1313687deefd99959aa02d2b8b779f084f15f4fde786c590e1d7709",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3425103656,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 3956445306,
+    "stamp": 670093761,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
-    "role": "cutout",
-    "stamp": 1622176434,
+    "role": "albedo",
+    "stamp": 4023959603,
     "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 612264092,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2715590941,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3767769712,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_cecropia_a/lod1.glb": {
+  "file": "1601babe96381243baa0eb1c.png",
+  "recipe": "ae54a222e1313687deefd99959aa02d2b8b779f084f15f4fde786c590e1d7709",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3425103656,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 670093761,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4023959603,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 612264092,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2715590941,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3767769712,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_cecropia_a/lod2.glb": {
+  "file": "1601babe96381243baa0eb1c.png",
+  "recipe": "ae54a222e1313687deefd99959aa02d2b8b779f084f15f4fde786c590e1d7709",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3425103656,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 670093761,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4023959603,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 612264092,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2715590941,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3767769712,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_fern_a/lod0.glb": {
+  "file": "fd2a43439a874c4d72b20f00.png",
+  "recipe": "6d2b92f026e29242b67bd1dda0bf9099bd0e04769dd2f45790ec87fb6e1764bd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 589801470,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 792985932,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3497262890,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_fern_a/lod1.glb": {
+  "file": "fd2a43439a874c4d72b20f00.png",
+  "recipe": "6d2b92f026e29242b67bd1dda0bf9099bd0e04769dd2f45790ec87fb6e1764bd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 589801470,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 792985932,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3497262890,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_fern_a/lod2.glb": {
+  "file": "fd2a43439a874c4d72b20f00.png",
+  "recipe": "6d2b92f026e29242b67bd1dda0bf9099bd0e04769dd2f45790ec87fb6e1764bd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 589801470,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 792985932,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 3497262890,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_flower_a/lod0.glb": {
+  "file": "dca5fa1de4b59f652c9e35de.png",
+  "recipe": "1ad9552cdb42f8c56f0b0463f4162017f28e2ee24034107923523568beea7431",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1807424510,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2869606750,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2551653789,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_flower_a/lod1.glb": {
+  "file": "dca5fa1de4b59f652c9e35de.png",
+  "recipe": "1ad9552cdb42f8c56f0b0463f4162017f28e2ee24034107923523568beea7431",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1807424510,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2869606750,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2551653789,
+    "width": 512
    }
   ]
  },
@@ -3027,78 +7183,417 @@
    }
   ]
  },
+ "environment/forest_grass_a/lod0.glb": {
+  "file": "af7af8afed5fd8d797dc7967.png",
+  "recipe": "a462b0bf2369b2f8b6c0d9d7be5137e47d3144d702386ffd63b1ed4bb8ece102",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4202117235,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2639406718,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2417995822,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_grass_a/lod1.glb": {
+  "file": "af7af8afed5fd8d797dc7967.png",
+  "recipe": "a462b0bf2369b2f8b6c0d9d7be5137e47d3144d702386ffd63b1ed4bb8ece102",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4202117235,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2639406718,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 2417995822,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_lilypad_a/lod0.glb": {
+  "file": "c7795e2f061791eb34fa7cf6.png",
+  "recipe": "027363507e2f7803d83771f8709a2bae0e27fe9340f74b39e897b72e095af186",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3240074783,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3739660077,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1688992101,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_lilypad_a/lod1.glb": {
+  "file": "c7795e2f061791eb34fa7cf6.png",
+  "recipe": "027363507e2f7803d83771f8709a2bae0e27fe9340f74b39e897b72e095af186",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3240074783,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3739660077,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 1688992101,
+    "width": 512
+   }
+  ]
+ },
  "environment/forest_log_a/lod0.glb": {
-  "file": "0bed4c64ad90e9e094b94607.png",
-  "recipe": "9986943ad5f2f85dca40ec9c48972a00597244ee8873d1857478e3d48051880a",
+  "file": "b53656b881e5043c0f01da35.png",
+  "recipe": "2508d8ceee901c4ad94992ed9005cdaca93de3cc3dc67352e388cf508de8fc46",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 402431588,
+    "stamp": 515548565,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 1025895295,
+    "stamp": 1706453078,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2333780830,
+    "stamp": 3925234758,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_log_a/lod1.glb": {
+  "file": "b53656b881e5043c0f01da35.png",
+  "recipe": "2508d8ceee901c4ad94992ed9005cdaca93de3cc3dc67352e388cf508de8fc46",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 515548565,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1706453078,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3925234758,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_log_a/lod2.glb": {
+  "file": "b53656b881e5043c0f01da35.png",
+  "recipe": "2508d8ceee901c4ad94992ed9005cdaca93de3cc3dc67352e388cf508de8fc46",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 515548565,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1706453078,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3925234758,
     "width": 1024
    }
   ]
  },
  "environment/forest_parana_pine_a/lod0.glb": {
-  "file": "9f6a47cf81ce0525a3e12349.png",
-  "recipe": "bdeed6a02b941cb7c8ed8b83c19aadf8efb8cd9695f7b7a9e1abdfcced98cab9",
+  "file": "4fbc5c90f99d0a0384bbc648.png",
+  "recipe": "cf52cf6d388819e0d056b66e7425e34752d2112b8162123b9b999032bb03b60e",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 257694309,
+    "stamp": 3727539445,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 551114586,
+    "stamp": 108097651,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 623159050,
+    "stamp": 1047729096,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 1844560136,
+    "stamp": 1772301076,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 2055206524,
+    "stamp": 3206371812,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 1760182269,
+    "stamp": 613843351,
     "width": 1024
+   }
+  ]
+ },
+ "environment/forest_parana_pine_a/lod1.glb": {
+  "file": "4fbc5c90f99d0a0384bbc648.png",
+  "recipe": "cf52cf6d388819e0d056b66e7425e34752d2112b8162123b9b999032bb03b60e",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3727539445,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 108097651,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1047729096,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1772301076,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3206371812,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 613843351,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_parana_pine_a/lod2.glb": {
+  "file": "4fbc5c90f99d0a0384bbc648.png",
+  "recipe": "cf52cf6d388819e0d056b66e7425e34752d2112b8162123b9b999032bb03b60e",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3727539445,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 108097651,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1047729096,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 1772301076,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 3206371812,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 613843351,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_reed_a/lod0.glb": {
+  "file": "0f98c52d2e04b8749a8dd1d4.png",
+  "recipe": "86487194d6e4b43c744df832a340d77e92018f7c80031eb4657f856020d1e70c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 627155787,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 960445598,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 490821046,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_reed_a/lod1.glb": {
+  "file": "0f98c52d2e04b8749a8dd1d4.png",
+  "recipe": "86487194d6e4b43c744df832a340d77e92018f7c80031eb4657f856020d1e70c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 627155787,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 960445598,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 490821046,
+    "width": 512
+   }
+  ]
+ },
+ "environment/forest_reed_a/lod2.glb": {
+  "file": "0f98c52d2e04b8749a8dd1d4.png",
+  "recipe": "86487194d6e4b43c744df832a340d77e92018f7c80031eb4657f856020d1e70c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 627155787,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 960445598,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "cutout",
+    "stamp": 490821046,
+    "width": 512
    }
   ]
  },
@@ -3211,28 +7706,145 @@
   ]
  },
  "environment/forest_shrub_a/lod0.glb": {
-  "file": "1bf00120131fb75c49472003.png",
-  "recipe": "3a0a5f13748b833092f4573b69d7a99eb3479dd883a8ac25afcc18b2391b3776",
+  "file": "0cac589809d4ce1fc0563c91.png",
+  "recipe": "af8e11ffd29ac5e12c96e02231875f3b90f4754b80a5b3e08020438071a6bd21",
   "textures": [
    {
-    "height": 1024,
+    "height": 512,
     "index": 0,
     "role": "normal",
-    "stamp": 3843528163,
-    "width": 1024
+    "stamp": 1225084288,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2108229521,
+    "width": 256
    },
    {
     "height": 512,
-    "index": 1,
-    "role": "orm",
-    "stamp": 529449786,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4236064833,
     "width": 512
    },
    {
     "height": 1024,
-    "index": 2,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2377474380,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 646369012,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
     "role": "cutout",
-    "stamp": 3452947956,
+    "stamp": 3870271690,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_shrub_a/lod1.glb": {
+  "file": "0cac589809d4ce1fc0563c91.png",
+  "recipe": "af8e11ffd29ac5e12c96e02231875f3b90f4754b80a5b3e08020438071a6bd21",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1225084288,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2108229521,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4236064833,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2377474380,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 646369012,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3870271690,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_shrub_a/lod2.glb": {
+  "file": "0cac589809d4ce1fc0563c91.png",
+  "recipe": "af8e11ffd29ac5e12c96e02231875f3b90f4754b80a5b3e08020438071a6bd21",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1225084288,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2108229521,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4236064833,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2377474380,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 646369012,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 3870271690,
     "width": 1024
    }
   ]
@@ -3265,241 +7877,433 @@
   ]
  },
  "environment/forest_tree_a/lod0.glb": {
-  "file": "fdd4035f47194f8809dfb5f8.png",
-  "recipe": "74f4b0217aa27760ef7856fc04887d5550c7532f4b12deb8749c6dfb8488abed",
+  "file": "7ccb7e03f9a67dd9dd885216.png",
+  "recipe": "6ac7594a574cb37a988483db3c4f21eff9754b37f44037f29ddcb60dc700dc7b",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 1405460804,
+    "stamp": 1628705464,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 952943060,
+    "stamp": 1191735526,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2559754100,
+    "stamp": 1208955434,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 4175058285,
+    "stamp": 2270976323,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 3372857928,
+    "stamp": 2074505450,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 2952560118,
+    "stamp": 2993001504,
     "width": 1024
    }
   ]
  },
  "environment/forest_tree_a/lod1.glb": {
-  "file": "19edd61ad58c6d91f37f4bf1.png",
-  "recipe": "4f763c82201cc5812da07da8faf96a805776c25f8a98d11186f64aa0eeaf9cb9",
+  "file": "7ccb7e03f9a67dd9dd885216.png",
+  "recipe": "6ac7594a574cb37a988483db3c4f21eff9754b37f44037f29ddcb60dc700dc7b",
   "textures": [
    {
-    "height": 512,
+    "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2982081981,
-    "width": 512
+    "stamp": 1628705464,
+    "width": 1024
    },
    {
-    "height": 256,
+    "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 734610213,
-    "width": 256
+    "stamp": 1191735526,
+    "width": 512
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 729626143,
-    "width": 512
+    "stamp": 1208955434,
+    "width": 1024
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 2410997011,
-    "width": 512
-   },
-   {
-    "height": 256,
-    "index": 4,
-    "role": "orm",
-    "stamp": 2102292390,
-    "width": 256
+    "stamp": 2270976323,
+    "width": 1024
    },
    {
     "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2074505450,
+    "width": 512
+   },
+   {
+    "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 654138363,
+    "stamp": 2993001504,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_a/lod2.glb": {
+  "file": "7ccb7e03f9a67dd9dd885216.png",
+  "recipe": "6ac7594a574cb37a988483db3c4f21eff9754b37f44037f29ddcb60dc700dc7b",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1628705464,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1191735526,
     "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1208955434,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 2270976323,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 2074505450,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 2993001504,
+    "width": 1024
    }
   ]
  },
  "environment/forest_tree_b/lod0.glb": {
-  "file": "b58c15415bf1c4f8c7c18298.png",
-  "recipe": "2a8071990f5b3224ef1691e3656a10bcae5eec111ef837b8bb020ef4740a3bd4",
+  "file": "120fff5467b4801f65e0b2b3.png",
+  "recipe": "0178956edfd27d7ab59e01cd662c3910c138633b03eafc5b48307ab90b74d381",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2236364212,
+    "stamp": 1484270952,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 1852556801,
+    "stamp": 2848347236,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 12442834,
+    "stamp": 4234327635,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 3463130812,
+    "stamp": 3481447082,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 1146272677,
+    "stamp": 4217603414,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 3750954303,
+    "stamp": 1842365187,
     "width": 1024
    }
   ]
  },
  "environment/forest_tree_b/lod1.glb": {
-  "file": "381e39a5b3093dcabed2ac49.png",
-  "recipe": "9ab34edbfd9b98133ca8c4797d5bd943d784ef52639b3d188aa79fdc5da26c06",
+  "file": "120fff5467b4801f65e0b2b3.png",
+  "recipe": "0178956edfd27d7ab59e01cd662c3910c138633b03eafc5b48307ab90b74d381",
   "textures": [
    {
-    "height": 512,
+    "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2267540211,
-    "width": 512
+    "stamp": 1484270952,
+    "width": 1024
    },
    {
-    "height": 256,
+    "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 793369509,
-    "width": 256
+    "stamp": 2848347236,
+    "width": 512
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 2052088973,
-    "width": 512
+    "stamp": 4234327635,
+    "width": 1024
    },
    {
-    "height": 512,
+    "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 1728945944,
-    "width": 512
-   },
-   {
-    "height": 256,
-    "index": 4,
-    "role": "orm",
-    "stamp": 1748170559,
-    "width": 256
+    "stamp": 3481447082,
+    "width": 1024
    },
    {
     "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 4217603414,
+    "width": 512
+   },
+   {
+    "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 1498939211,
+    "stamp": 1842365187,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_b/lod2.glb": {
+  "file": "120fff5467b4801f65e0b2b3.png",
+  "recipe": "0178956edfd27d7ab59e01cd662c3910c138633b03eafc5b48307ab90b74d381",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1484270952,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2848347236,
     "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4234327635,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 3481447082,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 4217603414,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 1842365187,
+    "width": 1024
    }
   ]
  },
  "environment/forest_tree_fern_a/lod0.glb": {
-  "file": "f45b59f2953e28bfc5b37e7d.png",
-  "recipe": "a15f93c12163293ea239d59d60d802d61ad26d3e8f7a803142d9182befeb0ee7",
+  "file": "b7eb43da03a6714bc093bace.png",
+  "recipe": "0f55af5010f12728346bb4b56249ac0f3161cf610e6b63772b5b5e6e4395f2c4",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 2528328236,
+    "stamp": 4086645721,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 1600915984,
+    "stamp": 936266905,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 3513176880,
+    "stamp": 3904343313,
     "width": 1024
    },
    {
     "height": 1024,
     "index": 3,
     "role": "normal",
-    "stamp": 1452403713,
+    "stamp": 313793544,
     "width": 1024
    },
    {
     "height": 512,
     "index": 4,
     "role": "orm",
-    "stamp": 3956445306,
+    "stamp": 377815432,
     "width": 512
    },
    {
     "height": 1024,
     "index": 5,
     "role": "cutout",
-    "stamp": 897510331,
+    "stamp": 1262644802,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_fern_a/lod1.glb": {
+  "file": "b7eb43da03a6714bc093bace.png",
+  "recipe": "0f55af5010f12728346bb4b56249ac0f3161cf610e6b63772b5b5e6e4395f2c4",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4086645721,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 936266905,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3904343313,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 313793544,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 377815432,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 1262644802,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/forest_tree_fern_a/lod2.glb": {
+  "file": "b7eb43da03a6714bc093bace.png",
+  "recipe": "0f55af5010f12728346bb4b56249ac0f3161cf610e6b63772b5b5e6e4395f2c4",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4086645721,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 936266905,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3904343313,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "normal",
+    "stamp": 313793544,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 4,
+    "role": "orm",
+    "stamp": 377815432,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 5,
+    "role": "cutout",
+    "stamp": 1262644802,
     "width": 1024
    }
   ]
@@ -3909,56 +8713,164 @@
    }
   ]
  },
- "equipment/arco_longo_ipe/lod0.glb": {
-  "file": "3fde5e60a18cb141cb81ef33.png",
-  "recipe": "96b9b29dffd69580bf25eeb2080731d3656147c1da6021b968455c3ca9f44e6f",
+ "equipment/arco_explorador/lod0.glb": {
+  "file": "4e2731e5337967a67bb47879.png",
+  "recipe": "46dbda49531b0a78150f29d1061686bf1832e0dd661f1d4c4357159af86e9268",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2003087758,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 834655149,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4190039653,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/arco_explorador/lod1.glb": {
+  "file": "20a8acd4bd7b8331e76231b6.png",
+  "recipe": "e4f11ec36c8f4c5b9883214d614eec0f865ecb26e4cf04adf2d92672a9c0bf1b",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1945032824,
+    "stamp": 1339492626,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 4087992272,
+    "stamp": 1710918747,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 4181407424,
+    "stamp": 4169677280,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/arco_longo_ipe/lod0.glb": {
+  "file": "267200c8bb41c50a305af929.png",
+  "recipe": "7f7e764f90dc9044553948a09214cc61a0612df091f1a693eb386bef1a7f62b5",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2275266873,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3762958486,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4144091665,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/arco_longo_ipe/lod1.glb": {
+  "file": "39e5b466a43653ab2a31c1b4.png",
+  "recipe": "e5da983419afcf42a3837fbaf1026300c36ddbcc49cdca3e5b2997bcf1187dc0",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 37216486,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2365690483,
+    "width": 128
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1163519705,
     "width": 512
    }
   ]
  },
  "equipment/bacamarte_silex/lod0.glb": {
-  "file": "1c2d305060c87520c467e6b2.png",
-  "recipe": "4b99d88fb666d96ec9a3765cc1b11b40c5b1df76102ed29378acb7d55afc6d59",
+  "file": "21faa13e914877cb9b204141.png",
+  "recipe": "ab03bdc99d5bc179db25e79f207c2b3556d57b0615ca448532b9e11ecfdf354c",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2160323232,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1112976544,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2461613396,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/bacamarte_silex/lod1.glb": {
+  "file": "198f675abe483b75c77b7000.png",
+  "recipe": "1f1793c3643724d4986f4890cb180c82cfac5ec99df7853de51847ef7c359ecb",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1624137000,
+    "stamp": 1143831201,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 2905102380,
+    "stamp": 4035260593,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 457527967,
+    "stamp": 3270605040,
     "width": 512
    }
   ]
@@ -4018,55 +8930,109 @@
   ]
  },
  "equipment/besta_tupi/lod0.glb": {
-  "file": "77b9364462f748cadfa3c9da.png",
-  "recipe": "34acf127cc4c22c553ae5aec988bd6000a45cb4cea62f05f2f8581fb169141c3",
+  "file": "6d9076367a4d8d16c64cf271.png",
+  "recipe": "e59f7b2b3cf716aab3614ad12e4e608e2fc9f37df7e5b191101ee7d1a2f14b0a",
   "textures": [
    {
-    "height": 256,
+    "height": 2048,
     "index": 0,
     "role": "normal",
-    "stamp": 3683608665,
-    "width": 256
-   },
-   {
-    "height": 256,
-    "index": 1,
-    "role": "orm",
-    "stamp": 4090261893,
-    "width": 256
+    "stamp": 1712389112,
+    "width": 2048
    },
    {
     "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2034308229,
+    "width": 512
+   },
+   {
+    "height": 2048,
     "index": 2,
     "role": "albedo",
-    "stamp": 1548557114,
-    "width": 512
+    "stamp": 2665841595,
+    "width": 2048
    }
   ]
  },
- "equipment/carabina_explorador/lod0.glb": {
-  "file": "9a8880839f500a20d2e4e890.png",
-  "recipe": "82f2dcad58dd51b97cd3219f5d5c9ad16cf5761a482e3b6dea7109e1aaaf1019",
+ "equipment/besta_tupi/lod1.glb": {
+  "file": "eddcba5273887d2410b93b97.png",
+  "recipe": "ca1f94ff2906d7ae6dc8329ed92368db117d70032d193316aa048117e1ee6daf",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 78867095,
+    "stamp": 3992349197,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 234880851,
+    "stamp": 1646549505,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 3257343654,
+    "stamp": 504578655,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/carabina_explorador/lod0.glb": {
+  "file": "b07945096f8ba05fc3af8065.png",
+  "recipe": "0d01d125551b43947a2056c6e497121c9c3c6a9f73c6a045f9062f05c1207f48",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3279555095,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4000057252,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4154558085,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/carabina_explorador/lod1.glb": {
+  "file": "918493629bc91a1412ad06d3.png",
+  "recipe": "44da14c5d48d3f58700bf84698b18654f3e38dc25bb6a09c4c5af5378e2c8bad",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1325597034,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1183228540,
+    "width": 128
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1088723530,
     "width": 512
    }
   ]
@@ -4099,55 +9065,109 @@
   ]
  },
  "equipment/mosquete_cacador_alfa/lod0.glb": {
-  "file": "f62359c405c56a0614dc3388.png",
-  "recipe": "d91442ea112e4061af0e2c0e328e53dbf6aa33f0614b744c34e9bf33182ab54c",
+  "file": "cfc9309caae18db72917a5a3.png",
+  "recipe": "b7696d1fa1765d8900283de31f2f5608172e9b7a245c41447452a698f835881d",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2778035141,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4219514553,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1019475275,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/mosquete_cacador_alfa/lod1.glb": {
+  "file": "c2fb9f0ac124d0bb00e69410.png",
+  "recipe": "23b0a730a9c4fab5448b82d49724d0b7a8c42a0d5e777c92440a8c39d5f2215f",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1992579910,
+    "stamp": 1552105025,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 962016041,
+    "stamp": 432021158,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 98643824,
+    "stamp": 791006464,
     "width": 512
    }
   ]
  },
  "equipment/pistola_silex_dupla/lod0.glb": {
-  "file": "8f7463067a679882d5ec6e74.png",
-  "recipe": "28cff3c06e12701c90a513d4bedeed3b5e0243bea66b73e4264157c6855df23c",
+  "file": "1dfd80a239be8a7ac3d45f19.png",
+  "recipe": "ceb5acf83944db36e37a891d85e3537c0b3fab96ca02ea00f56a5e786bc0b116",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3981101286,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2999655246,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 693357959,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/pistola_silex_dupla/lod1.glb": {
+  "file": "068eedc246647f7a67a57fc9.png",
+  "recipe": "dfa62ed35763c2d7039fe72e17a4499b8198a83ca36b223cbd99278c77f9eece",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 3623299594,
+    "stamp": 3313925008,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 3071176568,
+    "stamp": 1551192327,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 584982281,
+    "stamp": 2387406103,
     "width": 512
    }
   ]
@@ -4202,6 +9222,33 @@
     "index": 2,
     "role": "albedo",
     "stamp": 1313160136,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/raptor_bone_barding/lod0.glb": {
+  "file": "78b3b10116b8492051bd0025.png",
+  "recipe": "44c2ed2e830d8d2b9d2939e42aaa32ece2222764ed4c855f5302114f09b25038",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2845182777,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3808376159,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 729368486,
     "width": 256
    }
   ]

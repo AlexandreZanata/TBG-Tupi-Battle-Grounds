@@ -1,40 +1,45 @@
 {
   "id": "ambient/capital",
-  "version": 1,
+  "version": 2,
   "kind": "bed",
   "class": "ambient",
   "region_key": "capital",
   "path": "ambient/capital.ogg",
-  "direction": "Explorer Outpost: wind through the trees, a nearby campfire and distant birds. A calm, inhabited clearing with no music.",
+  "direction": "Explorer Outpost: soft wind through the trees around the clearing, the camp's fire, distant birds and insects in the grass. A calm, inhabited place with no music. Kept low and even so positioned wildlife and every gameplay sound sit on top; no layer repeats inside the 30 s loop and no single loud event marks it.",
   "seconds": 30,
   "crossfade_s": 3,
   "quality": 2.5,
   "target": {
-    "lufs": -27,
+    "lufs": -28,
     "peak_db": -4
   },
   "layers": [
     {
-      "src": "fs_538197",
+      "src": "fs_563153",
       "at": [
-        0.5,
-        31.5
+        56,
+        90
       ],
       "gain_db": 0,
       "ops": [
         {
           "op": "highpass",
-          "hz": 60
+          "hz": 150,
+          "order": 4
+        },
+        {
+          "op": "lowpass",
+          "hz": 9000
         }
       ]
     },
     {
       "src": "fs_62487",
       "at": [
-        5,
-        45
+        21,
+        61
       ],
-      "gain_db": -7,
+      "gain_db": -8,
       "ops": [
         {
           "op": "highpass",
@@ -43,20 +48,21 @@
       ]
     },
     {
-      "src": "fs_385280",
+      "src": "fs_414907",
       "at": [
-        60,
-        100
+        8,
+        44
       ],
       "gain_db": -12,
       "ops": [
         {
           "op": "highpass",
-          "hz": 400
+          "hz": 1200,
+          "order": 4
         },
         {
           "op": "lowpass",
-          "hz": 7000
+          "hz": 10000
         }
       ]
     }

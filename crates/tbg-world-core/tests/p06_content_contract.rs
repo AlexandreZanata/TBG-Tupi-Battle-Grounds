@@ -65,7 +65,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 13 appends the two colossal region residents at 26 and 27.
     // Revision 14 adds static city counters without changing public actor ordinals.
     // Revision 15 adds the genetics and onboarding catalogs and the starter bow (ADR-0035).
-    assert_eq!(catalog.revision(), 15);
+    // Revision 16 appends the ten Prehistoric Wildlife species and the Alpha Aucasaurus at
+    // 28..=38 (ADR-0042).
+    assert_eq!(catalog.revision(), 16);
     assert_eq!(
         catalog
             .regions()
@@ -84,7 +86,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 27);
+    assert_eq!(catalog.public_definition_count(), 38);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -113,6 +115,17 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Creature, "megatherium-alpha", 25),
         (DefinitionKind::Creature, "ancestral-brontosaurus", 26),
         (DefinitionKind::Creature, "tyrannosaurus-rex", 27),
+        (DefinitionKind::Creature, "gasparinisaura", 28),
+        (DefinitionKind::Creature, "jakapil", 29),
+        (DefinitionKind::Creature, "buitreraptor", 30),
+        (DefinitionKind::Creature, "mussaurus", 31),
+        (DefinitionKind::Creature, "bauruemys", 32),
+        (DefinitionKind::Creature, "campinasuchus", 33),
+        (DefinitionKind::Creature, "austroraptor", 34),
+        (DefinitionKind::Creature, "stegouros", 35),
+        (DefinitionKind::Creature, "secernosaurus", 36),
+        (DefinitionKind::Creature, "aucasaurus", 37),
+        (DefinitionKind::Creature, "aucasaurus-alpha", 38),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -128,7 +141,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(28), None);
+    assert_eq!(catalog.definition_id(39), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

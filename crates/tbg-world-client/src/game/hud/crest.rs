@@ -38,6 +38,10 @@ pub(super) struct TokensLabel;
 #[derive(Component)]
 pub(super) struct AlertBanner;
 
+/// ECO06: the crest's place for the explorer's and the dinosaur's vitals, filled by `life`.
+#[derive(Component)]
+pub(in crate::game) struct VitalsSlot;
+
 #[derive(Component)]
 pub(in crate::game) struct HelpToggleButton;
 

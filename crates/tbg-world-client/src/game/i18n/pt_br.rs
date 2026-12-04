@@ -36,7 +36,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::HelpButton => "H",
         TextKey::SettingsButton => "O",
         TextKey::ControlsHelpBody => {
-            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir  |  Shift+clique: PvP\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar  |  V: Câmera\n1ª pessoa: clique para mirar e atirar  |  Esc: liberar cursor\nB: Bolsa  |  1–2: Armas\nM: Mapa tático  |  G: Casa da Montaria / Baú  |  O: Config.\nTab / Shift+Tab: Foco do menu  |  Enter: Escolher\nF6: Foco do Auto-Farm\nF8: Lab Físico  |  F11: Tela Cheia"
+            "Controles\nWASD / Botão Dir.: Mover\nBotão Esq.: Alvo / Seguir  |  Shift+clique: PvP\nEspaço: Atirar  |  E: Morder\nF: Montar / Desmontar  |  V: Câmera\n1ª pessoa: clique para mirar e atirar  |  Esc: liberar cursor\nB: Bolsa  |  1–2: Armas\nM: Mapa tático  |  G: Casa da Montaria / Baú  |  O: Config.\nTab / Shift+Tab: Foco do menu  |  Enter: Escolher\nC: Coletar saque  |  F6: Foco do Auto-Farm\nF8: Lab Físico  |  F11: Tela Cheia"
         }
         TextKey::TargetFallback => "Alvo",
         TextKey::FormJuvenile => "Jovem",

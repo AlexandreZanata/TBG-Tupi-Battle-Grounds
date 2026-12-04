@@ -32,6 +32,48 @@
         182,
         119
       ]
+    },
+    {
+      "id": "fern-grove",
+      "icon": "lagoon",
+      "pt_br": "Bosque das Samambaias",
+      "en_us": "Fern Grove",
+      "x_cm": -1200,
+      "z_cm": 2800,
+      "radius_cm": 800,
+      "ink": [
+        146,
+        204,
+        120
+      ]
+    },
+    {
+      "id": "conifer-vale",
+      "icon": "wallow",
+      "pt_br": "Vale das Coníferas",
+      "en_us": "Conifer Vale",
+      "x_cm": 2500,
+      "z_cm": 3300,
+      "radius_cm": 900,
+      "ink": [
+        118,
+        170,
+        112
+      ]
+    },
+    {
+      "id": "dense-corridor",
+      "icon": "roost",
+      "pt_br": "Corredor da Mata Densa",
+      "en_us": "Dense Forest Corridor",
+      "x_cm": 2800,
+      "z_cm": -4800,
+      "radius_cm": 700,
+      "ink": [
+        196,
+        150,
+        96
+      ]
     }
   ],
   "default_spawn_pad": "forest-arrival",
@@ -169,6 +211,36 @@
         "min_z_cm": 270,
         "max_x_cm": 6230,
         "max_z_cm": 730
+      }
+    },
+    {
+      "id": "fern-grove",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1350,
+        "min_z_cm": 2650,
+        "max_x_cm": -1050,
+        "max_z_cm": 2950
+      }
+    },
+    {
+      "id": "conifer-vale",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2350,
+        "min_z_cm": 3150,
+        "max_x_cm": 2650,
+        "max_z_cm": 3450
+      }
+    },
+    {
+      "id": "dense-corridor",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2650,
+        "min_z_cm": -4950,
+        "max_x_cm": 2950,
+        "max_z_cm": -4650
       }
     }
   ],
@@ -429,6 +501,147 @@
         "aggro_cm": 0,
         "corpse_ticks": 130
       }
+    },
+    {
+      "id": "gasparinisaura",
+      "temperament": "passive",
+      "step_cm": 7,
+      "run_step_cm": 18,
+      "footprint_half_extent_cm": 30,
+      "body_half_length_cm": 62,
+      "body_half_width_cm": 18,
+      "max_hp": 30,
+      "experience": 20,
+      "companions": [
+        "jakapil"
+      ],
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 800,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 70,
+        "wander_ticks": 40,
+        "flee_ticks": 90,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 60
+      }
+    },
+    {
+      "id": "jakapil",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 12,
+      "footprint_half_extent_cm": 32,
+      "body_half_length_cm": 58,
+      "body_half_width_cm": 22,
+      "max_hp": 75,
+      "experience": 40,
+      "companions": [
+        "gasparinisaura"
+      ],
+      "attack": {
+        "range_cm": 35,
+        "damage_hp": 8,
+        "cooldown_ticks": 28
+      },
+      "tuning": {
+        "leash_margin_cm": 300,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 90,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 700,
+        "pursue_ticks": 60,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      }
+    },
+    {
+      "id": "buitreraptor",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 20,
+      "footprint_half_extent_cm": 32,
+      "body_half_length_cm": 64,
+      "body_half_width_cm": 18,
+      "max_hp": 85,
+      "experience": 45,
+      "attack": {
+        "range_cm": 40,
+        "damage_hp": 12,
+        "cooldown_ticks": 22
+      },
+      "tuning": {
+        "leash_margin_cm": 450,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 40,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 700,
+        "pursue_ticks": 55,
+        "aggro_cm": 550,
+        "corpse_ticks": 70
+      }
+    },
+    {
+      "id": "mussaurus",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 12,
+      "footprint_half_extent_cm": 85,
+      "body_half_length_cm": 175,
+      "body_half_width_cm": 48,
+      "max_hp": 125,
+      "experience": 55,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 12,
+        "cooldown_ticks": 34
+      },
+      "tuning": {
+        "leash_margin_cm": 600,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 120,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1100,
+        "pursue_ticks": 90,
+        "aggro_cm": 0,
+        "corpse_ticks": 90
+      }
     }
   ],
   "territories": [
@@ -493,6 +706,55 @@
           "species": "ancestral-brontosaurus",
           "count": 1,
           "respawn_ticks": 1600
+        }
+      ]
+    },
+    {
+      "id": "fern-grove",
+      "home_pad": "fern-grove",
+      "habitat_half_extent_cm": 800,
+      "spread_cm": 450,
+      "spawn_interval_ticks": 40,
+      "residents": [
+        {
+          "species": "gasparinisaura",
+          "count": 3,
+          "respawn_ticks": 320
+        },
+        {
+          "species": "jakapil",
+          "count": 2,
+          "respawn_ticks": 480
+        }
+      ]
+    },
+    {
+      "id": "conifer-vale",
+      "home_pad": "conifer-vale",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 520,
+      "spawn_interval_ticks": 50,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "mussaurus",
+          "count": 3,
+          "respawn_ticks": 640
+        }
+      ]
+    },
+    {
+      "id": "dense-corridor",
+      "home_pad": "dense-corridor",
+      "habitat_half_extent_cm": 700,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "buitreraptor",
+          "count": 2,
+          "respawn_ticks": 620
         }
       ]
     }

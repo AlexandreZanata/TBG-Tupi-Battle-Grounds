@@ -267,6 +267,13 @@ a:hover {
   box-shadow: 0 0 10px #4fe38a;
 }
 
+.hero-logo {
+  width: clamp(13.5rem, 25vw, 22rem);
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 1.1rem;
+}
+
 .hero h1 {
   margin: 0 0 1rem;
   font-family: var(--font-display);

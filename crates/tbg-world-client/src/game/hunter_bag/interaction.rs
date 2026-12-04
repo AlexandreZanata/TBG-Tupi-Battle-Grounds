@@ -25,6 +25,19 @@ struct View {
     tab: Tab,
     sort: Sort,
     page: usize,
+    /// ECO04: the belt's armed position, levels and wear, so a worn shot repaints the bar.
+    belt: u64,
+}
+
+/// A fingerprint of what the quick bar shows of the belt.
+fn belt_print(frame: &GameFrame) -> u64 {
+    frame.arsenal.as_deref().map_or(0, |b| {
+        b.weapons.iter().fold(u64::from(b.armed) + 1, |h, c| {
+            h.wrapping_mul(1_000_003)
+                .wrapping_add(u64::from(c.durability) << 16 | u64::from(c.upgrade) << 8)
+                .wrapping_add(u64::from(c.instance[0]))
+        })
+    })
 }
 #[derive(Default)]
 pub(in crate::game) struct Painted {
@@ -77,8 +90,13 @@ fn accept(action: Action, state: &mut HunterBagState, entries: &[Entry], frame: 
             state.requested_weapon = Some(index);
             state.inspected = None;
         }
+        Action::Arm(slot) => {
+            state.requested_arm = Some(slot);
+            state.inspected = None;
+        }
         Action::Equip => match state.inspected.as_ref() {
             Some(Entry::Bag(b)) => state.active_bag = *b,
+            Some(Entry::Armed(slot, _)) => state.requested_arm = Some(*slot),
             Some(entry) => state.requested_weapon = entry.weapon(),
             None => {}
         },
@@ -113,14 +131,15 @@ pub(in crate::game) fn update(
         if let Some(index) = [KeyCode::Digit1, KeyCode::Digit2]
             .into_iter()
             .position(|k| ui.keys.just_pressed(k))
-            && let Some(model::FieldSlot::Weapon(weapon)) = model::field_slots(&frame).get(index)
         {
-            accept(
-                Action::Weapon(weapon.id),
-                &mut state,
-                &previous.entries,
-                &frame,
-            );
+            let action = match model::field_slots(&frame).get(index) {
+                Some(model::FieldSlot::Armed(slot, _)) => Some(Action::Arm(*slot)),
+                Some(model::FieldSlot::Weapon(weapon)) => Some(Action::Weapon(weapon.id)),
+                _ => None,
+            };
+            if let Some(action) = action {
+                accept(action, &mut state, &previous.entries, &frame);
+            }
         }
         if ui.mouse.just_pressed(MouseButton::Left)
             && let Some((action, ..)) = ui
@@ -129,6 +148,19 @@ pub(in crate::game) fn update(
                 .find(|(_, p, v, n)| v.get() && !n.is_empty() && p.cursor_over())
         {
             accept(*action, &mut state, &previous.entries, &frame);
+        }
+    }
+    if accepts_input
+        && let Some(slot) = state.requested_arm.take()
+        && frame
+            .arsenal
+            .as_deref()
+            .is_some_and(|b| usize::from(slot) < b.weapons.len() && b.armed != slot)
+        && let Some(connection) = link.0.as_mut()
+    {
+        let now = session.clock.elapsed();
+        if let Some(msg) = session.sync.prepare_arm_weapon(slot, now) {
+            send(&mut session.sync, &catalog.0, connection, &msg, now);
         }
     }
     if accepts_input
@@ -168,6 +200,7 @@ pub(in crate::game) fn update(
         tab: state.tab,
         sort: state.sort,
         page: state.page,
+        belt: belt_print(&frame),
     };
     if previous.view == Some(view)
         && previous.inspected == state.inspected

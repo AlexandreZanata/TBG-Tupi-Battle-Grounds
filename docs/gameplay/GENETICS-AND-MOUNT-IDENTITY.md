@@ -14,7 +14,7 @@ This is the canonical guide to the genetic core. [ADR-0035](../decisions/ADR-003
 | Level | Wild: drawn at birth. Owned: follows experience, with no ceiling | `genetics::LevelLadder` |
 | Experience | Belongs to the individual | `mount_experience` (one row per coat = per individual today) |
 | Evolution | An anatomical form that follows experience; genes stay | `content/mounts/starter-mount.json` `evolution` |
-| Equipment | Saddle and armor. Only the saddle exists today; it changes no stat | `mount_instances.saddle_item_id` |
+| Equipment | Saddle and armor pieces installed per dinosaur (ECO05, ADR-0040). They add their modifiers once over the genetic stats and never change genes, seed, rarity, experience, identity or species | `mount_equipment` → `item_instances` |
 | Effective stats | What simulation and combat use | `genetics::effective_stats` |
 
 ## Generating an individual (implemented)
@@ -105,8 +105,9 @@ Alphas have their own entry and are still chosen by the spawn cadence; a common 
   - `mount_content_id` (the origin coat), `origin` (`starter`, `legacy`, `grant`) and `generation_version`;
   - the four genes and the private `seed`;
   - `ownership` (`owned`, `stabled`, `escrowed`, `transferred`);
-  - `skin_id`, `saddle_item_id` and `created_at`.
+  - `skin_id`, `saddle_item_id` (empty since ECO05: saddles are installed instances in `mount_equipment`) and `created_at`.
 - The runtime role may insert rows and change skin or saddle. Genes, seed, origin and owner are immutable to it.
+- **Gear (ECO05).** Installed pieces add their modifiers once after species, genes, level and Evolution, then the hard limits (`with_gear`). Equipping, upgrading, wearing or repairing a piece never changes the individual's genes, seed, quality, rarity, experience, identity or species.
 - Login loads the owner's `owned`/`stabled` rows into the simulation's roster. The private ledger (wire 1.14) sends every individual with authority-computed level, progress, genes, quality, rarity and stats.
 
 ## An explorer without a dinosaur (implemented)
@@ -124,7 +125,7 @@ An empty roster admits the explorer on foot (`Riding::Unmounted`). Login, respaw
   1. Set `ownership = 'escrowed'` and `owner_character_id = NULL` inside the marketplace transaction.
   2. On settlement, set the new owner and `ownership = 'owned'`.
   3. Write an append-only ownership history row.
-  4. Decide which equipment travels with the animal. Today the saddle stays on the instance.
+  4. Decide which equipment travels with the animal. Today installed gear stays on the instance (`mount_equipment` is keyed by `instance_id`).
 - **Merchant NPC sale.** The same escrow path, with the NPC as buyer.
 - **Marketplace integration.** A listing references `instance_id` and shows the public projection (species, level, rarity, quality). It never shows the seed.
 - **Breeding, lineages and capture** will add new origins (`bred`, `captured`) and parent references. Genes stay immutable per individual.

@@ -268,9 +268,9 @@
       "description": {"pt_br": "Consulte as bancas de fibras, ossos, couros e materiais da fronteira.", "en_us": "Browse the frontier stalls for fibers, hides, bones and expedition supplies."},
       "npc": {"id": "resident-resource-market", "name": "Davi", "role": {"pt_br": "Mercador de recursos", "en_us": "Resource merchant"}, "model": "farmer_carter", "animation": "idle", "x_cm": -3610, "z_cm": -405, "yaw_deg": 90},
       "capabilities": [
-        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
-        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
-        {"id": "barter", "label": {"pt_br": "Escambo", "en_us": "Barter"}, "availability": "available"}
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "barter", "label": {"pt_br": "Escambo", "en_us": "Barter"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
       ]
     },
     {
@@ -278,12 +278,12 @@
       "structure_id": "city-weapon-workshop",
       "marker_id": "city-weapon-workshop",
       "sector": "crafts",
-      "description": {"pt_br": "Examine as bancadas de arcos, bestas e componentes do arsenal.", "en_us": "Inspect the bows, crossbows and weapon parts on the gunsmith’s benches."},
+      "description": {"pt_br": "Fabrique, aprimore e repare arcos, bestas e armas de fogo com Gael.", "en_us": "Craft, upgrade and repair bows, crossbows and firearms with Gael."},
       "npc": {"id": "resident-weapon-workshop", "name": "Gael", "role": {"pt_br": "Armeiro", "en_us": "Weaponsmith"}, "model": "frontier_soldier", "animation": "idle", "x_cm": 755, "z_cm": -3930, "yaw_deg": 0},
       "capabilities": [
-        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "coming_soon"},
-        {"id": "upgrade", "label": {"pt_br": "Melhorar", "en_us": "Upgrade"}, "availability": "coming_soon"},
-        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "coming_soon"}
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
       ]
     },
     {
@@ -291,12 +291,12 @@
       "structure_id": "city-frontier-forge",
       "marker_id": "city-frontier-forge",
       "sector": "crafts",
-      "description": {"pt_br": "Conheça a produção de lingotes, ferragens e componentes na fornalha.", "en_us": "Discover how the forge will refine ore into ingots, fittings and components."},
+      "description": {"pt_br": "Refine couros, ossos, madeira e fibras em materiais e componentes na fornalha.", "en_us": "Refine hides, bones, timber and fiber into materials and components at the forge."},
       "npc": {"id": "resident-frontier-forge", "name": "Maíra", "role": {"pt_br": "Ferreira", "en_us": "Smith"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": -545, "z_cm": -3930, "yaw_deg": 0},
       "capabilities": [
-        {"id": "refine", "label": {"pt_br": "Refinar", "en_us": "Refine"}, "availability": "coming_soon"},
-        {"id": "components", "label": {"pt_br": "Componentes", "en_us": "Components"}, "availability": "coming_soon"},
-        {"id": "recipes", "label": {"pt_br": "Receitas", "en_us": "Recipes"}, "availability": "coming_soon"}
+        {"id": "refine", "label": {"pt_br": "Refinar", "en_us": "Refine"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "components", "label": {"pt_br": "Componentes", "en_us": "Components"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "recipes", "label": {"pt_br": "Receitas", "en_us": "Recipes"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
       ]
     },
     {
@@ -308,9 +308,10 @@
       "npc": {"id": "resident-mount-stable", "name": "Nilo", "role": {"pt_br": "Mestre do estábulo", "en_us": "Stable master"}, "model": "human_base", "animation": "idle", "x_cm": 1780, "z_cm": -1300, "yaw_deg": 0},
       "capabilities": [
         {"id": "mounts", "label": {"pt_br": "Montarias", "en_us": "Mounts"}, "availability": "available"},
+        {"id": "recovery", "label": {"pt_br": "Recuperação", "en_us": "Recovery"}, "availability": "available"},
         {"id": "skins", "label": {"pt_br": "Skins", "en_us": "Skins"}, "availability": "coming_soon"},
-        {"id": "saddles", "label": {"pt_br": "Selas", "en_us": "Saddles"}, "availability": "coming_soon"},
-        {"id": "armor", "label": {"pt_br": "Armaduras", "en_us": "Armor"}, "availability": "coming_soon"},
+        {"id": "saddles", "label": {"pt_br": "Selas", "en_us": "Saddles"}, "availability": "available"},
+        {"id": "armor", "label": {"pt_br": "Armaduras", "en_us": "Armor"}, "availability": "available"},
         {"id": "accessories", "label": {"pt_br": "Acessórios", "en_us": "Accessories"}, "availability": "coming_soon"}
       ]
     },
@@ -319,13 +320,13 @@
       "structure_id": "city-mount-artisan",
       "marker_id": "city-mount-artisan",
       "sector": "mounts",
-      "description": {"pt_br": "Veja selas, placas de proteção e arreios adaptados à anatomia dos dinossauros.", "en_us": "Inspect saddles, armor plates and harnesses fitted to dinosaur anatomy."},
+      "description": {"pt_br": "Fabrique, aprimore e repare selas e armaduras ajustadas à anatomia de cada dinossauro.", "en_us": "Craft, upgrade and repair saddles and armor fitted to each dinosaur’s anatomy."},
       "npc": {"id": "resident-mount-artisan", "name": "Iraci", "role": {"pt_br": "Artesã de selas", "en_us": "Saddler"}, "model": "farmer_grower", "animation": "idle", "x_cm": 2180, "z_cm": -3930, "yaw_deg": 0},
       "capabilities": [
-        {"id": "saddles", "label": {"pt_br": "Selas", "en_us": "Saddles"}, "availability": "coming_soon"},
-        {"id": "armor", "label": {"pt_br": "Armaduras", "en_us": "Armor"}, "availability": "coming_soon"},
-        {"id": "accessories", "label": {"pt_br": "Acessórios", "en_us": "Accessories"}, "availability": "coming_soon"},
-        {"id": "recipes", "label": {"pt_br": "Receitas", "en_us": "Recipes"}, "availability": "coming_soon"}
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "gear", "label": {"pt_br": "Equipamentos", "en_us": "Equipment"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
       ]
     },
     {
@@ -336,9 +337,10 @@
       "description": {"pt_br": "Consulte o quadro de contratos, missões e mapas de exploração.", "en_us": "Visit the notice board for expedition maps, quests and hunting contracts."},
       "npc": {"id": "resident-explorer-lodge", "name": "Joana", "role": {"pt_br": "Cartógrafa", "en_us": "Cartographer"}, "model": "relic_scout", "animation": "idle", "x_cm": -1490, "z_cm": -1110, "yaw_deg": 0},
       "capabilities": [
-        {"id": "available", "label": {"pt_br": "Disponíveis", "en_us": "Available"}, "availability": "coming_soon"},
-        {"id": "in_progress", "label": {"pt_br": "Em andamento", "en_us": "In progress"}, "availability": "coming_soon"},
-        {"id": "completed", "label": {"pt_br": "Concluídas", "en_us": "Completed"}, "availability": "coming_soon"}
+        {"id": "available", "label": {"pt_br": "Disponíveis", "en_us": "Available"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "in_progress", "label": {"pt_br": "Em andamento", "en_us": "In progress"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "completed", "label": {"pt_br": "Concluídas", "en_us": "Completed"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "wanted", "label": {"pt_br": "Procurados", "en_us": "Wanted"}, "availability": "available"}
       ]
     },
     {
@@ -363,9 +365,9 @@
       "description": {"pt_br": "Estude as rotas no mapa de campanha e encontre o ponto de reunião dos grupos.", "en_us": "Study the campaign routes and find the assembly point for expedition parties."},
       "npc": {"id": "resident-expedition-center", "name": "Celina", "role": {"pt_br": "Guia de expedições", "en_us": "Expedition guide"}, "model": "relic_scout", "animation": "idle", "x_cm": -4110, "z_cm": -3415, "yaw_deg": 90},
       "capabilities": [
-        {"id": "find_group", "label": {"pt_br": "Procurar grupo", "en_us": "Find a party"}, "availability": "coming_soon"},
-        {"id": "create", "label": {"pt_br": "Criar expedição", "en_us": "Create expedition"}, "availability": "coming_soon"},
-        {"id": "my_group", "label": {"pt_br": "Meu grupo", "en_us": "My party"}, "availability": "coming_soon"}
+        {"id": "find_group", "label": {"pt_br": "Procurar grupo", "en_us": "Find a party"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "create", "label": {"pt_br": "Criar expedição", "en_us": "Create expedition"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "my_group", "label": {"pt_br": "Meu grupo", "en_us": "My party"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]}
       ]
     },
     {
@@ -376,10 +378,10 @@
       "description": {"pt_br": "Consulte o entreposto reservado a anúncios e trocas entre exploradores.", "en_us": "Visit the exchange reserved for listings and trade between explorers."},
       "npc": {"id": "resident-player-market", "name": "Bira", "role": {"pt_br": "Corretor de trocas", "en_us": "Exchange broker"}, "model": "human_base", "animation": "idle", "x_cm": -4130, "z_cm": 745, "yaw_deg": 90},
       "capabilities": [
-        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "coming_soon"},
-        {"id": "list", "label": {"pt_br": "Anunciar", "en_us": "List"}, "availability": "coming_soon"},
-        {"id": "listings", "label": {"pt_br": "Meus anúncios", "en_us": "My listings"}, "availability": "coming_soon"},
-        {"id": "history", "label": {"pt_br": "Histórico", "en_us": "History"}, "availability": "coming_soon"}
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "list", "label": {"pt_br": "Anunciar", "en_us": "List"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "listings", "label": {"pt_br": "Meus anúncios", "en_us": "My listings"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "history", "label": {"pt_br": "Histórico", "en_us": "History"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]}
       ]
     },
     {
@@ -453,12 +455,12 @@
       "structure_id": "city-frontier-apothecary",
       "marker_id": "city-frontier-apothecary",
       "sector": "crafts",
-      "description": {"pt_br": "Conheça ervas medicinais, tônicos e os equipamentos usados em seu preparo.", "en_us": "Discover medicinal herbs, tonics and the apparatus used to prepare them."},
+      "description": {"pt_br": "Compre e prepare ervas, tônicos e bálsamos e cuide da sua saúde e da sua montaria.", "en_us": "Buy and prepare herbs, tonics and balms, and tend to your health and your mount's."},
       "npc": {"id": "resident-frontier-apothecary", "name": "Alda", "role": {"pt_br": "Boticária", "en_us": "Apothecary"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": -1995, "z_cm": -3930, "yaw_deg": 0},
       "capabilities": [
-        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "coming_soon"},
-        {"id": "brew", "label": {"pt_br": "Preparar", "en_us": "Prepare"}, "availability": "coming_soon"},
-        {"id": "services", "label": {"pt_br": "Serviços", "en_us": "Services"}, "availability": "coming_soon"}
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "recipes", "label": {"pt_br": "Preparar", "en_us": "Prepare"}, "availability": "available"},
+        {"id": "recovery", "label": {"pt_br": "Recuperação", "en_us": "Recovery"}, "availability": "available"}
       ]
     }
   ]

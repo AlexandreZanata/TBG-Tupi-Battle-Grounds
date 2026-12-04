@@ -1,4 +1,4 @@
-//! Rider mesh tiers and projected-height selection of registered colossal wildlife LODs.
+//! Rider mesh tiers and projected-height selection of colossal and prehistoric wildlife LODs.
 
 use super::super::{
     avatar::{AvatarState, AvatarTarget},
@@ -38,6 +38,34 @@ fn tier(height: f32, current: usize, last: usize) -> usize {
     tier
 }
 
+/// Projected size in meters of each Prehistoric Wildlife species (ADR-0042) at scale 1: the LOD0
+/// standing height, or half the snout-to-tail length when larger, so a long low animal keeps its
+/// detail as long as a tall one with the same screen footprint.
+fn wildlife_size(id: &str) -> Option<f32> {
+    Some(match id {
+        "gasparinisaura" => 0.85,
+        "jakapil" => 0.80,
+        "buitreraptor" => 0.90,
+        "mussaurus" => 2.80,
+        "bauruemys" => 0.56,
+        "campinasuchus" => 1.10,
+        "austroraptor" => 2.52,
+        "stegouros" => 1.25,
+        "secernosaurus" => 2.02,
+        "aucasaurus" => AUCASAURUS,
+        "aucasaurus_alpha" => AUCASAURUS * 1.1,
+        _ => return None,
+    })
+}
+
+const AUCASAURUS: f32 = 3.0;
+
+fn silhouette(id: &str) -> Option<f32> {
+    Titan::for_key(id)
+        .map(|titan| titan.height)
+        .or_else(|| wildlife_size(id))
+}
+
 pub(super) fn titans(
     mut commands: Commands,
     catalog: Res<AssetCatalog>,
@@ -60,7 +88,7 @@ pub(super) fn titans(
         return;
     };
     for (entity, mut instance, state, target, pending) in &mut avatars {
-        let Some(titan) = Titan::for_key(instance.id.as_str()) else {
+        let Some(height) = silhouette(instance.id.as_str()) else {
             continue;
         };
         let Some(last) = catalog
@@ -69,8 +97,8 @@ pub(super) fn titans(
         else {
             continue;
         };
-        let center = state.shown + Vec3::Y * titan.height * target.scale * 0.5;
-        let half = view.up().as_vec3() * titan.height * target.scale * 0.5;
+        let center = state.shown + Vec3::Y * height * target.scale * 0.5;
+        let half = view.up().as_vec3() * height * target.scale * 0.5;
         let projected = camera
             .world_to_viewport(view, center - half)
             .ok()
@@ -98,5 +126,25 @@ mod tests {
         assert_eq!(tier(0.38, 0, 3), 0);
         assert_eq!(tier(0.05, 0, 1), 1);
         assert_eq!(tier(0.8, 3, 3), 0);
+    }
+
+    #[test]
+    fn prehistoric_wildlife_has_a_projected_size() {
+        for id in [
+            "gasparinisaura",
+            "jakapil",
+            "buitreraptor",
+            "mussaurus",
+            "bauruemys",
+            "campinasuchus",
+            "austroraptor",
+            "stegouros",
+            "secernosaurus",
+            "aucasaurus",
+            "aucasaurus_alpha",
+        ] {
+            assert!(silhouette(id).is_some_and(|size| size > 0.3), "{id}");
+        }
+        assert_eq!(silhouette("capybara"), None);
     }
 }

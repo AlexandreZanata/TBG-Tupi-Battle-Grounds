@@ -1,7 +1,7 @@
 //! The player inventory, field references and server-confirmed quick weapon loadout.
 
 mod catalog;
-pub(in crate::game) use catalog::{icon as item_icon, item_title, tr};
+pub(in crate::game) use catalog::{healing, icon as item_icon, item_title, tr};
 mod detail;
 mod interaction;
 mod layout;
@@ -22,6 +22,8 @@ pub(in crate::game) enum Action {
     Page(i8),
     Inspect(usize),
     Weapon(u8),
+    /// ECO04: arm the carried weapon instance at this belt position.
+    Arm(u8),
     Equip,
 }
 
@@ -30,6 +32,7 @@ pub(in crate::game) struct HunterBagState {
     pub open: bool,
     pub active_bag: u8,
     pub requested_weapon: Option<u8>,
+    pub requested_arm: Option<u8>,
     pub(in crate::game) action: Option<Action>,
     tab: Tab,
     sort: Sort,
@@ -45,6 +48,18 @@ pub(in crate::game) fn item_facts(locale: Locale, id: &str) -> Option<(&'static 
             i.max_stack,
             i.base_value,
         )
+    })
+}
+
+/// The catalog description and rarity (0 common … 3 legendary) of an item, when it has them.
+pub(in crate::game) fn item_notes(locale: Locale, id: &str) -> (Option<&'static str>, u8) {
+    model::read_item(id).map_or((None, 0), |i| {
+        let text = if locale == Locale::PtBr {
+            i.description_pt.as_deref()
+        } else {
+            i.description_en.as_deref()
+        };
+        (text, i.rarity)
     })
 }
 

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "secernosaurus",
+  "template": "paleo_secernosaurus_v1",
+  "seed": 4709,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "secernosaurus"
+    }
+  ]
+}

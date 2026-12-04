@@ -1,0 +1,43 @@
+{
+  "asset_id": "flora_nilssonia_c",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": true,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "3c4aee9ec077b99317a7e859c7e4a7b67a4785c52e1300da3baac6eb7e40e7e0",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/environment/flora_nilssonia_c.json",
+    "sha256": "9e32deb3aabae0e7a75cc45792c4754fb6dc4362120a11a239a5392f1ec7936f"
+  },
+  "schema_version": 1,
+  "seed": 5110,
+  "template": "flora_nilssonia_v1",
+  "third_party_inputs": []
+}

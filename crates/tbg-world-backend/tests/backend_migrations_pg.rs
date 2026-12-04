@@ -1,14 +1,16 @@
-//! Backend migrations `1004`–`1006` and content-driven region registration on real PostgreSQL (`BE022`, `BE25` F1).
+//! Backend migrations (every entry of `BACKEND_MIGRATIONS`) and content-driven region
+//! registration on real PostgreSQL (`BE022`, `BE25` F1).
 //!
 //! Run under `scripts/origins-db-fixture.sh`, which exports the guarded
 //! fixture URLs. The scenario verifies:
 //! 1. Backend refuses a database without server schema `1..3`.
-//! 2. `[1004, 1005, 1006]` apply cleanly on top of preview schema and re-apply as a no-op.
+//! 2. Every registered backend migration applies cleanly on top of the preview schema, in
+//!    order, and re-applies as a no-op.
 //! 3. The preview migrator still accepts the database the backend extended.
 //! 4. `tbg_origins_runtime` obeys least privilege on all `1006` tables (`operation_watermarks`,
 //!    `account_recovery_tokens`, `account_mutes`, `item_definitions.bind_policy`).
-//! 5. Adding a 3rd content-driven region (`serra-verde`) via JSON + `Database::rebind_catalog`
-//!    registers it in `tbg_origins.regions` with zero Rust changes and unlocks backend region FKs.
+//! 5. Adding one more content-driven region (`serra-verde`) via JSON + `Database::rebind_catalog`
+//!    registers it after the shipped regions with zero Rust changes and unlocks backend region FKs.
 //! 6. Recorded migration checksum drift on `1006` is rejected.
 
 use std::{
@@ -20,7 +22,7 @@ use serde_json::{Value, json};
 use tbg_world_backend::{
     error::BackendError,
     ids::{Uuid128, hex_encode, sha256_bytes},
-    persistence::apply_backend_migrations,
+    persistence::{BACKEND_MIGRATIONS, apply_backend_migrations},
 };
 use tbg_world_server::{
     load_catalog,
@@ -132,9 +134,11 @@ async fn backend_migrations_apply_once_on_the_preview_schema_and_refuse_drift() 
     let config = DatabaseConfig::parse_test(&migrator_url, DatabasePurpose::Migrate).unwrap();
     Database::migrate(&config, &catalog).await.unwrap();
 
+    // The registry is the contract: a new backend migration needs no edit here.
+    let registered: Vec<_> = BACKEND_MIGRATIONS.iter().map(|m| m.version).collect();
     assert_eq!(
         apply_backend_migrations(&mut client).await.unwrap(),
-        vec![1004, 1005, 1006]
+        registered
     );
     assert!(
         apply_backend_migrations(&mut client)
@@ -258,14 +262,15 @@ async fn backend_migrations_apply_once_on_the_preview_schema_and_refuse_drift() 
         .into_iter()
         .map(|r| (r.get(0), r.get(1)))
         .collect();
-    assert_eq!(
-        region_rows,
-        vec![
-            (1, "capital".to_string()),
-            (2, "outer-forest".to_string()),
-            (3, "serra-verde".to_string()),
-        ]
-    );
+    // The shipped regions keep their ids in catalog order; the authored one is appended.
+    let mut expected: Vec<(i64, String)> = catalog
+        .ordered_regions()
+        .iter()
+        .enumerate()
+        .map(|(i, region)| (i as i64 + 1, region.key().to_string()))
+        .collect();
+    expected.push((expected.len() as i64 + 1, "serra-verde".to_string()));
+    assert_eq!(region_rows, expected);
     runtime
         .execute(
             "INSERT INTO tbg_origins.region_ownership

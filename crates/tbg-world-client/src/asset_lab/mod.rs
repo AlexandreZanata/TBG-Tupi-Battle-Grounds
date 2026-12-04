@@ -47,6 +47,14 @@ pub struct LabOptions {
     /// Grid spacing between instances: small for a concentrated crowd,
     /// large for a distributed one (SR09).
     pub spacing_m: f32,
+    /// Pose Lab framing: the orbit target (default the subject's chest) and angles in radians.
+    pub camera_target: Option<Vec3>,
+    pub camera_yaw: f32,
+    pub camera_pitch: f32,
+    /// Pose Lab: freeze the attached weapon at `aim:SECONDS`, `release:T` or `reload:T`.
+    pub stroke: Option<String>,
+    /// Pose Lab: hold both hands in a named `hands.json` pose.
+    pub hand_pose: Option<String>,
 }
 
 impl Default for LabOptions {
@@ -68,6 +76,11 @@ impl Default for LabOptions {
             hide_panel: false,
             camera_distance: 5.5,
             spacing_m: 2.5,
+            camera_target: None,
+            camera_yaw: 0.6,
+            camera_pitch: 0.35,
+            stroke: None,
+            hand_pose: None,
         }
     }
 }
@@ -78,8 +91,8 @@ pub struct AssetLabPlugin {
 
 impl Plugin for AssetLabPlugin {
     fn build(&self, app: &mut App) {
-        if self.options.profile_grip {
-            crate::game::lab_motion::install(app, self.options.instances);
+        if self.options.profile_grip || self.options.hand_pose.is_some() {
+            crate::game::lab_motion::install(app, &self.options);
         }
         app.insert_resource(self.options.clone())
             .insert_resource(subject::LabState::from_options(&self.options))

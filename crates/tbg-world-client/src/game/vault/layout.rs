@@ -104,6 +104,9 @@ impl Ui<'_, '_, '_> {
             .id()
     }
     fn weapons(&mut self, parent: Entity, v: &VaultView, withdraw: bool, enabled: bool) {
+        if !v.weapons.is_empty() {
+            return self.instances(parent, v, withdraw, enabled);
+        }
         let mask = if withdraw {
             v.stored_weapons
         } else {
@@ -129,6 +132,53 @@ impl Ui<'_, '_, '_> {
             }
         }
         if mask == 0 {
+            self.label(parent, tr(self.lang, "Nenhuma arma", "No weapons"), 13., FG);
+        }
+    }
+    /// ECO04: each owned weapon is its own row, moved by its slot so the instance, its level
+    /// and its wear travel with it; two weapons of one model stay two rows.
+    fn instances(&mut self, parent: Entity, v: &VaultView, withdraw: bool, enabled: bool) {
+        let place = if withdraw {
+            tbg_world_protocol::WEAPON_IN_VAULT
+        } else {
+            tbg_world_protocol::WEAPON_IN_BAG
+        };
+        let mut shown = 0;
+        for card in v.weapons.iter().filter(|c| c.place == place) {
+            shown += 1;
+            let line = self.line(parent);
+            if let Some(w) = WEAPONS.get(usize::from(card.weapon_id)) {
+                self.asset(line, w.profile_path, 91., 32.5);
+            }
+            let name = i18n::short_weapon_name(self.lang, card.weapon_id);
+            let title = if card.upgrade > 0 {
+                format!("{name} +{}", card.upgrade)
+            } else {
+                name.to_owned()
+            };
+            self.label(line, title, 13., FG);
+            let wear = if card.durability == 0 {
+                tr(self.lang, "Quebrada", "Broken").to_owned()
+            } else {
+                format!("{}/{}", card.durability, card.max_durability)
+            };
+            self.label(line, wear, 12., FG);
+            if enabled && (!withdraw || v.carried_count < 2) {
+                let (caption, action) = if withdraw {
+                    (
+                        tr(self.lang, "Retirar", "Take"),
+                        VaultAction::WithdrawItem(card.slot),
+                    )
+                } else {
+                    (
+                        tr(self.lang, "Guardar", "Store"),
+                        VaultAction::DepositItem(card.slot),
+                    )
+                };
+                self.button(line, caption, VaultButton::Transfer(action), false);
+            }
+        }
+        if shown == 0 {
             self.label(parent, tr(self.lang, "Nenhuma arma", "No weapons"), 13., FG);
         }
     }

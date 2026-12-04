@@ -51,5 +51,9 @@
       {"src": "fs_106392", "at": [0.0, 0.3], "pre": [{"op": "align_onset"}], "speed_st": -3, "vary_st": 1.5, "ops": [{"op": "lowpass", "hz": 4200}], "gain_db": -2, "offset_ms": 0, "vary_ms": 12},
       {"src": "fs_275388", "at": [0.3, 1.0], "speed_st": -8, "ops": [{"op": "highpass", "hz": 120}], "gain_db": -9, "fade_in_ms": 100, "fade_out_ms": 200, "offset_ms": 90}
     ]}
+  ],
+  "profiles": [
+    {"entity_key": "mussaurus", "shift_st": 10.0, "gain": 0.75, "events": ["call", "attack", "hit", "death", "bodyfall", "step", "run_step", "breath", "graze"]},
+    {"entity_key": "secernosaurus", "shift_st": 6.0, "gain": 0.9, "events": ["call", "attack", "hit", "death", "bodyfall", "step", "run_step", "breath", "graze"]}
   ]
 }

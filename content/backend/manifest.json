@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 6,
+  "revision": 11,
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 12345,
-      "sha256": "6c34e427228b0504cac3db3893616efb2e762730a16838ed75f5a0854c8da7b6"
+      "bytes": 29284,
+      "sha256": "0cbe7688dd65d90f1644e651753b6a64239bfbd0dc9963e6acaaaf396abd62f0"
     },
     {
       "path": "abilities/abilities.json",
@@ -14,13 +14,13 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 5384,
-      "sha256": "2ffe3bf97b4de995088e6dee1545dc4026a5a7a55cfdc0bc8bde37cbaf0dc127"
+      "bytes": 9744,
+      "sha256": "235ab2e9a1ba69c8154cd0c285de174bd34501a2f336af408dfbfbc0a6e86a8e"
     },
     {
       "path": "loot_tables/loot_tables.json",
-      "bytes": 4888,
-      "sha256": "620a36e3cbb3d8240248b502f514ed42362966e1b1357fb653cc04ddf6952427"
+      "bytes": 8807,
+      "sha256": "d6b913d6b8fdd546e89f3f1c906942f2d8d182be0de111994b51e6cba0d3caf5"
     },
     {
       "path": "shops/frontier_trader.json",
@@ -29,13 +29,18 @@
     },
     {
       "path": "shops/resource_market.json",
-      "bytes": 3078,
-      "sha256": "6c685bf2ce9a8790779d8ba5c1cfbd2e28a2d2c882b1df759504e87c95fd0267"
+      "bytes": 4570,
+      "sha256": "f7a59349dafc6de1ceb2f1663e47185d364a15b66f946f6dc8c81e7a79c6dcf6"
+    },
+    {
+      "path": "shops/frontier_apothecary.json",
+      "bytes": 1487,
+      "sha256": "22603964ad3875f8a33ced2f5494de2647efe45deff7aa5b0c0b5a5d0c54383c"
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 6805,
-      "sha256": "384fd8628591cedc808c076983381f99354f77833f648ff97cb8c0f520e5f04a"
+      "bytes": 34280,
+      "sha256": "8d23c3023e130553cac35d9cff0212d19e76c7b2ab545cb77b30613df13badb7"
     },
     {
       "path": "quests/starter_quests.json",
@@ -66,6 +71,11 @@
       "path": "world_bosses/tyrannosaurus_rex.json",
       "bytes": 1349,
       "sha256": "d15e923c1f526055db02f0b63eca9be8d5b00635461c486dc8508fe671998576"
+    },
+    {
+      "path": "mount_gear/rigs.json",
+      "bytes": 385,
+      "sha256": "a1ddf0d0cbfdc987b1e495bae917290ba2842f03b897ba19a3270afd1c36991d"
     }
   ]
 }

@@ -29,6 +29,9 @@ pub(super) struct Equipped {
     pub weapon_id: u8,
     pub appearance: usize,
     pub stowed: bool,
+    /// ECO05: the body armor on `socket_saddle` and the public variant it shows.
+    pub armor: Option<Entity>,
+    pub armor_visual: u8,
 }
 
 impl Equipped {

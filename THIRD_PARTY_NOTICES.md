@@ -16,7 +16,7 @@ Do not substitute OS fonts when comparing desktop packages.
 ## TBG Origins game audio
 
 Sound effects and ambience are built by the [Audio Factory](tools/audio/README.md)
-from 74 field and Foley recordings published on [Freesound](https://freesound.org/)
+from 122 field and Foley recordings published on [Freesound](https://freesound.org/)
 under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks
 for no attribution; the recordists are credited anyway. Each recording's page,
 author, licence and SHA-256 is in

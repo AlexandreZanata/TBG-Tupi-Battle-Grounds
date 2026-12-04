@@ -1,270 +1,293 @@
-"""Prehistoric South American botanical landmarks: Parana pine, Cecropia and Tree Fern (ENV04-ENV05).
+"""South American landmark trees: Cecropia, Parana pine (Araucaria) and Cyathea tree fern.
 
-Each uses 2 single-sided glTF materials (`OPAQUE` 1024 px species bark + `MASK` 1024 px
-botanical alpha-cutout curved 3D frond cards) within ART-010 budgets.
+Each grows a seeded skeleton (tree_grower) and exports lod0-lod2 with a woody bark primitive
+(roots, trunk, structural limbs) and a canopy primitive (petioles/stipes on the twig strip,
+leaf cards) carrying the ENV03 wind UV and material extras.
+- Cecropia: pale ringed trunk on arching stilt roots, candelabra limbs, rosettes of huge
+  peltate palmate leaves with silvery undersides (separate underside atlas regions).
+- Parana pine: tall plated red-brown column, self-pruned broken stubs and a grey snag,
+  candelabra whorls whose upturned limbs end in dense needle tufts.
+- Tree fern: fibrous trunk with a splayed root mantle, a crown of arching pinnate fronds,
+  a skirt of hanging dead fronds and young fiddleheads.
 """
 
 from math import cos, pi, sin, tau
 from random import Random
 
-import bmesh
-import bpy
+import numpy as np
 from mathutils import Vector
 
+from . import atlas_paint as ap
 from . import botanical_atlas as ba
-from .broadleaf import _WoodMesh
+from . import tree_grower as tg
+from . import vegetation as veg
+
+LEVELS = 3
+FAN_REGIONS = tg.regions_grid(2, 2)        # 0 mature top, 1 mature underside, 2 young top, 3 young underside
+FAN_BACKS = [FAN_REGIONS[1], FAN_REGIONS[1], FAN_REGIONS[3], FAN_REGIONS[3]]
+TUFT_REGIONS = tg.regions_grid(2, 2)       # 0 shaded, 1 sunlit, 2 young tips, 3 ageing
+FROND_REGIONS = tg.regions_grid(3, 1)      # 0 mature, 1 dead, 2 young
 
 
-def _merge_two_mats(bm_wood, bm_fol, mat_bark, mat_fol, asset_id):
-    bm_all = bmesh.new()
-    uv_all = bm_all.loops.layers.uv.new("UVMap")
-    for mat_idx, src in ((0, bm_wood), (1, bm_fol)):
-        uv_src = src.loops.layers.uv.active
-        vmap = {v: bm_all.verts.new(v.co) for v in src.verts}
-        for f in src.faces:
-            nf = bm_all.faces.new(tuple(vmap[v] for v in f.verts))
-            nf.material_index = mat_idx
-            for nlp, olp in zip(nf.loops, f.loops):
-                nlp[uv_all].uv = olp[uv_src].uv
-        src.free()
-
-    mesh = bpy.data.meshes.new(f"{asset_id}_mesh")
-    bm_all.to_mesh(mesh)
-    bm_all.free()
-    for poly in mesh.polygons:
-        poly.use_smooth = True
-    mesh.materials.append(mat_bark)
-    mesh.materials.append(mat_fol)
-
-    body = bpy.data.objects.new(asset_id, mesh)
-    root = bpy.data.objects.new("asset_root", None)
-    for obj in (root, body):
-        bpy.context.collection.objects.link(obj)
-    body.parent = root
+def _materials(recipe, skel, bark_maps, foliage_maps, wind):
+    woody, canopy = tg.parts_of(skel)
+    bark = veg.tag(ba.opaque_material(ba.build_blender_maps(bark_maps, rgba_keys=()), f"{recipe['id']} Bark"),
+                   woody, wind, skel.trunk_radius, skel.trunk_height)
+    leaf = veg.tag(ba.mask_material(ba.build_blender_maps(foliage_maps, rgba_keys=("color",)),
+                                    f"{recipe['id']} Foliage", cutoff=0.45), canopy, wind)
+    return bark, leaf
 
 
-def _jit(idx_box):
-    idx_box[0] += 1
-    k = idx_box[0]
-    return Vector((((k * 37) % 19 - 9) * 0.00017, ((k * 53) % 19 - 9) * 0.00017, ((k * 71) % 19 - 9) * 0.00017))
+def _stilt_roots(skel, r1, count, top, reach, rng, profile=None, sides=(5, 4, 3), stretch=1.0):
+    azimuths = []
+    for i in range(count):
+        a = i * tau / count + rng.uniform(-0.3, 0.3)
+        azimuths.append(a)
+        ray = tg.radial(a)
+        z_top = top * rng.uniform(0.75, 1.15)
+        dist = reach * rng.uniform(0.8, 1.15)
+        pts, radii = [], []
+        for s in range(6):
+            f = s / 5  # 0 = buried foot, 1 = trunk
+            radius = r1 * (0.28 + 0.22 * f)
+            # Underside (radius times the profile's vertical stretch) stays within the 0.3 m sink.
+            z = max(-0.22 + (z_top + 0.22) * f ** 1.6, -0.27 + radius * stretch)
+            pts.append(ray * (dist * (1 - f) ** 1.25 + r1 * 0.4 * f) + Vector((0, 0, z)))
+            radii.append(radius)
+        skel.limbs.append(tg.Limb(pts, radii, 0.0, "roots", sides=sides, reach_rate=0.0, profile=profile))
+    return azimuths
 
 
-def build_parana_pine(recipe):
-    """Authentic Brazilian Parana Pine (Araucaria angustifolia) with candelabra needle tufts."""
-    seed = int(recipe["seed"])
+# --------------------------------------------------------------------------- Cecropia
+
+def cecropia_skeleton(seed):
     rng = Random(seed)
-    wood = _WoodMesh()
-    bm_f = bmesh.new()
-    uv_f = bm_f.loops.layers.uv.new("UVMap")
-    idx_box = [0]
-    up = Vector((0.0, 0.0, 1.0))
+    top = 4.9
+    r1 = 0.15
+    heading = rng.uniform(0, tau)
+    skel = tg.Skeleton(trunk_radius=r1, trunk_height=top - 0.6, still_reach=2.2)
+    _stilt_roots(skel, r1, 6, 0.95, 0.85, rng, sides=(5, 3, 0))
+    bend = tg.radial(heading)
+    zs = [-0.25 + (top + 0.25) * i / 9 for i in range(10)]
+    pts = [Vector((0, 0, z)) + bend * (0.30 * sin(pi * z / top * 0.8)) for z in zs]
+    trunk = tg.Limb(pts, [r1 * (1.12 - 0.36 * max(z, 0) / top) for z in zs], 0.0, "main_trunk",
+                    sides=(10, 8, 6), wraps=2, profile=tg.lobed_trunk([], top, 0.0, seed))
+    skel.limbs.append(trunk)
+    tips = []
+    pos, rad, reach, tangent = tg.point_at(trunk, 1.0)
+    leader = tg.grow_path(pos - tangent * 0.2, tangent + Vector((0, 0, 0.6)), 1.2, 3, rng, up=0.1, wobble=0.06)
+    skel.limbs.append(tg.Limb(leader, tg.taper(rad * 0.85, 0.05, len(leader)), reach - 0.2, "structural_branches",
+                              sides=(7, 5, 4)))
+    tips.append(skel.limbs[-1])
+    for i in range(5):
+        f = 0.72 + 0.26 * i / 4
+        pos, rad, reach, _ = tg.point_at(trunk, f)
+        a = heading + i * 2.39996 + rng.uniform(-0.2, 0.2)
+        direction = (tg.radial(a) * 0.85 + veg.UP * rng.uniform(0.55, 0.9)).normalized()
+        path = tg.grow_path(pos - direction * rad * 0.5, direction, rng.uniform(1.3, 1.9), 4, rng, up=0.16, wobble=0.07)
+        limb = tg.Limb(path, tg.taper(rad * 0.75, 0.04, len(path), 0.8), reach, "structural_branches",
+                       sides=(7, 5, 4), collar=0.2)
+        skel.limbs.append(limb)
+        tips.append(limb)
+    serial = 0
+    for limb in tips:
+        pos, _, reach, tangent = tg.point_at(limb, 1.0)
+        count = rng.randint(8, 10)
+        for k in range(count):
+            a = rng.uniform(0, tau) if k else 0.0
+            young = k == 0
+            out = (tangent * (2.2 if young else 0.25) + tg.radial(a + k * 2.39996) * (0.25 if young else 1.0)
+                   + Vector((0, 0, rng.uniform(0.05, 0.45)))).normalized()
+            petiole = tg.grow_path(pos, out, rng.uniform(0.25, 0.35) if young else rng.uniform(0.45, 0.7), 2, rng,
+                                   gravity=0.0 if young else 0.12, wobble=0.05)
+            skel.limbs.append(tg.Limb(petiole, [0.016, 0.012, 0.009], reach, "secondary_branches",
+                                      sides=(4, 3, 0)))
+            end, _, ereach, etan = tg.point_at(skel.limbs[-1], 1.0)
+            serial += 1
+            leaf_dir = (etan * 0.5 + Vector((etan.x, etan.y, 0)).normalized() * 0.7 + Vector((0, 0, -0.15))).normalized()
+            if young:
+                leaf_dir = (etan + Vector((0, 0, 0.8))).normalized()
+            skel.clusters.append(tg.Cluster(end, leaf_dir, rng.uniform(0.6, 0.8) if young else rng.uniform(1.25, 1.6),
+                                            ereach, (2,) if young else (0,), seed * 1000 + serial, style="fan",
+                                            keep=1 if young else 2, cards=1, aspect=1.0, arch=(0.06, 0.16),
+                                            cup=-0.10 if not young else 0.20))
+    tg.crown_pivots(skel, lift=0.4, toward=0.35)
+    return skel
 
-    # Tall stately reddish-brown Araucaria column with flared root collar (9.4 m tall)
-    t_rings = []
-    for i in range(9):
-        t = i / 8.0
-        z = -0.24 + 9.65 * t
-        c = Vector((0.18 * (t ** 1.4), -0.12 * (t ** 1.4), z))
-        rad = (0.37 * (1.0 - t * 0.72)) * (1.0 + 0.32 * max(0.0, 1.0 - t / 0.14) ** 2.0)
-        ring = []
-        for k in range(10):
-            a = tau * k / 10
-            flute = 1.0 + 0.10 * max(0.0, 1.0 - t / 0.16) * cos(a * 5.0)
-            ring.append(c + Vector((cos(a), sin(a), 0.0)) * (rad * flute))
-        t_rings.append(ring)
-    wood.tube(t_rings, v0=0.01, v1=0.98)
 
-    # 4 candelabra branch whorls with sweeping downward-then-upturned arms + spiky needle rosettes!
-    whorls = (
-        (5.4, 2.85, 5, 1.38),
-        (6.9, 2.65, 7, 1.28),
-        (8.1, 1.95, 6, 1.15),
-        (9.0, 1.15, 5, 0.96),
-    )
-    for level, (z_lvl, span, limbs, card_sz) in enumerate(whorls):
-        for j in range(limbs):
-            a = tau * (j / limbs + level * 0.21) + rng.uniform(-0.12, 0.12)
-            ray = Vector((cos(a), sin(a), 0.0))
-            side = Vector((-sin(a), cos(a), 0.0))
-            base = Vector((0.10, -0.07, z_lvl + rng.uniform(-0.16, 0.16)))
-            reach = span * rng.uniform(0.84, 1.12)
-            elbow = base + ray * (reach * 0.68) - Vector((0.0, 0.0, 0.34))
-            tip = elbow + ray * (reach * 0.36) + Vector((0.0, 0.0, 0.88))
-            wood.limb(base, elbow, 0.11, 0.06, sides=6, segs=2, crook=0.07, rng=rng, v0=0.35, v1=0.95)
-            wood.limb(elbow, tip, 0.06, 0.032, sides=5, segs=2, v0=0.50, v1=0.98)
+def paint_cecropia(seed):
+    pal = ap.palette((0.24, 0.36, 0.17), (0.38, 0.47, 0.24), (0.42, 0.40, 0.35), desaturate=0.15)
+    pal["under"] = ap.lin((0.58, 0.62, 0.55))
+    pal["under_tip"] = ap.lin((0.66, 0.68, 0.60))
+    pal["under_vein"] = ap.lin((0.78, 0.76, 0.66))
+    pal["vein"] = ap.lin((0.52, 0.56, 0.38))
+    sheet = ap.Sheet(1024, np.random.default_rng(seed + 23))
+    ap.twig_strip(sheet, ap.lin((0.40, 0.42, 0.30)))
+    for top, under, young, lobe_seed in ((0, 1, False, seed + 1), (2, 3, True, seed + 2)):
+        ap.palmate(sheet, FAN_REGIONS[top], pal, np.random.default_rng(lobe_seed), lobes=9, young=young)
+        ap.palmate(sheet, FAN_REGIONS[under], pal, np.random.default_rng(lobe_seed), lobes=9, under=True)
+    return sheet.finish(normal_strength=2.4)
 
-            # Attach 3 crossed upturned candelabra needle-rosette cards at each limb tip + mid-bend!
-            for anchor, sc in ((elbow.lerp(tip, 0.55), 0.82), (tip, 1.05)):
-                for rot_idx in range(2):
-                    az = a + (rot_idx - 0.5) * 1.15 + rng.uniform(-0.22, 0.22)
-                    h_dir = Vector((cos(az), sin(az), 0.0))
-                    c_side = Vector((-h_dir.y, h_dir.x, 0.0))
-                    fwd = (h_dir * 0.94 + up * rng.uniform(0.18, 0.42)).normalized()
-                    orig = anchor - h_dir * (card_sz * sc * 0.32) + Vector((0.0, 0.0, -0.08 + rot_idx * 0.14))
-                    ba.add_curved_frond_card(
-                        bm_f, uv_f, orig, fwd, c_side, card_sz * sc, card_sz * sc * 0.96,
-                        arch=-0.16, cup=0.14, thickness=0.006, nu=2, nv=2, jitter=_jit(idx_box),
-                    )
-    # Crown center needle cap!
+
+def build_cecropia(recipe, out_dir):
+    seed = int(recipe["seed"])
+    skel = cecropia_skeleton(seed)
+    mats = _materials(recipe, skel, ap.paint_bark("ringed", seed + 7, 1024, (0.56, 0.54, 0.49), 0.35, 0.85),
+                      paint_cecropia(seed), "tree")
+    return veg.export_chain(out_dir, lambda lod: tg.mesh_level(recipe["id"], skel, lod, mats, FAN_REGIONS, FAN_BACKS),
+                            LEVELS)
+
+
+# --------------------------------------------------------------------------- Parana pine
+
+def pine_skeleton(seed):
+    rng = Random(seed)
+    top = 9.4
+    r1 = 0.30
+    heading = rng.uniform(0, tau)
+    lean = tg.radial(heading) * 0.025
+    skel = tg.Skeleton(trunk_radius=r1, trunk_height=6.4, still_reach=3.6)
+    azimuths = _stilt_roots(skel, r1, 5, 0.55, 1.05, rng, profile=tg.ellipse_profile(0.5, 1.5), sides=(6, 4, 3),
+                             stretch=1.5)
+    zs = [-0.25 + (top + 0.25) * i / 11 for i in range(12)]
+    pts = [Vector((0, 0, z)) + lean * z + tg.radial(heading + 1.6) * 0.08 * sin(pi * z / top) for z in zs]
+    radii = [r1 * (1.0 + 0.45 * max(0.0, 1 - (z + 0.25) / 1.1) ** 2) * (1 - 0.58 * max(z, 0) / top) for z in zs]
+    trunk = tg.Limb(pts, radii, 0.0, "main_trunk", sides=(12, 8, 6), wraps=2,
+                    profile=tg.lobed_trunk(azimuths, top + 0.25, 0.28, seed))
+    skel.limbs.append(trunk)
+    for i in range(6):
+        # Self-pruned stubs of former whorls along the bare column.
+        f = 0.30 + 0.36 * i / 5
+        pos, rad, reach, _ = tg.point_at(trunk, f)
+        a = heading + i * 2.1 + rng.uniform(-0.3, 0.3)
+        direction = (tg.radial(a) + Vector((0, 0, rng.uniform(-0.1, 0.2)))).normalized()
+        path = tg.grow_path(pos - direction * rad * 0.5, direction, rad + rng.uniform(0.12, 0.30), 1, rng)
+        skel.limbs.append(tg.Limb(path, [0.06, 0.045], reach, "structural_branches", sides=(5, 4, 0), collar=0.3,
+                                  broken=True))
+    pos, rad, reach, _ = tg.point_at(trunk, 0.62)
+    direction = (tg.radial(heading + 2.6) + Vector((0, 0, -0.25))).normalized()
+    snag = tg.grow_path(pos - direction * rad * 0.5, direction, 1.6, 3, rng, gravity=0.08, wobble=0.08)
+    skel.limbs.append(tg.Limb(snag, tg.taper(0.07, 0.025, len(snag)), reach, "structural_branches",
+                              sides=(5, 4, 0), collar=0.2, broken=True, dead_wood=True))
+    whorls = ((0.70, 2.9, 5), (0.79, 2.6, 6), (0.88, 2.0, 5), (0.96, 1.25, 4))
+    serial = 0
+    for level, (f, span, count) in enumerate(whorls):
+        for j in range(count):
+            pos, rad, reach, _ = tg.point_at(trunk, f + rng.uniform(-0.012, 0.012))
+            a = heading + tau * (j / count + level * 0.23) + rng.uniform(-0.15, 0.15)
+            direction = (tg.radial(a) + Vector((0, 0, rng.uniform(-0.12, 0.05)))).normalized()
+            length = span * rng.uniform(0.85, 1.12)
+            path = tg.grow_path(pos - direction * rad * 0.5, direction, length, 4, rng, up=0.22, wobble=0.05)
+            limb = tg.Limb(path, tg.taper(min(rad * 0.55, 0.11), 0.035, len(path), 0.8), reach,
+                           "structural_branches", sides=(6, 4, 3), collar=0.25)
+            skel.limbs.append(limb)
+            for g in (0.62, 0.84, 1.0):
+                if g < 1.0 and rng.random() < 0.25:
+                    continue
+                cpos, _, creach, ctan = tg.point_at(limb, g)
+                serial += 1
+                variants = (3, 0, 3) if rng.random() < 0.15 else ((2, 1, 1) if g == 1.0 else (0, 1, 0))
+                skel.clusters.append(tg.Cluster(cpos, (ctan * 0.6 + veg.UP).normalized(),
+                                                rng.uniform(1.3, 1.6) * (1.0 - 0.12 * level), creach, variants,
+                                                seed * 1000 + serial, style="tuft", keep=2 if serial % 3 else 1,
+                                                cards=3, tilt=(0.35, 1.05), aspect=0.95, arch=(-0.12, 0.05), cup=0.12))
+    pos, _, reach, _ = tg.point_at(trunk, 1.0)
     for k in range(3):
-        az = tau * k / 3.0
-        h_dir = Vector((cos(az), sin(az), 0.0))
-        c_side = Vector((-h_dir.y, h_dir.x, 0.0))
-        ba.add_curved_frond_card(
-            bm_f, uv_f, Vector((0.18, -0.12, 9.25)) - h_dir * 0.45,
-            (h_dir * 0.95 + up * 0.22).normalized(), c_side, 1.35, 1.30,
-            arch=-0.12, cup=0.16, thickness=0.006, nu=2, nv=2, jitter=_jit(idx_box),
-        )
-
-    bmesh.ops.recalc_face_normals(bm_f, faces=list(bm_f.faces))
-    bmesh.ops.triangulate(bm_f, faces=list(bm_f.faces), quad_method="FIXED", ngon_method="EAR_CLIP")
-
-    bark_imgs = ba.build_blender_maps(
-        ba.paint_bark_atlas(seed=seed + 5, size=1024, bark_srgb=(0.35, 0.23, 0.16), moss_amount=0.30),
-        rgba_keys=(),
-    )
-    pal = {
-        "deep": [0.022, 0.072, 0.036],
-        "mid": [0.048, 0.145, 0.068],
-        "tip": [0.095, 0.225, 0.095],
-        "vein": [0.135, 0.260, 0.120],
-        "twig": [0.110, 0.068, 0.042],
-    }
-    fol_imgs = ba.build_blender_maps(
-        ba.paint_botanical_atlas("araucaria_bough", seed=seed + 19, size=1024, palette=pal),
-        rgba_keys=("color",),
-    )
-    _merge_two_mats(
-        wood.finish(), bm_f,
-        ba.opaque_material(bark_imgs, "Parana Pine Bark"),
-        ba.mask_material(fol_imgs, "Parana Pine Needles", cutoff=0.45),
-        recipe["id"],
-    )
+        serial += 1
+        skel.clusters.append(tg.Cluster(pos + Vector((0, 0, 0.1)), veg.UP, 1.1, reach, (2, 1), seed * 1000 + serial,
+                                        style="tuft", cards=3, tilt=(0.4, 1.0), aspect=0.95, arch=(-0.1, 0.0)))
+    tg.crown_pivots(skel, lift=-0.4, toward=0.4)
+    return skel
 
 
-def build_cecropia(recipe):
-    """Authentic South American Cecropia (Embauba) pioneer tree with stilt roots & palmate fans."""
+def paint_pine(seed):
+    pal = ap.palette((0.12, 0.27, 0.13), (0.24, 0.40, 0.18), (0.34, 0.22, 0.15), desaturate=0.12)
+    pal["old"] = ap.lin((0.30, 0.27, 0.12))
+    sheet = ap.Sheet(1024, np.random.default_rng(seed + 19))
+    ap.twig_strip(sheet, pal["twig"])
+    rng = np.random.default_rng(seed + 20)
+    for region, young, old in zip(TUFT_REGIONS, (False, False, True, False), (False, False, False, True)):
+        local = dict(pal)
+        if old:
+            local["tip"] = pal["old"]
+        if region is TUFT_REGIONS[1]:
+            local["deep"], local["tip"] = pal["mid"], pal["tip"] * 1.08
+        ap.needle_tuft(sheet, region, local, rng, young=young)
+    return sheet.finish(normal_strength=2.6)
+
+
+def build_parana_pine(recipe, out_dir):
     seed = int(recipe["seed"])
+    skel = pine_skeleton(seed)
+    mats = _materials(recipe, skel, ap.paint_bark("plated", seed + 5, 1024, (0.36, 0.25, 0.18), 0.40, 0.35),
+                      paint_pine(seed), "conifer")
+    return veg.export_chain(out_dir, lambda lod: tg.mesh_level(recipe["id"], skel, lod, mats, TUFT_REGIONS),
+                            LEVELS)
+
+
+# --------------------------------------------------------------------------- Tree fern
+
+def fern_skeleton(seed):
     rng = Random(seed)
-    wood = _WoodMesh()
-    bm_f = bmesh.new()
-    uv_f = bm_f.loops.layers.uv.new("UVMap")
-    idx_box = [0]
-    up = Vector((0.0, 0.0, 1.0))
-
-    # Slender pale-grayish ringed trunk with curved tropical prop/stilt roots!
-    joints = [Vector((0.0, 0.0, -0.22)), Vector((0.08, 0.12, 2.7)), Vector((0.34, 0.06, 4.7))]
-    wood.limb(joints[0], joints[1], 0.24, 0.19, sides=9, segs=4, crook=0.10, rng=rng, v0=0.01, v1=0.60)
-    wood.limb(joints[1], joints[2], 0.19, 0.13, sides=8, segs=3, crook=0.12, rng=rng, v0=0.55, v1=0.96)
-    for k in range(6):
-        a = k * tau / 6.0 + rng.uniform(-0.24, 0.24)
-        ray = Vector((cos(a), sin(a), 0.0))
-        plank = Vector((-sin(a), cos(a), 0.0))
-        wood.buttress_root(Vector((0.04, 0.06, 0.85)) + ray * 0.12, ray * rng.uniform(0.75, 1.05) + Vector((0, 0, -0.16)),
-                           0.085, 0.032, plank, sides=5, segs=3)
-
-    # 7 candelabra limbs tipped with clusters of iconic 9-lobed palmate umbrella leaves!
-    for limb in range(7):
-        a = tau * limb / 7.0 + rng.uniform(-0.18, 0.18)
-        radial = Vector((cos(a), sin(a), 0.0))
-        reach = 0.85 + (limb % 3) * 0.52 + rng.uniform(0.05, 0.45)
-        start = joints[1] if limb % 3 == 0 else joints[2]
-        elbow = start + radial * (reach * 0.65) + Vector((0.0, 0.0, 0.72 + (limb % 2) * 0.26))
-        end = elbow + radial * (reach * 0.56) + Vector((0.0, 0.0, 0.78 + (2 - limb % 3) * 0.42))
-        wood.limb(start, elbow, 0.12, 0.075, sides=6, segs=2, crook=0.10, rng=rng, v0=0.40, v1=0.90)
-        wood.limb(elbow, end, 0.075, 0.035, sides=5, segs=2, crook=0.14, rng=rng, v0=0.55, v1=0.98)
-
-        for n in range(7):
-            b = tau * n / 7.0 + rng.uniform(-0.22, 0.22)
-            ray = Vector((cos(b), sin(b), 0.0))
-            side = Vector((-ray.y, ray.x, 0.0))
-            petiole_tip = end + ray * rng.uniform(0.28, 0.55) + Vector((0.0, 0.0, rng.uniform(0.06, 0.48)))
-            wood.limb(end, petiole_tip, 0.018, 0.010, sides=4, segs=1, v0=0.70, v1=0.98)
-            fwd = (ray * 0.92 + up * rng.uniform(-0.28, 0.22)).normalized()
-            sz = rng.uniform(0.95, 1.38)
-            ba.add_curved_frond_card(
-                bm_f, uv_f, petiole_tip - fwd * (sz * 0.22), fwd, side, sz, sz * 1.02,
-                arch=rng.uniform(0.22, 0.36), cup=0.10, thickness=0.005, nu=2, nv=2, jitter=_jit(idx_box),
-            )
-
-    bmesh.ops.recalc_face_normals(bm_f, faces=list(bm_f.faces))
-    bmesh.ops.triangulate(bm_f, faces=list(bm_f.faces), quad_method="FIXED", ngon_method="EAR_CLIP")
-
-    bark_imgs = ba.build_blender_maps(
-        ba.paint_bark_atlas(seed=seed + 7, size=1024, bark_srgb=(0.45, 0.42, 0.37), moss_amount=0.35),
-        rgba_keys=(),
-    )
-    pal = {
-        "deep": [0.055, 0.135, 0.040],
-        "mid": [0.115, 0.235, 0.065],
-        "tip": [0.205, 0.335, 0.098],
-        "vein": [0.340, 0.430, 0.230],  # Silvery-sage Cecropia ribs!
-        "twig": [0.180, 0.165, 0.135],
-    }
-    fol_imgs = ba.build_blender_maps(
-        ba.paint_botanical_atlas("cecropia_fan", seed=seed + 23, size=1024, palette=pal),
-        rgba_keys=("color",),
-    )
-    _merge_two_mats(
-        wood.finish(), bm_f,
-        ba.opaque_material(bark_imgs, "Cecropia Bark"),
-        ba.mask_material(fol_imgs, "Cecropia Palmate Leaves", cutoff=0.45),
-        recipe["id"],
-    )
-
-
-def build_tree_fern(recipe):
-    """Prehistoric giant Cyathea Tree Fern with scaly fibrous trunk & 14 arching pinnate fronds."""
-    seed = int(recipe["seed"])
-    rng = Random(seed)
-    wood = _WoodMesh()
-    bm_f = bmesh.new()
-    uv_f = bm_f.loops.layers.uv.new("UVMap")
-    idx_box = [0]
-    up = Vector((0.0, 0.0, 1.0))
-
-    crown = Vector((0.06, -0.04, 1.24))
-    wood.limb((0.0, 0.0, -0.18), crown, 0.165, 0.095, sides=10, segs=5, crook=0.05, rng=rng, v0=0.01, v1=0.96)
-
-    # Two tiers of gracefully arching feathery pinnate fronds (outer drooping + inner rising)!
-    tiers = ((9, 1.35, 1.72, 0.28, 0.42), (5, 0.90, 1.18, 0.62, 0.28))
-    for count, l_min, l_max, pitch_base, arch_val in tiers:
+    top = 1.7
+    r1 = 0.14
+    skel = tg.Skeleton(trunk_radius=r1, trunk_height=top, still_reach=0.9)
+    for i in range(9):
+        # A mantle of fibrous adventitious roots splays out and dives into the soil.
+        a = i * tau / 9 + rng.uniform(-0.25, 0.25)
+        ray = tg.radial(a)
+        z_top = rng.uniform(0.25, 0.55)
+        dist = rng.uniform(0.32, 0.50)
+        pts = [ray * (dist * (1 - f) + r1 * 0.6 * f) + Vector((0, 0, -0.2 + (z_top + 0.2) * f ** 1.3))
+               for f in (0.0, 0.33, 0.66, 1.0)]
+        skel.limbs.append(tg.Limb(pts, [0.022, 0.03, 0.038, 0.045], 0.0, "roots", sides=(5, 4, 0), reach_rate=0.0))
+    crook = tg.radial(rng.uniform(0, tau)) * 0.08
+    zs = [-0.2 + (top + 0.2) * i / 7 for i in range(8)]
+    pts = [Vector((0, 0, z)) + crook * sin(pi * z / top) for z in zs]
+    radii = [r1 * (1.0 + 0.5 * max(0.0, 1 - (z + 0.2) / 0.7) ** 2) * (1 - 0.12 * max(z, 0) / top) for z in zs]
+    trunk = tg.Limb(pts, radii, 0.0, "main_trunk", sides=(12, 8, 6), wraps=2,
+                    profile=tg.lobed_trunk([], top, 0.0, seed))
+    skel.limbs.append(trunk)
+    crown, _, reach, _ = tg.point_at(trunk, 1.0)
+    serial = 0
+    tiers = ((9, 1.55, 1.95, 0.30, 0, 2), (6, 1.10, 1.45, 0.75, 0, 2), (5, 0.85, 1.1, -1.20, 1, 1), (3, 0.45, 0.6, 1.3, 2, 0))
+    for count, l_min, l_max, pitch, variant, keep in tiers:
+        offset = rng.uniform(0, tau)
         for i in range(count):
-            a = tau * (i / count) + rng.uniform(-0.18, 0.18) + (0.35 if count == 5 else 0.0)
-            ray = Vector((cos(a), sin(a), 0.0))
-            side = Vector((-ray.y, ray.x, 0.0))
-            pitch = pitch_base + rng.uniform(-0.08, 0.10)
-            fwd = (ray * cos(pitch) + up * sin(pitch)).normalized()
-            length = rng.uniform(l_min, l_max)
-            width = length * rng.uniform(0.38, 0.46)
-            orig = crown + ray * 0.04 + Vector((0.0, 0.0, -0.06 if count == 9 else 0.05))
-            ba.add_curved_frond_card(
-                bm_f, uv_f, orig, fwd, side, length, width,
-                arch=arch_val + rng.uniform(-0.05, 0.06), cup=0.09,
-                thickness=0.004, nu=2, nv=4, jitter=_jit(idx_box),
-            )
+            a = offset + tau * i / count + rng.uniform(-0.2, 0.2)
+            p = pitch + rng.uniform(-0.12, 0.12)
+            direction = (tg.radial(a) * cos(p) + veg.UP * sin(p)).normalized()
+            stipe_len = 0.12 if variant == 2 else rng.uniform(0.22, 0.32)
+            stipe = tg.grow_path(crown + Vector((0, 0, -0.05)), direction, stipe_len, 2, rng, wobble=0.04)
+            skel.limbs.append(tg.Limb(stipe, [0.028, 0.022, 0.018], reach, "secondary_branches",
+                                      sides=(5, 4, 0) if variant != 2 else (4, 0, 0)))
+            end, _, ereach, etan = tg.point_at(skel.limbs[-1], 1.0)
+            serial += 1
+            arch = (0.32, 0.48) if variant == 0 else ((0.05, 0.12) if variant == 1 else (0.9, 1.2))
+            skel.clusters.append(tg.Cluster(end, etan, rng.uniform(l_min, l_max), ereach, (variant,),
+                                            seed * 1000 + serial, style="frond", keep=keep, cards=1, aspect=0.40,
+                                            arch=arch, cup=0.10 if variant != 1 else 0.02))
+    tg.crown_pivots(skel, lift=0.2, toward=0.3)
+    return skel
 
-    bmesh.ops.recalc_face_normals(bm_f, faces=list(bm_f.faces))
-    bmesh.ops.triangulate(bm_f, faces=list(bm_f.faces), quad_method="FIXED", ngon_method="EAR_CLIP")
 
-    bark_imgs = ba.build_blender_maps(
-        ba.paint_bark_atlas(seed=seed + 13, size=1024, bark_srgb=(0.24, 0.17, 0.12), moss_amount=0.52),
-        rgba_keys=(),
-    )
-    pal = {
-        "deep": [0.025, 0.095, 0.022],
-        "mid": [0.062, 0.205, 0.038],
-        "tip": [0.155, 0.330, 0.055],
-        "vein": [0.195, 0.355, 0.082],
-        "twig": [0.125, 0.095, 0.048],
-    }
-    fol_imgs = ba.build_blender_maps(
-        ba.paint_botanical_atlas("fern_frond", seed=seed + 31, size=1024, palette=pal),
-        rgba_keys=("color",),
-    )
-    _merge_two_mats(
-        wood.finish(), bm_f,
-        ba.opaque_material(bark_imgs, "Tree Fern Trunk"),
-        ba.mask_material(fol_imgs, "Tree Fern Fronds", cutoff=0.45),
-        recipe["id"],
-    )
+def paint_fern(seed):
+    pal = ap.palette((0.16, 0.34, 0.11), (0.36, 0.52, 0.18), (0.26, 0.18, 0.11), desaturate=0.12)
+    pal["dead"] = ap.lin((0.30, 0.20, 0.10))
+    pal["dead_tip"] = ap.lin((0.42, 0.31, 0.16))
+    sheet = ap.Sheet(1024, np.random.default_rng(seed + 31))
+    ap.twig_strip(sheet, ap.lin((0.22, 0.17, 0.10)))
+    rng = np.random.default_rng(seed + 32)
+    ap.frond(sheet, FROND_REGIONS[0], pal, rng, pinnae=19)
+    ap.frond(sheet, FROND_REGIONS[1], pal, rng, pinnae=17, dead=True)
+    ap.frond(sheet, FROND_REGIONS[2], pal, rng, pinnae=15, young=True)
+    return sheet.finish(normal_strength=2.4)
+
+
+def build_tree_fern(recipe, out_dir):
+    seed = int(recipe["seed"])
+    skel = fern_skeleton(seed)
+    mats = _materials(recipe, skel, ap.paint_bark("fibrous", seed + 13, 1024, (0.24, 0.17, 0.12), 0.65, 0.25),
+                      paint_fern(seed), "tree_fern")
+    return veg.export_chain(out_dir, lambda lod: tg.mesh_level(recipe["id"], skel, lod, mats, FROND_REGIONS),
+                            LEVELS)

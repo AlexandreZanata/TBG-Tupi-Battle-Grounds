@@ -62,6 +62,8 @@ pub struct VaultView {
     pub bag: Vec<VaultSlot>,
     pub storage: Vec<VaultSlot>,
     pub result: VaultResult,
+    /// ECO04 (1.17): every owned weapon instance in the bag or the vault, by its slot.
+    pub weapons: Vec<crate::WeaponCard>,
 }
 
 impl VaultView {
@@ -101,6 +103,9 @@ impl VaultView {
                 return Err(WireError::InvalidEconomy);
             }
         }
+        if !crate::armory::cards_ok(&self.weapons) {
+            return Err(WireError::InvalidEconomy);
+        }
         Ok(())
     }
     pub(crate) fn encode(&self, w: &mut Writer) -> Result<(), WireError> {
@@ -122,7 +127,7 @@ impl VaultView {
                 w.append(&r.item_id)?;
             }
         }
-        Ok(())
+        crate::armory::cards(w, &self.weapons)
     }
     pub(crate) fn decode(r: &mut Reader<'_>) -> Result<Self, WireError> {
         let (
@@ -152,6 +157,8 @@ impl VaultView {
                 })
                 .collect()
         };
+        let bag = rows(MAX_BAG_SLOTS)?;
+        let storage = rows(MAX_VAULT_SLOTS)?;
         Ok(Self {
             epoch,
             revision,
@@ -162,8 +169,9 @@ impl VaultView {
             wallet_revision,
             stored_coins,
             result,
-            bag: rows(MAX_BAG_SLOTS)?,
-            storage: rows(MAX_VAULT_SLOTS)?,
+            bag,
+            storage,
+            weapons: crate::armory::read_cards(r, crate::armory::MAX_WEAPON_CARDS)?,
         })
     }
 }

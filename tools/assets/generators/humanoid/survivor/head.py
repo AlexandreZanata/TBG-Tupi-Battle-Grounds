@@ -28,6 +28,71 @@ EXPRESSIONS = {
 }
 
 
+# The bake_face relief and every facial pigment are authored on this head; UVs follow its topology.
+CANONICAL = {"muscularity": 0.56, "jaw_width": 1.035, "nose_length": 1.03, "face_width": 1.0}
+# Resting tone baked into each neutral face from the facial action units: (unit, weight per unit of
+# `brow_set` or `mouth_set`). Negative `brow_set` knits the brows, positive raises them.
+BROW_SET = {-1: (("down", 0.42), ("slit", 0.16)), 1: (("up", 0.36), ("opened-up", 0.10))}
+MOUTH_SET = {-1: (("mouth-depression", 0.34), ("mouth-compression", 0.22)), 1: (("mouth-corner-puller", 0.30),)}
+
+
+def _gauss(x, h, cx, ch, dx, dh):
+    return np.exp(-(((np.abs(x) - cx) / dx) ** 2) - ((h - ch) / dh) ** 2)
+
+
+def _female(x, h, f, amount):
+    """Female facial structure in source units: (x scale, forward offset in meters, z offset in meters)."""
+    brow = _gauss(x, h, 0.29, 7.49, 0.30, 0.17)
+    forehead = _gauss(x, h, 0.0, 7.85, 0.55, 0.25)
+    nose = np.exp(-((x / 0.22) ** 2) - ((h - 6.95) / 0.30) ** 2)
+    cheek = _gauss(x, h, 0.47, 7.02, 0.26, 0.26)
+    lips = np.exp(-((x / 0.30) ** 2) - ((h - 6.60) / 0.13) ** 2)
+    chin = np.exp(-((x / 0.30) ** 2) - ((h - 6.30) / 0.16) ** 2)
+    gonion = _gauss(x, h, 0.50, 6.40, 0.18, 0.25)
+    buccal = _gauss(x, h, 0.50, 6.75, 0.20, 0.20)
+    neck = np.clip((6.35 - h) / 0.30, 0, 1)
+    # Smaller ears that sit closer to the head: only the part standing off the skull folds in.
+    ear = np.exp(-(((h - 7.30) / 0.42) ** 2)) * np.clip((np.abs(x) - 0.74) / 0.04, 0, 1)
+    ears = 1 - 0.25 * amount * ear * np.maximum(np.abs(x) - 0.76, 0) / np.maximum(np.abs(x), 0.5)
+    # A smaller, narrower nose and chin, a less flared jaw angle and a slimmer neck; fuller cheeks and
+    # lips; a softer brow.
+    scale = (1 - amount * (0.10 * nose + 0.06 * chin + 0.05 * gonion + 0.04 * neck - 0.04 * buccal)) * ears
+    forward = amount * (-0.0042 * brow + 0.0018 * forehead - 0.0030 * nose + 0.0024 * cheek + 0.0016 * lips
+                        - 0.0026 * chin) * f
+    # The lips are a little taller around the mouth line, the brow sits a little higher over the eyes and
+    # the shorter female chin rises toward the mouth.
+    chin_rise = np.exp(-(((h - 6.30) / 0.20) ** 2)) * f
+    rise = amount * (0.0012 * np.tanh((h - 6.60) / 0.06) * lips + 0.0010 * brow + 0.0030 * chin_rise)
+    return scale, forward, rise
+
+
+def _weathering(x, h, f, amount):
+    """Age: hollower cheeks, a heavier jaw line and a slightly lower brow, in meters."""
+    cheek = _gauss(x, h, 0.42, 6.92, 0.18, 0.20)
+    jowl = _gauss(x, h, 0.42, 6.36, 0.16, 0.16)
+    brow = _gauss(x, h, 0.36, 7.47, 0.22, 0.12)
+    scale = 1 + 0.035 * amount * jowl
+    forward = -0.0022 * amount * cheek * f
+    rise = -0.0016 * amount * (brow + jowl)
+    return scale, forward, rise
+
+
+def rest_movement(source, anatomy):
+    """The neutral's baked resting tone: brow tension, mouth set and one brow riding higher."""
+    movement = np.zeros_like(source["points"])
+    for key, table in (("brow_set", BROW_SET), ("mouth_set", MOUTH_SET)):
+        value = anatomy.get(key, 0.0)
+        for name, weight in table.get(int(np.sign(value)), ()):
+            movement = movement + unit(source, name) * weight * abs(value)
+    # Real faces are never mirror images: positive `asymmetry` lifts the left brow, negative the right,
+    # and the other eye narrows a little.
+    value = anatomy.get("asymmetry", 0.0)
+    side, other = ("left", "right") if value >= 0 else ("right", "left")
+    movement = movement + (source[f"eyebrows-{side}-up"] * 0.30 + source[f"eye-{other}-slit"] * 0.10) * abs(value)
+    # The female eye sits a little more open under a finer lid.
+    return movement + unit(source, "opened-up") * 0.22 * anatomy.get("female", 0.0)
+
+
 def fit(points, anatomy):
     x, h, depth = points.T
     # IPD and chin-to-crown distance anchor the head to the old eye line and the existing headwear.
@@ -53,14 +118,49 @@ def fit(points, anatomy):
     cheek = np.exp(-(((abs(x) - 0.48) / 0.30) ** 2) - ((h - 7.06) / 0.30) ** 2)
     y -= 0.008 * structure * brow * f + 0.0028 * (1 - structure) * cheek * f
     y -= 0.007 * structure * np.exp(-((x / 0.29) ** 2) - ((h - 6.26) / 0.18) ** 2) * f
+    female_scale, female_forward, female_rise = _female(x, h, f, anatomy.get("female", 0.0))
+    age = np.clip((anatomy.get("age", 0.35) - 0.4) / 0.6, 0, 1)
+    age_scale, age_forward, age_rise = _weathering(x, h, f, age)
+    y -= female_forward + age_forward
+    z = z + female_rise + age_rise
+    # The body variation narrows the whole head with the shoulders (`Warp.width`); a skull keeps its
+    # breadth whatever the shoulders do, so the face undoes it above the neck seam.
+    # The jaw keeps 40% of the variation's breadth: a broad frame carries a broader jaw, and a narrow one a
+    # finer jaw, without the full shoulder ratio that would make a V-shaped face. The neck seam keeps it
+    # all, so the head meets the sculpted neck without a step.
+    seam = np.clip((h - 5.85) / 0.40, 0, 1)
+    ramp = np.clip((h - 6.1) / 0.7, 0, 1)
+    skull = seam**2 * (3 - 2 * seam) * (0.6 + 0.4 * ramp**2 * (3 - 2 * ramp))
+    breadth = 1 + (1 / anatomy.get("shoulder_scale", 1.0) - 1) * skull
     # Slight asymmetry in nasion and lower lip keeps the neutral individual at rest.
     x = (
         (x + 0.010 * nose * f + 0.009 * np.sin(h * 4) * jaw * f)
         * 0.094
         * anatomy["face_width"]
         * jaw_width
+        * female_scale
+        * age_scale
+        * breadth
     )
     return np.stack((x, y, z), axis=1)
+
+
+def lid_margins():
+    """Each eye's lid margin on the canonical face as (u, v, upper) rows ordered around the eye.
+
+    The margin is the ring of eyelid vertices that rests on the globe, where the lashes grow.
+    """
+    with np.load(SOURCE.with_name("anatomical-head-runtime.npz")) as source:
+        points, faces, regions = source["points"], source["faces"], source["regions"]
+    lids = np.unique(faces[regions == 3])
+    canonical = fit(points, CANONICAL)
+    margins = []
+    for side in (-1, 1):
+        center = np.array([side * 0.30775, 7.28415, 1.24535])
+        near = [i for i in lids if np.linalg.norm(points[i] - center) < 0.146 and points[i, 2] > center[2]]
+        near.sort(key=lambda i: atan2(points[i, 1] - center[1], points[i, 0] - center[0]))
+        margins.append(np.array([(*face_uv(canonical[i]), float(points[i, 1] > center[1])) for i in near]))
+    return margins
 
 
 def face_uv(point):
@@ -134,11 +234,14 @@ def build(patch, anatomy, master=False):
     path = SOURCE if master else SOURCE.with_name("anatomical-head-runtime.npz")
     with np.load(path) as source:
         points, faces = source["points"], source["faces"]
-        fitted = fit(points, anatomy)
+        rest = rest_movement(source, anatomy)
+        fitted = fit(points + rest, anatomy)
+        # Pigments and the baked relief stay on their facial features however the face is shaped.
+        canonical = fit(points, CANONICAL)
         ids = [patch.point(p, "head") for p in fitted]
         for poly, region in zip(faces, source["regions"]):
             vertices = [ids[i] for i in poly]
-            coords = [face_uv(fitted[i]) for i in poly]
+            coords = [face_uv(canonical[i]) for i in poly]
             if max(u for u, v in coords) - min(u for u, v in coords) > 0.5:
                 # The seam lies under the occipital hair. Clamp the sliver inside its atlas island.
                 high = sum(u for u, v in coords) > len(poly) / 2
@@ -161,7 +264,10 @@ def build(patch, anatomy, master=False):
             movement = sum(
                 unit(source, key) * weight for key, weight in components.items()
             )
-            patch.expressions[name] = fit(points + movement, anatomy) - fitted
+            patch.expressions[name] = fit(points + rest + movement, anatomy) - fitted
         patch.skull = BVHTree.FromPolygons([Vector(p) for p in fitted], faces.tolist())
+        # Facial hair grows from this surface (survivor.beard).
+        patch.face = {"ids": ids, "fitted": fitted, "canonical": canonical, "faces": faces,
+                      "regions": source["regions"]}
     for sign in (-1, 1):
         globe(patch, anatomy, sign)

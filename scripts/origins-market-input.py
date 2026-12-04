@@ -3,6 +3,9 @@
 
 usage: origins-market-input.py key g|Tab|Escape ...
        origins-market-input.py click X Y
+       origins-market-input.py rclick [X Y]
+       origins-market-input.py move DX DY [STEPS]   (relative, for first-person look)
+       origins-market-input.py hold SECONDS         (hold the left button where it is)
 """
 
 import ctypes
@@ -31,6 +34,9 @@ def display():
     t.XTestFakeMotionEvent.argtypes = [
         ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong,
     ]
+    t.XTestFakeRelativeMotionEvent.argtypes = [
+        ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_ulong,
+    ]
     d = x.XOpenDisplay(name.encode())
     if not d:
         sys.exit("private display unavailable")
@@ -46,12 +52,27 @@ def main(args):
             t.XTestFakeKeyEvent(d, code, 0, 80)
             x.XSync(d, 0)
             time.sleep(0.35)
-    elif args[0] == "click":
-        t.XTestFakeMotionEvent(d, -1, int(args[1]), int(args[2]), 0)
+    elif args[0] in ("click", "rclick"):
+        button = 1 if args[0] == "click" else 3
+        # Without coordinates the click lands where the pointer is (a captured first-person view).
+        if len(args) > 2:
+            t.XTestFakeMotionEvent(d, -1, int(args[1]), int(args[2]), 0)
+            x.XSync(d, 0)
+            time.sleep(0.25)
+        t.XTestFakeButtonEvent(d, button, 1, 0)
+        t.XTestFakeButtonEvent(d, button, 0, 90)
         x.XSync(d, 0)
-        time.sleep(0.25)
+    elif args[0] == "move":
+        steps = int(args[3]) if len(args) > 3 else 10
+        for _ in range(steps):
+            t.XTestFakeRelativeMotionEvent(d, int(args[1]) // steps, int(args[2]) // steps, 0)
+            x.XSync(d, 0)
+            time.sleep(0.016)
+    elif args[0] == "hold":
         t.XTestFakeButtonEvent(d, 1, 1, 0)
-        t.XTestFakeButtonEvent(d, 1, 0, 90)
+        x.XSync(d, 0)
+        time.sleep(float(args[1]))
+        t.XTestFakeButtonEvent(d, 1, 0, 0)
         x.XSync(d, 0)
     else:
         sys.exit(__doc__)

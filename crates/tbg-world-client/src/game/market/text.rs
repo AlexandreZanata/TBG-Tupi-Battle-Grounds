@@ -117,7 +117,7 @@ pub(super) fn rarity(l: Locale, level: u8) -> &'static str {
 }
 
 /// `dd/mm hh:mm` in UTC, without a calendar dependency.
-pub(super) fn when(unix: u64) -> String {
+pub(in crate::game) fn when(unix: u64) -> String {
     let days = unix / 86_400;
     let (h, m) = ((unix % 86_400) / 3_600, (unix % 3_600) / 60);
     // Civil date from days since 1970-01-01 (Howard Hinnant's algorithm).

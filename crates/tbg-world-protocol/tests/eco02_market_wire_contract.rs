@@ -25,7 +25,7 @@ fn goods() -> Vec<BarterGood> {
 
 #[test]
 fn eco02_largest_market_view_round_trips_within_one_frame() {
-    assert_eq!(VERSION_MINOR, 15);
+    assert!(VERSION_MINOR >= 15, "merchant views exist from 1.15 on");
     let view = MarketView {
         epoch: 1,
         merchant: "resource_trader".into(),

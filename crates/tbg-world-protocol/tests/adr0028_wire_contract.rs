@@ -9,7 +9,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_15.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_19.hex"), name)
 }
 
 #[test]
@@ -44,7 +44,8 @@ fn adr0028_rows_show_shoot_and_reload_actions() {
     let decode = |action: u8| {
         let mut bytes = fixture("snapshot_min");
         // ADR-0035 (1.14) appends the row's level, one more byte at the end.
-        let action_offset = bytes.len() - 7;
+        // ECO06 (1.19, ADR-0041) appends the row's standing, one more byte at the end.
+        let action_offset = bytes.len() - 8;
         bytes[action_offset] = action;
         decode_server(&bytes)
     };
