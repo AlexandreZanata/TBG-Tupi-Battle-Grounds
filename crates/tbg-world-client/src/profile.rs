@@ -2,30 +2,42 @@
 //!
 //! Once the mode marks its scene ready ([`ProfileReady`]) and a warm-up
 //! passes, every real frame time is recorded for a fixed duration, then a
-//! JSON report is written and the app exits. Vsync is off so the cost, not the display
-//! rate, is measured. The report separates the end-to-end frame (which
-//! includes presentation), the main-world ECS update (First to Last) and
-//! the GPU and CPU time of each render pass from Vulkan timestamp queries.
+//! JSON report is written and the app exits. The report keeps the end-to-end
+//! frame time, main-world update and observed render pass timings separate.
 
 mod lights;
+mod observations;
 mod render_assets;
 
-use std::{fs, path::PathBuf};
+use std::{
+    fs::File,
+    io::{self, BufWriter, Write},
+    path::{Path, PathBuf},
+};
 
-use bevy::{diagnostic::DiagnosticsStore, prelude::*, window::PrimaryWindow};
+use bevy::{
+    diagnostic::DiagnosticsStore,
+    prelude::*,
+    render::renderer::RenderAdapterInfo,
+    time::TimeSystems,
+    window::{PresentMode, PrimaryWindow},
+};
+use serde::Serialize;
 use web_time::Instant;
 
-use crate::diagnostics::{FrameWindow, PROFILE_WINDOW};
+use crate::{diagnostics::FrameWindow, game::settings::SettingsState};
 
 /// The owner's 120 FPS goal (PERF00): any longer frame is worth a trace.
 const SLOW_FRAME_MS: f32 = 1000.0 / 120.0;
-/// Software presentation (Xvfb) makes every frame slow; the samples keep them all.
-const SLOW_FRAME_LOGS: u32 = 64;
-const WARMUP_SECONDS: f32 = 5.0;
+const SLOW_FRAME_DETAILS: usize = 64;
+const CAPTURE_SAMPLES_PER_SECOND: usize = 480;
+const MAX_CAPTURE_SAMPLES: usize = 1_000_000;
+pub const PROFILE_DEFAULT_WARMUP_SECONDS: f32 = 5.0;
 
 #[derive(Clone, Debug)]
 pub struct ProfileOptions {
     pub seconds: f32,
+    pub warmup_seconds: f32,
     pub report: PathBuf,
     pub orbit: bool,
 }
@@ -40,62 +52,91 @@ pub struct ProfileRun {
     options: ProfileOptions,
     window: FrameWindow,
     update: FrameWindow,
+    render: observations::RenderObservations,
     update_started: Option<Instant>,
     ready_at: Option<f32>,
-    slow_logged: u32,
+    recorded_seconds: Option<f32>,
+    slow_frames: Vec<SlowFrame>,
     written: bool,
+}
+
+#[derive(Serialize)]
+struct SlowFrame {
+    elapsed_seconds: f32,
+    frame_ms: f32,
+    main_update_ms: f32,
+    entities: usize,
 }
 
 impl ProfileRun {
     /// Seconds into the recording, once it has started.
     pub fn recording(&self, now: f32) -> Option<f32> {
         self.ready_at
-            .map(|ready| now - ready - WARMUP_SECONDS)
-            .filter(|elapsed| *elapsed >= 0.0 && !self.written)
+            .map(|ready| now - ready - self.options.warmup_seconds)
+            .filter(|elapsed| *elapsed >= 0.0 && self.recorded_seconds.is_none())
     }
 
     pub fn orbit(&self) -> bool {
         self.options.orbit
     }
+
+    fn sample(
+        &mut self,
+        frame_seconds: f32,
+        elapsed: f32,
+        store: &DiagnosticsStore,
+        entities: &Query<Entity>,
+    ) {
+        if frame_seconds <= elapsed
+            && let Some(started) = self.update_started
+        {
+            let frame_ms = frame_seconds * 1000.0;
+            let main_update_ms = started.elapsed().as_secs_f32() * 1000.0;
+            self.window.push(frame_ms);
+            self.update.push(main_update_ms);
+            self.render.record(store, started);
+            if frame_ms > SLOW_FRAME_MS && self.slow_frames.len() < SLOW_FRAME_DETAILS {
+                self.slow_frames.push(SlowFrame {
+                    elapsed_seconds: elapsed,
+                    frame_ms,
+                    main_update_ms,
+                    entities: entities.iter().len(),
+                });
+            }
+        }
+        if elapsed >= self.options.seconds {
+            self.recorded_seconds = Some(elapsed);
+        }
+    }
 }
 
 /// Add the profiler to an app whose DefaultPlugins are already installed.
 pub fn install(app: &mut App, scene: &'static str, options: ProfileOptions) {
+    let capacity = (options.seconds.ceil() as usize)
+        .saturating_mul(CAPTURE_SAMPLES_PER_SECOND)
+        .min(MAX_CAPTURE_SAMPLES);
     render_assets::install(app);
     app.insert_resource(ProfileRun {
         scene,
         options,
-        window: FrameWindow::with_capacity(PROFILE_WINDOW),
-        update: FrameWindow::with_capacity(PROFILE_WINDOW),
+        window: FrameWindow::with_capacity(capacity),
+        update: FrameWindow::with_capacity(capacity),
+        render: observations::RenderObservations::default(),
         update_started: None,
         ready_at: None,
-        slow_logged: 0,
+        recorded_seconds: None,
+        slow_frames: Vec::with_capacity(SLOW_FRAME_DETAILS),
         written: false,
     })
     .init_resource::<ProfileReady>()
     .add_plugins(bevy::render::diagnostic::RenderDiagnosticsPlugin)
-    .add_systems(First, begin_update)
+    .add_systems(First, begin_update.after(TimeSystems))
     .add_systems(Last, record);
 }
 
-/// First system of the frame: start timing the main-world update.
+/// Start timing after the clock update so explicit frame pacing is outside this scope.
 fn begin_update(mut run: ResMut<ProfileRun>) {
     run.update_started = Some(Instant::now());
-}
-
-/// Mean milliseconds of each render-pass diagnostic, keyed by its path.
-fn render_passes(store: &DiagnosticsStore) -> serde_json::Map<String, serde_json::Value> {
-    store
-        .iter()
-        .filter(|diagnostic| diagnostic.path().as_str().starts_with("render/"))
-        .filter_map(|diagnostic| {
-            let mean = diagnostic.average()?;
-            Some((
-                diagnostic.path().as_str().to_owned(),
-                serde_json::json!((mean * 1000.0).round() / 1000.0),
-            ))
-        })
-        .collect()
 }
 
 fn record(
@@ -103,10 +144,13 @@ fn record(
     store: Res<DiagnosticsStore>,
     ready: Res<ProfileReady>,
     asset_probe: Res<render_assets::AssetProbe>,
+    adapter: Option<Res<RenderAdapterInfo>>,
+    settings: Option<Res<SettingsState>>,
+    hardware: Option<Res<crate::game::settings::hardware::HardwareGraphics>>,
     lights: lights::LightBudget,
     mut run: ResMut<ProfileRun>,
     entities: Query<Entity>,
-    meshes: Query<(), With<Mesh3d>>,
+    meshes: Query<Option<&ViewVisibility>, With<Mesh3d>>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut exit: MessageWriter<AppExit>,
 ) {
@@ -117,58 +161,81 @@ fn record(
         }
         return;
     };
-    let elapsed = now - ready_at;
-    if elapsed < WARMUP_SECONDS || run.written {
+    if run.written {
         return;
     }
-    if !asset_probe.requested() {
-        let frame = time.delta_secs() * 1000.0;
-        run.window.push(frame);
-        let update = run
-            .update_started
-            .map(|started| started.elapsed().as_secs_f32() * 1000.0);
-        if let Some(update) = update {
-            run.update.push(update);
-        }
-        // Slow frames are logged with the scene size so a hitch can be traced to
-        // what entered or left the view.
-        if frame > SLOW_FRAME_MS && run.slow_logged < SLOW_FRAME_LOGS {
-            run.slow_logged += 1;
-            warn!(
-                "Profile slow frame {frame:.2} ms (update {:.2} ms) at {elapsed:.2} s, {} entities",
-                update.unwrap_or_default(),
-                entities.iter().count()
-            );
-        }
+    if let Some(elapsed) = run.recording(now) {
+        run.sample(time.delta_secs(), elapsed, &store, &entities);
     }
-    if elapsed < WARMUP_SECONDS + run.options.seconds {
+    let Some(recorded_seconds) = run.recorded_seconds else {
         return;
-    }
+    };
     let Some(assets) = asset_probe.result() else {
         return;
     };
     let report = serde_json::json!({
+        "report_version": 2,
         "scene": run.scene,
         "build": if cfg!(debug_assertions) { "debug" } else { "release" },
-        "vsync": false,
+        "finished_unix_seconds": observations::finished_unix_seconds(),
+        "host_os": std::env::consts::OS,
+        "renderer": observations::renderer(adapter.as_deref()),
+        "graphics": settings.as_deref().map(|settings| serde_json::json!({
+            "preset": settings.detail.label(),
+            "configuration": settings.detail.configuration(),
+            "effective": hardware.as_deref().map(|hardware| hardware.effective(settings.detail)),
+        })),
+        "hardware": hardware.as_deref(),
+        "vsync": matches!(window.present_mode, PresentMode::AutoVsync | PresentMode::Fifo | PresentMode::FifoRelaxed | PresentMode::Mailbox),
+        "present_mode_requested": format!("{:?}", window.present_mode),
         "orbit": run.options.orbit,
         "viewport": [window.physical_width(), window.physical_height()],
         "ready_after_seconds": (ready_at * 100.0).round() / 100.0,
+        "capture": {
+            "warmup_seconds": run.options.warmup_seconds,
+            "requested_seconds": run.options.seconds,
+            "recorded_seconds": recorded_seconds,
+            "frame_samples_discarded": run.window.discarded(),
+            "update_samples_discarded": run.update.discarded(),
+        },
         "entities": entities.iter().count(),
         "mesh_entities": meshes.iter().count(),
+        "view_visible_mesh_entities": meshes.iter().flatten().filter(|visibility| visibility.get()).count(),
+        "process_memory": observations::process_memory(),
         "gpu_image_assets": assets.images,
         "mesh_materials": { "unique_ids": assets.material_ids, "extracted_instances": assets.material_instances },
         "shadow_lights": lights.snapshot(),
         "frames": run.window.summary(),
         "main_world_update": run.update.summary(),
-        "render_passes": render_passes(&store),
+        "render_passes": run.render.means(),
+        "render_pass_observations": run.render.counts(),
         "frame_ms_samples": run.window.samples(),
         "update_ms_samples": run.update.samples(),
+        "slow_frame_samples": run.slow_frames,
+        "measurement_scope": {
+            "present_mode": "VSync and present mode describe the window request; the backend can fall back.",
+            "visible_meshes": "Mesh entities marked view-visible by Bevy at report time.",
+            "main_world": "Main schedule elapsed after the First clock update through the Last sampler.",
+            "render_passes": "Latest finite value per diagnostic path per publication during capture. CPU/GPU paths ending in elapsed_cpu or elapsed_gpu are milliseconds; passes can overlap.",
+            "gpu_total": "Unavailable. Summing render diagnostic spans can double-count GPU work.",
+            "driver_vram": "Unavailable. GPU image descriptor bytes exclude buffers, driver allocations and residency.",
+            "external_telemetry": "GPU load, clocks, temperature, power, draw submissions, per-thread CPU and OS presentation timings require external instrumentation.",
+        },
     });
-    let text = serde_json::to_string_pretty(&report).unwrap_or_default();
-    if fs::write(&run.options.report, text + "\n").is_err() {
-        error!("The profile report could not be written");
-    }
+    let exit_status = match write_report(&run.options.report, &report) {
+        Ok(()) => AppExit::Success,
+        Err(error) => {
+            error!("Could not write profile report: {error}");
+            AppExit::error()
+        }
+    };
     run.written = true;
-    exit.write(AppExit::Success);
+    exit.write(exit_status);
+}
+
+fn write_report(path: &Path, report: &serde_json::Value) -> io::Result<()> {
+    let mut output = BufWriter::new(File::create(path)?);
+    serde_json::to_writer_pretty(&mut output, report)?;
+    writeln!(output)?;
+    output.flush()
 }

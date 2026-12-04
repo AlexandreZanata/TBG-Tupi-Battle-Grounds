@@ -1,0 +1,519 @@
+#!/usr/bin/env python3
+"""Capture fixed native Origins scenarios on disposable PostgreSQL and private Sway."""
+
+import argparse
+import hashlib
+import http.client
+import os
+import platform
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from contextlib import contextmanager
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from origins_performance_report import compare, read_json, write_json
+
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
+# These seeds select real weather through the shipped climate engine. Virtual time is
+# set once on the fixture; the authoritative clock runs normally during the capture.
+SCENARIOS = {
+    "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
+    "outer-forest": ("outer-forest", 39_600_000, "0300000000000000", None),
+    "river-basin": ("river-basin", 36_000_000, "0300000000000000", (-1710, 2500)),
+    "ancient-highlands": ("ancient-highlands", 57_600_000, "0300000000000000", None),
+    "city-night": ("capital", 73_800_000, "a36b010000000000", (-20, 4390)),
+    "basin-storm": ("river-basin", 54_000_000, "0700000000000000", (4250, 2210)),
+}
+
+
+def bounded_integer(minimum, maximum):
+    def parse(value):
+        number = int(value)
+        if minimum <= number <= maximum:
+            return number
+        raise argparse.ArgumentTypeError(f"expected {minimum}–{maximum}")
+
+    return parse
+
+
+def arguments():
+    cli = argparse.ArgumentParser(description=__doc__)
+    sub = cli.add_subparsers(dest="action", required=True)
+    sub.add_parser("list", help="list the prepared native scenarios")
+    run = sub.add_parser("run", help="record one scenario into a new output directory")
+    for name in ("client", "server", "out"):
+        run.add_argument(f"--{name}", required=True, type=Path)
+    run.add_argument("--assets", type=Path, default=ROOT / "assets")
+    run.add_argument("--content", type=Path, default=ROOT / "content")
+    run.add_argument("--scenario", choices=tuple(SCENARIOS), required=True)
+    run.add_argument("--preset", choices=("Low", "Medium", "High", "Extra-High"), default="High")
+    run.add_argument("--resolution", choices=("1920x1080", "1280x720"), default="1920x1080")
+    run.add_argument("--duration", type=bounded_integer(1, 120), default=60)
+    run.add_argument("--warmup", type=bounded_integer(1, 120))
+    run.add_argument("--repeat", type=bounded_integer(1, 10), default=3)
+    run.add_argument(
+        "--revision", help="source commit corresponding to the supplied release client"
+    )
+    run.add_argument("--adapter", help="optional case-sensitive wgpu adapter selector")
+    run.add_argument("--walk", action="store_true", help="use the built-in scripted walk")
+    run.add_argument(
+        "--legacy", action="store_true", help="use the legacy profile CLI and its 5s warm-up"
+    )
+    report = sub.add_parser("compare", help="write a report for strictly matched native captures")
+    report.add_argument("baseline", type=Path)
+    report.add_argument("candidate", type=Path)
+    report.add_argument("--out", required=True, type=Path)
+    report.add_argument(
+        "--diagnostic",
+        action="store_true",
+        help="compare assets and ECS only, including software presentation",
+    )
+    return cli.parse_args()
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def cleaner_environment():
+    excluded = {"DOCKER_HOST", "DOCKER_CONTEXT", "RUST_LOG", "WGPU_ADAPTER_NAME"}
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith(("TBG_", "WGPU_")) and key not in excluded
+    }
+
+
+def local_docker_environment():
+    env = cleaner_environment()
+    runtime = env.get("XDG_RUNTIME_DIR")
+    rootless = Path(runtime) / "docker.sock" if runtime else None
+    socket_path = rootless if rootless and rootless.is_socket() else Path("/var/run/docker.sock")
+    env["DOCKER_HOST"] = f"unix://{socket_path}"
+    return env
+
+
+def scenario(content, key):
+    region, clock, seed, position = SCENARIOS[key]
+    if position is None:
+        source = read_json(content / "regions" / f"{region}.json")
+        pad = next(pad for pad in source["spawn_pads"] if pad["id"] == source["default_spawn_pad"])
+        bounds = pad["bounds"]
+        position = tuple(
+            (bounds[f"min_{axis}_cm"] + bounds[f"max_{axis}_cm"]) // 2 for axis in "xz"
+        )
+    return {
+        "id": key,
+        "region": region,
+        "clock_ms": clock,
+        "seed_le_hex": seed,
+        "position_cm": position,
+    }
+
+
+def host():
+    cpu_info = Path("/proc/cpuinfo").read_text()
+    cpu = re.search(r"^(?:model name|Hardware)\s*:\s*(.+)$", cpu_info, re.MULTILINE)
+    return {
+        "platform": platform.platform(),
+        "cpu": cpu[1] if cpu else platform.machine(),
+        "logical_cpu_count": os.cpu_count(),
+    }
+
+
+def run(options):
+    if platform.system() != "Linux":
+        raise ValueError("the private Sway benchmark runner requires Linux")
+    warmup = options.warmup or (5 if options.legacy else 15)
+    if options.legacy and warmup != 5:
+        raise ValueError("--legacy requires a 5-second warm-up")
+    if options.revision is not None and not re.fullmatch(r"[a-f0-9]{7,64}", options.revision):
+        raise ValueError("--revision must be a commit hash")
+    out = options.out.resolve()
+    paths = {
+        name: getattr(options, name).resolve(strict=True)
+        for name in ("client", "server", "assets", "content")
+    }
+    match = {
+        "scenario": scenario(paths["content"], options.scenario),
+        "host": host(),
+        "presentation": "sway-headless-vulkan-144hz",
+        "preset": options.preset,
+        "resolution": options.resolution,
+        "duration": options.duration,
+        "warmup": warmup,
+        "walk": options.walk,
+        "audio": "muted",
+        "server_sha256": digest(paths["server"]),
+        "content_catalog_sha256": digest(paths["content"] / "catalog.json"),
+        "asset_registry_sha256": digest(paths["assets"] / "registry.json"),
+    }
+    manifest = {
+        "schema_version": 1,
+        "comparison": match,
+        "revision": options.revision,
+        "client_sha256": digest(paths["client"]),
+        "runs": [],
+    }
+    out.mkdir(mode=0o700, parents=True, exist_ok=False)
+    for index in range(1, options.repeat + 1):
+        folder = out / f"run-{index:02}"
+        folder.mkdir(mode=0o700)
+        report = folder / "profile.json"
+        plan = {
+            **{key: str(path) for key, path in paths.items()},
+            **match,
+            "legacy": options.legacy,
+            "adapter": options.adapter,
+            "out": str(folder),
+        }
+        with tempfile.TemporaryDirectory(prefix="tbg-perf-plan-") as temp:
+            plan_path = Path(temp) / "plan.json"
+            write_json(plan_path, plan)
+            subprocess.run(
+                [
+                    SCRIPTS / "origins-db-fixture.sh",
+                    sys.executable,
+                    __file__,
+                    "_fixture",
+                    plan_path,
+                ],
+                check=True,
+                cwd=ROOT,
+                env=local_docker_environment(),
+            )
+        presentation = presentation_status(folder / "display.log")
+        manifest["runs"].append(
+            {
+                "report": str(report.relative_to(out)),
+                "presentation": presentation,
+                "adapter": adapter_info(folder / "client.log"),
+            }
+        )
+        if presentation != "accelerated":
+            print(f"{folder.name}: {presentation} presentation. Use --diagnostic to compare.")
+    write_json(out / "manifest.json", manifest)
+
+
+def fixture_url(name):
+    value = os.environ.get(f"TBG_ORIGINS_TEST_{name}_URL", "")
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme != "postgresql"
+        or parsed.hostname != "127.0.0.1"
+        or not parsed.port
+        or parsed.username != f"tbg_origins_{name.lower()}"
+        or not parsed.password
+        or parsed.path != "/tbg_origins_test"
+    ):
+        raise ValueError("a disposable local PostgreSQL fixture is required")
+    return value
+
+
+def game_ports():
+    with socket.socket() as game, socket.socket() as ops:
+        game.bind(("127.0.0.1", 0))
+        ops.bind(("127.0.0.1", 0))
+        return game.getsockname()[1], ops.getsockname()[1]
+
+
+def seed_world(plan):
+    container = os.environ.get("TBG_ORIGINS_TEST_POSTGRES_CONTAINER", "")
+    if not re.fullmatch(r"[a-f0-9]{12,64}", container):
+        raise ValueError("a disposable PostgreSQL container is required")
+    docker_env = local_docker_environment()
+    labels = subprocess.check_output(
+        [
+            "docker",
+            "inspect",
+            "--format",
+            '{{ index .Config.Labels "com.docker.compose.project" }}',
+            container,
+        ],
+        text=True,
+        env=docker_env,
+    ).strip()
+    if not re.fullmatch(r"tbg-origins-fixture-[a-f0-9]{12}", labels):
+        raise ValueError("the database must belong to the Origins fixture")
+    scene = plan["scenario"]
+    x, z = scene["position_cm"]
+    query = """
+BEGIN;
+WITH anchor AS (SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS clock_ms)
+UPDATE tbg_origins.world_climate
+SET clock_epoch_utc_ms = anchor.clock_ms, world_epoch_utc_ms = anchor.clock_ms,
+    clock_phase_virtual_ms = :'phase'::bigint, climate_seed = decode(:'seed', 'hex')
+FROM anchor
+WHERE world_id = 1;
+UPDATE tbg_origins.character_locations
+SET region_id = (SELECT region_id FROM tbg_origins.regions
+                 WHERE world_id = 1 AND region_content_id = :'region'),
+    x_cm = :'x'::integer, z_cm = :'z'::integer
+WHERE world_id = 1;
+COMMIT;
+"""
+    command = [
+        "docker",
+        "exec",
+        "-i",
+        container,
+        "psql",
+        "-X",
+        "-U",
+        "tbg_origins_bootstrap",
+        "-d",
+        "tbg_origins_test",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-v",
+        f"phase={scene['clock_ms']}",
+        "-v",
+        f"seed={scene['seed_le_hex']}",
+        "-v",
+        f"region={scene['region']}",
+        "-v",
+        f"x={x}",
+        "-v",
+        f"z={z}",
+    ]
+    result = subprocess.check_output(command, input=query, text=True, env=docker_env)
+    if result.splitlines() != ["BEGIN", "UPDATE 1", "UPDATE 1", "COMMIT"]:
+        raise ValueError("expected one fixture world and one actor")
+
+
+@contextmanager
+def process(command, log, env):
+    with (
+        log.open("w") as output,
+        subprocess.Popen(
+            command, env=env, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT
+        ) as child,
+    ):
+        try:
+            yield child
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+
+
+def wait_for_authority(server, port):
+    for _ in range(100):
+        if server.poll() is not None:
+            break
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=0.3)
+        try:
+            connection.request("GET", "/health")
+            if connection.getresponse().status == 200:
+                return
+        except (OSError, http.client.HTTPException):
+            pass
+        finally:
+            connection.close()
+        time.sleep(0.1)
+    raise ValueError("the fixture authority did not become healthy")
+
+
+def fixture(plan_path):
+    plan = read_json(plan_path)
+    out = Path(plan["out"])
+    game, ops = game_ports()
+    env = cleaner_environment()
+    env.update(
+        TBG_ORIGINS_DB_URL=fixture_url("RUNTIME"),
+        TBG_ORIGINS_MIGRATOR_URL=fixture_url("MIGRATOR"),
+        TBG_ORIGINS_GAME_BIND=f"127.0.0.1:{game}",
+        TBG_ORIGINS_OPS_BIND=f"127.0.0.1:{ops}",
+        TBG_ORIGINS_CONTENT_DIR=plan["content"],
+    )
+    with tempfile.TemporaryDirectory(prefix="tbg-perf-session-") as temp:
+        token = Path(temp) / "client.token"
+        with (out / "migrate.log").open("w") as log:
+            subprocess.run(
+                [plan["server"], "migrate"],
+                cwd=ROOT,
+                env=env,
+                check=True,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+            )
+        subprocess.run(
+            [plan["server"], "issue", "--dev", token],
+            cwd=ROOT,
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        seed_world(plan)
+        private_plan = Path(temp) / "launch.json"
+        write_json(private_plan, {**plan, "token": str(token), "game_port": game})
+        display_env = cleaner_environment()
+        display_env["TBG_PRIVATE_SWAY_DEBUG"] = "1"
+        with (
+            process([plan["server"], "serve", "--dev"], out / "server.log", env) as authority,
+            (out / "display.log").open("w") as display,
+        ):
+            wait_for_authority(authority, ops)
+            subprocess.run(
+                [
+                    sys.executable,
+                    SCRIPTS / "origins-private-display.py",
+                    sys.executable,
+                    __file__,
+                    "_capture",
+                    private_plan,
+                ],
+                cwd=ROOT,
+                check=True,
+                env=display_env,
+                stdout=display,
+                stderr=subprocess.STDOUT,
+            )
+
+
+def capture(plan_path):
+    display = os.environ.get("DISPLAY")
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR", ""))
+    if (
+        not display
+        or display != os.environ.get("TBG_PRIVATE_SWAY_DISPLAY")
+        or not runtime.name.startswith("tbg-sway-")
+    ):
+        raise ValueError("a private Sway display is required")
+    plan = read_json(plan_path)
+    out = Path(plan["out"])
+    config = Path(plan_path).parent / "settings"
+    settings = config / "tbg-origins" / "settings.json"
+    settings.parent.mkdir(parents=True)
+    preset = plan["preset"]
+    if preset == "Extra-High":
+        preset = "Ultra" if plan["legacy"] else "ExtraHigh"
+    write_json(settings, {"detail": preset, "language": "EnUs", "muted": True})
+    env = cleaner_environment()
+    env.update(
+        XDG_CONFIG_HOME=str(config),
+        ALSOFT_DRIVERS="null",
+        WGPU_BACKEND="vulkan",
+        TBG_PRIVATE_SWAY_DISPLAY=display,
+        RUST_LOG="bevy_render::renderer=info,tbg_world_client::profile=info",
+    )
+    if plan["adapter"]:
+        env["WGPU_ADAPTER_NAME"] = plan["adapter"]
+    report = out / "profile.json"
+    command = [
+        plan["client"],
+        "--connect",
+        f"ws://127.0.0.1:{int(plan['game_port'])}/ws",
+        "--asset-root",
+        plan["assets"],
+        "--token-file",
+        plan["token"],
+        "--profile",
+        str(plan["duration"]),
+        "--profile-report",
+        report,
+    ]
+    if not plan["legacy"]:
+        command += ["--profile-warmup", str(plan["warmup"])]
+    if plan["walk"]:
+        command += ["--profile-walk"]
+    with (
+        process(command, out / "client.log", env) as client,
+        (out / "geometry.txt").open("w") as geo,
+    ):
+        subprocess.run(
+            [sys.executable, SCRIPTS / "origins-profile-window.py", plan["resolution"]],
+            check=True,
+            timeout=30,
+            env=env,
+            stdout=geo,
+        )
+        if client.wait(timeout=plan["duration"] + plan["warmup"] + 180):
+            raise ValueError(f"the profile client failed. See {out / 'client.log'}")
+    measured = read_json(report)
+    if (
+        measured["build"] != "release"
+        or measured["vsync"] is not False
+        or measured["viewport"] != list(map(int, plan["resolution"].split("x")))
+        or measured["orbit"] is not plan["walk"]
+    ):
+        raise ValueError(
+            "the measured build, VSync, viewport or route differs from the requested setting"
+        )
+    if not measured["frame_ms_samples"]:
+        raise ValueError("the profiler recorded no frame samples")
+    if not plan["legacy"]:
+        graphics = measured["graphics"]
+        capture_options = measured["capture"]
+        if (
+            graphics["preset"] != plan["preset"]
+            or graphics["configuration"]["render_scale"] != 1.0
+            or capture_options["warmup_seconds"] != plan["warmup"]
+            or capture_options["requested_seconds"] != plan["duration"]
+        ):
+            raise ValueError(
+                "the profiler used different graphics or capture settings than requested"
+            )
+
+
+def adapter_info(log):
+    adapter = re.search(
+        r'AdapterInfo \{ name: "([^"]+)",.*?driver: "([^"]*)", '
+        r'driver_info: "([^"]*)", backend: (\w+)',
+        log.read_text(),
+    )
+    if (
+        not adapter
+        or adapter[4] != "Vulkan"
+        or re.search(r"llvmpipe|lavapipe|swiftshader", adapter[1], re.IGNORECASE)
+    ):
+        raise ValueError("the profile did not report a hardware Vulkan adapter")
+    return dict(zip(("name", "driver", "driver_info", "backend"), adapter.groups()))
+
+
+def presentation_status(log):
+    display = log.read_text()
+    software = r"falling back to sw\b|failed to initialize glamor(?:,|\s*$)|llvmpipe|lavapipe|swrast|creating pixman renderer"
+    if re.search(software, display, re.IGNORECASE):
+        return "software"
+    if re.search(
+        r"glamor(?: X acceleration)? (?:initialized|enabled)|GL renderer: .+",
+        display,
+        re.IGNORECASE,
+    ):
+        return "accelerated"
+    return "unconfirmed"
+
+
+def main():
+    # The outer wrapper creates private plans for these subprocesses.
+    if len(sys.argv) == 3 and sys.argv[1] in ("_fixture", "_capture"):
+        launcher = fixture if sys.argv[1] == "_fixture" else capture
+        launcher(Path(sys.argv[2]))
+        return
+    options = arguments()
+    if options.action == "list":
+        for name, (region, clock, _, _) in SCENARIOS.items():
+            hours, remainder = divmod(clock // 60_000, 60)
+            print(f"{name:20} {region:20} {hours:02}:{remainder:02} virtual start")
+    elif options.action == "run":
+        run(options)
+    elif options.action == "compare":
+        compare(options.baseline, options.candidate, options.out, options.diagnostic)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyError, OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(f"Performance lab failed: {error}")

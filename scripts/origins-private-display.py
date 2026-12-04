@@ -40,7 +40,10 @@ def run(command, runtime):
     env.update(XDG_RUNTIME_DIR=str(runtime), WLR_BACKENDS="headless", WLR_HEADLESS_OUTPUTS="1")
     config = runtime / "sway.conf"
     config.write_text(CONFIG)
-    compositor = subprocess.Popen(["sway", "--unsupported-gpu", "-c", str(config)], env=env)
+    command_line = ["sway", "--unsupported-gpu", "-c", str(config)]
+    if env.pop("TBG_PRIVATE_SWAY_DEBUG", "") == "1":
+        command_line.append("-d")
+    compositor = subprocess.Popen(command_line, env=env)
     try:
         ipc, display = private_endpoint(runtime, compositor)
         outputs = json.loads(subprocess.check_output(

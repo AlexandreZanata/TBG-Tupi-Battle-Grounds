@@ -219,9 +219,9 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-walk]]";
+const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-walk]]";
 
-const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-orbit]]";
+const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-orbit]]";
 
 pub(crate) fn run() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -274,12 +274,13 @@ fn run_prototype(args: &[String]) -> Result<(), String> {
     let mut orbit = false;
     let mut resolution = (1280, 720);
     let mut fullscreen = false;
+    let mut warmup = None;
     let mut args = args.iter();
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--profile-orbit" => orbit = true,
             "--fullscreen" => fullscreen = true,
-            "--asset-root" | "--profile" | "--profile-report" | "--window" => {
+            "--asset-root" | "--profile" | "--profile-report" | "--profile-warmup" | "--window" => {
                 let value = args.next().ok_or("Missing prototype option value")?;
                 match flag.as_str() {
                     "--window" => {
@@ -292,15 +293,8 @@ fn run_prototype(args: &[String]) -> Result<(), String> {
                             .ok_or("--window expects WIDTHxHEIGHT")?
                     }
                     "--asset-root" => root = Some(PathBuf::from(value)),
-                    "--profile" => {
-                        seconds = Some(
-                            value
-                                .parse::<f32>()
-                                .ok()
-                                .filter(|seconds| (1.0..=120.0).contains(seconds))
-                                .ok_or("--profile expects 1 to 120 seconds")?,
-                        )
-                    }
+                    "--profile" => seconds = Some(profile_duration(value)?),
+                    "--profile-warmup" => warmup = Some(profile_warmup(value)?),
                     _ => report = Some(PathBuf::from(value)),
                 }
             }
@@ -310,10 +304,12 @@ fn run_prototype(args: &[String]) -> Result<(), String> {
     let profile = match (seconds, report) {
         (Some(seconds), Some(report)) => Some(prototype::ProfileOptions {
             seconds,
+            warmup_seconds: warmup
+                .unwrap_or(tbg_world_client::profile::PROFILE_DEFAULT_WARMUP_SECONDS),
             report,
             orbit,
         }),
-        (None, None) if !orbit => None,
+        (None, None) if !orbit && warmup.is_none() => None,
         _ => return Err("--profile and --profile-report go together".to_owned()),
     };
     let root = asset_root(root)?;
@@ -331,6 +327,7 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut explicit_root = None;
     let mut options = game::GameOptions::default();
     let (mut seconds, mut report, mut walk) = (None, None, false);
+    let mut warmup = None;
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--fullscreen" => {
@@ -356,15 +353,8 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--connect" => endpoint = value,
             "--token-file" => token_file = Some(PathBuf::from(value)),
             "--asset-root" => explicit_root = Some(PathBuf::from(value)),
-            "--profile" => {
-                seconds = Some(
-                    value
-                        .parse::<f32>()
-                        .ok()
-                        .filter(|seconds| (1.0..=120.0).contains(seconds))
-                        .ok_or("--profile expects 1 to 120 seconds")?,
-                )
-            }
+            "--profile" => seconds = Some(profile_duration(&value)?),
+            "--profile-warmup" => warmup = Some(profile_warmup(&value)?),
             "--profile-report" => report = Some(PathBuf::from(value)),
             "--outpost-tour" => options.outpost_tour = Some(PathBuf::from(value)),
             "--terrain" => {
@@ -379,10 +369,12 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     options.profile = match (seconds, report) {
         (Some(seconds), Some(report)) => Some(tbg_world_client::profile::ProfileOptions {
             seconds,
+            warmup_seconds: warmup
+                .unwrap_or(tbg_world_client::profile::PROFILE_DEFAULT_WARMUP_SECONDS),
             report,
             orbit: walk,
         }),
-        (None, None) if !walk => None,
+        (None, None) if !walk && warmup.is_none() => None,
         _ => return Err("--profile and --profile-report go together".to_owned()),
     };
     let credential = read_credential(&token_file.ok_or("Choose a local credential file")?)?;
@@ -394,6 +386,22 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         options,
     )
     .map_err(str::to_owned)
+}
+
+fn profile_duration(value: &str) -> Result<f32, &'static str> {
+    value
+        .parse()
+        .ok()
+        .filter(|seconds| (1.0..=1_800.0).contains(seconds))
+        .ok_or("--profile expects 1 to 1800 seconds")
+}
+
+fn profile_warmup(value: &str) -> Result<f32, &'static str> {
+    value
+        .parse()
+        .ok()
+        .filter(|seconds| (0.0..=120.0).contains(seconds))
+        .ok_or("--profile-warmup expects 0 to 120 seconds")
 }
 
 fn read_credential(path: &Path) -> Result<[u8; 32], &'static str> {

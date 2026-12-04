@@ -73,9 +73,6 @@ pub(super) fn install(app: &mut App) {
     }
 }
 impl AssetProbe {
-    pub(super) fn requested(&self) -> bool {
-        self.0.requested.load(Ordering::Relaxed)
-    }
     pub(super) fn result(&self) -> Option<&RenderSnapshot> {
         self.0.requested.store(true, Ordering::Relaxed);
         self.0.result.get()
@@ -124,7 +121,7 @@ fn measure(
     images: Res<RenderAssets<GpuImage>>,
     materials: Option<Res<RenderMaterialInstances>>,
 ) {
-    if !probe.requested() || probe.0.result.get().is_some() {
+    if !probe.0.requested.load(Ordering::Relaxed) || probe.0.result.get().is_some() {
         return;
     }
     let mut report = ImageBudget::default();
