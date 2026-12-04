@@ -320,7 +320,7 @@ fn foliage_material(
         .unwrap_or((Vec4::ZERO, Vec4::ZERO));
     super::wind::Foliage {
         base: base.clone(),
-        extension: super::wind::Breeze { flex, motion },
+        extension: super::wind::Breeze::new(flex, motion),
     }
 }
 
