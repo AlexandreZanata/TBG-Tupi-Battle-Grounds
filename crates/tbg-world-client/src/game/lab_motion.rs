@@ -21,7 +21,18 @@ pub(crate) struct LabMotion {
     expected_hands: usize,
     /// The last propagated pose of every subject, for the offline contact validator.
     pose: serde_json::Value,
+    /// One compact sample per frame (`--trace-frames`), for transition probes.
+    trace_on: bool,
+    trace: Vec<serde_json::Value>,
 }
+
+/// Seconds since every Pose Lab subject settled, written by the lab's animation driver.
+#[derive(Resource, Default)]
+pub(crate) struct LabClock(pub f32);
+
+/// The parsed `--timeline`, empty when the lab holds one frozen stroke.
+#[derive(Resource, Default)]
+pub(crate) struct LabTimeline(pub Vec<super::lab_timeline::Entry>);
 
 /// Pose Lab state: a frozen weapon stroke and an optional hand pose for every lab subject.
 #[derive(Resource, Clone)]
@@ -64,8 +75,21 @@ pub(crate) fn install(app: &mut App, options: &crate::asset_lab::LabOptions) {
     if options.stroke.is_some() && stroke.is_none() {
         warn!("--stroke expects aim:SECONDS, release:T or reload:T");
     }
+    let timeline = options
+        .timeline
+        .as_deref()
+        .map(|text| {
+            super::lab_timeline::parse(text).unwrap_or_else(|error| {
+                warn!("--timeline ignored: {error}");
+                Vec::new()
+            })
+        })
+        .unwrap_or_default();
+    app.init_resource::<LabClock>()
+        .insert_resource(LabTimeline(timeline));
     app.insert_resource(LabMotion {
         expected_hands: options.instances,
+        trace_on: options.trace_frames,
         ..default()
     })
     .insert_resource(LabPose {
@@ -133,7 +157,10 @@ fn nodes(
 }
 
 /// Record the propagated pose: bones, sockets, the held weapon and what the contact chain reached.
+#[allow(clippy::too_many_arguments)]
 fn snapshot(
+    time: Res<Time>,
+    clock: Res<LabClock>,
     mut motion: ResMut<LabMotion>,
     subjects: Query<(
         Entity,
@@ -142,6 +169,7 @@ fn snapshot(
         Option<&crate::assets::AimBones>,
     )>,
     instances: Query<&crate::assets::AssetInstance>,
+    sockets_q: Query<&crate::assets::ResolvedSockets>,
     children: Query<&Children>,
     named: Query<(&Name, &GlobalTransform)>,
     globals: Query<&GlobalTransform>,
@@ -178,6 +206,7 @@ fn snapshot(
         };
         let clearance = bones
             .map(|b| [Side::Left, Side::Right].map(|side| arm_contact(b, &around, side, &globals)));
+        let weapon_palm_gap_mm = weapon_palm_gap_mm(entity, ik, &sockets_q, &globals);
         list.push(serde_json::json!({
             "asset": asset.map(|a| a.id.as_str()),
             "stroke": format!("{:?}", ik.stroke),
@@ -216,10 +245,80 @@ fn snapshot(
                 "wrist_support_deg": report.wrists[1].map(f32::to_degrees),
                 "rest_miss_m": report.rest_miss,
                 "rest_turn_deg": report.rest_turn.to_degrees(),
+                "weapon_palm_gap_mm": weapon_palm_gap_mm,
             },
         }));
     }
+    if motion.trace_on
+        && let Some(first) = list.first()
+    {
+        let at = |bone: &str| first["nodes"][bone]["t"].clone();
+        let sample = serde_json::json!({
+            "t": time.elapsed_secs(),
+            "clock": clock.0,
+            "stroke": first["stroke"],
+            "rest_weight": first["rest_weight"],
+            "pose_weight": first["pose_weight"],
+            "offhand_weight": first["offhand_weight"],
+            "arm_clearance": first["arm_clearance"],
+            "shrug": first["shrug"],
+            "hand_l": at("hand_l"),
+            "hand_r": at("hand_r"),
+            "elbow_l": at("forearm_l"),
+            "elbow_r": at("forearm_r"),
+            "weapon": first["weapon"]["world"]["t"],
+            "weapon_palm_gap_mm": first["report"]["weapon_palm_gap_mm"],
+            "report": first["report"],
+        });
+        motion.trace.push(sample);
+    }
     motion.pose = serde_json::Value::Array(list);
+}
+
+fn socket_world(
+    entity: Entity,
+    key: &str,
+    sockets_q: &Query<&crate::assets::ResolvedSockets>,
+    globals: &Query<&GlobalTransform>,
+) -> Option<GlobalTransform> {
+    let sockets = sockets_q.get(entity).ok()?;
+    let target = *sockets.entities.get(key)?;
+    globals.get(target).ok().copied()
+}
+
+fn weapon_palm_gap_mm(
+    body: Entity,
+    ik: &RiderIkState,
+    sockets_q: &Query<&crate::assets::ResolvedSockets>,
+    globals: &Query<&GlobalTransform>,
+) -> Option<f32> {
+    if ik.stowed || (ik.pose_weight() < 0.01 && ik.rest_weight() < 0.01) {
+        return None;
+    }
+    let w = ik.weapon_entity?;
+    let profile = weapon_profile::for_weapon(ik.weapon_id);
+    let body_palm_name = match profile.primary {
+        Side::Left => "palm_l",
+        Side::Right => "palm_r",
+    };
+    let body_palm = socket_world(body, body_palm_name, sockets_q, globals)?;
+    let weapon_w = globals.get(w).ok()?;
+    let frame = profile.palm_primary;
+    let local_at = frame
+        .at
+        .or_else(|| {
+            frame
+                .socket
+                .and_then(|k| {
+                    socket_world(w, k, sockets_q, globals)
+                        .or_else(|| socket_world(w, "grip_left", sockets_q, globals))
+                })
+                .or_else(|| socket_world(w, "hand_primary", sockets_q, globals))
+                .map(|g| g.reparented_to(weapon_w).translation)
+        })
+        .unwrap_or(Vec3::ZERO);
+    let weapon_palm = weapon_w.transform_point(local_at);
+    Some((body_palm.translation().distance(weapon_palm) * 1000.0 * 100.0).round() / 100.0)
 }
 
 /// The mount's torso and neck capsules in world space while seated, as the IK places them.
@@ -368,24 +467,47 @@ pub(crate) fn enable_hands(commands: &mut Commands, subject: Entity) {
 
 /// Keep the frozen stroke, until released, and aim the subject along its own facing.
 fn hold_stroke(
+    time: Res<Time>,
     pose: Res<LabPose>,
+    timeline: Res<LabTimeline>,
+    clock: Res<LabClock>,
     released: Option<Res<Released>>,
+    mut gait_seeded: Local<bool>,
     mut subjects: Query<(
         &GlobalTransform,
         &mut RiderIkState,
         &mut super::riders::AimTracker,
     )>,
 ) {
+    let dt = time.delta_secs().min(1.0 / 30.0);
+    let blend = 1.0 - (-dt * 10.0).exp();
+    let scripted = (!timeline.0.is_empty()).then(|| super::lab_timeline::at(&timeline.0, clock.0));
     for (transform, mut ik, mut aim) in &mut subjects {
-        ik.stroke = pose
-            .stroke
-            .filter(|_| ik.weapon_entity.is_some() && released.is_none());
+        ik.stroke = match &scripted {
+            Some(sample) => sample.stroke.filter(|_| ik.weapon_entity.is_some()),
+            None => pose
+                .stroke
+                .filter(|_| ik.weapon_entity.is_some() && released.is_none()),
+        };
+        if let Some(target_gait) = scripted.as_ref().and_then(|s| s.gait) {
+            if !*gait_seeded && clock.0 <= dt * 2.0 {
+                ik.gait = target_gait;
+            } else {
+                ik.gait.moving += (target_gait.moving - ik.gait.moving) * blend;
+                ik.gait.run += (target_gait.run - ik.gait.run) * blend;
+                let rate = 1.3 + 0.9 * ik.gait.run;
+                ik.gait.phase = (ik.gait.phase + dt * rate * ik.gait.moving).fract();
+            }
+        }
         ik.reload = match ik.stroke {
             Some(WeaponStroke::Reload(t)) => Some((ik.weapon_id, t)),
             _ => None,
         };
         aim.owner_yaw = transform.rotation().to_euler(EulerRot::YXZ).0;
         aim.pitch = pose.pitch;
+    }
+    if scripted.as_ref().and_then(|s| s.gait).is_some() && clock.0 > 0.0 {
+        *gait_seeded = true;
     }
 }
 
@@ -428,6 +550,7 @@ impl LabMotion {
             "animation_schedule_wall_us_mean": self.animation_wall.as_secs_f64() * 1e6 / frames,
             "offhand_solver_us_mean": self.ik_us as f64 / frames,
             "pose": self.pose,
+            "trace": self.trace,
         })
     }
 }

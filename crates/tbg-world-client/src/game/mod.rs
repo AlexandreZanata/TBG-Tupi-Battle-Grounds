@@ -27,6 +27,7 @@ pub(crate) mod input;
 mod input_orders;
 pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
+pub(crate) mod lab_timeline;
 pub(crate) mod lab_volumes;
 mod life;
 mod living;
@@ -44,6 +45,7 @@ mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
+mod pose_order;
 mod presentation;
 mod profiling;
 mod riders;
@@ -73,7 +75,7 @@ use tbg_world_core::{RegionId, TICKS_PER_SECOND, content::Catalog};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardNotice, TransferNotice};
 use web_time::Instant;
 
-use crate::assets::AssetRegistryPlugin;
+use crate::assets::{AssetRegistryPlugin, AssetSystems};
 use combat_dispatch::{auto_strike, combat_input};
 use input_orders::{mouse_orders, send_movement};
 pub(in crate::game) use session_loop::send;
@@ -457,25 +459,8 @@ pub fn run(
                 .chain(),
         )
         .add_systems(Startup, (effects::setup, map::setup, nameplates::setup))
-        .add_systems(
-            PostUpdate,
-            (
-                living::bind,
-                living::restore,
-                scene::farmers::bind,
-                scene::farmers::work,
-                locomotion::mount_follow_through,
-                living::apply,
-                secondary_motion::apply_secondary_motion,
-                riders::aim_upper_body,
-                presentation::drive_components,
-                ik::solve_rider_ik,
-                presentation::pose_fingers,
-            )
-                .chain()
-                .after(bevy::app::AnimationSystems)
-                .before(bevy::transform::TransformSystems::Propagate),
-        )
+        .configure_sets(Update, AssetSystems::BindAttachments.after(riders::equip))
+        .add_systems(PostUpdate, pose_order::pose_chain())
         .add_systems(
             PostUpdate,
             effects::spawn_from_muzzle_sockets.after(bevy::transform::TransformSystems::Propagate),

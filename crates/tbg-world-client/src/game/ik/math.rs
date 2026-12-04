@@ -56,6 +56,24 @@ pub(in crate::game) fn compose_to_world(
     Some(acc)
 }
 
+/// Read-only world transform composition from live `Transform` components up to root.
+pub(in crate::game) fn compose_to_world_ref<F: bevy::ecs::query::QueryFilter>(
+    entity: Entity,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&Transform, F>,
+) -> Option<GlobalTransform> {
+    let mut acc = GlobalTransform::IDENTITY;
+    let mut current = entity;
+    for _ in 0..48 {
+        acc = GlobalTransform::from(*transforms.get(current).ok()?) * acc;
+        match parents.get(current) {
+            Ok(parent) => current = parent.parent(),
+            Err(_) => break,
+        }
+    }
+    Some(acc)
+}
+
 /// Apply analytical two-bone IK rotation directly onto `(upper_bone, lower_bone)` local transforms.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply_two_bone_chain(

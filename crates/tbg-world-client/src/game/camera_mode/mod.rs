@@ -12,6 +12,11 @@ use super::{avatar, scene};
 use bevy::prelude::*;
 pub(in crate::game) use preferences::button;
 pub use preferences::{CameraMode, CameraPreferences};
+#[cfg(test)]
+pub(in crate::game) fn place_system()
+-> bevy::ecs::schedule::ScheduleConfigs<bevy::ecs::system::ScheduleSystem> {
+    view::place.into_configs()
+}
 
 pub(super) struct CameraModePlugin;
 impl Plugin for CameraModePlugin {
@@ -22,21 +27,33 @@ impl Plugin for CameraModePlugin {
             .add_systems(Startup, controls::reticle)
             .add_systems(PreUpdate, controls::sample.after(bevy::input::InputSystems))
             .add_systems(Update, (preferences::update, tuning::update))
-            .add_systems(Update, view::canopies.after(view::place))
             .add_systems(
                 Update,
                 controls::fire
                     .before(super::combat_input)
                     .after(super::map::input),
             )
-            .add_systems(Update, (body::mask, view::place).after(avatar::present))
-            .add_systems(Update, controls::show_reticle.after(controls::fire));
+            .add_systems(
+                Update,
+                (view::track_human, body::mask)
+                    .chain()
+                    .after(avatar::present),
+            )
+            .add_systems(Update, controls::show_reticle.after(controls::fire))
+            .add_systems(
+                PostUpdate,
+                (view::place, view::canopies)
+                    .chain()
+                    .after(super::pose_order::PoseChainSet)
+                    .before(bevy::transform::TransformSystems::Propagate),
+            );
     }
 }
 
 #[derive(Resource, Default)]
 pub(in crate::game) struct Look {
     pub first: bool,
+    pub blend: f32,
     pub captured: bool,
     /// A fresh left click or Space this frame.
     pub fire: bool,

@@ -23,6 +23,12 @@ pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
 /// The registry file inside the asset root; the client never lists directories.
 pub const REGISTRY_PATH: &str = "registry.json";
 
+/// Ordering sets exposed so gameplay systems can guarantee same-frame attachment binding.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub enum AssetSystems {
+    BindAttachments,
+}
+
 pub struct AssetRegistryPlugin;
 
 impl Plugin for AssetRegistryPlugin {
@@ -38,7 +44,7 @@ impl Plugin for AssetRegistryPlugin {
                     catalog::track_registry,
                     instance::apply_lod_requests,
                     instance::resolve_instances,
-                    instance::bind_attachments,
+                    instance::bind_attachments.in_set(AssetSystems::BindAttachments),
                     instance::apply_animation_requests,
                     catalog::release_unused_models,
                 )

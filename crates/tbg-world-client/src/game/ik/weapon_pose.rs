@@ -26,7 +26,7 @@ use crate::{
 };
 use bevy::prelude::*;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::game) enum WeaponStroke {
     /// Seconds since the aim started.
     Aim(f32),

@@ -68,6 +68,10 @@ pub struct LabOptions {
     /// Pose Lab standing: drive the subject's arms and weapon as play does on foot (rest carry,
     /// support hand, gait from `--animation`).
     pub play: bool,
+    /// Pose Lab: record one compact pose sample per frame in the report (`motion.trace`).
+    pub trace_frames: bool,
+    /// Pose Lab: a scripted sequence of clip, gait and stroke changes (`game::lab_timeline`).
+    pub timeline: Option<String>,
 }
 
 impl Default for LabOptions {
@@ -100,6 +104,8 @@ impl Default for LabOptions {
             show_volumes: false,
             rest_after: None,
             play: false,
+            trace_frames: false,
+            timeline: None,
         }
     }
 }

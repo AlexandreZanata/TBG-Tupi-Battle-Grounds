@@ -45,6 +45,9 @@ usage: tbg-world-client --asset-lab [options]
   --rest-after SECONDS     Pose Lab: let go of the --stroke after SECONDS, fading to rest
   --play                   Pose Lab standing: arms and weapon as play drives them on foot (rest
                            carry, support hand; walk or run from --animation)
+  --trace-frames           Pose Lab: record one pose sample per frame in the report (motion.trace)
+  --timeline SCRIPT        Pose Lab: TIME:ACTION list (clip=NAME, gait=idle|walk|run, aim:S,
+                           release:A..B, reload:A..B, rest), e.g. 0:clip=idle,1:aim:2,1.6:rest
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
 ";
 
@@ -104,6 +107,8 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             }
             "--volumes" => options.show_volumes = true,
             "--play" => options.play = true,
+            "--trace-frames" => options.trace_frames = true,
+            "--timeline" => options.timeline = Some(value()?),
             "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),

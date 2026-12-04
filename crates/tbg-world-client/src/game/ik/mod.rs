@@ -15,7 +15,7 @@ mod clearance;
 mod leg_ik;
 mod math;
 pub(in crate::game) mod volumes;
-pub(in crate::game) use math::{compose_to_world, solve_two_bone_positions};
+pub(in crate::game) use math::{compose_to_world, compose_to_world_ref, solve_two_bone_positions};
 
 #[cfg(test)]
 mod tests;
