@@ -198,10 +198,8 @@ larger, so the same finger curl sinks just past the 2 mm limit.
 
 ## Tests run
 
-- `cargo test --locked -p tbg-world-client --lib -- game::ik game::presentation`:
-  25 passed (after `e0fb139a`).
-- `cargo test --locked -p tbg-world-client --lib -- game::audio`: 20 passed
-  (earlier in this pass; audio code unchanged since).
+- `cargo test --locked -p tbg-world-client --lib -- game::ik game::presentation game::audio game::locomotion::cues`:
+  46 passed, on the branch merged with `main` 6397d808.
 - Contact Validator V2 sweeps as above; commands in the
   [guide](../assets/WEAPON-PRESENTATION-GUIDE.md#validating-the-posed-frames-contact-validator-v2).
 
