@@ -53,7 +53,7 @@ python3 tools/assets/branding/export_desktop.py
 | --- | --- |
 | [Windows ICO](../../packaging/windows/tbg-origins.ico) | Embedded executable icon at 16, 24, 32, 48, 64, 128 and 256 px |
 | [Linux PNG](../../packaging/linux/tbg-origins.png) | 256 px icon for the installed desktop entry |
-| [Tupi Coin PNG](../../assets/ui/icons/tupi_coin.png) | 128 px transparent sprite ready for future native UI integration |
+| [Tupi Coin PNG](../../assets/ui/icons/tupi_coin.png) | 128 px transparent sprite used by the HUD purse, market and workshop |
 
 ## Landing page identity
 

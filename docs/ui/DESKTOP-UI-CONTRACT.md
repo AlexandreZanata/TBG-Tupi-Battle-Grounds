@@ -321,7 +321,7 @@ Rarity colours are grey (common), green (uncommon), blue (rare), purple (legenda
 
 ## Tupi Coins (ADR-0036)
 
-There is one shared icon asset (`assets/ui/icons/tupi_coin.png`, a 32 px pixel coin upscaled with nearest-neighbour filtering) and one text format, built from the authority's confirmed values. No platform styling differs.
+There is one shared icon asset (`assets/ui/icons/tupi_coin.png`, the 128 px minted dinosaur-skull coin, sampled with the default linear filter on every target) and one text format, built from the authority's confirmed values. No platform styling differs.
 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
