@@ -1,4 +1,8 @@
-//! Persistent vegetation detail and its bilingual selector.
+//! Persistent graphics profile (Low, Medium, High, Ultra) and its bilingual selector (ENV16).
+//!
+//! The profile changes presentation only: vegetation range and density, wind, sky clouds and
+//! ambient wildlife caps. Navigation, collision, combat and every authoritative entity are
+//! identical on every profile.
 
 use super::SettingsState;
 use crate::game::{
@@ -10,6 +14,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
 pub enum Detail {
+    Low,
     Medium,
     #[default]
     High,
@@ -19,20 +24,23 @@ pub enum Detail {
 impl Detail {
     pub(in crate::game) fn next(self) -> Self {
         match self {
+            Self::Low => Self::Medium,
             Self::Medium => Self::High,
             Self::High => Self::Ultra,
-            Self::Ultra => Self::Medium,
+            Self::Ultra => Self::Low,
         }
     }
 
     fn caption(self, language: Locale) -> &'static str {
         match (language, self) {
-            (Locale::PtBr, Self::Medium) => "Vegetação   ·   Média",
-            (Locale::PtBr, Self::High) => "Vegetação   ·   Alta",
-            (Locale::PtBr, Self::Ultra) => "Vegetação   ·   Ultra",
-            (Locale::EnUs, Self::Medium) => "Vegetation   ·   Medium",
-            (Locale::EnUs, Self::High) => "Vegetation   ·   High",
-            (Locale::EnUs, Self::Ultra) => "Vegetation   ·   Ultra",
+            (Locale::PtBr, Self::Low) => "Gráficos   ·   Baixo",
+            (Locale::PtBr, Self::Medium) => "Gráficos   ·   Médio",
+            (Locale::PtBr, Self::High) => "Gráficos   ·   Alto",
+            (Locale::PtBr, Self::Ultra) => "Gráficos   ·   Ultra",
+            (Locale::EnUs, Self::Low) => "Graphics   ·   Low",
+            (Locale::EnUs, Self::Medium) => "Graphics   ·   Medium",
+            (Locale::EnUs, Self::High) => "Graphics   ·   High",
+            (Locale::EnUs, Self::Ultra) => "Graphics   ·   Ultra",
         }
     }
 }
@@ -117,13 +125,15 @@ pub(in crate::game) fn dress(
         match detail {
             Detail::Ultra => *range *= 1.28,
             Detail::High => (),
-            Detail::Medium => {
-                *range *= 0.72;
+            Detail::Medium | Detail::Low => {
+                let low = detail == Detail::Low;
+                *range *= if low { 0.55 } else { 0.72 };
                 if cover {
                     let at = p.transform.translation;
                     let hash =
                         at.x.to_bits().wrapping_mul(0x9e3779b9) ^ at.z.to_bits().rotate_left(11);
-                    return hash % 4 != 0;
+                    // Medium keeps three quarters of the walk-through cover, Low half.
+                    return hash % 4 >= if low { 2 } else { 1 };
                 }
             }
         }

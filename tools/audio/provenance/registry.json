@@ -1,21 +1,27 @@
 {
   "ambient_ancient_highlands": {
     "recipe": "recipes/ambient/ancient-highlands.json",
-    "recipe_version": 1,
-    "recipe_sha256": "a8f9833fe3c2447709fcccb8ff926cc7d96c0f706ae7237621ad1c90bbf95031",
+    "recipe_version": 2,
+    "recipe_sha256": "cf9f8c6da1590a16fa974b5a75dde71a2ebd0a4d6c87806b581b2fa933a8348d",
     "origin": "licensed field recordings layered into a seamless loop by the TBG Audio Factory",
     "sources": [
+      {
+        "key": "fs_135193",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing in the bush on the top of Kitt Peak mountain. (USA, Arizona)"
+      },
+      {
+        "key": "fs_288899",
+        "license": "CC0-1.0",
+        "author": "petebuchwald",
+        "title": "Rocky Mountain Outdoors:  wind and birds"
+      },
       {
         "key": "fs_523967",
         "license": "CC0-1.0",
         "author": "Evil_Ear_Recordings",
         "title": "Highland Winds FX"
-      },
-      {
-        "key": "fs_538197",
-        "license": "CC0-1.0",
-        "author": "HighPeakEmma",
-        "title": "Wind in the Trees with Birds.m4a"
       }
     ],
     "model": null,
@@ -29,21 +35,21 @@
   },
   "ambient_capital": {
     "recipe": "recipes/ambient/capital.json",
-    "recipe_version": 1,
-    "recipe_sha256": "05d86d169b43c2a6f3f99cfc91c57a0c6081d4c5502ebec336d5444023d86477",
+    "recipe_version": 2,
+    "recipe_sha256": "d22f80766e37420e050738e37f4184732a8b72d514440d5ccb79ae7e4cb1555c",
     "origin": "licensed field recordings layered into a seamless loop by the TBG Audio Factory",
     "sources": [
       {
-        "key": "fs_385280",
+        "key": "fs_414907",
         "license": "CC0-1.0",
-        "author": "bajko",
-        "title": "sfx_amb_forest_spring_afternoon-01.wav"
+        "author": "DanGasior",
+        "title": "Summer afternoon Meadow ATM birds and crickets.wav"
       },
       {
-        "key": "fs_538197",
+        "key": "fs_563153",
         "license": "CC0-1.0",
-        "author": "HighPeakEmma",
-        "title": "Wind in the Trees with Birds.m4a"
+        "author": "chris_dagorne",
+        "title": "Windy UK Woodland in late Winter with European Robin singing"
       },
       {
         "key": "fs_62487",
@@ -63,15 +69,15 @@
   },
   "ambient_outer_forest": {
     "recipe": "recipes/ambient/outer-forest.json",
-    "recipe_version": 1,
-    "recipe_sha256": "2f538876e2cb3603e30003f70e983d9cdc36c9717e7b2a909482b53fc8256950",
+    "recipe_version": 2,
+    "recipe_sha256": "21874dc4ded277bb35c95ba14465a0c69f53dc3af5db236db262cb47236a6e61",
     "origin": "licensed field recordings layered into a seamless loop by the TBG Audio Factory",
     "sources": [
       {
-        "key": "fs_129678",
+        "key": "fs_333225",
         "license": "CC0-1.0",
-        "author": "FreethinkerAnon",
-        "title": "crickets"
+        "author": "gladkiy",
+        "title": "Bako National Park, Borneo Island, Rain Forest Ambience daytime 01.10.2013 Roland R-26 OMNI Mics.wav"
       },
       {
         "key": "fs_385280",
@@ -80,10 +86,10 @@
         "title": "sfx_amb_forest_spring_afternoon-01.wav"
       },
       {
-        "key": "fs_538197",
+        "key": "fs_563153",
         "license": "CC0-1.0",
-        "author": "HighPeakEmma",
-        "title": "Wind in the Trees with Birds.m4a"
+        "author": "chris_dagorne",
+        "title": "Windy UK Woodland in late Winter with European Robin singing"
       }
     ],
     "model": null,
@@ -97,15 +103,15 @@
   },
   "ambient_river_basin": {
     "recipe": "recipes/ambient/river-basin.json",
-    "recipe_version": 1,
-    "recipe_sha256": "b39116cbfa121de9a7a061b18ae1b31f7d8c1a8a4ea9466649d87da98c2c49df",
+    "recipe_version": 2,
+    "recipe_sha256": "fb863807af0ac3e203eb1df3637b01ce633a31c4eff7c743e5939c261c1f5368",
     "origin": "licensed field recordings layered into a seamless loop by the TBG Audio Factory",
     "sources": [
       {
-        "key": "fs_129678",
+        "key": "fs_175020",
         "license": "CC0-1.0",
-        "author": "FreethinkerAnon",
-        "title": "crickets"
+        "author": "sengjinn",
+        "title": "AMBIENCE NIGHT FIELD CRICKET 01.wav"
       },
       {
         "key": "fs_433589",
@@ -118,6 +124,18 @@
         "license": "CC0-1.0",
         "author": "derjuli",
         "title": "Frogs"
+      },
+      {
+        "key": "fs_537853",
+        "license": "CC0-1.0",
+        "author": "Ambientsoundapp",
+        "title": "Many seagulls.wav"
+      },
+      {
+        "key": "fs_844604",
+        "license": "CC0-1.0",
+        "author": "Funkelfang",
+        "title": "Wind in the reed"
       }
     ],
     "model": null,
@@ -127,6 +145,3990 @@
       "loop-crossfade",
       "normalize",
       "vorbis-stereo"
+    ]
+  },
+  "sfx_ambient_confuciusornis_alarm_01": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_521019",
+        "license": "CC0-1.0",
+        "author": "richwise",
+        "title": "Crows alarm calls because of fox 1"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "saturate",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_alarm_02": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_521019",
+        "license": "CC0-1.0",
+        "author": "richwise",
+        "title": "Crows alarm calls because of fox 1"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "saturate",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_alarm_03": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_521019",
+        "license": "CC0-1.0",
+        "author": "richwise",
+        "title": "Crows alarm calls because of fox 1"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "saturate",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_call_01": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479589",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R01-28-Pigeon Coos.wav"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_call_02": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479589",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R01-28-Pigeon Coos.wav"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_call_03": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479589",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R01-28-Pigeon Coos.wav"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_call_04": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479589",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R01-28-Pigeon Coos.wav"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_call_05": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 5,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479589",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R01-28-Pigeon Coos.wav"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_chirp_01": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_725335",
+        "license": "CC0-1.0",
+        "author": "Sacha.Julien",
+        "title": "Yellow-billed chough"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_chirp_02": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_725335",
+        "license": "CC0-1.0",
+        "author": "Sacha.Julien",
+        "title": "Yellow-billed chough"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_chirp_03": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_725335",
+        "license": "CC0-1.0",
+        "author": "Sacha.Julien",
+        "title": "Yellow-billed chough"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_chirp_04": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_725335",
+        "license": "CC0-1.0",
+        "author": "Sacha.Julien",
+        "title": "Yellow-billed chough"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_flap_01": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_389633",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 2.wav"
+      },
+      {
+        "key": "fs_389634",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 1.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_flap_02": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_389633",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 2.wav"
+      },
+      {
+        "key": "fs_389634",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 1.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_flap_03": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_389633",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 2.wav"
+      },
+      {
+        "key": "fs_389634",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 1.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_flock_01": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_flock_02": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_flock_03": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_735366",
+        "license": "CC0-1.0",
+        "author": "haulaway",
+        "title": "Domestic Dove Coo"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_takeoff_01": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      },
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_689998",
+        "license": "CC0-1.0",
+        "author": "Kinoton",
+        "title": "Pigeon, Flies Away, Flapping Wings"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_takeoff_02": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      },
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_689998",
+        "license": "CC0-1.0",
+        "author": "Kinoton",
+        "title": "Pigeon, Flies Away, Flapping Wings"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_confuciusornis_takeoff_03": {
+    "recipe": "recipes/fauna/confuciusornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ffb51e6f9d20cc0060b25d1c5d996f13ad50eec86d2293315b7748e322d6157",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      },
+      {
+        "key": "fs_612814",
+        "license": "CC0-1.0",
+        "author": "GeniusKevin",
+        "title": "Group of jackdaw"
+      },
+      {
+        "key": "fs_689998",
+        "license": "CC0-1.0",
+        "author": "Kinoton",
+        "title": "Pigeon, Flies Away, Flapping Wings"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_conifer_vale_creak_01": {
+    "recipe": "recipes/spots/conifer-vale.json",
+    "recipe_version": 1,
+    "recipe_sha256": "72300b5a1b69cd298b014fcf3426b599c9122130e554ad43bd8fef37fce1c125",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_554651",
+        "license": "CC0-1.0",
+        "author": "HMTSCCSound",
+        "title": "tree wind creaking.wav"
+      },
+      {
+        "key": "fs_563571",
+        "license": "CC0-1.0",
+        "author": "Cinetony",
+        "title": "Wind in forest with creaking tree"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_conifer_vale_creak_02": {
+    "recipe": "recipes/spots/conifer-vale.json",
+    "recipe_version": 1,
+    "recipe_sha256": "72300b5a1b69cd298b014fcf3426b599c9122130e554ad43bd8fef37fce1c125",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_554651",
+        "license": "CC0-1.0",
+        "author": "HMTSCCSound",
+        "title": "tree wind creaking.wav"
+      },
+      {
+        "key": "fs_563571",
+        "license": "CC0-1.0",
+        "author": "Cinetony",
+        "title": "Wind in forest with creaking tree"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_conifer_vale_creak_03": {
+    "recipe": "recipes/spots/conifer-vale.json",
+    "recipe_version": 1,
+    "recipe_sha256": "72300b5a1b69cd298b014fcf3426b599c9122130e554ad43bd8fef37fce1c125",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_554651",
+        "license": "CC0-1.0",
+        "author": "HMTSCCSound",
+        "title": "tree wind creaking.wav"
+      },
+      {
+        "key": "fs_563571",
+        "license": "CC0-1.0",
+        "author": "Cinetony",
+        "title": "Wind in forest with creaking tree"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_conifer_vale_wind_01": {
+    "recipe": "recipes/spots/conifer-vale.json",
+    "recipe_version": 1,
+    "recipe_sha256": "72300b5a1b69cd298b014fcf3426b599c9122130e554ad43bd8fef37fce1c125",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_563571",
+        "license": "CC0-1.0",
+        "author": "Cinetony",
+        "title": "Wind in forest with creaking tree"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_conifer_vale_wind_02": {
+    "recipe": "recipes/spots/conifer-vale.json",
+    "recipe_version": 1,
+    "recipe_sha256": "72300b5a1b69cd298b014fcf3426b599c9122130e554ad43bd8fef37fce1c125",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_563571",
+        "license": "CC0-1.0",
+        "author": "Cinetony",
+        "title": "Wind in forest with creaking tree"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_conifer_vale_wind_03": {
+    "recipe": "recipes/spots/conifer-vale.json",
+    "recipe_version": 1,
+    "recipe_sha256": "72300b5a1b69cd298b014fcf3426b599c9122130e554ad43bd8fef37fce1c125",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_563571",
+        "license": "CC0-1.0",
+        "author": "Cinetony",
+        "title": "Wind in forest with creaking tree"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_dragonfly_buzz_01": {
+    "recipe": "recipes/fauna/dragonfly.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01dd7a65f59468f2f37648233af7291ab54dea3a21f02ad7938a9a6e72175518",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_447319",
+        "license": "CC0-1.0",
+        "author": "antoineopeng",
+        "title": "Dragonfly.wav"
+      },
+      {
+        "key": "fs_570203",
+        "license": "CC0-1.0",
+        "author": "RatBird",
+        "title": "Dragonfly Flying By.wav"
+      }
+    ],
+    "synth_layers": [
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_dragonfly_buzz_02": {
+    "recipe": "recipes/fauna/dragonfly.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01dd7a65f59468f2f37648233af7291ab54dea3a21f02ad7938a9a6e72175518",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_447319",
+        "license": "CC0-1.0",
+        "author": "antoineopeng",
+        "title": "Dragonfly.wav"
+      },
+      {
+        "key": "fs_570203",
+        "license": "CC0-1.0",
+        "author": "RatBird",
+        "title": "Dragonfly Flying By.wav"
+      }
+    ],
+    "synth_layers": [
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_dragonfly_buzz_03": {
+    "recipe": "recipes/fauna/dragonfly.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01dd7a65f59468f2f37648233af7291ab54dea3a21f02ad7938a9a6e72175518",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_447319",
+        "license": "CC0-1.0",
+        "author": "antoineopeng",
+        "title": "Dragonfly.wav"
+      },
+      {
+        "key": "fs_570203",
+        "license": "CC0-1.0",
+        "author": "RatBird",
+        "title": "Dragonfly Flying By.wav"
+      }
+    ],
+    "synth_layers": [
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_dragonfly_buzz_04": {
+    "recipe": "recipes/fauna/dragonfly.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01dd7a65f59468f2f37648233af7291ab54dea3a21f02ad7938a9a6e72175518",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_447319",
+        "license": "CC0-1.0",
+        "author": "antoineopeng",
+        "title": "Dragonfly.wav"
+      },
+      {
+        "key": "fs_570203",
+        "license": "CC0-1.0",
+        "author": "RatBird",
+        "title": "Dragonfly Flying By.wav"
+      }
+    ],
+    "synth_layers": [
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_alarm_01": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_836392",
+        "license": "CC0-1.0",
+        "author": "newtad1",
+        "title": "eurasian wren alarm (close)"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_alarm_02": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_836392",
+        "license": "CC0-1.0",
+        "author": "newtad1",
+        "title": "eurasian wren alarm (close)"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_alarm_03": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_836392",
+        "license": "CC0-1.0",
+        "author": "newtad1",
+        "title": "eurasian wren alarm (close)"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_call_01": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_call_02": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_call_03": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_call_04": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_call_05": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 5,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_chirp_01": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_chirp_02": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_chirp_03": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_chirp_04": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_flap_01": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_240476",
+        "license": "CC0-1.0",
+        "author": "Godowan",
+        "title": "wings.wav"
+      },
+      {
+        "key": "fs_389633",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 2.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_flap_02": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_240476",
+        "license": "CC0-1.0",
+        "author": "Godowan",
+        "title": "wings.wav"
+      },
+      {
+        "key": "fs_389633",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 2.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_flap_03": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_240476",
+        "license": "CC0-1.0",
+        "author": "Godowan",
+        "title": "wings.wav"
+      },
+      {
+        "key": "fs_389633",
+        "license": "CC0-1.0",
+        "author": "_stubb",
+        "title": "Wing Flap 2.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_flock_01": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      },
+      {
+        "key": "fs_628953",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows03.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_flock_02": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      },
+      {
+        "key": "fs_628953",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows03.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_flock_03": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      },
+      {
+        "key": "fs_628951",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows02.wav"
+      },
+      {
+        "key": "fs_628953",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows03.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_takeoff_01": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_240476",
+        "license": "CC0-1.0",
+        "author": "Godowan",
+        "title": "wings.wav"
+      },
+      {
+        "key": "fs_467294",
+        "license": "CC0-1.0",
+        "author": "XfiXy8",
+        "title": "Small Bird Flying.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      },
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_takeoff_02": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_240476",
+        "license": "CC0-1.0",
+        "author": "Godowan",
+        "title": "wings.wav"
+      },
+      {
+        "key": "fs_467294",
+        "license": "CC0-1.0",
+        "author": "XfiXy8",
+        "title": "Small Bird Flying.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      },
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_eoenantiornis_takeoff_03": {
+    "recipe": "recipes/fauna/eoenantiornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "01783dd4a7fa80a4f352db7307a9e07cd6393d3b8ced82e6310bde95f621a333",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_240476",
+        "license": "CC0-1.0",
+        "author": "Godowan",
+        "title": "wings.wav"
+      },
+      {
+        "key": "fs_467294",
+        "license": "CC0-1.0",
+        "author": "XfiXy8",
+        "title": "Small Bird Flying.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      },
+      {
+        "key": "fs_628949",
+        "license": "CC0-1.0",
+        "author": "Kimskell",
+        "title": "Sparrows01.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_fern_grove_drip_01": {
+    "recipe": "recipes/spots/fern-grove.json",
+    "recipe_version": 1,
+    "recipe_sha256": "008b69cba929041423076a87a5edf85637818bd8bf6c042b66d6429ecee1ca5e",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_543649",
+        "license": "CC0-1.0",
+        "author": "Legnalegna55",
+        "title": "Water Droplets"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fern_grove_drip_02": {
+    "recipe": "recipes/spots/fern-grove.json",
+    "recipe_version": 1,
+    "recipe_sha256": "008b69cba929041423076a87a5edf85637818bd8bf6c042b66d6429ecee1ca5e",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_543649",
+        "license": "CC0-1.0",
+        "author": "Legnalegna55",
+        "title": "Water Droplets"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fern_grove_drip_03": {
+    "recipe": "recipes/spots/fern-grove.json",
+    "recipe_version": 1,
+    "recipe_sha256": "008b69cba929041423076a87a5edf85637818bd8bf6c042b66d6429ecee1ca5e",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_543649",
+        "license": "CC0-1.0",
+        "author": "Legnalegna55",
+        "title": "Water Droplets"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fern_grove_insects_01": {
+    "recipe": "recipes/spots/fern-grove.json",
+    "recipe_version": 1,
+    "recipe_sha256": "008b69cba929041423076a87a5edf85637818bd8bf6c042b66d6429ecee1ca5e",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_401939",
+        "license": "CC0-1.0",
+        "author": "straget",
+        "title": "Grasshopper"
+      },
+      {
+        "key": "fs_422048",
+        "license": "CC0-1.0",
+        "author": "Nimlos",
+        "title": "forest_cicada_loop.flac"
+      },
+      {
+        "key": "fs_637065",
+        "license": "CC0-1.0",
+        "author": "lukewarm_sound",
+        "title": "Katydid_rattle_insect_chorus.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fern_grove_insects_02": {
+    "recipe": "recipes/spots/fern-grove.json",
+    "recipe_version": 1,
+    "recipe_sha256": "008b69cba929041423076a87a5edf85637818bd8bf6c042b66d6429ecee1ca5e",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_401939",
+        "license": "CC0-1.0",
+        "author": "straget",
+        "title": "Grasshopper"
+      },
+      {
+        "key": "fs_422048",
+        "license": "CC0-1.0",
+        "author": "Nimlos",
+        "title": "forest_cicada_loop.flac"
+      },
+      {
+        "key": "fs_637065",
+        "license": "CC0-1.0",
+        "author": "lukewarm_sound",
+        "title": "Katydid_rattle_insect_chorus.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fern_grove_insects_03": {
+    "recipe": "recipes/spots/fern-grove.json",
+    "recipe_version": 1,
+    "recipe_sha256": "008b69cba929041423076a87a5edf85637818bd8bf6c042b66d6429ecee1ca5e",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_401939",
+        "license": "CC0-1.0",
+        "author": "straget",
+        "title": "Grasshopper"
+      },
+      {
+        "key": "fs_422048",
+        "license": "CC0-1.0",
+        "author": "Nimlos",
+        "title": "forest_cicada_loop.flac"
+      },
+      {
+        "key": "fs_637065",
+        "license": "CC0-1.0",
+        "author": "lukewarm_sound",
+        "title": "Katydid_rattle_insect_chorus.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fossil_slope_pebbles_01": {
+    "recipe": "recipes/spots/fossil-slope.json",
+    "recipe_version": 1,
+    "recipe_sha256": "436799172465a0afedd8f5f2b439d4a81e880e26a1cb6228526de1deabd3426d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_135193",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing in the bush on the top of Kitt Peak mountain. (USA, Arizona)"
+      },
+      {
+        "key": "fs_362407",
+        "license": "CC0-1.0",
+        "author": "Turtlemandan",
+        "title": "pebbles.wav"
+      },
+      {
+        "key": "fs_465811",
+        "license": "CC0-1.0",
+        "author": "tomi_slav",
+        "title": "stones"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fossil_slope_pebbles_02": {
+    "recipe": "recipes/spots/fossil-slope.json",
+    "recipe_version": 1,
+    "recipe_sha256": "436799172465a0afedd8f5f2b439d4a81e880e26a1cb6228526de1deabd3426d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_135193",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing in the bush on the top of Kitt Peak mountain. (USA, Arizona)"
+      },
+      {
+        "key": "fs_362407",
+        "license": "CC0-1.0",
+        "author": "Turtlemandan",
+        "title": "pebbles.wav"
+      },
+      {
+        "key": "fs_465811",
+        "license": "CC0-1.0",
+        "author": "tomi_slav",
+        "title": "stones"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fossil_slope_pebbles_03": {
+    "recipe": "recipes/spots/fossil-slope.json",
+    "recipe_version": 1,
+    "recipe_sha256": "436799172465a0afedd8f5f2b439d4a81e880e26a1cb6228526de1deabd3426d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_135193",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing in the bush on the top of Kitt Peak mountain. (USA, Arizona)"
+      },
+      {
+        "key": "fs_362407",
+        "license": "CC0-1.0",
+        "author": "Turtlemandan",
+        "title": "pebbles.wav"
+      },
+      {
+        "key": "fs_465811",
+        "license": "CC0-1.0",
+        "author": "tomi_slav",
+        "title": "stones"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fossil_slope_wind_01": {
+    "recipe": "recipes/spots/fossil-slope.json",
+    "recipe_version": 1,
+    "recipe_sha256": "436799172465a0afedd8f5f2b439d4a81e880e26a1cb6228526de1deabd3426d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_135193",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing in the bush on the top of Kitt Peak mountain. (USA, Arizona)"
+      },
+      {
+        "key": "fs_156414",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile)."
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fossil_slope_wind_02": {
+    "recipe": "recipes/spots/fossil-slope.json",
+    "recipe_version": 1,
+    "recipe_sha256": "436799172465a0afedd8f5f2b439d4a81e880e26a1cb6228526de1deabd3426d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_135193",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing in the bush on the top of Kitt Peak mountain. (USA, Arizona)"
+      },
+      {
+        "key": "fs_156414",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile)."
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_fossil_slope_wind_03": {
+    "recipe": "recipes/spots/fossil-slope.json",
+    "recipe_version": 1,
+    "recipe_sha256": "436799172465a0afedd8f5f2b439d4a81e880e26a1cb6228526de1deabd3426d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_135193",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing in the bush on the top of Kitt Peak mountain. (USA, Arizona)"
+      },
+      {
+        "key": "fs_156414",
+        "license": "CC0-1.0",
+        "author": "felix.blume",
+        "title": "Wind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile)."
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_frog_croak_01": {
+    "recipe": "recipes/fauna/frog.json",
+    "recipe_version": 1,
+    "recipe_sha256": "fa296af398e23dd88bbb870ed43b3144da6ac86aa5efbee64fad7088e0d312c2",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_527846",
+        "license": "CC0-1.0",
+        "author": "D.jones",
+        "title": "frog Croaks.wav"
+      },
+      {
+        "key": "fs_532235",
+        "license": "CC0-1.0",
+        "author": "shaunhillyard",
+        "title": "Frog Croaking (UK Common Frog)"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_frog_croak_02": {
+    "recipe": "recipes/fauna/frog.json",
+    "recipe_version": 1,
+    "recipe_sha256": "fa296af398e23dd88bbb870ed43b3144da6ac86aa5efbee64fad7088e0d312c2",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_527846",
+        "license": "CC0-1.0",
+        "author": "D.jones",
+        "title": "frog Croaks.wav"
+      },
+      {
+        "key": "fs_532235",
+        "license": "CC0-1.0",
+        "author": "shaunhillyard",
+        "title": "Frog Croaking (UK Common Frog)"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_frog_croak_03": {
+    "recipe": "recipes/fauna/frog.json",
+    "recipe_version": 1,
+    "recipe_sha256": "fa296af398e23dd88bbb870ed43b3144da6ac86aa5efbee64fad7088e0d312c2",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_527846",
+        "license": "CC0-1.0",
+        "author": "D.jones",
+        "title": "frog Croaks.wav"
+      },
+      {
+        "key": "fs_532235",
+        "license": "CC0-1.0",
+        "author": "shaunhillyard",
+        "title": "Frog Croaking (UK Common Frog)"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_frog_croak_04": {
+    "recipe": "recipes/fauna/frog.json",
+    "recipe_version": 1,
+    "recipe_sha256": "fa296af398e23dd88bbb870ed43b3144da6ac86aa5efbee64fad7088e0d312c2",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_527846",
+        "license": "CC0-1.0",
+        "author": "D.jones",
+        "title": "frog Croaks.wav"
+      },
+      {
+        "key": "fs_532235",
+        "license": "CC0-1.0",
+        "author": "shaunhillyard",
+        "title": "Frog Croaking (UK Common Frog)"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_frog_plop_01": {
+    "recipe": "recipes/fauna/frog.json",
+    "recipe_version": 1,
+    "recipe_sha256": "fa296af398e23dd88bbb870ed43b3144da6ac86aa5efbee64fad7088e0d312c2",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_50623",
+        "license": "CC0-1.0",
+        "author": "vibe_crc",
+        "title": "water_splash_10shots.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_frog_plop_02": {
+    "recipe": "recipes/fauna/frog.json",
+    "recipe_version": 1,
+    "recipe_sha256": "fa296af398e23dd88bbb870ed43b3144da6ac86aa5efbee64fad7088e0d312c2",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_50623",
+        "license": "CC0-1.0",
+        "author": "vibe_crc",
+        "title": "water_splash_10shots.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_frog_plop_03": {
+    "recipe": "recipes/fauna/frog.json",
+    "recipe_version": 1,
+    "recipe_sha256": "fa296af398e23dd88bbb870ed43b3144da6ac86aa5efbee64fad7088e0d312c2",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_50623",
+        "license": "CC0-1.0",
+        "author": "vibe_crc",
+        "title": "water_splash_10shots.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_alarm_01": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_alarm_02": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_alarm_03": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_call_01": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_call_02": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_call_03": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_call_04": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_call_05": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 5,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_chirp_01": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_chirp_02": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_chirp_03": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_chirp_04": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_flap_01": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_flap_02": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_flap_03": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_flock_01": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_166703",
+        "license": "CC0-1.0",
+        "author": "Snapper4298",
+        "title": "sea gulls.wav"
+      },
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_flock_02": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_166703",
+        "license": "CC0-1.0",
+        "author": "Snapper4298",
+        "title": "sea gulls.wav"
+      },
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_flock_03": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_166703",
+        "license": "CC0-1.0",
+        "author": "Snapper4298",
+        "title": "sea gulls.wav"
+      },
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_510917",
+        "license": "CC0-1.0",
+        "author": "Lydmakeren",
+        "title": "Seagulls_short.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "compress",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_takeoff_01": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_takeoff_02": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_ichthyornis_takeoff_03": {
+    "recipe": "recipes/fauna/ichthyornis.json",
+    "recipe_version": 1,
+    "recipe_sha256": "1199b11be5a7fbc7f3885fa1dbfff938973a5df4a54ca8a88ad5339da5f96f0d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_438260",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "G21-06-Tern calls.wav"
+      },
+      {
+        "key": "fs_479605",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R21-40b-Bird Wings Flapping.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "decay",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_lizard_rustle_01": {
+    "recipe": "recipes/fauna/lizard.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ce4523398769ee7e988934f02f4f12c6eddc992a164e93fdea026bb4245a09e",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_437356",
+        "license": "CC0-1.0",
+        "author": "giddster",
+        "title": "Rustling leaves"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_lizard_rustle_02": {
+    "recipe": "recipes/fauna/lizard.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ce4523398769ee7e988934f02f4f12c6eddc992a164e93fdea026bb4245a09e",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_437356",
+        "license": "CC0-1.0",
+        "author": "giddster",
+        "title": "Rustling leaves"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_lizard_rustle_03": {
+    "recipe": "recipes/fauna/lizard.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ce4523398769ee7e988934f02f4f12c6eddc992a164e93fdea026bb4245a09e",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_437356",
+        "license": "CC0-1.0",
+        "author": "giddster",
+        "title": "Rustling leaves"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_lizard_scurry_01": {
+    "recipe": "recipes/fauna/lizard.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ce4523398769ee7e988934f02f4f12c6eddc992a164e93fdea026bb4245a09e",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_398698",
+        "license": "CC0-1.0",
+        "author": "bbrocer",
+        "title": "Slow Pebble Tumble.wav"
+      },
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_872940",
+        "license": "CC0-1.0",
+        "author": "RyanTheBlockhead",
+        "title": "Creature Scurry"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_lizard_scurry_02": {
+    "recipe": "recipes/fauna/lizard.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ce4523398769ee7e988934f02f4f12c6eddc992a164e93fdea026bb4245a09e",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_398698",
+        "license": "CC0-1.0",
+        "author": "bbrocer",
+        "title": "Slow Pebble Tumble.wav"
+      },
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_872940",
+        "license": "CC0-1.0",
+        "author": "RyanTheBlockhead",
+        "title": "Creature Scurry"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_lizard_scurry_03": {
+    "recipe": "recipes/fauna/lizard.json",
+    "recipe_version": 1,
+    "recipe_sha256": "0ce4523398769ee7e988934f02f4f12c6eddc992a164e93fdea026bb4245a09e",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_398698",
+        "license": "CC0-1.0",
+        "author": "bbrocer",
+        "title": "Slow Pebble Tumble.wav"
+      },
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_872940",
+        "license": "CC0-1.0",
+        "author": "RyanTheBlockhead",
+        "title": "Creature Scurry"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_mammaliaform_rustle_01": {
+    "recipe": "recipes/fauna/mammaliaform.json",
+    "recipe_version": 1,
+    "recipe_sha256": "546fb32c3fe9dff8c9c981521580c296c2e7ce6fc807fe906461be2164ba2e57",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_398694",
+        "license": "CC0-1.0",
+        "author": "bbrocer",
+        "title": "Shake, Pepples, Short Roll - Scurry.wav"
+      },
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_437356",
+        "license": "CC0-1.0",
+        "author": "giddster",
+        "title": "Rustling leaves"
+      },
+      {
+        "key": "fs_811809",
+        "license": "CC0-1.0",
+        "author": "JW_Audio",
+        "title": "VEGETree_ Fingers Scratching, Tree bark, Various Speeds, Recording 2,  Zoom F3, Contact Mic, Mono, 48Khs, 32 Bit_JW Audio"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_mammaliaform_rustle_02": {
+    "recipe": "recipes/fauna/mammaliaform.json",
+    "recipe_version": 1,
+    "recipe_sha256": "546fb32c3fe9dff8c9c981521580c296c2e7ce6fc807fe906461be2164ba2e57",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_398694",
+        "license": "CC0-1.0",
+        "author": "bbrocer",
+        "title": "Shake, Pepples, Short Roll - Scurry.wav"
+      },
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_437356",
+        "license": "CC0-1.0",
+        "author": "giddster",
+        "title": "Rustling leaves"
+      },
+      {
+        "key": "fs_811809",
+        "license": "CC0-1.0",
+        "author": "JW_Audio",
+        "title": "VEGETree_ Fingers Scratching, Tree bark, Various Speeds, Recording 2,  Zoom F3, Contact Mic, Mono, 48Khs, 32 Bit_JW Audio"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_mammaliaform_rustle_03": {
+    "recipe": "recipes/fauna/mammaliaform.json",
+    "recipe_version": 1,
+    "recipe_sha256": "546fb32c3fe9dff8c9c981521580c296c2e7ce6fc807fe906461be2164ba2e57",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_398694",
+        "license": "CC0-1.0",
+        "author": "bbrocer",
+        "title": "Shake, Pepples, Short Roll - Scurry.wav"
+      },
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_437356",
+        "license": "CC0-1.0",
+        "author": "giddster",
+        "title": "Rustling leaves"
+      },
+      {
+        "key": "fs_811809",
+        "license": "CC0-1.0",
+        "author": "JW_Audio",
+        "title": "VEGETree_ Fingers Scratching, Tree bark, Various Speeds, Recording 2,  Zoom F3, Contact Mic, Mono, 48Khs, 32 Bit_JW Audio"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_mammaliaform_rustle_04": {
+    "recipe": "recipes/fauna/mammaliaform.json",
+    "recipe_version": 1,
+    "recipe_sha256": "546fb32c3fe9dff8c9c981521580c296c2e7ce6fc807fe906461be2164ba2e57",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_398694",
+        "license": "CC0-1.0",
+        "author": "bbrocer",
+        "title": "Shake, Pepples, Short Roll - Scurry.wav"
+      },
+      {
+        "key": "fs_415203",
+        "license": "CC0-1.0",
+        "author": "Yin_Yang_Jake007",
+        "title": "Small Animal Scurrying Through Leaves.mp3"
+      },
+      {
+        "key": "fs_437356",
+        "license": "CC0-1.0",
+        "author": "giddster",
+        "title": "Rustling leaves"
+      },
+      {
+        "key": "fs_811809",
+        "license": "CC0-1.0",
+        "author": "JW_Audio",
+        "title": "VEGETree_ Fingers Scratching, Tree bark, Various Speeds, Recording 2,  Zoom F3, Contact Mic, Mono, 48Khs, 32 Bit_JW Audio"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_mammaliaform_squeak_01": {
+    "recipe": "recipes/fauna/mammaliaform.json",
+    "recipe_version": 1,
+    "recipe_sha256": "546fb32c3fe9dff8c9c981521580c296c2e7ce6fc807fe906461be2164ba2e57",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_463789",
+        "license": "CC0-1.0",
+        "author": "shyguy014",
+        "title": "Mouse Squeaks.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_mammaliaform_squeak_02": {
+    "recipe": "recipes/fauna/mammaliaform.json",
+    "recipe_version": 1,
+    "recipe_sha256": "546fb32c3fe9dff8c9c981521580c296c2e7ce6fc807fe906461be2164ba2e57",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_463789",
+        "license": "CC0-1.0",
+        "author": "shyguy014",
+        "title": "Mouse Squeaks.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_mammaliaform_squeak_03": {
+    "recipe": "recipes/fauna/mammaliaform.json",
+    "recipe_version": 1,
+    "recipe_sha256": "546fb32c3fe9dff8c9c981521580c296c2e7ce6fc807fe906461be2164ba2e57",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_463789",
+        "license": "CC0-1.0",
+        "author": "shyguy014",
+        "title": "Mouse Squeaks.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_ambient_marsh_frogs_01": {
+    "recipe": "recipes/spots/marsh.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b12593f831461af6fb82c29aaf4dd71e9e92e9432c12987174bdae5bc267a7e9",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_320793",
+        "license": "CC0-1.0",
+        "author": "arcanegarden",
+        "title": "B.C. Frogs.wav"
+      },
+      {
+        "key": "fs_527846",
+        "license": "CC0-1.0",
+        "author": "D.jones",
+        "title": "frog Croaks.wav"
+      },
+      {
+        "key": "fs_569543",
+        "license": "CC0-1.0",
+        "author": "bmacphail",
+        "title": "Many Frogs at Night in Marsh.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_marsh_frogs_02": {
+    "recipe": "recipes/spots/marsh.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b12593f831461af6fb82c29aaf4dd71e9e92e9432c12987174bdae5bc267a7e9",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_320793",
+        "license": "CC0-1.0",
+        "author": "arcanegarden",
+        "title": "B.C. Frogs.wav"
+      },
+      {
+        "key": "fs_527846",
+        "license": "CC0-1.0",
+        "author": "D.jones",
+        "title": "frog Croaks.wav"
+      },
+      {
+        "key": "fs_569543",
+        "license": "CC0-1.0",
+        "author": "bmacphail",
+        "title": "Many Frogs at Night in Marsh.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_marsh_frogs_03": {
+    "recipe": "recipes/spots/marsh.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b12593f831461af6fb82c29aaf4dd71e9e92e9432c12987174bdae5bc267a7e9",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_320793",
+        "license": "CC0-1.0",
+        "author": "arcanegarden",
+        "title": "B.C. Frogs.wav"
+      },
+      {
+        "key": "fs_527846",
+        "license": "CC0-1.0",
+        "author": "D.jones",
+        "title": "frog Croaks.wav"
+      },
+      {
+        "key": "fs_569543",
+        "license": "CC0-1.0",
+        "author": "bmacphail",
+        "title": "Many Frogs at Night in Marsh.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_marsh_insects_01": {
+    "recipe": "recipes/spots/marsh.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b12593f831461af6fb82c29aaf4dd71e9e92e9432c12987174bdae5bc267a7e9",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_171823",
+        "license": "CC0-1.0",
+        "author": "rhapsodize",
+        "title": "crickets_creek.wav"
+      },
+      {
+        "key": "fs_175020",
+        "license": "CC0-1.0",
+        "author": "sengjinn",
+        "title": "AMBIENCE NIGHT FIELD CRICKET 01.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_marsh_insects_02": {
+    "recipe": "recipes/spots/marsh.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b12593f831461af6fb82c29aaf4dd71e9e92e9432c12987174bdae5bc267a7e9",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_171823",
+        "license": "CC0-1.0",
+        "author": "rhapsodize",
+        "title": "crickets_creek.wav"
+      },
+      {
+        "key": "fs_175020",
+        "license": "CC0-1.0",
+        "author": "sengjinn",
+        "title": "AMBIENCE NIGHT FIELD CRICKET 01.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
+    ]
+  },
+  "sfx_ambient_marsh_insects_03": {
+    "recipe": "recipes/spots/marsh.json",
+    "recipe_version": 1,
+    "recipe_sha256": "b12593f831461af6fb82c29aaf4dd71e9e92e9432c12987174bdae5bc267a7e9",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_171823",
+        "license": "CC0-1.0",
+        "author": "rhapsodize",
+        "title": "crickets_creek.wav"
+      },
+      {
+        "key": "fs_175020",
+        "license": "CC0-1.0",
+        "author": "sengjinn",
+        "title": "AMBIENCE NIGHT FIELD CRICKET 01.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "varispeed",
+      "vorbis-q2"
     ]
   },
   "sfx_ancestral_brontosaurus_attack_01": {
