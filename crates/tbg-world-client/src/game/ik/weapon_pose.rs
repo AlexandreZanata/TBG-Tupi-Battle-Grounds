@@ -361,6 +361,25 @@ pub(super) fn apply(
     // Off its grip the carrying hand no longer holds the weapon in its reach; the support hand
     // does, in full.
     let hold = hand_ik::primary_hold(profile, Some(stroke));
+    // The support arm keeps within reach the place its hand holds now (the barrel while
+    // reloading), and nothing once its keys leave the weapon.
+    let travel = |joint| joint_travel(profile, Some(stroke), joint);
+    let hold_frame = hand_ik::Frame {
+        weapon: held.entity,
+        weapon_world: GlobalTransform::IDENTITY,
+        weapon_sockets: held.sockets,
+        body: holder.sockets,
+        resting: support_palm,
+        travel: &travel,
+    };
+    let (support_at, support_holds) = hand_ik::weapon_hold(
+        profile,
+        Some(stroke),
+        Role::Support,
+        &hold_frame,
+        parents,
+        transforms,
+    );
     let mut depth = 0.0;
     for _ in 0..SETTLE_STEPS {
         let world = GlobalTransform::from(
@@ -383,9 +402,10 @@ pub(super) fn apply(
         // the primary contact and the body clearance win.
         let support_pull = pull_within(
             support_shoulder,
-            world.transform_point(support_palm.translation),
+            world.transform_point(support_at),
             palm_reach,
-        ) * (1.0 - 0.5 * hold);
+        ) * (1.0 - 0.5 * hold)
+            * support_holds;
         let step = push + primary_pull + support_pull;
         if step.length() < 1e-3 {
             break;

@@ -200,7 +200,6 @@ fn place(
     parents: &Query<&ChildOf>,
     transforms: &Query<&mut Transform>,
 ) -> (Vec3, Option<Quat>) {
-    let travel = key.follow.map_or(Vec3::ZERO, |joint| (frame.travel)(joint));
     if let Some(name) = key.at.strip_prefix("body.") {
         let socket = frame
             .body
@@ -215,7 +214,24 @@ fn place(
             );
         }
     }
-    // The hand's own grip is its profile palm; another socket is the file's.
+    let local = weapon_point(key, role, frame, parents, transforms);
+    let rotation = frame.weapon_world.rotation();
+    (
+        frame.weapon_world.transform_point(local),
+        Some((rotation * key.rotation.unwrap_or(frame.resting.rotation)).normalize()),
+    )
+}
+
+/// A key's palm point in the weapon's asset frame: its socket riding the joint the key follows,
+/// plus its offset. The hand's own grip is its profile palm; another socket is the file's.
+fn weapon_point(
+    key: &HandKey,
+    role: Role,
+    frame: &Frame,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> Vec3 {
+    let travel = key.follow.map_or(Vec3::ZERO, |joint| (frame.travel)(joint));
     let local = (key.at != role.home())
         .then(|| {
             weapon_socket(
@@ -232,13 +248,37 @@ fn place(
         .or_else(|| (key.at == "hand_primary" && role != Role::Primary).then_some(Vec3::ZERO))
         // A socket the weapon does not export keeps the hand at its resting grip.
         .unwrap_or(frame.resting.translation);
-    let rotation = frame.weapon_world.rotation();
-    (
-        frame
-            .weapon_world
-            .transform_point(local + travel + key.offset),
-        Some((rotation * key.rotation.unwrap_or(frame.resting.rotation)).normalize()),
-    )
+    local + travel + key.offset
+}
+
+/// Where `role`'s hand holds the weapon at this moment of `stroke` (asset frame) and how much
+/// it holds there: 1 on a contact key on the weapon, 0 once its keys leave for the body or the
+/// air. The weapon is kept within that arm's reach only as much as the hand holds it.
+pub(super) fn weapon_hold(
+    profile: &Profile,
+    stroke: Option<super::WeaponStroke>,
+    role: Role,
+    frame: &Frame,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> (Vec3, f32) {
+    let Some((from, to, s)) = keyed(profile, stroke, role) else {
+        let travel = role
+            .palm(profile)
+            .follow
+            .map_or(Vec3::ZERO, |joint| (frame.travel)(joint));
+        return (frame.resting.translation + travel, 1.0);
+    };
+    let held = |key: &HandKey| {
+        (key.contact && !key.at.starts_with("body."))
+            .then(|| weapon_point(key, role, frame, parents, transforms))
+    };
+    match (held(from), held(to)) {
+        (Some(a), Some(b)) => (a.lerp(b, s), 1.0),
+        (Some(a), None) => (a, 1.0 - s),
+        (None, Some(b)) => (b, s),
+        (None, None) => (frame.resting.translation, 0.0),
+    }
 }
 
 /// Where `role`'s hand goes at this moment of `stroke`: its keys, else its resting grip.
