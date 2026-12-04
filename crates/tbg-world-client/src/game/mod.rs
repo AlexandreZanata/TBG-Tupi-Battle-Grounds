@@ -53,6 +53,7 @@ mod session_loop;
 pub(crate) mod settings;
 mod stable;
 mod still;
+mod still_state;
 mod sync;
 mod terrain;
 mod titan_skins;
@@ -394,7 +395,7 @@ pub fn run(
                     .after(farmers::update),
             ),
         )
-        .add_systems(PreUpdate, poll_network)
+        .add_systems(PreUpdate, poll_network.run_if(still::live))
         .add_systems(Update, crate::display::apply_preferences)
         .init_resource::<crate::photo::PhotoMode>()
         .add_systems(

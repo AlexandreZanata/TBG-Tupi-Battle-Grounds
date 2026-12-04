@@ -1,15 +1,22 @@
 //! Profile-only deterministic still capture (`--profile-still FILE`) for pixel comparisons.
 //!
 //! Once the profile recording starts, at the next frame whose count is a multiple of
-//! [`PHASE_FRAMES`], the client stops publishing network frames, moves virtual time to a
-//! fixed instant and pauses it, pins every skeletal animation and resets TAA history. It
-//! saves one screenshot [`SETTLE_FRAMES`] later and stays frozen until the profile exits.
-//! With the climate preview pinned (`TBG_CLIMATE_PREVIEW`), two builds captured this way
-//! can be compared pixel by pixel; one build captured twice gives the noise floor.
+//! [`PHASE_FRAMES`], the client stops polling and publishing network frames, moves virtual
+//! time to a fixed instant and pauses it, pins every skeletal animation and resets TAA
+//! history. It saves [`SHOTS`] screenshots [`SETTLE_FRAMES`] apart, each with a state dump,
+//! and stays frozen until the profile exits.
+//!
+//! Every shot lands on the same TAA and noise phase of one frozen world, so shots of one
+//! process must match exactly: that proves the renderer deterministic and lets a runtime
+//! switch be compared within one world. Separate processes still differ, because the dev
+//! server rolls a new character and moves its wildlife on its own clock.
 // The browser build only uses the publishing run condition.
 #![cfg_attr(target_arch = "wasm32", allow(dead_code))]
 
-use std::{path::PathBuf, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
 use bevy::{
     anti_alias::taa::TemporalAntiAliasing,
@@ -23,8 +30,10 @@ use crate::profile::ProfileRun;
 /// TAA jitter and SSAO noise repeat within this many frames, so freezing on a multiple
 /// starts every capture from the same phase.
 const PHASE_FRAMES: u32 = 64;
-/// Frozen frames before the screenshot: TAA history converges on the still scene.
+/// Frozen frames before each screenshot: TAA history converges on the still scene. A
+/// multiple of [`PHASE_FRAMES`], so every shot shares the first one's phase.
 const SETTLE_FRAMES: u32 = 128;
+const SHOTS: u32 = 3;
 /// Fixed virtual instant, later than any capture's real elapsed time so fades complete.
 const FROZEN_SECONDS: u64 = 3_600;
 const ANIMATION_SECONDS: f32 = 0.5;
@@ -33,16 +42,18 @@ const ANIMATION_SECONDS: f32 = 0.5;
 pub(super) struct Still {
     out: PathBuf,
     frozen_at: Option<u32>,
-    shot: bool,
+    shots: u32,
+    states: u32,
 }
 
 pub(super) fn install(app: &mut App, out: PathBuf) {
     app.insert_resource(Still {
         out,
         frozen_at: None,
-        shot: false,
+        shots: 0,
+        states: 0,
     })
-    .add_systems(Last, step);
+    .add_systems(Last, (step, write_state).chain());
 }
 
 /// Run condition for network frame publishing: false once the still is frozen.
@@ -80,13 +91,41 @@ fn step(
             }
             info!("Still capture frozen at frame {}", frames.0);
         }
-        Some(at) if !still.shot && frames.0 >= at + SETTLE_FRAMES => {
-            still.shot = true;
+        Some(at) if still.shots < SHOTS && frames.0 >= at + SETTLE_FRAMES * (still.shots + 1) => {
+            still.shots += 1;
+            let out = shot_path(&still.out, still.shots);
+            info!(
+                "Still capture {} requested at frame {}",
+                still.shots, frames.0
+            );
             commands
                 .spawn(Screenshot::primary_window())
-                .observe(save_to_disk(still.out.clone()));
-            info!("Still capture requested at frame {}", frames.0);
+                .observe(save_to_disk(out));
         }
         Some(_) => {}
     }
+}
+
+/// Exclusive so the dump can reflect every component of the frame the screenshot shows.
+fn write_state(world: &mut World) {
+    let Some(still) = world.get_resource::<Still>() else {
+        return;
+    };
+    if still.states == still.shots {
+        return;
+    }
+    let shot = still.shots;
+    let path = shot_path(&still.out, shot).with_extension("state.txt");
+    world.resource_mut::<Still>().states = shot;
+    super::still_state::write(world, &path);
+}
+
+/// The first shot keeps the requested name; later ones add `-2`, `-3` before the extension.
+fn shot_path(out: &Path, shot: u32) -> PathBuf {
+    if shot <= 1 {
+        return out.to_path_buf();
+    }
+    let stem = out.file_stem().unwrap_or_default().to_string_lossy();
+    let extension = out.extension().unwrap_or_default().to_string_lossy();
+    out.with_file_name(format!("{stem}-{shot}.{extension}"))
 }
