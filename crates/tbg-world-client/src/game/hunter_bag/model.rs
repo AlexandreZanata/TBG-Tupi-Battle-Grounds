@@ -61,6 +61,8 @@ impl Sort {
 pub(super) enum Entry {
     Material(String, u16, usize),
     Weapon(u8),
+    /// ECO04: the carried instance at a belt position, and its model.
+    Armed(u8, u8),
     Bag(u8),
     Recipe(usize),
     Quest(usize),
@@ -69,7 +71,7 @@ impl Entry {
     pub(super) fn icon(&self) -> &'static str {
         match self {
             Self::Material(id, _, _) => catalog::icon(id),
-            Self::Weapon(w) => WEAPONS[usize::from(*w)].icon_path,
+            Self::Weapon(w) | Self::Armed(_, w) => WEAPONS[usize::from(*w)].icon_path,
             Self::Bag(b) => HUNTER_BAGS[usize::from(*b)].icon_path,
             Self::Recipe(i) => catalog::icon(&RECIPES[*i].output_item_id),
             Self::Quest(_) => "ui/field-kit/quest.png",
@@ -78,7 +80,7 @@ impl Entry {
     pub(super) fn title(&self, l: Locale) -> &str {
         match self {
             Self::Material(id, _, _) => catalog::item_title(l, id),
-            Self::Weapon(w) => i18n::weapon_name(l, *w),
+            Self::Weapon(w) | Self::Armed(_, w) => i18n::weapon_name(l, *w),
             Self::Bag(b) => i18n::bag_name(l, *b),
             Self::Recipe(i) => catalog::recipe_title(l, &RECIPES[*i]),
             Self::Quest(i) => catalog::quest_title(l, &QUESTS[*i]),
@@ -86,7 +88,7 @@ impl Entry {
     }
     pub(super) fn weapon(&self) -> Option<u8> {
         match self {
-            Self::Weapon(w) => Some(*w),
+            Self::Weapon(w) | Self::Armed(_, w) => Some(*w),
             Self::Material(id, _, _) => WEAPONS.iter().find(|w| w.asset_id == id).map(|w| w.id),
             _ => None,
         }
@@ -121,9 +123,25 @@ pub(super) fn carried(
 pub(super) enum FieldSlot<'a> {
     Weapon(&'static crate::game::mount_profile::WeaponVisualProfile),
     Item(&'a str),
+    /// ECO04: one carried weapon instance at its belt position.
+    Armed(u8, &'a tbg_world_protocol::WeaponCard),
+}
+
+/// The belt's armed card, when the authority admitted weapons as instances.
+pub(super) fn armed(frame: &GameFrame) -> Option<&tbg_world_protocol::WeaponCard> {
+    let belt = frame.arsenal.as_deref()?;
+    belt.weapons.get(usize::from(belt.armed))
 }
 
 pub(super) fn field_slots(frame: &GameFrame) -> Vec<FieldSlot<'_>> {
+    if let Some(belt) = frame.arsenal.as_deref() {
+        return belt
+            .weapons
+            .iter()
+            .enumerate()
+            .map(|(i, card)| FieldSlot::Armed(i as u8, card))
+            .collect();
+    }
     let Some(bag) = &frame.inventory else {
         return Vec::new();
     };
@@ -174,10 +192,22 @@ pub(super) fn contents(frame: &GameFrame, state: &HunterBagState, l: Locale) -> 
             }
             rows
         }
-        Tab::Equipment => carried(frame)
-            .map(|w| Entry::Weapon(w.id))
-            .chain(HUNTER_BAGS.iter().map(|b| Entry::Bag(b.id)))
-            .collect(),
+        Tab::Equipment => {
+            // ECO04: each carried instance is its own entry, even two of one model.
+            let weapons: Vec<Entry> = match frame.arsenal.as_deref() {
+                Some(belt) => belt
+                    .weapons
+                    .iter()
+                    .enumerate()
+                    .map(|(i, c)| Entry::Armed(i as u8, c.weapon_id))
+                    .collect(),
+                None => carried(frame).map(|w| Entry::Weapon(w.id)).collect(),
+            };
+            weapons
+                .into_iter()
+                .chain(HUNTER_BAGS.iter().map(|b| Entry::Bag(b.id)))
+                .collect()
+        }
         Tab::Crafting => (0..RECIPES.len()).map(Entry::Recipe).collect(),
         Tab::Quests => (0..QUESTS.len()).map(Entry::Quest).collect(),
     }

@@ -38,7 +38,20 @@ impl Plugin for CameraModePlugin {
 pub(in crate::game) struct Look {
     pub first: bool,
     pub captured: bool,
+    /// A fresh left click or Space this frame.
     pub fire: bool,
+    /// Space this frame: fires at the selected target even off the reticle.
+    pub space: bool,
+    /// The left button held: keeps firing at what the reticle covers.
+    pub trigger: bool,
+    /// A right click this frame: auto-hunt, follow or walk, as in third person.
+    pub command: bool,
+    /// Frames of mouse motion to ignore after capture (the cursor recentring is not a look).
+    settle: u8,
+    /// The body under the reticle this frame, and whether it is a creature.
+    pub aimed: Option<((u64, u64), bool)>,
+    /// A click that came during the reload fires once the weapon is ready.
+    queued: Option<((u64, u64), std::time::Duration)>,
     yaw: f32,
     pitch: f32,
     desired_yaw: f32,

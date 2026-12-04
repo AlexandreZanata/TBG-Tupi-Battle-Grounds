@@ -68,6 +68,14 @@ impl Owner {
                         else {
                             continue;
                         };
+                        if resident.session.is_none() {
+                            continue;
+                        }
+                        // ECO04: a pickup changed the bag's weapons: reread the belt once.
+                        let instanced = Self::instanced(&self.world, resident);
+                        if instanced && inventory.carriage_revision > resident.carriage_revision {
+                            Self::reload_belt(&self.db, resident, p.id);
+                        }
                         let Some(session) = resident.session.as_ref() else {
                             continue;
                         };
@@ -80,14 +88,16 @@ impl Owner {
                         if inventory.carriage_revision < resident.carriage_revision {
                             continue;
                         }
-                        if self
-                            .world
-                            .set_carried_weapons(resident.handle, inventory.carried_weapons)
-                            .is_err()
-                        {
-                            continue;
+                        if !instanced {
+                            if self
+                                .world
+                                .set_carried_weapons(resident.handle, inventory.carried_weapons)
+                                .is_err()
+                            {
+                                continue;
+                            }
+                            resident.carriage_revision = inventory.carriage_revision;
                         }
-                        resident.carriage_revision = inventory.carriage_revision;
                         let view = ForageView {
                             epoch: p.epoch,
                             inventory,

@@ -1,119 +1,207 @@
-//! A seamless static dawn sky with cloud wisps and layered river-basin ridgelines.
+//! The cinematic sky dome (ENV04, ENV05): a camera-centred sphere drawn by `sky.wesl`.
+//!
+//! The dome replaces the old baked cubemap. Its gradient, haze, cloud colours and distant
+//! ridgelines come from the region's [`super::atmosphere`] profile; the sun disk and the light
+//! on the clouds read the scene's real directional light in the shader, so the visible sun,
+//! the shadows and the leaf back-lighting always agree. Clouds are two layers sampled from one
+//! small tiling noise texture baked here (no ray marching): broken cumulus masses with sunlit
+//! tops and shaded bases, and thin high streaks. The quality tier decides whether they drift
+//! and how many samples shade them.
 
 use bevy::{
     asset::RenderAssetUsages,
-    image::ImageSampler,
-    light::Skybox,
+    camera::visibility::NoFrustumCulling,
+    image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor},
+    light::{NotShadowCaster, NotShadowReceiver},
+    pbr::{ExtendedMaterial, MaterialExtension},
     prelude::*,
-    render::render_resource::{
-        Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
-    },
+    render::render_resource::{AsBindGroup, Extent3d, TextureDimension, TextureFormat},
+    shader::ShaderRef,
 };
 
-use crate::scenery::ground::{fractal, noise};
+pub(crate) type Sky = ExtendedMaterial<StandardMaterial, SkyDome>;
 
-/// Bake the view-independent atmosphere once; rendering costs one cubemap lookup.
-pub(super) fn dawn(images: &mut Assets<Image>) -> Skybox {
-    const EDGE: u32 = 384;
-    let mut data = Vec::with_capacity((EDGE * EDGE * 6 * 4) as usize);
-    for face in 0..6 {
-        for y in 0..EDGE {
-            for x in 0..EDGE {
-                let u = (x as f32 + 0.5) * (2.0 / EDGE as f32) - 1.0;
-                let v = (y as f32 + 0.5) * (2.0 / EDGE as f32) - 1.0;
-                let rgb = sky_color(direction(face, u, v)).clamp(Vec3::ZERO, Vec3::ONE) * 255.0;
-                data.extend_from_slice(&[rgb.x as u8, rgb.y as u8, rgb.z as u8, 255]);
-            }
+/// Inside the camera's far plane (155 m) and beyond the farthest regional fog end, so
+/// geometry the dome hides has already dissolved into haze of the same colour.
+pub(super) const DOME_RADIUS_M: f32 = 150.0;
+const NOISE_EDGE: u32 = 256;
+
+#[derive(Asset, Reflect, AsBindGroup, Clone, Debug)]
+pub(crate) struct SkyDome {
+    /// 0 zenith rgb + brightness, 1 horizon rgb + sun-side warmth, 2 haze rgb + low mist,
+    /// 3 cloud lit rgb + cover, 4 cloud shade rgb + softness, 5 drift speed, cirrus opacity,
+    /// quality tier, cloud scale, 6 ridge tier heights (radians) + roughness,
+    /// 7 ridge tint rgb + ridge mist. Written by [`super::atmosphere`].
+    #[uniform(100)]
+    pub(crate) params: [Vec4; 8],
+    #[texture(101)]
+    #[sampler(102)]
+    pub(crate) noise: Handle<Image>,
+}
+
+impl MaterialExtension for SkyDome {
+    fn fragment_shader() -> ShaderRef {
+        "shaders/sky.wesl".into()
+    }
+}
+
+/// Spawn the dome as a child of the world camera so it always surrounds the eye.
+pub(super) fn spawn(
+    commands: &mut Commands,
+    camera: Entity,
+    meshes: &mut Assets<Mesh>,
+    images: &mut Assets<Image>,
+    materials: &mut Assets<Sky>,
+) -> Handle<Sky> {
+    let material = materials.add(Sky {
+        base: StandardMaterial {
+            unlit: true,
+            fog_enabled: false,
+            cull_mode: None,
+            ..default()
+        },
+        extension: SkyDome {
+            params: [Vec4::ZERO; 8],
+            noise: images.add(noise_texture()),
+        },
+    });
+    commands.spawn((
+        Name::new("Sky dome"),
+        Mesh3d(meshes.add(Sphere::new(DOME_RADIUS_M).mesh().uv(48, 24))),
+        MeshMaterial3d(material.clone()),
+        Transform::default(),
+        NotShadowCaster,
+        NotShadowReceiver,
+        NoFrustumCulling,
+        ChildOf(camera),
+    ));
+    material
+}
+
+/// A seamless, mip-mapped noise tile: R broad cloud masses, G billow detail, B fine grain.
+/// Integer hashing keeps it bit-identical on every platform.
+fn noise_texture() -> Image {
+    let mut data = Vec::new();
+    let mut level: Vec<[f32; 3]> = (0..NOISE_EDGE * NOISE_EDGE)
+        .map(|i| {
+            let s = (i % NOISE_EDGE) as f32 / NOISE_EDGE as f32;
+            let t = (i / NOISE_EDGE) as f32 / NOISE_EDGE as f32;
+            [
+                stretch(fbm(s, t, 4, 5, 11)),
+                stretch(fbm(s, t, 8, 5, 23)),
+                stretch(fbm(s, t, 16, 4, 37)),
+            ]
+        })
+        .collect();
+    let mut edge = NOISE_EDGE;
+    let mut levels = 0;
+    loop {
+        for texel in &level {
+            data.extend_from_slice(&[
+                (texel[0] * 255.0).round() as u8,
+                (texel[1] * 255.0).round() as u8,
+                (texel[2] * 255.0).round() as u8,
+                255,
+            ]);
         }
+        levels += 1;
+        if edge == 1 {
+            break;
+        }
+        level = halve(&level, edge);
+        edge /= 2;
     }
     let mut image = Image::new(
         Extent3d {
-            width: EDGE,
-            height: EDGE,
-            depth_or_array_layers: 6,
+            width: NOISE_EDGE,
+            height: NOISE_EDGE,
+            depth_or_array_layers: 1,
         },
         TextureDimension::D2,
-        data,
-        TextureFormat::Rgba8UnormSrgb,
+        vec![0; (NOISE_EDGE * NOISE_EDGE * 4) as usize],
+        TextureFormat::Rgba8Unorm,
         RenderAssetUsages::RENDER_WORLD,
     );
-    image.texture_view_descriptor = Some(TextureViewDescriptor {
-        dimension: Some(TextureViewDimension::Cube),
+    image.data = Some(data);
+    image.texture_descriptor.mip_level_count = levels;
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
         ..default()
     });
-    image.sampler = ImageSampler::linear();
-    Skybox {
-        image: Some(images.add(image)),
-        brightness: 1250.0,
-        ..default()
-    }
+    image
 }
 
-pub(super) fn direction(face: u32, u: f32, v: f32) -> Vec3 {
-    match face {
-        0 => Vec3::new(1.0, -v, -u),
-        1 => Vec3::new(-1.0, -v, u),
-        2 => Vec3::new(u, 1.0, v),
-        3 => Vec3::new(u, -1.0, -v),
-        4 => Vec3::new(u, -v, 1.0),
-        _ => Vec3::new(-u, -v, -1.0),
-    }
-    .normalize()
+/// Box-filter one mip level down, wrapping at the edges like the sampler.
+fn halve(level: &[[f32; 3]], edge: u32) -> Vec<[f32; 3]> {
+    let half = edge / 2;
+    let at = |x: u32, y: u32| level[((y % edge) * edge + (x % edge)) as usize];
+    (0..half * half)
+        .map(|i| {
+            let (x, y) = ((i % half) * 2, (i / half) * 2);
+            let quad = [at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)];
+            std::array::from_fn(|c| quad.iter().map(|t| t[c]).sum::<f32>() * 0.25)
+        })
+        .collect()
 }
 
-fn sky_color(ray: Vec3) -> Vec3 {
-    let height = ray.y;
-    let azimuth = ray.xz().normalize_or_zero();
-    let sunlight = azimuth.dot(Vec2::new(-0.70, 0.714)).max(0.0).powi(3);
-    let horizon = Vec3::new(0.75, 0.84, 0.82).lerp(Vec3::new(1.0, 0.86, 0.67), sunlight);
-    let mut color = horizon.lerp(Vec3::new(0.24, 0.50, 0.74), height.max(0.0).powf(0.55));
-    if height > 0.02 {
-        let projected = ray.xz() / (height + 0.22);
-        let masses = fractal(projected * Vec2::new(1.0, 2.3) + 6.0);
-        let wisps = fractal(projected * Vec2::new(2.8, 4.4) + 19.3);
-        let cloud_density = masses * 0.72 + wisps * 0.28;
-        let cloud =
-            ((cloud_density - 0.48) * 3.8).clamp(0.0, 0.82) * ((height - 0.02) * 5.0).min(1.0);
-        // Sunlit warm cream cloud tops with soft cool-azure shaded bases!
-        let cloud_shade = Vec3::new(0.76, 0.82, 0.87).lerp(
-            Vec3::new(1.0, 0.95, 0.86),
-            ((wisps - 0.32) * 2.2).clamp(0.0, 1.0),
-        );
-        color = color.lerp(cloud_shade, cloud);
-    }
-    let solar = ray.dot(Vec3::new(-0.48, 0.73, 0.49).normalize()).max(0.0);
-    color = color.lerp(Vec3::new(1.0, 0.85, 0.63), solar.powi(16) * 0.30);
-    color = color.lerp(
-        Vec3::new(1.0, 0.98, 0.85),
-        ((solar - 0.9982) / 0.0014).clamp(0.0, 1.0),
-    );
-    if height < 0.25 {
-        color = river_ranges(azimuth, height, sunlight, horizon, color);
-    }
-    color
+/// Spread the narrow fbm distribution over the full byte range.
+fn stretch(value: f32) -> f32 {
+    ((value - 0.5) * 2.1 + 0.5).clamp(0.0, 1.0)
 }
 
-/// Bake the tepui, cloud forest and near treeline into the horizon once.
-fn river_ranges(azimuth: Vec2, height: f32, sunlight: f32, horizon: Vec3, sky: Vec3) -> Vec3 {
-    let mut color = sky;
-    // Three misty South American horizon tiers (tepui mesas, cloud-forest ridges,
-    // soft misty jungle treeline) fading smoothly into warm-teal valley haze near horizon.
-    let tepui_raw = fractal(azimuth * 4.2 + 9.0);
-    let tepui = 0.088 + (tepui_raw * 2.4).clamp(0.0, 0.95) * 0.105 + noise(azimuth * 36.0) * 0.005;
-    let mid = 0.052 + fractal(azimuth * 6.5 + 21.0) * 0.092 + noise(azimuth * 42.0) * 0.007;
-    let near = 0.020 + fractal(azimuth * 10.5 + 47.0) * 0.055 + noise(azimuth * 64.0) * 0.011;
-    let valley_mist = Vec3::new(0.60, 0.72, 0.72);
-    for (ridge, tint, mist_bias) in [
-        (tepui, Vec3::new(0.57, 0.69, 0.72), 0.30),
-        (mid, Vec3::new(0.45, 0.59, 0.60), 0.25),
-        (near, Vec3::new(0.37, 0.52, 0.48), 0.42),
-    ] {
-        let cover = ((ridge - height) * 95.0).clamp(0.0, 1.0);
-        let low_haze = (1.0 - ((height + 0.02) / 0.09).clamp(0.0, 1.0)) * mist_bias;
-        let layer_col = tint
-            .lerp(horizon, sunlight * 0.22)
-            .lerp(valley_mist, low_haze);
-        color = color.lerp(layer_col, cover);
+/// Periodic fractal value noise over the unit square; `base` lattice cells per tile.
+fn fbm(s: f32, t: f32, base: i32, octaves: u32, seed: u32) -> f32 {
+    let (mut sum, mut norm, mut amplitude, mut period) = (0.0, 0.0, 0.5, base);
+    for octave in 0..octaves {
+        sum += amplitude
+            * value(
+                s * period as f32,
+                t * period as f32,
+                period,
+                seed.wrapping_add(octave),
+            );
+        norm += amplitude;
+        amplitude *= 0.5;
+        period *= 2;
     }
-    color
+    sum / norm
+}
+
+fn value(u: f32, v: f32, period: i32, seed: u32) -> f32 {
+    let (x, y) = (u.floor() as i32, v.floor() as i32);
+    let (fx, fy) = (u - x as f32, v - y as f32);
+    let (sx, sy) = (fx * fx * (3.0 - 2.0 * fx), fy * fy * (3.0 - 2.0 * fy));
+    let corner = |dx: i32, dy: i32| lattice(x + dx, y + dy, period, seed);
+    let top = corner(0, 0) + (corner(1, 0) - corner(0, 0)) * sx;
+    let bottom = corner(0, 1) + (corner(1, 1) - corner(0, 1)) * sx;
+    top + (bottom - top) * sy
+}
+
+fn lattice(x: i32, y: i32, period: i32, seed: u32) -> f32 {
+    let (x, y) = (x.rem_euclid(period) as u32, y.rem_euclid(period) as u32);
+    let mut hash =
+        x.wrapping_mul(0x8da6_b343) ^ y.wrapping_mul(0xd816_3841) ^ seed.wrapping_mul(0xcb1a_b31f);
+    hash ^= hash >> 13;
+    hash = hash.wrapping_mul(0x5bd1_e995);
+    hash ^= hash >> 15;
+    (hash & 0xffff) as f32 / 65_535.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_cloud_noise_tiles_seamlessly() {
+        // Opposite edges of the tile meet without a seam, so drifting clouds never show one.
+        for t in [0.0, 0.31, 0.77] {
+            let left = fbm(0.0, t, 4, 5, 11);
+            let right = fbm(1.0 - 1e-6, t, 4, 5, 11);
+            assert!((left - right).abs() < 0.01, "{left} {right}");
+        }
+    }
 }

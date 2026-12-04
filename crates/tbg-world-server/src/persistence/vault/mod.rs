@@ -1,19 +1,27 @@
 //! Transactional personal vault. Authentication supplies the owner and simulation supplies proximity.
 mod coins;
 mod items;
-use super::{StorageError, commit_failure, ground::goods, statement_failure};
+use super::{
+    StorageError, armory, commit_failure,
+    ground::{goods, rules::Hunting},
+    statement_failure,
+};
 use items::{Occupant, Place};
 use sha2::{Digest, Sha256};
-use tbg_world_protocol::{VaultAction, VaultResult, VaultView};
+use std::sync::Arc;
+use tbg_world_protocol::{MAX_WEAPON_CARDS, VaultAction, VaultResult, VaultView};
 use tokio_postgres::{Client, Transaction};
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub(crate) struct Request {
     pub character: i64,
     pub epoch: u64,
     pub weapons: u16,
     pub revision: u64,
     pub action: VaultAction,
+    /// ECO04: live wear of the carried weapons, recorded before anything moves.
+    pub wear: Vec<armory::Wear>,
+    pub hunting: Arc<Hunting>,
 }
 
 struct Inventory {
@@ -110,7 +118,7 @@ impl Chest {
     async fn apply(
         &mut self,
         tx: &Transaction<'_>,
-        req: Request,
+        req: &Request,
         inventory: &Inventory,
     ) -> Result<bool, StorageError> {
         let who = req.character;
@@ -199,7 +207,7 @@ impl Chest {
                 } else {
                     -amount
                 };
-                if !coins::transfer(tx, who, inventory.wallet, self.coins, delta).await? {
+                if !coins::transfer(tx, who, req.revision, delta).await? {
                     return Ok(false);
                 }
                 self.coins += delta;
@@ -217,6 +225,7 @@ pub(crate) async fn perform(client: &mut Client, req: Request) -> Result<VaultVi
     let who = req.character;
     let tx = client.transaction().await.map_err(statement_failure)?;
     let bag_capacity = goods::lock(&tx, who).await?;
+    armory::record_wear(&tx, who, &req.wear).await?;
     tx.execute("INSERT INTO tbg_origins.outpost_vaults(world_id,character_id,carried) VALUES(1,$1,$2) ON CONFLICT DO NOTHING",
                &[&who,&i32::from(req.weapons & 3)]).await.map_err(statement_failure)?;
     let row=tx.query_one("SELECT v.carried,v.stored_coins,v.revision,v.last_inventory,p.storage_capacity
@@ -248,7 +257,7 @@ pub(crate) async fn perform(client: &mut Client, req: Request) -> Result<VaultVi
         } else {
             VaultResult::Stale
         }
-    } else if chest.apply(&tx, req, &items).await? {
+    } else if chest.apply(&tx, &req, &items).await? {
         tx.execute("INSERT INTO tbg_origins.outpost_vault_receipts(world_id,character_id,expected_revision,action,argument)
                         VALUES(1,$1,$2,$3,$4)",&[&who,&expected,&action,&argument]).await.map_err(statement_failure)?;
         chest.advance()?;
@@ -260,20 +269,31 @@ pub(crate) async fn perform(client: &mut Client, req: Request) -> Result<VaultVi
     };
     tx.execute("UPDATE tbg_origins.outpost_vaults SET carried=$2,revision=$3,last_inventory=$4 WHERE world_id=1 AND character_id=$1",
                &[&who,&i32::from(chest.carried),&chest.revision,&fingerprint]).await.map_err(statement_failure)?;
+    // The belt first, so the authority always finds every carried weapon among the cards.
+    let mut weapons = armory::belt(&tx, who).await?;
+    weapons.extend(armory::stored(&tx, who).await?);
+    weapons.truncate(MAX_WEAPON_CARDS);
     tx.commit().await.map_err(commit_failure)?;
     let carried_weapons = chest.carried | items.physical_mask();
+    // Masks summarize models; two instances of one model may sit in the bag and the vault.
+    let stored_models = weapons
+        .iter()
+        .filter(|c| c.place == tbg_world_protocol::WEAPON_IN_VAULT)
+        .filter_map(|c| 1u16.checked_shl(u32::from(c.weapon_id)))
+        .fold(req.weapons & !chest.carried, |mask, bit| mask | bit);
     Ok(VaultView {
         epoch: req.epoch,
         revision: chest.revision as u64,
         carried_count: (chest.carried.count_ones() + items.physical_count()) as u8,
         carried_weapons,
-        stored_weapons: req.weapons & !carried_weapons,
+        stored_weapons: stored_models & !carried_weapons,
         wallet: items.wallet as u64,
         wallet_revision: items.wallet_revision as u64,
         stored_coins: chest.coins as u64,
         bag: items.bag.into_iter().map(|i| i.view).collect(),
         storage: items.storage.into_iter().map(|i| i.view).collect(),
         result,
+        weapons: armory::with_stats(weapons, &req.hunting),
     })
 }
 

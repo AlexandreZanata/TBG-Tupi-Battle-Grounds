@@ -1,11 +1,14 @@
-//! Attach and dynamically swap per-family saddles, seated humans, and Hunter's Bag weapons.
+//! Attach and dynamically swap per-family saddles, body armor, seated humans, and Hunter's
+//! Bag weapons.
 
 use std::{collections::BTreeMap, sync::LazyLock};
 
 use bevy::prelude::*;
 
 use super::{AimTracker, Equipped, Seat, SeatedRider};
-use crate::assets::{AssetId, AssetInstance, AttachedTo, AttachmentPose, spawn_asset};
+use crate::assets::{
+    AssetCatalog, AssetId, AssetInstance, AttachedTo, AttachmentPose, spawn_asset,
+};
 use crate::game::{
     avatar::AvatarTarget,
     ik::RiderIkState,
@@ -34,9 +37,31 @@ static EQUIPMENT_IDS: LazyLock<BTreeMap<&'static str, AssetId>> = LazyLock::new(
         .collect()
 });
 
+/// ECO05 body armor by public variant. Whether a variant fits the dinosaur is the registry's
+/// rig check, never the asset's name: a variant without a fitted model is not drawn.
+const BODY_ARMOR: [(u8, &str); 1] = [(1, "raptor_bone_barding")];
+
+static ARMOR_IDS: LazyLock<BTreeMap<u8, AssetId>> = LazyLock::new(|| {
+    BODY_ARMOR
+        .iter()
+        .filter_map(|(visual, key)| AssetId::parse(key).map(|id| (*visual, id)))
+        .collect()
+});
+
+/// The armor asset to draw on `mount` for its row's variant, if the registry fits it there.
+fn armor_for(catalog: &AssetCatalog, mount: &AssetId, visual: u8) -> Option<&'static AssetId> {
+    let id = ARMOR_IDS.get(&visual)?;
+    catalog
+        .registry()?
+        .check_attachment(mount, "saddle", id)
+        .is_ok()
+        .then_some(id)
+}
+
 /// Attach/remove per-family saddles, riders, and active Hunter's Bag weapons as lifetimes change.
 pub(in crate::game) fn equip(
     mut commands: Commands,
+    catalog: Res<AssetCatalog>,
     settings: Res<crate::game::settings::SettingsState>,
     avatars: Query<(Entity, &AvatarTarget, &AssetInstance, Option<&Equipped>), Without<Pooled>>,
 ) {
@@ -93,6 +118,29 @@ pub(in crate::game) fn equip(
             _ => {}
         }
 
+        // 1b. ECO05 body armor on the same socket, scaled with the animal like the saddle.
+        let armor = target
+            .saddled
+            .then(|| armor_for(&catalog, &instance.id, target.armor))
+            .flatten();
+        let shown = armor.map_or(0, |_| target.armor);
+        if after.armor_visual != shown
+            && let Some(old) = after.armor.take()
+        {
+            commands.entity(old).despawn();
+        }
+        if after.armor.is_none()
+            && let Some(id) = armor
+        {
+            let item = spawn_asset(&mut commands, id.clone(), Transform::IDENTITY);
+            commands.entity(item).insert(AttachedTo {
+                owner,
+                socket: "saddle".to_owned(),
+            });
+            after.armor = Some(item);
+        }
+        after.armor_visual = shown;
+
         // 2. Seated human at `socket_rider` with SecondaryMotion, AimTracker, and RiderIkState.
         match (target.ridden, after.seat) {
             (true, None) => {
@@ -140,6 +188,8 @@ pub(in crate::game) fn equip(
             ));
         }
         let visible_weapon = weapon_id_asset.filter(|_| target.ridden || target.on_foot);
+        // ART-015: the profile says which hand carries the weapon and how it is slung.
+        let carry = crate::game::presentation::profile::for_weapon(target.weapon_id);
         if (visible_weapon.is_none() || after.weapon_id != target.weapon_id)
             && let Some(old) = after.weapon.take()
         {
@@ -151,7 +201,7 @@ pub(in crate::game) fn equip(
             let new_weapon = spawn_asset(&mut commands, id.clone(), Transform::IDENTITY);
             commands.entity(new_weapon).insert(AttachedTo {
                 owner: after.rider_human.unwrap_or(owner),
-                socket: "weapon_right".to_owned(),
+                socket: carry.primary_socket().to_owned(),
             });
             after.weapon = Some(new_weapon);
         }
@@ -170,28 +220,7 @@ pub(in crate::game) fn equip(
             let weapon_owner = after.rider_human.unwrap_or(owner);
             if stowed {
                 let pack_depth = if after.appearance == 1 { 0.18 } else { 0.085 };
-                let (offset, direction, roll) = match target.weapon_id {
-                    3 => (
-                        Vec3::new(-0.17, -0.14, -0.01),
-                        Vec3::new(0.48, 0.88, 0.0),
-                        0.0,
-                    ),
-                    4 => (
-                        Vec3::new(-0.20, -0.08, -0.10),
-                        Vec3::new(0.80, 0.10, 0.0),
-                        0.70,
-                    ),
-                    5 => (
-                        Vec3::new(-0.20, -0.32, -0.08),
-                        Vec3::new(0.54, 0.84, 0.02),
-                        0.0,
-                    ),
-                    _ => (
-                        Vec3::new(-0.13, -0.23, 0.0),
-                        Vec3::new(0.39, 0.92, 0.0),
-                        0.0,
-                    ),
-                };
+                let (offset, direction, roll) = carry.stow;
                 let sling = Transform::from_translation(offset - Vec3::Z * pack_depth)
                     .with_rotation(
                         Quat::from_rotation_arc(Vec3::Z, direction.normalize())
@@ -207,7 +236,7 @@ pub(in crate::game) fn equip(
             } else {
                 gear.remove::<AttachmentPose>().insert(AttachedTo {
                     owner: weapon_owner,
-                    socket: "weapon_right".into(),
+                    socket: carry.primary_socket().into(),
                 });
             }
         }
@@ -220,8 +249,39 @@ pub(in crate::game) fn equip(
             || before.rider_human != after.rider_human
             || before.weapon != after.weapon
             || before.weapon_id != after.weapon_id
+            || before.armor != after.armor
         {
             commands.entity(owner).insert(after);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::assets::{AssetId, Registry};
+
+    #[test]
+    fn eco05_the_registry_fits_the_barding_to_raptors_only() {
+        let bytes = std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../assets/registry.json"
+        ))
+        .unwrap();
+        let registry = Registry::parse(&bytes).unwrap();
+        let barding = AssetId::parse(super::BODY_ARMOR[0].1).unwrap();
+        for raptor in ["raptor_forest", "raptor_forest_a", "raptor_forest_c"] {
+            let owner = AssetId::parse(raptor).unwrap();
+            assert_eq!(
+                registry.check_attachment(&owner, "saddle", &barding),
+                Ok(()),
+                "{raptor}"
+            );
+        }
+        let carnotaurus = AssetId::parse("carnotaurus_forest").unwrap();
+        assert!(
+            registry
+                .check_attachment(&carnotaurus, "saddle", &barding)
+                .is_err()
+        );
     }
 }

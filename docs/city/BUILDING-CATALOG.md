@@ -5,9 +5,9 @@ The map point is the accessible counter. The structure pivot and yaw are supplie
 | Building | Asset | Counter X, Z | Resident | Availability |
 | --- | --- | ---: | --- | --- |
 | [Explorer Bank](services/bank.md) | `outpost_vault_a` | 1500, 1760 | Lídia | Personal vault |
-| [Resource Market](services/npc-market.md) | `city_resource_market_a` | -3445, -300 | Davi | Coming soon |
+| [Resource Market](services/npc-market.md) | `city_resource_market_a` | -3445, -300 | Davi | Buy, sell and barter available (ECO02) |
 | [Weaponsmith Workshop](services/crafting.md) | `city_weapon_workshop_a` | 650, -3765 | Gael | Coming soon |
-| [Frontier Forge](services/forge.md) | `city_frontier_forge_a` | -650, -3765 | Maíra | Coming soon |
+| [Frontier Forge](services/forge.md) | `city_frontier_forge_a` | -650, -3765 | Maíra | Refine, components and recipes available (ECO03) |
 | [Mount Stable](services/mounts.md) | `outpost_stable_a` | 1550, -1190 | Nilo | Mounts |
 | [Mount Artisan](services/mount-artisan.md) | `city_mount_artisan_a` | 2075, -3765 | Iraci | Coming soon |
 | [Explorer Lodge](services/quests.md) | `outpost_lodge_a` | -1270, -1000 | Joana | Coming soon |

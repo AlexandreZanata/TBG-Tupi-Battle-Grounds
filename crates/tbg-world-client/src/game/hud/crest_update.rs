@@ -136,11 +136,13 @@ pub(super) fn update_crest(
         }
     }
 
-    let mut tok = format!("T$ {}", frame.wallet_balance.unwrap_or(0));
-    if let Some(reward) = frame.reward
-        && let RewardPhase::Committed(receipt) = reward.phase
-    {
-        tok.push_str(&format!(" (+{})", receipt.delta));
+    // ADR-0036: only the authority's confirmed balance is shown; a reward still settling is
+    // marked pending and never added locally.
+    let mut tok = format!("{} TC", frame.wallet_balance.unwrap_or(0));
+    match frame.reward.map(|reward| reward.phase) {
+        Some(RewardPhase::Committed(receipt)) => tok.push_str(&format!(" (+{})", receipt.delta)),
+        Some(RewardPhase::Pending) => tok.push_str(" (+…)"),
+        _ => {}
     }
     if crest.tokens_label.0 != tok {
         crest.tokens_label.0 = tok;

@@ -184,9 +184,14 @@ pub(super) fn update(
             let aim = if target.local { engaged } else { None }
                 .or_else(|| nearest(&bodies_seen, entity, state.shown));
             let aimed = aim.and_then(|key| bodies_seen.iter().find(|body| body.1 == key));
+            // Planted contact attackers (ADR-0042 Stegouros and Aucasaurus too) keep their server clip.
             let colossal_contact = matches!(
                 instance.id.as_str(),
-                "ancestral_brontosaurus" | "tyrannosaurus_rex"
+                "ancestral_brontosaurus"
+                    | "tyrannosaurus_rex"
+                    | "stegouros"
+                    | "aucasaurus"
+                    | "aucasaurus_alpha"
             );
             if !colossal_contact {
                 state.attack_pending = Some(strike_state(

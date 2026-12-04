@@ -1,17 +1,23 @@
 # Mount Stable
 
-`mount_stable` serves the mounts district. The stable selects an owned dinosaur and preserves individual XP. Current progression and appearance selection rules continue through the existing stable. Skin, saddle, armor and accessory tabs identify pending capabilities.
+`mount_stable` serves the mounts district. The stable selects an owned dinosaur, preserves individual XP and, since ECO05, installs and removes its saddles and armor ([ADR-0040](../../decisions/ADR-0040-mount-gear.md)). Skin and accessory tabs remain previews.
 
 ## Command and response
 
-Keep SelectMount and private stable progression updates. Future equipment requests identify an owned mount, an owned instance or unlocked appearance and a revision. Return the revised stable view and only the public cosmetic change to nearby observers.
+`SelectMount` and the private stable ledger are unchanged; the ledger's stats include installed gear. The saddle and armor tabs send `MountGear` at the gear revision:
+
+- `Inspect` returns every owned dinosaur with its natural stats and pieces, and the bag's pieces with the dinosaurs they fit;
+- `Equip { mount, item }` installs a bag piece, returning any replaced piece to the slot it left;
+- `Unequip { mount, slot }` returns a piece to a free bag slot.
+
+Nearby observers learn only the public visual variants through row flags.
 
 ## Authority and permissions
 
-Check the entire existing stable apron, living actor, ownership, riding transition, actual per-mount XP and compatible anatomy. Apply a supported appearance identity for the instance. An arbitrary color value supplied by the player has no authority.
+The server checks reach of the counter while it offers saddles or armor, a living explorer, no climb on or off, no combat tag, ownership of the dinosaur and the piece, and the coat's rig against the piece's rigs. The ridden dinosaur's gear changes only on foot, so removing its saddle needs a dismount. A gear change never heals and never touches genes, seed, rarity, experience, identity or species.
 
 ## Persistence and acceptance
 
-Key progression and equipment by character and mount identity. Respect previously acquired mounts during reconnect. Acceptance must switch between two mounts with different XP and keep each loadout after restart.
+Gear is keyed by mount instance in `mount_equipment`; each equip or unequip writes one receipt at the character's gear revision under the progression lock, inside a savepoint. Acceptance ([`mount_artisan_pg`](../../../crates/tbg-world-server/tests/mount_artisan_pg.rs)): a refused ride and a refused misfit move nothing, a retry is idempotent, other terms conflict, stats rise once, a second client sees the saddle and barding, and every piece is where it was after a restart, once.
 
-The implementation must also satisfy the [shared transaction and replay contract](../INTERACTION-ARCHITECTURE.md). [loadout.rs](../../../crates/tbg-world-core/src/region/loadout.rs) · [checkpoint.rs](../../../crates/tbg-world-server/src/persistence/checkpoint.rs) · [identity.rs](../../../crates/tbg-world-server/src/persistence/identity.rs) · [equipment.rs](../../../crates/tbg-world-backend/src/equipment.rs)
+The implementation also satisfies the [shared transaction and replay contract](../INTERACTION-ARCHITECTURE.md). [loadout.rs](../../../crates/tbg-world-core/src/region/loadout.rs) · [mount_gear.rs](../../../crates/tbg-world-core/src/region/mount_gear.rs) · [stable gear](../../../crates/tbg-world-server/src/persistence/mount_gear/stable.rs)

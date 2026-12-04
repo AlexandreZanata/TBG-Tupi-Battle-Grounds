@@ -1,6 +1,7 @@
 //! Commit one wallet change and immutable defeat receipt under C016.
 
 use sha2::{Digest, Sha256};
+use tbg_world_backend::{ids::Uuid128, monetary::TUPI_COINS, pg_store::monetary};
 use tbg_world_core::{
     CharacterId, RegionId, RegionRunId, SpawnOrdinal, WorldId, content::CatalogDigest,
 };
@@ -149,7 +150,7 @@ async fn award(
         return Ok(None);
     }
     if use_backend_wallet {
-        credit_backend_wallet(&tx, prepared, current, updated).await?;
+        credit_backend_wallet(&tx, binding, prepared, current, updated).await?;
     } else {
         update_wallet(&tx, prepared, current, updated).await?;
     }
@@ -157,15 +158,12 @@ async fn award(
     Ok(Some(prepared.receipt(current, updated, updated)))
 }
 
+/// ADR-0036: the recorded monetary authority decides, never the existence of a table.
 async fn has_backend_wallet(tx: &Transaction<'_>) -> Result<bool, StorageError> {
-    tx.query_one(
-        "SELECT to_regclass('tbg_origins.wallet_accounts') IS NOT NULL",
-        &[],
-    )
-    .await
-    .map_err(statement_failure)?
-    .try_get(0)
-    .map_err(|_| StorageError::Incompatible)
+    let authority = monetary::authority(tx)
+        .await
+        .map_err(|_| StorageError::Unavailable)?;
+    Ok(authority == monetary::Authority::Ledger)
 }
 
 async fn begin(client: &mut Client) -> Result<Transaction<'_>, StorageError> {
@@ -184,19 +182,8 @@ async fn lock_wallet(
     use_backend_wallet: bool,
 ) -> Result<Wallet, StorageError> {
     if use_backend_wallet {
-        tx.execute(
-            "INSERT INTO tbg_origins.wallet_accounts
-                 (world_id, character_id, currency_key, available, reserved, economy_revision)
-             VALUES ($1, $2, $3, 0, 0, 1)
-             ON CONFLICT (world_id, character_id, currency_key) DO NOTHING",
-            &[
-                &prepared.world,
-                &prepared.character,
-                &binding.currency_key(),
-            ],
-        )
-        .await
-        .map_err(statement_failure)?;
+        // Every character has its wallet from creation or the cutover; a missing one is an
+        // inconsistency, never a reason to create money storage here.
         let row = tx
             .query_opt(
                 "SELECT available AS balance, economy_revision FROM tbg_origins.wallet_accounts
@@ -315,60 +302,57 @@ async fn insert_receipt(
     Ok(inserted == 1)
 }
 
-/// BE25 Decision 1: credits `wallet_accounts` with a balanced double-entry posting
-/// (`SystemMint -> Character`, `SUM(delta) = 0`) in the same transaction as `reward_receipts`,
-/// leaving `character_balances` frozen.
+/// ADR-0036: the defeat mints its promised coins through the monetary core, in the same
+/// transaction as `reward_receipts`: one balanced `SystemMint -> Character` posting, the
+/// issuance record (source, event, content revision) and the wallet's new position.
 async fn credit_backend_wallet(
     tx: &Transaction<'_>,
+    binding: &CatalogBinding,
     prepared: &PreparedReward,
     previous: Wallet,
     settled: Wallet,
 ) -> Result<(), StorageError> {
-    let op_uuid = deterministic_uuid(b"TBG-ORIGINS-REWARD-OP", &prepared.digest);
-    let tx_uuid = deterministic_uuid(b"TBG-ORIGINS-REWARD-TX", &prepared.digest);
-    let char_ref = format!("char:{}", prepared.character);
-    let neg_delta = prepared
-        .delta
-        .checked_neg()
-        .ok_or(StorageError::RejectedOperation)?;
-
-    tx.execute(
-        "INSERT INTO tbg_origins.wallet_transactions (tx_id, operation_id, kind)
-         VALUES ($1::text::uuid, $2::text::uuid, 'preview_reward')",
-        &[&tx_uuid, &op_uuid],
+    let policy = TUPI_COINS
+        .as_ref()
+        .map_err(|_| StorageError::Incompatible)?;
+    // The same operation id as before ADR-0036, so a defeat keeps one identity across versions.
+    let id = Uuid128::parse_hyphenated(&deterministic_uuid(
+        b"TBG-ORIGINS-REWARD-OP",
+        &prepared.digest,
+    ))
+    .map_err(|_| StorageError::Incompatible)?;
+    let event = format!("defeat:{}:{}", prepared.run_uuid, prepared.ordinal);
+    let outcome = monetary::mint(
+        tx,
+        policy,
+        monetary::Operation {
+            id,
+            kind: "preview_reward",
+            world: prepared.world,
+        },
+        &monetary::Issuance {
+            source: "creature_rewards",
+            beneficiary: prepared.character,
+            amount: monetary::Coins::new(prepared.delta)
+                .map_err(|_| StorageError::RejectedOperation)?,
+            event_key: &event,
+            content_revision: i64::from(binding.revision()),
+            reason: &prepared.request.reward_key,
+            budget: None,
+        },
     )
     .await
-    .map_err(statement_failure)?;
-    tx.execute(
-        "INSERT INTO tbg_origins.wallet_entries (tx_id, account_kind, account_ref, delta_amount)
-         VALUES ($1::text::uuid, 'SystemMint', 'preview_reward', $2),
-                ($1::text::uuid, 'Character', $3, $4)",
-        &[&tx_uuid, &neg_delta, &char_ref, &prepared.delta],
-    )
-    .await
-    .map_err(statement_failure)?;
-    let updated = tx
-        .execute(
-            "UPDATE tbg_origins.wallet_accounts
-             SET available = $6, economy_revision = $7, updated_at = clock_timestamp()
-             WHERE world_id = $1 AND character_id = $2 AND currency_key = $3
-               AND available = $4 AND economy_revision = $5",
-            &[
-                &prepared.world,
-                &prepared.character,
-                &prepared.request.currency_key,
-                &signed(previous.balance)?,
-                &signed(previous.revision)?,
-                &signed(settled.balance)?,
-                &signed(settled.revision)?,
-            ],
-        )
-        .await
-        .map_err(statement_failure)?;
-    if updated != 1 {
-        return Err(StorageError::Conflict);
+    .map_err(|_| StorageError::Conflict)?;
+    match outcome {
+        monetary::Outcome::Applied { before, after }
+            if before.available == signed(previous.balance)?
+                && after.available == signed(settled.balance)?
+                && after.revision == signed(settled.revision)? =>
+        {
+            Ok(())
+        }
+        _ => Err(StorageError::Conflict),
     }
-    Ok(())
 }
 
 fn deterministic_uuid(domain: &[u8], seed: &[u8; 32]) -> String {

@@ -3,9 +3,9 @@
 use super::{Look, body::FirstPersonSkin};
 use crate::{
     game::{GameFrame, scene::WorldCamera},
-    scenery::canopy::Crown,
+    scenery::canopy::CanopyGroup,
 };
-use bevy::{camera::primitives::Aabb, prelude::*};
+use bevy::prelude::*;
 use std::{
     fs::File,
     io::{BufWriter, Write},
@@ -42,7 +42,14 @@ fn write(
     )>,
     sockets: Query<&crate::assets::ResolvedSockets>,
     nodes: Query<&GlobalTransform>,
-    crowns: Query<(&Crown, &Aabb, &GlobalTransform)>,
+    crowns: Query<&CanopyGroup>,
+    woody: Query<
+        (),
+        (
+            With<Mesh3d>,
+            Without<MeshMaterial3d<crate::scenery::wind::Foliage>>,
+        ),
+    >,
     skin: Query<&FirstPersonSkin>,
     mut trace: ResMut<Trace>,
 ) {
@@ -51,14 +58,19 @@ fn write(
         return;
     }
     trace.next = now + 0.1;
-    let faded = crowns.iter().filter(|(c, _, _)| c.fade() > 0.05).count();
+    let faded = crowns.iter().filter(|c| c.fade() > 0.05).count();
+    let faded_primitives: usize = crowns
+        .iter()
+        .filter(|c| c.fade() > 0.05)
+        .map(|c| c.members())
+        .sum();
     let local = frame.entities.iter().find(|e| e.local);
     let canopy = crowns
         .iter()
-        .map(|(_, a, tf)| tf.transform_point(a.center.into()))
+        .filter_map(|c| c.trunk.map(|t| t.base))
         .min_by(|a, b| {
-            a.distance_squared(look.eye)
-                .total_cmp(&b.distance_squared(look.eye))
+            a.distance_squared(camera.1.translation())
+                .total_cmp(&b.distance_squared(camera.1.translation()))
         });
     let project = |id: Entity| {
         let p = nodes.get(id).ok()?.translation();
@@ -84,7 +96,7 @@ fn write(
         "first":look.first,"captured":look.captured,"yaw":look.yaw,"pitch":look.pitch,
         "eye":look.eye.to_array(),"view":camera.1.translation().to_array(),"actor":local.map(|v|[v.x_cm,v.z_cm]),
         "masked_local_skin":!skin.is_empty(),"palms_px":palms,"muzzle_px":muzzle,
-        "crowns":crowns.iter().len(),"faded":faded,"nearest_crown":canopy.map(|c|c.to_array()),"target":frame.target
+        "crowns":crowns.iter().len(),"faded":faded,"faded_primitives":faded_primitives,"opaque_meshes":woody.iter().len(),"nearest_trunk":canopy.map(|c|c.to_array()),"target":frame.target
     });
     let _ = writeln!(trace.file, "{row}");
     let _ = trace.file.flush();

@@ -220,10 +220,10 @@ pub(super) fn drive(
             start_one_shots(&mut locomotion, &mut state, binding, &clips);
             let (one, layered) = advance_one_shot(&mut locomotion, dt, &mut weights);
             if target.on_foot || target.ridden {
-                let stroke = locomotion.weapon.reload_phase();
+                let before = locomotion.weapon.timed_phase();
                 locomotion.weapon.advance(target, &frame, &content, dt);
-                let latched = locomotion.weapon.reload_phase();
-                cues::reload_latch(&mut moments, target, &state, stroke, latched, now);
+                let after = locomotion.weapon.timed_phase();
+                cues::weapon_markers(&mut moments, target, &state, before, after, now);
                 if target.on_foot {
                     locomotion.weapon.sample(
                         false,

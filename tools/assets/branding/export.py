@@ -15,7 +15,6 @@ SOURCE = ROOT / "asset_source/branding"
 PUBLISHED = ROOT / "assets/branding"
 EXPORTS = SOURCE / "exports"
 ICONS = EXPORTS / "icons"
-LANDING = ROOT / "web/landing"
 MASTER = SOURCE / "frontier-seal.svg"
 SVG = "http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
@@ -49,36 +48,13 @@ def render(source, dest, width, env):
     pixels.save(dest, optimize=True)
 
 
-def webp(png, dest, width, height):
-    with Image.open(png) as image:
-        fitted = image.convert("RGBA")
-        fitted.thumbnail((width, height), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGBA", (width, height))
-    canvas.alpha_composite(fitted, ((width - fitted.width) // 2, (height - fitted.height) // 2))
-    canvas.save(dest, "WEBP", lossless=True, method=6)
-
-
 def export_icons(temp, env):
     icon = variant(temp, "app_icon", "app-art", (192, 192))
     small = variant(temp, "app_icon_small", "small-app-art", (96, 96))
-    frames = []
     for size in (16, 24, 32, 48, 64, 128, 180, 256, 512):
         path = ICONS / f"icon_{size}.png"
         render(small if size <= 32 else icon, path, size, env)
-        if size <= 256 and size != 180:
-            with Image.open(path) as image:
-                frames.append(image.copy())
-    frames[-1].save(ROOT / "packaging/windows/tbg-origins.ico", format="ICO",
-                    sizes=[image.size for image in frames], append_images=frames[:-1])
-    frames[2].save(LANDING / "favicon.ico", format="ICO", sizes=[f.size for f in frames[:3]],
-                   append_images=frames[:2])
-    for size, dest in (
-        (32, PUBLISHED / "icon_32.png"), (32, LANDING / "media/icon-32.png"),
-        (180, LANDING / "apple-touch-icon.png"), (256, ROOT / "packaging/linux/tbg-origins.png"),
-    ):
-        shutil.copyfile(ICONS / f"icon_{size}.png", dest)
-    webp(ICONS / "icon_256.png", LANDING / "media/emblem-256.webp", 256, 256)
-    webp(ICONS / "icon_256.png", LANDING / "media/emblem-160.webp", 160, 160)
+    shutil.copyfile(ICONS / "icon_32.png", PUBLISHED / "icon_32.png")
 
 
 def export():
@@ -108,8 +84,6 @@ def export():
                     if element.get("id") not in {"seal", "dial", "skull", "bone", "enamel"}:
                         defs.remove(element)
                 tree.write(EXPORTS / "logo_symbol.svg", encoding="utf-8", xml_declaration=True)
-            if name == "horizontal":
-                webp(dest, LANDING / "media/wordmark-320.webp", 320, 88)
         export_icons(temp, env)
     record = {
         "schema_version": 1,

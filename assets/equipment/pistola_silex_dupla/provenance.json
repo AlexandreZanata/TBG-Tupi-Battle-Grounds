@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "5cb60673941714699ef4504f2a282f0e8b257d5431c85c1fe3a31554823b6d93",
+  "generator_sources_sha256": "d492b18d17966331da855c52e6b4fe4b65a4fed663b609a764dedc238b7f9d92",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/equipment/pistola_silex_dupla.json",
-    "sha256": "eae94da2065529f30c3a8567afae292c20e29dac14d2599ae6fac843b2ca0da2"
+    "sha256": "7c6c04a44acedc7c02ee18996e2c4f7cd24fbb9c8420e6affd5c1a8398cfc885"
   },
   "schema_version": 1,
   "seed": 3303,

@@ -4,16 +4,21 @@
   "template": "humanoid_base_v1",
   "seed": 2981,
   "anatomy": {
-    "height_m": 1.75,
-    "shoulder_scale": 0.93,
-    "hip_scale": 1.11,
+    "height_m": 1.65,
+    "shoulder_scale": 0.9,
+    "hip_scale": 1.12,
     "build": 0.9,
     "survivor": 1,
-    "muscularity": 0.4,
-    "face_width": 0.96,
-    "jaw_width": 0.91,
-    "nose_length": 0.96,
-    "stubble": 0
+    "muscularity": 0.42,
+    "face_width": 0.95,
+    "jaw_width": 0.92,
+    "nose_length": 0.95,
+    "stubble": 0,
+    "female": 1.0,
+    "age": 0.25,
+    "brow_set": 0.15,
+    "mouth_set": 0.05,
+    "asymmetry": 0.5
   },
   "appearance": {
     "skin_r": 0.68,
@@ -40,9 +45,9 @@
     "lip_r": 0.46,
     "lip_g": 0.25,
     "lip_b": 0.19,
-    "eye_r": 0.16,
-    "eye_g": 0.09,
-    "eye_b": 0.04,
+    "eye_r": 0.2,
+    "eye_g": 0.14,
+    "eye_b": 0.06,
     "outfit": 2
   },
   "placeholder": false

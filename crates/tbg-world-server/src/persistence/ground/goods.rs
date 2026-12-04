@@ -1,4 +1,5 @@
-//! Merchant goods occupy the same economy slots as items collected in the field.
+//! Merchant goods occupy the same economy slots as items collected in the field: farmers,
+//! the Resource Market and ground loot all change one canonical inventory.
 use super::{StorageError, statement_failure};
 use tokio_postgres::Transaction;
 const GOODS: [&str; 3] = ["plant_fiber", "wood", "healing_herb"];
@@ -57,6 +58,44 @@ pub(crate) async fn adjust(
     who: i64,
     delta: [i32; 3],
 ) -> Result<bool, StorageError> {
+    let changes: Vec<(&str, i32)> = GOODS.iter().copied().zip(delta).collect();
+    apply(tx, who, &changes).await
+}
+
+/// Unreserved units of each item in the bag, for the given items.
+pub(crate) async fn owned(
+    tx: &Transaction<'_>,
+    who: i64,
+    items: &[&str],
+) -> Result<Vec<i64>, StorageError> {
+    let rows = tx
+        .query(
+            "SELECT item_id,sum(quantity-reserved_qty)::bigint
+             FROM tbg_origins.inventory_slots
+             WHERE world_id=1 AND character_id=$1 AND item_id=ANY($2)
+             GROUP BY item_id",
+            &[&who, &items],
+        )
+        .await
+        .map_err(statement_failure)?;
+    Ok(items
+        .iter()
+        .map(|id| {
+            rows.iter()
+                .find(|r| r.get::<_, &str>(0) == *id)
+                .map_or(0, |r| r.get::<_, i64>(1).max(0))
+        })
+        .collect())
+}
+
+/// Take and add stackable quantities in the bag: removals use unreserved units only, additions
+/// fill existing stacks before free slots. `false` (with nothing written) when either cannot
+/// be done in full. Locks the progression row, then every bag slot of the character.
+pub(crate) async fn apply(
+    tx: &Transaction<'_>,
+    who: i64,
+    changes: &[(&str, i32)],
+) -> Result<bool, StorageError> {
     let capacity = lock(tx, who).await?;
     let mut slots: Vec<Option<Slot>> = (0..capacity).map(|_| None).collect();
     let rows = tx
@@ -81,9 +120,9 @@ pub(crate) async fn adjust(
             reserved: r.get(3),
         });
     }
-    for (i, delta) in delta.iter().enumerate().filter(|(_, d)| **d < 0) {
+    for (item, delta) in changes.iter().filter(|(_, d)| *d < 0) {
         let mut need = -*delta;
-        for s in slots.iter_mut().flatten().filter(|s| s.item == GOODS[i]) {
+        for s in slots.iter_mut().flatten().filter(|s| s.item == *item) {
             let take = need.min(s.quantity - s.reserved);
             s.quantity -= take;
             need -= take;
@@ -92,40 +131,58 @@ pub(crate) async fn adjust(
             return Ok(false);
         }
     }
-    for (i, delta) in delta.iter().enumerate().filter(|(_, d)| **d > 0) {
-        let mut left = *delta;
-        let max: i32 = tx
-            .query_one(
-                "SELECT max_stack FROM tbg_origins.item_definitions WHERE item_id=$1",
-                &[&GOODS[i]],
-            )
-            .await
-            .map_err(statement_failure)?
-            .get(0);
-        for s in slots.iter_mut().flatten().filter(|s| s.item == GOODS[i]) {
-            let add = left.min(max - s.quantity);
-            s.quantity += add;
-            left -= add;
-        }
-        for s in &mut slots {
-            if left == 0 {
-                break;
-            }
-            if s.as_ref().is_none_or(|s| s.quantity == 0) {
-                let amount = left.min(max);
-                *s = Some(Slot {
-                    item: GOODS[i].into(),
-                    quantity: amount,
-                    original: -1,
-                    reserved: 0,
-                });
-                left -= amount;
-            }
-        }
-        if left != 0 {
+    for (item, delta) in changes.iter().filter(|(_, d)| *d > 0) {
+        if !fill(tx, &mut slots, item, *delta).await? {
             return Ok(false);
         }
     }
+    store(tx, who, slots).await?;
+    Ok(true)
+}
+
+async fn fill(
+    tx: &Transaction<'_>,
+    slots: &mut [Option<Slot>],
+    item: &str,
+    mut left: i32,
+) -> Result<bool, StorageError> {
+    let max: i32 = tx
+        .query_one(
+            "SELECT max_stack FROM tbg_origins.item_definitions WHERE item_id=$1",
+            &[&item],
+        )
+        .await
+        .map_err(statement_failure)?
+        .get(0);
+    for s in slots.iter_mut().flatten().filter(|s| s.item == item) {
+        let add = left.min(max - s.quantity).max(0);
+        s.quantity += add;
+        left -= add;
+    }
+    for s in slots.iter_mut() {
+        if left == 0 {
+            break;
+        }
+        if s.as_ref().is_none_or(|s| s.quantity == 0) {
+            let amount = left.min(max);
+            *s = Some(Slot {
+                item: item.into(),
+                quantity: amount,
+                // A refilled slot may hold another item now: always write it.
+                original: -1,
+                reserved: 0,
+            });
+            left -= amount;
+        }
+    }
+    Ok(left == 0)
+}
+
+async fn store(
+    tx: &Transaction<'_>,
+    who: i64,
+    slots: Vec<Option<Slot>>,
+) -> Result<(), StorageError> {
     for (i, s) in slots
         .into_iter()
         .enumerate()
@@ -144,5 +201,5 @@ pub(crate) async fn adjust(
              SET item_id=excluded.item_id,quantity=excluded.quantity",&[&who,&i,&s.item,&s.quantity]).await.map_err(statement_failure)?;
         }
     }
-    Ok(true)
+    Ok(())
 }
