@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use crate::{
     assets::{AssetInstance, InstanceState},
-    profile::{ProfileReady, ProfileRun},
+    profile::{ProfileReady, ProfileRun, SessionSample},
 };
 
 use super::{
@@ -72,6 +72,33 @@ pub(super) fn walk(
         );
     }
     walk.0 = heading;
+}
+
+/// Record what the session really did while recording: connection, region and the
+/// server-confirmed route. The scripted walk above is only the intention.
+pub(super) fn observe(
+    time: Res<Time<Real>>,
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    mut run: ResMut<ProfileRun>,
+) {
+    let region_key = frame
+        .region_id
+        .and_then(|id| catalog.0.region_by_id(id))
+        .map(|region| region.key());
+    let position_cm = frame
+        .entities
+        .iter()
+        .find(|entity| entity.local)
+        .map(|entity| (entity.x_cm, entity.z_cm));
+    run.observe_session(
+        time.elapsed_secs(),
+        &SessionSample {
+            connected: frame.status == ClientStatus::Active,
+            region_key,
+            position_cm,
+        },
+    );
 }
 
 /// Engage the nearest farm creature whenever idle (scripted farming, ADR-0024).

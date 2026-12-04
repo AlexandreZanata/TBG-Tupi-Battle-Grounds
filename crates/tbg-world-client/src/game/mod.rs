@@ -266,6 +266,12 @@ pub fn run(
     let measure_frames = options.profile.is_some() || options.outpost_tour.is_some();
     #[cfg(target_arch = "wasm32")]
     let measure_frames = options.profile.is_some();
+    // Capacity captures ignore the saved VSync and frame limit; a presented capture keeps them.
+    let respect_display = options
+        .profile
+        .as_ref()
+        .is_some_and(|profile| profile.respect_display);
+    let capacity_capture = measure_frames && !respect_display;
     let mut preferences = settings::storage::load();
     if options.fullscreen && !measure_frames {
         preferences.display.fullscreen = true;
@@ -275,12 +281,12 @@ pub fn run(
         resolution: (1280, 720).into(),
         mode: if options.fullscreen {
             bevy::window::WindowMode::BorderlessFullscreen(bevy::window::MonitorSelection::Primary)
-        } else if measure_frames {
+        } else if capacity_capture {
             bevy::window::WindowMode::Windowed
         } else {
             preferences.display.window_mode()
         },
-        present_mode: if measure_frames {
+        present_mode: if capacity_capture {
             bevy::window::PresentMode::AutoNoVsync
         } else {
             preferences.display.present_mode()
@@ -331,7 +337,7 @@ pub fn run(
         .init_resource::<GameFrame>()
         .insert_resource(preferences)
         .insert_resource(crate::display::DisplayRuntime {
-            uncapped_capture: measure_frames,
+            uncapped_capture: capacity_capture,
         })
         .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
         .add_systems(PreStartup, init_ui_font)
@@ -513,7 +519,10 @@ pub fn run(
     }
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
-        app.add_systems(Update, (profiling::mark_ready, profiling::walk));
+        app.add_systems(
+            Update,
+            (profiling::mark_ready, profiling::walk, profiling::observe),
+        );
     }
     #[cfg(not(target_arch = "wasm32"))]
     {

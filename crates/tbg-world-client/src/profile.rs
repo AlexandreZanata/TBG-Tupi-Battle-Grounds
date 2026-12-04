@@ -8,6 +8,9 @@
 mod lights;
 mod observations;
 mod render_assets;
+mod session;
+
+pub use session::SessionSample;
 
 use std::{
     fs::File,
@@ -40,6 +43,8 @@ pub struct ProfileOptions {
     pub warmup_seconds: f32,
     pub report: PathBuf,
     pub orbit: bool,
+    /// Keep the saved VSync, frame limit and background cap instead of measuring capacity.
+    pub respect_display: bool,
 }
 
 /// Set by the running mode once its scene is fully presented.
@@ -57,6 +62,7 @@ pub struct ProfileRun {
     ready_at: Option<f32>,
     recorded_seconds: Option<f32>,
     slow_frames: Vec<SlowFrame>,
+    session: Option<session::SessionObservation>,
     written: bool,
 }
 
@@ -78,6 +84,15 @@ impl ProfileRun {
 
     pub fn orbit(&self) -> bool {
         self.options.orbit
+    }
+
+    /// Record what the online session did this frame; only the recording window counts.
+    pub fn observe_session(&mut self, now: f32, sample: &SessionSample) {
+        if let Some(elapsed) = self.recording(now) {
+            self.session
+                .get_or_insert_with(Default::default)
+                .record(elapsed, sample);
+        }
     }
 
     fn sample(
@@ -126,6 +141,7 @@ pub fn install(app: &mut App, scene: &'static str, options: ProfileOptions) {
         ready_at: None,
         recorded_seconds: None,
         slow_frames: Vec::with_capacity(SLOW_FRAME_DETAILS),
+        session: None,
         written: false,
     })
     .init_resource::<ProfileReady>()
@@ -174,7 +190,7 @@ fn record(
         return;
     };
     let report = serde_json::json!({
-        "report_version": 2,
+        "report_version": 3,
         "scene": run.scene,
         "build": if cfg!(debug_assertions) { "debug" } else { "release" },
         "finished_unix_seconds": observations::finished_unix_seconds(),
@@ -189,6 +205,12 @@ fn record(
         "vsync": matches!(window.present_mode, PresentMode::AutoVsync | PresentMode::Fifo | PresentMode::FifoRelaxed | PresentMode::Mailbox),
         "present_mode_requested": format!("{:?}", window.present_mode),
         "orbit": run.options.orbit,
+        "capture_mode": if run.options.respect_display { "presented" } else { "capacity" },
+        "display": settings.as_deref().map(|settings| serde_json::json!({
+            "preferences": settings.display,
+            "frame_limit_fps": settings.display.frame_limit.fps(),
+        })),
+        "session": run.session.as_ref().map(session::SessionObservation::summary),
         "viewport": [window.physical_width(), window.physical_height()],
         "ready_after_seconds": (ready_at * 100.0).round() / 100.0,
         "capture": {
@@ -214,6 +236,8 @@ fn record(
         "slow_frame_samples": run.slow_frames,
         "measurement_scope": {
             "present_mode": "VSync and present mode describe the window request; the backend can fall back.",
+            "capture_mode": "capacity ignores saved VSync and frame limits; presented keeps them (--profile-respect-display).",
+            "session": "Observed by the online client while recording: connection, region content keys and server-confirmed route. Absent for offline scenes.",
             "visible_meshes": "Mesh entities marked view-visible by Bevy at report time.",
             "main_world": "Main schedule elapsed after the First clock update through the Last sampler.",
             "render_passes": "Latest finite value per diagnostic path per publication during capture. CPU/GPU paths ending in elapsed_cpu or elapsed_gpu are milliseconds; passes can overlap.",
