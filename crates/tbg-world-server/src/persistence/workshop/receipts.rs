@@ -64,6 +64,7 @@ fn view(row: &Row) -> CraftReceipt {
         unix_seconds: row.get::<_, i64>(6).max(0) as u64,
         operation: operation(row.get(7)),
         weapon: None,
+        gear: None,
     }
 }
 

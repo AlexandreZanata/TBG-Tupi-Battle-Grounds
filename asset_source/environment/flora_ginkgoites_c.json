@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_ginkgoites_c",
+  "template": "flora_ginkgoites_v1",
+  "seed": 8467,
+  "placeholder": false,
+  "shape": {
+    "height_m": 7.2,
+    "width_scale": 1.25,
+    "density": 0.85,
+    "curvature": 0.7,
+    "leaf_age": 0.7,
+    "tint_r": 1.06,
+    "tint_g": 1.0,
+    "tint_b": 0.9
+  }
+}

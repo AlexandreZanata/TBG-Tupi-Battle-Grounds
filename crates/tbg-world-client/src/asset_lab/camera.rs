@@ -12,6 +12,8 @@ pub(super) struct Orbit {
     yaw: f32,
     pitch: f32,
     distance: f32,
+    /// A fixed Pose Lab target; otherwise the subject's chest height.
+    target: Option<Vec3>,
 }
 
 pub(super) fn setup(mut commands: Commands, options: Res<LabOptions>) {
@@ -28,9 +30,10 @@ pub(super) fn setup(mut commands: Commands, options: Res<LabOptions>) {
         // The default tonemapper needs LUT textures this build leaves out.
         Tonemapping::Linear,
         Orbit {
-            yaw: 0.6,
-            pitch: 0.35,
+            yaw: options.camera_yaw,
+            pitch: options.camera_pitch,
             distance: options.camera_distance,
+            target: options.camera_target,
         },
         Transform::default(),
     ));
@@ -58,7 +61,7 @@ pub(super) fn orbit(
         orbit.distance = (orbit.distance * (1.0 - scroll.delta.y * 0.1)).clamp(0.5, 200.0);
         // Wider scenarios push the camera back so the whole grid stays in view.
         let distance = orbit.distance * (state.instances as f32).sqrt().max(1.0);
-        let target = state.focus + Vec3::Y * 1.0;
+        let target = orbit.target.unwrap_or(state.focus + Vec3::Y * 1.0);
         let offset =
             Quat::from_euler(EulerRot::YXZ, orbit.yaw, -orbit.pitch, 0.0) * Vec3::Z * distance;
         *transform = Transform::from_translation(target + offset).looking_at(target, Vec3::Y);

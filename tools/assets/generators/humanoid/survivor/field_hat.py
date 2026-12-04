@@ -69,13 +69,14 @@ def driver_cap(p):
         row = []
         other = []
         for i in range(11):
-            a = (i / 10 - 0.5) * 2.55
+            # A short peak that dips over the eyes, narrower than a modern cap's wraparound brim.
+            a = (i / 10 - 0.5) * 2.05
             c = cos(a)
             s = sin(a)
             pos = (
-                s * (0.097 + 0.012 * extension),
-                0.006 - c * (0.105 + 0.064 * extension),
-                1.704 + 0.011 * extension * c - 0.006 * s * s,
+                s * (0.097 + 0.010 * extension),
+                0.006 - c * (0.105 + 0.050 * extension),
+                1.704 - 0.004 * extension * c - 0.006 * s * s,
             )
             row.append(p.point(pos, "head"))
             other.append(p.point((pos[0], pos[1], pos[2] - 0.0035), "head"))

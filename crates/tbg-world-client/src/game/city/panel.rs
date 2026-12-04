@@ -1,12 +1,16 @@
 //! Shared bilingual counter prompt, service tabs, attendant portraits and read-only catalog previews.
 use super::{Handler, ServiceContext, Target, localized, previews};
+use crate::game::life::text as life_text;
 use crate::game::{
     GameCatalog,
     i18n::{self, Locale, UiFont},
     settings::SettingsState,
 };
 use bevy::{prelude::*, ui::RelativeCursorPosition};
-use tbg_world_core::content::{LocalizedText, MapPlace, ServiceAvailability, SettlementService};
+use tbg_world_core::{
+    Reputation,
+    content::{LocalizedText, MapPlace, ServiceAvailability, SettlementService},
+};
 
 const INK: Color = Color::srgb(0.052, 0.077, 0.066);
 const CARD: Color = Color::srgb(0.09, 0.13, 0.105);
@@ -14,6 +18,7 @@ const GOLD: Color = Color::srgb(0.89, 0.72, 0.44);
 const EDGE: Color = Color::srgb(0.41, 0.34, 0.23);
 const PAPER: Color = Color::srgb(0.95, 0.92, 0.83);
 const MUTED: Color = Color::srgb(0.73, 0.76, 0.66);
+const BARRED: Color = Color::srgb(0.92, 0.52, 0.42);
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Button {
     Prompt,
@@ -195,7 +200,14 @@ impl Ui<'_, '_, '_> {
         );
         self.tabs(parent, s, index);
     }
-    fn preview(&mut self, root: Entity, s: &SettlementService, p: &MapPlace, tab: usize) {
+    /// The counter's card: a catalog preview, or why the explorer's reputation bars it.
+    fn preview(
+        &mut self,
+        root: Entity,
+        s: &SettlementService,
+        p: &MapPlace,
+        (tab, barred): (usize, Option<Reputation>),
+    ) {
         let Some(cap) = s.capabilities.get(tab) else {
             return;
         };
@@ -263,6 +275,16 @@ impl Ui<'_, '_, '_> {
             ServiceAvailability::Disabled => localized(self.l, "Indisponível", "Unavailable"),
             _ => localized(self.l, "Em breve", "Coming soon"),
         };
+        if let Some(rep) = barred {
+            self.label(panel, life_text::barred(self.l, rep), 18., BARRED);
+            let why = localized(
+                self.l,
+                "Sua reputação na fronteira impede este atendimento. O tempo de Forasteiro ou Bandido só corre online, vivo, na fronteira e fora de combate.",
+                "Your frontier reputation bars this service. Outsider or Bandit time only runs down online, alive, in the frontier and out of combat.",
+            );
+            self.label(panel, why, 14., PAPER);
+            return;
+        }
         self.label(panel, status, 18., GOLD);
         if s.id == "resource_farm" && cap.id == "farmer" {
             self.label(panel,localized(self.l,"Procure Iara, Bento ou Rosa nas áreas de trabalho para colher materiais e trocar recursos.","Meet Iara, Bento or Rosa in their work areas to gather materials and barter resources."),14.,PAPER);
@@ -304,6 +326,7 @@ pub(in crate::game) struct View(
     bool,
     usize,
     Locale,
+    Reputation,
 );
 pub(in crate::game) fn paint(
     mut cmd: Commands,
@@ -316,7 +339,7 @@ pub(in crate::game) fn paint(
     mut previous: Local<Option<View>>,
 ) {
     let l = settings.active_locale();
-    let view = View(ctx.region, ctx.near, ctx.open, ctx.tab, l);
+    let view = View(ctx.region, ctx.near, ctx.open, ctx.tab, l, ctx.reputation);
     if previous.as_ref() == Some(&view) {
         return;
     }
@@ -361,7 +384,9 @@ pub(in crate::game) fn paint(
                         .all(|cap| cap.availability != ServiceAvailability::Available),
                 );
             } else if ctx.handler(&catalog) == Handler::Preview {
-                ui.preview(*root, s, p, ctx.tab);
+                ui.preview(*root, s, p, (ctx.tab, None));
+            } else if ctx.handler(&catalog) == Handler::Restricted {
+                ui.preview(*root, s, p, (ctx.tab, Some(ctx.reputation)));
             } else {
                 ui.native_tabs(*root, s, ctx.tab);
             }

@@ -39,6 +39,12 @@ pub(super) fn collect(region: &RegionDefinition, predator_pad: Option<&str>) -> 
                 "irritator-oxbow" => HabitatKind::Oxbow,
                 "megatherium-glade" => HabitatKind::Highlands,
                 "terror-bird-roost" => HabitatKind::Roost,
+                // ADR-0042 Prehistoric Wildlife habitats reuse the existing dressing families.
+                "fern-grove" => HabitatKind::Lagoon,
+                "primordial-marsh" => HabitatKind::Wallow,
+                "dry-banks" => HabitatKind::Oxbow,
+                "fossil-slopes" | "highland-vale" => HabitatKind::Highlands,
+                "predator-clearing" => HabitatKind::Den,
                 _ => return None,
             };
             Some(Habitat {

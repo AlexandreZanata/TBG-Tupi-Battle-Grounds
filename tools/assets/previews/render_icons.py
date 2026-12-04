@@ -25,7 +25,10 @@ ICONS = [
     ("carabina_explorador", "equipment/carabina_explorador/lod0.glb", (-0.90, -0.30, 0.22), 1.80, 0.0),
     ("pistola_silex_dupla", "equipment/pistola_silex_dupla/lod0.glb", (-0.78, -0.52, 0.32), 1.86, 0.0),
     ("arco_longo_ipe", "equipment/arco_longo_ipe/lod0.glb", (-0.84, -0.44, 0.16), 1.88, 0.0),
+    ("arco_explorador", "equipment/arco_explorador/lod0.glb", (-0.84, -0.44, 0.16), 1.88, 0.0),
     ("mosquete_cacador_alfa", "equipment/mosquete_cacador_alfa/lod0.glb", (-0.90, -0.32, 0.22), 1.78, 0.0),
+    # ECO05: the raptor bone barding, seen from the front quarter so both flanks show.
+    ("raptor_bone_barding", "equipment/raptor_bone_barding/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
     ("raptor_forest", "creatures/raptor_forest/lod0.glb", (0.85, -0.82, 0.26), 1.95, 0.04),
     ("carnotaurus_forest", "creatures/carnotaurus_forest/lod0.glb", (0.85, -0.85, 0.24), 1.95, 0.04),
     ("carnotaurus_crimson", "creatures/carnotaurus_crimson/lod0.glb", (0.85, -0.85, 0.24), 1.95, 0.04),
@@ -46,6 +49,18 @@ ICONS = [
     ("species_megatherium", "creatures/megatherium/lod0.glb", (0.86, -0.86, 0.26), 1.90, 0.04),
     ("species_megatherium_alpha", "creatures/megatherium_alpha/lod0.glb", (0.86, -0.86, 0.26), 1.90, 0.04),
     ("species_forest_creature", "creatures/raptor_forest_c/lod0.glb", (0.85, -0.85, 0.30), 1.90, 0.03),
+    # ADR-0042 Prehistoric Wildlife portraits, from the front quarter; long tails need a tighter zoom.
+    ("species_gasparinisaura", "creatures/gasparinisaura/lod0.glb", (0.84, -0.88, 0.24), 1.62, 0.03),
+    ("species_jakapil", "creatures/jakapil/lod0.glb", (0.84, -0.88, 0.26), 1.62, 0.03),
+    ("species_buitreraptor", "creatures/buitreraptor/lod0.glb", (0.84, -0.88, 0.22), 1.58, 0.03),
+    ("species_mussaurus", "creatures/mussaurus/lod0.glb", (0.84, -0.88, 0.24), 1.66, 0.03),
+    ("species_bauruemys", "creatures/bauruemys/lod0.glb", (0.84, -0.88, 0.34), 1.70, 0.03),
+    ("species_campinasuchus", "creatures/campinasuchus/lod0.glb", (0.84, -0.88, 0.28), 1.62, 0.03),
+    ("species_austroraptor", "creatures/austroraptor/lod0.glb", (0.84, -0.88, 0.22), 1.58, 0.03),
+    ("species_stegouros", "creatures/stegouros/lod0.glb", (0.84, -0.88, 0.32), 1.66, 0.03),
+    ("species_secernosaurus", "creatures/secernosaurus/lod0.glb", (0.84, -0.88, 0.26), 1.66, 0.03),
+    ("species_aucasaurus", "creatures/aucasaurus/lod0.glb", (0.84, -0.88, 0.22), 1.64, 0.03),
+    ("species_aucasaurus_alpha", "creatures/aucasaurus_alpha/lod0.glb", (0.84, -0.88, 0.22), 1.64, 0.03),
 ]
 
 

@@ -175,8 +175,8 @@ pub(super) async fn complete(
         .query_one(
             "INSERT INTO tbg_origins.mount_instances (world_id, owner_character_id,
                 mount_content_id, origin, generation_version, vitality, strength, resistance,
-                agility, seed, saddle_item_id)
-             VALUES ($1, $2, $3, 'starter', $4, $5, $6, $7, $8, $9, $10)
+                agility, seed)
+             VALUES ($1, $2, $3, 'starter', $4, $5, $6, $7, $8, $9)
              RETURNING instance_id",
             &[
                 &WORLD,
@@ -188,12 +188,26 @@ pub(super) async fn complete(
                 &i16::from(genes.resistance),
                 &i16::from(genes.agility),
                 &&seed[..],
-                &starters.saddle,
             ],
         )
         .await
         .map_err(db)?
         .get(0);
+    // ECO05: the starter saddle is one bound instance installed on the dinosaur, never a right
+    // on the animal; the dinosaur wears exactly one.
+    if let Some(saddle) = &starters.saddle {
+        let installed: Option<String> = tx
+            .query_one(
+                "SELECT tbg_origins.install_mount_gear($1, $2, $3, 'saddle', 'starter', true)::text",
+                &[&WORLD, &instance, saddle],
+            )
+            .await
+            .map_err(db)?
+            .get(0);
+        if installed.is_none() {
+            return Err(StorageError::Incompatible);
+        }
+    }
     // ECO04: the starter weapon is one bound instance in the bag, never a catalog mask.
     tx.execute(
         "INSERT INTO tbg_origins.outpost_vaults (world_id, character_id, carried, entitled)

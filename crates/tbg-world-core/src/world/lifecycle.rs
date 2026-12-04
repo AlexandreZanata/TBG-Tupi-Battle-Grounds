@@ -18,6 +18,61 @@ impl WorldState {
             .set_carried_weapons(handle, mask)
     }
 
+    /// ECO05: install the mount gear persistence confirmed, by mount instance; `spawned` when
+    /// the character is entering the world (its HP share is kept instead of its HP).
+    pub fn set_mount_gear(
+        &mut self,
+        handle: EntityHandle,
+        gear: std::collections::BTreeMap<u64, Vec<crate::GearPiece>>,
+        spawned: bool,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .set_mount_gear(handle, gear, spawned)
+    }
+
+    /// ECO06: install the explorer's and each dinosaur's stored health (a login). Nothing
+    /// heals here; a dinosaur stored as fallen leaves its explorer on foot.
+    pub fn set_life(
+        &mut self,
+        handle: EntityHandle,
+        human_hp: u16,
+        mounts: std::collections::BTreeMap<u64, crate::MountHealth>,
+        life: u32,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .set_life(handle, human_hp, mounts, life)
+    }
+
+    /// ECO06: install the criminal record persistence confirmed (a login).
+    pub fn set_standing(
+        &mut self,
+        handle: EntityHandle,
+        standing: crate::Standing,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?.set_standing(handle, standing)
+    }
+
+    /// ECO06: the stable stood a fallen dinosaur up with `hp`, which the authority computed.
+    pub fn recover_mount(
+        &mut self,
+        handle: EntityHandle,
+        instance: u64,
+        hp: u16,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .recover_mount(handle, instance, hp)
+    }
+
+    /// ECO06: a consumable healed the explorer (`mount` none) or one standing dinosaur.
+    pub fn heal(
+        &mut self,
+        handle: EntityHandle,
+        mount: Option<u64>,
+        amount: u16,
+    ) -> Result<u16, WorldError> {
+        self.owning_region(handle)?.heal(handle, mount, amount)
+    }
+
     /// ECO04: install the carried weapon instances persistence confirmed.
     pub fn set_arsenal(
         &mut self,

@@ -1,9 +1,12 @@
 //! ECO03 workshop counter: refine and make components against the authority's private view.
 //! Quantities, ingredients and costs shown are the last confirmed ones; a craft names the
 //! view's operation revision, so a retry after a lost reply never consumes twice. ECO04: the
-//! armoury's tabs craft individual weapons and upgrade and repair carried ones.
+//! armoury's tabs craft individual weapons and upgrade and repair carried ones. ECO05: the
+//! mount artisan's tabs craft saddles and armor, upgrade and repair owned pieces (in the bag
+//! or installed), and list the owner's gear.
 
 mod armory;
+mod saddlery;
 pub(in crate::game) use armory::seconds;
 mod layout;
 mod text;
@@ -24,6 +27,8 @@ pub(super) enum Mode {
     Forge,
     Upgrade,
     Repair,
+    /// ECO05 mount artisan: the owner's saddles and armor.
+    Gear,
 }
 
 impl Mode {
@@ -35,6 +40,7 @@ impl Mode {
             "craft" => Some(Self::Forge),
             "upgrade" => Some(Self::Upgrade),
             "repair" => Some(Self::Repair),
+            "gear" => Some(Self::Gear),
             _ => None,
         }
     }
@@ -47,7 +53,7 @@ impl Mode {
     /// The tab's slot in the remembered selections (the armoury shares the forge's three).
     fn index(self) -> usize {
         match self {
-            Self::Refine | Self::Forge => 0,
+            Self::Refine | Self::Forge | Self::Gear => 0,
             Self::Components | Self::Upgrade => 1,
             Self::Recipes | Self::Repair => 2,
         }
@@ -59,8 +65,9 @@ impl Mode {
             Self::Refine => recipe.category == 1,
             Self::Components => recipe.category == 2,
             Self::Recipes => everything || recipe.status == 0,
-            Self::Forge => recipe.category == 3,
-            Self::Upgrade | Self::Repair => false,
+            // The armoury makes weapons (3); the mount artisan saddles (4) and armor (5).
+            Self::Forge => recipe.category >= 3,
+            Self::Upgrade | Self::Repair | Self::Gear => false,
         }
     }
 }
@@ -84,8 +91,10 @@ pub(in crate::game) struct WorkshopUi {
     pub open: bool,
     mode: Mode,
     selected: [u8; 3],
-    /// ECO04: the carried weapon chosen for an upgrade or a repair.
+    /// ECO04: the carried weapon chosen for an upgrade or a repair (ECO05: the gear piece).
     weapon: u8,
+    /// ECO05: the counter is the mount artisan, whose services work on gear.
+    pub(super) artisan: bool,
     batch: u16,
     page: usize,
     history: bool,
@@ -157,10 +166,16 @@ impl WorkshopUi {
 
     /// The armoury service the open tab would request for the chosen weapon, if it can now.
     pub(super) fn service(&self, view: &CraftView) -> Option<CraftAction> {
-        let offer = view.services.get(usize::from(self.weapon))?;
+        let (instance, upgrade, repair) = if self.artisan {
+            let offer = view.gear_services.get(usize::from(self.weapon))?;
+            (offer.card.instance, &offer.upgrade, &offer.repair)
+        } else {
+            let offer = view.services.get(usize::from(self.weapon))?;
+            (offer.weapon.instance, &offer.upgrade, &offer.repair)
+        };
         let quote = match self.mode {
-            Mode::Upgrade => offer.upgrade.as_ref()?,
-            Mode::Repair => offer.repair.as_ref()?,
+            Mode::Upgrade => upgrade.as_ref()?,
+            Mode::Repair => repair.as_ref()?,
             _ => return None,
         };
         let affordable = view.wallet >= u64::from(quote.cost)
@@ -168,7 +183,6 @@ impl WorkshopUi {
                 .inputs
                 .iter()
                 .all(|g| held(view, &g.item_id) >= g.quantity);
-        let instance = offer.weapon.instance;
         affordable.then_some(if self.mode == Mode::Upgrade {
             CraftAction::Upgrade { instance }
         } else {
@@ -178,10 +192,15 @@ impl WorkshopUi {
 
     /// Keep the selection on a recipe the open tab and filter list, else the first one listed.
     fn fit(&mut self, view: &CraftView) {
-        if usize::from(self.weapon) >= view.services.len() {
+        let served = if self.artisan {
+            view.gear_services.len()
+        } else {
+            view.services.len()
+        };
+        if usize::from(self.weapon) >= served {
             self.weapon = 0;
         }
-        if matches!(self.mode, Mode::Upgrade | Mode::Repair) {
+        if matches!(self.mode, Mode::Upgrade | Mode::Repair | Mode::Gear) {
             return;
         }
         let listed = |i: usize| {
@@ -225,6 +244,8 @@ impl WorkshopUi {
                 return open.then_some(CraftAction::History { page: 0 });
             }
             WorkshopButton::HistoryPage(page) => return Some(CraftAction::History { page }),
+            // The artisan's Equipment tab only shows the owner's gear.
+            WorkshopButton::Confirm if self.mode == Mode::Gear => {}
             WorkshopButton::Confirm
                 if self.pending.is_none() && matches!(self.mode, Mode::Upgrade | Mode::Repair) =>
             {
@@ -287,8 +308,9 @@ fn request(
 }
 
 /// Follow the counter: open with the tab, refresh on arrival, close on leaving.
-fn follow(state: &mut WorkshopUi, mode: Option<Mode>) -> bool {
+fn follow(state: &mut WorkshopUi, mode: Option<Mode>, artisan: bool) -> bool {
     let open = mode.is_some();
+    state.artisan = artisan;
     if open != state.open || (open && mode != Some(state.mode)) {
         let arrived = open && !state.open;
         state.open = open;
@@ -356,7 +378,11 @@ pub(super) fn update(
         .then(|| Mode::of(ui.city.capability(&game)))
         .flatten();
     let now = session.clock.elapsed();
-    let arrived = follow(&mut state, mode);
+    let artisan = ui
+        .city
+        .building(&game)
+        .is_some_and(|s| s.id == "mount_artisan");
+    let arrived = follow(&mut state, mode, artisan);
     settle(&mut state, &frame, now);
     if let Some(view) = frame.workshop.as_deref() {
         state.fit(view);

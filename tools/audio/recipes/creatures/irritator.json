@@ -826,6 +826,11 @@
       "entity_key": "irritator-alpha",
       "shift_st": -3.0,
       "gain": 1.1
+    },
+    {
+      "entity_key": "campinasuchus",
+      "shift_st": 4.0,
+      "gain": 0.9
     }
   ]
 }

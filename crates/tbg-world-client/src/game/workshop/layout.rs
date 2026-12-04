@@ -365,7 +365,12 @@ pub(super) fn paint(
         Color::NONE,
     );
     let heading = ui.row(top, 10.);
-    let (icon, name) = if state.mode.armory() {
+    let (icon, name) = if state.artisan {
+        (
+            "ui/map_icons/mount_artisan.png",
+            tr(l, "Artesão de Montarias", "Mount Artisan"),
+        )
+    } else if state.mode.armory() {
         (
             "ui/map_icons/weapon_workshop.png",
             tr(l, "Oficina do Armeiro", "Weaponsmith Workshop"),
@@ -396,7 +401,9 @@ pub(super) fn paint(
     ui.button(top, caption, Some(toggle), state.history);
     let view = frame.workshop.as_deref().filter(|v| !v.station.is_empty());
     let Some(view) = view else {
-        let wait = if state.mode.armory() {
+        let wait = if state.artisan {
+            tr(l, "Consultando o artesão…", "Asking the artisan…")
+        } else if state.mode.armory() {
             tr(l, "Consultando o armeiro…", "Asking the weaponsmith…")
         } else {
             tr(l, "Consultando a ferreira…", "Asking the smith…")
@@ -404,10 +411,15 @@ pub(super) fn paint(
         ui.label(panel, wait, 14., MUTED);
         return;
     };
-    let limits = if state.mode.armory() {
+    let limits = if state.artisan || state.mode.armory() {
+        let one = if state.artisan {
+            tr(l, "Uma peça por operação", "One piece per operation")
+        } else {
+            tr(l, "Uma arma por operação", "One weapon per operation")
+        };
         format!(
             "{}  ·  {} +{}  ·  {} {}",
-            tr(l, "Uma arma por operação", "One weapon per operation"),
+            one,
             tr(l, "Aprimoramento até", "Upgrades up to"),
             view.max_upgrade,
             tr(l, "Espaços livres na bolsa", "Free bag slots"),
@@ -430,6 +442,8 @@ pub(super) fn paint(
     let pending = state.pending.is_some();
     if state.history {
         history(&mut ui, panel, view);
+    } else if state.artisan {
+        super::saddlery::body(&mut ui, panel, state, (view, game), pending);
     } else if state.mode.armory() {
         armory::body(&mut ui, panel, state, view, pending);
     } else {
@@ -440,7 +454,9 @@ pub(super) fn paint(
         detail(&mut ui, right, state, view, pending);
     }
     if pending {
-        let wait = if state.mode.armory() {
+        let wait = if state.artisan {
+            tr(l, "Aguardando o artesão…", "Waiting for the artisan…")
+        } else if state.mode.armory() {
             tr(l, "Aguardando o armeiro…", "Waiting for the weaponsmith…")
         } else {
             tr(l, "Aguardando a ferraria…", "Waiting for the forge…")

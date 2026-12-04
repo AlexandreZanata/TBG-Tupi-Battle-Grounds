@@ -75,6 +75,15 @@ pub struct ContentManifest {
     pub files: Vec<ContentManifestFile>,
 }
 
+/// ECO06: the body a consumable heals.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HealTarget {
+    #[default]
+    Human,
+    Mount,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ItemDef {
     pub id: String,
@@ -100,6 +109,9 @@ pub struct ItemDef {
     pub speed_bonus_bps: i32,
     #[serde(default)]
     pub heal_amount: u32,
+    /// ECO06: which body a consumable heals; the explorer unless it names a dinosaur.
+    #[serde(default)]
+    pub heal_target: HealTarget,
     #[serde(default)]
     pub range_cm: u32,
     #[serde(default)]
@@ -123,6 +135,15 @@ pub struct ItemDef {
     /// 0 common, 1 uncommon, 2 rare, 3 legendary.
     #[serde(default)]
     pub rarity: u8,
+    /// ECO05: the dinosaur slot a mount gear piece occupies.
+    #[serde(default)]
+    pub mount_slot: Option<super::workshop::MountSlot>,
+    /// ECO05: the creature rig families the piece fits (asset registry rig ids).
+    #[serde(default)]
+    pub compatible_rigs: Vec<String>,
+    /// ECO05: the public visual variant within its slot (0 shows nothing of its own).
+    #[serde(default)]
+    pub gear_visual: u8,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

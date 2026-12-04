@@ -4,7 +4,7 @@
 
 **Version** — 0.1.0
 
-**Status** — Draft. The registry `attach` field and its compatibility check exist. No equipment asset exists and skinned equipment is undecided.
+**Status** — Draft. The registry `attach` field and its compatibility check exist. Rigid socket equipment ships (saddles, weapons, bags and, since ECO05, the raptor bone barding, checked against the mount's rig before the client draws it). Skinned equipment is undecided and no skinned armor is claimed.
 
 **Owner** — Origins asset pipeline maintainers.
 

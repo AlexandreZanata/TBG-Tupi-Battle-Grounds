@@ -75,7 +75,8 @@ async fn eco03_forge_refines_once_conserves_goods_and_mints_nothing() {
         (view.station.as_str(), view.revision, view.max_batch),
         ("capital_forge", 1, 20)
     );
-    assert_eq!(view.recipes.len(), 9);
+    // ADR-0042 adds the dinosaur hide, osteoderm and shell alternatives to the nine forge recipes.
+    assert_eq!(view.recipes.len(), 12);
     let cat = view.catalog;
     let plate = recipe(&view, "bone_plate");
     let rope = recipe(&view, "fiber_rope");

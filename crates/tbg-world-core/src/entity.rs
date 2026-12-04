@@ -204,6 +204,23 @@ pub(crate) struct Character {
     /// ECO04: the carried weapon instances; `None` keeps the legacy catalog-slot rules.
     #[serde(default)]
     pub(crate) arsenal: Option<crate::region::Arsenal>,
+    /// ECO05: the gear installed on each owned dinosaur, by mount instance.
+    #[serde(default)]
+    pub(crate) gear: BTreeMap<u64, Vec<crate::region::GearPiece>>,
+    /// ECO06: the explorer's own health, apart from any dinosaur's.
+    #[serde(default)]
+    pub(crate) human: crate::region::HumanVitals,
+    /// ECO06: each owned dinosaur's health, by mount instance.
+    #[serde(default)]
+    pub(crate) mount_health: BTreeMap<u64, crate::region::MountHealth>,
+    /// ECO06: the explorer's lives so far; a death is identified by the life it ended.
+    #[serde(default)]
+    pub(crate) life: u32,
+    /// ECO06: the criminal record and who struck this explorer recently (self-defense).
+    #[serde(default)]
+    pub(crate) standing: crate::region::Standing,
+    #[serde(default)]
+    pub(crate) aggressors: BTreeMap<CharacterId, crate::Tick>,
 }
 
 fn every_weapon() -> u16 {
@@ -236,6 +253,12 @@ impl Character {
             mount_level: 0,
             entitled_weapons: u16::MAX,
             arsenal: None,
+            gear: BTreeMap::new(),
+            human: crate::region::HumanVitals::default(),
+            mount_health: BTreeMap::new(),
+            life: 0,
+            standing: crate::region::Standing::default(),
+            aggressors: BTreeMap::new(),
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
@@ -268,6 +291,12 @@ impl Character {
         self.mount_level = previous.mount_level;
         self.entitled_weapons = previous.entitled_weapons;
         self.arsenal = previous.arsenal.clone();
+        self.gear = previous.gear.clone();
+        self.human = previous.human;
+        self.mount_health = previous.mount_health.clone();
+        self.life = previous.life;
+        self.standing = previous.standing;
+        self.aggressors = previous.aggressors.clone();
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }
@@ -379,7 +408,8 @@ impl Entity {
             hp: self.vitals.hp,
             max_hp: self.vitals.max_hp,
             life: match self.kind {
-                EntityKind::ParkedMount => EntityLife::Parked,
+                // ECO06: a fallen dinosaur lies defeated until it is led to the stable.
+                EntityKind::ParkedMount if self.vitals.hp > 0 => EntityLife::Parked,
                 _ => self.vitals.life(),
             },
             experience: self.character().map_or(0, |character| character.experience),

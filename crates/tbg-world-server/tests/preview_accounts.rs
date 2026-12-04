@@ -503,7 +503,30 @@ mod contract {
         assert_eq!(receipt["genes"], json!(genes));
         assert_eq!(rows[0].get::<_, i32>(5), 32);
         assert_eq!(rows[0].get::<_, &str>(6), "starter");
-        assert_eq!(rows[0].get::<_, Option<&str>>(7), Some("raptor_saddle"));
+        // ECO05 (ADR-0040): the starter saddle is one bound instance installed on the dinosaur,
+        // never a right on the animal.
+        assert_eq!(rows[0].get::<_, Option<&str>>(7), None);
+        let saddles = sql
+            .query(
+                "SELECT i.item_id, i.origin, i.bound, i.location_kind, e.slot
+                 FROM tbg_origins.mount_equipment e
+                 JOIN tbg_origins.item_instances i USING (instance_id)
+                 WHERE e.mount_instance_id = $1",
+                &[&rows[0].get::<_, i64>(0)],
+            )
+            .await
+            .unwrap();
+        assert_eq!(saddles.len(), 1, "exactly one starter saddle");
+        assert_eq!(
+            (
+                saddles[0].get::<_, &str>(0),
+                saddles[0].get::<_, &str>(1),
+                saddles[0].get::<_, bool>(2),
+                saddles[0].get::<_, &str>(3),
+                saddles[0].get::<_, &str>(4),
+            ),
+            ("raptor_saddle", "starter", true, "Equipment", "saddle")
+        );
         // ECO04 (ADR-0039): the starter bow is one bound instance on the belt; no mask grants.
         let vault = sql
             .query_one(

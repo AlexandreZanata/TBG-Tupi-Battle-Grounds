@@ -1,16 +1,18 @@
 //! The recipient's private view of a station: its recipes with inputs, cost and availability,
 //! the player's unreserved quantities, wallet and free slots, and the next operation revision.
 //! ECO04: at the armoury, weapon recipes carry the model's profile and every carried weapon
-//! is listed with what an upgrade and a repair would take and give now.
+//! is listed with what an upgrade and a repair would take and give now. ECO05: at the mount
+//! artisan, saddle and armor recipes carry their piece and the coats it fits, and the owner's
+//! gear is listed with its quotes (never on a history page, so a view fits one frame).
 use super::{Request, armory, goods, service};
-use crate::persistence::{StorageError, statement_failure};
+use crate::persistence::{StorageError, mount_gear, statement_failure};
 use std::collections::BTreeSet;
 use tbg_world_backend::content::{
     CraftingRecipeDef, DEFAULT_MAX_BATCH, RecipeCategory, RecipeStatus,
 };
 use tbg_world_protocol::{
-    CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView, ServiceQuote, WeaponCard,
-    WeaponOffer,
+    CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView, GEAR_INSTALLED, GearCard,
+    GearOffer, GearRecipe, MAX_GEAR_FITS, MAX_GEAR_OFFERS, ServiceQuote, WeaponCard, WeaponOffer,
 };
 use tokio_postgres::Transaction;
 
@@ -21,14 +23,41 @@ fn good(item: &str, qty: u32) -> CraftGood {
     }
 }
 
+/// A saddle or armor recipe's piece: its slot, base modifiers and every coat it fits.
+fn gear_recipe(req: &Request, item: &str) -> Option<(GearRecipe, u16)> {
+    let def = mount_gear::gear_def(&req.hunting.catalog, item)?;
+    let fits = req
+        .coats
+        .iter()
+        .filter(|(coat, _)| mount_gear::fits(&req.hunting.catalog, def, coat))
+        .map(|(_, ordinal)| *ordinal)
+        .take(MAX_GEAR_FITS)
+        .collect();
+    let piece = GearRecipe {
+        slot: def.mount_slot?.ordinal(),
+        mods: mount_gear::wire(mount_gear::modifiers(def, 0)),
+        fits,
+    };
+    Some((piece, u16::try_from(def.max_durability).unwrap_or(u16::MAX)))
+}
+
 fn row(req: &Request, recipe: &CraftingRecipeDef) -> CraftRecipe {
     let weapon = (recipe.category == Some(RecipeCategory::Weapons))
         .then(|| req.hunting.catalog.items.get(&recipe.output_item_id))
         .flatten();
+    let gear = matches!(
+        recipe.category,
+        Some(RecipeCategory::Saddles | RecipeCategory::Armor)
+    )
+    .then(|| gear_recipe(req, &recipe.output_item_id))
+    .flatten();
     CraftRecipe {
         category: match recipe.category {
             Some(RecipeCategory::Components) => 2,
             Some(RecipeCategory::Weapons) => 3,
+            Some(RecipeCategory::Saddles) => 4,
+            Some(RecipeCategory::Armor) => 5,
+            Some(RecipeCategory::Consumables) => 6,
             _ => 1,
         },
         status: match recipe.status {
@@ -44,22 +73,30 @@ fn row(req: &Request, recipe: &CraftingRecipeDef) -> CraftRecipe {
             .map(|i| good(&i.item_id, i.qty))
             .collect(),
         stats: weapon.map(|item| armory::stats(item, 0)),
-        max_durability: weapon.map_or(0, |item| u16::try_from(item.max_durability).unwrap_or(0)),
+        max_durability: weapon
+            .map(|item| u16::try_from(item.max_durability).unwrap_or(0))
+            .or(gear.as_ref().map(|(_, durability)| *durability))
+            .unwrap_or(0),
+        gear: gear.map(|(piece, _)| piece),
     }
 }
 
+/// A weapon upgrade quotes the damage it reaches, a gear upgrade the level; a repair the
+/// durability.
 fn offered(
     quote: Result<service::Quote<'_>, CraftResult>,
     upgrade: bool,
     req: &Request,
-    card: &WeaponCard,
+    item_id: &str,
 ) -> Option<ServiceQuote> {
     let quote = quote.ok()?;
-    let result = if upgrade {
-        let item = req.hunting.catalog.items.get(&card.item_id)?;
-        armory::stats(item, quote.level).damage
-    } else {
-        quote.durability
+    let result = match (upgrade, mount_gear::gear_def(&req.hunting.catalog, item_id)) {
+        (true, Some(_)) => u16::from(quote.level),
+        (true, None) => {
+            let item = req.hunting.catalog.items.get(item_id)?;
+            armory::stats(item, quote.level).damage
+        }
+        (false, _) => quote.durability,
     };
     Some(ServiceQuote {
         inputs: quote
@@ -79,21 +116,57 @@ fn offers(req: &Request, belt: &[WeaponCard]) -> Vec<WeaponOffer> {
     };
     let services = req.services();
     belt.iter()
-        .map(|card| WeaponOffer {
-            weapon: card.clone(),
-            upgrade: offered(
-                service::quote(req, station, &services, card, true),
-                true,
-                req,
-                card,
-            ),
-            repair: offered(
-                service::quote(req, station, &services, card, false),
-                false,
-                req,
-                card,
-            ),
+        .map(|card| {
+            let piece = service::Piece::from(card);
+            WeaponOffer {
+                weapon: card.clone(),
+                upgrade: offered(
+                    service::quote(req, station, &services, &piece, true),
+                    true,
+                    req,
+                    &card.item_id,
+                ),
+                repair: offered(
+                    service::quote(req, station, &services, &piece, false),
+                    false,
+                    req,
+                    &card.item_id,
+                ),
+            }
         })
+        .collect()
+}
+
+/// ECO05: the owner's gear at the mount artisan, installed pieces first, with what an upgrade
+/// and a repair would take and give now.
+fn gear_offers(req: &Request, cards: &[GearCard]) -> Vec<GearOffer> {
+    let Some(station) = req.station() else {
+        return Vec::new();
+    };
+    let services = req.services();
+    cards
+        .iter()
+        .take(MAX_GEAR_OFFERS)
+        .map(|card| {
+            let piece = service::Piece::from(card);
+            let upgrade = service::quote(req, station, &services, &piece, true);
+            let upgraded = upgrade.as_ref().ok().and_then(|q| {
+                let def = mount_gear::gear_def(&req.hunting.catalog, &card.item_id)?;
+                Some(mount_gear::wire(mount_gear::modifiers(def, q.level)))
+            });
+            GearOffer {
+                card: card.clone(),
+                upgrade: offered(upgrade, true, req, &card.item_id),
+                upgraded,
+                repair: offered(
+                    service::quote(req, station, &services, &piece, false),
+                    false,
+                    req,
+                    &card.item_id,
+                ),
+            }
+        })
+        .filter(|o| o.upgrade.is_some() == o.upgraded.is_some())
         .collect()
 }
 
@@ -167,12 +240,28 @@ pub(super) async fn build(
             &req.hunting,
         ));
     }
+    // ECO05: the artisan's gear, and the current card of every piece a receipt names.
+    let artisan = req.counter.artisan && req.station.is_some();
+    let gear = if artisan || !named.is_empty() {
+        let mut gear = mount_gear::with_catalog(mount_gear::cards(tx, who).await?, &req.hunting);
+        // Installed pieces come first already; a receipt's piece keeps its place.
+        gear.sort_by_key(|c| c.place != GEAR_INSTALLED);
+        gear
+    } else {
+        Vec::new()
+    };
+    let gear_services = if artisan && history.is_empty() {
+        gear_offers(req, &gear)
+    } else {
+        Vec::new()
+    };
     let attach = |mut r: CraftReceipt| {
         let instance = named
             .iter()
             .find(|(rev, _)| *rev == r.revision)
             .map(|(_, i)| *i);
         r.weapon = instance.and_then(|i| cards.iter().find(|c| c.instance == i).cloned());
+        r.gear = instance.and_then(|i| gear.iter().find(|c| c.instance == i).cloned());
         r
     };
     let station = req.station();
@@ -188,6 +277,7 @@ pub(super) async fn build(
         max_upgrade: station.and_then(|s| s.max_upgrade).unwrap_or(0),
         recipes: recipes.into_iter().map(|r| row(req, r)).collect(),
         services: services_view,
+        gear_services,
         stock,
         result,
         receipt: receipt.map(attach),

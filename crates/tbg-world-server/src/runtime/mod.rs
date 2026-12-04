@@ -10,8 +10,10 @@ mod handoff;
 mod hunting;
 mod ingress;
 mod life;
+mod life_service;
 mod loop_tick;
 mod market;
+mod mount_gear;
 mod progress;
 mod reward;
 mod session;
@@ -208,6 +210,7 @@ impl WorldHandle {
             residents: BTreeMap::new(),
             rewards: Vec::new(),
             ground: hunting::GroundState::new()?,
+            life_settlement: Default::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             ingress,
@@ -286,6 +289,8 @@ impl WorldHandle {
                 stabled: authenticated.stabled,
                 roster: authenticated.roster,
                 belt: authenticated.belt,
+                gear: authenticated.gear,
+                life: authenticated.life,
                 carried_weapons: authenticated.carried_weapons,
                 entitled_weapons: authenticated.entitled_weapons,
                 carriage_revision: authenticated.carriage_revision,
@@ -315,6 +320,10 @@ pub(super) struct Admission {
     pub(super) roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
     /// ECO04: the carried weapon instances; `None` keeps the legacy masks.
     pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
+    /// ECO05: the gear installed on the owned dinosaurs, without catalog stats.
+    pub(super) gear: Vec<tbg_world_protocol::GearCard>,
+    /// ECO06: the stored health and record; `None` without independent life.
+    pub(super) life: Option<crate::persistence::life::StoredLife>,
     pub(super) carried_weapons: u16,
     pub(super) entitled_weapons: u16,
     pub(super) wallet: Wallet,
@@ -342,6 +351,10 @@ pub(super) struct Resident {
     pub(super) progress: Progress,
     /// ECO04: the carried weapons' provenance, pushed belt and wear writes.
     pub(super) armory: armory::Armory,
+    /// ECO05: the stable gear request in flight and gear rereads.
+    pub(super) gear: mount_gear::GearState,
+    /// ECO06: the batched life writes, the life request in flight and the owner's view.
+    pub(super) life: life_service::LifeState,
 }
 
 pub(super) struct Staged {
@@ -359,6 +372,8 @@ pub(super) struct Owner {
     pub(super) residents: BTreeMap<CharacterId, Resident>,
     rewards: Vec<PendingReward>,
     ground: hunting::GroundState,
+    /// ECO06: deaths being settled and the loot expiry sweep.
+    life_settlement: life_service::Settlement,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
     pub(super) ingress: mpsc::Sender<QueuedInput>,

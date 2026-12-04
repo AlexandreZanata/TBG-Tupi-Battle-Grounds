@@ -98,7 +98,7 @@ pub(crate) fn cards_ok(cards: &[WeaponCard]) -> bool {
             .all(|(i, c)| cards[..i].iter().all(|o| o.instance != c.instance))
 }
 
-fn quote_ok(q: &ServiceQuote) -> bool {
+pub(crate) fn quote_ok(q: &ServiceQuote) -> bool {
     goods_ok(&q.inputs, true) && q.cost <= 1_000_000
 }
 
@@ -172,7 +172,7 @@ pub(crate) fn read_cards(r: &mut Reader<'_>, limit: usize) -> Result<Vec<WeaponC
     (0..count).map(|_| read_card(r)).collect()
 }
 
-fn quote(w: &mut Writer, q: Option<&ServiceQuote>) -> Result<(), WireError> {
+pub(crate) fn quote(w: &mut Writer, q: Option<&ServiceQuote>) -> Result<(), WireError> {
     w.append(&u8::from(q.is_some()))?;
     if let Some(q) = q {
         w.append(&(q.cost, q.result))?;
@@ -181,7 +181,7 @@ fn quote(w: &mut Writer, q: Option<&ServiceQuote>) -> Result<(), WireError> {
     Ok(())
 }
 
-fn read_quote(r: &mut Reader<'_>) -> Result<Option<ServiceQuote>, WireError> {
+pub(crate) fn read_quote(r: &mut Reader<'_>) -> Result<Option<ServiceQuote>, WireError> {
     match r.take::<u8>()? {
         0 => Ok(None),
         1 => {

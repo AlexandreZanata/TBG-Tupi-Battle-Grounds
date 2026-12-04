@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_equisetites_a",
+  "template": "flora_equisetites_v1",
+  "seed": 9505,
+  "placeholder": false,
+  "shape": {
+    "height_m": 2.0,
+    "width_scale": 1.0,
+    "density": 1.0,
+    "curvature": 0.4,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0
+  }
+}

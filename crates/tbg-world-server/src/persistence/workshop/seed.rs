@@ -11,6 +11,7 @@ pub(crate) fn check_bindings(catalog: &Catalog, hunting: &Hunting) -> Result<(),
         "craft",
         "upgrade",
         "repair",
+        "gear",
     ];
     for region in catalog.regions() {
         for service in region.settlement_services() {

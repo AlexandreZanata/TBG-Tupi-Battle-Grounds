@@ -1,0 +1,54 @@
+{
+  "shops": [
+    {
+      "id": "apothecary_trader",
+      "name": "Alda, Apothecary",
+      "region_id": "capital",
+      "price_revision": 1,
+      "merchant": {
+        "service_id": "frontier_apothecary",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 2000,
+        "trades": [
+          {
+            "id": "trade_healing_herb",
+            "item_id": "healing_herb",
+            "merchant_buy_price": 6,
+            "merchant_sell_price": 15,
+            "initial_stock": 60,
+            "maximum_stock": 300
+          },
+          {
+            "id": "trade_restorative_tonic",
+            "item_id": "stamina_tonic",
+            "merchant_buy_price": 12,
+            "merchant_sell_price": 32,
+            "initial_stock": 30,
+            "maximum_stock": 150
+          },
+          {
+            "id": "trade_mount_balm",
+            "item_id": "mount_healing_balm",
+            "merchant_buy_price": 15,
+            "merchant_sell_price": 40,
+            "initial_stock": 25,
+            "maximum_stock": 120
+          },
+          {
+            "id": "trade_mount_tonic",
+            "item_id": "mount_restorative_tonic",
+            "merchant_buy_price": 35,
+            "merchant_sell_price": 95,
+            "initial_stock": 10,
+            "maximum_stock": 60
+          }
+        ],
+        "barters": []
+      }
+    }
+  ]
+}

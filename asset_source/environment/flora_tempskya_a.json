@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_tempskya_a",
+  "template": "flora_tempskya_v1",
+  "seed": 7303,
+  "placeholder": false,
+  "shape": {
+    "height_m": 4.2,
+    "width_scale": 1.0,
+    "density": 1.0,
+    "curvature": 0.5,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0
+  }
+}

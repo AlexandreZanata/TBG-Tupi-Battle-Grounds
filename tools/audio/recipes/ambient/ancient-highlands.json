@@ -1,16 +1,16 @@
 {
   "id": "ambient/ancient-highlands",
-  "version": 1,
+  "version": 2,
   "kind": "bed",
   "class": "ambient",
   "region_key": "ancient-highlands",
   "path": "ambient/ancient_highlands.ogg",
-  "direction": "Ancient Highlands: open wind over rock and grass, wide and sparse, with only a trace of distant leaves.",
+  "direction": "Ancient Highlands: open wind over rock and grass, wide and sparse, wind catching the few shrubs, and small birds far away. Kept low and even so positioned wildlife and every gameplay sound sit on top; no layer repeats inside the 30 s loop and no single loud event marks it.",
   "seconds": 30,
   "crossfade_s": 3,
   "quality": 2.5,
   "target": {
-    "lufs": -27,
+    "lufs": -28,
     "peak_db": -4
   },
   "layers": [
@@ -24,25 +24,44 @@
       "ops": [
         {
           "op": "highpass",
-          "hz": 50
+          "hz": 80
         }
       ]
     },
     {
-      "src": "fs_538197",
+      "src": "fs_135193",
       "at": [
-        0.5,
-        31.5
+        20,
+        58
       ],
-      "gain_db": -12,
+      "gain_db": -9,
       "ops": [
         {
           "op": "highpass",
-          "hz": 100
+          "hz": 200
         },
         {
           "op": "lowpass",
-          "hz": 2500
+          "hz": 7000
+        }
+      ]
+    },
+    {
+      "src": "fs_288899",
+      "at": [
+        2,
+        40
+      ],
+      "gain_db": -17,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 1800,
+          "order": 4
+        },
+        {
+          "op": "lowpass",
+          "hz": 6000
         }
       ]
     }

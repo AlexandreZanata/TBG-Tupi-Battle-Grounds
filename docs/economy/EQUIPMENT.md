@@ -218,20 +218,19 @@ The future player market (`market_listings`, `market_escrow`, `trade_sessions` a
 4. **A cost:** `cost_tokens`. For upgrades it is multiplied by the level reached, and for repairs it is a rate per ten missing points.
 5. Refresh `content/backend/manifest.json`, and `content/catalog.json` if a counter's capabilities change.
 
-## Reusing it for saddles and armor (planned)
+## Mount gear (ECO05)
 
-The weapon path is built from parts the Mount Artisan can reuse unchanged:
+Saddles and armor reuse the weapon path unchanged: `item_instances` identity, origin and maker, one-location slots, the workshop savepoint, receipts and replay, upgrade and repair with `maintenance`, and the conversion pattern ([ADR-0040](../decisions/ADR-0040-mount-gear.md)). What differs:
 
-- `item_instances` identity, origin and maker;
-- one-location slots;
-- the workshop savepoint, receipts and replay;
-- upgrade and repair services with `maintenance`;
-- bank moves by slot;
-- the conversion pattern.
+- **Place (implemented, integrated).** A piece is in an unreserved bag slot or installed on one owned dinosaur: `location_kind = 'Equipment'`, `location_ref = 'mount:<instance>:<slot>'` and one `mount_equipment` row per dinosaur and slot (saddle, head, body, legs, accessory). The bank stores weapons only, so the artisan always delivers gear to a free bag slot.
+- **Anatomy (implemented, integrated).** An item names its `mount_slot`, the rigs it fits (`compatible_rigs`) and a public `gear_visual`. The content map [`mount_gear/rigs.json`](../../content/backend/mount_gear/rigs.json) names each coat's rig. The server checks the rig on every equip; the client draws a piece only when the asset registry's `attach.rigs` names the mount's rig. Pieces without a fitted model (head guard, leg wraps) stay disabled.
+- **Stats (implemented, integrated).** Natural stats come from species, genes, level and Evolution. Installed, unbroken pieces add their upgraded modifiers once (`with_gear`), then the hard limits apply. Gear moves speed at most −30 %…+15 %. The same core function serves combat, movement, the stable ledger, the gear view and the client's before/after comparison. Mitigation is unchanged.
+- **HP (implemented, integrated).** A gear change keeps current HP (no free heal); a login keeps the explorer's share of HP.
+- **Casa da Montaria (implemented, integrated).** Its saddle and armor tabs equip and unequip one piece per gear revision, under the character lock, with one immutable receipt (`mount_gear_receipts`). It requires reach of the counter, a living explorer, no climb on or off and no combat tag. The ridden dinosaur's gear changes only on foot. A replaced piece returns to the slot the new one left; `BindOnEquip` binds on install.
+- **Mount Artisan (implemented, integrated).** `capital_saddlery` crafts one piece per operation (recipe categories `saddles` and `armor`), upgrades pieces up to +3 (+10 % of each positive bonus per level, rounded up; penalties and speed unchanged) and repairs them (fixed materials plus a coin rate per ten missing points), in the bag or installed. The actor rereads its gear after the artisan works on it.
+- **Wear (implemented, integrated).** Each landed hit on a mounted dinosaur wears every ridden piece by one point on the live actor; writes go with the weapons' batched, generation-guarded wear. A broken piece gives no bonus and stays installed and visible; a broken saddle stays structural.
+- **Visuals (implemented, integrated).** Row flags carry the saddle variant (bits 2–4) and body armor variant (bits 5–7) of a ridden or parked dinosaur. The raptor bone barding is the first fitted armor model (600 triangles, socket `saddle`, rig `theropod_light_v1`).
+- **Conversion (implemented).** [`legacy.sql`](../../crates/tbg-world-server/src/persistence/mount_gear/legacy.sql) installs every `saddle_item_id` as a bound instance (origin `starter` for starter dinosaurs, else `legacy`) and clears the right; a rerun converts only what remains. Onboarding installs exactly one starter saddle.
+- **Wire 1.18 (implemented).** `MountGear` (0x10), the private `Gear` view (0x90), gear recipes, offers and receipts in the workshop view, and the row flags' visual bits.
 
-Per category, add:
-
-- **Its own stats.** Saddles: the mount's speed, defense and HP bonuses. Armor: defense. Weapon stats are never forced on them. A category gets its own `*Profile` in core, like `WeaponProfile`.
-- **Its own place.** For example `equipment_slots` (`MountSaddle`, `MountArmor`, `Chest`…) for gear that is equipped deliberately, rather than carried on the belt.
-- **Its own wear source.** For example damage taken while ridden, written with the same generation guard.
-- **Its own tabs** on its counter (`saddles`, `armor`) mapped to recipe categories, bound by `service_id` exactly like `capital_armory`.
+Still planned: gear in the bank and the player market (with the escrow states weapons will use), the ankylosaurus saddle (needs metal), fitted head, leg and accessory models, and saddle variant models.

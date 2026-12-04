@@ -1,18 +1,20 @@
 //! ECO04 weapon service at the armoury: upgrade one carried instance by a level or repair it
 //! to full, consuming materials and coins in the caller's savepoint. The instance keeps its
 //! id, owner and provenance; an upgrade keeps its wear, a repair bumps its repair generation
-//! so wear measured before it can never be applied after it.
+//! so wear measured before it can never be applied after it. ECO05: the mount artisan serves
+//! the owner's saddles and armor the same way, in the bag or installed on a dinosaur.
 use super::{
     Request, armory,
     craft::{self, Entry, operation_id},
     goods,
 };
+use crate::persistence::mount_gear;
 use crate::persistence::{StorageError, statement_failure};
 use tbg_world_backend::{
     content::{CraftingRecipeDef, CraftingStationDef, RecipeCategory, RecipeStatus},
     equipment::repair_cost_tokens,
 };
-use tbg_world_protocol::{CraftAction, CraftResult, WeaponCard};
+use tbg_world_protocol::{CraftAction, CraftResult, GearCard, WeaponCard};
 use tokio_postgres::Transaction;
 
 /// What one service of a weapon takes and gives now.
@@ -27,13 +29,54 @@ pub(super) struct Quote<'a> {
     pub durability: u16,
 }
 
+/// What a service needs to know of one weapon or gear instance.
+#[derive(Clone, Debug)]
+pub(super) struct Piece {
+    pub instance: [u8; 16],
+    pub item_id: String,
+    pub upgrade: u8,
+    pub durability: u16,
+    pub max_durability: u16,
+    pub repairs: u32,
+    /// ECO05: a saddle or armor piece, which may be installed on a dinosaur.
+    pub gear: bool,
+}
+
+impl From<&WeaponCard> for Piece {
+    fn from(c: &WeaponCard) -> Self {
+        Self {
+            instance: c.instance,
+            item_id: c.item_id.clone(),
+            upgrade: c.upgrade,
+            durability: c.durability,
+            max_durability: c.max_durability,
+            repairs: c.repairs,
+            gear: false,
+        }
+    }
+}
+
+impl From<&GearCard> for Piece {
+    fn from(c: &GearCard) -> Self {
+        Self {
+            instance: c.instance,
+            item_id: c.item_id.clone(),
+            upgrade: c.upgrade,
+            durability: c.durability,
+            max_durability: c.max_durability,
+            repairs: c.repairs,
+            gear: true,
+        }
+    }
+}
+
 /// The upgrade (`upgrade`) or repair of `card` at this station, or why it cannot be served.
 /// The view shows exactly what a request would settle.
 pub(super) fn quote<'a>(
     req: &Request,
     station: &CraftingStationDef,
     services: &[&'a CraftingRecipeDef],
-    card: &WeaponCard,
+    card: &Piece,
     upgrade: bool,
 ) -> Result<Quote<'a>, CraftResult> {
     let category = if upgrade {
@@ -97,9 +140,10 @@ pub(super) fn quote<'a>(
     })
 }
 
-/// The service a request names: one of the player's own carried, unreserved weapons.
+/// The service a request names: one of the player's own carried, unreserved weapons, or at the
+/// mount artisan one of its gear pieces in the bag or installed.
 pub(super) struct Job<'a> {
-    pub card: WeaponCard,
+    pub card: Piece,
     pub quote: Quote<'a>,
     pub upgrade: bool,
 }
@@ -118,8 +162,20 @@ pub(super) async fn resolve<'a>(
         return Ok(Err(CraftResult::RecipeChanged));
     }
     // Wear was recorded first, so the card's durability is the live one.
-    let belt = armory::belt(tx, req.character).await?;
-    let Some(card) = belt.into_iter().find(|c| c.instance == instance) else {
+    let found = if req.counter.artisan {
+        mount_gear::cards(tx, req.character)
+            .await?
+            .iter()
+            .find(|c| c.instance == instance)
+            .map(Piece::from)
+    } else {
+        armory::belt(tx, req.character)
+            .await?
+            .iter()
+            .find(|c| c.instance == instance)
+            .map(Piece::from)
+    };
+    let Some(card) = found else {
         return Ok(Err(CraftResult::NotOwned));
     };
     let services = req.services();
@@ -155,17 +211,24 @@ pub(super) async fn apply(
         return Ok(CraftResult::MissingItems);
     }
     let key = armory::instance_text(job.card.instance);
+    // A weapon is serviced in the bag; a gear piece in the bag or on its dinosaur.
+    let places: &[&str] = if job.card.gear {
+        &["Inventory", "Equipment"]
+    } else {
+        &["Inventory"]
+    };
     // Guarded by the state the quote saw: a concurrent change makes this a refusal.
     let changed = if job.upgrade {
         tx.execute(
             "UPDATE tbg_origins.item_instances SET upgrade_level = $3, updated_at = clock_timestamp()
              WHERE world_id = 1 AND owner_character_id = $1 AND instance_id = $2::text::uuid
-               AND location_kind = 'Inventory' AND upgrade_level = $4",
+               AND location_kind = ANY($5) AND upgrade_level = $4",
             &[
                 &who,
                 &key,
                 &i16::from(job.quote.level),
                 &i16::from(job.card.upgrade),
+                &places,
             ],
         )
         .await
@@ -175,11 +238,12 @@ pub(super) async fn apply(
              SET durability = max_durability, maintenance = maintenance + 1,
                  updated_at = clock_timestamp()
              WHERE world_id = 1 AND owner_character_id = $1 AND instance_id = $2::text::uuid
-               AND location_kind = 'Inventory' AND maintenance = $3",
+               AND location_kind = ANY($4) AND maintenance = $3",
             &[
                 &who,
                 &key,
                 &i32::try_from(job.card.repairs).unwrap_or(i32::MAX),
+                &places,
             ],
         )
         .await

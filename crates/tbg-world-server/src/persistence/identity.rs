@@ -45,6 +45,12 @@ pub struct AuthenticatedCharacter {
     /// ECO04: the carried weapon instances, without their profile (the authority fills it);
     /// `None` on a schema without individual weapons, where the masks still apply.
     pub belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
+    /// ECO05: the gear installed on the owned dinosaurs, without catalog stats (the authority
+    /// fills them); empty on a schema without mount gear.
+    pub gear: Vec<tbg_world_protocol::GearCard>,
+    /// ECO06: the explorer's and dinosaurs' stored health and record; `None` on a schema
+    /// without independent life.
+    pub life: Option<super::life::StoredLife>,
     /// ADR-0035: the account is signed in but has not chosen its explorer yet.
     pub onboarding_required: bool,
     pub expires_at: SystemTime,
@@ -196,8 +202,23 @@ pub(super) async fn authenticate(
     } else {
         None
     };
+    let gear = if roster.is_some() && super::mount_gear::enabled(client).await? {
+        let who = row.get::<_, i64>("character_id");
+        let mut cards = super::mount_gear::cards(client, who).await?;
+        cards.retain(|c| c.place == tbg_world_protocol::GEAR_INSTALLED);
+        cards
+    } else {
+        Vec::new()
+    };
+    let life = if roster.is_some() && super::life::enabled(client).await? {
+        Some(super::life::load(client, row.get::<_, i64>("character_id")).await?)
+    } else {
+        None
+    };
     Ok(AuthenticatedCharacter {
         belt,
+        gear,
+        life,
         carried_weapons,
         carriage_revision,
         character,

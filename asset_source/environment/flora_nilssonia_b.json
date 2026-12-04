@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_nilssonia_b",
+  "template": "flora_nilssonia_v1",
+  "seed": 5106,
+  "placeholder": false,
+  "shape": {
+    "height_m": 2.2,
+    "width_scale": 0.9,
+    "density": 1.2,
+    "curvature": 0.35,
+    "leaf_age": 0.4,
+    "tint_r": 0.97,
+    "tint_g": 1.03,
+    "tint_b": 0.98
+  }
+}

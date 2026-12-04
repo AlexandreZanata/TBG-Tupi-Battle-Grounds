@@ -307,7 +307,12 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         report["divergences"]["treasury_vs_ledger"],
         serde_json::json!([])
     );
-    let flows = &report["merchants"][0]["refused"];
+    // Other counters' merchants (the Botica's, ECO06) share the report: pick this one's.
+    let flows = report["merchants"]
+        .as_array()
+        .and_then(|all| all.iter().find(|m| m["merchant"] == "resource_trader"))
+        .map(|m| &m["refused"])
+        .unwrap();
     assert!(flows.as_array().is_some_and(|r| r.len() >= 6), "{report:#}");
     eprintln!("{report:#}");
     drop(bruno);
