@@ -11,6 +11,7 @@ pub mod graphics_panel;
 pub mod hardware;
 pub mod panel;
 pub mod quality;
+mod recovery;
 pub mod storage;
 #[cfg(test)]
 mod tests;
@@ -81,7 +82,7 @@ impl SettingsState {
 
     /// Parse JSON safely, clamping volume sliders `[0.0, 1.0]` and falling back to defaults on corruption.
     pub fn from_json_str(raw: &str) -> Self {
-        let mut parsed: Self = serde_json::from_str(raw).unwrap_or_default();
+        let mut parsed: Self = serde_json::from_str(raw).unwrap_or_else(|_| recovery::recover(raw));
         parsed.clamp_all();
         parsed.appearance = super::roster::selected(&parsed.appearance).id.clone();
         parsed.open = false;

@@ -67,7 +67,124 @@ fn legacy_ultra_migrates_without_resetting_other_persisted_preferences() {
     assert!(!loaded.passage_energy);
     assert_eq!(loaded.display, Default::default());
     let saved = serde_json::to_value(loaded).unwrap();
-    assert_eq!(saved["detail"], "ExtraHigh");
+    assert_eq!(
+        saved["detail"], "Ultra",
+        "the previous client only knows this spelling"
+    );
+}
+
+/// The previous client's shape: `Ultra` is the only top tier and unknown keys such as `display`
+/// are ignored. Any parse failure makes it reset the whole file.
+#[derive(serde::Deserialize)]
+#[serde(default)]
+struct PreviousClientSettings {
+    detail: PreviousDetail,
+    language: LanguagePreference,
+    master_volume: f32,
+    passage_energy: bool,
+}
+
+impl Default for PreviousClientSettings {
+    fn default() -> Self {
+        Self {
+            detail: PreviousDetail::High,
+            language: LanguagePreference::Auto,
+            master_volume: 0.85,
+            passage_energy: true,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, serde::Deserialize)]
+enum PreviousDetail {
+    Low,
+    Medium,
+    High,
+    Ultra,
+}
+
+#[test]
+fn every_preset_can_be_read_back_by_the_previous_client_for_a_rollback() {
+    for (preset, expected) in [
+        (super::graphics::Detail::Low, PreviousDetail::Low),
+        (super::graphics::Detail::Medium, PreviousDetail::Medium),
+        (super::graphics::Detail::High, PreviousDetail::High),
+        (super::graphics::Detail::ExtraHigh, PreviousDetail::Ultra),
+    ] {
+        let current = SettingsState {
+            detail: preset,
+            language: LanguagePreference::PtBr,
+            master_volume: 0.3,
+            passage_energy: false,
+            ..SettingsState::default()
+        };
+        let json = serde_json::to_string_pretty(&current).unwrap();
+        let previous: PreviousClientSettings =
+            serde_json::from_str(&json).expect("the previous client must not reject the file");
+        assert_eq!(previous.detail, expected);
+        assert_eq!(previous.language, LanguagePreference::PtBr);
+        assert!((previous.master_volume - 0.3).abs() < 1e-6);
+        assert!(!previous.passage_energy);
+        assert_eq!(SettingsState::from_json_str(&json).detail, preset);
+    }
+}
+
+#[test]
+fn the_new_spellings_still_load_after_the_rename() {
+    for spelling in ["Ultra", "ExtraHigh", "Extra-High"] {
+        let loaded = SettingsState::from_json_str(&format!(r#"{{"detail": "{spelling}"}}"#));
+        assert_eq!(loaded.detail, super::graphics::Detail::ExtraHigh);
+    }
+}
+
+#[test]
+fn an_invalid_field_keeps_the_other_stored_preferences() {
+    let loaded = SettingsState::from_json_str(
+        r#"{
+            "language": "PtBr",
+            "appearance": "relic_scout",
+            "detail": "Overdrive",
+            "master_volume": "loud",
+            "passage_energy": false,
+            "muted": true,
+            "display": {"fullscreen": true, "frame_limit": "Fps999", "vsync": "Off"},
+            "camera": {"mode": "FirstPerson", "horizontal_fov_deg": "wide"}
+        }"#,
+    );
+    assert_eq!(
+        loaded.detail,
+        super::graphics::Detail::High,
+        "invalid preset falls back"
+    );
+    assert_eq!(loaded.master_volume, SettingsState::default().master_volume);
+    assert_eq!(loaded.language, LanguagePreference::PtBr);
+    assert_eq!(loaded.appearance, "relic_scout");
+    assert!(!loaded.passage_energy);
+    assert!(loaded.muted);
+    assert!(
+        loaded.display.fullscreen,
+        "valid sibling of a bad display field survives"
+    );
+    assert_eq!(loaded.display.vsync, crate::display::Vsync::Off);
+    assert_eq!(
+        loaded.display.frame_limit,
+        crate::display::FrameLimit::Unlimited
+    );
+    assert_eq!(
+        loaded.camera.mode,
+        crate::game::camera_mode::CameraMode::FirstPerson
+    );
+    assert_eq!(
+        loaded.camera.horizontal_fov_deg,
+        crate::game::camera_mode::CameraPreferences::default().horizontal_fov_deg
+    );
+}
+
+#[test]
+fn a_file_that_is_not_a_settings_object_falls_back_to_defaults() {
+    for raw in ["[1, 2]", "42", "null", "", "{\"detail\": "] {
+        assert_eq!(SettingsState::from_json_str(raw), SettingsState::default());
+    }
 }
 
 #[test]

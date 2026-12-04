@@ -10,7 +10,9 @@ pub enum Detail {
     Medium,
     #[default]
     High,
-    #[serde(alias = "Ultra", alias = "Extra-High")]
+    /// Stored as `Ultra`, the name the previous client knows: it resets every preference when it
+    /// reads an unknown preset, so a rollback must find a spelling it accepts.
+    #[serde(rename = "Ultra", alias = "ExtraHigh", alias = "Extra-High")]
     ExtraHigh,
 }
 
