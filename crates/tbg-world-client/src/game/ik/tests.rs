@@ -167,3 +167,47 @@ fn leaving_the_weapon_pose_discards_the_right_arm_cache_on_a_skipped_lod_frame()
         authored
     );
 }
+
+#[test]
+fn transition_clocks_keep_rest_plus_pose_coupled_and_ease_offhand_smoothly() {
+    use super::RiderIkState;
+    use crate::game::{ik::WeaponStroke, presentation::profile};
+    use bevy::prelude::Entity;
+
+    let prof = profile::for_weapon(2); // carbine
+    let mut ik = RiderIkState {
+        weapon_entity: Some(Entity::from_bits(42)),
+        weapon_id: 2,
+        offhand_target_weight: 1.0,
+        ..Default::default()
+    };
+    let dt = 1.0 / 60.0;
+    // Settle into rest carry.
+    for _ in 0..30 {
+        ik.tick_clocks(prof, false, dt);
+    }
+    assert!((ik.rest_weight() - 1.0).abs() < 1e-5);
+    assert_eq!(ik.pose_weight(), 0.0);
+    assert!((ik.offhand_weight - 1.0).abs() < 1e-5);
+
+    // Enter stroke then release: carry_weight stays 1.0 so rest_weight + pose_weight == 1.0
+    // on every frame, never leaking the unposed clip mid-transition.
+    ik.stroke = Some(WeaponStroke::Aim(0.5));
+    for _ in 0..20 {
+        ik.tick_clocks(prof, true, dt);
+        assert!((ik.rest_weight() + ik.pose_weight() - 1.0).abs() < 1e-5);
+    }
+    assert!((ik.pose_weight() - 1.0).abs() < 1e-5);
+
+    ik.stroke = None;
+    for _ in 0..25 {
+        ik.tick_clocks(prof, false, dt);
+        assert!((ik.rest_weight() + ik.pose_weight() - 1.0).abs() < 1e-5);
+    }
+    assert!((ik.rest_weight() - 1.0).abs() < 1e-5);
+
+    // Releasing offhand eases down smoothly instead of dropping in one frame.
+    ik.offhand_target_weight = 0.0;
+    ik.tick_clocks(prof, false, dt);
+    assert!(ik.offhand_weight > 0.9 && ik.offhand_weight < 1.0);
+}

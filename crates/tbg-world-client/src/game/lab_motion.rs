@@ -253,6 +253,7 @@ fn snapshot(
         && let Some(first) = list.first()
     {
         let at = |bone: &str| first["nodes"][bone]["t"].clone();
+        let rot = |bone: &str| first["nodes"][bone]["r"].clone();
         let sample = serde_json::json!({
             "t": time.elapsed_secs(),
             "clock": clock.0,
@@ -262,8 +263,12 @@ fn snapshot(
             "offhand_weight": first["offhand_weight"],
             "arm_clearance": first["arm_clearance"],
             "shrug": first["shrug"],
+            "shoulder_l": at("upperarm_l"),
+            "shoulder_r": at("upperarm_r"),
             "hand_l": at("hand_l"),
             "hand_r": at("hand_r"),
+            "hand_l_rot": rot("hand_l"),
+            "hand_r_rot": rot("hand_r"),
             "elbow_l": at("forearm_l"),
             "elbow_r": at("forearm_r"),
             "weapon": first["weapon"]["world"]["t"],

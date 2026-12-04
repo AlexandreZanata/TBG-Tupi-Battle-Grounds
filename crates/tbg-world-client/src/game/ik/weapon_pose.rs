@@ -227,8 +227,31 @@ pub(super) struct FreeHand {
 #[derive(Clone, Copy, Debug, Default)]
 pub(in crate::game) struct LastValid {
     offset: Option<(Vec3, Quat)>,
-    /// The carrying arm's last roll and swivel, so its elbow moves continuously.
-    pub(super) primary_arm: ArmMemory,
+}
+
+/// Settled stroke placement in world space before touching arm bones or the cheek weld.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Plan {
+    pub origin: Vec3,
+    pub rotation: Quat,
+    pub palm_in_weapon: Transform,
+    pub palm: Vec3,
+    pub pole: Vec3,
+    pub depth: f32,
+    pub valid: bool,
+    pub hold: f32,
+    pub scale: Vec3,
+    pub attach: Entity,
+}
+
+impl Plan {
+    pub(super) fn world(&self) -> GlobalTransform {
+        GlobalTransform::from(
+            Transform::from_translation(self.origin)
+                .with_rotation(self.rotation)
+                .with_scale(self.scale),
+        )
+    }
 }
 
 fn trunk_volumes(
@@ -249,42 +272,28 @@ fn trunk_volumes(
     out
 }
 
-/// How deep the weapon at `world` sits in the head (meters).
-fn head_depth(
-    holder: &Holder,
-    weapon: &[Capsule],
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
-) -> f32 {
-    let world = |bone: super::volumes::Bone| {
-        compose_to_world(bone.entity(holder.bones), parents, transforms)
-    };
-    let head: Vec<Capsule> = VOLUMES
-        .body(holder.around.body_id)
-        .iter()
-        .filter(|c| c.name.starts_with("head"))
-        .filter_map(|c| place_body(c, world))
-        .collect();
-    push_out(weapon, &head, Vec3::Y).1
-}
-
 /// Bring the cheek to the stock, taking back what would put the head inside the weapon.
 #[allow(clippy::too_many_arguments)]
-fn rest_cheek(
-    holder: &Holder,
+pub(super) fn rest_cheek(
+    bones: &AimBones,
+    around: &Surroundings,
     profile: &Profile,
     weapon: &GlobalTransform,
-    volumes: &[Capsule],
+    weapon_asset: &str,
     weight: f32,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) {
+    if weight <= 1e-4 {
+        return;
+    }
     let Some(cheek) = profile.cheek else {
         return;
     };
+    let volumes = VOLUMES.weapon(weapon_asset);
     let placed: Vec<Capsule> = volumes.iter().map(|c| place_weapon(c, weapon)).collect();
     let bend = super::stance::weld(
-        holder.bones,
+        bones,
         profile.primary,
         weapon.transform_point(cheek.at),
         cheek.max,
@@ -292,15 +301,26 @@ fn rest_cheek(
         parents,
         transforms,
     );
+    let head_overlap = |transforms: &Query<&mut Transform>| {
+        let world =
+            |bone: super::volumes::Bone| compose_to_world(bone.entity(bones), parents, transforms);
+        let head: Vec<Capsule> = VOLUMES
+            .body(around.body_id)
+            .iter()
+            .filter(|c| c.name.starts_with("head"))
+            .filter_map(|c| place_body(c, world))
+            .collect();
+        push_out(&placed, &head, Vec3::Y).1
+    };
     for _ in 0..3 {
-        if head_depth(holder, &placed, parents, transforms) <= CLEAR_DEPTH {
+        if head_overlap(transforms) <= CLEAR_DEPTH {
             return;
         }
-        super::stance::unweld(holder.bones, bend, 1.0 / 3.0, parents, transforms);
+        super::stance::unweld(bones, bend, 1.0 / 3.0, parents, transforms);
     }
 }
 
-fn pull_within(shoulder: Vec3, point: Vec3, longest: f32) -> Vec3 {
+pub(super) fn pull_within(shoulder: Vec3, point: Vec3, longest: f32) -> Vec3 {
     let to = point - shoulder;
     let distance = to.length();
     if distance > longest {
@@ -310,18 +330,17 @@ fn pull_within(shoulder: Vec3, point: Vec3, longest: f32) -> Vec3 {
     }
 }
 
-/// Place the weapon and its carrying hand.
+/// Settle the weapon placement for `stroke` in world space without moving any arm bone.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn apply(
+pub(super) fn plan(
     holder: &Holder,
     held: &Held,
     profile: &Profile,
     stroke: WeaponStroke,
-    weight: f32,
     last: &mut LastValid,
     parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) -> Option<Placed> {
+    transforms: &Query<&mut Transform>,
+) -> Option<Plan> {
     let primary = arm(holder.bones, profile.primary);
     let attach = *holder.sockets.entities.get(primary.attach)?;
     if parents.get(held.entity).ok()?.parent() != attach {
@@ -452,13 +471,45 @@ pub(super) fn apply(
             .with_rotation(rotation)
             .with_scale(scale),
     );
-    let target = Transform::from_translation(settled.transform_point(palm_in_weapon.translation))
-        .with_rotation(rotation * palm_in_weapon.rotation);
+    Some(Plan {
+        origin,
+        rotation,
+        palm_in_weapon,
+        palm: settled.transform_point(palm_in_weapon.translation),
+        pole: aim * profile.primary_elbow,
+        depth,
+        valid: valid_now,
+        hold,
+        scale,
+        attach,
+    })
+}
+
+/// Place the weapon and its carrying hand for `stroke`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn apply(
+    holder: &Holder,
+    held: &Held,
+    profile: &Profile,
+    stroke: WeaponStroke,
+    weight: f32,
+    last: &mut LastValid,
+    primary_arm: &mut ArmMemory,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) -> Option<Placed> {
+    let planned = plan(holder, held, profile, stroke, last, parents, transforms)?;
+    let primary = arm(holder.bones, profile.primary);
+    let body_palm = body_palm(holder.sockets, &primary, parents, transforms);
+    let settled = planned.world();
+    let target = Transform::from_translation(planned.palm)
+        .with_rotation(planned.rotation * planned.palm_in_weapon.rotation);
     rest_cheek(
-        holder,
+        holder.bones,
+        &holder.around,
         profile,
         &settled,
-        weapon_volumes,
+        held.asset_id,
         weight,
         parents,
         transforms,
@@ -470,50 +521,48 @@ pub(super) fn apply(
         parents,
         transforms,
     );
-    if hold < 1.0 {
+    let recall = Recall {
+        memory: primary_arm,
+        step: holder.step,
+        guard: guard.as_ref(),
+    };
+    if planned.hold < 1.0 {
         let free = Free {
             holder,
             held,
             primary: &primary,
-            palm: palm_in_weapon,
-            pole: aim * profile.primary_elbow,
-            attach,
+            palm: planned.palm_in_weapon,
+            pole: planned.pole,
+            attach: planned.attach,
             settled,
-            depth,
-            valid: valid_now,
+            depth: planned.depth,
+            valid: planned.valid,
         };
-        let recall = Recall {
-            memory: &mut last.primary_arm,
-            step: holder.step,
-            guard: guard.as_ref(),
-        };
-        return free_hand(&free, profile, stroke, weight, recall, parents, transforms);
+        return free_hand(
+            &free, profile, stroke, weight, None, recall, parents, transforms,
+        );
     }
-    let grip = grip_world(&profile.palm_primary, &palm_in_weapon, &settled);
+    let grip = grip_world(&profile.palm_primary, &planned.palm_in_weapon, &settled);
     let reached = reach_palm(
         &primary,
         body_palm,
         target,
         grip.as_ref(),
-        aim * profile.primary_elbow,
+        planned.pole,
         weight,
-        Some(Recall {
-            memory: &mut last.primary_arm,
-            step: holder.step,
-            guard: guard.as_ref(),
-        }),
+        Some(recall),
         parents,
         transforms,
     )?;
     // The weapon is carried by the palm the arm reached: it moves with the palm from where the
     // palm was asked to be (turned round its grip), so the grip never slides in the hand. The
     // attach socket hangs from that hand, so it is read again after the arm moved.
-    let attach_world = compose_to_world(attach, parents, transforms)?;
+    let attach_world = compose_to_world(planned.attach, parents, transforms)?;
     let (_, palm_rotation, palm_at) = reached.palm.to_scale_rotation_translation();
     let palm_now =
         GlobalTransform::from(Transform::from_translation(palm_at).with_rotation(palm_rotation));
-    let world =
-        palm_now * GlobalTransform::from(reached.target.compute_affine().inverse()) * settled;
+    let held_target = grip.map_or(target, |g| g.turn(target, reached.roll));
+    let world = palm_now * GlobalTransform::from(held_target.compute_affine().inverse()) * settled;
     // While the pose fades in or out the weapon blends from its carry to the aim.
     let posed = world.reparented_to(&attach_world);
     let local = blend(held.carry, posed, weight);
@@ -522,10 +571,63 @@ pub(super) fn apply(
     Some(Placed {
         world: attach_world * GlobalTransform::from(local),
         primary: reached,
-        depth,
-        valid: valid_now,
+        depth: planned.depth,
+        valid: planned.valid,
         free: None,
     })
+}
+
+/// Transition between an off-grip choreography (`hold < 1.0`) and a rest carry: places the weapon
+/// at `blended` and blends the carrying hand's palm toward `rest_palm`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn apply_blended_free(
+    holder: &Holder,
+    held: &Held,
+    profile: &Profile,
+    stroke: WeaponStroke,
+    planned: &Plan,
+    blended: GlobalTransform,
+    rest_palm: Transform,
+    pose_weight: f32,
+    carry_weight: f32,
+    primary_arm: &mut ArmMemory,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) -> Option<Placed> {
+    let primary = arm(holder.bones, profile.primary);
+    let guard = ArmGuard::around(
+        holder.bones,
+        &holder.around,
+        profile.primary,
+        parents,
+        transforms,
+    );
+    let free = Free {
+        holder,
+        held,
+        primary: &primary,
+        palm: planned.palm_in_weapon,
+        pole: planned.pole,
+        attach: planned.attach,
+        settled: blended,
+        depth: planned.depth,
+        valid: planned.valid,
+    };
+    let recall = Recall {
+        memory: primary_arm,
+        step: holder.step,
+        guard: guard.as_ref(),
+    };
+    free_hand(
+        &free,
+        profile,
+        stroke,
+        carry_weight,
+        Some((rest_palm, pose_weight)),
+        recall,
+        parents,
+        transforms,
+    )
 }
 
 /// What the carrying hand needs to work off its grip.
@@ -544,12 +646,15 @@ struct Free<'a> {
 }
 
 /// The carrying hand off its grip: the weapon stays where it settled, and the hand follows its
-/// keys like the support hand does.
+/// keys like the support hand does. When `blend_to_rest` is `Some((rest_palm, pose_weight))`,
+/// the hand blends between its keys and `rest_palm` as the pose eases out.
+#[allow(clippy::too_many_arguments)]
 fn free_hand(
     free: &Free,
     profile: &Profile,
     stroke: WeaponStroke,
     weight: f32,
+    blend_to_rest: Option<(Transform, f32)>,
     recall: Recall,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
@@ -564,7 +669,7 @@ fn free_hand(
         resting: free.palm,
         travel: &travel,
     };
-    let goal = hand_ik::goal(
+    let mut goal = hand_ik::goal(
         profile,
         Some(stroke),
         Role::Primary,
@@ -572,6 +677,15 @@ fn free_hand(
         parents,
         transforms,
     );
+    if let Some((rest_palm, pose_weight)) = blend_to_rest {
+        let to_rest = 1.0 - pose_weight.clamp(0.0, 1.0);
+        goal.at = goal.at.lerp(rest_palm.translation, to_rest);
+        goal.rotation = Some(
+            goal.rotation
+                .map_or(rest_palm.rotation, |r| r.slerp(rest_palm.rotation, to_rest))
+                .normalize(),
+        );
+    }
     let reached = hand_ik::place_hand(
         free.primary,
         free.holder.sockets,

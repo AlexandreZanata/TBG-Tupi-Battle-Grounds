@@ -23,8 +23,10 @@ use crate::game::presentation::profile::{Profile, RestCarry, RestMode, Sway};
 /// Below this weight the rest carry is out and the weapon hangs on its socket as authored.
 pub(super) const REST_MIN: f32 = 0.002;
 
-/// The most a held weapon is moved out of its holder's body or mount (meters).
+/// The most a held weapon is moved out of its holder's body or mount at rest (meters).
 const WEAPON_PUSH_MAX: f32 = 0.08;
+/// The most a held weapon is moved out of the body or mount mid-transition (meters).
+pub(super) const TRANSITION_PUSH_MAX: f32 = 0.18;
 /// The most the carry moves where no elbow keeps the arm clear (meters), how fast (m/s), and
 /// the margin the arm must clear by before it moves back (hysteresis, as the shrug's).
 const SHIFT_MAX: f32 = 0.05;
@@ -60,45 +62,40 @@ pub(super) struct Motion {
 /// the carry's socket, so it moves with the body).
 #[derive(Clone, Copy, Debug, Default)]
 pub(in crate::game) struct RestMemory {
-    pub(super) arm: ArmMemory,
-    shift: Vec3,
+    pub(super) shift: Vec3,
 }
 
-/// What one rest carry did: the weapon's local transform on its attach socket, how far the palm
-/// landed from the carry's palm (meters) and how far it had to turn from it (radians), the arm's
-/// wrist range turning it.
+/// What one rest carry did: the weapon's world transform, how far the palm landed from the carry's
+/// palm (meters) and how far it had to turn from it (radians), the arm's wrist range turning it.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Carried {
-    pub local: Transform,
+    pub world: GlobalTransform,
     pub miss: f32,
     pub turn: f32,
 }
 
-/// A carry's weapon frame in world space: where its primary palm sits and how it is turned.
-struct Pose {
-    palm: Vec3,
-    rotation: Quat,
-    /// The first carry's socket, whose frame the sway and the shift are in.
-    frame: Quat,
+/// A planned carry in world space before solving the arm: where its primary palm sits, how the
+/// weapon is turned, its local palm frame, its elbow pole and its socket's rotation.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Plan {
+    pub palm: Vec3,
+    pub rotation: Quat,
+    pub palm_in_weapon: Transform,
+    pub pole: Vec3,
+    pub frame: Quat,
 }
 
-/// Carries the weapon in `mode` by `weight`; returns the weapon's local transform on its attach
-/// socket, which the weapon-led pose blends from while it fades in or out, and how well the arm
-/// met the carry.
-#[allow(clippy::too_many_arguments)]
-pub(super) fn apply(
+/// Plan the weapon's rest carry in world space without moving the arm yet.
+pub(super) fn plan(
     carrier: &Carrier,
     profile: &Profile,
     mode: &RestMode,
     motion: Motion,
-    weight: f32,
-    memory: &mut RestMemory,
-    dt: f32,
+    shift: Vec3,
     parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) -> Option<Carried> {
+    transforms: &Query<&mut Transform>,
+) -> Option<Plan> {
     let primary = arm(carrier.bones, profile.primary);
-    let attach = *carrier.body.entities.get(primary.attach)?;
     let palm_in_weapon = weapon_palm(
         carrier.weapon,
         carrier.weapon_sockets,
@@ -108,22 +105,52 @@ pub(super) fn apply(
         transforms,
     );
     let pose = blended(carrier, mode, motion.gait, parents, transforms)?;
-    let mut palm = pose.palm + pose.frame * (sway(&mode.sway, motion) + memory.shift);
+    let mut palm = pose.palm + pose.frame * (sway(&mode.sway, motion) + shift);
     let place = |palm: Vec3| {
         GlobalTransform::from(
             Transform::from_translation(palm - pose.rotation * palm_in_weapon.translation)
                 .with_rotation(pose.rotation),
         )
     };
-    palm += clear_weapon(carrier, &place(palm), parents, transforms);
-    let placed = place(palm);
-    let target =
-        Transform::from_translation(palm).with_rotation(pose.rotation * palm_in_weapon.rotation);
+    palm += clear_weapon(carrier, &place(palm), WEAPON_PUSH_MAX, parents, transforms);
     let pole = match mode.elbow {
         Some(elbow) => pose.frame * elbow,
         None => rest_elbow_pole(carrier.bones, &primary, parents, transforms)?,
     };
-    let grip = grip_world(&profile.palm_primary, &palm_in_weapon, &placed);
+    Some(Plan {
+        palm,
+        rotation: pose.rotation,
+        palm_in_weapon,
+        pole,
+        frame: pose.frame,
+    })
+}
+
+/// Reach a planned weapon `(palm, rotation)` with `primary` and `primary_arm`, attach the weapon
+/// to the palm actually reached (blended from its attach socket by `carry_weight`), and update
+/// `shift` when `track_shift` is true.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn solve_plan(
+    carrier: &Carrier,
+    profile: &Profile,
+    plan: &Plan,
+    carry_weight: f32,
+    blend_carry: Transform,
+    primary_arm: &mut ArmMemory,
+    shift: Option<&mut Vec3>,
+    dt: f32,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) -> Option<(Carried, super::arm::Reached)> {
+    let primary = arm(carrier.bones, profile.primary);
+    let attach = *carrier.body.entities.get(primary.attach)?;
+    let placed = GlobalTransform::from(
+        Transform::from_translation(plan.palm - plan.rotation * plan.palm_in_weapon.translation)
+            .with_rotation(plan.rotation),
+    );
+    let target = Transform::from_translation(plan.palm)
+        .with_rotation(plan.rotation * plan.palm_in_weapon.rotation);
+    let grip = grip_world(&profile.palm_primary, &plan.palm_in_weapon, &placed);
     let guard = ArmGuard::around(
         carrier.bones,
         &carrier.around,
@@ -136,36 +163,87 @@ pub(super) fn apply(
         body_palm(carrier.body, &primary, parents, transforms),
         target,
         grip.as_ref(),
-        pole,
-        weight,
+        plan.pole,
+        carry_weight,
         Some(Recall {
-            memory: &mut memory.arm,
+            memory: primary_arm,
             step: super::arm::CHOICE_RATE * dt,
             guard: guard.as_ref(),
         }),
         parents,
         transforms,
     )?;
-    memory.shift = shifted(memory.shift, reached.contact, pose.frame, dt);
-    // The weapon is carried by the palm the arm reached, turned with it round the grip; the
-    // attach socket hangs from that hand, so it is read after the arm moved.
+    if let Some(shift) = shift {
+        *shift = shifted(*shift, reached.contact, plan.frame, dt);
+    }
+    // The weapon is carried by the palm the arm reached, turned round the grip; the attach socket
+    // hangs from that hand, so it is read after the arm moved.
     let attach_world = compose_to_world(attach, parents, transforms)?;
     let (_, palm_rotation, palm_at) = reached.palm.to_scale_rotation_translation();
     let palm_now =
         GlobalTransform::from(Transform::from_translation(palm_at).with_rotation(palm_rotation));
-    let world =
-        palm_now * GlobalTransform::from(reached.target.compute_affine().inverse()) * placed;
+    let held_target = grip.map_or(target, |g| g.turn(target, reached.roll));
+    let world = palm_now * GlobalTransform::from(held_target.compute_affine().inverse()) * placed;
     let local = blend(
-        Transform::IDENTITY,
+        blend_carry,
         world.reparented_to(&attach_world),
-        weight,
+        carry_weight,
     );
     *transforms.get_mut(carrier.weapon).ok()? = local;
-    Some(Carried {
-        local,
-        miss: palm_at.distance(reached.target.translation),
-        turn: palm_rotation.angle_between(reached.target.rotation),
-    })
+    let carried = Carried {
+        world: attach_world * GlobalTransform::from(local),
+        miss: palm_at.distance(held_target.translation),
+        turn: palm_rotation.angle_between(held_target.rotation),
+    };
+    Some((carried, reached))
+}
+
+/// Carries the weapon in `mode` by `weight`; returns the weapon's local transform on its attach
+/// socket, which the weapon-led pose blends from while it fades in or out, and how well the arm
+/// met the carry.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn apply(
+    carrier: &Carrier,
+    profile: &Profile,
+    mode: &RestMode,
+    motion: Motion,
+    weight: f32,
+    primary_arm: &mut ArmMemory,
+    memory: &mut RestMemory,
+    dt: f32,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) -> Option<Carried> {
+    let planned = plan(
+        carrier,
+        profile,
+        mode,
+        motion,
+        memory.shift,
+        parents,
+        transforms,
+    )?;
+    solve_plan(
+        carrier,
+        profile,
+        &planned,
+        weight,
+        Transform::IDENTITY,
+        primary_arm,
+        Some(&mut memory.shift),
+        dt,
+        parents,
+        transforms,
+    )
+    .map(|(carried, _)| carried)
+}
+
+/// A carry's weapon frame in world space: where its primary palm sits and how it is turned.
+struct Pose {
+    palm: Vec3,
+    rotation: Quat,
+    /// The first carry's socket, whose frame the sway and the shift are in.
+    frame: Quat,
 }
 
 /// The rest, walk and run carries blended by the gait, as the clips blend: positions in line,
@@ -252,10 +330,11 @@ fn sway(sway: &Sway, motion: Motion) -> Vec3 {
 }
 
 /// The translation that takes the weapon at `world` out of its holder's trunk, legs and mount,
-/// at most `WEAPON_PUSH_MAX`.
-fn clear_weapon(
+/// at most `max_push`.
+pub(super) fn clear_weapon(
     carrier: &Carrier,
     world: &GlobalTransform,
+    max_push: f32,
     parents: &Query<&ChildOf>,
     transforms: &Query<&mut Transform>,
 ) -> Vec3 {
@@ -279,7 +358,7 @@ fn clear_weapon(
     let forward = chest_frame(carrier.bones, parents, transforms).map_or(Vec3::Z, |c| c * Vec3::Z);
     push_out(&weapon, &body, forward)
         .0
-        .clamp_length_max(WEAPON_PUSH_MAX)
+        .clamp_length_max(max_push)
 }
 
 /// The carry's shift after this frame: out along the arm's contact while the arm presses into a

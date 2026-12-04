@@ -37,6 +37,8 @@ VIEWS = {
     "left": ("1.5708", "0.1", "2.6"),
     "right": ("-1.5708", "0.1", "2.6"),
     "front": ("0.0", "0.1", "2.6"),
+    "back": ("3.1416", "0.15", "2.6"),
+    "top": ("0.0", "1.35", "2.6"),
 }
 CLIPS = {"standing": ("idle", "walk", "run"), "seated": ("ride_idle", "ride_walk", "ride_run")}
 OVERLAY = ["--skeleton", "--sockets", "--volumes"]
@@ -53,14 +55,15 @@ def primary_slot(asset):
     return "weapon_left" if hand == "left" else "weapon_right"
 
 
-def scenarios(weapon, mode, fades):
+def scenarios(weapon, mode, fades, mount="raptor_forest", all_views=False):
     """(name, arguments, views, overlay views) of every scenario with one weapon (or none) in one mode."""
     held = [] if weapon is None else ["--attach", f"{primary_slot(weapon)}={weapon}"]
-    base = ["--play"] if mode == "standing" else ["--mount", "raptor_forest"]
+    base = ["--play"] if mode == "standing" else ["--mount", mount]
+    idle_views = ("front", "back", "left", "right", "top", "front34") if all_views else ("front34", "left", "right")
     out = []
     for clip in CLIPS[mode]:
         state = clip.removeprefix("ride_")
-        views = ("front34", "left", "right") if state == "idle" else ("front34",)
+        views = idle_views if state == "idle" else ("front34",)
         overlay = ("front34",) if state == "idle" else ()
         out.append((state, base + held + ["--animation", clip], views, overlay))
     if weapon is not None and fades:
@@ -71,15 +74,20 @@ def scenarios(weapon, mode, fades):
     return out
 
 
-def samples(characters, weapons, modes, fades):
+def samples(characters, weapons, modes, fades, mounts=("raptor_forest",), all_views=False):
     out = []
     for body in characters:
         for weapon in [None, *weapons]:
             for mode in modes:
-                for name, args, clean, overlay in scenarios(weapon, mode, fades):
-                    stem = f"{body}-{weapon or 'none'}-{mode}-{name}"
-                    out += [(f"{stem}-{view}", body, mode, args, view) for view in clean]
-                    out += [(f"{stem}-{view}-overlay", body, mode, args + OVERLAY, view) for view in overlay]
+                mode_mounts = [None] if mode == "standing" else mounts
+                for mount in mode_mounts:
+                    for name, args, clean, overlay in scenarios(
+                        weapon, mode, fades, mount or "raptor_forest", all_views
+                    ):
+                        tag = "" if mount is None or mount == "raptor_forest" else f"-{mount}"
+                        stem = f"{body}{tag}-{weapon or 'none'}-{mode}-{name}"
+                        out += [(f"{stem}-{view}", body, mode, args, view) for view in clean]
+                        out += [(f"{stem}-{view}-overlay", body, mode, args + OVERLAY, view) for view in overlay]
     return out
 
 
@@ -126,6 +134,8 @@ def main():
     parser.add_argument("--character", action="append", default=[])
     parser.add_argument("--weapon", action="append", default=[])
     parser.add_argument("--mode", action="append", choices=("standing", "seated"), default=[])
+    parser.add_argument("--mount", action="append", default=[])
+    parser.add_argument("--all-views", action="store_true", help="include front, back, left, right, top and front34 for idle")
     parser.add_argument("--no-fades", action="store_true", help="skip the returns to rest from an aim")
     parser.add_argument("--only", help="keep the samples whose name contains this text")
     parser.add_argument("--display")
@@ -134,7 +144,8 @@ def main():
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     jobs = samples(options.character or ["human_base"], options.weapon or list(WEAPONS),
-                   options.mode or ["standing", "seated"], not options.no_fades)
+                   options.mode or ["standing", "seated"], not options.no_fades,
+                   options.mount or ["raptor_forest"], options.all_views)
     if options.only:
         jobs = [job for job in jobs if options.only in job[0]]
     print(f"rest poses: {len(jobs)} samples into {options.out}")

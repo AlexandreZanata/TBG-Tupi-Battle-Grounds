@@ -60,6 +60,8 @@ pub(super) struct Reached {
     pub wrist: Wrist,
     /// How the solved arm stands against its guard's volumes, when it had one.
     pub contact: Option<Contact>,
+    /// Grip roll chosen by the solve (radians, 0 when the grip was not active).
+    pub roll: f32,
 }
 
 /// A grip in world space the hand may turn round: its axis through `center`, and how far.
@@ -458,6 +460,9 @@ fn set_local(entity: Entity, local: Quat, weight: f32, transforms: &mut Query<&m
     }
 }
 
+/// The fade weight at which the joints follow the solve fully: below it they blend with the clip.
+const PALM_FADE_JOINTS: f32 = 4.0;
+
 /// Solve `arm` so its palm frame (`body_palm`, relative to the hand bone) lands on `palm`, turned
 /// round `grip` where it may turn, the elbow bent toward `pole`, blended by `weight`. With a
 /// `recall` the roll and swivel start from the arm's last frame and move continuously.
@@ -483,11 +488,28 @@ pub(super) fn reach_palm(
     // A rig without palm sockets reaches with its wrist and keeps the clip's hand rotation.
     let current = compose_to_world(arm.hand, parents, transforms).map(|g| rotation(&g))?;
     let offset = body_palm.map_or(Vec3::ZERO, |l| l.translation * live.hand_scale);
+    // The clip's own palm, where the fade starts from. Fading the joints alone swings the
+    // hand along an arc the clip never meant, through the thigh or the trunk (measured at the
+    // onset of a stroke): the palm itself travels from the clip's to the goal, and the joints
+    // only follow the solve closely once the palm is on its way.
+    let (palm, joint_weight) = if weight < 1.0 {
+        let from = Transform::from_translation(live.tip + current * offset).with_rotation(
+            (current * body_palm.map_or(Quat::IDENTITY, |l| l.rotation)).normalize(),
+        );
+        let k = weight.clamp(0.0, 1.0);
+        let eased = Transform::from_translation(from.translation.lerp(palm.translation, k))
+            .with_rotation(from.rotation.slerp(palm.rotation, k).normalize());
+        (eased, (k * PALM_FADE_JOINTS).min(1.0))
+    } else {
+        (palm, 1.0)
+    };
+    let palm = &palm;
 
+    let active_grip = grip.filter(|_| weight >= 0.999);
     let guard = recall.as_ref().and_then(|r| r.guard);
     let ask = Ask {
-        palm: &palm,
-        grip,
+        palm,
+        grip: active_grip,
         body_palm,
         offset,
         current,
@@ -500,7 +522,7 @@ pub(super) fn reach_palm(
     let (roll, swivel) = recall
         .as_mut()
         .map_or(chosen, |r| r.memory.follow(chosen, r.step));
-    let target = grip.map_or(palm, |g| g.turn(palm, roll));
+    let target = active_grip.map_or(*palm, |g| g.turn(*palm, roll));
     let goal = aim_for(&target, body_palm, offset, current);
     let pole = Quat::from_axis_angle(
         (goal.wrist_at - live.root).normalize_or(Vec3::NEG_Y),
@@ -540,17 +562,17 @@ pub(super) fn reach_palm(
     set_local(
         arm.upper,
         live.upper_parent.inverse() * solved.upper,
-        weight,
+        joint_weight,
         transforms,
     );
     set_local(
         arm.lower,
         solved.upper.inverse() * forearm,
-        weight,
+        joint_weight,
         transforms,
     );
     if body_palm.is_some() {
-        set_local(arm.hand, forearm.inverse() * hand, weight, transforms);
+        set_local(arm.hand, forearm.inverse() * hand, joint_weight, transforms);
     }
     let reached = compose_to_world(arm.hand, parents, transforms)?
         * GlobalTransform::from(body_palm.unwrap_or_default());
@@ -561,6 +583,7 @@ pub(super) fn reach_palm(
         strain,
         wrist: asked,
         contact,
+        roll: if active_grip.is_some() { roll } else { 0.0 },
     })
 }
 
@@ -626,6 +649,40 @@ mod tests {
         let reached = solve(&mut world, arm, palm);
         assert!(reached.short == 0.0);
         assert!(reached.palm.translation().distance(palm.translation) < 2e-3);
+    }
+
+    /// ART-015 pose polish: a fading arm sends its palm along the line from the clip's palm to the
+    /// goal, instead of swinging its joints along an arc the clip never meant.
+    #[test]
+    fn a_half_faded_palm_is_half_way_from_the_clip_palm_to_the_goal() {
+        let mut world = World::new();
+        let arm = rig(&mut world);
+        let body_palm = Transform::from_xyz(0.0, 0.06, 0.02);
+        let goal = Transform::from_xyz(-0.15, 1.30, 0.38)
+            .with_rotation(Quat::from_rotation_arc(Vec3::Y, Vec3::X));
+        let (clip, reached) = world
+            .run_system_once(
+                move |parents: Query<&ChildOf>, mut transforms: Query<&mut Transform>| {
+                    let hand = compose_to_world(arm.hand, &parents, &transforms).expect("posed");
+                    let clip = (hand * GlobalTransform::from(body_palm)).translation();
+                    let reached = reach_palm(
+                        &arm,
+                        Some(body_palm),
+                        goal,
+                        None,
+                        Vec3::new(-0.6, -0.7, -0.3),
+                        0.5,
+                        None,
+                        &parents,
+                        &mut transforms,
+                    )
+                    .expect("arm solved");
+                    (clip, reached)
+                },
+            )
+            .expect("system ran");
+        let middle = clip.lerp(goal.translation, 0.5);
+        assert!(reached.palm.translation().distance(middle) < 5e-3);
     }
 
     /// The rig's arm solved onto `palm` (turning round `grip`, if any) bent toward `pole`,
