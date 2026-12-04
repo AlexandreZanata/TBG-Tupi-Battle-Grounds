@@ -73,8 +73,7 @@ pub(in crate::game) fn weapon_motion(profile: &Profile, stroke: WeaponStroke) ->
     match stroke {
         WeaponStroke::Aim(_) => (Vec3::ZERO, Vec3::ZERO),
         WeaponStroke::Release(t) => {
-            // A sharp kick that recovers within the authoritative cooldown.
-            let kick = (-7.0 * t).exp() * (1.0 - t);
+            let kick = kick(t);
             let recoil = profile.recoil;
             let (offset, turn) = excursion(&profile.fire.weapon, t);
             (
@@ -84,6 +83,19 @@ pub(in crate::game) fn weapon_motion(profile: &Profile, stroke: WeaponStroke) ->
         }
         WeaponStroke::Reload(t) => excursion(&profile.reload.weapon, t),
     }
+}
+
+/// Share of the shot stroke the kick takes to build: the weapon leaves the aim in a few frames
+/// instead of one, so neither hand jumps at the shot (ART-015 V2, continuous trajectories).
+const KICK_ATTACK: f32 = 0.1;
+
+/// The recoil's weight over the shot stroke: 0 at the shot, building to 1 at `KICK_ATTACK`,
+/// then a sharp recovery that is gone by the end of the authoritative cooldown.
+fn kick(t: f32) -> f32 {
+    if t < KICK_ATTACK {
+        return smooth(t / KICK_ATTACK);
+    }
+    (-7.0 * (t - KICK_ATTACK)).exp() * (1.0 - t) / (1.0 - KICK_ATTACK)
 }
 
 /// The timeline a stroke follows, with its phase, if it has one.
@@ -204,10 +216,17 @@ mod tests {
             components(profile, Some(WeaponStroke::Reload(1.0)))[hammer],
             0.0
         );
-        // The kick peaks at the release and is gone by the end of the cooldown.
-        let (kick, _) = weapon_motion(profile, WeaponStroke::Release(0.0));
+        // The kick starts from the aim, peaks within a few frames of the shot and is gone by the
+        // end of the cooldown.
+        let (shot, _) = weapon_motion(profile, WeaponStroke::Release(0.0));
+        let (peak, _) = weapon_motion(profile, WeaponStroke::Release(KICK_ATTACK));
         let (rest, _) = weapon_motion(profile, WeaponStroke::Release(1.0));
-        assert!(kick.z < -0.05 && rest.length() < 1e-6);
+        assert!(shot.length() < 1e-6 && peak.z < -0.05 && rest.length() < 1e-6);
+        let after = weapon_motion(profile, WeaponStroke::Release(KICK_ATTACK + 1e-4)).0;
+        assert!(
+            peak.distance(after) < 1e-3,
+            "the kick is continuous at its peak"
+        );
     }
 
     #[test]
