@@ -1,11 +1,11 @@
 //! Pose Lab clearance overlay (rider rest diagnosis): each subject's measured body capsules, its
-//! held weapon's, the mount torso capsule, the saddle horn, the support hand's goal and the left
-//! elbow's saddle pole, drawn through the model so a limb inside the trunk stays visible.
+//! held weapon's, the mount torso capsule, the saddle horn, the support hand's goal and the pole
+//! its elbow bent toward, drawn through the model so a limb inside the trunk stays visible.
 
 use bevy::prelude::*;
 
 use super::ik::{
-    RiderIkState, SADDLE_ELBOW_POLE,
+    RiderIkState,
     volumes::{self, Capsule, Part},
 };
 use crate::assets::{AimBones, AssetInstance, ResolvedSockets};
@@ -93,10 +93,8 @@ fn draw(
         if let Some(goal) = ik.debug_grip_l {
             gizmos.sphere(Isometry3d::from_translation(goal), 0.02, GOAL);
         }
-        if let (Ok(chest), Ok(elbow)) = (globals.get(bones.spine_03), globals.get(bones.forearm_l))
-        {
-            let bend = (chest.rotation() * SADDLE_ELBOW_POLE).normalize_or_zero();
-            gizmos.arrow(elbow.translation(), elbow.translation() + bend * 0.2, GOAL);
+        if let Some((elbow, bend)) = ik.debug_support_pole {
+            gizmos.arrow(elbow, elbow + bend.normalize_or_zero() * 0.2, GOAL);
         }
     }
 }

@@ -482,6 +482,17 @@ Holding, aiming, firing and reloading the seven ranged weapons are corrected in 
 | First person | Same body and weapon solve as third person; only the eye-relative sight placement and the existing 40 % turn damping differ. | Live first-person recording | Pending | Pending (web phase deferred) |
 | Mounted | Same solve; the weapon is kept out of the rider's body and the mount's torso volume. | Live mounted recording | Pending | Pending (web phase deferred) |
 
+### Mounted rest arms (rider rest fix, ART-015 0.2.0, Proposed)
+
+At mounted rest, the hand on the saddle horn is placed by the same anatomical arm solver as the weapon hands. That solver keeps the wrist in range and remembers the arm's configuration, and the elbow keeps the riding clip's bend, out to the side, so the arm no longer folds into the trunk. When a shot or a reload ends, or an aim starts, the support palm travels between the forend and the horn in 0.32 s instead of jumping in one frame. The hand on the horn is the one not carrying a weapon: beside a bow it is the right hand. A bow rests upright in the left hand, in front of the left thigh (the weapon profile's new `rest` carry), instead of lying across the lap. Long guns, the pistol and the crossbow rest where the riding clip holds them, as before. Damage, range, cadence, reload time and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-RIDER-REST-DIAGNOSIS.md` (*Fix*).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Mounted rest, every weapon and unarmed | Support arm out of the trunk, elbow out at the side, palm on the saddle horn. | Pose Lab rest captures before and after, and the mesh probe, in the evidence document | Pending | Pending (web phase deferred) |
+| Shot or reload ending, aim starting (mounted) | The support palm travels between the forend and the horn in 0.32 s, at most 4 m/s, on a path bowed out in front of the chest; the fingers open on the way and close where the palm arrives. | Pose Lab fade frames before and after | Pending | Pending (web phase deferred) |
+| Bows (mounted) | Right hand on the horn; the bow upright in the left hand in front of the left thigh, clear of the leg and the mount; it eases out as an aim starts and back in after. | Same | Pending | Pending (web phase deferred) |
+| Remote riders | Same solve on their animation LOD cadence. | Not captured | Pending | Pending (web phase deferred) |
+
 ### Human diversity pass (human family)
 
 The six humans differ in sex, height (1.62 to 1.84 m), build, age, skin, eye and hair colour, hairstyle, facial hair and resting expression, from new `humanoid_base_v1` recipe values (`female`, `age`, `brow_set`, `mouth_set`, `asymmetry`, ART-002 Proposed). Eyes gain lid margins, caruncles, sclera vessels and iris fibres; clothing gains seams, wear and dust. The `humanoid_v2` skeleton, hands, sockets, clip names and timing, gameplay and the place each character is used are unchanged, and every human stays inside the `character` budget. The same GLBs load on every target. Evidence: `docs/evidence/ORIGINS-HUMAN-DIVERSITY.md`.

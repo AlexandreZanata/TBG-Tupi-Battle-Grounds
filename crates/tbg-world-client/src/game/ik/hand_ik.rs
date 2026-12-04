@@ -4,20 +4,21 @@
 //! The support hand follows its profile's keys as full palm frames (position and orientation in
 //! the frame of what it touches), rides a moving part when a key says so, and reports its contact
 //! phase: its fingers close on a grip only once the palm has really arrived there, so a hand
-//! never holds the air.
+//! never holds the air. Both of its holds go through the same anatomical arm solver and arm
+//! memory, and the palm travels from one to the other instead of jumping.
 
 use bevy::prelude::*;
 
 use super::{
     OffhandTarget, RiderIkState,
-    arm::{Arm, Grip, Recall},
-    math::{apply_two_bone_chain, compose_to_world},
-    weapon_pose::{arm, body_palm, other, weapon_palm, weapon_socket},
+    arm::{Arm, Grip, Reached, Recall, reach_palm},
+    math::compose_to_world,
+    weapon_pose::{arm, body_palm, chest_frame, other, weapon_palm, weapon_socket},
 };
 use crate::assets::{AimBones, ResolvedSockets};
 use crate::game::presentation::{
     hands::{HANDS, HandPose},
-    profile::{HandKey, PalmFrame, Profile, Side, Timeline},
+    profile::{HandKey, PalmFrame, Profile, Side, Timeline, palm_rotation},
     timeline::{hand_keys, joint_travel, smooth, timeline},
 };
 
@@ -366,6 +367,95 @@ pub(super) fn goal(
     }
 }
 
+/// How long the support palm takes to travel between the weapon and the saddle horn (seconds):
+/// the longest such move measured, 81 cm, then peaks at 3.8 m/s, inside the V2 bound of 4 m/s
+/// for a hand (a smoothstep's peak speed is 1.5 times its mean).
+const HANDOVER_S: f32 = 0.32;
+
+/// The handover's path bows out in front of the chest by this share of its length, at most
+/// `HANDOVER_ARC_MAX` (meters), at the middle of the way: the straight line from a bow's string
+/// anchor at the face to the saddle horn runs along the chest, and the hand would pass through
+/// the belly.
+const HANDOVER_ARC: f32 = 0.12;
+const HANDOVER_ARC_MAX: f32 = 0.08;
+
+/// The support palm's handover between its holds (rider rest fix): where the palm last arrived,
+/// with the pole its elbow bent toward, and where it left from when its hold changed, and how
+/// long ago that was. The pole travels with the palm: the arm's remembered swivel is about the
+/// pole, so a pole that jumped would swing the elbow through the trunk.
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::game) struct Handover {
+    hold: Option<(OffhandTarget, Side)>,
+    last: Option<Held>,
+    from: Option<Held>,
+    elapsed: f32,
+}
+
+/// A palm the support hand reached and its elbow pole, in the chest's frame so a moving mount
+/// carries them. Not in a weapon's frame: a hand that left a gun's forend riding the gun down onto
+/// the lap would drag its forearm through the belly (measured).
+#[derive(Clone, Copy, Debug)]
+struct Held {
+    palm: Transform,
+    pole: Vec3,
+}
+
+impl Handover {
+    pub(super) fn tick(&mut self, dt: f32) {
+        self.elapsed += dt;
+    }
+
+    /// A new hold for the same hand starts a handover from the palm last reached; another hand
+    /// starts from its own clip pose, faded in by its weight.
+    fn begin(&mut self, target: OffhandTarget, side: Side) {
+        if self.hold == Some((target, side)) {
+            return;
+        }
+        if self.hold.map(|(_, hand)| hand) != Some(side) {
+            self.last = None;
+        }
+        self.hold = Some((target, side));
+        self.from = self.last;
+        self.elapsed = 0.0;
+    }
+
+    fn forget(&mut self) {
+        *self = Self::default();
+    }
+
+    /// The palm and the elbow pole to aim for on the way to `goal` and `pole` (world), and how
+    /// far along the way they are (1 there); `forward` is the way the chest faces.
+    fn along(
+        &self,
+        chest: &GlobalTransform,
+        forward: Vec3,
+        goal: Transform,
+        pole: Vec3,
+    ) -> (Transform, Vec3, f32) {
+        let Some(held) = self.from.filter(|_| self.elapsed < HANDOVER_S) else {
+            return (goal, pole, 1.0);
+        };
+        let from = chest.mul_transform(held.palm).compute_transform();
+        let pole = pole.normalize_or(Vec3::NEG_Y);
+        let from_pole = (chest.rotation() * held.pole).normalize_or(pole);
+        let s = smooth(self.elapsed / HANDOVER_S);
+        let arc =
+            (from.translation.distance(goal.translation) * HANDOVER_ARC).min(HANDOVER_ARC_MAX);
+        let out = forward * (arc * 4.0 * s * (1.0 - s));
+        let palm = Transform::from_translation(from.translation.lerp(goal.translation, s) + out)
+            .with_rotation(from.rotation.slerp(goal.rotation, s).normalize());
+        let turn = Quat::IDENTITY.slerp(Quat::from_rotation_arc(from_pole, pole), s);
+        (palm, turn * from_pole, s)
+    }
+
+    fn arrived(&mut self, chest: &GlobalTransform, reached: Option<(&Reached, Vec3)>) {
+        self.last = reached.map(|(r, pole)| Held {
+            palm: r.palm.reparented_to(chest),
+            pole: (chest.rotation().inverse() * pole).normalize_or_zero(),
+        });
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn solve_offhand(
     bones: &AimBones,
@@ -378,84 +468,182 @@ pub(super) fn solve_offhand(
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) -> Support {
-    if ik.offhand_weight <= 0.02 {
+    let side = match ik.offhand_target {
+        _ if ik.offhand_weight <= 0.02 => None,
+        OffhandTarget::None => None,
+        OffhandTarget::WeaponForend => Some(other(profile.primary)),
+        OffhandTarget::SaddleHorn => Some(rest_side(ik, profile)),
+    };
+    let chest = compose_to_world(bones.spine_03, parents, transforms);
+    let (Some(side), Some(body), Some(chest)) = (side, body, chest) else {
+        ik.handover.forget();
         return Support::default();
-    }
-    match ik.offhand_target {
-        OffhandTarget::None => Support::default(),
-        OffhandTarget::SaddleHorn => saddle_horn(bones, body, ik, sockets_q, parents, transforms),
-        OffhandTarget::WeaponForend => {
-            let (Some(weapon), Some(body)) = (ik.weapon_entity, body) else {
-                return Support::default();
-            };
-            let Some(weapon_world) =
-                weapon_world.or_else(|| compose_to_world(weapon, parents, transforms))
-            else {
-                return Support::default();
-            };
-            let weapon_sockets = sockets_q.get(weapon).ok();
-            let side = other(profile.primary);
-            let arm = arm(bones, side);
-            let stroke = ik.stroke.filter(|_| !ik.stowed);
-            let travel = |joint| joint_travel(profile, stroke, joint);
-            let frame = Frame {
-                weapon,
-                weapon_world,
-                weapon_sockets,
-                body,
-                resting: weapon_palm(
-                    weapon,
-                    weapon_sockets,
-                    "hand_support",
-                    profile.palm_support,
-                    parents,
-                    transforms,
-                ),
-                travel: &travel,
-            };
-            let goal = goal(profile, stroke, Role::Support, &frame, parents, transforms);
-            let pole = weapon_world.rotation() * profile.support_elbow;
-            let grip = profile.palm_support.grip.filter(|_| goal.on_grip >= 1.0);
-            let grip = goal.rotation.zip(grip).map(|(rotation, grip)| Grip {
-                center: goal.at + rotation * Vec3::Y * grip.radius,
-                axis: (weapon_world.rotation() * grip.axis).normalize(),
-                roll: grip.roll,
-            });
-            let reached = place_hand(
-                &arm,
-                body,
-                &goal,
-                grip.as_ref(),
-                pole,
-                ik.offhand_weight,
-                Some(Recall {
-                    memory: &mut ik.support_arm,
-                    step,
-                }),
-                parents,
-                transforms,
-            );
-            // Measured against the palm frame asked for after turning round the grip.
-            let miss = reached.map_or(f32::MAX, |r| {
-                r.palm.translation().distance(r.target.translation)
-            });
-            let arm_reached = reached;
-            let (reached, aimed) = (
-                reached.map(|r| r.palm.translation()),
-                reached.map_or(goal.at, |r| r.target.translation),
-            );
-            Support {
-                chains: u16::from(reached.is_some()),
-                goal: Some(aimed),
-                reached,
-                pose: Some((side, goal.fingers(miss))),
-                phase: goal.phase(miss),
-                miss,
-                contact: goal.contact,
-                arm: arm_reached,
-            }
-        }
-    }
+    };
+    ik.handover.begin(ik.offhand_target, side);
+    let forward = chest_frame(bones, parents, transforms).map_or(Vec3::ZERO, |c| c * Vec3::Z);
+    let at = Reach {
+        arm: arm(bones, side),
+        body,
+        chest,
+        forward,
+        step,
+    };
+    let support = match ik.offhand_target {
+        OffhandTarget::SaddleHorn => saddle_horn(bones, &at, ik, sockets_q, parents, transforms),
+        _ => forend(
+            &at,
+            ik,
+            profile,
+            weapon_world,
+            sockets_q,
+            parents,
+            transforms,
+        ),
+    };
+    ik.handover.arrived(
+        &at.chest,
+        support
+            .as_ref()
+            .and_then(|s| s.support.arm.as_ref().map(|arm| (arm, s.pole))),
+    );
+    let elbow = compose_to_world(at.arm.lower, parents, transforms).map(|g| g.translation());
+    ik.debug_support_pole = elbow.zip(support.as_ref().map(|s| s.pole));
+    support.map_or_else(Support::default, |s| s.support)
+}
+
+/// The arm one support solve moves and what it reaches with.
+struct Reach<'a> {
+    arm: Arm,
+    body: &'a ResolvedSockets,
+    chest: GlobalTransform,
+    /// The way the chest faces (`chest_frame`'s +Z).
+    forward: Vec3,
+    /// How far the arm's choice may move this frame (radians).
+    step: f32,
+}
+
+/// One support solve: what it did, and the elbow pole it bent toward.
+struct Solved {
+    support: Support,
+    pole: Vec3,
+}
+
+/// Puts the support palm on `palm` (world), its elbow bent toward `pole`, by way of the handover;
+/// with `grip`, once arrived, the hand may turn round it. Returns what the arm reached, how far
+/// along the handover it is and the pole it bent toward.
+#[allow(clippy::too_many_arguments)]
+fn reach_support(
+    at: &Reach,
+    ik: &mut RiderIkState,
+    palm: Transform,
+    grip: Option<&Grip>,
+    pole: Vec3,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) -> (Option<Reached>, f32, Vec3) {
+    let local = body_palm(at.body, &at.arm, parents, transforms);
+    let (palm, pole, s) = ik.handover.along(&at.chest, at.forward, palm, pole);
+    let reached = reach_palm(
+        &at.arm,
+        local,
+        palm,
+        grip.filter(|_| s >= 1.0),
+        pole,
+        ik.offhand_weight,
+        Some(Recall {
+            memory: &mut ik.support_arm,
+            step: at.step,
+        }),
+        parents,
+        transforms,
+    );
+    (reached, s, pole)
+}
+
+/// The support hand on the weapon: its profile's keys, else its resting grip on the forend.
+#[allow(clippy::too_many_arguments)]
+fn forend(
+    at: &Reach,
+    ik: &mut RiderIkState,
+    profile: &Profile,
+    weapon_world: Option<GlobalTransform>,
+    sockets_q: &Query<&ResolvedSockets>,
+    parents: &Query<&ChildOf>,
+    transforms: &mut Query<&mut Transform>,
+) -> Option<Solved> {
+    let weapon = ik.weapon_entity?;
+    let weapon_world = weapon_world.or_else(|| compose_to_world(weapon, parents, transforms))?;
+    let weapon_sockets = sockets_q.get(weapon).ok();
+    let stroke = ik.stroke.filter(|_| !ik.stowed);
+    let travel = |joint| joint_travel(profile, stroke, joint);
+    let frame = Frame {
+        weapon,
+        weapon_world,
+        weapon_sockets,
+        body: at.body,
+        resting: weapon_palm(
+            weapon,
+            weapon_sockets,
+            "hand_support",
+            profile.palm_support,
+            parents,
+            transforms,
+        ),
+        travel: &travel,
+    };
+    let goal = goal(profile, stroke, Role::Support, &frame, parents, transforms);
+    let pole = weapon_world.rotation() * profile.support_elbow;
+    let grip = profile.palm_support.grip.filter(|_| goal.on_grip >= 1.0);
+    let grip = goal.rotation.zip(grip).map(|(rotation, grip)| Grip {
+        center: goal.at + rotation * Vec3::Y * grip.radius,
+        axis: (weapon_world.rotation() * grip.axis).normalize(),
+        roll: grip.roll,
+    });
+    let local = body_palm(at.body, &at.arm, parents, transforms);
+    let palm = palm_goal(&at.arm, local, goal.at, goal.rotation, parents, transforms)?;
+    let (reached, s, pole) = reach_support(at, ik, palm, grip.as_ref(), pole, parents, transforms);
+    // Measured against the palm frame asked for after turning round the grip; on the way there,
+    // against the hold itself, so the fingers close only where the palm arrives.
+    let miss = reached.map_or(f32::MAX, |r| {
+        let asked = if s >= 1.0 {
+            r.target.translation
+        } else {
+            goal.at
+        };
+        r.palm.translation().distance(asked)
+    });
+    let aimed = reached
+        .filter(|_| s >= 1.0)
+        .map_or(goal.at, |r| r.target.translation);
+    Some(Solved {
+        support: Support {
+            chains: u16::from(reached.is_some()),
+            goal: Some(aimed),
+            reached: reached.map(|r| r.palm.translation()),
+            pose: Some((at.arm.side, goal.fingers(miss))),
+            phase: goal.phase(miss),
+            miss,
+            contact: goal.contact,
+            arm: reached,
+        },
+        pole,
+    })
+}
+
+/// The palm frame a goal asks for: one without a rotation keeps the hand the arm brings.
+fn palm_goal(
+    arm: &Arm,
+    local: Option<Transform>,
+    at: Vec3,
+    rotation: Option<Quat>,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> Option<Transform> {
+    let rotation = rotation.or_else(|| {
+        let hand = compose_to_world(arm.hand, parents, transforms)?.rotation();
+        Some(hand * local.map_or(Quat::IDENTITY, |l| l.rotation))
+    })?;
+    Some(Transform::from_translation(at).with_rotation(rotation))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -469,75 +657,205 @@ pub(super) fn place_hand(
     recall: Option<Recall>,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
-) -> Option<super::arm::Reached> {
+) -> Option<Reached> {
     let local = body_palm(body, arm, parents, transforms);
-    // A key without a palm frame keeps the hand the arm brings.
-    let rotation = goal.rotation.or_else(|| {
-        let hand = compose_to_world(arm.hand, parents, transforms)?.rotation();
-        Some(hand * local.map_or(Quat::IDENTITY, |l| l.rotation))
-    })?;
-    let palm = Transform::from_translation(goal.at).with_rotation(rotation);
-    super::arm::reach_palm(
+    let palm = palm_goal(arm, local, goal.at, goal.rotation, parents, transforms)?;
+    reach_palm(
         arm, local, palm, grip, pole, weight, recall, parents, transforms,
     )
 }
 
-/// The left elbow's bend direction while its palm rests on the saddle horn, in the chest
-/// (`spine_03`) frame.
-pub(in crate::game) const SADDLE_ELBOW_POLE: Vec3 = Vec3::new(0.62, -0.58, -0.45);
+/// The elbow's bend while its palm rests on the saddle horn when the riding clip gives none of
+/// its own: out to the side, down and back, in the chest's frame (`chest_frame`: +X the body's
+/// left, +Y up its spine, +Z forward) for the left arm, mirrored for the right.
+const SADDLE_ELBOW_POLE: Vec3 = Vec3::new(0.62, -0.58, -0.45);
 
-/// Relaxed left hand resting on the saddle horn while riding.
+/// The right palm resting on the saddle horn, as (normal, fingers) in the chest frame
+/// (`chest_frame`): the riding clip's own left palm there (toward the belly, the fingers curled
+/// over the horn), measured on `human_base` and `relic_scout` and mirrored. The right hand takes
+/// the horn only beside a bow, and its clip holds it on the thigh, turned for the thigh.
+const HORN_PALM_RIGHT: (Vec3, Vec3) = (Vec3::new(0.41, 0.09, -0.91), Vec3::new(0.84, -0.43, 0.33));
+
+/// How far off its shoulder-to-wrist line the clip must hold the elbow for its bend to count
+/// (meters).
+const CLIP_BEND_MIN: f32 = 0.02;
+
+/// The hand that rests on the horn: the one not carrying a weapon (the right hand beside a bow),
+/// the left with none.
+pub(super) fn rest_side(ik: &RiderIkState, profile: &Profile) -> Side {
+    if ik.weapon_entity.is_some() && !ik.stowed {
+        other(profile.primary)
+    } else {
+        Side::Left
+    }
+}
+
+/// The bend a resting elbow keeps: the riding clip's own, off its shoulder-to-wrist line, so the
+/// arm keeps the animator's elbow; `SADDLE_ELBOW_POLE` where the clip holds the arm nearly
+/// straight or bends the elbow toward the body's midline, which no shoulder can do without the
+/// arm passing through the trunk.
+pub(super) fn rest_elbow_pole(
+    bones: &AimBones,
+    arm: &Arm,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&mut Transform>,
+) -> Option<Vec3> {
+    let chest = chest_frame(bones, parents, transforms)?;
+    let at = |e| compose_to_world(e, parents, transforms).map(|g| g.translation());
+    Some(rest_bend(
+        chest,
+        arm.side,
+        [at(arm.upper)?, at(arm.lower)?, at(arm.hand)?],
+    ))
+}
+
+/// `rest_elbow_pole` from the chest frame and the shoulder, elbow and wrist points.
+fn rest_bend(chest: Quat, side: Side, [shoulder, elbow, wrist]: [Vec3; 3]) -> Vec3 {
+    let mirror = match side {
+        Side::Left => 1.0,
+        Side::Right => -1.0,
+    };
+    let outward = chest * (Vec3::X * mirror);
+    let axis = (wrist - shoulder).normalize_or_zero();
+    let off = elbow - shoulder;
+    let bend = off - axis * off.dot(axis);
+    if bend.length() < CLIP_BEND_MIN || bend.dot(outward) <= 0.0 {
+        return (chest * (SADDLE_ELBOW_POLE * Vec3::new(mirror, 1.0, 1.0))).normalize();
+    }
+    bend.normalize()
+}
+
+/// The free hand resting on the saddle horn while riding (`MOTION06`): the anatomical arm solver
+/// (elbow hinge, wrist range, arm memory) puts its palm on the horn, the left hand turned as the
+/// riding clip turns it (the right as `HORN_PALM_RIGHT`) and the elbow bent where the clip bends
+/// it.
 fn saddle_horn(
     bones: &AimBones,
-    body: Option<&ResolvedSockets>,
+    at: &Reach,
     ik: &mut RiderIkState,
     sockets_q: &Query<&ResolvedSockets>,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
-) -> Support {
+) -> Option<Solved> {
     let horn = ik
         .saddle_entity
         .and_then(|saddle| sockets_q.get(saddle).ok())
         .and_then(|sockets| sockets.entities.get("saddle_horn").copied())
-        .and_then(|horn| compose_to_world(horn, parents, transforms));
-    let (Some(horn), Some(chest)) = (horn, compose_to_world(bones.spine_03, parents, transforms))
-    else {
-        return Support::default();
+        .and_then(|horn| compose_to_world(horn, parents, transforms))?
+        .translation();
+    let pole = rest_elbow_pole(bones, &at.arm, parents, transforms)?;
+    let local = body_palm(at.body, &at.arm, parents, transforms);
+    let rotation = match at.arm.side {
+        Side::Left => None,
+        Side::Right => {
+            let (normal, fingers) = HORN_PALM_RIGHT;
+            Some(chest_frame(bones, parents, transforms)? * palm_rotation(normal, fingers))
+        }
     };
-    // The authored grip is inside the palm, distal to the hand bone origin at the wrist.
-    let palm = body
-        .and_then(|sockets| sockets.entities.get("grip_left").copied())
-        .unwrap_or(bones.hand_l);
-    let target = horn.translation();
-    let reached = apply_two_bone_chain(
-        bones.upperarm_l,
-        bones.forearm_l,
-        palm,
-        target,
-        chest.rotation() * SADDLE_ELBOW_POLE,
-        ik.offhand_weight,
-        bones.upperarm_len,
-        bones.forearm_len,
-        None,
-        parents,
-        transforms,
-    );
-    let at = compose_to_world(palm, parents, transforms).map(|g| g.translation());
-    Support {
-        chains: u16::from(reached),
-        goal: Some(target),
-        reached: at,
-        pose: Some((Side::Left, HANDS.pose("SaddleGrip").unwrap_or_default())),
-        phase: ContactPhase::Gripping,
-        miss: at.map_or(0.0, |a| a.distance(target)),
-        contact: 1.0,
-        arm: None,
-    }
+    let palm = palm_goal(&at.arm, local, horn, rotation, parents, transforms)?;
+    let (reached, s, pole) = reach_support(at, ik, palm, None, pole, parents, transforms);
+    let reached = reached?;
+    let miss = reached.palm.translation().distance(horn);
+    let relaxed = HANDS.pose("RelaxedHand").unwrap_or_default();
+    let grip = HANDS.pose("SaddleGrip").unwrap_or_default();
+    let open = smooth((miss - OPEN_FROM) / (OPEN_AT - OPEN_FROM));
+    Some(Solved {
+        support: Support {
+            chains: 1,
+            goal: Some(horn),
+            reached: Some(reached.palm.translation()),
+            pose: Some((at.arm.side, grip.lerp(&relaxed, open))),
+            phase: if s >= 1.0 {
+                ContactPhase::Gripping
+            } else {
+                ContactPhase::Approaching
+            },
+            miss,
+            contact: 1.0,
+            arm: Some(reached),
+        },
+        pole,
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::ContactPhase;
+    use bevy::prelude::{GlobalTransform, Quat, Transform, Vec3};
+
+    #[test]
+    fn a_resting_elbow_never_bends_toward_the_trunk() {
+        // Rider rest diagnosis, cause 1: the saddle-horn elbow pole pointed across the body. The
+        // chest faces +Z with its left at +X, turned a little, as a riding clip turns it.
+        let chest = Quat::from_rotation_y(0.4);
+        let left = chest * Vec3::X;
+        let shoulder = |side: f32| chest * Vec3::new(0.18 * side, 1.4, 0.0);
+        let wrist = |side: f32| chest * Vec3::new(0.02 * side, 1.0, 0.18);
+        for (side, sign) in [(super::Side::Left, 1.0), (super::Side::Right, -1.0)] {
+            let (s, w) = (shoulder(sign), wrist(sign));
+            // A clip elbow out to the side is kept as it is.
+            let out = chest * Vec3::new(0.28 * sign, 1.2, -0.05);
+            let kept = super::rest_bend(chest, side, [s, out, w]);
+            assert!(kept.dot(left * sign) > 0.5, "{side:?}: {kept}");
+            // An elbow the clip holds toward the midline, or not at all, falls back to a pole
+            // that points out to that arm's side, down and back.
+            for elbow in [chest * Vec3::new(0.0, 1.2, 0.02), s.lerp(w, 0.5)] {
+                let pole = super::rest_bend(chest, side, [s, elbow, w]);
+                assert!(pole.dot(left * sign) > 0.5, "{side:?}: {pole}");
+                assert!(pole.dot(chest * Vec3::NEG_Y) > 0.4, "{side:?}: {pole}");
+                assert!(pole.dot(chest * Vec3::NEG_Z) > 0.3, "{side:?}: {pole}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_support_palm_travels_between_its_holds_instead_of_jumping() {
+        use super::{HANDOVER_S, Handover, OffhandTarget, Side};
+        let chest = GlobalTransform::from_translation(Vec3::new(0.0, 1.6, 0.0));
+        let forend = Transform::from_xyz(0.1, 1.9, 0.5);
+        let horn = Transform::from_xyz(0.0, 1.6, 0.15);
+        let reached = |palm: Transform| super::Reached {
+            palm: palm.into(),
+            target: palm,
+            short: 0.0,
+            strain: 0.0,
+            wrist: Default::default(),
+        };
+        // The forend's elbow points down under the weapon, the horn's out to the side.
+        let (under, out) = (Vec3::NEG_Y, Vec3::X);
+        let mut handover = Handover::default();
+        handover.begin(OffhandTarget::WeaponForend, Side::Left);
+        assert_eq!(handover.along(&chest, Vec3::Z, forend, under).2, 1.0);
+        handover.arrived(&chest, Some((&reached(forend), under)));
+        // The shot ends: the palm leaves from the forend and arrives on the horn.
+        handover.begin(OffhandTarget::SaddleHorn, Side::Left);
+        let (start, pole, s) = handover.along(&chest, Vec3::Z, horn, out);
+        assert!(start.translation.distance(forend.translation) < 1e-5 && s == 0.0);
+        assert!(pole.distance(under) < 1e-5, "{pole}");
+        let dt = 1.0 / 120.0;
+        let (mut last, mut last_pole) = (start.translation, pole);
+        let (mut fastest, mut swing, mut bow): (f32, f32, f32) = (0.0, 0.0, 0.0);
+        while handover.elapsed < HANDOVER_S {
+            handover.tick(dt);
+            let (palm, pole, s) = handover.along(&chest, Vec3::Z, horn, out);
+            fastest = fastest.max(palm.translation.distance(last) / dt);
+            swing = swing.max(pole.angle_between(last_pole));
+            let chord = forend.translation.lerp(horn.translation, s);
+            bow = bow.max((palm.translation - chord).dot(Vec3::Z));
+            (last, last_pole) = (palm.translation, pole);
+        }
+        assert!(last.distance(horn.translation) < 1e-5, "{last}");
+        assert!(last_pole.distance(out) < 1e-5, "{last_pole}");
+        // On the way, the palm passes in front of the straight line, away from the chest.
+        assert!(bow > 0.05, "{bow} m in front of the chord");
+        // ART-015 V2: a hand moves at most 4 m/s; its elbow's pole turns, it never jumps.
+        assert!(fastest < 4.0, "{fastest} m/s");
+        assert!(swing < 0.1, "{swing} rad in one frame");
+        // The other hand takes the horn (a bow comes out): it starts from its own pose.
+        handover.arrived(&chest, Some((&reached(horn), out)));
+        handover.begin(OffhandTarget::SaddleHorn, Side::Right);
+        assert_eq!(handover.along(&chest, Vec3::Z, horn, out).2, 1.0);
+    }
 
     #[test]
     fn a_hand_moving_between_two_holds_rides_off_the_surface_and_lands_on_each() {

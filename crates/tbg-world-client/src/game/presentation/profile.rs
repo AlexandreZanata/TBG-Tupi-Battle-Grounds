@@ -168,6 +168,8 @@ pub(in crate::game) struct Profile {
     pub palm_primary: PalmFrame,
     pub palm_support: PalmFrame,
     pub stow: (Vec3, Vec3, f32),
+    /// Where the weapon rests in its carrying hand while its holder rides and does not use it.
+    pub rest: Option<RestCarry>,
     pub joints: Vec<(usize, JointMotion)>,
     pub aim_settle_s: f32,
     pub aim_components: Vec<(usize, f32)>,
@@ -178,6 +180,16 @@ pub(in crate::game) struct Profile {
     /// Voice the `reload` cue when the reload starts. Off where the reload's step markers
     /// already carry the sequence the composite cue would repeat.
     pub voice_reload_start: bool,
+}
+
+/// A mounted rest carry (rider rest fix): the weapon's primary palm at `offset` in the frame of
+/// the holder's `at` body socket, the weapon turned by `rotation` in that frame. Without one the
+/// weapon rests where the riding clip's hand holds it.
+#[derive(Clone, Debug)]
+pub(in crate::game) struct RestCarry {
+    pub at: String,
+    pub offset: Vec3,
+    pub rotation: Quat,
 }
 
 impl Profile {
@@ -235,6 +247,18 @@ struct RawRecoil {
 struct RawStow {
     offset: [f32; 3],
     direction: [f32; 3],
+    roll: f32,
+}
+
+/// A rest carry: the weapon's bore (+Z) turned onto `direction`, then rolled `roll` degrees
+/// about it, as `stow` turns it on the back.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRest {
+    at: String,
+    offset: [f32; 3],
+    direction: [f32; 3],
+    #[serde(default)]
     roll: f32,
 }
 
@@ -348,6 +372,8 @@ struct RawFamily {
     grip: RawGrip,
     palms: RawPalms,
     stow: RawStow,
+    #[serde(default)]
+    rest: Option<RawRest>,
     joints: BTreeMap<String, RawJoint>,
     aim: RawAim,
     fire: RawTimeline,
@@ -542,6 +568,19 @@ fn recoil(raw: RawRecoil) -> Recoil {
     }
 }
 
+fn rest(raw: &RawRest) -> Result<RestCarry, String> {
+    let direction = Vec3::from_array(raw.direction);
+    if direction.length_squared() < 1e-6 {
+        return Err("a rest carry needs a direction".to_owned());
+    }
+    Ok(RestCarry {
+        at: raw.at.clone(),
+        offset: Vec3::from_array(raw.offset),
+        rotation: Quat::from_rotation_arc(Vec3::Z, direction.normalize())
+            * Quat::from_rotation_z(raw.roll.to_radians()),
+    })
+}
+
 fn stow(raw: RawStow) -> (Vec3, Vec3, f32) {
     (
         Vec3::from_array(raw.offset),
@@ -607,6 +646,12 @@ fn resolve(key: &str, family: &RawFamily) -> Result<Profile, String> {
         palm_primary: frame(&family.palms.primary)?,
         palm_support: frame(&family.palms.support)?,
         stow: stow(family.stow),
+        rest: family
+            .rest
+            .as_ref()
+            .map(rest)
+            .transpose()
+            .map_err(|e| format!("{key}: {e}"))?,
         joints,
         aim_settle_s: family.aim.settle_s.max(0.01),
         aim_components,

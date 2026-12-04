@@ -175,7 +175,11 @@ fn snapshot(
             "offhand": format!("{:?}", ik.offhand_target),
             "offhand_weight": ik.offhand_weight,
             "pose_weight": ik.pose_weight(),
+            "rest_weight": ik.rest_weight(),
             "support_goal": ik.debug_grip_l.map(|goal| goal.to_array()),
+            "support_pole": ik
+                .debug_support_pole
+                .map(|(elbow, pole)| [elbow.to_array(), pole.to_array()]),
             "mount": mount,
             "nodes": nodes(entity, ik.weapon_entity, &children, &named),
             "weapon": weapon,

@@ -186,6 +186,18 @@ pub(super) struct Held<'a> {
     pub entity: Entity,
     pub sockets: Option<&'a ResolvedSockets>,
     pub asset_id: &'a str,
+    /// The weapon's local transform on its attach socket while the pose is out: the socket's own
+    /// (identity), or its mounted rest carry.
+    pub carry: Transform,
+}
+
+/// The weapon's local transform `weight` of the way from `carry` to `posed`.
+pub(super) fn blend(carry: Transform, posed: Transform, weight: f32) -> Transform {
+    Transform {
+        translation: carry.translation.lerp(posed.translation, weight),
+        rotation: carry.rotation.slerp(posed.rotation, weight).normalize(),
+        scale: carry.scale.lerp(posed.scale, weight),
+    }
 }
 
 /// What placing the weapon did: its world transform and whether the placement was valid.
@@ -492,13 +504,9 @@ pub(super) fn apply(
         GlobalTransform::from(Transform::from_translation(palm_at).with_rotation(palm_rotation));
     let world =
         palm_now * GlobalTransform::from(reached.target.compute_affine().inverse()) * settled;
-    // While the pose fades in or out the weapon blends from the clip's carry to the aim.
+    // While the pose fades in or out the weapon blends from its carry to the aim.
     let posed = world.reparented_to(&attach_world);
-    let local = Transform {
-        translation: posed.translation * weight,
-        rotation: Quat::IDENTITY.slerp(posed.rotation, weight),
-        scale: Vec3::ONE.lerp(posed.scale, weight),
-    };
+    let local = blend(held.carry, posed, weight);
     let mut tf = transforms.get_mut(held.entity).ok()?;
     *tf = local;
     Some(Placed {
@@ -572,11 +580,7 @@ fn free_hand(
     // The weapon hangs from the hand's attach socket: read it after the arm moved.
     let attach_world = compose_to_world(free.attach, parents, transforms)?;
     let posed = settled.reparented_to(&attach_world);
-    let local = Transform {
-        translation: posed.translation * weight,
-        rotation: Quat::IDENTITY.slerp(posed.rotation, weight),
-        scale: Vec3::ONE.lerp(posed.scale, weight),
-    };
+    let local = blend(free.held.carry, posed, weight);
     *transforms.get_mut(free.held.entity).ok()? = local;
     Some(Placed {
         world: attach_world * GlobalTransform::from(local),

@@ -34,6 +34,15 @@ are authoritative and never change here.
    the pose library, palm fallbacks, joint travels, the `fire` and `reload`
    timelines and markers. Times are fractions of the authoritative action;
    every reload ends at the ready pose with every component back at 0.
+   A weapon that would lie across the rider's lap or legs where the riding
+   clip's hand holds it gets a mounted `rest` carry: `{"at": "<body
+   socket>", "offset": [...], "direction": [...], "roll": degrees}`. The
+   weapon's primary palm goes to `offset` in that socket's frame (`hip`:
+   +X the body's left, +Y up, +Z forward), with its bore (+Z) turned onto
+   `direction` and rolled about it, as `stow` turns it on the back. Its arm
+   reaches that palm with the aim's grip, and the weapon eases out of the
+   carry as an aim starts. The bow family has one; check it with the
+   mounted rest baseline (`rest_baseline.py`, `rest_clearance.py`).
 4. **Sound.** Add the weapon's recipe under `tools/audio/recipes/weapons/`
    with the events its markers name (`contact`, `draw`, `nock`, `latch`,
    `ramrod`, `prime`, `cock`, `close`, `mech`) plus `shot`, `impact`,

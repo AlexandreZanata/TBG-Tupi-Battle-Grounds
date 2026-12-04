@@ -236,6 +236,7 @@
     }
    },
    "stow": {"offset": [-0.2, -0.08, -0.1], "direction": [0.8, 0.1, 0.0], "roll": 0.7},
+   "rest": {"at": "hip", "offset": [0.12, -0.06, 0.26], "direction": [0.0, -0.34, 0.94], "roll": 20.0},
    "joints": {
     "bow_string": {"translate": [0.0, 0.0, -0.5]},
     "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -22.88},
