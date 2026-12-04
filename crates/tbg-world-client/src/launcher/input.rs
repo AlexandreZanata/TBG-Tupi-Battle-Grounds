@@ -46,7 +46,9 @@ impl ClipboardState {
             } else {
                 &text
             };
-            if !editor.insert(text, field) {
+            if editor.insert(text, field) {
+                form.field_edited(field);
+            } else {
                 form.notice = Notice::Failure(Problem::Invalid);
                 form.changed();
             }
@@ -114,6 +116,7 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
             let page = match form.page {
                 Page::Home => return false,
                 page if page.onboarding() => onboarding::flow::previous(page),
+                Page::PublicIdentity => Page::Session,
                 Page::Settings | Page::Session | Page::Login | Page::KeyLogin => Page::Home,
                 _ if form.mail == Some(false) => Page::KeyLogin,
                 _ => Page::Login,
@@ -181,28 +184,41 @@ impl Typing<'_, '_> {
             let Some((editor, field)) = form.input() else {
                 continue;
             };
-            match event.key_code {
+            let changed = match event.key_code {
                 KeyCode::Backspace => editor.erase(false),
                 KeyCode::Delete => editor.erase(true),
-                KeyCode::ArrowLeft => editor.step(false, shift),
-                KeyCode::ArrowRight => editor.step(true, shift),
-                KeyCode::Home => editor.move_to(0, shift),
-                KeyCode::End => editor.move_to(editor.value.len(), shift),
-                _ => {
-                    if let Some(text) = event.text.as_deref()
-                        && !text.chars().any(char::is_control)
-                    {
-                        editor.insert(text, field);
-                    }
+                KeyCode::ArrowLeft => {
+                    editor.step(false, shift);
+                    false
                 }
+                KeyCode::ArrowRight => {
+                    editor.step(true, shift);
+                    false
+                }
+                KeyCode::Home => {
+                    editor.move_to(0, shift);
+                    false
+                }
+                KeyCode::End => {
+                    editor.move_to(editor.value.len(), shift);
+                    false
+                }
+                _ => event
+                    .text
+                    .as_deref()
+                    .is_some_and(|text| editor.insert(text, field)),
+            };
+            if changed {
+                form.field_edited(field);
             }
         }
         for event in self.ime.read() {
             if enabled
                 && let Ime::Commit { value, .. } = event
                 && let Some((editor, f)) = form.input()
+                && editor.insert(value, f)
             {
-                editor.insert(value, f);
+                form.field_edited(f);
             }
         }
     }
@@ -288,6 +304,12 @@ pub(super) fn controls(
     }
     match choice {
         Choice::Account => open_account(&mut form, &opts, &mut requests),
+        Choice::EditIdentity => request_identity(&mut form, &opts, &mut requests, Job::GetIdentity),
+        Choice::SuggestPlayerId => {
+            form.use_suggested_player_id();
+            form.notice = Notice::None;
+            form.changed();
+        }
         Choice::Play => online(&mut form, &opts, &mut requests),
         Choice::Updates => {
             if tbg_origins_updater::Installation::detect().is_ok() {
@@ -362,16 +384,55 @@ pub(super) fn controls(
         Choice::Submit if form.page.onboarding() => {
             onboarding::flow::advance(&mut form, &opts, &mut requests)
         }
+        Choice::Submit if form.page == Page::PublicIdentity => {
+            request_identity(&mut form, &opts, &mut requests, Job::SetIdentity)
+        }
         Choice::Submit => match form.request(&opts.endpoint) {
             Ok((job, body)) => requests.submit(&opts.endpoint, job, body),
             Err(e) => {
-                form.notice = Notice::Failure(e);
+                form.show_problem(e);
                 form.changed();
             }
         },
         _ => {}
     }
 }
+
+fn request_identity(form: &mut Form, opts: &LauncherOptions, requests: &mut Requests, job: Job) {
+    let Some(token) = account::read(&opts.token_file) else {
+        signed_out(form, opts, job);
+        form.play_after = false;
+        form.changed();
+        return;
+    };
+    let mut body = if job == Job::SetIdentity {
+        let identity = match form.identity() {
+            Ok(identity) => identity,
+            Err(problem) => {
+                form.show_problem(problem);
+                form.changed();
+                return;
+            }
+        };
+        json!({
+            "action":"set_identity", "session":token,
+            "display_name":identity.display_name, "player_id":identity.player_id
+        })
+    } else {
+        form.open(Page::PublicIdentity);
+        json!({"action":"get_identity", "session":token})
+    };
+    if let Some(character) = form
+        .onboarding
+        .character
+        .clone()
+        .or_else(|| character::read(&opts.token_file))
+    {
+        body["character"] = serde_json::Value::String(character);
+    }
+    requests.submit(&opts.endpoint, job, body);
+}
+
 fn shortcut(form: &Form, keys: &ButtonInput<KeyCode>) -> Option<Choice> {
     if keys.just_pressed(KeyCode::Escape) {
         return Some(if form.page == Page::Home {
@@ -447,6 +508,15 @@ pub(super) fn poll(
                 enter(&mut form, &opts, &mut exit);
             }
         }
+        (Job::GetIdentity, Ok(Reply::PublicIdentity(identity))) => form.load_identity(identity),
+        (Job::SetIdentity, Ok(Reply::PublicIdentity(Some(identity)))) => {
+            form.load_identity(Some(identity));
+            form.notice = Notice::IdentitySaved;
+        }
+        (Job::GetIdentity | Job::SetIdentity, Err(Problem::Denied)) => {
+            signed_out(&mut form, &opts, job);
+            form.play_after = false;
+        }
         // The emailed link confirms the account by itself: the explorer returns to sign-in with
         // the email and password just typed, and only has to press Sign in after opening it.
         (Job::Register, Ok(Reply::Done)) => {
@@ -472,7 +542,7 @@ pub(super) fn poll(
                 Notice::Reset
             };
         }
-        (_, Err(e)) => form.notice = Notice::Failure(e),
+        (_, Err(e)) => form.show_problem(e),
         _ => form.notice = Notice::Failure(Problem::Invalid),
     }
     form.changed();

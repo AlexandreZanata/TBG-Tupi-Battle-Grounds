@@ -35,7 +35,18 @@ struct Attach {
     processed: u64,
 }
 
-async fn attach(path: &Path, request: ToRuntime) -> Result<Attach, ProtocolErrorCode> {
+enum AttachError {
+    Rejected(ProtocolErrorCode),
+    UnsupportedPlayerIdentities,
+}
+
+impl From<ProtocolErrorCode> for AttachError {
+    fn from(code: ProtocolErrorCode) -> Self {
+        Self::Rejected(code)
+    }
+}
+
+async fn attach(path: &Path, request: ToRuntime) -> Result<Attach, AttachError> {
     timeout(HANDSHAKE_TIMEOUT, async {
         let mut stream = UnixStream::connect(path)
             .await
@@ -49,9 +60,15 @@ async fn attach(path: &Path, request: ToRuntime) -> Result<Attach, ProtocolError
                 generation,
                 processed,
             }) => (ticket, generation, processed),
-            Ok(FromRuntime::Rejected(1)) => return Err(ProtocolErrorCode::AdmissionDenied),
-            Ok(FromRuntime::Rejected(2)) => return Err(ProtocolErrorCode::CatalogMismatch),
-            _ => return Err(ProtocolErrorCode::Unavailable),
+            Ok(FromRuntime::Rejected(1)) => return Err(ProtocolErrorCode::AdmissionDenied.into()),
+            Ok(FromRuntime::Rejected(2)) => return Err(ProtocolErrorCode::CatalogMismatch.into()),
+            Err(error)
+                if error.kind() == io::ErrorKind::UnexpectedEof
+                    && matches!(request, ToRuntime::OpenWithPlayerIdentities { .. }) =>
+            {
+                return Err(AttachError::UnsupportedPlayerIdentities);
+            }
+            _ => return Err(ProtocolErrorCode::Unavailable.into()),
         };
         let (mut reader, writer) = stream.into_split();
         let (tx, incoming) = mpsc::channel(8);
@@ -75,7 +92,7 @@ async fn attach(path: &Path, request: ToRuntime) -> Result<Attach, ProtocolError
         })
     })
     .await
-    .unwrap_or(Err(ProtocolErrorCode::Unavailable))
+    .unwrap_or(Err(ProtocolErrorCode::Unavailable.into()))
 }
 
 #[derive(Default)]
@@ -147,6 +164,7 @@ pub(super) async fn run(
     mut ws: WebSocket,
     ip: IpAddr,
     pending: OwnedSemaphorePermit,
+    player_identities: bool,
 ) {
     let hello = match timeout(HANDSHAKE_TIMEOUT, ws.recv()).await {
         Ok(Some(Ok(Message::Binary(raw))))
@@ -167,14 +185,38 @@ pub(super) async fn run(
         fail(&mut ws, ProtocolErrorCode::RateLimited).await;
         return;
     };
-    let mut runtime = match attach(&edge.slots[slot].socket, ToRuntime::Open { ip, hello }).await {
+    let path = &edge.slots[slot].socket;
+    let opened = if player_identities {
+        match attach(
+            path,
+            ToRuntime::OpenWithPlayerIdentities {
+                ip,
+                hello: hello.clone(),
+            },
+        )
+        .await
+        {
+            // An older authority closes the optional request before authenticating it.
+            Err(AttachError::UnsupportedPlayerIdentities) => {
+                attach(path, ToRuntime::Open { ip, hello }).await
+            }
+            result => result,
+        }
+    } else {
+        attach(path, ToRuntime::Open { ip, hello }).await
+    };
+    let mut runtime = match opened {
         Ok(a) if a.processed == 0 => a,
         Ok(_) => {
             fail(&mut ws, ProtocolErrorCode::Unavailable).await;
             return;
         }
-        Err(code) => {
+        Err(AttachError::Rejected(code)) => {
             fail(&mut ws, code).await;
+            return;
+        }
+        Err(AttachError::UnsupportedPlayerIdentities) => {
+            fail(&mut ws, ProtocolErrorCode::Unavailable).await;
             return;
         }
     };

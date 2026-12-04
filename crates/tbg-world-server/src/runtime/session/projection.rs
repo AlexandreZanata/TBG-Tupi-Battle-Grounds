@@ -1,18 +1,26 @@
 //! Recipient-specific AOI snapshot projection onto wire `EntityRow`s (`C006`).
 
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 
-use tbg_world_core::{RegionState, content::Catalog};
-use tbg_world_protocol::{EntityRow, Snapshot};
+use tbg_world_core::{EntityHandle, RegionState, content::Catalog};
+use tbg_world_protocol::{EntityRow, PlayerIdentities, PlayerIdentityRow, ServerMsg, Snapshot};
+use tokio::time::Instant;
 
 use super::{Projection, SessionState};
+use crate::persistence::VersionedIdentity;
+
+type PresentPlayer = (u8, Option<Arc<VersionedIdentity>>);
+
+const _: () =
+    assert!(tbg_world_core::MAX_CHARACTERS_PER_REGION <= tbg_world_protocol::MAX_PLAYER_IDENTITIES);
 
 impl SessionState {
     pub(in crate::runtime) fn publish(
         &mut self,
         region: &RegionState,
         catalog: &Catalog,
-        appearances: &std::collections::BTreeMap<tbg_world_core::EntityHandle, u8>,
+        players: &BTreeMap<EntityHandle, PresentPlayer>,
+        now: Instant,
     ) -> Projection {
         let tick = region.tick().get();
         if !self.force_view && !tick.is_multiple_of(2) {
@@ -80,7 +88,7 @@ impl SessionState {
                     // ECO05: the saddle and armor visuals ride beside the PvP bits.
                     pvp_flags: region.player_combat_flags(entity.handle)
                         | region.gear_visuals(entity.handle),
-                    appearance: appearances.get(&entity.handle).copied().unwrap_or(0),
+                    appearance: players.get(&entity.handle).map_or(0, |player| player.0),
                     rider: {
                         let hint = tbg_world_protocol::RiderPose {
                             aim_row: entity.aim_target.map_or(0, index),
@@ -111,6 +119,7 @@ impl SessionState {
         let Ok(experience) = region.character_experience(recipient) else {
             return Projection::Failed;
         };
+        self.publish_player_identities(view.iter().map(|entity| entity.handle), players, now);
         self.snapshots.send_replace(Some(Arc::new(Snapshot {
             region_epoch: self.epoch.get(),
             view_seq,
@@ -125,5 +134,41 @@ impl SessionState {
         self.view_seq = view_seq;
         self.force_view = false;
         Projection::Published(self.previous.len())
+    }
+
+    fn publish_player_identities(
+        &mut self,
+        visible: impl Iterator<Item = EntityHandle>,
+        players: &BTreeMap<EntityHandle, PresentPlayer>,
+        now: Instant,
+    ) {
+        if !self.wants_player_identities {
+            return;
+        }
+        let current: Vec<_> = visible
+            .filter_map(|handle| Some((handle, players.get(&handle)?.1.clone()?)))
+            .collect();
+        if self.identities_sent.as_ref() == Some(&current) {
+            return;
+        }
+        let Some(slot) = self.reserve_control() else {
+            return;
+        };
+        let rows = current
+            .iter()
+            .map(|(handle, identity)| PlayerIdentityRow {
+                entity_id: handle.id.get(),
+                generation: handle.generation.get(),
+                display_name: identity.profile.display_name.clone(),
+                player_id: identity.profile.player_id.clone(),
+            })
+            .collect();
+        let view = PlayerIdentities {
+            epoch: self.epoch.get(),
+            rows,
+        };
+        if self.send(ServerMsg::PlayerIdentities(view), slot, now) {
+            self.identities_sent = Some(current);
+        }
     }
 }

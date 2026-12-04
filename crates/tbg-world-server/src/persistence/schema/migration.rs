@@ -56,6 +56,10 @@ const MIGRATIONS: &[Migration] = &[
         version: 10,
         sql: include_str!("../../../../../migrations/0010-genetic-core.sql"),
     },
+    Migration {
+        version: 11,
+        sql: include_str!("../../../../../migrations/0011-player-identities.sql"),
+    },
 ];
 
 pub(in crate::persistence) async fn migrate(

@@ -6,6 +6,7 @@ use std::{
     sync::{Mutex, mpsc},
     time::Duration,
 };
+use tbg_world_core::PlayerIdentity;
 use ureq::http::Uri;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,6 +23,9 @@ pub(super) enum Problem {
     Password,
     Confirm,
     Backup,
+    DisplayName,
+    PlayerId,
+    PlayerIdTaken,
 }
 
 pub(super) fn origin(endpoint: &str) -> Option<String> {
@@ -42,6 +46,7 @@ pub(super) enum Reply {
     Options(bool),
     /// Session token, appearance index and the signed-in character id.
     Session(String, Option<usize>, Option<String>),
+    PublicIdentity(Option<PlayerIdentity>),
     /// ADR-0035: whether onboarding is still required, with the receipt once completed.
     Onboarding(super::onboarding::Status),
     Done,
@@ -56,6 +61,8 @@ pub(super) enum Job {
     Forgot,
     Reset,
     KeyRegister,
+    GetIdentity,
+    SetIdentity,
     Logout,
     Onboarding,
     Onboard,
@@ -124,6 +131,12 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
         return Ok(reply);
     }
     if !response.status().is_success() {
+        if matches!(job, Job::Register | Job::KeyRegister | Job::SetIdentity)
+            && matches!(status, 400 | 409)
+            && let Some(problem) = identity_problem(status, &mut response)
+        {
+            return Err(problem);
+        }
         return Err(match status {
             400 => Problem::Invalid,
             401 | 403 => Problem::Denied,
@@ -138,11 +151,40 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
                 .ok_or(Problem::Offline)?,
         )),
         Job::Login | Job::KeyRegister => session(&body(&mut response)?),
+        Job::GetIdentity | Job::SetIdentity => public_identity(&body(&mut response)?),
         Job::Onboarding | Job::Onboard => super::onboarding::status(&body(&mut response)?)
             .map(Reply::Onboarding)
             .ok_or(Problem::Offline),
         _ => Ok(Reply::Done),
     }
+}
+
+fn identity_problem(
+    status: u16,
+    response: &mut ureq::http::Response<ureq::Body>,
+) -> Option<Problem> {
+    let error = body(response).ok()?;
+    match (status, error["error"].as_str()?) {
+        (400, "invalid_display_name") => Some(Problem::DisplayName),
+        (400, "invalid_player_id") => Some(Problem::PlayerId),
+        (409, "player_id_taken") => Some(Problem::PlayerIdTaken),
+        _ => None,
+    }
+}
+
+fn public_identity(data: &Value) -> Result {
+    if data["state"].as_str() != Some("identity") {
+        return Err(Problem::Offline);
+    }
+    let identity = data.get("identity").ok_or(Problem::Offline)?;
+    if identity.is_null() {
+        return Ok(Reply::PublicIdentity(None));
+    }
+    let name = identity["display_name"].as_str().ok_or(Problem::Offline)?;
+    let player_id = identity["player_id"].as_str().ok_or(Problem::Offline)?;
+    PlayerIdentity::new(name, player_id)
+        .map(|identity| Reply::PublicIdentity(Some(identity)))
+        .map_err(|_| Problem::Offline)
 }
 /// Older servers lack these read-only operations: they still verify the session on the
 /// WebSocket and do not gate the world on onboarding.

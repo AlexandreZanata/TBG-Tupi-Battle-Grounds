@@ -2,6 +2,9 @@
 
 mod enroll;
 mod onboarding;
+mod profile;
+#[cfg(test)]
+mod profile_tests;
 mod sessions;
 
 pub(crate) use onboarding::{Choice, Onboarding};
@@ -9,6 +12,7 @@ pub(crate) use onboarding::{Choice, Onboarding};
 use super::{StorageError, commit_failure, schema::CatalogBinding};
 use serde::Deserialize;
 use std::sync::LazyLock;
+use tbg_world_core::PlayerIdentity;
 use tokio_postgres::{Client, Row, Transaction};
 
 type Hash = [u8; 32];
@@ -59,6 +63,7 @@ pub(crate) enum Request {
         email: String,
         phc: String,
         proof: Hash,
+        identity: Option<PlayerIdentity>,
     },
     PendingHash(Hash),
     Verify {
@@ -87,10 +92,20 @@ pub(crate) enum Request {
         appearance: String,
         key: Hash,
         session: Hash,
+        identity: Option<PlayerIdentity>,
     },
     KeyLogin {
         key: Hash,
         session: Hash,
+    },
+    GetIdentity {
+        session: Hash,
+        character: Option<i64>,
+    },
+    SetIdentity {
+        session: Hash,
+        character: Option<i64>,
+        identity: PlayerIdentity,
     },
     Appearance {
         session: Hash,
@@ -117,6 +132,12 @@ pub(crate) enum Request {
 pub(crate) enum Reply {
     Done,
     Denied,
+    PlayerIdTaken,
+    Identity {
+        identity: Option<PlayerIdentity>,
+        character: i64,
+        revision: u64,
+    },
     Mail(bool),
     Password(Option<String>),
     SignedIn {
@@ -139,7 +160,8 @@ pub(super) async fn perform(
             phc,
             proof,
             appearance,
-        } => enroll::register(&tx, &email, &phc, proof, &appearance).await?,
+            identity,
+        } => enroll::register(&tx, &email, &phc, proof, &appearance, identity.as_ref()).await?,
         Request::PendingHash(proof) => enroll::pending(&tx, proof).await?,
         Request::Verify { proof, phc } => enroll::verify(&tx, binding, proof, &phc).await?,
         Request::Confirm { proof } => enroll::confirm(&tx, binding, proof).await?,
@@ -149,7 +171,16 @@ pub(super) async fn perform(
             key,
             session,
             appearance,
-        } => enroll::key(&tx, binding, key, session, &appearance).await?,
+            identity,
+        } => enroll::key(&tx, binding, key, session, &appearance, identity.as_ref()).await?,
+        Request::GetIdentity { session, character } => {
+            profile::read(&tx, session, character).await?
+        }
+        Request::SetIdentity {
+            session,
+            character,
+            identity,
+        } => profile::set(&tx, session, character, identity).await?,
         Request::Onboarding { session, character } => {
             onboarding::status(&tx, binding, session, character).await?
         }
@@ -161,7 +192,7 @@ pub(super) async fn perform(
         operation => sessions::apply(&tx, operation).await?,
     };
     // Roll back all side effects of a rejected operation, including a provisional character.
-    if matches!(reply, Reply::Denied) {
+    if matches!(reply, Reply::Denied | Reply::PlayerIdTaken) {
         tx.rollback().await.map_err(db)?;
     } else {
         tx.commit().await.map_err(commit_failure)?;

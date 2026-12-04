@@ -17,6 +17,7 @@ pub(super) fn title(page: Page, l: Locale) -> &'static str {
         Page::Forgot => w(l, "Recover your account", "Recuperar conta"),
         Page::Reset => w(l, "Choose a new password", "Redefinir senha"),
         Page::Session => w(l, "Explorer account", "Conta do explorador"),
+        Page::PublicIdentity => w(l, "Public profile", "Perfil público"),
         Page::OnboardExplorer => w(l, "Choose your explorer", "Escolha seu explorador"),
         Page::OnboardMount => w(l, "Your first dinosaur", "Seu primeiro dinossauro"),
         Page::OnboardWeapon => w(l, "Your first weapon", "Sua primeira arma"),
@@ -91,6 +92,8 @@ pub(super) fn field(f: Field, l: Locale) -> &'static str {
         Field::Confirm => w(l, "Confirm password", "Confirmar senha"),
         Field::Key => w(l, "Explorer key", "Chave do explorador"),
         Field::Proof => w(l, "Link or code from the email", "Link ou código do e-mail"),
+        Field::DisplayName => w(l, "Public name", "Nome público"),
+        Field::PlayerId => w(l, "Player ID", "ID de jogador"),
     }
 }
 pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
@@ -106,6 +109,7 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
             "Session saved. Your explorer is ready to play.",
             "Sessão salva. Seu explorador já pode entrar no mundo.",
         ),
+        Notice::IdentitySaved => w(l, "Public profile saved.", "Perfil público salvo."),
         Notice::MailSent => w(
             l,
             "If this address is eligible, a link will arrive by email. It lasts 15 minutes.",
@@ -231,6 +235,21 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
                 l,
                 "Save your key and confirm that you have a copy.",
                 "Guarde a chave e confirme que você tem uma cópia.",
+            ),
+            Problem::DisplayName => w(
+                l,
+                "Enter a public name with 2 to 32 characters.",
+                "Digite um nome público de 2 a 32 caracteres.",
+            ),
+            Problem::PlayerId => w(
+                l,
+                "Use 3 to 24 characters for your player ID. Start with an unaccented letter or a number. You can also use hyphens and underscores.",
+                "Use de 3 a 24 caracteres no ID. Comece com letra sem acento ou número. Você também pode usar hífen e sublinhado.",
+            ),
+            Problem::PlayerIdTaken => w(
+                l,
+                "This player ID is already in use. Choose a different one.",
+                "Este ID de jogador já está em uso. Escolha outro.",
             ),
         },
     }

@@ -1,5 +1,5 @@
 //! Floating nameplates (`ADR-0025`, multiplayer parity): names and health bars
-//! above live remote players, followed peers, parked mounts, mini-bosses, and the
+//! above named local players, live remote players, followed peers, parked mounts, mini-bosses, and the
 //! active target, layered behind HUD panels (`GlobalZIndex(-10)`). Presentation only.
 
 use bevy::prelude::*;
@@ -167,13 +167,29 @@ pub(super) fn update(
     let mut shown: Vec<Candidate<'_>> = frame
         .entities
         .iter()
-        .filter(|entity| entity.life != EntityLife::Defeated && !entity.local)
+        .filter(|entity| entity.life != EntityLife::Defeated)
         .filter_map(|entity| {
             let id = catalog.0.definition_id(entity.content_ref)?;
             let key_pair = (entity.id, entity.generation);
             let targeted = frame.target == Some(key_pair);
             let is_followed = followed == Some(key_pair);
             let is_player_kind = matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider);
+            let public_identity = frame.public_identity(entity).filter(|_| is_player_kind);
+            if entity.local && public_identity.is_none() {
+                return None;
+            }
+            let player_name = || {
+                public_identity.map_or_else(
+                    || {
+                        format!(
+                            "{} #{}",
+                            i18n::tr(locale, TextKey::ExplorerPrefix),
+                            entity.id
+                        )
+                    },
+                    |identity| identity.display_name.clone(),
+                )
+            };
             let elite = id.kind == DefinitionKind::Creature
                 && catalog.0.species(id.key).is_some_and(|(region, species)| {
                     region
@@ -184,7 +200,10 @@ pub(super) fn update(
             let dist_sq = Vec2::new(entity.draw_x_cm, entity.draw_z_cm).distance_squared(local_pos);
 
             if targeted {
-                let mut label = display_name(locale, id.key);
+                let mut label = public_identity.map_or_else(
+                    || display_name(locale, id.key),
+                    |identity| identity.display_name.clone(),
+                );
                 if elite {
                     label.push_str("  ♦");
                 }
@@ -207,11 +226,7 @@ pub(super) fn update(
                     entity,
                     priority: 1,
                     dist_sq,
-                    label: format!(
-                        "› {} #{}",
-                        i18n::tr(locale, TextKey::ExplorerPrefix),
-                        entity.id
-                    ),
+                    label: format!("› {}", player_name()),
                     text_color: Color::srgb(0.54, 0.94, 1.0),
                     bar_color: Color::srgb(0.20, 0.62, 0.98),
                     standing: None,
@@ -222,11 +237,7 @@ pub(super) fn update(
                     entity,
                     priority: 2,
                     dist_sq,
-                    label: format!(
-                        "{} #{}",
-                        i18n::tr(locale, TextKey::ExplorerPrefix),
-                        entity.id
-                    ),
+                    label: player_name(),
                     text_color: Color::srgb(0.68, 0.90, 1.0),
                     bar_color: Color::srgb(0.18, 0.54, 0.92),
                     standing: None,

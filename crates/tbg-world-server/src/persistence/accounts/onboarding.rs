@@ -39,7 +39,7 @@ pub(crate) struct Choice {
 }
 
 /// The live session's character; a given id must match it.
-async fn signed_in(
+pub(super) async fn signed_in(
     tx: &Transaction<'_>,
     session: Hash,
     character: Option<i64>,

@@ -9,6 +9,7 @@ use super::{
     form::{Form, LOOKS, Notice, Page},
     labels, onboarding,
 };
+use crate::menu_scene::IllustratedLogin;
 use crate::{
     frontier_ui::{self, DEEP, SURFACE, TITLE_SIZE},
     game::{
@@ -16,7 +17,6 @@ use crate::{
         settings::SettingsState,
     },
 };
-use crate::menu_scene::IllustratedLogin;
 use bevy::{
     input::mouse::{MouseScrollUnit, MouseWheel},
     prelude::*,
@@ -139,7 +139,7 @@ pub(super) fn rebuild(
             Node {
                 width: percent(if home { 36. } else { 44. }),
                 max_width: px(if home { 440. } else { 590. }),
-                max_height: percent(83),
+                max_height: percent(if form.is_registration() { 88. } else { 83. }),
                 min_width: px(if home { 270. } else { 328. }),
                 margin: UiRect {
                     right: percent(if centered { 0.0 } else { 5.0 }),
@@ -242,7 +242,11 @@ fn request_status(
             | Notice::Expired
             | Notice::BadImport
             | Notice::Refused => DANGER,
-            Notice::Saved | Notice::Verified | Notice::Reset | Notice::Imported => SUCCESS,
+            Notice::Saved
+            | Notice::IdentitySaved
+            | Notice::Verified
+            | Notice::Reset
+            | Notice::Imported => SUCCESS,
             _ => GOLD,
         };
         notice(c, panel, msg, color, font);

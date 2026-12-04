@@ -5,14 +5,16 @@ use super::super::{
     progress::Progress, session::SessionState,
 };
 use super::{Peer, Ready};
-use crate::persistence::{StoredCharacter, Wallet};
+use crate::persistence::{StoredCharacter, VersionedIdentity, Wallet};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
-use tbg_world_core::{CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick};
+use tbg_world_core::{
+    CharacterId, CharacterRevision, ControlLease, EntityHandle, PlayerIdentity, Tick,
+};
 use tokio::time::Instant;
 
 /// 2: residents carry each mount's own experience (ADR-0031). An authority
@@ -60,6 +62,8 @@ pub(super) struct ResidentImage {
     wallet_revision: u64,
     carriage_revision: u64,
     appearance: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    identity: Option<(u64, String, String)>,
     account: Option<[u8; 32]>,
     appearance_cooldown_ms: u64,
     retired_ms: Option<u64>,
@@ -78,6 +82,8 @@ pub(in crate::runtime) struct SessionImage {
     pub applied: u64,
     pub resolved: u64,
     pub previous: Vec<EntityHandle>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub wants_player_identities: bool,
 }
 
 impl Owner {
@@ -111,6 +117,13 @@ impl Owner {
                 wallet_revision: r.wallet.revision,
                 carriage_revision: r.carriage_revision,
                 appearance,
+                identity: r.identity.as_ref().map(|identity| {
+                    (
+                        identity.revision,
+                        identity.profile.display_name.clone(),
+                        identity.profile.player_id.clone(),
+                    )
+                }),
                 account,
                 appearance_cooldown_ms,
                 retired_ms: r.retired_at.and_then(remaining),
@@ -255,6 +268,16 @@ impl Owner {
                     row.appearance_cooldown_ms,
                     now,
                 )?,
+                identity: match row.identity {
+                    Some((revision, display_name, player_id)) if revision != 0 => {
+                        Some(Arc::new(VersionedIdentity {
+                            profile: PlayerIdentity::new(&display_name, &player_id).ok()?,
+                            revision,
+                        }))
+                    }
+                    Some(_) => return None,
+                    None => None,
+                },
                 farm: None,
                 vault: None,
                 market: None,
@@ -313,6 +336,7 @@ mod tests {
                 wallet_revision: 1,
                 carriage_revision: 1,
                 appearance: 0,
+                identity: None,
                 account: None,
                 appearance_cooldown_ms: 0,
                 retired_ms: None,

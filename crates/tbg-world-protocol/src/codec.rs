@@ -144,6 +144,7 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::GEAR
                 | crate::server::LIFE
                 | crate::server::WANTED
+                | crate::server::PLAYER_IDENTITIES
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -160,9 +161,11 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::WANTED) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::PLAYER_IDENTITIES) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::WANTED) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::PLAYER_IDENTITIES) => {
+            Err(WireError::WrongDirection)
+        }
         _ => Err(WireError::UnknownOpcode),
     }
 }
@@ -216,6 +219,21 @@ impl Reader<'_> {
             Err(WireError::TrailingBytes)
         }
     }
+
+    pub(crate) fn text(&mut self, limit: usize) -> Result<String, WireError> {
+        let size = usize::from(self.take::<u8>()?);
+        if size > limit {
+            return Err(WireError::Oversized);
+        }
+        let (text, remaining) = self
+            .remaining
+            .split_at_checked(size)
+            .ok_or(WireError::Truncated)?;
+        self.remaining = remaining;
+        std::str::from_utf8(text)
+            .map(str::to_owned)
+            .map_err(|_| WireError::Malformed)
+    }
 }
 
 pub(crate) struct Writer {
@@ -250,5 +268,14 @@ impl Writer {
 
     pub(crate) fn finish(self) -> Vec<u8> {
         self.bytes
+    }
+
+    pub(crate) fn text(&mut self, text: &str) -> Result<(), WireError> {
+        self.append(&u8::try_from(text.len()).map_err(|_| WireError::Oversized)?)?;
+        if text.len() > self.limit - self.bytes.len() {
+            return Err(WireError::Oversized);
+        }
+        self.bytes.extend_from_slice(text.as_bytes());
+        Ok(())
     }
 }

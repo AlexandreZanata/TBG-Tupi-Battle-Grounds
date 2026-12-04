@@ -19,7 +19,7 @@ use super::{
     CONTROL_RESERVE, CloseReason, InputBinding, MAX_PENDING, Operation, QueuedInput,
     RELIABLE_CAPACITY, Reliable, Request, Session, SessionInput, reserve,
 };
-use crate::persistence::Wallet;
+use crate::persistence::{VersionedIdentity, Wallet};
 
 pub(crate) struct SessionState {
     pub(in crate::runtime) hot_peer: Option<crate::runtime::cutover::Peer>,
@@ -38,6 +38,8 @@ pub(crate) struct SessionState {
     pub(super) last_applied: u64,
     pub(super) last_resolved: u64,
     pub(super) previous: Vec<EntityHandle>,
+    pub(in crate::runtime) wants_player_identities: bool,
+    pub(super) identities_sent: Option<Vec<(EntityHandle, Arc<VersionedIdentity>)>>,
     pub(super) force_view: bool,
     /// The stable ledger this connection last received (ADR-0032). A new
     /// connection starts from the empty ledger its client also assumes.
@@ -77,6 +79,8 @@ impl SessionState {
             last_applied: 0,
             last_resolved: 0,
             previous: Vec::new(),
+            wants_player_identities: false,
+            identities_sent: None,
             force_view: true,
             stable_sent: tbg_world_protocol::StableView::default(),
         };
@@ -132,6 +136,7 @@ impl SessionState {
             applied: self.last_applied,
             resolved: self.last_resolved,
             previous: self.previous.clone(),
+            wants_player_identities: self.wants_player_identities,
         })
     }
 
@@ -147,6 +152,7 @@ impl SessionState {
         self.last_applied = saved.applied;
         self.last_resolved = saved.resolved;
         self.previous = saved.previous;
+        self.wants_player_identities = saved.wants_player_identities;
         socket.begin.region_epoch = self.epoch.get();
         *socket.input.inner.sequence.lock().ok()? =
             ClientSequence::after_committed(saved.resolved)?;
@@ -319,6 +325,7 @@ impl SessionState {
         self.view_seq = 0;
         self.last_applied = 0;
         self.previous.clear();
+        self.identities_sent = None;
         self.snapshots.send_replace(None);
         self.force_view = true;
         Some(())

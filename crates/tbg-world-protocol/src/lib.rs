@@ -29,6 +29,7 @@ pub use market::{
     MarketResult, MarketView,
 };
 mod codec;
+mod player_identity;
 mod reward;
 mod server;
 mod stable;
@@ -50,6 +51,9 @@ pub use client::{
 pub use codec::{
     HEADER_LEN, MAGIC, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SERVER_FRAME,
     MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, VERSION_MAJOR, VERSION_MINOR, WireError,
+};
+pub use player_identity::{
+    MAX_PLAYER_IDENTITIES, PLAYER_IDENTITY_QUERY, PlayerIdentities, PlayerIdentityRow,
 };
 pub use reward::{RewardCommit, RewardNotice, RewardPhase};
 pub use server::{
