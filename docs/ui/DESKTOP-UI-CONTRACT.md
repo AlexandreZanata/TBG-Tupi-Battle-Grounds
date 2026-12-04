@@ -522,3 +522,13 @@ F10 sends every root interface node to an inactive camera, so the world renders 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
 | F10 in game | Whole interface hidden, world unchanged; F10 restores it | Landing captures of release 0.8.0 | Pending | Pending (web phase deferred) |
+
+### Pose polish (order, clip clearance, handover & mount volumes)
+
+Eliminates 1-frame weapon attachment and first-person camera eye lag by ordering `AssetSystems::BindAttachments.after(riders::equip)` and `camera_mode::view::place` in `PostUpdate` after `PoseChainSet` and before `TransformSystems::Propagate`; clears the free left hand from the left thigh across all six humanoid rest clips (`humanoid_v2`); unifies pelvis-anchored primary-arm handovers (`HANDOVER_S = 0.45`, `CARRY_IN_S = 0.45`) and removes forend stroke snap; adds `MountProfile::upper_torso_capsule()` for Ankylosaurus carapace arm/weapon clearance while keeping wide flank capsules for leg IK; restores `arco-longo-ipe` seated forward-limb clearance and first-person `Look.blend > 0.75` face culling. Evidence: `docs/evidence/ORIGINS-POSE-POLISH.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Pose chain ordering & first-person eye placement | Attachments and first-person camera read the current frame's solved bones without 1-frame lag; face geometry masked above `Look.blend > 0.75`. | `pose_order::tests` PASS (schedule graph); `camera_mode::body::tests` PASS. | Pending | Pending (web phase deferred) |
+| Standing & seated rest clearance (all 6 humans, 3 mounts, 7 weapons) | `human_base` / `relic_scout` clear body (`<= 5.0 mm`) and mounts (`0.0 mm`), `arco_longo_ipe` seated spot check `0.0 mm` arms / `0.1 mm` body / `0.0 mm` mount on `raptor_forest` and `ankylosaurus_moss`; `frontier_soldier` seated `arm_l` retains `14.9–19.0 mm` cuirass-bulge contact. | `v3-rest` (81 standing, 216 seated) + `arco-spot` summary in evidence doc; 66/66 client unit tests PASS. | Pending | Pending (web phase deferred) |
+| Aim / shot / reload / rest handovers | Unified palm fade and pelvis-anchored curves with `0.0 mm` mount contact and `<= 1.93 mm` palm-to-weapon gap on non-carbine holds. | `v3-transitions` (144 runs) in evidence doc. | Pending | Pending (web phase deferred) |
