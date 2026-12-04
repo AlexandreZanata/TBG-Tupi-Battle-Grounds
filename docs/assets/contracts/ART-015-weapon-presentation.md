@@ -2,7 +2,7 @@
 
 **ID** — `ART-015`
 
-**Version** — 0.1.0 (**Proposed**, HUMAN/WEAPON/MOTION fidelity pass, 2026-12-04)
+**Version** — 0.2.0 (**Proposed**, Weapon Contact Solver V2, 2026-12-04; 0.1.0 HUMAN/WEAPON/MOTION fidelity pass)
 
 **Status** — Proposed. Defines what a ranged weapon asset exports so the client
 can hold, aim, fire and reload it with hands that touch the right surfaces,
@@ -153,6 +153,79 @@ reached → support hand to its key (same palm rule) → finger poses blended
 over the clip. Remote and far bodies use the same data; finger posing stops
 at the far animation LOD.
 
+### Contact solver V2
+
+The chain above keeps the hands on the weapon with an anatomical arm and an
+explicit contact model. Priorities, highest first: anatomy, contact, no
+penetration, continuity, framing. A pose that cannot satisfy them all gives
+up the lower ones: the palm misses rather than the wrist breaking, and a
+frame the clearance cannot solve shows the last valid placement.
+
+- **Arm.** The elbow is a hinge that never closes past 35° nor locks
+  straight (a target asks at most 97 % of the arm's length). Each wrist has
+  a comfortable range (flexion 65°, extension 60°, radial 18°, ulnar 32°,
+  twist 85°) that steers the choice and a passive range (80°/70°/20°/38°/90°)
+  it is finally held in, read in the hand bone's own rest frame. The forearm
+  takes half of the wrist's twist about its own long axis. A palm the wrist
+  cannot reach is held at the limit and the arm re-solves so the palm
+  arrives (up to four passes); a wrist still outside its range is held and
+  the palm misses.
+- **Elbow and roll choice.** The elbow swivel about the shoulder-to-wrist
+  line and the roll round the grip (`palms.<role>.grip`) come from a small
+  deterministic grid scored by wrist discomfort. Each arm remembers its last
+  choice: candidates pay a hysteresis cost per radian away from it, and the
+  held choice turns toward the frame's best at most 5 rad/s, so a change of
+  configuration swings the elbow over a few frames instead of snapping it.
+  The memory resets when the posed weapon changes.
+- **Hand keys.** A key's `at` is a weapon socket, the hand's own grip, or
+  `body.<socket>`; it carries a full palm frame (`normal`, `fingers`) in
+  that reference's frame, a `pose` (`grip` takes the pose that hand holds
+  this weapon with), whether the hand holds there (`contact`) and the joint
+  travel it rides (`follow`). A body key without a frame keeps the rotation
+  of its neighbour key, so a body key between weapon keys needs its own
+  frame.
+- **Contact phases.** Between two keys a hand is `free`, `approaching`,
+  `contacting`, `gripping`, `supporting`, `releasing` or `returning`. Only a
+  palm within 2 cm of its contact holds; a contact whose palm has not
+  arrived opens toward the relaxed hand between 15 and 45 mm of miss, so
+  fingers close only on contact.
+- **Carrying hand.** A weapon key may release the carrying hand (to reach a
+  pouch, the ramrod or the pan); the weapon stays where it settled and the
+  hand follows its own keys.
+- **Transfers.** A hand moving between two places with a hold on the weapon
+  at either end rides an arc out from the bore in between: 15 % of the
+  distance, at most 3 cm, at the middle of the move, and none at either
+  end. Out from the bore rather than along the palm normal, because a
+  normal slerped between two holds can face the weapon. The arc counts as a miss, so the fingers let go on the
+  way and close again where the hand arrives.
+- **Shot.** The kick builds over the first 10 % of the shot stroke (a few
+  frames) and recovers by the end of the authoritative cooldown, so no hand
+  jumps at the shot.
+- **Body clearance.** Capsules of the trunk, head and thighs (and the
+  mount) push the weapon out in at most four bounded steps; a placement
+  deeper than 8 mm is invalid and the last valid one is shown.
+
+### Contact Validator V2
+
+`tools/assets/previews/contact_sweep.py` freezes each weapon in the Pose Lab
+at the start of its aim and settled in it (`aim:0`, `aim:2`), and at 0, 25,
+50, 75 and 100 % of its fire and reload strokes plus every key, marker and
+component time, the middle of every key span (where eased motion is
+fastest), the kick's build-up, and 0.01 after each key and middle.
+`tools/assets/previews/contact_validator.py` skins the character's hands
+and the weapon from each report's node transforms and measures every hand
+vertex against the weapon. A frame fails on a hand deeper than 2 mm, a hand
+closed in the air (its keys ask for contact, its fingers are closed and
+nothing is within 3 mm), a holding palm more than 2 cm off its contact, a
+wrist strained past 0.2 rad, or the weapon more than 8 mm inside the body.
+Across samples it fails a palm faster than 4 m/s between two samples at
+most 0.011 of a stroke apart (timed with the weapon's authoritative release
+and reload seconds from `content/`), and a palm jumping more than 2 cm
+across a stroke boundary: the settled aim to the shot, the end of the shot
+to the reload, and the end of the reload to the start of the next aim.
+`--suggest` prints, for a hand too deep at one of its own keys, the
+smallest offset change that clears it while a digit still touches.
+
 ## Audio markers
 
 Each presentation profile places markers on the normalized reload and fire
@@ -179,11 +252,16 @@ step markers carry the sequence and the composite would repeat it.
 | `ART-015-I03` | Articulated joints carry the names above and rest in the ready state; the client moves them, never the clip. |
 | `ART-015-I04` | Presentation never creates, consumes or duplicates an item, projectile or sound beyond the authoritative action (ART-007-I08). |
 | `ART-015-I05` | The reload timeline is the authoritative reload phase; a choreography longer or shorter than the authoritative reload is time-scaled, never the reverse. |
+| `ART-015-I06` (**Proposed**) | On every frame the Pose Lab can freeze, each hand passes Contact Validator V2: no vertex deeper than 2 mm in the weapon, no closed hand in the air, no holding palm more than 2 cm off its contact, no wrist past its passive range by more than 0.2 rad, and the weapon no deeper than 8 mm in the body. |
+| `ART-015-I07` (**Proposed**) | No palm moves faster than 4 m/s within a stroke or jumps more than 2 cm across a stroke boundary (aim, shot, reload, aim), and no elbow changes configuration within one frame. |
 
 ## Implementation paths
 
 Generators in `tools/assets/generators/equipment/`, hand rig in
 `tools/assets/generators/humanoid/`, profiles in
 `crates/tbg-world-client/src/game/presentation/`, contact validation in
-`tools/assets/previews/hand_contact.py`, evidence in
-`docs/evidence/ORIGINS-HUMAN-WEAPON-FIDELITY.md`.
+`tools/assets/previews/hand_contact.py` (static grips) and
+`tools/assets/previews/contact_sweep.py` with `contact_validator.py` (the
+frames the game poses), evidence in
+`docs/evidence/ORIGINS-HUMAN-WEAPON-FIDELITY.md` and
+`docs/evidence/ORIGINS-WEAPON-CONTACT-V2.md`.

@@ -71,3 +71,50 @@ suggests socket and flexion corrections. Run it after changing a weapon's
 sockets or geometry, a grip pose, or the hand; its usage is in the script's
 docstring. The runtime never tests triangles: the grips are made correct
 offline and the client reproduces them exactly.
+
+## Authoring hand keys (Contact Solver V2)
+
+- End every stroke with the hands on their grips using `"pose": "grip"`:
+  it takes the pose that hand holds this weapon with, so a weapon that
+  overrides its grip pose never snaps from the family's pose.
+- Give every `body.<socket>` key a palm frame (`normal`, `fingers`). A body
+  key without one keeps its neighbour's rotation: a support palm turned up
+  under the forend, carried to a pouch, strains the wrist.
+- A weapon's fire grip (`grip.fire`, used for the first 0.12 of the shot)
+  must be fitted like its carrying grip; a bow whose fire grip differs from
+  its handle grip sinks into the riser on every release.
+- A hand moving between two places with a hold at either end rides a short
+  arc off the surface and opens its fingers on the way (ART-015 transfers).
+  A hand that carries something the model does not show (an arrow, a
+  cartridge) should travel with `"contact": false` and a relaxed pose: a
+  closed fist in the air reads as gripping nothing.
+- The reload is time-scaled to the authoritative reload (0.6 to 1.5 s), so
+  distance is speed. Every key span stops at its keys (eased), so a swing
+  peaks at 1.5 times its average speed. Give big swings (a long gun lowered
+  to the feet and raised again) their own long spans, and time the keys of
+  a hand that holds the weapon with the weapon's own keys.
+- Shorter weapons in a family usually need their own reload `weapon` keys:
+  the same offsets stand a short gun lower and strain both wrists.
+
+## Validating the posed frames (Contact Validator V2)
+
+The static check above proves a grip; the sweep proves what the game shows
+on every frame it can freeze:
+
+```bash
+WGPU_BACKEND=vulkan python3 tools/assets/previews/contact_sweep.py \
+  --client target/release/tbg-world-client --out /tmp/contact --jobs 4
+blender -b --factory-startup -t 2 \
+  --python tools/assets/previews/contact_validator.py -- /tmp/contact \
+  --json /tmp/contact.json --table /tmp/contact.md
+```
+
+The sweep runs the working tree's presentation files (it sets
+`TBG_PRESENTATION_DIR`), so a data change needs no rebuild. `--weapon ID`
+narrows it, `--aim-pitch R` aims up or down, `--character ID` poses another
+human and `--quarters` keeps only the aim and the quarter strokes (a quick
+pass). The validator's `--suggest` prints the offset change that clears a
+hand too deep at one of its keys. The validator's table lists
+every hand on every frame with its phase, contact, miss, strain, depth and
+nearest distance per digit, then the palm steps across keys and stroke
+boundaries. The rules are in the script's docstring and ART-015-I06/I07.

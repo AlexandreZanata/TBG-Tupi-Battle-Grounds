@@ -470,6 +470,18 @@ Every human is rebuilt on the `humanoid_v2` rig (three joints per digit) and eve
 | First-person framing | The carrying palm stays inside the frame around the sight line during reload and recoil excursions (an auto-hunt aimed off-camera keeps its natural placement), and reload or recoil turns are damped to 40 % so the stock never swings into the eye; a view switch glides between the shoulder and eye placements with the camera. | Live first-person hunt in the evidence document | Pending | Pending (web phase deferred) |
 | LOD | Finger posing and component motion run for local, near and mid bodies; far bodies keep the clip's fingers. | Same | Pending | Pending (web phase deferred) |
 
+### Weapon Contact Solver V2 (ART-015 0.2.0, Proposed)
+
+Holding, aiming, firing and reloading the seven ranged weapons are corrected in the shared client solver and the shared profile data, so every holder (local first person, local third person, remote players, mounted and on foot) changes the same way on every target. Wrists and elbows stay inside anatomical limits, and twist is shared with the forearm. Each arm keeps its elbow configuration from frame to frame. Fingers close only once the palm has reached a contact. The long guns are lowered to load with the butt by the feet. The shot's kick builds over the first tenth of the cooldown instead of in one frame. Damage, range, cadence, reload time and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-WEAPON-CONTACT-V2.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Aim and hold (all seven weapons) | Carrying and support palms meet their grip frames; wrists inside flexion, extension, deviation and twist limits; the bow hand on the riser and the draw hand at the anchor. | Pose Lab sweep and Contact Validator V2 tables in the evidence document | Pending | Pending (web phase deferred) |
+| Shot | Kick builds over 10 % of the cooldown and recovers by its end; the trigger finger squeezes for the first 12 %. | Same | Pending | Pending (web phase deferred) |
+| Reload choreography | Long guns are grounded to load (cartridge at the belt, pour, ram, prime, cock), the crossbow string is spanned and the bolt laid in the groove, the pistol breaks open at the breech with a pouch at the front of the belt, and bows reach to the back and nock on the string. The steps follow the authoritative reload phase, and the foley markers move with their steps. | Same, and live recordings | Pending | Pending (web phase deferred) |
+| First person | Same body and weapon solve as third person; only the eye-relative sight placement and the existing 40 % turn damping differ. | Live first-person recording | Pending | Pending (web phase deferred) |
+| Mounted | Same solve; the weapon is kept out of the rider's body and the mount's torso volume. | Live mounted recording | Pending | Pending (web phase deferred) |
+
 ### Human diversity pass (human family)
 
 The six humans differ in sex, height (1.62 to 1.84 m), build, age, skin, eye and hair colour, hairstyle, facial hair and resting expression, from new `humanoid_base_v1` recipe values (`female`, `age`, `brow_set`, `mouth_set`, `asymmetry`, ART-002 Proposed). Eyes gain lid margins, caruncles, sclera vessels and iris fibres; clothing gains seams, wear and dust. The `humanoid_v2` skeleton, hands, sockets, clip names and timing, gameplay and the place each character is used are unchanged, and every human stays inside the `character` budget. The same GLBs load on every target. Evidence: `docs/evidence/ORIGINS-HUMAN-DIVERSITY.md`.
