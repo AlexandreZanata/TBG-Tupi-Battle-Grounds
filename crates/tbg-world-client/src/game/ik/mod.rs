@@ -7,7 +7,7 @@ mod arm;
 mod hand_ik;
 mod stance;
 mod weapon_pose;
-pub(in crate::game) use hand_ik::ContactPhase;
+pub(in crate::game) use hand_ik::{ContactPhase, SADDLE_ELBOW_POLE};
 pub(in crate::game) use weapon_pose::WeaponStroke;
 mod clearance;
 mod leg_ik;
@@ -124,6 +124,13 @@ pub(in crate::game) struct RiderIkState {
     pub debug_stirrup_l: Option<Vec3>,
     pub debug_stirrup_r: Option<Vec3>,
     pub debug_grip_l: Option<Vec3>,
+}
+
+impl RiderIkState {
+    /// How far the weapon-led arm pose is in (1) or faded out to the clip (0).
+    pub(in crate::game) fn pose_weight(&self) -> f32 {
+        self.pose_weight
+    }
 }
 
 /// Legs, the left and right arm chains with their wrists, then the spine, neck and head the

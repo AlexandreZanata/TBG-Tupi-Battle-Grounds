@@ -482,6 +482,10 @@ pub(super) fn place_hand(
     )
 }
 
+/// The left elbow's bend direction while its palm rests on the saddle horn, in the chest
+/// (`spine_03`) frame.
+pub(in crate::game) const SADDLE_ELBOW_POLE: Vec3 = Vec3::new(0.62, -0.58, -0.45);
+
 /// Relaxed left hand resting on the saddle horn while riding.
 fn saddle_horn(
     bones: &AimBones,
@@ -510,7 +514,7 @@ fn saddle_horn(
         bones.forearm_l,
         palm,
         target,
-        chest.rotation() * Vec3::new(0.62, -0.58, -0.45),
+        chest.rotation() * SADDLE_ELBOW_POLE,
         ik.offhand_weight,
         bones.upperarm_len,
         bones.forearm_len,
