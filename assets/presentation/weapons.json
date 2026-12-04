@@ -1,0 +1,245 @@
+{
+ "schema_version": 1,
+ "_frames": "Weapon asset frame (ART-015): +Y up, +Z muzzle, +X weapon-left. Aim basis: +Z along the aim, +Y up, +X the shooter's left. `turn` is (muzzle up, muzzle left, roll) in degrees. Lengths in meters, times normalized to the authoritative phase.",
+ "families": {
+  "long": {
+   "primary_hand": "right",
+   "third_person_pose": true,
+   "ready": [0.045, -0.012, 0.18],
+   "sight": [-0.135, -0.115, 0.35],
+   "roll": -1.4,
+   "primary_elbow": [-0.55, -0.72, -0.26],
+   "support_elbow": [0.45, -0.82, -0.35],
+   "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "LongWeaponSupport"},
+   "palms": {
+    "primary": {"at": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0], "fingers": [0.0, -0.31, 0.95]},
+    "support": {"at": "grip_left", "normal": [-0.42, 0.9, 0.0], "fingers": [-0.94, 0.0, 0.34]}
+   },
+   "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
+   "joints": {
+    "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 38.0},
+    "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": -55.0},
+    "ramrod": {"translate": [0.0, 0.0, 0.42]}
+   },
+   "voice_reload_start": false,
+   "aim": {"settle_s": 0.25, "components": {}},
+   "fire": {
+    "recoil": {"back": 0.10, "lift": 6.0, "roll": 2.0},
+    "weapon": [],
+    "support": [],
+    "components": {
+     "flint_hammer": [[0.0, 0.0], [0.04, 1.0], [1.0, 1.0]],
+     "flint_frizzen": [[0.0, 0.0], [0.02, 0.0], [0.06, 1.0], [1.0, 1.0]]
+    },
+    "markers": []
+   },
+   "reload": {
+    "clip_weight": 1.0,
+    "weapon": [
+     {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
+     {"t": 0.18, "offset": [0.02, -0.10, -0.04], "turn": [34.0, -8.0, 14.0]},
+     {"t": 0.62, "offset": [0.03, -0.12, -0.05], "turn": [38.0, -10.0, 16.0]},
+     {"t": 0.74, "offset": [0.01, -0.08, -0.02], "turn": [6.0, -4.0, -10.0]},
+     {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
+    ],
+    "support": [
+     {"t": 0.0, "at": "hand_support", "pose": "LongWeaponSupport"},
+     {"t": 0.10, "at": "hand_support", "offset": [0.03, 0.03, -0.05], "pose": "OpenHand"},
+     {"t": 0.22, "at": "body.hip", "offset": [0.0, 0.02, 0.06], "pose": "ReloadInteraction"},
+     {"t": 0.34, "at": "reload_muzzle", "offset": [0.0, 0.05, 0.02], "pose": "ReloadInteraction"},
+     {"t": 0.44, "at": "reload_ramrod", "offset": [0.0, -0.01, 0.0], "pose": "ReloadInteraction"},
+     {"t": 0.54, "at": "reload_ramrod", "offset": [0.0, -0.01, 0.0], "pose": "ReloadInteraction"},
+     {"t": 0.62, "at": "reload_ramrod", "offset": [0.0, -0.01, 0.0], "pose": "PalmPress"},
+     {"t": 0.72, "at": "reload_pan", "offset": [0.01, 0.02, 0.0], "pose": "ReloadInteraction"},
+     {"t": 0.86, "at": "hand_support", "offset": [0.0, 0.02, -0.03], "pose": "OpenHand"},
+     {"t": 1.0, "at": "hand_support", "pose": "LongWeaponSupport"}
+    ],
+    "components": {
+     "flint_hammer": [[0.0, 1.0], [0.76, 1.0], [0.86, 0.0], [1.0, 0.0]],
+     "flint_frizzen": [[0.0, 1.0], [0.68, 1.0], [0.74, 0.0], [1.0, 0.0]],
+     "ramrod": [[0.0, 0.0], [0.44, 0.0], [0.52, 1.0], [0.56, 0.7], [0.60, 1.0], [0.64, 0.0], [1.0, 0.0]]
+    },
+    "markers": [["contact", 0.20], ["ramrod", 0.48], ["prime", 0.70], ["cock", 0.84], ["mech", 0.93]]
+   }
+  },
+  "sidearm": {
+   "primary_hand": "right",
+   "third_person_pose": true,
+   "ready": [0.075, -0.075, 0.34],
+   "sight": [-0.12, -0.12, 0.38],
+   "roll": 4.6,
+   "primary_elbow": [-0.55, -0.72, -0.26],
+   "support_elbow": [0.45, -0.82, -0.35],
+   "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "LongWeaponSupport"},
+   "palms": {
+    "primary": {"at": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0], "fingers": [0.0, -0.42, 0.91]},
+    "support": {"at": "grip_left", "normal": [-0.5, 0.86, 0.0], "fingers": [-0.9, -0.2, 0.38]}
+   },
+   "stow": {"offset": [-0.17, -0.14, -0.01], "direction": [0.48, 0.88, 0.0], "roll": 0.0},
+   "joints": {
+    "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 36.0},
+    "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": -50.0},
+    "pistol_barrels": {"rotate": [1.0, 0.0, 0.0], "degrees": 34.0}
+   },
+   "voice_reload_start": false,
+   "aim": {"settle_s": 0.2, "components": {}},
+   "fire": {
+    "recoil": {"back": 0.09, "lift": 11.0, "roll": 10.9},
+    "weapon": [],
+    "support": [],
+    "components": {
+     "flint_hammer": [[0.0, 0.0], [0.05, 1.0], [1.0, 1.0]],
+     "flint_frizzen": [[0.0, 0.0], [0.02, 0.0], [0.08, 1.0], [1.0, 1.0]]
+    },
+    "markers": []
+   },
+   "reload": {
+    "clip_weight": 1.0,
+    "weapon": [
+     {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
+     {"t": 0.16, "offset": [0.03, -0.10, -0.08], "turn": [24.0, -10.0, 28.0]},
+     {"t": 0.60, "offset": [0.03, -0.11, -0.09], "turn": [28.0, -12.0, 30.0]},
+     {"t": 0.72, "offset": [0.01, -0.06, -0.05], "turn": [-10.0, -4.0, 8.0]},
+     {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
+    ],
+    "support": [
+     {"t": 0.0, "at": "hand_support", "pose": "LongWeaponSupport"},
+     {"t": 0.12, "at": "reload_breech", "offset": [0.02, 0.03, 0.04], "pose": "PalmPress"},
+     {"t": 0.30, "at": "body.hip", "offset": [0.0, 0.02, 0.06], "pose": "ReloadInteraction"},
+     {"t": 0.46, "at": "reload_breech", "offset": [0.0, 0.03, 0.06], "pose": "ReloadInteraction"},
+     {"t": 0.60, "at": "reload_breech", "offset": [0.0, 0.05, 0.08], "pose": "PalmPress"},
+     {"t": 0.76, "at": "reload_pan", "offset": [0.01, 0.02, 0.0], "pose": "ReloadInteraction"},
+     {"t": 1.0, "at": "hand_support", "pose": "LongWeaponSupport"}
+    ],
+    "components": {
+     "flint_hammer": [[0.0, 1.0], [0.80, 1.0], [0.90, 0.0], [1.0, 0.0]],
+     "flint_frizzen": [[0.0, 1.0], [0.72, 1.0], [0.78, 0.0], [1.0, 0.0]],
+     "pistol_barrels": [[0.0, 0.0], [0.08, 0.0], [0.18, 1.0], [0.56, 1.0], [0.62, 0.0], [1.0, 0.0]]
+    },
+    "markers": [["contact", 0.14], ["close", 0.62], ["prime", 0.76], ["cock", 0.88]]
+   }
+  },
+  "crossbow": {
+   "primary_hand": "right",
+   "third_person_pose": true,
+   "ready": [0.045, -0.012, 0.18],
+   "sight": [-0.135, -0.115, 0.35],
+   "roll": -1.4,
+   "primary_elbow": [-0.55, -0.72, -0.26],
+   "support_elbow": [0.45, -0.82, -0.35],
+   "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "CrossbowSupport"},
+   "palms": {
+    "primary": {"at": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0], "fingers": [0.0, -0.31, 0.95]},
+    "support": {"at": "grip_left", "normal": [-0.42, 0.9, 0.0], "fingers": [-0.94, 0.0, 0.34]}
+   },
+   "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
+   "joints": {
+    "crossbow_string": {"translate": [0.0, 0.0, 0.20]},
+    "crossbow_bolt": {"hide": true}
+   },
+   "voice_reload_start": false,
+   "aim": {"settle_s": 0.25, "components": {}},
+   "fire": {
+    "recoil": {"back": 0.06, "lift": 3.0, "roll": 1.5},
+    "weapon": [],
+    "support": [],
+    "components": {
+     "crossbow_string": [[0.0, 0.0], [0.03, 1.0], [1.0, 1.0]],
+     "crossbow_bolt": [[0.0, 0.0], [0.01, 1.0], [1.0, 1.0]]
+    },
+    "markers": []
+   },
+   "reload": {
+    "clip_weight": 1.0,
+    "weapon": [
+     {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
+     {"t": 0.16, "offset": [0.0, -0.12, -0.02], "turn": [-22.0, -6.0, 6.0]},
+     {"t": 0.52, "offset": [0.0, -0.13, -0.04], "turn": [-26.0, -8.0, 8.0]},
+     {"t": 0.82, "offset": [0.0, -0.08, -0.02], "turn": [-10.0, -4.0, 4.0]},
+     {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
+    ],
+    "support": [
+     {"t": 0.0, "at": "hand_support", "pose": "CrossbowSupport"},
+     {"t": 0.14, "at": "reload_string", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip"},
+     {"t": 0.48, "at": "reload_latch", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip"},
+     {"t": 0.62, "at": "body.hip", "offset": [0.0, 0.02, 0.05], "pose": "ReloadInteraction"},
+     {"t": 0.78, "at": "reload_groove", "offset": [0.0, 0.03, 0.0], "pose": "ReloadInteraction"},
+     {"t": 1.0, "at": "hand_support", "pose": "CrossbowSupport"}
+    ],
+    "components": {
+     "crossbow_string": [[0.0, 1.0], [0.14, 1.0], [0.48, 0.0], [1.0, 0.0]],
+     "crossbow_bolt": [[0.0, 1.0], [0.76, 1.0], [0.77, 0.0], [1.0, 0.0]]
+    },
+    "markers": [["draw", 0.18], ["latch", 0.48], ["contact", 0.60], ["nock", 0.77], ["mech", 0.94]]
+   }
+  },
+  "bow": {
+   "primary_hand": "left",
+   "third_person_pose": true,
+   "ready": [-0.06, 0.07, 0.55],
+   "sight": [0.075, -0.07, 0.56],
+   "roll": 10.0,
+   "primary_elbow": [0.62, -0.72, 0.05],
+   "support_elbow": [-0.55, 0.15, -0.82],
+   "grip": {"primary": "BowGrip", "fire": "BowGrip", "support": "BowStringGrip"},
+   "palms": {
+    "primary": {"at": [0.0, 0.0, 0.0], "normal": [-0.82, 0.0, 0.57], "fingers": [0.57, 0.0, 0.82]},
+    "support": {"at": "hand_support", "normal": [1.0, 0.0, 0.0], "fingers": [0.0, 0.0, 1.0]}
+   },
+   "stow": {"offset": [-0.20, -0.08, -0.10], "direction": [0.80, 0.10, 0.0], "roll": 0.70},
+   "joints": {
+    "bow_string": {"translate": [0.0, 0.0, -0.48]},
+    "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -11.0},
+    "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": 11.0},
+    "bow_arrow": {"hide": true}
+   },
+   "voice_reload_start": false,
+   "aim": {"settle_s": 0.45, "components": {"bow_string": 1.0, "bow_limb_upper": 1.0, "bow_limb_lower": 1.0}},
+   "fire": {
+    "recoil": {"back": -0.03, "lift": -3.0, "roll": 0.0},
+    "weapon": [],
+    "support": [
+     {"t": 0.0, "at": "hand_primary", "offset": [-0.02, 0.0, -0.60], "pose": "BowStringGrip"},
+     {"t": 0.05, "at": "hand_primary", "offset": [-0.03, 0.0, -0.64], "pose": "BowRelease"},
+     {"t": 1.0, "at": "hand_primary", "offset": [-0.03, -0.02, -0.64], "pose": "BowRelease"}
+    ],
+    "components": {
+     "bow_string": [[0.0, 1.0], [0.03, 0.0], [1.0, 0.0]],
+     "bow_limb_upper": [[0.0, 1.0], [0.03, 0.0], [0.06, 0.12], [0.1, 0.0], [1.0, 0.0]],
+     "bow_limb_lower": [[0.0, 1.0], [0.03, 0.0], [0.06, 0.12], [0.1, 0.0], [1.0, 0.0]],
+     "bow_arrow": [[0.0, 0.0], [0.01, 1.0], [1.0, 1.0]]
+    },
+    "markers": []
+   },
+   "reload": {
+    "clip_weight": 0.12,
+    "weapon": [
+     {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
+     {"t": 0.30, "offset": [0.03, -0.06, -0.06], "turn": [-6.0, 4.0, 18.0]},
+     {"t": 0.62, "offset": [0.02, -0.04, -0.04], "turn": [-4.0, 2.0, 14.0]},
+     {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
+    ],
+    "support": [
+     {"t": 0.0, "at": "hand_primary", "offset": [-0.03, -0.02, -0.64], "pose": "BowRelease"},
+     {"t": 0.26, "at": "body.back", "offset": [-0.06, 0.18, -0.04], "pose": "ReloadInteraction"},
+     {"t": 0.52, "at": "arrow_rest", "offset": [-0.01, 0.0, -0.36], "pose": "ReloadInteraction"},
+     {"t": 0.64, "at": "hand_support", "pose": "ReloadInteraction"},
+     {"t": 1.0, "at": "hand_support", "pose": "BowStringGrip"}
+    ],
+    "components": {
+     "bow_arrow": [[0.0, 1.0], [0.55, 1.0], [0.56, 0.0], [1.0, 0.0]]
+    },
+    "markers": [["contact", 0.24], ["nock", 0.60], ["draw", 0.94]]
+   }
+  }
+ },
+ "weapons": {
+  "besta-tupi": {"family": "crossbow"},
+  "bacamarte-silex": {"family": "long", "overrides": {"fire_recoil": {"back": 0.12, "lift": 9.0, "roll": 3.0}}},
+  "carabina-explorador": {"family": "long"},
+  "pistola-silex-dupla": {"family": "sidearm"},
+  "arco-longo-ipe": {"family": "bow"},
+  "mosquete-cacador-alfa": {"family": "long", "overrides": {"stow": {"offset": [-0.20, -0.32, -0.08], "direction": [0.54, 0.84, 0.02], "roll": 0.0}, "fire_recoil": {"back": 0.12, "lift": 8.0, "roll": 2.0}}},
+  "arco-explorador": {"family": "bow", "overrides": {"voice_reload_start": true, "stow": {"offset": [-0.18, -0.10, -0.10], "direction": [0.78, 0.18, 0.0], "roll": 0.70}}}
+ }
+}
