@@ -111,6 +111,12 @@ POSES = {
         "index": (0.0, 17.0, 22.0, 28.5), "middle": (0.0, 52.0, 70.0, 40.5), "ring": (1.0, 58.0, 71.0, 41.5),
         "pinky": (2.0, 64.0, 78.0, 46.0), "thumb": (32.0, -6.0, 0.0, 0.0),
     },
+    # Musket barrel held upright while loading (support hand): a hammer grip from the flank, the fingers
+    # round the front of the barrel and the thumb along it toward the muzzle (fitted at 0.80 m along it).
+    "BarrelWrap": {
+        "index": (-2.0, 57.0, 70.0, 40.5), "middle": (0.0, 62.0, 76.0, 44.0), "ring": (-1.0, 63.0, 77.0, 45.0),
+        "pinky": (-3.0, 64.0, 78.0, 46.0), "thumb": (-10.0, -3.0, 4.0, 5.0),
+    },
     # Longbow handle (arco-longo-ipe): the handle across the palm, every finger closed round it.
     "BowHandleGrip": {
         "index": (2.0, 42.0, 88.0, 51.0), "middle": (0.0, 62.0, 88.0, 51.0), "ring": (-1.0, 63.0, 83.0, 48.5),

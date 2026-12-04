@@ -692,8 +692,8 @@ mod tests {
         assert!(Book::parse(&text.replace("[\"cock\", 0.84]", "[\"bang\", 0.84]")).is_err());
         assert!(
             Book::parse(&text.replace(
-                "\"t\": 0.74, \"offset\": [0.01, -0.08, -0.02]",
-                "\"t\": 0.04, \"offset\": [0.01, -0.08, -0.02]"
+                "\"t\": 0.86, \"offset\": [0.07, -0.3, 0.02]",
+                "\"t\": 0.04, \"offset\": [0.07, -0.3, 0.02]"
             ))
             .is_err()
         );
