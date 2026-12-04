@@ -9,6 +9,7 @@ mod lights;
 mod observations;
 mod render_assets;
 mod session;
+mod ui_churn;
 
 pub use session::SessionSample;
 
@@ -63,6 +64,7 @@ pub struct ProfileRun {
     recorded_seconds: Option<f32>,
     slow_frames: Vec<SlowFrame>,
     session: Option<session::SessionObservation>,
+    ui_churn: ui_churn::UiChurn,
     written: bool,
 }
 
@@ -142,12 +144,13 @@ pub fn install(app: &mut App, scene: &'static str, options: ProfileOptions) {
         recorded_seconds: None,
         slow_frames: Vec::with_capacity(SLOW_FRAME_DETAILS),
         session: None,
+        ui_churn: ui_churn::UiChurn::default(),
         written: false,
     })
     .init_resource::<ProfileReady>()
     .add_plugins(bevy::render::diagnostic::RenderDiagnosticsPlugin)
     .add_systems(First, begin_update.after(TimeSystems))
-    .add_systems(Last, record);
+    .add_systems(Last, (ui_churn::observe, record).chain());
 }
 
 /// Start timing after the clock update so explicit frame pacing is outside this scope.
@@ -189,7 +192,7 @@ fn record(
     let Some(assets) = asset_probe.result() else {
         return;
     };
-    let report = serde_json::json!({
+    let mut report = serde_json::json!({
         "report_version": 3,
         "scene": run.scene,
         "build": if cfg!(debug_assertions) { "debug" } else { "release" },
@@ -246,6 +249,9 @@ fn record(
             "external_telemetry": "GPU load, clocks, temperature, power, draw submissions, per-thread CPU and OS presentation timings require external instrumentation.",
         },
     });
+    // Added outside the macro above, which is at the default recursion limit.
+    report["ui_changes"] = serde_json::json!(run.ui_churn.summary());
+    report["measurement_scope"]["ui_changes"] = "UI components marked changed per recorded frame (a changed Node triggers a Taffy layout pass); sources name the first client component on changed nodes, sampled every 30th frame.".into();
     let exit_status = match write_report(&run.options.report, &report) {
         Ok(()) => AppExit::Success,
         Err(error) => {
