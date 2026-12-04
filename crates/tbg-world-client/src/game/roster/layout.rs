@@ -1,8 +1,9 @@
 //! Field dossier cards and rotating on-foot or saddled character portraits.
 
 use super::{RosterState, entries};
+use crate::frontier_ui as theme;
 use crate::game::{
-    hud::theme,
+    counter_kit::header_node,
     i18n::{Locale, UiFont, ui_text_font},
     map::GameplayHud,
     settings::SettingsState,
@@ -59,14 +60,15 @@ fn button(parent: &mut ChildSpawnerCommands, action: Action, caption: Caption, f
             action,
             RelativeCursorPosition::default(),
             Node {
+                border_radius: theme::small_radius(),
                 padding: UiRect::axes(px(13.), px(7.)),
                 border: UiRect::all(px(1.)),
                 ..default()
             },
-            BorderColor::all(theme::PANEL_BORDER),
-            BackgroundColor(theme::CARD_BG),
+            BorderColor::all(theme::BORDER),
+            BackgroundColor(theme::CARD),
         ))
-        .with_children(|p| label(p, caption, font, 14., theme::TEXT_IVORY));
+        .with_children(|p| label(p, caption, font, 14., theme::IVORY));
 }
 
 pub(super) fn setup(
@@ -103,44 +105,36 @@ pub(super) fn setup(
                 ..default()
             },
             GlobalZIndex(89),
-            BackgroundColor(Color::srgba(0.025, 0.035, 0.028, 0.66)),
+            BackgroundColor(theme::SCRIM),
         ))
         .with_children(|p| {
             p.spawn((
                 crate::game::hud::viewport::HudDock::ModalCentre,
                 Node {
-                    width: px(746.),
+                    width: px(820.),
                     max_width: percent(94.),
                     padding: UiRect::all(px(20.)),
                     border: UiRect::all(px(1.)),
                     flex_direction: FlexDirection::Column,
                     row_gap: px(12.),
+                    border_radius: theme::radius(),
                     ..default()
                 },
+                BackgroundColor(theme::SURFACE),
+                BorderColor::all(theme::BRONZE),
             ))
             .with_children(|p| {
-                // The same stamped frame as the field HUD, behind the dossier content.
-                p.spawn((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: px(0),
-                        right: px(0),
-                        top: px(0),
-                        bottom: px(0),
-                        ..default()
-                    },
-                    ZIndex(-1),
-                    crate::game::hud::viewport::sliced_skin(&server, "ui/field-kit/satchel.png"),
-                ));
-                p.spawn(Node {
-                    justify_content: JustifyContent::SpaceBetween,
-                    align_items: AlignItems::Center,
-                    ..default()
-                })
-                .with_children(|p| {
-                    label(p, Caption::Heading, &font, 23., theme::TEXT_GOLD);
-                    button(p, Action::Close, Caption::Close, &font);
-                });
+                p.spawn((header_node(), BorderColor::all(theme::BORDER)))
+                    .with_children(|p| {
+                        p.spawn((
+                            Caption::Heading,
+                            Text::new(""),
+                            TextFont::from_font_size(theme::TITLE_SIZE)
+                                .with_font(theme::title_font(&server)),
+                            TextColor(theme::IVORY),
+                        ));
+                        button(p, Action::Close, Caption::Close, &font);
+                    });
                 p.spawn(Node {
                     column_gap: px(16.),
                     ..default()
@@ -163,10 +157,11 @@ pub(super) fn setup(
                                     padding: UiRect::all(px(4.)),
                                     border: UiRect::all(px(1.)),
                                     column_gap: px(7.),
+                                    border_radius: theme::small_radius(),
                                     ..default()
                                 },
-                                BorderColor::all(theme::PANEL_BORDER),
-                                BackgroundColor(theme::CARD_BG),
+                                BorderColor::all(theme::BORDER),
+                                BackgroundColor(theme::CARD),
                             ))
                             .with_children(|p| {
                                 p.spawn((
@@ -179,7 +174,7 @@ pub(super) fn setup(
                                         ..default()
                                     },
                                 ));
-                                label(p, Caption::Card(i), &font, 14., theme::TEXT_IVORY);
+                                label(p, Caption::Card(i), &font, 14., theme::IVORY);
                             });
                         }
                     });
@@ -200,8 +195,13 @@ pub(super) fn setup(
                         ..default()
                     })
                     .with_children(|p| {
-                        label(p, Caption::Name, &font, 23., theme::TEXT_IVORY);
-                        label(p, Caption::Description, &font, 15., theme::TEXT_MUTED);
+                        p.spawn((
+                            Caption::Name,
+                            Text::new(""),
+                            TextFont::from_font_size(24.).with_font(theme::title_font(&server)),
+                            TextColor(theme::IVORY),
+                        ));
+                        label(p, Caption::Description, &font, 15., theme::SECONDARY);
                         p.spawn(Node {
                             column_gap: px(4.),
                             flex_wrap: FlexWrap::Wrap,
@@ -226,7 +226,12 @@ pub(super) fn update(
     mut panel: Single<&mut Node, With<Panel>>,
     mut image: Single<&mut ImageNode, With<Preview>>,
     mut captions: Query<(&Caption, &mut Text)>,
-    mut buttons: Query<(&Action, &RelativeCursorPosition, &mut BackgroundColor)>,
+    mut buttons: Query<(
+        &Action,
+        &RelativeCursorPosition,
+        &mut BackgroundColor,
+        &mut BorderColor,
+    )>,
 ) {
     panel.display = if state.open {
         Display::Flex
@@ -260,15 +265,20 @@ pub(super) fn update(
         layout: portraits.atlas.clone(),
         index: (time.elapsed_secs() * 2.0) as usize % 8,
     });
-    for (action, cursor, mut bg) in &mut buttons {
+    for (action, cursor, mut bg, mut border) in &mut buttons {
         let selected =
             *action == Action::Select(state.choice) || *action == Action::Mounted(state.mounted);
-        bg.0 = if selected {
-            Color::srgb(0.30, 0.34, 0.23)
+        bg.set_if_neq(BackgroundColor(if selected || *action == Action::Equip {
+            theme::SELECTED
         } else if cursor.cursor_over() {
-            Color::srgb(0.27, 0.26, 0.19)
+            theme::ELEVATED
         } else {
-            theme::CARD_BG
-        };
+            theme::CARD
+        }));
+        border.set_if_neq(BorderColor::all(if selected || *action == Action::Equip {
+            theme::GOLD
+        } else {
+            theme::BORDER
+        }));
     }
 }

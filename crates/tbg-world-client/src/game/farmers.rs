@@ -1,7 +1,13 @@
 //! Show a nearby farm worker's quote and submit material exchanges through the live game session.
 use super::{
-    GameCatalog, GameFrame, Link, Session, hud::theme, i18n::Locale, send, settings::SettingsState,
+    GameCatalog, GameFrame, Link, Session,
+    counter_kit::trade_image,
+    hunter_bag::item_icon,
+    i18n::{self, Locale},
+    send,
+    settings::SettingsState,
 };
+use crate::frontier_ui as theme;
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{
     Position,
@@ -22,6 +28,15 @@ pub(super) enum Caption {
 }
 #[derive(Component)]
 pub(super) struct Choice(u8);
+
+const MATERIALS: [&str; 3] = ["plant_fiber", "wood", "healing_herb"];
+
+#[derive(Component)]
+pub(super) struct TradeMaterial {
+    received: bool,
+    material: usize,
+}
+
 #[derive(Resource, Default)]
 pub(super) struct InteractionState {
     near: Option<u8>,
@@ -29,7 +44,7 @@ pub(super) struct InteractionState {
     last_request: Option<f64>,
 }
 
-pub(super) fn setup(mut commands: Commands) {
+pub(super) fn setup(mut commands: Commands, assets: Res<AssetServer>, font: Res<i18n::UiFont>) {
     commands.init_resource::<InteractionState>();
     let panel = commands
         .spawn((
@@ -40,29 +55,35 @@ pub(super) fn setup(mut commands: Commands) {
                 position_type: PositionType::Absolute,
                 right: px(22),
                 bottom: px(104),
-                width: px(310),
+                width: px(338),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(7),
                 padding: UiRect::all(px(13)),
                 border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(8)),
+                border_radius: theme::radius(),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::PANEL_BG),
-            BorderColor::all(theme::PANEL_BORDER),
+            BackgroundColor(theme::SURFACE),
+            BorderColor::all(theme::BRONZE),
         ))
         .id();
+    commands.spawn((
+        Caption::Name,
+        Text::new(""),
+        TextFont::from_font_size(23.).with_font(theme::title_font(&assets)),
+        TextColor(theme::IVORY),
+        ChildOf(panel),
+    ));
+    setup_offer(&mut commands, &assets, &font, panel);
     for (cap, size, tint) in [
-        (Caption::Name, 19., theme::TEXT_GOLD),
-        (Caption::Offer, 14., theme::TEXT_IVORY),
-        (Caption::Inventory, 13., theme::TEXT_IVORY),
-        (Caption::Status, 12., theme::TEXT_MUTED),
+        (Caption::Inventory, 13., theme::IVORY),
+        (Caption::Status, 12., theme::SECONDARY),
     ] {
         commands.spawn((
             cap,
             Text::new(""),
-            TextFont::from_font_size(size),
+            i18n::ui_text_font(&font, size),
             TextColor(tint),
             ChildOf(panel),
         ));
@@ -78,21 +99,55 @@ pub(super) fn setup(mut commands: Commands) {
                     padding: UiRect::axes(px(10), px(4)),
                     align_items: AlignItems::Center,
                     border: UiRect::all(px(1)),
-                    border_radius: BorderRadius::all(px(4)),
+                    border_radius: theme::small_radius(),
                     ..default()
                 },
-                BackgroundColor(theme::CARD_BG),
-                BorderColor::all(theme::PANEL_BORDER),
+                BackgroundColor(theme::CARD),
+                BorderColor::all(theme::BRONZE),
             ))
             .id();
         commands.spawn((
             cap,
             Text::new(""),
-            TextFont::from_font_size(14.),
-            TextColor(theme::TEXT_IVORY),
+            i18n::ui_text_font(&font, theme::TEXT_SIZE),
+            TextColor(theme::IVORY),
             ChildOf(button),
         ));
     }
+}
+
+fn setup_offer(cmd: &mut Commands, assets: &AssetServer, font: &i18n::UiFont, panel: Entity) {
+    let row = cmd
+        .spawn((
+            Node {
+                width: percent(100),
+                column_gap: px(10),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::SpaceBetween,
+                ..default()
+            },
+            ChildOf(panel),
+        ))
+        .id();
+    let path = item_icon(MATERIALS[0]);
+    let take = trade_image(cmd, row, assets, path, 62., 4.);
+    cmd.entity(take).insert(TradeMaterial {
+        received: false,
+        material: 0,
+    });
+    cmd.spawn((
+        Caption::Offer,
+        Text::new(""),
+        TextLayout::justify(Justify::Center),
+        i18n::ui_text_font(font, 14.),
+        TextColor(theme::IVORY),
+        ChildOf(row),
+    ));
+    let give = trade_image(cmd, row, assets, path, 62., 4.);
+    cmd.entity(give).insert(TradeMaterial {
+        received: true,
+        material: 0,
+    });
 }
 
 pub(super) fn nearby(frame: &GameFrame, catalog: &GameCatalog) -> Option<(f32, u8)> {
@@ -201,12 +256,14 @@ pub(super) fn update(
     city: Res<super::city::ServiceContext>,
     mouse: Res<ButtonInput<MouseButton>>,
     time: Res<Time>,
+    assets: Res<AssetServer>,
     mut state: ResMut<InteractionState>,
     mut session: ResMut<Session>,
     mut link: NonSendMut<Link>,
     mut panel: Single<&mut Node, (With<FarmPanel>, Without<Choice>)>,
     mut buttons: Query<(&Choice, &RelativeCursorPosition, &mut Node), Without<FarmPanel>>,
     mut text: Query<(&Caption, &mut Text)>,
+    mut thumbnails: Query<(&mut TradeMaterial, &mut ImageNode)>,
 ) {
     let near = city.farmer();
     if state.near != near {
@@ -227,6 +284,17 @@ pub(super) fn update(
         return;
     };
     panel.display = Display::Flex;
+    for (mut current, mut image) in &mut thumbnails {
+        let material = usize::from(if current.received {
+            role.give[0]
+        } else {
+            role.take[0]
+        });
+        if current.material != material {
+            current.material = material;
+            image.image = assets.load(item_icon(MATERIALS[material]));
+        }
+    }
     let now = time.elapsed_secs_f64();
     let snapshot = session.sync.farm.filter(|n| n.farmer == id);
     let pt = settings.active_locale() == Locale::PtBr;

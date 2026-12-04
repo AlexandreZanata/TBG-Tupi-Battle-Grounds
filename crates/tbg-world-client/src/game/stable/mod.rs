@@ -7,14 +7,15 @@ mod ledger;
 pub(super) use interaction::update;
 pub(super) use layout::setup;
 
+use crate::frontier_ui as theme;
 use bevy::prelude::*;
 
-pub(super) const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
-pub(super) const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
-pub(super) const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
-pub(super) const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
-pub(super) const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
-pub(super) const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
+pub(super) const CARD_BG: Color = theme::CARD;
+pub(super) const BORDER_BRASS: Color = theme::BORDER;
+pub(super) const BORDER_ACTIVE: Color = theme::GOLD;
+pub(super) const TEXT_IVORY: Color = theme::IVORY;
+pub(super) const TEXT_MUTED: Color = theme::SECONDARY;
+pub(super) const TEXT_GOLD: Color = theme::GOLD;
 
 #[derive(Resource, Default)]
 pub(super) struct StableUiState {

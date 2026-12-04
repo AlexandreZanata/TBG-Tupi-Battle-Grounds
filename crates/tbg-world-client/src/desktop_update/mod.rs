@@ -1,5 +1,6 @@
 //! Shared native desktop update controls. Downloads stay off the render thread and activation requires a separate click.
 
+use crate::frontier_ui as ui;
 use crate::game::{
     i18n::{Locale, UiFont, ui_text_font},
     settings::SettingsState,
@@ -75,24 +76,40 @@ pub(crate) fn widget(c: &mut Commands, parent: Entity, font: &UiFont, game: bool
             Control { game },
             RelativeCursorPosition::default(),
             Node {
-                min_height: px(if game { 24. } else { 30. }),
+                min_height: px(if game { 40. } else { 30. }),
                 padding: UiRect::axes(px(10), px(3)),
                 border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(4)),
+                border_radius: if game {
+                    ui::small_radius()
+                } else {
+                    BorderRadius::all(px(4))
+                },
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 ..default()
             },
-            BorderColor::all(Color::srgb(0.31, 0.34, 0.26)),
-            BackgroundColor(Color::srgb(0.13, 0.17, 0.14)),
+            BorderColor::all(if game {
+                ui::BORDER
+            } else {
+                Color::srgb(0.31, 0.34, 0.26)
+            }),
+            BackgroundColor(if game {
+                ui::CARD
+            } else {
+                Color::srgb(0.13, 0.17, 0.14)
+            }),
             ChildOf(parent),
         ))
         .id();
     c.spawn((
         Caption,
         Text::new(""),
-        ui_text_font(font, if game { 11.0 } else { 13.0 }),
-        TextColor(Color::srgb(0.88, 0.82, 0.67)),
+        ui_text_font(font, if game { ui::TEXT_SIZE } else { 13.0 }),
+        TextColor(if game {
+            ui::IVORY
+        } else {
+            Color::srgb(0.88, 0.82, 0.67)
+        }),
         ChildOf(button),
     ));
 }
@@ -178,7 +195,12 @@ fn update(
     mut state: ResMut<Updater>,
     settings: Res<SettingsState>,
     mouse: Res<ButtonInput<MouseButton>>,
-    buttons: Query<(&Control, &RelativeCursorPosition)>,
+    buttons: Query<(
+        &Control,
+        &RelativeCursorPosition,
+        &ComputedNode,
+        &InheritedVisibility,
+    )>,
     mut labels: Query<(&mut Text, Has<LauncherCaption>), With<Caption>>,
     mut activations: MessageReader<LauncherActivation>,
     mut exit: MessageWriter<AppExit>,
@@ -211,13 +233,16 @@ fn update(
     let pressed = mouse
         .just_pressed(MouseButton::Left)
         .then(|| {
-            buttons
-                .iter()
-                .find(|(b, c)| (!b.game || settings.open) && c.cursor_over())
+            buttons.iter().find(|(button, cursor, node, visibility)| {
+                (!button.game || settings.updates_visible())
+                    && visibility.get()
+                    && !node.is_empty()
+                    && cursor.cursor_over()
+            })
         })
         .flatten();
     let game = pressed
-        .map(|(btn, _)| btn.game)
+        .map(|(btn, ..)| btn.game)
         .or_else(|| activations.read().next().map(|_| false));
     if let Some(game) = game
         && let Some(install) = state.install.clone()

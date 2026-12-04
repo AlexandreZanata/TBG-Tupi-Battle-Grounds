@@ -1,5 +1,7 @@
 //! The explorer crest displays the accepted mount portrait, on-foot state and nearby count.
 
+use crate::frontier_ui;
+
 use super::theme::{CARD_BG, PANEL_BORDER, TEXT_IVORY};
 use crate::game::{
     GameCatalog, GameFrame,
@@ -22,24 +24,7 @@ pub(in crate::game) struct FootCaption;
 pub(in crate::game) struct NearbyBadge;
 
 pub(super) fn portrait(commands: &mut Commands, row: Entity) {
-    let frame = commands
-        .spawn((
-            Node {
-                width: px(64),
-                height: px(64),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                flex_shrink: 0.,
-                border: UiRect::all(px(1.5)),
-                border_radius: BorderRadius::all(px(10)),
-                overflow: Overflow::clip(),
-                ..default()
-            },
-            BorderColor::all(PANEL_BORDER),
-            BackgroundColor(CARD_BG),
-            ChildOf(row),
-        ))
-        .id();
+    let frame = portrait_frame(commands, row);
     commands.spawn((
         CrestPortrait,
         ImageNode::default(),
@@ -54,10 +39,86 @@ pub(super) fn portrait(commands: &mut Commands, row: Entity) {
     commands.spawn((
         FootCaption,
         Text::new(""),
-        TextFont::from_font_size(11.),
+        TextFont::from_font_size(13.),
         TextColor(TEXT_IVORY),
         ChildOf(frame),
     ));
+}
+
+fn portrait_frame(commands: &mut Commands, row: Entity) -> Entity {
+    commands
+        .spawn((
+            Node {
+                width: px(72),
+                height: px(72),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                flex_shrink: 0.,
+                border: UiRect::all(px(1.5)),
+                border_radius: frontier_ui::radius(),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            BorderColor::all(PANEL_BORDER),
+            BackgroundColor(CARD_BG),
+            ChildOf(row),
+        ))
+        .id()
+}
+
+#[derive(Component)]
+pub(in crate::game) struct ExplorerCard;
+
+#[derive(Component)]
+pub(in crate::game) struct ExplorerPortrait;
+
+pub(super) fn explorer_portrait(commands: &mut Commands, row: Entity, assets: &AssetServer) {
+    let frame = portrait_frame(commands, row);
+    let look = crate::game::roster::selected("");
+    commands.spawn((
+        ExplorerPortrait,
+        ImageNode::new(assets.load(portrait_path(&look.id))),
+        Node {
+            width: percent(100),
+            height: percent(100),
+            ..default()
+        },
+        ChildOf(frame),
+    ));
+}
+
+fn portrait_path(id: &str) -> String {
+    format!("ui/roster/{id}_portrait.png")
+}
+
+pub(in crate::game) fn update_explorer_portrait(
+    frame: Res<GameFrame>,
+    settings: Res<SettingsState>,
+    assets: Res<AssetServer>,
+    mut shown: Local<Option<&'static str>>,
+    mut portrait: Single<&mut ImageNode, With<ExplorerPortrait>>,
+    card: Single<&mut Node, With<ExplorerCard>>,
+) {
+    let display = if frame.life.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    card.into_inner()
+        .map_unchanged(|node| &mut node.display)
+        .set_if_neq(display);
+    let look = frame
+        .entities
+        .iter()
+        .find(|entity| entity.local)
+        .map_or_else(
+            || crate::game::roster::selected(&settings.appearance),
+            |entity| crate::game::roster::visible(entity.appearance, true, &settings),
+        );
+    if *shown != Some(look.id.as_str()) {
+        portrait.image = assets.load(portrait_path(&look.id));
+        *shown = Some(look.id.as_str());
+    }
 }
 
 pub(super) fn badge(commands: &mut Commands, row: Entity) {
@@ -65,8 +126,8 @@ pub(super) fn badge(commands: &mut Commands, row: Entity) {
         NearbyBadge,
         Text::new(""),
         TextLayout::default().with_no_wrap(),
-        TextFont::from_font_size(11.),
-        TextColor(Color::srgb_u8(143, 220, 213)),
+        TextFont::from_font_size(13.),
+        TextColor(frontier_ui::SUCCESS),
         ChildOf(row),
     ));
 }

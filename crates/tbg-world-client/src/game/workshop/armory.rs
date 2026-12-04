@@ -4,28 +4,20 @@
 use super::{Mode, WorkshopButton, WorkshopUi, held, layout, text};
 use crate::game::{
     counter_kit::{BAD, CARD, GOLD, GOOD, MUTED, PAPER, Ui},
-    hunter_bag::{item_notes, item_title, tr},
+    hunter_bag::{item_icon, item_notes, item_title, tr},
     i18n::Locale,
     mount_profile::WEAPONS,
 };
 use bevy::prelude::*;
 use tbg_world_protocol::{CraftGood, CraftView, ServiceQuote, WeaponCard, WeaponStats};
 
-/// The side render of a weapon model, kept inside its own 2.8:1 box.
-pub(super) fn render(ui: &mut Ui, parent: Entity, weapon_id: u8, width: f32) {
-    let Some(w) = WEAPONS.get(usize::from(weapon_id)) else {
+/// The model thumbnail keeps its 2.8:1 image aspect ratio inside the trade card.
+pub(super) fn render(ui: &mut Ui, parent: Entity, weapon_id: u8, width: f32, inset: f32) {
+    let Some(weapon) = WEAPONS.get(usize::from(weapon_id)) else {
         return;
     };
-    ui.cmd.spawn((
-        ChildOf(parent),
-        ImageNode::new(ui.assets.load(w.profile_path)),
-        Node {
-            width: px(width),
-            height: px(width / 2.8),
-            flex_shrink: 0.,
-            ..default()
-        },
-    ));
+    let height = (width - 2. * inset) / 2.8 + 2. * inset;
+    ui.trade_image_rect(parent, weapon.profile_path, width, height, inset);
 }
 
 /// Seconds from 20 Hz ticks, with the locale's decimal mark.
@@ -106,7 +98,7 @@ pub(super) fn needs(ui: &mut Ui, parent: Entity, view: &CraftView, goods: &[Craf
     for g in goods {
         let have = held(view, &g.item_id);
         let row = ui.row(parent, 8.);
-        ui.image(row, crate::game::hunter_bag::item_icon(&g.item_id), 22.);
+        ui.trade_image(row, item_icon(&g.item_id), 38., 2.);
         let short = g.quantity.saturating_sub(have);
         let mut caption = format!(
             "{} × {}  ·  {} {have}",
@@ -154,7 +146,7 @@ pub(super) fn forge_detail(
     let product = &recipe.output.item_id;
     let weapon = WEAPONS.iter().find(|w| w.asset_id == product.as_str());
     if let Some(w) = weapon {
-        render(ui, parent, w.id, 220.);
+        render(ui, parent, w.id, 248., 6.);
     }
     ui.label(parent, item_title(l, product), 17., GOLD);
     if let (Some(about), _) = item_notes(l, product) {
@@ -212,7 +204,7 @@ pub(super) fn weapons(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &Cr
         let on = i == usize::from(state.weapon);
         let line = ui.line(parent, WorkshopButton::Weapon(i as u8), on);
         let left = ui.row(line, 8.);
-        render(ui, left, offer.weapon.weapon_id, 70.);
+        render(ui, left, offer.weapon.weapon_id, 102., 3.);
         let names = ui.col(left, 2., Val::Auto);
         ui.label(names, title(l, &offer.weapon), 14., PAPER);
         wear(
@@ -269,7 +261,7 @@ pub(super) fn service_detail(
         return;
     };
     let card = &offer.weapon;
-    render(ui, parent, card.weapon_id, 220.);
+    render(ui, parent, card.weapon_id, 248., 6.);
     ui.label(parent, title(l, card), 17., GOLD);
     ui.label(
         parent,
