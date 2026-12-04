@@ -98,6 +98,9 @@ const MEMORY_COST: f32 = 0.08;
 /// few frames instead of snapping (ART-015 V2 continuity).
 pub(super) const CHOICE_RATE: f32 = 5.0;
 
+/// Hold-and-re-solve passes that bring a held wrist and the palm it carries together.
+const WRIST_PASSES: usize = 4;
+
 /// The grip roll and elbow swivel an arm held on its last solved frame (radians).
 #[derive(Clone, Copy, Debug, Default)]
 pub(in crate::game) struct ArmMemory {
@@ -354,22 +357,30 @@ pub(super) fn reach_palm(
         (goal.wrist_at - live.root).normalize_or(Vec3::NEG_Y),
         swivel,
     ) * pole;
-    let (solved, _) = chain(arm, &live, goal.wrist_at, pole);
+    let (mut solved, mut short) = chain(arm, &live, goal.wrist_at, pole);
     let asked = wrist(arm, solved.lower, goal.hand);
-    let (kept, strain) = asked.limited(&WRIST_PASSIVE);
-    // A wrist held at its limit turns the palm: re-solve so the palm, not the wrist, arrives.
-    let hand = if strain > 1e-4 {
-        (solved.lower * kept.rotation(arm.wrist_rest, arm.palmar())).normalize()
-    } else {
-        goal.hand
-    };
-    let (solved, short) = chain(arm, &live, target.translation - hand * offset, pole);
-    // The forearm takes its share of the wrist's twist about its own long axis.
-    let twist = wrist(arm, solved.lower, hand)
-        .limited(&WRIST_PASSIVE)
-        .0
-        .twist;
-    let forearm = (solved.lower * Quat::from_rotation_y(twist * FOREARM_TWIST_SHARE)).normalize();
+    let strain = asked.limited(&WRIST_PASSIVE).1;
+    // A wrist held at its limit turns the palm: re-solve so the palm, not the wrist, arrives. The
+    // re-solved forearm is not quite the one the wrist was held against, so hold and re-solve
+    // again, a bounded number of times.
+    let mut hand = goal.hand;
+    for _ in 0..WRIST_PASSES {
+        let (held, excess) = wrist(arm, solved.lower, hand).limited(&WRIST_PASSIVE);
+        if excess <= 1e-4 {
+            break;
+        }
+        hand = (solved.lower * held.rotation(arm.wrist_rest, arm.palmar())).normalize();
+        (solved, short) = chain(arm, &live, target.translation - hand * offset, pole);
+    }
+    // Anatomy before contact: a wrist still outside its range is held there and the palm misses.
+    let (held, excess) = wrist(arm, solved.lower, hand).limited(&WRIST_PASSIVE);
+    if excess > 1e-4 {
+        hand = (solved.lower * held.rotation(arm.wrist_rest, arm.palmar())).normalize();
+    }
+    // The forearm takes its share of the wrist's twist about its own long axis, which keeps the
+    // wrist point where the chain put it.
+    let forearm =
+        (solved.lower * Quat::from_rotation_y(held.twist * FOREARM_TWIST_SHARE)).normalize();
 
     set_local(
         arm.upper,
