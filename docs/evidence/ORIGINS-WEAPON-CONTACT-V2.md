@@ -91,10 +91,12 @@ What they show:
 The candidate client on a local fixture server, on the GPU-presented
 private display at 1920×1080, in the farm scene with Auto-Farm on. The
 clips are cropped around the character. Quarter-speed clips are the same
-frames slowed four times (no interpolation). The on-foot take is the final
-build (`e0fb139a`). The mounted takes are from the build before it
+frames slowed four times (no interpolation). The on-foot take is from
+`e0fb139a`; `6d7067b0` later moved the drawing hand up to 2 cm onto the
+string, which the sheets above show and which is not visible at this
+camera distance. The mounted takes are from the build before `e0fb139a`
 (`c6095bcf` with the `a2747b1f` data), whose blunderbuss presentation is
-identical: `e0fb139a` changes only the crossbow and the pistol.
+identical: the later commits change only the crossbow and the pistol.
 
 | Clip | Shows |
 | --- | --- |
@@ -203,7 +205,8 @@ larger, so the same finger curl sinks just past the 2 mm limit.
 ## Tests run
 
 - `cargo test --locked -p tbg-world-client --lib -- game::ik game::presentation game::audio game::locomotion::cues`:
-  46 passed, on the branch merged with `main` 6397d808.
+  46 passed, on the branch merged with `main` 6397d808 (and again after
+  `6d7067b0`).
 - Contact Validator V2 sweeps as above; commands in the
   [guide](../assets/WEAPON-PRESENTATION-GUIDE.md#validating-the-posed-frames-contact-validator-v2).
 
