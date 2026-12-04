@@ -779,6 +779,13 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
             "jaw_width": (0.88, 1.14, 1.0),
             "nose_length": (0.85, 1.18, 1.0),
             "stubble": (0.0, 2.5, 1.0),
+            # Proposed (ART-002): the female base blend of body masses and face, weathering with age, and
+            # the resting tone baked into the neutral face (brows, mouth corners, one-sided brow lift).
+            "female": (0.0, 1.0, 0.0),
+            "age": (0.0, 1.0, 0.35),
+            "brow_set": (-1.0, 1.0, 0.0),
+            "mouth_set": (-1.0, 1.0, 0.0),
+            "asymmetry": (-1.0, 1.0, 0.0),
         },
         "appearance": {
             "outfit": (0, 5, 0),

@@ -424,3 +424,13 @@ Every human is rebuilt on the `humanoid_v2` rig (three joints per digit) and eve
 | Fire and reload | Recoil kick and recovery within the cooldown; articulated parts (bow string and limbs, arrow, crossbow string and bolt, flint hammer and frizzen, ramrod, pistol barrels) move on the same timeline; trigger finger squeezes at the shot. | Same | Pending | Pending (web phase deferred) |
 | Weapon foley | Reload steps sound on profile markers (contact, draw, nock, latch, ramrod, prime, cock, close, mech) once per authoritative action; never on reconnection, interest entry, camera switch or LOD change. | Native run (audio) | Pending | Pending (web phase deferred) |
 | LOD | Finger posing and component motion run for local, near and mid bodies; far bodies keep the clip's fingers. | Same | Pending | Pending (web phase deferred) |
+
+### Human diversity pass (human family)
+
+The six humans differ in sex, height (1.62 to 1.84 m), build, age, skin, eye and hair colour, hairstyle, facial hair and resting expression, from new `humanoid_base_v1` recipe values (`female`, `age`, `brow_set`, `mouth_set`, `asymmetry`, ART-002 Proposed). Eyes gain lid margins, caruncles, sclera vessels and iris fibres; clothing gains seams, wear and dust. The `humanoid_v2` skeleton, hands, sockets, clip names and timing, gameplay and the place each character is used are unchanged, and every human stays inside the `character` budget. The same GLBs load on every target. Evidence: `docs/evidence/ORIGINS-HUMAN-DIVERSITY.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Playable roster (Explorer, Soldier, Adventurer) on foot, mounted and in first person | Distinct silhouettes and faces; the Adventurer is built on the female base with a fitted braid; own arms and hands unchanged in first person. | Blender before/after sheets, clip frames and an Asset Lab capture per human; the live game was not captured after this pass. | Pending | Pending (web phase deferred) |
+| Hunting Farm workers (Grower, Storekeeper, Carter) | Older and younger faces, beards on the Grower and the Carter, the Storekeeper on the female base with a coiled bun; same living profiles and spots. | Same | Pending | Pending (web phase deferred) |
+| LOD 1 beyond 36 m | Same body variation and atlas content at 512 × 256. | Not checked up close | Pending | Pending (web phase deferred) |
