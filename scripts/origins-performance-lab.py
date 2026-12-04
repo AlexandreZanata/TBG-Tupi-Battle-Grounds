@@ -16,7 +16,15 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from origins_performance_report import compare, read_json, write_json
+from origins_performance_report import (
+    compare,
+    normalized,
+    pacing_problems,
+    read_json,
+    run_problems,
+    unverified,
+    write_json,
+)
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
@@ -29,6 +37,13 @@ SCENARIOS = {
     "ancient-highlands": ("ancient-highlands", 57_600_000, "0300000000000000", None),
     "city-night": ("capital", 73_800_000, "a36b010000000000", (-20, 4390)),
     "basin-storm": ("river-basin", 54_000_000, "0700000000000000", (4250, 2210)),
+}
+
+
+# Frame limit names of the client's settings file and their FPS (None is unlimited).
+FRAME_LIMITS = {
+    "unlimited": ("Unlimited", None),
+    **{str(fps): (f"Fps{fps}", fps) for fps in (30, 60, 90, 120, 144, 165, 240)},
 }
 
 
@@ -64,6 +79,19 @@ def arguments():
     run.add_argument("--walk", action="store_true", help="use the built-in scripted walk")
     run.add_argument(
         "--legacy", action="store_true", help="use the legacy profile CLI and its 5s warm-up"
+    )
+    run.add_argument(
+        "--capture-mode",
+        choices=("capacity", "presented"),
+        default="capacity",
+        help="capacity ignores VSync and frame limits; presented keeps the chosen ones",
+    )
+    run.add_argument("--vsync", choices=("on", "off"), default="on", help="presented captures only")
+    run.add_argument(
+        "--frame-limit",
+        choices=tuple(FRAME_LIMITS),
+        default="unlimited",
+        help="presented captures only",
     )
     report = sub.add_parser("compare", help="write a report for strictly matched native captures")
     report.add_argument("baseline", type=Path)
@@ -134,6 +162,12 @@ def run(options):
     warmup = options.warmup or (5 if options.legacy else 15)
     if options.legacy and warmup != 5:
         raise ValueError("--legacy requires a 5-second warm-up")
+    if options.legacy and options.capture_mode != "capacity":
+        raise ValueError("--legacy clients can only record capacity captures")
+    if options.capture_mode == "capacity" and (
+        options.vsync != "on" or options.frame_limit != "unlimited"
+    ):
+        raise ValueError("--vsync and --frame-limit need --capture-mode presented")
     if options.revision is not None and not re.fullmatch(r"[a-f0-9]{7,64}", options.revision):
         raise ValueError("--revision must be a commit hash")
     out = options.out.resolve()
@@ -153,6 +187,15 @@ def run(options):
         "warmup": warmup,
         "walk": options.walk,
         "audio": "muted",
+        "capture_mode": options.capture_mode,
+        **(
+            {
+                "vsync": options.vsync,
+                "frame_limit": FRAME_LIMITS[options.frame_limit][1],
+            }
+            if options.capture_mode == "presented"
+            else {}
+        ),
         "server_sha256": digest(paths["server"]),
         "content_catalog_sha256": digest(paths["content"] / "catalog.json"),
         "asset_registry_sha256": digest(paths["assets"] / "registry.json"),
@@ -411,7 +454,16 @@ def capture(plan_path):
     preset = plan["preset"]
     if preset == "Extra-High":
         preset = "Ultra" if plan["legacy"] else "ExtraHigh"
-    write_json(settings, {"detail": preset, "language": "EnUs", "muted": True})
+    stored = {"detail": preset, "language": "EnUs", "muted": True}
+    if plan["capture_mode"] == "presented":
+        limit = next(name for name, fps in FRAME_LIMITS.values() if fps == plan["frame_limit"])
+        stored["display"] = {
+            "vsync": "On" if plan["vsync"] == "on" else "Off",
+            "frame_limit": limit,
+            "fullscreen": False,
+            "background_saver": False,
+        }
+    write_json(settings, stored)
     env = cleaner_environment()
     env.update(
         XDG_CONFIG_HOME=str(config),
@@ -440,6 +492,8 @@ def capture(plan_path):
         command += ["--profile-warmup", str(plan["warmup"])]
     if plan["walk"]:
         command += ["--profile-walk"]
+    if plan["capture_mode"] == "presented":
+        command += ["--profile-respect-display"]
     with (
         process(command, out / "client.log", env) as client,
         (out / "geometry.txt").open("w") as geo,
@@ -454,29 +508,18 @@ def capture(plan_path):
         if client.wait(timeout=plan["duration"] + plan["warmup"] + 180):
             raise ValueError(f"the profile client failed. See {out / 'client.log'}")
     measured = read_json(report)
-    if (
-        measured["build"] != "release"
-        or measured["vsync"] is not False
-        or measured["viewport"] != list(map(int, plan["resolution"].split("x")))
-        or measured["orbit"] is not plan["walk"]
-    ):
-        raise ValueError(
-            "the measured build, VSync, viewport or route differs from the requested setting"
-        )
     if not measured["frame_ms_samples"]:
         raise ValueError("the profiler recorded no frame samples")
-    if not plan["legacy"]:
-        graphics = measured["graphics"]
-        capture_options = measured["capture"]
-        if (
-            graphics["preset"] != plan["preset"]
-            or graphics["configuration"]["render_scale"] != 1.0
-            or capture_options["warmup_seconds"] != plan["warmup"]
-            or capture_options["requested_seconds"] != plan["duration"]
-        ):
-            raise ValueError(
-                "the profiler used different graphics or capture settings than requested"
-            )
+    # Intent is not evidence: the report must show the requested conditions were observed.
+    problems = run_problems(measured, normalized(plan)) + pacing_problems(
+        measured, normalized(plan)
+    )
+    if not plan["legacy"] and measured["graphics"]["configuration"]["render_scale"] != 1.0:
+        problems.append("the internal render scale is not 100%")
+    if problems:
+        raise ValueError(f"the capture is not valid for comparison: {'; '.join(problems)}")
+    for gap in unverified([measured]):
+        print(f"note: {gap}", file=sys.stderr)
 
 
 def adapter_info(log):
