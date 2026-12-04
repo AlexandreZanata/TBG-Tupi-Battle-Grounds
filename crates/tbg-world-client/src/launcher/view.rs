@@ -13,6 +13,7 @@ use crate::game::{
     i18n::{Locale, UiFont},
     settings::SettingsState,
 };
+use crate::menu_scene::IllustratedLogin;
 use bevy::{
     input::mouse::{MouseScrollUnit, MouseWheel},
     prelude::*,
@@ -31,8 +32,11 @@ pub(super) struct Loading;
 #[derive(Resource)]
 pub(super) struct Version(String);
 
-pub(super) fn setup(mut c: Commands, assets: Res<AssetServer>) {
+pub(super) fn setup(mut c: Commands, assets: Res<AssetServer>, options: Res<LauncherOptions>) {
     c.insert_resource(UiFont(assets.load("ui/fonts/ui_sans.ttf")));
+    if options.asset_root.join(IllustratedLogin::IMAGE).is_file() {
+        c.insert_resource(IllustratedLogin);
+    }
     let version = tbg_origins_updater::Installation::detect()
         .map(|i| i.version.to_string())
         .unwrap_or_else(|_| {
@@ -62,6 +66,7 @@ pub(super) fn rebuild(
     opts: Res<LauncherOptions>,
     font: Res<UiFont>,
     version: Res<Version>,
+    illustration: Option<Res<IllustratedLogin>>,
     old: Query<Entity, With<Root>>,
     mut previous: Local<Option<(u64, Locale, bool, Page)>>,
 ) {
@@ -72,6 +77,8 @@ pub(super) fn rebuild(
     }
     let entrance = previous.is_none_or(|p| p.3 != form.page || p.1 != l);
     *previous = Some(state);
+    let illustrated = illustration.is_some();
+    let centered = illustrated && form.preview_appearance().is_none();
     for root in &old {
         c.entity(root).despawn();
     }
@@ -81,27 +88,33 @@ pub(super) fn rebuild(
             Node {
                 width: percent(100),
                 height: percent(100),
-                justify_content: JustifyContent::FlexEnd,
+                justify_content: if centered {
+                    JustifyContent::Center
+                } else {
+                    JustifyContent::FlexEnd
+                },
                 align_items: AlignItems::Center,
                 ..default()
             },
         ))
         .id();
     let home = form.page == Page::Home;
-    c.spawn((
-        ImageNode::new(assets.load("branding/logo_menu.png")),
-        Node {
-            position_type: PositionType::Absolute,
-            top: percent(3.5),
-            left: percent(if home { 50. } else { 28. }),
-            width: percent(if home { 22. } else { 17. }),
-            max_width: px(if home { 275. } else { 210. }),
-            aspect_ratio: Some(720. / 335.),
-            ..default()
-        },
-        UiTransform::from_xy(percent(-50), px(0)),
-        ChildOf(root),
-    ));
+    if !illustrated {
+        c.spawn((
+            ImageNode::new(assets.load("branding/logo_menu.png")),
+            Node {
+                position_type: PositionType::Absolute,
+                top: percent(3.5),
+                left: percent(if home { 50. } else { 28. }),
+                width: percent(if home { 22. } else { 17. }),
+                max_width: px(if home { 275. } else { 210. }),
+                aspect_ratio: Some(720. / 335.),
+                ..default()
+            },
+            UiTransform::from_xy(percent(-50), px(0)),
+            ChildOf(root),
+        ));
+    }
     let panel = c
         .spawn((
             Panel,
@@ -111,8 +124,14 @@ pub(super) fn rebuild(
                 max_height: percent(84),
                 min_width: px(if home { 258. } else { 310. }),
                 margin: UiRect {
-                    right: percent(if home { 7. } else { 4. }),
-                    top: percent(if home { 4. } else { 0. }),
+                    right: percent(if centered {
+                        0.0
+                    } else if home {
+                        7.0
+                    } else {
+                        4.0
+                    }),
+                    top: percent(if home && !centered { 4. } else { 0. }),
                     ..default()
                 },
                 padding: UiRect::axes(
