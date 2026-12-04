@@ -127,6 +127,10 @@ pub(super) fn update(
         return;
     };
     let mut layout = world_layout::build(region, &catalog.0);
+    for habitat in &layout.micro {
+        // Lets captures and reviewers find each micro-habitat without a debug overlay.
+        debug!(?habitat, "micro-habitat");
+    }
     let root = commands
         .spawn((
             Name::new("Dressed region"),
