@@ -26,6 +26,8 @@ mod ik;
 pub(crate) mod input;
 mod input_orders;
 pub(crate) mod lab_motion;
+pub(crate) mod lab_mount;
+pub(crate) mod lab_volumes;
 mod life;
 mod living;
 mod locomotion;

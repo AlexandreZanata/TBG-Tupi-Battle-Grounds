@@ -38,6 +38,11 @@ usage: tbg-world-client --asset-lab [options]
   --stroke S               Pose Lab with --profile-grip: aim:SECONDS, release:T or reload:T
   --hand-pose NAME         Pose Lab: hold both hands in a named hands.json pose
   --aim-pitch R            Pose Lab with --stroke: aim this far above the horizon (radians)
+  --mount ID               Pose Lab: seat the subject on this mount with its fitted saddle; the
+                           support hand rests on the saddle horn unless a --stroke runs
+  --offhand play|none      Pose Lab seated: the support hand as in play, or off the horn (clip only)
+  --volumes                Pose Lab: draw the clearance capsules, saddle horn and support goal
+  --rest-after SECONDS     Pose Lab: let go of the --stroke after SECONDS, fading to rest
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
 ";
 
@@ -87,6 +92,16 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--stroke" => options.stroke = Some(value()?),
             "--hand-pose" => options.hand_pose = Some(value()?),
             "--aim-pitch" => options.aim_pitch = number(&value()?, "--aim-pitch")?,
+            "--mount" => options.mount = Some(asset_id(&value()?)?),
+            "--offhand" => {
+                options.bare_offhand = match value()?.as_str() {
+                    "play" => false,
+                    "none" => true,
+                    _ => return Err("--offhand expects play or none".to_owned()),
+                }
+            }
+            "--volumes" => options.show_volumes = true,
+            "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),
             "--animation" => options.animation = Some(value()?),

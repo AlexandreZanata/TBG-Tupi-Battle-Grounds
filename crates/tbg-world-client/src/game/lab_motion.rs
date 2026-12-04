@@ -30,6 +30,15 @@ struct LabPose {
     pitch: f32,
 }
 
+/// Present once the Pose Lab let go of its frozen stroke (`--rest-after`): the rider fades to rest.
+#[derive(Resource)]
+struct Released;
+
+/// Let go of the frozen stroke, as play does when a shot or reload ends.
+pub(crate) fn release_stroke(commands: &mut Commands) {
+    commands.insert_resource(Released);
+}
+
 /// `aim:SECONDS`, `release:T` or `reload:T`.
 fn parse_stroke(text: &str) -> Option<WeaponStroke> {
     let (kind, value) = text.split_once(':')?;
@@ -70,6 +79,7 @@ pub(crate) fn install(app: &mut App, options: &crate::asset_lab::LabOptions) {
         (
             end_animation,
             hold_stroke,
+            super::lab_mount::hold_seat,
             super::presentation::drive_components,
             ik::solve_rider_ik,
             hold_hands,
@@ -144,9 +154,29 @@ fn snapshot(
             }))
         });
         let report = ik.report;
+        // Seated: the mount torso capsule the weapon is kept out of, in world space.
+        let mount = ik
+            .saddle_entity
+            .zip(ik.profile)
+            .and_then(|(saddle, profile)| {
+                let frame = globals.get(saddle).ok()?;
+                let point = |p: Vec3| frame.transform_point(p).to_array();
+                Some(serde_json::json!({
+                    "a": point(profile.torso_capsule_a),
+                    "b": point(profile.torso_capsule_b),
+                    "r": profile.torso_capsule_radius * frame.scale().x.abs().max(0.1),
+                    "saddle": affine(frame),
+                    "saddle_nodes": nodes(saddle, None, &children, &named),
+                }))
+            });
         list.push(serde_json::json!({
             "asset": asset.map(|a| a.id.as_str()),
             "stroke": format!("{:?}", ik.stroke),
+            "offhand": format!("{:?}", ik.offhand_target),
+            "offhand_weight": ik.offhand_weight,
+            "pose_weight": ik.pose_weight(),
+            "support_goal": ik.debug_grip_l.map(|goal| goal.to_array()),
+            "mount": mount,
             "nodes": nodes(entity, ik.weapon_entity, &children, &named),
             "weapon": weapon,
             "bind": bones.map(|b| serde_json::json!({
@@ -183,15 +213,20 @@ pub(crate) fn enable_grip(
     let mut state = RiderIkState::default();
     state.lod = AnimLodTier::Near;
     state.weapon_entity = Some(weapon);
-    state.weapon_id = super::mount_profile::WEAPONS
-        .iter()
-        .find(|w| w.asset_id == weapon_asset.as_str())
-        .map_or(0, |w| w.id);
+    state.weapon_id = weapon_id(weapon_asset);
     state.offhand_target = OffhandTarget::WeaponForend;
     state.offhand_target_weight = 1.0;
     commands
         .entity(subject)
         .insert((state, super::riders::AimTracker::default()));
+}
+
+/// The catalog weapon an equipment asset presents; 0 for one outside the Hunter's Bag.
+pub(super) fn weapon_id(asset: &crate::assets::AssetId) -> u8 {
+    super::mount_profile::WEAPONS
+        .iter()
+        .find(|w| w.asset_id == asset.as_str())
+        .map_or(0, |w| w.id)
 }
 
 /// A body with hands to pose and no weapon.
@@ -203,9 +238,10 @@ pub(crate) fn enable_hands(commands: &mut Commands, subject: Entity) {
         .insert((state, super::riders::AimTracker::default()));
 }
 
-/// Keep the frozen stroke and aim the subject along its own facing.
+/// Keep the frozen stroke, until released, and aim the subject along its own facing.
 fn hold_stroke(
     pose: Res<LabPose>,
+    released: Option<Res<Released>>,
     mut subjects: Query<(
         &GlobalTransform,
         &mut RiderIkState,
@@ -213,7 +249,9 @@ fn hold_stroke(
     )>,
 ) {
     for (transform, mut ik, mut aim) in &mut subjects {
-        ik.stroke = pose.stroke.filter(|_| ik.weapon_entity.is_some());
+        ik.stroke = pose
+            .stroke
+            .filter(|_| ik.weapon_entity.is_some() && released.is_none());
         ik.reload = match ik.stroke {
             Some(WeaponStroke::Reload(t)) => Some((ik.weapon_id, t)),
             _ => None,

@@ -57,6 +57,14 @@ pub struct LabOptions {
     pub hand_pose: Option<String>,
     /// Pose Lab: the frozen stroke aims this far above the horizon (radians).
     pub aim_pitch: f32,
+    /// Pose Lab: seat the subject on this mount, with its fitted saddle, as play does.
+    pub mount: Option<AssetId>,
+    /// Pose Lab seated: keep the support hand off the saddle horn, to show the clip alone.
+    pub bare_offhand: bool,
+    /// Pose Lab: draw the clearance capsules, the saddle horn and the support hand's goal.
+    pub show_volumes: bool,
+    /// Pose Lab: let go of the frozen stroke after this many settled seconds (a fade to rest).
+    pub rest_after: Option<f32>,
 }
 
 impl Default for LabOptions {
@@ -84,6 +92,10 @@ impl Default for LabOptions {
             stroke: None,
             hand_pose: None,
             aim_pitch: 0.0,
+            mount: None,
+            bare_offhand: false,
+            show_volumes: false,
+            rest_after: None,
         }
     }
 }
@@ -94,8 +106,14 @@ pub struct AssetLabPlugin {
 
 impl Plugin for AssetLabPlugin {
     fn build(&self, app: &mut App) {
-        if self.options.profile_grip || self.options.hand_pose.is_some() {
+        if self.options.profile_grip
+            || self.options.hand_pose.is_some()
+            || self.options.mount.is_some()
+        {
             crate::game::lab_motion::install(app, &self.options);
+        }
+        if self.options.show_volumes {
+            crate::game::lab_volumes::install(app);
         }
         app.insert_resource(self.options.clone())
             .insert_resource(subject::LabState::from_options(&self.options))
@@ -110,6 +128,7 @@ impl Plugin for AssetLabPlugin {
                     subject::respawn_subjects,
                     subject::drive_animation,
                     subject::measure,
+                    subject::rest,
                     camera::orbit,
                     overlay::draw,
                     overlay::draw_wireframe,
