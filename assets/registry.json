@@ -263,6 +263,50 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "arco_explorador": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "weapon_left"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 958720,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/arco_explorador/lod0.glb",
+          "sha256": "b4e595accfcaf799e2a727cf53478843fe7b36746c97165c19e52829f6b3dfab",
+          "triangles": 2348
+        },
+        "lod1": {
+          "bytes": 168444,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/arco_explorador/lod1.glb",
+          "sha256": "5b674eaf0850e75877713ebfa8a261d5c8697dc137848bd2939bfc0a672a000d",
+          "triangles": 396
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/arco_explorador/provenance.json",
+        "sha256": "f42113c4853a72cf58df00bab96b572789b210016efde9daf85ef1801358c27d"
+      },
+      "sockets": {
+        "arrow_rest": "socket_arrow_rest",
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "sight": "socket_sight"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "arco_longo_ipe": {
       "attach": {
         "mode": "socket",
@@ -5185,50 +5229,6 @@
         "saddle": "socket_saddle"
       },
       "type": "creature",
-      "visual_review": "pending"
-    },
-    "arco_explorador": {
-      "attach": {
-        "mode": "socket",
-        "rigs": [
-          "humanoid_v1",
-          "humanoid_v2"
-        ],
-        "socket": "weapon_left"
-      },
-      "definitions": [],
-      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
-      "lods": {
-        "lod0": {
-          "bytes": 958720,
-          "media_type": "model/gltf-binary",
-          "path": "equipment/arco_explorador/lod0.glb",
-          "sha256": "b4e595accfcaf799e2a727cf53478843fe7b36746c97165c19e52829f6b3dfab",
-          "triangles": 2348
-        },
-        "lod1": {
-          "bytes": 168444,
-          "media_type": "model/gltf-binary",
-          "path": "equipment/arco_explorador/lod1.glb",
-          "sha256": "5b674eaf0850e75877713ebfa8a261d5c8697dc137848bd2939bfc0a672a000d",
-          "triangles": 396
-        }
-      },
-      "placeholder": false,
-      "provenance": {
-        "path": "equipment/arco_explorador/provenance.json",
-        "sha256": "f42113c4853a72cf58df00bab96b572789b210016efde9daf85ef1801358c27d"
-      },
-      "sockets": {
-        "arrow_rest": "socket_arrow_rest",
-        "grip_left": "socket_grip_left",
-        "grip_right": "socket_grip_right",
-        "hand_primary": "socket_hand_primary",
-        "hand_support": "socket_hand_support",
-        "projectile_origin": "socket_projectile_origin",
-        "sight": "socket_sight"
-      },
-      "type": "equipment",
       "visual_review": "pending"
     }
   },
