@@ -100,6 +100,31 @@ impl ContactPhase {
     }
 }
 
+/// A hand moving between two places with a hold on the weapon at either end rides an arc out
+/// from the weapon's bore between them, instead of the straight chord through the stock or the
+/// barrel (ART-015 V2, continuous trajectories): this share of the distance, at most `LIFT_MAX`
+/// (meters), at the middle of the move.
+const LIFT_SHARE: f32 = 0.15;
+const LIFT_MAX: f32 = 0.03;
+
+/// How far off the surface the palm moving from `a` (key `from`) to `b` (key `to`) rides at `s`.
+fn transfer_lift(from: &HandKey, to: &HandKey, a: Vec3, b: Vec3, s: f32) -> f32 {
+    let holds = |key: &HandKey| key.contact && !key.at.starts_with("body.");
+    if !(holds(from) || holds(to)) {
+        return 0.0;
+    }
+    (a.distance(b) * LIFT_SHARE).min(LIFT_MAX) * 4.0 * s * (1.0 - s)
+}
+
+/// The direction straight out from the weapon's bore line (its asset +Z axis through the grip)
+/// at `point`: off the surface for any hold around a stock, a barrel or a riser, where the palm's
+/// own normal may face anywhere half-way through a turn.
+fn away_from_bore(weapon: &GlobalTransform, point: Vec3) -> Vec3 {
+    let local = weapon.affine().inverse().transform_point3(point);
+    let radial = Vec3::new(local.x, local.y, 0.0).normalize_or_zero();
+    weapon.rotation() * radial
+}
+
 /// A palm this close to its contact counts as on it (meters).
 pub(in crate::game) const CONTACT_MISS: f32 = 0.02;
 /// Between these misses a contact grip opens toward a relaxed hand (meters).
@@ -135,16 +160,20 @@ pub(super) struct Goal {
     from_contact: bool,
     to_contact: bool,
     s: f32,
+    /// How far the palm rides off the surface between two places (`transfer_lift`): it counts
+    /// as a miss, so the hand lets go on the way and closes again where it arrives.
+    lift: f32,
 }
 
 impl Goal {
     pub(super) fn phase(&self, miss: f32) -> ContactPhase {
-        ContactPhase::between(self.from_contact, self.to_contact, self.s, miss)
+        ContactPhase::between(self.from_contact, self.to_contact, self.s, miss + self.lift)
     }
 
     /// The hand pose once the palm's miss is known: a contact whose palm has not arrived opens
     /// toward a relaxed hand instead of closing on the air.
     pub(super) fn fingers(&self, miss: f32) -> HandPose {
+        let miss = miss + self.lift;
         let open = self.contact * smooth((miss - OPEN_FROM) / (OPEN_AT - OPEN_FROM));
         let relaxed = HANDS.pose("RelaxedHand").unwrap_or_default();
         self.pose.lerp(&relaxed, open)
@@ -306,6 +335,7 @@ pub(super) fn goal(
             from_contact: true,
             to_contact: true,
             s: 0.0,
+            lift: 0.0,
         };
     };
     let (a, ra) = place(from, role, frame, parents, transforms);
@@ -315,9 +345,11 @@ pub(super) fn goal(
         (Some(r), None) | (None, Some(r)) => Some(r),
         (None, None) => None,
     };
+    let chord = a.lerp(b, s);
+    let lift = transfer_lift(from, to, a, b, s);
     let as_weight = |c: bool| if c { 1.0 } else { 0.0 };
     Goal {
-        at: a.lerp(b, s),
+        at: chord + away_from_bore(&frame.weapon_world, chord) * lift,
         rotation,
         on_grip: if on_grip(from, role) && on_grip(to, role) {
             1.0
@@ -329,6 +361,7 @@ pub(super) fn goal(
         from_contact: from.contact,
         to_contact: to.contact,
         s,
+        lift,
     }
 }
 
@@ -500,6 +533,35 @@ fn saddle_horn(
 #[cfg(test)]
 mod tests {
     use super::ContactPhase;
+
+    #[test]
+    fn a_hand_moving_between_two_holds_rides_off_the_surface_and_lands_on_each() {
+        let key = |at: &str, contact: bool| super::HandKey {
+            t: 0.0,
+            at: at.to_owned(),
+            offset: bevy::prelude::Vec3::ZERO,
+            pose: Default::default(),
+            rotation: None,
+            contact,
+            follow: None,
+        };
+        let (forend, muzzle) = (key("hand_support", true), key("reload_muzzle", true));
+        let (a, b) = (bevy::prelude::Vec3::ZERO, bevy::prelude::Vec3::Z * 0.6);
+        // Lands exactly on both holds and is highest, at most LIFT_MAX, half-way.
+        assert_eq!(super::transfer_lift(&forend, &muzzle, a, b, 0.0), 0.0);
+        assert_eq!(super::transfer_lift(&forend, &muzzle, a, b, 1.0), 0.0);
+        let middle = super::transfer_lift(&forend, &muzzle, a, b, 0.5);
+        assert!((middle - super::LIFT_MAX).abs() < 1e-6);
+        assert!(super::transfer_lift(&forend, &muzzle, a, b, 0.25) < middle);
+        // A hand travelling between body sockets keeps its own path.
+        let (hip, back) = (key("body.hip", false), key("body.back", false));
+        assert_eq!(super::transfer_lift(&hip, &back, a, b, 0.5), 0.0);
+        // The arc rises straight out from the bore: under the barrel it goes further under.
+        let weapon = bevy::prelude::GlobalTransform::from_translation(bevy::prelude::Vec3::X);
+        let under = bevy::prelude::Vec3::new(1.0, -0.05, 0.3);
+        let away = super::away_from_bore(&weapon, under);
+        assert!(away.abs_diff_eq(bevy::prelude::Vec3::NEG_Y, 1e-5), "{away}");
+    }
 
     #[test]
     fn a_hand_supports_only_where_both_keys_hold_and_the_palm_arrived() {
