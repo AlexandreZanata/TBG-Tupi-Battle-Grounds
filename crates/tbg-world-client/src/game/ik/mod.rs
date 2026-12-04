@@ -102,6 +102,8 @@ pub(in crate::game) struct RiderIkState {
     last_stroke: Option<WeaponStroke>,
     /// The last placement the settle could solve, shown while a frame cannot be.
     last_valid: weapon_pose::LastValid,
+    /// The support arm's last roll and swivel, so its elbow moves continuously.
+    support_arm: arm::ArmMemory,
     /// What the contact chain reached on its last solved frame.
     pub report: ContactReport,
     /// The socket-driven weapon whose arm deltas the cache holds.
@@ -261,6 +263,9 @@ pub(super) fn solve_rider_ik(
                 *transform = Transform::IDENTITY;
             }
             ik.adjusted_weapon = None;
+            // Another weapon (or none) brings other elbow poles: the arms choose afresh.
+            ik.last_valid.primary_arm = arm::ArmMemory::default();
+            ik.support_arm = arm::ArmMemory::default();
         }
         let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
         ik.detail += (goal - ik.detail) * blend;
@@ -320,6 +325,7 @@ pub(super) fn solve_rider_ik(
                 mount,
                 aim,
                 eye,
+                step: arm::CHOICE_RATE * dt,
             };
             let held = weapon_pose::Held {
                 entity: weapon,
@@ -358,6 +364,7 @@ pub(super) fn solve_rider_ik(
             &mut ik,
             profile,
             weapon_world,
+            arm::CHOICE_RATE * dt,
             &sockets_q,
             &parents,
             &mut transforms,

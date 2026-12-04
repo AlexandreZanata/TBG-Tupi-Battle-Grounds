@@ -88,8 +88,40 @@ const ROLLS: usize = 7;
 const SWIVEL_COST: f32 = 0.06;
 const ROLL_COST: f32 = 0.04;
 /// Soft-min temperature: candidates within about this much of the best share the choice, so it
-/// moves continuously as the target moves and needs no memory between frames.
+/// moves continuously as the target moves within one arm configuration.
 const CHOICE_SPREAD: f32 = 0.03;
+/// Hysteresis: a candidate pays this much per radian it moves away from the swivel and roll the
+/// arm held on its last frame, so a near tie between two configurations does not flicker.
+const MEMORY_COST: f32 = 0.08;
+/// Most an arm's swivel and roll turn per second toward the frame's choice: when the best
+/// configuration changes (a straight bow arm, an aim crossing a pitch) the elbow swings over a
+/// few frames instead of snapping (ART-015 V2 continuity).
+pub(super) const CHOICE_RATE: f32 = 5.0;
+
+/// The grip roll and elbow swivel an arm held on its last solved frame (radians).
+#[derive(Clone, Copy, Debug, Default)]
+pub(in crate::game) struct ArmMemory {
+    last: Option<(f32, f32)>,
+}
+
+impl ArmMemory {
+    /// Moves the held choice toward `chosen` by at most `step` radians in roll and in swivel.
+    fn follow(&mut self, chosen: (f32, f32), step: f32) -> (f32, f32) {
+        let toward = |from: f32, to: f32| from + (to - from).clamp(-step, step);
+        let next = self.last.map_or(chosen, |(roll, swivel)| {
+            (toward(roll, chosen.0), toward(swivel, chosen.1))
+        });
+        self.last = Some(next);
+        next
+    }
+}
+
+/// An arm's memory and how far its choice may move this frame.
+pub(super) struct Recall<'a> {
+    pub memory: &'a mut ArmMemory,
+    /// Radians: `CHOICE_RATE` times the frame's time step.
+    pub step: f32,
+}
 
 /// The world rotations the upper arm and forearm take to put the wrist at `target`.
 struct Chain {
@@ -234,6 +266,7 @@ fn choose(
     offset: Vec3,
     current: Quat,
     pole: Vec3,
+    last: Option<(f32, f32)>,
 ) -> (f32, f32) {
     let rolls = grip.map_or([0.0; ROLLS], Grip::rolls);
     let rolls = if grip.is_some() {
@@ -256,7 +289,10 @@ fn choose(
             );
             let cost = discomfort(wrist(arm, solved.lower, aim.hand))
                 + SWIVEL_COST * swivel.abs()
-                + ROLL_COST * roll.abs();
+                + ROLL_COST * roll.abs()
+                + last.map_or(0.0, |(r, s)| {
+                    MEMORY_COST * ((roll - r).abs() + (swivel - s).abs())
+                });
             costs[i][j] = cost;
             if cost < best.2 {
                 best = (i, j, cost);
@@ -285,7 +321,8 @@ fn set_local(entity: Entity, local: Quat, weight: f32, transforms: &mut Query<&m
 }
 
 /// Solve `arm` so its palm frame (`body_palm`, relative to the hand bone) lands on `palm`, turned
-/// round `grip` where it may turn, the elbow bent toward `pole`, blended by `weight`.
+/// round `grip` where it may turn, the elbow bent toward `pole`, blended by `weight`. With a
+/// `recall` the roll and swivel start from the arm's last frame and move continuously.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn reach_palm(
     arm: &Arm,
@@ -294,6 +331,7 @@ pub(super) fn reach_palm(
     grip: Option<&Grip>,
     pole: Vec3,
     weight: f32,
+    recall: Option<Recall>,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) -> Option<Reached> {
@@ -305,7 +343,11 @@ pub(super) fn reach_palm(
     let current = compose_to_world(arm.hand, parents, transforms).map(|g| rotation(&g))?;
     let offset = body_palm.map_or(Vec3::ZERO, |l| l.translation * live.hand_scale);
 
-    let (roll, swivel) = choose(arm, &live, &palm, grip, body_palm, offset, current, pole);
+    let last = recall.as_ref().and_then(|r| r.memory.last);
+    let chosen = choose(
+        arm, &live, &palm, grip, body_palm, offset, current, pole, last,
+    );
+    let (roll, swivel) = recall.map_or(chosen, |r| r.memory.follow(chosen, r.step));
     let target = grip.map_or(palm, |g| g.turn(palm, roll));
     let goal = aim_for(&target, body_palm, offset, current);
     let pole = Quat::from_axis_angle(
@@ -396,6 +438,7 @@ mod tests {
                         None,
                         Vec3::new(-0.6, -0.7, -0.3),
                         1.0,
+                        None,
                         &parents,
                         &mut transforms,
                     )
@@ -415,6 +458,20 @@ mod tests {
         let reached = solve(&mut world, arm, palm);
         assert!(reached.short == 0.0);
         assert!(reached.palm.translation().distance(palm.translation) < 2e-3);
+    }
+
+    #[test]
+    fn an_arm_choice_moves_toward_a_new_configuration_by_its_step() {
+        // ART-015 V2 continuity: a near tie that changes the best swivel swings the elbow over
+        // several frames instead of snapping it in one.
+        let mut memory = ArmMemory::default();
+        assert_eq!(memory.follow((0.1, -0.7), 0.05), (0.1, -0.7));
+        let (roll, swivel) = memory.follow((0.0, 0.7), 0.05);
+        assert!((roll - 0.05).abs() < 1e-6 && (swivel + 0.65).abs() < 1e-6);
+        for _ in 0..40 {
+            memory.follow((0.0, 0.7), 0.05);
+        }
+        assert_eq!(memory.last, Some((0.0, 0.7)));
     }
 
     #[test]

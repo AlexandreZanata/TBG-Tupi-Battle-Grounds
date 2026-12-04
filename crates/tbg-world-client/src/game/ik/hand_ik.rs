@@ -10,7 +10,7 @@ use bevy::prelude::*;
 
 use super::{
     OffhandTarget, RiderIkState,
-    arm::{Arm, Grip},
+    arm::{Arm, Grip, Recall},
     math::{apply_two_bone_chain, compose_to_world},
     weapon_pose::{arm, body_palm, other, weapon_palm, weapon_socket},
 };
@@ -339,6 +339,7 @@ pub(super) fn solve_offhand(
     ik: &mut RiderIkState,
     profile: &Profile,
     weapon_world: Option<GlobalTransform>,
+    step: f32,
     sockets_q: &Query<&ResolvedSockets>,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
@@ -393,6 +394,10 @@ pub(super) fn solve_offhand(
                 grip.as_ref(),
                 pole,
                 ik.offhand_weight,
+                Some(Recall {
+                    memory: &mut ik.support_arm,
+                    step,
+                }),
                 parents,
                 transforms,
             );
@@ -427,6 +432,7 @@ pub(super) fn place_hand(
     grip: Option<&Grip>,
     pole: Vec3,
     weight: f32,
+    recall: Option<Recall>,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) -> Option<super::arm::Reached> {
@@ -437,7 +443,9 @@ pub(super) fn place_hand(
         Some(hand * local.map_or(Quat::IDENTITY, |l| l.rotation))
     })?;
     let palm = Transform::from_translation(goal.at).with_rotation(rotation);
-    super::arm::reach_palm(arm, local, palm, grip, pole, weight, parents, transforms)
+    super::arm::reach_palm(
+        arm, local, palm, grip, pole, weight, recall, parents, transforms,
+    )
 }
 
 /// Relaxed left hand resting on the saddle horn while riding.

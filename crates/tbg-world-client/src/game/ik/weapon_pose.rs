@@ -9,7 +9,7 @@
 //! choreography takes the carrying hand off its grip (its own keys), the weapon stays where the
 //! choreography puts it, inside the support arm's reach, and that hand follows its keys.
 
-use super::arm::{Arm, Grip, Reached, reach_palm};
+use super::arm::{Arm, ArmMemory, Grip, Reached, Recall, reach_palm};
 use super::clearance::push_out;
 use super::hand_ik::{self, ContactPhase, Role};
 use super::math::compose_to_world;
@@ -177,6 +177,8 @@ pub(super) struct Holder<'a> {
     pub mount: Option<Capsule>,
     pub aim: &'a AimTracker,
     pub eye: Option<&'a crate::game::camera_mode::Look>,
+    /// Most the carrying arm's elbow swivel and grip roll may turn this frame (radians).
+    pub step: f32,
 }
 
 /// The held weapon this frame.
@@ -212,6 +214,8 @@ pub(super) struct FreeHand {
 #[derive(Clone, Copy, Debug, Default)]
 pub(in crate::game) struct LastValid {
     offset: Option<(Vec3, Quat)>,
+    /// The carrying arm's last roll and swivel, so its elbow moves continuously.
+    pub(super) primary_arm: ArmMemory,
 }
 
 fn trunk_volumes(
@@ -458,7 +462,11 @@ pub(super) fn apply(
             depth,
             valid: valid_now,
         };
-        return free_hand(&free, profile, stroke, weight, parents, transforms);
+        let recall = Recall {
+            memory: &mut last.primary_arm,
+            step: holder.step,
+        };
+        return free_hand(&free, profile, stroke, weight, recall, parents, transforms);
     }
     let grip = grip_world(&profile.palm_primary, &palm_in_weapon, &settled);
     let reached = reach_palm(
@@ -468,6 +476,10 @@ pub(super) fn apply(
         grip.as_ref(),
         aim * profile.primary_elbow,
         weight,
+        Some(Recall {
+            memory: &mut last.primary_arm,
+            step: holder.step,
+        }),
         parents,
         transforms,
     )?;
@@ -520,6 +532,7 @@ fn free_hand(
     profile: &Profile,
     stroke: WeaponStroke,
     weight: f32,
+    recall: Recall,
     parents: &Query<&ChildOf>,
     transforms: &mut Query<&mut Transform>,
 ) -> Option<Placed> {
@@ -548,6 +561,7 @@ fn free_hand(
         None,
         free.pole,
         weight,
+        Some(recall),
         parents,
         transforms,
     )?;
