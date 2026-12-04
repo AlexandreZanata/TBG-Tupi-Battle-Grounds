@@ -78,6 +78,11 @@ def arguments():
     run.add_argument("--adapter", help="optional case-sensitive wgpu adapter selector")
     run.add_argument("--walk", action="store_true", help="use the built-in scripted walk")
     run.add_argument(
+        "--still",
+        metavar="HH:MM[,WEATHER]",
+        help="also save a deterministic still.png under this pinned sky (overcast, mist, rain, storm)",
+    )
+    run.add_argument(
         "--legacy", action="store_true", help="use the legacy profile CLI and its 5s warm-up"
     )
     run.add_argument(
@@ -186,6 +191,7 @@ def run(options):
         "duration": options.duration,
         "warmup": warmup,
         "walk": options.walk,
+        "still": options.still,
         "audio": "muted",
         "capture_mode": options.capture_mode,
         **(
@@ -494,6 +500,11 @@ def capture(plan_path):
         command += ["--profile-walk"]
     if plan["capture_mode"] == "presented":
         command += ["--profile-respect-display"]
+    if plan.get("still"):
+        # A deterministic still pins the sky through the loopback-only climate preview.
+        command += ["--profile-still", str(out / "still.png")]
+        time_of_day, _, weather = plan["still"].partition(",")
+        env.update(TBG_CLIMATE_PREVIEW="1", TBG_TIME_OF_DAY=time_of_day, TBG_WEATHER=weather)
     with (
         process(command, out / "client.log", env) as client,
         (out / "geometry.txt").open("w") as geo,

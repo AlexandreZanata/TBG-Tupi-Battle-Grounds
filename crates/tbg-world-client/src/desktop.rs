@@ -219,7 +219,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-walk] [--profile-respect-display]]";
+const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-walk] [--profile-respect-display] [--profile-still PNG]]";
 
 const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-orbit]]";
 
@@ -363,6 +363,7 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--profile-warmup" => warmup = Some(profile_warmup(&value)?),
             "--profile-report" => report = Some(PathBuf::from(value)),
             "--outpost-tour" => options.outpost_tour = Some(PathBuf::from(value)),
+            "--profile-still" => options.still = Some(PathBuf::from(value)),
             "--terrain" => {
                 options.terrain = ["A", "B", "C"]
                     .iter()
