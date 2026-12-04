@@ -1,0 +1,5 @@
+# Players' Windows machines do not have the Visual C++ runtime (VCRUNTIME140.dll): link the
+# MSVC C runtime into the executable, as the Classic native releases did. The release job checks
+# the result with scripts/origins-windows-imports.py.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

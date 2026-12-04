@@ -17,12 +17,16 @@ export function detectInitialLang() {
   return nav.startsWith("pt") ? "pt-BR" : "en";
 }
 
+// The release stamps this module's URL with its cache key (origins-landing-cache-key.py);
+// the dictionaries share it so a returning visitor never mixes two releases.
+const RELEASE_QUERY = new URL(import.meta.url).search;
+
 async function loadDict(lang) {
   const normalized = VALID_LANGS.has(lang) ? lang : "pt-BR";
   if (cache.has(normalized)) {
     return cache.get(normalized);
   }
-  const resp = await fetch(`/assets/i18n/${normalized}.json`);
+  const resp = await fetch(`/assets/i18n/${normalized}.json${RELEASE_QUERY}`);
   if (!resp.ok) {
     throw new Error(`Missing i18n dictionary for ${normalized}`);
   }

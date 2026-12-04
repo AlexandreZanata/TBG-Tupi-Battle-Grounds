@@ -115,6 +115,10 @@ Start the reference native build from the repository root so it can use the
 packaged `assets/` directory. `--asset-root` also accepts an explicit path
 to that directory. A Windows build uses `tbg-world-client.exe` with the same
 arguments and asset directory when an appropriate native runner is available.
+`.cargo/config.toml` links the MSVC C runtime into that executable, because a
+fresh Windows installation has no `VCRUNTIME140.dll`. The release job runs
+`scripts/origins-windows-imports.py` on it and fails if it imports a Visual C++
+redistributable.
 
 ## Desktop browser preview
 
