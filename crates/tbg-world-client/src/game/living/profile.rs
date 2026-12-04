@@ -219,6 +219,10 @@ mod tests {
             let Some(rig) = entry["rig"].as_str() else {
                 continue;
             };
+            // ENV13: client-only ambient fauna is animated by `ambient_life`, not this book.
+            if rig.starts_with("fauna_") {
+                continue;
+            }
             if kind == "creature" || kind == "character" {
                 assert!(book.select(id, Some(rig)).is_some(), "{id} has no profile");
                 covered += 1;
