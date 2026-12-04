@@ -702,5 +702,28 @@
       "class": "footstep",
       "gain": 0.5
     }
+  ],
+  "profiles": [
+    {
+      "entity_key": "stegouros",
+      "shift_st": 3.0
+    },
+    {
+      "entity_key": "jakapil",
+      "shift_st": 7.0,
+      "gain": 0.8
+    },
+    {
+      "entity_key": "bauruemys",
+      "shift_st": 5.0,
+      "gain": 0.75,
+      "events": [
+        "call",
+        "hit",
+        "death",
+        "bodyfall",
+        "step"
+      ]
+    }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_archaefructus_c",
+  "template": "flora_archaefructus_v1",
+  "seed": 3841,
+  "placeholder": false,
+  "shape": {
+    "height_m": 0.4,
+    "width_scale": 1.25,
+    "density": 0.75,
+    "curvature": 0.7,
+    "leaf_age": 0.6,
+    "tint_r": 1.04,
+    "tint_g": 0.99,
+    "tint_b": 0.93
+  }
+}

@@ -19,7 +19,7 @@ The owner asked for one consolidated currency and a reusable monetary foundation
 
 ## Decision
 
-1. **One currency.** The currency is **Tupi Coins (TC)**, with the unchanged internal key `reward_token`. It is an integer whose smallest unit is 1, starts at 0 and has no real-money value. The owner approved the icon: a worn gold pixel coin with a T and a raptor (`tools/ui/tupi_coin.py`).
+1. **One currency.** The currency is **Tupi Coins (TC)**, with the unchanged internal key `reward_token`. It is an integer whose smallest unit is 1, starts at 0 and has no real-money value. The owner approved the icon: a worn gold pixel coin with a T and a raptor (`tools/ui/tupi_coin.py`). *Amended 2026-12-03:* the owner replaced it with the minted gold coin bearing a dinosaur skull (`asset_source/branding/tupi-coin.png`, exported by `tools/assets/branding/export_desktop.py`); the pixel generator was retired.
 2. **One authority with an explicit state.** Migration 1007 adds `monetary_authority` (`legacy` or `ledger`). `tbg-world-server migrate`:
    - backfills legacy balances once;
    - reclassifies old vault escrow into `CharacterBank`;

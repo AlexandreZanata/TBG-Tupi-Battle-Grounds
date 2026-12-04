@@ -13,8 +13,8 @@ use tbg_world_backend::{
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
     ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
-    IntentKind, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg, StableView,
-    VaultAction, VaultView, decode_server, encode_client,
+    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg,
+    StableView, VaultAction, VaultView, decode_server, encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -199,6 +199,8 @@ pub struct WireClient {
     pub arsenal: Option<ArsenalView>,
     /// ECO05: the latest stable ledger the authority pushed.
     pub stable: Option<StableView>,
+    /// ECO06: the latest life view the authority pushed.
+    pub life: Option<LifeView>,
 }
 
 impl WireClient {
@@ -224,6 +226,7 @@ impl WireClient {
             seq: 0,
             arsenal: None,
             stable: None,
+            life: None,
         }
     }
 
@@ -247,6 +250,17 @@ impl WireClient {
                     | ServerMsg::Vault(_)
                     | ServerMsg::Workshop(_)
                     | ServerMsg::Gear(_)) => private = Some(m),
+                    ServerMsg::Life(view) => {
+                        self.life = Some(view.clone());
+                        if private
+                            .as_ref()
+                            .is_none_or(|m| matches!(m, ServerMsg::Life(_)))
+                        {
+                            private = Some(ServerMsg::Life(view));
+                        }
+                    }
+                    m @ ServerMsg::Wanted(_) => private = Some(m),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
                     _ => {}
@@ -290,6 +304,30 @@ impl WireClient {
             (_, Some(ServerMsg::Gear(view))) => view,
             other => panic!("expected a gear view, got {:?}", other.0),
         }
+    }
+
+    /// ECO06: a life request; the view answering it.
+    pub async fn life(&mut self, revision: u64, action: LifeAction) -> (ResultCode, LifeView) {
+        match self.request(IntentKind::Life { revision, action }).await {
+            (code, Some(ServerMsg::Life(view))) => (code, view),
+            other => panic!("expected a life view, got {:?}", other.0),
+        }
+    }
+
+    /// Read what the authority pushes for a moment, keeping the latest life view and region.
+    pub async fn drain(&mut self, window: Duration) {
+        let _ = timeout(window, async {
+            loop {
+                match receive(&mut self.socket).await {
+                    ServerMsg::Life(view) => self.life = Some(view),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
+                    ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
+                    ServerMsg::Stable(view) => self.stable = Some(view),
+                    _ => {}
+                }
+            }
+        })
+        .await;
     }
 
     pub async fn vault(&mut self, revision: u64, action: VaultAction) -> VaultView {

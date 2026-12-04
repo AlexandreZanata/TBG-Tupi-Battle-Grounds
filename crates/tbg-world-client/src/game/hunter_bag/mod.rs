@@ -1,7 +1,7 @@
 //! The player inventory, field references and server-confirmed quick weapon loadout.
 
 mod catalog;
-pub(in crate::game) use catalog::{icon as item_icon, item_title, tr};
+pub(in crate::game) use catalog::{healing, icon as item_icon, item_title, tr};
 mod detail;
 mod interaction;
 mod layout;

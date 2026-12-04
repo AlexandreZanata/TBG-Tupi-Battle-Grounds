@@ -2,16 +2,34 @@
 
 use bevy::{prelude::*, window::PrimaryWindow};
 
-use super::{GameCatalog, Link, Session, bodies, effects, orders, send};
+use super::{GameCatalog, Link, Session, bodies, effects, life, orders, send};
+
+/// ECO06: an unprovoked attack on a citizen waits for a confirming second attempt; the first
+/// one only warns and drops the order, so an auto-hunt never confirms itself.
+fn confirmed(
+    gate: &mut life::AttackGate,
+    session: &Session,
+    catalog: &GameCatalog,
+    orders: &mut orders::Orders,
+) -> bool {
+    let now = session.clock.elapsed();
+    let allowed = gate.allow(session.sync.citizen_target(&catalog.0), now);
+    if !allowed {
+        orders.cancel();
+    }
+    allowed
+}
 
 /// Fire the equipped weapon or strike melee at the engaged target whenever ready.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn auto_strike(
     look: Res<super::camera_mode::Look>,
     mut session: ResMut<Session>,
-    orders: Res<orders::Orders>,
+    mut orders: ResMut<orders::Orders>,
     bodies: Res<bodies::Bodies>,
     catalog: Res<GameCatalog>,
     mut strikes: ResMut<effects::Strikes>,
+    mut gate: ResMut<life::AttackGate>,
     mut link: NonSendMut<Link>,
 ) {
     if look.first && !look.captured {
@@ -35,19 +53,29 @@ pub(super) fn auto_strike(
     let want_melee = orders
         .strike_target(&session.sync, &catalog, &bodies)
         .is_some();
-    if (want_shoot || want_melee)
-        && let Some(shot) = session.sync.prepare_shoot(now)
-    {
-        send(&mut session.sync, &catalog.0, connection, &shot, now);
-        if want_melee {
-            strikes.local_started = Some(now);
-        }
-    } else if want_melee && let Some(attack) = session.sync.prepare_attack(now) {
-        send(&mut session.sync, &catalog.0, connection, &attack, now);
+    let shot = if want_shoot || want_melee {
+        session.sync.prepare_shoot(now)
+    } else {
+        None
+    };
+    let message = shot.or_else(|| {
+        want_melee
+            .then(|| session.sync.prepare_attack(now))
+            .flatten()
+    });
+    let Some(message) = message else {
+        return;
+    };
+    if !confirmed(&mut gate, &session, &catalog, &mut orders) {
+        return;
+    }
+    send(&mut session.sync, &catalog.0, connection, &message, now);
+    if want_melee {
         strikes.local_started = Some(now);
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn combat_input(
     keys: Res<ButtonInput<KeyCode>>,
     look: Res<super::camera_mode::Look>,
@@ -55,6 +83,7 @@ pub(super) fn combat_input(
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
     mut strikes: ResMut<effects::Strikes>,
+    mut gate: ResMut<life::AttackGate>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
@@ -80,12 +109,14 @@ pub(super) fn combat_input(
         && keys.just_pressed(KeyCode::Space)
         && let Some(connection) = link.0.as_mut()
         && let Some(shot) = session.sync.prepare_shoot(now)
+        && confirmed(&mut gate, &session, &catalog, &mut orders)
     {
         send(&mut session.sync, &catalog.0, connection, &shot, now);
     }
     if keys.just_pressed(KeyCode::KeyE)
         && let Some(connection) = link.0.as_mut()
         && let Some(attack) = session.sync.prepare_attack(now)
+        && confirmed(&mut gate, &session, &catalog, &mut orders)
     {
         send(&mut session.sync, &catalog.0, connection, &attack, now);
         strikes.local_started = Some(now);

@@ -42,6 +42,7 @@ impl Owner {
                 roster,
                 belt,
                 gear,
+                life,
                 carried_weapons,
                 entitled_weapons,
             } = admission;
@@ -54,6 +55,7 @@ impl Owner {
                     &stabled,
                     roster.as_deref(),
                     (belt, gear, carried_weapons, entitled_weapons),
+                    life,
                     carriage_revision,
                     wallet,
                     expires_at,
@@ -80,6 +82,7 @@ impl Owner {
             u16,
             u16,
         ),
+        life: Option<crate::persistence::life::StoredLife>,
         carriage_revision: u64,
         wallet: Wallet,
         expires_at: CredentialExpiry,
@@ -179,6 +182,7 @@ impl Owner {
                 ),
                 armory: Default::default(),
                 gear: Default::default(),
+                life: Default::default(),
             });
         if install
             && let Some(belt) = &belt
@@ -201,6 +205,10 @@ impl Owner {
         // resident keeps its live gear and wear.
         if fresh && !gear.is_empty() && !self.install_spawned_gear(character, gear) {
             return Err(AdmitError::InvalidLocation);
+        }
+        // ECO06: the stored health and record, after the gear that sets the maxima.
+        if fresh && let Some(life) = life {
+            self.install_spawned_life(character, life, now);
         }
         Ok(session)
     }
@@ -257,6 +265,7 @@ impl Owner {
                 || resident.market.is_some()
                 || resident.workshop.is_some()
                 || resident.gear.pending.is_some()
+                || resident.life.holds_input()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -314,6 +323,37 @@ impl Owner {
                             operation: Operation::Resolve(result),
                             route,
                         }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Life { revision, action } = operation {
+                    let started = match action {
+                        tbg_world_protocol::LifeAction::Wanted { page }
+                            if resident.life.board.is_none() =>
+                        {
+                            super::life_service::Board::start(&self.db, session, input, page)
+                                .map(|b| resident.life.board = Some(b))
+                        }
+                        tbg_world_protocol::LifeAction::Wanted { .. } => {
+                            Err((input, ResultCode::Busy))
+                        }
+                        _ if resident.life.pending.is_some() => Err((input, ResultCode::Busy)),
+                        _ => super::life_service::Pending::start(
+                            &self.db,
+                            session,
+                            input,
+                            (self.world.region(route.entity().region), &self.ground),
+                            (revision, action),
+                        )
+                        .map(|p| resident.life.pending = Some(p)),
+                    };
+                    if let Err((input, result)) = started {
+                        staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        });
                     }
                     *count += 1;
                     continue;
@@ -431,6 +471,7 @@ impl Owner {
         let mut passages = Vec::new();
         let mut reserved = Vec::new();
         let mut defeats = Vec::new();
+        let mut life_events = Vec::new();
         let mut oldest_spawn_due_ticks = 0;
         for (index, &region) in self.regions.iter().enumerate() {
             let started = Instant::now();
@@ -497,6 +538,7 @@ impl Owner {
                 self.ground.queued.extend(self.ground.hunting.roll(event));
             }
             defeats.extend(step.defeats);
+            life_events.extend(step.life_events);
             self.health.ticks = self.health.ticks.saturating_add(1);
             for item in step.movement_results {
                 let result = if item.resolution.is_ok() {
@@ -521,6 +563,7 @@ impl Owner {
         }
         self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
         self.collect_passages(passages);
+        self.settle_life_events(life_events, Instant::now());
         reserved.retain(|job| defeats.contains(&job.event));
         Some((results, reserved))
     }
@@ -553,6 +596,7 @@ impl Owner {
                 | Operation::Vault { .. }
                 | Operation::Market { .. }
                 | Operation::MountGear { .. }
+                | Operation::Life { .. }
                 | Operation::Craft { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
@@ -645,6 +689,7 @@ impl Owner {
 
     pub(super) fn dispatch_checkpoints(&mut self, now: Instant, final_checkpoint: bool) {
         self.sync_armories(now, final_checkpoint);
+        self.sync_life(now, final_checkpoint);
         let mut retired = Vec::new();
         for (&character, resident) in &mut self.residents {
             if resident.transfer.is_some() {

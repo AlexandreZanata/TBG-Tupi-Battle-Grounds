@@ -20,6 +20,11 @@ pub(super) struct Item {
     pub description_pt: Option<String>,
     #[serde(default)]
     pub rarity: u8,
+    /// ECO06: what a healing consumable restores, and to whom (`human` or `mount`).
+    #[serde(default)]
+    pub heal_amount: u16,
+    #[serde(default)]
+    pub heal_target: Option<String>,
 }
 #[derive(Deserialize)]
 pub(super) struct Amount {
@@ -101,7 +106,6 @@ pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "plant_fiber" => "Fibra vegetal",
             "rare_fossil" => "Fragmento de fóssil",
             "healing_herb" => "Erva medicinal",
-            "stamina_tonic" => "Tônico de vigor",
             "besta_tupi" => "Besta Tupi",
             "bacamarte_silex" => "Bacamarte de sílex",
             "carabina_explorador" => "Carabina do explorador",
@@ -131,6 +135,16 @@ pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
         en,
     )
 }
+/// ECO06: a healing consumable's amount and whether it heals a dinosaur (else the explorer).
+pub(in crate::game) fn healing(key: &str) -> Option<(u16, bool)> {
+    let item = ITEMS.iter().find(|i| i.id == key)?;
+    (item.category == "Consumable" && item.heal_amount > 0).then(|| {
+        (
+            item.heal_amount,
+            item.heal_target.as_deref() == Some("mount"),
+        )
+    })
+}
 pub(in crate::game) fn icon(key: &str) -> &'static str {
     if let Some(w) = crate::game::mount_profile::WEAPONS
         .iter()
@@ -152,6 +166,11 @@ pub(in crate::game) fn icon(key: &str) -> &'static str {
         "oxbow_alpha_tooth" => "ui/field-kit/oxbow_alpha_tooth.png",
         "megatherium_hide" => "ui/field-kit/megatherium_hide.png",
         "highland_alpha_claw" => "ui/field-kit/highland_alpha_claw.png",
+        "dinosaur_hide" => "ui/field-kit/dinosaur_hide.png",
+        "osteoderm_fragment" => "ui/field-kit/osteoderm_fragment.png",
+        "theropod_feather" => "ui/field-kit/theropod_feather.png",
+        "shell_fragment" => "ui/field-kit/shell_fragment.png",
+        "predator_tooth" => "ui/field-kit/predator_tooth.png",
         "treated_wood" => "ui/field-kit/treated_wood.png",
         "treated_leather" => "ui/field-kit/treated_leather.png",
         "reinforced_leather" => "ui/field-kit/reinforced_leather.png",
@@ -174,6 +193,8 @@ pub(in crate::game) fn icon(key: &str) -> &'static str {
         "carnotaurus_saddle" => "ui/field-kit/carnotaurus_saddle.png",
         "ankylosaurus_saddle" => "ui/field-kit/ankylosaurus_saddle.png",
         "raptor_bone_barding" => "ui/field-kit/raptor_bone_barding.png",
+        "mount_healing_balm" => "ui/field-kit/mount_healing_balm.png",
+        "mount_restorative_tonic" => "ui/field-kit/mount_restorative_tonic.png",
         _ => "ui/field-kit/unknown.png",
     }
 }

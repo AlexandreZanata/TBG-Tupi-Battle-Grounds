@@ -64,8 +64,8 @@ fn both_legs_clear_the_thigh_and_shin_without_pulling_the_boot_off_the_stirrup()
 }
 
 #[test]
-fn switching_to_a_clip_authored_weapon_discards_right_arm_cache_on_a_skipped_lod_frame() {
-    use super::{MotionPerfStats, RiderIkState, WeaponStroke, solve_rider_ik};
+fn leaving_the_weapon_pose_discards_the_right_arm_cache_on_a_skipped_lod_frame() {
+    use super::{MotionPerfStats, RiderIkState, solve_rider_ik};
     use crate::{
         assets::AimBones,
         game::{riders::AimTracker, secondary_motion::AnimLodTier},
@@ -125,9 +125,10 @@ fn switching_to_a_clip_authored_weapon_discards_right_arm_cache_on_a_skipped_lod
                 detail: 1.0,
                 weapon_id: 0,
                 weapon_entity: Some(weapon),
-                stroke: Some(WeaponStroke::Aim),
-                cached_changes: Some([offset; 8]),
-                cached_right_weapon: Some((weapon, 3)),
+                // Aim ended: nothing drives the arms any more.
+                stroke: None,
+                cached_changes: Some([offset; super::JOINTS]),
+                cached_pose_weapon: Some((weapon, 3)),
                 adjusted_weapon: Some(weapon),
                 ..default()
             },
@@ -155,7 +156,7 @@ fn switching_to_a_clip_authored_weapon_discards_right_arm_cache_on_a_skipped_lod
         app.world()
             .get::<RiderIkState>(rider)
             .unwrap()
-            .cached_right_weapon
+            .cached_pose_weapon
             .is_none()
     );
     app.update();

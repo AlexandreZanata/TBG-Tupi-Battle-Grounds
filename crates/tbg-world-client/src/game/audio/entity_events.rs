@@ -188,7 +188,11 @@ fn weapon_edges(
         if entity.local {
             barks.push("combat");
         }
-    } else if entity.action == ACTION_RELOAD && (prior.action != ACTION_RELOAD || seq_advanced) {
+    } else if entity.action == ACTION_RELOAD
+        && (prior.action != ACTION_RELOAD || seq_advanced)
+        && crate::game::presentation::profile::for_weapon(entity.weapon_id).voice_reload_start
+    {
+        // A profile whose reload steps sound on their own markers skips the composite cue.
         emitter.weapon(weapon, "reload", at, 1.0);
     }
     let same_body = prior.content_ref == entity.content_ref

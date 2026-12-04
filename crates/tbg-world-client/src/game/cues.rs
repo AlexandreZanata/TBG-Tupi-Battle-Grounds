@@ -39,8 +39,9 @@ pub(in crate::game) enum CueKind {
     Shot { weapon_id: u8, seq: u16, burst: u8 },
     /// The first projectile of a confirmed shot reached its contact point.
     Impact { weapon_id: u8, seq: u16 },
-    /// The reload stroke reached its latch.
-    Mech { weapon_id: u8, seq: u16 },
+    /// The shot or reload phase crossed one of its profile's markers (ART-015 audio markers):
+    /// `marker` indexes `presentation::profile::MARKERS`.
+    Foley { weapon_id: u8, seq: u16, marker: u8 },
     /// A close strike pose started, including the locally anticipated one.
     Strike,
     /// A foot touched the ground.

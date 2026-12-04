@@ -79,6 +79,48 @@
         181,
         109
       ]
+    },
+    {
+      "id": "primordial-marsh",
+      "icon": "lagoon",
+      "pt_br": "Brejo Primordial",
+      "en_us": "Primordial Marsh",
+      "x_cm": -2400,
+      "z_cm": -1400,
+      "radius_cm": 600,
+      "ink": [
+        110,
+        196,
+        180
+      ]
+    },
+    {
+      "id": "dry-banks",
+      "icon": "den",
+      "pt_br": "Margens Secas",
+      "en_us": "Dry Banks",
+      "x_cm": 1500,
+      "z_cm": -3000,
+      "radius_cm": 650,
+      "ink": [
+        214,
+        168,
+        104
+      ]
+    },
+    {
+      "id": "riparian-woods",
+      "icon": "den",
+      "pt_br": "Bosque Ribeirinho",
+      "en_us": "Riparian Woods",
+      "x_cm": -3000,
+      "z_cm": 3200,
+      "radius_cm": 700,
+      "ink": [
+        221,
+        132,
+        133
+      ]
     }
   ],
   "default_spawn_pad": "forest-arrival",
@@ -149,6 +191,36 @@
         "min_z_cm": -150,
         "max_x_cm": 3550,
         "max_z_cm": 150
+      }
+    },
+    {
+      "id": "primordial-marsh",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -2550,
+        "min_z_cm": -1550,
+        "max_x_cm": -2250,
+        "max_z_cm": -1250
+      }
+    },
+    {
+      "id": "dry-banks",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1350,
+        "min_z_cm": -3150,
+        "max_x_cm": 1650,
+        "max_z_cm": -2850
+      }
+    },
+    {
+      "id": "riparian-woods",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -3150,
+        "min_z_cm": 3050,
+        "max_x_cm": -2850,
+        "max_z_cm": 3350
       }
     }
   ],
@@ -263,6 +335,124 @@
         }
       },
       "elite_every_spawns": 2
+    },
+    {
+      "id": "bauruemys",
+      "temperament": "passive",
+      "step_cm": 3,
+      "run_step_cm": 6,
+      "footprint_half_extent_cm": 30,
+      "body_half_length_cm": 46,
+      "body_half_width_cm": 34,
+      "max_hp": 90,
+      "experience": 40,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 400,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 140,
+        "wander_ticks": 60,
+        "flee_ticks": 60,
+        "alarm_cm": 500,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 80
+      }
+    },
+    {
+      "id": "campinasuchus",
+      "temperament": "territorial",
+      "step_cm": 5,
+      "run_step_cm": 16,
+      "footprint_half_extent_cm": 35,
+      "body_half_length_cm": 88,
+      "body_half_width_cm": 22,
+      "max_hp": 160,
+      "experience": 70,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 20,
+        "cooldown_ticks": 30
+      },
+      "charge": {
+        "windup_ticks": 12,
+        "charge_ticks": 10,
+        "step_cm": 26,
+        "damage_hp": 24,
+        "cooldown_ticks": 110,
+        "min_cm": 200,
+        "max_cm": 450
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 100,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 650,
+        "pursue_ticks": 50,
+        "aggro_cm": 500,
+        "corpse_ticks": 80
+      }
+    },
+    {
+      "id": "austroraptor",
+      "temperament": "territorial",
+      "step_cm": 9,
+      "run_step_cm": 23,
+      "footprint_half_extent_cm": 55,
+      "body_half_length_cm": 150,
+      "body_half_width_cm": 30,
+      "max_hp": 245,
+      "experience": 95,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 27,
+        "cooldown_ticks": 28
+      },
+      "charge": {
+        "windup_ticks": 14,
+        "charge_ticks": 12,
+        "step_cm": 34,
+        "damage_hp": 32,
+        "cooldown_ticks": 130,
+        "min_cm": 300,
+        "max_cm": 650
+      },
+      "tuning": {
+        "leash_margin_cm": 600,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 40,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 800,
+        "pursue_ticks": 80,
+        "aggro_cm": 750,
+        "corpse_ticks": 90
+      }
     }
   ],
   "territories": [
@@ -278,6 +468,51 @@
           "species": "irritator",
           "count": 4,
           "respawn_ticks": 760
+        }
+      ]
+    },
+    {
+      "id": "primordial-marsh",
+      "home_pad": "primordial-marsh",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 360,
+      "spawn_interval_ticks": 50,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bauruemys",
+          "count": 3,
+          "respawn_ticks": 560
+        }
+      ]
+    },
+    {
+      "id": "dry-banks",
+      "home_pad": "dry-banks",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "campinasuchus",
+          "count": 3,
+          "respawn_ticks": 640
+        }
+      ]
+    },
+    {
+      "id": "riparian-woods",
+      "home_pad": "riparian-woods",
+      "habitat_half_extent_cm": 700,
+      "spread_cm": 400,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "austroraptor",
+          "count": 2,
+          "respawn_ticks": 820
         }
       ]
     }

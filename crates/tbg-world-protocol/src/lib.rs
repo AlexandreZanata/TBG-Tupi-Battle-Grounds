@@ -15,6 +15,12 @@ pub use gear::{
     GearCard, GearMods, GearResult, GearView, MAX_GEAR_CARDS, MAX_GEAR_SLOTS, MountLoadout,
     NaturalStats, PVP_FLAG_MASK,
 };
+mod life;
+pub use life::{
+    DeathSummary, LifeAction, LifeResult, LifeView, LootGood, LootOffer, MAX_LOOT_GOODS,
+    MAX_LOOT_OFFERS, MAX_WANTED_NAME, MAX_WANTED_ROWS, MountLife, Record, STANDING_INITIATOR,
+    STANDING_NOTORIETY_SHIFT, STANDING_REPUTATION_MASK, WantedRow, WantedView,
+};
 mod market;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 pub use market::{

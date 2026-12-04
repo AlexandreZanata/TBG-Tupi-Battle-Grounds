@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "mussaurus",
+  "template": "paleo_mussaurus_v1",
+  "seed": 4704,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "mussaurus"
+    }
+  ]
+}

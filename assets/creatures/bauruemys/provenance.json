@@ -1,0 +1,43 @@
+{
+  "asset_id": "bauruemys",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": true
+  },
+  "generator_sources_sha256": "34f33522ed17119578f7f3d981ff4ce70b46ac2ff3ec15a1327f0e35cfbabb92",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/creatures/bauruemys.json",
+    "sha256": "2d7bf57825c411c39e566598ac7160e9255d013b3ad42416c52358ea9a78969c"
+  },
+  "schema_version": 1,
+  "seed": 4705,
+  "template": "paleo_bauruemys_v1",
+  "third_party_inputs": []
+}

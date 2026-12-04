@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "e0ba61b1c7da58b1dbd60bd7766111786a752c3125edbf56e60551ae2d2d8e50",
+  "generator_sources_sha256": "d492b18d17966331da855c52e6b4fe4b65a4fed663b609a764dedc238b7f9d92",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/equipment/besta_tupi.json",
-    "sha256": "9c3ac94582c51d1dcda981492acf48c3a7ef63fd99fc78fd7f55608660f40fb8"
+    "sha256": "7b786ac9b0d0b8dea445fbd5a85e5fd513e2f257f8d825b96cae69422999e3b8"
   },
   "schema_version": 1,
   "seed": 3201,

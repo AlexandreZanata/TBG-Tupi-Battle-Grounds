@@ -53,6 +53,8 @@ pub(super) enum IdentityRequest {
     ),
     /// ECO04: the carried weapons after a pickup changed the bag.
     Belt(i64, Completion<(u64, Vec<tbg_world_protocol::WeaponCard>)>),
+    /// ECO06: one page of the wanted board.
+    Wanted(u8, Completion<(u8, Vec<super::life::Bandit>)>),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
@@ -68,6 +70,7 @@ impl IdentityRequest {
             | Self::Workshop(..)
             | Self::MountGear(..)
             | Self::Belt(..)
+            | Self::Wanted(..)
             | Self::Account(..)
             | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
@@ -106,12 +109,29 @@ pub(super) enum CheckpointRequest {
         reports: Vec<super::armory::Wear>,
         completion: Completion<()>,
     },
+    /// ECO06: the batched life write, a life request, a death and loot expiry.
+    LifeWrite {
+        snapshot: super::life::Snapshot,
+        completion: Completion<()>,
+    },
+    Life(super::life::Request, Completion<super::life::Outcome>),
+    Seize(
+        super::life::Seizure,
+        Completion<Vec<tbg_world_protocol::LootGood>>,
+    ),
+    ExpireLoot(Completion<usize>),
 }
 
 impl CheckpointRequest {
     fn operation(&self) -> Operation {
         match self {
-            Self::Write(..) | Self::Experience { .. } | Self::Wear { .. } => Operation::Checkpoint,
+            Self::Write(..)
+            | Self::Experience { .. }
+            | Self::Wear { .. }
+            | Self::LifeWrite { .. }
+            | Self::Life(..)
+            | Self::Seize(..)
+            | Self::ExpireLoot(..) => Operation::Checkpoint,
             Self::Reconcile { .. } => Operation::Reconcile,
             Self::Transfer(..) => Operation::Transfer,
             Self::Ground(..) | Self::Reward(..) => Operation::Reward,
@@ -199,6 +219,15 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::mount_gear::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Wanted(page, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::life::page(&client, page),
                     )
                     .await
             }
@@ -358,6 +387,45 @@ pub(super) async fn checkpoint_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::armory::record_wear(&client, character, &reports),
+                    )
+                    .await
+            }
+            CheckpointRequest::LifeWrite {
+                snapshot,
+                completion,
+            } => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::life::write(&mut client, &snapshot),
+                    )
+                    .await
+            }
+            CheckpointRequest::Life(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::life::perform(&mut client, request),
+                    )
+                    .await
+            }
+            CheckpointRequest::Seize(seizure, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::life::seize(&mut client, seizure),
+                    )
+                    .await
+            }
+            CheckpointRequest::ExpireLoot(completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::life::expire(&mut client),
                     )
                     .await
             }

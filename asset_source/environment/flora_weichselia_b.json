@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_weichselia_b",
+  "template": "flora_weichselia_v1",
+  "seed": 8419,
+  "placeholder": false,
+  "shape": {
+    "height_m": 2.4,
+    "width_scale": 0.9,
+    "density": 1.25,
+    "curvature": 0.3,
+    "leaf_age": 0.38,
+    "tint_r": 0.97,
+    "tint_g": 1.02,
+    "tint_b": 0.98
+  }
+}

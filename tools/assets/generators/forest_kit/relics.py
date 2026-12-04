@@ -8,7 +8,7 @@ from mathutils import Vector
 
 from generators.outpost_kit.builder import OutpostBuilder
 from generators.sculpt import bake
-from . import crowns, relic_textures, specimens, traces
+from . import relic_textures, specimens, traces
 
 
 def _curved_stem(mesh, points, radii, band, sides=7):
@@ -81,12 +81,6 @@ def _fossil(mesh, rng):
 
 def build(recipe):
     kind = recipe["template"][4:-3]
-    if kind == "parana_pine":
-        return crowns.build_parana_pine(recipe)
-    if kind == "cecropia":
-        return crowns.build_cecropia(recipe)
-    if kind == "tree_fern":
-        return crowns.build_tree_fern(recipe)
     builder = OutpostBuilder()
     {"roost_track": traces.track, "camp_hearth": traces.hearth, "roost_nest": _nest, "fossil_ribs": _fossil, "strata": specimens.strata}[kind](builder, Random(recipe["seed"]))
     data = builder.finish()

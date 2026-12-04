@@ -98,6 +98,7 @@ impl SessionState {
                         (hint != Default::default()).then_some(hint)
                     },
                     level: entity.level,
+                    standing: region.standing_flags(entity.handle),
                 })
             })
             .collect::<Option<Vec<_>>>();

@@ -16,10 +16,10 @@ pub use merchant::{
 };
 pub use types::{
     AbilityDef, BindPolicy, ContentManifest, ContentManifestFile, CraftingRecipeDef,
-    CraftingStationDef, CreatureDef, EquipSlot, ItemCategory, ItemDef, ItemQty, LevelCurveRow,
-    LootEntryDef, LootMode, LootTableDef, MountSpeciesDef, NpcShopDef, NpcShopOfferDef,
-    ProgressionConfig, QuestDef, QuestObjectiveDef, QuestObjectiveKind, TerritoryDef,
-    WorldEventDef,
+    CraftingStationDef, CreatureDef, EquipSlot, HealTarget, ItemCategory, ItemDef, ItemQty,
+    LevelCurveRow, LootEntryDef, LootMode, LootTableDef, MountSpeciesDef, NpcShopDef,
+    NpcShopOfferDef, ProgressionConfig, QuestDef, QuestObjectiveDef, QuestObjectiveKind,
+    TerritoryDef, WorldEventDef,
 };
 pub use workshop::{
     DEFAULT_MAX_BATCH, FeeSink, ItemOrigin, MAX_RECIPE_INPUTS, MAX_STATION_RECIPES,

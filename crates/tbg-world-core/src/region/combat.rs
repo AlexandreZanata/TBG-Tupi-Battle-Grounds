@@ -2,7 +2,7 @@
 
 mod armor;
 mod pvp;
-pub(crate) use pvp::RESPAWN_SHIELD_TICKS;
+pub(crate) use pvp::{COMBAT_TAG_TICKS, RESPAWN_SHIELD_TICKS};
 
 use crate::{
     AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent, EntityAction, EntityHandle,
@@ -321,7 +321,7 @@ impl RegionState {
         tick: Tick,
     ) {
         self.apply_attacker_plan(hitter, target, plan, tick);
-        self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
+        self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn, Some(hitter));
     }
 
     fn apply_attacker_plan(
@@ -356,27 +356,52 @@ impl RegionState {
         }
     }
 
-    fn apply_target_damage(
+    pub(super) fn apply_target_damage(
         &mut self,
         target: EntityHandle,
         damage: u16,
         lock: Tick,
         respawn: Tick,
+        hitter: Option<EntityHandle>,
     ) {
         // ECO05: a landed hit wears the gear of the dinosaur the target rides.
         if damage > 0 {
             self.wear_ridden_gear(target);
         }
-        if let Ok(entity) = self.entity_mut(target) {
-            entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
-            entity.vitals.locked_until = entity.vitals.locked_until.max(lock);
-            if entity.vitals.hp == 0
-                && let Ok(character) = entity.character_mut()
-            {
-                character.held_direction = crate::Direction::NEUTRAL;
-                entity.vitals.respawn_at = Some(respawn);
-            }
+        let by = hitter
+            .and_then(|h| self.entity(h).ok())
+            .and_then(|e| e.character().ok())
+            .map(|c| c.id);
+        let Ok(entity) = self.entity_mut(target) else {
+            return;
+        };
+        entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
+        entity.vitals.locked_until = entity.vitals.locked_until.max(lock);
+        if entity.vitals.hp > 0 {
+            return;
         }
+        let Ok(character) = entity.character_mut() else {
+            return;
+        };
+        character.held_direction = crate::Direction::NEUTRAL;
+        // ECO06: a ridden dinosaur absorbs the blow; at zero it falls and its rider lives.
+        let ridden = matches!(
+            character.riding,
+            crate::entity::Riding::Mounted | crate::entity::Riding::Dismounting { .. }
+        ) && character.roster
+            && character.individuals.contains_key(&character.mount_key);
+        if ridden {
+            self.incapacitate_ridden(target, by);
+            return;
+        }
+        let (id, life) = (character.id, character.life);
+        entity.vitals.respawn_at = Some(respawn);
+        self.wear_on_death(target, by.is_some());
+        self.life_events.push(super::LifeEvent::HumanDefeated {
+            character: id,
+            life,
+            by,
+        });
     }
 
     fn creature_strike(&mut self, tick: Tick) {
@@ -518,7 +543,7 @@ impl RegionState {
             Ok(struck) => crate::genetics::mitigate(damage, self.defense_of(struck)),
             Err(_) => damage,
         };
-        self.apply_target_damage(target, damage, times.lock, times.respawn);
+        self.apply_target_damage(target, damage, times.lock, times.respawn, None);
     }
 
     pub fn attack_ready_tick(&self, handle: EntityHandle) -> Result<Tick, WorldError> {

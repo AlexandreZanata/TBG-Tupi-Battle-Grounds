@@ -188,6 +188,8 @@ pub(in crate::game) fn equip(
             ));
         }
         let visible_weapon = weapon_id_asset.filter(|_| target.ridden || target.on_foot);
+        // ART-015: the profile says which hand carries the weapon and how it is slung.
+        let carry = crate::game::presentation::profile::for_weapon(target.weapon_id);
         if (visible_weapon.is_none() || after.weapon_id != target.weapon_id)
             && let Some(old) = after.weapon.take()
         {
@@ -199,7 +201,7 @@ pub(in crate::game) fn equip(
             let new_weapon = spawn_asset(&mut commands, id.clone(), Transform::IDENTITY);
             commands.entity(new_weapon).insert(AttachedTo {
                 owner: after.rider_human.unwrap_or(owner),
-                socket: "weapon_right".to_owned(),
+                socket: carry.primary_socket().to_owned(),
             });
             after.weapon = Some(new_weapon);
         }
@@ -218,28 +220,7 @@ pub(in crate::game) fn equip(
             let weapon_owner = after.rider_human.unwrap_or(owner);
             if stowed {
                 let pack_depth = if after.appearance == 1 { 0.18 } else { 0.085 };
-                let (offset, direction, roll) = match target.weapon_id {
-                    3 => (
-                        Vec3::new(-0.17, -0.14, -0.01),
-                        Vec3::new(0.48, 0.88, 0.0),
-                        0.0,
-                    ),
-                    4 => (
-                        Vec3::new(-0.20, -0.08, -0.10),
-                        Vec3::new(0.80, 0.10, 0.0),
-                        0.70,
-                    ),
-                    5 => (
-                        Vec3::new(-0.20, -0.32, -0.08),
-                        Vec3::new(0.54, 0.84, 0.02),
-                        0.0,
-                    ),
-                    _ => (
-                        Vec3::new(-0.13, -0.23, 0.0),
-                        Vec3::new(0.39, 0.92, 0.0),
-                        0.0,
-                    ),
-                };
+                let (offset, direction, roll) = carry.stow;
                 let sling = Transform::from_translation(offset - Vec3::Z * pack_depth)
                     .with_rotation(
                         Quat::from_rotation_arc(Vec3::Z, direction.normalize())
@@ -255,7 +236,7 @@ pub(in crate::game) fn equip(
             } else {
                 gear.remove::<AttachmentPose>().insert(AttachedTo {
                     owner: weapon_owner,
-                    socket: "weapon_right".into(),
+                    socket: carry.primary_socket().into(),
                 });
             }
         }
