@@ -20,7 +20,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         outpost_kit, probes, sauropod_colossal_family, terror_bird, terror_bird_family,
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
-from generators import ambient_fauna, prehistoric_flora  # noqa: E402
+from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
 from generators.explorer_city import buildings as city_buildings  # noqa: E402
 from generators.creature_realism import raptor as realism_raptor  # noqa: E402
 from generators.forest_kit import relics  # noqa: E402
@@ -99,6 +99,9 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
 SELF_EXPORTING = {*prehistoric_flora.BUILDERS, *ambient_fauna.BUILDERS}
 BUILDERS.update(prehistoric_flora.BUILDERS)
 BUILDERS.update(ambient_fauna.BUILDERS)
+# ADR-0042 Prehistoric Wildlife exports lod0-lod2 and its paint variants itself.
+SELF_EXPORTING |= set(paleo.BUILDERS)
+BUILDERS.update(paleo.BUILDERS)
 # ENV03/ENV09 forest vegetation exports its own LOD chain with woody/canopy metadata.
 SELF_EXPORTING |= set(forest_kit.LOD_BUILDERS)
 BUILDERS.update(forest_kit.LOD_BUILDERS)
