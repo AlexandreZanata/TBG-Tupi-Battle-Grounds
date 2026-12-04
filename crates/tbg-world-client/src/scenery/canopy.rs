@@ -31,6 +31,10 @@ const HOLE_RISE: f32 = 0.05;
 /// Crown fragments farther than the focus minus this margin are behind the rider.
 const BEHIND_MARGIN_M: f32 = 0.8;
 
+/// Thinner stems (horsetails, cycad shafts) never move the camera or carry a perch: a marsh of
+/// them would make the chase camera pump in and out.
+pub(crate) const MIN_BLOCKING_TRUNK_M: f32 = 0.08;
+
 /// A rigid trunk segment that the camera may not see through.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Trunk {

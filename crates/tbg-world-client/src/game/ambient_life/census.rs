@@ -144,7 +144,8 @@ fn spawn(
     let size = (kind.size.0 + (dice.unit() * f32::from(kind.size.1 - kind.size.0 + 1)) as u8)
         .min(kind.size.1) as usize;
     let size = size.min(room).max(1);
-    match kind.group {
+    let before = population.counts()[kind.group.index()];
+    let spawned = match kind.group {
         Group::Bird => spawn_flock(
             population, commands, dressing, view, now, index, center, radius, size,
         ),
@@ -154,7 +155,13 @@ fn spawn(
         Group::Insect => spawn_darters(
             population, commands, dressing, view, player, now, index, center, radius, size,
         ),
+    };
+    if spawned {
+        // Lets captures and reviewers see the population manager at work.
+        let added = population.counts()[kind.group.index()] - before;
+        debug!(species = kind.id, %center, added, "ambient spawn");
     }
+    spawned
 }
 
 #[allow(clippy::too_many_arguments)]

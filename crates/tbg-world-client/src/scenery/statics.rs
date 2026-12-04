@@ -251,11 +251,14 @@ pub(crate) fn spawn(
         }
         if let (Some(group), Some(bounds)) = (group, shape.canopy) {
             let t = &placement.transform;
-            let trunk = shape.trunk.map(|(radius, height)| super::canopy::Trunk {
-                base: t.translation,
-                height: height * t.scale.y,
-                radius: radius * t.scale.x.max(t.scale.z),
-            });
+            let trunk = shape
+                .trunk
+                .map(|(radius, height)| super::canopy::Trunk {
+                    base: t.translation,
+                    height: height * t.scale.y,
+                    radius: radius * t.scale.x.max(t.scale.z),
+                })
+                .filter(|trunk| trunk.radius >= super::canopy::MIN_BLOCKING_TRUNK_M);
             let mut entity = commands.entity(group);
             entity.insert(super::canopy::CanopyGroup::new(bounds, t, trunk, members));
             if let Some(parent) = *parent {
