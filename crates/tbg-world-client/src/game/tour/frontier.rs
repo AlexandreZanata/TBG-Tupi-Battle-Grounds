@@ -20,13 +20,14 @@ pub(super) enum Stop {
     RoostRadar,
 }
 
-const WEAPONS: [&str; 6] = [
+const WEAPONS: [&str; 7] = [
     "10-besta-release.png",
     "11-bacamarte-flash.png",
     "12-carabina-flash.png",
     "20-pistola-dupla-flash.png",
     "21-arco-ipe-release.png",
     "22-mosquete-alfa-flash.png",
+    "23-arco-explorador-release.png",
 ];
 // Each view places the residents in the foreground and their landmark on the same sightline.
 // The offset is relative to the authoritative home; the focal landmark is in region meters.

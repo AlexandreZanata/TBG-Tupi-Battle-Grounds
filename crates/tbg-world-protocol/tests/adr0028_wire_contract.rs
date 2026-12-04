@@ -4,12 +4,12 @@
 mod fixtures;
 
 use tbg_world_protocol::{
-    ClientMsg, Intent, IntentKind, ServerMsg, WireError, decode_client, decode_server,
+    ClientMsg, Intent, IntentKind, MAX_ACTION, ServerMsg, WireError, decode_client, decode_server,
     encode_client,
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_12.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_19.hex"), name)
 }
 
 #[test]
@@ -43,7 +43,9 @@ fn adr0028_shoot_target_round_trips_and_rejects_zero_identities() {
 fn adr0028_rows_show_shoot_and_reload_actions() {
     let decode = |action: u8| {
         let mut bytes = fixture("snapshot_min");
-        let action_offset = bytes.len() - 6;
+        // ADR-0035 (1.14) appends the row's level, one more byte at the end.
+        // ECO06 (1.19, ADR-0041) appends the row's standing, one more byte at the end.
+        let action_offset = bytes.len() - 8;
         bytes[action_offset] = action;
         decode_server(&bytes)
     };
@@ -53,5 +55,6 @@ fn adr0028_rows_show_shoot_and_reload_actions() {
         };
         assert_eq!(view.rows[0].action, action);
     }
-    assert_eq!(decode(10), Err(WireError::InvalidAction));
+    // Wire 1.13 made 10-12 the titans' planted attacks; the first unknown code follows them.
+    assert_eq!(decode(MAX_ACTION + 1), Err(WireError::InvalidAction));
 }

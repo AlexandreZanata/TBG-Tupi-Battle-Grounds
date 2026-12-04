@@ -18,6 +18,7 @@ from math import atan2, cos, radians, sin
 from mathutils import Euler, Vector
 
 from .builder import OutpostBuilder
+from . import city_fittings
 
 
 def _stone_foundation(b, rng):
@@ -262,4 +263,5 @@ def mesh(seed=1001):
     _veranda(b, rng)
     _thatch_roof(b, rng)
     _porch_details(b, rng)
+    city_fittings.lodge(b)
     return b.finish()

@@ -15,24 +15,25 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-CAPTIONS = json.loads((ROOT / "scripts/origins-launcher-captions.json").read_text())
-# Logical centers relative to the middle of a desktop window in the Linux reference.
-CENTERS = {"account": (132, -26), "signup": (-101, 119), "signup-title": (-50, -231), "update": (164, 50), "up-to-date": (164, 50)}
+# Caption masks and click positions come from the same 1280 × 720 Linux client area.
+REFERENCE = (1280, 720)
+MIN_SIMILARITY = .81
 
 
-def locate(bitmap, name):
+def locate(bitmap, name, captions):
     """Read only the expected glyphs using a binary raster mask and Dice similarity."""
     data = bitmap.read_bytes()
     offset = struct.unpack_from("<I", data, 10)[0]
     width, height = struct.unpack_from("<ii", data, 18)
     channels = struct.unpack_from("<H", data, 28)[0] // 8
-    if channels != 3 or width < 900 or height <= 0:
-        raise RuntimeError("Expected a positive-height 24-bit desktop bitmap")
+    if channels != 3 or width < 900 or height < 540:
+        raise RuntimeError("Expected a positive-height 24-bit desktop bitmap of the launcher")
     stride = (width * channels + 3) & ~3
-    model = CAPTIONS[name]
+    model = captions[name]
     w, rows = model["width"], [int(row, 16) for row in model["rows"]]
-    dx, dy = CENTERS[name]
-    cx, cy = width // 2 + dx, height // 2 + dy
+    cx, cy = model["center"]
+    cx += width // 2 - REFERENCE[0] // 2
+    cy += height // 2 - REFERENCE[1] // 2
     left, right = cx - w // 2 - 22, cx - w // 2 + 22
     top, bottom = cy - len(rows) // 2 - 50, cy - len(rows) // 2 + 50
     mask, ink = (1 << w) - 1, sum(row.bit_count() for row in rows)
@@ -42,9 +43,9 @@ def locate(bitmap, name):
         line = data[start:start + (right - left + w) * channels:channels]
         strip.append(sum(1 << col for col, value in enumerate(line) if value > 112))
     best = (0., None)
-    for y in range(bottom - top):
+    for y in range(bottom - top + 1):
         lines = strip[y:y + len(rows)]
-        for x in range(right - left):
+        for x in range(right - left + 1):
             actual = [(line >> x) & mask for line in lines]
             common = sum((a & b).bit_count() for a, b in zip(rows, actual))
             score = 2 * common / (ink + sum(v.bit_count() for v in actual))
@@ -60,6 +61,10 @@ def locate(bitmap, name):
                          + (b & (a | (a << 1) | (a >> 1))).bit_count() for a, b in zip(rows, actual))
         nearby = compatible / (ink + sum(v.bit_count() for v in actual))
         score = (score + nearby) / 2
+    if name == "signup" and "signup-compact" in captions and score < MIN_SIMILARITY:
+        # At 1024 × 576, the 13 px caption rasterizes to 10 physical pixels.
+        # Use its independently captured Linux glyphs with the same acceptance score.
+        return max(((score, point), locate(bitmap, "signup-compact", captions)), key=lambda result: result[0])
     return score, point
 
 
@@ -76,8 +81,8 @@ class Fixture(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def capture(target, left, top, width, height, dpi):
-    # Read exactly the game client rectangle; normalize OS scaling to the reference's logical pixels.
+def capture(target, left, top, width, height, output_size):
+    # Read exactly the game client rectangle; normalize DPI and the responsive UI scale to its reference size.
     script = """
     Add-Type -AssemblyName System.Drawing
     $im=[Drawing.Bitmap]::new(%d,%d,[Drawing.Imaging.PixelFormat]::Format24bppRgb)
@@ -88,12 +93,47 @@ def capture(target, left, top, width, height, dpi):
     $d.DrawImage($im,0,0,$out.Width,$out.Height)
     $out.Save($env:TBG_SMOKE_FRAME,[Drawing.Imaging.ImageFormat]::Bmp)
     $d.Dispose();$out.Dispose();$g.Dispose();$im.Dispose()
-    """ % (width, height, left, top, round(width / dpi), round(height / dpi))
+    """ % (width, height, left, top, *output_size)
     subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference='Stop';" + script],
                    env={**os.environ, "TBG_SMOKE_FRAME": str(target)}, check=True, timeout=12)
 
 
-def inspect_pages(exe, evidence, cfg, env, pages, results):
+def arrange_window(user, window, cinematic):
+    dpi = user.GetDpiForWindow(window) / 96.
+    if not dpi:
+        raise RuntimeError("Game window has no desktop DPI")
+    screen_w, screen_h = user.GetSystemMetrics(0), user.GetSystemMetrics(1)
+    if cinematic:
+        # The cinematic stage scales with the client area and uses a 16:9 reference.
+        outer, inner = wt.RECT(), wt.RECT()
+        user.GetWindowRect(window, ctypes.byref(outer))
+        user.GetClientRect(window, ctypes.byref(inner))
+        extra_w = outer.right - outer.left - inner.right
+        extra_h = outer.bottom - outer.top - inner.bottom
+        scale = min(dpi, (screen_w - extra_w) / REFERENCE[0], (screen_h - extra_h) / REFERENCE[1])
+        width = round(REFERENCE[0] * scale) + extra_w
+        height = round(REFERENCE[1] * scale) + extra_h
+    else:
+        # Shipped centered launchers use fixed logical glyph sizes and center offsets.
+        width, height = min(1280, screen_w), min(740, screen_h)
+    user.SetWindowPos(window, 0, 0, 0, width, height, 0x40)
+    user.SetForegroundWindow(window)
+    rect, origin = wt.RECT(), wt.POINT()
+    user.GetClientRect(window, ctypes.byref(rect))
+    user.ClientToScreen(window, ctypes.byref(origin))
+    logical_w, logical_h = rect.right / dpi, rect.bottom / dpi
+    if cinematic:
+        if logical_w < 975 or logical_h < 548 or abs(logical_w / logical_h - REFERENCE[0] / REFERENCE[1]) > .005:
+            raise RuntimeError("Desktop size or DPI does not fit the cinematic reference")
+        output_size = REFERENCE
+    else:
+        if logical_w < 960 or logical_h < 600:
+            raise RuntimeError("Desktop size or DPI does not fit the centered reference")
+        output_size = round(logical_w), round(logical_h)
+    return rect, origin, output_size
+
+
+def inspect_pages(exe, evidence, cfg, env, pages, results, captions, cinematic):
     user = ctypes.windll.user32
     user.SetProcessDPIAware()
     user.FindWindowW.argtypes = [wt.LPCWSTR, wt.LPCWSTR]
@@ -103,6 +143,7 @@ def inspect_pages(exe, evidence, cfg, env, pages, results):
     user.SetWindowPos.argtypes = [wt.HWND, wt.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wt.UINT]
     user.ShowWindow.argtypes = [wt.HWND, ctypes.c_int]
     user.GetClientRect.argtypes = [wt.HWND, ctypes.POINTER(wt.RECT)]
+    user.GetWindowRect.argtypes = [wt.HWND, ctypes.POINTER(wt.RECT)]
     user.ClientToScreen.argtypes = [wt.HWND, ctypes.POINTER(wt.POINT)]
     user.GetDpiForWindow.argtypes = [wt.HWND]
     user.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
@@ -122,23 +163,16 @@ def inspect_pages(exe, evidence, cfg, env, pages, results):
             if not window or owner.value != app.pid:
                 raise RuntimeError("No rendered game window in the runner's desktop session")
             user.ShowWindow(window, 9)
-            user.SetWindowPos(window, 0, 0, 0, min(1280, user.GetSystemMetrics(0)), min(740, user.GetSystemMetrics(1)), 0x40)
-            user.SetForegroundWindow(window)
-            origin, rect = wt.POINT(), wt.RECT()
-            user.GetClientRect(window, ctypes.byref(rect))
-            user.ClientToScreen(window, ctypes.byref(origin))
-            dpi = user.GetDpiForWindow(window) / 96.
-            if not dpi or rect.right / dpi < 960 or rect.bottom / dpi < 600:
-                raise RuntimeError("Desktop size or DPI does not fit the reference")
+            rect, origin, output_size = arrange_window(user, window, cinematic)
             time.sleep(2)
             for name in pages:
                 frame = Path(cfg) / "frame.bmp"
                 for _ in range(10 if name=="up-to-date" else 4):
                     if user.GetForegroundWindow() != window:
                         raise RuntimeError("Game window is outside the interactive foreground")
-                    capture(frame, origin.x, origin.y, rect.right, rect.bottom, dpi)
-                    score, point = locate(frame, name)
-                    if score >= .81:
+                    capture(frame, origin.x, origin.y, rect.right, rect.bottom, output_size)
+                    score, point = locate(frame, name, captions)
+                    if score >= MIN_SIMILARITY:
                         break
                     time.sleep(.4)
                 else:
@@ -151,7 +185,7 @@ def inspect_pages(exe, evidence, cfg, env, pages, results):
                 print(f"Recognized {name} ({score:.3f})", flush=True)
                 results.append({"caption": name, "similarity": round(score, 4), "process": app.pid})
                 if name in ("account", "signup", "update"):
-                    user.SetCursorPos(origin.x + round(point[0] * dpi), origin.y + round(point[1] * dpi))
+                    user.SetCursorPos(origin.x + round(point[0] * rect.right / output_size[0]), origin.y + round(point[1] * rect.bottom / output_size[1]))
                     time.sleep(.12)
                     user.mouse_event(2, 0, 0, 0, 0)
                     time.sleep(.09)
@@ -187,13 +221,18 @@ def smoke(exe, evidence, cfg, service, published):
         (package / "RELEASE").write_text(version + "\n")
     env = {**os.environ, "TBG_ASSET_ROOT": str(asset_root), "APPDATA": cfg,
            "TBG_ORIGINS_SERVER": f"ws://127.0.0.1:{service.server_port}/ws", "TBG_LANG": "en_US"}
+    cinematic = not published or (asset_root / "branding/logo_menu.png").is_file()
+    reference = "cinematic" if cinematic else "centered"
+    source = "origins-launcher-captions.json" if cinematic else "origins-launcher-centered-captions.json"
+    captions = json.loads((ROOT / "scripts" / source).read_text())
+    print(f"Checking {version} against the {reference} launcher reference", flush=True)
     results = []
     try:
-        inspect_pages(exe, evidence, cfg, env, ("account", "signup", "signup-title"), results)
+        inspect_pages(exe, evidence, cfg, env, ("account", "signup", "signup-title"), results, captions, cinematic)
         # The update button is on Home. Start the same executable fresh to avoid relying on timed Back keystrokes.
-        inspect_pages(exe, evidence, cfg, env, ("update", "up-to-date"), results)
+        inspect_pages(exe, evidence, cfg, env, ("update", "up-to-date"), results, captions, cinematic)
     finally:
-        (evidence / "recognition.json").write_text(json.dumps({"version": version, "pages": results}, indent=2))
+        (evidence / "recognition.json").write_text(json.dumps({"version": version, "reference": reference, "pages": results}, indent=2))
 
 
 if __name__ == "__main__":

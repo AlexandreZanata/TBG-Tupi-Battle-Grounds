@@ -57,7 +57,7 @@ pub(super) fn update_projectiles(
                 debug!(victim = ?bolt.target, weapon = bolt.weapon,
                     ?arrival, frame_time = now, endpoint = ?bolt.end, "Confirmed projectile arrived");
             }
-            if bolt.weapon == 4 && now < arrival + 0.24 {
+            if super::fires_arrow(bolt.weapon) && now < arrival + 0.24 {
                 tf.translation = bolt.end + dir * 0.07;
                 tf.rotation = Quat::from_rotation_arc(Vec3::NEG_Z, dir);
                 continue;
@@ -66,9 +66,9 @@ pub(super) fn update_projectiles(
                 .entity(entity)
                 .remove::<Bolt>()
                 .insert(Visibility::Hidden);
-            if bolt.weapon != 4 {
+            if !super::fires_arrow(bolt.weapon) {
                 particles::spray(commands, pool, assets, bolt.end, -dir, false, 3, now);
-                if !matches!(bolt.weapon, 0 | 4) {
+                if !super::fires_shaft(bolt.weapon) {
                     particles::spray(commands, pool, assets, bolt.end, -dir, true, 2, now);
                 }
             }
@@ -209,7 +209,9 @@ pub(in crate::game) fn spawn_from_muzzle_sockets(
         let dest = avatars
             .iter()
             .find(|(target, _)| target.key == victim)
-            .map_or(snapshot, |(_, state)| aim_point(state.shown, state.scale));
+            .map_or(snapshot, |(target, state)| {
+                aim_point(state.shown, target.aim_height * state.scale)
+            });
         let dir = (dest - muzzle).normalize_or(bore);
         let dist = muzzle.distance(dest);
         let flight_s = (dist / profile.projectile_speed_mps).clamp(0.05, MAX_FLIGHT_S);

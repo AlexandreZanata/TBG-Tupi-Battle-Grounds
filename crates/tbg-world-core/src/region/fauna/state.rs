@@ -1,6 +1,12 @@
 //! Farm fauna runtime state, body separating-axis collision, and territory configuration.
 
-use crate::content::{FaunaAttack, FaunaCharge, FaunaTuning, SpeciesDefinition, Temperament};
+use crate::content::{
+    FaunaAttack, FaunaCharge, FaunaTuning, GeneticsDefinition, SpeciesDefinition, Temperament,
+};
+use crate::genetics::{
+    BPS, BaseStats, GeneticsProfile, Growth, GrowthCurve, Individual, LevelDistribution,
+    MAX_DAMAGE, RarityThresholds, RewardScaling, effective_stats,
+};
 use crate::{EntityHandle, Facing, MoveProfile, Position, Tick, WorldError};
 
 use super::RegionState;
@@ -11,7 +17,7 @@ pub(super) const BODY_GAP_CM: i32 = 10;
 const AXIS: i64 = 1_000;
 
 #[derive(Clone)]
-pub(super) struct Species {
+pub(in crate::region) struct Species {
     pub(super) key: String,
     pub(super) temperament: Temperament,
     pub(super) walk: MoveProfile,
@@ -23,9 +29,108 @@ pub(super) struct Species {
     pub(super) tuning: FaunaTuning,
     pub(super) half_length: i32,
     pub(super) half_width: i32,
+    /// Natural armor; zero until a genetics catalog gives the species one.
+    pub(in crate::region) defense: u16,
+    /// The individual's level, or 1 for the authored species.
+    pub(in crate::region) level: u16,
+    /// The level's multiplier of the species' ground-drop chance (ADR-0035).
+    pub(in crate::region) drop_bps: u16,
+    /// The highest final drop chance, in percent.
+    pub(in crate::region) drop_ceiling: u8,
+}
+
+/// How one species form is born: the genetics catalog resolved for its territory.
+#[derive(Clone)]
+pub(super) struct FormGeneration {
+    reference_level: u16,
+    pub(super) levels: LevelDistribution,
+    defense: u16,
+    profile: GeneticsProfile,
+    curve: GrowthCurve,
+    rewards: RewardScaling,
+    rarity: RarityThresholds,
+}
+
+impl FormGeneration {
+    pub(super) fn resolve(
+        genetics: &GeneticsDefinition,
+        territory: &str,
+        species: &str,
+    ) -> Option<Self> {
+        let wildlife = genetics.wildlife(species)?;
+        Some(Self {
+            reference_level: wildlife.reference_level(),
+            levels: genetics.levels(territory, species)?.clone(),
+            defense: wildlife.defense(),
+            profile: *genetics.profile(wildlife.profile())?,
+            curve: *genetics.curve(wildlife.curve())?,
+            rewards: *genetics.rewards(),
+            rarity: genetics.rarity(),
+        })
+    }
+}
+
+/// `value × effective / base`, rounded: one damage multiplier for every attack of a body.
+fn rescale(value: u16, base: u16, effective: u16) -> u16 {
+    if base == 0 {
+        return value;
+    }
+    let scaled = (u32::from(value) * u32::from(effective) + u32::from(base) / 2) / u32::from(base);
+    u16::try_from(scaled.clamp(1, MAX_DAMAGE)).unwrap_or(value)
 }
 
 impl Species {
+    /// This individual's stats: the canonical genetics function over the authored species.
+    pub(super) fn individual(
+        &self,
+        individual: &Individual,
+        form: &FormGeneration,
+    ) -> Option<Self> {
+        let attack_damage = self
+            .attack
+            .map(|attack| attack.damage_hp)
+            .or(self.charge.map(|charge| charge.damage_hp))
+            .unwrap_or(0);
+        let base = BaseStats {
+            max_hp: self.max_hp,
+            damage: attack_damage,
+            defense: form.defense,
+            step_cm: self.walk.step_cm(),
+            run_step_cm: self.run.step_cm(),
+        };
+        let quality = individual.genetics.quality_bps();
+        let growth = Growth {
+            level: individual.level,
+            reference: form.reference_level,
+            genetics: individual.genetics,
+            rarity: form.rarity.classify(quality),
+            profile: &form.profile,
+            curve: &form.curve,
+        };
+        let stats = effective_stats(base, &growth);
+        let extent = self.walk.half_extent_cm();
+        let mut scaled = self.clone();
+        scaled.max_hp = stats.max_hp;
+        scaled.walk = MoveProfile::new(stats.step_cm, extent)?;
+        scaled.run = MoveProfile::new(stats.run_step_cm, self.run.half_extent_cm())?;
+        scaled.defense = stats.defense;
+        scaled.level = individual.level;
+        scaled.experience =
+            form.rewards
+                .experience(self.experience, individual.level, form.reference_level);
+        scaled.drop_bps = form
+            .rewards
+            .drop_multiplier_bps(individual.level, form.reference_level);
+        scaled.drop_ceiling = form.rewards.drop_chance_ceiling_percent;
+        if let Some(attack) = scaled.attack.as_mut() {
+            attack.damage_hp = rescale(attack.damage_hp, attack_damage, stats.damage);
+        }
+        if let Some(charge) = scaled.charge.as_mut() {
+            charge.damage_hp = rescale(charge.damage_hp, attack_damage, stats.damage);
+        }
+        Some(scaled)
+    }
+
     pub(super) fn new(definition: &SpeciesDefinition) -> Option<Self> {
         let extent = definition.footprint_half_extent_cm();
         Some(Self {
@@ -40,6 +145,10 @@ impl Species {
             tuning: definition.tuning(),
             half_length: definition.body_half_length_cm(),
             half_width: definition.body_half_width_cm(),
+            defense: 0,
+            level: 1,
+            drop_bps: u16::try_from(BPS).unwrap_or(u16::MAX),
+            drop_ceiling: 100,
         })
     }
 
@@ -70,6 +179,27 @@ impl BodyBox {
         let scale = if diagonal { 707 } else { AXIS };
         let forward = (i64::from(x) * scale, i64::from(z) * scale);
         [forward, (-forward.1, forward.0)]
+    }
+
+    /// Project a rider onto the rounded trunk's spine for the movement narrow phase.
+    pub(in crate::region) fn nearest_spine(self, at: Position) -> (Position, i32) {
+        crate::movement::nearest_spine(
+            self.center,
+            self.facing,
+            self.half_length,
+            self.half_width,
+            at,
+        )
+    }
+
+    pub(super) fn clear_terrain(self, region: &crate::content::RegionDefinition) -> bool {
+        // A conservative axis-aligned envelope covers the complete torso during
+        // each of the eight possible turns, even between those poses.
+        self.half_length <= 300
+            || region.is_walkable(
+                self.center,
+                (self.half_length.pow(2) + self.half_width.pow(2)).isqrt() as i32 + 1,
+            )
     }
 
     fn radius_along(self, axis: (i64, i64)) -> i64 {
@@ -107,6 +237,19 @@ pub(super) struct Population {
     /// Regular spawns since the last elite.
     pub(super) since_elite: u16,
     pub(super) respawn_ticks: u16,
+    /// Absent for catalogs older than individual genetics: every animal is the species.
+    pub(super) regular_generation: Option<FormGeneration>,
+    pub(super) elite_generation: Option<FormGeneration>,
+}
+
+impl Population {
+    pub(super) fn generation(&self, elite: bool) -> Option<&FormGeneration> {
+        if elite {
+            self.elite_generation.as_ref()
+        } else {
+            self.regular_generation.as_ref()
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -121,9 +264,10 @@ pub(super) enum Plan {
     Return(Position),
     Alert(EntityHandle),
     RestAtHome,
+    PlantedAttack(EntityHandle, crate::EntityAction),
 }
 
-#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct Member {
     pub(super) population: usize,
     pub(super) elite: bool,
@@ -146,7 +290,13 @@ pub(super) struct Member {
     pub(super) remove_at: Option<Tick>,
     pub(super) respawn_at: Option<Tick>,
     /// Characters a charge already hit.
-    pub(super) charged: [Option<EntityHandle>; 4],
+    pub(super) charged: Vec<Option<EntityHandle>>,
+    /// The level and genes of the current lifetime, kept through every handoff (ADR-0035).
+    #[serde(default)]
+    pub(super) individual: Option<Individual>,
+    /// The individual's stats, rebuilt from `individual` rather than stored.
+    #[serde(skip)]
+    pub(super) effective: Option<Box<Species>>,
 }
 
 pub(crate) struct Territory {
@@ -178,12 +328,42 @@ impl Territory {
         )
     }
 
-    pub(super) fn species(&self, member: &Member) -> &Species {
+    pub(super) fn species<'a>(&'a self, member: &'a Member) -> &'a Species {
+        if let Some(effective) = member.effective.as_deref() {
+            return effective;
+        }
+        self.authored(member)
+    }
+
+    fn authored(&self, member: &Member) -> &Species {
         let population = &self.populations[member.population];
         match (&population.elite, member.elite) {
             (Some(elite), true) => elite,
             _ => &population.regular,
         }
+    }
+
+    /// Rebuild every stored individual's stats after a handoff restore.
+    pub(in crate::region) fn refresh_individuals(&mut self) {
+        for slot in 0..self.members.len() {
+            self.refresh_individual(slot);
+        }
+    }
+
+    /// Recompute the stats of a stored individual (after spawn or a handoff restore).
+    pub(super) fn refresh_individual(&mut self, slot: usize) {
+        let Some(member) = self.members.get(slot) else {
+            return;
+        };
+        let generation = self.populations[member.population].generation(member.elite);
+        let effective = match (member.individual, generation) {
+            (Some(individual), Some(form)) => self
+                .authored(member)
+                .individual(&individual, form)
+                .map(Box::new),
+            _ => None,
+        };
+        self.members[slot].effective = effective;
     }
 
     pub(super) fn elite_alive(&self) -> bool {
@@ -197,6 +377,7 @@ impl RegionState {
     pub(crate) fn configure_territory(
         &mut self,
         territory: &crate::content::TerritoryDefinition,
+        genetics: Option<&GeneticsDefinition>,
     ) -> Result<(), WorldError> {
         let definition = &self.definition;
         let home = definition
@@ -217,6 +398,12 @@ impl RegionState {
                 elite_every: species.elite_every_spawns(),
                 since_elite: 0,
                 respawn_ticks: resident.respawn_ticks(),
+                regular_generation: genetics.and_then(|genetics| {
+                    FormGeneration::resolve(genetics, territory.key(), species.key())
+                }),
+                elite_generation: species.elite().zip(genetics).and_then(|(elite, genetics)| {
+                    FormGeneration::resolve(genetics, territory.key(), elite.key())
+                }),
             };
             for _ in 0..resident.count() {
                 members.push(Member {
@@ -233,7 +420,9 @@ impl RegionState {
                     next_charge: Tick::ZERO,
                     remove_at: None,
                     respawn_at: Some(Tick::ZERO),
-                    charged: [None; 4],
+                    charged: Vec::new(),
+                    individual: None,
+                    effective: None,
                 });
             }
             populations.push(population);
@@ -271,9 +460,13 @@ impl RegionState {
         before: BodyBox,
         next: BodyBox,
     ) -> bool {
-        // Authored animal half-axes are <=300 cm each. Their sum bounds any orientation,
-        // including the larger, diagonal neighbor; rider footprints are <=200 cm.
-        let reach = (next.half_length + next.half_width) as i32 + 600 + BODY_GAP_CM;
+        if !next.clear_terrain(&self.definition) {
+            return true;
+        }
+        let reach = (next.half_length + next.half_width) as i32
+            + crate::content::MAX_TORSO_HALF_LENGTH_CM
+            + 300
+            + BODY_GAP_CM;
         self.spatial.nearby(next.center, reach).any(|other| {
             if other == own {
                 return false;
@@ -299,11 +492,16 @@ impl RegionState {
     }
 
     /// The species of a farm member.
-    pub(super) fn species_of(&self, handle: EntityHandle) -> Option<&Species> {
+    pub(in crate::region) fn species_of(&self, handle: EntityHandle) -> Option<&Species> {
         let member = self.entity(handle).ok()?.fauna_member()?;
         let territory = self.territories.get(member.territory)?;
         let state = territory.members.get(member.slot)?;
         Some(territory.species(state))
+    }
+
+    pub(in crate::region) fn colossal_body(&self, handle: EntityHandle) -> Option<BodyBox> {
+        self.species_of(handle)?.attack?.contact?;
+        self.animal_body(handle)
     }
 
     /// An animal's body box; the forest creature is a square of its footprint.

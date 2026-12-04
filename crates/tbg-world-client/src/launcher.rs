@@ -1,10 +1,13 @@
 //! Native online entry point. The same launcher handles account recovery and gameplay on Linux and Windows.
 
 mod account;
+mod account_view;
 mod api;
-mod form;
+mod components;
+pub(crate) mod form;
 mod input;
 mod labels;
+mod onboarding;
 mod view;
 
 use crate::game::{i18n, settings};
@@ -59,6 +62,10 @@ impl LauncherOptions {
 #[derive(Clone, Copy, PartialEq, Eq, Component)]
 enum Choice {
     Account,
+    Updates,
+    Mute,
+    Quieter,
+    Louder,
     Play,
     Quit,
     Back,
@@ -73,6 +80,9 @@ enum Choice {
     Backup,
     Reveal,
     Look(usize),
+    /// ADR-0035 onboarding: the index of an offered starter dinosaur or weapon.
+    Mount(usize),
+    Weapon(usize),
     Go(Page),
     Focus(Field),
 }
@@ -80,7 +90,8 @@ enum Choice {
 pub fn run(options: LauncherOptions) -> AppExit {
     let settings = settings::storage::load();
     let locale = settings.active_locale();
-    let form = Form::new(account::read(&options.token_file).is_some());
+    let mut form = Form::new(account::read(&options.token_file).is_some());
+    form.appearance = form::look_index(&settings.appearance).unwrap_or(0);
     App::new()
         .add_plugins(
             DefaultPlugins
@@ -99,6 +110,10 @@ pub fn run(options: LauncherOptions) -> AppExit {
                 }),
         )
         .add_plugins(crate::desktop_update::Plugin)
+        .add_plugins(crate::menu_scene::MenuScenePlugin)
+        .add_plugins(crate::game::launcher_audio::Plugin(
+            options.asset_root.clone(),
+        ))
         .insert_resource(ClearColor(Color::srgb(0.035, 0.055, 0.046)))
         .insert_resource(options)
         .insert_resource(settings)
@@ -113,8 +128,12 @@ pub fn run(options: LauncherOptions) -> AppExit {
                 input::dropped,
                 input::controls,
                 view::rebuild,
-                view::field_text,
-                view::hover,
+                account_view::field_text,
+                components::hover,
+                components::tooltip,
+                view::resize,
+                view::motion,
+                view::scroll,
             )
                 .chain(),
         )

@@ -59,3 +59,42 @@ fn corrupt_json_falls_back_to_defaults_and_out_of_range_volumes_clamp() {
     assert_eq!(extreme.ambient_volume, 0.0);
     assert!((extreme.sfx_volume - 0.6).abs() < 1e-6);
 }
+
+#[test]
+fn low_and_medium_thin_every_kind_of_walk_through_cover_but_no_shadow_caster() {
+    // ENV16: Medium keeps about three quarters of the walk-through cover and Low half; props
+    // that cast shadows (trees, sheltered plants) and ranges without an end are never thinned.
+    use super::quality::{Detail, dress};
+    use crate::scenery::statics::{Placement, PropPresentation};
+    use bevy::prelude::Transform;
+    let placements = |id: &str, shadows: bool| -> Vec<Placement> {
+        (0..400)
+            .map(|i| Placement {
+                id: crate::assets::AssetId::parse(id).unwrap(),
+                transform: Transform::from_xyz(i as f32 * 0.37, 0.0, (i % 23) as f32 * 1.9),
+                presentation: PropPresentation {
+                    shadows,
+                    visible_until: Some(58.0),
+                },
+            })
+            .collect()
+    };
+    for id in ["forest_fern_a", "forest_reed_a", "flora_cladophlebis_a"] {
+        let kept = |detail| {
+            let mut cover = placements(id, false);
+            dress(detail, &mut cover);
+            cover.len()
+        };
+        assert_eq!(kept(Detail::High), 400, "{id}");
+        assert!((260..340).contains(&kept(Detail::Medium)), "{id}");
+        assert!((160..240).contains(&kept(Detail::Low)), "{id}");
+    }
+    let mut sheltered = placements("flora_nilssonia_a", true);
+    dress(Detail::Low, &mut sheltered);
+    assert_eq!(sheltered.len(), 400);
+    assert!(
+        sheltered
+            .iter()
+            .all(|p| p.presentation.visible_until == Some(58.0 * 0.55))
+    );
+}

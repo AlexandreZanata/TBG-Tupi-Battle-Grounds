@@ -226,6 +226,57 @@ fn motion10_dismount_uses_alternate_ring_slot_when_left_side_is_occupied() {
 }
 
 #[test]
+fn outpost_vault_requires_the_live_owner_in_reach_and_enforces_carriage() {
+    let catalog = catalog();
+    let mut world = world(&catalog);
+    let place = catalog
+        .ordered_regions()
+        .iter()
+        .find(|r| r.key() == "capital")
+        .unwrap()
+        .map_places()
+        .iter()
+        .find(|p| p.id == "outpost-vault")
+        .unwrap();
+    let (near, old) = spawn_actor(&mut world, CAPITAL, 410, place.position());
+    let live = world.attach_control(near).unwrap();
+    let (_, distant) = spawn_actor(&mut world, CAPITAL, 411, Position::new(0, 0));
+    let region = world.region(CAPITAL).unwrap();
+    assert!(region.vault_in_reach(live));
+    assert!(!region.vault_in_reach(old));
+    assert!(!region.vault_in_reach(distant));
+    assert!(world.set_carried_weapons(near, 7).is_err());
+    world.set_carried_weapons(near, 1 << 5).unwrap();
+    world
+        .enqueue_loadout(
+            live,
+            ClientSeq::new(1).unwrap(),
+            LoadoutCommand::SelectWeapon(0),
+        )
+        .unwrap();
+    world.step(CAPITAL, Tick::new(1)).unwrap();
+    assert_eq!(
+        world
+            .region(CAPITAL)
+            .unwrap()
+            .entity_view(near)
+            .unwrap()
+            .weapon_id,
+        5
+    );
+    world.set_carried_weapons(near, 0).unwrap();
+    assert_eq!(
+        world
+            .region(CAPITAL)
+            .unwrap()
+            .entity_view(near)
+            .unwrap()
+            .weapon_id,
+        tbg_world_core::NO_WEAPON
+    );
+}
+
+#[test]
 fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_seq() {
     for slot in 2..=5 {
         let catalog = catalog();
@@ -252,6 +303,10 @@ fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_s
             .position;
         let (player, lease) =
             spawn_actor(&mut world, CAPITAL, 31, Position::new(p.x_cm - 260, p.z_cm));
+
+        world
+            .set_carried_weapons(player, (1 << 1) | (1 << slot))
+            .unwrap();
 
         // 1. Switch to Bacamarte de Silex (weapon_id = 1) -> accepted.
         world
@@ -338,23 +393,36 @@ fn adr0030_casa_da_montaria_swaps_all_seven_mounts_and_rejects_outside_stable_ya
         "SelectMount outside Casa da Montaria yard must be rejected"
     );
 
-    // Inside Casa da Montaria yard -> every one of the 7 playable mounts swaps authoritatively!
+    // Inside Casa da Montaria yard -> only the granted coat of each species can be selected.
     let yard_spot = Position::new(
         (stable_zone.min().x_cm + stable_zone.max().x_cm) / 2,
         (stable_zone.min().z_cm + stable_zone.max().z_cm) / 2,
     );
-    let (inside, lease_inside) = spawn_actor(&mut world, CAPITAL, 41, yard_spot);
+    let reservation = world
+        .reserve_character(CAPITAL, CharacterId::new(41).unwrap())
+        .unwrap();
+    let inside = world
+        .spawn_reserved_with_mounts(
+            reservation,
+            CharacterRevision::FIRST,
+            yard_spot,
+            0,
+            &[
+                ("carnotaurus-forest".into(), 0),
+                ("ankylosaurus-moss".into(), 0),
+            ],
+        )
+        .unwrap();
+    let lease_inside = world.attach_control(inside).unwrap();
 
-    let all_seven = [
-        "carnotaurus-forest",
-        "carnotaurus-crimson",
-        "carnotaurus-obsidian",
-        "ankylosaurus-moss",
-        "ankylosaurus-iron",
-        "ankylosaurus-ember",
-        "starter-mount",
+    let choices = [
+        ("carnotaurus-forest", "carnotaurus-forest"),
+        ("carnotaurus-crimson", "carnotaurus-forest"),
+        ("ankylosaurus-moss", "ankylosaurus-moss"),
+        ("ankylosaurus-ember", "ankylosaurus-moss"),
+        ("starter-mount", "starter-mount"),
     ];
-    for (idx, mount_key) in all_seven.iter().enumerate() {
+    for (idx, (mount_key, expected)) in choices.iter().enumerate() {
         let tick = 2 + idx as u64;
         world
             .enqueue_loadout(
@@ -367,7 +435,7 @@ fn adr0030_casa_da_montaria_swaps_all_seven_mounts_and_rejects_outside_stable_ya
         let view = world.region(CAPITAL).unwrap().entity_view(inside).unwrap();
         assert_eq!(view.content.kind, DefinitionKind::Mount);
         assert_eq!(
-            view.content.key, *mount_key,
+            view.content.key, *expected,
             "Casa da Montaria swap to {mount_key} must apply"
         );
     }

@@ -334,6 +334,16 @@ impl RegionState {
     /// C012-I01 with ADR-0024 and ADR-0028: edge-to-edge distance plus clear
     /// line of sight at any melee or ranged weapon reach.
     pub(super) fn in_reach(&self, from: &Entity, to: &Entity, range_cm: i32) -> bool {
+        if let Some(body) = self.colossal_body(to.handle) {
+            let (center, radius) = body.nearest_spine(from.pose.position);
+            return self.in_reach_at(
+                from.pose.position,
+                from.profile.half_extent_cm(),
+                center,
+                radius,
+                range_cm,
+            );
+        }
         self.in_reach_at(
             from.pose.position,
             from.profile.half_extent_cm(),

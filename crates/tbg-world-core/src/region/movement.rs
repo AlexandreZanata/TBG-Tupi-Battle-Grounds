@@ -153,7 +153,9 @@ impl RegionState {
                         entity.profile,
                         actor.held_direction,
                         cat,
-                        actor.lease.filter(|_| actor.riding == Riding::Mounted),
+                        actor.lease.filter(|_| {
+                            matches!(actor.riding, Riding::Mounted | Riding::Unmounted)
+                        }),
                     ))
                 })
             else {
@@ -200,9 +202,18 @@ impl RegionState {
         radius_cm: i32,
     ) -> Vec<BodyCollider> {
         self.spatial
-            .nearby(center, radius_cm)
+            .nearby(center, radius_cm + self.extended_body_reach_cm)
             .filter(|&candidate| candidate != exclude)
-            .filter_map(|candidate| self.blocking_collider(candidate))
+            .filter_map(|candidate| {
+                let mut collider = self.blocking_collider(candidate)?;
+                if self.extended_body_reach_cm > 0
+                    && collider.category == CollisionCategory::FarmCreature
+                    && let Some(body) = self.colossal_body(candidate)
+                {
+                    (collider.center, collider.radius_cm) = body.nearest_spine(center);
+                }
+                Some(collider)
+            })
             .collect()
     }
 
@@ -219,7 +230,7 @@ impl RegionState {
                     Riding::Mounted | Riding::Dismounting { .. } => {
                         CollisionCategory::MountedPlayer
                     }
-                    Riding::OnFoot { .. } | Riding::Mounting { .. } => {
+                    Riding::OnFoot { .. } | Riding::Mounting { .. } | Riding::Unmounted => {
                         CollisionCategory::OnFootPlayer
                     }
                 }

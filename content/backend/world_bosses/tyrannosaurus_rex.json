@@ -1,0 +1,57 @@
+{
+  "id": "tyrannosaurus_rex",
+  "revision": 1,
+  "name_pt_br": "Tiranossauro Rex",
+  "name_en_us": "Tyrannosaurus Rex",
+  "anatomical_family": "tyrannosaurid",
+  "visual_asset_id": "tyrannosaurus_rex",
+  "placeholder_catalog_key": "tyrannosaurus-rex",
+  "visual_scale_permille": 1000,
+  "region": "ancient-highlands",
+  "home": {
+    "x_cm": 3400,
+    "z_cm": 1000
+  },
+  "rules": {
+    "max_health": 400000,
+    "minimum_participants": 5,
+    "minimum_damage": 500,
+    "minimum_damage_permille": 1,
+    "encounter_ticks": 36000,
+    "preparation_ticks": 200,
+    "territory_radius_cm": 2400,
+    "footprint_cm": 160,
+    "walk_step_cm": 5,
+    "defense_permille": 200,
+    "player_damage_multiplier": 80,
+    "vulnerable_at_permille": 300,
+    "regroup_ticks": 600,
+    "abilities": [
+      {
+        "kind": "tail_sweep",
+        "radius_cm": 490,
+        "damage_hp": 19,
+        "windup_ticks": 32,
+        "cooldown_ticks": 180
+      }
+    ]
+  },
+  "reward": {
+    "currency_id": "tupi_coin",
+    "pool": 10000,
+    "distribution": "proportional_effective_damage"
+  },
+  "ground_loot": {
+    "min_drops": 20,
+    "max_drops": 40,
+    "scatter_radius_cm": 1200,
+    "minimum_spacing_cm": 155,
+    "lifetime_seconds": 60,
+    "items": [
+      "animal_bone",
+      "irritator_scute",
+      "highland_alpha_claw",
+      "rare_fossil"
+    ]
+  }
+}

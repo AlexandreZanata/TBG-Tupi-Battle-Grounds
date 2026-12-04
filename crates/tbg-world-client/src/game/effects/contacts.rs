@@ -107,7 +107,8 @@ pub(in crate::game) fn prepare_shots(
             let row = frame.entities.iter().find(|row| lifetime(row) == victim)?;
             let scale = catalog::presentation_scale(&catalog.0, row.content_ref);
             impacts.reserve(key, victim, now);
-            Some((victim, aim_point(position(row), scale)))
+            let height = crate::game::titans::Titan::aim_height(&catalog.0, row.content_ref);
+            Some((victim, aim_point(position(row), height * scale)))
         });
         pending.0.push(PendingShot {
             key,
@@ -122,8 +123,8 @@ pub(in crate::game) fn prepare_shots(
     }
 }
 
-pub(super) fn aim_point(position: Vec3, scale: f32) -> Vec3 {
-    position + Vec3::Y * (0.55 * scale)
+pub(super) fn aim_point(position: Vec3, height: f32) -> Vec3 {
+    position + Vec3::Y * height
 }
 
 #[cfg(test)]

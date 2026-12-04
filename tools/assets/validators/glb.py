@@ -273,6 +273,30 @@ def _check_sockets_and_markers(glb, expected, out):
     return sorted(name for name in by_name if isinstance(name, str) and name.startswith("socket_"))
 
 
+def _check_human_seat(glb, expected, lod, out):
+    sockets = expected["sockets"]
+    if sockets.get("socket_seat") != "pelvis" or sockets.get("socket_saddle") != "pelvis":
+        return
+    indices = {node.get("name"): i for i, node in enumerate(glb.nodes)}
+    if not {"socket_seat", "socket_saddle"} <= indices.keys():
+        return
+    matrices = glb.world_matrices()
+    anchors = [_apply(matrices[indices[name]], (0, 0, 0)) for name in ("socket_seat", "socket_saddle")]
+    if not _close(*anchors, 1e-5):
+        out.append(_finding("sockets.seat_contact", "rider seat and saddle aliases must coincide (ART-007-I07)"))
+        return
+    if lod:
+        return
+    # The authoring rig takes its reference seat from a vertex of the near rest mesh before joining its face.
+    for node in glb.nodes:
+        if "skin" in node and "mesh" in node:
+            for primitive in glb.doc["meshes"][node["mesh"]]["primitives"]:
+                positions = glb.accessor(primitive["attributes"]["POSITION"])
+                if any(_close(vertex, anchors[0], 1e-5) for vertex in positions):
+                    return
+    out.append(_finding("sockets.seat_contact", "rider seat must lie on its near reference mesh (ART-007-I04)"))
+
+
 def _same_pose(first, last, path):
     if path == "rotation":
         return abs(sum(a * b for a, b in zip(first, last))) >= math.cos(math.radians(0.5) / 2)
@@ -347,6 +371,7 @@ def inspect(data, expected, budget, limits, lod=0):
             out.append(_finding("materials.profile", "v1 materials are single-sided and OPAQUE or MASK (ART-009-I03)",
                                 "enable backface culling and avoid alpha blending"))
         metrics["sockets"] = _check_sockets_and_markers(glb, expected, out)
+        _check_human_seat(glb, expected, lod, out)
         metrics["animations"] = _check_animations(glb, expected, joints, limits, out)
         _check_budget(metrics, budget, lod, limits, expected, out)
     except (GlbError, KeyError, IndexError, TypeError, ValueError, struct.error) as error:

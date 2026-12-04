@@ -134,3 +134,7 @@ footprint across handoff. P10 wires health, combat and respawn.
 The server and client reuse movement and catalog types from
 `tbg-world-core`. Future mounts, visual slots and progression require new
 policy and evidence.
+
+### A single coat for each owned species
+
+Under [ADR-0034](../decisions/ADR-0034-owned-stable-and-vault.md) the private stable lists only the character's own dinosaurs. The authority refuses selection of another coat or an unowned species. Ownership may have zero experience.

@@ -87,12 +87,20 @@ impl RegionState {
             .map(|old| ControlLease::new(replacement, character, old.generation(), run));
         actor.revision = revision;
         actor.replace_control(lease);
+        // ECO06: a new life starts with the explorer's full health; dinosaurs keep theirs.
+        actor.life = actor.life.wrapping_add(1);
+        actor.human.hp = actor.human.max_hp;
+        let human_max = actor.human.max_hp;
         entity.handle = replacement;
         entity.pose = MovePose {
             position,
             facing: Facing::North,
         };
-        entity.vitals = Vitals::new(entity.vitals.max_hp);
+        entity.vitals = Vitals::new(if human_max > 0 {
+            human_max
+        } else {
+            entity.vitals.max_hp
+        });
         entity.action = EntityAction::None;
         entity.action_until = Tick::ZERO;
         entity.reload_until = Tick::ZERO;

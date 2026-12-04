@@ -31,9 +31,9 @@ fn adr0029_outpost_layout_multi_spawn_and_declarative_structures() {
     let capital = catalog.region("capital").unwrap();
     let extent = catalog.mount().footprint_half_extent_cm();
 
-    // ~70 x 70 m compact frontier lobby.
-    assert_eq!(capital.bounds().min(), Position::new(-3500, -3500));
-    assert_eq!(capital.bounds().max(), Position::new(3500, 3500));
+    // The city expands the outpost along its north, west and south edges.
+    assert_eq!(capital.bounds().min(), Position::new(-5350, -5150));
+    assert_eq!(capital.bounds().max(), Position::new(3500, 5200));
 
     // Plaza, declarative buildings/fences/props, and reserved expansion clearings.
     let plaza = capital.plaza().expect("outpost declares central plaza");
@@ -158,6 +158,18 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
     }
 
     let target = capybaras[0].handle;
+    // ADR-0035: the juvenile's experience follows its own level.
+    let genetics = catalog.genetics().unwrap();
+    let juvenile = genetics.wildlife("capybara-juvenile").unwrap();
+    let level = world
+        .region(CAPITAL)
+        .unwrap()
+        .entity_view(target)
+        .unwrap()
+        .level;
+    let expected = genetics
+        .rewards()
+        .experience(8, level, juvenile.reference_level());
 
     // PvP is strictly forbidden inside the farm (and plaza).
     let pvp = world
@@ -208,7 +220,7 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
             };
             if gone {
                 defeated = true;
-                assert_eq!(region.character_experience(p1), Ok(8));
+                assert_eq!(region.character_experience(p1), Ok(expected));
                 break;
             }
         }

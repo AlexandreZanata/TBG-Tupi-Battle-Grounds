@@ -73,6 +73,26 @@ pub(super) fn bolt(arrow: bool) -> Mesh {
     mesh.finish()
 }
 
+/// Ground-plane perimeter for a radial stomp or a front/rear half-circle.
+pub(super) fn warning_ring(half: bool) -> Mesh {
+    let mut mesh = Triangles::default();
+    let arc = if half {
+        std::f32::consts::PI
+    } else {
+        std::f32::consts::TAU
+    };
+    let point = |i: usize| {
+        let angle = i as f32 / 48.0 * arc - arc * 0.5;
+        Vec3::new(angle.sin(), 0.0, angle.cos())
+    };
+    for i in 0..48 {
+        let (a, b) = (point(i), point(i + 1));
+        mesh.face(a, b, b * 0.94, [[1.0; 4]; 3]);
+        mesh.face(a, b * 0.94, a * 0.94, [[1.0; 4]; 3]);
+    }
+    mesh.finish()
+}
+
 /// Crossed ribbons with tapered ends stay visible from grazing camera angles.
 pub(super) fn streak() -> Mesh {
     let mut mesh = Triangles::default();

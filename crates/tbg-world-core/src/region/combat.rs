@@ -1,7 +1,8 @@
 //! Resolve ordered player strikes, simultaneous mounted dual attacks, ranged shots, and creature strikes.
 
+mod armor;
 mod pvp;
-pub(crate) use pvp::RESPAWN_SHIELD_TICKS;
+pub(crate) use pvp::{COMBAT_TAG_TICKS, RESPAWN_SHIELD_TICKS};
 
 use crate::{
     AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent, EntityAction, EntityHandle,
@@ -52,13 +53,6 @@ struct PlannedStrike {
 impl RegionState {
     pub(crate) fn configure_weapons(&mut self, rules: Vec<WeaponRules>) {
         self.weapons = rules;
-    }
-
-    fn active_weapon(&self, weapon_id: u8) -> Option<WeaponRules> {
-        self.weapons
-            .get(usize::from(weapon_id))
-            .or_else(|| self.weapons.first())
-            .copied()
     }
 
     pub(super) fn resolve_combat(
@@ -178,7 +172,7 @@ impl RegionState {
             actor,
             target,
             character.riding,
-            character.weapon_id,
+            self.armed_rules(character),
         )?;
         let defeat = (target.vitals.hp <= plan.damage).then_some(DefeatEvent {
             lease: candidate.lease,
@@ -186,11 +180,15 @@ impl RegionState {
             species: target.content_key.clone(),
             position: target.pose.position,
             encounter: true,
+            level: 0,
+            drop_bps: DefeatEvent::NEUTRAL_DROP_BPS,
+            drop_ceiling: 100,
         });
         Ok((plan, defeat, actor.pose.position))
     }
 
-    /// Resolve whether an attack fires mount melee, ranged shot, or both together (`DualAttack`).
+    /// Resolve the strike, then let the target's armor take its share (ADR-0035). Every
+    /// player hit, on wildlife, the encounter or another player, passes here.
     fn resolve_player_plan(
         &self,
         tick: Tick,
@@ -198,12 +196,27 @@ impl RegionState {
         actor: &Entity,
         target: &Entity,
         riding: Riding,
-        weapon_id: u8,
+        weapon: Option<WeaponRules>,
+    ) -> Result<PlannedStrike, AttackOutcome> {
+        let mut plan = self.plan_strike(tick, kind, actor, target, riding, weapon)?;
+        plan.damage = crate::genetics::mitigate(plan.damage, self.defense_of(target));
+        Ok(plan)
+    }
+
+    /// Resolve whether an attack fires mount melee, ranged shot, or both together (`DualAttack`).
+    /// `weapon` is the armed instance's effective profile; `None` when unarmed or broken.
+    fn plan_strike(
+        &self,
+        tick: Tick,
+        kind: AttackKind,
+        actor: &Entity,
+        target: &Entity,
+        riding: Riding,
+        weapon: Option<WeaponRules>,
     ) -> Result<PlannedStrike, AttackOutcome> {
         let melee_ready = riding == Riding::Mounted
             && tick >= actor.vitals.next_melee
             && self.in_reach(actor, target, self.attack.range_cm);
-        let weapon = self.active_weapon(weapon_id);
         let within_arc = riding != Riding::Mounted
             || self.rider.as_ref().is_some_and(|rider| {
                 crate::mounted_shot_in_arc(
@@ -228,7 +241,7 @@ impl RegionState {
                     .ok_or(AttackOutcome::RuleRejected)?;
                 Ok(PlannedStrike {
                     action: EntityAction::Strike,
-                    damage: self.attack.damage_hp,
+                    damage: self.natural_damage(actor),
                     next_melee: Some(times.ready),
                     next_attack: None,
                     reload_until: None,
@@ -238,7 +251,11 @@ impl RegionState {
                 })
             }
             AttackKind::Ranged => {
-                if !riding.moving() {
+                // ECO04: without a usable weapon the mount still defends its rider.
+                if weapon.is_none() && melee_ready {
+                    return self.plan_strike(tick, AttackKind::Melee, actor, target, riding, None);
+                }
+                if weapon.is_none() || !riding.moving() {
                     return Err(AttackOutcome::RuleRejected);
                 }
                 if melee_ready && ranged_ready {
@@ -251,7 +268,7 @@ impl RegionState {
                         .ok_or(AttackOutcome::RuleRejected)?;
                     return Ok(PlannedStrike {
                         action: EntityAction::DualAttack,
-                        damage: self.attack.damage_hp.saturating_add(w.damage_hp),
+                        damage: self.natural_damage(actor).saturating_add(w.damage_hp),
                         next_melee: Some(melee_t.ready),
                         next_attack: Some(ranged_t.ready),
                         reload_until: Some(ranged_t.ready),
@@ -282,7 +299,7 @@ impl RegionState {
                         .ok_or(AttackOutcome::RuleRejected)?;
                     return Ok(PlannedStrike {
                         action: EntityAction::Strike,
-                        damage: self.attack.damage_hp,
+                        damage: self.natural_damage(actor),
                         next_melee: Some(melee_t.ready),
                         next_attack: None,
                         reload_until: None,
@@ -304,7 +321,7 @@ impl RegionState {
         tick: Tick,
     ) {
         self.apply_attacker_plan(hitter, target, plan, tick);
-        self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn);
+        self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn, Some(hitter));
     }
 
     fn apply_attacker_plan(
@@ -329,6 +346,7 @@ impl RegionState {
                 c.aim_target = Some(target);
                 if plan.next_attack.is_some() {
                     c.shot = Some((target, c.weapon_id));
+                    c.wear_armed();
                 }
             }
             if let Some(reload_until) = plan.reload_until {
@@ -338,23 +356,52 @@ impl RegionState {
         }
     }
 
-    fn apply_target_damage(
+    pub(super) fn apply_target_damage(
         &mut self,
         target: EntityHandle,
         damage: u16,
         lock: Tick,
         respawn: Tick,
+        hitter: Option<EntityHandle>,
     ) {
-        if let Ok(entity) = self.entity_mut(target) {
-            entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
-            entity.vitals.locked_until = entity.vitals.locked_until.max(lock);
-            if entity.vitals.hp == 0
-                && let Ok(character) = entity.character_mut()
-            {
-                character.held_direction = crate::Direction::NEUTRAL;
-                entity.vitals.respawn_at = Some(respawn);
-            }
+        // ECO05: a landed hit wears the gear of the dinosaur the target rides.
+        if damage > 0 {
+            self.wear_ridden_gear(target);
         }
+        let by = hitter
+            .and_then(|h| self.entity(h).ok())
+            .and_then(|e| e.character().ok())
+            .map(|c| c.id);
+        let Ok(entity) = self.entity_mut(target) else {
+            return;
+        };
+        entity.vitals.hp = entity.vitals.hp.saturating_sub(damage);
+        entity.vitals.locked_until = entity.vitals.locked_until.max(lock);
+        if entity.vitals.hp > 0 {
+            return;
+        }
+        let Ok(character) = entity.character_mut() else {
+            return;
+        };
+        character.held_direction = crate::Direction::NEUTRAL;
+        // ECO06: a ridden dinosaur absorbs the blow; at zero it falls and its rider lives.
+        let ridden = matches!(
+            character.riding,
+            crate::entity::Riding::Mounted | crate::entity::Riding::Dismounting { .. }
+        ) && character.roster
+            && character.individuals.contains_key(&character.mount_key);
+        if ridden {
+            self.incapacitate_ridden(target, by);
+            return;
+        }
+        let (id, life) = (character.id, character.life);
+        entity.vitals.respawn_at = Some(respawn);
+        self.wear_on_death(target, by.is_some());
+        self.life_events.push(super::LifeEvent::HumanDefeated {
+            character: id,
+            life,
+            by,
+        });
     }
 
     fn creature_strike(&mut self, tick: Tick) {
@@ -438,7 +485,7 @@ impl RegionState {
             actor,
             target,
             character.riding,
-            character.weapon_id,
+            self.armed_rules(character),
         ) else {
             return (AttackOutcome::RuleRejected, None);
         };
@@ -447,6 +494,11 @@ impl RegionState {
             let Some(ordinal) = self.next_spawn else {
                 return (AttackOutcome::Busy, None);
             };
+            let (level, drop_bps, drop_ceiling) = self
+                .species_of(candidate.target)
+                .map_or((0, DefeatEvent::NEUTRAL_DROP_BPS, 100), |s| {
+                    (s.level, s.drop_bps, s.drop_ceiling)
+                });
             let event = DefeatEvent {
                 lease: candidate.lease,
                 lifetime: crate::CreatureLifetime {
@@ -456,6 +508,9 @@ impl RegionState {
                 species: target.content_key.clone(),
                 position: target.pose.position,
                 encounter: false,
+                level,
+                drop_bps,
+                drop_ceiling,
             };
             if !reserve(event.clone()) {
                 return (AttackOutcome::Busy, None);
@@ -483,7 +538,12 @@ impl RegionState {
             entity.vitals.next_attack = times.ready;
             entity.vitals.locked_until = times.lock;
         }
-        self.apply_target_damage(target, damage, times.lock, times.respawn);
+        // Creature attacks land here: the struck body's armor applies once.
+        let damage = match self.entity(target) {
+            Ok(struck) => crate::genetics::mitigate(damage, self.defense_of(struck)),
+            Err(_) => damage,
+        };
+        self.apply_target_damage(target, damage, times.lock, times.respawn, None);
     }
 
     pub fn attack_ready_tick(&self, handle: EntityHandle) -> Result<Tick, WorldError> {

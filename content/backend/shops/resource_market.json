@@ -1,0 +1,48 @@
+{
+  "shops": [
+    {
+      "id": "resource_trader",
+      "name": "Davi, Resource Merchant",
+      "region_id": "capital",
+      "price_revision": 3,
+      "merchant": {
+        "service_id": "resource_market",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 5000,
+        "trades": [
+          { "id": "trade_wood", "item_id": "wood", "merchant_buy_price": 2, "merchant_sell_price": 6, "initial_stock": 40, "maximum_stock": 400 },
+          { "id": "trade_plant_fiber", "item_id": "plant_fiber", "merchant_buy_price": 1, "merchant_sell_price": 5, "initial_stock": 40, "maximum_stock": 400 },
+          { "id": "trade_capybara_pelt", "item_id": "capybara_pelt", "merchant_buy_price": 4, "merchant_sell_price": 11, "initial_stock": 20, "maximum_stock": 200 },
+          { "id": "trade_animal_bone", "item_id": "animal_bone", "merchant_buy_price": 3, "merchant_sell_price": 9, "initial_stock": 20, "maximum_stock": 200 },
+          { "id": "trade_toxodon_hide", "item_id": "toxodon_hide", "merchant_buy_price": 9, "merchant_sell_price": 22, "initial_stock": 10, "maximum_stock": 100 },
+          { "id": "trade_terror_bird_feather", "item_id": "terror_bird_feather", "merchant_buy_price": 11, "merchant_sell_price": 27, "initial_stock": 8, "maximum_stock": 80 },
+          { "id": "trade_terror_bird_talon", "item_id": "terror_bird_talon", "merchant_buy_price": 16, "merchant_sell_price": 39, "initial_stock": 4, "maximum_stock": 40 },
+          { "id": "trade_irritator_scute", "item_id": "irritator_scute", "merchant_buy_price": 5, "merchant_sell_price": 12, "initial_stock": 10, "maximum_stock": 150 },
+          { "id": "trade_megatherium_hide", "item_id": "megatherium_hide", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 10, "maximum_stock": 150 },
+          { "id": "trade_oxbow_alpha_tooth", "item_id": "oxbow_alpha_tooth", "merchant_buy_price": 22, "merchant_sell_price": 54, "initial_stock": 0, "maximum_stock": 20 },
+          { "id": "trade_highland_alpha_claw", "item_id": "highland_alpha_claw", "merchant_buy_price": 27, "merchant_sell_price": 68, "initial_stock": 0, "maximum_stock": 20 },
+          { "id": "trade_rare_fossil", "item_id": "rare_fossil", "merchant_buy_price": 55, "merchant_sell_price": 135, "initial_stock": 1, "maximum_stock": 10 },
+          { "id": "trade_treated_wood", "item_id": "treated_wood", "merchant_buy_price": 5, "merchant_sell_price": 12, "initial_stock": 0, "maximum_stock": 60 },
+          { "id": "trade_treated_leather", "item_id": "treated_leather", "merchant_buy_price": 14, "merchant_sell_price": 30, "initial_stock": 0, "maximum_stock": 40 },
+          { "id": "trade_bone_plate", "item_id": "bone_plate", "merchant_buy_price": 12, "merchant_sell_price": 26, "initial_stock": 0, "maximum_stock": 60 },
+          { "id": "trade_fiber_rope", "item_id": "fiber_rope", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 0, "maximum_stock": 60 },
+          { "id": "trade_dinosaur_hide", "item_id": "dinosaur_hide", "merchant_buy_price": 8, "merchant_sell_price": 20, "initial_stock": 0, "maximum_stock": 100 },
+          { "id": "trade_osteoderm_fragment", "item_id": "osteoderm_fragment", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 0, "maximum_stock": 100 },
+          { "id": "trade_theropod_feather", "item_id": "theropod_feather", "merchant_buy_price": 9, "merchant_sell_price": 22, "initial_stock": 0, "maximum_stock": 80 },
+          { "id": "trade_shell_fragment", "item_id": "shell_fragment", "merchant_buy_price": 6, "merchant_sell_price": 15, "initial_stock": 0, "maximum_stock": 100 },
+          { "id": "trade_predator_tooth", "item_id": "predator_tooth", "merchant_buy_price": 13, "merchant_sell_price": 32, "initial_stock": 0, "maximum_stock": 40 }
+        ],
+        "barters": [
+          { "id": "wood_for_fiber", "inputs": [{ "item_id": "wood", "qty": 1 }], "outputs": [{ "item_id": "plant_fiber", "qty": 1 }] },
+          { "id": "fiber_for_wood", "inputs": [{ "item_id": "plant_fiber", "qty": 3 }], "outputs": [{ "item_id": "wood", "qty": 2 }] },
+          { "id": "pelts_for_toxodon_hide", "inputs": [{ "item_id": "capybara_pelt", "qty": 3 }], "outputs": [{ "item_id": "toxodon_hide", "qty": 1 }] },
+          { "id": "hides_for_feather", "inputs": [{ "item_id": "megatherium_hide", "qty": 2 }], "outputs": [{ "item_id": "terror_bird_feather", "qty": 1 }] }
+        ]
+      }
+    }
+  ]
+}

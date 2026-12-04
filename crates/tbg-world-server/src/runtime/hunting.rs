@@ -63,10 +63,20 @@ impl Owner {
                         let Ok(id) = u64::try_from(p.id) else {
                             continue;
                         };
-                        let Some(session) = tbg_world_core::CharacterId::new(id)
-                            .and_then(|id| self.residents.get(&id))
-                            .and_then(|r| r.session.as_ref())
+                        let Some(resident) = tbg_world_core::CharacterId::new(id)
+                            .and_then(|id| self.residents.get_mut(&id))
                         else {
+                            continue;
+                        };
+                        if resident.session.is_none() {
+                            continue;
+                        }
+                        // ECO04: a pickup changed the bag's weapons: reread the belt once.
+                        let instanced = Self::instanced(&self.world, resident);
+                        if instanced && inventory.carriage_revision > resident.carriage_revision {
+                            Self::reload_belt(&self.db, resident, p.id);
+                        }
+                        let Some(session) = resident.session.as_ref() else {
                             continue;
                         };
                         if session.lease.generation().get() != p.generation
@@ -74,6 +84,19 @@ impl Owner {
                             || session.lease.entity().region.get() != p.region as u64
                         {
                             continue;
+                        }
+                        if inventory.carriage_revision < resident.carriage_revision {
+                            continue;
+                        }
+                        if !instanced {
+                            if self
+                                .world
+                                .set_carried_weapons(resident.handle, inventory.carried_weapons)
+                                .is_err()
+                            {
+                                continue;
+                            }
+                            resident.carriage_revision = inventory.carriage_revision;
                         }
                         let view = ForageView {
                             epoch: p.epoch,

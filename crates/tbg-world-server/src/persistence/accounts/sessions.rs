@@ -42,8 +42,11 @@ pub(super) async fn apply(tx: &Transaction<'_>, req: Request) -> Result<Reply, S
             }
             let n = tx
                 .execute(
+                    // ADR-0035: the human chosen at onboarding is permanent.
                     "UPDATE tbg_origins.preview_accounts SET appearance_id=$1
-                WHERE character_id=$2 AND session_digest=$3 AND session_expires>now()",
+                WHERE character_id=$2 AND session_digest=$3 AND session_expires>now()
+                  AND NOT EXISTS (SELECT 1 FROM tbg_origins.character_onboarding o
+                      WHERE o.character_id=$2 AND o.state='completed' AND o.config_version>0)",
                     &[&appearance, &character, &&session[..]],
                 )
                 .await

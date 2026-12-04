@@ -6,7 +6,7 @@ use std::{
 };
 
 use futures_util::{SinkExt, StreamExt};
-use tbg_world_protocol::{ClientMsg, Hello, MAX_SNAPSHOT_FRAME};
+use tbg_world_protocol::{ClientMsg, Hello, MAX_SERVER_FRAME};
 use tokio::{
     net::TcpStream,
     runtime::Builder,
@@ -172,8 +172,8 @@ async fn connect(endpoint: &str, deadline: Instant) -> Result<Socket, CloseCause
         .read_buffer_size(READ_BUFFER)
         .write_buffer_size(0)
         .max_write_buffer_size(MAX_WRITE_BUFFER)
-        .max_frame_size(Some(MAX_SNAPSHOT_FRAME))
-        .max_message_size(Some(MAX_SNAPSHOT_FRAME));
+        .max_frame_size(Some(MAX_SERVER_FRAME))
+        .max_message_size(Some(MAX_SERVER_FRAME));
     timeout_at(
         deadline,
         connect_async_with_config(endpoint, Some(config), true),

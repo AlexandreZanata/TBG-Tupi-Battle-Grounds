@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "onboarding",
+  "version": 1,
+  "starter_mounts": [
+    {
+      "mount": "starter-mount",
+      "enabled": true
+    }
+  ],
+  "starter_weapons": [
+    {
+      "weapon": "arco-explorador",
+      "enabled": true
+    }
+  ],
+  "starter_items": [
+    {
+      "item": "raptor_saddle",
+      "quantity": 1
+    }
+  ]
+}

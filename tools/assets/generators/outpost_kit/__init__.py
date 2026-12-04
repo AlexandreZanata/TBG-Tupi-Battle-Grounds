@@ -13,11 +13,12 @@ import bpy
 
 from generators.sculpt import bake as baking
 
-from . import lodge, props, stable, textures
+from . import distance, lodge, props, stable, textures, vault
 
 SHARP_DEG = 42.0
 
 KINDS = {
+    "outpost_vault": (vault.mesh, 1024, "outpost_vault", "Outpost Vault", "Vault Timber and Iron"),
     "outpost_lodge": (lodge.mesh, 2048, "outpost_lodge", "Explorer Lodge", "Explorer Outpost Lodge"),
     "outpost_stable": (stable.mesh, 2048, "outpost_stable", "Mount Stable", "Explorer Outpost Stable"),
     "outpost_fence": (props.fence_mesh, 1024, "outpost_fence", "Outpost Fence", "Explorer Outpost Wood"),
@@ -27,13 +28,16 @@ KINDS = {
 }
 
 
-def _build(kind, recipe):
+def _build(kind, recipe, lod=0):
     mesh_fn, tex_size, obj_name, mesh_name, mat_name = KINDS[kind]
     params = recipe["sections"]["shape"]
     root = bpy.data.objects.new("asset_root", None)
     bpy.context.collection.objects.link(root)
 
     data = mesh_fn(recipe["seed"])
+    if lod:
+        distance.reduce_detail(data, lod)
+        tex_size = (512, 256)[lod - 1]
     sharp = [edge for edge in data.edges if edge.is_manifold and edge.calc_face_angle(0.0) > radians(SHARP_DEG)]
     bmesh.ops.split_edges(data, edges=sharp)
     mesh = bpy.data.meshes.new(mesh_name)
@@ -65,3 +69,8 @@ def _build(kind, recipe):
 
 def builder(kind):
     return lambda recipe: _build(kind, recipe)
+
+
+def distant(recipe, lod):
+    kind = recipe["template"].removeprefix("env_").removesuffix("_v1")
+    return _build(kind, recipe, lod)

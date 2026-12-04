@@ -19,6 +19,11 @@ pub(super) enum Form {
         token: String,
         password: String,
     },
+    /// The emailed link alone confirms a registration: owning the mailbox is the proof, and
+    /// the password chosen at registration becomes the account's.
+    Confirm {
+        token: String,
+    },
     Forgot {
         email: String,
     },
@@ -56,6 +61,21 @@ pub(super) enum Form {
         character: String,
         appearance: String,
     },
+    /// ADR-0035: read the onboarding state and receipt.
+    Onboarding {
+        session: String,
+        #[serde(default)]
+        character: Option<String>,
+    },
+    /// ADR-0035: confirm the permanent human, starter dinosaur and starter weapon.
+    Onboard {
+        session: String,
+        #[serde(default)]
+        character: Option<String>,
+        appearance: String,
+        mount: String,
+        weapon: String,
+    },
 }
 fn default_appearance() -> String {
     "human_base".into()
@@ -75,6 +95,7 @@ impl Form {
                 canonical_email(email)
             }
             Self::Forgot { email } => canonical_email(email),
+            Self::Confirm { token } => proof(token),
             Self::Verify { token, password } | Self::Reset { token, password } => {
                 validate_password(password)?;
                 proof(token)
@@ -96,6 +117,25 @@ impl Form {
                     .ok_or(Failure::Invalid)?;
                 crate::persistence::accounts::appearance_index(appearance)
                     .ok_or(Failure::Invalid)?;
+                session_hash(session)
+            }
+            Self::Onboarding { session, character } => {
+                character.as_deref().map(positive_id).transpose()?;
+                session_hash(session)
+            }
+            Self::Onboard {
+                session,
+                character,
+                appearance,
+                mount,
+                weapon,
+            } => {
+                character.as_deref().map(positive_id).transpose()?;
+                crate::persistence::accounts::appearance_index(appearance)
+                    .ok_or(Failure::Invalid)?;
+                if !catalog_key(mount) || !catalog_key(weapon) {
+                    return Err(Failure::Invalid);
+                }
                 session_hash(session)
             }
             Self::CheckSession { session }
@@ -177,4 +217,22 @@ pub(super) fn fresh() -> Result<String, Failure> {
         write!(&mut value, "{b:02x}").map_err(|_| Failure::Unavailable)?;
     }
     Ok(value)
+}
+
+fn positive_id(character: &str) -> Result<i64, Failure> {
+    character
+        .parse::<i64>()
+        .ok()
+        .filter(|id| *id > 0)
+        .ok_or(Failure::Invalid)
+}
+
+/// Catalog keys are short lowercase identifiers; the server resolves them itself.
+fn catalog_key(key: &str) -> bool {
+    !key.is_empty()
+        && key.len() <= 64
+        && key.starts_with(|c: char| c.is_ascii_lowercase())
+        && key
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
 }

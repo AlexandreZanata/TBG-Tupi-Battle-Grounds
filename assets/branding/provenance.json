@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "asset_id": "frontier_seal",
+  "author": "TBG Asset Factory (original project work)",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "source": "asset_source/branding/frontier-seal.svg",
+  "source_sha256": "0b3faa9136c4d5b121edc64dead66332edcc41c1f8d1d0ae086d56f6de24a4c2",
+  "generator": "tools/assets/branding/export.py",
+  "generator_sources_sha256": "4af2fa2bb7733be66c291c96f92ea75b8fc1c07670094f5b7d3aadc010bb5911",
+  "third_party_inputs": []
+}

@@ -19,8 +19,36 @@ fn experience(frame: &GameFrame, catalog: &GameCatalog, key: &str) -> u32 {
         .map_or(0, |row| row.experience)
 }
 
-/// The card line: the starter also names the Evolution form its own experience has reached.
+/// ADR-0035: the individual's level, when the authority sent one for this coat.
+fn level(frame: &GameFrame, catalog: &GameCatalog, key: &str) -> Option<u16> {
+    let mount_ref = catalog.0.content_ref(ContentId {
+        kind: DefinitionKind::Mount,
+        key,
+    })?;
+    frame
+        .mount_individuals
+        .iter()
+        .find(|row| row.mount_ref == mount_ref)
+        .map(|row| row.level)
+}
+
+/// The card line: the individual's level first, then its experience; the starter also names
+/// the Evolution form its own experience has reached.
 pub(super) fn caption(
+    frame: &GameFrame,
+    catalog: &GameCatalog,
+    locale: i18n::Locale,
+    key: &str,
+) -> String {
+    let line = experience_caption(frame, catalog, locale, key);
+    match level(frame, catalog, key) {
+        Some(level) if locale == i18n::Locale::PtBr => format!("Nv. {level}  ·  {line}"),
+        Some(level) => format!("Lv. {level}  ·  {line}"),
+        None => line,
+    }
+}
+
+fn experience_caption(
     frame: &GameFrame,
     catalog: &GameCatalog,
     locale: i18n::Locale,

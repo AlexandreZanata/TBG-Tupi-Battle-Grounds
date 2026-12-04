@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "id": "genetics",
+  "generation_version": 1,
+  "rarity": {
+    "uncommon_bps": 6500,
+    "rare_bps": 8000,
+    "legendary_bps": 9000,
+    "mythic_bps": 9700
+  },
+  "profiles": {
+    "wildlife_standard": {
+      "vitality": {
+        "min_multiplier_bps": 8500,
+        "max_multiplier_bps": 11500
+      },
+      "strength": {
+        "min_multiplier_bps": 9000,
+        "max_multiplier_bps": 11000
+      },
+      "resistance": {
+        "min_multiplier_bps": 8500,
+        "max_multiplier_bps": 11500
+      },
+      "agility": {
+        "min_multiplier_bps": 9500,
+        "max_multiplier_bps": 10500
+      }
+    },
+    "colossal": {
+      "vitality": {
+        "min_multiplier_bps": 9000,
+        "max_multiplier_bps": 11000
+      },
+      "strength": {
+        "min_multiplier_bps": 9500,
+        "max_multiplier_bps": 10500
+      },
+      "resistance": {
+        "min_multiplier_bps": 9000,
+        "max_multiplier_bps": 11000
+      },
+      "agility": {
+        "min_multiplier_bps": 9800,
+        "max_multiplier_bps": 10200
+      }
+    },
+    "mount_standard": {
+      "vitality": {
+        "min_multiplier_bps": 9000,
+        "max_multiplier_bps": 11000
+      },
+      "strength": {
+        "min_multiplier_bps": 9000,
+        "max_multiplier_bps": 11000
+      },
+      "resistance": {
+        "min_multiplier_bps": 9000,
+        "max_multiplier_bps": 11000
+      },
+      "agility": {
+        "min_multiplier_bps": 9700,
+        "max_multiplier_bps": 10300
+      }
+    }
+  },
+  "curves": {
+    "wildlife_standard": {
+      "base_bps_per_level": {
+        "hp": 600,
+        "damage": 400,
+        "defense": 300,
+        "speed": 0
+      },
+      "gene_growth": {
+        "min_multiplier_bps": 7500,
+        "max_multiplier_bps": 12500
+      },
+      "rarity_bonus_bps_per_level": [
+        0,
+        10,
+        20,
+        40,
+        60
+      ],
+      "min_multiplier_bps": 5000,
+      "max_multiplier_bps": 30000,
+      "speed_max_multiplier_bps": 10000
+    },
+    "colossal": {
+      "base_bps_per_level": {
+        "hp": 300,
+        "damage": 200,
+        "defense": 200,
+        "speed": 0
+      },
+      "gene_growth": {
+        "min_multiplier_bps": 7500,
+        "max_multiplier_bps": 12500
+      },
+      "rarity_bonus_bps_per_level": [
+        0,
+        10,
+        20,
+        40,
+        60
+      ],
+      "min_multiplier_bps": 5000,
+      "max_multiplier_bps": 15000,
+      "speed_max_multiplier_bps": 10000
+    },
+    "mount_standard": {
+      "base_bps_per_level": {
+        "hp": 300,
+        "damage": 200,
+        "defense": 200,
+        "speed": 10
+      },
+      "gene_growth": {
+        "min_multiplier_bps": 5000,
+        "max_multiplier_bps": 15000
+      },
+      "rarity_bonus_bps_per_level": [
+        0,
+        25,
+        50,
+        100,
+        150
+      ],
+      "min_multiplier_bps": 10000,
+      "max_multiplier_bps": null,
+      "speed_max_multiplier_bps": 11500
+    }
+  },
+  "rewards": {
+    "experience_bps_per_level": 800,
+    "experience_max_multiplier_bps": 30000,
+    "drop_chance_bps_per_level": 1000,
+    "drop_chance_max_multiplier_bps": 16000,
+    "drop_chance_ceiling_percent": 90
+  },
+  "mounts": {
+    "profile": "mount_standard",
+    "curve": "mount_standard",
+    "ladder": {
+      "base_experience": 60,
+      "growth_bps_per_level": 2500
+    },
+    "defense": 4
+  },
+  "wildlife": {
+    "capybara-juvenile": {
+      "reference_level": 1,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 1,
+        "maximum": 3
+      }
+    },
+    "capybara": {
+      "reference_level": 2,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 2,
+        "maximum": 5
+      }
+    },
+    "capybara-elder": {
+      "reference_level": 5,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 5,
+        "maximum": 8
+      },
+      "defense": 2
+    },
+    "toxodon": {
+      "reference_level": 3,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 7
+      },
+      "defense": 4
+    },
+    "toxodon-ancestral": {
+      "reference_level": 7,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 10
+      },
+      "defense": 10
+    },
+    "terror-bird": {
+      "reference_level": 6,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 10
+      },
+      "defense": 3
+    },
+    "terror-bird-alpha": {
+      "reference_level": 10,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 14
+      },
+      "defense": 8
+    },
+    "irritator": {
+      "reference_level": 8,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 8,
+        "maximum": 12
+      },
+      "defense": 6
+    },
+    "irritator-alpha": {
+      "reference_level": 12,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 12,
+        "maximum": 16
+      },
+      "defense": 12
+    },
+    "megatherium": {
+      "reference_level": 10,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 14
+      },
+      "defense": 10
+    },
+    "megatherium-alpha": {
+      "reference_level": 14,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 18
+      },
+      "defense": 18
+    },
+    "ancestral-brontosaurus": {
+      "reference_level": 20,
+      "levels": {
+        "kind": "weighted",
+        "levels": [
+          [
+            19,
+            1
+          ],
+          [
+            20,
+            3
+          ],
+          [
+            21,
+            2
+          ],
+          [
+            22,
+            1
+          ]
+        ]
+      },
+      "defense": 20,
+      "profile": "colossal",
+      "curve": "colossal"
+    },
+    "tyrannosaurus-rex": {
+      "reference_level": 24,
+      "levels": {
+        "kind": "weighted",
+        "levels": [
+          [
+            23,
+            1
+          ],
+          [
+            24,
+            3
+          ],
+          [
+            25,
+            2
+          ],
+          [
+            26,
+            1
+          ]
+        ]
+      },
+      "defense": 14,
+      "profile": "colossal",
+      "curve": "colossal"
+    },
+    "gasparinisaura": {
+      "reference_level": 1,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 1,
+        "maximum": 4
+      }
+    },
+    "jakapil": {
+      "reference_level": 3,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 6
+      },
+      "defense": 8
+    },
+    "buitreraptor": {
+      "reference_level": 4,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 4,
+        "maximum": 8
+      },
+      "defense": 2
+    },
+    "mussaurus": {
+      "reference_level": 5,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 5,
+        "maximum": 9
+      },
+      "defense": 4
+    },
+    "bauruemys": {
+      "reference_level": 4,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 4,
+        "maximum": 7
+      },
+      "defense": 12
+    },
+    "campinasuchus": {
+      "reference_level": 7,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 11
+      },
+      "defense": 8
+    },
+    "austroraptor": {
+      "reference_level": 11,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 11,
+        "maximum": 15
+      },
+      "defense": 7
+    },
+    "stegouros": {
+      "reference_level": 10,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 14
+      },
+      "defense": 18
+    },
+    "secernosaurus": {
+      "reference_level": 12,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 12,
+        "maximum": 16
+      },
+      "defense": 6
+    },
+    "aucasaurus": {
+      "reference_level": 16,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 16,
+        "maximum": 20
+      },
+      "defense": 12
+    },
+    "aucasaurus-alpha": {
+      "reference_level": 20,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 20,
+        "maximum": 23
+      },
+      "defense": 18
+    }
+  },
+  "territories": {
+    "capybara-meadow": {
+      "toxodon": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    }
+  }
+}

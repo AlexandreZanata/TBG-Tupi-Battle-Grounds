@@ -1,13 +1,19 @@
 {
   "asset_id": "farmer_storekeeper",
   "author": "TBG Asset Factory (procedural, original project work)",
+  "authored_sources_sha256": {
+    "asset_source/characters/anatomical-face-relief.png": "b61f520902c3d58d4e222cfc31d977cda221da00226da53b56626554999471b5",
+    "asset_source/characters/anatomical-head-runtime.npz": "93a5dfa0ff481fdbbec1db84f3409515bf92d671d1df102af3c4128af99664a3",
+    "asset_source/characters/anatomical-head.npz": "3aefb6bb699a3d56d5be8a16b5cf7863597629f232fa903f161ed947e3f105bf",
+    "asset_source/characters/skin_detail.png": "0c759560b380f402c31885b7c1810d5ada915fc62a99c110dc345ea13d7ebe0f"
+  },
   "blender_version": "4.5.17 LTS",
   "export_settings": {
     "export_all_influences": false,
     "export_anim_single_armature": true,
     "export_animation_mode": "ACTIONS",
     "export_animations": true,
-    "export_apply": true,
+    "export_apply": false,
     "export_cameras": false,
     "export_def_bones": true,
     "export_draco_mesh_compression_enable": false,
@@ -19,7 +25,9 @@
     "export_image_format": "AUTO",
     "export_lights": false,
     "export_materials": "EXPORT",
-    "export_morph": false,
+    "export_morph": true,
+    "export_morph_normal": false,
+    "export_morph_tangent": false,
     "export_normals": true,
     "export_optimize_animation_keep_anim_armature": false,
     "export_optimize_animation_size": true,
@@ -29,15 +37,24 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "c96b894277e79c017a6e14947c43fb325e4b63f6d8b42b77953b1ead0bbdd5b9",
+  "generator_sources_sha256": "f50b1826d8bc82b6f45ac53adbc8cde22c5aaef1ea730a31554509655fed9f6b",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/characters/farmer_storekeeper.json",
-    "sha256": "83b6dd0f1bf8cab2abb5d13b512777b90bde62dae1082c9f83fe5e8c3905c870"
+    "sha256": "d01397cccebd4675c47b851e7e6132b8d6cc7bb4be03da9e8a59850eeb951070"
   },
   "schema_version": 1,
   "seed": 8728,
   "template": "humanoid_base_v1",
-  "third_party_inputs": []
+  "third_party_inputs": [
+    {
+      "asset": "hm08 head and facial action units",
+      "author": "MakeHuman Community",
+      "license": "CC0-1.0",
+      "revision": "MPFB v2.0.17",
+      "sha256": "92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe",
+      "source": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.17/src/mpfb/data"
+    }
+  ]
 }

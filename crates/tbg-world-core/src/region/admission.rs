@@ -84,6 +84,7 @@ impl RegionState {
         }
         self.check_character_capacity()?;
         let mut actor = Character::new(character, revision);
+        actor.carried_weapons &= self.catalog_weapon_mask();
         actor.experience = experience;
         let handle = self.spawn(
             EntityKind::Character(actor),
@@ -106,7 +107,7 @@ impl RegionState {
     ) -> Result<(), WorldError> {
         let known: Vec<&(String, u32)> = stabled
             .iter()
-            .filter(|(key, experience)| *experience > 0 && self.is_stable_mount(key))
+            .filter(|(key, _)| self.is_stable_mount(key))
             .collect();
         let actor = self.entity_mut(handle)?.character_mut()?;
         for (key, experience) in known {
@@ -186,6 +187,7 @@ impl RegionState {
                 action_until: Tick::ZERO,
                 reload_until: Tick::ZERO,
                 action_seq: 0,
+                level: 0,
             },
         );
         Ok(handle)

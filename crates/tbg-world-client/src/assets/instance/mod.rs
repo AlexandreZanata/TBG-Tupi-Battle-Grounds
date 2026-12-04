@@ -48,7 +48,7 @@ impl AssetInstance {
 }
 
 #[derive(Component)]
-pub(super) struct RequestedLod(pub usize);
+pub(crate) struct RequestedLod(pub usize);
 
 /// The child that holds the current LOD scene or the placeholder.
 #[derive(Component)]
@@ -72,6 +72,51 @@ pub struct AnimalChain {
     /// Hind left/right followed by fore left/right. The distal joint is the support marker.
     pub feet: [Option<[Entity; 3]>; 4],
 }
+
+/// The 15 digit joints of each hand of a `humanoid_v2` body (ART-004 0.2.0), left then right,
+/// each in `thumb, index, middle, ring, pinky` order and proximal to distal.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct HandBones {
+    pub joints: [[Entity; 15]; 2],
+}
+
+/// The names of the digit joints in `HandBones` order for one side (`"l"` or `"r"`).
+pub fn digit_joint_names(side: &str) -> impl Iterator<Item = String> + '_ {
+    ["thumb", "index", "middle", "ring", "pinky"]
+        .into_iter()
+        .flat_map(move |digit| (1..=3).map(move |joint| format!("{digit}_{joint:02}_{side}")))
+}
+
+/// Articulated weapon components (ART-015), with each joint's rest pose captured at binding.
+#[derive(Component, Clone, Debug, Default)]
+pub struct ArticulatedJoints {
+    pub joints: Vec<ArticulatedJoint>,
+}
+
+#[derive(Clone, Debug)]
+pub struct ArticulatedJoint {
+    /// The ART-015 joint name, such as `bow_string` or `flint_hammer`.
+    pub name: &'static str,
+    pub entity: Entity,
+    pub rest: Transform,
+    /// Rotation of the joint's parent frame relative to the asset root at rest, so motions
+    /// authored in the asset frame can be applied in the joint's local frame.
+    pub parent_in_asset: Quat,
+}
+
+/// ART-015 articulated joint names the client drives.
+pub const ARTICULATED_JOINTS: [&str; 10] = [
+    "bow_string",
+    "bow_limb_upper",
+    "bow_limb_lower",
+    "bow_arrow",
+    "crossbow_string",
+    "crossbow_bolt",
+    "flint_hammer",
+    "flint_frizzen",
+    "ramrod",
+    "pistol_barrels",
+];
 
 /// Upper-body and limb bone entities resolved once after humanoid instancing
 /// for multi-bone Aim Offset, Secondary Motion, Two-Bone Leg IK, and Off-Hand Weapon IK
@@ -287,11 +332,31 @@ pub(super) fn bind_attachments(
 /// old scene cannot take them along (ART-007-I05).
 pub(super) fn apply_lod_requests(
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    gltfs: Res<Assets<Gltf>>,
+    mut catalog: ResMut<AssetCatalog>,
+    mut graphs: ResMut<Assets<AnimationGraph>>,
     mut instances: Query<(Entity, &mut AssetInstance, &RequestedLod, Option<&Children>)>,
     attachments: Query<(Entity, &AttachedTo)>,
     presentations: Query<(), With<Presentation>>,
 ) {
     for (entity, mut instance, requested, children) in &mut instances {
+        if requested.0 != instance.lod
+            && instance.state == InstanceState::Ready
+            && matches!(
+                catalog.prepare(
+                    &instance.id,
+                    requested.0,
+                    &asset_server,
+                    &gltfs,
+                    &mut graphs
+                ),
+                Prepared::Pending
+            )
+        {
+            // Continue presenting the old scene while the replacement GLB is transferred.
+            continue;
+        }
         commands.entity(entity).remove::<RequestedLod>();
         if requested.0 == instance.lod {
             continue;
@@ -310,7 +375,7 @@ pub(super) fn apply_lod_requests(
         }
         commands
             .entity(entity)
-            .remove::<(AnimationBinding, ResolvedSockets, AimBones)>();
+            .remove::<(AnimationBinding, ResolvedSockets, AimBones, AnimalChain)>();
         instance.lod = requested.0;
         instance.state = InstanceState::Loading;
     }

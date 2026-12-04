@@ -10,7 +10,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_12.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_19.hex"), name)
 }
 
 #[test]
@@ -45,7 +45,9 @@ fn adr0027_ride_intents_round_trip_without_a_payload() {
 fn adr0027_rows_show_climbs_and_parked_mounts() {
     let decode = |life: u8, action: u8| {
         let mut bytes = fixture("snapshot_min");
-        let last = bytes.len() - 4;
+        // ADR-0035 (1.14) appends the row's level, one more byte at the end.
+        // ECO06 (1.19, ADR-0041) appends the row's standing, one more byte at the end.
+        let last = bytes.len() - 6;
         bytes[last - 3] = life;
         bytes[last - 2] = action;
         decode_server(&bytes)

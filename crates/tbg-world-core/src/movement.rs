@@ -98,6 +98,28 @@ pub(crate) fn facing_axes(facing: Facing) -> ((i64, i64), (i64, i64)) {
     (forward, (forward.1, -forward.0))
 }
 
+/// Nearest circle of a rounded, facing-aligned trunk, shared by input and simulation.
+pub(crate) fn nearest_spine(
+    center: Position,
+    facing: Facing,
+    length: i64,
+    width: i64,
+    at: Position,
+) -> (Position, i32) {
+    let ((x, z), _) = facing_axes(facing);
+    let dx = i64::from(at.x_cm) - i64::from(center.x_cm);
+    let dz = i64::from(at.z_cm) - i64::from(center.z_cm);
+    let half = length - width;
+    let along = ((dx * x + dz * z) / 1000).clamp(-half, half);
+    (
+        Position::new(
+            center.x_cm + (along * x / 1000) as i32,
+            center.z_cm + (along * z / 1000) as i32,
+        ),
+        width as i32,
+    )
+}
+
 impl Facing {
     pub(crate) fn from_displacement(x: i64, z: i64) -> Option<Self> {
         match (x.signum(), z.signum()) {

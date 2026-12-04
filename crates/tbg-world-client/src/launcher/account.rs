@@ -24,7 +24,10 @@ pub(super) fn open(endpoint: &str) -> bool {
     let Some(origin) = super::api::origin(endpoint) else {
         return false;
     };
-    let url = format!("{origin}/account/");
+    open_url(&format!("{origin}/account/"))
+}
+
+pub(super) fn open_url(url: &str) -> bool {
     #[cfg(target_os = "windows")]
     let mut cmd = {
         let mut cmd = Command::new("rundll32");
@@ -81,6 +84,9 @@ pub(super) fn import(source: &Path, destination: &Path) -> std::io::Result<()> {
     save(destination, value)
 }
 
+/// Store the session privately: a new file beside the old one, then an atomic replace. If the
+/// replace keeps failing, the session is written in place so signing in still works; the
+/// failure is logged with the operating system's reason.
 pub(super) fn save(destination: &Path, value: &str) -> std::io::Result<()> {
     let invalid = || std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid session");
     if !valid_token(value) {
@@ -88,22 +94,62 @@ pub(super) fn save(destination: &Path, value: &str) -> std::io::Result<()> {
     }
     let dir = destination.parent().ok_or_else(invalid)?;
     fs::create_dir_all(dir)?;
+    // The process id is enough to keep two launchers apart; no random source is needed.
+    let temp = destination.with_extension(format!("{}.tmp", std::process::id()));
+    let atomic = write_private(&temp, value, true).and_then(|_| replace(&temp, destination));
+    let Err(error) = atomic else {
+        return Ok(());
+    };
+    let _ = fs::remove_file(&temp);
+    bevy::log::warn!(
+        "session file {} could not be replaced atomically: {error}",
+        destination.display()
+    );
+    write_private(destination, value, false).inspect_err(|error| {
+        bevy::log::error!(
+            "session file {} could not be written: {error}",
+            destination.display()
+        );
+    })
+}
+
+fn write_private(path: &Path, value: &str, fresh: bool) -> std::io::Result<()> {
     let mut opts = fs::OpenOptions::new();
-    opts.create_new(true).write(true);
+    if fresh {
+        opts.create_new(true);
+    } else {
+        opts.create(true).truncate(true);
+    }
+    opts.write(true);
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
-    let temp = destination.with_extension(format!("{}.tmp", &fresh_key()?[..16]));
-    let mut output = opts.open(&temp)?;
-    let stored = writeln!(output, "{value}").and_then(|_| output.sync_all());
-    drop(output);
-    let stored = stored.and_then(|_| fs::rename(&temp, destination));
-    if stored.is_err() {
-        let _ = fs::remove_file(&temp);
+    let mut output = opts.open(path)?;
+    writeln!(output, "{value}").and_then(|_| output.sync_all())
+}
+
+/// Windows antivirus, backup and indexing services often open a file they just saw being
+/// written; replacing it then fails with access denied or a sharing violation for a moment.
+fn replace(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut attempt = 0u32;
+    loop {
+        match fs::rename(from, to) {
+            Ok(()) => return Ok(()),
+            Err(error) if attempt < 8 && transient(&error) => {
+                std::thread::sleep(std::time::Duration::from_millis(20 << attempt.min(4)));
+                attempt += 1;
+            }
+            Err(error) => return Err(error),
+        }
     }
-    stored
+}
+
+fn transient(error: &std::io::Error) -> bool {
+    // 5 access denied, 32 sharing violation, 33 lock violation (Windows).
+    error.kind() == std::io::ErrorKind::PermissionDenied
+        || matches!(error.raw_os_error(), Some(5 | 32 | 33))
 }
 
 #[cfg(test)]

@@ -1,0 +1,64 @@
+{
+  "id": "ancestral_brontosaurus",
+  "revision": 2,
+  "name_pt_br": "Brontossauro Ancestral",
+  "name_en_us": "Ancestral Brontosaurus",
+  "anatomical_family": "sauropod",
+  "visual_asset_id": "ancestral_brontosaurus",
+  "placeholder_catalog_key": "ancestral-brontosaurus",
+  "visual_scale_permille": 1000,
+  "region": "outer-forest",
+  "home": {
+    "x_cm": 6000,
+    "z_cm": 500
+  },
+  "rules": {
+    "max_health": 500000,
+    "minimum_participants": 5,
+    "minimum_damage": 500,
+    "minimum_damage_permille": 1,
+    "encounter_ticks": 36000,
+    "preparation_ticks": 200,
+    "territory_radius_cm": 2400,
+    "footprint_cm": 195,
+    "walk_step_cm": 5,
+    "defense_permille": 200,
+    "player_damage_multiplier": 80,
+    "vulnerable_at_permille": 300,
+    "regroup_ticks": 600,
+    "abilities": [
+      {
+        "kind": "area_stomp",
+        "radius_cm": 425,
+        "damage_hp": 14,
+        "windup_ticks": 44,
+        "cooldown_ticks": 280
+      },
+      {
+        "kind": "tail_sweep",
+        "radius_cm": 550,
+        "damage_hp": 10,
+        "windup_ticks": 38,
+        "cooldown_ticks": 240
+      }
+    ]
+  },
+  "reward": {
+    "currency_id": "tupi_coin",
+    "pool": 10000,
+    "distribution": "proportional_effective_damage"
+  },
+  "ground_loot": {
+    "min_drops": 20,
+    "max_drops": 40,
+    "scatter_radius_cm": 1200,
+    "minimum_spacing_cm": 155,
+    "lifetime_seconds": 60,
+    "items": [
+      "plant_fiber",
+      "wood",
+      "healing_herb",
+      "rare_fossil"
+    ]
+  }
+}

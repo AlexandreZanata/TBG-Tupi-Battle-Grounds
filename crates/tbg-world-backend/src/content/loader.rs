@@ -117,10 +117,16 @@ impl BackendCatalog {
             parse("loot_tables/loot_tables.json")?,
             "loot_tables/loot_tables.json",
         )?;
-        let shops_doc: ShopsDoc = decode_json(
-            parse("shops/frontier_trader.json")?,
-            "shops/frontier_trader.json",
-        )?;
+        // Every manifest file under `shops/` holds shops; a new merchant is a new file.
+        let mut shops_doc = ShopsDoc { shops: Vec::new() };
+        for (path, bytes) in verified_files
+            .iter()
+            .filter(|(p, _)| p.starts_with("shops/"))
+        {
+            let doc: ShopsDoc = decode_json(bytes, path)?;
+            shops_doc.shops.extend(doc.shops);
+        }
+        parse("shops/frontier_trader.json")?;
         let recipes_doc: RecipesDoc = decode_json(
             parse("crafting_recipes/recipes.json")?,
             "crafting_recipes/recipes.json",
@@ -139,6 +145,15 @@ impl BackendCatalog {
         )?;
         let progression: ProgressionConfig =
             decode_json(parse("progression/levels.json")?, "progression/levels.json")?;
+        // ECO05: optional until a bundle ships mount gear.
+        #[derive(Deserialize)]
+        struct RigsDoc {
+            rigs: BTreeMap<String, String>,
+        }
+        let mount_rigs = match verified_files.get("mount_gear/rigs.json") {
+            Some(bytes) => decode_json::<RigsDoc>(bytes, "mount_gear/rigs.json")?.rigs,
+            None => BTreeMap::new(),
+        };
 
         let catalog = Self {
             revision: manifest.revision,
@@ -154,6 +169,7 @@ impl BackendCatalog {
             events: index_unique(events_doc.events, |d| d.id.clone(), "event")?,
             territories: index_unique(territories_doc.territories, |d| d.id.clone(), "territory")?,
             progression,
+            mount_rigs,
         };
         catalog.validate_internal()?;
         Ok(catalog)

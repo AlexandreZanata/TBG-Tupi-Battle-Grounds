@@ -193,7 +193,9 @@ pub(super) fn drive(
             apply(&mut player, binding, &weights);
             continue;
         }
-        let share = if target.action == WINDUP && binding.node("windup").is_some() {
+        let share = if target.action == WINDUP
+            && (binding.node("windup").is_some() || binding.node("roar").is_some())
+        {
             locomotion.one_shot = None;
             windup(&mut locomotion, binding, &clips, dt, &mut weights);
             0.0
@@ -218,10 +220,10 @@ pub(super) fn drive(
             start_one_shots(&mut locomotion, &mut state, binding, &clips);
             let (one, layered) = advance_one_shot(&mut locomotion, dt, &mut weights);
             if target.on_foot || target.ridden {
-                let stroke = locomotion.weapon.reload_phase();
+                let before = locomotion.weapon.timed_phase();
                 locomotion.weapon.advance(target, &frame, &content, dt);
-                let latched = locomotion.weapon.reload_phase();
-                cues::reload_latch(&mut moments, target, &state, stroke, latched, now);
+                let after = locomotion.weapon.timed_phase();
+                cues::weapon_markers(&mut moments, target, &state, before, after, now);
                 if target.on_foot {
                     locomotion.weapon.sample(
                         false,
@@ -237,6 +239,8 @@ pub(super) fn drive(
         // first frame after the action still need the current support phase.
         let run_state = if target.action == CHARGE && binding.node("charge").is_some() {
             "charge"
+        } else if binding.node("fast_walk").is_some() {
+            "fast_walk"
         } else {
             "run"
         };

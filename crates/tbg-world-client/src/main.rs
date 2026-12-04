@@ -53,3 +53,18 @@ pub fn start_raptor_prototype() -> Result<(), JsValue> {
     tbg_world_client::prototype::run("assets".to_owned(), None, (1280, 720), false)
         .map_err(|message| JsValue::from_str(&message))
 }
+
+/// Show the shared landscape and live roster model in the host's menu frame.
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn start_menu_portrait(appearance: &str) -> Result<(), JsValue> {
+    claim_window()?;
+    tbg_world_client::menu_scene::browser::run(appearance);
+    Ok(())
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn set_menu_appearance(appearance: &str) {
+    tbg_world_client::menu_scene::browser::select(appearance);
+}

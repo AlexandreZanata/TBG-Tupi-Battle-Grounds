@@ -71,6 +71,13 @@
       "damage_hp": 21,
       "cooldown_ticks": 44,
       "reload_ticks": 30
+    },
+    {
+      "id": "arco-explorador",
+      "range_cm": 1150,
+      "damage_hp": 8,
+      "cooldown_ticks": 24,
+      "reload_ticks": 16
     }
   ],
   "stable_mounts": [

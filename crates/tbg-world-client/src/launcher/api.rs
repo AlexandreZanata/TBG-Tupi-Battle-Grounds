@@ -40,7 +40,10 @@ pub(super) fn origin(endpoint: &str) -> Option<String> {
 
 pub(super) enum Reply {
     Options(bool),
-    Session(String),
+    /// Session token, appearance index and the signed-in character id.
+    Session(String, Option<usize>, Option<String>),
+    /// ADR-0035: whether onboarding is still required, with the receipt once completed.
+    Onboarding(super::onboarding::Status),
     Done,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -54,6 +57,8 @@ pub(super) enum Job {
     Reset,
     KeyRegister,
     Logout,
+    Onboarding,
+    Onboard,
 }
 pub(super) type Result = std::result::Result<Reply, Problem>;
 type Response = (Job, Result);
@@ -113,9 +118,10 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
     }
     .map_err(network)?;
     let status = response.status().as_u16();
-    if job == Job::Check && status == 400 {
-        // Older servers lack this read-only operation and still verify the session on the WebSocket.
-        return Ok(Reply::Done);
+    if status == 400
+        && let Some(reply) = legacy(job)
+    {
+        return Ok(reply);
     }
     if !response.status().is_success() {
         return Err(match status {
@@ -126,28 +132,51 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
         });
     }
     match job {
-        Job::Options | Job::Login | Job::KeyRegister => {
-            let bytes = response
-                .body_mut()
-                .with_config()
-                .limit(8192)
-                .read_to_vec()
-                .map_err(network)?;
-            let data: Value = serde_json::from_slice(&bytes).map_err(|_| Problem::Offline)?;
-            if job == Job::Options {
-                Ok(Reply::Options(
-                    data["mail_available"].as_bool().ok_or(Problem::Offline)?,
-                ))
-            } else {
-                let token = data["session"]
-                    .as_str()
-                    .filter(|s| super::account::valid_token(s))
-                    .ok_or(Problem::Offline)?;
-                Ok(Reply::Session(token.to_owned()))
-            }
-        }
+        Job::Options => Ok(Reply::Options(
+            body(&mut response)?["mail_available"]
+                .as_bool()
+                .ok_or(Problem::Offline)?,
+        )),
+        Job::Login | Job::KeyRegister => session(&body(&mut response)?),
+        Job::Onboarding | Job::Onboard => super::onboarding::status(&body(&mut response)?)
+            .map(Reply::Onboarding)
+            .ok_or(Problem::Offline),
         _ => Ok(Reply::Done),
     }
+}
+/// Older servers lack these read-only operations: they still verify the session on the
+/// WebSocket and do not gate the world on onboarding.
+fn legacy(job: Job) -> Option<Reply> {
+    match job {
+        Job::Check => Some(Reply::Done),
+        Job::Onboarding => Some(Reply::Onboarding(super::onboarding::Status::Completed(
+            None,
+        ))),
+        _ => None,
+    }
+}
+fn body(response: &mut ureq::http::Response<ureq::Body>) -> std::result::Result<Value, Problem> {
+    let bytes = response
+        .body_mut()
+        .with_config()
+        .limit(8192)
+        .read_to_vec()
+        .map_err(network)?;
+    serde_json::from_slice(&bytes).map_err(|_| Problem::Offline)
+}
+fn session(data: &Value) -> Result {
+    let token = data["session"]
+        .as_str()
+        .filter(|s| super::account::valid_token(s))
+        .ok_or(Problem::Offline)?;
+    let appearance = data["appearance"]
+        .as_str()
+        .and_then(super::form::look_index);
+    let character = data["character"]
+        .as_str()
+        .filter(|id| super::onboarding::character::valid(id))
+        .map(str::to_owned);
+    Ok(Reply::Session(token.to_owned(), appearance, character))
 }
 #[cfg(test)]
 mod tests {

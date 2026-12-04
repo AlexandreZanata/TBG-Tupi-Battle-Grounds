@@ -1,0 +1,761 @@
+{
+  "id": "weapon/arco-explorador",
+  "version": 1,
+  "class": "weapon",
+  "entity_key": "arco-explorador",
+  "dir": "sfx/weapons",
+  "direction": "The starter self bow: shorter, lighter and drier than the Ipe warbow. A higher, thinner string with little body, a rawhide grip and plain wood. Quiet and organic; never a firearm, never electronic.",
+  "cues": [
+    {
+      "event": "shot",
+      "variants": 4,
+      "priority": 68,
+      "max_distance_m": 24,
+      "target": {
+        "lufs": -20,
+        "peak_db": -3
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 80
+        },
+        {
+          "op": "trim",
+          "threshold_db": -48,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_394186",
+          "at": [
+            0.0,
+            0.2
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 2,
+          "vary_st": 0.9,
+          "gain_db": 0
+        },
+        {
+          "src": "fs_542559",
+          "at": [
+            0.4,
+            0.84
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 7,
+          "vary_st": 1.0,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 120
+            },
+            {
+              "op": "decay",
+              "start_ms": 40,
+              "t60_ms": 160
+            }
+          ],
+          "gain_db": -7,
+          "offset_ms": 1
+        },
+        {
+          "src": "fs_536068",
+          "at": [
+            0.03,
+            0.2
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 1,
+          "vary_st": 1.0,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 300
+            },
+            {
+              "op": "lowpass",
+              "hz": 3000
+            }
+          ],
+          "gain_db": -12,
+          "offset_ms": 2
+        },
+        {
+          "synth": "pluck",
+          "params": {
+            "hz": 139,
+            "damping": 0.978,
+            "brightness": 0.5,
+            "seconds": 0.22
+          },
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 2200
+            }
+          ],
+          "gain_db": -18,
+          "offset_ms": 2
+        },
+        {
+          "synth": "whoosh",
+          "params": {
+            "start_hz": 1800,
+            "end_hz": 4600,
+            "q": 1.6,
+            "seconds": 0.13,
+            "peak_at": 0.35
+          },
+          "gain_db": -21,
+          "offset_ms": 10
+        }
+      ]
+    },
+    {
+      "event": "reload",
+      "variants": 2,
+      "max_distance_m": 10,
+      "priority": 35,
+      "target": {
+        "lufs": -26,
+        "peak_db": -9
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 120
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_19291",
+          "takes": [
+            [
+              0.55,
+              0.9
+            ],
+            [
+              1.25,
+              1.6
+            ]
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 300
+            }
+          ],
+          "gain_db": -2,
+          "fade_in_ms": 30,
+          "fade_out_ms": 60
+        },
+        {
+          "src": "fs_559079",
+          "takes": [
+            [
+              9.4,
+              9.75
+            ],
+            [
+              15.95,
+              16.3
+            ]
+          ],
+          "speed_st": 2,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 400
+            },
+            {
+              "op": "lowpass",
+              "hz": 6000
+            }
+          ],
+          "gain_db": -6,
+          "offset_ms": 60,
+          "fade_in_ms": 30,
+          "fade_out_ms": 50
+        }
+      ]
+    },
+    {
+      "event": "mech",
+      "variants": 2,
+      "max_distance_m": 10,
+      "priority": 35,
+      "target": {
+        "lufs": -27,
+        "peak_db": -10
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 140
+        },
+        {
+          "op": "trim",
+          "threshold_db": -44,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_490556",
+          "takes": [
+            [
+              0.55,
+              0.78
+            ],
+            [
+              0.78,
+              1.0
+            ]
+          ],
+          "speed_st": 3,
+          "vary_st": 0.8,
+          "gain_db": 0,
+          "fade_in_ms": 20,
+          "fade_out_ms": 50
+        },
+        {
+          "src": "fs_734609",
+          "takes": [
+            [
+              1.42,
+              1.57
+            ],
+            [
+              3.58,
+              3.67
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 1,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 500
+            }
+          ],
+          "gain_db": -10,
+          "offset_ms": 30
+        }
+      ]
+    },
+    {
+      "event": "equip",
+      "variants": 2,
+      "max_distance_m": 12,
+      "priority": 35,
+      "target": {
+        "lufs": -25,
+        "peak_db": -8
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 100
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_734609",
+          "takes": [
+            [
+              2.0,
+              2.2
+            ],
+            [
+              5.0,
+              5.22
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": -2,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 150
+            }
+          ],
+          "gain_db": 0
+        },
+        {
+          "src": "fs_19291",
+          "takes": [
+            [
+              0.6,
+              0.95
+            ],
+            [
+              1.3,
+              1.65
+            ]
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 300
+            }
+          ],
+          "gain_db": -8,
+          "fade_in_ms": 30,
+          "fade_out_ms": 60
+        },
+        {
+          "src": "fs_536187",
+          "takes": [
+            [
+              1.22,
+              1.5
+            ],
+            [
+              6.16,
+              6.45
+            ]
+          ],
+          "speed_st": 1,
+          "gain_db": -10,
+          "offset_ms": 40,
+          "fade_in_ms": 20,
+          "fade_out_ms": 60
+        }
+      ]
+    },
+    {
+      "event": "impact",
+      "class": "impact",
+      "variants": 3,
+      "target": {
+        "lufs": -20,
+        "peak_db": -4
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 70
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_534956",
+          "at": [
+            0.1,
+            0.45
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 0,
+          "vary_st": 1.2,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3200
+            },
+            {
+              "op": "decay",
+              "start_ms": 40,
+              "t60_ms": 130
+            }
+          ],
+          "gain_db": 0,
+          "variants": [
+            0,
+            2
+          ]
+        },
+        {
+          "src": "fs_536068",
+          "at": [
+            0.03,
+            0.2
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 3,
+          "vary_st": 1.0,
+          "gain_db": 0,
+          "variants": [
+            1
+          ]
+        },
+        {
+          "src": "fs_528263",
+          "at": [
+            0.0,
+            0.3
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 4,
+          "vary_st": 1.0,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 250
+            }
+          ],
+          "gain_db": -9,
+          "offset_ms": 3,
+          "variants": [
+            0,
+            1
+          ]
+        },
+        {
+          "src": "fs_138480",
+          "at": [
+            0.0,
+            0.15
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 2,
+          "vary_st": 1.0,
+          "gain_db": -10,
+          "variants": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "event": "contact",
+      "variants": 3,
+      "max_distance_m": 8,
+      "priority": 30,
+      "target": {
+        "lufs": -26,
+        "peak_db": -9
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 160
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_347884",
+          "takes": [
+            [
+              4.83,
+              5.15
+            ],
+            [
+              32.68,
+              33.05
+            ],
+            [
+              41.98,
+              42.32
+            ]
+          ],
+          "speed_st": 1,
+          "vary_st": 0.4,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 400
+            },
+            {
+              "op": "lowpass",
+              "hz": 8000
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 15,
+          "fade_out_ms": 40
+        },
+        {
+          "src": "fs_345003",
+          "takes": [
+            [
+              0.28,
+              0.62
+            ],
+            [
+              2.1,
+              2.5
+            ],
+            [
+              0.55,
+              0.9
+            ]
+          ],
+          "speed_st": -5,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "lowpass",
+              "hz": 3500
+            }
+          ],
+          "gain_db": -9,
+          "offset_ms": 20,
+          "fade_in_ms": 10,
+          "fade_out_ms": 40
+        },
+        {
+          "src": "fs_536187",
+          "takes": [
+            [
+              1.22,
+              1.6
+            ],
+            [
+              6.16,
+              6.6
+            ],
+            [
+              2.09,
+              2.45
+            ]
+          ],
+          "speed_st": 2,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 200
+            },
+            {
+              "op": "lowpass",
+              "hz": 7000
+            }
+          ],
+          "gain_db": -10,
+          "offset_ms": 40,
+          "fade_in_ms": 30,
+          "fade_out_ms": 60
+        }
+      ]
+    },
+    {
+      "event": "nock",
+      "variants": 3,
+      "max_distance_m": 8,
+      "priority": 32,
+      "target": {
+        "lufs": -27,
+        "peak_db": -10
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 200
+        },
+        {
+          "op": "trim",
+          "threshold_db": -46,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_347884",
+          "takes": [
+            [
+              7.0,
+              7.14
+            ],
+            [
+              34.7,
+              34.8
+            ],
+            [
+              10.44,
+              10.56
+            ]
+          ],
+          "pre": [
+            {
+              "op": "align_onset",
+              "threshold_db": -14
+            }
+          ],
+          "speed_st": 2,
+          "vary_st": 0.5,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 250
+            },
+            {
+              "op": "lowpass",
+              "hz": 7000
+            }
+          ],
+          "gain_db": 0
+        },
+        {
+          "src": "fs_536067",
+          "at": [
+            0.3,
+            0.5
+          ],
+          "pre": [
+            {
+              "op": "align_onset"
+            }
+          ],
+          "speed_st": 1,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 1200
+            }
+          ],
+          "gain_db": -10,
+          "offset_ms": 4
+        }
+      ]
+    },
+    {
+      "event": "draw",
+      "variants": 3,
+      "max_distance_m": 8,
+      "priority": 32,
+      "target": {
+        "lufs": -27,
+        "peak_db": -10
+      },
+      "chain": [
+        {
+          "op": "highpass",
+          "hz": 200
+        },
+        {
+          "op": "trim",
+          "threshold_db": -48,
+          "pre_ms": 0,
+          "post_ms": 30
+        }
+      ],
+      "layers": [
+        {
+          "src": "fs_490556",
+          "takes": [
+            [
+              0.0,
+              0.7
+            ],
+            [
+              0.1,
+              0.8
+            ],
+            [
+              0.2,
+              0.85
+            ]
+          ],
+          "speed_st": 2,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 250
+            }
+          ],
+          "gain_db": 0,
+          "fade_in_ms": 120,
+          "fade_out_ms": 60
+        },
+        {
+          "src": "fs_559079",
+          "takes": [
+            [
+              0.35,
+              1.05
+            ],
+            [
+              3.2,
+              3.9
+            ],
+            [
+              13.4,
+              14.1
+            ]
+          ],
+          "speed_st": 3,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 500
+            },
+            {
+              "op": "lowpass",
+              "hz": 7000
+            }
+          ],
+          "gain_db": -5,
+          "fade_in_ms": 150,
+          "fade_out_ms": 60
+        }
+      ]
+    }
+  ]
+}

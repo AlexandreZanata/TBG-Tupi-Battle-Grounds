@@ -9,18 +9,23 @@ use crate::game::i18n::Locale;
 
 pub(super) fn title(page: Page, l: Locale) -> &'static str {
     match page {
-        Page::Home => w(l, "TBG Origins", "TBG Origins"),
+        Page::Home => w(l, "Main menu", "Menu principal"),
+        Page::Settings => w(l, "Settings", "Configurações"),
         Page::Login | Page::KeyLogin => w(l, "Sign in", "Entrar"),
         Page::Register | Page::KeyRegister => w(l, "Create an explorer", "Criar explorador"),
         Page::Verify => w(l, "Confirm your email", "Confirmar e-mail"),
         Page::Forgot => w(l, "Recover your account", "Recuperar conta"),
         Page::Reset => w(l, "Choose a new password", "Redefinir senha"),
         Page::Session => w(l, "Explorer account", "Conta do explorador"),
+        Page::OnboardExplorer => w(l, "Choose your explorer", "Escolha seu explorador"),
+        Page::OnboardMount => w(l, "Your first dinosaur", "Seu primeiro dinossauro"),
+        Page::OnboardWeapon => w(l, "Your first weapon", "Sua primeira arma"),
+        Page::OnboardConfirm => w(l, "Confirm your explorer", "Confirme seu explorador"),
+        Page::OnboardReceipt => w(l, "Your explorer is ready", "Seu explorador está pronto"),
     }
 }
 pub(super) fn hint(page: Page, l: Locale) -> &'static str {
     match page {
-        Page::Home => w(l, "Online world", "Mundo online"),
         Page::Register => w(
             l,
             "Choose your character and a password of at least 12 characters.",
@@ -50,6 +55,31 @@ pub(super) fn hint(page: Page, l: Locale) -> &'static str {
             l,
             "This device has a saved game session.",
             "Há uma sessão de jogo salva neste dispositivo.",
+        ),
+        Page::OnboardExplorer => w(
+            l,
+            "Before entering the world, choose who you will be.",
+            "Antes de entrar no mundo, escolha quem você será.",
+        ),
+        Page::OnboardMount => w(
+            l,
+            "Choose the dinosaur that will accompany you from the start.",
+            "Escolha o dinossauro que acompanhará você desde o início.",
+        ),
+        Page::OnboardWeapon => w(
+            l,
+            "Choose the weapon you will carry.",
+            "Escolha a arma que você levará.",
+        ),
+        Page::OnboardConfirm => w(
+            l,
+            "Review your choices. The server creates your explorer once.",
+            "Revise suas escolhas. O servidor cria seu explorador uma única vez.",
+        ),
+        Page::OnboardReceipt => w(
+            l,
+            "The server generated your dinosaur. This record is permanent.",
+            "O servidor gerou seu dinossauro. Este registro é permanente.",
         ),
         _ => "",
     }
@@ -86,6 +116,16 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
             "Email confirmed. Sign in to enter the world.",
             "E-mail confirmado. Entre na conta para jogar.",
         ),
+        Notice::ConfirmEmail => w(
+            l,
+            "Almost there: we emailed you a link. Open it to confirm your account, then press Sign in here.",
+            "Quase lá: enviamos um link para o seu e-mail. Abra-o para confirmar a conta e depois clique em Entrar aqui.",
+        ),
+        Notice::ConfirmFirst => w(
+            l,
+            "Your account is not confirmed yet. Open the link we emailed you (check spam too), then press Sign in again.",
+            "Sua conta ainda não foi confirmada. Abra o link enviado ao seu e-mail (veja também o spam) e clique em Entrar de novo.",
+        ),
         Notice::Reset => w(
             l,
             "Password updated. Sign in with your new password.",
@@ -120,6 +160,16 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
             l,
             "The web portal is open. You can also continue here.",
             "O portal web foi aberto. Você também pode continuar aqui.",
+        ),
+        Notice::Reauth => w(
+            l,
+            "Sign in once more to confirm your explorer.",
+            "Entre novamente para confirmar seu explorador.",
+        ),
+        Notice::Refused => w(
+            l,
+            "The server did not accept these choices. Review them or sign in again.",
+            "O servidor não aceitou essas escolhas. Revise-as ou entre novamente.",
         ),
         Notice::Failure(p) => match p {
             Problem::Invalid => w(

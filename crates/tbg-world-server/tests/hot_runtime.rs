@@ -170,7 +170,7 @@ async fn exercise_handoff() {
         &mut upstream,
         1,
         begin.region_epoch,
-        IntentKind::SelectWeapon { weapon_id: 2 },
+        IntentKind::SelectWeapon { weapon_id: 1 },
     )
     .await;
     acknowledged(&mut upstream, 1).await;
@@ -297,7 +297,7 @@ async fn exercise_handoff() {
                 && e.entity_generation == begin.self_entity_generation
         })
         .unwrap();
-    assert_eq!(own.weapon_id, 2);
+    assert_eq!(own.weapon_id, 1);
     let prev = previous
         .rows
         .iter()

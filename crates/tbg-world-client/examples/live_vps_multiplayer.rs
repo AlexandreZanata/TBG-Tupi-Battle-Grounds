@@ -20,7 +20,7 @@ use tbg_world_core::{
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, ClientView, EntityLife, EntityRow, Hello, Intent, IntentKind,
-    MAX_SNAPSHOT_FRAME, ResultCode, RewardCommit, RewardPhase, ServerMsg, Snapshot, TransferNotice,
+    MAX_SERVER_FRAME, ResultCode, RewardCommit, RewardPhase, ServerMsg, Snapshot, TransferNotice,
     TransferPhase, Welcome, decode_server, encode_client,
 };
 use tokio::{
@@ -60,6 +60,7 @@ struct LivePlayer {
     view: ClientView,
     welcome: Option<Welcome>,
     snapshot: Option<Snapshot>,
+    vault: Option<tbg_world_protocol::VaultView>,
     history: std::collections::VecDeque<Snapshot>,
     receipts: BTreeMap<u64, ResultCode>,
     inflight: BTreeSet<u64>,
@@ -84,8 +85,8 @@ impl LivePlayer {
             .read_buffer_size(4096)
             .write_buffer_size(0)
             .max_write_buffer_size(16384)
-            .max_frame_size(Some(MAX_SNAPSHOT_FRAME))
-            .max_message_size(Some(MAX_SNAPSHOT_FRAME));
+            .max_frame_size(Some(MAX_SERVER_FRAME))
+            .max_message_size(Some(MAX_SERVER_FRAME));
         let (socket, _) = timeout_at(
             deadline,
             connect_async_with_config(endpoint, Some(buffers), true),
@@ -101,6 +102,7 @@ impl LivePlayer {
             view: ClientView::default(),
             welcome: None,
             snapshot: None,
+            vault: None,
             history: Default::default(),
             receipts: BTreeMap::new(),
             inflight: BTreeSet::new(),
@@ -229,7 +231,8 @@ impl LivePlayer {
                 }
                 self.transfers.push(notice);
             }
-            ServerMsg::FarmNotice(_) | ServerMsg::Forage(_) => {}
+            ServerMsg::FarmNotice(_) | ServerMsg::Forage(_) | ServerMsg::Stable(_) => {}
+            ServerMsg::Vault(view) => self.vault = Some(view),
             ServerMsg::RewardNotice(notice) => {
                 if let RewardPhase::Committed(commit) = notice.phase {
                     self.rewards.push(commit);
@@ -1081,9 +1084,9 @@ async fn run_companion_actor(
         pump_players(&mut arr, &catalog, Duration::from_millis(1600)).await?;
     }
 
-    // Equip Carabina (weapon_id = 2)
+    // Equip the second carried starter weapon.
     let _ = actor
-        .send_intent(IntentKind::SelectWeapon { weapon_id: 2 })
+        .send_intent(IntentKind::SelectWeapon { weapon_id: 1 })
         .await;
 
     // Steer into Casa da Montaria stable yard (1550, -1180) and swap to Carnotaurus Crimson

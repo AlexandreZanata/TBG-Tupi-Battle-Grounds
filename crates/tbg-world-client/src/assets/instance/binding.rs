@@ -6,7 +6,8 @@ use bevy::world_serialization::WorldInstanceReady;
 use super::super::catalog::AssetCatalog;
 use super::super::layers;
 use super::{
-    AimBones, AnimationBinding, AssetInstance, InstanceState, Presentation, ResolvedSockets,
+    ARTICULATED_JOINTS, AimBones, AnimationBinding, ArticulatedJoint, ArticulatedJoints,
+    AssetInstance, HandBones, InstanceState, Presentation, ResolvedSockets, digit_joint_names,
 };
 
 pub(super) fn spawn_placeholder(
@@ -94,6 +95,23 @@ pub(super) fn bind_scene(
         const MANAGED: &[&str] = &[
             "idle",
             "graze",
+            "breathe",
+            "fast_walk",
+            "drink",
+            "neck_stretch",
+            "look_around",
+            "alert",
+            "call",
+            "tail_adjust",
+            "head_shake",
+            "sniff_ground",
+            "feed",
+            "roar",
+            "stomp",
+            "heavy_stomp",
+            "bite",
+            "heavy_bite",
+            "tail_sweep",
             "walk",
             "run",
             "charge",
@@ -224,6 +242,58 @@ pub(super) fn bind_scene(
             forearm_len: len_of(hand_l, 0.255),
         });
     }
+    if let Some(hands) = hand_bones(&by_name) {
+        commands.entity(root).insert(hands);
+    }
+    let joints = articulated_joints(&by_name, scene, &parents, &transforms);
+    if !joints.joints.is_empty() {
+        commands.entity(root).insert(joints);
+    }
     commands.entity(root).insert(sockets);
     instance.state = InstanceState::Ready;
+}
+
+/// All 30 digit joints of a `humanoid_v2` body, or none: a partial hand is not posed.
+fn hand_bones(by_name: &std::collections::HashMap<&str, Entity>) -> Option<HandBones> {
+    let mut joints = [[Entity::PLACEHOLDER; 15]; 2];
+    for (side, slots) in ["l", "r"].into_iter().zip(joints.iter_mut()) {
+        for (slot, name) in slots.iter_mut().zip(digit_joint_names(side)) {
+            *slot = *by_name.get(name.as_str())?;
+        }
+    }
+    Some(HandBones { joints })
+}
+
+/// ART-015 component joints found in the scene, with their rest pose in the asset frame.
+fn articulated_joints(
+    by_name: &std::collections::HashMap<&str, Entity>,
+    scene: Entity,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&Transform>,
+) -> ArticulatedJoints {
+    let mut joints = Vec::new();
+    for name in ARTICULATED_JOINTS {
+        let Some(&entity) = by_name.get(name) else {
+            continue;
+        };
+        let Ok(rest) = transforms.get(entity) else {
+            continue;
+        };
+        // Compose the parents' rest rotations up to the scene root (the asset frame).
+        let mut parent_in_asset = Quat::IDENTITY;
+        let mut current = parents.get(entity).ok().map(ChildOf::parent);
+        while let Some(parent) = current.filter(|parent| *parent != scene) {
+            if let Ok(tf) = transforms.get(parent) {
+                parent_in_asset = tf.rotation * parent_in_asset;
+            }
+            current = parents.get(parent).ok().map(ChildOf::parent);
+        }
+        joints.push(ArticulatedJoint {
+            name,
+            entity,
+            rest: *rest,
+            parent_in_asset,
+        });
+    }
+    ArticulatedJoints { joints }
 }

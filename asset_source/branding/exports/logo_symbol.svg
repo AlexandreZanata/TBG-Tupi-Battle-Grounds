@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 142 116" width="142" height="116">
+  <title>TBG Origins</title>
+  <desc>Original fossil survey seal and hand-lettered bronze wordmark for TBG Origins.</desc>
+  <defs>
+    <linearGradient id="bone" x1="0" y1="0" x2=".65" y2=".9">
+      <stop stop-color="#fff4d1" /><stop offset=".45" stop-color="#dfc496" /><stop offset="1" stop-color="#b68a4e" />
+    </linearGradient>
+    <linearGradient id="enamel" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#294a40" /><stop offset=".58" stop-color="#112a25" /><stop offset="1" stop-color="#0c1a18" />
+    </linearGradient>
+    <g id="skull" fill-rule="evenodd">
+      <path d="M18 56L11 44 19 23 32 19 37 11 51 16 60 19 66 25 82 30 92 36 110 38Q122 39 130 46L129 56 121 58 120 65 116 59 111 60 108 67 104 61 99 62 96 68 93 62 88 62 86 66 83 60 71 58 62 65 56 62 53 55 40 52 33 63 24 68 19 64 24 56Z M24 40L25 30 34 25 38 30 34 39 28 43Z M45 22Q55 23 60 30L54 42 43 42 39 35Z M64 33Q79 34 91 45L85 49 66 46 60 42Z M105 44L120 46 123 51 113 51 103 48Z" />
+      <path d="M24 70L36 61 43 66Q57 73 82 73L107 70 119 65 114 72 97 78 76 81Q51 82 36 76L29 78Z" />
+    </g>
+    <g id="dial">
+      <path fill="url(#enamel)" stroke="#2e3023" stroke-width="4.8" d="M70 0L118 13 139 37 138 73 111 101 71 114 30 101 3 73 1 37 23 13Z" />
+      <path d="M70 4L116 17 135 39V71L109 98 71 109 32 98 7 71V39L25 17Z" fill="none" stroke="#b7955d" stroke-width="2" />
+      <path d="M11 44L13 37 29 20 64 10M76 10L111 20 128 36 131 45M128 74L106 95 77 103M64 103L35 94 13 73" fill="none" stroke="#858463" stroke-width=".85" />
+      <path d="M54 12l2 4m5-6 2 4m16-4-2 4m9-2-2 4m-24 80 2-4m5 6 1-4m8 4-1-4m6 2-1-4" fill="none" stroke="#b39b70" stroke-width="1" />
+      <path d="M71 5l2.4 5.6-2.4 5.7-2.4-5.7zM71 99l2.4 3.2-2.4 3.2-2.4-3.2z" fill="#e7d09c" />
+    </g>
+    <g id="seal">
+      <use xlink:href="#dial" />
+      <g transform="translate(5 18) scale(.94)">
+        <use xlink:href="#skull" transform="translate(0 1.8)" fill="#514631" />
+        <use xlink:href="#skull" fill="url(#bone)" stroke="#e9d3a6" stroke-width=".5" />
+        <path d="M19 25l12-3 6-7m3 3 13 4m10 5 14 6m19 6 15 2 10 2M34 48l6-3 13 2m9 4 10 3 12 1m-33 19 16 3 14-1" fill="none" stroke="#886b46" stroke-width="1.2" stroke-linecap="round" />
+      </g>
+    </g>
+    </defs>
+  <use id="artwork" xlink:href="#seal" />
+</svg>

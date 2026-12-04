@@ -162,7 +162,6 @@ fn cover(b: &mut Builder<'_>) {
     let area = bounds.width() * bounds.height();
     let mut plants = vec![
         (Kind::Grass, (area / 5.5) as usize, (0.62, 0.65)),
-        (Kind::Flower, (area / 22.0) as usize, (0.70, 0.45)),
         (Kind::Fern, (area / 26.0) as usize, (0.60, 0.50)),
     ];
     for solid in b.layout.solids.clone() {
@@ -214,6 +213,15 @@ fn cover(b: &mut Builder<'_>) {
         for _ in 0..count {
             let at = b.random.within(bounds);
             cover_at(b, kind, at, size);
+        }
+    }
+    // Wildflowers seed in drifts of a few heads rather than one by one.
+    for _ in 0..(area / 150.0) as usize {
+        let center = b.random.within(bounds);
+        for _ in 0..4 + b.random.pick() % 6 {
+            let at =
+                center + Vec2::from_angle(b.random.unit() * TAU) * b.random.unit().sqrt() * 1.4;
+            cover_at(b, Kind::Flower, at, (0.62, 0.40));
         }
     }
 }

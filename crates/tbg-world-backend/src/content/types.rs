@@ -75,6 +75,15 @@ pub struct ContentManifest {
     pub files: Vec<ContentManifestFile>,
 }
 
+/// ECO06: the body a consumable heals.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HealTarget {
+    #[default]
+    Human,
+    Mount,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ItemDef {
     pub id: String,
@@ -100,6 +109,9 @@ pub struct ItemDef {
     pub speed_bonus_bps: i32,
     #[serde(default)]
     pub heal_amount: u32,
+    /// ECO06: which body a consumable heals; the explorer unless it names a dinosaur.
+    #[serde(default)]
+    pub heal_target: HealTarget,
     #[serde(default)]
     pub range_cm: u32,
     #[serde(default)]
@@ -109,6 +121,29 @@ pub struct ItemDef {
     pub visual_asset_id: String,
     #[serde(default)]
     pub placeholder_visual: bool,
+    /// ECO03 presentation and provenance; optional for items from earlier bundles.
+    #[serde(default)]
+    pub name_pt: Option<String>,
+    #[serde(default)]
+    pub description_en: Option<String>,
+    #[serde(default)]
+    pub description_pt: Option<String>,
+    #[serde(default)]
+    pub stage: Option<super::workshop::ProductionStage>,
+    #[serde(default)]
+    pub origin: Option<super::workshop::ItemOrigin>,
+    /// 0 common, 1 uncommon, 2 rare, 3 legendary.
+    #[serde(default)]
+    pub rarity: u8,
+    /// ECO05: the dinosaur slot a mount gear piece occupies.
+    #[serde(default)]
+    pub mount_slot: Option<super::workshop::MountSlot>,
+    /// ECO05: the creature rig families the piece fits (asset registry rig ids).
+    #[serde(default)]
+    pub compatible_rigs: Vec<String>,
+    /// ECO05: the public visual variant within its slot (0 shows nothing of its own).
+    #[serde(default)]
+    pub gear_visual: u8,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -147,6 +182,9 @@ pub struct LootEntryDef {
     pub weight: u32,
     pub min_qty: u32,
     pub max_qty: u32,
+    /// ADR-0035: the entry drops only from a creature of at least this level.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_creature_level: Option<u16>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -170,12 +208,22 @@ pub struct NpcShopDef {
     pub id: String,
     pub name: String,
     pub region_id: String,
+    /// Legacy worker-prototype position. A `merchant` takes its position from its counter.
+    #[serde(default)]
     pub x_cm: i32,
+    #[serde(default)]
     pub z_cm: i32,
+    #[serde(default)]
     pub interaction_radius_cm: u32,
     pub price_revision: u32,
+    /// Legacy worker-prototype sale rate; merchants declare explicit prices instead.
+    #[serde(default)]
     pub sell_multiplier_bps: u32,
+    #[serde(default)]
     pub offers: Vec<NpcShopOfferDef>,
+    /// ECO02 Universal NPC Commerce, served by the Origins authority at a city counter.
+    #[serde(default)]
+    pub merchant: Option<super::merchant::MerchantDef>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -189,9 +237,25 @@ pub struct CraftingStationDef {
     pub id: String,
     pub name: String,
     pub region_id: String,
+    /// Legacy worker-prototype position. A bound station takes its position from its counter.
+    #[serde(default)]
     pub x_cm: i32,
+    #[serde(default)]
     pub z_cm: i32,
+    #[serde(default)]
     pub interaction_radius_cm: u32,
+    /// ECO03: the `SettlementService` whose counter is this station's only position.
+    #[serde(default)]
+    pub service_id: Option<String>,
+    /// Most recipe repetitions one operation may settle at this station.
+    #[serde(default)]
+    pub max_batch: Option<u16>,
+    /// Where a recipe's coin cost goes at a system-operated station.
+    #[serde(default)]
+    pub fee_sink: super::workshop::FeeSink,
+    /// ECO04: the highest upgrade level this station grants; absent where nothing is upgraded.
+    #[serde(default)]
+    pub max_upgrade: Option<u8>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -205,6 +269,11 @@ pub struct CraftingRecipeDef {
     pub output_item_id: String,
     pub output_qty: u32,
     pub upgrade_target_item_id: Option<String>,
+    /// ECO03: what the station does with this recipe; absent on worker-prototype recipes.
+    #[serde(default)]
+    pub category: Option<super::workshop::RecipeCategory>,
+    #[serde(default)]
+    pub status: super::workshop::RecipeStatus,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

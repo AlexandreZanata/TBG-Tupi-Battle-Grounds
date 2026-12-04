@@ -222,8 +222,17 @@ fn adr0025_an_elite_replaces_the_thirteenth_spawn_and_only_one_lives() {
             continue;
         };
         let before = seen.iter().filter(|(_, key, _)| key == "capybara").count();
-        // Two strikes defeat a capybara; replace the striker beside it each time.
-        for _ in 0..2 {
+        // Strike until the individual falls (ADR-0035: its HP is its own); replace the
+        // striker beside it each time.
+        for _ in 0..8 {
+            let alive = world
+                .region(forest)
+                .unwrap()
+                .entity_view(target)
+                .is_ok_and(|view| view.life == EntityLife::Live);
+            if !alive {
+                break;
+            }
             if let Some((handle, lease)) = striker.take() {
                 world.detach_control(lease).unwrap();
                 world.despawn(handle).unwrap();

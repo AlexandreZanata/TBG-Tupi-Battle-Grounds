@@ -11,6 +11,20 @@ pub(super) struct Item {
     pub category: String,
     pub max_stack: u16,
     pub base_value: u32,
+    /// ECO03 presentation, absent on items from earlier bundles.
+    #[serde(default)]
+    pub name_pt: Option<String>,
+    #[serde(default)]
+    pub description_en: Option<String>,
+    #[serde(default)]
+    pub description_pt: Option<String>,
+    #[serde(default)]
+    pub rarity: u8,
+    /// ECO06: what a healing consumable restores, and to whom (`human` or `mount`).
+    #[serde(default)]
+    pub heal_amount: u16,
+    #[serde(default)]
+    pub heal_target: Option<String>,
 }
 #[derive(Deserialize)]
 pub(super) struct Amount {
@@ -75,11 +89,11 @@ pub(super) static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
     .quests
 });
 
-pub(super) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
+pub(in crate::game) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
     if locale == Locale::PtBr { pt } else { en }
 }
 
-pub(super) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
+pub(in crate::game) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
     let entry = ITEMS.iter().find(|i| i.id == key);
     let en = entry.map_or(key, |i| i.name.as_str());
     tr(
@@ -92,12 +106,12 @@ pub(super) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "plant_fiber" => "Fibra vegetal",
             "rare_fossil" => "Fragmento de fóssil",
             "healing_herb" => "Erva medicinal",
-            "stamina_tonic" => "Tônico de vigor",
             "besta_tupi" => "Besta Tupi",
             "bacamarte_silex" => "Bacamarte de sílex",
             "carabina_explorador" => "Carabina do explorador",
             "pistola_silex_dupla" => "Pistolas duplas de sílex",
             "arco_longo_ipe" => "Arco longo de ipê",
+            "arco_explorador" => "Arco de explorador",
             "mosquete_cacador_alfa" => "Mosquete do caçador alfa",
             "frontier_weapon" => "Carabina de osso",
             "frontier_armor" => "Couraça da fronteira",
@@ -107,6 +121,7 @@ pub(super) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "reinforced_saddle" => "Sela reforçada",
             "carnotaurus_saddle" => "Sela de carnotauro",
             "ankylosaurus_saddle" => "Sela de anquilossauro",
+            "raptor_bone_barding" => "Barda de osso do raptor",
             "terror_bird_feather" => "Pena de ave do terror",
             "terror_bird_talon" => "Garra de ave do terror",
             "ancestral_relic" => "Relíquia ancestral",
@@ -115,12 +130,22 @@ pub(super) fn item_title<'a>(locale: Locale, key: &'a str) -> &'a str {
             "oxbow_alpha_tooth" => "Dente de alfa da várzea",
             "megatherium_hide" => "Pele de megatério",
             "highland_alpha_claw" => "Garra de alfa do planalto",
-            _ => en,
+            _ => entry.and_then(|i| i.name_pt.as_deref()).unwrap_or(en),
         },
         en,
     )
 }
-pub(super) fn icon(key: &str) -> &'static str {
+/// ECO06: a healing consumable's amount and whether it heals a dinosaur (else the explorer).
+pub(in crate::game) fn healing(key: &str) -> Option<(u16, bool)> {
+    let item = ITEMS.iter().find(|i| i.id == key)?;
+    (item.category == "Consumable" && item.heal_amount > 0).then(|| {
+        (
+            item.heal_amount,
+            item.heal_target.as_deref() == Some("mount"),
+        )
+    })
+}
+pub(in crate::game) fn icon(key: &str) -> &'static str {
     if let Some(w) = crate::game::mount_profile::WEAPONS
         .iter()
         .find(|w| w.asset_id == key)
@@ -141,6 +166,21 @@ pub(super) fn icon(key: &str) -> &'static str {
         "oxbow_alpha_tooth" => "ui/field-kit/oxbow_alpha_tooth.png",
         "megatherium_hide" => "ui/field-kit/megatherium_hide.png",
         "highland_alpha_claw" => "ui/field-kit/highland_alpha_claw.png",
+        "dinosaur_hide" => "ui/field-kit/dinosaur_hide.png",
+        "osteoderm_fragment" => "ui/field-kit/osteoderm_fragment.png",
+        "theropod_feather" => "ui/field-kit/theropod_feather.png",
+        "shell_fragment" => "ui/field-kit/shell_fragment.png",
+        "predator_tooth" => "ui/field-kit/predator_tooth.png",
+        "treated_wood" => "ui/field-kit/treated_wood.png",
+        "treated_leather" => "ui/field-kit/treated_leather.png",
+        "reinforced_leather" => "ui/field-kit/reinforced_leather.png",
+        "bone_plate" => "ui/field-kit/bone_plate.png",
+        "fiber_rope" => "ui/field-kit/fiber_rope.png",
+        "reinforced_bone_plate" => "ui/field-kit/reinforced_bone_plate.png",
+        "iron_ore" => "ui/field-kit/iron_ore.png",
+        "iron_ingot" => "ui/field-kit/iron_ingot.png",
+        "metal_fittings" => "ui/field-kit/metal_fittings.png",
+        "metal_plate" => "ui/field-kit/metal_plate.png",
         "ancestral_relic" => "ui/field-kit/ancestral_relic.png",
         "frontier_armor" => "ui/field-kit/frontier_armor.png",
         "frontier_token_pouch" => "ui/field-kit/frontier_token_pouch.png",
@@ -152,6 +192,9 @@ pub(super) fn icon(key: &str) -> &'static str {
         "reinforced_saddle" => "ui/field-kit/reinforced_saddle.png",
         "carnotaurus_saddle" => "ui/field-kit/carnotaurus_saddle.png",
         "ankylosaurus_saddle" => "ui/field-kit/ankylosaurus_saddle.png",
+        "raptor_bone_barding" => "ui/field-kit/raptor_bone_barding.png",
+        "mount_healing_balm" => "ui/field-kit/mount_healing_balm.png",
+        "mount_restorative_tonic" => "ui/field-kit/mount_restorative_tonic.png",
         _ => "ui/field-kit/unknown.png",
     }
 }

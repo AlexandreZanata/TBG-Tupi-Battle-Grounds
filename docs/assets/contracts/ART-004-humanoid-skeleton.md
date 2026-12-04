@@ -2,9 +2,9 @@
 
 **ID** — `ART-004`
 
-**Version** — 0.1.0
+**Version** — 0.2.0 (`humanoid_v2`, **Proposed**, HUMAN fidelity pass, 2026-12-04)
 
-**Status** — Implemented for `humanoid_v1` by AF06 (`human_base`): the 27 joints below, an A-pose rest, ownership skin weights. Deformation of extreme poses is reviewed in renders only.
+**Status** — `humanoid_v1` implemented by AF06: 27 joints, an A-pose rest, ownership skin weights. `humanoid_v2` (below) is published for the six humans of the HUMAN fidelity pass: the v1 body with an articulated hand. Deformation of extreme poses is reviewed in renders only.
 
 **Owner** — Origins asset pipeline maintainers.
 
@@ -40,6 +40,38 @@ root
     └── thigh_r ── shin_r ── foot_r ── toe_r
 ```
 
+### `humanoid_v2` (0.2.0)
+
+`humanoid_v2` keeps every v1 joint except the merged `thumb_*` and
+`fingers_*` bones, which become three joints per digit, 53 joints in all:
+
+```text
+hand_l ── thumb_01_l ── thumb_02_l ── thumb_03_l
+       ├─ index_01_l ── index_02_l ── index_03_l
+       ├─ middle_01_l ─ middle_02_l ─ middle_03_l
+       ├─ ring_01_l ─── ring_02_l ─── ring_03_l
+       └─ pinky_01_l ── pinky_02_l ── pinky_03_l       (and the same for _r)
+```
+
+- `_01` is the knuckle (MCP; CMC for the thumb), `_02` the middle joint
+  (PIP; MP), `_03` the end joint (DIP; IP). Joint positions and the rest
+  curl come from `tools/assets/generators/humanoid_digits.py`, scaled by
+  each body's hand.
+- Each digit flexes about one anatomical axis per joint; the knuckle also
+  takes a second angle (finger spread, thumb opposition). Clips and the
+  client pose a joint as `rest · second · flex` with the axes exported in
+  `assets/presentation/hands.json` by `tools/assets/presentation/hands.py`.
+- Named hand poses (RelaxedHand, OpenHand, ClosedGrip, Fist, SidearmGrip,
+  TriggerPull, LongWeaponSupport, CrossbowSupport, BowGrip, BowStringGrip,
+  BowRelease, ReloadInteraction, ObjectPickup, SaddleGrip, PalmPress) live in
+  `tools/assets/generators/humanoid_hand_poses.py` with natural joint limits.
+- Every body exports `socket_palm_l` and `socket_palm_r` on its hand bones in
+  the ART-015 palm frame. The v1 grip and weapon sockets stay where they were.
+- Skin: each phalanx owns its segment; palms, knuckles, tendons and nails are
+  sculpted per digit (`humanoid/survivor/hands.py`).
+- Equipment that fits a human declares both families (ART-008). v1 assets
+  remain valid; the client binds digits only when all 30 exist.
+
 ## Invariants
 
 | Stable ID | Requirement |
@@ -52,10 +84,9 @@ root
 
 ## Limits and open decisions
 
-The proposed budget is 25 to 50 deform bones (ART-010). Hands use one
-thumb and one merged finger bone so that a grip closes around a weapon.
-Facial bones, twist bones and individual fingers are outside v1. AF06
-decides the final list and the rest pose of ART-002.
+The proposed budget is 25 to 56 deform bones (ART-010; v2 uses 53). v1
+hands use one thumb and one merged finger bone; v2 articulates every digit.
+Facial and twist bones remain outside both versions.
 
 ## Compatibility
 

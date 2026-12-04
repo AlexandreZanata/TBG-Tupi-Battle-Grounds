@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_frontier_apothecary_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7111,
+  "shape": {
+    "design": 11
+  },
+  "placeholder": false
+}

@@ -4,15 +4,20 @@
   "template": "humanoid_base_v1",
   "seed": 2701,
   "anatomy": {
-    "height_m": 1.75,
-    "survivor": 1,
+    "height_m": 1.76,
     "shoulder_scale": 1.015,
     "hip_scale": 1.0,
     "build": 1.0,
+    "survivor": 1,
     "muscularity": 0.56,
     "face_width": 1.0,
     "jaw_width": 1.035,
-    "nose_length": 1.03
+    "nose_length": 1.03,
+    "stubble": 1.0,
+    "age": 0.32,
+    "brow_set": 0.0,
+    "mouth_set": 0.12,
+    "asymmetry": 0.35
   },
   "appearance": {
     "skin_r": 0.56,

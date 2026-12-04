@@ -254,8 +254,7 @@ impl Orders {
                 row.life != EntityLife::Defeated
             }
         })?;
-        let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
-        let at = Position::new(row.x_cm, row.z_cm);
+        let (at, other) = contact_point(catalog, &row, sync.local_position()?);
         let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
         let stop = if engage {
             // Auto-Farm closes into melee reach when mounted so mount + rider DualAttack together.
@@ -301,8 +300,7 @@ impl Orders {
         let row = sync.row(key).filter(|row| row.life == EntityLife::Live)?;
         let from = sync.local_position()?;
         let (region, profile) = sync.movement_context(&catalog.0)?;
-        let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
-        let to = Position::new(row.x_cm, row.z_cm);
+        let (to, other) = contact_point(catalog, &row, from);
         let server = reach(catalog, profile.half_extent_cm(), other) - STRIKE_MARGIN_CM;
         let lunge = sync
             .local_key()
@@ -321,10 +319,9 @@ impl Orders {
         let row = sync.row(key).filter(|row| row.life == EntityLife::Live)?;
         let from = sync.local_position()?;
         let (region, profile) = sync.movement_context(&catalog.0)?;
-        let other = footprint(&catalog.0, row.content_ref).unwrap_or(0);
+        let (to, other) = contact_point(catalog, &row, from);
         let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
-        let to = Position::new(row.x_cm, row.z_cm);
-        if sync.needs_turn_for_shot(&catalog.0, to) {
+        if sync.needs_turn_for_shot(&catalog.0, Position::new(row.x_cm, row.z_cm)) {
             return None;
         }
         let reach = weapon_reach(catalog, weapon_id, profile.half_extent_cm(), other)
@@ -332,6 +329,28 @@ impl Orders {
         (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))
             .then_some(key)
     }
+}
+
+fn contact_point(
+    catalog: &GameCatalog,
+    row: &tbg_world_protocol::EntityRow,
+    from: Position,
+) -> (Position, i32) {
+    let center = Position::new(row.x_cm, row.z_cm);
+    let trunk = catalog
+        .0
+        .definition_id(row.content_ref)
+        .and_then(|id| catalog.0.species(id.key))
+        .and_then(|(_, s)| {
+            s.trunk_contact(
+                tbg_world_core::MovePose {
+                    position: center,
+                    facing: super::sync::decode_facing(row.facing)?,
+                },
+                from,
+            )
+        });
+    trunk.unwrap_or_else(|| (center, footprint(&catalog.0, row.content_ref).unwrap_or(0)))
 }
 
 struct Goal {

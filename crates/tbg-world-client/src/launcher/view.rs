@@ -1,89 +1,57 @@
-//! Shared desktop launcher composition, character portraits and editable account fields.
+//! Responsive launcher stage, home navigation, settings and panel transitions.
 
 use super::{
     Choice, LauncherOptions,
     account::wording as w,
+    account_view,
     api::Requests,
-    form::{Field, Form, LOOKS, Notice, Page},
-    labels,
+    components::*,
+    form::{Form, LOOKS, Notice, Page},
+    labels, onboarding,
 };
 use crate::game::{
-    i18n::{self, Locale, UiFont},
+    i18n::{Locale, UiFont},
     settings::SettingsState,
 };
-use bevy::{prelude::*, ui::RelativeCursorPosition};
-
-const PANEL: Color = Color::srgb(0.075, 0.105, 0.09);
-const CARD: Color = Color::srgb(0.13, 0.17, 0.14);
-const EDGE: Color = Color::srgb(0.31, 0.34, 0.26);
-const INK: Color = Color::srgb(0.94, 0.93, 0.85);
-const MUTED: Color = Color::srgb(0.73, 0.78, 0.70);
-const GOLD: Color = Color::srgb(0.91, 0.75, 0.46);
-const PRIMARY: Color = Color::srgb(0.19, 0.36, 0.25);
+use bevy::{
+    input::mouse::{MouseScrollUnit, MouseWheel},
+    prelude::*,
+    ui::RelativeCursorPosition,
+    window::PrimaryWindow,
+};
 
 #[derive(Component)]
 pub(super) struct Root;
 #[derive(Component)]
-pub(super) struct FieldText(Field);
+pub(super) struct Panel;
 #[derive(Component)]
-pub(super) struct ButtonTint(Color);
-fn label(c: &mut Commands, p: Entity, s: &str, size: f32, color: Color, f: &UiFont) -> Entity {
-    c.spawn((
-        Text::new(s),
-        i18n::ui_text_font(f, size),
-        TextColor(color),
-        ChildOf(p),
-    ))
-    .id()
-}
-fn row(c: &mut Commands, p: Entity) -> Entity {
-    c.spawn((
-        Node {
-            width: percent(100),
-            column_gap: px(8),
-            flex_wrap: FlexWrap::Wrap,
-            row_gap: px(5),
-            align_items: AlignItems::Center,
-            ..default()
-        },
-        ChildOf(p),
-    ))
-    .id()
-}
-fn button(c: &mut Commands, p: Entity, action: Choice, s: &str, primary: bool, f: &UiFont) {
-    let col = if primary { PRIMARY } else { CARD };
-    let id = c
-        .spawn((
-            action,
-            RelativeCursorPosition::default(),
-            ButtonTint(col),
-            Node {
-                min_height: px(if primary { 39 } else { 30 }),
-                padding: UiRect::axes(px(12), px(4)),
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                border_radius: BorderRadius::all(px(4)),
-                border: UiRect::all(px(1)),
-                ..default()
-            },
-            BorderColor::all(if primary { GOLD } else { EDGE }),
-            BackgroundColor(col),
-            ChildOf(p),
-        ))
-        .id();
-    label(
-        c,
-        id,
-        s,
-        if primary { 16. } else { 13. },
-        if primary { INK } else { MUTED },
-        f,
-    );
-}
+pub(super) struct Entrance(f32);
+#[derive(Component)]
+pub(super) struct Loading;
+#[derive(Resource)]
+pub(super) struct Version(String);
+
 pub(super) fn setup(mut c: Commands, assets: Res<AssetServer>) {
-    c.spawn(Camera2d);
     c.insert_resource(UiFont(assets.load("ui/fonts/ui_sans.ttf")));
+    let version = tbg_origins_updater::Installation::detect()
+        .map(|i| i.version.to_string())
+        .unwrap_or_else(|_| {
+            include_str!("../../../../packaging/release-version")
+                .trim()
+                .to_owned()
+        });
+    c.insert_resource(Version(version));
 }
+
+pub(super) fn resize(window: Single<&Window, With<PrimaryWindow>>, mut scale: ResMut<UiScale>) {
+    let factor = (window.width() / 1280.)
+        .min(window.height() / 720.)
+        .clamp(0.76, 3.);
+    if scale.0 != factor {
+        scale.0 = factor;
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn rebuild(
     mut c: Commands,
@@ -93,14 +61,16 @@ pub(super) fn rebuild(
     requests: Res<Requests>,
     opts: Res<LauncherOptions>,
     font: Res<UiFont>,
+    version: Res<Version>,
     old: Query<Entity, With<Root>>,
-    mut previous: Local<Option<(u64, Locale, bool)>>,
+    mut previous: Local<Option<(u64, Locale, bool, Page)>>,
 ) {
     let l = settings.active_locale();
-    let state = (form.version, l, requests.busy());
+    let state = (form.version, l, requests.busy(), form.page);
     if *previous == Some(state) {
         return;
     }
+    let entrance = previous.is_none_or(|p| p.3 != form.page || p.1 != l);
     *previous = Some(state);
     for root in &old {
         c.entity(root).despawn();
@@ -111,216 +81,123 @@ pub(super) fn rebuild(
             Node {
                 width: percent(100),
                 height: percent(100),
-                justify_content: JustifyContent::Center,
+                justify_content: JustifyContent::FlexEnd,
                 align_items: AlignItems::Center,
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.035, 0.055, 0.046)),
         ))
         .id();
+    let home = form.page == Page::Home;
+    c.spawn((
+        ImageNode::new(assets.load("branding/logo_menu.png")),
+        Node {
+            position_type: PositionType::Absolute,
+            top: percent(3.5),
+            left: percent(if home { 50. } else { 28. }),
+            width: percent(if home { 22. } else { 17. }),
+            max_width: px(if home { 275. } else { 210. }),
+            aspect_ratio: Some(720. / 335.),
+            ..default()
+        },
+        UiTransform::from_xy(percent(-50), px(0)),
+        ChildOf(root),
+    ));
     let panel = c
         .spawn((
+            Panel,
             Node {
-                width: percent(94),
-                max_width: px(895),
-                padding: UiRect::all(px(16)),
-                column_gap: px(22),
-                border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(8)),
+                width: percent(if home { 32. } else { 45. }),
+                max_width: px(if home { 370. } else { 560. }),
+                max_height: percent(84),
+                min_width: px(if home { 258. } else { 310. }),
+                margin: UiRect {
+                    right: percent(if home { 7. } else { 4. }),
+                    top: percent(if home { 4. } else { 0. }),
+                    ..default()
+                },
+                padding: UiRect::axes(
+                    px(if home { 23. } else { 18. }),
+                    px(if home { 23. } else { 16. }),
+                ),
+                flex_direction: FlexDirection::Column,
                 ..default()
             },
-            BackgroundColor(PANEL),
-            BorderColor::all(EDGE),
+            BoxShadow::new(
+                Color::srgba(0.015, 0.025, 0.016, 0.45),
+                px(0),
+                px(6),
+                px(0),
+                px(19),
+            ),
             ChildOf(root),
         ))
         .id();
-    let left = c
-        .spawn((
-            Node {
-                width: percent(28),
-                flex_direction: FlexDirection::Column,
-                justify_content: JustifyContent::Center,
-                row_gap: px(9),
-                ..default()
-            },
-            ChildOf(panel),
-        ))
-        .id();
-    let selected = LOOKS[form.appearance];
+    if entrance {
+        c.entity(panel).insert(Entrance(0.));
+    }
     c.spawn((
-        ImageNode::new(assets.load(format!("ui/roster/{}_portrait.png", selected.0))),
+        ImageNode::new(assets.load("ui/field-kit/detail.png")).with_mode(NodeImageMode::Sliced(
+            TextureSlicer {
+                border: BorderRect::all(20.),
+                center_scale_mode: SliceScaleMode::Stretch,
+                sides_scale_mode: SliceScaleMode::Stretch,
+                max_corner_scale: 1.,
+            },
+        )),
         Node {
-            width: percent(100),
-            aspect_ratio: Some(224. / 256.),
+            position_type: PositionType::Absolute,
+            left: px(0),
+            right: px(0),
+            top: px(0),
+            bottom: px(0),
             ..default()
         },
-        ChildOf(left),
+        ChildOf(panel),
     ));
-    label(
-        &mut c,
-        left,
-        if l == Locale::PtBr {
-            selected.2
-        } else {
-            selected.1
-        },
-        19.,
-        GOLD,
-        &font,
-    );
     let body = c
         .spawn((
             Node {
-                flex_basis: px(0),
-                flex_grow: 1.,
-                min_width: px(0),
+                width: percent(100),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(8),
+                row_gap: px(if home { 8 } else { 5 }),
+                overflow: Overflow::scroll_y(),
                 ..default()
             },
+            ScrollPosition::default(),
+            RelativeCursorPosition::default(),
             ChildOf(panel),
         ))
         .id();
-    let head = row(&mut c, body);
-    label(&mut c, head, labels::title(form.page, l), 28., INK, &font);
-    button(
+    if form.page.fields().len() > 0 || matches!(form.page, Page::KeyRegister | Page::Session) {
+        // The account pages share one eyebrow above their title.
+        label(
+            &mut c,
+            body,
+            w(l, "EXPLORER ACCOUNT", "CONTA DO EXPLORADOR"),
+            11.,
+            GOLD,
+            &font,
+        );
+    }
+    label(
         &mut c,
-        head,
-        Choice::Language,
-        if l == Locale::PtBr { "EN" } else { "PT" },
-        false,
+        body,
+        labels::title(form.page, l),
+        if home { 25. } else { 24. },
+        INK,
         &font,
     );
     let hint = labels::hint(form.page, l);
     if !hint.is_empty() {
         label(&mut c, body, hint, 13., MUTED, &font);
     }
-    if form.page == Page::Home {
-        button(
-            &mut c,
-            body,
-            Choice::Play,
-            w(l, "Play online  [Enter]", "Jogar online  [Enter]"),
-            true,
-            &font,
-        );
-        button(
-            &mut c,
-            body,
-            Choice::Account,
-            w(l, "Explorer account  [A]", "Conta do explorador  [A]"),
-            false,
-            &font,
-        );
-        button(
-            &mut c,
-            body,
-            Choice::Quit,
-            w(l, "Quit  [Esc]", "Sair do jogo  [Esc]"),
-            false,
-            &font,
-        );
-        crate::desktop_update::widget(&mut c, body, &font, false);
-        label(&mut c, body, &opts.endpoint, 12., MUTED, &font);
-    } else if form.page == Page::Session {
-        button(
-            &mut c,
-            body,
-            Choice::Play,
-            w(l, "Play online", "Jogar online"),
-            true,
-            &font,
-        );
-        let r = row(&mut c, body);
-        button(
-            &mut c,
-            r,
-            Choice::Renew,
-            w(l, "Renew session", "Renovar sessão"),
-            false,
-            &font,
-        );
-        button(
-            &mut c,
-            r,
-            Choice::Logout,
-            w(l, "Sign out", "Sair da conta"),
-            false,
-            &font,
-        );
-    } else {
-        fields(&mut c, body, &form, l, &font);
-        let submit = match form.page {
-            Page::Register | Page::KeyRegister => w(l, "Create account", "Criar conta"),
-            Page::Forgot => w(l, "Send recovery link", "Enviar link de recuperação"),
-            Page::Reset => w(l, "Save new password", "Salvar nova senha"),
-            Page::Verify => w(l, "Confirm email", "Confirmar e-mail"),
-            _ => w(l, "Sign in", "Entrar"),
-        };
-        button(&mut c, body, Choice::Submit, submit, true, &font);
-        let r = row(&mut c, body);
-        match form.page {
-            Page::Login | Page::KeyLogin => {
-                button(
-                    &mut c,
-                    r,
-                    Choice::Signup,
-                    w(l, "Create an account", "Criar uma conta"),
-                    false,
-                    &font,
-                );
-                if form.mail != Some(false) {
-                    button(
-                        &mut c,
-                        r,
-                        Choice::Go(Page::Forgot),
-                        w(l, "Forgot password", "Esqueci a senha"),
-                        false,
-                        &font,
-                    );
-                }
-                button(
-                    &mut c,
-                    r,
-                    Choice::Go(Page::Verify),
-                    w(
-                        l,
-                        "I have a confirmation code",
-                        "Tenho um código de confirmação",
-                    ),
-                    false,
-                    &font,
-                );
-            }
-            Page::Forgot => button(
-                &mut c,
-                r,
-                Choice::Go(Page::Reset),
-                w(l, "I have a recovery code", "Já tenho o código"),
-                false,
-                &font,
-            ),
-            _ => {}
+    match form.page {
+        Page::Home => home_actions(&mut c, body, l, &font, &assets),
+        Page::Settings => preferences(&mut c, body, l, &settings, &opts, &font),
+        page if page.onboarding() => {
+            onboarding::view::draw(&mut c, body, &form, l, &font, requests.busy())
         }
-    }
-    if form.page != Page::Home {
-        let r = row(&mut c, body);
-        button(
-            &mut c,
-            r,
-            Choice::Back,
-            w(l, "Back  [Esc]", "Voltar  [Esc]"),
-            false,
-            &font,
-        );
-        button(
-            &mut c,
-            r,
-            Choice::Web,
-            w(l, "Open web portal", "Abrir portal web"),
-            false,
-            &font,
-        );
+        _ => account_view::account(&mut c, body, &form, l, &font),
     }
     let msg = if requests.busy() {
         w(l, "Contacting the server…", "Acessando o servidor…")
@@ -328,160 +205,257 @@ pub(super) fn rebuild(
         labels::notice(form.notice, l)
     };
     if !msg.is_empty() {
-        label(
-            &mut c,
-            body,
-            msg,
-            13.,
-            if matches!(form.notice, Notice::Failure(_)) {
-                Color::srgb(1., 0.69, 0.45)
-            } else {
-                GOLD
-            },
-            &font,
-        );
+        let color = match form.notice {
+            _ if requests.busy() => GOLD,
+            Notice::Failure(_) | Notice::ConfirmFirst | Notice::Expired | Notice::BadImport => {
+                DANGER
+            }
+            Notice::Saved | Notice::Verified | Notice::Reset | Notice::Imported => SUCCESS,
+            _ => GOLD,
+        };
+        notice(&mut c, body, msg, color, &font);
     }
-}
-fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
-    if matches!(
-        form.page,
-        Page::Login | Page::KeyLogin | Page::Register | Page::KeyRegister
-    ) {
-        let signup = form.page.signup();
-        let r = row(c, p);
-        if !signup || form.mail != Some(false) {
-            button(
-                c,
-                r,
-                Choice::Go(if signup { Page::Register } else { Page::Login }),
-                w(l, "Email", "E-mail"),
-                matches!(form.page, Page::Login | Page::Register),
-                f,
-            );
-        }
-        button(
-            c,
-            r,
-            Choice::Go(if signup {
-                Page::KeyRegister
-            } else {
-                Page::KeyLogin
-            }),
-            w(l, "Explorer key", "Chave do explorador"),
-            matches!(form.page, Page::KeyLogin | Page::KeyRegister),
-            f,
-        );
-    }
-    if form.page.signup() {
-        label(c, p, w(l, "Character", "Personagem"), 13., GOLD, f);
-        let r = row(c, p);
-        for (i, look) in LOOKS.iter().enumerate() {
-            button(
-                c,
-                r,
-                Choice::Look(i),
-                if l == Locale::PtBr { look.2 } else { look.1 },
-                i == form.appearance,
-                f,
-            );
-        }
-    }
-    for field in form.page.fields() {
-        label(c, p, labels::field(*field, l), 12., MUTED, f);
-        let focused = form.focus == Some(*field);
-        let input = c
+    if requests.busy() {
+        let track = c
             .spawn((
-                Choice::Focus(*field),
-                RelativeCursorPosition::default(),
                 Node {
+                    height: px(2),
                     width: percent(100),
-                    min_height: px(32),
-                    padding: UiRect::axes(px(9), px(4)),
                     overflow: Overflow::clip(),
-                    align_items: AlignItems::Center,
-                    border: UiRect::all(px(1)),
                     ..default()
                 },
-                BorderColor::all(if focused { GOLD } else { EDGE }),
-                BackgroundColor(Color::srgb(0.055, 0.077, 0.064)),
-                ChildOf(p),
+                BackgroundColor(EDGE),
+                ChildOf(body),
             ))
             .id();
-        let id = label(c, input, "", 15., INK, f);
-        c.entity(id)
-            .insert((FieldText(*field), TextLayout::default().with_no_wrap()));
+        c.spawn((
+            Loading,
+            Node {
+                width: percent(25),
+                height: percent(100),
+                ..default()
+            },
+            BackgroundColor(GOLD),
+            ChildOf(track),
+        ));
     }
-    if form.page == Page::KeyRegister {
-        let key = if form.reveal {
-            form.generated.clone()
-        } else {
-            "•".repeat(32)
-        };
-        label(c, p, &key, 13., INK, f);
-        let r = row(c, p);
-        button(
-            c,
-            r,
-            Choice::Copy,
-            w(l, "Copy key", "Copiar chave"),
-            false,
-            f,
-        );
-        button(c, r, Choice::Reveal, show(l, form.reveal), false, f);
-        button(
+    footer(&mut c, root, l, &settings, &form, &version.0, &font);
+}
+
+fn home_actions(c: &mut Commands, p: Entity, l: Locale, f: &UiFont, assets: &AssetServer) {
+    let status = row(c, p);
+    c.spawn((
+        Node {
+            width: px(7),
+            height: px(7),
+            border_radius: BorderRadius::all(px(4)),
+            ..default()
+        },
+        BackgroundColor(MUTED),
+        ChildOf(status),
+    ));
+    label(
+        c,
+        status,
+        w(
+            l,
+            "World • connection unverified",
+            "Mundo • conexão não verificada",
+        ),
+        13.,
+        MUTED,
+        f,
+    );
+    c.spawn((
+        Node {
+            height: px(1),
+            width: percent(100),
+            margin: UiRect::vertical(px(3)),
+            ..default()
+        },
+        BackgroundColor(EDGE),
+        ChildOf(p),
+    ));
+    for (action, caption, icon) in [
+        (Choice::Play, w(l, "Play online", "Jogar online"), "play"),
+        (
+            Choice::Account,
+            w(l, "Explorer account", "Conta do explorador"),
+            "account",
+        ),
+        (
+            Choice::Go(Page::Settings),
+            w(l, "Settings", "Configurações"),
+            "settings",
+        ),
+        (
+            Choice::Updates,
+            w(l, "Check for updates", "Verificar atualizações"),
+            "updates",
+        ),
+        (Choice::Quit, w(l, "Quit", "Sair"), "quit"),
+    ] {
+        let text = navigation(
             c,
             p,
-            Choice::Backup,
-            if form.backed_up {
-                w(l, "✓ I saved my key", "✓ Guardei minha chave")
-            } else {
-                w(l, "□ I saved my key", "□ Guardei minha chave")
-            },
-            form.backed_up,
+            action,
+            caption,
+            assets.load(format!("ui/main_menu/icons/{icon}.png")),
             f,
         );
-    } else if !form.page.fields().is_empty() {
-        let r = row(c, p);
+        if action == Choice::Updates {
+            crate::desktop_update::launcher_caption(c, text);
+        }
+    }
+}
+
+fn preferences(
+    c: &mut Commands,
+    p: Entity,
+    l: Locale,
+    s: &SettingsState,
+    opts: &LauncherOptions,
+    f: &UiFont,
+) {
+    button(
+        c,
+        p,
+        Choice::Language,
+        w(l, "Language   ·   English", "Idioma   ·   Português"),
+        false,
+        f,
+    );
+    button(
+        c,
+        p,
+        Choice::Mute,
+        if s.muted {
+            w(l, "Sound   ·   Off", "Som   ·   Desligado")
+        } else {
+            w(l, "Sound   ·   On", "Som   ·   Ligado")
+        },
+        false,
+        f,
+    );
+    let controls = row(c, p);
+    label(
+        c,
+        controls,
+        &format!(
+            "{}  {}%",
+            w(l, "Master volume", "Volume geral"),
+            (s.master_volume * 100.).round()
+        ),
+        14.,
+        INK,
+        f,
+    );
+    button(c, controls, Choice::Quieter, "−", false, f);
+    button(c, controls, Choice::Louder, "+", false, f);
+    label(c, p, w(l, "Game server", "Servidor do jogo"), 13., GOLD, f);
+    label(c, p, &opts.endpoint, 13., MUTED, f);
+    button(c, p, Choice::Back, w(l, "Back", "Voltar"), false, f);
+}
+
+fn footer(
+    c: &mut Commands,
+    root: Entity,
+    l: Locale,
+    s: &SettingsState,
+    form: &Form,
+    version: &str,
+    f: &UiFont,
+) {
+    let footer = c
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                bottom: px(0),
+                left: px(0),
+                right: px(0),
+                min_height: px(47),
+                padding: UiRect::axes(percent(4), px(7)),
+                column_gap: px(18),
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundGradient::from(LinearGradient::to_top(vec![
+                ColorStop::auto(Color::srgba(0.025, 0.040, 0.033, 0.94)),
+                ColorStop::auto(Color::srgba(0.025, 0.040, 0.033, 0.66)),
+            ])),
+            ChildOf(root),
+        ))
+        .id();
+    let selected = form.preview_appearance().unwrap_or(&s.appearance);
+    let role = LOOKS
+        .iter()
+        .find(|role| role.0 == selected)
+        .unwrap_or(&LOOKS[0]);
+    label(c, footer, w(l, role.1, role.2), 16., INK, f);
+    if form.page == Page::Home {
+        let hint = label(c, footer, "", 13., GOLD, f);
+        c.entity(hint).insert(Tooltip);
+    }
+    c.spawn((
+        Node {
+            flex_grow: 1.,
+            ..default()
+        },
+        ChildOf(footer),
+    ));
+    label(
+        c,
+        footer,
+        &format!("{} {version}", w(l, "Version", "Versão")),
+        13.,
+        MUTED,
+        f,
+    );
+    if form.page != Page::Settings {
         button(
             c,
-            r,
-            Choice::Paste,
-            w(l, "Paste  [Ctrl+V]", "Colar  [Ctrl+V]"),
+            footer,
+            Choice::Language,
+            if l == Locale::PtBr { "PT-BR" } else { "EN-US" },
             false,
             f,
         );
-        if form.page.fields().iter().any(|f| f.secret()) {
-            button(c, r, Choice::Reveal, show(l, form.reveal), false, f);
-        }
     }
 }
-fn show(l: Locale, reveal: bool) -> &'static str {
-    if reveal {
-        w(l, "Hide", "Ocultar")
-    } else {
-        w(l, "Show", "Mostrar")
-    }
-}
-pub(super) fn field_text(form: Res<Form>, mut text: Query<(&FieldText, &mut Text)>) {
-    for (field, mut value) in &mut text {
-        let f = field.0;
-        let shown = form.editors[f as usize].shown(f, form.reveal, form.focus == Some(f));
-        if value.0 != shown {
-            value.0 = shown;
-        }
-    }
-}
-pub(super) fn hover(
-    mut items: Query<(&ButtonTint, &RelativeCursorPosition, &mut BackgroundColor)>,
+
+pub(super) fn motion(
+    time: Res<Time>,
+    mut panels: Query<(&mut Entrance, &mut UiTransform), Without<Loading>>,
+    mut loading: Query<&mut UiTransform, With<Loading>>,
 ) {
-    for (t, c, mut color) in &mut items {
-        let next = if c.cursor_over() {
-            Color::srgb(0.26, 0.36, 0.26)
+    for (mut entry, mut transform) in &mut panels {
+        if entry.0 < 1. {
+            entry.0 = (entry.0 + time.delta_secs() * 6.).min(1.);
+            *transform = UiTransform::from_xy(px(9. * (1. - entry.0).powi(2)), px(0));
+        }
+    }
+    for mut transform in &mut loading {
+        *transform = UiTransform::from_xy(
+            percent(150. * (1. + (time.elapsed_secs() * 4.).sin())),
+            px(0),
+        );
+    }
+}
+
+pub(super) fn scroll(
+    mut wheel: MessageReader<MouseWheel>,
+    mut areas: Query<(&RelativeCursorPosition, &mut ScrollPosition)>,
+) {
+    for e in wheel.read() {
+        let delta = if e.unit == MouseScrollUnit::Line {
+            e.y * 24.
         } else {
-            t.0
+            e.y
         };
-        if color.0 != next {
-            color.0 = next;
+        for (cursor, mut pos) in &mut areas {
+            if cursor.cursor_over() {
+                pos.y = (pos.y - delta).max(0.);
+            }
         }
     }
 }

@@ -1,5 +1,10 @@
 # Origins validation
 
+**Desktop milestone (owner decision, 2026-12-03).** Game-client validation
+targets native Linux and Windows. Defer WebGL, WASM, Trunk and browser game
+validation until the owner explicitly opens the web milestone. Historical
+browser acceptance lists do not trigger work during the native milestone.
+
 [C026](contracts/C026-validation-and-agents.md) defines the workflow,
 evidence fields and status semantics. The existing
 [Classic validation policy](../legacy/tbg-classic/docs/VALIDATION.md) continues

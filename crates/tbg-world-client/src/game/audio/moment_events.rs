@@ -29,7 +29,8 @@ const SADDLE_CREAK_CHANCE: f32 = 0.16;
 const CLOTH_RUSTLE_CHANCE: f32 = 0.12;
 const REMEMBERED_MOMENTS: usize = 64;
 const IMPACT: u8 = 16;
-const MECH: u8 = 17;
+/// First moment part of the weapon markers; `mech` (marker 0) keeps the latch's old part.
+const FOLEY: u8 = 17;
 
 struct ExpectedShot {
     shooter: Lifetime,
@@ -158,9 +159,16 @@ pub(super) fn play(
                     emitter.weapon(weapon_profile(weapon_id).key, "impact", at, 1.0);
                 }
             }
-            CueKind::Mech { weapon_id, seq } => {
-                if log.first_time(cue.source, seq, MECH) {
-                    emitter.weapon(weapon_profile(weapon_id).key, "mech", at, 1.0);
+            CueKind::Foley {
+                weapon_id,
+                seq,
+                marker,
+            } => {
+                let event = crate::game::presentation::profile::MARKERS.get(usize::from(marker));
+                if let Some(event) = event
+                    && log.first_time(cue.source, seq, FOLEY.saturating_add(marker))
+                {
+                    emitter.weapon(weapon_profile(weapon_id).key, event, at, 1.0);
                 }
             }
             _ => body_moment(cue, at, frame, catalog, log, emitter, barks, interface, now),
@@ -261,6 +269,6 @@ fn body_moment(
                 interface.push("evolve");
             }
         }
-        CueKind::Shot { .. } | CueKind::Impact { .. } | CueKind::Mech { .. } => {}
+        CueKind::Shot { .. } | CueKind::Impact { .. } | CueKind::Foley { .. } => {}
     }
 }

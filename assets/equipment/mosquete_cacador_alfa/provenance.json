@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "5cb60673941714699ef4504f2a282f0e8b257d5431c85c1fe3a31554823b6d93",
+  "generator_sources_sha256": "d492b18d17966331da855c52e6b4fe4b65a4fed663b609a764dedc238b7f9d92",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/equipment/mosquete_cacador_alfa.json",
-    "sha256": "3dd62d1177da6593ef4c0c180aa714b7616520fb6aae4a0b437a1fc8ca984c89"
+    "sha256": "3ba23d7176c13d98619d905ef1af3fe59cdda13c77b33af8b679654830d49550"
   },
   "schema_version": 1,
   "seed": 3305,

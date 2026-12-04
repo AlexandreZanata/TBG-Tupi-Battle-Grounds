@@ -1,11 +1,11 @@
-//! UI node tree construction for the Casa da Montaria prompt and 7-mount modal.
+//! UI node tree construction for the owned-mount cards at Casa da Montaria.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::super::{i18n, mount_profile::STABLE_MOUNTS, settings::SettingsState};
 use super::{
-    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, StableCloseButton, StableLabel, StableModal,
-    StableMountButton, StablePromptButton, StableUiState, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
+    BORDER_BRASS, CARD_BG, StableCloseButton, StableLabel, StableModal, StableMountButton,
+    StableUiState, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
 };
 
 pub(super) fn family_index(catalog_key: &str) -> u8 {
@@ -26,40 +26,7 @@ pub(in crate::game) fn setup(
     commands.init_resource::<StableUiState>();
     let locale = settings.active_locale();
 
-    // 1. Proximity prompt above the bottom bars (visible only inside the Casa da Montaria yard).
-    let prompt = commands
-        .spawn((
-            StablePromptButton,
-            crate::game::hud::viewport::HudDock::BottomCentre,
-            crate::game::map::GameplayHud,
-            RelativeCursorPosition::default(),
-            Node {
-                position_type: PositionType::Absolute,
-                bottom: vh(15.6),
-                left: percent(50),
-                margin: UiRect::left(px(-175)),
-                width: px(350),
-                padding: UiRect::axes(px(14), px(8)),
-                border: UiRect::all(px(1.8)),
-                border_radius: BorderRadius::all(px(8)),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                display: Display::None,
-                ..default()
-            },
-            BackgroundColor(Color::srgba(0.14, 0.10, 0.05, 0.92)),
-            BorderColor::all(BORDER_ACTIVE),
-        ))
-        .id();
-    commands.spawn((
-        StableLabel::Fixed(i18n::TextKey::StablePrompt),
-        Text::new(i18n::tr(locale, i18n::TextKey::StablePrompt)),
-        TextFont::from_font_size(13.5),
-        TextColor(TEXT_GOLD),
-        ChildOf(prompt),
-    ));
-
-    // 2. Centered Mount Stable Selection Modal displaying all 7 unlocked 3D dinosaur photos!
+    // Only cards included in the private ownership view become visible.
     let modal = commands
         .spawn((
             StableModal,
@@ -150,7 +117,7 @@ pub(in crate::game) fn setup(
         ChildOf(close_btn),
     ));
 
-    // Grid of 7 Dinosaur Cards (4 top + 3 bottom)
+    // One visible card per owned species.
     let grid = commands
         .spawn((
             Node {
@@ -173,7 +140,8 @@ pub(in crate::game) fn setup(
                 crate::game::hud::selector::Choice::Mount(index),
                 RelativeCursorPosition::default(),
                 Node {
-                    width: px(140),
+                    display: Display::None,
+                    width: px(164),
                     height: px(194),
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Center,

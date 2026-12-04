@@ -57,6 +57,8 @@ impl RegionState {
         position: Position,
     ) -> Result<(EntityHandle, Option<ControlLease>), WorldError> {
         destination.check_reservation(reservation)?;
+        // ECO06: the body shown now keeps its health in its pool before the pools travel.
+        self.stash_body(source);
         let entity = self.entity(source)?;
         let actor = entity.character()?;
         let returning_home = self.is_pvp_defeat(source)
@@ -102,6 +104,11 @@ impl RegionState {
         let mut actor = Character::new(character, revision);
         actor.replace_control(lease);
         actor.inherit_loadout(self.entity(source)?.character()?);
+        if returning_home {
+            // ECO06: a new life starts with the explorer's full health; dinosaurs keep theirs.
+            actor.life = actor.life.wrapping_add(1);
+            actor.human.hp = actor.human.max_hp;
+        }
 
         // C017-I07. Validate and allocate before removing the source. Only
         // insert the destination after its source is absent.
@@ -130,6 +137,7 @@ impl RegionState {
                 action_until: Tick::ZERO,
                 reload_until: Tick::ZERO,
                 action_seq: 0,
+                level: 0,
             },
         );
         if returning_home {

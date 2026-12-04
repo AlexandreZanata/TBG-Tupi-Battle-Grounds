@@ -2,30 +2,65 @@
 
 #![forbid(unsafe_code)]
 
+mod armory;
 mod client;
 mod forage;
+mod gear;
+pub use armory::{
+    ArsenalView, MAX_ARMED_WEAPONS, MAX_MAKER_NAME, MAX_WEAPON_CARDS, ServiceQuote, WEAPON_IN_BAG,
+    WEAPON_IN_VAULT, WeaponCard, WeaponOffer, WeaponStats,
+};
+pub use gear::{
+    GEAR_ARMOR_SHIFT, GEAR_IN_BAG, GEAR_IN_VAULT, GEAR_INSTALLED, GEAR_SADDLE_SHIFT, GearAction,
+    GearCard, GearMods, GearResult, GearView, MAX_GEAR_CARDS, MAX_GEAR_SLOTS, MountLoadout,
+    NaturalStats, PVP_FLAG_MASK,
+};
+mod life;
+pub use life::{
+    DeathSummary, LifeAction, LifeResult, LifeView, LootGood, LootOffer, MAX_LOOT_GOODS,
+    MAX_LOOT_OFFERS, MAX_WANTED_NAME, MAX_WANTED_ROWS, MountLife, Record, STANDING_INITIATOR,
+    STANDING_NOTORIETY_SHIFT, STANDING_REPUTATION_MASK, WantedRow, WantedView,
+};
+mod market;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
+pub use market::{
+    BarterGood, MAX_BARTER_GOODS, MAX_BARTER_TIMES, MAX_MARKET_BARTERS, MAX_MARKET_HISTORY,
+    MAX_MARKET_OFFERS, MAX_TRADE_QUANTITY, MarketAction, MarketBarter, MarketOffer, MarketReceipt,
+    MarketResult, MarketView,
+};
 mod codec;
 mod reward;
 mod server;
 mod stable;
+mod vault;
+mod workshop;
+pub use workshop::{
+    CRAFT_OPERATION, CraftAction, CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView,
+    GearOffer, GearRecipe, MAX_CRAFT_BATCH, MAX_GEAR_FITS, MAX_GEAR_OFFERS, MAX_WORKSHOP_HISTORY,
+    MAX_WORKSHOP_INPUTS, MAX_WORKSHOP_RECIPES, MAX_WORKSHOP_STOCK, REPAIR_OPERATION,
+    UPGRADE_OPERATION,
+};
 mod view;
+pub use vault::{MAX_BAG_SLOTS, MAX_VAULT_SLOTS, VaultAction, VaultResult, VaultSlot, VaultView};
 
 pub use client::{
     ClientMsg, Hello, Intent, IntentKind, MAX_WEAPON_ID, Resync, decode_client, decode_hello,
     encode_client,
 };
 pub use codec::{
-    HEADER_LEN, MAGIC, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME,
-    MAX_SNAPSHOT_ROWS, VERSION_MAJOR, VERSION_MINOR, WireError,
+    HEADER_LEN, MAGIC, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SERVER_FRAME,
+    MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, VERSION_MAJOR, VERSION_MINOR, WireError,
 };
 pub use reward::{RewardCommit, RewardNotice, RewardPhase};
 pub use server::{
-    EntityLife, EntityRow, FarmNotice, IntentResult, MAX_ACTION, ProtocolErrorCode, RegionBegin,
-    ResultCode, RiderPose, ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome,
-    decode_server, encode_server,
+    ACTION_BITE, ACTION_STOMP, ACTION_TAIL_SWEEP, EntityLife, EntityRow, FarmNotice, IntentResult,
+    MAX_ACTION, ProtocolErrorCode, RegionBegin, ResultCode, RiderPose, ServerMsg, Snapshot,
+    TransferNotice, TransferPhase, Welcome, decode_server, encode_server,
 };
-pub use stable::{MAX_STABLE_ROWS, MountExperience, StableView};
+pub use stable::{
+    INSTANCE_ACTIVE, INSTANCE_SADDLED, MAX_STABLE_ROWS, MountExperience, MountInstanceRow,
+    StableView,
+};
 pub use view::{ClientSequence, ClientView};
 
 /// Development characters can use their saved local appearance; lower bits always identify the actor to peers.

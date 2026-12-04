@@ -59,7 +59,7 @@ pub(in crate::game) fn populate(
                         top: px(0),
                         align_items: AlignItems::Center,
                         column_gap: px(3),
-                        padding: if full {
+                        padding: if full && !place.service {
                             UiRect::right(px(4))
                         } else {
                             UiRect::ZERO
@@ -72,7 +72,7 @@ pub(in crate::game) fn populate(
                     ChildOf(sheet),
                 ))
                 .id();
-            if full {
+            if full && !place.service {
                 commands
                     .entity(pin)
                     .insert(BackgroundColor(Color::srgba(0.055, 0.077, 0.063, 0.94)));
@@ -92,6 +92,26 @@ pub(in crate::game) fn populate(
             if full {
                 commands.spawn((
                     PlaceCaption,
+                    if place.service {
+                        Node {
+                            position_type: PositionType::Absolute,
+                            top: px(-18),
+                            padding: UiRect::horizontal(px(4)),
+                            ..default()
+                        }
+                    } else {
+                        Node::default()
+                    },
+                    BackgroundColor(if place.service {
+                        Color::srgb(0.055, 0.077, 0.063)
+                    } else {
+                        Color::NONE
+                    }),
+                    if place.service {
+                        Visibility::Hidden
+                    } else {
+                        Visibility::Inherited
+                    },
                     Text::new(""),
                     TextLayout::default().with_no_wrap(),
                     TextFont::from_font_size(12.),
@@ -110,15 +130,19 @@ pub(in crate::game) fn update(
     sketch: Option<Res<MapSketch>>,
     settings: Res<SettingsState>,
     time: Res<Time>,
-    mut pins: Query<(
-        &PlacePin,
-        &ComputedNode,
-        &Children,
-        &mut Node,
-        &mut UiTransform,
-        &RelativeCursorPosition,
-    )>,
-    mut labels: Query<&mut Text, With<PlaceCaption>>,
+    mut pins: Query<
+        (
+            &PlacePin,
+            &ComputedNode,
+            &Children,
+            &mut Node,
+            &mut UiTransform,
+            &RelativeCursorPosition,
+            &mut ZIndex,
+        ),
+        Without<PlaceCaption>,
+    >,
+    mut labels: Query<(&mut Text, &mut Visibility, &mut Node), With<PlaceCaption>>,
     mut images: Query<&mut ImageNode, With<PlaceArt>>,
 ) {
     let Some(sketch) = sketch else {
@@ -134,7 +158,7 @@ pub(in crate::game) fn update(
         return;
     };
     let locale = settings.active_locale();
-    for (pin, computed, children, mut node, mut transform, cursor) in &mut pins {
+    for (pin, computed, children, mut node, mut transform, cursor, mut layer) in &mut pins {
         if pin.scale != scale {
             continue;
         }
@@ -152,8 +176,11 @@ pub(in crate::game) fn update(
         if node.display != Display::Flex {
             node.display = Display::Flex;
         }
-        if scale == MapScale::Mini {
-            transform.set_if_neq(scale.centered_icon(window, pos, 17., 0., computed));
+        let hovered = cursor.cursor_over();
+        if scale == MapScale::Mini || place.service {
+            let size = if scale == MapScale::Mini { 17. } else { 24. };
+            transform.set_if_neq(scale.centered_icon(window, pos, size, 0., computed));
+            layer.set_if_neq(ZIndex(if hovered { 7 } else { 3 }));
         } else {
             // Full-size labels have a variable width. Anchor the label itself to keep edge labels readable.
             let left = percent(pos.x * 100.);
@@ -172,7 +199,23 @@ pub(in crate::game) fn update(
             transform.set_if_neq(UiTransform::from_xy(percent(align), percent(-112.)));
         }
         for child in children.iter() {
-            if let Ok(mut label) = labels.get_mut(child) {
+            if let Ok((mut label, mut visibility, mut label_node)) = labels.get_mut(child) {
+                if place.service {
+                    visibility.set_if_neq(if hovered {
+                        Visibility::Inherited
+                    } else {
+                        Visibility::Hidden
+                    });
+                    let (left, right) = if pos.x > 0.65 {
+                        (Val::Auto, px(0))
+                    } else {
+                        (px(0), Val::Auto)
+                    };
+                    if (label_node.left, label_node.right) != (left, right) {
+                        label_node.left = left;
+                        label_node.right = right;
+                    }
+                }
                 let v = place.name(locale);
                 if label.0 != v {
                     label.0 = v.to_owned();

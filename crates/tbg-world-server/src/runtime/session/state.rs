@@ -41,7 +41,7 @@ pub(crate) struct SessionState {
     pub(super) force_view: bool,
     /// The stable ledger this connection last received (ADR-0032). A new
     /// connection starts from the empty ledger its client also assumes.
-    pub(super) stable_sent: Vec<tbg_world_protocol::MountExperience>,
+    pub(super) stable_sent: tbg_world_protocol::StableView,
 }
 
 impl SessionState {
@@ -78,7 +78,7 @@ impl SessionState {
             last_resolved: 0,
             previous: Vec::new(),
             force_view: true,
-            stable_sent: Vec::new(),
+            stable_sent: tbg_world_protocol::StableView::default(),
         };
         let session = Session {
             hot_frozen,
@@ -238,6 +238,29 @@ impl SessionState {
                         epoch: self.epoch,
                     },
                 },
+                IntentKind::Vault { revision, action } => Operation::Vault { revision, action },
+                IntentKind::Market {
+                    revision,
+                    prices,
+                    action,
+                } => Operation::Market {
+                    revision,
+                    prices,
+                    action,
+                },
+                IntentKind::Craft {
+                    revision,
+                    catalog,
+                    action,
+                } => Operation::Craft {
+                    revision,
+                    catalog,
+                    action,
+                },
+                IntentKind::MountGear { revision, action } => {
+                    Operation::MountGear { revision, action }
+                }
+                IntentKind::Life { revision, action } => Operation::Life { revision, action },
                 IntentKind::Farm {
                     farmer,
                     operation,
@@ -250,6 +273,10 @@ impl SessionState {
                 IntentKind::SelectAppearance { ordinal } => Operation::Appearance(ordinal),
                 IntentKind::SelectWeapon { weapon_id } => Operation::Loadout {
                     command: LoadoutCommand::SelectWeapon(weapon_id),
+                    epoch: self.epoch,
+                },
+                IntentKind::ArmWeapon { slot } => Operation::Loadout {
+                    command: LoadoutCommand::Arm(slot),
                     epoch: self.epoch,
                 },
                 IntentKind::SelectMount { mount_ordinal } => {

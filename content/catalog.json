@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 12,
+  "revision": 16,
   "entries": [
     {
       "path": "attacks/contact-strike.json",
@@ -15,34 +15,46 @@
       "sha256": "14bd8368e9fcf61d0ea3705d7ec6b6da86f0e3a2273a2a6b6696abcc619b1662"
     },
     {
+      "path": "genetics/genetics.json",
+      "kind": "genetics",
+      "id": "genetics",
+      "sha256": "97adabd88850f2c2269b417f1f38dd1503fffb9d36fab5aeea53ff6a1a8156e8"
+    },
+    {
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "b7c2566889ba903a70918810fb872db8d6d55da7fd1b0440739505158ef38f57"
+      "sha256": "534430ec9d63e7cd15894320ad04041ddcfddecd1865c6363bd270e1e3d024af"
+    },
+    {
+      "path": "onboarding/onboarding.json",
+      "kind": "onboarding",
+      "id": "onboarding",
+      "sha256": "39221435540bfaae03fa99e4d938644073863a37bab2b96db31df0165414b566"
     },
     {
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
-      "sha256": "cf00423966916ac903bc04fbcb94a05a8983050bd7e6f6d4de89704ed77711c9"
+      "sha256": "15b961c62528f7e4beddd7fd39813e8b8f6e9769885f22ae88a5d22a447b30dd"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "264439a98891958977937e8bc7a3330d7f1bb81f5688516e8ac4114d9c3cf6e8"
+      "sha256": "7d02bc1b8354190846d3d8bb2fd2fcfa0e605816840ea92190d3a474221da31f"
     },
     {
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "61092a5468d1807f852a66e5c1088e2b8378824f17c9c4154fb883b75ce469b9"
+      "sha256": "daf868643b22ada27d0506b231d1c305ec953489a4a9968c875865c1a4f4e03d"
     },
     {
       "path": "regions/river-basin.json",
       "kind": "region",
       "id": "river-basin",
-      "sha256": "710f9b902a0c4c1f184fe6c675432da460c7b681377d147e29f97a874eb38b33"
+      "sha256": "93e60a3325ed130219d1034ebb7670210ecb9bcb18814595be0d5cba40bebacd"
     },
     {
       "path": "rewards/forest-encounter-reward.json",

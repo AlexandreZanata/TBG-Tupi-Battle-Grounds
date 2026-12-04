@@ -2,16 +2,20 @@
 
 mod inbound;
 mod intents;
+mod life;
 mod playback;
 mod prediction;
 mod remote;
 mod types;
 
 #[cfg(test)]
+mod life_tests;
+#[cfg(test)]
 pub(super) mod tests;
 
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
+    decode_facing,
 };
 
 use std::{
@@ -57,14 +61,36 @@ pub(super) struct ClientSync {
     target: Option<EntityKey>,
     sent_aim: Option<EntityKey>,
     last_attack: Option<u64>,
+    /// ECO02: the latest merchant request and its terminal result code.
+    last_market: Option<u64>,
+    market_result: Option<tbg_world_protocol::ResultCode>,
+    market: Option<std::sync::Arc<tbg_world_protocol::MarketView>>,
+    /// ECO03: the latest crafting request, its result code and the workshop view.
+    last_craft: Option<u64>,
+    craft_result: Option<tbg_world_protocol::ResultCode>,
+    workshop: Option<std::sync::Arc<tbg_world_protocol::CraftView>>,
+    /// ECO05: the latest stable gear request, its result code and the gear view.
+    last_gear: Option<u64>,
+    gear_result: Option<tbg_world_protocol::ResultCode>,
+    gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
+    /// ECO04: the carried weapon instances with live durability, pushed by the authority.
+    arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
+    /// ECO06: the latest life request, its result code, the owner's life view (pushed by the
+    /// authority whenever it changes) and the last page of the wanted board.
+    last_life: Option<u64>,
+    life_result: Option<tbg_world_protocol::ResultCode>,
+    life: Option<std::sync::Arc<tbg_world_protocol::LifeView>>,
+    wanted: Option<std::sync::Arc<tbg_world_protocol::WantedView>>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
+    vault: Option<std::sync::Arc<tbg_world_protocol::VaultView>>,
     forage: Option<tbg_world_protocol::ForageView>,
     wallet: Option<(u64, u64)>,
     reward: Option<RewardNotice>,
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
+    individuals: Vec<tbg_world_protocol::MountInstanceRow>,
 }
 
 impl Default for ClientSync {
@@ -97,14 +123,30 @@ impl ClientSync {
             target: None,
             sent_aim: None,
             last_attack: None,
+            last_market: None,
+            market_result: None,
+            market: None,
+            last_craft: None,
+            craft_result: None,
+            workshop: None,
+            last_gear: None,
+            gear_result: None,
+            gear: None,
+            arsenal: None,
+            last_life: None,
+            life_result: None,
+            life: None,
+            wanted: None,
             attack_result: None,
             attack_ready_tick: 0,
             farm: None,
+            vault: None,
             forage: None,
             wallet: None,
             reward: None,
             experience: 0,
             stable: Vec::new(),
+            individuals: Vec::new(),
         }
     }
 
@@ -156,17 +198,92 @@ impl ClientSync {
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
-            ServerMsg::Forage(view) => {
+            ServerMsg::Forage(mut view) => {
                 if self
                     .view
                     .region()
                     .is_some_and(|r| r.region_epoch == view.epoch)
                 {
+                    if let Some(vault) = self
+                        .vault
+                        .as_ref()
+                        .filter(|v| v.revision > view.inventory.carriage_revision)
+                    {
+                        super::vault::reconcile(&mut view.inventory, vault);
+                    }
                     self.forage = Some(view);
                 }
             }
-            // The ledger belongs to the character, not to a region epoch.
-            ServerMsg::Stable(view) => self.stable = view.mounts,
+            ServerMsg::Vault(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    if self
+                        .wallet
+                        .is_none_or(|(_, revision)| revision <= view.wallet_revision)
+                    {
+                        self.wallet = Some((view.wallet, view.wallet_revision));
+                    }
+                    if let Some(forage) = self
+                        .forage
+                        .as_mut()
+                        .filter(|f| f.inventory.carriage_revision <= view.revision)
+                    {
+                        super::vault::reconcile(&mut forage.inventory, &view);
+                    }
+                    self.vault = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::Market(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    // Only a confirmed view moves the purse; the client never adds coins.
+                    if self
+                        .wallet
+                        .is_none_or(|(_, revision)| revision <= view.wallet_revision)
+                    {
+                        self.wallet = Some((view.wallet, view.wallet_revision));
+                    }
+                    self.market = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::Workshop(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    if self
+                        .wallet
+                        .is_none_or(|(_, revision)| revision <= view.wallet_revision)
+                    {
+                        self.wallet = Some((view.wallet, view.wallet_revision));
+                    }
+                    self.workshop = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::Arsenal(view) => self.arsenal = Some(std::sync::Arc::new(view)),
+            // ECO06: the life view follows the character, not the region, so no epoch gate.
+            ServerMsg::Life(view) => self.life = Some(std::sync::Arc::new(view)),
+            ServerMsg::Wanted(view) => self.wanted = Some(std::sync::Arc::new(view)),
+            ServerMsg::Gear(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    self.gear = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::Stable(view) => {
+                self.stable = view.mounts;
+                self.individuals = view.individuals;
+            }
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
@@ -330,6 +447,8 @@ impl ClientSync {
                         confirmed_shot: sample.shot(),
                         pvp_flags: row.pvp_flags,
                         appearance: row.appearance,
+                        level: row.level,
+                        standing: row.standing,
                         rider: track.samples.back()?.rider_at(
                             self.anchor
                                 .map_or(0.0, |a| a.estimated_server_ms(sample_time)),
@@ -359,6 +478,16 @@ impl ClientSync {
             target: self.target,
             attack_result: self.attack_result,
             attack_ready_tick: self.attack_ready_tick,
+            vault: self.vault.clone(),
+            market: self.market.clone(),
+            market_result: self.market_result,
+            workshop: self.workshop.clone(),
+            workshop_result: self.craft_result,
+            gear: self.gear.clone(),
+            gear_result: self.gear_result,
+            arsenal: self.arsenal.clone(),
+            life: self.life.clone(),
+            wanted: self.wanted.clone(),
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage
@@ -369,6 +498,7 @@ impl ClientSync {
             reward: self.reward,
             experience: self.experience,
             mount_experience: self.stable.clone(),
+            mount_individuals: self.individuals.clone(),
         }
     }
 
@@ -376,7 +506,27 @@ impl ClientSync {
         &self,
         catalog: &'a Catalog,
     ) -> Option<(&'a RegionDefinition, MoveProfile)> {
-        self.context_for(catalog, self.local_row())
+        let row = self.local_row();
+        let (geometry, profile) = self.context_for(catalog, row)?;
+        // ADR-0035: the ridden individual's step comes from the authority, so prediction
+        // matches a dinosaur whose agility differs from its species.
+        let mounted = row.is_some_and(|row| {
+            catalog
+                .definition_id(row.content_ref)
+                .is_some_and(|id| id.kind == DefinitionKind::Mount)
+        });
+        let active = self
+            .individuals
+            .iter()
+            .find(|individual| individual.flags & tbg_world_protocol::INSTANCE_ACTIVE != 0);
+        match active.filter(|_| mounted) {
+            Some(individual) => Some((
+                geometry,
+                MoveProfile::new(i32::from(individual.step_cm), profile.half_extent_cm())
+                    .unwrap_or(profile),
+            )),
+            None => Some((geometry, profile)),
+        }
     }
 
     fn context_for<'a>(

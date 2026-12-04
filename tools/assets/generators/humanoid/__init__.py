@@ -15,6 +15,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+from generators import humanoid_digits
 from generators.humanoid_family import PARENTS
 from generators.quadruped import body as body_parts
 from generators.sculpt import bake as baking, rigging, skinning, surface, unwrap as unwrapping
@@ -26,15 +27,15 @@ from .skeleton import BODY_BONES, Warp, bones as reference_bones, landmarks as r
 SCULPT_VOXEL = 0.003
 RUNTIME_SOURCE_VOXEL = 0.005
 BODY_TRIANGLES = 4700
-# The pilot's LOD 0 total: patches (face, hands, garments) first, the sculpted body takes the rest.
-PILOT_TRIANGLES = 18000
+# Each published costume keeps its original torso surface, body UVs and seat contact.
+SURVIVOR_BODY_TRIANGLES = (6510, 8508, 7378, 7100, 7874, 8332)
 AO_SIZE = 512
 REGIONS = {"head": "head", "neck": "neck", "spine_03": "chest", "spine_02": "chest", "spine_01": "belly",
            "pelvis": "hips"}
 BILATERAL = {"head", "face", "neck", "chest", "belly", "hips"}
 LIMBS = (("clavicle", "upperarm"), ("upperarm", "upperarm"), ("forearm", "forearm"), ("hand", "hand"),
-         ("fingers", "hand"), ("thumb", "hand"), ("thigh", "thigh"), ("shin", "shin"), ("foot", "foot"),
-         ("toe", "foot"))
+         ("thumb", "hand"), ("index", "hand"), ("middle", "hand"), ("ring", "hand"), ("pinky", "hand"),
+         ("thigh", "thigh"), ("shin", "shin"), ("foot", "foot"), ("toe", "foot"))
 LIMB_BONE = {"upperarm": "upperarm", "forearm": "forearm", "hand": "hand", "thigh": "thigh", "shin": "shin",
              "foot": "foot"}
 # The face gets its own islands so the front of the head is not crushed at the edge of the head island.
@@ -152,6 +153,15 @@ def _sockets(armature, rest, seat):
     points["socket_saddle"] = points["socket_seat"]
     points["socket_grip_left"] = points["socket_weapon_left"]
     points["socket_grip_right"] = points["socket_weapon_right"]
+    # ART-015 palm frames: the hollow of the palm, +Y out of the palm and +Z along the fingers in glTF.
+    frames = {}
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        wrist, knuckle = rest[f"hand_{side}"]
+        # The hand is sculpted at the reference size; a variation scales it with the whole body.
+        scale = (knuckle - wrist).length / humanoid_digits.HAND_LENGTH_M
+        offset, axes = humanoid_digits.palm_frame(s, (0.0, 0.0, 0.0))
+        points[f"socket_palm_{side}"] = (f"hand_{side}", wrist + Vector(offset) * scale)
+        frames[f"socket_palm_{side}"] = Matrix([Vector(axis) for axis in axes]).transposed()
     bpy.context.view_layer.update()
     for name, (bone, point) in points.items():
         socket = bpy.data.objects.new(name, None)
@@ -159,7 +169,8 @@ def _sockets(armature, rest, seat):
         socket.parent = armature
         socket.parent_type, socket.parent_bone = "BONE", bone
         bpy.context.view_layer.update()
-        socket.matrix_world = Matrix.Translation(point)
+        rotation = frames[name].to_4x4() if name in frames else Matrix()
+        socket.matrix_world = Matrix.Translation(point) @ rotation
 
 
 def build(recipe, study_triangles=None, study_sculpt_path=None):
@@ -174,7 +185,9 @@ def build(recipe, study_triangles=None, study_sculpt_path=None):
 
         prims = survivor.masses(appearance, anatomy)
         patch = survivor.geometry(anatomy, detail=2, outfit=int(appearance["outfit"]), prims=prims)
-        triangles = (study_triangles or PILOT_TRIANGLES) - sum(len(face) - 2 for face in patch.faces)
+        triangles = SURVIVOR_BODY_TRIANGLES[int(appearance["outfit"])]
+        if study_triangles is not None:
+            triangles = study_triangles - sum(len(face) - 2 for face in patch.faces)
         if triangles < 850:
             raise ValueError("The articulated patches leave too few triangles for the body")
     else:
@@ -242,20 +255,33 @@ def build(recipe, study_triangles=None, study_sculpt_path=None):
     for obj in (sculpt, cage):
         bpy.data.objects.remove(obj)
 
-    seat = _crotch(body)
+    # Joining the facial patches replaces the mesh storage behind Blender vertex coordinate views.
+    seat = _crotch(body).copy()
     armature = rigging.create(root, final_bones, PARENTS, "Human")
     rigging.bind(body, armature, skin, PARENTS, "Human")
     if patch:
+        body_count = len(body.data.vertices)
         details = patch.object()
         for vertex, influences in zip(details.data.vertices, patch.skin):
             shifted = _warp_point(vertex.co.copy(), influences, warp, rest_reference)
             vertex.co = shifted - Vector((0, 0, ground))
         details.data.materials.append(body.active_material)
+        if patch.filament_faces:
+            from .survivor import groom
+            details.data.materials.append(groom.material(appearance, recipe["seed"]))
         rigging.bind(details, armature, patch.skin, PARENTS, "Survivor patches")
         bpy.ops.object.select_all(action="DESELECT")
         body.select_set(True)
         details.select_set(True)
         bpy.context.view_layer.objects.active = body
         bpy.ops.object.join()
+        body.shape_key_add(name="Neutral")
+        for name, offsets in patch.expressions.items():
+            block = body.shape_key_add(name=name)
+            for i, movement in enumerate(offsets):
+                if movement.any():
+                    # All head loops have full head weight. Apply the same linear body variation to their deltas.
+                    delta = Vector((movement[0] * warp.shoulders, movement[1], movement[2])) * warp.scale
+                    block.data[body_count + i].co += delta
     _sockets(armature, final_bones, seat)
     motion.bake(armature, final_bones, seat, warp.scale, survivor=pilot)

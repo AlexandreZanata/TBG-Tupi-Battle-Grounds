@@ -68,7 +68,7 @@ impl RegionState {
         tick: Tick,
     ) -> MovePose {
         let state = &self.territories[territory];
-        let member = state.members[slot];
+        let member = state.members[slot].clone();
         let Some((from, _)) = self.live_threat(threat).filter(|_| tick < member.until) else {
             self.retreat(territory, slot, handle);
             return pose;
@@ -123,7 +123,7 @@ impl RegionState {
         tick: Tick,
     ) -> MovePose {
         let state = &self.territories[territory];
-        let member = state.members[slot];
+        let member = state.members[slot].clone();
         if let Some(to) = member.waypoint
             && member.replan_at.is_some_and(|due| tick < due)
             && to != pose.position
@@ -165,7 +165,7 @@ impl RegionState {
         tick: Tick,
     ) -> MovePose {
         let state = &self.territories[territory];
-        let member = state.members[slot];
+        let member = state.members[slot].clone();
         let species = state.species(&member);
         let walk = species.walk;
         let memory = species.tuning.threat_memory_ticks;
@@ -200,7 +200,7 @@ impl RegionState {
         tick: Tick,
     ) {
         let state = &self.territories[territory];
-        let member = state.members[slot];
+        let member = state.members[slot].clone();
         let quiet = state.species(&member).tuning.home_recovery_ticks;
         let left = member.until.get().saturating_sub(tick.get());
         if let Ok(entity) = self.entity_mut(handle) {

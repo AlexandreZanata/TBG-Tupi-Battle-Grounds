@@ -22,6 +22,9 @@ pub enum EntityAction {
     /// Mounted dinosaur melee attack and rider weapon shot fired simultaneously.
     DualAttack,
     Working,
+    Stomp,
+    Bite,
+    TailSweep,
 }
 
 /// Whether an attack candidate is a mounted melee strike or a ranged weapon shot (ADR-0028).
@@ -76,6 +79,16 @@ pub struct DefeatEvent {
     pub species: String,
     pub position: crate::Position,
     pub encounter: bool,
+    /// The defeated individual's level; zero for the encounter creature (ADR-0035).
+    pub level: u16,
+    /// The level's multiplier of the species' drop chance, applied by the loot roll.
+    pub drop_bps: u16,
+    /// The final drop chance never exceeds this percentage.
+    pub drop_ceiling: u8,
+}
+
+impl DefeatEvent {
+    pub const NEUTRAL_DROP_BPS: u16 = 10_000;
 }
 
 #[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]

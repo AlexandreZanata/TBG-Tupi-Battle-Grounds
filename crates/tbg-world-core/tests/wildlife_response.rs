@@ -250,3 +250,81 @@ fn three_mounted_gate_lanes_admit_distinct_forest_arrivals() {
         "{arrived:?}"
     );
 }
+
+#[test]
+fn colossal_stomp_warns_then_hits_two_living_explorers_once() {
+    let catalog = Catalog::shipped().unwrap();
+    let (region_def, species) = catalog.species("ancestral-brontosaurus").unwrap();
+    let region = catalog.region_id(region_def.key()).unwrap();
+    let home = region_def.spawn_pad_position("titan-clearing").unwrap();
+    let attack = species.attack().unwrap();
+    let windup = u64::from(attack.contact.unwrap().primary_ticks);
+    let mut world = regions::world(&catalog, 1, 11);
+    let viewer = join(
+        &mut world,
+        region,
+        1,
+        Position::new(home.x_cm - 1200, home.z_cm),
+    );
+    world.step(region, Tick::new(1)).unwrap();
+    let resident = world
+        .region(region)
+        .unwrap()
+        .project_view(viewer.entity(), &[], &[])
+        .unwrap()
+        .into_iter()
+        .find(|row| row.content.key == species.key())
+        .unwrap();
+    let (titan, center) = (resident.handle, resident.pose.position);
+    let striker = join(
+        &mut world,
+        region,
+        2,
+        Position::new(center.x_cm, center.z_cm + 505),
+    );
+    let bystander = join(
+        &mut world,
+        region,
+        3,
+        Position::new(center.x_cm + 400, center.z_cm),
+    );
+    let hp = |world: &WorldState, lease: ControlLease| {
+        world
+            .region(region)
+            .unwrap()
+            .entity_view(lease.entity())
+            .unwrap()
+            .hp
+    };
+    let full = hp(&world, striker);
+    let candidate = AttackCandidate {
+        lease: striker,
+        seq: ClientSeq::new(1).unwrap(),
+        target: titan,
+    };
+    let result = world
+        .step_with_attacks(region, Tick::new(2), &[candidate], &mut |_| true)
+        .unwrap();
+    assert_eq!(result.attack_results[0].outcome, AttackOutcome::Applied);
+    for tick in 3..3 + windup {
+        world.step(region, Tick::new(tick)).unwrap();
+        assert_eq!(
+            world
+                .region(region)
+                .unwrap()
+                .entity_view(titan)
+                .unwrap()
+                .action,
+            tbg_world_core::EntityAction::Stomp
+        );
+        assert_eq!((hp(&world, striker), hp(&world, bystander)), (full, full));
+    }
+    for tick in 3 + windup..3 + windup + 6 {
+        world.step(region, Tick::new(tick)).unwrap();
+        assert_eq!(
+            (hp(&world, striker), hp(&world, bystander)),
+            (full - attack.damage_hp, full - attack.damage_hp)
+        );
+        assert_eq!(hp(&world, viewer), full);
+    }
+}

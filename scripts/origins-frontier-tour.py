@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location(
 )
 witness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(witness)
-PREFIX = b"TBGO\x01\x0c"
+PREFIX = b"TBGO\x01\x0d"
 STEP = 0x03
 SHOOT = 0x06
 SELECT_WEAPON = 0x07
@@ -59,6 +59,7 @@ class Session:
         self.receipts = {}
         self.tick = 0
         self.rows = {}
+        self.vault = None
 
     async def sample(self):
         while True:
@@ -73,11 +74,15 @@ class Session:
                 self.report["begins"].append(
                     {"region": self.region, "epoch": self.epoch, "tick": tick}
                 )
+            elif message == 0x8C:
+                epoch, revision, count, carried = integers(body, 4)
+                if epoch == self.epoch:
+                    self.vault = revision, count, carried
             elif message == 0x83:
                 header = integers(body, 8)
                 if header[0] != self.epoch:
                     continue
-                self.tick, self.rows = witness.view(body, 12)
+                self.tick, self.rows = witness.view(body, 13)
                 self.xp, self.ready = header[6], header[5]
                 self.at = position(self.rows[self.own])
                 return
@@ -177,6 +182,27 @@ class Session:
             f"passage {src}->{destination}, pad={arrival_pad['id']}, arrival={self.at}",
             flush=True,
         )
+
+    async def fit_hunting_weapon(self, capital):
+        vault = next(place for place in capital["map_places"] if place["id"] == "outpost-vault")
+        await self.go((vault["x_cm"], vault["z_cm"]))
+        for _ in range(4):
+            if self.vault is None:
+                payload = bytes((0, 0))
+            else:
+                revision, count, carried = self.vault
+                if carried & (1 << 5):
+                    return
+                operation, ordinal = (2, 5)
+                if count == 2:
+                    operation, ordinal = (1, (carried & -carried).bit_length() - 1)
+                payload = witness.varint(revision) + bytes((operation, ordinal))
+            seq = await self.send(0x0C, payload)
+            while seq not in self.receipts:
+                await self.sample()
+            if self.receipts[seq] != 0:
+                raise AssertionError("outpost vault transfer rejected")
+        raise AssertionError("hunting weapon unavailable")
 
     async def hunt(self, definition, family):
         territory = next(
@@ -290,7 +316,7 @@ async def run(args, report):
     package = (args.content / "catalog.json").read_bytes()
     report.update(
         catalog_sha256=hashlib.sha256(package).hexdigest(),
-        wire="1.12",
+        wire="1.13",
         ordered_sector_ids=[regions[k]["id"] for k in sorted(regions)],
     )
     async with websockets.connect(
@@ -306,6 +332,8 @@ async def run(args, report):
         await game.sample()
         if game.region != 1:
             raise AssertionError("fixture character did not begin in Explorer Outpost")
+        if not args.passages_only:
+            await game.fit_hunting_weapon(regions[1])
         for dest in (2, 3, 4, 3, 2, 1):
             # Return from a hunt along the clear central lane before walking to the gate.
             if game.region in (3, 4):

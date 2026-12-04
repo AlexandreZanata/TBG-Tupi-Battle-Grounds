@@ -9,7 +9,7 @@ use tbg_world_protocol::EntityLife;
 use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies};
 use crate::game::{GameCatalog, GameFrame};
 
-pub(super) const SPECIES_ICON_PATHS: [&str; 12] = [
+pub(super) const SPECIES_ICON_PATHS: [&str; 25] = [
     "ui/icons/species_capybara_juvenile.png",
     "ui/icons/species_capybara.png",
     "ui/icons/species_capybara_elder.png",
@@ -22,6 +22,19 @@ pub(super) const SPECIES_ICON_PATHS: [&str; 12] = [
     "ui/icons/species_irritator_alpha.png",
     "ui/icons/species_megatherium.png",
     "ui/icons/species_megatherium_alpha.png",
+    "ui/icons/species_ancestral_brontosaurus.png",
+    "ui/icons/species_tyrannosaurus_rex.png",
+    "ui/icons/species_gasparinisaura.png",
+    "ui/icons/species_jakapil.png",
+    "ui/icons/species_buitreraptor.png",
+    "ui/icons/species_mussaurus.png",
+    "ui/icons/species_bauruemys.png",
+    "ui/icons/species_campinasuchus.png",
+    "ui/icons/species_austroraptor.png",
+    "ui/icons/species_stegouros.png",
+    "ui/icons/species_secernosaurus.png",
+    "ui/icons/species_aucasaurus.png",
+    "ui/icons/species_aucasaurus_alpha.png",
 ];
 
 pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
@@ -37,6 +50,19 @@ pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
         "irritator-alpha" => ("Alpha Irritator", 9),
         "megatherium" => ("Megatherium", 10),
         "megatherium-alpha" => ("Alpha Megatherium", 11),
+        "ancestral-brontosaurus" => ("Brontosaurus", 12),
+        "tyrannosaurus-rex" => ("Tyrannosaurus Rex", 13),
+        "gasparinisaura" => ("Gasparinisaura", 14),
+        "jakapil" => ("Jakapil", 15),
+        "buitreraptor" => ("Buitreraptor", 16),
+        "mussaurus" => ("Mussaurus", 17),
+        "bauruemys" => ("Bauruemys", 18),
+        "campinasuchus" => ("Campinasuchus", 19),
+        "austroraptor" => ("Austroraptor", 20),
+        "stegouros" => ("Stegouros", 21),
+        "secernosaurus" => ("Secernosaurus", 22),
+        "aucasaurus" => ("Aucasaurus", 23),
+        "aucasaurus-alpha" => ("Alpha Aucasaurus", 24),
         _ => ("Creature", 5),
     }
 }

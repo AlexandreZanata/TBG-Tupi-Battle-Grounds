@@ -109,6 +109,7 @@ pub(super) struct WeaponVisualProfile {
     #[allow(dead_code)]
     pub display_name: &'static str,
     pub icon_path: &'static str,
+    pub profile_path: &'static str,
     pub pellets: u8,
     pub spread_rad: f32,
     pub projectile_speed_mps: f32,
@@ -120,13 +121,14 @@ pub(super) struct WeaponVisualProfile {
     pub projectile_size: Vec3,
 }
 
-pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
+pub(super) const WEAPONS: &[WeaponVisualProfile; 7] = &[
     WeaponVisualProfile {
         id: 0,
         key: "besta-tupi",
         asset_id: "besta_tupi",
         display_name: "Besta Tupi",
         icon_path: "ui/icons/besta_tupi.png",
+        profile_path: "ui/weapon_profiles/besta_tupi.png",
         pellets: 1,
         spread_rad: 0.0,
         projectile_speed_mps: 28.0,
@@ -143,6 +145,7 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
         asset_id: "bacamarte_silex",
         display_name: "Bacamarte de Silex",
         icon_path: "ui/icons/bacamarte_silex.png",
+        profile_path: "ui/weapon_profiles/bacamarte_silex.png",
         pellets: 4,
         spread_rad: 0.085,
         projectile_speed_mps: 34.0,
@@ -159,6 +162,7 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
         asset_id: "carabina_explorador",
         display_name: "Carabina de Explorador",
         icon_path: "ui/icons/carabina_explorador.png",
+        profile_path: "ui/weapon_profiles/carabina_explorador.png",
         pellets: 1,
         spread_rad: 0.0,
         projectile_speed_mps: 44.0,
@@ -175,6 +179,7 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
         asset_id: "pistola_silex_dupla",
         display_name: "Twin-Barrel Flintlock",
         icon_path: "ui/icons/pistola_silex_dupla.png",
+        profile_path: "ui/weapon_profiles/pistola_silex_dupla.png",
         pellets: 2,
         spread_rad: 0.011,
         projectile_speed_mps: 48.0,
@@ -191,6 +196,7 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
         asset_id: "arco_longo_ipe",
         display_name: "Ipê Warbow",
         icon_path: "ui/icons/arco_longo_ipe.png",
+        profile_path: "ui/weapon_profiles/arco_longo_ipe.png",
         pellets: 1,
         spread_rad: 0.0,
         projectile_speed_mps: 35.0,
@@ -207,6 +213,7 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
         asset_id: "mosquete_cacador_alfa",
         display_name: "Alpha Hunter Musket",
         icon_path: "ui/icons/mosquete_cacador_alfa.png",
+        profile_path: "ui/weapon_profiles/mosquete_cacador_alfa.png",
         pellets: 1,
         spread_rad: 0.0,
         projectile_speed_mps: 91.0,
@@ -216,6 +223,24 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 6] = &[
         projectile_color: Color::srgb(1.0, 0.86, 0.54),
         projectile_emissive: LinearRgba::rgb(4.0, 2.8, 1.1),
         projectile_size: Vec3::new(0.018, 0.018, 0.92),
+    },
+    // ADR-0035 starter bow, with its own articulated model since ART-015.
+    WeaponVisualProfile {
+        id: 6,
+        key: "arco-explorador",
+        asset_id: "arco_explorador",
+        display_name: "Explorer's Bow",
+        icon_path: "ui/icons/arco_explorador.png",
+        profile_path: "ui/weapon_profiles/arco_explorador.png",
+        pellets: 1,
+        spread_rad: 0.0,
+        projectile_speed_mps: 30.0,
+        muzzle_flash: false,
+        smoke_puff: false,
+        recoil_kick: 0.22,
+        projectile_color: Color::srgb(0.62, 0.78, 0.6),
+        projectile_emissive: LinearRgba::rgb(0.14, 0.24, 0.16),
+        projectile_size: Vec3::new(0.012, 0.012, 0.42),
     },
 ];
 
@@ -348,7 +373,7 @@ mod tests {
             MountFamily::Ankylosaurus
         );
         assert_eq!(HUNTER_BAGS.len(), 2);
-        assert_eq!(WEAPONS.len(), 6);
+        assert_eq!(WEAPONS.len(), 7, "six arsenal weapons and the starter bow");
         assert_eq!(STABLE_MOUNTS.len(), 7);
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");

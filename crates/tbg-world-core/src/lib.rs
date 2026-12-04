@@ -6,6 +6,9 @@ pub mod collision;
 mod combat;
 pub mod content;
 mod entity;
+pub mod genetics;
+/// Carriage may be empty after an outpost deposit.
+pub const NO_WEAPON: u8 = u8::MAX;
 mod identity;
 mod movement;
 pub mod navigation;
@@ -34,8 +37,22 @@ pub use movement::{
     step_movement, step_movement_with,
 };
 pub use region::{
-    CharacterReservation, EncounterEvent, LoadoutCommand, MAX_CHARACTERS_PER_REGION,
-    MAX_ENTITIES_PER_REGION, MovementResult, PassageEntry, RegionState, RideCommand, StepResult,
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
+    OUTSIDER_TICKS, Reputation, Standing,
+};
+pub use region::{
+    ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,
+    MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview,
+    MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,
+    WeaponProfile, upgraded_damage,
+};
+pub use region::{
+    BODY_SLOT, GEAR_SPEED_MAX_BPS, GEAR_SPEED_MIN_BPS, GearModifiers, GearPiece, MAX_GEAR_SLOTS,
+    SADDLE_SLOT, gear_totals, with_gear,
+};
+pub use region::{
+    DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
+    PVE_DEATH_WEAR_PERCENT, PVP_DEATH_WEAR_PERCENT,
 };
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;

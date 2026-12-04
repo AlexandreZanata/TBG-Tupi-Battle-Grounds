@@ -16,8 +16,9 @@ fn bound_items_are_refused_in_trade_market_and_mail() {
     let (_, bob) = player(&mut engine, "bound_b", 100, 2);
     let cat = engine.catalog().clone();
 
-    // 1. BindOnPickup binds immediately on mint (reinforced_saddle).
-    let saddle = grant(&mut engine, alice, "reinforced_saddle", 10);
+    // 1. BindOnPickup binds immediately on mint (arco_explorador). Mount gear binds when
+    // installed instead (ECO05, ADR-0040), so the starter bow stands for pickup binding.
+    let saddle = grant(&mut engine, alice, "arco_explorador", 10);
     assert!(
         engine.items.get(saddle).unwrap().bound,
         "BindOnPickup must set ItemInstance::bound on mint"

@@ -39,6 +39,26 @@ Owner rule of 2026-12-02: experience belongs to the dinosaur that earned it. It 
 - The player sees the selected mount's experience in the unit frame (`Snapshot::self_experience`). A login starts on the starter mount; the other mounts keep their experience at the stable.
 - **Proposed (ADR-0032, wire 1.12):** Casa da Montaria shows every own mount's experience on its card, and the starter card also names the Evolution form that experience has reached. The values come from a private stable ledger the server sends to the owner only; other players never receive it.
 
+## Proposed — Individual genetics, wildlife levels and dinosaur levels (ADR-0035)
+
+Every wild animal and every owned dinosaur is an individual. The server draws four genes from 0 to 100: Vitality, Strength, Resistance and Agility. A gene places its stat inside the species' range and never changes.
+
+- **Rarity.** Genetic Quality is the mean of the four genes. It maps to a rarity: Common under 65, Uncommon under 80, Rare under 90, Legendary under 97 and Mythic from 97. The resulting odds are about 84 / 14.2 / 1.7 / 0.13 / 0.0017 %. Rarity never adds stats by itself.
+- **Wild levels.** Wild animals are born at a level drawn from their species' or territory's range in `content/genetics/genetics.json`: juvenile capybara 1–3, capybara 2–5, toxodon 3–7 (3–5 in the meadow), terror bird 6–10, irritator 8–12, megatherium 10–14, Alphas higher, Brontosaurus about 20 and Rex about 24.
+- **Wild stats.** The authored stats apply at the species' reference level. Each level above it adds about 6 % HP, 4 % natural damage and 3 % armor, scaled by the governing gene and the rarity, and capped at 3×. Speed only follows the gene, at ±5 %.
+- **Rewards.** Experience grows 8 % per level above the reference, up to 3×. The ground-drop chance grows 10 % per level, up to 1.6× and never above 90 %. Item selection, quantities and guaranteed entries are unchanged.
+- **Armor.** Armor keeps `damage × 100 / (100 + armor)` of a hit, never less than 1 HP. Wild armor ranges from 0 for capybaras to 20 for the Brontosaurus.
+- **Dinosaur levels.** Owned dinosaurs have a level besides their Evolution form. Going from level L to L + 1 costs `60 × (1 + 25 % × (L − 1))` experience: 60 for the first level, 195 at level 10 and 1,545 at level 100. There is no level limit.
+- **Dinosaur growth.** Each level adds 3 % HP, 2 % natural damage, 2 % armor and 0.1 % speed. The gene scales each of these from half to one and a half times. Rarity adds 0 / 0.25 / 0.5 / 1 / 1.5 % per level. Stats stop only at 10,000 HP, 1,000 damage and 300 armor, and speed stops at 115 %.
+
+## Proposed — Onboarding, permanent explorer and owned dinosaurs (ADR-0035)
+
+- **Onboarding.** A new account creates its explorer once: one of the three humans (Explorador, Soldado, Aventureira), a starter dinosaur from `content/onboarding/onboarding.json` (today only the Raptor) and a starter weapon (today the Arco de Explorador: 8 HP, 11.5 m, 24-tick cooldown and 16-tick reload, weaker than the Ipê warbow). Confirming grants the dinosaur at level 1 with genes drawn once by the server, its Raptor saddle, the bow as the only owned weapon and the default 30-slot bag. No money is granted. As a backend item the Explorer's Bow (`arco_explorador`) is bound on pickup, so it can never be traded, with 120 durability and a reference value of 40 TC (**Proposed**).
+- **Permanence.** The human is permanent once onboarding completes. The three humans have no combat differences.
+- **Identity.** Each owned dinosaur is an individual with a permanent registry number. Evolution, coats, saddles and future owners never change its genes or identity.
+- **Without a dinosaur.** An explorer who owns no dinosaur plays on foot: it walks, uses passages and fights with ranged weapons, and its defeats grant no animal experience. The server never replaces a missing dinosaur.
+- **Characters from before this rule** keep everything. Their coats become individuals once, at their next login.
+
 ## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
 - **Body separation margin (`BODY_MARGIN_CM`)**: `4 cm` minimum horizontal clearance between blocking body colliders (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature`). `DecorativeEntity` never blocks.
@@ -66,6 +86,39 @@ Owner rule of 2026-12-02: experience belongs to the dinosaur that earned it. It 
 - A respawn always starts mounted; leaving the region takes the raptor along.
 
 ## Backend economy and authority rules (Proposed)
+
+- **Tupi Coins (ADR-0036).** The game's one currency is Tupi Coins (TC, internal key `reward_token`): integer, initial balance 0, no real-money value. Only enabled server sources mint (today the forest-encounter reward of 1 TC); per-event caps are 1,000 (creature, quest) and 100,000 (World Boss, budgeted) TC, with quests and World Boss disabled until approved. Merchant treasuries are funded only by `merchant_funding` (20,000 TC per event: the catalog seed and explicit operator funding); merchant purchases from players never mint (**Proposed**). See `docs/economy/TUPI-COINS.md`.
+- **Resource Market (ECO02, ADR-0037).** Davi at `resource_market` trades the twelve frontier resources with finite shared stock and a 5,000 TC opening treasury. Prices are per unit: the merchant pays at most an item's `base_value` and charges at least it (wood 2/6, plant fiber 1/5, capybara pelt 4/11, animal bone 3/9, toxodon hide 9/22, terror bird feather 11/27, talon 16/39, irritator scute 5/12, megatherium hide 7/17, oxbow alpha tooth 22/54, highland alpha claw 27/68, rare fossil 55/135 TC; buy/sell). Barters: 1 wood → 1 plant fiber; 3 plant fiber → 2 wood; 3 capybara pelts → 1 toxodon hide; 2 megatherium hides → 1 terror bird feather. Opening stock and maxima are in `content/backend/shops/resource_market.json`. All values are experimental (**Proposed**).
+- **Frontier Forge (ECO03, ADR-0038).** Maíra refines at `frontier_forge`, in 1–20 repetitions per operation, instantly and with no failure chance:
+  - 2 wood → 1 treated wood;
+  - 3 capybara pelts → 1 treated leather;
+  - 2 toxodon hides → 1 reinforced leather;
+  - 3 animal bones → 1 bone plate;
+  - 4 plant fiber → 1 fiber rope;
+  - 2 bone plates + 1 fiber rope → 1 reinforced bone plate.
+
+  All cost 0 TC. Metallurgy waits for an ore source: 3 iron ore → 1 ingot; 1 ingot → 2 metal fittings; 2 ingots → 1 metal plate. Refined `base_value` equals its inputs (8, 21, 30, 18, 12, 48; ore 6, ingot 18, fittings 9, plate 36).
+  Davi buys and sells treated wood 5/12, treated leather 14/30, bone plate 12/26 and fiber rope 7/17 TC, with no opening stock and maxima of 40–60. All values are experimental (**Proposed**).
+- **Individual weapons and the Weaponsmith Workshop (ECO04, ADR-0039).** Every weapon is one owned instance:
+  - **Belt and wear.** At most two are carried, and the armed one is chosen by belt position. Each applied shot costs it 1 durability point. At 0 it can't fire, but it stays owned and repairable.
+  - **Crafting.** Gael crafts one weapon per operation, into the belt or, when it is full, the bank vault:
+    - Besta Tupi: 3 treated wood, 2 fiber rope, 2 bone plates, 0 TC.
+    - Arco Longo de Ipê: 4 treated wood, 2 fiber rope, 3 terror bird feathers, 10 TC.
+    - Firearms wait for an ore source: Bacamarte 15, Pistola 15, Carabina 20, Mosquete 30 TC, with metal fittings or plates.
+  - **Upgrades.** Up to +3. Each level adds 10% of base damage, rounded up (Besta 8 → 9 → 10 → 11; Mosquete 21 → 24 → 26 → 28), and costs the recipe's materials and coins times the level reached (Besta: 2 bone plates, 1 rope, 5 TC per level).
+  - **Repairs.** A repair restores full durability for fixed materials plus 1 TC per 10 missing points. The starter bow repairs for free, with no materials.
+  - **Binding.** Starter and converted weapons are bound; `BindOnEquip` models bind on their first worn shot.
+
+  All values are experimental (**Proposed**). See `docs/economy/EQUIPMENT.md`.
+- **Mount gear and the Mount Artisan (ECO05, ADR-0040).** Saddles and armor are owned instances installed on one dinosaur, one per slot (saddle, head, body, legs, accessory), at Casa da Montaria, on foot for the ridden one:
+  - **Stats.** Natural stats (species, genes, level, Evolution) plus the installed, unbroken pieces' modifiers, once; then the hard limits. Gear changes speed by at most −30 %…+15 %. Equipping never heals.
+  - **Pieces.** Trail raptor saddle +10 HP, +2 defense (180 durability). Reinforced saddle +25 HP, +6 defense, −2 % speed (240, `BindOnEquip`). Carnotaurus war saddle +20 HP, +3 damage, +4 defense, −1 % speed (220, `BindOnEquip`). Raptor bone barding +15 HP, +12 defense, −3 % speed (200). Ankylosaurus saddle +30 HP, +10 defense, −3 % speed (280) awaits metal. Raptor head guard and leg wraps await fitted models.
+  - **Crafting.** One piece per operation into the bag: trail saddle 2 treated leather, 2 fiber rope, 2 treated wood, 0 TC; reinforced saddle 2 reinforced leather, 2 bone plates, 2 fiber rope, 10 TC; carnotaurus saddle 3 reinforced leather, 2 treated wood, 1 reinforced bone plate, 15 TC; bone barding 2 reinforced leather, 2 reinforced bone plates, 1 fiber rope, 10 TC.
+  - **Upgrades.** Up to +3; each level adds 10 % of each positive bonus, rounded up (barding +15/+12 → +17/+14 at +1), for the recipe's materials and coins times the level reached (barding: 1 reinforced bone plate, 1 fiber rope, 6 TC per level).
+  - **Wear and repairs.** Each landed hit on a mounted dinosaur costs every ridden piece 1 point. A broken piece gives nothing until repaired; a broken saddle stays structural. A repair restores full durability for fixed materials plus 1 TC per 10 missing points times the recipe rate (trail saddle: 1 fiber rope, free).
+  - **Starter.** Onboarding installs one bound trail saddle on the starter raptor; virtual saddles convert once into bound installed instances.
+
+  All values are experimental (**Proposed**). See `docs/economy/EQUIPMENT.md#mount-gear-eco05`.
 
 - **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.
 - **Kill reward proximity (`BE006`).** A character is eligible for a creature kill reward only when in the creature's authoritative region and within **2,000 cm** (20 m) of the defeat position.
@@ -175,3 +228,72 @@ A passive animal flees its attacker. A defensive animal may retaliate against th
 Every eligible wildlife defeat rolls the species' configured ground-drop chance before its existing loot table. Proposed chances are 10/25/50% for juvenile/common/elder capybaras, 35/70% for common/ancestral toxodons and 45/80% for common/alpha terror birds. Irritators and megatheria use 35/70% for regular/alpha. The forest encounter uses 25%. Operators can edit the chances, rarity indicators, pickup distance, lifetime and active population cap in [the ground-loot configuration](../content/ground-loot.json). The existing [backend loot tables](../content/backend/loot_tables/loot_tables.json) supply the items, weights and quantity ranges.
 
 Any living player within 150 cm of the drop is eligible, including a player who did not strike the animal. The closest player with room for the full quantity receives it. Equal distances resolve by ascending character ID. Ground items expire 30 seconds after the authoritative defeat, including time spent offline. Up to 128 live drops per region and 32 per nearby viewer are proposed for this pilot. Claimed items occupy canonical economy slots and follow the item's ordinary stacking or instance rules. The default bag holds 30 slots. Merchant goods and hunting loot share those slots.
+
+## Proposed — Colossal wildlife and Awakening of the Titans
+
+Catalog revision 13 places one defensive Ancestral Brontosaurus in the Titan Clearing of Outer Forest (60 m east, 5 m north) and one territorial Tyrannosaurus Rex in the Fossil Escarpment of Ancient Highlands (34 m east, 10 m north). The atlas marks both habitats. Each wild resident returns to its home after disengagement and respawns 80 seconds after its corpse clears. Their public ordinals are 26 and 27. The initial residents wear Ancient Forest and Primeval Forest. Successive spawn generations cycle the other two authored palettes of each species. All four LODs keep the same palette for a lifetime.
+
+| Wild resident | HP / XP | Walk / pursuit (cm per tick) | Planted primary attack | Rear tail sweep | Cooldown from contact |
+|---|---:|---:|---|---|---:|
+| Ancestral Brontosaurus | 1,800 / 400 | 7 / 13 | Thunder Stomp hits all live explorers within 6.45 m after 17 ticks | Rear half-circle, 7.20 m after 11 ticks | 80 ticks, 26 HP |
+| Tyrannosaurus Rex | 1,250 / 340 | 12 / 27 | Crushing Bite hits the pursued explorer in the forward half-circle within 4.60 m after 12 ticks | Rear half-circle, 4.90 m after 9 ticks | 56 ticks, 34 HP |
+
+Wild attacks use the actor's planted heading and live positions at contact. Player clearance and melee reach use a rounded trunk aligned to the animal's heading. The neck and tail span beyond the trunk. The Rex can also roar, then charge along its announced lane for up to 18 ticks at 42 cm per tick. Its roar applies no status effect. Each wild resident uses the existing Ground Loot roll at 75 percent.
+
+The cooperative event key is `awakening_of_the_titans`. Its EXP World Boss definitions are `ancestral_brontosaurus` and `tyrannosaurus_rex` in `content/backend/world_bosses/`. Each references its shipped creature ordinal through the existing EXP catalog-key field. The proposed profiles use 500,000 and 400,000 encounter HP respectively and the existing participation rules, vulnerable phase and effective-damage settlement. With five qualifying contributors, a player who dealt 30 percent of eligible damage earns approximately 3,000 of the configured 10,000 Tupi Coins. The EXP encounter operator owns the shared ledger and the placement of 20–40 physical drops. The wild residents have their own ordinary HP and loot and award zero Tupi Coins. Cooperative event activation depends on integration of the EXP World Boss runtime.
+
+## Explorer City · Proposed
+
+The capital now spans 88.5 × 103.5 m and has sixteen outdoor establishments in eight districts. Players arrive on the existing six plaza pads. Main streets reach every counter with 1.5 m of navigation clearance on either side. The bank, stable and three farm workers retain their current services. Future crafting, commerce, clan, expedition and event options identify their availability before accepting input. The outer forest portal and the former sanctuary boundaries remain in service. New counters stand in protected ground. [City layout](city/CITY-LAYOUT.md) · [Service contracts](city/BUILDING-CATALOG.md)
+
+## Proposed — Independent life and frontier justice (ECO06)
+
+[ADR-0041](decisions/ADR-0041-life-and-justice.md). Every value below is **Proposed** and changes only with playtest or `tbg-balance` evidence.
+
+| Rule | Value |
+|------|-------|
+| Explorer maximum health | 120 |
+| Fallen dinosaur shown on the ground | 3 s |
+| Gear wear on a dinosaur's fall | 10 % of full durability, each installed piece |
+| Weapon wear on the explorer's death | 5 % (wild), 10 % (PvP) of full durability |
+| Stable recovery delay after a fall | 120 s |
+| Free basic recovery | 25 % of the dinosaur's maximum |
+| Healing herb / Tônico Restaurador | 45 / 80 HP, explorer |
+| Mount balm / mount restorative tonic | 100 / 250 HP, standing dinosaur |
+| Healing cooldown | 30 s per group (explorer, mount), out of combat only |
+| Self-defense window after being struck | 30 s |
+| Initiator combat tag | 30 s |
+| Outsider time | 600 s |
+| Bandit time | 1800 s, +900 s per further unlawful kill, cap 7200 s |
+| Notoriety by unlawful kills in the streak | 1 Procurado, 2–3 Perigoso, 4–6 Criminoso habitual, 7+ Fora da lei |
+| PvP loot | min(10, ⌊10 % of eligible material units⌋) |
+| Loot exclusive to the winner | 30 s, then back to the victim |
+| Victim loot protection | 10 min |
+
+## Proposed — Prehistoric Wildlife (content revision 16)
+
+[ADR-0042](decisions/ADR-0042-prehistoric-wildlife.md). Ten species and one elite form join the frontier at public ordinals 28–38. Every value below is **Proposed** and changes only with playtest or `tbg-balance` evidence. Movement is in cm per tick at 20 ticks per second. Wild residents award experience only.
+
+| Species (habitat) | Temperament | Levels | HP / XP | Walk / run | Attack: damage / reach / cooldown | Charge: damage, lane |
+|---|---|---:|---:|---:|---|---|
+| Gasparinisaura (Fern Grove) | Passive, flees with its group | 1–4 | 30 / 20 | 7 / 18 | — | — |
+| Jakapil (Fern Grove) | Defensive, short counter | 3–6 | 75 / 40 | 5 / 12 | 8 / 35 cm / 28 ticks | — |
+| Buitreraptor (Dense Forest Corridor) | Territorial pair | 4–8 | 85 / 45 | 8 / 20 | 12 / 40 cm / 22 ticks | — |
+| Mussaurus (Conifer Vale) | Defensive group | 5–9 | 125 / 55 | 5 / 12 | 12 / 55 cm / 34 ticks | — |
+| Bauruemys (Primordial Marsh) | Passive, slow, armored | 4–7 | 90 / 40 | 3 / 6 | — | — |
+| Campinasuchus (Dry Banks) | Territorial | 7–11 | 160 / 70 | 5 / 16 | 20 / 45 cm / 30 ticks | 24, 2.0–4.5 m |
+| Austroraptor (Riparian Woods) | Territorial | 11–15 | 245 / 95 | 9 / 23 | 27 / 55 cm / 28 ticks | 32, 3.0–6.5 m |
+| Stegouros (Fossil Slopes) | Defensive, telegraphed rear tail blow | 10–14 | 230 / 90 | 4 / 10 | 18 / bite 1.75 m, tail sweep 2.90 m after 16 ticks / 44 ticks | — |
+| Secernosaurus (Highland Vale) | Defensive herd | 12–16 | 280 / 100 | 6 / 15 | 18 / 55 cm / 36 ticks | — |
+| Aucasaurus (Predator Clearing) | Territorial | 16–20 | 500 / 155 | 10 / 25 | 35 / bite 3.05 m, rear sweep 3.30 m / 40 ticks | 42, 4.0–8.0 m |
+| Alpha Aucasaurus, every third spawn | Territorial elite | 20–23 | 820 / 260 | 10 / 26 | 46 / bite 3.40 m, rear sweep 3.70 m / 44 ticks | 54, 4.2–8.5 m |
+
+| Material | Base value | Market buy / sell, stock cap | Crafting use |
+|---|---:|---|---|
+| Dinosaur hide | 14 | 8 / 20, 100 | 3 → 1 reinforced leather |
+| Osteoderm fragment | 12 | 7 / 17, 100 | 3 + 1 fiber rope → 1 reinforced bone plate |
+| Theropod feather | 15 | 9 / 22, 80 | Ipê Warbow alternative fletching (4 per bow) |
+| Shell fragment | 11 | 6 / 15, 100 | 4 + 1 fiber rope → 1 reinforced bone plate |
+| Predator tooth | 22 | 13 / 32, 40 | 2 + 1 fiber rope → 1 reinforced bone plate |
+
+Ground-loot chance is 25 % (Gasparinisaura), 30 % (Jakapil, Bauruemys), 35 % (Buitreraptor, Mussaurus), 40 % (Campinasuchus, Stegouros), 45 % (Austroraptor, Secernosaurus), 50 % (Aucasaurus) and 80 % (Alpha).

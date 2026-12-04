@@ -16,6 +16,9 @@ pub(super) async fn views(
                 *id,
                 InventoryView {
                     capacity: default,
+                    carried_count: 2,
+                    carried_weapons: 3,
+                    carriage_revision: 1,
                     ..Default::default()
                 },
             )
@@ -23,8 +26,8 @@ pub(super) async fn views(
         .collect();
     let rows = tx
         .query(
-            "SELECT character_id,inventory_capacity
-             FROM tbg_origins.character_progression
+            "SELECT p.character_id,p.inventory_capacity,COALESCE(v.carried | v.physical,3),COALESCE(v.revision,1),COALESCE(bit_count(v.carried::bit(16))+v.physical_count::bigint,2)
+             FROM tbg_origins.character_progression p LEFT JOIN tbg_origins.outpost_vaults v USING(world_id,character_id)
              WHERE world_id=1
              AND character_id=ANY($1)",
             &[&ids],
@@ -34,6 +37,9 @@ pub(super) async fn views(
     for r in rows {
         if let Some(v) = views.get_mut(&r.get::<_, i64>(0)) {
             v.capacity = r.get::<_, i16>(1) as u16;
+            v.carried_weapons = r.get::<_, i32>(2) as u16;
+            v.carriage_revision = r.get::<_, i64>(3) as u64;
+            v.carried_count = r.get::<_, i64>(4) as u8;
         }
     }
     let rows = tx
@@ -74,6 +80,12 @@ pub(super) async fn claim(
         .ok_or(StorageError::Incompatible)?;
     // This row is the serialisation point for slot allocation across drops and concurrent workers.
     let capacity = super::goods::lock(tx, who).await?;
+    if item.category == tbg_world_backend::content::ItemCategory::Weapon {
+        let row=tx.query_opt("SELECT bit_count(carried::bit(16)) + physical_count::bigint FROM tbg_origins.outpost_vaults WHERE world_id=1 AND character_id=$1 FOR UPDATE",&[&who]).await.map_err(statement_failure)?;
+        if row.map_or(2, |r| r.get::<_, i64>(0)) + i64::from(d.quantity) > 2 {
+            return Ok(false);
+        }
+    }
     let mut stacks = Vec::new();
     let mut occupied = BTreeSet::new();
     let mut left = i32::from(d.quantity);
@@ -142,9 +154,9 @@ pub(super) async fn claim(
         let instance = if item.stackable {
             None
         } else {
-            let key:String=tx.query_one("INSERT INTO tbg_origins.item_instances(instance_id,world_id,item_id,owner_character_id,location_kind,location_ref,durability,max_durability,bound)
-             VALUES(gen_random_uuid(),1,$1,$2,'Inventory',$2::bigint::text,$3,$3,$4)
-             RETURNING instance_id::text",&[&d.item_id,&who,&(item.max_durability as i32),&matches!(item.bind_policy,tbg_world_backend::content::BindPolicy::BindOnPickup)]).await.map_err(statement_failure)?.get(0);
+            let key:String=tx.query_one("INSERT INTO tbg_origins.item_instances(instance_id,world_id,item_id,owner_character_id,location_kind,location_ref,durability,max_durability,bound,origin)
+             VALUES(gen_random_uuid(),1,$1,$2,'Inventory',$5,$3,$3,$4,'loot')
+             RETURNING instance_id::text",&[&d.item_id,&who,&(item.max_durability as i32),&matches!(item.bind_policy,tbg_world_backend::content::BindPolicy::BindOnPickup),&format!("char:{who}:slot:{index}")]).await.map_err(statement_failure)?.get(0);
             Some(key)
         };
         tx.execute("INSERT INTO tbg_origins.inventory_slots(world_id,character_id,slot_index,item_id,quantity,instance_id)

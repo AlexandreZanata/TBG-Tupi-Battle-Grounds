@@ -35,9 +35,16 @@ impl Owner {
                 account_session,
                 stored,
                 stabled,
+                carriage_revision,
                 wallet,
                 expires_at,
                 reply,
+                roster,
+                belt,
+                gear,
+                life,
+                carried_weapons,
+                entitled_weapons,
             } = admission;
             if reply.is_closed() {
                 continue;
@@ -46,6 +53,10 @@ impl Owner {
                 self.admit(
                     stored,
                     &stabled,
+                    roster.as_deref(),
+                    (belt, gear, carried_weapons, entitled_weapons),
+                    life,
+                    carriage_revision,
                     wallet,
                     expires_at,
                     now,
@@ -64,6 +75,15 @@ impl Owner {
         &mut self,
         stored: StoredCharacter,
         stabled: &[(String, u32)],
+        roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
+        (belt, gear, carried_weapons, entitled_weapons): (
+            Option<Vec<tbg_world_protocol::WeaponCard>>,
+            Vec<tbg_world_protocol::GearCard>,
+            u16,
+            u16,
+        ),
+        life: Option<crate::persistence::life::StoredLife>,
+        carriage_revision: u64,
         wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
@@ -74,8 +94,9 @@ impl Owner {
         if stored.world != WorldId::FIRST || !self.db.is_available() {
             return Err(AdmitError::Unavailable);
         }
-        self.rebuild_landing(&stored, stabled, now)?;
+        self.rebuild_landing(&stored, stabled, roster, now)?;
         let already_resident = self.residents.get(&stored.character);
+        let fresh = already_resident.is_none();
         let wallet = already_resident.map_or(wallet, |resident| {
             if resident.wallet.revision > wallet.revision {
                 resident.wallet
@@ -92,8 +113,23 @@ impl Owner {
                 }
                 resident.handle
             }
-            None => spawn_admitted(&mut self.world, &stored, stabled)?,
+            None => spawn_admitted(&mut self.world, &stored, stabled, roster)?,
         };
+        // ECO04: the belt is the carried instances; live wear of a resident is kept.
+        let install = already_resident.is_none_or(|r| carriage_revision >= r.carriage_revision);
+        if install && belt.is_none() {
+            let catalog_weapons = self
+                .world
+                .region(handle.region)
+                .ok_or(AdmitError::InvalidLocation)?
+                .catalog_weapon_mask();
+            self.world
+                .set_entitled_weapons(handle, entitled_weapons)
+                .map_err(|_| AdmitError::InvalidLocation)?;
+            self.world
+                .set_carried_weapons(handle, carried_weapons & catalog_weapons & entitled_weapons)
+                .map_err(|_| AdmitError::InvalidLocation)?;
+        }
         let tick = self
             .world
             .region(handle.region)
@@ -124,6 +160,10 @@ impl Owner {
             .or_insert_with(|| Resident {
                 appearance: super::appearance::AppearanceState::new(now),
                 farm: None,
+                vault: None,
+                market: None,
+                workshop: None,
+                carriage_revision,
                 handle,
                 location: Location::new(&stored, now),
                 session: None,
@@ -140,14 +180,36 @@ impl Owner {
                         .chain(stabled.iter().cloned()),
                     now,
                 ),
+                armory: Default::default(),
+                gear: Default::default(),
+                life: Default::default(),
             });
+        if install
+            && let Some(belt) = &belt
+            && !Self::install_belt(&mut self.world, resident, belt)
+        {
+            return Err(AdmitError::InvalidLocation);
+        }
+        // A new session receives the belt on its first tick.
+        resident.armory.forget_sent();
+        let character = stored.character;
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
         }
         resident.appearance.attach(appearance, account_session);
         resident.retired_at = None;
         resident.wallet = wallet;
+        resident.carriage_revision = resident.carriage_revision.max(carriage_revision);
         resident.combat_retained_until = None;
+        // ECO05: an explorer entering the world wears its dinosaurs' gear from the start; a
+        // resident keeps its live gear and wear.
+        if fresh && !gear.is_empty() && !self.install_spawned_gear(character, gear) {
+            return Err(AdmitError::InvalidLocation);
+        }
+        // ECO06: the stored health and record, after the gear that sets the maxima.
+        if fresh && let Some(life) = life {
+            self.install_spawned_life(character, life, now);
+        }
         Ok(session)
     }
 
@@ -176,6 +238,10 @@ impl Owner {
     pub(super) fn stage_inputs(&mut self, now: Instant) -> Vec<Staged> {
         self.finish_appearances(now);
         self.finish_farmers(now);
+        self.finish_vaults(now);
+        self.finish_markets(now);
+        self.finish_workshops(now);
+        self.finish_gear(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -195,6 +261,11 @@ impl Owner {
             }
             let count = counts.entry(character).or_insert(0);
             if resident.farm.is_some()
+                || resident.vault.is_some()
+                || resident.market.is_some()
+                || resident.workshop.is_some()
+                || resident.gear.pending.is_some()
+                || resident.life.holds_input()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
             {
@@ -209,6 +280,125 @@ impl Owner {
                 session.prepare(&input, &self.catalog, tick, resident.transfer.is_some())
             });
             if let Some(operation) = operation {
+                if let Operation::Vault { revision, action } = operation {
+                    match super::vault::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (self.world.region(route.entity().region), &self.ground),
+                        revision,
+                        action,
+                    ) {
+                        Ok(p) => resident.vault = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Craft {
+                    revision,
+                    catalog,
+                    action,
+                } = operation
+                {
+                    let coats = super::workshop::coats(&self.catalog, &self.ground);
+                    match super::workshop::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (
+                            self.world.region(route.entity().region),
+                            &self.ground,
+                            coats,
+                        ),
+                        (revision, catalog, action),
+                    ) {
+                        Ok(p) => resident.workshop = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Life { revision, action } = operation {
+                    let started = match action {
+                        tbg_world_protocol::LifeAction::Wanted { page }
+                            if resident.life.board.is_none() =>
+                        {
+                            super::life_service::Board::start(&self.db, session, input, page)
+                                .map(|b| resident.life.board = Some(b))
+                        }
+                        tbg_world_protocol::LifeAction::Wanted { .. } => {
+                            Err((input, ResultCode::Busy))
+                        }
+                        _ if resident.life.pending.is_some() => Err((input, ResultCode::Busy)),
+                        _ => super::life_service::Pending::start(
+                            &self.db,
+                            session,
+                            input,
+                            (self.world.region(route.entity().region), &self.ground),
+                            (revision, action),
+                        )
+                        .map(|p| resident.life.pending = Some(p)),
+                    };
+                    if let Err((input, result)) = started {
+                        staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        });
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::MountGear { revision, action } = operation {
+                    match super::mount_gear::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (self.world.region(route.entity().region), &self.ground),
+                        (revision, action),
+                    ) {
+                        Ok(p) => resident.gear.pending = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Market {
+                    revision,
+                    prices,
+                    action,
+                } = operation
+                {
+                    match super::market::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (self.world.region(route.entity().region), &self.ground),
+                        (revision, prices, action),
+                    ) {
+                        Ok(p) => resident.market = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
                 if let Operation::Farm {
                     farmer,
                     operation,
@@ -281,6 +471,7 @@ impl Owner {
         let mut passages = Vec::new();
         let mut reserved = Vec::new();
         let mut defeats = Vec::new();
+        let mut life_events = Vec::new();
         let mut oldest_spawn_due_ticks = 0;
         for (index, &region) in self.regions.iter().enumerate() {
             let started = Instant::now();
@@ -347,6 +538,7 @@ impl Owner {
                 self.ground.queued.extend(self.ground.hunting.roll(event));
             }
             defeats.extend(step.defeats);
+            life_events.extend(step.life_events);
             self.health.ticks = self.health.ticks.saturating_add(1);
             for item in step.movement_results {
                 let result = if item.resolution.is_ok() {
@@ -371,6 +563,7 @@ impl Owner {
         }
         self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
         self.collect_passages(passages);
+        self.settle_life_events(life_events, Instant::now());
         reserved.retain(|job| defeats.contains(&job.event));
         Some((results, reserved))
     }
@@ -398,7 +591,13 @@ impl Owner {
                 | Operation::Loadout { .. }
                 | Operation::Attack(_)
                 | Operation::Shoot(_) => applied.get(&(route, input.seq)).copied(),
-                Operation::Appearance(_) | Operation::Farm { .. } => None,
+                Operation::Appearance(_)
+                | Operation::Farm { .. }
+                | Operation::Vault { .. }
+                | Operation::Market { .. }
+                | Operation::MountGear { .. }
+                | Operation::Life { .. }
+                | Operation::Craft { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
@@ -489,6 +688,8 @@ impl Owner {
     }
 
     pub(super) fn dispatch_checkpoints(&mut self, now: Instant, final_checkpoint: bool) {
+        self.sync_armories(now, final_checkpoint);
+        self.sync_life(now, final_checkpoint);
         let mut retired = Vec::new();
         for (&character, resident) in &mut self.residents {
             if resident.transfer.is_some() {
@@ -507,8 +708,10 @@ impl Owner {
             }
             let position = entity.pose.position;
             let defeated = entity.life == EntityLife::Defeated;
-            let expired = resident.retired_at.is_some_and(|deadline| now >= deadline)
-                && !region.retained_combat(resident.handle);
+            let expired = resident.vault.is_none()
+                && resident.retired_at.is_some_and(|deadline| now >= deadline)
+                && !region.retained_combat(resident.handle)
+                && resident.armory.settled(region, resident.handle);
             if expired && !defeated && !resident.location.unconfirmed(position) {
                 retired.push((character, resident.handle));
                 continue;

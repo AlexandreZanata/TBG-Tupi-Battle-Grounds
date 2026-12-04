@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_resource_farm_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7112,
+  "shape": {
+    "design": 12
+  },
+  "placeholder": false
+}

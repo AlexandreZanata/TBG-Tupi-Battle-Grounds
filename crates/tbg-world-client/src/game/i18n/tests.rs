@@ -59,7 +59,6 @@ fn all_text_keys_are_non_empty_in_both_locales() {
         TextKey::ProgressOnFoot,
         TextKey::BagTitleHunter,
         TextKey::BagTitleExplorer,
-        TextKey::StablePrompt,
         TextKey::StableTitle,
         TextKey::StableSubtitle,
         TextKey::StableCloseButton,

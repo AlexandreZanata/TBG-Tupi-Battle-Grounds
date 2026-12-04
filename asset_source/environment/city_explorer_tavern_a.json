@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_explorer_tavern_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7109,
+  "shape": {
+    "design": 9
+  },
+  "placeholder": false
+}

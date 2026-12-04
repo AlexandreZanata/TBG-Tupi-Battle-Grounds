@@ -122,6 +122,15 @@ fn protected_endpoints_tag_expiry_and_reconnection() {
     for _ in 0..62 {
         exchange(&mut world, region, &[]);
     }
+    // ECO06 (ADR-0041 §7): the scout struck first, so its tag lasts 30 s and fleeing into the
+    // safe zone protects it only once that tag ends.
+    assert_eq!(
+        exchange(&mut world, region, &[(guard, rejoined)]),
+        [AttackOutcome::Applied]
+    );
+    for _ in 0..600 {
+        exchange(&mut world, region, &[]);
+    }
     assert_eq!(
         exchange(&mut world, region, &[(guard, rejoined)]),
         [AttackOutcome::RuleRejected]
@@ -219,6 +228,9 @@ fn frontier_arsenal_enforces_range_damage_cooldown_and_remote_equipment() {
         let a = player(&mut world, region, 1, Position::new(-3900, 0));
         let b = player(&mut world, region, 2, Position::new(-3900 + range, 0));
         world
+            .set_carried_weapons(a.entity(), 1 | (1 << slot))
+            .unwrap();
+        world
             .enqueue_loadout(
                 a,
                 ClientSeq::new(1).unwrap(),
@@ -270,6 +282,9 @@ fn frontier_arsenal_enforces_range_damage_cooldown_and_remote_equipment() {
             2,
             Position::new(-3900 + range + 200, 0),
         );
+        outside
+            .set_carried_weapons(a.entity(), 1 | (1 << slot))
+            .unwrap();
         outside
             .enqueue_loadout(
                 a,

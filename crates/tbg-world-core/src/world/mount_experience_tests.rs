@@ -71,12 +71,16 @@ fn adr0031_experience_earned_on_foot_goes_to_the_dismounted_mount() {
         (zone.min().z_cm + zone.max().z_cm) / 2,
     );
     let mut world = world(&catalog);
+    let reservation = world
+        .reserve_character(CAPITAL, CharacterId::FIRST)
+        .unwrap();
     let handle = world
-        .spawn_character(
-            CAPITAL,
-            CharacterId::FIRST,
+        .spawn_reserved_with_mounts(
+            reservation,
             CharacterRevision::FIRST,
             centre,
+            0,
+            &[("carnotaurus-forest".into(), 0)],
         )
         .unwrap();
     let lease = world.attach_control(handle).unwrap();

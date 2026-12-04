@@ -38,6 +38,7 @@ pub(super) struct AvatarTarget {
     pub travel: PresentedTravel,
     pub server_yaw: f32,
     pub scale: f32,
+    pub aim_height: f32,
     pub life: EntityLife,
     pub hp: u16,
     pub local: bool,
@@ -45,12 +46,14 @@ pub(super) struct AvatarTarget {
     pub face: Option<Vec3>,
     /// The authoritative visible action (ADR-0025).
     pub action: u8,
-    /// Length and width in meters of this species' charge, for its telegraph.
-    pub charge: Option<(f32, f32)>,
+    /// Active ground warning sampled from the same catalog contact geometry as the server.
+    pub warning: Option<super::effects::Warning>,
     /// A ridden mount: it carries a saddle and its rider (ADR-0027).
     pub ridden: bool,
     /// A mount of any kind, ridden or parked: it carries a saddle.
     pub saddled: bool,
+    /// ECO05: the public body armor variant of a ridden or parked dinosaur (0 none).
+    pub armor: u8,
     /// A human rider walking on foot: wears equipped ranged weapon directly (ADR-0027, ADR-0028).
     pub on_foot: bool,
     /// World-space torso point the hunter aims toward (ADR-0028).
@@ -343,14 +346,16 @@ mod tests {
             travel: PresentedTravel::default(),
             server_yaw: 0.0,
             scale: 1.0,
+            aim_height: 0.55,
             life: EntityLife::Live,
             hp: 12,
             local: false,
             face: None,
             action: 0,
-            charge: None,
+            warning: None,
             ridden: false,
             saddled: false,
+            armor: 0,
             on_foot: false,
             aim_at: None,
             weapon_id: 0,

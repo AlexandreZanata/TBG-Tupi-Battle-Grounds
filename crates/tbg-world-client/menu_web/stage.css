@@ -1,0 +1,43 @@
+@font-face {font-family: Frontier; src:url("../assets/ui/fonts/ui_sans.ttf") format("truetype");font-display:swap}
+:root {color-scheme:dark; font: clamp(12px, min(1.25vw,2.222vh), 48px)/1.25 Frontier, sans-serif;
+  --ink:#f3e9d7; --muted:#b7bdad; --gold:#d6b477; --bronze:#6e593b; --surface:#1d261f; --primary:#2b5030}
+* {box-sizing:border-box}
+body,main,#stage,canvas {margin:0;width:100%;height:100dvh}
+body {background:#0c1510;color:var(--ink)}
+[hidden] {display:none!important}
+#stage {position:relative;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;background:#101710 url("../assets/ui/main_menu/frontier.png") center / cover no-repeat}
+#portrait {position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.brand {position:absolute;width:22%;max-width:17.2rem;top:3.5%;left:50%;transform:translateX(-50%)}
+.panel {position:relative;width:32%;max-width:23.125rem;min-width:16.125rem;max-height:84%;margin:3% 7% 0 0;padding:1.44rem;overflow:auto;
+ border:1.25rem solid transparent;border-image:url("../assets/ui/field-kit/detail.png") 20 fill stretch;padding:.2rem;box-shadow:0 .4rem 1.2rem #02060277;
+ animation:panel-in .16s ease-out}
+h1,p {margin:0}
+h1 {font-size:1.56rem;line-height:1.2;font-weight:500;margin:0 0 .5rem}
+.controls,label {display:grid;gap:.5rem}
+.world {font-size:.81rem;color:var(--muted);border-bottom:1px solid var(--bronze);padding:.1rem 0 .75rem;margin:0 0 .15rem}
+.world::before {content:"";display:inline-block;vertical-align:middle;width:.42rem;height:.42rem;background:var(--muted);border-radius:50%;margin-right:.55rem}
+a {color:var(--gold)}
+.nav,button {border:1px solid var(--bronze);background:var(--surface);color:var(--ink);padding:.35rem .63rem;cursor:pointer;font:inherit;text-decoration:none;border-radius:0}
+.nav {display:flex;align-items:center;gap:.81rem;min-height:2.56rem;padding:.38rem .88rem;text-align:left}
+.nav img {width:1.25rem;height:1.25rem}
+.primary {min-height:3.375rem;background:var(--primary);font-size:1.25rem;border-color:var(--gold)}
+.nav,button {transition:background-color .13s ease-out,border-color .13s ease-out}
+:is(button,a):is(:hover,:focus-visible) {background:#435337;border-color:var(--gold);outline:1px solid var(--gold);outline-offset:1px}
+:is(button,a):active {background:#55683f}
+button:disabled {opacity:.6;cursor:wait}
+.detail .panel {max-width:35rem;width:45%;margin-right:4%;margin-top:0}
+.detail .brand {left:28%;max-width:13.125rem;width:17%}
+#settings,#connect {font-size:.9rem}
+label {font-size:.85rem;color:var(--muted);margin:.25rem 0}
+input {padding:.4rem;background:#0f1811;border:1px solid var(--bronze);color:var(--ink);font:inherit;min-width:0}
+#status,#endpoint,small {font-size:.81rem;overflow-wrap:anywhere;color:var(--muted)}
+#status {margin-top:.5rem;color:var(--gold)}
+footer {position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;gap:1.125rem;min-height:2.94rem;padding:.438rem 4%;background:linear-gradient(to top,#060a08f0,#060a08aa)}
+footer #version {margin-left:auto;font-size:.81rem;color:var(--muted)}
+footer button {font-size:.81rem}
+canvas {display:block}
+@keyframes panel-in {from {transform:translateX(.55rem)} to {transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+
+#tip {font-size:.81rem;color:var(--gold)}
+.scene-frame {background: #101710 url("../assets/ui/main_menu/frontier.png") center / cover no-repeat}

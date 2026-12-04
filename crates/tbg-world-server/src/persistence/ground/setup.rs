@@ -7,6 +7,7 @@ use std::path::Path;
 use tbg_world_backend::{
     cutover::migrate_preview_wallets,
     persistence::apply_backend_migrations,
+    pg_store::monetary,
     pg_store::wallet::{reconcile_sql, sync_catalog_definitions_migrator},
 };
 impl Database {
@@ -20,13 +21,57 @@ impl Database {
         sync_catalog_definitions_migrator(&tx, &hunting.catalog, "origins-hunting")
             .await
             .map_err(|_| StorageError::Incompatible)?;
+        let weapons =
+            crate::load_catalog_for_migration(root).map_err(|_| StorageError::Incompatible)?;
+        for (index, w) in weapons.mount().weapons().into_iter().enumerate() {
+            let key = w.key().replace('-', "_");
+            tx.execute("INSERT INTO tbg_origins.outpost_weapon_ordinals(item_id,ordinal) VALUES($1,$2) ON CONFLICT(item_id) DO UPDATE SET ordinal=EXCLUDED.ordinal", &[&key,&(index as i16)]).await.map_err(statement_failure)?;
+        }
+        tx.batch_execute(include_str!("../vault/legacy.sql"))
+            .await
+            .map_err(statement_failure)?;
+        // ECO04: historical weapon entitlements become individual instances, once.
+        tx.batch_execute(include_str!("../armory/legacy.sql"))
+            .await
+            .map_err(statement_failure)?;
+        // ECO05: virtual saddles become installed saddle instances, once.
+        tx.batch_execute(include_str!("../mount_gear/legacy.sql"))
+            .await
+            .map_err(statement_failure)?;
         let world = tbg_world_core::WorldId::FIRST.get();
-        migrate_preview_wallets(&tx, world)
+        // ADR-0036: historical balances move into the ledger only while the legacy
+        // authority stands; afterwards `character_balances` is frozen and never read again.
+        let authority = monetary::authority(&tx)
             .await
             .map_err(|_| StorageError::Incompatible)?;
+        if authority == monetary::Authority::Legacy {
+            migrate_preview_wallets(&tx, world)
+                .await
+                .map_err(|_| StorageError::Incompatible)?;
+        }
         reconcile_sql(&tx, world)
             .await
             .map_err(|_| StorageError::Incompatible)?;
+        let report = monetary::finalize_cutover(&tx, i64::try_from(world).unwrap_or(1))
+            .await
+            .map_err(|error| {
+                tracing::error!(%error, "Tupi Coins reconciliation refused the release");
+                StorageError::Incompatible
+            })?;
+        // ECO02: every open commerce counter has a merchant; stock and treasury seed once.
+        crate::persistence::market::seed::check_bindings(&weapons, &hunting)?;
+        // ECO03: every open crafting counter has a station.
+        crate::persistence::workshop::seed::check_bindings(&weapons, &hunting)?;
+        crate::persistence::market::seed::seed(&tx, &hunting, i64::from(weapons.revision()))
+            .await?;
+        tracing::info!(
+            minted = report.minted,
+            migrated = report.migrated,
+            circulating = report.circulating(),
+            burned = report.burned,
+            fees = report.fees,
+            "Tupi Coins reconciled on the ledger authority"
+        );
         let rows = tx
             .query(
                 "SELECT character_id,bag

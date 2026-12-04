@@ -1,7 +1,4 @@
-//! Casa da Montaria (Mount Stable) proximity prompt & unlocked dinosaur switcher panel (ADR-0030).
-//!
-//! When the local player enters or approaches Casa da Montaria in Explorer Outpost,
-//! displays a discreet Dino Storm-style prompt and opens the 7-dinosaur stable modal.
+//! Owned mount cards and authoritative mount selection at the city stable (ADR-0030).
 
 mod interaction;
 mod layout;
@@ -26,9 +23,6 @@ pub(super) struct StableUiState {
     /// Pending mount catalog key requested via click or scripted tour.
     pub requested_mount: Option<&'static str>,
 }
-
-#[derive(Component)]
-pub(super) struct StablePromptButton;
 
 #[derive(Component)]
 pub(super) struct StableModal;

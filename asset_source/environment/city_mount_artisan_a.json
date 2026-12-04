@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_mount_artisan_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7103,
+  "shape": {
+    "design": 3
+  },
+  "placeholder": false
+}

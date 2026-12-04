@@ -22,12 +22,12 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_12.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_19.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
     // The checked-in v1.0 fixture pins the body. The exact current header
-    // requires 1.12 on all inherited client and server opcodes.
+    // requires 1.13 on all inherited client and server opcodes.
     bytes[5] = tbg_world_protocol::VERSION_MINOR;
     bytes
 }
@@ -85,6 +85,8 @@ fn complete_view(region_epoch: u64, view_seq: u64) -> Snapshot {
             rider: None,
             pvp_flags: 0,
             appearance: 0,
+            level: 0,
+            standing: 0,
         }],
     }
 }
@@ -189,6 +191,8 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             rider: None,
             pvp_flags: 0,
             appearance: 0,
+            level: 0,
+            standing: 0,
         })
         .collect();
     let samples = [
@@ -230,7 +234,8 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             }),
             58,
         ),
-        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 31),
+        // ADR-0035 (1.14): each row ends with its level; ECO06 (1.19, ADR-0041) with its standing.
+        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 33),
         (
             "snapshot_max",
             ServerMsg::Snapshot(Snapshot {
@@ -243,7 +248,7 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 self_experience: u32::MAX,
                 rows,
             }),
-            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 47,
+            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 49,
         ),
         (
             "intent_result_min",
@@ -386,8 +391,9 @@ fn codec_rejects_noncanonical_values_trailing_bytes_and_invalid_scalars() {
     bytes[HEADER_LEN] = 0;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidIdentity));
     let mut bytes = fixture("snapshot_min");
-    // hp, max_hp, life, action, weapon_id and action_seq follow the facing byte.
-    let facing = bytes.len() - 10;
+    // hp, max_hp, life, action, weapon_id, action_seq and (1.14) level follow the facing byte.
+    // ECO06 (1.19, ADR-0041) appends the row's standing, one more byte at the end.
+    let facing = bytes.len() - 12;
     bytes[facing] = 8;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidFacing));
     let mut bytes = fixture("snapshot_min");

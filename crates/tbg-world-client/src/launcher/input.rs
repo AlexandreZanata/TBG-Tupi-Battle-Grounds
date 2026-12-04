@@ -3,7 +3,8 @@
 use super::{
     Choice, LauncherOptions, account,
     api::{Job, Problem, Reply, Requests},
-    form::{Form, Notice, Page},
+    form::{Form, LOOKS, Notice, Page},
+    onboarding::{self, character},
 };
 use crate::game::{
     i18n::{LanguagePreference, Locale},
@@ -84,8 +85,17 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
                 Page::Login
             });
         }
-        Choice::Look(i) if i < super::form::LOOKS.len() => {
+        Choice::Look(i) if i < LOOKS.len() => {
             form.appearance = i;
+            form.changed();
+        }
+        // Out-of-range indices cannot be confirmed: the onboarding step checks them.
+        Choice::Mount(i) => {
+            form.onboarding.mount = i;
+            form.changed();
+        }
+        Choice::Weapon(i) => {
+            form.onboarding.weapon = i;
             form.changed();
         }
         Choice::Focus(f) => {
@@ -103,7 +113,8 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
         Choice::Back => {
             let page = match form.page {
                 Page::Home => return false,
-                Page::Session | Page::Login | Page::KeyLogin => Page::Home,
+                page if page.onboarding() => onboarding::flow::previous(page),
+                Page::Settings | Page::Session | Page::Login | Page::KeyLogin => Page::Home,
                 _ if form.mail == Some(false) => Page::KeyLogin,
                 _ => Page::Login,
             };
@@ -202,7 +213,9 @@ pub(super) fn controls(
     mut win: Single<&mut Window, With<PrimaryWindow>>,
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
-    buttons: Query<(&Choice, &RelativeCursorPosition)>,
+    buttons: Query<(&Choice, &RelativeCursorPosition, &UiGlobalTransform)>,
+    mut update: MessageWriter<crate::desktop_update::LauncherActivation>,
+    mut audio: MessageWriter<crate::game::launcher_audio::Activate>,
     mut typing: Typing,
     mut form: ResMut<Form>,
     opts: Res<LauncherOptions>,
@@ -219,8 +232,35 @@ pub(super) fn controls(
     if !enabled {
         return;
     }
-    if keys.just_pressed(KeyCode::Tab) {
-        form.cycle(keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]));
+    if keys.any_just_pressed([KeyCode::Tab, KeyCode::ArrowDown, KeyCode::ArrowUp]) {
+        let reverse = keys.just_pressed(KeyCode::ArrowUp)
+            || (keys.just_pressed(KeyCode::Tab)
+                && keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]));
+        let mut ordered: Vec<_> = buttons
+            .iter()
+            .map(|(b, _, pos)| (*b, pos.translation))
+            .collect();
+        ordered.sort_by(|a, b| a.1.y.total_cmp(&b.1.y).then(a.1.x.total_cmp(&b.1.x)));
+        if !ordered.is_empty() {
+            let current = form.keyboard.or(form.focus.map(Choice::Focus));
+            let next = match ordered.iter().position(|v| Some(v.0) == current) {
+                Some(i) if reverse => (i + ordered.len() - 1) % ordered.len(),
+                Some(i) => (i + 1) % ordered.len(),
+                None if reverse => ordered.len() - 1,
+                None => 0,
+            };
+            let choice = ordered[next].0;
+            form.keyboard = Some(choice);
+            let field = if let Choice::Focus(f) = choice {
+                Some(f)
+            } else {
+                None
+            };
+            if form.focus != field {
+                form.focus = field;
+                form.changed();
+            }
+        }
         return;
     }
     let click = mouse
@@ -228,18 +268,46 @@ pub(super) fn controls(
         .then(|| {
             buttons
                 .iter()
-                .find(|(_, c)| c.cursor_over())
-                .map(|(b, _)| *b)
+                .find(|(_, c, _)| c.cursor_over())
+                .map(|(b, _, _)| *b)
         })
         .flatten();
     let action = click.or_else(|| shortcut(&form, &keys));
     let Some(choice) = action else { return };
+    if click.is_some() {
+        form.keyboard = None;
+    }
+    if !matches!(choice, Choice::Focus(_)) {
+        audio.write(crate::game::launcher_audio::Activate(matches!(
+            choice,
+            Choice::Back | Choice::Quit
+        )));
+    }
     if navigate(&mut form, choice) {
         return;
     }
     match choice {
         Choice::Account => open_account(&mut form, &opts, &mut requests),
         Choice::Play => online(&mut form, &opts, &mut requests),
+        Choice::Updates => {
+            if tbg_origins_updater::Installation::detect().is_ok() {
+                update.write(crate::desktop_update::LauncherActivation);
+            } else if !account::open_url(
+                "https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest",
+            ) {
+                form.notice = Notice::Failure(Problem::Offline);
+                form.changed();
+            }
+        }
+        Choice::Mute | Choice::Quieter | Choice::Louder => {
+            match choice {
+                Choice::Mute => settings.muted = !settings.muted,
+                Choice::Quieter => settings.master_volume = (settings.master_volume - 0.1).max(0.),
+                _ => settings.master_volume = (settings.master_volume + 0.1).min(1.),
+            }
+            settings::storage::save(&settings);
+            form.changed();
+        }
         Choice::Quit => {
             exit.write(AppExit::Success);
         }
@@ -286,8 +354,13 @@ pub(super) fn controls(
                 );
             } else {
                 form.signed_in = false;
+                form.onboarding.character = None;
+                character::forget(&opts.token_file);
                 form.open(Page::Home);
             }
+        }
+        Choice::Submit if form.page.onboarding() => {
+            onboarding::flow::advance(&mut form, &opts, &mut requests)
         }
         Choice::Submit => match form.request(&opts.endpoint) {
             Ok((job, body)) => requests.submit(&opts.endpoint, job, body),
@@ -310,7 +383,17 @@ fn shortcut(form: &Form, keys: &ButtonInput<KeyCode>) -> Option<Choice> {
     if form.page == Page::Home && keys.just_pressed(KeyCode::KeyA) {
         return Some(Choice::Account);
     }
-    if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter]) {
+    if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])
+        || (form.focus.is_none() && keys.just_pressed(KeyCode::Space))
+    {
+        if let Some(choice) = form.keyboard
+            && !matches!(choice, Choice::Focus(_))
+        {
+            return Some(choice);
+        }
+        if form.page == Page::Settings {
+            return Some(Choice::Back);
+        }
         return Some(if matches!(form.page, Page::Home | Page::Session) {
             Choice::Play
         } else {
@@ -324,20 +407,24 @@ pub(super) fn poll(
     mut requests: ResMut<Requests>,
     mut form: ResMut<Form>,
     opts: Res<LauncherOptions>,
+    mut settings: ResMut<SettingsState>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let Some((job, result)) = requests.poll() else {
         return;
     };
     match (job, result) {
-        (_, Ok(Reply::Session(token))) => {
+        (_, Ok(Reply::Session(token, appearance, id))) => {
+            form.awaiting_confirmation = false;
             if account::save(&opts.token_file, &token).is_err() {
                 form.notice = Notice::Failure(Problem::Storage);
             } else {
-                form.signed_in = true;
-                form.open(Page::Session);
-                form.notice = Notice::Saved;
-                if form.play_after {
+                signed_in(&mut form, &opts, &mut settings, appearance, id);
+                // ADR-0035: the world opens only after onboarding; servers that do not name
+                // the character predate it.
+                if form.onboarding.character.is_some() {
+                    onboarding::flow::check(&mut form, &opts, &mut requests);
+                } else if form.play_after {
                     form.play_after = false;
                     enter(&mut form, &opts, &mut exit);
                 }
@@ -349,35 +436,33 @@ pub(super) fn poll(
                 form.open(Page::KeyLogin);
             }
         }
-        (Job::Check, Ok(Reply::Done)) => enter(&mut form, &opts, &mut exit),
+        (Job::Check, Ok(Reply::Done)) => {
+            form.play_after = true;
+            onboarding::flow::check(&mut form, &opts, &mut requests);
+        }
         (Job::Logout, Ok(Reply::Done) | Err(Problem::Denied))
-        | (Job::Check, Err(Problem::Denied)) => {
-            match fs::remove_file(&opts.token_file) {
-                Ok(()) => {}
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                Err(_) => {
-                    form.notice = Notice::Failure(Problem::Storage);
-                    form.changed();
-                    return;
-                }
-            }
-            form.signed_in = false;
-            form.play_after = job == Job::Check;
-            if job == Job::Check {
-                form.open(Page::Login);
-                form.notice = Notice::Expired;
-            } else {
-                form.open(Page::Home);
-                form.notice = Notice::Out;
+        | (Job::Check | Job::Onboarding, Err(Problem::Denied)) => signed_out(&mut form, &opts, job),
+        (Job::Onboarding | Job::Onboard, result) => {
+            if onboarding::flow::reply(job, result, &mut form, &mut settings) {
+                enter(&mut form, &opts, &mut exit);
             }
         }
-        (Job::Register | Job::Forgot, Ok(Reply::Done)) => {
-            form.open(if job == Job::Register {
-                Page::Verify
-            } else {
-                Page::Reset
-            });
+        // The emailed link confirms the account by itself: the explorer returns to sign-in with
+        // the email and password just typed, and only has to press Sign in after opening it.
+        (Job::Register, Ok(Reply::Done)) => {
+            let password = form.editors[super::Field::Password as usize].clone();
+            form.open(Page::Login);
+            form.editors[super::Field::Password as usize] = password;
+            form.focus = None;
+            form.awaiting_confirmation = true;
+            form.notice = Notice::ConfirmEmail;
+        }
+        (Job::Forgot, Ok(Reply::Done)) => {
+            form.open(Page::Reset);
             form.notice = Notice::MailSent;
+        }
+        (Job::Login, Err(Problem::Denied)) if form.awaiting_confirmation => {
+            form.notice = Notice::ConfirmFirst;
         }
         (Job::Reset | Job::Verify, Ok(Reply::Done)) => {
             form.open(Page::Login);
@@ -392,6 +477,56 @@ pub(super) fn poll(
     }
     form.changed();
 }
+/// Record a fresh sign-in: the character used for onboarding checks and the server's appearance.
+fn signed_in(
+    form: &mut Form,
+    opts: &LauncherOptions,
+    settings: &mut SettingsState,
+    appearance: Option<usize>,
+    id: Option<String>,
+) {
+    form.signed_in = true;
+    match &id {
+        // Losing the id only costs one more sign-in later, so a failed write is not fatal.
+        Some(id) => {
+            let _ = character::save(&opts.token_file, id);
+        }
+        None => character::forget(&opts.token_file),
+    }
+    form.onboarding.character = id;
+    if let Some(i) = appearance
+        && let Some(look) = LOOKS.get(i)
+    {
+        form.appearance = i;
+        settings.appearance = look.0.to_owned();
+        settings::storage::save(settings);
+    }
+    form.open(Page::Session);
+    form.notice = Notice::Saved;
+}
+/// The session ended (sign-out) or was refused (expired, revoked or not this character's).
+fn signed_out(form: &mut Form, opts: &LauncherOptions, job: Job) {
+    match fs::remove_file(&opts.token_file) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(_) => {
+            form.notice = Notice::Failure(Problem::Storage);
+            return;
+        }
+    }
+    character::forget(&opts.token_file);
+    form.onboarding.character = None;
+    form.signed_in = false;
+    let expired = job != Job::Logout;
+    form.play_after = expired;
+    if expired {
+        form.open(Page::Login);
+        form.notice = Notice::Expired;
+    } else {
+        form.open(Page::Home);
+        form.notice = Notice::Out;
+    }
+}
 pub(super) fn dropped(
     mut drops: MessageReader<FileDragAndDrop>,
     opts: Res<LauncherOptions>,
@@ -404,6 +539,9 @@ pub(super) fn dropped(
         }
         if let FileDragAndDrop::DroppedFile { path_buf, .. } = event {
             if account::import(path_buf, &opts.token_file).is_ok() {
+                // The imported session may belong to another account.
+                character::forget(&opts.token_file);
+                form.onboarding.character = None;
                 form.signed_in = true;
                 form.open(Page::Session);
                 form.notice = Notice::Imported;

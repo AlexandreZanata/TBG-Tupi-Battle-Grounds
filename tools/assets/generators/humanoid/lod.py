@@ -20,6 +20,9 @@ def main():
     for obj in list(bpy.data.objects):
         if obj.type != "MESH" or not obj.vertex_groups:
             continue
+        # Beyond the near tier, the rest shape carries the silhouette without any expression buffers.
+        has_expression_loops = obj.data.shape_keys is not None
+        obj.shape_key_clear()
         bm = bmesh.new()
         bm.from_mesh(obj.data)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0000005)
@@ -31,7 +34,7 @@ def main():
         bpy.context.view_layer.objects.active = obj
         modifier = obj.modifiers.new("Distant mesh", "DECIMATE")
         guidance = None
-        if obj.data.name.startswith("Survivor runtime"):
+        if obj.data.name.startswith("Survivor runtime") and not has_expression_loops:
             from generators.humanoid.survivor.cleanup import protect_face
             guidance = protect_face(obj, modifier)
         # The distant level reads from 36 m and beyond, where a quarter of the near triangles hold the silhouette.
@@ -43,6 +46,9 @@ def main():
         if obj.data.name.startswith("Survivor runtime"):
             from generators.humanoid.survivor.cleanup import clean_distant
             clean_distant(obj.data)
+        # Quadric collapse extrapolates tiny UV deltas beyond a hair strip's border.
+        for loop in obj.data.uv_layers.active.data:
+            loop.uv = tuple(min(1.0, max(0.0, value)) for value in loop.uv)
         if guidance:
             obj.vertex_groups.remove(obj.vertex_groups[guidance])
         # Simplification interpolates/deletes weights. Keep normalized four-joint skinning.

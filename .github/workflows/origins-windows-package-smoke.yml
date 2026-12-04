@@ -6,6 +6,7 @@ on:
       - '.github/workflows/origins-windows-package-smoke.yml'
       - 'scripts/origins-windows-launcher-smoke.py'
       - 'scripts/origins-launcher-captions.json'
+      - 'scripts/origins-launcher-centered-captions.json'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +24,7 @@ jobs:
           sparse-checkout: |
             /scripts/origins-windows-launcher-smoke.py
             /scripts/origins-launcher-captions.json
+            /scripts/origins-launcher-centered-captions.json
       - name: Verify and extract the current public Origins release
         id: package
         env:

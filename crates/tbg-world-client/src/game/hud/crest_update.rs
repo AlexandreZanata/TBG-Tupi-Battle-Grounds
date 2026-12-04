@@ -8,7 +8,7 @@ use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
 use super::theme::{READY_FILL, RELOAD_FILL, status_label};
 use super::{ControlsHelpOpen, HudWeaponIcons};
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
-use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n, mount_profile::weapon_profile};
+use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n};
 
 /// Toggle the collapsible `[H]` controls reference card via button or `H` key.
 pub(in crate::game) fn toggle_help(
@@ -90,10 +90,16 @@ pub(super) fn update_crest(
             crest.hp_text.0 = hp_str;
         }
 
-        let wp = weapon_profile(player.weapon_id);
-        let w_idx = usize::from(wp.id).min(icons.0.len().saturating_sub(1));
-        if crest.weapon_icon.image != icons.0[w_idx] {
-            crest.weapon_icon.image = icons.0[w_idx].clone();
+        let icon = icons.0.get(usize::from(player.weapon_id));
+        crest.weapon_icon.color = if icon.is_some() {
+            Color::WHITE
+        } else {
+            Color::NONE
+        };
+        if let Some(image) = icon
+            && crest.weapon_icon.image != *image
+        {
+            crest.weapon_icon.image = image.clone();
         }
         let reload_ticks = gameplay
             .0
@@ -130,11 +136,13 @@ pub(super) fn update_crest(
         }
     }
 
-    let mut tok = format!("T$ {}", frame.wallet_balance.unwrap_or(0));
-    if let Some(reward) = frame.reward
-        && let RewardPhase::Committed(receipt) = reward.phase
-    {
-        tok.push_str(&format!(" (+{})", receipt.delta));
+    // ADR-0036: only the authority's confirmed balance is shown; a reward still settling is
+    // marked pending and never added locally.
+    let mut tok = format!("{} TC", frame.wallet_balance.unwrap_or(0));
+    match frame.reward.map(|reward| reward.phase) {
+        Some(RewardPhase::Committed(receipt)) => tok.push_str(&format!(" (+{})", receipt.delta)),
+        Some(RewardPhase::Pending) => tok.push_str(" (+…)"),
+        _ => {}
     }
     if crest.tokens_label.0 != tok {
         crest.tokens_label.0 = tok;

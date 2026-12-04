@@ -28,21 +28,21 @@ Proposed triangle ceilings after export, per LOD:
 
 | Asset | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
 | --- | ---: | ---: | ---: | ---: |
-| Humanoid | 20,000 | 5,000 | 1,000 | 300 |
+| Humanoid | 24,000 (**Proposed**: articulated `humanoid_v2` hands, about 1,800 triangles each) | 5,000 | 1,000 | 300 |
 | Small dinosaur | 6,000 | 3,000 | 1,200 | 400 |
 | Large dinosaur | 10,000 | 5,000 | 2,000 | 600 |
-| Equipment | 800 | 400 | 150 | 50 |
+| Equipment | 6,000 (**Proposed**: ART-015 first-person weapons, seen at arm's length in first person) | 800 (**Proposed**: ART-015 third-person weapon LOD with every joint and socket) | 150 | 50 |
 | Fixture | 2,000 | 1,000 | 500 | 250 |
 
 | Other budget | Proposed value |
 | --- | --- |
-| Deform bones | 25 to 50 for humanoids, 25 to 40 for light theropods |
+| Deform bones | 25 to 56 for humanoids (**Proposed**: `humanoid_v2` has 53), 25 to 40 for light theropods |
 | Influences per vertex | 4 |
 | Body materials | 1 or 2 |
 | Primitives per LOD | 2 for bodies, 1 for equipment |
 | Texture sides | 512, 1024 or 2048 (the human pilot atlas is 2048 × 1024: the body bake and the patch tiles side by side) |
 | Lights per character | 0 |
-| Files per asset, LOD 0 to 2 together | 16 MiB for bodies and environment, 1.5 MiB for equipment, 256 KiB for fixtures (4x owner-authorized visual quality increase, 2026-12-02) |
+| Files per asset, LOD 0 to 2 together | 16 MiB for bodies and environment, 5 MiB for equipment (**Proposed**: 2,048 color and normal maps on the shouldered ART-015 weapons; was 1.5 MiB), 256 KiB for fixtures (4x owner-authorized visual quality increase, 2026-12-02) |
 | Any single GLB | 32 MiB hard bound (4x owner-authorized increase, 2026-12-02) |
 
 The values live in

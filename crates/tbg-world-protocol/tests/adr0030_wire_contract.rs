@@ -9,7 +9,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_12.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_19.hex"), name)
 }
 
 #[test]
@@ -75,7 +75,9 @@ fn adr0030_select_mount_round_trips_and_rejects_zero_ordinal() {
 #[test]
 fn adr0030_rows_carry_weapon_id_and_action_seq_and_reject_invalid_weapon() {
     let mut bytes = fixture("snapshot_min");
-    let len = bytes.len() - 3;
+    // ADR-0035 (1.14) appends the row's level, one more byte at the end.
+    // ECO06 (1.19, ADR-0041) appends the row's standing, one more byte at the end.
+    let len = bytes.len() - 5;
     bytes[len - 2] = MAX_WEAPON_ID;
     bytes[len - 1] = 42;
     let Ok(ServerMsg::Snapshot(view)) = decode_server(&bytes) else {

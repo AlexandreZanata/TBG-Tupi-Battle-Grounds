@@ -7,7 +7,9 @@ from mathutils import Vector
 # Atlas coordinates are in a unit square. The left half holds the original SDF projection.
 TILES = {
     "face": (0.503, 0.502, 0.997, 0.997),
-    "skin": (0.503, 0.378, 0.623, 0.496),
+    "skin": (0.503, 0.378, 0.558, 0.496),
+    "vermilion": (0.562, 0.378, 0.592, 0.496),
+    "oral_cavity": (0.596, 0.378, 0.623, 0.496),
     "lid": (0.503, 0.251, 0.623, 0.371),
     "ear": (0.627, 0.251, 0.746, 0.496),
     "lips": (0.752, 0.376, 0.874, 0.496),
@@ -26,6 +28,7 @@ class Patches:
     def __init__(self, detail=1):
         self.vertices, self.skin, self.faces, self.uv = [], [], [], []
         self.detail = detail
+        self.filament_faces = set()
 
     def point(self, xyz, skin):
         self.vertices.append(Vector(xyz))
@@ -33,6 +36,11 @@ class Patches:
         return len(self.vertices) - 1
 
     def polygon(self, indices, tex, uv):
+        if tex == "filaments":
+            self.filament_faces.add(len(self.faces))
+            self.faces.append(indices)
+            self.uv.append(uv)
+            return
         x0, y0, x1, y1 = TILES["lips" if tex in ("field_canvas", "straw") else tex]
         self.faces.append(indices)
         self.uv.append([(x0 + u * (x1 - x0), y0 + v * (y1 - y0)) for u, v in uv])
@@ -132,6 +140,7 @@ class Patches:
         uv = mesh.uv_layers.new(name="UVMap")
         for face, coords in zip(mesh.polygons, self.uv):
             face.use_smooth = True
+            face.material_index = int(face.index in self.filament_faces)
             for li, point in zip(face.loop_indices, coords):
                 uv.data[li].uv = point
         # Blender's tangent exporter requires triangulated concave caps and a consistent normal basis.

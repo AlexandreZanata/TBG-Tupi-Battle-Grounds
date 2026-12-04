@@ -2,7 +2,8 @@
 
 use crate::combat::after;
 use crate::entity::{EntityKind, FaunaMember};
-use crate::{Facing, Tick};
+use crate::genetics::{roll_individual, wildlife_seed};
+use crate::{EntityHandle, Facing, Tick};
 
 use super::super::RegionState;
 use super::state::Plan;
@@ -14,7 +15,7 @@ impl RegionState {
     /// The territory paces respawns; the first population fills at once.
     pub(super) fn respawn_member(&mut self, territory: usize, slot: usize, tick: Tick) {
         let state = &self.territories[territory];
-        let member = state.members[slot];
+        let member = state.members[slot].clone();
         let initial = member.respawn_at == Some(Tick::ZERO);
         if !initial && tick < state.next_spawn {
             return;
@@ -33,7 +34,8 @@ impl RegionState {
         };
         for _ in 0..SPAWN_ATTEMPTS {
             let position = self.random_spot(territory, species.walk.half_extent_cm());
-            if self.overlaps_animal(None, species.body(position, Facing::North)) {
+            let body = species.body(position, Facing::North);
+            if !body.clear_terrain(&self.definition) || self.overlaps_animal(None, body) {
                 continue;
             }
             // Capacity or placement failures retry on a later tick.
@@ -67,8 +69,37 @@ impl RegionState {
             member.next_charge = Tick::ZERO;
             member.respawn_at = None;
             member.plan = Plan::Graze;
+            self.give_birth(territory, slot, handle, elite);
             self.graze(territory, slot, tick);
             return;
+        }
+    }
+}
+
+impl RegionState {
+    /// Draw this lifetime's level and genes from its own birth seed, then size the body.
+    /// The seed binds the run and the handle, so only a new birth draws again.
+    fn give_birth(&mut self, territory: usize, slot: usize, handle: EntityHandle, elite: bool) {
+        let state = &self.territories[territory];
+        let member = &state.members[slot];
+        let Some(form) = state.populations[member.population].generation(elite) else {
+            return;
+        };
+        let seed = wildlife_seed(
+            &self.birth_key,
+            self.run.get(),
+            handle.id.get(),
+            handle.generation.get(),
+        );
+        let individual = roll_individual(&seed, &form.levels);
+        let state = &mut self.territories[territory];
+        state.members[slot].individual = Some(individual);
+        state.refresh_individual(slot);
+        let species = state.species(&state.members[slot]).clone();
+        if let Ok(entity) = self.entity_mut(handle) {
+            entity.vitals = crate::combat::Vitals::new(species.max_hp);
+            entity.profile = species.walk;
+            entity.level = individual.level;
         }
     }
 }

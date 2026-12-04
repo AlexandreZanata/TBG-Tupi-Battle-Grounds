@@ -254,6 +254,30 @@ fn to_rgba8(image: &Image) -> Option<Vec<u8>> {
 }
 
 /// A 2x2 box filter; color averages in linear light, normals renormalize.
+/// Build a contiguous linear-light mip chain once for a loaded standalone titan paint atlas.
+pub(super) fn paint_mips(image: &mut Image) -> bool {
+    let width = image.width();
+    if width != image.height() || !width.is_power_of_two() || width > 2048 {
+        return false;
+    }
+    let Some(mut level) = to_rgba8(image) else {
+        return false;
+    };
+    let mut data = level.clone();
+    let mut size = width;
+    while size > 1 {
+        level = downsample(&level, size, Channel::Srgb);
+        size /= 2;
+        data.extend_from_slice(&level);
+    }
+    image.texture_descriptor.format = TextureFormat::Rgba8UnormSrgb;
+    image.texture_descriptor.mip_level_count = width.trailing_zeros() + 1;
+    image.texture_descriptor.label = Some("Origins glTF albedo");
+    image.data = Some(data);
+    image.sampler = ImageSampler::linear();
+    true
+}
+
 fn downsample(level: &[u8], size: u32, channel: Channel) -> Vec<u8> {
     let half = (size / 2) as usize;
     let size = size as usize;

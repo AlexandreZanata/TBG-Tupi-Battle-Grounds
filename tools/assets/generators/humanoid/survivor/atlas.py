@@ -5,7 +5,7 @@ import bpy
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from generators.sculpt import bake
-from .face import LEVELS
+from . import complexion, face_paint
 from .patches import TILES
 
 # The atlas is two squares wide: the body bake on the left, the articulated patch tiles on the right.
@@ -32,48 +32,7 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
         relief = 0.17 * stipple + 0.18 * broad
         rough = 0.60 + 0.05 * broad
         if tile == "face":
-            ix = np.linspace(0, 1, len(LEVELS))
-            z = np.interp(v, ix, [r[0] for r in LEVELS])
-            theta = (u - 0.5) * 2 * np.pi
-            theta -= 0.55 * np.sin(theta)
-            x = np.interp(v, ix, [r[1] for r in LEVELS]) * anatomy["face_width"] * np.sin(theta)
-            front = np.clip(np.cos(theta) * 2, 0, 1)
-
-            def gauss(cx, cz, dx, dz):
-                return np.exp(-(((abs(x) - cx) / dx) ** 2) - ((z - cz) / dz) ** 2) * front
-
-            base = tint(
-                base, 0.66 * gauss(0.009, 1.626, 0.004, 0.0018), skin * np.array([0.35, 0.27, 0.24])
-            )
-            base = tint(base, 0.16 * gauss(0.043, 1.635, 0.020, 0.016), skin * np.array([1.14, 0.77, 0.72]))
-            base = tint(base, 0.29 * gauss(0.030, 1.659, 0.020, 0.011), skin * np.array([0.65, 0.53, 0.46]))
-            beard = front * (
-                0.72 * gauss(0.045, 1.576, 0.024, 0.027)
-                + 0.64 * gauss(0.018, 1.558, 0.027, 0.017)
-                + 0.34 * gauss(0.059, 1.606, 0.014, 0.029)
-            )
-            # The lip color follows the continuous skin surface, including the recessed corners.
-            corner = np.clip(1 - (x / 0.026) ** 4, 0, 1)
-            lip_z = 1.5904 + 0.0017 * (np.abs(x) / 0.026) ** 2
-            upper = gauss(0.007, 1.594, 0.016, 0.0027)
-            lower = gauss(0.002, 1.587, 0.020, 0.0028)
-            base = tint(
-                base,
-                np.clip((upper + lower) * corner * 0.81, 0, 0.88),
-                rgb("lip") * np.array([1.12, 1.01, 1.04]),
-            )
-            base = tint(
-                base,
-                0.72 * front * corner * np.exp(-(((z - lip_z) / 0.00095) ** 2)),
-                skin * np.array([0.42, 0.29, 0.27]),
-            )
-            density = (0.13, 0.35, 0.10)[style] * anatomy.get("stubble", 1.0)
-            grain = np.maximum(0, stipple - 0.12) * 1.8
-            base = tint(base, np.clip(density * beard * (0.36 + grain), 0, 0.8), rgb("hair") * 1.1)
-            # Pigment follows the cheekbone, narrower and less saturated near the nose.
-            stripe = gauss(0.049, 1.635, 0.016, 0.0036) * (0.64 + 0.36 * bands(x, 44)) * front
-            base = tint(base, 0.47 * stripe, rgb("paint"))
-            rough -= 0.065 * gauss(0, 1.63, 0.020, 0.018)
+            base, relief, rough = face_paint.paint(u, v, a, anatomy, seed, skin, base, relief, rough, stipple, broad)
         if tile == "lips":
             base = tint(base, np.full(u.shape, 0.72), rgb("lip") * np.array([1.08, 1.03, 1.12]))
             line = np.exp(-(((v - 0.5) / 0.09) ** 2))
@@ -87,30 +46,69 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
         if tile == "ear":
             # Ear cartilage and nail beds: a little pinker and lighter than the surrounding skin.
             base = tint(base, np.full(u.shape, 0.16), np.array([0.86, 0.60, 0.52]))
+    elif tile in ("vermilion", "oral_cavity"):
+        if tile == "vermilion":
+            # Natural lip color varies through the upper lip and dampens toward the red border; female lips
+            # are a little rosier, older lips paler with deeper vertical lines.
+            female, age = anatomy.get("female", 0.0), anatomy.get("age", 0.35)
+            rose = skin * np.array([1.00, 0.80 - 0.04 * female + 0.05 * age, 0.81 - 0.02 * female + 0.04 * age])
+            base = rose * (0.93 + 0.07*v + 0.025*broad + 0.03*stipple)[..., None]
+            relief = (0.16 + 0.12 * age)*bands(u + 0.015*broad, 26) + 0.04*stipple
+            # Moist toward the inner lip, drier at the border.
+            rough = 0.51 + 0.05*broad - 0.10*np.exp(-(((v - 0.5) / 0.22) ** 2)) + 0.06 * age
+        else:
+            base = skin * (0.26+0.035*broad)[...,None] * (0.89, 0.46, 0.44)
+            relief, rough = 0*u, 0.70
     elif tile in ("hair", "brow"):
-        flow = u + 0.025 * np.sin(v * 7 + u * 5) + 0.012 * np.sin(v * 16 + u * 9)
-        rake = bands(flow, 20) * 0.58 + bands(flow, 52) * 0.31 + 0.11 * stipple
-        base = rgb("hair") * (0.74 + 1.55 * rake[..., None]) + np.array([0.015, 0.011, 0.010])
-        relief = rake
-        # Hair keeps a soft sheen along its strands; matte skin and cloth surround it.
-        rough = 0.50 + 0.14 * rake
+        flow = u + 0.031*np.sin(5*v + 12*u) + 0.012*np.sin(11*v + 26*u)
+        fiber = 0.45*bands(flow, 29, 0.65*np.sin(6*v)) + 0.27*bands(flow+0.004*np.sin(v*8), 72)
+        fiber += 0.18*bands(flow+0.009*np.sin(v*4+3*u), 9) + 0.10*stipple
+        glints = np.clip((fiber-0.45)*1.9,0,1)
+        warmth = np.array([0.115,0.072,0.045])
+        # Soft fibre contrast: strong bands read as carved wood rather than hair.
+        base = rgb("hair") * (0.78+0.80*fiber[...,None]) + 0.8 * warmth * glints[...,None]
+        # Grey strands thread through the locks from about fifty (`age` 0.55).
+        grey = np.clip((anatomy.get("age", 0.35) - 0.55) / 0.45, 0, 1)
+        strands = np.clip((bands(flow + 0.21, 53, 2.1*np.sin(3*v)) - 0.35) * 2.2, 0, 1)
+        base = tint(base, 0.82 * grey * strands, np.array([0.62, 0.60, 0.57]) * (0.85 + 0.3 * fiber[..., None]))
+        # Along each lock a soft dark root and a lighter, rougher tip give the shell depth; at the very
+        # hairline the hair thins and the skin shows through, so the shell has no hard rim.
+        base = base * (0.88 + 0.12 * np.clip(v * 1.6, 0, 1))[..., None]
+        if tile == "hair":
+            base = tint(base, 0.35 * np.clip(1 - v / 0.06, 0, 1), skin * 0.80)
+        rough = 0.69 - 0.16 * glints + 0.045*broad
+        relief = fiber*1.2
     elif tile in ("eye", "iris"):
         x, y = 2 * u - 1, 2 * v - 1
         rad = np.hypot(x, y)
         if tile == "eye":
-            base = np.broadcast_to(np.array([0.66, 0.61, 0.53]), u.shape + (3,))
+            # Sclera: warm white at the limbus (v 0.3), duller and pinker toward the hidden corners, with a
+            # few fine vessels running from the corners toward the iris.
+            back = np.clip((v - 0.30) / 0.45, 0, 1)
+            corners = np.abs(np.cos(2 * np.pi * u)) ** 6
+            base = np.array([0.80, 0.755, 0.70]) * (1 - 0.22 * back)[..., None]
+            base = tint(base, 0.20 * corners * (0.3 + 0.7 * back), np.array([0.78, 0.52, 0.48]))
+            vessels = np.clip(1 - np.abs(np.sin(2 * np.pi * (u * 9 + 0.35 * np.sin(v * 17 + u * 40))) * 9), 0, 1)
+            base = tint(base, 0.25 * vessels * corners * back, np.array([0.66, 0.30, 0.27]))
+            relief = 0.0 * u
+            rough = 0.10 + 0.04 * back
         else:
-            rays = np.sin(np.arctan2(y, x) * 19 + np.cos(rad * 20)) * 0.5 + 0.5
-            base = rgb("eye") * (0.90 + 1.85 * rays[..., None])
-            base = tint(base, np.clip((0.42 - rad) * 18, 0, 1), (0.035, 0.022, 0.014))
-            base = tint(base, np.clip((rad - 0.81) * 4.5, 0, 0.9), (0.075, 0.047, 0.022))
-            base = tint(
-                base,
-                0.68 * np.exp(-(((x + 0.21) / 0.12) ** 2) - ((y - 0.29) / 0.13) ** 2),
-                (0.87, 0.81, 0.71),
-            )
-        relief = 0.0 * u
-        rough = 0.34 + 0.05 * u
+            # Iris stroma: radial fibres and crypts over the recipe color, a lighter collarette around the
+            # pupil and a dark limbal ring. A small soft catchlight keeps the eye alive under a flat sky.
+            angle = np.arctan2(y, x)
+            fibres = 0.5 + 0.5 * np.sin(angle * 61 + 2.4 * np.sin(rad * 13 + angle * 3))
+            fibres = 0.55 * fibres + 0.45 * (0.5 + 0.5 * np.sin(angle * 23 + np.cos(rad * 17)))
+            crypts = np.clip((np.sin(angle * 11 + 5 * rad) * np.cos(rad * 21 - angle * 2) - 0.55) * 3, 0, 1)
+            collarette = np.exp(-(((rad - 0.54) / 0.06) ** 2))
+            base = rgb("eye") * (0.75 + 1.6 * fibres[..., None])
+            base = tint(base, 0.45 * collarette, np.clip(rgb("eye") * 2.6 + np.array([0.08, 0.06, 0.02]), 0, 1))
+            base = tint(base, 0.35 * crypts * (rad > 0.45), rgb("eye") * 0.45)
+            base = tint(base, np.clip((rad - 0.80) * 5.5, 0, 0.92), rgb("eye") * 0.30)
+            base = tint(base, np.clip((0.42 - rad) * 18, 0, 1), (0.012, 0.010, 0.009))
+            base = tint(base, 0.45 * np.exp(-(((x + 0.20) / 0.07) ** 2) - ((y - 0.26) / 0.07) ** 2),
+                        (0.87, 0.84, 0.78))
+            relief = 0.0 * u
+            rough = 0.06 + 0.02 * u
     elif tile == "metal":
         base = np.array([0.57, 0.42, 0.24]) * (0.86 + 0.14 * stipple[..., None])
         rough = 0.48 + 0.09 * broad
@@ -151,11 +149,17 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
         relief = seam + buff * 0.40
     dy, dx = np.gradient(relief)
     nx, ny = -dx * 0.20, -dy * 0.20
+    occlusion = np.full(u.shape, 0.97)
+    if tile == "face":
+        sculpt = complexion.sculpt_surface(u, v)
+        nx += 0.52 * np.clip(2 * sculpt[:,:,0] - 1, -0.38, 0.38)
+        ny += 0.52 * np.clip(2 * sculpt[:,:,1] - 1, -0.38, 0.38)
+        occlusion *= 0.72 + 0.28 * sculpt[:,:,2]
     nz = 1 / np.sqrt(1 + nx**2 + ny**2)
     normals = np.stack((nx * nz, ny * nz, nz), axis=2) * 0.5 + 0.5
     orm = np.stack(
         (
-            np.full(u.shape, 0.97),
+            occlusion,
             np.broadcast_to(rough, u.shape),
             np.full(u.shape, 0.66 if tile == "metal" else 0),
         ),
@@ -165,10 +169,15 @@ def pigment(tile, u, v, a, anatomy, style, seed, skin_ref=None):
 
 
 def _skin_reference(color, appearance):
-    """Median baked body skin (stored sRGB) near the recipe's skin tone."""
+    """Median baked body skin (stored sRGB) near the recipe's skin tone.
+
+    Skin is told from dusty or earth-toned cloth of similar brightness by its hue: the red-green and
+    green-blue differences must match the recipe's as well as the level."""
     target = np.array([appearance["skin_" + ch] for ch in "rgb"]) * 0.95
     pixels = color[..., :3].reshape(-1, 3)
-    close = pixels[np.abs(pixels - target).max(axis=1) < 0.09]
+    hue = np.abs((pixels[:, 0] - pixels[:, 1]) - (target[0] - target[1]))
+    hue = np.maximum(hue, np.abs((pixels[:, 1] - pixels[:, 2]) - (target[1] - target[2])))
+    close = pixels[(np.abs(pixels - target).max(axis=1) < 0.09) & (hue < 0.035)]
     return np.median(close, axis=0) if len(close) > 500 else None
 
 

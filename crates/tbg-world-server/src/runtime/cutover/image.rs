@@ -17,7 +17,7 @@ use tokio::time::Instant;
 
 /// 2: residents carry each mount's own experience (ADR-0031). An authority
 /// that writes another version hands off through the cold path.
-const VERSION: u8 = 2;
+const VERSION: u8 = 3;
 
 /// Each mount's experience as the region holds it, the selected mount first.
 fn mount_experience(
@@ -58,6 +58,7 @@ pub(super) struct ResidentImage {
     mounts: Vec<(String, u32)>,
     balance: u64,
     wallet_revision: u64,
+    carriage_revision: u64,
     appearance: u8,
     account: Option<[u8; 32]>,
     appearance_cooldown_ms: u64,
@@ -89,6 +90,7 @@ impl Owner {
             let mounts = mount_experience(region, r.handle)?;
             if r.location.unconfirmed(actor.pose.position)
                 || !r.progress.settled(borrowed(&mounts))
+                || !r.armory.settled(region, r.handle)
                 || region.character_revision(r.handle).ok()? != revision
             {
                 return None;
@@ -107,6 +109,7 @@ impl Owner {
                 mounts,
                 balance: r.wallet.balance,
                 wallet_revision: r.wallet.revision,
+                carriage_revision: r.carriage_revision,
                 appearance,
                 account,
                 appearance_cooldown_ms,
@@ -253,6 +256,10 @@ impl Owner {
                     now,
                 )?,
                 farm: None,
+                vault: None,
+                market: None,
+                workshop: None,
+                carriage_revision: row.carriage_revision,
                 handle,
                 location: Location::new(&stored, now),
                 session,
@@ -264,6 +271,10 @@ impl Owner {
                 respawn_reservation: None,
                 respawn_control: None,
                 progress: Progress::new(row.mounts, now),
+                // ECO04: the actor kept its belt; provenance is reread on the next tick.
+                armory: Default::default(),
+                gear: Default::default(),
+                life: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;
@@ -300,6 +311,7 @@ mod tests {
                 ],
                 balance: 12,
                 wallet_revision: 1,
+                carriage_revision: 1,
                 appearance: 0,
                 account: None,
                 appearance_cooldown_ms: 0,
@@ -312,7 +324,10 @@ mod tests {
 
     #[test]
     fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
-        assert_eq!(VERSION, 2, "ADR-0031 changed what a resident row holds");
+        assert_eq!(
+            VERSION, 3,
+            "character checkpoints include carried weapon entitlements"
+        );
         let text = serde_json::to_string(&sealed()).unwrap();
         let mounts = r#""mounts":[["carnotaurus-forest",45],["starter-mount",120]]"#;
         assert!(text.contains(mounts), "{text}");

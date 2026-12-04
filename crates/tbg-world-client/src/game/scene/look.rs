@@ -1,12 +1,13 @@
 //! Frontier look of the world camera: colour grade, sharpening and contact shade.
 
 use bevy::{
-    anti_alias::contrast_adaptive_sharpening::ContrastAdaptiveSharpening,
     ecs::system::EntityCommands,
     pbr::{ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel},
     prelude::*,
     render::view::{ColorGrading, ColorGradingGlobal, ColorGradingSection},
 };
+
+const SHARPENING_STRENGTH: f32 = 0.35;
 
 /// `temporal` is the native path whose depth, normal and history buffers can carry occlusion.
 ///
@@ -27,10 +28,15 @@ pub(super) fn configure(camera: &mut EntityCommands, temporal: bool) {
             ..default()
         },
         // Restores the edge contrast that antialiasing softens.
-        ContrastAdaptiveSharpening {
+        #[cfg(not(target_arch = "wasm32"))]
+        bevy::anti_alias::contrast_adaptive_sharpening::ContrastAdaptiveSharpening {
             enabled: true,
-            sharpening_strength: 0.35,
+            sharpening_strength: SHARPENING_STRENGTH,
             denoise: false,
+        },
+        #[cfg(target_arch = "wasm32")]
+        super::web_sharpening::WorldSharpening {
+            strength: Vec4::new(SHARPENING_STRENGTH, 0.0, 0.0, 0.0),
         },
     ));
     if temporal {

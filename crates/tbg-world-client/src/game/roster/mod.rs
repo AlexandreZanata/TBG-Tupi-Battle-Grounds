@@ -29,7 +29,12 @@ impl Plugin for RosterPlugin {
             .add_systems(Startup, layout::setup)
             .add_systems(Update, input.before(map::input))
             .add_systems(Update, dispatch.after(input))
-            .add_systems(Update, mesh_lod::select)
+            .add_systems(Update, remember_confirmed_appearance)
+            .add_systems(Update, (mesh_lod::select, mesh_lod::titans))
+            .add_systems(
+                Update,
+                (super::titan_skins::bind, super::titan_skins::apply).chain(),
+            )
             .add_systems(Update, layout::update.after(input));
     }
 }
@@ -116,6 +121,25 @@ fn input(
         None => return,
     }
     state.consumed = true;
+}
+
+/// Keep the next launcher portrait in step with the last server-confirmed local explorer.
+fn remember_confirmed_appearance(
+    frame: Res<super::GameFrame>,
+    mut settings: ResMut<settings::SettingsState>,
+) {
+    let Some(row) = frame.entities.iter().find(|row| row.local) else {
+        return;
+    };
+    if uses_preference(row.appearance) {
+        return;
+    }
+    if let Some(look) = entries().get(usize::from(row.appearance))
+        && settings.appearance != look.id
+    {
+        settings.appearance.clone_from(&look.id);
+        settings::storage::save(&settings);
+    }
 }
 
 pub(in crate::game) fn uses_preference(raw: u8) -> bool {

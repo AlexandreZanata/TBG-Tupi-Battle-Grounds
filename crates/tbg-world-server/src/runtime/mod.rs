@@ -1,6 +1,7 @@
 //! The Tokio owner for both authoritative regions and their bounded ingress.
 
 mod appearance;
+mod armory;
 mod checkpoint;
 pub(crate) mod cutover;
 mod drain;
@@ -9,10 +10,15 @@ mod handoff;
 mod hunting;
 mod ingress;
 mod life;
+mod life_service;
 mod loop_tick;
+mod market;
+mod mount_gear;
 mod progress;
 mod reward;
 mod session;
+mod vault;
+mod workshop;
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
@@ -204,6 +210,7 @@ impl WorldHandle {
             residents: BTreeMap::new(),
             rewards: Vec::new(),
             ground: hunting::GroundState::new()?,
+            life_settlement: Default::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             ingress,
@@ -260,6 +267,10 @@ impl WorldHandle {
         if !self.gate.accepting() {
             return Err(AdmitError::Busy);
         }
+        // ADR-0035: the world opens only after the explorer has been created.
+        if authenticated.onboarding_required {
+            return Err(AdmitError::Unavailable);
+        }
         let remaining = authenticated
             .expires_at
             .duration_since(SystemTime::now())
@@ -276,6 +287,13 @@ impl WorldHandle {
                 peer,
                 stored: authenticated.character,
                 stabled: authenticated.stabled,
+                roster: authenticated.roster,
+                belt: authenticated.belt,
+                gear: authenticated.gear,
+                life: authenticated.life,
+                carried_weapons: authenticated.carried_weapons,
+                entitled_weapons: authenticated.entitled_weapons,
+                carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
@@ -296,7 +314,18 @@ pub(super) struct Admission {
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.
+    pub(super) carriage_revision: u64,
     pub(super) stabled: Vec<(String, u32)>,
+    /// ADR-0035: the owned dinosaurs as individuals and the owned weapons.
+    pub(super) roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
+    /// ECO04: the carried weapon instances; `None` keeps the legacy masks.
+    pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
+    /// ECO05: the gear installed on the owned dinosaurs, without catalog stats.
+    pub(super) gear: Vec<tbg_world_protocol::GearCard>,
+    /// ECO06: the stored health and record; `None` without independent life.
+    pub(super) life: Option<crate::persistence::life::StoredLife>,
+    pub(super) carried_weapons: u16,
+    pub(super) entitled_weapons: u16,
     pub(super) wallet: Wallet,
     pub(super) expires_at: CredentialExpiry,
     pub(super) reply: oneshot::Sender<Result<Session, AdmitError>>,
@@ -305,6 +334,10 @@ pub(super) struct Admission {
 pub(super) struct Resident {
     appearance: appearance::AppearanceState,
     farm: Option<farmers::Pending>,
+    vault: Option<vault::Pending>,
+    market: Option<market::Pending>,
+    workshop: Option<workshop::Pending>,
+    carriage_revision: u64,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
     pub(super) session: Option<SessionState>,
@@ -316,6 +349,12 @@ pub(super) struct Resident {
     pub(super) respawn_reservation: Option<tbg_world_core::CharacterReservation>,
     pub(super) respawn_control: Option<OwnedSemaphorePermit>,
     pub(super) progress: Progress,
+    /// ECO04: the carried weapons' provenance, pushed belt and wear writes.
+    pub(super) armory: armory::Armory,
+    /// ECO05: the stable gear request in flight and gear rereads.
+    pub(super) gear: mount_gear::GearState,
+    /// ECO06: the batched life writes, the life request in flight and the owner's view.
+    pub(super) life: life_service::LifeState,
 }
 
 pub(super) struct Staged {
@@ -333,6 +372,8 @@ pub(super) struct Owner {
     pub(super) residents: BTreeMap<CharacterId, Resident>,
     rewards: Vec<PendingReward>,
     ground: hunting::GroundState,
+    /// ECO06: deaths being settled and the loot expiry sweep.
+    life_settlement: life_service::Settlement,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
     pub(super) ingress: mpsc::Sender<QueuedInput>,
@@ -348,19 +389,29 @@ pub(super) fn spawn_admitted(
     world: &mut WorldState,
     stored: &StoredCharacter,
     stabled: &[(String, u32)],
+    roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
 ) -> Result<EntityHandle, AdmitError> {
     let reservation = world
         .reserve_character(stored.region, stored.character)
         .map_err(admit_error)?;
-    world
-        .spawn_reserved_with_mounts(
+    match roster {
+        Some(roster) => world.spawn_reserved_with_roster(
             reservation,
             stored.revision,
             stored.position,
             stored.experience,
             stabled,
-        )
-        .map_err(admit_error)
+            roster,
+        ),
+        None => world.spawn_reserved_with_mounts(
+            reservation,
+            stored.revision,
+            stored.position,
+            stored.experience,
+            stabled,
+        ),
+    }
+    .map_err(admit_error)
 }
 
 fn admit_error(error: WorldError) -> AdmitError {

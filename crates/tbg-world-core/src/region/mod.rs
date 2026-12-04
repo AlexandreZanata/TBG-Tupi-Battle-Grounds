@@ -1,24 +1,48 @@
 //! The single mutation stream for a fixed-step region and its committed AOI.
 
 mod admission;
+mod arsenal;
 mod checkpoint;
 mod combat;
+mod counter;
+mod mount_gear;
 pub(crate) use checkpoint::RegionImage;
 mod encounter;
+mod entitlement;
 mod farmers;
 mod fauna;
+pub(crate) mod mount_individual;
+pub use mount_individual::{MountGrowth, MountIndividual, MountPreview, OwnedMountView};
+mod justice;
+mod life;
 mod loadout;
 mod movement;
 mod passage;
 mod progression;
 mod respawn;
 mod riding;
+mod stable_ownership;
+mod vault;
 mod view;
 
+pub(crate) use arsenal::Arsenal;
+pub use arsenal::{ArmedWeapon, MAX_ARMED, WeaponProfile, upgraded_damage};
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
+pub use justice::{
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
+    OUTSIDER_TICKS, Reputation, Standing,
+};
+pub use life::{
+    DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
+    PVE_DEATH_WEAR_PERCENT, PVP_DEATH_WEAR_PERCENT,
+};
 pub use loadout::LoadoutCommand;
 pub(crate) use loadout::StableMountRule;
+pub use mount_gear::{
+    BODY_SLOT, GEAR_SPEED_MAX_BPS, GEAR_SPEED_MIN_BPS, GearModifiers, GearPiece, MAX_GEAR_SLOTS,
+    SADDLE_SLOT, gear_totals, with_gear,
+};
 pub(crate) use progression::Form;
 pub use riding::RideCommand;
 pub(crate) use riding::RiderRules;
@@ -67,6 +91,8 @@ pub struct StepResult {
     pub defeats: Vec<DefeatEvent>,
     pub encounter_event: Option<EncounterEvent>,
     pub oldest_spawn_due_ticks: u64,
+    /// ECO06: dinosaurs incapacitated and explorers defeated this tick.
+    pub life_events: Vec<LifeEvent>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -94,12 +120,16 @@ pub struct RegionState {
     pub(super) definition: RegionDefinition,
     pub(super) tick: Tick,
     pub(super) rng: SimulationRng,
+    /// The secret wildlife birth key; never derived from or fed back into `rng` (ADR-0035).
+    pub(super) birth_key: crate::genetics::BirthSeed,
     pub(super) next_entity: Option<EntityId>,
     pub(super) next_ingress: Option<IngressOrder>,
     pub(super) next_spawn: Option<SpawnOrdinal>,
     pub(super) entities: BTreeMap<EntityId, Entity>,
     farmers: Vec<EntityHandle>,
     pub(super) reusable_generations: BTreeMap<EntityId, EntityGeneration>,
+    /// Extra AOI reach needed for rounded colossal trunks in this region.
+    extended_body_reach_cm: i32,
     pub(super) spatial: SpatialIndex,
     pub(super) characters: BTreeMap<CharacterId, EntityHandle>,
     pub(super) reservations: BTreeSet<CharacterId>,
@@ -114,6 +144,11 @@ pub struct RegionState {
     pub(super) rider: Option<RiderRules>,
     pub(super) weapons: Vec<WeaponRules>,
     pub(super) stable_mounts: Vec<StableMountRule>,
+    pub(super) mount_rules: Option<mount_individual::MountGrowth>,
+    /// ECO06: dinosaurs that fell, shown on the ground until the tick they leave.
+    pub(super) fallen: Vec<(EntityHandle, Tick)>,
+    /// ECO06: defeats and incapacitations awaiting durable settlement.
+    pub(super) life_events: Vec<life::LifeEvent>,
 }
 
 impl RegionState {
@@ -129,9 +164,18 @@ impl RegionState {
             world,
             id,
             run,
+            extended_body_reach_cm: definition
+                .species()
+                .iter()
+                .flat_map(|s| std::iter::once(s).chain(s.elite()))
+                .filter(|s| s.attack().is_some_and(|a| a.contact.is_some()))
+                .map(|s| s.body_half_length_cm())
+                .max()
+                .unwrap_or(0),
             definition,
             tick: Tick::ZERO,
             rng: SimulationRng::new(seed),
+            birth_key: crate::genetics::wildlife_key(seed, id.get()),
             next_entity: Some(EntityId::FIRST),
             next_ingress: Some(IngressOrder::FIRST),
             next_spawn: Some(SpawnOrdinal::FIRST),
@@ -151,6 +195,9 @@ impl RegionState {
             rider: None,
             weapons: Vec::new(),
             stable_mounts: Vec::new(),
+            mount_rules: None,
+            fallen: Vec::new(),
+            life_events: Vec::new(),
         }
     }
 
@@ -226,8 +273,10 @@ impl RegionState {
         self.advance_fauna(tick);
         self.advance_farmers(tick);
         let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
+        self.advance_justice(tick);
         self.evolve_characters();
         self.tick = tick;
+        self.clear_fallen();
         Ok(StepResult {
             tick,
             movement_results,
@@ -236,6 +285,7 @@ impl RegionState {
             defeats,
             encounter_event,
             oldest_spawn_due_ticks: 0,
+            life_events: self.take_life_events(),
         })
     }
 

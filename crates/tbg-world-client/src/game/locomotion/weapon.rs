@@ -77,7 +77,7 @@ impl WeaponLayers {
     pub(in crate::game) fn stroke(&self) -> Option<crate::game::ik::WeaponStroke> {
         use crate::game::ik::WeaponStroke;
         match self.action {
-            Some(0) => Some(WeaponStroke::Aim),
+            Some(0) => Some(WeaponStroke::Aim(self.phases[0])),
             Some(1) => Some(WeaponStroke::Release(self.phases[1])),
             Some(2) => Some(WeaponStroke::Reload(self.phases[2])),
             _ => None,
@@ -86,6 +86,13 @@ impl WeaponLayers {
 
     pub(in crate::game) fn reload_phase(&self) -> Option<f32> {
         (self.action == Some(2)).then_some(self.phases[2])
+    }
+
+    /// The timed action (1 shot recovery, 2 reload) and its authoritative phase.
+    pub(in crate::game) fn timed_phase(&self) -> Option<(usize, f32)> {
+        self.action
+            .filter(|action| *action > 0)
+            .map(|action| (action, self.phases[action]))
     }
 
     pub(in crate::game) fn sample(
@@ -112,16 +119,16 @@ impl WeaponLayers {
                 } else {
                     self.phases[i] * length
                 };
+                // A profile with its own reload arms keeps little of the generic stroke.
+                let profile = if i == 2 {
+                    crate::game::presentation::profile::for_weapon(self.weapon_id)
+                        .reload_clip_weight
+                } else {
+                    1.0
+                };
                 out.push((
                     node,
-                    // Class-specific arms replace the generic two-handed reload stroke.
-                    self.weights[i]
-                        * LAYERED_WEIGHT
-                        * if self.weapon_id == 4 && i == 2 {
-                            0.12
-                        } else {
-                            1.0
-                        },
+                    self.weights[i] * LAYERED_WEIGHT * profile,
                     at.min((length - 0.001).max(0.0)),
                 ));
             }

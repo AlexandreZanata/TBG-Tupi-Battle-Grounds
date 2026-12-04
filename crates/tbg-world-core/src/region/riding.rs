@@ -131,6 +131,9 @@ impl RegionState {
         let Some(rules) = self.rider.clone() else {
             return;
         };
+        // ECO06: the dinosaur keeps the health it has; the rider shows their own.
+        self.stash_body(handle);
+        let mount_hp = self.entity(handle).map(|e| e.vitals.hp).unwrap_or(1);
         let Ok(entity) = self.entity(handle) else {
             return;
         };
@@ -180,6 +183,7 @@ impl RegionState {
         };
         if let Ok(parked) = self.entity_mut(mount) {
             parked.pose.facing = pose.facing;
+            parked.vitals.hp = mount_hp.max(1);
         }
         if let Ok(entity) = self.entity_mut(handle) {
             entity.content_key = rules.key;
@@ -191,15 +195,25 @@ impl RegionState {
         }
         self.spatial.update(handle, pose.position, landing);
         self.set_riding(handle, Riding::OnFoot { mount });
+        self.refresh_mount(handle, super::mount_individual::HpPolicy::Keep);
+        self.load_body(handle);
     }
 
     /// The rider takes the mount's place and form; the parked entity goes.
     fn finish_mount(&mut self, handle: EntityHandle, mount: EntityHandle) {
+        // ECO06: the explorer keeps the health they had on foot.
+        self.stash_body(handle);
         let Ok(parked) = self.entity(mount) else {
             self.set_riding(handle, Riding::Mounted);
             return;
         };
+        let parked_hp = parked.vitals.hp;
         let (pose, key, profile) = (parked.pose, parked.content_key.clone(), parked.profile);
+        if let Ok(actor) = self.entity_mut(handle).and_then(|e| e.character_mut())
+            && let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+        {
+            actor.mount_health.entry(instance).or_default().hp = Some(parked_hp);
+        }
         let _ = self.despawn(mount);
         let Ok(entity) = self.entity_mut(handle) else {
             return;
@@ -210,6 +224,7 @@ impl RegionState {
         entity.pose = pose;
         self.spatial.update(handle, from, pose.position);
         self.set_riding(handle, Riding::Mounted);
+        self.load_body(handle);
     }
 
     fn set_riding(&mut self, handle: EntityHandle, riding: Riding) {
@@ -225,12 +240,64 @@ impl RegionState {
     /// Back on the mount after a respawn: the form follows experience again
     /// and a parked mount left behind goes away.
     pub(super) fn remount(&mut self, handle: EntityHandle) {
+        // ECO06: a parked dinosaur left behind keeps its health; a fallen one is not ridden.
+        let parked = self
+            .entity(handle)
+            .ok()
+            .and_then(|e| e.character().ok())
+            .and_then(|c| c.riding.parked());
+        let parked_hp = parked.and_then(|p| self.entity(p).ok().map(|e| e.vitals.hp));
+        if let (Some(hp), Ok(actor)) = (
+            parked_hp,
+            self.entity_mut(handle).and_then(|e| e.character_mut()),
+        ) && let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+        {
+            actor.mount_health.entry(instance).or_default().hp = Some(hp);
+        }
+        let owner = self
+            .entity(handle)
+            .and_then(|e| e.character())
+            .is_ok_and(|c| c.roster && !c.individuals.is_empty());
+        let standing = self.mount_standing(handle);
+        if owner && !standing {
+            if let Ok(actor) = self.entity_mut(handle).and_then(|e| e.character_mut()) {
+                actor.riding = Riding::Unmounted;
+            }
+            if let Some(mount) = parked {
+                let _ = self.despawn(mount);
+            }
+            if let Some(rules) = self.rider.clone()
+                && let Ok(entity) = self.entity_mut(handle)
+            {
+                entity.content_key = rules.key;
+                entity.profile = rules.profile;
+            }
+            self.refresh_mount(handle, super::mount_individual::HpPolicy::Keep);
+            self.load_body(handle);
+            return;
+        }
+        if owner
+            && let Ok(actor) = self.entity_mut(handle).and_then(|e| e.character_mut())
+            && actor.riding == Riding::Unmounted
+        {
+            // The dinosaur stands again: the explorer rides it after respawning.
+            actor.riding = Riding::Mounted;
+        }
+        self.remount_form(handle);
+        self.load_body(handle);
+    }
+
+    pub(super) fn remount_form(&mut self, handle: EntityHandle) {
         let Ok(entity) = self.entity_mut(handle) else {
             return;
         };
         let Ok(actor) = entity.character_mut() else {
             return;
         };
+        if actor.riding == Riding::Unmounted {
+            // No dinosaur to climb back on: the explorer stays on foot.
+            return;
+        }
         let parked = actor.riding.parked();
         let experience = actor.experience;
         let mount_key = actor.mount_key.clone();
@@ -269,7 +336,7 @@ impl RegionState {
     /// -> back -> diagonals -> front, inner then outer ring), rejecting points
     /// inside static obstacles OR live blocking entities so dismounting never
     /// lands inside another player, parked mount, or animal.
-    fn landing(
+    pub(super) fn landing(
         &self,
         rider: EntityHandle,
         pose: MovePose,

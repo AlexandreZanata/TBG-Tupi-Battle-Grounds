@@ -91,7 +91,7 @@ pub(super) fn windup(
     dt: f32,
     weights: &mut Vec<(AnimationNodeIndex, f32, f32)>,
 ) {
-    if let Some(node) = binding.node("windup")
+    if let Some(node) = binding.node("windup").or_else(|| binding.node("roar"))
         && let Some(duration) = clips.duration(node)
     {
         let elapsed = locomotion.windup_time.map_or(0.0, |t| t + dt);

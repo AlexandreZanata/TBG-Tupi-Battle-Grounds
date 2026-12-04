@@ -30,3 +30,9 @@ __pycache__/
 asset_source/creature_realism/**/*.blend
 asset_source/creature_realism/**/*.blend1
 asset_source/creature_realism/**/*.glb
+
+# Editable production masters for the two colossal species.
+!asset_source/creature_realism/brontosaurus/brontosaurus_highpoly.blend
+!asset_source/creature_realism/brontosaurus/brontosaurus_canonical_gameready.blend
+!asset_source/creature_realism/tyrannosaurus/tyrannosaurus_highpoly.blend
+!asset_source/creature_realism/tyrannosaurus/tyrannosaurus_canonical_gameready.blend

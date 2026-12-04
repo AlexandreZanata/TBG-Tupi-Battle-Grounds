@@ -3,6 +3,7 @@
 //! Callers name assets by stable ID and never by file path:
 //! [`spawn_asset`], [`play_animation`], [`attach_equipment`] and [`request_lod`].
 
+mod blink;
 mod catalog;
 mod instance;
 pub mod layers;
@@ -13,8 +14,9 @@ use bevy::prelude::*;
 
 pub use catalog::{AssetCatalog, CatalogState};
 pub use instance::{
-    AimBones, AnimalChain, AnimationBinding, AnimationRequest, AssetInstance, AttachedTo,
-    AttachmentPose, FallbackReason, InstanceState, ResolvedSockets,
+    ARTICULATED_JOINTS, AimBones, AnimalChain, AnimationBinding, AnimationRequest,
+    ArticulatedJoint, ArticulatedJoints, AssetInstance, AttachedTo, AttachmentPose, FallbackReason,
+    HandBones, InstanceState, ResolvedSockets, digit_joint_names,
 };
 pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
 
@@ -27,6 +29,7 @@ impl Plugin for AssetRegistryPlugin {
     fn build(&self, app: &mut App) {
         surfaces::install(app);
         app.init_asset::<catalog::RegistryAsset>()
+            .add_systems(Update, (blink::bind, blink::animate).chain())
             .init_asset_loader::<catalog::RegistryLoader>()
             .add_systems(Startup, catalog::start_loading)
             .add_systems(
@@ -74,6 +77,8 @@ pub fn attach_equipment(
     });
     entity
 }
+
+pub(crate) use instance::RequestedLod;
 
 /// Switches the displayed LOD; attachments survive the swap (ART-007-I05).
 pub fn request_lod(commands: &mut Commands, entity: Entity, lod: usize) {

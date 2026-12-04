@@ -2,27 +2,41 @@
   "schema_version": 1,
   "id": "capital",
   "online_id": 1,
-  "pt_br": "Posto dos Exploradores",
-  "en_us": "Explorer Outpost",
-  "bounds": {
-    "min_x_cm": -3500,
-    "min_z_cm": -3500,
-    "max_x_cm": 3500,
-    "max_z_cm": 3500
-  },
+  "pt_br": "Cidade dos Exploradores",
+  "en_us": "Explorer City",
+  "bounds": {"min_x_cm": -5350, "min_z_cm": -5150, "max_x_cm": 3500, "max_z_cm": 5200},
   "farmers": [
     {"id":"farmer-grower","name":"Iara","path":[[-2620,1730],[-2620,2110]],"work_ticks":145,"give":[0,2],"take":[1,1]},
     {"id":"farmer-storekeeper","name":"Bento","path":[[-1520,1430],[-1150,1430]],"work_ticks":190,"give":[2,1],"take":[0,2]},
     {"id":"farmer-carter","name":"Rosa","path":[[-1870,800],[-1530,800]],"work_ticks":115,"give":[1,1],"take":[0,2]}
   ],
-  "safe_zones": [{"min_x_cm": -3500, "min_z_cm": -2250, "max_x_cm": 2250, "max_z_cm": 3500}],
+  "safe_zones": [
+    {"min_x_cm": -3500, "min_z_cm": -2250, "max_x_cm": 2250, "max_z_cm": 3500},
+    {"min_x_cm": -5350, "min_z_cm": -5150, "max_x_cm": -3500, "max_z_cm": 5200},
+    {"min_x_cm": -3500, "min_z_cm": -5150, "max_x_cm": 3400, "max_z_cm": -3500},
+    {"min_x_cm": -3500, "min_z_cm": 3500, "max_x_cm": 3400, "max_z_cm": 5200}
+  ],
   "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
   "map_places": [
     {"id": "outpost-capybara-pen", "icon": "farm", "pt_br": "Fazenda de Caça", "en_us": "Hunting Farm", "x_cm": -2020, "z_cm": 2275, "radius_cm": 920, "ink": [176, 199, 134]},
-    {"id": "mount-stable", "icon": "stable", "pt_br": "Casa da Montaria", "en_us": "Mount Stable", "x_cm": 1550, "z_cm": -1190, "radius_cm": 280, "ink": [236, 203, 142]},
-    {"id": "explorer-lodge", "icon": "lodge", "pt_br": "Cabana do Explorador", "en_us": "Explorer Lodge", "x_cm": -1270, "z_cm": -1200, "radius_cm": 320, "ink": [224, 188, 139]},
+    {"id": "outpost-vault", "icon": "explorer_bank", "pt_br": "Banco dos Exploradores", "en_us": "Explorer Bank", "x_cm": 1500, "z_cm": 1760, "radius_cm": 270, "ink": [231, 188, 103]},
+    {"id": "mount-stable", "icon": "mount_stable", "pt_br": "Casa da Montaria", "en_us": "Mount Stable", "x_cm": 1550, "z_cm": -1190, "radius_cm": 280, "ink": [236, 203, 142]},
+    {"id": "explorer-lodge", "icon": "explorer_lodge", "pt_br": "Cabana dos Exploradores", "en_us": "Explorer Lodge", "x_cm": -1270, "z_cm": -1000, "radius_cm": 320, "ink": [224, 188, 139]},
     {"id": "forest-gate", "icon": "passage", "pt_br": "Portão da Floresta", "en_us": "Forest Gate", "x_cm": 3200, "z_cm": 0, "radius_cm": 160, "ink": [120, 218, 233]},
-    {"id": "plaza", "icon": "trail", "pt_br": "Praça do Posto", "en_us": "Outpost Plaza", "x_cm": 0, "z_cm": 0, "radius_cm": 380, "ink": [208, 189, 143]}
+    {"id": "plaza", "icon": "trail", "pt_br": "Praça do Posto", "en_us": "Outpost Plaza", "x_cm": 0, "z_cm": 0, "radius_cm": 380, "ink": [208, 189, 143]},
+    {"id": "city-resource-market", "icon": "resource_market", "pt_br": "Mercado de Recursos", "en_us": "Resource Market", "x_cm": -3445, "z_cm": -300, "radius_cm": 260, "ink": [222, 180, 87]},
+    {"id": "city-weapon-workshop", "icon": "weapon_workshop", "pt_br": "Oficina do Armeiro", "en_us": "Weaponsmith Workshop", "x_cm": 650, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]},
+    {"id": "city-frontier-forge", "icon": "frontier_forge", "pt_br": "Ferraria da Fronteira", "en_us": "Frontier Forge", "x_cm": -650, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]},
+    {"id": "city-mount-artisan", "icon": "mount_artisan", "pt_br": "Artesão de Montarias", "en_us": "Mount Artisan", "x_cm": 2075, "z_cm": -3765, "radius_cm": 260, "ink": [231, 199, 137]},
+    {"id": "city-clan-hall", "icon": "clan_hall", "pt_br": "Sede dos Clãs", "en_us": "Clan Hall", "x_cm": -3945, "z_cm": -1850, "radius_cm": 260, "ink": [132, 199, 186]},
+    {"id": "city-expedition-center", "icon": "expedition_center", "pt_br": "Central de Expedições", "en_us": "Expedition Center", "x_cm": -3945, "z_cm": -3310, "radius_cm": 260, "ink": [132, 199, 186]},
+    {"id": "city-player-market", "icon": "player_market", "pt_br": "Mercado de Jogadores", "en_us": "Player Market", "x_cm": -3965, "z_cm": 850, "radius_cm": 260, "ink": [222, 180, 87]},
+    {"id": "city-resource-farm", "icon": "resource_farm", "pt_br": "Fazenda de Recursos", "en_us": "Resource Farm", "x_cm": -1555, "z_cm": 3975, "radius_cm": 260, "ink": [171, 197, 119]},
+    {"id": "city-training-ground", "icon": "training_ground", "pt_br": "Área de Treinamento", "en_us": "Training Ground", "x_cm": 2110, "z_cm": 3875, "radius_cm": 260, "ink": [224, 142, 125]},
+    {"id": "city-ancestral-museum", "icon": "ancestral_museum", "pt_br": "Museu dos Ancestrais", "en_us": "Ancestral Museum", "x_cm": -3945, "z_cm": 2390, "radius_cm": 260, "ink": [132, 199, 186]},
+    {"id": "city-explorer-tavern", "icon": "explorer_tavern", "pt_br": "Taverna dos Exploradores", "en_us": "Explorer Tavern", "x_cm": 670, "z_cm": 3845, "radius_cm": 260, "ink": [132, 199, 186]},
+    {"id": "city-world-event-center", "icon": "world_event_center", "pt_br": "Centro de Eventos", "en_us": "World Event Center", "x_cm": -680, "z_cm": 3985, "radius_cm": 260, "ink": [184, 166, 225]},
+    {"id": "city-frontier-apothecary", "icon": "frontier_apothecary", "pt_br": "Botica da Fronteira", "en_us": "Frontier Apothecary", "x_cm": -2100, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]}
   ],
   "default_spawn_pad": "capital-arrival",
   "plaza": {
@@ -41,21 +55,42 @@
     { "min_x_cm": -2900, "min_z_cm": -900, "max_x_cm": -1700, "max_z_cm": 300 }
   ],
   "obstacles": [
-    { "min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240 },
-    { "min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520 },
-    { "min_x_cm": 2450, "min_z_cm": -3050, "max_x_cm": 3100, "max_z_cm": -2400 },
-    { "min_x_cm": 2400, "min_z_cm": 2250, "max_x_cm": 3000, "max_z_cm": 2900 },
-    { "min_x_cm": -3150, "min_z_cm": -3050, "max_x_cm": -2450, "max_z_cm": -2300 },
-    { "min_x_cm": -3500, "min_z_cm": 1060, "max_x_cm": -2220, "max_z_cm": 1140 },
-    { "min_x_cm": -1660, "min_z_cm": 1060, "max_x_cm": -580, "max_z_cm": 1140 },
-    { "min_x_cm": -660, "min_z_cm": 1060, "max_x_cm": -580, "max_z_cm": 1960 },
-    { "min_x_cm": -660, "min_z_cm": 2540, "max_x_cm": -580, "max_z_cm": 3500 },
-    { "min_x_cm": 620, "min_z_cm": -540, "max_x_cm": 740, "max_z_cm": -420 },
-    { "min_x_cm": 540, "min_z_cm": 490, "max_x_cm": 740, "max_z_cm": 630 },
-    { "min_x_cm": -2120, "min_z_cm": -1560, "max_x_cm": -1920, "max_z_cm": -1400 },
-    { "min_x_cm": 3090, "min_z_cm": -615, "max_x_cm": 3210, "max_z_cm": -495 },
-    { "min_x_cm": 3090, "min_z_cm": 495, "max_x_cm": 3210, "max_z_cm": 615 },
-    { "min_x_cm": 2580, "min_z_cm": -690, "max_x_cm": 2780, "max_z_cm": -530 }
+    {"min_x_cm": 1220, "min_z_cm": 1200, "max_x_cm": 1780, "max_z_cm": 1540},
+    {"min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240},
+    {"min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520},
+    {"min_x_cm": 2450, "min_z_cm": -3050, "max_x_cm": 3100, "max_z_cm": -2400},
+    {"min_x_cm": 2400, "min_z_cm": 2250, "max_x_cm": 3000, "max_z_cm": 2900},
+    {"min_x_cm": -3150, "min_z_cm": -3050, "max_x_cm": -2450, "max_z_cm": -2300},
+    {"min_x_cm": -3500, "min_z_cm": 1060, "max_x_cm": -2220, "max_z_cm": 1140},
+    {"min_x_cm": -1660, "min_z_cm": 1060, "max_x_cm": -580, "max_z_cm": 1140},
+    {"min_x_cm": -660, "min_z_cm": 1060, "max_x_cm": -580, "max_z_cm": 1960},
+    {"min_x_cm": -660, "min_z_cm": 2540, "max_x_cm": -580, "max_z_cm": 3500},
+    {"min_x_cm": 620, "min_z_cm": -540, "max_x_cm": 740, "max_z_cm": -420},
+    {"min_x_cm": 540, "min_z_cm": 490, "max_x_cm": 740, "max_z_cm": 630},
+    {"min_x_cm": -2120, "min_z_cm": -1560, "max_x_cm": -1920, "max_z_cm": -1400},
+    {"min_x_cm": 3090, "min_z_cm": -615, "max_x_cm": 3210, "max_z_cm": -495},
+    {"min_x_cm": 3090, "min_z_cm": 495, "max_x_cm": 3210, "max_z_cm": 615},
+    {"min_x_cm": 2580, "min_z_cm": -690, "max_x_cm": 2780, "max_z_cm": -530},
+    {"min_x_cm": -3550, "min_z_cm": 1060, "max_x_cm": -3501, "max_z_cm": 3540},
+    {"min_x_cm": -3550, "min_z_cm": 3501, "max_x_cm": -580, "max_z_cm": 3540},
+    {"min_x_cm": -4160, "min_z_cm": -630, "max_x_cm": -3700, "max_z_cm": 30},
+    {"min_x_cm": 320, "min_z_cm": -4480, "max_x_cm": 980, "max_z_cm": -4020},
+    {"min_x_cm": -980, "min_z_cm": -4480, "max_x_cm": -320, "max_z_cm": -4020},
+    {"min_x_cm": 1745, "min_z_cm": -4480, "max_x_cm": 2405, "max_z_cm": -4020},
+    {"min_x_cm": -4660, "min_z_cm": -2180, "max_x_cm": -4200, "max_z_cm": -1520},
+    {"min_x_cm": -4660, "min_z_cm": -3640, "max_x_cm": -4200, "max_z_cm": -2980},
+    {"min_x_cm": -4680, "min_z_cm": 520, "max_x_cm": -4220, "max_z_cm": 1180},
+    {"min_x_cm": -2205, "min_z_cm": 3665, "max_x_cm": -1875, "max_z_cm": 4285},
+    {"min_x_cm": 1780, "min_z_cm": 4130, "max_x_cm": 2440, "max_z_cm": 4590},
+    {"min_x_cm": -4660, "min_z_cm": 2060, "max_x_cm": -4200, "max_z_cm": 2720},
+    {"min_x_cm": 340, "min_z_cm": 4100, "max_x_cm": 1000, "max_z_cm": 4560},
+    {"min_x_cm": -1010, "min_z_cm": 4240, "max_x_cm": -350, "max_z_cm": 4700},
+    {"min_x_cm": -2430, "min_z_cm": -4480, "max_x_cm": -1770, "max_z_cm": -4020},
+    {"min_x_cm": -115, "min_z_cm": 3880, "max_x_cm": 75, "max_z_cm": 4020},
+    {"min_x_cm": 160, "min_z_cm": 3745, "max_x_cm": 260, "max_z_cm": 3995},
+    {"min_x_cm": -260, "min_z_cm": 3745, "max_x_cm": -160, "max_z_cm": 3995},
+    {"min_x_cm": -62, "min_z_cm": 3668, "max_x_cm": 62, "max_z_cm": 3792},
+    {"min_x_cm": -3722, "min_z_cm": -1002, "max_x_cm": -3598, "max_z_cm": -878}
   ],
   "spawn_pads": [
     {
@@ -153,61 +188,280 @@
     }
   ],
   "structures": [
+    {"id": "outpost-vault", "asset_id": "outpost_vault_a", "kind": "building", "x_cm": 1500, "z_cm": 1370, "yaw_deg": 180, "footprint": {"min_x_cm": 1220, "min_z_cm": 1200, "max_x_cm": 1780, "max_z_cm": 1540}},
+    {"id": "explorer-lodge", "asset_id": "outpost_lodge_a", "kind": "building", "x_cm": -1250, "z_cm": -1620, "yaw_deg": 0, "footprint": {"min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240}},
+    {"id": "mount-stable", "asset_id": "outpost_stable_a", "kind": "building", "x_cm": 1550, "z_cm": -1820, "yaw_deg": 0, "footprint": {"min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520}},
+    {"id": "farm-fence-nw-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3280, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-fence-nw-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2980, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-fence-nw-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2680, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-fence-nw-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2380, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-fence-ne-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1480, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-fence-ne-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1180, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-fence-ne-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -880, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-fence-w-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1250, "yaw_deg": 90},
+    {"id": "farm-fence-w-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1550, "yaw_deg": 90},
+    {"id": "farm-fence-w-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1850, "yaw_deg": 90},
+    {"id": "farm-fence-w-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2150, "yaw_deg": 90},
+    {"id": "farm-fence-w-5", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2450, "yaw_deg": 90},
+    {"id": "farm-fence-w-6", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2750, "yaw_deg": 90},
+    {"id": "farm-fence-w-7", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 3050, "yaw_deg": 90},
+    {"id": "farm-fence-w-8", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 3350, "yaw_deg": 90},
+    {"id": "farm-fence-en-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1210, "yaw_deg": 90},
+    {"id": "farm-fence-en-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1510, "yaw_deg": 90},
+    {"id": "farm-fence-en-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1810, "yaw_deg": 90},
+    {"id": "farm-fence-es-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 2700, "yaw_deg": 90},
+    {"id": "farm-fence-es-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 3000, "yaw_deg": 90},
+    {"id": "farm-fence-es-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 3300, "yaw_deg": 90},
+    {"id": "farm-fence-s-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3350, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3050, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2750, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2450, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-5", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2150, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-6", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1850, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-7", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1550, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-8", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1250, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-fence-s-9", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -950, "z_cm": 3515, "yaw_deg": 0},
+    {"id": "farm-gate-west", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": -2250, "z_cm": 1100, "yaw_deg": 0},
+    {"id": "farm-gate-east", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": -1630, "z_cm": 1100, "yaw_deg": 180},
+    {"id": "forest-gate-north", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": -555, "yaw_deg": -90},
+    {"id": "forest-gate-south", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": 555, "yaw_deg": 90},
+    {"id": "plaza-signpost", "asset_id": "outpost_signpost_a", "kind": "prop", "x_cm": 680, "z_cm": -480, "yaw_deg": 0},
+    {"id": "plaza-beacon", "asset_id": "city_plaza_beacon_a", "kind": "prop", "x_cm": 640, "z_cm": 560, "yaw_deg": 0, "scale_pct": 60},
+    {"id": "lodge-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": -2020, "z_cm": -1480, "yaw_deg": 14},
+    {"id": "trailhead-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 2680, "z_cm": -610, "yaw_deg": -25},
+    {"id": "city-resource-market", "asset_id": "city_resource_market_a", "kind": "building", "x_cm": -3930, "z_cm": -300, "yaw_deg": 90, "footprint": {"min_x_cm": -4160, "min_z_cm": -630, "max_x_cm": -3700, "max_z_cm": 30}},
+    {"id": "city-weapon-workshop", "asset_id": "city_weapon_workshop_a", "kind": "building", "x_cm": 650, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": 320, "min_z_cm": -4480, "max_x_cm": 980, "max_z_cm": -4020}},
+    {"id": "city-frontier-forge", "asset_id": "city_frontier_forge_a", "kind": "building", "x_cm": -650, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": -980, "min_z_cm": -4480, "max_x_cm": -320, "max_z_cm": -4020}},
+    {"id": "city-mount-artisan", "asset_id": "city_mount_artisan_a", "kind": "building", "x_cm": 2075, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": 1745, "min_z_cm": -4480, "max_x_cm": 2405, "max_z_cm": -4020}},
+    {"id": "city-clan-hall", "asset_id": "city_clan_hall_a", "kind": "building", "x_cm": -4430, "z_cm": -1850, "yaw_deg": 90, "footprint": {"min_x_cm": -4660, "min_z_cm": -2180, "max_x_cm": -4200, "max_z_cm": -1520}},
+    {"id": "city-expedition-center", "asset_id": "city_expedition_center_a", "kind": "building", "x_cm": -4430, "z_cm": -3310, "yaw_deg": 90, "footprint": {"min_x_cm": -4660, "min_z_cm": -3640, "max_x_cm": -4200, "max_z_cm": -2980}},
+    {"id": "city-player-market", "asset_id": "city_player_market_a", "kind": "building", "x_cm": -4450, "z_cm": 850, "yaw_deg": 90, "footprint": {"min_x_cm": -4680, "min_z_cm": 520, "max_x_cm": -4220, "max_z_cm": 1180}},
+    {"id": "city-resource-farm", "asset_id": "city_resource_farm_a", "kind": "building", "x_cm": -2040, "z_cm": 3975, "yaw_deg": 90, "footprint": {"min_x_cm": -2205, "min_z_cm": 3665, "max_x_cm": -1875, "max_z_cm": 4285}},
+    {"id": "city-training-ground", "asset_id": "city_training_ground_a", "kind": "building", "x_cm": 2110, "z_cm": 4360, "yaw_deg": 180, "footprint": {"min_x_cm": 1780, "min_z_cm": 4130, "max_x_cm": 2440, "max_z_cm": 4590}},
+    {"id": "city-ancestral-museum", "asset_id": "city_ancestral_museum_a", "kind": "building", "x_cm": -4430, "z_cm": 2390, "yaw_deg": 90, "footprint": {"min_x_cm": -4660, "min_z_cm": 2060, "max_x_cm": -4200, "max_z_cm": 2720}},
+    {"id": "city-explorer-tavern", "asset_id": "city_explorer_tavern_a", "kind": "building", "x_cm": 670, "z_cm": 4330, "yaw_deg": 180, "footprint": {"min_x_cm": 340, "min_z_cm": 4100, "max_x_cm": 1000, "max_z_cm": 4560}},
+    {"id": "city-world-event-center", "asset_id": "city_world_event_center_a", "kind": "building", "x_cm": -680, "z_cm": 4470, "yaw_deg": 180, "footprint": {"min_x_cm": -1010, "min_z_cm": 4240, "max_x_cm": -350, "max_z_cm": 4700}},
+    {"id": "city-frontier-apothecary", "asset_id": "city_frontier_apothecary_a", "kind": "building", "x_cm": -2100, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": -2430, "min_z_cm": -4480, "max_x_cm": -1770, "max_z_cm": -4020}},
+    {"id": "assembly-hearth", "asset_id": "outpost_camp_hearth_a", "kind": "prop", "x_cm": -20, "z_cm": 3950, "yaw_deg": 0},
+    {"id": "festival-bench-east", "asset_id": "city_plaza_bench_a", "kind": "prop", "x_cm": 210, "z_cm": 3870, "yaw_deg": 90},
+    {"id": "festival-bench-west", "asset_id": "city_plaza_bench_a", "kind": "prop", "x_cm": -210, "z_cm": 3870, "yaw_deg": -90},
+    {"id": "festival-planter", "asset_id": "city_plaza_planter_a", "kind": "prop", "x_cm": 0, "z_cm": 3730, "yaw_deg": 0},
+    {"id": "market-planter", "asset_id": "city_plaza_planter_a", "kind": "prop", "x_cm": -3660, "z_cm": -940, "yaw_deg": 0}
+  ],
+  "settlement_services": [
     {
-      "id": "explorer-lodge",
-      "asset_id": "outpost_lodge_a",
-      "kind": "building",
-      "x_cm": -1250,
-      "z_cm": -1620,
-      "yaw_deg": 0,
-      "footprint": { "min_x_cm": -1680, "min_z_cm": -1980, "max_x_cm": -820, "max_z_cm": -1240 }
+      "id": "explorer_bank",
+      "structure_id": "outpost-vault",
+      "marker_id": "outpost-vault",
+      "sector": "commerce",
+      "description": {"pt_br": "Guarde provisões, armas e Tupi Coins no cofre pessoal do posto.", "en_us": "Store supplies, weapons and Tupi Coins in the outpost personal vault."},
+      "npc": {"id": "resident-explorer-bank", "name": "Lídia", "role": {"pt_br": "Tesoureira", "en_us": "Treasurer"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": 1500, "z_cm": 1610, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "bank", "label": {"pt_br": "Cofre pessoal", "en_us": "Personal vault"}, "availability": "available"}
+      ]
     },
     {
-      "id": "mount-stable",
-      "asset_id": "outpost_stable_a",
-      "kind": "building",
-      "x_cm": 1550,
-      "z_cm": -1820,
-      "yaw_deg": 0,
-      "footprint": { "min_x_cm": 1160, "min_z_cm": -2080, "max_x_cm": 1940, "max_z_cm": -1520 }
+      "id": "resource_market",
+      "structure_id": "city-resource-market",
+      "marker_id": "city-resource-market",
+      "sector": "commerce",
+      "description": {"pt_br": "Consulte as bancas de fibras, ossos, couros e materiais da fronteira.", "en_us": "Browse the frontier stalls for fibers, hides, bones and expedition supplies."},
+      "npc": {"id": "resident-resource-market", "name": "Davi", "role": {"pt_br": "Mercador de recursos", "en_us": "Resource merchant"}, "model": "farmer_carter", "animation": "idle", "x_cm": -3610, "z_cm": -405, "yaw_deg": 90},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "barter", "label": {"pt_br": "Escambo", "en_us": "Barter"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
+      ]
     },
-    { "id": "farm-fence-nw-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3280, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-fence-nw-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2980, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-fence-nw-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2680, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-fence-nw-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2380, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-fence-ne-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1480, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-fence-ne-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1180, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-fence-ne-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -880, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-fence-w-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1250, "yaw_deg": 90 },
-    { "id": "farm-fence-w-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1550, "yaw_deg": 90 },
-    { "id": "farm-fence-w-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 1850, "yaw_deg": 90 },
-    { "id": "farm-fence-w-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2150, "yaw_deg": 90 },
-    { "id": "farm-fence-w-5", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2450, "yaw_deg": 90 },
-    { "id": "farm-fence-w-6", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 2750, "yaw_deg": 90 },
-    { "id": "farm-fence-w-7", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 3050, "yaw_deg": 90 },
-    { "id": "farm-fence-w-8", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3515, "z_cm": 3350, "yaw_deg": 90 },
-    { "id": "farm-fence-en-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1210, "yaw_deg": 90 },
-    { "id": "farm-fence-en-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1510, "yaw_deg": 90 },
-    { "id": "farm-fence-en-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 1810, "yaw_deg": 90 },
-    { "id": "farm-fence-es-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 2700, "yaw_deg": 90 },
-    { "id": "farm-fence-es-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 3000, "yaw_deg": 90 },
-    { "id": "farm-fence-es-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -620, "z_cm": 3300, "yaw_deg": 90 },
-    { "id": "farm-fence-s-1", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3350, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-2", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -3050, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-3", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2750, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-4", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2450, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-5", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -2150, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-6", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1850, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-7", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1550, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-8", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -1250, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-fence-s-9", "asset_id": "outpost_fence_a", "kind": "fence", "x_cm": -950, "z_cm": 3515, "yaw_deg": 0 },
-    { "id": "farm-gate-west", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": -2250, "z_cm": 1100, "yaw_deg": 0 },
-    { "id": "farm-gate-east", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": -1630, "z_cm": 1100, "yaw_deg": 180 },
-    { "id": "forest-gate-north", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": -555, "yaw_deg": -90 },
-    { "id": "forest-gate-south", "asset_id": "outpost_gate_post_a", "kind": "gate", "x_cm": 3150, "z_cm": 555, "yaw_deg": 90 },
-    { "id": "plaza-signpost", "asset_id": "outpost_signpost_a", "kind": "prop", "x_cm": 680, "z_cm": -480, "yaw_deg": 0 },
-    { "id": "plaza-hearth", "asset_id": "outpost_camp_hearth_a", "kind": "prop", "x_cm": 640, "z_cm": 560, "yaw_deg": -18 },
-    { "id": "lodge-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": -2020, "z_cm": -1480, "yaw_deg": 14 },
-    { "id": "trailhead-crates", "asset_id": "outpost_crates_a", "kind": "prop", "x_cm": 2680, "z_cm": -610, "yaw_deg": -25 }
+    {
+      "id": "weapon_workshop",
+      "structure_id": "city-weapon-workshop",
+      "marker_id": "city-weapon-workshop",
+      "sector": "crafts",
+      "description": {"pt_br": "Fabrique, aprimore e repare arcos, bestas e armas de fogo com Gael.", "en_us": "Craft, upgrade and repair bows, crossbows and firearms with Gael."},
+      "npc": {"id": "resident-weapon-workshop", "name": "Gael", "role": {"pt_br": "Armeiro", "en_us": "Weaponsmith"}, "model": "frontier_soldier", "animation": "idle", "x_cm": 755, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
+      ]
+    },
+    {
+      "id": "frontier_forge",
+      "structure_id": "city-frontier-forge",
+      "marker_id": "city-frontier-forge",
+      "sector": "crafts",
+      "description": {"pt_br": "Refine couros, ossos, madeira e fibras em materiais e componentes na fornalha.", "en_us": "Refine hides, bones, timber and fiber into materials and components at the forge."},
+      "npc": {"id": "resident-frontier-forge", "name": "Maíra", "role": {"pt_br": "Ferreira", "en_us": "Smith"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": -545, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "refine", "label": {"pt_br": "Refinar", "en_us": "Refine"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "components", "label": {"pt_br": "Componentes", "en_us": "Components"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "recipes", "label": {"pt_br": "Receitas", "en_us": "Recipes"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
+      ]
+    },
+    {
+      "id": "mount_stable",
+      "structure_id": "mount-stable",
+      "marker_id": "mount-stable",
+      "sector": "mounts",
+      "description": {"pt_br": "Encontre os dinossauros do estábulo e consulte a experiência de cada montaria.", "en_us": "Meet the stable dinosaurs and check each mount’s individual experience."},
+      "npc": {"id": "resident-mount-stable", "name": "Nilo", "role": {"pt_br": "Mestre do estábulo", "en_us": "Stable master"}, "model": "human_base", "animation": "idle", "x_cm": 1780, "z_cm": -1300, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "mounts", "label": {"pt_br": "Montarias", "en_us": "Mounts"}, "availability": "available"},
+        {"id": "recovery", "label": {"pt_br": "Recuperação", "en_us": "Recovery"}, "availability": "available"},
+        {"id": "skins", "label": {"pt_br": "Skins", "en_us": "Skins"}, "availability": "coming_soon"},
+        {"id": "saddles", "label": {"pt_br": "Selas", "en_us": "Saddles"}, "availability": "available"},
+        {"id": "armor", "label": {"pt_br": "Armaduras", "en_us": "Armor"}, "availability": "available"},
+        {"id": "accessories", "label": {"pt_br": "Acessórios", "en_us": "Accessories"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "mount_artisan",
+      "structure_id": "city-mount-artisan",
+      "marker_id": "city-mount-artisan",
+      "sector": "mounts",
+      "description": {"pt_br": "Fabrique, aprimore e repare selas e armaduras ajustadas à anatomia de cada dinossauro.", "en_us": "Craft, upgrade and repair saddles and armor fitted to each dinosaur’s anatomy."},
+      "npc": {"id": "resident-mount-artisan", "name": "Iraci", "role": {"pt_br": "Artesã de selas", "en_us": "Saddler"}, "model": "farmer_grower", "animation": "idle", "x_cm": 2180, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "gear", "label": {"pt_br": "Equipamentos", "en_us": "Equipment"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
+      ]
+    },
+    {
+      "id": "explorer_lodge",
+      "structure_id": "explorer-lodge",
+      "marker_id": "explorer-lodge",
+      "sector": "plaza",
+      "description": {"pt_br": "Consulte o quadro de contratos, missões e mapas de exploração.", "en_us": "Visit the notice board for expedition maps, quests and hunting contracts."},
+      "npc": {"id": "resident-explorer-lodge", "name": "Joana", "role": {"pt_br": "Cartógrafa", "en_us": "Cartographer"}, "model": "relic_scout", "animation": "idle", "x_cm": -1490, "z_cm": -1110, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "available", "label": {"pt_br": "Disponíveis", "en_us": "Available"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "in_progress", "label": {"pt_br": "Em andamento", "en_us": "In progress"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "completed", "label": {"pt_br": "Concluídas", "en_us": "Completed"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "wanted", "label": {"pt_br": "Procurados", "en_us": "Wanted"}, "availability": "available"}
+      ]
+    },
+    {
+      "id": "clan_hall",
+      "structure_id": "city-clan-hall",
+      "marker_id": "city-clan-hall",
+      "sector": "social",
+      "description": {"pt_br": "Conheça o salão de reuniões, os estandartes e o registro dos clãs.", "en_us": "Visit the meeting hall, clan banners and membership register."},
+      "npc": {"id": "resident-clan-hall", "name": "Raul", "role": {"pt_br": "Arauto dos clãs", "en_us": "Clan herald"}, "model": "frontier_soldier", "animation": "idle", "x_cm": -4110, "z_cm": -1955, "yaw_deg": 90},
+      "capabilities": [
+        {"id": "my_clan", "label": {"pt_br": "Meu clã", "en_us": "My clan"}, "availability": "coming_soon"},
+        {"id": "search", "label": {"pt_br": "Procurar", "en_us": "Search"}, "availability": "coming_soon"},
+        {"id": "invites", "label": {"pt_br": "Convites", "en_us": "Invitations"}, "availability": "coming_soon"},
+        {"id": "ranking", "label": {"pt_br": "Ranking", "en_us": "Rankings"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "expedition_center",
+      "structure_id": "city-expedition-center",
+      "marker_id": "city-expedition-center",
+      "sector": "social",
+      "description": {"pt_br": "Estude as rotas no mapa de campanha e encontre o ponto de reunião dos grupos.", "en_us": "Study the campaign routes and find the assembly point for expedition parties."},
+      "npc": {"id": "resident-expedition-center", "name": "Celina", "role": {"pt_br": "Guia de expedições", "en_us": "Expedition guide"}, "model": "relic_scout", "animation": "idle", "x_cm": -4110, "z_cm": -3415, "yaw_deg": 90},
+      "capabilities": [
+        {"id": "find_group", "label": {"pt_br": "Procurar grupo", "en_us": "Find a party"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "create", "label": {"pt_br": "Criar expedição", "en_us": "Create expedition"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
+        {"id": "my_group", "label": {"pt_br": "Meu grupo", "en_us": "My party"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]}
+      ]
+    },
+    {
+      "id": "player_market",
+      "structure_id": "city-player-market",
+      "marker_id": "city-player-market",
+      "sector": "commerce",
+      "description": {"pt_br": "Consulte o entreposto reservado a anúncios e trocas entre exploradores.", "en_us": "Visit the exchange reserved for listings and trade between explorers."},
+      "npc": {"id": "resident-player-market", "name": "Bira", "role": {"pt_br": "Corretor de trocas", "en_us": "Exchange broker"}, "model": "human_base", "animation": "idle", "x_cm": -4130, "z_cm": 745, "yaw_deg": 90},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "list", "label": {"pt_br": "Anunciar", "en_us": "List"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "listings", "label": {"pt_br": "Meus anúncios", "en_us": "My listings"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "history", "label": {"pt_br": "Histórico", "en_us": "History"}, "availability": "coming_soon", "allowed_reputations": ["citizen", "outsider"]}
+      ]
+    },
+    {
+      "id": "resource_farm",
+      "structure_id": "city-resource-farm",
+      "marker_id": "city-resource-farm",
+      "sector": "agriculture",
+      "description": {"pt_br": "Encontre Iara, Bento e Rosa na fazenda de caça para trabalhar e trocar materiais.", "en_us": "Meet Iara, Bento and Rosa on the hunting farm for material exchanges."},
+      "npc": {"id": "resident-resource-farm", "name": "Zélia", "role": {"pt_br": "Encarregada da horta", "en_us": "Farm steward"}, "model": "farmer_grower", "animation": "idle", "x_cm": -1720, "z_cm": 3870, "yaw_deg": 90},
+      "capabilities": [
+        {"id": "farmer", "label": {"pt_br": "Agricultores", "en_us": "Farmers"}, "availability": "available"},
+        {"id": "harvest", "label": {"pt_br": "Coleta", "en_us": "Harvest"}, "availability": "coming_soon"},
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "training_ground",
+      "structure_id": "city-training-ground",
+      "marker_id": "city-training-ground",
+      "sector": "training",
+      "description": {"pt_br": "Conheça os alvos, as marcações de distância e os postos de instrução.", "en_us": "Inspect the practice targets, range markings and instruction posts."},
+      "npc": {"id": "resident-training-ground", "name": "Rui", "role": {"pt_br": "Instrutor", "en_us": "Drill instructor"}, "model": "frontier_soldier", "animation": "idle", "x_cm": 2005, "z_cm": 4040, "yaw_deg": 180},
+      "capabilities": [
+        {"id": "targets", "label": {"pt_br": "Alvos", "en_us": "Targets"}, "availability": "coming_soon"},
+        {"id": "practice", "label": {"pt_br": "Treino", "en_us": "Training"}, "availability": "coming_soon"},
+        {"id": "statistics", "label": {"pt_br": "Estatísticas", "en_us": "Statistics"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "ancestral_museum",
+      "structure_id": "city-ancestral-museum",
+      "marker_id": "city-ancestral-museum",
+      "sector": "social",
+      "description": {"pt_br": "Explore o acervo de fósseis, espécies e vestígios da antiga fronteira.", "en_us": "Explore fossils, species records and traces of the ancient frontier."},
+      "npc": {"id": "resident-ancestral-museum", "name": "Luzia", "role": {"pt_br": "Curadora", "en_us": "Curator"}, "model": "relic_scout", "animation": "idle", "x_cm": -4110, "z_cm": 2285, "yaw_deg": 90},
+      "capabilities": [
+        {"id": "bestiary", "label": {"pt_br": "Bestiário", "en_us": "Bestiary"}, "availability": "coming_soon"},
+        {"id": "fossils", "label": {"pt_br": "Fósseis", "en_us": "Fossils"}, "availability": "coming_soon"},
+        {"id": "collections", "label": {"pt_br": "Coleções", "en_us": "Collections"}, "availability": "coming_soon"},
+        {"id": "achievements", "label": {"pt_br": "Conquistas", "en_us": "Achievements"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "explorer_tavern",
+      "structure_id": "city-explorer-tavern",
+      "marker_id": "city-explorer-tavern",
+      "sector": "social",
+      "description": {"pt_br": "Visite as mesas de encontro e o balcão de viajantes da cidade.", "en_us": "Meet fellow travelers at the city tables and common-room counter."},
+      "npc": {"id": "resident-explorer-tavern", "name": "Tadeu", "role": {"pt_br": "Taverneiro", "en_us": "Innkeeper"}, "model": "farmer_carter", "animation": "idle", "x_cm": 565, "z_cm": 4010, "yaw_deg": 180},
+      "capabilities": [
+        {"id": "services", "label": {"pt_br": "Serviços", "en_us": "Services"}, "availability": "coming_soon"},
+        {"id": "social", "label": {"pt_br": "Encontro social", "en_us": "Social gathering"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "world_event_center",
+      "structure_id": "city-world-event-center",
+      "marker_id": "city-world-event-center",
+      "sector": "events",
+      "description": {"pt_br": "Leia os anúncios de eventos e a pauta das expedições contra os grandes dinossauros.", "en_us": "Read event notices and expedition briefs for encounters with colossal dinosaurs."},
+      "npc": {"id": "resident-world-event-center", "name": "Sol", "role": {"pt_br": "Mensageira de eventos", "en_us": "Event herald"}, "model": "human_base", "animation": "idle", "x_cm": -785, "z_cm": 4150, "yaw_deg": 180},
+      "capabilities": [
+        {"id": "active", "label": {"pt_br": "Eventos ativos", "en_us": "Active events"}, "availability": "coming_soon"},
+        {"id": "calendar", "label": {"pt_br": "Calendário", "en_us": "Calendar"}, "availability": "coming_soon"},
+        {"id": "bosses", "label": {"pt_br": "World Bosses", "en_us": "World Bosses"}, "availability": "coming_soon"},
+        {"id": "rewards", "label": {"pt_br": "Recompensas", "en_us": "Rewards"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "frontier_apothecary",
+      "structure_id": "city-frontier-apothecary",
+      "marker_id": "city-frontier-apothecary",
+      "sector": "crafts",
+      "description": {"pt_br": "Compre e prepare ervas, tônicos e bálsamos e cuide da sua saúde e da sua montaria.", "en_us": "Buy and prepare herbs, tonics and balms, and tend to your health and your mount's."},
+      "npc": {"id": "resident-frontier-apothecary", "name": "Alda", "role": {"pt_br": "Boticária", "en_us": "Apothecary"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": -1995, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "recipes", "label": {"pt_br": "Preparar", "en_us": "Prepare"}, "availability": "available"},
+        {"id": "recovery", "label": {"pt_br": "Recuperação", "en_us": "Recovery"}, "availability": "available"}
+      ]
+    }
   ]
 }

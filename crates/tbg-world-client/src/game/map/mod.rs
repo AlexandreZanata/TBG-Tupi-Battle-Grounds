@@ -21,7 +21,7 @@ use tbg_world_core::{
     content::{Catalog, RegionDefinition},
 };
 
-pub(super) use interaction::{input, world_input_enabled};
+pub(super) use interaction::{WorldInput, input, world_input_enabled};
 pub(super) use landmarks::{populate as populate_places, update as update_places};
 pub(super) use layout::setup;
 pub(super) use markers::update as update_markers;
