@@ -432,7 +432,13 @@ fn ordered(t: &[f32]) -> bool {
     t.windows(2).all(|pair| pair[0] <= pair[1]) && t.iter().all(|t| (0.0..=1.0).contains(t))
 }
 
-fn hand_keys(raw: &[RawHandKey]) -> Result<Vec<HandKey>, String> {
+/// A key's pose: a named hand pose, or `grip` for the pose this hand holds the weapon with, so a
+/// family's choreography starts and ends on each weapon's own grip.
+fn key_pose(name: &str, grip: &str) -> Result<HandPose, String> {
+    pose(if name == "grip" { grip } else { name })
+}
+
+fn hand_keys(raw: &[RawHandKey], grip: &str) -> Result<Vec<HandKey>, String> {
     let mut keys = Vec::new();
     for key in raw {
         let rotation = match (key.normal, key.fingers) {
@@ -452,7 +458,7 @@ fn hand_keys(raw: &[RawHandKey]) -> Result<Vec<HandKey>, String> {
             t: key.t,
             at: key.at.clone(),
             offset: Vec3::from_array(key.offset),
-            pose: pose(&key.pose)?,
+            pose: key_pose(&key.pose, grip)?,
             rotation,
             contact: key.contact.unwrap_or(!key.at.starts_with("body.")),
             follow: key.follow.as_deref().map(joint_index).transpose()?,
@@ -465,7 +471,7 @@ fn hand_keys(raw: &[RawHandKey]) -> Result<Vec<HandKey>, String> {
     Ok(keys)
 }
 
-fn timeline(raw: &RawTimeline) -> Result<Timeline, String> {
+fn timeline(raw: &RawTimeline, grip: &RawGrip) -> Result<Timeline, String> {
     let weapon: Vec<WeaponKey> = raw
         .weapon
         .iter()
@@ -475,8 +481,8 @@ fn timeline(raw: &RawTimeline) -> Result<Timeline, String> {
             turn: Vec3::from_array(k.turn) * std::f32::consts::PI / 180.0,
         })
         .collect();
-    let support = hand_keys(&raw.support)?;
-    let primary = hand_keys(&raw.primary)?;
+    let support = hand_keys(&raw.support, &grip.support)?;
+    let primary = hand_keys(&raw.primary, &grip.primary)?;
     let mut components = Vec::new();
     for (name, knots) in &raw.components {
         let times: Vec<f32> = knots.iter().map(|k| k[0]).collect();
@@ -569,8 +575,9 @@ fn resolve(key: &str, family: &RawFamily) -> Result<Profile, String> {
         .fire
         .recoil
         .ok_or_else(|| format!("{key}: fire needs a recoil"))?;
-    let reload = timeline(&family.reload).map_err(|e| format!("{key} reload: {e}"))?;
-    let fire = timeline(&family.fire).map_err(|e| format!("{key} fire: {e}"))?;
+    let reload =
+        timeline(&family.reload, &family.grip).map_err(|e| format!("{key} reload: {e}"))?;
+    let fire = timeline(&family.fire, &family.grip).map_err(|e| format!("{key} fire: {e}"))?;
     Ok(Profile {
         key: key.to_owned(),
         primary,
