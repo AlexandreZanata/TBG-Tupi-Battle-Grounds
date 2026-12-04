@@ -19,6 +19,8 @@ pub(super) const MIGRATION_DEADLINE: Duration = Duration::from_secs(8);
 
 pub(in crate::persistence) struct CatalogBinding {
     pub(super) digest: CatalogDigest,
+    /// The content revision recorded with every issuance (ADR-0036).
+    revision: u32,
     pub(super) regions: Vec<RegionDefinition>,
     pub(in crate::persistence) mount_key: String,
     footprint: i32,
@@ -75,6 +77,7 @@ impl CatalogBinding {
         }
         Ok(Self {
             digest: catalog.digest(),
+            revision: catalog.revision(),
             regions: ordered.to_vec(),
             mount_key: catalog.mount().key().to_owned(),
             footprint: catalog.mount().footprint_half_extent_cm(),
@@ -103,6 +106,10 @@ impl CatalogBinding {
 
     pub(in crate::persistence) fn onboarding(&self) -> Option<&OnboardingBinding> {
         self.onboarding.as_ref()
+    }
+
+    pub(in crate::persistence) fn revision(&self) -> u32 {
+        self.revision
     }
 
     pub(in crate::persistence) fn currency_key(&self) -> &str {

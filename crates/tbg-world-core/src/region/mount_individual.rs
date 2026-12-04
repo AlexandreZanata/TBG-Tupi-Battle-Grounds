@@ -164,6 +164,9 @@ pub struct OwnedMountView {
     pub progress: (u64, u64),
     pub quality_bps: u16,
     pub rarity: Rarity,
+    /// ECO05: the stats from species, genes, level and Evolution alone.
+    pub natural: EffectiveStats,
+    /// The stats the simulation uses: the natural ones with the installed gear.
     pub stats: EffectiveStats,
     pub active: bool,
 }
@@ -173,12 +176,13 @@ impl RegionState {
         self.mount_rules = rules;
     }
 
+    /// The individual's view with its installed gear composed once over its genetic stats.
     fn mount_view(
         &self,
         key: &str,
         individual: MountIndividual,
         experience: u32,
-        active: bool,
+        (active, gear): (bool, super::GearModifiers),
     ) -> Option<OwnedMountView> {
         let preview = self
             .mount_rules
@@ -192,7 +196,8 @@ impl RegionState {
             progress: preview.progress,
             quality_bps: preview.quality_bps,
             rarity: preview.rarity,
-            stats: preview.stats,
+            natural: preview.stats,
+            stats: super::with_gear(preview.stats, gear),
             active,
         })
     }
@@ -209,7 +214,8 @@ impl RegionState {
             } else {
                 character.stabled_experience.get(key).copied().unwrap_or(0)
             };
-            if let Some(view) = self.mount_view(key, *individual, experience, active) {
+            let gear = self.gear_of(handle, individual.instance);
+            if let Some(view) = self.mount_view(key, *individual, experience, (active, gear)) {
                 views.push(view);
             }
         }
@@ -245,11 +251,8 @@ impl RegionState {
             let first = actor.individuals.keys().next().cloned().unwrap_or_default();
             actor.swap_mount(&first);
         }
+        // ECO06: the pools start full until persistence installs the stored health.
         self.remount(handle);
-        self.refresh_mount(handle, HpPolicy::Ratio);
-        if let Ok(entity) = self.entity_mut(handle) {
-            entity.vitals.hp = entity.vitals.max_hp;
-        }
         Ok(())
     }
 
@@ -266,11 +269,12 @@ impl RegionState {
             .then(|| character.individuals.get(&character.mount_key))
             .flatten()
             .and_then(|individual| {
+                let gear = self.gear_of(handle, individual.instance);
                 self.mount_view(
                     &character.mount_key,
                     *individual,
                     character.experience,
-                    true,
+                    (true, gear),
                 )
             });
         let mount_level = character

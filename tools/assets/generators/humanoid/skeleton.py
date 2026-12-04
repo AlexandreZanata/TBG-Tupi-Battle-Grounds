@@ -1,4 +1,4 @@
-"""Anatomical rest skeleton of the base human and its body variations (AF06, ART-002, ART-004).
+"""Anatomical rest skeleton of the base human and its body variations (AF06, ART-002, ART-004 `humanoid_v2`).
 
 Authoring space is Blender's: +Z up, front toward -Y, the body's left toward
 +X. Landmarks are meters for the 1.75 m reference adult in an A-pose (arms
@@ -14,6 +14,8 @@ the family's topology and joints (ART-004-I01, ART-004-I05).
 from math import cos, radians, sin
 
 from mathutils import Vector
+
+from generators import humanoid_digits as digits
 
 REFERENCE_HEIGHT_M = 1.75
 MIDLINE = {
@@ -38,6 +40,7 @@ ARM = {
     "elbow": tuple(_ELBOW),
     "wrist": tuple(_WRIST),
     "knuckle": tuple(_KNUCKLE),
+    # Coarse-hand landmarks of the non-survivor sculpt (`flesh.py`); joints come from `humanoid_digits`.
     "finger_tip": tuple(_KNUCKLE + _ARM * 0.080),
     "thumb_base": tuple(_WRIST + Vector((-0.004, -0.026, -0.012))),
     "thumb_tip": tuple(_WRIST + Vector((0.020, -0.075, -0.048))),
@@ -50,6 +53,8 @@ LEG = {
     "toe_tip": (0.112, -0.186, 0.020),
 }
 BODY_BONES = ("root", "pelvis", "spine_01", "spine_02", "spine_03", "neck", "head")
+# Joints that move with the shoulder when a variation widens or narrows the chest.
+ARM_PREFIXES = ("clavicle", "upperarm", "forearm", "hand") + digits.DIGITS
 
 
 def _smooth(value):
@@ -73,8 +78,7 @@ class Warp:
         return Vector((point.x * self.width(point.z), point.y, point.z))
 
     def _limb_shift(self, bone):
-        root = Vector(ARM["shoulder"] if bone.split("_")[0] in ("clavicle", "upperarm", "forearm", "hand",
-                                                                 "thumb", "fingers") else LEG["hip"])
+        root = Vector(ARM["shoulder"] if bone.split("_")[0] in ARM_PREFIXES else LEG["hip"])
         if bone.endswith("_r"):
             root.x = -root.x
         return self._torso(root) - root
@@ -102,7 +106,7 @@ def landmarks():
 
 
 def bones():
-    """Head and tail of every `humanoid_v1` joint at the reference rest pose."""
+    """Head and tail of every `humanoid_v2` joint at the reference rest pose."""
     p = landmarks()
     result = {
         "root": (Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.10, 0.0))),
@@ -118,8 +122,10 @@ def bones():
         result[f"upperarm_{side}"] = (p[f"shoulder_{side}"], p[f"elbow_{side}"])
         result[f"forearm_{side}"] = (p[f"elbow_{side}"], p[f"wrist_{side}"])
         result[f"hand_{side}"] = (p[f"wrist_{side}"], p[f"knuckle_{side}"])
-        result[f"fingers_{side}"] = (p[f"knuckle_{side}"], p[f"finger_tip_{side}"])
-        result[f"thumb_{side}"] = (p[f"thumb_base_{side}"], p[f"thumb_tip_{side}"])
+        s = 1.0 if side == "l" else -1.0
+        wrist = tuple(p[f"wrist_{side}"])
+        for name, (head, tail) in digits.local_bones().items():
+            result[f"{name}_{side}"] = (Vector(digits.to_world(head, s, wrist)), Vector(digits.to_world(tail, s, wrist)))
         result[f"thigh_{side}"] = (p[f"hip_{side}"], p[f"knee_{side}"])
         result[f"shin_{side}"] = (p[f"knee_{side}"], p[f"ankle_{side}"])
         result[f"foot_{side}"] = (p[f"ankle_{side}"], p[f"ball_{side}"])

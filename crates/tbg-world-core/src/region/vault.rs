@@ -13,27 +13,24 @@ impl RegionState {
         if self.definition.key() != "capital" {
             return false;
         }
-        let Ok(entity) = self.entity(lease.entity()) else {
-            return false;
-        };
-        if !entity
-            .character()
-            .is_ok_and(|c| c.verify(lease).is_ok() && !c.passage_fenced)
-            || entity.vitals.hp == 0
-        {
-            return false;
-        }
         // Migration and development tools may serve the previous outpost catalogue.
         if self.definition.settlement_services().is_empty() {
-            return self
-                .definition
-                .map_places()
-                .iter()
-                .find(|p| p.id == "outpost-vault")
-                .is_some_and(|p| p.in_radius(entity.pose.position));
+            let Ok(entity) = self.entity(lease.entity()) else {
+                return false;
+            };
+            let living = entity
+                .character()
+                .is_ok_and(|c| c.verify(lease).is_ok() && !c.passage_fenced)
+                && entity.vitals.hp > 0;
+            return living
+                && self
+                    .definition
+                    .map_places()
+                    .iter()
+                    .find(|p| p.id == "outpost-vault")
+                    .is_some_and(|p| p.in_radius(entity.pose.position));
         }
-        self.definition
-            .settlement_at(entity.pose.position)
+        self.counter_in_reach(lease)
             .is_some_and(|service| service.id == "explorer_bank" && service.offers("bank"))
     }
 

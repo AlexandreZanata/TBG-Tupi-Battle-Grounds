@@ -163,6 +163,28 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::VaultAction,
     },
+    /// ECO02: a merchant request at the counter in reach.
+    Market {
+        revision: u64,
+        prices: u32,
+        action: tbg_world_protocol::MarketAction,
+    },
+    /// ECO03: a crafting request; receipts and history are readable anywhere.
+    Craft {
+        revision: u64,
+        catalog: u32,
+        action: tbg_world_protocol::CraftAction,
+    },
+    /// ECO05: a gear request at Casa da Montaria.
+    MountGear {
+        revision: u64,
+        action: tbg_world_protocol::GearAction,
+    },
+    /// ECO06: a recovery, consumption, loot claim, inspection or wanted board page.
+    Life {
+        revision: u64,
+        action: tbg_world_protocol::LifeAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

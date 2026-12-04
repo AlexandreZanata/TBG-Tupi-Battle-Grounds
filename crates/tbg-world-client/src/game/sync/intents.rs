@@ -101,6 +101,16 @@ impl ClientSync {
         }))
     }
 
+    /// ECO04: arm the carried weapon instance at belt position `slot`.
+    pub(in crate::game) fn prepare_arm_weapon(&self, slot: u8, now: Duration) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::ArmWeapon { slot },
+        }))
+    }
+
     pub(in crate::game) fn prepare_appearance(
         &self,
         ordinal: u8,
@@ -127,6 +137,59 @@ impl ClientSync {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
             kind: IntentKind::Vault { revision, action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_market(
+        &self,
+        revision: u64,
+        prices: u32,
+        action: tbg_world_protocol::MarketAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Market {
+                revision,
+                prices,
+                action,
+            },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_craft(
+        &self,
+        revision: u64,
+        catalog: u32,
+        action: tbg_world_protocol::CraftAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Craft {
+                revision,
+                catalog,
+                action,
+            },
+        }))
+    }
+
+    /// ECO05: inspect, equip or unequip mount gear at Casa da Montaria.
+    pub(in crate::game) fn prepare_mount_gear(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::GearAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::MountGear { revision, action },
         }))
     }
 
@@ -234,12 +297,78 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
             }
             ClientMsg::Intent(Intent {
+                kind: IntentKind::ArmWeapon { slot },
+                ..
+            }) if self.prepare_arm_weapon(*slot, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
                 kind: IntentKind::Vault { revision, action },
                 ..
             }) if self.prepare_vault(*revision, *action, now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind:
+                    IntentKind::Market {
+                        revision,
+                        prices,
+                        action,
+                    },
+                ..
+            }) if self
+                .prepare_market(*revision, *prices, *action, now)
+                .as_ref()
+                == Some(message) =>
+            {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_market = Some(seq);
+                self.market_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind:
+                    IntentKind::Craft {
+                        revision,
+                        catalog,
+                        action,
+                    },
+                ..
+            }) if self
+                .prepare_craft(*revision, *catalog, *action, now)
+                .as_ref()
+                == Some(message) =>
+            {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_craft = Some(seq);
+                self.craft_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::MountGear { revision, action },
+                ..
+            }) if self.prepare_mount_gear(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_gear = Some(seq);
+                self.gear_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Life { revision, action },
+                ..
+            }) if self.prepare_life(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_life = Some(seq);
+                self.life_result = None;
             }
             ClientMsg::Intent(Intent {
                 kind:

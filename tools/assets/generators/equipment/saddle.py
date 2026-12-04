@@ -72,9 +72,11 @@ def back(theta, offset=0.0, width=WIDTH, upper=UPPER, lower=LOWER):
 class Builder:
     """Accumulate closed shells into one bmesh with one UV layer."""
 
-    def __init__(self):
+    def __init__(self, regions=None):
         self.mesh = bmesh.new()
         self.uv = self.mesh.loops.layers.uv.new("UVMap")
+        # Another rigid item (the barding) brings its own atlas regions.
+        self.regions = regions or REGIONS
 
     def _face(self, verts, uvs):
         face = self.mesh.faces.new(verts)
@@ -88,7 +90,7 @@ class Builder:
         Rows run along i, columns along j; UVs spread the grid over `region`.
         """
         rows, cols = len(top), len(top[0])
-        u0, v0, u1, v1 = REGIONS[region]
+        u0, v0, u1, v1 = self.regions[region]
 
         def uv(i, j):
             return (u0 + (u1 - u0) * j / (cols - 1), v0 + (v1 - v0) * i / (rows - 1))
@@ -112,7 +114,7 @@ class Builder:
 
     def tube(self, rings, region, closed_loop=False):
         """Rings of equal vertex count joined in order; caps close an open tube."""
-        u0, v0, u1, v1 = REGIONS[region]
+        u0, v0, u1, v1 = self.regions[region]
         count, sides = len(rings), len(rings[0])
         verts = [[self.mesh.verts.new(point) for point in ring] for ring in rings]
         spans = count if closed_loop else count - 1

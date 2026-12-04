@@ -30,6 +30,149 @@
         "creatures/tyrannosaurus_rex/skins/obsidian_rex_lod2.png",
         "creatures/tyrannosaurus_rex/skins/obsidian_rex_lod3.png"
       ]
+    },
+    "gasparinisaura": {
+      "native": [],
+      "fern_dapple": [
+        "creatures/gasparinisaura/skins/fern_dapple_lod0.png",
+        "creatures/gasparinisaura/skins/fern_dapple_lod1.png",
+        "creatures/gasparinisaura/skins/fern_dapple_lod2.png"
+      ],
+      "dry_season": [
+        "creatures/gasparinisaura/skins/dry_season_lod0.png",
+        "creatures/gasparinisaura/skins/dry_season_lod1.png",
+        "creatures/gasparinisaura/skins/dry_season_lod2.png"
+      ]
+    },
+    "jakapil": {
+      "native": [],
+      "umber_plate": [
+        "creatures/jakapil/skins/umber_plate_lod0.png",
+        "creatures/jakapil/skins/umber_plate_lod1.png",
+        "creatures/jakapil/skins/umber_plate_lod2.png"
+      ],
+      "lichen_plate": [
+        "creatures/jakapil/skins/lichen_plate_lod0.png",
+        "creatures/jakapil/skins/lichen_plate_lod1.png",
+        "creatures/jakapil/skins/lichen_plate_lod2.png"
+      ]
+    },
+    "buitreraptor": {
+      "native": [],
+      "dusk_plumage": [
+        "creatures/buitreraptor/skins/dusk_plumage_lod0.png",
+        "creatures/buitreraptor/skins/dusk_plumage_lod1.png",
+        "creatures/buitreraptor/skins/dusk_plumage_lod2.png"
+      ],
+      "rufous_plumage": [
+        "creatures/buitreraptor/skins/rufous_plumage_lod0.png",
+        "creatures/buitreraptor/skins/rufous_plumage_lod1.png",
+        "creatures/buitreraptor/skins/rufous_plumage_lod2.png"
+      ]
+    },
+    "mussaurus": {
+      "native": [],
+      "grey_giant": [
+        "creatures/mussaurus/skins/grey_giant_lod0.png",
+        "creatures/mussaurus/skins/grey_giant_lod1.png",
+        "creatures/mussaurus/skins/grey_giant_lod2.png"
+      ],
+      "moss_back": [
+        "creatures/mussaurus/skins/moss_back_lod0.png",
+        "creatures/mussaurus/skins/moss_back_lod1.png",
+        "creatures/mussaurus/skins/moss_back_lod2.png"
+      ]
+    },
+    "bauruemys": {
+      "native": [],
+      "riverstone": [
+        "creatures/bauruemys/skins/riverstone_lod0.png",
+        "creatures/bauruemys/skins/riverstone_lod1.png",
+        "creatures/bauruemys/skins/riverstone_lod2.png"
+      ],
+      "algae_shell": [
+        "creatures/bauruemys/skins/algae_shell_lod0.png",
+        "creatures/bauruemys/skins/algae_shell_lod1.png",
+        "creatures/bauruemys/skins/algae_shell_lod2.png"
+      ]
+    },
+    "campinasuchus": {
+      "native": [],
+      "red_bank": [
+        "creatures/campinasuchus/skins/red_bank_lod0.png",
+        "creatures/campinasuchus/skins/red_bank_lod1.png",
+        "creatures/campinasuchus/skins/red_bank_lod2.png"
+      ],
+      "ash_bank": [
+        "creatures/campinasuchus/skins/ash_bank_lod0.png",
+        "creatures/campinasuchus/skins/ash_bank_lod1.png",
+        "creatures/campinasuchus/skins/ash_bank_lod2.png"
+      ]
+    },
+    "austroraptor": {
+      "native": [],
+      "storm_plumage": [
+        "creatures/austroraptor/skins/storm_plumage_lod0.png",
+        "creatures/austroraptor/skins/storm_plumage_lod1.png",
+        "creatures/austroraptor/skins/storm_plumage_lod2.png"
+      ],
+      "ochre_plumage": [
+        "creatures/austroraptor/skins/ochre_plumage_lod0.png",
+        "creatures/austroraptor/skins/ochre_plumage_lod1.png",
+        "creatures/austroraptor/skins/ochre_plumage_lod2.png"
+      ]
+    },
+    "stegouros": {
+      "native": [],
+      "slate_armor": [
+        "creatures/stegouros/skins/slate_armor_lod0.png",
+        "creatures/stegouros/skins/slate_armor_lod1.png",
+        "creatures/stegouros/skins/slate_armor_lod2.png"
+      ],
+      "rust_armor": [
+        "creatures/stegouros/skins/rust_armor_lod0.png",
+        "creatures/stegouros/skins/rust_armor_lod1.png",
+        "creatures/stegouros/skins/rust_armor_lod2.png"
+      ]
+    },
+    "secernosaurus": {
+      "native": [],
+      "reed_stripe": [
+        "creatures/secernosaurus/skins/reed_stripe_lod0.png",
+        "creatures/secernosaurus/skins/reed_stripe_lod1.png",
+        "creatures/secernosaurus/skins/reed_stripe_lod2.png"
+      ],
+      "clay_stripe": [
+        "creatures/secernosaurus/skins/clay_stripe_lod0.png",
+        "creatures/secernosaurus/skins/clay_stripe_lod1.png",
+        "creatures/secernosaurus/skins/clay_stripe_lod2.png"
+      ]
+    },
+    "aucasaurus": {
+      "native": [],
+      "ash_hunter": [
+        "creatures/aucasaurus/skins/ash_hunter_lod0.png",
+        "creatures/aucasaurus/skins/ash_hunter_lod1.png",
+        "creatures/aucasaurus/skins/ash_hunter_lod2.png"
+      ],
+      "ember_hunter": [
+        "creatures/aucasaurus/skins/ember_hunter_lod0.png",
+        "creatures/aucasaurus/skins/ember_hunter_lod1.png",
+        "creatures/aucasaurus/skins/ember_hunter_lod2.png"
+      ]
+    },
+    "aucasaurus_alpha": {
+      "native": [],
+      "obsidian_alpha": [
+        "creatures/aucasaurus_alpha/skins/obsidian_alpha_lod0.png",
+        "creatures/aucasaurus_alpha/skins/obsidian_alpha_lod1.png",
+        "creatures/aucasaurus_alpha/skins/obsidian_alpha_lod2.png"
+      ],
+      "scarlet_alpha": [
+        "creatures/aucasaurus_alpha/skins/scarlet_alpha_lod0.png",
+        "creatures/aucasaurus_alpha/skins/scarlet_alpha_lod1.png",
+        "creatures/aucasaurus_alpha/skins/scarlet_alpha_lod2.png"
+      ]
     }
   }
 }

@@ -13,9 +13,10 @@ def _strap(points, radius, bones):
             for a, b in zip(points, points[1:])]
 
 
-def masses(style, tailored=False):
+def masses(style, tailored=False, female=0.0):
     """`tailored` places chest gear on the anatomical pilot, which is slimmer than the legacy torso,
-    and leaves the head to the pilot's own hat patches."""
+    and leaves the head to the pilot's own hat patches. Over a female bust the bib and its straps
+    stand forward so they lie on the bust instead of sinking into it."""
     head = ("head",)
     chest = ("spine_02", "spine_03")
     hips = ("pelvis",)
@@ -41,11 +42,13 @@ def masses(style, tailored=False):
         ]
         if tailored:
             # The bib hangs flat a finger off the chest instead of ballooning in front of it.
-            apron[0] = _blob((0, -.087, 1.170), (.127, .022, .172), chest, k=.015)
+            apron[0] = _blob((0, -.087 - .008 * female, 1.170), (.127, .022, .172), chest, k=.015)
+            # The pilot storekeeper's bun is a coiled hair patch (survivor.hair).
+            del apron[2]
         for sign in (-1, 1):
             if tailored:
-                apron += _strap([(sign*.104, -.058, 1.40), (sign*.085, -.079, 1.32), (sign*.066, -.090, 1.245)],
-                                .018, chest)
+                apron += _strap([(sign*.104, -.058, 1.40), (sign*.085, -.079 - .016 * female, 1.32),
+                                 (sign*.066, -.090 - .024 * female, 1.245)], .018, chest)
             else:
                 apron.append(_cone((sign*.104, -.089, 1.40),(sign*.063,-.125,1.236),.019,.023,chest,k=.005))
             apron.append(_blob((sign*.071,-.127,1.031),(.047,.024,.043),hips,k=.007))
@@ -67,6 +70,7 @@ def masses(style, tailored=False):
 
 
 def surface(n, style, base, coords, x, y, z, appearance, bandolier, grain):
+    """Reference-metre farm clothing paint; returns the colour and its leather and woven masks."""
     cloth, trim, leather = (color(appearance, name) for name in ("tunic", "pattern", "leather"))
     def band(value, low, high, edge=.004):
         return n.math("MULTIPLY", n.ramp(value, low-edge, low), n.ramp(value, high+edge, high))
@@ -78,17 +82,19 @@ def surface(n, style, base, coords, x, y, z, appearance, bandolier, grain):
         straw = n.mix(multiply(grain,.55), trim, cloth)
         hat = n.ramp(z, 1.670, 1.681)
         base = n.mix(hat, base, straw)
-        base = n.mix(band(z,1.693,1.709),base,leather)
+        hatband = band(z,1.693,1.709)
+        base = n.mix(hatband,base,leather)
         placket = multiply(torso,multiply(band(x,-.014,.014),n.ramp(y,-.081,-.11)))
-        return n.mix(placket,base,trim)
+        return n.mix(placket,base,trim), hatband, n.math("MAXIMUM", hat, placket)
     if style == 4:
         apron = multiply(band(z,.896,1.315),multiply(band(x,-.130,.130),n.ramp(y,-.07,-.095)))
         dyed = n.mix(multiply(grain,.43), leather, trim)
         base = n.mix(apron,base,dyed)
         seam = multiply(apron,band(z,1.04,1.055))
-        return n.mix(seam,base,cloth)
+        return n.mix(seam,base,cloth), apron, seam
     yoke = multiply(band(z,1.26,1.44),band(x,-.28,.28))
     base = n.mix(yoke,base,trim)
     cap = n.ramp(z,1.668,1.684)
     base = n.mix(cap,base,leather)
-    return n.mix(multiply(bandolier,torso),base,leather)
+    strap = multiply(bandolier,torso)
+    return n.mix(strap,base,leather), n.math("MAXIMUM", cap, strap), yoke

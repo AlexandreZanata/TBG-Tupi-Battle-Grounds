@@ -23,6 +23,7 @@ fn private_vault_round_trips_at_full_capacity_and_rejects_a_third_carried_weapon
         bag: slots(MAX_BAG_SLOTS),
         storage: slots(MAX_VAULT_SLOTS),
         result: VaultResult::Ready,
+        weapons: Vec::new(),
     };
     let message = ServerMsg::Vault(view.clone());
     let bytes = encode_server(&message).unwrap();

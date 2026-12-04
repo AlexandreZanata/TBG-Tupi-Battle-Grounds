@@ -23,6 +23,12 @@ impl Kit<'_, '_, '_> {
     pub fn node(&mut self, parent: Entity, n: Node) -> Entity {
         self.cmds.spawn((n, ChildOf(parent))).id()
     }
+    /// A flat colored box, such as a durability bar.
+    pub fn fill(&mut self, parent: Entity, n: Node, color: Color) -> Entity {
+        self.cmds
+            .spawn((n, BackgroundColor(color), ChildOf(parent)))
+            .id()
+    }
     /// An item slot whose frame spans the whole slot. Bevy keeps an image's aspect ratio, so an
     /// unsliced 82 × 68 skin would shrink to a small box that wide weapon renders overflow.
     pub fn slot(&mut self, parent: Entity, n: Node) -> Entity {

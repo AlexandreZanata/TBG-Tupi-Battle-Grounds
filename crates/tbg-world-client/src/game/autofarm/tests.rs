@@ -30,6 +30,7 @@ fn entity(id: u64, content_ref: u16, x_cm: f32, z_cm: f32, local: bool) -> Rende
         pvp_flags: 0,
         appearance: 0,
         level: 0,
+        standing: 0,
     }
 }
 
@@ -109,7 +110,7 @@ fn frontier_radar_identifies_all_registered_hunting_models_and_portraits() {
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
     let registry = Registry::parse(&std::fs::read(assets.join("registry.json")).unwrap()).unwrap();
     let catalog = fixture_catalog();
-    for family in ["terror-bird", "irritator", "megatherium"] {
+    for family in ["terror-bird", "irritator", "megatherium", "aucasaurus"] {
         let mut entities = vec![entity(1, 2, 0., 0., true)];
         let variants = [family.to_owned(), format!("{family}-alpha")];
         for (i, key) in variants.iter().enumerate() {

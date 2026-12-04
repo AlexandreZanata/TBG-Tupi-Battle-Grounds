@@ -246,13 +246,18 @@ pub(super) fn respawn_subjects(
         }
         state.subjects.push(entity);
     }
+    if options.hand_pose.is_some() && !options.profile_grip {
+        for &subject in &state.subjects {
+            crate::game::lab_motion::enable_hands(&mut commands, subject);
+        }
+    }
     if state.attach_probe
         && let Some((socket, probe)) = attachment(&options, &catalog, &id)
     {
         if options.profile_grip {
             for &subject in &state.subjects {
                 let weapon = attach_equipment(&mut commands, subject, &socket, probe.clone());
-                crate::game::lab_motion::enable_grip(&mut commands, subject, weapon);
+                crate::game::lab_motion::enable_grip(&mut commands, subject, weapon, &probe);
             }
         } else {
             attach_equipment(&mut commands, state.subjects[0], &socket, probe);

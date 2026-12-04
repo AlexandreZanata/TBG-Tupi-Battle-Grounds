@@ -125,8 +125,11 @@ pub(super) async fn load(
     let rows = client
         .query(
             "SELECT mount_content_id, instance_id, generation_version,
-                    vitality, strength, resistance, agility, saddle_item_id IS NOT NULL
-             FROM tbg_origins.mount_instances
+                    vitality, strength, resistance, agility,
+                    saddle_item_id IS NOT NULL OR EXISTS (
+                        SELECT 1 FROM tbg_origins.mount_equipment e
+                        WHERE e.mount_instance_id = m.instance_id AND e.slot = 'saddle')
+             FROM tbg_origins.mount_instances m
              WHERE world_id = $1 AND owner_character_id = $2
                AND ownership IN ('owned', 'stabled')
              ORDER BY instance_id LIMIT $3",

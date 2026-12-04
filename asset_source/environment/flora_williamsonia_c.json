@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_williamsonia_c",
+  "template": "flora_williamsonia_v1",
+  "seed": 6231,
+  "placeholder": false,
+  "shape": {
+    "height_m": 2.4,
+    "width_scale": 1.2,
+    "density": 0.85,
+    "curvature": 0.7,
+    "leaf_age": 0.6,
+    "tint_r": 1.04,
+    "tint_g": 0.98,
+    "tint_b": 0.94
+  }
+}

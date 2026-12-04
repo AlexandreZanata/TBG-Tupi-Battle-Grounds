@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "flora_brachyphyllum_c",
+  "template": "flora_brachyphyllum_v1",
+  "seed": 7346,
+  "placeholder": false,
+  "shape": {
+    "height_m": 6.8,
+    "width_scale": 1.2,
+    "density": 0.8,
+    "curvature": 0.7,
+    "leaf_age": 0.65,
+    "tint_r": 1.05,
+    "tint_g": 0.98,
+    "tint_b": 0.92
+  }
+}

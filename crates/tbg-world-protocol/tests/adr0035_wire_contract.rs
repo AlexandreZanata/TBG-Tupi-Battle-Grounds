@@ -26,7 +26,7 @@ fn raptor() -> MountInstanceRow {
 
 #[test]
 fn adr0035_individual_rows_round_trip_without_any_seed() {
-    assert_eq!(VERSION_MINOR, 14);
+    assert!(VERSION_MINOR >= 14, "rows carry a level from 1.14 on");
     let second = MountInstanceRow {
         instance_id: 2_001,
         mount_ref: 11,

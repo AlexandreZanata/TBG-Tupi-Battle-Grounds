@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "fauna_confuciusornis_a",
+  "template": "fauna_confuciusornis_v1",
+  "seed": 1251,
+  "definitions": [],
+  "anatomy": {
+    "wingspan_m": 0.7
+  }
+}

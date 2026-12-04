@@ -122,6 +122,15 @@ fn protected_endpoints_tag_expiry_and_reconnection() {
     for _ in 0..62 {
         exchange(&mut world, region, &[]);
     }
+    // ECO06 (ADR-0041 §7): the scout struck first, so its tag lasts 30 s and fleeing into the
+    // safe zone protects it only once that tag ends.
+    assert_eq!(
+        exchange(&mut world, region, &[(guard, rejoined)]),
+        [AttackOutcome::Applied]
+    );
+    for _ in 0..600 {
+        exchange(&mut world, region, &[]);
+    }
     assert_eq!(
         exchange(&mut world, region, &[(guard, rejoined)]),
         [AttackOutcome::RuleRejected]

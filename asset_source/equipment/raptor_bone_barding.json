@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "raptor_bone_barding",
+  "template": "equipment_raptor_barding_v1",
+  "seed": 7151,
+  "placeholder": false,
+  "definitions": []
+}

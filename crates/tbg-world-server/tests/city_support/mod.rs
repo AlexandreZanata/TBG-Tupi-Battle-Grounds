@@ -1,0 +1,363 @@
+//! Shared harness for city-service contracts on disposable PostgreSQL: the release-path
+//! fixture, placement in storage, authority restarts and a minimal wire client.
+#![allow(dead_code)]
+
+use std::{env, net::SocketAddr, path::Path, time::Duration};
+
+use futures_util::{SinkExt, StreamExt};
+use tbg_world_backend::{
+    ids::Uuid128,
+    monetary::TUPI_COINS,
+    pg_store::monetary::{self, Coins, Issuance, Operation},
+};
+use tbg_world_core::{CharacterId, Position, content::Catalog};
+use tbg_world_protocol::{
+    ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
+    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg,
+    StableView, VaultAction, VaultView, decode_server, encode_client,
+};
+use tbg_world_server::{
+    RunningServer, ServerConfig, load_catalog,
+    persistence::{Database, DatabaseConfig, DatabasePurpose, StorageError},
+    start,
+};
+use tokio::{
+    net::TcpStream,
+    time::{sleep, timeout},
+};
+use tokio_postgres::{Client, NoTls};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungstenite::Message};
+
+pub const DEADLINE: Duration = Duration::from_secs(10);
+pub const LIFETIME: Duration = Duration::from_secs(120);
+pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+
+pub fn url(name: &str) -> String {
+    env::var(name).unwrap_or_else(|_| panic!("set {name} for the disposable fixture"))
+}
+
+pub fn content() -> &'static Path {
+    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content"))
+}
+
+pub struct Fixture {
+    pub migrator: DatabaseConfig,
+    pub runtime: DatabaseConfig,
+    pub sql: Client,
+}
+
+impl Fixture {
+    pub async fn open(catalog: &Catalog) -> Self {
+        let migrator = DatabaseConfig::parse_test(
+            &url("TBG_ORIGINS_TEST_MIGRATOR_URL"),
+            DatabasePurpose::Migrate,
+        )
+        .unwrap();
+        let runtime = DatabaseConfig::parse_test(
+            &url("TBG_ORIGINS_TEST_RUNTIME_URL"),
+            DatabasePurpose::Runtime,
+        )
+        .unwrap();
+        timeout(DEADLINE, async {
+            loop {
+                match Database::migrate(&migrator, catalog).await {
+                    Err(StorageError::Busy) => sleep(Duration::from_millis(25)).await,
+                    result => return result,
+                }
+            }
+        })
+        .await
+        .unwrap()
+        .unwrap();
+        // The release path: backend schema, the Tupi Coins ledger and the merchant seed.
+        Database::prepare_hunting(&migrator, content())
+            .await
+            .unwrap();
+        let (sql, connection) =
+            tokio_postgres::connect(&url("TBG_ORIGINS_TEST_MIGRATOR_URL"), NoTls)
+                .await
+                .unwrap();
+        tokio::spawn(connection);
+        Self {
+            migrator,
+            runtime,
+            sql,
+        }
+    }
+
+    pub async fn place(&self, who: i64, at: Position) {
+        self.place_in(who, "capital", at).await;
+    }
+
+    pub async fn place_in(&self, who: i64, region: &str, at: Position) {
+        let moved = self
+            .sql
+            .execute(
+                "UPDATE tbg_origins.character_locations SET x_cm = $2, z_cm = $3,
+                     region_id = (SELECT region_id FROM tbg_origins.regions
+                                  WHERE world_id = 1 AND region_content_id = $4)
+                 WHERE world_id = 1 AND character_id = $1",
+                &[&who, &at.x_cm, &at.z_cm, &region],
+            )
+            .await
+            .unwrap();
+        assert_eq!(moved, 1);
+    }
+
+    /// The rows a ground-loot pickup leaves in the canonical bag.
+    pub async fn give(&self, who: i64, goods: &[(&str, i32)]) {
+        for (item, quantity) in goods {
+            self.sql
+                .execute(
+                    "INSERT INTO tbg_origins.inventory_slots (world_id, character_id, slot_index, item_id, quantity)
+                     SELECT 1, $1, COALESCE(max(slot_index) + 1, 0), $2, $3
+                     FROM tbg_origins.inventory_slots WHERE world_id = 1 AND character_id = $1",
+                    &[&who, item, quantity],
+                )
+                .await
+                .unwrap();
+        }
+    }
+
+    pub async fn wallet(&self, who: i64) -> i64 {
+        self.sql
+            .query_one(
+                "SELECT available FROM tbg_origins.wallet_accounts WHERE world_id = 1 AND character_id = $1",
+                &[&who],
+            )
+            .await
+            .unwrap()
+            .get(0)
+    }
+
+    /// Coins from an authorized source through the monetary core, as a hunt would pay them.
+    pub async fn reward(&mut self, who: i64, amount: i64, event: &str) {
+        let tx = self.sql.transaction().await.unwrap();
+        let operation = Operation {
+            id: Uuid128::random_v4().unwrap(),
+            kind: "preview_reward",
+            world: 1,
+        };
+        let issuance = Issuance {
+            source: "creature_rewards",
+            beneficiary: who,
+            amount: Coins::new(amount).unwrap(),
+            event_key: event,
+            content_revision: 15,
+            reason: "eco02 fixture hunt",
+            budget: None,
+        };
+        monetary::mint(&tx, TUPI_COINS.as_ref().unwrap(), operation, &issuance)
+            .await
+            .unwrap();
+        tx.commit().await.unwrap();
+    }
+}
+
+pub async fn serve(fx: &Fixture) -> RunningServer {
+    let any = "127.0.0.1:0".parse().unwrap();
+    let config = ServerConfig::new(any, any, true, None).unwrap();
+    start(config, &fx.runtime, load_catalog(content()).unwrap())
+        .await
+        .unwrap()
+}
+
+/// Stop the authority (positions checkpoint), move characters in storage, start it again.
+pub async fn restart(
+    server: RunningServer,
+    fx: &Fixture,
+    moves: &[(i64, Position)],
+) -> RunningServer {
+    assert!(server.shutdown().await.unwrap().clean);
+    for (who, at) in moves {
+        fx.place(*who, *at).await;
+    }
+    serve(fx).await
+}
+
+pub fn place(catalog: &Catalog, id: &str) -> Position {
+    let capital = catalog.region("capital").unwrap();
+    let p = capital.map_places().iter().find(|p| p.id == id).unwrap();
+    Position::new(p.x_cm, p.z_cm)
+}
+
+pub fn token() -> [u8; 32] {
+    let mut value = [0; 32];
+    getrandom::fill(&mut value).unwrap();
+    value
+}
+
+pub fn number(character: CharacterId) -> i64 {
+    i64::try_from(character.get()).unwrap()
+}
+
+pub struct WireClient {
+    pub socket: Socket,
+    pub begin: RegionBegin,
+    pub seq: u64,
+    /// ECO04: the latest belt the authority pushed.
+    pub arsenal: Option<ArsenalView>,
+    /// ECO05: the latest stable ledger the authority pushed.
+    pub stable: Option<StableView>,
+    /// ECO06: the latest life view the authority pushed.
+    pub life: Option<LifeView>,
+}
+
+impl WireClient {
+    pub async fn enter(address: SocketAddr, token: [u8; 32], catalog: &Catalog) -> Self {
+        let (mut socket, _) = connect_async(format!("ws://{address}/ws")).await.unwrap();
+        send(
+            &mut socket,
+            &ClientMsg::Hello(Hello {
+                catalog_digest: catalog.digest().into(),
+                dev_credential: token,
+            }),
+        )
+        .await;
+        let ServerMsg::Welcome(_) = receive(&mut socket).await else {
+            panic!("expected Welcome")
+        };
+        let ServerMsg::RegionBegin(begin) = receive(&mut socket).await else {
+            panic!("expected the initial region")
+        };
+        Self {
+            socket,
+            begin,
+            seq: 0,
+            arsenal: None,
+            stable: None,
+            life: None,
+        }
+    }
+
+    pub async fn request(&mut self, kind: IntentKind) -> (ResultCode, Option<ServerMsg>) {
+        self.seq += 1;
+        let seq = self.seq;
+        let intent = Intent {
+            client_seq: seq,
+            region_epoch: self.begin.region_epoch,
+            kind,
+        };
+        send(&mut self.socket, &ClientMsg::Intent(intent)).await;
+        timeout(DEADLINE, async {
+            let mut private = None;
+            loop {
+                match receive(&mut self.socket).await {
+                    ServerMsg::IntentResult(r) if r.client_seq == seq => {
+                        return (r.result_code, private);
+                    }
+                    m @ (ServerMsg::Market(_)
+                    | ServerMsg::Vault(_)
+                    | ServerMsg::Workshop(_)
+                    | ServerMsg::Gear(_)) => private = Some(m),
+                    ServerMsg::Life(view) => {
+                        self.life = Some(view.clone());
+                        if private
+                            .as_ref()
+                            .is_none_or(|m| matches!(m, ServerMsg::Life(_)))
+                        {
+                            private = Some(ServerMsg::Life(view));
+                        }
+                    }
+                    m @ ServerMsg::Wanted(_) => private = Some(m),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
+                    ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
+                    ServerMsg::Stable(view) => self.stable = Some(view),
+                    _ => {}
+                }
+            }
+        })
+        .await
+        .expect("a terminal result for the request")
+    }
+
+    pub async fn market(&mut self, revision: u64, prices: u32, action: MarketAction) -> MarketView {
+        let kind = IntentKind::Market {
+            revision,
+            prices,
+            action,
+        };
+        match self.request(kind).await {
+            (_, Some(ServerMsg::Market(view))) => view,
+            other => panic!("expected a market view, got {:?}", other.0),
+        }
+    }
+
+    pub async fn craft(&mut self, revision: u64, catalog: u32, action: CraftAction) -> CraftView {
+        let kind = IntentKind::Craft {
+            revision,
+            catalog,
+            action,
+        };
+        match self.request(kind).await {
+            (_, Some(ServerMsg::Workshop(view))) => view,
+            other => panic!("expected a workshop view, got {:?}", other.0),
+        }
+    }
+
+    /// ECO05: a gear request at Casa da Montaria.
+    pub async fn gear(&mut self, revision: u64, action: GearAction) -> GearView {
+        match self
+            .request(IntentKind::MountGear { revision, action })
+            .await
+        {
+            (_, Some(ServerMsg::Gear(view))) => view,
+            other => panic!("expected a gear view, got {:?}", other.0),
+        }
+    }
+
+    /// ECO06: a life request; the view answering it.
+    pub async fn life(&mut self, revision: u64, action: LifeAction) -> (ResultCode, LifeView) {
+        match self.request(IntentKind::Life { revision, action }).await {
+            (code, Some(ServerMsg::Life(view))) => (code, view),
+            other => panic!("expected a life view, got {:?}", other.0),
+        }
+    }
+
+    /// Read what the authority pushes for a moment, keeping the latest life view and region.
+    pub async fn drain(&mut self, window: Duration) {
+        let _ = timeout(window, async {
+            loop {
+                match receive(&mut self.socket).await {
+                    ServerMsg::Life(view) => self.life = Some(view),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
+                    ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
+                    ServerMsg::Stable(view) => self.stable = Some(view),
+                    _ => {}
+                }
+            }
+        })
+        .await;
+    }
+
+    pub async fn vault(&mut self, revision: u64, action: VaultAction) -> VaultView {
+        match self.request(IntentKind::Vault { revision, action }).await {
+            (_, Some(ServerMsg::Vault(view))) => view,
+            other => panic!("expected a vault view, got {:?}", other.0),
+        }
+    }
+}
+
+pub async fn send(socket: &mut Socket, message: &ClientMsg) {
+    socket
+        .send(Message::Binary(encode_client(message).unwrap().into()))
+        .await
+        .unwrap();
+}
+
+pub async fn receive(socket: &mut Socket) -> ServerMsg {
+    timeout(DEADLINE, async {
+        loop {
+            match socket.next().await {
+                Some(Ok(Message::Binary(frame))) => match decode_server(&frame).unwrap() {
+                    ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
+                    message => return message,
+                },
+                Some(Ok(_)) => {}
+                other => panic!("socket closed: {other:?}"),
+            }
+        }
+    })
+    .await
+    .expect("a server message")
+}

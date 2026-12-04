@@ -9,7 +9,8 @@ use crate::persistence::StoredCharacter;
 
 use super::{CloseReason, DISCONNECT_GRACE, Owner, Resident, checkpoint::Location, detach};
 
-pub(super) const COMBAT_RETENTION: Duration = Duration::from_secs(20);
+/// ECO06: as long as the initiator's combat tag, so leaving mid-fight saves nobody.
+pub(super) const COMBAT_RETENTION: Duration = Duration::from_secs(30);
 
 impl Owner {
     pub(super) fn expire_combat_retention(&mut self, now: Instant) {

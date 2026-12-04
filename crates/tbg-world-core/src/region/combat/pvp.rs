@@ -7,6 +7,7 @@ pub(crate) const COMBAT_TAG_TICKS: u16 = 60;
 pub(crate) const RESPAWN_SHIELD_TICKS: u16 = 80;
 
 pub(super) struct PlayerHit {
+    hitter: EntityHandle,
     target: EntityHandle,
     plan: PlannedStrike,
 }
@@ -44,7 +45,9 @@ impl RegionState {
             .map_err(|_| AttackOutcome::RuleRejected)?;
         if shooter.passage_fenced
             || victim.passage_fenced
-            || victim.lease.is_none()
+            // ECO06 combat logging: a fighter who leaves mid-fight stays a target until the
+            // fight's lock (the initiator's 30 s) ends.
+            || (victim.lease.is_none() && !self.retained_combat(candidate.target))
             || actor.vitals.hp == 0
             || target.vitals.hp == 0
             || tick < actor.vitals.spawn_shield_until
@@ -61,26 +64,36 @@ impl RegionState {
             actor,
             target,
             shooter.riding,
-            shooter.weapon_id,
+            self.armed_rules(shooter),
         )?;
-        let tag = after(tick, COMBAT_TAG_TICKS).ok_or(AttackOutcome::RuleRejected)?;
+        // ECO06: the law weighs the blow; an initiator stays in combat longer.
+        let tag_ticks = self.judge_hit(hitter, candidate.target, tick);
+        let tag = after(tick, tag_ticks).ok_or(AttackOutcome::RuleRejected)?;
         self.apply_attacker_plan(hitter, candidate.target, plan, tick);
         if let Ok(entity) = self.entity_mut(hitter) {
             entity.vitals.pvp_tag_until = tag;
             entity.vitals.locked_until = entity.vitals.locked_until.max(tag);
         }
         Ok(PlayerHit {
+            hitter,
             target: candidate.target,
             plan,
         })
     }
 
     pub(super) fn commit_player_hit(&mut self, hit: PlayerHit) {
-        self.apply_target_damage(hit.target, hit.plan.damage, hit.plan.lock, hit.plan.respawn);
+        self.apply_target_damage(
+            hit.target,
+            hit.plan.damage,
+            hit.plan.lock,
+            hit.plan.respawn,
+            Some(hit.hitter),
+        );
         if let Ok(target) = self.entity_mut(hit.target)
             && target.vitals.hp == 0
         {
             target.vitals.defeated_in_pvp = true;
+            self.judge_kill(hit.hitter, hit.target);
         }
     }
 }

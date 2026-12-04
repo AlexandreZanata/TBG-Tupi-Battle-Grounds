@@ -27,11 +27,11 @@ def _segment_distance(points, head, tail):
     return np.linalg.norm(points - (head + t[:, None] * axis), axis=1)
 
 
-def _bone_shares(prim, points, bones):
+def _bone_shares(prim, points, bones, spread=BONE_SPREAD):
     if len(prim.bones) == 1:
         return {prim.bones[0]: np.ones(len(points))}
     distances = np.stack([_segment_distance(points, *bones[name]) for name in prim.bones])
-    logits = -(distances - distances.min(axis=0)) / BONE_SPREAD
+    logits = -(distances - distances.min(axis=0)) / spread
     shares = np.exp(logits)
     shares /= shares.sum(axis=0)
     return dict(zip(prim.bones, shares))
@@ -54,11 +54,12 @@ def mouth_split(points, totals, corner, tip, lip, cheek):
     totals["head"] = combined * (1.0 - share)
 
 
-def skin(points, prims, bones, split=None):
+def skin(points, prims, bones, split=None, scale=1.0):
     """Per-vertex lists of (joint, weight), at most four, summing to one.
 
     `split(points, totals)` may reassign joint totals (a mouth) before the
-    influences are chosen.
+    influences are chosen. `scale` widens both blends for bodies larger than
+    the ~2 m animals the constants were tuned on, so a 6 m hip does not tear.
     """
     unions = [prim for prim in prims if not prim.subtract]
     distance = np.stack([sdf.distance(prim, points) for prim in unions])
@@ -74,10 +75,10 @@ def skin(points, prims, bones, split=None):
             allowed = (owner_family == "body") | owner_root
         else:
             allowed = (owner_family == family) | ((owner_family == "body") & prim.root)
-        membership = np.where(allowed, np.exp(-(distance[index] - nearest) / MEMBERSHIP), 0.0)
+        membership = np.where(allowed, np.exp(-(distance[index] - nearest) / (MEMBERSHIP * scale)), 0.0)
         if not membership.any():
             continue
-        for bone, share in _bone_shares(prim, points, bones).items():
+        for bone, share in _bone_shares(prim, points, bones, BONE_SPREAD * scale).items():
             totals[bone] = totals.get(bone, 0.0) + membership * share
     if split is not None:
         split(points, totals)

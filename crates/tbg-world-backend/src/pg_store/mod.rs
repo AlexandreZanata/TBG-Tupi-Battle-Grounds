@@ -4,6 +4,7 @@ pub mod accounts;
 pub mod commerce;
 pub mod fencing;
 pub mod hydrate;
+pub mod monetary;
 pub mod outbox_sweepers;
 pub mod receipts;
 pub mod wallet;

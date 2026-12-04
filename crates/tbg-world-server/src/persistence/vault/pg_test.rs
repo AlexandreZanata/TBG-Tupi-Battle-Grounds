@@ -3,6 +3,7 @@ use super::*;
 use crate::persistence::{Database, DatabaseConfig, DatabasePurpose};
 use std::{path::Path, time::Duration};
 use tbg_world_core::content::Catalog;
+use tbg_world_protocol::WEAPON_IN_VAULT;
 
 fn connection(variable: &str, role: DatabasePurpose) -> DatabaseConfig {
     DatabaseConfig::parse_test(
@@ -13,12 +14,15 @@ fn connection(variable: &str, role: DatabasePurpose) -> DatabaseConfig {
 }
 
 async fn request(db: &Database, who: i64, revision: u64, action: VaultAction) -> VaultView {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     db.try_vault(Request {
         character: who,
         epoch: 7,
-        weapons: 63,
+        weapons: 0,
         revision,
         action,
+        wear: Vec::new(),
+        hunting: Arc::new(Hunting::load(&root).unwrap()),
     })
     .unwrap()
     .await
@@ -56,11 +60,25 @@ async fn vault_transfers_replay_and_survive_relogin() {
         .unwrap();
     admin.execute("UPDATE tbg_origins.character_balances SET balance=70 WHERE world_id=1 AND character_id=$1",&[&who]).await.unwrap();
     Database::prepare_hunting(&migrator, &root).await.unwrap();
+    // ECO04: the legacy entitlement (two carried, all seven owned) became seven bound instances,
+    // and converting again creates nothing.
+    Database::prepare_hunting(&migrator, &root).await.unwrap();
+    let owned: i64 = admin
+        .query_one(
+            "SELECT count(*) FROM tbg_origins.item_instances
+             WHERE owner_character_id = $1 AND origin = 'legacy' AND bound",
+            &[&who],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(owned, 7);
     let first = request(&db, who, 0, VaultAction::Inspect).await;
     assert_eq!(
         (first.carried_weapons, first.stored_weapons, first.wallet),
-        (3, 60, 70)
+        (3, 124, 70)
     );
+    assert_eq!(first.weapons.len(), 7);
     assert_eq!(
         request(&db, who, first.revision, VaultAction::WithdrawWeapon(5))
             .await
@@ -68,7 +86,7 @@ async fn vault_transfers_replay_and_survive_relogin() {
         VaultResult::Rejected
     );
     let deposit = request(&db, who, first.revision, VaultAction::DepositWeapon(1)).await;
-    assert_eq!((deposit.carried_weapons, deposit.stored_weapons), (1, 62));
+    assert_eq!((deposit.carried_weapons, deposit.stored_weapons), (1, 126));
     let replay = request(&db, who, first.revision, VaultAction::DepositWeapon(1)).await;
     assert_eq!(replay, deposit);
     assert_eq!(
@@ -105,13 +123,23 @@ async fn vault_transfers_replay_and_survive_relogin() {
     assert_eq!(stale.result, VaultResult::Stale);
     assert_eq!(stale.carried_weapons, 33);
     let bag = request(&db, who, stale.revision, VaultAction::DepositItem(3)).await;
-    assert!(bag.bag.is_empty());
-    assert_eq!(bag.storage[0].item_id, "mosquete_cacador_alfa");
+    assert_eq!(bag.bag.len(), 1, "the converted crossbow stays on the belt");
+    // Two muskets now: the converted one and this one, told apart by their instances.
+    let stored = bag
+        .weapons
+        .iter()
+        .find(|c| armory::instance_text(c.instance) == asset)
+        .unwrap();
+    assert_eq!(
+        (stored.place, stored.upgrade, stored.durability),
+        (WEAPON_IN_VAULT, 3, 9)
+    );
+    let stored_before = bag.storage.len();
     let restored = request(
         &db,
         who,
         bag.revision,
-        VaultAction::WithdrawItem(bag.storage[0].slot),
+        VaultAction::WithdrawItem(stored.slot),
     )
     .await;
     assert_eq!(
@@ -120,7 +148,7 @@ async fn vault_transfers_replay_and_survive_relogin() {
             restored.storage.len(),
             restored.bag.len()
         ),
-        (33, 0, 1)
+        (33, stored_before - 1, 2)
     );
     let row=admin.query_one("SELECT location_kind,durability,upgrade_level,bound FROM tbg_origins.item_instances WHERE instance_id=$1::text::uuid",&[&asset]).await.unwrap();
     assert_eq!(
