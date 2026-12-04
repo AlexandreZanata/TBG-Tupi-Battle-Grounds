@@ -180,8 +180,9 @@ frame the clearance cannot solve shows the last valid placement.
 - **Hand keys.** A key's `at` is a weapon socket, the hand's own grip, or
   `body.<socket>`; it carries a full palm frame (`normal`, `fingers`) in
   that reference's frame, a `pose` (`grip` takes the pose that hand holds
-  this weapon with), whether the hand holds there (`contact`) and the joint
-  travel it rides (`follow`). A body key without a frame keeps the rotation
+  this weapon with), whether the hand holds there (`contact`), the joint
+  travel it rides (`follow`) and whether the hand keeps its hold on the way
+  there from the previous key (`slide`). A body key without a frame keeps the rotation
   of its neighbour key, so a body key between weapon keys needs its own
   frame.
 - **Contact phases.** Between two keys a hand is `free`, `approaching`,
@@ -196,7 +197,8 @@ frame the clearance cannot solve shows the last valid placement.
   at either end rides an arc out from the bore in between: 15 % of the
   distance, at most 3 cm, at the middle of the move, and none at either
   end. Out from the bore rather than along the palm normal, because a
-  normal slerped between two holds can face the weapon. The arc counts as a miss, so the fingers let go on the
+  normal slerped between two holds can face the weapon. A `slide` key (a
+  string drawn to its latch) has no arc: the hand keeps its hold. The arc counts as a miss, so the fingers let go on the
   way and close again where the hand arrives.
 - **Shot.** The kick builds over the first 10 % of the shot stroke (a few
   frames) and recovers by the end of the authoritative cooldown, so no hand

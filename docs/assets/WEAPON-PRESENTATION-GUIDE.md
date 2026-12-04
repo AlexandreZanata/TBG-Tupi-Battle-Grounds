@@ -85,9 +85,12 @@ offline and the client reproduces them exactly.
   its handle grip sinks into the riser on every release.
 - A hand moving between two places with a hold at either end rides a short
   arc off the surface and opens its fingers on the way (ART-015 transfers).
-  A hand that carries something the model does not show (an arrow, a
-  cartridge) should travel with `"contact": false` and a relaxed pose: a
-  closed fist in the air reads as gripping nothing.
+  A hand that keeps its hold on the way (a crossbow string drawn back to
+  its latch) marks its destination key `"slide": true`: no arc, no let-go.
+  A hand that carries something the model does not show (an arrow, a bolt,
+  a cartridge) should travel with `"contact": false` and a relaxed pose,
+  including at the pouch or quiver it reaches into: a pinch in the air
+  reads as gripping nothing.
 - The reload is time-scaled to the authoritative reload (0.6 to 1.5 s), so
   distance is speed. Every key span stops at its keys (eased), so a swing
   peaks at 1.5 times its average speed. Give big swings (a long gun lowered

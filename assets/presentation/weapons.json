@@ -139,9 +139,9 @@
     "support": [
      {"t": 0.0, "at": "hand_support", "pose": "grip"},
      {"t": 0.12, "at": "reload_breech", "offset": [0.0267, 0.0424, 0.0452], "pose": "PalmPress"},
-     {"t": 0.3, "at": "body.hip", "offset": [-0.05, 0.1, 0.16], "pose": "ReloadInteraction", "normal": [-0.7071, 0, -0.7071], "fingers": [0, -1, 0]},
+     {"t": 0.3, "at": "body.hip", "offset": [-0.05, 0.1, 0.16], "pose": "RelaxedHand", "normal": [-0.7071, 0, -0.7071], "fingers": [0, -1, 0]},
      {"t": 0.46, "at": "reload_breech", "offset": [-0.0021, 0.0369, 0.0636], "pose": "ReloadInteraction"},
-     {"t": 0.6, "at": "reload_breech", "offset": [0.0, 0.05, 0.08], "pose": "PalmPress"},
+     {"t": 0.6, "at": "reload_breech", "offset": [0.0, 0.046, 0.08], "pose": "PalmPress"},
      {"t": 0.76, "at": "reload_pan", "offset": [-0.0019, 0.0384, -0.0015], "pose": "ReloadInteraction"},
      {"t": 1.0, "at": "hand_support", "pose": "grip"}
     ],
@@ -202,8 +202,8 @@
     "support": [
      {"t": 0.0, "at": "hand_support", "pose": "grip"},
      {"t": 0.14, "at": "reload_string", "offset": [0.0004, 0.0356, -0.0022], "pose": "BowStringGrip"},
-     {"t": 0.48, "at": "reload_latch", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip"},
-     {"t": 0.62, "at": "body.hip", "offset": [0.0, 0.02, 0.05], "pose": "ReloadInteraction"},
+     {"t": 0.48, "at": "reload_latch", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip", "slide": true},
+     {"t": 0.62, "at": "body.hip", "offset": [0.0, 0.02, 0.05], "pose": "RelaxedHand"},
      {"t": 0.78, "at": "reload_groove", "offset": [0.0074, 0.0365, -0.0018], "pose": "ReloadInteraction"},
      {"t": 1.0, "at": "hand_support", "pose": "grip"}
     ],

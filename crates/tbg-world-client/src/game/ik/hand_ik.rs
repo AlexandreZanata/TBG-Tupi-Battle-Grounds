@@ -107,10 +107,11 @@ impl ContactPhase {
 const LIFT_SHARE: f32 = 0.15;
 const LIFT_MAX: f32 = 0.03;
 
-/// How far off the surface the palm moving from `a` (key `from`) to `b` (key `to`) rides at `s`.
+/// How far off the surface the palm moving from `a` (key `from`) to `b` (key `to`) rides at `s`:
+/// none for a hand that slides on its hold (a drawn string stays in the fingers).
 fn transfer_lift(from: &HandKey, to: &HandKey, a: Vec3, b: Vec3, s: f32) -> f32 {
     let holds = |key: &HandKey| key.contact && !key.at.starts_with("body.");
-    if !(holds(from) || holds(to)) {
+    if to.slide || !(holds(from) || holds(to)) {
         return 0.0;
     }
     (a.distance(b) * LIFT_SHARE).min(LIFT_MAX) * 4.0 * s * (1.0 - s)
@@ -544,6 +545,7 @@ mod tests {
             rotation: None,
             contact,
             follow: None,
+            slide: false,
         };
         let (forend, muzzle) = (key("hand_support", true), key("reload_muzzle", true));
         let (a, b) = (bevy::prelude::Vec3::ZERO, bevy::prelude::Vec3::Z * 0.6);
@@ -556,6 +558,12 @@ mod tests {
         // A hand travelling between body sockets keeps its own path.
         let (hip, back) = (key("body.hip", false), key("body.back", false));
         assert_eq!(super::transfer_lift(&hip, &back, a, b, 0.5), 0.0);
+        // A hand drawing a string back to its latch keeps it in the fingers all the way.
+        let latch = super::HandKey {
+            slide: true,
+            ..key("reload_latch", true)
+        };
+        assert_eq!(super::transfer_lift(&muzzle, &latch, a, b, 0.5), 0.0);
         // The arc rises straight out from the bore: under the barrel it goes further under.
         let weapon = bevy::prelude::GlobalTransform::from_translation(bevy::prelude::Vec3::X);
         let under = bevy::prelude::Vec3::new(1.0, -0.05, 0.3);

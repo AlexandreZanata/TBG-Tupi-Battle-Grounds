@@ -85,6 +85,9 @@ pub(in crate::game) struct HandKey {
     pub contact: bool,
     /// The articulated joint whose travel the reference rides (a drawn string), by index.
     pub follow: Option<usize>,
+    /// The hand keeps its hold on the way here from the previous key (a string drawn back to
+    /// its latch), so it neither rides the transfer arc nor lets go.
+    pub slide: bool,
 }
 
 /// The body point a weapon's ready pose hangs from.
@@ -267,6 +270,8 @@ struct RawHandKey {
     contact: Option<bool>,
     #[serde(default)]
     follow: Option<String>,
+    #[serde(default)]
+    slide: bool,
 }
 
 #[derive(Deserialize)]
@@ -462,6 +467,7 @@ fn hand_keys(raw: &[RawHandKey], grip: &str) -> Result<Vec<HandKey>, String> {
             rotation,
             contact: key.contact.unwrap_or(!key.at.starts_with("body.")),
             follow: key.follow.as_deref().map(joint_index).transpose()?,
+            slide: key.slide,
         });
     }
     let times: Vec<f32> = keys.iter().map(|k| k.t).collect();
