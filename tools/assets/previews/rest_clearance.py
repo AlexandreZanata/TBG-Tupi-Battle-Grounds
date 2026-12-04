@@ -9,7 +9,8 @@ hand's goal. This tool skins the rider's mesh as the GPU does (`contact_validato
   * every vertex of one arm (upper arm, forearm, hand, fingers; the first 10 cm from the shoulder joint left
     out, where the sleeve meets the trunk) against the rest of the body, the other arm included;
   * every vertex of the held weapon against the whole body;
-  * both arms and the weapon against the mount's torso capsule;
+  * both arms and the weapon against the mount's torso and neck capsules;
+  * how far the weapon keeps from the face and neck, and from the ground under the feet (standing);
 
 and reads the arms' geometry in the chest (`spine_03`) frame: how far each elbow sits from the midline, which
 way each elbow bends compared with straight out to its own side, the distance between the hands, and which way
@@ -193,7 +194,7 @@ class Probe:
             depth, points = self.arm(side, verts, tris, owners, nodes)
             entry = {"body": depth, **arm_geometry(nodes, side, origin, lateral)}
             if mount:
-                entry["mount_mm"] = round(float(max(into_capsule(points, mount).max(), 0.0) * 1000.0), 1)
+                entry["mount_mm"] = mount_depth(points, mount)
             result["arms"][side] = entry
         hands = [np.asarray(nodes[f"hand_{s}"]["t"]) for s in ("l", "r")]
         result["hand_gap_m"] = round(float(np.linalg.norm(hands[0] - hands[1])), 3)
@@ -217,9 +218,21 @@ class Probe:
         if frame.get("weapon"):
             depth, points = self.weapon(frame, verts, tris, owners)
             result["weapon"] = {"asset": frame["weapon"]["asset"], "body": depth}
+            # How far the weapon keeps from the face and neck, and from the ground under the feet.
+            head = verts[np.isin(owners, ["head", "neck"])]
+            if len(head):
+                gaps = np.linalg.norm(points[:, None, :] - head[None, ::4, :], axis=2)
+                result["weapon"]["head_gap_m"] = round(float(gaps.min()), 3)
+            result["weapon"]["ground_m"] = round(float(points[:, 1].min() - verts[:, 1].min()), 3)
             if mount:
-                result["weapon"]["mount_mm"] = round(float(max(into_capsule(points, mount).max(), 0.0) * 1000.0), 1)
+                result["weapon"]["mount_mm"] = mount_depth(points, mount)
         return result
+
+
+def mount_depth(points, mount):
+    """Deepest point inside the mount's torso or neck capsule (mm)."""
+    capsules = [mount] + ([mount["neck"]] if mount.get("neck") else [])
+    return round(float(max(max(into_capsule(points, c).max(), 0.0) for c in capsules) * 1000.0), 1)
 
 
 def table(results):
