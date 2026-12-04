@@ -16,6 +16,7 @@ install -m644 "$bins/release-contract.json" "$work/"
 cp -R content "$work/content"
 cp -R ops/origins "$work/ops"
 cp -R web/landing "$work/site"
+python3 scripts/origins-landing-cache-key.py "$work/site" "$version"
 python3 scripts/origins-download-manifest.py "$RELEASE_TAG" "$assets" --output "$work/site/downloads.json"
 printf '%s\n' "$RELEASE_COMMIT" > "$work/RELEASE-COMMIT"
 (cd "$work" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
