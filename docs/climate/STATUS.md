@@ -16,7 +16,28 @@ CLM00–03 add the clock, private seed, regional forecasts, protocol 1.20 and cl
 
 ## Desktop presentation
 
-The 0.8.0 baseline (`ab54ef94`) was captured on Linux in Explorer City at the default spawn `(0, 0)`. A disposable authority and matching native binaries ran at 1920×1080 on an isolated X display, using the existing `TBG_TIME_OF_DAY=night` preset. F10 and the first-person view switch were exercised. The third-person capture confirmed the darkness reported in [ENV04–ENV06](../evidence/ORIGINS-ENVIRONMENT-OVERHAUL.md#sky-clouds-and-regional-atmosphere-env04env06).
+CLM04–06 integrate continuous sun direction and time-of-day lighting, lunar phases, procedural stars and server-driven cloud and fog parameters. The regional transition remains 2.4 s. The sky uses one material, a shared noise texture with independent layer offsets, and one directional light.
+
+- `cargo build --release --offline --locked -p tbg-world-client --bin tbg-world-client` passed for the adjusted nighttime lighting.
+- `cargo test --offline --locked -p tbg-world-client --lib game::sync::climate` passed 5 tests.
+- `cargo test --offline --locked -p tbg-world-client --lib game::scene::atmosphere` passed 8 tests.
+
+The 0.8.0 baseline (`ab54ef94`) used the existing `TBG_TIME_OF_DAY=night`
+preset at the default Explorer City spawn `(0, 0)`. The current build
+ran with a disposable PostgreSQL authority whose clock was anchored to
+each requested virtual hour before launch. The client used server samples
+with the preview override disabled. Both native runs captured 1920×1080 on
+a private X display. The current client logs Vulkan on the RTX 4060 Laptop
+GPU with driver `595.104.02`. Both camera modes and F10 worked in each case.
+The first observed City climate update used a 53-byte body.
+
+| Region and scenario | Native evidence |
+| --- | --- |
+| Explorer City, morning | Clear conditions at virtual 10:32. [First-person capture](evidence/explorer-city-morning.jpg) |
+| Explorer City, new moon | Clear conditions at virtual 00:02. The adjusted night shows the path, buildings, rider and mount. The same near-ground crop in third person went from 1.90 to 18.48 mean 8-bit pixel luma. [Previous first person](evidence/explorer-city-night-baseline.jpg) · [Current first person](evidence/explorer-city-new-moon.jpg) · [Previous third person](evidence/explorer-city-night-baseline-chase.jpg) · [Current third person](evidence/explorer-city-new-moon-chase.jpg) |
+| Outer Forest, golden hour | Virtual 17:03, with long shadows and a warm sky. [First-person capture](evidence/outer-forest-golden-hour.jpg) |
+| River Basin, first light | Virtual 05:17, with full cloud cover and fog intensity 912 per mille. [First-person capture](evidence/river-basin-first-light.jpg) |
+| Ancient Highlands, full-moon conditions | Virtual day 4 at 00:02 shows stars and lunar illumination. A westward approach at virtual 04:45 captured the nearly full disk above the horizon. [Lunar illumination](evidence/ancient-highlands-full-moon.jpg) · [Moon disk](evidence/ancient-highlands-moon-disc.jpg) |
 
 The development preview accepts `TBG_CLIMATE_PREVIEW=1` with a literal
 loopback WebSocket endpoint. `TBG_TIME_OF_DAY` accepts named presets or
@@ -27,6 +48,33 @@ Use a disposable server for controlled renderer comparisons. With
 `TBG_CAMERA_TRACE` enabled, the existing 10 Hz trace includes the sampled
 virtual time and regional weather from the authority.
 
+## Native performance sample
+
+The packaged 0.8.0 Linux client (`d52af55`) and the Living Skies release
+build each ran the built-in `--profile 15 --profile-report` at 1920×1080,
+High, VSync off, in the same stationary third-person City scene at night.
+Both runs used the RTX 4060 Laptop GPU on Xvfb. These are single-run
+comparisons with software presentation and independent disposable worlds.
+
+| Measurement | 0.8.0 night | Living Skies new moon |
+| --- | ---: | ---: |
+| Mean FPS / 1% low FPS | 23.41 / 14.25 | 21.75 / 12.01 |
+| End-to-end frame time p50 / p95 / p99 | 41.04 / 52.69 / 55.67 ms | 46.91 / 58.42 / 66.32 ms |
+| Main-world CPU update p50 / p95 / p99 | 4.30 / 6.88 / 7.84 ms | 4.34 / 6.66 / 8.34 ms |
+| Main opaque GPU pass mean | 6.491 ms | 7.373 ms |
+| Shadow GPU pass mean | 0.788 ms | 0.001 ms |
+| ECS entities / mesh entities | 8,303 / 5,225 | 8,303 / 5,225 |
+| GPU image descriptor footprint | 1,484.32 MiB | 1,484.32 MiB |
+
+The recorded end-to-end frame time regressed. A follow-up experiment
+skipping extra sky work below the horizon and outside the celestial
+disks recorded 20.10 FPS and 60.99 ms p95, so that change was reverted.
+A display-presented, repeated comparison is needed to establish how
+much of the difference comes from Living Skies. The 120 FPS target remains
+unverified. Draw calls, process RAM and driver VRAM need dedicated measurements.
+
 ## Outstanding acceptance
 
-Follow the [roadmap](ROADMAP.md) and [native test plan](TEST-PLAN.md) for the remaining renderer, Windows, sustained multiplayer and matched performance cases. The hardware goal is pending measured evidence. Cold restarts use host UTC to account for downtime. A UTC correction backward during downtime can reduce the projected time relative to an earlier session because the last observed time is not written periodically. Hot restore carries the active monotonic UTC floor.
+CLM07–10 remain open for rain particles, shelter, wet materials, wind response in vegetation and water, lightning and accessibility, ambient sound, city lights and client fauna behavior. CLM11 still requires Windows, a full set of visual conditions and graphics tiers, and sustained multiplayer and performance checks. See the [roadmap](ROADMAP.md) and [native test plan](TEST-PLAN.md).
+
+Cold restarts use host UTC to account for downtime. A backward UTC correction during downtime can reduce the projected time relative to an earlier session because the last observed time is only carried in the hot restore image. Hot restore preserves the active monotonic UTC floor.

@@ -227,7 +227,7 @@ impl TimeOfDay {
     /// Shift a daytime profile to this hour. The region's own character (haze hue, ridges,
     /// fog distance) is kept; sun, sky and cloud lighting move.
     pub(crate) fn apply(self, mut a: Atmosphere) -> Atmosphere {
-        let (sun, lux, zenith, horizon, tint, ambient, cloud) = match self {
+        let (sun, lux, zenith, horizon, tint, (ambient_tint, fill, skylight), cloud) = match self {
             Self::Day => return a,
             Self::FirstLight => (
                 Vec3::new(1.0, 0.70, 0.53),
@@ -235,7 +235,7 @@ impl TimeOfDay {
                 Vec3::new(0.14, 0.21, 0.42),
                 Vec3::new(0.57, 0.42, 0.48),
                 Vec3::new(0.62, 0.63, 0.75),
-                0.48,
+                (0.48, 1.04, 0.90),
                 (Vec3::new(0.62, 0.50, 0.52), Vec3::new(0.31, 0.32, 0.45)),
             ),
             Self::Dawn => (
@@ -244,7 +244,7 @@ impl TimeOfDay {
                 Vec3::new(0.36, 0.48, 0.70),
                 Vec3::new(0.98, 0.76, 0.60),
                 Vec3::new(1.06, 0.94, 0.90),
-                0.73,
+                (0.73, 1.0, 0.92),
                 (Vec3::new(1.0, 0.80, 0.66), Vec3::new(0.52, 0.50, 0.60)),
             ),
             Self::Afternoon => (
@@ -253,7 +253,7 @@ impl TimeOfDay {
                 a.zenith,
                 a.horizon * Vec3::new(1.03, 0.99, 0.94),
                 Vec3::new(1.02, 1.0, 0.96),
-                0.95,
+                (0.95, 0.95, 0.95),
                 (Vec3::new(1.0, 0.93, 0.82), a.cloud_shade),
             ),
             Self::Golden => (
@@ -262,7 +262,7 @@ impl TimeOfDay {
                 a.zenith * Vec3::new(0.99, 0.91, 0.94),
                 Vec3::new(0.98, 0.73, 0.49),
                 Vec3::new(1.06, 0.89, 0.79),
-                0.77,
+                (0.77, 0.95, 0.83),
                 (Vec3::new(1.0, 0.83, 0.62), Vec3::new(0.55, 0.52, 0.57)),
             ),
             Self::Sunset => (
@@ -271,7 +271,7 @@ impl TimeOfDay {
                 Vec3::new(0.26, 0.34, 0.58),
                 Vec3::new(1.0, 0.62, 0.40),
                 Vec3::new(1.10, 0.86, 0.76),
-                0.52,
+                (0.52, 0.88, 0.78),
                 (Vec3::new(1.0, 0.66, 0.44), Vec3::new(0.42, 0.36, 0.48)),
             ),
             Self::BlueHour => (
@@ -280,7 +280,7 @@ impl TimeOfDay {
                 Vec3::new(0.075, 0.14, 0.30),
                 Vec3::new(0.28, 0.32, 0.53),
                 Vec3::new(0.44, 0.51, 0.73),
-                0.42,
+                (0.42, 1.10, 0.85),
                 (Vec3::new(0.30, 0.36, 0.54), Vec3::new(0.11, 0.15, 0.27)),
             ),
             Self::Night => (
@@ -289,7 +289,7 @@ impl TimeOfDay {
                 Vec3::new(0.038, 0.067, 0.13),
                 Vec3::new(0.11, 0.17, 0.27),
                 Vec3::new(0.22, 0.30, 0.46),
-                0.37,
+                (0.37, 1.36, 0.84),
                 (Vec3::new(0.18, 0.23, 0.35), Vec3::new(0.07, 0.10, 0.18)),
             ),
         };
@@ -300,9 +300,13 @@ impl TimeOfDay {
         a.haze *= tint;
         a.ridge_tint *= tint;
         a.fog_sun = sun.extend(a.fog_sun.w);
-        a.ambient = a.ambient.lerp(Vec3::new(0.60, 0.72, 0.95), 1.0 - ambient);
-        a.ambient_lux *= ambient;
-        a.skylight *= ambient;
+        // Keep nearby geometry readable in the new-moon and overcast cases.
+        // The sky palette and directional light still establish the time of day.
+        a.ambient = a
+            .ambient
+            .lerp(Vec3::new(0.60, 0.72, 0.95), 1.0 - ambient_tint);
+        a.ambient_lux *= fill;
+        a.skylight *= skylight;
         (a.cloud_lit, a.cloud_shade) = cloud;
         a
     }
@@ -377,6 +381,6 @@ mod tests {
         let near_midnight = at_hour(base, WorldTime::at(86_399_999));
         let midnight = at_hour(base, WorldTime::at(86_400_000));
         assert_eq!(near_midnight, midnight);
-        assert!(midnight.ambient_lux >= 400.0 && midnight.zenith.max_element() < 0.16);
+        assert!(midnight.ambient_lux >= 1_500.0 && midnight.zenith.max_element() < 0.16);
     }
 }

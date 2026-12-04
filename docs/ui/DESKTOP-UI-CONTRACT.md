@@ -450,9 +450,9 @@ light and fog. This advances the sky, light and atmosphere cases from ENV04–06
 
 | Affected case | Shared presentation and motion | Linux reference | Windows | Desktop web |
 | --- | --- | --- | --- | --- |
-| Solar path and regional transitions | The sun moves east to west and shares its direction with the scene light. Smooth daily color and light curves wrap at midnight. The 2.4 s regional blend continues as the clock and weather advance. | Renderer check pending | Hardware capture pending | Deferred |
-| Moon and stars | The lunar orbit and phase follow virtual time. Stars fade at dawn and cloud cover lowers celestial visibility. A cool ambient floor keeps nearby forms readable. | Renderer check pending | Hardware capture pending | Deferred |
-| Clouds, fog and storm shading | Weather drives coverage, shading, wind drift and scene fog. Cloud layers keep texture phase as wind changes. Graphics tiers adjust cloud detail with the same fog and world time. | Renderer check pending | Hardware capture pending | Deferred |
+| Solar path and regional transitions | The sun moves east to west and shares its direction with the scene light. Smooth daily color and light curves wrap at midnight. The 2.4 s regional blend continues as the clock and weather advance. | [Morning](../climate/evidence/explorer-city-morning.jpg) and [golden hour](../climate/evidence/outer-forest-golden-hour.jpg), with a scoped transition test. Full orbit capture pending. | Hardware capture pending | Deferred |
+| Moon and stars | The lunar orbit and phase follow virtual time. Stars fade at dawn and cloud cover lowers celestial visibility. A cool ambient floor keeps nearby forms readable. | [New moon](../climate/evidence/explorer-city-new-moon.jpg), [chase camera](../climate/evidence/explorer-city-new-moon-chase.jpg), [full-moon illumination](../climate/evidence/ancient-highlands-full-moon.jpg) and [moon disk](../climate/evidence/ancient-highlands-moon-disc.jpg). | Hardware capture pending | Deferred |
+| Clouds, fog and storm shading | Weather drives coverage, shading, wind drift and scene fog. Cloud layers keep texture phase as wind changes. Graphics tiers adjust cloud detail with the same fog and world time. | [River Basin first light and dense fog](../climate/evidence/river-basin-first-light.jpg), with scoped drift and fog tests. Storm and graphics-tier captures pending. | Hardware capture pending | Deferred |
 
 ## Prehistoric Wildlife (WILDLIFE01–03, ADR-0042)
 
