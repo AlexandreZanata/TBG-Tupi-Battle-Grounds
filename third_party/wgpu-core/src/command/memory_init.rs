@@ -58,6 +58,12 @@ impl CommandBufferTextureMemoryActions {
     ) -> SurfacesInDiscardState {
         let mut immediately_necessary_clears = SurfacesInDiscardState::new();
 
+        // Origins patch: a fully initialized texture yields no init action, and with no
+        // discarded surface in this command buffer nothing below can apply either.
+        if self.discards.is_empty() && action.texture.initialized_hint.is_set() {
+            return immediately_necessary_clears;
+        }
+
         // Note that within a command buffer we may stack arbitrary memory init
         // actions on the same texture Since we react to them in sequence, they
         // are going to be dropped again at queue submit
@@ -65,13 +71,13 @@ impl CommandBufferTextureMemoryActions {
         // We don't need to add MemoryInitKind::NeedsInitializedMemory to
         // init_actions if a surface is part of the discard list. But that would
         // mean splitting up the action which is more than we'd win here.
-        self.init_actions.extend(
-            action
-                .texture
-                .initialization_status
-                .read()
-                .check_action(action),
-        );
+        {
+            let status = action.texture.initialization_status.read();
+            self.init_actions.extend(status.check_action(action));
+            if status.is_fully_initialized() {
+                action.texture.initialized_hint.set();
+            }
+        }
 
         // We expect very few discarded surfaces at any point in time which is
         // why a simple linear search is likely best. (i.e. most of the time
@@ -268,7 +274,7 @@ impl BakedCommands {
 
         let mut ranges: Vec<TextureInitRange> = Vec::new();
         for texture_use in self.texture_memory_actions.drain_init_actions() {
-            let mut initialization_status = texture_use.texture.initialization_status.write();
+            let mut initialization_status = texture_use.texture.write_initialization_status();
             let use_range = texture_use.range;
             let affected_mip_trackers = initialization_status
                 .mips
@@ -328,8 +334,7 @@ impl BakedCommands {
         for surface_discard in self.texture_memory_actions.discards.iter() {
             surface_discard
                 .texture
-                .initialization_status
-                .write()
+                .write_initialization_status()
                 .discard(surface_discard.mip_level, surface_discard.layer);
         }
 

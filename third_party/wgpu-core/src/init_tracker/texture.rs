@@ -62,6 +62,11 @@ impl TextureInitTracker {
         }
     }
 
+    /// Whether every mip and layer of the texture is initialized.
+    pub(crate) fn is_fully_initialized(&self) -> bool {
+        self.mips.iter().all(|mip| mip.is_fully_initialized())
+    }
+
     pub(crate) fn check_action(
         &self,
         action: &TextureInitTrackerAction,
