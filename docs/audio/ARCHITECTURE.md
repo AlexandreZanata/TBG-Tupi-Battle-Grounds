@@ -68,8 +68,10 @@ approved receipts and their matching audio.
 
 The migration baseline is GitHub `main` at
 `0e9c667d924e6bcfb65e95bccded6e20f6707c8f`. That revision contains the previous
-production tooling, recipes and shipped provenance. The new factory stages
-candidates outside the game. The baseline can still be checked and auditioned
-without accessing the old recording providers. If a later integration
-receives rollback approval, restore its manifest and assets from their last
-shipped revision in a single change.
+production tooling, recipes and shipped provenance for `origins-v0.8.3`.
+The factory stages candidates outside the game. The creature bank promotion
+keeps the existing cue IDs, paths and durations, and checks the remaining
+assets before installing. The tagged bank can still be checked and auditioned
+without accessing the old recording providers. A creature bank rollback
+restores its assets, manifest and provenance together from the tagged revision.
+[Creature rollout evidence](evidence/BIO07-CREATURE-ROLLOUT.md)

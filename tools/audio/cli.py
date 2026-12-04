@@ -184,6 +184,19 @@ def session(args) -> int:
     return 0
 
 
+def creature_bank(args) -> int:
+    from game_bank import rollout
+
+    if args.action == "build":
+        count, cached = rollout.build(args.out, args.jobs)
+        print(f"{count} creature cues staged ({cached} cached)")
+    else:
+        operation = rollout.install if args.action == "install" else rollout.verify
+        changed, preserved = operation(args.out)
+        print(f"{changed} procedural creature cues, {preserved} other cues verified unchanged")
+    return 0
+
+
 def _seed(text: str) -> int:
     value = int(text)
     if not 0 <= value < 2**32:
@@ -243,6 +256,11 @@ def main() -> int:
     cmd = commands.add_parser("session")
     cmd.add_argument("folder", type=Path)
     cmd.set_defaults(run=session)
+    cmd = commands.add_parser("creature-bank")
+    cmd.add_argument("action", choices=("build", "verify", "install"))
+    cmd.add_argument("--out", type=Path, required=True, help="staging directory outside shipped assets")
+    cmd.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
+    cmd.set_defaults(run=creature_bank)
     args = parser.parse_args()
     try:
         return args.run(args)

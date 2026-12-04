@@ -27,10 +27,12 @@ of its Ogg even when the original workspace is unavailable.
 - The existing Rust decoder plays Vorbis files. Python, R, FFmpeg and their
   production dependencies are outside the game's runtime package.
 
-## Shipped baseline
+## Shipped audio
 
-The checked-in `assets/audio/manifest.json` and the original
-`tools/audio/provenance/` records retain the current game's rights and source
-attributions. They include a historical mix of recorded layers and
-synthetic human voices. Candidate synthesis has no read path to those
-samples. The only reuse is a read-only A/B comparison in the Lab.
+The schema-2 manifest and provenance registry retain the release attributions
+for ambience, background fauna, equipment, voices and other audio outside
+the gameplay creature bank. The 506 procedural cue records include the
+original duration and level targets, seed, code hashes and codec measurements.
+The synthesizer takes those metadata inputs and generates new audio without
+reading the old samples. The Lab can still read shipped files for comparison.
+[Creature rollout evidence](evidence/BIO07-CREATURE-ROLLOUT.md)

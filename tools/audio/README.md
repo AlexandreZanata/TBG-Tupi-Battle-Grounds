@@ -56,6 +56,27 @@ with four native methods, and eight pilot effects with two methods. The
 explicit Soundgen comparison is separate from the default CPU build.
 A fresh workspace lets two renders be compared by SHA-256.
 
+## Build the gameplay creature bank
+
+The creature bank replaces the cues under `assets/audio/sfx/creatures/`,
+including creature calls, movement, and combat feedback. It uses the game
+manifest for cue IDs, routing and durations. The build stages the Ogg files
+and provenance before verification. Installation updates only the creature
+files and their entries in the manifest and provenance registry.
+
+```sh
+python tools/audio/cli.py creature-bank build --out /tmp/origins-creature-bank --jobs 4
+python tools/audio/cli.py creature-bank verify --out /tmp/origins-creature-bank
+python tools/audio/cli.py creature-bank install --out /tmp/origins-creature-bank
+```
+
+Verification checks the staged creature hashes and checks the existing audio
+outside the creature bank against its manifest. The rollout evidence records
+the independent comparison to the release tag.
+[Creature rollout evidence](../../docs/audio/evidence/BIO07-CREATURE-ROLLOUT.md)
+
+## Inspect shipped cues
+
 Read-only tools for the current game bank remain available.
 
 ```sh
