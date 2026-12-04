@@ -46,6 +46,9 @@ pub struct ProfileOptions {
     pub orbit: bool,
     /// Keep the saved VSync, frame limit and background cap instead of measuring capacity.
     pub respect_display: bool,
+    /// Per-pass CPU/GPU spans. They add timestamp and pipeline statistics queries to every
+    /// pass, which players do not run; turn them off to measure the game's own submission cost.
+    pub render_diagnostics: bool,
 }
 
 /// Set by the running mode once its scene is fully presented.
@@ -132,6 +135,9 @@ pub fn install(app: &mut App, scene: &'static str, options: ProfileOptions) {
     let capacity = (options.seconds.ceil() as usize)
         .saturating_mul(CAPTURE_SAMPLES_PER_SECOND)
         .min(MAX_CAPTURE_SAMPLES);
+    if options.render_diagnostics {
+        app.add_plugins(bevy::render::diagnostic::RenderDiagnosticsPlugin);
+    }
     render_assets::install(app);
     app.insert_resource(ProfileRun {
         scene,
@@ -148,7 +154,6 @@ pub fn install(app: &mut App, scene: &'static str, options: ProfileOptions) {
         written: false,
     })
     .init_resource::<ProfileReady>()
-    .add_plugins(bevy::render::diagnostic::RenderDiagnosticsPlugin)
     .add_systems(First, begin_update.after(TimeSystems))
     .add_systems(Last, (ui_churn::observe, record).chain());
 }
@@ -251,6 +256,8 @@ fn record(
     });
     // Added outside the macro above, which is at the default recursion limit.
     report["ui_changes"] = serde_json::json!(run.ui_churn.summary());
+    report["render_diagnostics"] = run.options.render_diagnostics.into();
+    report["measurement_scope"]["render_diagnostics"] = "Per-pass render spans (render_passes). They add timestamp and pipeline statistics queries to every pass, which players do not run; false (--profile-no-render-diagnostics) measures without them and leaves render_passes empty.".into();
     report["measurement_scope"]["ui_changes"] = "UI components marked changed per recorded frame (a changed Node triggers a Taffy layout pass); sources name the first client component on changed nodes, sampled every 30th frame.".into();
     let exit_status = match write_report(&run.options.report, &report) {
         Ok(()) => AppExit::Success,

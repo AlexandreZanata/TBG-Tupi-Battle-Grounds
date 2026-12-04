@@ -219,7 +219,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-walk] [--profile-respect-display] [--profile-still PNG]]";
+const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-walk] [--profile-respect-display] [--profile-no-render-diagnostics] [--profile-still PNG]]";
 
 const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-warmup SECONDS] [--profile-orbit]]";
 
@@ -309,6 +309,7 @@ fn run_prototype(args: &[String]) -> Result<(), String> {
             report,
             orbit,
             respect_display: false,
+            render_diagnostics: true,
         }),
         (None, None) if !orbit && warmup.is_none() => None,
         _ => return Err("--profile and --profile-report go together".to_owned()),
@@ -329,6 +330,7 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut options = game::GameOptions::default();
     let (mut seconds, mut report, mut walk) = (None, None, false);
     let mut respect_display = false;
+    let mut render_diagnostics = true;
     let mut warmup = None;
     while let Some(flag) = args.next() {
         match flag.as_str() {
@@ -342,6 +344,10 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             }
             "--profile-respect-display" => {
                 respect_display = true;
+                continue;
+            }
+            "--profile-no-render-diagnostics" => {
+                render_diagnostics = false;
                 continue;
             }
             "--farm" => {
@@ -381,8 +387,9 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             report,
             orbit: walk,
             respect_display,
+            render_diagnostics,
         }),
-        (None, None) if !walk && warmup.is_none() && !respect_display => None,
+        (None, None) if !walk && warmup.is_none() && !respect_display && render_diagnostics => None,
         _ => return Err("--profile and --profile-report go together".to_owned()),
     };
     let credential = read_credential(&token_file.ok_or("Choose a local credential file")?)?;
