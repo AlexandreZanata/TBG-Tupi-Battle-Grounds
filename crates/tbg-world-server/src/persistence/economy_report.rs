@@ -90,6 +90,7 @@ impl Database {
                 "minted": report.minted, "migrated": report.migrated,
                 "circulating": report.circulating(), "available": report.wallets_available,
                 "reserved": report.wallets_reserved, "banked": report.banks,
+                "treasuries": report.treasuries,
                 "escrow": report.escrow, "burned": report.burned, "fees": report.fees,
                 "balanced": report.clean(), "unbalanced_transactions": report.unbalanced_transactions,
                 "current_divergences": report.divergences.len(),

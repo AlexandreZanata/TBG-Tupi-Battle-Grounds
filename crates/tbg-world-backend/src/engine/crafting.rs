@@ -23,6 +23,8 @@ impl BackendEngine {
             .catalog()
             .stations
             .values()
+            // ECO03: a counter-bound station serves the Origins workshop, not this engine.
+            .filter(|station| station.service_id.is_none())
             .filter(|station| {
                 profile.region_id == station.region_id
                     && profile.within_radius_cm(
@@ -76,7 +78,8 @@ impl BackendEngine {
                     "recipe {recipe_id} references unknown station {req_station}"
                 ))
             })?;
-            if profile.region_id != station.region_id
+            if station.service_id.is_some()
+                || profile.region_id != station.region_id
                 || !profile.within_radius_cm(
                     station.x_cm,
                     station.z_cm,

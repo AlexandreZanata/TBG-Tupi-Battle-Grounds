@@ -24,7 +24,7 @@ use tbg_world_server::{
     start,
 };
 
-const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | economy 24h|7d|all | serve [--dev | --preview] | issue --dev|--preview TOKEN_FILE | --role gateway|worker [OPTIONS]";
+const USAGE: &str = "Usage: tbg-world-server migrate | rebind-catalog OLD_DIGEST_HEX | economy 24h|7d|all | merchants 24h|7d|all | merchant-fund MERCHANT COINS KEY REASON | merchant-restock MERCHANT ITEM QUANTITY KEY | serve [--dev | --preview] | issue --dev|--preview TOKEN_FILE | --role gateway|worker [OPTIONS]";
 const CREDENTIAL_LIFETIME: Duration = Duration::from_secs(24 * 60 * 60);
 type CommandResult = Result<(), Box<dyn Error>>;
 
@@ -53,6 +53,13 @@ async fn command(args: &[OsString]) -> CommandResult {
         [command] if command == "migrate" => migrate().await,
         [command, expected] if command == "rebind-catalog" => rebind_catalog(expected).await,
         [command, period] if command == "economy" => economy(period).await,
+        [command, period] if command == "merchants" => merchants(period).await,
+        [command, merchant, coins, key, reason] if command == "merchant-fund" => {
+            merchant_fund([merchant, coins, key, reason]).await
+        }
+        [command, merchant, item, quantity, key] if command == "merchant-restock" => {
+            merchant_restock([merchant, item, quantity, key]).await
+        }
         [command] if command == "serve" => serve(Mode::Closed).await,
         [command, mode] if command == "serve" && mode == "--dev" => serve(Mode::Development).await,
         [command, mode] if command == "serve" && mode == "--preview" => serve(Mode::Preview).await,
@@ -90,6 +97,56 @@ async fn economy(period: &OsStr) -> CommandResult {
     let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
     let report = Database::economy_report(&database, window).await?;
     println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(())
+}
+
+/// ECO02: the operator's merchant report for `24h`, `7d` or `all`.
+async fn merchants(period: &OsStr) -> CommandResult {
+    let window = period
+        .to_str()
+        .and_then(tbg_world_server::persistence::report_window)
+        .ok_or("merchants expects 24h, 7d or all")?;
+    let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
+    let report = Database::merchant_report(&database, window).await?;
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(())
+}
+
+fn text(value: &OsString) -> Result<&str, &'static str> {
+    value.to_str().ok_or("arguments must be UTF-8")
+}
+
+/// ECO02: fund a merchant treasury once per key, within the `merchant_funding` cap.
+async fn merchant_fund([merchant, coins, key, reason]: [&OsString; 4]) -> CommandResult {
+    let coins: i64 = text(coins)?.parse()?;
+    let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
+    let applied =
+        Database::fund_merchant(&database, text(merchant)?, coins, text(key)?, text(reason)?)
+            .await?;
+    println!("{}", if applied { "funded" } else { "already funded" });
+    Ok(())
+}
+
+/// ECO02: add goods to a merchant stock once per key, never above its maximum.
+async fn merchant_restock([merchant, item, quantity, key]: [&OsString; 4]) -> CommandResult {
+    let quantity: i32 = text(quantity)?.parse()?;
+    let database = database_config("TBG_ORIGINS_MIGRATOR_URL", DatabasePurpose::Migrate)?;
+    let applied = Database::restock_merchant(
+        &database,
+        text(merchant)?,
+        text(item)?,
+        quantity,
+        text(key)?,
+    )
+    .await?;
+    println!(
+        "{}",
+        if applied {
+            "restocked"
+        } else {
+            "already restocked"
+        }
+    );
     Ok(())
 }
 

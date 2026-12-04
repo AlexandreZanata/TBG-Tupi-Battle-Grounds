@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "aucasaurus",
+  "template": "paleo_aucasaurus_v1",
+  "seed": 4710,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "aucasaurus"
+    }
+  ]
+}

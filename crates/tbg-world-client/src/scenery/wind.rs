@@ -1,4 +1,7 @@
 //! Vertex-bent foliage retains the source glTF PBR finish and GPU instancing.
+//!
+//! Per-class sway parameters come from [`super::botany::Wind`]; the camera fade is driven by
+//! [`super::canopy`].
 
 use bevy::{
     pbr::{ExtendedMaterial, MaterialExtension},
@@ -13,8 +16,12 @@ pub(crate) type Foliage = ExtendedMaterial<StandardMaterial, Breeze>;
 pub(crate) struct Breeze {
     #[uniform(100)]
     pub(crate) flex: Vec4,
+    /// Fade amount, focus depth (m), hole radius and hole rise (screen heights).
     #[uniform(101)]
     pub(crate) camera_fade: Vec4,
+    /// Gust Hz, flutter metres, flutter Hz, ripple share (ENV07 per-type wind).
+    #[uniform(102)]
+    pub(crate) motion: Vec4,
 }
 
 impl MaterialExtension for Breeze {

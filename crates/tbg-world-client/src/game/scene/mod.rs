@@ -1,6 +1,7 @@
 //! Shared region, mounted entities and camera presentation for C022.
 
 mod antialias;
+mod atmosphere;
 mod avatars;
 pub(super) mod farmers;
 mod look;
@@ -12,8 +13,9 @@ mod surface;
 pub(super) mod web_sharpening;
 pub(super) use surface::finish as finish_surfaces;
 
+pub(super) use atmosphere::AtmospherePlugin;
 pub(super) use avatars::update;
-pub(super) use markers::{highlight, pointer_target};
+pub(super) use markers::{highlight, pointer_target, reticle_target};
 
 use std::{collections::BTreeMap, f32::consts::FRAC_PI_2};
 
@@ -74,6 +76,7 @@ pub(super) fn setup(
     mut images: ResMut<Assets<Image>>,
     adapter: Option<Res<bevy::render::renderer::RenderAdapter>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut skies: ResMut<Assets<sky::Sky>>,
 ) {
     commands.init_resource::<RegionScene>();
     commands.spawn((
@@ -107,9 +110,9 @@ pub(super) fn setup(
         }),
     });
     // Sunlit Ancestral Forest lighting calibrated for LUT-free ACES on all
-    // desktop targets (Linux, Windows, WebGL2): warm late-morning tropical sun
-    // paired with balanced sky-and-canopy indirect fill (sky_fill IBL + ambient)
-    // so shadowed cabin timber, rock crevices and foliage stay rich and legible.
+    // desktop targets: warm late-morning tropical sun paired with balanced
+    // sky-and-canopy indirect fill (sky_fill IBL + ambient). These are the starting
+    // values; `atmosphere` replaces them with the region's profile (ENV06).
     commands.insert_resource(ClearColor(HAZE));
     commands.insert_resource(GlobalAmbientLight {
         color: Color::srgb(0.80, 0.88, 0.94),
@@ -119,7 +122,6 @@ pub(super) fn setup(
     let mut camera = commands.spawn((
         WorldCamera,
         Camera3d::default(),
-        sky::dawn(&mut images),
         sky_fill::environment(&mut images),
         Projection::Perspective(PerspectiveProjection {
             fov: 45.0_f32.to_radians(),
@@ -142,9 +144,13 @@ pub(super) fn setup(
     ));
     let temporal = antialias::configure(&mut camera, adapter.as_deref());
     look::configure(&mut camera, temporal);
+    let camera = camera.id();
+    let dome = sky::spawn(&mut commands, camera, &mut meshes, &mut images, &mut skies);
+    commands.insert_resource(atmosphere::SkyMaterial(dome));
     // Bevy aligns directional cascades to shadow-map texels in light space.
     commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
     commands.spawn((
+        atmosphere::Sun,
         DirectionalLight {
             color: Color::srgb(1.0, 0.93, 0.80),
             illuminance: 10_600.0,

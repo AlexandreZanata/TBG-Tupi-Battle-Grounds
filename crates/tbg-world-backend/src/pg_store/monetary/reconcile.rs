@@ -33,6 +33,8 @@ pub struct MonetaryReport {
     pub wallets_available: i64,
     pub wallets_reserved: i64,
     pub banks: i64,
+    /// Coins held by merchants (ECO02), owned money like a wallet.
+    pub treasuries: i64,
     pub unbalanced_transactions: i64,
     pub divergences: Vec<Divergence>,
 }
@@ -40,7 +42,7 @@ pub struct MonetaryReport {
 impl MonetaryReport {
     /// Money that belongs to someone, counted once even while it is reserved.
     pub fn circulating(&self) -> i64 {
-        self.wallets_available + self.wallets_reserved + self.banks + self.escrow
+        self.wallets_available + self.wallets_reserved + self.banks + self.treasuries + self.escrow
     }
 
     /// The supply equation holds and nothing diverges.
@@ -121,6 +123,17 @@ const BANK_VS_LEDGER: &str = "
     FULL JOIN ledger l ON l.account_ref = 'bank:' || v.character_id
     WHERE COALESCE(v.stored_coins, 0) <> COALESCE(l.total, 0)";
 
+const TREASURY_VS_LEDGER: &str = "
+    WITH ledger AS (
+        SELECT e.account_ref, SUM(e.delta_amount)::bigint AS total
+        FROM tbg_origins.wallet_entries e JOIN tbg_origins.wallet_transactions t USING (tx_id)
+        WHERE t.world_id = $1 AND e.account_kind = 'MerchantTreasury' GROUP BY e.account_ref)
+    SELECT COALESCE('merchant:' || m.merchant_id, l.account_ref),
+           COALESCE(m.treasury, 0), COALESCE(l.total, 0)
+    FROM (SELECT * FROM tbg_origins.merchants WHERE world_id = $1) m
+    FULL JOIN ledger l ON l.account_ref = 'merchant:' || m.merchant_id
+    WHERE COALESCE(m.treasury, 0) <> COALESCE(l.total, 0)";
+
 const RESERVED_VS_HOLDS: &str = "
     SELECT 'char:' || w.character_id, w.reserved, COALESCE(r.held, 0)::bigint
     FROM tbg_origins.wallet_accounts w
@@ -169,6 +182,12 @@ pub async fn reconcile(
         world,
     )
     .await?;
+    report.treasuries = total(
+        client,
+        "SELECT SUM(treasury)::bigint FROM tbg_origins.merchants WHERE world_id = $1",
+        world,
+    )
+    .await?;
     report.unbalanced_transactions = total(
         client,
         "SELECT COUNT(*)::bigint FROM (SELECT e.tx_id FROM tbg_origins.wallet_entries e
@@ -186,6 +205,14 @@ pub async fn reconcile(
     )
     .await?;
     mismatches(client, "bank_vs_ledger", BANK_VS_LEDGER, world, &mut report).await?;
+    mismatches(
+        client,
+        "treasury_vs_ledger",
+        TREASURY_VS_LEDGER,
+        world,
+        &mut report,
+    )
+    .await?;
     mismatches(
         client,
         "reserved_vs_holds",

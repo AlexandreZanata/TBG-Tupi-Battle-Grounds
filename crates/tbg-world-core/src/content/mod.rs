@@ -444,7 +444,17 @@ fn public_definitions(
     let (released, additions): (Vec<_>, Vec<_>) = frontier
         .into_iter()
         .partition(|(family, _)| matches!(*family, "irritator" | "megatherium"));
-    public.extend(released.into_iter().chain(additions).map(|(_, row)| row));
+    let (titans, wildlife): (Vec<_>, Vec<_>) = additions
+        .into_iter()
+        .partition(|(family, _)| matches!(*family, "ancestral-brontosaurus" | "tyrannosaurus-rex"));
+    // Revision 16 Prehistoric Wildlife (ADR-0042) appends after the titans, in region order.
+    public.extend(
+        released
+            .into_iter()
+            .chain(titans)
+            .chain(wildlife)
+            .map(|(_, row)| row),
+    );
     public
 }
 

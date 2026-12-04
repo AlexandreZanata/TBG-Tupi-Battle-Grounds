@@ -1,62 +1,70 @@
 {
   "id": "ambient/outer-forest",
-  "version": 1,
+  "version": 2,
   "kind": "bed",
   "class": "ambient",
   "region_key": "outer-forest",
   "path": "ambient/outer_forest.ogg",
-  "direction": "Outer Forest: a dense, living canopy of birds and insects with a light wind in the leaves.",
+  "direction": "Outer Forest: a dense, living canopy. Birds through the trees, a thick layer of insects, wind in the leaves and branches high above. Kept low and even so positioned wildlife and every gameplay sound sit on top; no layer repeats inside the 30 s loop and no single loud event marks it.",
   "seconds": 30,
   "crossfade_s": 3,
   "quality": 2.5,
   "target": {
-    "lufs": -26,
+    "lufs": -27,
     "peak_db": -4
   },
   "layers": [
     {
       "src": "fs_385280",
       "at": [
-        8,
-        48
+        79,
+        119
       ],
       "gain_db": 0,
       "ops": [
         {
           "op": "highpass",
-          "hz": 120
+          "hz": 150,
+          "order": 4
         }
       ]
     },
     {
-      "src": "fs_129678",
+      "src": "fs_333225",
       "at": [
-        0.3,
-        15.3
-      ],
-      "gain_db": -13,
-      "ops": [
-        {
-          "op": "highpass",
-          "hz": 1500
-        }
-      ]
-    },
-    {
-      "src": "fs_538197",
-      "at": [
-        0.5,
-        31.5
+        18,
+        56
       ],
       "gain_db": -9,
       "ops": [
         {
           "op": "highpass",
-          "hz": 80
+          "hz": 1500,
+          "order": 4
         },
         {
           "op": "lowpass",
-          "hz": 5000
+          "hz": 9000,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "src": "fs_563153",
+      "at": [
+        96,
+        130
+      ],
+      "gain_db": -8,
+      "ops": [
+        {
+          "op": "highpass",
+          "hz": 150,
+          "order": 4
+        },
+        {
+          "op": "lowpass",
+          "hz": 6000
         }
       ]
     }

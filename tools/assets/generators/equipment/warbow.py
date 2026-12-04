@@ -1,315 +1,245 @@
-"""Arco Longo de Ipe (Ipe Warbow): silent Tupi recurved hunting warbow.
+"""Arco Longo de Ipe (Ipe Warbow): 1.45 m recurved hunting warbow of golden Ipe (ART-015).
 
-Authoring space is Blender's (+Z up, front toward -Y, left toward +X) with the
-origin at the right-hand string draw anchor (`socket_weapon_right`) and the bow
-riser seated forward at `y = -0.265` (`socket_grip_left`), matching every
-humanoid ranged clip (`Aim`, `Shoot`, `RideAim`, `RideShoot`) so the right hand
-draws the braided string & fletched arrow while the extended left hand grips the
-Capybara-leather riser wrap.
+Broad flat limbs that sweep back from a carved riser and recurve forward
+into curved bone siyahs at the tips, sinew bindings at both fades, a
+stitched leather riser wrap under the bow hand (the arrow rides on the
+index finger), a braided fibre string, and an Ipe arrow with a forged leaf broadhead and
+three barred Terror Bird feathers. Bigger and more worked than the plain
+Explorer's Bow, held the same way: the grip section and both palm frames
+follow the Explorer's Bow's (BowGrip and BowStringGrip).
 
-A 24-degree mounted-archer cant sweeps the lower recurved limb outward (`-X`) so
-it clears Raptor and Carnotaurus saddles/necks cleanly while delivering a bold,
-athletic silhouette from every camera angle.
-
-Signature silhouette and crafting identity:
-- Tall recurved golden-brown Ipe hardwood limbs with carved Tupi chevron bands
-- Contoured stitched Capybara-leather riser grip and carved Toxodon-bone arrow shelf
-- Braided plant-fiber sinew limb bindings and taut drawn braided bowstring
-- Sculpted curved Toxodon-bone limb tip nocks (siyahs)
-- Nocked Ipe hunting arrow with forged iron leaf-broadhead and triple barred
-  Terror Bird feather fletchings
-
-All shells are closed, outward-wound and stay comfortably under the 800-tri budget.
+Origin: the bow-hand (left) palm centre on the grip; the bow attaches at
+`socket_weapon_left`. Blender authoring space: +Z up, target -Y, left +X.
 """
 
-from math import cos, radians, sin, tau
+from math import degrees
 
-import bmesh
 from mathutils import Vector
 
-from .warbow_texture import REGIONS
+from . import bow_parts, explorer_bow
+from .bow_parts import BowLayout
+from .weapon_geometry import Part, X, Y, Z, loft, palm, palm_fingers, point, ring_ellipse, sight
 
-# Mounted-archer cant in degrees: top limb tilts outward (-X) keeping the hunter's
-# face and sightline 100% clear, while the compact cavalry lower limb clears the
-# Raptor/Carnotaurus neck cleanly with daylight beneath the lower bone tip.
-CANT_DEG = -16.0
-CANT_RAD = radians(CANT_DEG)
-BOW_UP = Vector((sin(CANT_RAD), 0.0, cos(CANT_RAD))).normalized()
-BOW_SIDE = Vector((cos(CANT_RAD), 0.0, -sin(CANT_RAD))).normalized()
-RISER_CENTER = Vector((0.0, -0.265, -0.008))
+NAME = "Arco Longo de Ipe"
+TEXTURES = {0: (1024, 1024, 512), 1: (512, 256, 128)}
 
-
-class Builder:
-    """Accumulate closed shells into one bmesh sharing `warbow_texture.REGIONS`."""
-
-    def __init__(self):
-        self.mesh = bmesh.new()
-        self.uv = self.mesh.loops.layers.uv.new("UVMap")
-
-    def _face(self, verts, uvs):
-        face = self.mesh.faces.new(verts)
-        for loop, uv in zip(face.loops, uvs):
-            loop[self.uv].uv = uv
-        return face
-
-    def tube(self, rings, region, closed_loop=False):
-        """Join equal-length rings in order; cap open ends to keep a closed shell."""
-        u0, v0, u1, v1 = REGIONS[region]
-        count, sides = len(rings), len(rings[0])
-        verts = [[self.mesh.verts.new(point) for point in ring] for ring in rings]
-        spans = count if closed_loop else count - 1
-        for i in range(spans):
-            a, b = verts[i], verts[(i + 1) % count]
-            for j in range(sides):
-                k = (j + 1) % sides
-                uvs = [
-                    (u0 + (u1 - u0) * j / sides, v0 + (v1 - v0) * i / spans),
-                    (u0 + (u1 - u0) * (j + 1) / sides, v0 + (v1 - v0) * i / spans),
-                    (u0 + (u1 - u0) * (j + 1) / sides, v0 + (v1 - v0) * (i + 1) / spans),
-                    (u0 + (u1 - u0) * j / sides, v0 + (v1 - v0) * (i + 1) / spans),
-                ]
-                self._face([a[j], a[k], b[k], b[j]], uvs)
-        if not closed_loop:
-            center = ((u0 + u1) * 0.5, (v0 + v1) * 0.5)
-            self._face(list(reversed(verts[0])), [center] * sides)
-            self._face(list(verts[-1]), [center] * sides)
-
-    def finish(self):
-        bmesh.ops.recalc_face_normals(self.mesh, faces=list(self.mesh.faces))
-        bmesh.ops.triangulate(self.mesh, faces=list(self.mesh.faces), quad_method="FIXED", ngon_method="EAR_CLIP")
-        return self.mesh
+# Palm frame fitted to BowGrip on this riser with weapon_hand_fit.py (ART-015-I02): the stave sits a little
+# deeper in the web of the thumb than on the Explorer's Bow, the hand turned 14 degrees about the palm normal.
+GRIP_INTO = Vector((-0.6978, -0.7131, -0.0683))
+GRIP_FINGERS = Vector((0.7126, -0.7007, 0.0351))
+GRIP_SHIFT = Vector((0.00272, -0.00272, 0.0011))
+GRIP_CENTRE = explorer_bow.GRIP_CENTRE - Vector((GRIP_SHIFT.x, GRIP_SHIFT.y, 0.0))
+CENTER_Z = explorer_bow.CENTER_Z - GRIP_SHIFT.z
+TIP_UPPER, TIP_LOWER = 0.735, -0.715
+HANDLE = explorer_bow.HANDLE
+RISER = (-0.150, 0.110)             # carved riser ends where the limbs fade in
+SIYAH = 0.105                       # bone tip length
+STRING_PLANE_Y = 0.170
+ARROW_Z = explorer_bow.ARROW_Z - GRIP_SHIFT.z
+DRAW = 0.58
 
 
-def _bow_point(arc_s, forward_y_offset):
-    """Map (height along canted bow axis, offset toward -Y/+Y) into authoring space."""
-    return RISER_CENTER + BOW_UP * arc_s + Vector((0.0, forward_y_offset, 0.0))
+def _limb_t(h):
+    if h > RISER[1]:
+        return (h - RISER[1]) / (TIP_UPPER - RISER[1])
+    if h < RISER[0]:
+        return (RISER[0] - h) / (RISER[0] - TIP_LOWER)
+    return 0.0
 
 
-def _d_ring(center, normal_y, side_vec, half_w, half_thick, sides=8):
-    """Smooth D-section warbow cross-section: flat-crowned back (-Y), rounded belly (+Y)."""
-    pts = []
-    for k in range(sides):
-        angle = tau * k / sides
-        ca, sa = cos(angle), sin(angle)
-        # Flatten the bow back slightly while rounding the working belly.
-        depth = sa * half_thick * (0.78 if sa < 0.0 else 1.15)
-        pts.append(center + side_vec * (ca * half_w) + normal_y * depth)
-    return pts
+def _offset(h):
+    """Braced centerline toward the archer (+Y): limbs sweep back, siyahs recurve toward the target."""
+    t = _limb_t(h)
+    return 0.150 * t * t - 0.085 * max(0.0, (t - 0.74) / 0.26) ** 2
 
 
-def _oval_ring(center, vec_a, vec_b, ra, rb, sides=6):
-    return [
-        center + vec_a * (cos(tau * k / sides) * ra) + vec_b * (sin(tau * k / sides) * rb)
-        for k in range(sides)
-    ]
+def _limb_section(t):
+    return 0.0195 + (0.0110 - 0.0195) * t, 0.0110 + (0.0068 - 0.0110) * t
 
 
-def _frame_from_points(points, idx):
-    """Compute local tangent along the bow limb and in-plane depth normal."""
-    p0 = points[max(0, idx - 1)]
-    p1 = points[min(len(points) - 1, idx + 1)]
-    tangent = (p1 - p0).normalized()
-    normal_y = tangent.cross(BOW_SIDE).normalized()
-    return tangent, normal_y
+def _section(h):
+    """(half width, half depth): the explorer's hand section, a stout riser, wide flat limbs, slim siyahs."""
+    if HANDLE[0] <= h <= HANDLE[1]:
+        return explorer_bow._section(h)
+    if RISER[0] <= h <= RISER[1]:
+        edge, end = (HANDLE[1], RISER[1]) if h > 0 else (HANDLE[0], RISER[0])
+        # The hand's section runs on 12 mm past the handle so the index finger and the heel stay clear.
+        d, length = max(0.0, abs(h - edge) - 0.012), abs(end - edge) - 0.012
+        if d < 0.025:
+            k = d / 0.025
+            return 0.0110 + 0.0045 * k, 0.0118 + 0.0040 * k
+        s = (d - 0.025) / (length - 0.025)
+        limb_w, limb_d = _limb_section(0.0)
+        return 0.0155 + (limb_w - 0.0155) * s, 0.0158 + (limb_d - 0.0158) * s
+    t = _limb_t(h)
+    start = 1.0 - SIYAH / ((TIP_UPPER - RISER[1]) if h > 0 else (RISER[0] - TIP_LOWER))
+    if t <= start:
+        return _limb_section(t)
+    s = (t - start) / (1.0 - start)
+    limb_w, limb_d = _limb_section(start)
+    return limb_w + (0.0066 - limb_w) * s, limb_d + (0.0060 - limb_d) * s
 
 
-def _ipe_stave(build):
-    """Asymmetric cavalry-recurved Ipe warbow stave (15 stations, smooth 8-sided D-section)."""
-    # (arc_s along canted bow axis, y_offset from riser center, half_width, half_depth)
-    # Slightly shorter lower limb (-0.415) and longer sweeping upper limb (+0.520) follow
-    # authentic mounted warbow ergonomics so the lower tip clears dinosaur necks cleanly.
-    stave_spec = (
-        (-0.365, 0.124, 0.0110, 0.0095),  # lower recurve transition into bone siyah
-        (-0.332, 0.110, 0.0125, 0.0105),  # lower recurve knee
-        (-0.275, 0.074, 0.0150, 0.0118),  # lower outer working limb
-        (-0.205, 0.036, 0.0175, 0.0130),  # lower mid working limb
-        (-0.138, 0.009, 0.0195, 0.0145),  # lower carved Tupi chevron zone
-        (-0.082, -0.002, 0.0205, 0.0175), # lower riser fade
-        (-0.040, -0.004, 0.0180, 0.0195), # lower grip waist
-        (0.000, -0.005, 0.0175, 0.0200),  # riser center (left hand!)
-        (0.055, -0.004, 0.0185, 0.0195),  # upper grip & arrow pass
-        (0.105, -0.002, 0.0205, 0.0175),  # upper riser fade
-        (0.195, 0.014, 0.0195, 0.0145),   # upper carved Tupi chevron zone
-        (0.300, 0.050, 0.0175, 0.0130),   # upper mid working limb
-        (0.400, 0.098, 0.0150, 0.0118),   # upper outer working limb
-        (0.480, 0.140, 0.0125, 0.0105),   # upper recurve knee
-        (0.520, 0.154, 0.0110, 0.0095),   # upper recurve transition into bone siyah
-    )
-    pts = [_bow_point(s, y_off) for s, y_off, _, _ in stave_spec]
-    rings = []
-    for idx, (_, _, hw, hd) in enumerate(stave_spec):
-        _, normal_y = _frame_from_points(pts, idx)
-        rings.append(_d_ring(pts[idx], normal_y, BOW_SIDE, hw, hd, sides=8))
-    build.tube(rings, "wood")
+def _heights(lod):
+    if lod:
+        return [TIP_LOWER, -0.66, -0.56, -0.42, -0.28, RISER[0], HANDLE[0], -0.02, HANDLE[1], RISER[1], 0.25, 0.40,
+                0.54, 0.64, 0.70, TIP_UPPER]
+    lower = [TIP_LOWER, -0.711, -0.705, -0.700, -0.694, -0.688, -0.665, -0.64, -0.61, -0.58, -0.54, -0.49, -0.43,
+             -0.37, -0.31, -0.25, -0.20, -0.175, RISER[0], -0.125, -0.10, HANDLE[0], -0.06, -0.04]
+    upper = [-0.02, 0.0, 0.02, HANDLE[1], 0.055, 0.08, RISER[1], 0.135, 0.16, 0.20, 0.25, 0.31, 0.37, 0.43, 0.49,
+             0.55, 0.60, 0.63, 0.66, 0.685, 0.708, 0.714, 0.720, 0.725, 0.731, TIP_UPPER]
+    return lower + upper
 
 
-def _riser_grip_and_bone_shelf(build):
-    """Stitched Capybara-leather riser wrap, carved Toxodon-bone arrow shelf, and sinew bindings."""
-    grip_spec = (
-        (-0.074, -0.003, 0.0215, 0.0225),
-        (-0.024, -0.005, 0.0205, 0.0235),
-        (0.026, -0.005, 0.0205, 0.0235),
-        (0.074, -0.003, 0.0215, 0.0225),
-    )
-    pts = [_bow_point(s, y_off) for s, y_off, _, _ in grip_spec]
-    rings = []
-    for idx, (_, _, hw, hd) in enumerate(grip_spec):
-        _, normal_y = _frame_from_points(pts, idx)
-        rings.append(_d_ring(pts[idx], normal_y, BOW_SIDE, hw, hd, sides=8))
-    build.tube(rings, "leather")
-
-    # Carved ivory-bone arrow-rest shelf seated on the archer's inner (+BOW_SIDE) riser
-    # directly beneath the nocked arrow shaft.
-    shelf_c = _bow_point(0.012, -0.004) + BOW_SIDE * 0.021
-    shelf_rings = [
-        _oval_ring(shelf_c + Vector((0.0, y, 0.0)), BOW_SIDE, BOW_UP, 0.012, 0.006, sides=4)
-        for y in (-0.022, 0.018)
-    ]
-    build.tube(shelf_rings, "bone")
-
-    # Four braided plant-fiber sinew binding collars reinforcing the riser fades & limb recurves.
-    collars = (
-        (-0.098, -0.072, 0.000, 0.0225, 0.0198),
-        (0.082, 0.112, 0.000, 0.0225, 0.0198),
-        (-0.352, -0.324, 0.112, 0.0145, 0.0125),
-        (0.470, 0.502, 0.142, 0.0145, 0.0125),
-    )
-    for s0, s1, y_off, hw, hd in collars:
-        p0, p1 = _bow_point(s0, y_off), _bow_point(s1, y_off)
-        tangent = (p1 - p0).normalized()
-        ny = tangent.cross(BOW_SIDE).normalized()
-        build.tube([_oval_ring(p0, BOW_SIDE, ny, hw, hd, sides=6),
-                    _oval_ring(p1, BOW_SIDE, ny, hw, hd, sides=6)], "fiber")
+def _nocks():
+    return TIP_UPPER - 0.016, TIP_LOWER + 0.016
 
 
-def _bone_siyah_tips(build):
-    """Curved Toxodon ivory-bone limb tips (siyahs) with bold hooked recurve silhouette."""
-    nocks = []
-    for sign in (-1.0, 1.0):
-        base_s = 0.520 if sign > 0 else -0.365
-        y_base = 0.152 if sign > 0 else 0.122
-        spec = (
-            (base_s - sign * 0.012, y_base, 0.0125, 0.0110),
-            (base_s + sign * 0.028, y_base + 0.010, 0.0112, 0.0102),
-            (base_s + sign * 0.066, y_base - 0.006, 0.0090, 0.0084),  # forward recurve hook!
-            (base_s + sign * 0.094, y_base - 0.026, 0.0050, 0.0050),  # tapered carved ivory finial
-        )
-        pts = [_bow_point(s, y_off) for s, y_off, _, _ in spec]
-        rings = []
-        for idx, (_, _, hw, hd) in enumerate(spec):
-            _, ny = _frame_from_points(pts, idx)
-            rings.append(_oval_ring(pts[idx], BOW_SIDE, ny, hw, hd, sides=6))
-        build.tube(rings, "bone")
-        nocks.append(pts[2])
-    return nocks[0], nocks[1]
+def _notch(h):
+    for centre in _nocks():
+        if abs(h - centre) < 0.0028:
+            return 0.70
+    return 1.0
 
 
-def _braided_bowstring(build, lower_nock, upper_nock):
-    """Taut braided plant-fiber bowstring aligned squarely into the carved arrow nock."""
-    draw_anchor = Vector((0.016, 0.014, 0.022))
-    radius = 0.0040
-    for start, end in ((lower_nock, draw_anchor), (draw_anchor, upper_nock)):
-        axis = (end - start).normalized()
-        side = axis.cross(Vector((0.0, -1.0, 0.0)))
-        if side.length < 1e-4:
-            side = Vector((1.0, 0.0, 0.0))
-        else:
-            side.normalize()
-        uvec = side.cross(axis).normalized()
-        build.tube(
-            [_oval_ring(start, side, uvec, radius, radius, sides=4),
-             _oval_ring(end, side, uvec, radius, radius, sides=4)],
-            "fiber",
-        )
-    # Reinforced leather center string serving around the nock anchor.
-    serv_up = (upper_nock - lower_nock).normalized()
-    serv_side = serv_up.cross(Vector((0.0, -1.0, 0.0))).normalized()
-    serv_fwd = serv_side.cross(serv_up).normalized()
-    build.tube(
-        [_oval_ring(draw_anchor - serv_up * 0.036, serv_side, serv_fwd, 0.0056, 0.0056, sides=4),
-         _oval_ring(draw_anchor + serv_up * 0.036, serv_side, serv_fwd, 0.0056, 0.0056, sides=4)],
-        "leather",
+def layout(lod=0):
+    grip = GRIP_CENTRE.copy()
+    stations = []
+    for h in _heights(lod):
+        half_w, half_d = _section(h)
+        if lod == 0:
+            half_w *= _notch(h)
+        stations.append((h, half_w, half_d, _offset(h)))
+    bow = BowLayout(grip=Vector((grip.x, grip.y, 0.0)), center_z=CENTER_Z, stations=stations,
+                    pivots=(RISER[0] - 0.02, RISER[1] + 0.02), bend=0.30, nock=None, draw=DRAW)
+    tips = []
+    for h in _nocks():
+        _, half_d = _section(h)
+        tips.append(bow.centerline(h) + Y * (half_d * 0.6))
+    bow.tip_upper, bow.tip_lower = tips
+    arrow_x = grip.x + _section(ARROW_Z - CENTER_Z)[0] + 0.0050
+    bow.nock = Vector((arrow_x, grip.y + STRING_PLANE_Y, ARROW_Z))
+    bow.extra["arrow_x"] = arrow_x
+    bow_parts.solve_draw(bow)
+    return bow
+
+
+def _stave_segments(heights):
+    """Bone siyahs, carved riser, oiled Ipe limbs with chevron bands near the fades."""
+    def first(limit):
+        return min(i for i, h in enumerate(heights) if h >= limit)
+
+    def last(limit):
+        return max(i for i, h in enumerate(heights) if h <= limit)
+
+    wood = {"ring_mm": 1.6, "knots": 2.0}
+    chevrons = [(0.030, 0.046, "zigzag", 0.010), (0.060, 0.068, "zigzag", 0.008)]
+    low_bone, high_bone = last(TIP_LOWER + SIYAH), first(TIP_UPPER - SIYAH)
+    riser_low, riser_high = last(RISER[0]), first(RISER[1])
+    lower_len = RISER[0] - (TIP_LOWER + SIYAH)
+    return [(0, low_bone, "bone", {"carve": [(0.020, 0.034, "zigzag", 0.007)]}),
+            (low_bone, riser_low, "wood", {**wood, "carve": [(lower_len - b, lower_len - a, k, p)
+                                                             for a, b, k, p in chevrons]}),
+            (riser_low, riser_high, "wood", {**wood, "tone": 0.88, "handled": ((0.11, 0.18),),
+                                             "carve": [(0.012, 0.050, "greca", 0.012), (0.212, 0.250, "greca", 0.012)]}),
+            (riser_high, high_bone, "wood", {**wood, "carve": chevrons}),
+            (high_bone, len(heights) - 1, "bone", {"carve": [(0.072, 0.086, "zigzag", 0.007)]})]
+
+
+def _bindings(bow, lod):
+    if lod:
+        return []
+    parts = []
+    for name, h0, h1 in (("binding_low", RISER[0] - 0.034, RISER[0] - 0.004), ("binding_high", RISER[1] + 0.004,
+                                                                              RISER[1] + 0.034),
+                         ("siyah_low", TIP_LOWER + SIYAH - 0.004, TIP_LOWER + SIYAH + 0.012),
+                         ("siyah_high", TIP_UPPER - SIYAH - 0.012, TIP_UPPER - SIYAH + 0.004)):
+        parts.append(bow_parts.collar(bow, name, h0, h1, 0.0012, 14, "sinew", {"pitch_mm": 1.3}, importance=1.1,
+                                      steps=4))
+    parts.append(bow_parts.collar(bow, "grip_wrap", HANDLE[0] + 0.006, HANDLE[1] - 0.006, 0.0015, 16, "leather",
+                                  {"stitch_u": (0.0,)}, importance=1.5, steps=6))
+    for h in _nocks():
+        parts.append(bow_parts.collar(bow, f"string_loop_{'upper' if h > 0 else 'lower'}", h - 0.0035, h + 0.0035,
+                                      0.0016, 10, "fiber", {"pitch_mm": 3.0}, importance=0.8))
+    return parts
+
+
+def _arrow(bow, lod):
+    nock = bow.nock
+    if lod:
+        stations = [(0.0, 0.0040, "sinew"), (0.02, 0.0043, "wood"), (0.74, 0.0043, "wood"), (0.75, 0.0040, "wood")]
+        shaft = bow_parts.arrow_shaft(nock, "arrow", stations, 5, "wood", {"wood": {"tone": 0.9}})
+        feathers = bow_parts.fletching(nock, "feather", (0.0, 120.0, 240.0), 0.028, 0.110, 0.012, 0.0043,
+                                       "feather", {"barred": 0.8}, thickness=0.0012,
+                                       profile=((0.9, 0.15), (0.6, 0.8)))
+        return [shaft, _broadhead(nock, 4, 0.745)] + feathers
+    stations = [(0.0, 0.0032, "sinew"), (0.0025, 0.0042, "sinew"), (0.016, 0.0043, "sinew"), (0.0185, 0.0043, "wood"),
+                (0.140, 0.0044, "wood"), (0.142, 0.0047, "sinew"), (0.150, 0.0047, "sinew"), (0.152, 0.0045, "wood"),
+                (0.700, 0.0045, "wood"), (0.702, 0.0049, "sinew"), (0.726, 0.0049, "sinew"), (0.728, 0.0042, "wood"),
+                (0.742, 0.0040, "wood")]
+    params = {"wood": {"tone": 0.92, "ring_mm": 1.1}, "sinew": {"pitch_mm": 1.1}}
+    shaft = bow_parts.arrow_shaft(nock, "arrow", stations, 8, "wood", params, importance=1.3)
+    feathers = bow_parts.fletching(nock, "feather", (0.0, 120.0, 240.0), 0.024, 0.112, 0.0125, 0.0044,
+                                   "feather", {"barred": 0.85, "bar_mm": 11.0}, importance=1.4)
+    return [shaft, _broadhead(nock, 6, 0.738)] + feathers
+
+
+def _broadhead(nock, count, base):
+    """Forged iron leaf broadhead with a socket over the shaft, flat in the horizontal plane."""
+    part = Part("broadhead", joint="bow_arrow", sharp_deg=28.0, importance=1.3)
+    profile = ((base, 0.0046, 0.0046), (base + 0.012, 0.0044, 0.0040), (base + 0.016, 0.0120, 0.0018),
+               (base + 0.040, 0.0094, 0.0014), (base + 0.062, 0.0008, 0.0006))
+    rings = [ring_ellipse(bow_parts.shaft_point(nock, d), X, Z, w, t, count, 1.6, -0.25) for d, w, t in profile]
+    loft(part, rings, "iron", params={"bright": True})
+    return part
+
+
+def parts(lod=0):
+    bow = layout(lod)
+    count = 8 if lod else 14
+    result = [bow_parts.stave(bow, "stave", count, _stave_segments, {}, importance=1.0)]
+    result += _bindings(bow, lod)
+    if lod == 0:
+        fractions = (0.0, 0.03, 0.25, 0.5, 0.75)
+        result.append(bow_parts.bowstring(bow, "bowstring", 0.0017, 0.0023, 0.035, 6, fractions, importance=1.2))
+    else:
+        result.append(bow_parts.bowstring(bow, "bowstring", 0.0020, 0.0024, 0.03, 4, (0.0, 0.5), importance=1.0))
+    result += _arrow(bow, lod)
+    return result
+
+
+def joints():
+    bow = layout(0)
+    return (
+        ("weapon_root", None, Vector((0.0, 0.0, 0.0))),
+        ("bow_limb_upper", "weapon_root", bow.pivot(True)),
+        ("bow_limb_lower", "weapon_root", bow.pivot(False)),
+        ("bow_string", "weapon_root", bow.nock),
+        ("bow_arrow", "bow_string", bow.nock),
     )
 
 
-def _terror_bird_arrow(build):
-    """Nocked Ipe hunting arrow with forged iron leaf-broadhead and triple Terror Bird fletchings."""
-    # Arrow rests cleanly on the inner carved bone shelf and meets the string anchor dead-center.
-    arrow_x = 0.016
-    arrow_z = 0.022
-    side_x = Vector((1.0, 0.0, 0.0))
-    up_z = Vector((0.0, 0.0, 1.0))
-
-    # Slender tapered Ipe hardwood arrow shaft from right-hand nock (+0.012) to broadhead (-0.478).
-    shaft_stations = ((0.012, 0.0046), (-0.240, 0.0052), (-0.476, 0.0048))
-    build.tube(
-        [_oval_ring(Vector((arrow_x, y, arrow_z)), side_x, up_z, r, r, sides=6) for y, r in shaft_stations],
-        "wood",
-    )
-
-    # Carved ivory-bone arrow nock seated onto the braided bowstring.
-    build.tube(
-        [_oval_ring(Vector((arrow_x, 0.025, arrow_z)), side_x, up_z, 0.0058, 0.0062, sides=4),
-         _oval_ring(Vector((arrow_x, 0.006, arrow_z)), side_x, up_z, 0.0052, 0.0054, sides=4)],
-        "bone",
-    )
-
-    # Sinew fletching whip-finish collar wraps fore and aft of the feathers.
-    for y0, y1 in ((-0.012, -0.026), (-0.154, -0.168)):
-        build.tube(
-            [_oval_ring(Vector((arrow_x, y0, arrow_z)), side_x, up_z, 0.0060, 0.0060, sides=4),
-             _oval_ring(Vector((arrow_x, y1, arrow_z)), side_x, up_z, 0.0060, 0.0060, sides=4)],
-            "fiber",
-        )
-
-    # Wicked leaf-shaped forged-iron broadhead with ferrule collar (-0.466 to -0.576).
-    build.tube(
-        [_oval_ring(Vector((arrow_x, -0.464, arrow_z)), side_x, up_z, 0.0068, 0.0068, sides=4),
-         _oval_ring(Vector((arrow_x, -0.484, arrow_z)), side_x, up_z, 0.0064, 0.0064, sides=4)],
-        "metal",
-    )
-    head_spec = (
-        (Vector((arrow_x, -0.478, arrow_z)), 0.0075, 0.0055),
-        (Vector((arrow_x, -0.508, arrow_z)), 0.0215, 0.0048),  # flared razor barbs!
-        (Vector((arrow_x, -0.576, arrow_z)), 0.0018, 0.0018),  # needle point
-    )
-    head_rings = [
-        [c - side_x * rx, c - up_z * rz, c + side_x * rx, c + up_z * rz]
-        for c, rx, rz in head_spec
-    ]
-    build.tube(head_rings, "metal")
-
-    # Triple sculpted barred Terror Bird feather fletchings at 120-degree radial spacing!
-    for angle_deg in (90.0, 210.0, 330.0):
-        ang = radians(angle_deg)
-        rad_dir = Vector((cos(ang), 0.0, sin(ang)))
-        tan_dir = Vector((-sin(ang), 0.0, cos(ang)))
-        # Bold parabolic Terror Bird hunting vanes sweeping crisply from the shaft.
-        vane_spec = (
-            (-0.156, 0.0055, 0.0020, 0.0018),
-            (-0.124, 0.0185, 0.0135, 0.0022),
-            (-0.062, 0.0240, 0.0190, 0.0022),
-            (-0.022, 0.0200, 0.0150, 0.0018),
-            (-0.014, 0.0060, 0.0020, 0.0015),
-        )
-        rings = []
-        for y, r_mid, half_h, half_t in vane_spec:
-            center = Vector((arrow_x, y, arrow_z)) + rad_dir * r_mid
-            rings.append([
-                center - rad_dir * half_h,
-                center - tan_dir * half_t,
-                center + rad_dir * half_h,
-                center + tan_dir * half_t,
-            ])
-        build.tube(rings, "feather")
+def sockets():
+    bow = layout(0)
+    arrow_x = bow.extra["arrow_x"]
+    string_hand = bow.nock + explorer_bow.STRING_HAND
+    rest = Vector((arrow_x, bow.grip.y, ARROW_Z - 0.0042))
+    return {
+        "socket_hand_primary": palm_fingers(Vector(), GRIP_INTO, GRIP_FINGERS),
+        "socket_grip_left": point((0.0, 0.0, 0.0)),
+        "socket_hand_support": {**palm(string_hand, X, -Z), "parent": "bow_string"},
+        "socket_grip_right": point(string_hand),
+        "socket_arrow_rest": point(rest),
+        "socket_sight": sight(Vector((arrow_x, bow.grip.y, ARROW_Z)), Vector((0.0, -1.0, 0.0))),
+        "socket_projectile_origin": point(Vector((arrow_x, bow.grip.y - 0.045, ARROW_Z))),
+    }
 
 
-def mesh():
-    """Complete Arco Longo de Ipe as one closed triangulated bmesh."""
-    build = Builder()
-    _ipe_stave(build)
-    _riser_grip_and_bone_shelf(build)
-    lower_nock, upper_nock = _bone_siyah_tips(build)
-    _braided_bowstring(build, lower_nock, upper_nock)
-    _terror_bird_arrow(build)
-    return build.finish()
+def describe():
+    """Full-draw travels in the asset frame (see `explorer_bow.describe`)."""
+    bow = layout(0)
+    upper, lower = (round(degrees(bow.extra[key]), 2) for key in ("angle_upper", "angle_lower"))
+    return {"joints": {"bow_string": {"translate": [0.0, 0.0, -round(bow.draw, 3)]},
+                       "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -upper},
+                       "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": lower},
+                       "bow_arrow": {"hide": True}}}

@@ -154,8 +154,8 @@ pub(super) async fn claim(
         let instance = if item.stackable {
             None
         } else {
-            let key:String=tx.query_one("INSERT INTO tbg_origins.item_instances(instance_id,world_id,item_id,owner_character_id,location_kind,location_ref,durability,max_durability,bound)
-             VALUES(gen_random_uuid(),1,$1,$2,'Inventory',$5,$3,$3,$4)
+            let key:String=tx.query_one("INSERT INTO tbg_origins.item_instances(instance_id,world_id,item_id,owner_character_id,location_kind,location_ref,durability,max_durability,bound,origin)
+             VALUES(gen_random_uuid(),1,$1,$2,'Inventory',$5,$3,$3,$4,'loot')
              RETURNING instance_id::text",&[&d.item_id,&who,&(item.max_durability as i32),&matches!(item.bind_policy,tbg_world_backend::content::BindPolicy::BindOnPickup),&format!("char:{who}:slot:{index}")]).await.map_err(statement_failure)?.get(0);
             Some(key)
         };

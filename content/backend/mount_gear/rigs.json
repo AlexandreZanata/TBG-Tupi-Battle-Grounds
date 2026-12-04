@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "rigs": {
+    "starter-mount": "theropod_light_v1",
+    "carnotaurus-forest": "carnotaurus_heavy_v1",
+    "carnotaurus-crimson": "carnotaurus_heavy_v1",
+    "carnotaurus-obsidian": "carnotaurus_heavy_v1",
+    "ankylosaurus-moss": "ankylosaurus_tank_v1",
+    "ankylosaurus-iron": "ankylosaurus_tank_v1",
+    "ankylosaurus-ember": "ankylosaurus_tank_v1"
+  }
+}

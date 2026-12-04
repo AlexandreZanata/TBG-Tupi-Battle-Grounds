@@ -1,17 +1,34 @@
-# Frontier Apothecary
+# Frontier Apothecary (Botica)
 
-`frontier_apothecary` serves the crafts district. The counter previews buying and preparing supplies. Healing herb and stamina tonic already have backend item IDs and shop offers. Origins has no live apothecary consumption or recovery command.
+`frontier_apothecary` (Alda) serves the crafts district. Integrated in ECO06 ([ADR-0041](../../decisions/ADR-0041-life-and-justice.md)); it serves every reputation, Bandits included.
+
+| Tab | Capability | Engine | What it does |
+|-----|------------|--------|--------------|
+| Comprar | `buy` | ECO02 system merchant `apothecary_trader` ([shop](../../../content/backend/shops/frontier_apothecary.json)) | Healing herb 15, Tônico Restaurador 32, mount balm 40, mount tonic 95 Tupi Coins. The merchant also buys them back below value |
+| Preparar | `recipes` | ECO03 station `capital_apothecary` ([recipes](../../../content/backend/crafting_recipes/recipes.json)) | Tônico Restaurador = 2 herbs + 2 fiber; mount balm = 3 herbs + 2 fiber; mount tonic = 2 balms + 2 herbs. Up to 10 per batch, no coin cost |
+| Recuperação | `recovery` | ECO06 life request | Both bodies' health and cooldowns; use healing items on the explorer or a standing dinosaur |
 
 ## Command and response
 
-Quote approved items through the shop or brew an existing consumable recipe via crafting. A future use command identifies an owned stack, target if permitted and revision. Return the consumed quantity and timed effect receipt.
+- *Comprar* and *Preparar* use the market and crafting requests unchanged.
+- *Recuperação* sends `IntentKind::Life { revision, action }` with `Consume { slot, mount }`. The answer is the private `LifeView` with the result, the new revision and the cooldowns.
 
 ## Authority and permissions
 
-Check living target, cooldown, stacking rules, inventory, purchase quote and approved amount. Derive healing or stamina restoration on the server and cap by authoritative stats.
+The server checks, inside one transaction:
+
+- the bag slot holds a consumable;
+- the item heals that kind of body;
+- the target is owned and standing;
+- the explorer is out of combat and the group is not cooling down;
+- the body is not already whole.
+
+The heal is derived from the catalog and capped at the authoritative maximum. Fallen dinosaurs are recovered at Casa da Montaria, not here.
 
 ## Persistence and acceptance
 
-Commit item consumption alongside the effect. Persist any durable cooldown deadline with the receipt. A repeated use or reconnect must not restore resources twice.
+- One unit, the 30 s cooldown deadline, the life revision and an immutable receipt commit together.
+- A replay of the revision returns *applied* without healing again.
+- A reconnect neither resets the cooldown nor heals.
 
-The implementation must also satisfy the [shared transaction and replay contract](../INTERACTION-ARCHITECTURE.md). [items.json](../../../content/backend/items/items.json) · [frontier_trader.json](../../../content/backend/shops/frontier_trader.json) · [crafting.rs](../../../crates/tbg-world-backend/src/engine/crafting.rs) · [combat_rules.rs](../../../crates/tbg-world-backend/src/combat_rules.rs)
+Contract: [`life_justice_pg.rs`](../../../crates/tbg-world-server/tests/life_justice_pg.rs). Guides: [CONSUMABLES](../../gameplay/CONSUMABLES.md), [LIFE-AND-DEATH](../../gameplay/LIFE-AND-DEATH.md). The implementation satisfies the [shared transaction and replay contract](../INTERACTION-ARCHITECTURE.md).

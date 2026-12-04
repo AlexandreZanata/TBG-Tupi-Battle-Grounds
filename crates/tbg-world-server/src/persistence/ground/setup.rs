@@ -30,6 +30,14 @@ impl Database {
         tx.batch_execute(include_str!("../vault/legacy.sql"))
             .await
             .map_err(statement_failure)?;
+        // ECO04: historical weapon entitlements become individual instances, once.
+        tx.batch_execute(include_str!("../armory/legacy.sql"))
+            .await
+            .map_err(statement_failure)?;
+        // ECO05: virtual saddles become installed saddle instances, once.
+        tx.batch_execute(include_str!("../mount_gear/legacy.sql"))
+            .await
+            .map_err(statement_failure)?;
         let world = tbg_world_core::WorldId::FIRST.get();
         // ADR-0036: historical balances move into the ledger only while the legacy
         // authority stands; afterwards `character_balances` is frozen and never read again.
@@ -50,6 +58,12 @@ impl Database {
                 tracing::error!(%error, "Tupi Coins reconciliation refused the release");
                 StorageError::Incompatible
             })?;
+        // ECO02: every open commerce counter has a merchant; stock and treasury seed once.
+        crate::persistence::market::seed::check_bindings(&weapons, &hunting)?;
+        // ECO03: every open crafting counter has a station.
+        crate::persistence::workshop::seed::check_bindings(&weapons, &hunting)?;
+        crate::persistence::market::seed::seed(&tx, &hunting, i64::from(weapons.revision()))
+            .await?;
         tracing::info!(
             minted = report.minted,
             migrated = report.migrated,

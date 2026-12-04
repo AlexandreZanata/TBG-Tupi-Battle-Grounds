@@ -1,0 +1,136 @@
+{
+  "id": "spot/conifer-vale",
+  "version": 1,
+  "class": "creature",
+  "entity_key": "ambient-conifer-vale",
+  "dir": "sfx/spots",
+  "quality": 2.0,
+  "direction": "Conifer vale: a gust moving through tall Mesozoic conifers, rising and falling, and the slow groan of a trunk or limb flexing in it. A positioned one-shot the client places in its micro-habitat; long fades so it blends into the region bed.",
+  "cues": [
+    {
+      "event": "wind",
+      "variants": 3,
+      "max_distance_m": 18,
+      "priority": 15,
+      "target": {
+        "lufs": -32,
+        "peak_db": -12
+      },
+      "layers": [
+        {
+          "src": "fs_563571",
+          "takes": [
+            [
+              22.0,
+              26.0
+            ],
+            [
+              58.0,
+              62.0
+            ],
+            [
+              95.0,
+              99.0
+            ]
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 150
+            },
+            {
+              "op": "lowpass",
+              "hz": 7000
+            }
+          ],
+          "fade_in_ms": 1200,
+          "fade_out_ms": 1600
+        }
+      ],
+      "chain": [],
+      "fade_in_ms": 300,
+      "fade_out_ms": 600,
+      "quality": 2.0
+    },
+    {
+      "event": "creak",
+      "variants": 3,
+      "max_distance_m": 16,
+      "priority": 15,
+      "target": {
+        "lufs": -34,
+        "peak_db": -12
+      },
+      "layers": [
+        {
+          "src": "fs_563571",
+          "takes": [
+            [
+              30.0,
+              33.6
+            ],
+            [
+              70.0,
+              73.6
+            ],
+            [
+              105.0,
+              108.6
+            ]
+          ],
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 150
+            },
+            {
+              "op": "lowpass",
+              "hz": 6000
+            }
+          ],
+          "gain_db": -9,
+          "fade_in_ms": 900,
+          "fade_out_ms": 1200
+        },
+        {
+          "src": "fs_554651",
+          "takes": [
+            [
+              11.1,
+              11.9
+            ],
+            [
+              14.1,
+              15.0
+            ],
+            [
+              21.4,
+              22.75
+            ]
+          ],
+          "speed_st": -1.0,
+          "vary_st": 0.6,
+          "ops": [
+            {
+              "op": "highpass",
+              "hz": 70
+            },
+            {
+              "op": "lowpass",
+              "hz": 4000
+            }
+          ],
+          "gain_db": 0,
+          "offset_ms": 1100,
+          "vary_ms": 400,
+          "fade_in_ms": 60,
+          "fade_out_ms": 200
+        }
+      ],
+      "chain": [],
+      "fade_in_ms": 300,
+      "fade_out_ms": 600,
+      "quality": 2.0
+    }
+  ]
+}

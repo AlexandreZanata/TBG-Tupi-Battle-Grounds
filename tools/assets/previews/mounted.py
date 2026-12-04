@@ -5,7 +5,8 @@ its rest-pose `socket_seat` coincides with the mount's `socket_rider`
 (ART-007-I07), so the renders show exactly what the client composes. Run:
 
 blender --background --factory-startup --python mounted.py -- <out dir> \
-    --mount <lod.glb> [--saddle <lod.glb>] [--rider <lod.glb>] [--gpu] [--size 960x640] \
+    --mount <lod.glb> [--saddle <lod.glb>] [--armor <lod.glb>] [--rider <lod.glb>] \
+    [--gpu] [--size 960x640] \
     --shots name:MountClip@frame:RiderClip@frame:view[;...]
 
 A clip may be `-` for the rest pose, a mount clip `hide` hides the mount and
@@ -45,6 +46,7 @@ def _options(args):
         "size": (960, 640),
         "mount": None,
         "saddle": None,
+        "armor": None,
         "rider": None,
         "weapon": None,
         "shots": [],
@@ -54,7 +56,7 @@ def _options(args):
         arg = args[index]
         if arg == "--gpu":
             options["gpu"] = True
-        elif arg in ("--mount", "--saddle", "--rider", "--weapon"):
+        elif arg in ("--mount", "--saddle", "--armor", "--rider", "--weapon"):
             index += 1
             options[arg[2:]] = Path(args[index])
         elif arg == "--size":
@@ -170,6 +172,12 @@ def main():
         saddle["root"].parent = mount["sockets"]["socket_saddle"]
         saddle["root"].matrix_parent_inverse = Matrix()
         saddle["root"].matrix_basis = Matrix()
+    # ECO05: body armor rides the same socket, as the client attaches it.
+    if options["armor"]:
+        armor = _load(options["armor"])
+        armor["root"].parent = mount["sockets"]["socket_saddle"]
+        armor["root"].matrix_parent_inverse = Matrix()
+        armor["root"].matrix_basis = Matrix()
     rider, seated = None, Matrix()
     if options["rider"]:
         rider = _load(options["rider"])

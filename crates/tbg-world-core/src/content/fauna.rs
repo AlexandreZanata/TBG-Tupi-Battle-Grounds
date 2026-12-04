@@ -7,7 +7,8 @@ use serde::Deserialize;
 use super::limited_vec;
 
 pub(super) const MAX_SPECIES: usize = 8;
-pub(super) const MAX_TERRITORIES: usize = 4;
+/// Revision 16 (ADR-0042) gives each frontier region room for its wildlife habitats.
+pub(super) const MAX_TERRITORIES: usize = 8;
 pub(super) const MAX_RESIDENTS: usize = 4;
 pub(super) const MAX_COMPANIONS: usize = 4;
 

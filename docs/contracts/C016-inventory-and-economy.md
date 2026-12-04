@@ -14,7 +14,7 @@
 
 Settle one durable, nonnegative integer currency grant for a qualifying
 authoritative defeat. Existing PvE reward eligibility belongs to C012/C013.
-The currency is Tupi Coins (TC, internal key `reward_token`; [ADR-0036](../decisions/ADR-0036-tupi-coins-monetary-authority.md), [guide](../economy/TUPI-COINS.md)). The three Outpost farmers also settle private material barter in PostgreSQL under the farmer rule in GAME-DESIGN. Each transfer atomically updates a character bag, the farmer stock and an immutable receipt with balanced item quantities. The reward wallet is independent. Player-to-player trade, marketplace transfers, public
+The currency is Tupi Coins (TC, internal key `reward_token`; [ADR-0036](../decisions/ADR-0036-tupi-coins-monetary-authority.md), [guide](../economy/TUPI-COINS.md)). Merchant counters buy, sell and barter stackable resources against a finite shared stock and a merchant treasury, with one receipt per character revision ([ADR-0037](../decisions/ADR-0037-universal-npc-commerce.md), [guide](../economy/NPC-COMMERCE.md)). The three Outpost farmers also settle private material barter in PostgreSQL under the farmer rule in GAME-DESIGN. Each transfer atomically updates a character bag, the farmer stock and an immutable receipt with balanced item quantities. The reward wallet is independent. Player-to-player trade, marketplace transfers, public
 monetization and real-money balances are future work. Future item quantities
 and currency balances use bounded nonnegative integers under a reviewed
 capacity and ownership model.

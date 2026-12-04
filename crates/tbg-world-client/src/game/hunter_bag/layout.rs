@@ -63,11 +63,18 @@ pub(super) fn paint(
         .inspected
         .as_ref()
         .and_then(|old| rows.iter().find(|e| e.same_item(old)));
-    let equipped = WEAPONS
-        .get(usize::from(active))
-        .map(|weapon| Entry::Weapon(weapon.id));
+    let belt = frame.arsenal.as_deref();
+    let equipped = match belt {
+        Some(b) => b
+            .weapons
+            .get(usize::from(b.armed))
+            .map(|c| Entry::Armed(b.armed, c.weapon_id)),
+        None => WEAPONS
+            .get(usize::from(active))
+            .map(|weapon| Entry::Weapon(weapon.id)),
+    };
     if let Some(entry) = selected.filter(|_| state.open).or(equipped.as_ref()) {
-        item_card(&mut ui, root, state, entry, catalog, active);
+        item_card(&mut ui, root, state, entry, (catalog, belt), active);
     }
 }
 fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame, items: &[Entry]) {
@@ -264,6 +271,10 @@ fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState, fram
             );
             continue;
         }
+        if let Some(model::FieldSlot::Armed(at, card)) = weapons.get(index) {
+            armed_slot(ui, slot, (*at, card), frame, index);
+            continue;
+        }
         let Some(model::FieldSlot::Weapon(w)) = weapons.get(index) else {
             ui.line(
                 slot,
@@ -297,12 +308,71 @@ fn quickbar(ui: &mut Kit, root: Entity, active: u8, state: &HunterBagState, fram
         );
     }
 }
+/// ECO04: one carried instance in the quick bar: its render, level, wear and broken state.
+fn armed_slot(
+    ui: &mut Kit,
+    slot: Entity,
+    (at, card): (u8, &tbg_world_protocol::WeaponCard),
+    frame: &GameFrame,
+    index: usize,
+) {
+    let l = ui.lang;
+    if model::armed(frame).is_some_and(|armed| armed.instance == card.instance) {
+        ui.ring(slot, AMBER, 2.);
+    }
+    ui.target(slot, Action::Arm(at));
+    if let Some(w) = WEAPONS.get(usize::from(card.weapon_id)) {
+        // The 2.8:1 side render stays inside the slot frame and above the weapon name.
+        ui.image(slot, w.profile_path, abs(44., 4., 101., 36.));
+    }
+    ui.text(
+        slot,
+        (index + 1).to_string(),
+        12.,
+        AMBER,
+        abs(9., 6., 15., 16.),
+    );
+    let name = i18n::short_weapon_name(l, card.weapon_id);
+    let broken = card.durability == 0;
+    let caption = match (card.upgrade, broken) {
+        (_, true) => format!("{name}  ·  {}", tr(l, "Quebrada", "Broken")),
+        (0, false) => name.to_owned(),
+        (level, false) => format!("{name} +{level}"),
+    };
+    let color = if broken {
+        Color::srgb(0.92, 0.52, 0.42)
+    } else {
+        PAPER
+    };
+    ui.line(slot, caption, 12., color, abs(12., 37., 170., 17.));
+    let share = f32::from(card.durability) / f32::from(card.max_durability.max(1));
+    let wear = if share < 0.3 {
+        Color::srgb(0.92, 0.52, 0.42)
+    } else {
+        Color::srgb(0.55, 0.82, 0.52)
+    };
+    let track = ui.fill(
+        slot,
+        abs(12., 53., 165., 3.),
+        Color::srgba(0., 0., 0., 0.45),
+    );
+    ui.fill(
+        track,
+        Node {
+            width: percent(share * 100.),
+            height: percent(100),
+            ..default()
+        },
+        wear,
+    );
+}
+
 fn item_card(
     ui: &mut Kit,
     root: Entity,
     state: &HunterBagState,
     entry: &Entry,
-    catalog: &GameCatalog,
+    (catalog, belt): (&GameCatalog, Option<&tbg_world_protocol::ArsenalView>),
     active: u8,
 ) {
     let l = ui.lang;
@@ -313,8 +383,11 @@ fn item_card(
         ui.image(panel, entry.icon(), abs(12., 14., 63., 62.));
     }
     ui.line(panel, entry.title(l), 13., PAPER, abs(110., 10., 188., 30.));
-    let equip = entry.weapon().is_some_and(|w| w != active)
-        || matches!(entry,Entry::Bag(i) if *i!=state.active_bag);
+    let armed = |slot: u8| belt.is_some_and(|b| b.armed == slot);
+    let equip = match entry {
+        Entry::Armed(slot, _) => !armed(*slot),
+        _ => entry.weapon().is_some_and(|w| w != active),
+    } || matches!(entry,Entry::Bag(i) if *i!=state.active_bag);
     // The description wraps inside its own box and yields the corner to the equip button.
     let body = ui.node(
         panel,
@@ -325,7 +398,7 @@ fn item_card(
     );
     ui.text(
         body,
-        detail::description(entry, l, catalog, active),
+        detail::description(entry, l, catalog, active, belt),
         11.,
         Color::srgb(0.77, 0.80, 0.76),
         Node::default(),
@@ -335,6 +408,7 @@ fn item_card(
         ui.button(button, tr(l, "Equipar", "Equip"), Action::Equip, true, 77.);
     }
     if matches!(entry,Entry::Weapon(w) if *w==active)
+        || matches!(entry,Entry::Armed(slot, _) if armed(*slot))
         || matches!(entry,Entry::Bag(b) if *b==state.active_bag)
     {
         let marker = ui.node(panel, abs(15., 82., 52., 4.));
