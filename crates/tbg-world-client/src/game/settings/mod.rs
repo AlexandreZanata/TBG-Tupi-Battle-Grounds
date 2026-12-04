@@ -5,11 +5,14 @@ use serde::{Deserialize, Serialize};
 
 use super::i18n::{LanguagePreference, Locale};
 
+pub(in crate::game) mod audio;
+mod copy;
 pub mod panel;
 pub mod quality;
 pub mod storage;
 #[cfg(test)]
 mod tests;
+mod view;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MapButton {
@@ -30,6 +33,8 @@ pub struct SettingsState {
     pub camera: super::camera_mode::CameraPreferences,
     #[serde(skip)]
     pub camera_control: usize,
+    #[serde(skip)]
+    pub(in crate::game) section: panel::Section,
     pub map_button: MapButton,
     pub master_volume: f32,
     pub ambient_volume: f32,
@@ -53,6 +58,7 @@ impl Default for SettingsState {
             passage_energy: true,
             camera: Default::default(),
             camera_control: 0,
+            section: panel::Section::default(),
             map_button: MapButton::default(),
             master_volume: 0.85,
             ambient_volume: 0.65,
@@ -80,6 +86,11 @@ impl SettingsState {
         parsed.open = false;
         parsed.locale_changed_seq = 0;
         parsed
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn updates_visible(&self) -> bool {
+        self.open && self.section == panel::Section::General
     }
 
     pub(in crate::game) fn persist(&mut self, previous: Locale) {

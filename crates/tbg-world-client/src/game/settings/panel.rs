@@ -1,659 +1,363 @@
-//! Brass-framed frontier Settings modal (`[O]` / gear button) with live locale & volume controls.
+//! Input and active page state for the frontier Settings modal.
 
 use bevy::{
-    ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
+    ecs::system::SystemParam,
+    input::mouse::{MouseScrollUnit, MouseWheel},
+    prelude::*,
+    ui::RelativeCursorPosition,
+    window::PrimaryWindow,
 };
 
-use super::SettingsState;
-use crate::game::{
-    hunter_bag::HunterBagState,
-    i18n::{LanguagePreference, TextKey, UiFont, tr, ui_text_font},
-    stable::StableUiState,
+use super::{SettingsState, copy::Translated};
+use crate::{
+    frontier_ui as ui,
+    game::{
+        hud::selector::{Choice, KeyboardFocus},
+        hunter_bag::HunterBagState,
+        i18n::LanguagePreference,
+        map::WorldInput,
+        stable::StableUiState,
+    },
 };
 
-const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
-const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
-const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
-const FILL_GOLD: Color = Color::srgb(0.94, 0.68, 0.22);
-const TRACK_BG: Color = Color::srgba(1.0, 1.0, 1.0, 0.12);
-const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
-const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
-const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
+pub(in crate::game) use super::view::setup;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::game) enum VolumeBus {
-    Master,
-    Ambient,
-    Sfx,
-    Voice,
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::game) enum Section {
+    General,
+    Audio,
+    #[default]
+    Graphics,
+    Controls,
+}
+
+impl Section {
+    pub(super) const ALL: [Self; 4] = [Self::General, Self::Audio, Self::Graphics, Self::Controls];
+
+    pub(in crate::game) fn accepts(self, choice: Choice) -> bool {
+        match choice {
+            Choice::SettingsTab(_) | Choice::SettingsClose => true,
+            Choice::Language(_) => self == Self::General,
+            Choice::Level(..) | Choice::Mute | Choice::Barks => self == Self::Audio,
+            Choice::Detail(_) | Choice::PassageEnergy => self == Self::Graphics,
+            Choice::CameraMode | Choice::CameraAdjust(_) => self == Self::Controls,
+            _ => false,
+        }
+    }
 }
 
 #[derive(Component)]
 pub(in crate::game) struct SettingsToggleButton;
-
 #[derive(Component)]
-pub(in crate::game) struct SettingsModal;
-
+pub(super) struct Modal;
 #[derive(Component)]
-pub(in crate::game) struct SettingsTextLabel(pub TextKey);
-
+pub(super) struct Page(pub Section);
 #[derive(Component)]
-pub(in crate::game) struct SettingsCloseButton;
-
+pub(super) struct ScrollArea;
 #[derive(Component)]
-pub(in crate::game) struct SettingsLangButton(pub LanguagePreference);
-
+pub(in crate::game) struct PointerChoice;
 #[derive(Component)]
-pub(in crate::game) struct SettingsVolumeStep(pub VolumeBus, pub f32);
-
-#[derive(Component)]
-pub(in crate::game) struct SettingsVolumeFill(pub VolumeBus);
-
-#[derive(Component)]
-pub(in crate::game) struct SettingsVolumePct(pub VolumeBus);
-
-#[derive(Component)]
-pub(in crate::game) struct SettingsMuteButton;
-
-#[derive(Component)]
-pub(in crate::game) struct SettingsMuteValue;
-
-#[derive(Component)]
-pub(in crate::game) struct SettingsBarksButton;
-
-#[derive(Component)]
-pub(in crate::game) struct SettingsBarksValue;
+pub(super) struct SelectedMark(pub Choice);
 
 #[derive(SystemParam)]
 #[allow(clippy::type_complexity)]
 pub(in crate::game) struct SettingsUi<'w, 's> {
-    modal: Single<'w, 's, &'static mut Node, (With<SettingsModal>, Without<SettingsVolumeFill>)>,
-    toggle_btns: Query<'w, 's, &'static RelativeCursorPosition, With<SettingsToggleButton>>,
-    close_btns: Query<'w, 's, &'static RelativeCursorPosition, With<SettingsCloseButton>>,
-    lang_btns: Query<
+    modal: Single<'w, 's, &'static mut Node, (With<Modal>, Without<Page>)>,
+    pages:
+        Query<'w, 's, (&'static Page, &'static mut Node), (Without<Modal>, Without<SelectedMark>)>,
+    markers:
+        Query<'w, 's, (&'static SelectedMark, &'static mut Node), (Without<Page>, Without<Modal>)>,
+    scroll: Single<
         'w,
         's,
         (
-            &'static SettingsLangButton,
             &'static RelativeCursorPosition,
+            &'static ComputedNode,
+            &'static UiGlobalTransform,
+            &'static mut ScrollPosition,
+        ),
+        With<ScrollArea>,
+    >,
+    toggles: Query<
+        'w,
+        's,
+        (
+            &'static RelativeCursorPosition,
+            &'static InheritedVisibility,
+            &'static ComputedNode,
+        ),
+        With<SettingsToggleButton>,
+    >,
+    buttons: Query<
+        'w,
+        's,
+        (
+            &'static Choice,
+            &'static RelativeCursorPosition,
+            &'static InheritedVisibility,
+            &'static ComputedNode,
+            &'static UiGlobalTransform,
+            &'static mut BackgroundColor,
             &'static mut BorderColor,
         ),
-        (
-            Without<SettingsMuteButton>,
-            Without<SettingsBarksButton>,
-            Without<SettingsVolumeStep>,
-        ),
+        With<PointerChoice>,
     >,
-    vol_steps: Query<
-        'w,
-        's,
-        (&'static SettingsVolumeStep, &'static RelativeCursorPosition),
-        (Without<SettingsLangButton>, Without<SettingsCloseButton>),
-    >,
-    vol_fills:
-        Query<'w, 's, (&'static SettingsVolumeFill, &'static mut Node), Without<SettingsModal>>,
-    vol_pcts: Query<
-        'w,
-        's,
-        (&'static SettingsVolumePct, &'static mut Text),
-        (
-            Without<SettingsTextLabel>,
-            Without<SettingsMuteValue>,
-            Without<SettingsBarksValue>,
-        ),
-    >,
-    mute_btn: Single<
-        'w,
-        's,
-        (&'static RelativeCursorPosition, &'static mut BorderColor),
-        (
-            With<SettingsMuteButton>,
-            Without<SettingsLangButton>,
-            Without<SettingsBarksButton>,
-        ),
-    >,
-    barks_btn: Single<
-        'w,
-        's,
-        (&'static RelativeCursorPosition, &'static mut BorderColor),
-        (
-            With<SettingsBarksButton>,
-            Without<SettingsLangButton>,
-            Without<SettingsMuteButton>,
-        ),
-    >,
-    mute_val: Single<
-        'w,
-        's,
-        &'static mut Text,
-        (
-            With<SettingsMuteValue>,
-            Without<SettingsTextLabel>,
-            Without<SettingsVolumePct>,
-            Without<SettingsBarksValue>,
-        ),
-    >,
-    barks_val: Single<
-        'w,
-        's,
-        &'static mut Text,
-        (
-            With<SettingsBarksValue>,
-            Without<SettingsTextLabel>,
-            Without<SettingsVolumePct>,
-            Without<SettingsMuteValue>,
-        ),
-    >,
-    labels: Query<
-        'w,
-        's,
-        (&'static SettingsTextLabel, &'static mut Text),
-        (
-            Without<SettingsMuteValue>,
-            Without<SettingsBarksValue>,
-            Without<SettingsVolumePct>,
-        ),
-    >,
+    labels: Query<'w, 's, (&'static Translated, &'static mut Text)>,
 }
 
-pub(in crate::game) fn setup(
-    mut commands: Commands,
-    font: Res<UiFont>,
-    assets: Res<AssetServer>,
-    settings: Res<SettingsState>,
-) {
-    let locale = settings.active_locale();
-    let modal = commands
-        .spawn((
-            SettingsModal,
-            crate::game::hud::viewport::HudDock::ModalTop,
-            crate::game::map::GameplayHud,
-            GlobalZIndex(30),
-            RelativeCursorPosition::default(),
-            Node {
-                position_type: PositionType::Absolute,
-                top: px(84),
-                left: percent(50),
-                margin: UiRect::left(px(-230)),
-                width: px(460),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(10),
-                padding: UiRect::all(px(16)),
-                border: UiRect::all(px(2.0)),
-                border_radius: BorderRadius::all(px(10)),
-                display: Display::None,
-                ..default()
-            },
-        ))
-        .id();
-    crate::game::hud::viewport::metal_frame(
-        &mut commands,
-        modal,
-        &assets,
-        "ui/field-kit/satchel.png",
-    );
-
-    let header = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                ..default()
-            },
-            ChildOf(modal),
-        ))
-        .id();
-    commands.spawn((
-        SettingsTextLabel(TextKey::SettingsTitle),
-        Text::new(tr(locale, TextKey::SettingsTitle)),
-        ui_text_font(&font, 14.5),
-        TextColor(TEXT_GOLD),
-        ChildOf(header),
-    ));
-
-    let close = commands
-        .spawn((
-            SettingsCloseButton,
-            RelativeCursorPosition::default(),
-            Node {
-                padding: UiRect::axes(px(9), px(4)),
-                border: UiRect::all(px(1.2)),
-                border_radius: BorderRadius::all(px(5)),
-                ..default()
-            },
-            BackgroundColor(CARD_BG),
-            BorderColor::all(BORDER_BRASS),
-            ChildOf(header),
-        ))
-        .id();
-    commands.spawn((
-        SettingsTextLabel(TextKey::SettingsClose),
-        Text::new(tr(locale, TextKey::SettingsClose)),
-        ui_text_font(&font, 11.0),
-        TextColor(TEXT_IVORY),
-        ChildOf(close),
-    ));
-
-    commands.spawn((
-        SettingsTextLabel(TextKey::SettingsLanguage),
-        Text::new(tr(locale, TextKey::SettingsLanguage)),
-        ui_text_font(&font, 11.5),
-        TextColor(TEXT_MUTED),
-        ChildOf(modal),
-    ));
-    let lang_row = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                column_gap: px(8),
-                ..default()
-            },
-            ChildOf(modal),
-        ))
-        .id();
-    for (pref, key) in [
-        (LanguagePreference::Auto, TextKey::SettingsLangAuto),
-        (LanguagePreference::PtBr, TextKey::SettingsLangPt),
-        (LanguagePreference::EnUs, TextKey::SettingsLangEn),
-    ] {
-        let btn = commands
-            .spawn((
-                SettingsLangButton(pref),
-                crate::game::hud::selector::Choice::Language(match pref {
-                    LanguagePreference::Auto => 0,
-                    LanguagePreference::PtBr => 1,
-                    LanguagePreference::EnUs => 2,
-                }),
-                RelativeCursorPosition::default(),
-                Node {
-                    flex_grow: 1.0,
-                    justify_content: JustifyContent::Center,
-                    padding: UiRect::axes(px(8), px(6)),
-                    border: UiRect::all(px(1.5)),
-                    border_radius: BorderRadius::all(px(6)),
-                    ..default()
-                },
-                BackgroundColor(CARD_BG),
-                BorderColor::all(BORDER_BRASS),
-                ChildOf(lang_row),
-            ))
-            .id();
-        commands.spawn((
-            SettingsTextLabel(key),
-            Text::new(tr(locale, key)),
-            ui_text_font(&font, 11.5),
-            TextColor(TEXT_IVORY),
-            ChildOf(btn),
-        ));
+pub(in crate::game) fn activate(settings: &mut SettingsState, choice: Choice) {
+    if !settings.section.accepts(choice) {
+        return;
     }
-
-    for (bus, key) in [
-        (VolumeBus::Master, TextKey::SettingsMasterVolume),
-        (VolumeBus::Ambient, TextKey::SettingsAmbientVolume),
-        (VolumeBus::Sfx, TextKey::SettingsSfxVolume),
-        (VolumeBus::Voice, TextKey::SettingsVoiceVolume),
-    ] {
-        spawn_volume_row(&mut commands, modal, &font, tr(locale, key), key, bus);
+    let previous = settings.active_locale();
+    match choice {
+        Choice::SettingsTab(tab) => {
+            settings.section = tab;
+            return;
+        }
+        Choice::SettingsClose => {
+            settings.open = false;
+            return;
+        }
+        Choice::Language(index) => {
+            let Some(&language) = [
+                LanguagePreference::Auto,
+                LanguagePreference::PtBr,
+                LanguagePreference::EnUs,
+            ]
+            .get(index) else {
+                return;
+            };
+            settings.language = language;
+        }
+        Choice::Level(bus, direction) => bus.step(settings, direction),
+        Choice::Mute => settings.muted = !settings.muted,
+        Choice::Barks => settings.periodic_barks = !settings.periodic_barks,
+        Choice::Detail(detail) => settings.detail = detail,
+        Choice::PassageEnergy => settings.passage_energy = !settings.passage_energy,
+        Choice::CameraMode => settings.camera.toggle(),
+        Choice::CameraAdjust(action) => crate::game::camera_mode::tuning::adjust(settings, action),
+        _ => return,
     }
-
-    super::quality::row(&mut commands, modal, &font, &settings);
-    crate::game::camera_mode::tuning::row(&mut commands, modal, &font, &settings);
-    let toggles = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                column_gap: px(8),
-                margin: UiRect::top(px(4)),
-                ..default()
-            },
-            ChildOf(modal),
-        ))
-        .id();
-    let mute_btn = commands
-        .spawn((
-            SettingsMuteButton,
-            crate::game::hud::selector::Choice::Mute,
-            RelativeCursorPosition::default(),
-            Node {
-                flex_grow: 1.0,
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                padding: UiRect::axes(px(10), px(6)),
-                border: UiRect::all(px(1.5)),
-                border_radius: BorderRadius::all(px(6)),
-                ..default()
-            },
-            BackgroundColor(CARD_BG),
-            BorderColor::all(BORDER_BRASS),
-            ChildOf(toggles),
-        ))
-        .id();
-    commands.spawn((
-        SettingsTextLabel(TextKey::SettingsMuted),
-        Text::new(tr(locale, TextKey::SettingsMuted)),
-        ui_text_font(&font, 11.0),
-        TextColor(TEXT_IVORY),
-        ChildOf(mute_btn),
-    ));
-    commands.spawn((
-        SettingsMuteValue,
-        Text::new(tr(locale, TextKey::SettingsOff)),
-        ui_text_font(&font, 11.0),
-        TextColor(TEXT_GOLD),
-        ChildOf(mute_btn),
-    ));
-
-    let barks_btn = commands
-        .spawn((
-            SettingsBarksButton,
-            crate::game::hud::selector::Choice::Barks,
-            RelativeCursorPosition::default(),
-            Node {
-                flex_grow: 1.0,
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                padding: UiRect::axes(px(10), px(6)),
-                border: UiRect::all(px(1.5)),
-                border_radius: BorderRadius::all(px(6)),
-                ..default()
-            },
-            BackgroundColor(CARD_BG),
-            BorderColor::all(BORDER_BRASS),
-            ChildOf(toggles),
-        ))
-        .id();
-    commands.spawn((
-        SettingsTextLabel(TextKey::SettingsPeriodicBarks),
-        Text::new(tr(locale, TextKey::SettingsPeriodicBarks)),
-        ui_text_font(&font, 11.0),
-        TextColor(TEXT_IVORY),
-        ChildOf(barks_btn),
-    ));
-    commands.spawn((
-        SettingsBarksValue,
-        Text::new(tr(locale, TextKey::SettingsOn)),
-        ui_text_font(&font, 11.0),
-        TextColor(TEXT_GOLD),
-        ChildOf(barks_btn),
-    ));
-
-    #[cfg(not(target_arch = "wasm32"))]
-    crate::desktop_update::widget(&mut commands, modal, &font, true);
-    commands.spawn((
-        SettingsTextLabel(TextKey::SettingsSavedHint),
-        Text::new(tr(locale, TextKey::SettingsSavedHint)),
-        ui_text_font(&font, 10.0),
-        TextColor(TEXT_MUTED),
-        ChildOf(modal),
-    ));
+    settings.persist(previous);
 }
 
-fn spawn_volume_row(
-    commands: &mut Commands,
-    parent: Entity,
-    font: &UiFont,
-    title: &str,
-    key: TextKey,
-    bus: VolumeBus,
-) {
-    let row = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                align_items: AlignItems::Center,
-                column_gap: px(8),
-                ..default()
-            },
-            ChildOf(parent),
-        ))
-        .id();
-    commands.spawn((
-        SettingsTextLabel(key),
-        Text::new(title),
-        ui_text_font(font, 11.5),
-        TextColor(TEXT_IVORY),
-        Node {
-            width: px(155),
-            ..default()
-        },
-        ChildOf(row),
-    ));
-    let minus = commands
-        .spawn((
-            SettingsVolumeStep(bus, -0.10),
-            crate::game::hud::selector::Choice::Level(bus, -1),
-            RelativeCursorPosition::default(),
-            Node {
-                width: px(24),
-                height: px(22),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(4)),
-                ..default()
-            },
-            BackgroundColor(CARD_BG),
-            BorderColor::all(BORDER_BRASS),
-            ChildOf(row),
-        ))
-        .id();
-    commands.spawn((
-        Text::new("-"),
-        ui_text_font(font, 13.0),
-        TextColor(TEXT_GOLD),
-        ChildOf(minus),
-    ));
-    let track = commands
-        .spawn((
-            Node {
-                flex_grow: 1.0,
-                height: px(10),
-                border_radius: BorderRadius::all(px(4)),
-                overflow: Overflow::clip(),
-                ..default()
-            },
-            BackgroundColor(TRACK_BG),
-            ChildOf(row),
-        ))
-        .id();
-    commands.spawn((
-        SettingsVolumeFill(bus),
-        Node {
-            width: percent(85),
-            height: percent(100),
-            ..default()
-        },
-        BackgroundColor(FILL_GOLD),
-        ChildOf(track),
-    ));
-    let plus = commands
-        .spawn((
-            SettingsVolumeStep(bus, 0.10),
-            crate::game::hud::selector::Choice::Level(bus, 1),
-            RelativeCursorPosition::default(),
-            Node {
-                width: px(24),
-                height: px(22),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(4)),
-                ..default()
-            },
-            BackgroundColor(CARD_BG),
-            BorderColor::all(BORDER_BRASS),
-            ChildOf(row),
-        ))
-        .id();
-    commands.spawn((
-        Text::new("+"),
-        ui_text_font(font, 13.0),
-        TextColor(TEXT_GOLD),
-        ChildOf(plus),
-    ));
-    commands.spawn((
-        SettingsVolumePct(bus),
-        Text::new("85%"),
-        ui_text_font(font, 11.0),
-        TextColor(TEXT_MUTED),
-        Node {
-            width: px(36),
-            ..default()
-        },
-        ChildOf(row),
-    ));
-}
-
-#[allow(clippy::too_many_arguments)]
 pub(in crate::game) fn update(
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
-    window: Query<&Window, With<PrimaryWindow>>,
+    window: Single<&Window, With<PrimaryWindow>>,
+    mut wheel: MessageReader<MouseWheel>,
+    input: WorldInput,
+    focus: Res<KeyboardFocus>,
     mut settings: ResMut<SettingsState>,
     mut bag: ResMut<HunterBagState>,
     mut stable: ResMut<StableUiState>,
-    mut ui: SettingsUi,
+    mut views: SettingsUi,
 ) {
-    let focused = window.single().is_ok_and(|w| w.focused);
-    let clicked = focused && mouse.just_pressed(MouseButton::Left);
-    let prev_locale = settings.active_locale();
-    let mut dirty = false;
-
-    if focused {
-        if keys.just_pressed(KeyCode::KeyO) {
-            settings.open = !settings.open;
-        }
-        if (keys.just_pressed(KeyCode::Escape)
-            || keys.just_pressed(KeyCode::KeyB)
-            || keys.just_pressed(KeyCode::KeyG))
-            && settings.open
-        {
-            settings.open = false;
-        }
-    }
-    if clicked {
-        if ui.toggle_btns.iter().any(|c| c.cursor_over()) {
-            settings.open = !settings.open;
-        } else if settings.open {
-            if ui.close_btns.iter().any(|c| c.cursor_over()) {
-                settings.open = false;
-            }
-            for (lang_btn, cursor, _) in &ui.lang_btns {
-                if cursor.cursor_over() && settings.language != lang_btn.0 {
-                    settings.language = lang_btn.0;
-                    dirty = true;
-                }
-            }
-            for (step, cursor) in &ui.vol_steps {
-                if cursor.cursor_over() {
-                    let target = volume_field_mut(&mut settings, step.0);
-                    *target = ((*target + step.1) * 100.0).round() / 100.0;
-                    dirty = true;
-                }
-            }
-            if ui.mute_btn.0.cursor_over() {
-                settings.muted = !settings.muted;
-                dirty = true;
-            }
-            if ui.barks_btn.0.cursor_over() {
-                settings.periodic_barks = !settings.periodic_barks;
-                dirty = true;
-            }
-        }
+    let accepts_input = input.enabled() && window.focused;
+    if accepts_input {
+        handle_input(&keys, &mouse, &mut settings, &views);
     }
 
-    if settings.open {
-        if bag.open {
-            bag.open = false;
-        }
-        if stable.open {
-            stable.open = false;
-        }
-    }
-    if dirty {
-        settings.persist(prev_locale);
+    let display = visible(settings.open);
+    views
+        .modal
+        .reborrow()
+        .map_unchanged(|node| &mut node.display)
+        .set_if_neq(display);
+    if !settings.open {
+        wheel.clear();
+        return;
     }
 
-    let desired = if settings.open {
-        Display::Flex
+    if bag.open {
+        bag.open = false;
+    }
+    if stable.open {
+        stable.open = false;
+    }
+
+    let mut switched = false;
+    for (page, mut node) in &mut views.pages {
+        switched |= node
+            .reborrow()
+            .map_unchanged(|node| &mut node.display)
+            .set_if_neq(visible(page.0 == settings.section));
+    }
+    let (cursor, area, area_transform, mut position) = views.scroll.into_inner();
+    if switched {
+        position.0 = Vec2::ZERO;
+        wheel.clear();
+    } else if accepts_input {
+        let delta = if cursor.cursor_over() {
+            wheel.read().map(scroll_delta).sum()
+        } else {
+            wheel.clear();
+            0.
+        };
+        let offset = focus_offset(&keys, &focus, area, area_transform, &views.buttons);
+        let limit = (area.content_size.y - area.size.y).max(0.) * area.inverse_scale_factor();
+        let position_y = (position.y + offset - delta).clamp(0., limit);
+        if position_y != position.y {
+            position.y = position_y;
+        }
     } else {
-        Display::None
+        wheel.clear();
+    }
+    refresh(
+        &settings,
+        &mut views.buttons,
+        &mut views.markers,
+        &mut views.labels,
+    );
+}
+
+fn scroll_delta(event: &MouseWheel) -> f32 {
+    match event.unit {
+        MouseScrollUnit::Line => event.y * 32.,
+        MouseScrollUnit::Pixel => event.y,
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn focus_offset(
+    keys: &ButtonInput<KeyCode>,
+    focus: &KeyboardFocus,
+    area: &ComputedNode,
+    area_transform: &UiGlobalTransform,
+    buttons: &Query<
+        (
+            &Choice,
+            &RelativeCursorPosition,
+            &InheritedVisibility,
+            &ComputedNode,
+            &UiGlobalTransform,
+            &mut BackgroundColor,
+            &mut BorderColor,
+        ),
+        With<PointerChoice>,
+    >,
+) -> f32 {
+    if !keys.any_just_pressed([KeyCode::Tab, KeyCode::F6]) {
+        return 0.;
+    }
+    let Some((_, _, _, node, transform, ..)) =
+        buttons.iter().find(|(choice, _, visibility, node, ..)| {
+            visibility.get() && !node.is_empty() && focus.settings_content(**choice)
+        })
+    else {
+        return 0.;
     };
-    if ui.modal.display != desired {
-        ui.modal.display = desired;
-    }
+    let y = transform.translation.y - area_transform.translation.y;
+    let min = y - node.size.y * 0.5 - 4.;
+    let max = y + node.size.y * 0.5 + 4.;
+    let half = area.size.y * 0.5;
+    let overshoot = if min < -half {
+        min + half
+    } else {
+        (max - half).max(0.)
+    };
+    overshoot * area.inverse_scale_factor()
+}
 
+fn handle_input(
+    keys: &ButtonInput<KeyCode>,
+    mouse: &ButtonInput<MouseButton>,
+    settings: &mut SettingsState,
+    views: &SettingsUi,
+) {
+    if keys.just_pressed(KeyCode::KeyO) {
+        settings.open = !settings.open;
+    }
+    if keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyB, KeyCode::KeyG]) && settings.open {
+        settings.open = false;
+    }
+    if !mouse.just_pressed(MouseButton::Left) {
+        return;
+    }
+    if views
+        .toggles
+        .iter()
+        .any(|(cursor, visibility, node)| over(cursor, visibility, node))
+    {
+        settings.open = !settings.open;
+    } else if settings.open
+        && let Some((choice, ..)) =
+            views
+                .buttons
+                .iter()
+                .find(|(choice, cursor, visibility, node, ..)| {
+                    settings.section.accepts(**choice) && over(cursor, visibility, node)
+                })
+    {
+        activate(settings, *choice);
+    }
+}
+
+fn over(
+    cursor: &RelativeCursorPosition,
+    visibility: &InheritedVisibility,
+    node: &ComputedNode,
+) -> bool {
+    visibility.get() && !node.is_empty() && cursor.cursor_over()
+}
+
+#[allow(clippy::type_complexity)]
+fn refresh(
+    settings: &SettingsState,
+    buttons: &mut Query<
+        (
+            &Choice,
+            &RelativeCursorPosition,
+            &InheritedVisibility,
+            &ComputedNode,
+            &UiGlobalTransform,
+            &mut BackgroundColor,
+            &mut BorderColor,
+        ),
+        With<PointerChoice>,
+    >,
+    markers: &mut Query<(&SelectedMark, &mut Node), (Without<Page>, Without<Modal>)>,
+    labels: &mut Query<(&Translated, &mut Text)>,
+) {
     let locale = settings.active_locale();
-    for (label, mut text) in &mut ui.labels {
-        let translated = tr(locale, label.0);
-        if text.0 != translated {
-            text.0 = translated.to_owned();
-        }
+    for (label, mut text) in labels {
+        label.apply(locale, &mut text);
     }
-    for (btn, cursor, mut border) in &mut ui.lang_btns {
-        let active = settings.language == btn.0 || cursor.cursor_over();
-        *border = BorderColor::all(if active { BORDER_ACTIVE } else { BORDER_BRASS });
+    for (mark, mut node) in markers {
+        node.reborrow()
+            .map_unchanged(|node| &mut node.display)
+            .set_if_neq(visible(selected(settings, mark.0)));
     }
-    for (fill, mut node) in &mut ui.vol_fills {
-        let val = volume_field(&settings, fill.0);
-        node.width = percent(val * 100.0);
-    }
-    for (pct, mut text) in &mut ui.vol_pcts {
-        let s = format!("{:.0}%", volume_field(&settings, pct.0) * 100.0);
-        if text.0 != s {
-            text.0 = s;
-        }
-    }
-    let mute_txt = tr(
-        locale,
-        if settings.muted {
-            TextKey::SettingsOn
+    for (choice, cursor, visibility, node, _, mut background, mut border) in buttons {
+        let active = selected(settings, *choice);
+        let hovered = over(cursor, visibility, node);
+        let (fill, stroke) = if active {
+            (ui::SELECTED, ui::GOLD_BRIGHT)
+        } else if hovered {
+            (ui::ELEVATED, ui::BRONZE)
         } else {
-            TextKey::SettingsOff
-        },
-    );
-    if ui.mute_val.0 != mute_txt {
-        ui.mute_val.0 = mute_txt.to_owned();
-    }
-    *ui.mute_btn.1 = BorderColor::all(if settings.muted {
-        BORDER_ACTIVE
-    } else {
-        BORDER_BRASS
-    });
-
-    let barks_txt = tr(
-        locale,
-        if settings.periodic_barks {
-            TextKey::SettingsOn
-        } else {
-            TextKey::SettingsOff
-        },
-    );
-    if ui.barks_val.0 != barks_txt {
-        ui.barks_val.0 = barks_txt.to_owned();
-    }
-    *ui.barks_btn.1 = BorderColor::all(if settings.periodic_barks {
-        BORDER_ACTIVE
-    } else {
-        BORDER_BRASS
-    });
-}
-
-fn volume_field(settings: &SettingsState, bus: VolumeBus) -> f32 {
-    match bus {
-        VolumeBus::Master => settings.master_volume,
-        VolumeBus::Ambient => settings.ambient_volume,
-        VolumeBus::Sfx => settings.sfx_volume,
-        VolumeBus::Voice => settings.voice_volume,
+            (ui::CARD, ui::BORDER)
+        };
+        background.set_if_neq(BackgroundColor(fill));
+        border.set_if_neq(BorderColor::all(stroke));
     }
 }
 
-pub(in crate::game) fn volume_field_mut(settings: &mut SettingsState, bus: VolumeBus) -> &mut f32 {
-    match bus {
-        VolumeBus::Master => &mut settings.master_volume,
-        VolumeBus::Ambient => &mut settings.ambient_volume,
-        VolumeBus::Sfx => &mut settings.sfx_volume,
-        VolumeBus::Voice => &mut settings.voice_volume,
+pub(super) fn visible(open: bool) -> Display {
+    if open { Display::Flex } else { Display::None }
+}
+
+fn selected(settings: &SettingsState, choice: Choice) -> bool {
+    match choice {
+        Choice::SettingsTab(tab) => tab == settings.section,
+        Choice::Language(0) => settings.language == LanguagePreference::Auto,
+        Choice::Language(1) => settings.language == LanguagePreference::PtBr,
+        Choice::Language(2) => settings.language == LanguagePreference::EnUs,
+        Choice::Detail(detail) => detail == settings.detail,
+        Choice::Mute => settings.muted,
+        Choice::Barks => settings.periodic_barks,
+        Choice::PassageEnergy => settings.passage_energy,
+        _ => false,
     }
 }

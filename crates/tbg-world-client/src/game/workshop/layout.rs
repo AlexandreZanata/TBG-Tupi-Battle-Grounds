@@ -4,7 +4,7 @@
 use super::{Mode, WorkshopButton, WorkshopUi, armory, held, text};
 use crate::game::{
     GameCatalog, GameFrame, city,
-    counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui, rarity},
+    counter_kit::{BAD, CARD, GOLD, GOOD, MUTED, PAPER, Ui, rarity},
     hunter_bag::{item_icon, item_notes, item_title, tr},
     i18n::{Locale, UiFont},
 };
@@ -340,30 +340,8 @@ pub(super) fn paint(
         assets,
         l,
     };
-    let panel = ui.node(
-        root,
-        Node {
-            width: px(860),
-            max_width: vw(94.),
-            margin: UiRect::top(px(60)),
-            padding: UiRect::all(px(16)),
-            row_gap: px(10),
-            border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
-        INK,
-    );
-    let top = ui.node(
-        panel,
-        Node {
-            width: percent(100),
-            justify_content: JustifyContent::SpaceBetween,
-            align_items: AlignItems::Center,
-            ..default()
-        },
-        Color::NONE,
-    );
+    let panel = crate::game::counter_kit::dialog(ui.cmd, root, 920., 68.);
+    let top = ui.header(panel);
     let heading = ui.row(top, 10.);
     let (icon, name) = if state.artisan {
         (
@@ -383,7 +361,7 @@ pub(super) fn paint(
     };
     ui.image(heading, icon, 30.);
     let names = ui.col(heading, 1., Val::Auto);
-    ui.label(names, name, 21., GOLD);
+    ui.title(names, name);
     let who = context.building(game).map_or_else(String::new, |s| {
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
@@ -398,7 +376,10 @@ pub(super) fn paint(
         tr(l, "Histórico", "History")
     };
     let toggle = WorkshopButton::History(!state.history);
-    ui.button(top, caption, Some(toggle), state.history);
+    let actions = ui.row(top, 7.);
+    ui.button(actions, caption, Some(toggle), state.history);
+    ui.close(actions);
+    let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let view = frame.workshop.as_deref().filter(|v| !v.station.is_empty());
     let Some(view) = view else {
         let wait = if state.artisan {

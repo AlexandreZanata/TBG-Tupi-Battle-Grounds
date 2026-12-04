@@ -1,26 +1,27 @@
 //! Shared bilingual counter prompt, service tabs, attendant portraits and read-only catalog previews.
 use super::{Handler, ServiceContext, Target, localized, previews};
-use crate::game::life::text as life_text;
+use crate::frontier_ui as theme;
 use crate::game::{
     GameCatalog,
     i18n::{self, Locale, UiFont},
     settings::SettingsState,
 };
+use crate::game::{counter_kit, life::text as life_text};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{
     Reputation,
     content::{LocalizedText, MapPlace, ServiceAvailability, SettlementService},
 };
 
-const INK: Color = Color::srgb(0.052, 0.077, 0.066);
-const CARD: Color = Color::srgb(0.09, 0.13, 0.105);
-const GOLD: Color = Color::srgb(0.89, 0.72, 0.44);
-const EDGE: Color = Color::srgb(0.41, 0.34, 0.23);
-const PAPER: Color = Color::srgb(0.95, 0.92, 0.83);
-const MUTED: Color = Color::srgb(0.73, 0.76, 0.66);
-const BARRED: Color = Color::srgb(0.92, 0.52, 0.42);
+const INK: Color = theme::SURFACE;
+const CARD: Color = theme::CARD;
+const GOLD: Color = theme::GOLD;
+const EDGE: Color = theme::BORDER;
+const PAPER: Color = theme::IVORY;
+const MUTED: Color = theme::SECONDARY;
+const BARRED: Color = theme::DANGER;
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Button {
+pub(in crate::game) enum Button {
     Prompt,
     Close,
     Tab(usize),
@@ -63,7 +64,8 @@ struct Ui<'a, 'w, 's> {
     l: Locale,
 }
 impl Ui<'_, '_, '_> {
-    fn box_at(&mut self, parent: Entity, node: Node, bg: Color) -> Entity {
+    fn box_at(&mut self, parent: Entity, mut node: Node, bg: Color) -> Entity {
+        node.border_radius = theme::small_radius();
         self.cmd
             .spawn((
                 ChildOf(parent),
@@ -126,16 +128,15 @@ impl Ui<'_, '_, '_> {
                 align_items: AlignItems::Center,
                 ..default()
             },
-            if on {
-                Color::srgb(0.17, 0.23, 0.17)
-            } else {
-                CARD
-            },
+            if on { theme::SELECTED } else { CARD },
         );
         self.cmd
             .entity(id)
             .insert((button, RelativeCursorPosition::default()));
-        self.label(id, caption, 13., if on { GOLD } else { PAPER });
+        if on {
+            self.cmd.entity(id).insert(BorderColor::all(GOLD));
+        }
+        self.label(id, caption, theme::TEXT_SIZE, if on { GOLD } else { PAPER });
     }
     fn tabs(&mut self, parent: Entity, s: &SettlementService, active: usize) {
         let line = self.box_at(
@@ -191,7 +192,7 @@ impl Ui<'_, '_, '_> {
             root,
             Node {
                 position_type: PositionType::Absolute,
-                top: px(82),
+                top: px(64),
                 padding: UiRect::all(px(7)),
                 border: UiRect::all(px(1)),
                 ..default()
@@ -211,38 +212,23 @@ impl Ui<'_, '_, '_> {
         let Some(cap) = s.capabilities.get(tab) else {
             return;
         };
-        let panel = self.box_at(
-            root,
-            Node {
-                width: px(626),
-                max_width: vw(88.),
-                padding: UiRect::all(px(20)),
-                row_gap: px(13),
-                border: UiRect::all(px(1)),
-                flex_direction: FlexDirection::Column,
-                ..default()
-            },
-            INK,
-        );
-        let top = self.box_at(
-            panel,
-            Node {
-                width: percent(100),
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                ..default()
-            },
-            Color::NONE,
-        );
+        let panel = counter_kit::dialog(self.cmd, root, 690., 0.);
+        let top = self.box_at(panel, counter_kit::header_node(), Color::NONE);
         let group = self.row(top, 10.);
         self.image(group, format!("ui/map_icons/{}.png", p.icon), 32., 32.);
-        self.label(group, heading(self.l, p), 23., GOLD);
+        self.cmd.spawn((
+            ChildOf(group),
+            Text::new(heading(self.l, p)),
+            TextFont::from_font_size(theme::TITLE_SIZE).with_font(theme::title_font(self.assets)),
+            TextColor(PAPER),
+        ));
         self.button(
             top,
-            localized(self.l, "Fechar [G]", "Close [G]"),
+            localized(self.l, "Fechar [Esc]", "Close [Esc]"),
             Button::Close,
             false,
         );
+        let panel = counter_kit::dialog_body(self.cmd, root, panel);
         self.tabs(panel, s, tab);
         let owner = self.box_at(
             panel,

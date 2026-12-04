@@ -91,7 +91,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
     pub(super) hp_fill: Single<
         'w,
         's,
-        &'static mut Node,
+        (&'static mut Node, &'static mut BackgroundColor),
         (
             With<HpFill>,
             Without<CooldownFill>,

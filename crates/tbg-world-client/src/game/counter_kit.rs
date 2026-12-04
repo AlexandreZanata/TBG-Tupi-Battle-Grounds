@@ -1,22 +1,161 @@
-//! Shared drawing kit for city counter panels (market, workshop): the Explorer City palette,
-//! rows, labels, icons and buttons that carry a panel's own button component.
-use crate::game::{
-    hunter_bag::{item_icon, item_title},
-    i18n::{self, Locale, UiFont},
+//! Shared dialog layout and controls for the city counters.
+use crate::{
+    frontier_ui as theme,
+    game::{
+        city::CounterButton,
+        hunter_bag::{item_icon, item_title, tr},
+        i18n::{self, Locale, UiFont},
+        map::TacticalMap,
+        roster::RosterState,
+        settings::SettingsState,
+    },
 };
-use bevy::{prelude::*, ui::RelativeCursorPosition};
+use bevy::{
+    input::mouse::{MouseScrollUnit, MouseWheel},
+    prelude::*,
+    ui::{ComputedStackIndex, RelativeCursorPosition},
+};
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
 
-pub(in crate::game) const INK: Color = Color::srgb(0.052, 0.077, 0.066);
-pub(in crate::game) const CARD: Color = Color::srgb(0.09, 0.13, 0.105);
-pub(in crate::game) const PICK: Color = Color::srgb(0.17, 0.23, 0.17);
-pub(in crate::game) const GOLD: Color = Color::srgb(0.89, 0.72, 0.44);
-pub(in crate::game) const EDGE: Color = Color::srgb(0.41, 0.34, 0.23);
-pub(in crate::game) const PAPER: Color = Color::srgb(0.95, 0.92, 0.83);
-pub(in crate::game) const MUTED: Color = Color::srgb(0.73, 0.76, 0.66);
-pub(in crate::game) const GOOD: Color = Color::srgb(0.55, 0.82, 0.52);
-pub(in crate::game) const BAD: Color = Color::srgb(0.92, 0.52, 0.42);
+pub(in crate::game) const INK: Color = theme::SURFACE;
+pub(in crate::game) const CARD: Color = theme::CARD;
+pub(in crate::game) const GOLD: Color = theme::GOLD;
+pub(in crate::game) const PAPER: Color = theme::IVORY;
+pub(in crate::game) const MUTED: Color = theme::SECONDARY;
+pub(in crate::game) const GOOD: Color = theme::SUCCESS;
+pub(in crate::game) const BAD: Color = theme::DANGER;
+
+#[derive(Component)]
+pub(in crate::game) struct CounterScroll(Entity);
+
+#[derive(Component)]
+struct CounterScrollOffset(f32);
+
+pub(in crate::game) fn scroll(
+    mut commands: Commands,
+    mut wheel: MessageReader<MouseWheel>,
+    settings: Res<SettingsState>,
+    map: Res<TacticalMap>,
+    roster: Res<RosterState>,
+    areas: Query<(
+        Entity,
+        &RelativeCursorPosition,
+        &ComputedStackIndex,
+        &InheritedVisibility,
+        &ComputedNode,
+        &CounterScroll,
+    )>,
+    mut positions: Query<&mut ScrollPosition, With<CounterScroll>>,
+) {
+    let delta: f32 = wheel
+        .read()
+        .map(|event| match event.unit {
+            MouseScrollUnit::Line => event.y * 30.,
+            MouseScrollUnit::Pixel => event.y,
+        })
+        .sum();
+    if delta == 0. || settings.open || map.open || roster.open {
+        return;
+    }
+    let Some((entity, _, _, _, node, owner)) = areas
+        .iter()
+        .filter(|(_, cursor, _, visibility, node, _)| {
+            visibility.get() && !node.is_empty() && cursor.cursor_over()
+        })
+        .max_by_key(|(_, _, index, ..)| index.0)
+    else {
+        return;
+    };
+    if let Ok(mut position) = positions.get_mut(entity) {
+        let limit = ((node.content_size().y - node.size().y) * node.inverse_scale_factor()).max(0.);
+        let offset = (position.y - delta).clamp(0., limit);
+        if offset != position.y {
+            position.y = offset;
+            commands.entity(owner.0).insert(CounterScrollOffset(offset));
+        }
+    }
+}
+
+/// The margin reserves the service capabilities above counters that have them.
+pub(in crate::game) fn dialog(
+    cmd: &mut Commands,
+    parent: Entity,
+    width: f32,
+    margin: f32,
+) -> Entity {
+    cmd.spawn((
+        Node {
+            width: px(width),
+            max_width: vw(94.),
+            max_height: vh(76.),
+            margin: UiRect::top(px(margin)),
+            padding: UiRect::all(px(18.)),
+            row_gap: px(12.),
+            border: UiRect::all(px(1.)),
+            border_radius: theme::radius(),
+            flex_direction: FlexDirection::Column,
+            ..default()
+        },
+        BackgroundColor(INK),
+        BorderColor::all(theme::BRONZE),
+        RelativeCursorPosition::default(),
+        ChildOf(parent),
+    ))
+    .id()
+}
+
+pub(in crate::game) fn dialog_body(cmd: &mut Commands, root: Entity, panel: Entity) -> Entity {
+    let viewport = cmd
+        .spawn((
+            Node {
+                width: percent(100.),
+                min_height: px(0.),
+                overflow: Overflow::scroll_y(),
+                flex_direction: FlexDirection::Column,
+                ..default()
+            },
+            CounterScroll(root),
+            RelativeCursorPosition::default(),
+            ScrollPosition::default(),
+            ChildOf(panel),
+        ))
+        .id();
+
+    // The authoritative view can repaint the contents while a player is reading.
+    cmd.queue(move |world: &mut World| {
+        let offset = world
+            .get::<CounterScrollOffset>(root)
+            .map_or(0., |offset| offset.0);
+        if let Some(mut position) = world.get_mut::<ScrollPosition>(viewport) {
+            position.y = offset;
+        }
+    });
+    cmd.spawn((
+        Node {
+            width: percent(100.),
+            flex_direction: FlexDirection::Column,
+            row_gap: px(9.),
+            flex_shrink: 0.,
+            ..default()
+        },
+        ChildOf(viewport),
+    ))
+    .id()
+}
+
+pub(in crate::game) fn header_node() -> Node {
+    Node {
+        width: percent(100.),
+        justify_content: JustifyContent::SpaceBetween,
+        align_items: AlignItems::Center,
+        column_gap: px(10.),
+        padding: UiRect::bottom(px(10.)),
+        border: UiRect::bottom(px(1.)),
+        flex_shrink: 0.,
+        ..default()
+    }
+}
 
 #[derive(Deserialize)]
 struct Loot {
@@ -46,13 +185,14 @@ pub(in crate::game) struct Ui<'a, 'w, 's> {
 }
 
 impl Ui<'_, '_, '_> {
-    pub(in crate::game) fn node(&mut self, parent: Entity, node: Node, bg: Color) -> Entity {
+    pub(in crate::game) fn node(&mut self, parent: Entity, mut node: Node, bg: Color) -> Entity {
+        node.border_radius = theme::small_radius();
         self.cmd
             .spawn((
                 ChildOf(parent),
                 node,
                 BackgroundColor(bg),
-                BorderColor::all(EDGE),
+                BorderColor::all(theme::BORDER),
             ))
             .id()
     }
@@ -88,6 +228,21 @@ impl Ui<'_, '_, '_> {
             TextColor(color),
         ));
     }
+    pub(in crate::game) fn header(&mut self, parent: Entity) -> Entity {
+        self.node(parent, header_node(), Color::NONE)
+    }
+    pub(in crate::game) fn title(&mut self, parent: Entity, title: impl Into<String>) {
+        self.cmd.spawn((
+            Text::new(title),
+            TextFont::from_font_size(theme::TITLE_SIZE).with_font(theme::title_font(self.assets)),
+            TextColor(PAPER),
+            ChildOf(parent),
+        ));
+    }
+    pub(in crate::game) fn close(&mut self, parent: Entity) {
+        let caption = tr(self.l, "Fechar [Esc]", "Close [Esc]");
+        self.button(parent, caption, Some(CounterButton::Close), false);
+    }
     pub(in crate::game) fn image(&mut self, parent: Entity, path: &'static str, size: f32) {
         self.cmd.spawn((
             ChildOf(parent),
@@ -108,15 +263,15 @@ impl Ui<'_, '_, '_> {
         on: bool,
     ) {
         let node = Node {
-            padding: UiRect::axes(px(10), px(5)),
+            padding: UiRect::axes(px(12), px(6)),
             border: UiRect::all(px(1)),
             align_items: AlignItems::Center,
             ..default()
         };
-        let id = self.node(parent, node, if on { PICK } else { CARD });
+        let id = self.selectable(parent, node, on);
         let color = match (action.is_some(), on) {
             (false, _) => MUTED,
-            (true, true) => GOLD,
+            (true, true) => theme::GOLD_BRIGHT,
             (true, false) => PAPER,
         };
         if let Some(action) = action {
@@ -124,7 +279,7 @@ impl Ui<'_, '_, '_> {
                 .entity(id)
                 .insert((action, RelativeCursorPosition::default()));
         }
-        self.label(id, caption, 13., color);
+        self.label(id, caption, theme::TEXT_SIZE, color);
     }
     /// A full-width selectable line.
     pub(in crate::game) fn line<B: Component>(
@@ -142,10 +297,17 @@ impl Ui<'_, '_, '_> {
             justify_content: JustifyContent::SpaceBetween,
             ..default()
         };
-        let id = self.node(parent, node, if on { PICK } else { CARD });
+        let id = self.selectable(parent, node, on);
         self.cmd
             .entity(id)
             .insert((action, RelativeCursorPosition::default()));
+        id
+    }
+    fn selectable(&mut self, parent: Entity, node: Node, selected: bool) -> Entity {
+        let id = self.node(parent, node, if selected { theme::SELECTED } else { CARD });
+        if selected {
+            self.cmd.entity(id).insert(BorderColor::all(theme::GOLD));
+        }
         id
     }
     pub(in crate::game) fn goods<'g>(

@@ -3,7 +3,7 @@
 use super::{MarketButton, MarketUi, Mode, text};
 use crate::game::{
     GameCatalog, GameFrame, city,
-    counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui, rarity},
+    counter_kit::{BAD, CARD, GOLD, GOOD, MUTED, PAPER, Ui, rarity},
     hunter_bag::{item_facts, item_icon, item_title, tr},
     i18n::{Locale, UiFont},
 };
@@ -294,30 +294,8 @@ pub(super) fn paint(
         assets,
         l,
     };
-    let panel = ui.node(
-        root,
-        Node {
-            width: px(820),
-            max_width: vw(94.),
-            margin: UiRect::top(px(60)),
-            padding: UiRect::all(px(16)),
-            row_gap: px(10),
-            border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
-        INK,
-    );
-    let top = ui.node(
-        panel,
-        Node {
-            width: percent(100),
-            justify_content: JustifyContent::SpaceBetween,
-            align_items: AlignItems::Center,
-            ..default()
-        },
-        Color::NONE,
-    );
+    let panel = crate::game::counter_kit::dialog(ui.cmd, root, 900., 68.);
+    let top = ui.header(panel);
     let service = context.building(game);
     let heading = ui.row(top, 10.);
     ui.image(heading, "ui/map_icons/resource_market.png", 30.);
@@ -325,12 +303,7 @@ pub(super) fn paint(
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
     let names = ui.col(heading, 1., Val::Auto);
-    ui.label(
-        names,
-        tr(l, "Mercado de Recursos", "Resource Market"),
-        21.,
-        GOLD,
-    );
+    ui.title(names, tr(l, "Mercado de Recursos", "Resource Market"));
     ui.label(names, who, 12., MUTED);
     let purse = ui.row(top, 6.);
     ui.image(purse, "ui/icons/tupi_coin.png", 18.);
@@ -347,7 +320,10 @@ pub(super) fn paint(
     } else {
         tr(l, "Histórico", "History")
     };
-    ui.button(top, caption, Some(toggle), state.history);
+    let actions = ui.row(top, 7.);
+    ui.button(actions, caption, Some(toggle), state.history);
+    ui.close(actions);
+    let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let Some(view) = frame.market.as_deref() else {
         ui.label(
             panel,

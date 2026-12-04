@@ -1,7 +1,11 @@
 //! Show a nearby farm worker's quote and submit material exchanges through the live game session.
 use super::{
-    GameCatalog, GameFrame, Link, Session, hud::theme, i18n::Locale, send, settings::SettingsState,
+    GameCatalog, GameFrame, Link, Session,
+    i18n::{self, Locale},
+    send,
+    settings::SettingsState,
 };
+use crate::frontier_ui as theme;
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{
     Position,
@@ -29,7 +33,7 @@ pub(super) struct InteractionState {
     last_request: Option<f64>,
 }
 
-pub(super) fn setup(mut commands: Commands) {
+pub(super) fn setup(mut commands: Commands, assets: Res<AssetServer>, font: Res<i18n::UiFont>) {
     commands.init_resource::<InteractionState>();
     let panel = commands
         .spawn((
@@ -40,29 +44,35 @@ pub(super) fn setup(mut commands: Commands) {
                 position_type: PositionType::Absolute,
                 right: px(22),
                 bottom: px(104),
-                width: px(310),
+                width: px(338),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(7),
                 padding: UiRect::all(px(13)),
                 border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(8)),
+                border_radius: theme::radius(),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::PANEL_BG),
-            BorderColor::all(theme::PANEL_BORDER),
+            BackgroundColor(theme::SURFACE),
+            BorderColor::all(theme::BRONZE),
         ))
         .id();
+    commands.spawn((
+        Caption::Name,
+        Text::new(""),
+        TextFont::from_font_size(23.).with_font(theme::title_font(&assets)),
+        TextColor(theme::IVORY),
+        ChildOf(panel),
+    ));
     for (cap, size, tint) in [
-        (Caption::Name, 19., theme::TEXT_GOLD),
-        (Caption::Offer, 14., theme::TEXT_IVORY),
-        (Caption::Inventory, 13., theme::TEXT_IVORY),
-        (Caption::Status, 12., theme::TEXT_MUTED),
+        (Caption::Offer, 14., theme::IVORY),
+        (Caption::Inventory, 13., theme::IVORY),
+        (Caption::Status, 12., theme::SECONDARY),
     ] {
         commands.spawn((
             cap,
             Text::new(""),
-            TextFont::from_font_size(size),
+            i18n::ui_text_font(&font, size),
             TextColor(tint),
             ChildOf(panel),
         ));
@@ -78,18 +88,18 @@ pub(super) fn setup(mut commands: Commands) {
                     padding: UiRect::axes(px(10), px(4)),
                     align_items: AlignItems::Center,
                     border: UiRect::all(px(1)),
-                    border_radius: BorderRadius::all(px(4)),
+                    border_radius: theme::small_radius(),
                     ..default()
                 },
-                BackgroundColor(theme::CARD_BG),
-                BorderColor::all(theme::PANEL_BORDER),
+                BackgroundColor(theme::CARD),
+                BorderColor::all(theme::BRONZE),
             ))
             .id();
         commands.spawn((
             cap,
             Text::new(""),
-            TextFont::from_font_size(14.),
-            TextColor(theme::TEXT_IVORY),
+            i18n::ui_text_font(&font, theme::TEXT_SIZE),
+            TextColor(theme::IVORY),
             ChildOf(button),
         ));
     }

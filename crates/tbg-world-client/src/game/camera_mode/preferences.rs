@@ -1,9 +1,13 @@
 //! Persistent camera and comfort settings shared by all desktop renderers.
 
+use crate::frontier_ui as ui;
 use crate::game::{
-    hud::{selector::Choice, theme},
+    hud::selector::Choice,
     i18n::{Locale, UiFont, ui_text_font},
-    settings::SettingsState,
+    settings::{
+        SettingsState,
+        panel::{PointerChoice, Section},
+    },
 };
 use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
@@ -87,15 +91,13 @@ impl CameraPreferences {
     }
 }
 #[derive(Component)]
-pub(super) struct ModeButton;
-#[derive(Component)]
 pub(super) struct ModeLabel;
 fn caption(s: &SettingsState) -> &'static str {
     match (s.active_locale(), s.camera.mode) {
-        (Locale::PtBr, CameraMode::ThirdPerson) => "Câmera · Terceira [V]",
-        (Locale::PtBr, CameraMode::FirstPerson) => "Câmera · Primeira [V]",
-        (Locale::EnUs, CameraMode::ThirdPerson) => "Camera · Third [V]",
-        (Locale::EnUs, CameraMode::FirstPerson) => "Camera · First [V]",
+        (Locale::PtBr, CameraMode::ThirdPerson) => "Terceira pessoa",
+        (Locale::PtBr, CameraMode::FirstPerson) => "Primeira pessoa",
+        (Locale::EnUs, CameraMode::ThirdPerson) => "Third person",
+        (Locale::EnUs, CameraMode::FirstPerson) => "First person",
     }
 }
 pub(in crate::game) fn button(
@@ -106,45 +108,36 @@ pub(in crate::game) fn button(
 ) {
     commands
         .spawn((
-            ModeButton,
+            PointerChoice,
             Choice::CameraMode,
             RelativeCursorPosition::default(),
             Node {
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
-                padding: UiRect::axes(px(7), px(5)),
+                min_height: px(36),
+                padding: UiRect::axes(px(12), px(6)),
                 border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(4)),
+                border_radius: ui::small_radius(),
                 ..default()
             },
-            BackgroundColor(theme::CARD_BG),
-            BorderColor::all(theme::PANEL_BORDER),
+            BackgroundColor(ui::CARD),
+            BorderColor::all(ui::BORDER),
             ChildOf(parent),
         ))
         .with_children(|p| {
             p.spawn((
                 ModeLabel,
                 Text::new(caption(s)),
-                ui_text_font(font, 11.5),
-                TextColor(theme::TEXT_IVORY),
+                ui_text_font(font, ui::TEXT_SIZE),
+                TextColor(ui::IVORY),
             ));
         });
 }
-pub(super) fn update(
-    mouse: Res<ButtonInput<MouseButton>>,
-    mut settings: ResMut<SettingsState>,
-    control: Single<&RelativeCursorPosition, With<ModeButton>>,
-    mut text: Single<&mut Text, With<ModeLabel>>,
-) {
-    if !settings.open {
-        return;
-    }
-    if mouse.just_pressed(MouseButton::Left) && control.cursor_over() {
-        settings.camera.toggle();
-        crate::game::settings::storage::save(&settings);
-    }
-    let desired = caption(&settings);
-    if text.0 != desired {
-        text.0 = desired.to_owned();
+pub(super) fn update(settings: Res<SettingsState>, mut text: Single<&mut Text, With<ModeLabel>>) {
+    if settings.open && settings.section == Section::Controls {
+        let desired = caption(&settings);
+        if text.0 != desired {
+            text.0 = desired.to_owned();
+        }
     }
 }

@@ -1,8 +1,10 @@
 //! Paint the private vault ledger with localized captions and full-profile equipment renders.
 
 use super::{Page, VaultButton, VaultUi};
+use crate::frontier_ui as theme;
 use crate::game::{
     GameFrame,
+    counter_kit::{dialog, dialog_body, header_node},
     hud::selector::Choice,
     hunter_bag::{item_icon, item_title, tr},
     i18n::{self, Locale, UiFont},
@@ -11,9 +13,9 @@ use crate::game::{
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_protocol::{VaultAction, VaultResult, VaultView};
 
-const GOLD: Color = Color::srgb(0.89, 0.75, 0.48);
-const FG: Color = Color::srgb(0.94, 0.91, 0.83);
-const INK: Color = Color::srgb(0.075, 0.103, 0.096);
+const GOLD: Color = theme::GOLD;
+const FG: Color = theme::IVORY;
+const INK: Color = theme::CARD;
 const PAGE_ROWS: usize = 4;
 
 struct Ui<'a, 'w, 's> {
@@ -51,22 +53,15 @@ impl Ui<'_, '_, '_> {
             .cmd
             .spawn((
                 Node {
-                    padding: UiRect::axes(px(9), px(5)),
+                    padding: UiRect::axes(px(12), px(6)),
+                    border_radius: theme::small_radius(),
                     border: UiRect::all(px(1)),
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::Center,
                     ..default()
                 },
-                BorderColor::all(if selected {
-                    GOLD
-                } else {
-                    Color::srgb(0.38, 0.33, 0.22)
-                }),
-                BackgroundColor(if selected {
-                    Color::srgb(0.18, 0.28, 0.20)
-                } else {
-                    INK
-                }),
+                BorderColor::all(if selected { GOLD } else { theme::BORDER }),
+                BackgroundColor(if selected { theme::SELECTED } else { INK }),
                 action,
                 Choice::Vault(self.order, action),
                 RelativeCursorPosition::default(),
@@ -281,36 +276,28 @@ pub(super) fn paint(
     if !state.open {
         return;
     }
-    let panel = ui
+    let panel = dialog(ui.cmd, root, 780., 0.);
+    let heading = ui
         .cmd
         .spawn((
-            Node {
-                width: px(740),
-                max_width: vw(96),
-                row_gap: px(10),
-                padding: UiRect::all(px(18)),
-                border: UiRect::all(px(2)),
-                flex_direction: FlexDirection::Column,
-                ..default()
-            },
-            BackgroundColor(Color::srgb(0.10, 0.14, 0.12)),
-            BorderColor::all(GOLD),
-            ChildOf(root),
+            header_node(),
+            BorderColor::all(theme::BORDER),
+            ChildOf(panel),
         ))
         .id();
-    let heading = ui.line(panel);
-    ui.label(
-        heading,
-        tr(l, "Banco dos Exploradores", "Explorer Bank"),
-        24.,
-        GOLD,
-    );
+    ui.cmd.spawn((
+        Text::new(tr(l, "Banco dos Exploradores", "Explorer Bank")),
+        TextFont::from_font_size(theme::TITLE_SIZE).with_font(theme::title_font(ui.assets)),
+        TextColor(FG),
+        ChildOf(heading),
+    ));
     ui.button(
         heading,
         tr(l, "Fechar [G]", "Close [G]"),
         VaultButton::Toggle,
         false,
     );
+    let panel = dialog_body(ui.cmd, root, panel);
     let nav = ui.line(panel);
     for (page, pt, en) in [
         (Page::Weapons, "Armas", "Weapons"),

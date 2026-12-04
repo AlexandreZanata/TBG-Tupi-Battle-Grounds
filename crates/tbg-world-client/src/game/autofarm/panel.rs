@@ -1,5 +1,6 @@
 //! Compact Auto-Farm species strip docked above the bottom-left Hunter's Bag (`ADR-0030`).
 
+use crate::frontier_ui as theme;
 use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
 };
@@ -9,12 +10,12 @@ use crate::game::{
     GameFrame, hunter_bag::HunterBagState, i18n, orders::Orders, settings::SettingsState,
 };
 
-const CARD_BG: Color = crate::game::hud::theme::CARD_BG;
-const BORDER_BRASS: Color = crate::game::hud::theme::PANEL_BORDER;
-const BORDER_ACTIVE: Color = crate::game::hud::theme::TEXT_GOLD;
-const TEXT_IVORY: Color = crate::game::hud::theme::TEXT_IVORY;
-const TEXT_MUTED: Color = crate::game::hud::theme::TEXT_MUTED;
-const TEXT_GOLD: Color = crate::game::hud::theme::TEXT_GOLD;
+const CARD_BG: Color = theme::CARD;
+const BORDER_BRASS: Color = theme::BORDER;
+const BORDER_ACTIVE: Color = theme::GOLD;
+const TEXT_IVORY: Color = theme::IVORY;
+const TEXT_MUTED: Color = theme::SECONDARY;
+const TEXT_GOLD: Color = theme::GOLD;
 
 #[derive(Resource)]
 pub(in crate::game) struct AutoFarmIcons(Vec<Handle<Image>>);
@@ -86,7 +87,11 @@ pub(in crate::game) struct PanelNodes<'w, 's> {
     >,
 }
 
-pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServer>) {
+pub(in crate::game) fn setup(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    font: Res<i18n::UiFont>,
+) {
     commands.init_resource::<AutoFarmState>();
     let icons: Vec<Handle<Image>> = SPECIES_ICON_PATHS
         .iter()
@@ -105,23 +110,19 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
                 position_type: PositionType::Absolute,
                 left: vw(1.65),
                 bottom: vh(2.2),
-                margin: UiRect::bottom(vw(7.2)),
+                margin: UiRect::bottom(vw(9.8)),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(5),
                 padding: UiRect::all(px(7)),
                 border: UiRect::all(px(1.6)),
-                border_radius: BorderRadius::all(px(8)),
+                border_radius: theme::radius(),
                 display: Display::None,
                 ..default()
             },
+            BackgroundColor(theme::SURFACE),
+            BorderColor::all(theme::BRONZE),
         ))
         .id();
-    crate::game::hud::viewport::metal_frame(
-        &mut commands,
-        root,
-        &asset_server,
-        "ui/field-kit/detail.png",
-    );
 
     let header = commands
         .spawn((
@@ -139,7 +140,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
     commands.spawn((
         AutoFarmTitleLabel,
         Text::new("AUTO FARM"),
-        TextFont::from_font_size(10.5),
+        i18n::ui_text_font(&font, 12.),
         TextColor(TEXT_MUTED),
         ChildOf(header),
     ));
@@ -151,7 +152,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
             Node {
                 padding: UiRect::axes(px(5), px(1)),
                 border: UiRect::all(px(1.0)),
-                border_radius: BorderRadius::all(px(4)),
+                border_radius: theme::small_radius(),
                 display: Display::None,
                 ..default()
             },
@@ -162,7 +163,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
         .id();
     commands.spawn((
         Text::new("X"),
-        TextFont::from_font_size(10.0),
+        i18n::ui_text_font(&font, 11.),
         TextColor(TEXT_GOLD),
         ChildOf(cancel_btn),
     ));
@@ -192,7 +193,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
                     row_gap: px(2),
                     padding: UiRect::all(px(4)),
                     border: UiRect::all(px(1.5)),
-                    border_radius: BorderRadius::all(px(6)),
+                    border_radius: theme::small_radius(),
                     display: Display::None,
                     ..default()
                 },
@@ -214,7 +215,7 @@ pub(in crate::game) fn setup(mut commands: Commands, asset_server: Res<AssetServ
         commands.spawn((
             AutoFarmSlotName(index),
             Text::new(""),
-            TextFont::from_font_size(10.5),
+            i18n::ui_text_font(&font, 12.),
             TextColor(TEXT_IVORY),
             ChildOf(card),
         ));

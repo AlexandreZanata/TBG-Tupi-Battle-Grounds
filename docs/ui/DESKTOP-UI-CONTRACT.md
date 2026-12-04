@@ -487,3 +487,19 @@ F10 sends every root interface node to an inactive camera, so the world renders 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
 | F10 in game | Whole interface hidden, world unchanged; F10 restores it | Landing captures of release 0.8.0 | Pending | Pending (web phase deferred) |
+
+## Ancestral Frontier UI
+
+[Design system and scope](ANCESTRAL-FRONTIER.md)
+
+| Case | Shared presentation and interaction | Linux reference | Windows |
+| --- | --- | --- | --- |
+| Configuration | A dark modal with side navigation, four direct graphics cards, persistent settings, visible close action and keyboard focus. | Pending native captures. | Pending. |
+| Field HUD and cartography | Separate health and portrait cards, live experience, actual equipped weapon art, and a north-up minimap and full atlas with the existing region and navigation data. | Pending native captures. | Pending. |
+| Field dialogs and inventory | Common field surfaces and control hierarchy for city counters, inventory, mount views and explorer equipment. Existing input and gameplay data drive the contents. | Pending native captures. | Pending. |
+| From startup to world entry | Native home, account and first explorer setup share the same palette, typography and shipped preview assets. Existing account state and window actions determine each screen. | Pending native captures. | Pending. |
+
+Capture the configuration tabs, account and explorer flow, counter scrolling
+and both map scales at 1280 × 720 and 1920 × 1080. Compare the same locale,
+aspect ratio, effective graphics profile and authoritative scenario across
+the native targets. Record more sizes if wrapping or layout differs.
