@@ -18,7 +18,7 @@ use bevy_core_pipeline::{
         DeferredPrepass, DepthPrepass, MotionVectorPrepass, NormalPrepass, PreviousViewData,
         PreviousViewUniformOffset, PreviousViewUniforms,
     },
-    schedule::{Core3d, Core3dSystems},
+    schedule::{Core3d, Core3dSystems, RootNonCameraView},
 };
 use bevy_derive::{Deref, DerefMut};
 use bevy_ecs::{
@@ -512,6 +512,7 @@ impl Plugin for GpuMeshPreprocessPlugin {
         }
 
         render_app
+            .init_resource::<AuxiliaryPreprocessingLeader>()
             .init_gpu_resource::<BinUnpackingBindGroups>()
             .init_gpu_resource::<UniformAllocationBindGroups>()
             .init_gpu_resource::<PreprocessPipelines>()
@@ -526,6 +527,7 @@ impl Plugin for GpuMeshPreprocessPlugin {
                 Render,
                 (
                     clear_scene_unpacking_buffers.in_set(RenderSystems::PrepareResources),
+                    clear_auxiliary_preprocessing_leader.in_set(RenderSystems::PrepareResources),
                     prepare_preprocess_pipelines.in_set(RenderSystems::Prepare),
                     prepare_preprocess_bind_groups
                         .run_if(resource_exists::<BatchedInstanceBuffers<
@@ -590,12 +592,30 @@ pub fn allocate_uniforms(
     current_view: ViewQuery<Option<&ViewLightEntities>, Without<SkipGpuPreprocess>>,
     view_query: Query<&ExtractedView, Without<SkipGpuPreprocess>>,
     light_query: Query<&LightEntity>,
+    auxiliary_views: Query<Entity, (With<RootNonCameraView>, With<ShadowView>)>,
+    mut leader: ResMut<AuxiliaryPreprocessingLeader>,
     batched_instance_buffers: Res<BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>,
     pipeline_cache: Res<PipelineCache>,
     preprocess_pipelines: Res<PreprocessPipelines>,
     uniform_allocation_bind_groups: Res<UniformAllocationBindGroups>,
     mut render_context: RenderContext,
 ) {
+    // The first stage of the first light shadow view to run this frame elects it.
+    let view_entity = current_view.entity();
+    if leader.0.is_none() && auxiliary_views.contains(view_entity) {
+        leader.0 = Some(view_entity);
+    }
+    let all_views = views_to_preprocess(
+        view_entity,
+        current_view.into_inner(),
+        &light_query,
+        &auxiliary_views,
+        leader.0,
+    );
+    if all_views.is_empty() {
+        return;
+    }
+
     let diagnostics = render_context.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
 
@@ -640,12 +660,6 @@ pub fn allocate_uniforms(
     });
 
     let pass_span = diagnostics.pass_span(&mut compute_pass, "uniform_allocation");
-
-    // Gather up all views.
-    let view_entity = current_view.entity();
-    let shadow_cascade_views = current_view.into_inner();
-    let all_views =
-        gather_shadow_cascades_for_view(view_entity, shadow_cascade_views, &light_query);
 
     // Loop over each view…
     for view_entity in all_views {
@@ -715,12 +729,26 @@ pub fn unpack_bins(
     current_view: ViewQuery<Option<&ViewLightEntities>, Without<SkipGpuPreprocess>>,
     view_query: Query<&ExtractedView, Without<SkipGpuPreprocess>>,
     light_query: Query<&LightEntity>,
+    auxiliary_views: Query<Entity, (With<RootNonCameraView>, With<ShadowView>)>,
+    leader: Res<AuxiliaryPreprocessingLeader>,
     batched_instance_buffers: Res<BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>,
     pipeline_cache: Res<PipelineCache>,
     preprocess_pipelines: Res<PreprocessPipelines>,
     bin_unpacking_bind_groups: Res<BinUnpackingBindGroups>,
     mut render_context: RenderContext,
 ) {
+    let view_entity = current_view.entity();
+    let all_views = views_to_preprocess(
+        view_entity,
+        current_view.into_inner(),
+        &light_query,
+        &auxiliary_views,
+        leader.0,
+    );
+    if all_views.is_empty() {
+        return;
+    }
+
     let diagnostics = render_context.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
 
@@ -731,12 +759,6 @@ pub fn unpack_bins(
     });
 
     let pass_span = diagnostics.pass_span(&mut compute_pass, "bin_unpacking");
-
-    // Gather up all views.
-    let view_entity = current_view.entity();
-    let shadow_cascade_views = current_view.into_inner();
-    let all_views =
-        gather_shadow_cascades_for_view(view_entity, shadow_cascade_views, &light_query);
 
     // Don't run if the shaders haven't been compiled yet.
     if let Some(bin_unpacking_pipeline_id) = preprocess_pipelines.bin_unpacking.pipeline_id
@@ -800,11 +822,25 @@ pub fn early_gpu_preprocess(
         Without<SkipGpuPreprocess>,
     >,
     light_query: Query<&LightEntity>,
+    auxiliary_views: Query<Entity, (With<RootNonCameraView>, With<ShadowView>)>,
+    leader: Res<AuxiliaryPreprocessingLeader>,
     batched_instance_buffers: Res<BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>,
     pipeline_cache: Res<PipelineCache>,
     preprocess_pipelines: Res<PreprocessPipelines>,
     mut ctx: RenderContext,
 ) {
+    let view_entity = current_view.entity();
+    let all_views = views_to_preprocess(
+        view_entity,
+        current_view.into_inner(),
+        &light_query,
+        &auxiliary_views,
+        leader.0,
+    );
+    if all_views.is_empty() {
+        return;
+    }
+
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
 
@@ -816,11 +852,6 @@ pub fn early_gpu_preprocess(
     });
 
     let pass_span = diagnostics.pass_span(&mut compute_pass, "early_mesh_preprocessing");
-
-    let view_entity = current_view.entity();
-    let shadow_cascade_views = current_view.into_inner();
-    let all_views =
-        gather_shadow_cascades_for_view(view_entity, shadow_cascade_views, &light_query);
 
     // Run the compute passes.
     for view_entity in all_views {
@@ -976,6 +1007,44 @@ pub fn early_gpu_preprocess(
     }
 
     pass_span.end(&mut compute_pass);
+}
+
+/// The point or spot light shadow view that records this frame's early GPU
+/// preprocessing for every such view (see [`views_to_preprocess`]).
+#[derive(Resource, Default)]
+pub struct AuxiliaryPreprocessingLeader(Option<Entity>);
+
+fn clear_auxiliary_preprocessing_leader(mut leader: ResMut<AuxiliaryPreprocessingLeader>) {
+    leader.0 = None;
+}
+
+/// Returns the views whose uniform allocation, bin unpacking and mesh
+/// preprocessing the current view records.
+///
+/// A camera records its own and its directional cascades'. Point and spot light
+/// shadow views are root views of their own, so each used to record these three
+/// stages in passes and command buffers of its own, six times per point light.
+/// Instead, the first of them to run in a frame records the stages for all of
+/// them, and the others record none. They all run before the cameras, each
+/// stage writes per-view buffers, and every view's stages still precede its
+/// shadow pass, so the GPU work is unchanged. Indirect parameters are still
+/// built per view, right before its shadow pass, because that build resets
+/// every batch set of the phase.
+fn views_to_preprocess(
+    view_entity: Entity,
+    shadow_cascade_views: Option<&ViewLightEntities>,
+    light_query: &Query<&LightEntity>,
+    auxiliary_views: &Query<Entity, (With<RootNonCameraView>, With<ShadowView>)>,
+    leader: Option<Entity>,
+) -> SmallVec<[Entity; 8]> {
+    if !auxiliary_views.contains(view_entity) {
+        return gather_shadow_cascades_for_view(view_entity, shadow_cascade_views, light_query);
+    }
+    match leader {
+        Some(leader) if leader == view_entity => auxiliary_views.iter().collect(),
+        Some(_) => SmallVec::new(),
+        None => smallvec![view_entity],
+    }
 }
 
 /// A helper function that returns all the shadow cascades that need to be
