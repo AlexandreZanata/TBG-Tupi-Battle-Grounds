@@ -165,7 +165,7 @@ pub(in crate::game) fn update(
     mut labels: Query<&mut Text, Without<TrialText>>,
 ) {
     let Some(trial) = settings.window_trial else {
-        banner.display = Display::None;
+        show(&mut banner, Display::None);
         return;
     };
     let now = time.elapsed_secs_f64();
@@ -184,12 +184,12 @@ pub(in crate::game) fn update(
         Verdict::Keep => {
             settings.window_trial = None;
             super::storage::save(&settings);
-            banner.display = Display::None;
+            show(&mut banner, Display::None);
         }
         Verdict::Revert => {
             settings.set_fullscreen(false);
             super::storage::save(&settings);
-            banner.display = Display::None;
+            show(&mut banner, Display::None);
         }
         Verdict::Pending(started) => {
             if trial.started.is_none() {
@@ -212,8 +212,15 @@ pub(in crate::game) fn update(
                     }
                 }
             }
-            banner.display = Display::Flex;
+            show(&mut banner, Display::Flex);
         }
+    }
+}
+
+/// Writes only on a change: any write marks the banner changed, which costs a UI layout pass.
+fn show(banner: &mut Mut<Node>, display: Display) {
+    if banner.display != display {
+        banner.display = display;
     }
 }
 
