@@ -295,6 +295,183 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "aucasaurus": {
+      "animations": {
+        "alert": "Alert",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "heavy_bite": "HeavyBite",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "tail_sweep": "TailSweep",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "aucasaurus",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 7600,
+        "run": 5000,
+        "walk": 2000
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3538824,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/aucasaurus/lod0.glb",
+          "sha256": "dfac103149f4d6f76b477696503e0e1869413b419f832d24505da32ebd9e949e",
+          "triangles": 6996
+        },
+        "lod1": {
+          "bytes": 1174920,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/aucasaurus/lod1.glb",
+          "sha256": "be9088070c95f33ba32829c716a8b7032605413ba9b57d3a7249e8cd0c0fe8b9",
+          "triangles": 2998
+        },
+        "lod2": {
+          "bytes": 537568,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/aucasaurus/lod2.glb",
+          "sha256": "7ada092b7d8bc5a0be8ba037d2be42c05d6785d368b6e75336909ed064a9fbd5",
+          "triangles": 1098
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/aucasaurus/provenance.json",
+        "sha256": "1398d8c253c11d115233d7696444557a9873660bd0f3aa3abc880f654b3e8ee5"
+      },
+      "rig": "paleo_aucasaurus_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "aucasaurus_alpha": {
+      "animations": {
+        "alert": "Alert",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "heavy_bite": "HeavyBite",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "tail_sweep": "TailSweep",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "aucasaurus-alpha",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 8000,
+        "run": 5200,
+        "walk": 2000
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3747324,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/aucasaurus_alpha/lod0.glb",
+          "sha256": "5d9d92b6270961cf7a726467a42191b046f560f49c9bfba4bb0a1abb7453b8e3",
+          "triangles": 7000
+        },
+        "lod1": {
+          "bytes": 1208772,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/aucasaurus_alpha/lod1.glb",
+          "sha256": "bd8a00c00fc6a713cef0ee9d99eee78cdb14366259f6d7c60569ca03c4d67361",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 537860,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/aucasaurus_alpha/lod2.glb",
+          "sha256": "3f8cf6f118c5652db787e1c704aa5711a4d1b86bbf86d7187b775b3fcf9175f2",
+          "triangles": 1100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/aucasaurus_alpha/provenance.json",
+        "sha256": "ec96d91109b731bb5b1426dbd57621365282c748ba36f8738f281f85648a78a8"
+      },
+      "rig": "paleo_aucasaurus_alpha_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "austroraptor": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "austroraptor",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 6800,
+        "run": 4600,
+        "walk": 1800
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3415136,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/austroraptor/lod0.glb",
+          "sha256": "43dae5cfa262e299cab06a23181b0c8ae12d028ee9f905103593cc4e11578625",
+          "triangles": 6994
+        },
+        "lod1": {
+          "bytes": 1155868,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/austroraptor/lod1.glb",
+          "sha256": "cf05e49ff1aca6c1cafbb3f08f6535ee7abe7789e725a3454a50a000a9b5de11",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 534812,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/austroraptor/lod2.glb",
+          "sha256": "1f15da23d85d1d3cad53f453ba9a22515a0c741c57ba19d7829262e9bc5460fb",
+          "triangles": 1100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/austroraptor/provenance.json",
+        "sha256": "32cab9df942c99670b7a83b7b33d523ffab853d15855ee833faf86817373bbf6"
+      },
+      "rig": "paleo_austroraptor_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "bacamarte_silex": {
       "attach": {
         "mode": "socket",
@@ -381,6 +558,60 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "bauruemys": {
+      "animations": {
+        "alert": "Alert",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "bauruemys",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 1200,
+        "walk": 600
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3268084,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/bauruemys/lod0.glb",
+          "sha256": "738114cc6309cae2586a5f9d7424d6b562da13f70d2855970d72f74d037079e7",
+          "triangles": 7000
+        },
+        "lod1": {
+          "bytes": 1156908,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/bauruemys/lod1.glb",
+          "sha256": "e99ea5cee0a661b266e111f4098ff972cdd46b2128e4ad77b6e8ca10a441cce3",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 459684,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/bauruemys/lod2.glb",
+          "sha256": "d6402e08b78bd8374a0b10cf5a33d4e53ddf1a90a27d46346d10aad4f8637813",
+          "triangles": 1098
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/bauruemys/provenance.json",
+        "sha256": "e5e0748b6cf951e0619f3a7fb8c4a091448f5961d6113f0a7e256383e5b1dff1"
+      },
+      "rig": "paleo_bauruemys_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "besta_tupi": {
       "attach": {
         "mode": "socket",
@@ -411,6 +642,120 @@
         "projectile_origin": "socket_projectile_origin"
       },
       "type": "equipment",
+      "visual_review": "pending"
+    },
+    "buitreraptor": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "buitreraptor",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 4000,
+        "walk": 1600
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3599488,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/buitreraptor/lod0.glb",
+          "sha256": "f363e49339a5ee10ffad99cabd9f112f04a6120e2cadc7a5da2c6d7ba14bf1ad",
+          "triangles": 7000
+        },
+        "lod1": {
+          "bytes": 1260176,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/buitreraptor/lod1.glb",
+          "sha256": "b6769ecef41288dc193b057000a83e9070077cdf1e9adb2be50bf15911db23ca",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 530292,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/buitreraptor/lod2.glb",
+          "sha256": "d4bfaecfa0b4e858e1a9c9e860e0e44f5dfb26aaed42df43f6d3d1b96b3b272f",
+          "triangles": 1100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/buitreraptor/provenance.json",
+        "sha256": "5e2ec2c5751c90f20ed7a03ea33e13298d0ff72799b62118c9f27cb0a9c58cee"
+      },
+      "rig": "paleo_buitreraptor_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "campinasuchus": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk",
+        "windup": "Windup"
+      },
+      "definitions": [
+        {
+          "id": "campinasuchus",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 5200,
+        "run": 3200,
+        "walk": 1000
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 2835632,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/campinasuchus/lod0.glb",
+          "sha256": "d2017388866ed51e2f5629d9c7cdedfb6e4606857adbe821293cfb555139413c",
+          "triangles": 6996
+        },
+        "lod1": {
+          "bytes": 1034012,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/campinasuchus/lod1.glb",
+          "sha256": "5d6c28daabe8bd61c0b2ec5c3d12dad32b640b0882c5beb3fa6094d72abc6871",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 501148,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/campinasuchus/lod2.glb",
+          "sha256": "2640c01fed71e806aa2555703d628d31bcd93e9ed1349f0c41d282ad7f4a70c5",
+          "triangles": 1098
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/campinasuchus/provenance.json",
+        "sha256": "c269ef3b3925daec21bc3d77d6e23a1d4f6b07d4618005190d9bdd195f4877fd"
+      },
+      "rig": "paleo_campinasuchus_v1",
+      "type": "creature",
       "visual_review": "pending"
     },
     "capybara": {
@@ -3337,6 +3682,60 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "gasparinisaura": {
+      "animations": {
+        "alert": "Alert",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "gasparinisaura",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3600,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3590948,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/gasparinisaura/lod0.glb",
+          "sha256": "5e124d91706bedcfe1e9610dd34c6e9addec528cdab8be85370d6b94f97bd321",
+          "triangles": 6998
+        },
+        "lod1": {
+          "bytes": 1264320,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/gasparinisaura/lod1.glb",
+          "sha256": "d1b0fc9aee33d6900325d4e2311adffc5c7d8e40b743786071ff0151d2319791",
+          "triangles": 2998
+        },
+        "lod2": {
+          "bytes": 509000,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/gasparinisaura/lod2.glb",
+          "sha256": "9ca042cf4d54f28bf78e17a4ff1008604113503099c2aa7f3b6f85c6e32890c2",
+          "triangles": 1100
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/gasparinisaura/provenance.json",
+        "sha256": "7260e5b8753e88de4f9e96a18fc62a1a1113b3ac273d5fd6c5295434b3a3f04e"
+      },
+      "rig": "paleo_gasparinisaura_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "human_base": {
       "animations": {
         "aim": "Aim",
@@ -3483,6 +3882,61 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "jakapil": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "jakapil",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2400,
+        "walk": 1000
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3614740,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/jakapil/lod0.glb",
+          "sha256": "0131b43d04c76c68242d1687d37cf06442843d111ac741121720e2887df36d04",
+          "triangles": 6998
+        },
+        "lod1": {
+          "bytes": 1233632,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/jakapil/lod1.glb",
+          "sha256": "33d10f6ae49d283664feaa887ff8968fe8c9498fddc1d77561b92b5221975ae1",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 507024,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/jakapil/lod2.glb",
+          "sha256": "3a0c22bf2e1546a153fcdaac38ddf63f2ef60f9e34f50bc2261af05c22a0ae23",
+          "triangles": 1098
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/jakapil/provenance.json",
+        "sha256": "c7f169fe6bf78d260dd1dbebca1b779bda73d43dc52330ef8b7e4fd64b49d11c"
+      },
+      "rig": "paleo_jakapil_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "megatherium": {
       "animations": {
         "attack": "Attack",
@@ -3593,6 +4047,61 @@
         "projectile_origin": "socket_projectile_origin"
       },
       "type": "equipment",
+      "visual_review": "pending"
+    },
+    "mussaurus": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "mussaurus",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2400,
+        "walk": 1000
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3863332,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/mussaurus/lod0.glb",
+          "sha256": "fb0fd71c854e1971f310f1c6627867231afd96d1dbc44a0bc9d7d5df54e5609a",
+          "triangles": 7000
+        },
+        "lod1": {
+          "bytes": 1205608,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/mussaurus/lod1.glb",
+          "sha256": "2ea75b92acea8937ac014cce5695aeb9f4ce3c100272a7b48daa814b6bf1e598",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 506208,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/mussaurus/lod2.glb",
+          "sha256": "59999742af743c9b46ea06391d24f6c2396d3f3bf24b4a90506c37e1a0b97a63",
+          "triangles": 1098
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/mussaurus/provenance.json",
+        "sha256": "b2991a0d72083a676ec971b478ae2c5b0de42132313e4550014dfcc98fd079c1"
+      },
+      "rig": "paleo_mussaurus_v1",
+      "type": "creature",
       "visual_review": "pending"
     },
     "outpost_camp_hearth_a": {
@@ -4228,6 +4737,117 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "secernosaurus": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "death": "Death",
+        "feed": "Feed",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "secernosaurus",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3000,
+        "walk": 1200
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3979888,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/secernosaurus/lod0.glb",
+          "sha256": "59daef9182540cd0c17c41a1117fabc8a0f131e451243543c2fe39dfeb8864cd",
+          "triangles": 7000
+        },
+        "lod1": {
+          "bytes": 1277872,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/secernosaurus/lod1.glb",
+          "sha256": "5b725ca7f1f649bafc83b42c2e92c344f6e8c9451fef2f4bc2dfdb2959a874b8",
+          "triangles": 2998
+        },
+        "lod2": {
+          "bytes": 550392,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/secernosaurus/lod2.glb",
+          "sha256": "3e281cb8186447f160feafd7169f9c58df7ef16a97a19b4d67ecd7ebd4d1c314",
+          "triangles": 1098
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/secernosaurus/provenance.json",
+        "sha256": "a73f53b46593677c3af27eec6284eb2377606d3b173aa7eaeeda5e9fcdde580f"
+      },
+      "rig": "paleo_secernosaurus_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "stegouros": {
+      "animations": {
+        "alert": "Alert",
+        "death": "Death",
+        "feed": "Feed",
+        "heavy_bite": "HeavyBite",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "run": "Run",
+        "tail_sweep": "TailSweep",
+        "walk": "Walk"
+      },
+      "definitions": [
+        {
+          "id": "stegouros",
+          "kind": "creature"
+        }
+      ],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 2000,
+        "walk": 800
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 3403800,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/stegouros/lod0.glb",
+          "sha256": "6470a4738789ee63ba67bac1aa3d5e080a9727940463d3d075805e783c1ebdbc",
+          "triangles": 6994
+        },
+        "lod1": {
+          "bytes": 1166872,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/stegouros/lod1.glb",
+          "sha256": "a27a29ff0973b395307eb4daeb087f71ce7ab72670dff051b982b3d115fb6f16",
+          "triangles": 3000
+        },
+        "lod2": {
+          "bytes": 540292,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/stegouros/lod2.glb",
+          "sha256": "742fb2d2f735887a03a0fc7bae55e60fb1716fd8d2a54a1420e6c8a7a0730e00",
+          "triangles": 1098
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/stegouros/provenance.json",
+        "sha256": "4a6e65f0e9a932a26b20f62b5020ce26452739a45d79f73d4e7a934b8d2731dc"
+      },
+      "rig": "paleo_stegouros_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "terror_bird": {
       "animations": {
         "attack": "Attack",
@@ -4472,6 +5092,6 @@
     }
   },
   "retired": [],
-  "revision": 463,
+  "revision": 474,
   "schema_version": 1
 }
