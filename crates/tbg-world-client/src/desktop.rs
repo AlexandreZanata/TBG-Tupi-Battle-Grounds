@@ -19,7 +19,7 @@ usage: tbg-world-client --asset-lab [options]
   --asset-root DIR         directory holding registry.json (default: ./assets)
   --asset ID               asset selected at start
   --animation STATE        animation state selected at start
-  --instances N            1, 10, 25, 50, 100, 200 or 500
+  --instances N            1, 10, 25, 50, 100, 200, 300 or 500
   --profile-grip           measure the gameplay solver on each attached weapon
   --allow-large-scenario   permit more than 50 instances (a capacity run)
   --skeleton --sockets     start with the overlays visible

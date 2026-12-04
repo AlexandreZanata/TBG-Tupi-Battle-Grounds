@@ -19,7 +19,7 @@ use crate::assets::AssetId;
 
 /// Instance counts offered by the lab. Counts above the interactive ceiling
 /// need `--allow-large-scenario` because they are capacity runs (AF09).
-pub const SCENARIOS: [usize; 7] = [1, 10, 25, 50, 100, 200, 500];
+pub const SCENARIOS: [usize; 8] = [1, 10, 25, 50, 100, 200, 300, 500];
 pub const INTERACTIVE_CEILING: usize = 50;
 
 /// Launch options parsed from the command line.
