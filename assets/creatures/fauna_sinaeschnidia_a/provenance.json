@@ -1,0 +1,43 @@
+{
+  "asset_id": "fauna_sinaeschnidia_a",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": false,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "43135e1c0375308abbf853d864bd6c3df3ac26d6ddc7938a18f7872f46f82366",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/creatures/fauna_sinaeschnidia_a.json",
+    "sha256": "e966d81456e90505f479fc0822595d095f3a51cc87190a9f61ba0f47ad6db014"
+  },
+  "schema_version": 1,
+  "seed": 1257,
+  "template": "fauna_sinaeschnidia_v1",
+  "third_party_inputs": []
+}
