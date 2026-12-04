@@ -694,7 +694,7 @@ mod tests {
     fn rejects_unknown_poses_joints_markers_and_disordered_keys() {
         let text = include_str!("../../../../../assets/presentation/weapons.json");
         assert!(Book::parse(text).is_ok());
-        assert!(Book::parse(&text.replace("\"BowGrip\"", "\"Claw\"")).is_err());
+        assert!(Book::parse(&text.replace("\"BowStringGrip\"", "\"Claw\"")).is_err());
         assert!(Book::parse(&text.replace("\"flint_hammer\"", "\"trigger\"")).is_err());
         assert!(Book::parse(&text.replace("[\"cock\", 0.84]", "[\"bang\", 0.84]")).is_err());
         assert!(
