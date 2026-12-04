@@ -264,4 +264,5 @@ def main():
         image.save()
 
 
-main()
+if __name__ == "__main__":
+    main()
