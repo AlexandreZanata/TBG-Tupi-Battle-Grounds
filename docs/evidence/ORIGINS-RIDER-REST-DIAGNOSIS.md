@@ -1,10 +1,16 @@
-# Origins mounted rest pose: arms inside the torso (diagnosis and baseline)
+# Origins mounted rest pose: arms inside the torso (diagnosis, baseline and fix)
 
 Branch `phase/origins-rider-rest-diagnosis`, stacked on
 `phase/origins-weapon-contact-v2` (PR #149) at `ebd5cf9b`. Linux is the
 visual reference.
 
-This stage is **diagnosis only**:
+Two stages on one branch:
+- **Diagnosis** (`4ae12da3`): the sections from *Reproduce* to *Fix
+  directions*. It changed no pose, solver, profile, asset or combat logic.
+- **Fix**: see [*Fix*](#fix). It changes the client's mounted rest
+  presentation and nothing authoritative.
+
+The diagnosis stage:
 - No pose, solver, profile, asset or combat logic changed.
 - What it adds:
   - Pose Lab tooling to seat a rider on a mount.
@@ -46,7 +52,8 @@ The overlay colors:
 - weapon capsules orange, the mount's torso capsule tan;
 - bones yellow, every socket as RGB axes;
 - the support hand's goal is the magenta sphere, and the magenta arrow from
-  the left elbow is `SADDLE_ELBOW_POLE`.
+  the support elbow is the pole the solve bent it toward (in the diagnosis
+  build: `SADDLE_ELBOW_POLE` from the left elbow).
 
 ## What drives each arm at rest
 
@@ -196,7 +203,9 @@ apart as played and 25.9 cm in the clip.
   (`seat_offset - SEAT`). The horn socket is at a plausible place; only
   the way the palm is put on it (cause 2) is wrong.
 
-## Fix directions (next stage, not implemented)
+## Fix directions (as diagnosed)
+
+Implemented in [*Fix*](#fix), with the deviations noted there.
 
 1. **Correct the pole.** Mirror its lateral sign, or better, take the bend
    from the clip's own elbow (pose-preserving) with the pole only as a
@@ -221,6 +230,137 @@ apart as played and 25.9 cm in the clip.
    carry belongs in the weapon profile, the same data that already holds
    `stow`.
 
+## Fix
+
+Client presentation only: no combat timing, damage, range, cadence, reload
+time, authority or wire message changed. Code: `ik/hand_ik.rs` (horn hold
+and handover), `ik/rest_carry.rs` (new), `ik/mod.rs`, `ik/weapon_pose.rs`
+(the weapon blends from its carry), `presentation/profile.rs` (the `rest`
+field) and the bow family's `rest` in `assets/presentation/weapons.json`.
+
+What changed, against the fix directions:
+
+1. **The pole (cause 1).** The vector `(0.62, -0.58, -0.45)` reads out to
+   the side, down and back in a chest frame whose +X is the body's left,
+   +Y up and +Z forward, which is what `weapon_pose::chest_frame` builds.
+   Play applied it in `spine_03`'s bone frame, where +Z is the left. The
+   resting elbow now keeps **the riding clip's own bend** (the elbow's
+   offset from its shoulder-to-wrist line), and falls back to
+   `SADDLE_ELBOW_POLE` in the convention-free chest frame, mirrored for the
+   right arm, only where the clip holds the arm nearly straight or bends the
+   elbow toward the midline. A unit test asserts that a resting elbow never
+   bends toward the trunk, for either arm.
+2. **The arm solver (cause 2).** The horn hold runs on `arm::reach_palm`
+   with the support arm's memory, the elbow hinge, the wrist range and the
+   body palm socket (`palm_l`/`palm_r`). The palm goes to the horn socket
+   (2.2 cm above the pommel's top), turned as the riding clip turns it. The
+   legacy two-bone chain is no longer used for the horn. No runtime
+   arm-versus-trunk capsule was added: with the clip's bend the measured
+   depth is back at the clip's own level (below), so the check stays
+   offline.
+3. **The handover (cause 3).** When the hold changes (forend to horn when
+   a shot or a reload ends, horn to forend when an aim starts), the palm,
+   and the elbow pole with it, travel from where they last were to the new
+   hold over 0.32 s (smoothstep).
+   - Where the palm left from is kept in the chest's frame, so a moving
+     mount carries it. It is not kept on the weapon: a build that let the
+     hand leave a gun's forend riding the gun down onto the lap measured the
+     left forearm 50–72 mm in the belly mid-fade (against at most 37 mm
+     without), so it was dropped. The cost is a short pause: for about
+     100 ms the open hand stays where the forend was while the gun lowers.
+   - The path bows out in front of the chest by 12 % of its length, at most
+     8 cm, at its middle. A string hand coming down from the anchor at the
+     face then passes in front of the belly, not through it.
+   - The longest move measured, 81 cm, peaks at 3.8 m/s, inside the V2
+     bound of 4 m/s for a hand. The fingers open on the way and close where
+     the palm arrives.
+   - Unit test: the palm and its pole arrive exactly and never jump, and
+     the path bows out in front of the straight line.
+4. **Left-primary weapons (cause 4).** The hand on the horn is the one not
+   carrying a weapon: the left one, or the right one beside a bow. The right
+   hand's palm frame on the horn is the clip's own left one there, measured
+   in the chest frame on both bodies and mirrored, because the right hand's
+   clip turns it for the thigh: kept as it is, it sank 85 mm into the
+   trunk.
+5. **A rest carry (cause 5).** A weapon profile may give a mounted `rest`
+   carry (`docs/assets/WEAPON-PRESENTATION-GUIDE.md`). The weapon's primary
+   palm goes to a point in a body socket's frame, and the weapon is turned
+   there as `stow` turns it on the back. Its arm reaches that palm with the
+   aim's grip, and the weapon is carried by the palm actually reached, so
+   it never leaves the hand. It eases in after a stroke and out as one
+   starts, and the weapon-led pose blends from it. Only the bow family has
+   one: `{"at": "hip", "offset": [0.12, -0.06, 0.26], "direction": [0.0,
+   -0.34, 0.94], "roll": 20.0}`. It puts the bow in front of the left
+   thigh, top inward, the lower limb down outside the leg and the nocked
+   arrow toward the ground. A real grip holds the riser roughly square to
+   a forearm that points down: the wrist sets the riser about 42° forward
+   from vertical whatever upright frame is asked. The five candidates were
+   compared in one sweep (below), and only the ones with the top tilted
+   inward clear both the leg and the mount.
+
+Also: at a lower animation LOD, a cached frame after an aim no longer
+replays the carrying arm's weapon-led delta unless that arm is posed at rest
+(the bow's). The existing cache test guards it.
+
+### Results
+
+Measured on the final build (captures `rest/fix6` in the QA rig) with the
+mesh probe (`rest_clearance.py`), same frames and method as the diagnosis:
+left arm into the trunk; vertices deeper than 15 mm; left elbow from the
+midline; elbow bend against straight out to its side.
+
+| Rest on the raptor | Before | After |
+| --- | --- | --- |
+| `human_base`, carbine, pistol, crossbow, unarmed | 88.1 mm, 258 vertices, 6.5 cm, 96° | **7.1 mm**, 0 vertices, 22.0 cm, 45° |
+| `relic_scout`, the same | 79.1 mm, 181 vertices, 4.1 cm, 96° | **0.0 mm**, 0 vertices, 21.9 cm, 45° |
+| Clip alone (`--offhand none`), for reference | 4.0 mm / 11.2 mm, 0 vertices, 20.0 / 18.8 cm, 47° | unchanged |
+
+- The palm rests 5 mm (`human_base`) and 8 mm (`relic_scout`) from the
+  horn socket at the horn's weight of 0.85. Before, it was 3.8 cm.
+- The right arm stays at 0 mm, and the held weapons at the same 6.6–9.6 mm
+  resting contact as before.
+- The elbow pole the solve used lies 47° from straight out, the clip's own
+  bend. Before, it was 118°.
+
+**The bow at rest** (`arco_explorador`; [sheet 06](media/origins-rider-rest-diagnosis/06-fix-bow-rest.jpg)):
+
+| | Before | After |
+| --- | --- | --- |
+| Left (bow) arm into the trunk | 88.1 mm / 79.0 mm, the bow hand dragged onto the horn | **0.0 mm** on both bodies, the bow held at the left thigh |
+| Right (free) arm into the trunk | 0.0 mm, on the thigh | **0.0 mm**, its hand at the horn |
+| Bow into the body | 11.5 mm (left leg) / 26.6 mm (trunk), lying across the lap | **0.2 mm / 1.5 mm** |
+| Bow into the mount | 0.0 mm | 0.0 mm |
+
+- The right palm rests 4.0 cm (`human_base`) and 4.2 cm (`relic_scout`)
+  from the horn socket, beside the horn post, with its fingers mostly
+  relaxed: it rests by the pommel rather than closing on it.
+- The rest carry was chosen from five candidates in one sweep. With the
+  first one tried (upright, its top straight up), the right arm on the horn
+  sat 85 mm in the trunk until it got its own palm frame (fix item 4), and
+  the lower limb went 24.7 mm into the left leg and 128 mm into the mount.
+
+**Fading to rest** after an aim or a reload, 14 frames per weapon and body
+(−50 ms, still in the stroke, then +17 to +1000 ms; [sheets 07](media/origins-rider-rest-diagnosis/)):
+
+| Fade, worst frame from +17 to +1000 ms | Before | After |
+| --- | --- | --- |
+| Carbine, either arm into the trunk | 79.5–89.2 mm | 0.0–16.7 mm |
+| Pistol | 79.6–89.2 mm | 13.2–36.7 mm |
+| Crossbow | 79.6–89.2 mm | 6.9–32.8 mm |
+| Bow | 79.3–131.9 mm | 19.4–36.0 mm (at +17 to +50 ms; the stroke itself is 24–43 mm) |
+| Bow into the mount | 191–299 mm | 72–110 mm |
+| Support palm, fastest step between captures | 7.7–17.9 m/s (one-frame jump) | 1.9–5.1 m/s |
+
+- The worst gun frames (27–37 mm, `human_base`, +50 to +100 ms) are the
+  left upper arm creasing into the side of the chest at the armpit
+  (3–5 vertices past 15 mm) while the elbow swings from under the weapon
+  to out at the side. By +200 ms every weapon, the bow included, is within
+  14 mm, and from +400 ms within the rest values above (7 mm at most).
+- The palm speeds come from separate captures whose timing is accurate
+  to one frame (30–40 ms on the loaded QA machine), so a single step can
+  read up to twice its real speed. The handover itself is bounded at
+  3.8 m/s by construction and by its unit test.
+
 ## Baseline
 
 - **Size:** 224 captures, 112 per body.
@@ -244,6 +384,20 @@ apart as played and 25.9 cm in the clip.
     each body.
   - `04-fade-to-rest-<weapon>.jpg`: the support hand's one-frame jump after
     an aim and after a reload.
+- **After the fix:** 138 captures on the final build, 69 per body: every
+  fade frame, the bow's rest from the left, front 3/4 and chase cameras
+  (two with the overlay), and every scenario's left view (with the
+  overlay); plus the carbine's front 3/4 (also with the overlay) and chase
+  views for sheet 05. The probe ran on the 122 measurement frames. Its
+  sheets, diagnosis on the left and fix on the right:
+  - `05-fix-rest-<body>.jpg`: the carbine at rest, four views;
+  - `06-fix-bow-rest.jpg`: the bow at rest, both bodies;
+  - `07-fix-fade-to-rest-<weapon>.jpg`: an aim let go, from −50 to
+    +400 ms, for the carbine and the bow.
+- **Capture guard:** `rest_baseline.py` now repeats a capture whose client
+  drew fewer than 20 frames before it fired. On a loaded machine such a
+  capture can fire before the rider is on screen (four did, empty), or
+  land a fade frame 100 ms or more off its time.
 
 ## Limits of the reproduction
 
@@ -264,11 +418,38 @@ Coverage gaps:
 - The owner's scene 3 and 4 images were not available for a side-by-side
   check.
 
-Platforms: Windows is pending, and the web phase is deferred. This stage
-changes no in-game presentation.
+Limits of the fix:
+- No runtime arm-versus-trunk test. The horn hold is made clear offline
+  (the clip's bend and the measured palm frames) and the probe checks it;
+  a body whose proportions differ a lot from the two measured ones could
+  still touch.
+- The rest carry exists only for the bow family. Long guns, the pistol and
+  the crossbow rest where the riding clip's hand holds them, which the
+  probe measures clear of the body.
+- Transients that remain for about 100 ms of each fade (*Results*):
+  - The left upper arm creases up to 37 mm into the side of the chest
+    (`human_base`, pistol and crossbow) while the elbow swings out.
+  - When a gun's aim or reload ends, the open support hand stays where the
+    forend was for about 100 ms while the gun lowers, then travels to the
+    horn.
+  - The bow's lower limb passes 72–110 mm through the mount as the bow
+    turns from the aim into its carry; before, the bow swept 191–299 mm
+    through it.
+- Not part of this fix: the mounted bow draw itself holds the drawing arm
+  24–43 mm in the chest, and the shooting poses hold their arms 11–15 mm
+  in it, as in the diagnosis build.
+- The right hand beside a bow rests 4 cm from the horn socket with relaxed
+  fingers, by the pommel rather than closed on it.
+- Remote riders run the same solve on their animation LOD cadence; they
+  were not captured.
+
+Platforms: the fix changes in-game presentation. Linux (the reference) is
+measured here; Windows is pending, and the web phase is deferred
+(`docs/ui/DESKTOP-UI-CONTRACT.md`, *Mounted rest arms*).
 
 ## Checks run
 
+Diagnosis stage:
 - **Builds:** `cargo build --release -p tbg-world-client --bin tbg-world-client`
   under the shared lock, with 2 jobs:
   - the diagnosis build;
@@ -281,3 +462,25 @@ changes no in-game presentation.
 - **Not run:** no `cargo test`, following the minimal validation policy.
   The changes are Pose Lab tooling, plus one constant extraction that keeps
   its value.
+
+Fix stage:
+- **Builds**, under the shared lock with 2 jobs:
+  - `cargo build --release -p tbg-world-client --bin tbg-world-client`,
+    0 warnings, for each measured iteration;
+  - `cargo check -p tbg-world-client --lib --tests`, 0 warnings: the new
+    tests compile.
+- **Formatting:** `cargo fmt -p tbg-world-client`.
+- **Captures and probe:** 138/138 reports on the final build, every one
+  drawn with at least 20 frames; mesh probe on 122 frames; a five-candidate
+  sweep for the bow's rest carry. Two intermediate builds were measured and
+  changed: the handover's pole (14–30 mm mid-handover with a jumping pole)
+  and a weapon-carried handover start (dropped, above).
+- **Not run, queued for consolidation:**
+  - `cargo test -p tbg-world-client --lib -- game::ik`: the new
+    `a_resting_elbow_never_bends_toward_the_trunk` and
+    `the_support_palm_travels_between_its_holds_instead_of_jumping`, and
+    the cache test in `ik/tests.rs`, which the resting-arm guard touches;
+  - `cargo test -p tbg-world-client --lib -- game::presentation`: the
+    weapon profiles parse with the bow's `rest`.
+- **Not verified:** Windows (pending) and the web phase (deferred); play
+  on a moving mount, outside the Pose Lab.
