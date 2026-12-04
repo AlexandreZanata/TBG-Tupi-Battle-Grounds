@@ -41,3 +41,10 @@ Each phase reuses the owning module named below; none duplicates P, AF or SR wor
 
 Optimizations land only with before/after measurements of the same scene,
 resolution, build and machine.
+
+## Graphics Scalability & Performance Engineering
+
+[GFX00–GFX14](GRAPHICS-SCALABILITY.md) extends PERF on the Living Skies and
+Lunar Frontier baseline. The first work integrates the native profiling lab,
+selective static LOD loading, the existing quality tiers, hardware advice and
+display controls. The GFX report records native evidence and open validation.

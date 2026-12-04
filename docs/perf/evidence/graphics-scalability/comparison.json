@@ -1,0 +1,315 @@
+{
+  "adapter": {
+    "backend": "Vulkan",
+    "driver": "NVIDIA",
+    "driver_info": "595.104.02",
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "baseline": {
+    "revision": "4eca1ce2",
+    "runs": 3
+  },
+  "candidate": {
+    "revision": "2c10403f",
+    "runs": 3
+  },
+  "conditions": {
+    "asset_registry_sha256": "83f2c969dec37f5c565de4e397fadf5764ffb1f395d8a1add805c732de4dcda7",
+    "audio": "muted",
+    "compositor_render_device": "/dev/dri/renderD128",
+    "compositor_renderer_requested": null,
+    "content_catalog_sha256": "5791eec54fdd6eda4576c163c677715e3b8a7a4644597202f758827146f29cc9",
+    "duration": 20,
+    "host": {
+      "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+      "logical_cpu_count": 16,
+      "platform": "Linux-7.2.15-76070215-generic-x86_64-with-glibc2.39"
+    },
+    "presentation": "sway-headless-vulkan-144hz",
+    "preset": "High",
+    "resolution": "1920x1080",
+    "scenario": {
+      "clock_ms": 73800000,
+      "id": "city-night",
+      "position_cm": [
+        -20,
+        4390
+      ],
+      "region": "capital",
+      "seed_le_hex": "a36b010000000000"
+    },
+    "server_sha256": "9e1e6a659b0977253a361dd23e6dbed0114fcb9ae972727876cb215e9c8ddf6f",
+    "walk": false,
+    "warmup": 5
+  },
+  "metrics": [
+    {
+      "baseline": {
+        "max": 47.80114705320564,
+        "median": 46.232084822429854,
+        "min": 18.90001827319958,
+        "samples": [
+          47.80114705320564,
+          18.90001827319958,
+          46.232084822429854
+        ]
+      },
+      "candidate": {
+        "max": 49.66406130407567,
+        "median": 40.06358663885866,
+        "min": 35.67457362278144,
+        "samples": [
+          35.67457362278144,
+          40.06358663885866,
+          49.66406130407567
+        ]
+      },
+      "delta": -6.168498183571195,
+      "metric": "0.1% low FPS"
+    },
+    {
+      "baseline": {
+        "max": 60.20987504171659,
+        "median": 58.40886192204828,
+        "min": 38.084874495112125,
+        "samples": [
+          58.40886192204828,
+          38.084874495112125,
+          60.20987504171659
+        ]
+      },
+      "candidate": {
+        "max": 60.41580886682689,
+        "median": 56.99377720596577,
+        "min": 56.514198455152496,
+        "samples": [
+          56.514198455152496,
+          56.99377720596577,
+          60.41580886682689
+        ]
+      },
+      "delta": -1.4150847160825109,
+      "metric": "1% low FPS"
+    },
+    {
+      "baseline": {
+        "max": 8131,
+        "median": 8131,
+        "min": 8131,
+        "samples": [
+          8131,
+          8131,
+          8131
+        ]
+      },
+      "candidate": {
+        "max": 8156,
+        "median": 8156,
+        "min": 8156,
+        "samples": [
+          8156,
+          8156,
+          8156
+        ]
+      },
+      "delta": 25,
+      "metric": "ECS entities"
+    },
+    {
+      "baseline": {
+        "max": 8.84000015258789,
+        "median": 6.519999980926514,
+        "min": 6.460000038146973,
+        "samples": [
+          6.460000038146973,
+          8.84000015258789,
+          6.519999980926514
+        ]
+      },
+      "candidate": {
+        "max": 8.51307487487793,
+        "median": 7.865602970123291,
+        "min": 6.636324882507324,
+        "samples": [
+          7.865602970123291,
+          8.51307487487793,
+          6.636324882507324
+        ]
+      },
+      "delta": 1.3456029891967773,
+      "metric": "Frame time p50 (ms)"
+    },
+    {
+      "baseline": {
+        "max": 13.279999732971191,
+        "median": 10.779999732971191,
+        "min": 9.3100004196167,
+        "samples": [
+          9.3100004196167,
+          13.279999732971191,
+          10.779999732971191
+        ]
+      },
+      "candidate": {
+        "max": 12.27894115447998,
+        "median": 11.354951858520508,
+        "min": 11.206879615783691,
+        "samples": [
+          11.354951858520508,
+          12.27894115447998,
+          11.206879615783691
+        ]
+      },
+      "delta": 0.5749521255493164,
+      "metric": "Frame time p95 (ms)"
+    },
+    {
+      "baseline": {
+        "max": 19.520000457763672,
+        "median": 14.119999885559082,
+        "min": 13.149999618530273,
+        "samples": [
+          13.149999618530273,
+          19.520000457763672,
+          14.119999885559082
+        ]
+      },
+      "candidate": {
+        "max": 14.744634628295898,
+        "median": 14.576404571533203,
+        "min": 14.492753982543945,
+        "samples": [
+          14.492753982543945,
+          14.744634628295898,
+          14.576404571533203
+        ]
+      },
+      "delta": 0.4564046859741211,
+      "metric": "Frame time p99 (ms)"
+    },
+    {
+      "baseline": {
+        "max": 34.689998626708984,
+        "median": 20.899999618530273,
+        "min": 20.110000610351562,
+        "samples": [
+          20.110000610351562,
+          34.689998626708984,
+          20.899999618530273
+        ]
+      },
+      "candidate": {
+        "max": 20.908132553100586,
+        "median": 20.83921241760254,
+        "min": 18.969051361083984,
+        "samples": [
+          20.908132553100586,
+          20.83921241760254,
+          18.969051361083984
+        ]
+      },
+      "delta": -0.060787200927734375,
+      "metric": "Frame time p99.9 (ms)"
+    },
+    {
+      "baseline": {
+        "max": 1553657844,
+        "median": 1553657844,
+        "min": 1553657844,
+        "samples": [
+          1553657844,
+          1553657844,
+          1553657844
+        ]
+      },
+      "candidate": {
+        "max": 1513112988,
+        "median": 1513112988,
+        "min": 1513112988,
+        "samples": [
+          1513112988,
+          1513112988,
+          1513112988
+        ]
+      },
+      "delta": -40544856,
+      "metric": "GPU image descriptor bytes"
+    },
+    {
+      "baseline": {
+        "max": 367,
+        "median": 367,
+        "min": 365,
+        "samples": [
+          367,
+          365,
+          367
+        ]
+      },
+      "candidate": {
+        "max": 366,
+        "median": 365,
+        "min": 364,
+        "samples": [
+          365,
+          366,
+          364
+        ]
+      },
+      "delta": -2,
+      "metric": "Material instances"
+    },
+    {
+      "baseline": {
+        "max": 146.2679673038616,
+        "median": 141.26693514829424,
+        "min": 107.87950065794448,
+        "samples": [
+          146.2679673038616,
+          107.87950065794448,
+          141.26693514829424
+        ]
+      },
+      "candidate": {
+        "max": 137.2549732767028,
+        "median": 121.93549797791705,
+        "min": 113.60316077477832,
+        "samples": [
+          121.93549797791705,
+          113.60316077477832,
+          137.2549732767028
+        ]
+      },
+      "delta": -19.331437170377185,
+      "metric": "Mean FPS"
+    },
+    {
+      "baseline": {
+        "max": 5228,
+        "median": 5228,
+        "min": 5228,
+        "samples": [
+          5228,
+          5228,
+          5228
+        ]
+      },
+      "candidate": {
+        "max": 5228,
+        "median": 5228,
+        "min": 5228,
+        "samples": [
+          5228,
+          5228,
+          5228
+        ]
+      },
+      "delta": 0,
+      "metric": "Mesh entities"
+    }
+  ],
+  "presentations": [
+    "accelerated"
+  ],
+  "scope": "Paired conditions. Values are medians across runs."
+}
