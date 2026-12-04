@@ -117,7 +117,18 @@ POSES = {
         "index": (-2.0, 57.0, 70.0, 40.5), "middle": (0.0, 62.0, 76.0, 44.0), "ring": (-1.0, 63.0, 77.0, 45.0),
         "pinky": (-3.0, 64.0, 78.0, 46.0), "thumb": (-10.0, -3.0, 4.0, 5.0),
     },
-    # Longbow handle (arco-longo-ipe): the handle across the palm, every finger closed round it.
+    # Blunderbuss forend in the open palm: a deeper forend than the musket's, so the middle finger
+    # stays straighter along its side (fitted at 0.36 m along the bacamarte).
+    "BlunderbussCradle": {
+        "index": (0.0, 12.0, 16.0, 16.0), "middle": (0.0, 27.0, 64.0, 37.0), "ring": (1.0, 48.0, 59.0, 34.5),
+        "pinky": (2.0, 54.0, 66.0, 39.0), "thumb": (28.0, -6.0, 0.0, 0.0),
+    },
+    # Twin-barrel pistol fore-end on the support palm, under the barrels ahead of the hinge.
+    "PistolForeEndCradle": {
+        "index": (0.0, 17.0, 22.0, 12.5), "middle": (0.0, 42.0, 52.0, 51.0), "ring": (1.0, 58.0, 71.0, 41.5),
+        "pinky": (2.0, 54.0, 66.0, 39.0), "thumb": (28.0, -6.0, 0.0, 0.0),
+    },
+    # Longbow handle (arco-longo-ipe, arco-explorador): the handle across the palm, every finger closed round it.
     "BowHandleGrip": {
         "index": (2.0, 42.0, 88.0, 51.0), "middle": (0.0, 62.0, 88.0, 51.0), "ring": (-1.0, 63.0, 83.0, 48.5),
         "pinky": (-3.0, 54.0, 72.0, 42.5), "thumb": (36.0, 3.0, 12.0, 47.0),
