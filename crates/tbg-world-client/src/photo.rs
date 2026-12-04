@@ -10,6 +10,19 @@ use bevy::{prelude::*, ui::UiTargetCamera, window::PrimaryWindow};
 #[derive(Resource, Default)]
 pub struct PhotoMode(Option<Entity>);
 
+impl PhotoMode {
+    /// The interface is hidden, so no panel may react to the pointer or keyboard: a hidden
+    /// node still reports the cursor over it and would otherwise change settings unseen.
+    pub fn active(&self) -> bool {
+        self.0.is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn hidden_for_test() -> Self {
+        Self(Some(Entity::PLACEHOLDER))
+    }
+}
+
 /// A root node photo mode retargeted (others may carry their own camera target).
 #[derive(Component)]
 pub struct Retargeted;

@@ -29,8 +29,19 @@ pub fn load() -> SettingsState {
     }
 }
 
+// Test builds never touch the player's real settings file; they only count the requests.
+#[cfg(test)]
+thread_local!(pub(crate) static SAVE_REQUESTS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) });
+
 /// Persist player settings atomically on disk or cleanly into `localStorage`.
+#[cfg_attr(test, allow(unreachable_code))]
 pub fn save(settings: &SettingsState) {
+    #[cfg(test)]
+    {
+        SAVE_REQUESTS.with(|count| count.set(count.get() + 1));
+        let _ = settings;
+        return;
+    }
     let Ok(json) = serde_json::to_string_pretty(settings) else {
         return;
     };

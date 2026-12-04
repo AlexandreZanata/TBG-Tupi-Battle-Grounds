@@ -146,6 +146,7 @@ pub(in crate::game) fn update(
     window: Single<&Window, With<PrimaryWindow>>,
     map: Res<TacticalMap>,
     roster: Res<RosterState>,
+    photo: Res<crate::photo::PhotoMode>,
     mut f: ResMut<KeyboardFocus>,
     mut menus: Menus,
     mut targets: Query<(
@@ -156,7 +157,7 @@ pub(in crate::game) fn update(
     )>,
 ) {
     let farm_mode = keys.just_pressed(KeyCode::F6) || f.menu == Some(Menu::Farm);
-    let menu = if !window.focused || map.open || roster.open {
+    let menu = if !window.focused || photo.active() || map.open || roster.open {
         None
     } else if menus.settings.open {
         Some(Menu::Settings)

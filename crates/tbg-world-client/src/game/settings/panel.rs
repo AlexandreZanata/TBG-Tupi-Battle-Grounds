@@ -521,12 +521,14 @@ pub(in crate::game) fn update(
     keys: Res<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     window: Query<&Window, With<PrimaryWindow>>,
+    photo: Res<crate::photo::PhotoMode>,
     mut settings: ResMut<SettingsState>,
     mut bag: ResMut<HunterBagState>,
     mut stable: ResMut<StableUiState>,
     mut ui: SettingsUi,
 ) {
-    let focused = window.single().is_ok_and(|w| w.focused);
+    // Photo mode hides the panel without closing it; it must not react to input meanwhile.
+    let focused = window.single().is_ok_and(|w| w.focused) && !photo.active();
     let clicked = focused && mouse.just_pressed(MouseButton::Left);
     let prev_locale = settings.active_locale();
     let mut dirty = false;

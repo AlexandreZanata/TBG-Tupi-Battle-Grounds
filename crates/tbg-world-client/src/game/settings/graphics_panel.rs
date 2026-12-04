@@ -158,6 +158,7 @@ fn row(commands: &mut Commands, parent: Entity) -> Entity {
 
 pub(in crate::game) fn update(
     mouse: Res<ButtonInput<MouseButton>>,
+    photo: Res<crate::photo::PhotoMode>,
     mut settings: ResMut<SettingsState>,
     hardware: Res<HardwareGraphics>,
     mut buttons: Query<(&GraphicsButton, &RelativeCursorPosition, &mut BorderColor)>,
@@ -171,7 +172,9 @@ pub(in crate::game) fn update(
     if !settings.open {
         return;
     }
-    if mouse.just_pressed(MouseButton::Left)
+    // A hidden panel (photo mode) still reports the cursor over its buttons.
+    if !photo.active()
+        && mouse.just_pressed(MouseButton::Left)
         && let Some(action) = buttons
             .iter_mut()
             .find_map(|(button, cursor, _)| cursor.cursor_over().then_some(button.0))
@@ -270,5 +273,74 @@ fn caption(action: Action, settings: &SettingsState) -> String {
             "Restaurar gráficos"
         }
         .into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{game::settings::storage::SAVE_REQUESTS, photo::PhotoMode};
+    use bevy::ecs::system::RunSystemOnce;
+
+    /// A bare world run on the test thread, so the thread-local save counter sees every save.
+    fn panel_world(photo: PhotoMode) -> World {
+        let mut world = World::new();
+        world.init_resource::<ButtonInput<MouseButton>>();
+        world.init_resource::<HardwareGraphics>();
+        world.insert_resource(photo);
+        world.insert_resource(SettingsState {
+            open: true,
+            ..default()
+        });
+        world.spawn((GraphicsHeading, Text::default()));
+        world.spawn((RecommendationCaption, Text::default()));
+        world.spawn((
+            GraphicsButton(Action::Preset(Detail::Low)),
+            RelativeCursorPosition {
+                cursor_over: true,
+                normalized: None,
+            },
+            BorderColor::default(),
+        ));
+        world
+    }
+
+    fn click(world: &mut World) {
+        let mut mouse = world.resource_mut::<ButtonInput<MouseButton>>();
+        mouse.release(MouseButton::Left);
+        mouse.clear();
+        mouse.press(MouseButton::Left);
+        world.run_system_once(update).unwrap();
+    }
+
+    fn saves() -> u32 {
+        SAVE_REQUESTS.with(|count| count.get())
+    }
+
+    #[test]
+    fn a_visible_panel_applies_and_saves_the_clicked_preset() {
+        let mut world = panel_world(PhotoMode::default());
+        let before = saves();
+        click(&mut world);
+        assert_eq!(world.resource::<SettingsState>().detail, Detail::Low);
+        assert_eq!(saves(), before + 1);
+    }
+
+    #[test]
+    fn photo_mode_ignores_clicks_on_the_hidden_panel_until_it_returns() {
+        let mut world = panel_world(PhotoMode::hidden_for_test());
+        let before = saves();
+        click(&mut world);
+        assert_eq!(
+            world.resource::<SettingsState>().detail,
+            Detail::High,
+            "hidden Low button was activated"
+        );
+        assert_eq!(saves(), before, "photo mode persisted a hidden click");
+
+        world.insert_resource(PhotoMode::default());
+        click(&mut world);
+        assert_eq!(world.resource::<SettingsState>().detail, Detail::Low);
+        assert_eq!(saves(), before + 1);
     }
 }
