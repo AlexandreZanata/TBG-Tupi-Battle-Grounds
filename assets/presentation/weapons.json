@@ -17,9 +17,9 @@
    },
    "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
    "joints": {
-    "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 38.0},
-    "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": -55.0},
-    "ramrod": {"translate": [0.0, 0.0, 0.42]}
+    "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 28.0},
+    "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": 62.0},
+    "ramrod": {"translate": [0.0, 0.0, 0.495]}
    },
    "voice_reload_start": false,
    "aim": {"settle_s": 0.25, "components": {}},
@@ -77,8 +77,8 @@
    },
    "stow": {"offset": [-0.17, -0.14, -0.01], "direction": [0.48, 0.88, 0.0], "roll": 0.0},
    "joints": {
-    "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 36.0},
-    "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": -50.0},
+    "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 28.0},
+    "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": 62.0},
     "pistol_barrels": {"rotate": [1.0, 0.0, 0.0], "degrees": 34.0}
    },
    "voice_reload_start": false,
@@ -134,7 +134,7 @@
    },
    "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
    "joints": {
-    "crossbow_string": {"translate": [0.0, 0.0, 0.20]},
+    "crossbow_string": {"translate": [0.0, 0.0, 0.23]},
     "crossbow_bolt": {"hide": true}
    },
    "voice_reload_start": false,
@@ -188,9 +188,9 @@
    },
    "stow": {"offset": [-0.20, -0.08, -0.10], "direction": [0.80, 0.10, 0.0], "roll": 0.70},
    "joints": {
-    "bow_string": {"translate": [0.0, 0.0, -0.48]},
-    "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -11.0},
-    "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": 11.0},
+    "bow_string": {"translate": [0.0, 0.0, -0.50]},
+    "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -22.88},
+    "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": 22.86},
     "bow_arrow": {"hide": true}
    },
    "voice_reload_start": false,
@@ -235,11 +235,11 @@
  },
  "weapons": {
   "besta-tupi": {"family": "crossbow"},
-  "bacamarte-silex": {"family": "long", "overrides": {"fire_recoil": {"back": 0.12, "lift": 9.0, "roll": 3.0}}},
+  "bacamarte-silex": {"family": "long", "overrides": {"fire_recoil": {"back": 0.12, "lift": 9.0, "roll": 3.0}, "joints": {"ramrod": {"translate": [0.0, 0.0, 0.245]}}}},
   "carabina-explorador": {"family": "long"},
   "pistola-silex-dupla": {"family": "sidearm"},
-  "arco-longo-ipe": {"family": "bow"},
-  "mosquete-cacador-alfa": {"family": "long", "overrides": {"stow": {"offset": [-0.20, -0.32, -0.08], "direction": [0.54, 0.84, 0.02], "roll": 0.0}, "fire_recoil": {"back": 0.12, "lift": 8.0, "roll": 2.0}}},
+  "arco-longo-ipe": {"family": "bow", "overrides": {"joints": {"bow_string": {"translate": [0.0, 0.0, -0.58]}, "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -29.89}, "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": 31.09}}}},
+  "mosquete-cacador-alfa": {"family": "long", "overrides": {"stow": {"offset": [-0.20, -0.32, -0.08], "direction": [0.54, 0.84, 0.02], "roll": 0.0}, "fire_recoil": {"back": 0.12, "lift": 8.0, "roll": 2.0}, "joints": {"ramrod": {"translate": [0.0, 0.0, 0.69]}}}},
   "arco-explorador": {"family": "bow", "overrides": {"voice_reload_start": true, "stow": {"offset": [-0.18, -0.10, -0.10], "direction": [0.78, 0.18, 0.0], "roll": 0.70}}}
  }
 }

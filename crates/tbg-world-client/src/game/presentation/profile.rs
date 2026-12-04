@@ -216,6 +216,9 @@ struct RawOverrides {
     voice_reload_start: Option<bool>,
     stow: Option<RawStow>,
     fire_recoil: Option<RawRecoil>,
+    /// Per-weapon joint travels (a ramrod's length, a stave's bend) replacing the family's.
+    #[serde(default)]
+    joints: BTreeMap<String, RawJoint>,
 }
 
 #[derive(Deserialize)]
@@ -366,7 +369,11 @@ fn resolve(key: &str, family: &RawFamily, overrides: &RawOverrides) -> Result<Pr
         other => return Err(format!("{key}: unknown primary hand {other}")),
     };
     let mut joints = Vec::new();
-    for (name, raw) in &family.joints {
+    let inherited = family
+        .joints
+        .iter()
+        .filter(|(name, _)| !overrides.joints.contains_key(*name));
+    for (name, raw) in inherited.chain(&overrides.joints) {
         joints.push(joint_motion(name, raw)?);
     }
     let mut aim_components = Vec::new();
@@ -491,6 +498,24 @@ mod tests {
             ))
             .is_err()
         );
+    }
+
+    #[test]
+    fn a_joint_override_replaces_only_that_joints_family_travel() {
+        // ART-015: a weapon's own travel (the musket's longer ramrod) wins; the rest is inherited.
+        let joints = &WEAPONS.get("mosquete-cacador-alfa").joints;
+        let travel = |name: &str| {
+            let index = joint_index(name).expect("known joint");
+            let found: Vec<_> = joints.iter().filter(|(i, _)| *i == index).collect();
+            assert_eq!(found.len(), 1, "{name} must appear exactly once");
+            found[0].1
+        };
+        assert!(matches!(travel("ramrod"), JointMotion::Translate(v) if (v.z - 0.69).abs() < 1e-6));
+        assert!(matches!(travel("flint_hammer"), JointMotion::Rotate { .. }));
+        assert!(matches!(
+            travel("flint_frizzen"),
+            JointMotion::Rotate { .. }
+        ));
     }
 
     #[test]
