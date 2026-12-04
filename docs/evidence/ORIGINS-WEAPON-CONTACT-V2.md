@@ -118,14 +118,18 @@ frames). Final state of this branch:
 | `carabina_explorador` | 106 | 39 | 21 mm | 11 mm | 0 | 0 | 33 | 9.8 m/s |
 | `bacamarte_silex` | 106 | 53 | 22 mm | 0 mm | 0 | 0 | 28 | 7.2 m/s |
 | `pistola_silex_dupla` | 56 | 13 | 10 mm | 0 mm | 1 | 0 | 9 | 8.6 m/s |
-| `besta_tupi` | 53 | 12 | 14 mm | 7 mm | 1 | 0 | 5 | 6.8 m/s |
+| `besta_tupi` | 53 | 13 | 14 mm | 7 mm | 2 | 0 | 5 | 6.8 m/s |
 | `arco_longo_ipe` | 49 | 1 | 2 mm | 0 mm | 0 | 0 | 2 | 5.1 m/s |
 | `arco_explorador` | 49 | 0 | 2 mm | 0 mm | 0 | 0 | 2 | 4.8 m/s |
-| **All** | **525** | **167** | | | **2** | **0** | **91** | |
+| **All** | **525** | **168** | | | **3** | **0** | **91** | |
 
 Across the iterations of this pass, on the same 525 frames: failing frames
 201 after the retime and the key corrections, 175 with the transfer arc,
-167 with the sliding draw and the relaxed carries. No wrist is past its
+167 with the sliding draw and the relaxed carries, and 168 once the
+crossbow's draw hand follows the string itself (before that, the hand ran
+up to 2 cm ahead of the linearly travelling string and counted as touching
+because its fingers lay on the stock; now the string's apex is in the
+fingers, with one frame 3.2 mm off). No wrist is past its
 range on any frame. All settled aims and every key time pass on the bows.
 The first sweep of the branch (keys and quarters only, 325 frames) measured
 long-gun palm peaks of 16 to 24 m/s; the retimed drill peaks at 7 to

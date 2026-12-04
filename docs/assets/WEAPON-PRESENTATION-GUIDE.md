@@ -87,6 +87,9 @@ offline and the client reproduces them exactly.
   arc off the surface and opens its fingers on the way (ART-015 transfers).
   A hand that keeps its hold on the way (a crossbow string drawn back to
   its latch) marks its destination key `"slide": true`: no arc, no let-go.
+  A hand that pulls a moving part anchors its keys where that part ends
+  and `follow`s its joint, so it rides the part's own travel instead of an
+  eased path that runs ahead of it.
   A hand that carries something the model does not show (an arrow, a bolt,
   a cartridge) should travel with `"contact": false` and a relaxed pose,
   including at the pouch or quiver it reaches into: a pinch in the air

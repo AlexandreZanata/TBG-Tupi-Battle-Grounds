@@ -201,8 +201,9 @@
     ],
     "support": [
      {"t": 0.0, "at": "hand_support", "pose": "grip"},
-     {"t": 0.14, "at": "reload_string", "offset": [0.0004, 0.0356, -0.0022], "pose": "BowStringGrip"},
-     {"t": 0.48, "at": "reload_latch", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip", "slide": true},
+     {"t": 0.14, "at": "reload_latch", "offset": [0.0004, 0.0356, -0.002], "pose": "BowStringGrip", "follow": "crossbow_string"},
+     {"t": 0.18, "at": "reload_latch", "offset": [0.0003, 0.0316, -0.0015], "pose": "BowStringGrip", "follow": "crossbow_string", "slide": true},
+     {"t": 0.48, "at": "reload_latch", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip", "follow": "crossbow_string", "slide": true},
      {"t": 0.62, "at": "body.hip", "offset": [0.0, 0.02, 0.05], "pose": "RelaxedHand"},
      {"t": 0.78, "at": "reload_groove", "offset": [0.0074, 0.0365, -0.0018], "pose": "ReloadInteraction"},
      {"t": 1.0, "at": "hand_support", "pose": "grip"}
