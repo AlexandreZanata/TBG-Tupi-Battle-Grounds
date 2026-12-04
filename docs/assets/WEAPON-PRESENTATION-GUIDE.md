@@ -60,6 +60,16 @@ tbg-world-client --asset-lab --asset-root assets --asset human_base \
 - `--camera-target X,Y,Z`, `--camera-yaw`, `--camera-pitch` (radians) and
   `--camera-distance` frame hands and grips.
 - The report written by `--report` includes the measured solver cost.
+- `--mount ID` seats the subject on that mount with its fitted saddle, as
+  play seats the local rider: the support hand rests on the saddle horn, and
+  moves to the forend while a `--stroke` runs. `--offhand none` leaves the
+  support hand to the clip. `--rest-after SECONDS` lets go of the stroke, so
+  the rider fades to rest as after a shot. `--volumes` draws the clearance
+  capsules, the mount's torso capsule, the saddle horn and the support goal
+  through the model. `tools/assets/previews/rest_baseline.py` captures the
+  seated rest of every weapon family, and `rest_clearance.py` (Blender)
+  measures how deep each arm and the weapon sit in the body
+  ([rider rest diagnosis](../evidence/ORIGINS-RIDER-REST-DIAGNOSIS.md)).
 
 ## Validating hand contact (offline, Blender)
 
