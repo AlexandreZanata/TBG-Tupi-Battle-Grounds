@@ -119,6 +119,8 @@ jobs:
           key: origins-release-windows
       - name: Build Windows release binary with its application icon
         run: ./packaging/windows/build-client.ps1
+      - name: Refuse a Visual C++ runtime players would have to install
+        run: python scripts/origins-windows-imports.py target/release/tbg-world-client.exe
       - name: Test the desktop updater on Windows
         run: cargo test --locked --release -p tbg-origins-updater
       - name: Exercise native account navigation and session storage on Windows
