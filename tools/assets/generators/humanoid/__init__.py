@@ -15,6 +15,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+from generators import humanoid_digits
 from generators.humanoid_family import PARENTS
 from generators.quadruped import body as body_parts
 from generators.sculpt import bake as baking, rigging, skinning, surface, unwrap as unwrapping
@@ -33,8 +34,8 @@ REGIONS = {"head": "head", "neck": "neck", "spine_03": "chest", "spine_02": "che
            "pelvis": "hips"}
 BILATERAL = {"head", "face", "neck", "chest", "belly", "hips"}
 LIMBS = (("clavicle", "upperarm"), ("upperarm", "upperarm"), ("forearm", "forearm"), ("hand", "hand"),
-         ("fingers", "hand"), ("thumb", "hand"), ("thigh", "thigh"), ("shin", "shin"), ("foot", "foot"),
-         ("toe", "foot"))
+         ("thumb", "hand"), ("index", "hand"), ("middle", "hand"), ("ring", "hand"), ("pinky", "hand"),
+         ("thigh", "thigh"), ("shin", "shin"), ("foot", "foot"), ("toe", "foot"))
 LIMB_BONE = {"upperarm": "upperarm", "forearm": "forearm", "hand": "hand", "thigh": "thigh", "shin": "shin",
              "foot": "foot"}
 # The face gets its own islands so the front of the head is not crushed at the edge of the head island.
@@ -152,6 +153,15 @@ def _sockets(armature, rest, seat):
     points["socket_saddle"] = points["socket_seat"]
     points["socket_grip_left"] = points["socket_weapon_left"]
     points["socket_grip_right"] = points["socket_weapon_right"]
+    # ART-015 palm frames: the hollow of the palm, +Y out of the palm and +Z along the fingers in glTF.
+    frames = {}
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        wrist, knuckle = rest[f"hand_{side}"]
+        # The hand is sculpted at the reference size; a variation scales it with the whole body.
+        scale = (knuckle - wrist).length / humanoid_digits.HAND_LENGTH_M
+        offset, axes = humanoid_digits.palm_frame(s, (0.0, 0.0, 0.0))
+        points[f"socket_palm_{side}"] = (f"hand_{side}", wrist + Vector(offset) * scale)
+        frames[f"socket_palm_{side}"] = Matrix([Vector(axis) for axis in axes]).transposed()
     bpy.context.view_layer.update()
     for name, (bone, point) in points.items():
         socket = bpy.data.objects.new(name, None)
@@ -159,7 +169,8 @@ def _sockets(armature, rest, seat):
         socket.parent = armature
         socket.parent_type, socket.parent_bone = "BONE", bone
         bpy.context.view_layer.update()
-        socket.matrix_world = Matrix.Translation(point)
+        rotation = frames[name].to_4x4() if name in frames else Matrix()
+        socket.matrix_world = Matrix.Translation(point) @ rotation
 
 
 def build(recipe, study_triangles=None, study_sculpt_path=None):

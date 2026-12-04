@@ -1260,32 +1260,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 6985408,
+          "bytes": 7125380,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod0.glb",
-          "sha256": "bf7bc5463931bcdc034b1b8e8e380509568e0c2431e8f9cf2ecf152ffcf9f21f",
-          "triangles": 17664
+          "sha256": "fae793a8965dadc4ae1fe55b3bf7621740bc0251ee3b5ba9eb31c475e718226a",
+          "triangles": 18964
         },
         "lod1": {
-          "bytes": 1025776,
+          "bytes": 1110256,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod1.glb",
-          "sha256": "0882858cf4c12520908adda32f11922c0194e80fc12204a5eafe06a6d924e513",
+          "sha256": "4bb3bfa2e934c8a36055f3e5f4a4358b5d119df01b7c621f850e7d8d8990a1dc",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_carter/provenance.json",
-        "sha256": "d1251f210396502d1cac50cf2c97b5403edab50368920da556b256b1f8009e18"
+        "sha256": "f43791dd29ca04fc9adbeec763105443fd72e769f2365d8ae2f72d3485833bce"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -1321,32 +1323,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7075788,
+          "bytes": 7215112,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod0.glb",
-          "sha256": "0ec74721d89eebc8d25d045082255e3c6de5e94694a27f1cc77f738f12ca80da",
-          "triangles": 17662
+          "sha256": "cb86d343978fe4e13a0a88bb321d67e2ff42fee81be35810b2866e2f73df93a6",
+          "triangles": 18962
         },
         "lod1": {
-          "bytes": 1043756,
+          "bytes": 1128588,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod1.glb",
-          "sha256": "bf1f472baceb3f543da1a23a9f1490ac4b0b1c9f17ada90651bb605296f9bbce",
+          "sha256": "6c96434c03c3b943b20e02f2453c2c33346d6fb238def41c806c50f5ce5caf75",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_grower/provenance.json",
-        "sha256": "c998b88426bec5e3409be852c05d393d755d6126406bb34bdb2233a5ea0b4e2a"
+        "sha256": "27e5e91442def83628d93e3c0276d3241960ccd6729381da68784ed1b89f9d96"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -1382,32 +1386,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7325240,
+          "bytes": 7464936,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod0.glb",
-          "sha256": "3856be796c919ba595bef5e18b173d84c01fad712c3cba8438ddcb71ce5e9087",
-          "triangles": 19114
+          "sha256": "96ee0cbc949dc153ef1154313edac2fbe91aab7bca572e49e9d3e9051c06bf9d",
+          "triangles": 20414
         },
         "lod1": {
-          "bytes": 1155552,
+          "bytes": 1241096,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod1.glb",
-          "sha256": "575cbdffbb38612889f07bc3ae6c47e7f69f960fda98420741ce96fd57d574f7",
+          "sha256": "70c04f14400abf60e0662d64cc8dbb1c50116e0a101022b73c9f5aca46b8c4a1",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_storekeeper/provenance.json",
-        "sha256": "2eb10a68cef889c4c212b780468b8a1c4344fcba75d6044ee97519c3e839f6c4"
+        "sha256": "964d913f9deee3515867a34d48c7d761e5fabdd9f053ad0fcd21f8ff8c01b39e"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -1893,32 +1899,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7455832,
+          "bytes": 7593392,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod0.glb",
-          "sha256": "dfd9c7722216471e8989a6481afe0c533e86b88372416ea9b6ad0b98107ac9da",
-          "triangles": 17662
+          "sha256": "7e68604809305e6cfd9e8e3697b62b2e5ed43a623b4e2b17f60923fdf962ed5b",
+          "triangles": 18962
         },
         "lod1": {
-          "bytes": 1073428,
+          "bytes": 1154852,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod1.glb",
-          "sha256": "dbc35fc2ed0725dc9e65ba60d1a9288b0d7c0ad43bf7412902b239de7d3767ca",
+          "sha256": "3039ef7e296e93e8520cd89bb865f85ffec39db0f632ba850c9956454891da4b",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/frontier_soldier/provenance.json",
-        "sha256": "a1238c0b583e0eea69b15405d503bbc3bf5217959cd1a43e9761e8e1d779aa27"
+        "sha256": "6f46793fb4b37bf0fb776dfd1327c8e539c9d4c311ce03b47ac143dd14610fb9"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -1959,32 +1967,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7085416,
+          "bytes": 7224912,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "0016619f55c7bc3805ac541a2acf692df11cddb6ff8c38d2d3f1215126ec9f5f",
-          "triangles": 19266
+          "sha256": "b653b3b991810217ec0b256af79a2c0575a87a40c42097d41e3159e213e6d4c0",
+          "triangles": 20566
         },
         "lod1": {
-          "bytes": 1135508,
+          "bytes": 1221504,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod1.glb",
-          "sha256": "30e5b7262aa764c4ca55191989715f6067af785c53c3e36ad21f9f489acda47f",
+          "sha256": "893adccaba40cd51bcda6e6ba15d4625e63d439613e1e8c608a5e32fcc4e8f61",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "e7cc9dccd15283395b1fd65dfd4763f2b613f44868044db8b7f0638a7752d337"
+        "sha256": "5a4a366fbe37d65eb504b03bf918453f17e452c6ad51f9381cedc27c4a95f80c"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -2784,32 +2794,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7505208,
+          "bytes": 7645476,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod0.glb",
-          "sha256": "9840a660dcbbb478591dfd92318f7f44f5166d0b32968d85a76890dee1af524c",
-          "triangles": 19116
+          "sha256": "f16d26d7fed9fca8f967a8a9377e1656267e1c7898c938b1833dd241cd44d2c9",
+          "triangles": 20416
         },
         "lod1": {
-          "bytes": 1162352,
+          "bytes": 1247004,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod1.glb",
-          "sha256": "f88f0e2f58fc3bf0488b5da1071ab293e491cc7cb25ef913f40e0b1750797551",
+          "sha256": "6dcacaf6ddcf78f7ad229d8735cf8f63b4138f0b4f39f52e2114d25501485bbb",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/relic_scout/provenance.json",
-        "sha256": "36d74edd606d4ea2d271dfafe211bfb38314ebb3d6da5c44b4a7bbe4027c7a36"
+        "sha256": "381cc6b97d1d40974402ea5506079c1e40578547ccf1a484340be184aa017e12"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -3062,6 +3074,6 @@
     }
   },
   "retired": [],
-  "revision": 372,
+  "revision": 378,
   "schema_version": 1
 }

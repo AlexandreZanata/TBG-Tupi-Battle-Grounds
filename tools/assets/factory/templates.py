@@ -636,7 +636,7 @@ TEMPLATES["equipment_bag_satchel_v1"] = {
     "sockets": {},
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "hip"},
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1", "humanoid_v2"], "socket": "hip"},
 }
 
 TEMPLATES["equipment_bag_pack_v1"] = {
@@ -649,7 +649,7 @@ TEMPLATES["equipment_bag_pack_v1"] = {
     "sockets": {},
     "markers": {},
     "aabb": None,
-    "attach": {"mode": "socket", "rigs": ["humanoid_v1"], "socket": "back"},
+    "attach": {"mode": "socket", "rigs": ["humanoid_v1", "humanoid_v2"], "socket": "back"},
 }
 
 
@@ -719,7 +719,7 @@ TEMPLATES[toxodon_family.TEMPLATE] = {
 }
 
 
-# AF06: the base human of `humanoid_v1`, sculpted and baked like the SR
+# AF06: the base human of `humanoid_v2` (v1 plus per-digit joints), sculpted and baked like the SR
 # creatures. Body variations warp one canonical runtime mesh (ART-004-I05).
 TEMPLATES[humanoid_family.TEMPLATE] = {
     "authored_files": ["anatomical-head.npz", "anatomical-head-runtime.npz", "skin_detail.png", "anatomical-face-relief.png"],

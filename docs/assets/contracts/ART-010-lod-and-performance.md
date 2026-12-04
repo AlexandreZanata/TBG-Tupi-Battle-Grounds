@@ -28,7 +28,7 @@ Proposed triangle ceilings after export, per LOD:
 
 | Asset | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
 | --- | ---: | ---: | ---: | ---: |
-| Humanoid | 20,000 | 5,000 | 1,000 | 300 |
+| Humanoid | 24,000 (**Proposed**: articulated `humanoid_v2` hands, about 1,800 triangles each) | 5,000 | 1,000 | 300 |
 | Small dinosaur | 6,000 | 3,000 | 1,200 | 400 |
 | Large dinosaur | 10,000 | 5,000 | 2,000 | 600 |
 | Equipment | 800 | 400 | 150 | 50 |
@@ -36,7 +36,7 @@ Proposed triangle ceilings after export, per LOD:
 
 | Other budget | Proposed value |
 | --- | --- |
-| Deform bones | 25 to 50 for humanoids, 25 to 40 for light theropods |
+| Deform bones | 25 to 56 for humanoids (**Proposed**: `humanoid_v2` has 53), 25 to 40 for light theropods |
 | Influences per vertex | 4 |
 | Body materials | 1 or 2 |
 | Primitives per LOD | 2 for bodies, 1 for equipment |

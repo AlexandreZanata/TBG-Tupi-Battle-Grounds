@@ -95,8 +95,10 @@ def _cuts():
 def _arm(sign, side):
     joints = {name: Vector((sign * x, y, z)) for name, (x, y, z) in ARM.items()}
     group = f"arm_{side}"
+    # The coarse sculpt has one finger mass and one thumb mass; they ride the first joint of a digit.
     clavicle, upper, fore, hand, thumb, fingers = (f"{name}_{side}" for name in
-                                                   ("clavicle", "upperarm", "forearm", "hand", "thumb", "fingers"))
+                                                   ("clavicle", "upperarm", "forearm", "hand", "thumb_01",
+                                                    "middle_01"))
     along = (joints["wrist"] - joints["elbow"]).normalized()
     back = Vector((sign * 0.707, 0.0, 0.707))
     palm = joints["wrist"] + along * 0.046
