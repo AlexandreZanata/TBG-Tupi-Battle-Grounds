@@ -88,9 +88,18 @@ struct Conditions {
     wind: Vec2,
 }
 
+/// The world is still on screen while the client recovers its view. Lights keep burning
+/// through a resync or a region handover instead of going dark and being rebuilt.
+pub(super) fn shows_world(status: ClientStatus) -> bool {
+    matches!(
+        status,
+        ClientStatus::Active | ClientStatus::ResyncPending | ClientStatus::AwaitingBaseline
+    )
+}
+
 impl Conditions {
     fn at(frame: &GameFrame) -> Self {
-        if frame.status != ClientStatus::Active {
+        if !shows_world(frame.status) {
             return Self::default();
         }
         let Some(climate) = frame.climate else {
@@ -136,6 +145,17 @@ fn night(hour: f32, group: usize) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn city_lights_survive_a_resync_but_not_a_closed_session() {
+        use ClientStatus::*;
+        for status in [Active, ResyncPending, AwaitingBaseline] {
+            assert!(shows_world(status), "{status:?} must keep the lights");
+        }
+        for status in [Connecting, AwaitingRegion, Closed("test")] {
+            assert!(!shows_world(status), "{status:?} has no world to light");
+        }
+    }
 
     #[test]
     fn c022_city_ignition_staggers_and_wraps_at_midnight() {
