@@ -479,3 +479,11 @@ The six humans differ in sex, height (1.62 to 1.84 m), build, age, skin, eye and
 | Playable roster (Explorer, Soldier, Adventurer) on foot, mounted and in first person | Distinct silhouettes and faces; the Adventurer is built on the female base with a fitted braid; own arms and hands unchanged in first person. | Blender before/after sheets, clip frames and an Asset Lab capture per human; the live game was not captured after this pass. | Pending | Pending (web phase deferred) |
 | Hunting Farm workers (Grower, Storekeeper, Carter) | Older and younger faces, beards on the Grower and the Carter, the Storekeeper on the female base with a coiled bun; same living profiles and spots. | Same | Pending | Pending (web phase deferred) |
 | LOD 1 beyond 36 m | Same body variation and atlas content at 512 × 256. | Not checked up close | Pending | Pending (web phase deferred) |
+
+## Photo mode (F10)
+
+F10 sends every root interface node to an inactive camera, so the world renders with no HUD, panels, nameplates or prompts; F10 again restores the interface exactly as it was (panels keep their own open or closed state). Used for promotional captures. Shared code in `crates/tbg-world-client/src/photo.rs`; the controls help lists the key in both languages.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| F10 in game | Whole interface hidden, world unchanged; F10 restores it | Landing captures of release 0.8.0 | Pending | Pending (web phase deferred) |

@@ -364,6 +364,11 @@ pub fn run(
         )
         .add_systems(PreUpdate, poll_network)
         .add_systems(Update, crate::display::toggle_fullscreen)
+        .init_resource::<crate::photo::PhotoMode>()
+        .add_systems(
+            Update,
+            (crate::photo::toggle, crate::photo::hide_roots).chain(),
+        )
         .add_systems(Last, open_connection)
         .init_resource::<orders::Orders>()
         .init_resource::<mounting::Mounting>()
