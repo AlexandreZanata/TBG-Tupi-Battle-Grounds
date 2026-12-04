@@ -22,7 +22,7 @@ Liberation Sans Regular and Liberation Serif Bold come from Liberation Fonts
 
 ## TBG Origins game audio
 
-Sound effects and ambience are built by the [Audio Factory](tools/audio/README.md)
+The shipped comparison baseline contains sound effects and ambience built by the previous Audio Factory
 from 122 field and Foley recordings published on [Freesound](https://freesound.org/)
 under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks
 for no attribution; the recordists are credited anyway. Each recording's page,
@@ -35,6 +35,11 @@ encodings of those sounds.
 Character voices are original synthetic voices generated locally with
 Qwen3-TTS (`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign` and `-Base`, Apache-2.0).
 No real person's voice was cloned.
+
+New audition candidates are created by the
+[Procedural Audio Factory](tools/audio/README.md). Its dependency licenses,
+tooling boundary and candidate provenance are documented separately.
+[Procedural audio provenance](docs/audio/PROVENANCE.md)
 
 ## Native authentication dependencies (P68-A)
 

@@ -5,6 +5,9 @@
 - Owner request: replace prototype-grade sounds with natural, recognizable,
   precisely synchronized audio, and make their production reproducible.
 
+The production tooling in decisions 5 and 6 is historical after the
+[procedural pilot decision](ADR-0043-procedural-audio-pilot.md).
+
 ## Context
 
 The audio engine of [ADR-0030](ADR-0030-mounted-physics-hud-arsenal.md)

@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "behaviors": {
+    "call": {"duration": 1.0, "pitch": 1.0, "pressure": 0.8, "breath": 1.0, "pulses": 0},
+    "social": {"duration": 0.9, "pitch": 1.12, "pressure": 0.62, "breath": 0.72, "pulses": 1},
+    "alert": {"duration": 0.66, "pitch": 1.24, "pressure": 0.88, "breath": 0.6, "pulses": 1},
+    "threat": {"duration": 1.28, "pitch": 0.88, "pressure": 1.0, "breath": 1.19, "pulses": 0},
+    "breath": {"duration": 0.81, "pitch": 0.81, "pressure": 0.45, "breath": 2.7, "pulses": -1},
+    "chirp": {"duration": 0.58, "pitch": 1.36, "pressure": 0.67, "breath": 0.61, "pulses": 1},
+    "flock": {"duration": 1.28, "pitch": 1.08, "pressure": 0.65, "breath": 1.1, "pulses": 3},
+    "alarm": {"duration": 0.76, "pitch": 1.22, "pressure": 0.94, "breath": 1.15, "pulses": 1},
+    "croak": {"duration": 1.0, "pitch": 1.0, "pressure": 0.79, "breath": 1.0, "pulses": 0},
+    "territorial": {"duration": 1.35, "pitch": 0.96, "pressure": 0.95, "breath": 1.12, "pulses": 1},
+    "buzz": {"duration": 1.0, "pitch": 1.0, "pressure": 0.73, "breath": 1.0, "pulses": 0}
+  },
+  "species": {
+    "austroraptor": {
+      "version": 1,
+      "family": "breathy_theropod",
+      "basis": {
+        "modern_analogue": "Air expulsion and rough calls in living archosaurs.",
+        "hypothesis": "A non-specific archosaur source and articulating cavities, with unknown anatomy.",
+        "art_direction": "Short uneven growls, a sharp onset and escaping air."
+      },
+      "entity_key": "austroraptor",
+      "behaviors": ["call", "alert", "threat", "breath"],
+      "duration_s": 0.94,
+      "pitch_hz": [142, 235, 119, 93],
+      "formants": [[373, 104, 1.0], [1080, 213, 0.74], [2570, 410, 0.42]],
+      "body_hz": 151,
+      "opening": 0.17,
+      "breathiness": 0.7,
+      "roughness": 0.58,
+      "pulses": 3,
+      "pulse_width": 0.69,
+      "secondary_ratio": 1.37
+    },
+    "carnotaurus": {
+      "version": 1,
+      "family": "heavy_theropod",
+      "basis": {
+        "modern_analogue": "The low register and pulsed pressure of large living archosaurs.",
+        "hypothesis": "Low source and broad body cavity are artistic inferences from size.",
+        "art_direction": "Strong breath pressure and a deep, irregular body rumble."
+      },
+      "entity_key": "carnotaurus",
+      "behaviors": ["call", "threat", "breath"],
+      "duration_s": 1.72,
+      "pitch_hz": [57, 104, 82, 43],
+      "formants": [[168, 60, 1.0], [561, 160, 0.74], [1410, 270, 0.28]],
+      "body_hz": 91,
+      "opening": 0.12,
+      "breathiness": 0.32,
+      "roughness": 0.72,
+      "pulses": 1,
+      "pulse_width": 0.94,
+      "secondary_ratio": 0.51
+    },
+    "aucasaurus": {
+      "version": 1,
+      "family": "heavy_theropod",
+      "basis": {
+        "modern_analogue": "Archosaur pressure pulses and airflow turbulence.",
+        "hypothesis": "A distinct set of resonant cavities is an artistic model, with unknown anatomy.",
+        "art_direction": "Long two-part threat with a contrasting higher throat resonance."
+      },
+      "entity_key": "aucasaurus",
+      "behaviors": ["call", "threat", "breath"],
+      "duration_s": 2.16,
+      "pitch_hz": [95, 73, 115, 55],
+      "formants": [[257, 87, 1.0], [783, 151, 0.83], [1860, 310, 0.36]],
+      "body_hz": 124,
+      "opening": 0.21,
+      "breathiness": 0.47,
+      "roughness": 0.54,
+      "pulses": 2,
+      "pulse_width": 0.87,
+      "secondary_ratio": 0.69
+    },
+    "gasparinisaura": {
+      "version": 1,
+      "family": "small_herbivore",
+      "basis": {
+        "modern_analogue": "Soft contact phrases and pitch rises in living small social animals.",
+        "hypothesis": "The light contact calls are fictional, with unknown vocal anatomy.",
+        "art_direction": "Light rounded contacts and inquisitive rising contours."
+      },
+      "entity_key": "gasparinisaura",
+      "behaviors": ["call", "social", "alert"],
+      "duration_s": 0.82,
+      "pitch_hz": [243, 318, 423, 289],
+      "formants": [[475, 135, 1.0], [1410, 250, 0.58], [2830, 410, 0.16]],
+      "body_hz": 288,
+      "opening": 0.13,
+      "breathiness": 0.22,
+      "roughness": 0.16,
+      "pulses": 2,
+      "pulse_width": 0.74,
+      "secondary_ratio": 1.25
+    },
+    "confuciusornis": {
+      "version": 1,
+      "family": "bird",
+      "basis": {
+        "modern_analogue": "Dual oscillator behavior and contact phrases of living birds.",
+        "hypothesis": "The syrinx-inspired mechanism for this extinct bird is illustrative.",
+        "art_direction": "Airy descending whistles in a phrase with spaces and varied accents."
+      },
+      "entity_key": "ambient-confuciusornis",
+      "behaviors": ["call", "chirp", "flock", "alarm"],
+      "duration_s": 1.12,
+      "pitch_hz": [880, 1480, 1120, 630],
+      "formants": [[1090, 210, 1.0], [2580, 410, 0.52], [4180, 710, 0.27]],
+      "body_hz": 680,
+      "opening": 0.13,
+      "breathiness": 0.2,
+      "roughness": 0.19,
+      "pulses": 3,
+      "pulse_width": 0.52,
+      "secondary_ratio": 1.23
+    },
+    "frog": {
+      "version": 1,
+      "family": "amphibian",
+      "basis": {
+        "modern_analogue": "Amplitude-pulsed calls and vocal-sac resonance in living frogs.",
+        "hypothesis": "A generic inflated resonant cavity with no intended species identification.",
+        "art_direction": "Grouped short pulses with a hollow middle and a low, dark tail."
+      },
+      "entity_key": "ambient-frog",
+      "behaviors": ["croak", "territorial"],
+      "duration_s": 1.04,
+      "pitch_hz": [224, 304, 268, 176],
+      "formants": [[506, 94, 1.0], [930, 167, 0.65], [1490, 240, 0.24]],
+      "body_hz": 292,
+      "opening": 0.09,
+      "breathiness": 0.28,
+      "roughness": 0.32,
+      "pulses": 3,
+      "pulse_width": 0.54,
+      "secondary_ratio": 0.54
+    },
+    "dragonfly": {
+      "version": 1,
+      "family": "wing_insect",
+      "basis": {
+        "modern_analogue": "Aerodynamic noise from a moving dragonfly's two wing pairs.",
+        "hypothesis": "The wingbeat and wing modes approximate a fictional insect in flight.",
+        "art_direction": "A short papery pass, with alternating wings and a broad rushing onset."
+      },
+      "entity_key": "ambient-dragonfly",
+      "behaviors": ["buzz"],
+      "duration_s": 0.96,
+      "pitch_hz": [25, 34, 32, 22],
+      "formants": [[515, 184, 1.0], [1670, 616, 0.56], [3370, 810, 0.31]],
+      "body_hz": 390,
+      "opening": 0.2,
+      "breathiness": 0.85,
+      "roughness": 0.41,
+      "pulses": 1,
+      "pulse_width": 0.96,
+      "secondary_ratio": 1.07
+    }
+  }
+}
