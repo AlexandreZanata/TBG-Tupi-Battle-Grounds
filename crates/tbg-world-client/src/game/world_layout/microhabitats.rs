@@ -27,19 +27,19 @@ use crate::{
 /// Themed plant community; names follow the owner's ENV10 list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::game) enum Theme {
-    /// Bosque das Samambaias Gigantes.
+    /// Giant fern grove (owner's name: "Bosque das Samambaias Gigantes").
     GiantFernGrove,
-    /// Vale das Coníferas Ancestrais.
+    /// Ancestral conifer vale (owner's name: "Vale das Coníferas Ancestrais").
     ConiferVale,
-    /// Clareira dos Dinossauros.
+    /// Dinosaur clearing (owner's name: "Clareira dos Dinossauros").
     DinosaurClearing,
-    /// Brejo Primordial.
+    /// Primordial marsh (owner's name: "Brejo Primordial").
     PrimordialMarsh,
-    /// Bosque das Árvores em Leque.
+    /// Fan-tree grove (owner's name: "Bosque das Árvores em Leque").
     FanTreeGrove,
-    /// Encostas Fossilizadas.
+    /// Fossilised slopes (owner's name: "Encostas Fossilizadas").
     FossilSlope,
-    /// Corredores de Floresta Densa.
+    /// Dense forest corridors (owner's name: "Corredores de Floresta Densa").
     DenseCorridor,
 }
 
@@ -197,8 +197,8 @@ const PROFILES: &[Profile] = &[
         swap: 0.5,
         cover: &[
             plant("lycopodites", 0.08, (0.9, 1.4), 0.6),
-            plant("cladophlebis", 0.03, (0.7, 1.0), 1.0),
-            sheltered("nilssonia", 0.010, (0.7, 1.0), 2.2),
+            plant("cladophlebis", 0.03, (0.75, 1.0), 1.0),
+            sheltered("nilssonia", 0.010, (0.75, 1.0), 2.2),
         ],
     },
     Profile {
@@ -225,6 +225,9 @@ const TREES: &[&str] = &[
     "forest_tree_b",
     "forest_tree_fern_a",
 ];
+/// Scale range of a swapped-in tree, from the flora catalogue (`scale_range` of the trunked
+/// families).
+const SWAP_SCALE: (f32, f32) = (0.8, 1.2);
 /// Clearings keep their centre open for the encounter.
 const CLEARING_OPEN: f32 = 0.62;
 /// Walk-through plants in a corridor grow between these distances from the path centre.
@@ -336,6 +339,14 @@ fn redress_trees(
         let family = profile.trees[(random.pick() % profile.trees.len() as u64) as usize];
         if let Some(id) = variant(family, random.pick()) {
             placement.id = id;
+            // The base layout scales its trees up to 1.75 (tree ferns 2.3); the new families
+            // are modelled at life size and stay believable only within their own range.
+            let scale = placement
+                .transform
+                .scale
+                .x
+                .clamp(SWAP_SCALE.0, SWAP_SCALE.1);
+            placement.transform.scale = Vec3::splat(scale);
         }
     }
 }
