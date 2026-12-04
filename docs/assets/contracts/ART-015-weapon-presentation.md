@@ -75,7 +75,11 @@ Empty nodes, unit scale, parented to `asset_root` unless stated
 
 A weapon with moving parts exports a small armature. Component vertices are
 skinned rigidly to their joint; only a string blends (straight segments from
-each limb tip to the nock). Joint rest poses are the **ready-to-fire** state
+each limb tip to the nock). **Proposed** (ART-015 weapon rebuild): a bow stave also blends, from 100 %
+`weapon_root` at its limb pivot to 100 % limb joint over a bend zone
+(0.27 m on the Explorer's Bow, 0.30 m on the warbow), so the limb bends
+instead of hinging at the fade; parts carried on a limb (tips, bindings)
+stay rigid. Joint rest poses are the **ready-to-fire** state
 the weapon is seen in most. The client drives joint local transforms; no clip
 is required.
 

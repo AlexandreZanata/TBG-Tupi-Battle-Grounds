@@ -29,7 +29,7 @@
     "character": {"triangles": [24000, 5000, 1000, 300], "bones": 56, "materials": 2, "primitives": 2, "asset_bytes": 16777216},
     "creature": {"triangles": [10000, 5000, 2000, 600], "bones": 40, "materials": 2, "primitives": 2, "asset_bytes": 16777216},
     "environment": {"triangles": [10000, 5000, 2000, 600], "bones": 0, "materials": 2, "primitives": 2, "asset_bytes": 16777216},
-    "equipment": {"triangles": [800, 400, 150, 50], "bones": 50, "materials": 1, "primitives": 1, "asset_bytes": 1572864},
+    "equipment": {"triangles": [6000, 800, 150, 50], "bones": 50, "materials": 1, "primitives": 1, "asset_bytes": 5242880},
     "fixture": {"triangles": [2000, 1000, 500, 250], "bones": 8, "materials": 1, "primitives": 1, "asset_bytes": 262144}
   }
 }

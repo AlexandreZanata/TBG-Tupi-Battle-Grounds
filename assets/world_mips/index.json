@@ -3909,56 +3909,164 @@
    }
   ]
  },
- "equipment/arco_longo_ipe/lod0.glb": {
-  "file": "3fde5e60a18cb141cb81ef33.png",
-  "recipe": "96b9b29dffd69580bf25eeb2080731d3656147c1da6021b968455c3ca9f44e6f",
+ "equipment/arco_explorador/lod0.glb": {
+  "file": "4e2731e5337967a67bb47879.png",
+  "recipe": "46dbda49531b0a78150f29d1061686bf1832e0dd661f1d4c4357159af86e9268",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2003087758,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 834655149,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4190039653,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/arco_explorador/lod1.glb": {
+  "file": "20a8acd4bd7b8331e76231b6.png",
+  "recipe": "e4f11ec36c8f4c5b9883214d614eec0f865ecb26e4cf04adf2d92672a9c0bf1b",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1945032824,
+    "stamp": 1339492626,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 4087992272,
+    "stamp": 1710918747,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 4181407424,
+    "stamp": 4169677280,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/arco_longo_ipe/lod0.glb": {
+  "file": "267200c8bb41c50a305af929.png",
+  "recipe": "7f7e764f90dc9044553948a09214cc61a0612df091f1a693eb386bef1a7f62b5",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2275266873,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3762958486,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4144091665,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/arco_longo_ipe/lod1.glb": {
+  "file": "39e5b466a43653ab2a31c1b4.png",
+  "recipe": "e5da983419afcf42a3837fbaf1026300c36ddbcc49cdca3e5b2997bcf1187dc0",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 37216486,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2365690483,
+    "width": 128
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1163519705,
     "width": 512
    }
   ]
  },
  "equipment/bacamarte_silex/lod0.glb": {
-  "file": "1c2d305060c87520c467e6b2.png",
-  "recipe": "4b99d88fb666d96ec9a3765cc1b11b40c5b1df76102ed29378acb7d55afc6d59",
+  "file": "21faa13e914877cb9b204141.png",
+  "recipe": "ab03bdc99d5bc179db25e79f207c2b3556d57b0615ca448532b9e11ecfdf354c",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2160323232,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1112976544,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2461613396,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/bacamarte_silex/lod1.glb": {
+  "file": "198f675abe483b75c77b7000.png",
+  "recipe": "1f1793c3643724d4986f4890cb180c82cfac5ec99df7853de51847ef7c359ecb",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1624137000,
+    "stamp": 1143831201,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 2905102380,
+    "stamp": 4035260593,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 457527967,
+    "stamp": 3270605040,
     "width": 512
    }
   ]
@@ -4018,55 +4126,109 @@
   ]
  },
  "equipment/besta_tupi/lod0.glb": {
-  "file": "77b9364462f748cadfa3c9da.png",
-  "recipe": "34acf127cc4c22c553ae5aec988bd6000a45cb4cea62f05f2f8581fb169141c3",
+  "file": "6d9076367a4d8d16c64cf271.png",
+  "recipe": "e59f7b2b3cf716aab3614ad12e4e608e2fc9f37df7e5b191101ee7d1a2f14b0a",
   "textures": [
    {
-    "height": 256,
+    "height": 2048,
     "index": 0,
     "role": "normal",
-    "stamp": 3683608665,
-    "width": 256
-   },
-   {
-    "height": 256,
-    "index": 1,
-    "role": "orm",
-    "stamp": 4090261893,
-    "width": 256
+    "stamp": 1712389112,
+    "width": 2048
    },
    {
     "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2034308229,
+    "width": 512
+   },
+   {
+    "height": 2048,
     "index": 2,
     "role": "albedo",
-    "stamp": 1548557114,
-    "width": 512
+    "stamp": 2665841595,
+    "width": 2048
    }
   ]
  },
- "equipment/carabina_explorador/lod0.glb": {
-  "file": "9a8880839f500a20d2e4e890.png",
-  "recipe": "82f2dcad58dd51b97cd3219f5d5c9ad16cf5761a482e3b6dea7109e1aaaf1019",
+ "equipment/besta_tupi/lod1.glb": {
+  "file": "eddcba5273887d2410b93b97.png",
+  "recipe": "ca1f94ff2906d7ae6dc8329ed92368db117d70032d193316aa048117e1ee6daf",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 78867095,
+    "stamp": 3992349197,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 234880851,
+    "stamp": 1646549505,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 3257343654,
+    "stamp": 504578655,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/carabina_explorador/lod0.glb": {
+  "file": "b07945096f8ba05fc3af8065.png",
+  "recipe": "0d01d125551b43947a2056c6e497121c9c3c6a9f73c6a045f9062f05c1207f48",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3279555095,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4000057252,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4154558085,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/carabina_explorador/lod1.glb": {
+  "file": "918493629bc91a1412ad06d3.png",
+  "recipe": "44da14c5d48d3f58700bf84698b18654f3e38dc25bb6a09c4c5af5378e2c8bad",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1325597034,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1183228540,
+    "width": 128
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1088723530,
     "width": 512
    }
   ]
@@ -4099,55 +4261,109 @@
   ]
  },
  "equipment/mosquete_cacador_alfa/lod0.glb": {
-  "file": "f62359c405c56a0614dc3388.png",
-  "recipe": "d91442ea112e4061af0e2c0e328e53dbf6aa33f0614b744c34e9bf33182ab54c",
+  "file": "cfc9309caae18db72917a5a3.png",
+  "recipe": "b7696d1fa1765d8900283de31f2f5608172e9b7a245c41447452a698f835881d",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2778035141,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4219514553,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1019475275,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/mosquete_cacador_alfa/lod1.glb": {
+  "file": "c2fb9f0ac124d0bb00e69410.png",
+  "recipe": "23b0a730a9c4fab5448b82d49724d0b7a8c42a0d5e777c92440a8c39d5f2215f",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 1992579910,
+    "stamp": 1552105025,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 962016041,
+    "stamp": 432021158,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 98643824,
+    "stamp": 791006464,
     "width": 512
    }
   ]
  },
  "equipment/pistola_silex_dupla/lod0.glb": {
-  "file": "8f7463067a679882d5ec6e74.png",
-  "recipe": "28cff3c06e12701c90a513d4bedeed3b5e0243bea66b73e4264157c6855df23c",
+  "file": "1dfd80a239be8a7ac3d45f19.png",
+  "recipe": "ceb5acf83944db36e37a891d85e3537c0b3fab96ca02ea00f56a5e786bc0b116",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3981101286,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2999655246,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 693357959,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/pistola_silex_dupla/lod1.glb": {
+  "file": "068eedc246647f7a67a57fc9.png",
+  "recipe": "dfa62ed35763c2d7039fe72e17a4499b8198a83ca36b223cbd99278c77f9eece",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 3623299594,
+    "stamp": 3313925008,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 3071176568,
+    "stamp": 1551192327,
     "width": 128
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 584982281,
+    "stamp": 2387406103,
     "width": 512
    }
   ]

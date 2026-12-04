@@ -8,45 +8,22 @@ import bpy
 from generators import ankylosaurus_family, carnotaurus_family
 from generators.sculpt import bake as baking
 
-from . import (alpha_musket, bags, barding, barding_texture, blunderbuss, carbine, crossbow,
-               crossbow_texture, firearm_texture, saddle, texture, twin_flintlock, warbow,
-               warbow_texture)
+from . import (alpha_musket, bags, barding, barding_texture, blunderbuss, carbine, crossbow, explorer_bow, saddle,
+               texture, twin_flintlock, warbow, weapon_assembly)
+
+# ART-015: weapons rebuilt as articulated assets with a first-person lod0 and a lod1.
+ARTICULATED = {
+    "equipment_explorer_bow_v1": explorer_bow,
+    "equipment_alpha_musket_v1": alpha_musket,
+    "equipment_twin_flintlock_v1": twin_flintlock,
+    "equipment_carbine_v1": carbine,
+    "equipment_blunderbuss_v1": blunderbuss,
+    "equipment_crossbow_v1": crossbow,
+    "equipment_warbow_v1": warbow,
+}
+ARTICULATED_TEMPLATES = set(ARTICULATED)
 
 SHARP_DEG = 40.0
-
-# Weapon sockets in Blender authoring space (+Z up, front -Y, left +X),
-# parented to `asset_root` with unit scale so Bevy resolves live foregrip IK
-# (`socket_grip_left`) and exact projectile muzzle (`socket_projectile_origin`).
-CROSSBOW_SOCKETS = {
-    "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.022, -0.245, -0.032),
-    "socket_projectile_origin": (0.0, -0.525, 0.056),
-}
-BLUNDERBUSS_SOCKETS = {
-    "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.024, -0.195, -0.038),
-    "socket_projectile_origin": (0.0, -0.502, 0.062),
-}
-CARBINE_SOCKETS = {
-    "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.022, -0.295, -0.032),
-    "socket_projectile_origin": (0.0, -0.842, 0.056),
-}
-TWIN_FLINTLOCK_SOCKETS = {
-    "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.020, -0.215, -0.016),
-    "socket_projectile_origin": (0.0, -0.358, 0.056),
-}
-WARBOW_SOCKETS = {
-    "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.0, -0.265, -0.008),
-    "socket_projectile_origin": (0.016, -0.580, 0.022),
-}
-ALPHA_MUSKET_SOCKETS = {
-    "socket_grip_right": (0.0, 0.0, 0.0),
-    "socket_grip_left": (0.022, -0.320, -0.028),
-    "socket_projectile_origin": (0.0, -1.078, 0.058),
-}
 
 
 def _attach_sockets(root, sockets):
@@ -153,46 +130,9 @@ def build_ankylosaurus_saddle(recipe):
                  sockets=saddle.sockets(width, stirrup_x=0.515, tread_z=-0.520, seat_lift=0.060))
 
 
-def build_crossbow(recipe):
-    """The Besta Tupi carbine-crossbow: one rigid mesh, origin at `socket_weapon_right`."""
-    _build_rigid(crossbow.mesh, crossbow_texture.paint, crossbow_texture.SIZE,
-                 "besta_tupi", "Besta Tupi", "Besta Tupi", recipe,
-                 sockets=CROSSBOW_SOCKETS)
-
-
-def build_blunderbuss(recipe):
-    """Bacamarte de Silex: short flared-muzzle frontier blunderbuss at `socket_weapon_right`."""
-    _build_rigid(blunderbuss.mesh, firearm_texture.paint, firearm_texture.SIZE,
-                 "bacamarte_silex", "Bacamarte de Silex", "Bacamarte de Silex", recipe,
-                 sockets=BLUNDERBUSS_SOCKETS)
-
-
-def build_carbine(recipe):
-    """Carabina de Explorador: long precision Tupi frontier carbine at `socket_weapon_right`."""
-    _build_rigid(carbine.mesh, firearm_texture.paint, firearm_texture.SIZE,
-                 "carabina_explorador", "Carabina de Explorador", "Carabina de Explorador", recipe,
-                 sockets=CARBINE_SOCKETS)
-
-
-def build_twin_flintlock(recipe):
-    """Pistola de Silex Dupla: compact twin-barrel brass flintlock pistol at `socket_weapon_right`."""
-    _build_rigid(twin_flintlock.mesh, firearm_texture.paint, firearm_texture.SIZE,
-                 "pistola_silex_dupla", "Pistola de Silex Dupla", "Pistola de Silex Dupla", recipe,
-                 sockets=TWIN_FLINTLOCK_SOCKETS)
-
-
-def build_warbow(recipe):
-    """Arco Longo de Ipe: tall recurved Ipe warbow with Terror Bird fletched arrow."""
-    _build_rigid(warbow.mesh, warbow_texture.paint, warbow_texture.SIZE,
-                 "arco_longo_ipe", "Arco Longo de Ipe", "Arco Longo de Ipe", recipe,
-                 sockets=WARBOW_SOCKETS)
-
-
-def build_alpha_musket(recipe):
-    """Mosquete Cacador de Alfa: heavy Toxodon-bone armored sniper musket with brass sight."""
-    _build_rigid(alpha_musket.mesh, firearm_texture.paint, firearm_texture.SIZE,
-                 "mosquete_cacador_alfa", "Mosquete Cacador de Alfa", "Mosquete Cacador de Alfa", recipe,
-                 sockets=ALPHA_MUSKET_SOCKETS)
+def build_articulated(recipe, lod=0):
+    """An ART-015 weapon: skinned to its joints, palm and reload sockets, one LOD per call."""
+    weapon_assembly.build(ARTICULATED[recipe["template"]], recipe, lod)
 
 
 def build_hunter_satchel(recipe):
