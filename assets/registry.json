@@ -267,30 +267,42 @@
       "attach": {
         "mode": "socket",
         "rigs": [
-          "humanoid_v1"
+          "humanoid_v1",
+          "humanoid_v2"
         ],
-        "socket": "weapon_right"
+        "socket": "weapon_left"
       },
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 375884,
+          "bytes": 1027816,
           "media_type": "model/gltf-binary",
           "path": "equipment/arco_longo_ipe/lod0.glb",
-          "sha256": "acc3f134d2a69e3ab67b1c82159e157e1730f99dfc997508b3f5171269fcac38",
-          "triangles": 720
+          "sha256": "4f22f7ee1c85b86fa192892b018304a74f8a0e9e2ae59b65faf35260b5533f6e",
+          "triangles": 3172
+        },
+        "lod1": {
+          "bytes": 183872,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/arco_longo_ipe/lod1.glb",
+          "sha256": "262f60f1028cd09ebed4fdc7dd0e59c23fa91786644057d136501db39a62a336",
+          "triangles": 428
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/arco_longo_ipe/provenance.json",
-        "sha256": "483195da58170b253509dac2a1b4c720ff10e43265abbe56675e05a9118ec558"
+        "sha256": "90eecea7f44ffad2307223957976793601512e5f7715552cc1e4fc7f19f06345"
       },
       "sockets": {
+        "arrow_rest": "socket_arrow_rest",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
-        "projectile_origin": "socket_projectile_origin"
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "sight": "socket_sight"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -476,7 +488,8 @@
       "attach": {
         "mode": "socket",
         "rigs": [
-          "humanoid_v1"
+          "humanoid_v1",
+          "humanoid_v2"
         ],
         "socket": "weapon_right"
       },
@@ -484,22 +497,36 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 374476,
+          "bytes": 3921512,
           "media_type": "model/gltf-binary",
           "path": "equipment/bacamarte_silex/lod0.glb",
-          "sha256": "0b6aa355d940016eae9672726aba8d4fb35ab026f3c7c0885d7b0649aa05f790",
-          "triangles": 732
+          "sha256": "a2d093350252dd5a670ab6fff97f551e35df989c543c1530946b963522d2f3e5",
+          "triangles": 4896
+        },
+        "lod1": {
+          "bytes": 314940,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/bacamarte_silex/lod1.glb",
+          "sha256": "c2cfdc1374d8d94ffc1ae7f76e67f1685666ffd5a2d475e98b5a5c4aebe2aa87",
+          "triangles": 684
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/bacamarte_silex/provenance.json",
-        "sha256": "d71a230fe49a3d4a35b01db5aecc5184b71ca3d483510fd0f098266d3ff112e4"
+        "sha256": "9628dbd12243d6abb00b76f7c74a2f77f965b0939f81d54058557b4d06f5b317"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
-        "projectile_origin": "socket_projectile_origin"
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "reload_hammer": "socket_reload_hammer",
+        "reload_muzzle": "socket_reload_muzzle",
+        "reload_pan": "socket_reload_pan",
+        "reload_ramrod": "socket_reload_ramrod",
+        "sight": "socket_sight"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -616,7 +643,8 @@
       "attach": {
         "mode": "socket",
         "rigs": [
-          "humanoid_v1"
+          "humanoid_v1",
+          "humanoid_v2"
         ],
         "socket": "weapon_right"
       },
@@ -624,22 +652,35 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 379156,
+          "bytes": 3729296,
           "media_type": "model/gltf-binary",
           "path": "equipment/besta_tupi/lod0.glb",
-          "sha256": "28079e09dddd48e13e068b62fe5d563599ff245b385646d54da8ed9c57a79061",
-          "triangles": 512
+          "sha256": "957587b7056ff3c6591a30f367f00570e1b61b5c9db09182b5776b51ddeef4ec",
+          "triangles": 3656
+        },
+        "lod1": {
+          "bytes": 290752,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/besta_tupi/lod1.glb",
+          "sha256": "2760dce7db1c8bb22b68f0a792d0d61ce6ecf213433b8a70dd6e81054d4c0da7",
+          "triangles": 732
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/besta_tupi/provenance.json",
-        "sha256": "082d8448fc790988c69d342f23a05161b474afd46679219abe37ee85dbd5b2d2"
+        "sha256": "a9045c852cdcc6b993bfbe43852c89a12875e71ef7a18034f8eeadef8c889bff"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
-        "projectile_origin": "socket_projectile_origin"
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "reload_groove": "socket_reload_groove",
+        "reload_latch": "socket_reload_latch",
+        "reload_string": "socket_reload_string",
+        "sight": "socket_sight"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -844,7 +885,8 @@
       "attach": {
         "mode": "socket",
         "rigs": [
-          "humanoid_v1"
+          "humanoid_v1",
+          "humanoid_v2"
         ],
         "socket": "weapon_right"
       },
@@ -852,22 +894,36 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 387476,
+          "bytes": 4015416,
           "media_type": "model/gltf-binary",
           "path": "equipment/carabina_explorador/lod0.glb",
-          "sha256": "9dbd073942bed9550ebcea68bc8015e092b2960b185668af95ce7aa6ef0071e9",
-          "triangles": 740
+          "sha256": "325402eef393cd9548e091666d5aa7d6ccabd5b049f6d210cc6ca24d490adcbc",
+          "triangles": 4920
+        },
+        "lod1": {
+          "bytes": 307776,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/carabina_explorador/lod1.glb",
+          "sha256": "46d4912ae3bd30bbc58efb0bb79c133a85652c37dc6eb9790a47b912f005f07f",
+          "triangles": 688
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/carabina_explorador/provenance.json",
-        "sha256": "ead3e06527284732f27fc4bec5cf2047de33ea98d4659cfe308ebd8f2944daf9"
+        "sha256": "5ac10b5a36965eeed5c38bcfdf64a330f059049cf13d1cd81e98ac37d66afd63"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
-        "projectile_origin": "socket_projectile_origin"
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "reload_hammer": "socket_reload_hammer",
+        "reload_muzzle": "socket_reload_muzzle",
+        "reload_pan": "socket_reload_pan",
+        "reload_ramrod": "socket_reload_ramrod",
+        "sight": "socket_sight"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -1605,32 +1661,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 6985408,
+          "bytes": 7252740,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod0.glb",
-          "sha256": "bf7bc5463931bcdc034b1b8e8e380509568e0c2431e8f9cf2ecf152ffcf9f21f",
-          "triangles": 17664
+          "sha256": "b9dde5ce9c602a0fd3064819fd5f14c1d8b7bed00e50364249d00fed9f68689f",
+          "triangles": 20072
         },
         "lod1": {
-          "bytes": 1025776,
+          "bytes": 1120412,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_carter/lod1.glb",
-          "sha256": "0882858cf4c12520908adda32f11922c0194e80fc12204a5eafe06a6d924e513",
+          "sha256": "8adaf46b5418443cae6515776011994469f71be8832369f5cc062fa44c0639e5",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_carter/provenance.json",
-        "sha256": "d1251f210396502d1cac50cf2c97b5403edab50368920da556b256b1f8009e18"
+        "sha256": "b3c2d9e0433e717bfe844f781dba2d9907534b4ea972efd8baa734f5c9f5c648"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -1666,32 +1724,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7075788,
+          "bytes": 7575388,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod0.glb",
-          "sha256": "0ec74721d89eebc8d25d045082255e3c6de5e94694a27f1cc77f738f12ca80da",
-          "triangles": 17662
+          "sha256": "c49f53d65db05ec8e3d208fb1a210ef0c03ac7cc866c3e53e4edd91a3335377c",
+          "triangles": 20072
         },
         "lod1": {
-          "bytes": 1043756,
+          "bytes": 1164320,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_grower/lod1.glb",
-          "sha256": "bf1f472baceb3f543da1a23a9f1490ac4b0b1c9f17ada90651bb605296f9bbce",
+          "sha256": "ba8076cd1d5cf94d8125abaca307791605913863d9fe5a08188185b3013a81f9",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_grower/provenance.json",
-        "sha256": "c998b88426bec5e3409be852c05d393d755d6126406bb34bdb2233a5ea0b4e2a"
+        "sha256": "1e99c0070c154349fdafc3231d9f8a4836e58b3a6bff98384ac9ea752d517f61"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -1727,32 +1787,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7325240,
+          "bytes": 7532580,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod0.glb",
-          "sha256": "3856be796c919ba595bef5e18b173d84c01fad712c3cba8438ddcb71ce5e9087",
-          "triangles": 19114
+          "sha256": "4c997d1a16a2743046db876177f44d3a0e5fd1afe41966eef6e83a767d75de68",
+          "triangles": 21628
         },
         "lod1": {
-          "bytes": 1155552,
+          "bytes": 1244724,
           "media_type": "model/gltf-binary",
           "path": "characters/farmer_storekeeper/lod1.glb",
-          "sha256": "575cbdffbb38612889f07bc3ae6c47e7f69f960fda98420741ce96fd57d574f7",
+          "sha256": "de089fcfb33a6a992746f18351e2df35a235ac1053cc3ec764eb786fd0000785",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/farmer_storekeeper/provenance.json",
-        "sha256": "2eb10a68cef889c4c212b780468b8a1c4344fcba75d6044ee97519c3e839f6c4"
+        "sha256": "1ba2f9f2d9a79d5d7b17709d169f56c444681b3d656c6ec3d528cc80fed503cd"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -3648,32 +3710,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7455832,
+          "bytes": 7838236,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod0.glb",
-          "sha256": "dfd9c7722216471e8989a6481afe0c533e86b88372416ea9b6ad0b98107ac9da",
-          "triangles": 17662
+          "sha256": "5992190f409024147ac1cbed59ca70a676c92973ec57c0bb13bd4d699120d75c",
+          "triangles": 18962
         },
         "lod1": {
-          "bytes": 1073428,
+          "bytes": 1162480,
           "media_type": "model/gltf-binary",
           "path": "characters/frontier_soldier/lod1.glb",
-          "sha256": "dbc35fc2ed0725dc9e65ba60d1a9288b0d7c0ad43bf7412902b239de7d3767ca",
+          "sha256": "c4c335e65f09f404eb568602bcce5a39d79c504db09925b5d85b5efd2e10b17e",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/frontier_soldier/provenance.json",
-        "sha256": "a1238c0b583e0eea69b15405d503bbc3bf5217959cd1a43e9761e8e1d779aa27"
+        "sha256": "1e63a3be70b8fa0261f4e9283835406e95c95b10f52daae7dde001599cae5eca"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -3768,32 +3832,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7085416,
+          "bytes": 7564764,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod0.glb",
-          "sha256": "0016619f55c7bc3805ac541a2acf692df11cddb6ff8c38d2d3f1215126ec9f5f",
-          "triangles": 19266
+          "sha256": "2a93b85c8a7991bdf478faaec242b123af14b2bca0f565d828317cb41df78858",
+          "triangles": 20566
         },
         "lod1": {
-          "bytes": 1135508,
+          "bytes": 1246296,
           "media_type": "model/gltf-binary",
           "path": "characters/human_base/lod1.glb",
-          "sha256": "30e5b7262aa764c4ca55191989715f6067af785c53c3e36ad21f9f489acda47f",
+          "sha256": "433f4e4e86292ec213fb6b9c639ffe2098244f3b29263b3b4059e816241ba3f5",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/human_base/provenance.json",
-        "sha256": "e7cc9dccd15283395b1fd65dfd4763f2b613f44868044db8b7f0638a7752d337"
+        "sha256": "33bcea02b459ef3f00347d28696578aa7045924fd13dfade29178677ce5ffc62"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -4021,7 +4087,8 @@
       "attach": {
         "mode": "socket",
         "rigs": [
-          "humanoid_v1"
+          "humanoid_v1",
+          "humanoid_v2"
         ],
         "socket": "weapon_right"
       },
@@ -4029,22 +4096,36 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 373296,
+          "bytes": 3804668,
           "media_type": "model/gltf-binary",
           "path": "equipment/mosquete_cacador_alfa/lod0.glb",
-          "sha256": "9d41526fbf495c5226271a1a15e931b6b803de36ea1fd6bb2a569d181087e1aa",
-          "triangles": 800
+          "sha256": "05a85735b28d68e1340f06b7cae5c89250703bb9851e754051e30ee8c1792f09",
+          "triangles": 4812
+        },
+        "lod1": {
+          "bytes": 289856,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/mosquete_cacador_alfa/lod1.glb",
+          "sha256": "6ca70bfab020bde3e8d3316a11663d826eb74c6cbfb32f8e167f7b6326a4f66c",
+          "triangles": 688
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/mosquete_cacador_alfa/provenance.json",
-        "sha256": "127bfa0ba42d4dfaec2716395003c4a50f4aa50a64a095a3c90646da60ef4b48"
+        "sha256": "aae0cb4b7f3340b40acaf8f56e2cd6b1afb46e53f6925b802b897f7cdad76c2b"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
-        "projectile_origin": "socket_projectile_origin"
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "reload_hammer": "socket_reload_hammer",
+        "reload_muzzle": "socket_reload_muzzle",
+        "reload_pan": "socket_reload_pan",
+        "reload_ramrod": "socket_reload_ramrod",
+        "sight": "socket_sight"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4310,7 +4391,8 @@
       "attach": {
         "mode": "socket",
         "rigs": [
-          "humanoid_v1"
+          "humanoid_v1",
+          "humanoid_v2"
         ],
         "socket": "weapon_right"
       },
@@ -4318,22 +4400,35 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 379736,
+          "bytes": 1380428,
           "media_type": "model/gltf-binary",
           "path": "equipment/pistola_silex_dupla/lod0.glb",
-          "sha256": "a0274783a8276c22cb08f5dcae2dccacfd0ab27170b46cfe12b99177c7ed7a22",
-          "triangles": 764
+          "sha256": "1dc6c1fc17bfd670f5c100babefcb1a42c4a4c3151b6c78a780e82218f558683",
+          "triangles": 3020
+        },
+        "lod1": {
+          "bytes": 269768,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/pistola_silex_dupla/lod1.glb",
+          "sha256": "1cb7da83ce58d98759ec185a6d78bcf42ef360ac9f31d2206449a9bf7ce3b979",
+          "triangles": 660
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/pistola_silex_dupla/provenance.json",
-        "sha256": "039afae2f61b369045d79a98be4adc34f4204309ee50eab343e2f5dee590a27c"
+        "sha256": "64e35aef501bafae180b21ba2e05d1e2fe40048a75f8cc297a46233627db9f56"
       },
       "sockets": {
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
-        "projectile_origin": "socket_projectile_origin"
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "reload_breech": "socket_reload_breech",
+        "reload_hammer": "socket_reload_hammer",
+        "reload_pan": "socket_reload_pan",
+        "sight": "socket_sight"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4703,32 +4798,34 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7505208,
+          "bytes": 7618572,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod0.glb",
-          "sha256": "9840a660dcbbb478591dfd92318f7f44f5166d0b32968d85a76890dee1af524c",
-          "triangles": 19116
+          "sha256": "e7e4e5653431a715518e94efd26ecfdba5bd927f968da41a27c81dbcce054221",
+          "triangles": 21260
         },
         "lod1": {
-          "bytes": 1162352,
+          "bytes": 1252080,
           "media_type": "model/gltf-binary",
           "path": "characters/relic_scout/lod1.glb",
-          "sha256": "f88f0e2f58fc3bf0488b5da1071ab293e491cc7cb25ef913f40e0b1750797551",
+          "sha256": "4451679128ef9bbb8dba8346727b4359f4cf856021f5d38036c8e69df5fba762",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/relic_scout/provenance.json",
-        "sha256": "36d74edd606d4ea2d271dfafe211bfb38314ebb3d6da5c44b4a7bbe4027c7a36"
+        "sha256": "140155b1ad911aa33f334ddcc0abf374e09baaf70bc44c217d2f00df81525aa8"
       },
-      "rig": "humanoid_v1",
+      "rig": "humanoid_v2",
       "sockets": {
         "back": "socket_back",
         "grip_left": "socket_grip_left",
         "grip_right": "socket_grip_right",
         "head": "socket_head",
         "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
         "saddle": "socket_saddle",
         "seat": "socket_seat",
         "weapon_left": "socket_weapon_left",
@@ -5089,9 +5186,53 @@
       },
       "type": "creature",
       "visual_review": "pending"
+    },
+    "arco_explorador": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "weapon_left"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 958720,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/arco_explorador/lod0.glb",
+          "sha256": "b4e595accfcaf799e2a727cf53478843fe7b36746c97165c19e52829f6b3dfab",
+          "triangles": 2348
+        },
+        "lod1": {
+          "bytes": 168444,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/arco_explorador/lod1.glb",
+          "sha256": "5b674eaf0850e75877713ebfa8a261d5c8697dc137848bd2939bfc0a672a000d",
+          "triangles": 396
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/arco_explorador/provenance.json",
+        "sha256": "f42113c4853a72cf58df00bab96b572789b210016efde9daf85ef1801358c27d"
+      },
+      "sockets": {
+        "arrow_rest": "socket_arrow_rest",
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "sight": "socket_sight"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 474,
+  "revision": 475,
   "schema_version": 1
 }

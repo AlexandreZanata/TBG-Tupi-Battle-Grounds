@@ -2,6 +2,7 @@
   "schema_version": 1,
   "rigs": {
     "humanoid_v1": "human",
+    "humanoid_v2": "human",
     "theropod_light_v1": "raptor",
     "carnotaurus_heavy_v1": "carnotaurus",
     "ankylosaurus_tank_v1": "ankylosaurus",

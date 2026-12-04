@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "a082ae3117a79c48b62e9de6ee87639ae127f21efef534413c85f28e519b4ec3",
+  "generator_sources_sha256": "d492b18d17966331da855c52e6b4fe4b65a4fed663b609a764dedc238b7f9d92",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/equipment/arco_longo_ipe.json",
-    "sha256": "7fa151ebb3572eaaab7a35ec5cea67ffb1eb60bfe754240bae54b3bed3cd9ad2"
+    "sha256": "431aad7ca91872372693d918c6e5f52c7e32423f098ee9193d453da58ef5879d"
   },
   "schema_version": 1,
   "seed": 3304,

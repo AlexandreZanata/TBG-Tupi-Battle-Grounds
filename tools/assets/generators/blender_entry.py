@@ -65,12 +65,13 @@ BUILDERS = {
     "equipment_carnotaurus_saddle_v1": equipment.build_carnotaurus_saddle,
     "equipment_raptor_barding_v1": equipment.build_raptor_barding,
     "equipment_ankylosaurus_saddle_v1": equipment.build_ankylosaurus_saddle,
-    "equipment_crossbow_v1": equipment.build_crossbow,
-    "equipment_blunderbuss_v1": equipment.build_blunderbuss,
-    "equipment_carbine_v1": equipment.build_carbine,
-    "equipment_twin_flintlock_v1": equipment.build_twin_flintlock,
-    "equipment_warbow_v1": equipment.build_warbow,
-    "equipment_alpha_musket_v1": equipment.build_alpha_musket,
+    "equipment_crossbow_v1": equipment.build_articulated,
+    "equipment_blunderbuss_v1": equipment.build_articulated,
+    "equipment_carbine_v1": equipment.build_articulated,
+    "equipment_twin_flintlock_v1": equipment.build_articulated,
+    "equipment_warbow_v1": equipment.build_articulated,
+    "equipment_explorer_bow_v1": equipment.build_articulated,
+    "equipment_alpha_musket_v1": equipment.build_articulated,
     "equipment_bag_satchel_v1": equipment.build_hunter_satchel,
     "equipment_bag_pack_v1": equipment.build_explorer_pack,
     humanoid_family.TEMPLATE: humanoid.build,
@@ -88,6 +89,7 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      "equipment_ankylosaurus_saddle_v1", "equipment_crossbow_v1",
                                      "equipment_blunderbuss_v1", "equipment_carbine_v1",
                                      "equipment_twin_flintlock_v1", "equipment_warbow_v1",
+                                     "equipment_explorer_bow_v1",
                                      "equipment_alpha_musket_v1",
                                      "equipment_bag_satchel_v1", "equipment_bag_pack_v1",
                                      humanoid_family.TEMPLATE,
@@ -136,6 +138,11 @@ def main():
     if recipe["template"] == "env_ancestral_gateway_ruin":
         bpy.ops.wm.read_factory_settings(use_empty=True)
         ancestral_gateway.build(recipe, distant=True)
+        export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])
+    if recipe["template"] in equipment.ARTICULATED_TEMPLATES:
+        # ART-015: the third-person LOD of an articulated weapon, same joints and sockets.
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        BUILDERS[recipe["template"]](recipe, lod=1)
         export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])
     result = {"blender_version": bpy.app.version_string, "export_settings": applied}
     (out_dir / "blender_result.json").write_text(json.dumps(result, sort_keys=True), encoding="ascii")

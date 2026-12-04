@@ -9,7 +9,9 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mounted import _load, _play, _seat_offset
+from generators.humanoid_digits import bone_names
 
 
 def attach(child, socket, offset=None):
@@ -60,6 +62,13 @@ def inside(surface, point):
     return votes >= 2
 
 
+def digit_groups(model, side):
+    """The thumb and finger vertex groups of one hand: per phalanx on `humanoid_v2`, merged on `humanoid_v1`."""
+    obj = next(o for o in model["objects"] if o.type == "MESH" and o.vertex_groups)
+    v2 = bone_names(side)
+    return v2 if all(name in obj.vertex_groups for name in v2) else ["thumb_" + side, "fingers_" + side]
+
+
 def vertex_contacts(model, group_names, other, other_labels=None):
     graph = bpy.context.evaluated_depsgraph_get()
     obj = next(o for o in model["objects"] if o.type == "MESH" and o.vertex_groups)
@@ -69,7 +78,8 @@ def vertex_contacts(model, group_names, other, other_labels=None):
     dist = []
     deepest = None
     for v in mesh.vertices:
-        if not any(g.group in groups and g.weight > 0.5 for g in v.groups):
+        # Summed, so a v2 vertex blended between two phalanges still counts as finger skin.
+        if sum(g.weight for g in v.groups if g.group in groups) <= 0.5:
             continue
         point = skin.matrix_world @ v.co
         nearest, _, face, d = other.find_nearest(point)
@@ -107,7 +117,7 @@ def sample(source):
             bpy.context.view_layer.update()
             weapon_surface = surfaces(weapon["objects"])
             record[f"{clip}_{frame}"] = {
-                side: vertex_contacts(model, ("thumb_" + side, "fingers_" + side), weapon_surface)
+                side: vertex_contacts(model, digit_groups(model, side), weapon_surface)
                 for side in ("l", "r")
             }
     mount = _load(assets / "creatures/raptor_forest/lod0.glb")

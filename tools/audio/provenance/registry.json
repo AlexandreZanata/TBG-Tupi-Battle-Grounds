@@ -5420,7 +5420,7 @@
   "sfx_arco_longo_ipe_equip_01": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5454,7 +5454,7 @@
   "sfx_arco_longo_ipe_equip_02": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5488,7 +5488,7 @@
   "sfx_arco_longo_ipe_impact_01": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5537,7 +5537,7 @@
   "sfx_arco_longo_ipe_impact_02": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5586,7 +5586,7 @@
   "sfx_arco_longo_ipe_impact_03": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5635,7 +5635,7 @@
   "sfx_arco_longo_ipe_mech_01": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5663,7 +5663,7 @@
   "sfx_arco_longo_ipe_mech_02": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5691,7 +5691,7 @@
   "sfx_arco_longo_ipe_reload_01": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5733,7 +5733,7 @@
   "sfx_arco_longo_ipe_reload_02": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5775,7 +5775,7 @@
   "sfx_arco_longo_ipe_shot_01": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5821,7 +5821,7 @@
   "sfx_arco_longo_ipe_shot_02": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5867,7 +5867,7 @@
   "sfx_arco_longo_ipe_shot_03": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -5913,7 +5913,7 @@
   "sfx_arco_longo_ipe_shot_04": {
     "recipe": "recipes/weapons/arco-longo-ipe.json",
     "recipe_version": 1,
-    "recipe_sha256": "6b4bc7b2a1fc3d93fce6c6758a0c92a059f46b2501a75a140f638ce7332729c2",
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
     "variant": 4,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8410,7 +8410,7 @@
   "sfx_bacamarte_silex_equip_01": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8445,7 +8445,7 @@
   "sfx_bacamarte_silex_equip_02": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8480,7 +8480,7 @@
   "sfx_bacamarte_silex_impact_01": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8518,7 +8518,7 @@
   "sfx_bacamarte_silex_impact_02": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8556,7 +8556,7 @@
   "sfx_bacamarte_silex_impact_03": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8594,7 +8594,7 @@
   "sfx_bacamarte_silex_mech_01": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8623,7 +8623,7 @@
   "sfx_bacamarte_silex_mech_02": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8652,7 +8652,7 @@
   "sfx_bacamarte_silex_reload_01": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8695,7 +8695,7 @@
   "sfx_bacamarte_silex_reload_02": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8738,7 +8738,7 @@
   "sfx_bacamarte_silex_shot_01": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8779,7 +8779,7 @@
   "sfx_bacamarte_silex_shot_02": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8820,7 +8820,7 @@
   "sfx_bacamarte_silex_shot_03": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -8861,7 +8861,7 @@
   "sfx_bacamarte_silex_shot_04": {
     "recipe": "recipes/weapons/bacamarte-silex.json",
     "recipe_version": 1,
-    "recipe_sha256": "3b97ca36661ca133a13bd6910895e040d5958c52671437ec867ec83a1f1d1f35",
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
     "variant": 4,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9427,7 +9427,7 @@
   "sfx_besta_tupi_equip_01": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9462,7 +9462,7 @@
   "sfx_besta_tupi_equip_02": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9497,7 +9497,7 @@
   "sfx_besta_tupi_impact_01": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9546,7 +9546,7 @@
   "sfx_besta_tupi_impact_02": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9595,7 +9595,7 @@
   "sfx_besta_tupi_impact_03": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9644,7 +9644,7 @@
   "sfx_besta_tupi_mech_01": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9679,7 +9679,7 @@
   "sfx_besta_tupi_mech_02": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9714,7 +9714,7 @@
   "sfx_besta_tupi_reload_01": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9748,7 +9748,7 @@
   "sfx_besta_tupi_reload_02": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9782,7 +9782,7 @@
   "sfx_besta_tupi_shot_01": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9831,7 +9831,7 @@
   "sfx_besta_tupi_shot_02": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9880,7 +9880,7 @@
   "sfx_besta_tupi_shot_03": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -9929,7 +9929,7 @@
   "sfx_besta_tupi_shot_04": {
     "recipe": "recipes/weapons/besta-tupi.json",
     "recipe_version": 1,
-    "recipe_sha256": "6aabd82778f882349ea4363eeea2963bf9e641e603ac94df15a70f0a98dc6dd0",
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
     "variant": 4,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13017,7 +13017,7 @@
   "sfx_carabina_explorador_equip_01": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13052,7 +13052,7 @@
   "sfx_carabina_explorador_equip_02": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13087,7 +13087,7 @@
   "sfx_carabina_explorador_impact_01": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13125,7 +13125,7 @@
   "sfx_carabina_explorador_impact_02": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13163,7 +13163,7 @@
   "sfx_carabina_explorador_impact_03": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13201,7 +13201,7 @@
   "sfx_carabina_explorador_mech_01": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13230,7 +13230,7 @@
   "sfx_carabina_explorador_mech_02": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13259,7 +13259,7 @@
   "sfx_carabina_explorador_reload_01": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13300,7 +13300,7 @@
   "sfx_carabina_explorador_reload_02": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13341,7 +13341,7 @@
   "sfx_carabina_explorador_shot_01": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13388,7 +13388,7 @@
   "sfx_carabina_explorador_shot_02": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13435,7 +13435,7 @@
   "sfx_carabina_explorador_shot_03": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -13482,7 +13482,7 @@
   "sfx_carabina_explorador_shot_04": {
     "recipe": "recipes/weapons/carabina-explorador.json",
     "recipe_version": 1,
-    "recipe_sha256": "021783d2b1691725ab09c07dfc6a51f23e58c19ed0b904893e70da38624c7677",
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
     "variant": 4,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20168,7 +20168,7 @@
   "sfx_mosquete_cacador_alfa_equip_01": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20203,7 +20203,7 @@
   "sfx_mosquete_cacador_alfa_equip_02": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20238,7 +20238,7 @@
   "sfx_mosquete_cacador_alfa_impact_01": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20282,7 +20282,7 @@
   "sfx_mosquete_cacador_alfa_impact_02": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20326,7 +20326,7 @@
   "sfx_mosquete_cacador_alfa_impact_03": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20370,7 +20370,7 @@
   "sfx_mosquete_cacador_alfa_mech_01": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20399,7 +20399,7 @@
   "sfx_mosquete_cacador_alfa_mech_02": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20428,7 +20428,7 @@
   "sfx_mosquete_cacador_alfa_reload_01": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20477,7 +20477,7 @@
   "sfx_mosquete_cacador_alfa_reload_02": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20526,7 +20526,7 @@
   "sfx_mosquete_cacador_alfa_shot_01": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20575,7 +20575,7 @@
   "sfx_mosquete_cacador_alfa_shot_02": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20624,7 +20624,7 @@
   "sfx_mosquete_cacador_alfa_shot_03": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -20673,7 +20673,7 @@
   "sfx_mosquete_cacador_alfa_shot_04": {
     "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
     "recipe_version": 1,
-    "recipe_sha256": "56d53d3baf4f8e0995fc0f543cd35c7f37fb826dedfe67c1f0637f9f2cbd8375",
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
     "variant": 4,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21229,7 +21229,7 @@
   "sfx_pistola_silex_dupla_equip_01": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21264,7 +21264,7 @@
   "sfx_pistola_silex_dupla_equip_02": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21299,7 +21299,7 @@
   "sfx_pistola_silex_dupla_impact_01": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21334,7 +21334,7 @@
   "sfx_pistola_silex_dupla_impact_02": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21369,7 +21369,7 @@
   "sfx_pistola_silex_dupla_impact_03": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21404,7 +21404,7 @@
   "sfx_pistola_silex_dupla_mech_01": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21433,7 +21433,7 @@
   "sfx_pistola_silex_dupla_mech_02": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21462,7 +21462,7 @@
   "sfx_pistola_silex_dupla_reload_01": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21497,7 +21497,7 @@
   "sfx_pistola_silex_dupla_reload_02": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21532,7 +21532,7 @@
   "sfx_pistola_silex_dupla_shot_01": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 1,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21573,7 +21573,7 @@
   "sfx_pistola_silex_dupla_shot_02": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 2,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21614,7 +21614,7 @@
   "sfx_pistola_silex_dupla_shot_03": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 3,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -21655,7 +21655,7 @@
   "sfx_pistola_silex_dupla_shot_04": {
     "recipe": "recipes/weapons/pistola-silex-dupla.json",
     "recipe_version": 1,
-    "recipe_sha256": "e8e0edbb1265a9f0b7822fb33913cdfb5da6e0f45d5d9bd2776f095be9a1902b",
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
     "variant": 4,
     "shift_st": 0.0,
     "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
@@ -31767,6 +31767,3619 @@
       "normalize",
       "fade",
       "vorbis-q3"
+    ]
+  },
+  "sfx_arco_explorador_contact_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_contact_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_contact_03": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_draw_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_draw_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_draw_03": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_equip_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_19291",
+        "license": "CC0-1.0",
+        "author": "martian",
+        "title": "foley cloth rustle.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_equip_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_19291",
+        "license": "CC0-1.0",
+        "author": "martian",
+        "title": "foley cloth rustle.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_impact_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_138480",
+        "license": "CC0-1.0",
+        "author": "JustInvoke",
+        "title": "Bullet Blood 3"
+      },
+      {
+        "key": "fs_528263",
+        "license": "CC0-1.0",
+        "author": "magnuswaker",
+        "title": "Pound of Flesh 2"
+      },
+      {
+        "key": "fs_534956",
+        "license": "CC0-1.0",
+        "author": "JoeDinesSound",
+        "title": "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01.wav"
+      },
+      {
+        "key": "fs_536068",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Release Hit"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_impact_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_138480",
+        "license": "CC0-1.0",
+        "author": "JustInvoke",
+        "title": "Bullet Blood 3"
+      },
+      {
+        "key": "fs_528263",
+        "license": "CC0-1.0",
+        "author": "magnuswaker",
+        "title": "Pound of Flesh 2"
+      },
+      {
+        "key": "fs_534956",
+        "license": "CC0-1.0",
+        "author": "JoeDinesSound",
+        "title": "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01.wav"
+      },
+      {
+        "key": "fs_536068",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Release Hit"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_impact_03": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_138480",
+        "license": "CC0-1.0",
+        "author": "JustInvoke",
+        "title": "Bullet Blood 3"
+      },
+      {
+        "key": "fs_528263",
+        "license": "CC0-1.0",
+        "author": "magnuswaker",
+        "title": "Pound of Flesh 2"
+      },
+      {
+        "key": "fs_534956",
+        "license": "CC0-1.0",
+        "author": "JoeDinesSound",
+        "title": "ARROW_WOOD_IMPACT_SINGLE_ARCHERY_01.wav"
+      },
+      {
+        "key": "fs_536068",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Release Hit"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_mech_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_mech_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_nock_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536067",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Loading"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_nock_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536067",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Loading"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_nock_03": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536067",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Loading"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_reload_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_19291",
+        "license": "CC0-1.0",
+        "author": "martian",
+        "title": "foley cloth rustle.wav"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_reload_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_19291",
+        "license": "CC0-1.0",
+        "author": "martian",
+        "title": "foley cloth rustle.wav"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_shot_01": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_394186",
+        "license": "CC0-1.0",
+        "author": "saturdaysoundguy",
+        "title": "Slingshot Fly by 2.wav"
+      },
+      {
+        "key": "fs_536068",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Release Hit"
+      },
+      {
+        "key": "fs_542559",
+        "license": "CC0-1.0",
+        "author": "matthewHoldenSound",
+        "title": "OWI_Bow string thwang.wav"
+      }
+    ],
+    "synth_layers": [
+      "pluck",
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_shot_02": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_394186",
+        "license": "CC0-1.0",
+        "author": "saturdaysoundguy",
+        "title": "Slingshot Fly by 2.wav"
+      },
+      {
+        "key": "fs_536068",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Release Hit"
+      },
+      {
+        "key": "fs_542559",
+        "license": "CC0-1.0",
+        "author": "matthewHoldenSound",
+        "title": "OWI_Bow string thwang.wav"
+      }
+    ],
+    "synth_layers": [
+      "pluck",
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_shot_03": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_394186",
+        "license": "CC0-1.0",
+        "author": "saturdaysoundguy",
+        "title": "Slingshot Fly by 2.wav"
+      },
+      {
+        "key": "fs_536068",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Release Hit"
+      },
+      {
+        "key": "fs_542559",
+        "license": "CC0-1.0",
+        "author": "matthewHoldenSound",
+        "title": "OWI_Bow string thwang.wav"
+      }
+    ],
+    "synth_layers": [
+      "pluck",
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_explorador_shot_04": {
+    "recipe": "recipes/weapons/arco-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "605cc7c9c31a0ada05095145267ffbfd0cf90fd85c76641fa8622d13e29bceb4",
+    "variant": 4,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_394186",
+        "license": "CC0-1.0",
+        "author": "saturdaysoundguy",
+        "title": "Slingshot Fly by 2.wav"
+      },
+      {
+        "key": "fs_536068",
+        "license": "CC0-1.0",
+        "author": "EminYILDIRIM",
+        "title": "Bow Release Hit"
+      },
+      {
+        "key": "fs_542559",
+        "license": "CC0-1.0",
+        "author": "matthewHoldenSound",
+        "title": "OWI_Bow string thwang.wav"
+      }
+    ],
+    "synth_layers": [
+      "pluck",
+      "whoosh"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_contact_01": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_481831",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R12-63-Sitting Down on Horse Saddle.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_contact_02": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_481831",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R12-63-Sitting Down on Horse Saddle.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_contact_03": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_481831",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R12-63-Sitting Down on Horse Saddle.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_draw_01": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_377552",
+        "license": "CC0-1.0",
+        "author": "Mafon2",
+        "title": "Wooden Creak"
+      },
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_draw_02": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_377552",
+        "license": "CC0-1.0",
+        "author": "Mafon2",
+        "title": "Wooden Creak"
+      },
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_draw_03": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_377552",
+        "license": "CC0-1.0",
+        "author": "Mafon2",
+        "title": "Wooden Creak"
+      },
+      {
+        "key": "fs_490556",
+        "license": "CC0-1.0",
+        "author": "Paveroux",
+        "title": "Bow Drawn"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_nock_01": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      }
+    ],
+    "synth_layers": [
+      "pluck"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_nock_02": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      }
+    ],
+    "synth_layers": [
+      "pluck"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_arco_longo_ipe_nock_03": {
+    "recipe": "recipes/weapons/arco-longo-ipe.json",
+    "recipe_version": 1,
+    "recipe_sha256": "f6eb0698140790a740abbbf902e0843881adf14050b7abdf9b10b6aec0fb903d",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      }
+    ],
+    "synth_layers": [
+      "pluck"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_cock_01": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_cock_02": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_cock_03": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_contact_01": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_contact_02": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_contact_03": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_prime_01": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_prime_02": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_prime_03": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_ramrod_01": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_ramrod_02": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_bacamarte_silex_ramrod_03": {
+    "recipe": "recipes/weapons/bacamarte-silex.json",
+    "recipe_version": 1,
+    "recipe_sha256": "82771d9fbe5da4baab0b506f4f8c2ffd891a99a216553daa1a493b00b4b4c762",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_contact_01": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_contact_02": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_contact_03": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_345003",
+        "license": "CC0-1.0",
+        "author": "DJSnowgoat",
+        "title": "chopsticks.wav"
+      },
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_draw_01": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      },
+      {
+        "key": "fs_660765",
+        "license": "CC0-1.0",
+        "author": "MadPanCake",
+        "title": "Loading a Ballista"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_draw_02": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      },
+      {
+        "key": "fs_660765",
+        "license": "CC0-1.0",
+        "author": "MadPanCake",
+        "title": "Loading a Ballista"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_draw_03": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_559079",
+        "license": "CC0-1.0",
+        "author": "Nox_Sound",
+        "title": "Foley_Leather_Stress_Mono.wav"
+      },
+      {
+        "key": "fs_660765",
+        "license": "CC0-1.0",
+        "author": "MadPanCake",
+        "title": "Loading a Ballista"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_latch_01": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_397602",
+        "license": "CC0-1.0",
+        "author": "Nightflame",
+        "title": "Latch Clicks"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_latch_02": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_397602",
+        "license": "CC0-1.0",
+        "author": "Nightflame",
+        "title": "Latch Clicks"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_latch_03": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_397602",
+        "license": "CC0-1.0",
+        "author": "Nightflame",
+        "title": "Latch Clicks"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_nock_01": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_nock_02": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_besta_tupi_nock_03": {
+    "recipe": "recipes/weapons/besta-tupi.json",
+    "recipe_version": 1,
+    "recipe_sha256": "4154bff4e9223a0c99b54e3b37538811d82f05efb83cf08514a891648dca4e48",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_347884",
+        "license": "CC0-1.0",
+        "author": "arcandio",
+        "title": "Razorback Archery.wav"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_cock_01": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_cock_02": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_cock_03": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_contact_01": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_contact_02": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_contact_03": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_prime_01": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_prime_02": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_prime_03": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_ramrod_01": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_ramrod_02": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_carabina_explorador_ramrod_03": {
+    "recipe": "recipes/weapons/carabina-explorador.json",
+    "recipe_version": 1,
+    "recipe_sha256": "7b11684354e13970c4e533581428eb6d4bf7765f8f1c26a1528eb624d5c9eb0a",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_cock_01": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_cock_02": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_cock_03": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_contact_01": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_contact_02": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_contact_03": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_prime_01": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_prime_02": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_prime_03": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_ramrod_01": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_ramrod_02": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_mosquete_cacador_alfa_ramrod_03": {
+    "recipe": "recipes/weapons/mosquete-cacador-alfa.json",
+    "recipe_version": 1,
+    "recipe_sha256": "d1c25d6815be0dd701f29a66681b696dfda8a6562f5f34108ce9dd62cb4c8efb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_462579",
+        "license": "CC0-1.0",
+        "author": "JoeDoe22",
+        "title": "pulling out a sword or knife and putting it back"
+      },
+      {
+        "key": "fs_486294",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "R26-14-Hitting Metal with Wood..wav"
+      },
+      {
+        "key": "fs_817931",
+        "license": "CC0-1.0",
+        "author": "jriches1",
+        "title": "Ram rod slide out"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "decay",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_close_01": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_close_02": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_close_03": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_cock_01": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_cock_02": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_cock_03": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_52202",
+        "license": "CC0-1.0",
+        "author": "sentryx86",
+        "title": "Single Barreled Shotgun Loading.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "mix",
+      "normalize",
+      "peak",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_contact_01": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_contact_02": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_contact_03": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_536187",
+        "license": "CC0-1.0",
+        "author": "IENBA",
+        "title": "Leather Creak / Stretching"
+      },
+      {
+        "key": "fs_722039",
+        "license": "CC0-1.0",
+        "author": "Canakinsound",
+        "title": "Coin pouch handle and movement foley"
+      },
+      {
+        "key": "fs_734609",
+        "license": "CC0-1.0",
+        "author": "Vrymaa",
+        "title": "Arrow - Bow manipulation & tree branch"
+      }
+    ],
+    "synth_layers": [],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_prime_01": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 1,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_prime_02": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 2,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
+    ]
+  },
+  "sfx_pistola_silex_dupla_prime_03": {
+    "recipe": "recipes/weapons/pistola-silex-dupla.json",
+    "recipe_version": 1,
+    "recipe_sha256": "5e7bdd08056161ea883884cb40d39d56fb9728171fef7d85bfcdee7ae09953fb",
+    "variant": 3,
+    "shift_st": 0.0,
+    "origin": "licensed recordings and synthesis layers, edited by the TBG Audio Factory",
+    "sources": [
+      {
+        "key": "fs_137259",
+        "license": "CC0-1.0",
+        "author": "xenognosis",
+        "title": "Salt pour.wav"
+      },
+      {
+        "key": "fs_675634",
+        "license": "CC0-1.0",
+        "author": "craigsmith",
+        "title": "S25-07 Winchester rifle cocking lever; cocking hammer; indoors.wav"
+      }
+    ],
+    "synth_layers": [
+      "thump"
+    ],
+    "model": null,
+    "prompt": null,
+    "processing": [
+      "align_onset",
+      "fade",
+      "highpass",
+      "lowpass",
+      "mix",
+      "normalize",
+      "trim",
+      "varispeed",
+      "vorbis-q4"
     ]
   }
 }

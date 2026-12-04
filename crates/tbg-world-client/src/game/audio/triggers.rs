@@ -32,7 +32,10 @@ use super::output_web::WebAudioBackend;
 use super::{mixer::SharedMixer, native_playback::NativePlayback};
 
 /// Weapon events decoded ahead for the local loadout so the first shot starts on its frame.
-const WARMED_WEAPON_EVENTS: [&str; 5] = ["shot", "impact", "reload", "mech", "equip"];
+const WARMED_WEAPON_EVENTS: [&str; 14] = [
+    "shot", "impact", "reload", "mech", "equip", "contact", "draw", "nock", "latch", "ramrod",
+    "prime", "cock", "close", "ready",
+];
 
 /// Edge memory, cooldowns and variation state of everything the client voices.
 #[derive(Resource, Default)]
