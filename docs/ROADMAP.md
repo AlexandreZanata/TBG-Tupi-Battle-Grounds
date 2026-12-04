@@ -52,6 +52,13 @@ Forest. New species wait for the owner's choice of proposal (SR11).
 average, stable, without lowering texture quality, plus the server
 targets of C024. Measured: [PERF00–PERF02](perf/evidence/PERF00-PERF02.md).
 
+## Procedural Audio Factory track
+
+[BIO00–BIO20](audio/ROADMAP.md) replaces legacy production tooling in
+stages under [ADR-0043](decisions/ADR-0043-procedural-audio-pilot.md).
+The [initial pilot](audio/evidence/BIO00-BIO06.md) produces and verifies
+candidate files offline. Owner listening approval opens the catalogue migration.
+
 ## Asset Factory track
 
 The complementary track AF00 to AF11 produces and validates the visual
