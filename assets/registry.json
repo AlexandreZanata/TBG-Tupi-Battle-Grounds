@@ -1492,6 +1492,1005 @@
       "type": "fixture",
       "visual_review": "pending"
     },
+    "flora_archaefructus_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 490796,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_a/lod0.glb",
+          "sha256": "82eeca81fa69d557c6c81fa5fe3f440ebf2d4720973b2c0aeeec5498a31b34e3",
+          "triangles": 1984
+        },
+        "lod1": {
+          "bytes": 198028,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_a/lod1.glb",
+          "sha256": "19134522ecd17313be13f014b6efbbbd7e0d1c596fd7facce632f4ea2a85d688",
+          "triangles": 912
+        },
+        "lod2": {
+          "bytes": 70844,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_a/lod2.glb",
+          "sha256": "2d8dfc506ddb32d447dfcf1d730ac90d62f1358d4fd523841ba8335adeb7aaaa",
+          "triangles": 360
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_archaefructus_a/provenance.json",
+        "sha256": "cf1aab7f4a7fed4dbacdb1ee37190bc206ab4ea959ff28cf45f72610829300b4"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_archaefructus_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 544196,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_b/lod0.glb",
+          "sha256": "78edeac8863f093d074a700a77d0031a5a80ac3cce01dca7de208678f56dcfd8",
+          "triangles": 2840
+        },
+        "lod1": {
+          "bytes": 225336,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_b/lod1.glb",
+          "sha256": "3fab7698303d0fa4f07ffd3497ffc0be4822aa2a62535cb256cdc0ffa2b662ac",
+          "triangles": 1312
+        },
+        "lod2": {
+          "bytes": 81848,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_b/lod2.glb",
+          "sha256": "902e92d556888361aa3ce4235354a41b9c15d0339a0d3a54fb242a86acc89953",
+          "triangles": 512
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_archaefructus_b/provenance.json",
+        "sha256": "6301699b2120c55884872c6f4568d88b908ab36ce569c8740cd2c4627dbb1e3c"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_archaefructus_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 501040,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_c/lod0.glb",
+          "sha256": "0c09851987cb5647100a67f88db25400857094b871ae6135f9b138586f669874",
+          "triangles": 2172
+        },
+        "lod1": {
+          "bytes": 204712,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_c/lod1.glb",
+          "sha256": "b2e154beee6e7d14c0a2be375a0e142d472be2dfff4ef021e00da860a71c3c44",
+          "triangles": 1020
+        },
+        "lod2": {
+          "bytes": 73308,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_archaefructus_c/lod2.glb",
+          "sha256": "3b65152a70654189566d7d10a46d4d5f7c8e9f2be380f6fe3d320e8bae53e007",
+          "triangles": 396
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_archaefructus_c/provenance.json",
+        "sha256": "d8a936b632206a91272622e2021947345561e82806bb0d3cf6aa248301d388b7"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_brachyphyllum_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 4279532,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_a/lod0.glb",
+          "sha256": "45f02dc52e1229c61b430d5ea8880dc1a5c31c049434680646eecd5ad97e083a",
+          "triangles": 8172
+        },
+        "lod1": {
+          "bytes": 1494624,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_a/lod1.glb",
+          "sha256": "b0e7a3219f7fad5dceeba1488f580a5795e6d55220967583062a87b874eaf3e5",
+          "triangles": 3616
+        },
+        "lod2": {
+          "bytes": 501076,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_a/lod2.glb",
+          "sha256": "6fa65096c234912689251d1d4fe1efcd4561b323949672c0cd709b4756c20a59",
+          "triangles": 1162
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_brachyphyllum_a/provenance.json",
+        "sha256": "a2a13ffaddbe23804acbe3ed4f8f8eb08d4a1714fc51f3608a1c585af2a24391"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_brachyphyllum_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 4355160,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_b/lod0.glb",
+          "sha256": "2ebfcbae2ec8d4ab2f4864c1b41398e0110ee7e2dab384eb8216546abe71877e",
+          "triangles": 9306
+        },
+        "lod1": {
+          "bytes": 1516780,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_b/lod1.glb",
+          "sha256": "4154e78c31a42df61bba90c3dc4abcf9e2498ff5ba204ddf8ca5ea9ff1491d64",
+          "triangles": 3906
+        },
+        "lod2": {
+          "bytes": 512896,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_b/lod2.glb",
+          "sha256": "1e61314ef17a6a605bf90572cb8e6e97c9d6b0935a2cb55e3a4f85673d4cde0c",
+          "triangles": 1322
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_brachyphyllum_b/provenance.json",
+        "sha256": "51cf0610631eb4c9c372a85cc65f807e63b9c3b75f80eba8a630554085f5ed06"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_brachyphyllum_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 4190636,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_c/lod0.glb",
+          "sha256": "2c4572b07b750fedf333b93011972b1321ab0d7cae3357272a1838ea04cb9d51",
+          "triangles": 7058
+        },
+        "lod1": {
+          "bytes": 1460724,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_c/lod1.glb",
+          "sha256": "e115253566fc85c9326eca5736b8384bdc87b62aad2c032153a70b3eaf560618",
+          "triangles": 3160
+        },
+        "lod2": {
+          "bytes": 489708,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_brachyphyllum_c/lod2.glb",
+          "sha256": "19aaceb3cf6d0765c66a0afff27f45957d847da0e112603c8e4eefe3d0848f2b",
+          "triangles": 1052
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_brachyphyllum_c/provenance.json",
+        "sha256": "fdcf6ce028b2f791168d1f90d61eaff081b4629f55660922cc42c875ea306bbe"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_cladophlebis_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2064752,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_a/lod0.glb",
+          "sha256": "4b6c3b23851a7fba190b79875cecdc39df26f205d95007e42be63ab1106d38c1",
+          "triangles": 584
+        },
+        "lod1": {
+          "bytes": 695536,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_a/lod1.glb",
+          "sha256": "d173222aa42fc20de8e6093ea173587fdc6e8e71542a3685106b908f136fe2dc",
+          "triangles": 240
+        },
+        "lod2": {
+          "bytes": 223208,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_a/lod2.glb",
+          "sha256": "8115994106e9af4f183a128969f67c55f92a3e8b5be13d5caad5a79380801d20",
+          "triangles": 72
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_cladophlebis_a/provenance.json",
+        "sha256": "c8a08bf8d1b3e776bec9208fe3345461dff02d8291a09f049129452cfacfbe31"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_cladophlebis_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2077112,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_b/lod0.glb",
+          "sha256": "61c7db5a00a4629add07e9f7af870c39feebb43425d6cf254f404a921f420cb0",
+          "triangles": 744
+        },
+        "lod1": {
+          "bytes": 700712,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_b/lod1.glb",
+          "sha256": "7b2ac5229e0efb5e66cad24d95c63e99e52962a04e8364f7ca5f992f6ef385ca",
+          "triangles": 304
+        },
+        "lod2": {
+          "bytes": 224676,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_b/lod2.glb",
+          "sha256": "26d005b7c9e9a755e91a4626a0033ae022d22d24e648abe38861af91c2dbe228",
+          "triangles": 88
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_cladophlebis_b/provenance.json",
+        "sha256": "d96e3c41c0da2871db8072b663f9de1bf4efbf586472097c52ca4c0e95a4268d"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_cladophlebis_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2062308,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_c/lod0.glb",
+          "sha256": "a8d927b9e0910ed31becc540641b8ec6dfa226f520394d4e4d3f8f7ac7eddc23",
+          "triangles": 464
+        },
+        "lod1": {
+          "bytes": 693520,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_c/lod1.glb",
+          "sha256": "00b1756b6879f67a1961ac4682a978ca83dbb8ba3c7b47f79402d5400963903d",
+          "triangles": 192
+        },
+        "lod2": {
+          "bytes": 222368,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cladophlebis_c/lod2.glb",
+          "sha256": "07e4e3b5fe3acca1a8cfd7dcd580f38d9b545d6e33da7c8a4a6d0d4b795a9246",
+          "triangles": 56
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_cladophlebis_c/provenance.json",
+        "sha256": "bdd7042885b33d68b971b6ed1876e991c9c6c506084384c128bb6a40bc869fa7"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_equisetites_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 563864,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_a/lod0.glb",
+          "sha256": "b925314190fce8ade3f7736ecc10502c1978b4c2c2de2c0ec076b608896f2721",
+          "triangles": 3964
+        },
+        "lod1": {
+          "bytes": 248564,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_a/lod1.glb",
+          "sha256": "1205c1491d698379449bb2e0c3732aa27b15953710f54f702c8eab7c5e93c083",
+          "triangles": 1672
+        },
+        "lod2": {
+          "bytes": 111460,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_a/lod2.glb",
+          "sha256": "09c6c55a4dd5d3f72c88f5106b04dd66e4fa6aaa61ddd33803cb3b45161197e7",
+          "triangles": 646
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_equisetites_a/provenance.json",
+        "sha256": "dab4c9335d41727588c76a2167515adeb42550d00d9efa8a38738f29fb3212bb"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_equisetites_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 644444,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_b/lod0.glb",
+          "sha256": "3f3bb158235f9841ec92f09355b0fb77ca46a901397689f609b9cc5ce08678c7",
+          "triangles": 5332
+        },
+        "lod1": {
+          "bytes": 283808,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_b/lod1.glb",
+          "sha256": "454bbe42673735ddd45ecef9d06bb707fbe0ba76e702608df49ff92d0c6a932a",
+          "triangles": 2224
+        },
+        "lod2": {
+          "bytes": 123368,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_b/lod2.glb",
+          "sha256": "44a84bb4228123e37626511ffda2abc9fd20ac56f6f4520cb16da34c99688622",
+          "triangles": 772
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_equisetites_b/provenance.json",
+        "sha256": "05f10e13ade7c37edb3b8a2590179fafbc761ad05f34b57a1a638905065e1620"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_equisetites_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 463608,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_c/lod0.glb",
+          "sha256": "53b053f1e245d419311e59c760bbde6728ce688af849e8924b62d33aaec58b40",
+          "triangles": 2296
+        },
+        "lod1": {
+          "bytes": 208104,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_c/lod1.glb",
+          "sha256": "c6a246b1ada3504b5c151020970bf14abc83ea2d05dd92a68042d3b69462ddb0",
+          "triangles": 1040
+        },
+        "lod2": {
+          "bytes": 91780,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_equisetites_c/lod2.glb",
+          "sha256": "8b20ca9fcf865db01f2c1b6457ccd00ecd7b544318f81814f7bb03adb001cf3e",
+          "triangles": 424
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_equisetites_c/provenance.json",
+        "sha256": "c9a50f7c3fec0b1dd9c5069d7a0eb00d767cefdfdeec87913bcec6e1337e3729"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_ginkgoites_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3600644,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_a/lod0.glb",
+          "sha256": "56407a708e15edc7e0e17b7948b3bde082fed779a6f8f2a742e478114e19cac0",
+          "triangles": 7302
+        },
+        "lod1": {
+          "bytes": 1294928,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_a/lod1.glb",
+          "sha256": "a16ad38c94310e25fb898f95d19c91bc28cf63495089573cdae51f9787e89526",
+          "triangles": 3406
+        },
+        "lod2": {
+          "bytes": 409916,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_a/lod2.glb",
+          "sha256": "548692ab68ad975ed0221ef1ab1e967267fd6abab47dde6e969074186c57cb99",
+          "triangles": 802
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_ginkgoites_a/provenance.json",
+        "sha256": "33da3dbbf45a77cad203303051511af58e7bb72917d1cfda9f31c7ab28f3171a"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_ginkgoites_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3628428,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_b/lod0.glb",
+          "sha256": "e4d7eda90ccecbc73e79436f38ac5d829238106f4b4f709ca80b197b00dbf3ac",
+          "triangles": 7790
+        },
+        "lod1": {
+          "bytes": 1303996,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_b/lod1.glb",
+          "sha256": "f780277c90e45baee643fa33236bdc04e3816f6e491e33e17fdea3172cd10f57",
+          "triangles": 3522
+        },
+        "lod2": {
+          "bytes": 414648,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_b/lod2.glb",
+          "sha256": "09f17c761de5e742b0f04e7a7046aa00f7e3c33167945b8c16e4f1f8fdfc1e21",
+          "triangles": 860
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_ginkgoites_b/provenance.json",
+        "sha256": "7e0b95f9d3e6435b352688aa873433b75afa72d76c49c2d1babeef880e23e1aa"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_ginkgoites_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3537876,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_c/lod0.glb",
+          "sha256": "752ba5251a092dc2ed48c84a3f4399a50bc8e157db066b7a40ca4c0f50fda1f3",
+          "triangles": 6434
+        },
+        "lod1": {
+          "bytes": 1262432,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_c/lod1.glb",
+          "sha256": "0ba313b5052fbced1ef4184d8aa8da8107947c0c4106c62be0ccbeb31dc8eaa5",
+          "triangles": 2976
+        },
+        "lod2": {
+          "bytes": 399916,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ginkgoites_c/lod2.glb",
+          "sha256": "dc253009a7168525c7557d7da1ce185f42b809bb891f09986d1ae7e089400f64",
+          "triangles": 664
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_ginkgoites_c/provenance.json",
+        "sha256": "8dcfbd8be5d29568c10fd802447392e720721cfa76c5a089a44f4542208f5fcf"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_lycopodites_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 657804,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_lycopodites_a/lod0.glb",
+          "sha256": "435806fd05584ed8609a48f75ccd2c681943f0a8ee122724c7c30e4d7efa3bde",
+          "triangles": 2848
+        },
+        "lod1": {
+          "bytes": 229072,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_lycopodites_a/lod1.glb",
+          "sha256": "9a6ba6c7942cb7c0ec88bb8f1468fabe381e99606c194f3602d3d74c50cb4adb",
+          "triangles": 1096
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_lycopodites_a/provenance.json",
+        "sha256": "7da6e2e882c4d5554b41369c07cb0ace18263440ac64257426bfb6615d10ee3c"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_lycopodites_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 689748,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_lycopodites_b/lod0.glb",
+          "sha256": "bea32c5519187932d0f11c9056e6cc74d3e1693fd2192fa5697c0e667ee18b82",
+          "triangles": 3312
+        },
+        "lod1": {
+          "bytes": 240684,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_lycopodites_b/lod1.glb",
+          "sha256": "eabc443154093da6329b33779b3726b6ba93ad26159c05bd8ae94eb44299ddba",
+          "triangles": 1264
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_lycopodites_b/provenance.json",
+        "sha256": "8f86e937a5616e735791d50204ec3146eddb109478b5c369391cbaeec48b0796"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_lycopodites_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 656604,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_lycopodites_c/lod0.glb",
+          "sha256": "6a9473988f330f9359bff19234b694b6ecd801eedb869623bbda0124b11002e4",
+          "triangles": 2832
+        },
+        "lod1": {
+          "bytes": 228424,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_lycopodites_c/lod1.glb",
+          "sha256": "549d28c8abb23a1e7eb055a24d8d504c3c4d40c9df24fb3b6bebc08bc25eeb8d",
+          "triangles": 1088
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_lycopodites_c/provenance.json",
+        "sha256": "b23ce24796c2b2856b385fd26487f8e269954f3a189e2642ae84052bf5686d5a"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_nilssonia_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3359900,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_a/lod0.glb",
+          "sha256": "183a2de6af4b24b9abd41eaf1313c4b50ad6c4eececd51a8be8da165433fc7a8",
+          "triangles": 1208
+        },
+        "lod1": {
+          "bytes": 1153632,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_a/lod1.glb",
+          "sha256": "b085fbc62994c516f428f863a20b659e968ab5770e6669a1f796eb0ba3787af8",
+          "triangles": 520
+        },
+        "lod2": {
+          "bytes": 359056,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_a/lod2.glb",
+          "sha256": "734deb624a83a548831aab0f2fe75e8f8ca96cf0f96c428a12340269c53aacd4",
+          "triangles": 212
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_nilssonia_a/provenance.json",
+        "sha256": "30d6763bcd170e01c9266cfc7ab33bd73c4340bdc0815332b470e7778d523fd8"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_nilssonia_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3417204,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_b/lod0.glb",
+          "sha256": "a7ccc883b9ac0e2a7917908a789062061d6c1ec92aade74962fd23dfc8a39c4d",
+          "triangles": 2216
+        },
+        "lod1": {
+          "bytes": 1181132,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_b/lod1.glb",
+          "sha256": "510df17504c54f3e965baad57d53bb467b6fb283f55f335c730878bcce015efb",
+          "triangles": 968
+        },
+        "lod2": {
+          "bytes": 371144,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_b/lod2.glb",
+          "sha256": "84486da7d4df2ae77737e43b97107ca5c2a04fa3be140a709a180af4b956473c",
+          "triangles": 392
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_nilssonia_b/provenance.json",
+        "sha256": "2f8208fd7d0509b3b4c9d8e68633f6a8672f6efa186d41733c6693ea2167291f"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_nilssonia_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3366448,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_c/lod0.glb",
+          "sha256": "1986a617daaa27967dd80b987621c5f4eee84d46d4c99a5a725cd4a9729f0db3",
+          "triangles": 1328
+        },
+        "lod1": {
+          "bytes": 1156160,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_c/lod1.glb",
+          "sha256": "f6bc8357cdacf40a2b5e680793e80d17767201df5230967c24c051bdb384af91",
+          "triangles": 568
+        },
+        "lod2": {
+          "bytes": 361304,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_nilssonia_c/lod2.glb",
+          "sha256": "047962fcddeff979126383df430bdf0d6ea5ad25acacef5aa9c455d380340e91",
+          "triangles": 244
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_nilssonia_c/provenance.json",
+        "sha256": "fb6b1b8c37179d87d1e5372e249dfc743a20592a60dab4811d8707a1499a6811"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_tempskya_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 5361964,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_a/lod0.glb",
+          "sha256": "4bfee859a12c6f833ffbe84a0b7e7ecae6ed0eaf922d665c70c0c55150ce6a05",
+          "triangles": 1910
+        },
+        "lod1": {
+          "bytes": 1827160,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_a/lod1.glb",
+          "sha256": "0439164dc75987685ae6f27b839d0526f1344b3bef6961cefc04b446dc260791",
+          "triangles": 826
+        },
+        "lod2": {
+          "bytes": 574048,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_a/lod2.glb",
+          "sha256": "99f2a5697b0bb0fe00e6eb4143579c0accab9bb640fd11e85961a0a85185c90e",
+          "triangles": 296
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_tempskya_a/provenance.json",
+        "sha256": "f3daf4c20e7c7b22cf958acf5d94b672d3698c4326931dcea1614584d5287169"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_tempskya_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 5384900,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_b/lod0.glb",
+          "sha256": "a24da855528fdead6d4f3e74554deb70808057cc79e9398dda7445793f45be4f",
+          "triangles": 2264
+        },
+        "lod1": {
+          "bytes": 1834668,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_b/lod1.glb",
+          "sha256": "7f462318a837bbddd04219be671a3ea8a46c145dcb5baefd23f3b28bd0065940",
+          "triangles": 900
+        },
+        "lod2": {
+          "bytes": 573060,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_b/lod2.glb",
+          "sha256": "9517bb9e1d527f0d284f2932d3e798d3104d495f22efac2761afc44686ee2ad6",
+          "triangles": 256
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_tempskya_b/provenance.json",
+        "sha256": "8ce8ec559a55a63854ea9f4b5868c39998b0aa2549ba4c4b5a44f3641d7b886c"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_tempskya_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 5356016,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_c/lod0.glb",
+          "sha256": "d25032193435aee2cbf43e58d6f02bce2d7fa5fb9a3af1d172b3bc43cbe9b0ab",
+          "triangles": 1926
+        },
+        "lod1": {
+          "bytes": 1820032,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_c/lod1.glb",
+          "sha256": "a3674f75ebf378b45dfab03181b3b43997c830842cc3064576acffdc99e27dea",
+          "triangles": 726
+        },
+        "lod2": {
+          "bytes": 571832,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tempskya_c/lod2.glb",
+          "sha256": "8558fc1b78b21d008915791ca47f97d3bb83c5ece50605db5ecbdbd74d877b08",
+          "triangles": 256
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_tempskya_c/provenance.json",
+        "sha256": "9dd5953f77b3b73c663d01c38c60e110b32bfe92b1efb6d0cc02e3797496a3c7"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_weichselia_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2915516,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_a/lod0.glb",
+          "sha256": "a4261bde907da2a43b0855a5868721b2b2ca04e9057da889b2796c2d9c09d857",
+          "triangles": 2232
+        },
+        "lod1": {
+          "bytes": 945304,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_a/lod1.glb",
+          "sha256": "b89ff73635697226bb0e528e619ae7d885f70eecff036a9017a1f9ff4d30f8a0",
+          "triangles": 986
+        },
+        "lod2": {
+          "bytes": 285564,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_a/lod2.glb",
+          "sha256": "afa615840013ec1ffdc903511ea50a80286cd893dd073a719433e78bd3b47bbd",
+          "triangles": 258
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_weichselia_a/provenance.json",
+        "sha256": "6048ebbd8e1a2bda34d7c4fa982b2e15c94de9e4cfd1ddd817f023e56374e1fa"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_weichselia_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2933724,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_b/lod0.glb",
+          "sha256": "f3323975580221a34052c77b460562d951dc4e38e04da2d963721a3e5b1905b0",
+          "triangles": 2434
+        },
+        "lod1": {
+          "bytes": 959796,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_b/lod1.glb",
+          "sha256": "a1389720dc089bf260be463f3ae72ee0b3a8d0db068816b6b95efdc0332deda8",
+          "triangles": 1162
+        },
+        "lod2": {
+          "bytes": 292692,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_b/lod2.glb",
+          "sha256": "8334a912be23fce7d82d45cca3cbff21eb1c779f94f6b17f6927005505e89e8b",
+          "triangles": 350
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_weichselia_b/provenance.json",
+        "sha256": "618148d54c1efc30ba799ab07636a2d9fffc5152bd8fb23cc0bd68aa58ebd83b"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_weichselia_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2898752,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_c/lod0.glb",
+          "sha256": "590d5f5016b4d0acf661ec0dd5b26e0209bd16d168d4616719123c50985320e4",
+          "triangles": 1968
+        },
+        "lod1": {
+          "bytes": 939580,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_c/lod1.glb",
+          "sha256": "cb6493c3a891c780ffca82cb9d675c12c2ec061122fc9928b1357852a93a4d32",
+          "triangles": 940
+        },
+        "lod2": {
+          "bytes": 280284,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_weichselia_c/lod2.glb",
+          "sha256": "70e3b84a49ddca1933a8aaa05124f26a304a92bac84264849228d4e57410acf9",
+          "triangles": 202
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_weichselia_c/provenance.json",
+        "sha256": "a646fd987dead32a77d94e905c43f87edcfe721937f609da9eef8e65ebae3a9d"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_williamsonia_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3599900,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_a/lod0.glb",
+          "sha256": "c525404291148d5cfa1152eb101738502309857a2cb88060117de52ae41235d9",
+          "triangles": 2946
+        },
+        "lod1": {
+          "bytes": 1158152,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_a/lod1.glb",
+          "sha256": "25c41070e6a7fad0e37fb529bfc42283b1e999f95d6b9db33d8f265cf1a3ff97",
+          "triangles": 1018
+        },
+        "lod2": {
+          "bytes": 357664,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_a/lod2.glb",
+          "sha256": "2367375af0113a8665c9033d47e1a1a7953f9a048428975726f5be4e6287741f",
+          "triangles": 372
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_williamsonia_a/provenance.json",
+        "sha256": "93f6cdb52617fd80bce7903b7ed1413f4f2bdf11959eba987b2c7946af4da471"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_williamsonia_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3706528,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_b/lod0.glb",
+          "sha256": "8a538040fd1e0013d5baded402b723804303a175ed3dfe42e348cf84d815fd94",
+          "triangles": 4614
+        },
+        "lod1": {
+          "bytes": 1207704,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_b/lod1.glb",
+          "sha256": "6ad90a1ec0a1b810ea32585a52f3b91ba54e62b6b9e03c81c63cd9ce52acafd0",
+          "triangles": 1718
+        },
+        "lod2": {
+          "bytes": 379832,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_b/lod2.glb",
+          "sha256": "3b8a89fc33078118f7d7c336410405e5963c3acecc1388dd300a58a64e0b6dfa",
+          "triangles": 666
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_williamsonia_b/provenance.json",
+        "sha256": "e468c051703d70ce6d79f18008a5cb2d0cbed541c7059ba35e4c255249ac115f"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_williamsonia_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3709128,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_c/lod0.glb",
+          "sha256": "3b3482aadbe6df5b69fcc5160292a9ff8c1aa716afe5d925326248046d48b013",
+          "triangles": 4668
+        },
+        "lod1": {
+          "bytes": 1193760,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_c/lod1.glb",
+          "sha256": "e2e0fea66ba270f43d3ec3a2c447550d0499d000f9331ad01a35b0f065a40535",
+          "triangles": 1546
+        },
+        "lod2": {
+          "bytes": 369576,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_williamsonia_c/lod2.glb",
+          "sha256": "799fd657b53048f6bc8815d567965b477e38066daedfce19943d3f251cb7e1e9",
+          "triangles": 534
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_williamsonia_c/provenance.json",
+        "sha256": "afb91efb10f7b0aae3eec49836d7d6032c26766599812485fcd954b867d71b8b"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "forest_cecropia_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
