@@ -1,0 +1,274 @@
+//! Renders the graphics controls in the shared settings panel and routes their actions.
+
+use bevy::{prelude::*, ui::RelativeCursorPosition};
+
+use super::{SettingsState, graphics::Detail, hardware::HardwareGraphics};
+use crate::{
+    display::Vsync,
+    game::{
+        hud::{selector::Choice, theme},
+        i18n::{Locale, UiFont, ui_text_font},
+    },
+};
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in crate::game) enum Action {
+    Preset(Detail),
+    WindowMode,
+    Vsync,
+    FrameLimit,
+    BackgroundSaver,
+    Defaults,
+}
+
+impl Action {
+    pub(in crate::game) fn index(self) -> usize {
+        match self {
+            Self::Preset(preset) => preset as usize,
+            Self::WindowMode => 4,
+            Self::Vsync => 5,
+            Self::FrameLimit => 6,
+            Self::BackgroundSaver => 7,
+            Self::Defaults => 8,
+        }
+    }
+
+    pub(in crate::game) fn apply(self, settings: &mut SettingsState) {
+        let display = &mut settings.display;
+        match self {
+            Self::Preset(preset) => settings.detail = preset,
+            Self::WindowMode => display.fullscreen = !display.fullscreen,
+            Self::Vsync => {
+                display.vsync = if display.vsync == Vsync::On {
+                    Vsync::Off
+                } else {
+                    Vsync::On
+                };
+            }
+            Self::FrameLimit => display.frame_limit = display.frame_limit.next(),
+            Self::BackgroundSaver => display.background_saver = !display.background_saver,
+            Self::Defaults => {
+                settings.detail = Detail::default();
+                *display = default();
+            }
+        }
+    }
+}
+
+#[derive(Component)]
+pub(in crate::game) struct GraphicsButton(Action);
+
+#[derive(Component)]
+pub(in crate::game) struct GraphicsCaption(Action);
+
+#[derive(Component)]
+pub(in crate::game) struct GraphicsHeading;
+
+#[derive(Component)]
+pub(in crate::game) struct RecommendationCaption;
+
+pub(super) fn setup(
+    commands: &mut Commands,
+    root: Entity,
+    font: &UiFont,
+    settings: &SettingsState,
+) {
+    let locale = settings.active_locale();
+    let section = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                flex_direction: FlexDirection::Column,
+                row_gap: px(5),
+                ..default()
+            },
+            ChildOf(root),
+        ))
+        .id();
+    let header = row(commands, section);
+    commands.spawn((
+        GraphicsHeading,
+        Text::new(heading(locale)),
+        ui_text_font(font, 11.5),
+        TextColor(theme::TEXT_GOLD),
+        ChildOf(header),
+    ));
+    commands.spawn((
+        RecommendationCaption,
+        Text::default(),
+        ui_text_font(font, 10.5),
+        TextColor(theme::TEXT_MUTED),
+        ChildOf(header),
+    ));
+    for actions in [
+        &[
+            Action::Preset(Detail::Low),
+            Action::Preset(Detail::Medium),
+            Action::Preset(Detail::High),
+            Action::Preset(Detail::ExtraHigh),
+        ][..],
+        &[Action::WindowMode, Action::Vsync, Action::FrameLimit][..],
+        &[Action::BackgroundSaver, Action::Defaults][..],
+    ] {
+        let parent = row(commands, section);
+        for &action in actions {
+            let button = commands
+                .spawn((
+                    GraphicsButton(action),
+                    Choice::Graphics(action),
+                    RelativeCursorPosition::default(),
+                    BackgroundColor(theme::CARD_BG),
+                    border(action, settings.detail),
+                    ChildOf(parent),
+                    Node {
+                        flex_grow: 1.0,
+                        justify_content: JustifyContent::Center,
+                        padding: UiRect::axes(px(5), px(4)),
+                        border: UiRect::all(px(1.0)),
+                        border_radius: BorderRadius::all(px(5)),
+                        ..default()
+                    },
+                ))
+                .id();
+            commands.spawn((
+                GraphicsCaption(action),
+                Text::new(caption(action, settings)),
+                ui_text_font(font, 11.5),
+                TextColor(theme::TEXT_IVORY),
+                ChildOf(button),
+            ));
+        }
+    }
+}
+
+fn row(commands: &mut Commands, parent: Entity) -> Entity {
+    commands
+        .spawn((
+            ChildOf(parent),
+            Node {
+                width: percent(100),
+                column_gap: px(5),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::SpaceBetween,
+                ..default()
+            },
+        ))
+        .id()
+}
+
+pub(in crate::game) fn update(
+    mouse: Res<ButtonInput<MouseButton>>,
+    mut settings: ResMut<SettingsState>,
+    hardware: Res<HardwareGraphics>,
+    mut buttons: Query<(&GraphicsButton, &RelativeCursorPosition, &mut BorderColor)>,
+    mut captions: Query<
+        (&GraphicsCaption, &mut Text),
+        (Without<GraphicsHeading>, Without<RecommendationCaption>),
+    >,
+    mut heading_text: Single<&mut Text, (With<GraphicsHeading>, Without<RecommendationCaption>)>,
+    mut recommendation: Single<&mut Text, With<RecommendationCaption>>,
+) {
+    if !settings.open {
+        return;
+    }
+    if mouse.just_pressed(MouseButton::Left)
+        && let Some(action) = buttons
+            .iter_mut()
+            .find_map(|(button, cursor, _)| cursor.cursor_over().then_some(button.0))
+    {
+        action.apply(&mut settings);
+        super::storage::save(&settings);
+    }
+    if !settings.is_changed() && !hardware.is_changed() {
+        return;
+    }
+    let locale = settings.active_locale();
+    for (button, _, mut color) in &mut buttons {
+        color.set_if_neq(border(button.0, settings.detail));
+    }
+    for (label, mut text) in &mut captions {
+        text.set_if_neq(Text::new(caption(label.0, &settings)));
+    }
+    heading_text.set_if_neq(Text::new(heading(locale)));
+    let selection = hardware
+        .recommendation
+        .as_ref()
+        .map(|recommendation| preset_name(locale, recommendation.preset));
+    let label = match (locale, selection) {
+        (Locale::PtBr, Some(name)) => format!("Recomendado · {name}"),
+        (Locale::EnUs, Some(name)) => format!("Recommended · {name}"),
+        (Locale::PtBr, None) => "Recomendação indisponível".into(),
+        (Locale::EnUs, None) => "Recommendation unavailable".into(),
+    };
+    recommendation.set_if_neq(Text::new(label));
+}
+
+fn border(action: Action, current: Detail) -> BorderColor {
+    BorderColor::all(if action == Action::Preset(current) {
+        theme::TEXT_GOLD
+    } else {
+        theme::PANEL_BORDER
+    })
+}
+
+fn heading(locale: Locale) -> &'static str {
+    if locale == Locale::PtBr {
+        "GRÁFICOS"
+    } else {
+        "GRAPHICS"
+    }
+}
+
+fn preset_name(locale: Locale, preset: Detail) -> &'static str {
+    match (locale, preset) {
+        (Locale::PtBr, Detail::Low) => "Baixo",
+        (Locale::PtBr, Detail::Medium) => "Médio",
+        (Locale::PtBr, Detail::High) => "Alto",
+        (Locale::PtBr, Detail::ExtraHigh) => "Extra-alto",
+        (Locale::EnUs, _) => preset.label(),
+    }
+}
+
+fn caption(action: Action, settings: &SettingsState) -> String {
+    let locale = settings.active_locale();
+    let english = locale == Locale::EnUs;
+    let prefs = settings.display;
+    match action {
+        Action::Preset(preset) => preset_name(locale, preset).into(),
+        Action::WindowMode => match (english, prefs.fullscreen) {
+            (true, true) => "Fullscreen",
+            (true, false) => "Windowed",
+            (false, true) => "Tela cheia",
+            (false, false) => "Modo janela",
+        }
+        .into(),
+        Action::Vsync => format!(
+            "VSync · {}",
+            if prefs.vsync == Vsync::On {
+                if english { "On" } else { "Sim" }
+            } else if english {
+                "Off"
+            } else {
+                "Não"
+            }
+        ),
+        Action::FrameLimit => match prefs.frame_limit.fps() {
+            Some(fps) => format!("{fps} FPS"),
+            None if english => "Unlimited FPS".into(),
+            None => "FPS ilimitado".into(),
+        },
+        Action::BackgroundSaver => match (english, prefs.background_saver) {
+            (true, true) => "Background cap · On",
+            (true, false) => "Background cap · Off",
+            (false, true) => "Economia em segundo plano · Sim",
+            (false, false) => "Economia em segundo plano · Não",
+        }
+        .into(),
+        Action::Defaults => if english {
+            "Restore graphics defaults"
+        } else {
+            "Restaurar gráficos"
+        }
+        .into(),
+    }
+}

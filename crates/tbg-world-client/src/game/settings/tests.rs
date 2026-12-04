@@ -8,7 +8,8 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     let original = SettingsState {
         language: LanguagePreference::PtBr,
         appearance: "relic_scout".into(),
-        detail: super::quality::Detail::Ultra,
+        detail: super::graphics::Detail::ExtraHigh,
+        display: Default::default(),
         passage_energy: false,
         camera: crate::game::camera_mode::CameraPreferences {
             mode: crate::game::camera_mode::CameraMode::FirstPerson,
@@ -31,7 +32,7 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     assert_eq!(loaded.language, LanguagePreference::PtBr);
     assert_eq!(loaded.map_button, super::MapButton::Right);
     assert_eq!(loaded.appearance, "relic_scout");
-    assert_eq!(loaded.detail, super::quality::Detail::Ultra);
+    assert_eq!(loaded.detail, super::graphics::Detail::ExtraHigh);
     assert!((loaded.master_volume - 0.5).abs() < 1e-6);
     assert!((loaded.ambient_volume - 0.4).abs() < 1e-6);
     assert!(loaded.muted);
@@ -45,6 +46,28 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     assert_eq!(loaded.camera_control, 0);
     assert!(!loaded.open);
     assert_eq!(loaded.locale_changed_seq, 0);
+}
+
+#[test]
+fn legacy_ultra_migrates_without_resetting_other_persisted_preferences() {
+    let json = r#"{
+        "detail": "Ultra",
+        "language": "PtBr",
+        "appearance": "relic_scout",
+        "camera": {"horizontal_fov_deg": 93},
+        "master_volume": 0.5,
+        "passage_energy": false
+    }"#;
+    let loaded = SettingsState::from_json_str(json);
+    assert_eq!(loaded.detail, super::graphics::Detail::ExtraHigh);
+    assert_eq!(loaded.language, LanguagePreference::PtBr);
+    assert_eq!(loaded.appearance, "relic_scout");
+    assert_eq!(loaded.camera.horizontal_fov_deg, 93.0);
+    assert_eq!(loaded.master_volume, 0.5);
+    assert!(!loaded.passage_energy);
+    assert_eq!(loaded.display, Default::default());
+    let saved = serde_json::to_value(loaded).unwrap();
+    assert_eq!(saved["detail"], "ExtraHigh");
 }
 
 #[test]
@@ -64,7 +87,7 @@ fn corrupt_json_falls_back_to_defaults_and_out_of_range_volumes_clamp() {
 fn low_and_medium_thin_every_kind_of_walk_through_cover_but_no_shadow_caster() {
     // ENV16: Medium keeps about three quarters of the walk-through cover and Low half; props
     // that cast shadows (trees, sheltered plants) and ranges without an end are never thinned.
-    use super::quality::{Detail, dress};
+    use super::{graphics::Detail, quality::dress};
     use crate::scenery::statics::{Placement, PropPresentation};
     use bevy::prelude::Transform;
     let placements = |id: &str, shadows: bool| -> Vec<Placement> {

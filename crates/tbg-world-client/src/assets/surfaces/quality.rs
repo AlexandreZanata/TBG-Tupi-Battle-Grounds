@@ -6,7 +6,7 @@ use std::sync::{
 };
 
 use crate::{
-    game::settings::{SettingsState, quality::Detail},
+    game::settings::{SettingsState, graphics::Detail},
     scenery::wind::Foliage,
 };
 use bevy::{
@@ -28,7 +28,9 @@ impl FilterQuality {
 }
 
 pub(super) fn install(app: &mut App) -> FilterQuality {
-    let quality = FilterQuality(Arc::new(AtomicU16::new(8)));
+    let quality = FilterQuality(Arc::new(AtomicU16::new(
+        Detail::default().configuration().anisotropic_filter,
+    )));
     app.insert_resource(quality.clone())
         .add_systems(PreStartup, select)
         .add_systems(PostUpdate, select);
@@ -53,12 +55,7 @@ fn select(
     mut foliage: Option<ResMut<Assets<Foliage>>>,
 ) {
     let Some(settings) = settings else { return };
-    let clamp = match settings.detail {
-        Detail::Low => 2,
-        Detail::Medium => 4,
-        Detail::High => 8,
-        Detail::Ultra => 16,
-    };
+    let clamp = settings.detail.configuration().anisotropic_filter;
     if quality.clamp() == clamp {
         return;
     }

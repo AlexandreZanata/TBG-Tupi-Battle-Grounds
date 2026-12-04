@@ -9,11 +9,7 @@ use bevy::{
 };
 
 use super::{Conditions, Emitter, FixtureKind, IGNITION_GROUPS};
-use crate::game::{
-    GameFrame,
-    scene::WorldCamera,
-    settings::{SettingsState, quality::Detail},
-};
+use crate::game::{GameFrame, scene::WorldCamera, settings::SettingsState};
 
 pub(super) type FireMaterial = ExtendedMaterial<StandardMaterial, FireSurface>;
 
@@ -117,12 +113,7 @@ pub(super) fn update(
     }
     let Ok(camera) = camera.single() else { return };
     let conditions = Conditions::at(&frame);
-    let quality = match settings.detail {
-        Detail::Low => 0.0,
-        Detail::Medium => 1.0,
-        Detail::High => 2.0,
-        Detail::Ultra => 3.0,
-    };
+    let quality = f32::from(settings.detail.configuration().fire_quality);
     let weather = conditions
         .wind
         .extend(conditions.rainfall)

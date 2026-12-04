@@ -266,18 +266,24 @@ pub fn run(
     let measure_frames = options.profile.is_some() || options.outpost_tour.is_some();
     #[cfg(target_arch = "wasm32")]
     let measure_frames = options.profile.is_some();
+    let mut preferences = settings::storage::load();
+    if options.fullscreen && !measure_frames {
+        preferences.display.fullscreen = true;
+    }
     let window = Window {
         title: "TBG Origins".to_owned(),
         resolution: (1280, 720).into(),
         mode: if options.fullscreen {
             bevy::window::WindowMode::BorderlessFullscreen(bevy::window::MonitorSelection::Primary)
-        } else {
+        } else if measure_frames {
             bevy::window::WindowMode::Windowed
+        } else {
+            preferences.display.window_mode()
         },
         present_mode: if measure_frames {
             bevy::window::PresentMode::AutoNoVsync
         } else {
-            bevy::window::PresentMode::default()
+            preferences.display.present_mode()
         },
         #[cfg(target_arch = "wasm32")]
         canvas: Some("#tbg-origins".to_owned()),
@@ -299,9 +305,13 @@ pub fn run(
                 }),
         )
         .add_plugins(AssetRegistryPlugin)
+        .add_plugins(settings::hardware::HardwareGraphicsPlugin)
         .add_plugins(roster::RosterPlugin)
         .add_plugins(mount_status::MountStatusPlugin)
-        .add_systems(Update, settings::quality::update)
+        .add_systems(
+            Update,
+            settings::graphics_panel::update.after(settings::panel::update),
+        )
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
         .add_plugins(lighting::LightingPlugin)
@@ -319,7 +329,10 @@ pub fn run(
         })
         .insert_non_send(Link::default())
         .init_resource::<GameFrame>()
-        .insert_resource(settings::storage::load())
+        .insert_resource(preferences)
+        .insert_resource(crate::display::DisplayRuntime {
+            uncapped_capture: measure_frames,
+        })
         .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
         .add_systems(PreStartup, init_ui_font)
         .add_systems(
@@ -366,7 +379,7 @@ pub fn run(
             ),
         )
         .add_systems(PreUpdate, poll_network)
-        .add_systems(Update, crate::display::toggle_fullscreen)
+        .add_systems(Update, crate::display::apply_preferences)
         .init_resource::<crate::photo::PhotoMode>()
         .add_systems(
             Update,
@@ -505,6 +518,10 @@ pub fn run(
     #[cfg(not(target_arch = "wasm32"))]
     {
         motion_trace::install(&mut app);
+        app.add_systems(
+            First,
+            crate::display::pace_frame.before(bevy::time::TimeSystems),
+        );
         app.add_plugins(crate::desktop_update::Plugin);
     }
     #[cfg(target_arch = "wasm32")]

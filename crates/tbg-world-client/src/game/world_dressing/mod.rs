@@ -20,7 +20,7 @@ use water_mesh::spawn_water;
 
 #[derive(Resource, Default)]
 pub(super) struct Dressing {
-    detail: super::settings::quality::Detail,
+    detail: super::settings::graphics::Detail,
     region: Option<RegionId>,
     root: Option<Entity>,
     /// The layout of the dressed region, kept to rebuild the ground.
@@ -118,10 +118,7 @@ pub(super) fn update(
     }
     dressing.region = key;
     dressing.detail = settings.detail;
-    props.wind = matches!(
-        settings.detail,
-        super::settings::quality::Detail::High | super::settings::quality::Detail::Ultra
-    );
+    props.wind = settings.detail.configuration().vegetation_wind;
     let Some(region) = key.and_then(|id| catalog.0.region_by_id(id)) else {
         props.replace(Vec::new(), None);
         return;

@@ -9,7 +9,7 @@ use crate::game::{
     map::TacticalMap,
     orders::Orders,
     roster::RosterState,
-    settings::{SettingsState, panel::VolumeBus},
+    settings::{SettingsState, graphics_panel, panel::VolumeBus},
     stable::StableUiState,
     vault::{VaultButton, VaultUi},
 };
@@ -28,7 +28,7 @@ pub(in crate::game) enum Choice {
     Level(VolumeBus, i8),
     Mute,
     Barks,
-    Detail,
+    Graphics(graphics_panel::Action),
     PassageEnergy,
     CameraMode,
     CameraAdjust(i8),
@@ -54,13 +54,13 @@ impl Choice {
             }
             (Menu::Settings, Self::Mute) => 11,
             (Menu::Settings, Self::Barks) => 12,
-            (Menu::Settings, Self::Detail) => 13,
-            (Menu::Settings, Self::PassageEnergy) => 14,
-            (Menu::Settings, Self::CameraMode) => 15,
+            (Menu::Settings, Self::Graphics(action)) => 13 + action.index(),
+            (Menu::Settings, Self::PassageEnergy) => 22,
+            (Menu::Settings, Self::CameraMode) => 23,
             (Menu::Settings, Self::CameraAdjust(action)) => match action {
-                0 => 16,
-                -1 => 17,
-                _ => 18,
+                0 => 24,
+                -1 => 25,
+                _ => 26,
             },
             _ => return None,
         })
@@ -129,7 +129,7 @@ impl Menus<'_> {
                     Choice::CameraAdjust(action) => {
                         crate::game::camera_mode::tuning::adjust(&mut self.settings, action)
                     }
-                    Choice::Detail => self.settings.detail = self.settings.detail.next(),
+                    Choice::Graphics(action) => action.apply(&mut self.settings),
                     Choice::Mute => self.settings.muted = !self.settings.muted,
                     Choice::Barks => self.settings.periodic_barks = !self.settings.periodic_barks,
                     _ => return,

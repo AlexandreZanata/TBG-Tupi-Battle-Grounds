@@ -6,10 +6,13 @@ use super::{Conditions, Emitter};
 use crate::game::{
     GameFrame,
     scene::WorldCamera,
-    settings::{SettingsState, quality::Detail},
+    settings::{
+        SettingsState,
+        graphics::{Detail, POINT_LIGHT_POOL_SIZE},
+    },
 };
 
-const MAX_LIGHTS: usize = 24;
+const MAX_LIGHTS: usize = POINT_LIGHT_POOL_SIZE;
 const SELECT_INTERVAL: f32 = 0.12;
 const FADE_S: f32 = 0.32;
 const RETAIN_BONUS: f32 = 0.12;
@@ -22,13 +25,11 @@ struct Limit {
 
 impl Limit {
     fn for_detail(detail: Detail) -> Self {
-        let (lights, shadows) = match detail {
-            Detail::Low => (4, 0),
-            Detail::Medium => (8, 0),
-            Detail::High => (12, 1),
-            Detail::Ultra => (MAX_LIGHTS, 2),
-        };
-        Self { lights, shadows }
+        let configuration = detail.configuration();
+        Self {
+            lights: configuration.point_lights,
+            shadows: configuration.point_light_shadows,
+        }
     }
 }
 
@@ -271,7 +272,7 @@ mod tests {
             (Detail::Low, 4, 0),
             (Detail::Medium, 8, 0),
             (Detail::High, 12, 1),
-            (Detail::Ultra, 24, 2),
+            (Detail::ExtraHigh, 24, 2),
         ] {
             let caps = Limit::for_detail(detail);
             let mut world = World::new();

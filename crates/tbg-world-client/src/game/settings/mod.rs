@@ -4,7 +4,11 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use super::i18n::{LanguagePreference, Locale};
+use graphics::Detail;
 
+pub mod graphics;
+pub mod graphics_panel;
+pub mod hardware;
 pub mod panel;
 pub mod quality;
 pub mod storage;
@@ -25,7 +29,9 @@ pub enum MapButton {
 pub struct SettingsState {
     pub language: LanguagePreference,
     pub appearance: String,
-    pub detail: quality::Detail,
+    pub detail: Detail,
+    #[serde(default)]
+    pub display: crate::display::DisplayPreferences,
     pub passage_energy: bool,
     pub camera: super::camera_mode::CameraPreferences,
     #[serde(skip)]
@@ -49,7 +55,8 @@ impl Default for SettingsState {
         Self {
             language: LanguagePreference::Auto,
             appearance: "human_base".into(),
-            detail: quality::Detail::default(),
+            detail: Detail::default(),
+            display: Default::default(),
             passage_energy: true,
             camera: Default::default(),
             camera_control: 0,

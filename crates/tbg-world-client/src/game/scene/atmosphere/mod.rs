@@ -17,10 +17,7 @@ use tbg_world_core::{
 };
 
 use super::{WorldCamera, sky::Sky};
-use crate::game::{
-    GameCatalog, GameFrame, Session, publish,
-    settings::{SettingsState, quality::Detail},
-};
+use crate::game::{GameCatalog, GameFrame, Session, publish, settings::SettingsState};
 use celestial::{Celestial, smooth};
 pub(in crate::game) use lighting::CelestialLight;
 use preview::Preview;
@@ -120,15 +117,6 @@ struct Presentation {
     last_tier: Option<u8>,
 }
 
-/// Static clouds, drifting clouds, and drifting clouds with sun-facing shading taps.
-const fn tier(detail: Detail) -> u8 {
-    match detail {
-        Detail::Low => 0,
-        Detail::Medium => 1,
-        Detail::High | Detail::Ultra => 2,
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 fn apply(
     frame: Res<GameFrame>,
@@ -161,7 +149,7 @@ fn apply(
         )
     });
     let dt = time.delta_secs();
-    let tier = tier(settings.detail);
+    let tier = settings.detail.configuration().cloud_quality;
     if tier != 0 {
         let wind = sample.weather.or(presentation.blend.shown_weather);
         presentation.clouds.advance(wind, dt);

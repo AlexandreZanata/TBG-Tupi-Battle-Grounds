@@ -297,7 +297,18 @@ pub(in crate::game) fn setup(
         spawn_volume_row(&mut commands, modal, &font, tr(locale, key), key, bus);
     }
 
-    super::quality::row(&mut commands, modal, &font, &settings);
+    super::graphics_panel::setup(&mut commands, modal, &font, &settings);
+    let camera_controls = commands
+        .spawn((
+            Node {
+                column_gap: px(8),
+                ..default()
+            },
+            ChildOf(modal),
+        ))
+        .id();
+    crate::game::camera_mode::button(&mut commands, camera_controls, &font, &settings);
+    crate::game::gateway::preference::button(&mut commands, camera_controls, &font, &settings);
     crate::game::camera_mode::tuning::row(&mut commands, modal, &font, &settings);
     let toggles = commands
         .spawn((

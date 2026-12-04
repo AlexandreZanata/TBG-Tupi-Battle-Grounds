@@ -1,7 +1,7 @@
 //! Declarative ambient fauna table (ENV11–ENV13): who lives where, in what numbers, and how
 //! each kind moves and sounds. Purely decorative: none of these animals exists on the server.
 
-use crate::game::{settings::quality::Detail, world_layout::Theme};
+use crate::game::{settings::graphics::Detail, world_layout::Theme};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Group {
@@ -164,12 +164,7 @@ pub(super) const SPECIES: &[Species] = &[
 /// Most animals alive at once per group (birds, ground animals, insects). High is the main
 /// target (ENV13); every profile keeps the same species and behaviour.
 pub(super) const fn caps(detail: Detail) -> [usize; 3] {
-    match detail {
-        Detail::Low => [4, 3, 6],
-        Detail::Medium => [8, 5, 10],
-        Detail::High => [12, 8, 16],
-        Detail::Ultra => [16, 10, 20],
-    }
+    detail.configuration().ambient_life
 }
 
 /// Species of `group` in census order for `turn`. Each species of the group leads in turn, so a
