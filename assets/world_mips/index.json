@@ -745,6 +745,286 @@
    }
   ]
  },
+ "creatures/fauna_callobatrachus_a/lod0.glb": {
+  "file": "7aaa4635135f23e10d52b6bf.png",
+  "recipe": "6489e53b531cb6d05f45a69b55718985441d6942c4c5e8a7a41537c41b462223",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2942058026,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1530625753,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_callobatrachus_a/lod1.glb": {
+  "file": "d6819fd08b3c6c095a17bd8b.png",
+  "recipe": "f9d5050087a5162dca0ef6785affbac43997c94985d26d7fcb19053c12d21e30",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3983628047,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3670857562,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_confuciusornis_a/lod0.glb": {
+  "file": "d6f2c2dec9cc7e183bd42650.png",
+  "recipe": "4c9cdcf71e9f9b34019fa4f64d5efba84e740920ccf0cdffc256adb2be87fcbf",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 1512494067,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 833730535,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_confuciusornis_a/lod1.glb": {
+  "file": "0d3368183db1a6e20800adda.png",
+  "recipe": "c62a25d5c1fce25209ed6f9a9e5499b617782ae18104f1cf3ac529f35a02a708",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 1277417333,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3396737079,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_eoenantiornis_a/lod0.glb": {
+  "file": "362b81013a8c5b5d6fe853f5.png",
+  "recipe": "af61e930a7fdb68522cf3e09dcca0dee125e90a18845eb354bcd1c8769648054",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 2441354190,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1749438616,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_eoenantiornis_a/lod1.glb": {
+  "file": "9459a8c31a7c7c902bf6af9c.png",
+  "recipe": "a7adc6296f19088e8c71b760f785a800798e63b5207c92da4b0fdadfbf1a5a71",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 1665823111,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3098373338,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_eomaia_a/lod0.glb": {
+  "file": "247dc5dda0d445639cb471b3.png",
+  "recipe": "d0c3ea514cdb7798eaa3cb4a5c13c8a353b25b62557b488279f293a3510177e6",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3547028025,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 131300281,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_eomaia_a/lod1.glb": {
+  "file": "28bcf843121ff15d5aabbccc.png",
+  "recipe": "50d714b9ed5b70e2758e0a476d8c442fbc71fa6a0bb0f6ee5beffe86ad2ecccf",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 1682251342,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1112091526,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_ichthyornis_a/lod0.glb": {
+  "file": "e48e1c99e4991960dbfe5c0b.png",
+  "recipe": "266571aa19996b2b7f0550f273808b204100be3c1f254c6de1462ba63b42ea65",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 4037073120,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1354326931,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_ichthyornis_a/lod1.glb": {
+  "file": "20fd9faaee74d14698fd4e93.png",
+  "recipe": "9c636081b2680e73876811fdbe9e2057767c33ada6e819558febc4bd284f51f7",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 161456352,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3419436034,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_sinaeschnidia_a/lod0.glb": {
+  "file": "4f658f0f4cc1cc687eb583ea.png",
+  "recipe": "086dbd7bd7bfc5c34df7eff5c80e830485232eb1c871cb178c5e23174225e77c",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 2606876936,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2118933723,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_sinaeschnidia_a/lod1.glb": {
+  "file": "65720be686229249f545edec.png",
+  "recipe": "f5872b1f55b9c71745ea7f92180089b6f0bd3f7ba4cd80e30f777ba4240be523",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 2074474021,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 426870532,
+    "width": 128
+   }
+  ]
+ },
+ "creatures/fauna_yabeinosaurus_a/lod0.glb": {
+  "file": "5b8ea4a9a738f800b005cad4.png",
+  "recipe": "7109cb9d865fbe94acbd490818d564c508be06707f6f81d27f3328a83395b6cd",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3409032324,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2786897148,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_yabeinosaurus_a/lod1.glb": {
+  "file": "1fd9b8420d57ecab127f4afb.png",
+  "recipe": "3079a200465761f2fa179bae4579597985fa5d9347adaf51149be41f6119d3e4",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2309904007,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4249911607,
+    "width": 256
+   }
+  ]
+ },
  "creatures/irritator/lod0.glb": {
   "file": "182662914e8541a9394cca0d.png",
   "recipe": "de531a20941f854db6cd351fe843d1b2d06a2c41c3c7239d4f1c9106c6e75e1f",

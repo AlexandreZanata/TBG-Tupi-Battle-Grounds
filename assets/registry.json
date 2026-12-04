@@ -1416,6 +1416,284 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "fauna_callobatrachus_a": {
+      "animations": {
+        "hop": "Hop",
+        "idle": "Idle",
+        "look": "Look",
+        "run": "Run",
+        "sniff": "Sniff",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 300,
+        "run": 450,
+        "walk": 30
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 700660,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_callobatrachus_a/lod0.glb",
+          "sha256": "5791a387039af53eca9a400a5c0e40a38cd2e5e26f93d5c42734514fa7ca52b9",
+          "triangles": 1350
+        },
+        "lod1": {
+          "bytes": 366704,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_callobatrachus_a/lod1.glb",
+          "sha256": "a10c1a2c1be7d3964a134832527ce083e4ff90cfb8e4ddbdc143588dcee1af09",
+          "triangles": 548
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_callobatrachus_a/provenance.json",
+        "sha256": "3bdd42b18678030ceca5bfa7fad36d74bfbb2be274923423c46ab343e0fea237"
+      },
+      "rig": "fauna_callobatrachus_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "fauna_confuciusornis_a": {
+      "animations": {
+        "fly_flap": "FlyFlap",
+        "fly_glide": "FlyGlide",
+        "hop": "Hop",
+        "idle": "Idle",
+        "land": "Land",
+        "look_around": "LookAround",
+        "perch": "Perch",
+        "takeoff": "Takeoff"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 300
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 849480,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_confuciusornis_a/lod0.glb",
+          "sha256": "b2af9443763bce1df8b37160d111e75f7bd77d8ab5b08499c4311acb12c18ed3",
+          "triangles": 2430
+        },
+        "lod1": {
+          "bytes": 630788,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_confuciusornis_a/lod1.glb",
+          "sha256": "6c550e82be6189546d0b27a0ac15a7a6c264112fc6e4dbb963b1501bc49699bb",
+          "triangles": 1072
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_confuciusornis_a/provenance.json",
+        "sha256": "cce28f6de5d851ffdd76a5f5a980b354745f53020692439d9ffeb3581548d0aa"
+      },
+      "rig": "fauna_confuciusornis_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "fauna_eoenantiornis_a": {
+      "animations": {
+        "fly_flap": "FlyFlap",
+        "fly_glide": "FlyGlide",
+        "hop": "Hop",
+        "idle": "Idle",
+        "land": "Land",
+        "look_around": "LookAround",
+        "perch": "Perch",
+        "takeoff": "Takeoff"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 240
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 959812,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_eoenantiornis_a/lod0.glb",
+          "sha256": "77f5bb59c0c520fdb4c41beee9127a6aaf7262430c27a9a341c0507394e6001e",
+          "triangles": 2172
+        },
+        "lod1": {
+          "bytes": 700600,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_eoenantiornis_a/lod1.glb",
+          "sha256": "4ab8b8369b438ed6c7daf4a3aa3efedc50e4ca42fc2531ea23932aa576f43643",
+          "triangles": 998
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_eoenantiornis_a/provenance.json",
+        "sha256": "dee0a349ac91271233952915cd617724f89db9aafbf68c95246cde2cccf2ef4c"
+      },
+      "rig": "fauna_eoenantiornis_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "fauna_eomaia_a": {
+      "animations": {
+        "hop": "Hop",
+        "idle": "Idle",
+        "look": "Look",
+        "run": "Run",
+        "sniff": "Sniff",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 250,
+        "run": 550,
+        "walk": 100
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 467832,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_eomaia_a/lod0.glb",
+          "sha256": "82f1a1746488ae808b308dad3fefeecea2c9d77b323250254e3545f07f3cd222",
+          "triangles": 1430
+        },
+        "lod1": {
+          "bytes": 333708,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_eomaia_a/lod1.glb",
+          "sha256": "8fd3a61ba2a1362a02ce0e9523d4ea78ea7aeb00934291c9abd4609cf42a6b8d",
+          "triangles": 588
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_eomaia_a/provenance.json",
+        "sha256": "f4cc1d7a2621a58db669139ff237bdba9570c0acfd1a585b80b75e62277ec596"
+      },
+      "rig": "fauna_eomaia_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "fauna_ichthyornis_a": {
+      "animations": {
+        "fly_flap": "FlyFlap",
+        "fly_glide": "FlyGlide",
+        "hop": "Hop",
+        "idle": "Idle",
+        "land": "Land",
+        "look_around": "LookAround",
+        "perch": "Perch",
+        "takeoff": "Takeoff"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 260
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 809432,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_ichthyornis_a/lod0.glb",
+          "sha256": "bd5da90dfe96d7a8dcfa989b115d9fd35066fe30a4ca6efb1352ee86c9ea4e1c",
+          "triangles": 2302
+        },
+        "lod1": {
+          "bytes": 563264,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_ichthyornis_a/lod1.glb",
+          "sha256": "d9dd7337407d7af1853c7bca66bcd20cf76a5a117c4c3e09ae149b09445a0c98",
+          "triangles": 1002
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_ichthyornis_a/provenance.json",
+        "sha256": "f912e58469db65f4701bdde694b923c3cb9f03fdf88907494bd290f252380cd5"
+      },
+      "rig": "fauna_ichthyornis_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "fauna_sinaeschnidia_a": {
+      "animations": {
+        "fly": "Fly",
+        "idle": "Idle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 109968,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_sinaeschnidia_a/lod0.glb",
+          "sha256": "88ca24ccc8d167679623fa0d3ee73605ed202893f22a32e8c04bc3bcb200fc00",
+          "triangles": 360
+        },
+        "lod1": {
+          "bytes": 75676,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_sinaeschnidia_a/lod1.glb",
+          "sha256": "1eaf0e8590b253ed1c1d91d3bfcca9ed4bbe3e5f726eaf8ebf04ec63081a7905",
+          "triangles": 132
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_sinaeschnidia_a/provenance.json",
+        "sha256": "101aa00bb81da002febcb50af38cde0c20c97c12c10a556558846f7c7c93c999"
+      },
+      "rig": "fauna_sinaeschnidia_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "fauna_yabeinosaurus_a": {
+      "animations": {
+        "hop": "Hop",
+        "idle": "Idle",
+        "look": "Look",
+        "run": "Run",
+        "sniff": "Sniff",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 250,
+        "run": 500,
+        "walk": 70
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 590828,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_yabeinosaurus_a/lod0.glb",
+          "sha256": "8cc72b599e38ed6f3d9c33d58f3882488731f48c7b21bc9a3aa2cbde9bafb2f5",
+          "triangles": 1378
+        },
+        "lod1": {
+          "bytes": 397596,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_yabeinosaurus_a/lod1.glb",
+          "sha256": "9f3ed47dc72607fcc4d8831b89b926e04601246b6d44e1fc1a0ed372d686b204",
+          "triangles": 568
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_yabeinosaurus_a/provenance.json",
+        "sha256": "d1b0b033bc64267e59c2b9c2fbcf9d822db7c3933b4290d965b19fa7c296c089"
+      },
+      "rig": "fauna_yabeinosaurus_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "fixture_orientation_probe": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
