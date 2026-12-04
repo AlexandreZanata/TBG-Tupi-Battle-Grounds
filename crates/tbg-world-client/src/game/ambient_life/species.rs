@@ -172,6 +172,19 @@ pub(super) const fn caps(detail: Detail) -> [usize; 3] {
     }
 }
 
+/// Species of `group` in census order for `turn`. Each species of the group leads in turn, so a
+/// roaming species, which always has a fallback site, cannot crowd out the others.
+pub(super) fn rotation(group: Group, turn: usize) -> Vec<usize> {
+    let mut members: Vec<usize> = (0..SPECIES.len())
+        .filter(|&index| SPECIES[index].group == group)
+        .collect();
+    if !members.is_empty() {
+        let lead = turn % members.len();
+        members.rotate_left(lead);
+    }
+    members
+}
+
 /// Spot ambience one-shots of a micro-habitat: entity key and events (ENV15).
 pub(super) const fn spot(theme: Theme) -> Option<(&'static str, &'static [&'static str])> {
     Some(match theme {
@@ -181,4 +194,24 @@ pub(super) const fn spot(theme: Theme) -> Option<(&'static str, &'static [&'stat
         FossilSlope => ("ambient-fossil-slope", &["wind", "pebbles"]),
         DinosaurClearing => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_species_of_a_group_leads_the_census_in_turn() {
+        for group in Group::ALL {
+            let members = SPECIES.iter().filter(|kind| kind.group == group).count();
+            let leads: std::collections::BTreeSet<usize> =
+                (0..members).map(|turn| rotation(group, turn)[0]).collect();
+            assert_eq!(leads.len(), members, "{group:?}");
+            assert!(
+                rotation(group, 0)
+                    .iter()
+                    .all(|&index| SPECIES[index].group == group)
+            );
+        }
+    }
 }

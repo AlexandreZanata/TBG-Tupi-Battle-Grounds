@@ -157,7 +157,8 @@ struct Population {
     dice: Dice,
     next_census: f32,
     next_spot: f32,
-    rotation: usize,
+    /// Census turn per group, so each species of a group leads in turn.
+    rotation: [usize; 3],
     placed: Vec<(Entity, Transform)>,
     clips: Vec<(Entity, &'static str, bool)>,
 }
