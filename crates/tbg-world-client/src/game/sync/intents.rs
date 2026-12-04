@@ -7,6 +7,7 @@ use tbg_world_protocol::{
     ClientMsg, EntityLife, EntityRow, Intent, IntentKind, Resync, TransferPhase,
 };
 
+use super::budget::STEERING_RESERVE;
 use super::types::{
     ACTION_DISMOUNTING, ACTION_MOUNTING, EntityKey, IN_FLIGHT_LIMIT, MOVEMENT_HISTORY_LIMIT,
     PendingMove, RESYNC_INTERVAL, SyncError, VIEW_DEADLINE, prediction_step,
@@ -30,7 +31,7 @@ impl ClientSync {
     }
 
     pub(in crate::game) fn prepare_aim(&self, now: Duration) -> Option<ClientMsg> {
-        (self.can_act(now) && self.target != self.sent_aim).then_some(())?;
+        (self.can_intend(now) && self.target != self.sent_aim).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -41,7 +42,7 @@ impl ClientSync {
     }
 
     pub(in crate::game) fn prepare_ride(&self, mount: bool, now: Duration) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -59,7 +60,7 @@ impl ClientSync {
     }
 
     pub(in crate::game) fn prepare_attack(&self, now: Duration) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         let (entity_id, entity_generation) = self.target?;
         let target = self.combat_row((entity_id, entity_generation))?;
         (target.life == EntityLife::Live).then_some(())?;
@@ -74,7 +75,7 @@ impl ClientSync {
     }
 
     pub(in crate::game) fn prepare_shoot(&self, now: Duration) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         let (entity_id, entity_generation) = self.target?;
         let target = self.combat_row((entity_id, entity_generation))?;
         (target.life == EntityLife::Live).then_some(())?;
@@ -93,7 +94,7 @@ impl ClientSync {
         weapon_id: u8,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -103,7 +104,7 @@ impl ClientSync {
 
     /// ECO04: arm the carried weapon instance at belt position `slot`.
     pub(in crate::game) fn prepare_arm_weapon(&self, slot: u8, now: Duration) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -116,7 +117,7 @@ impl ClientSync {
         ordinal: u8,
         now: Duration,
     ) -> Option<ClientMsg> {
-        if !self.can_act(now) || ordinal > 2 {
+        if !self.can_intend(now) || ordinal > 2 {
             return None;
         }
         Some(ClientMsg::Intent(Intent {
@@ -132,7 +133,7 @@ impl ClientSync {
         action: tbg_world_protocol::VaultAction,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -147,7 +148,7 @@ impl ClientSync {
         action: tbg_world_protocol::MarketAction,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -166,7 +167,7 @@ impl ClientSync {
         action: tbg_world_protocol::CraftAction,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -185,7 +186,7 @@ impl ClientSync {
         action: tbg_world_protocol::GearAction,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -200,7 +201,7 @@ impl ClientSync {
         revision: u64,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -217,7 +218,7 @@ impl ClientSync {
         mount_ordinal: u16,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -422,6 +423,7 @@ impl ClientSync {
             _ => return Err(SyncError::InvalidSequence),
         }
         self.outstanding.push_back(seq);
+        self.budget.spend(now);
         Ok(())
     }
 
@@ -447,6 +449,11 @@ impl ClientSync {
             })
     }
 
+    /// An intent other than steering may be sent now without eating steering's reserve.
+    pub(super) fn can_intend(&self, now: Duration) -> bool {
+        self.can_act(now) && self.budget.allows(now, STEERING_RESERVE)
+    }
+
     pub(in crate::game) fn can_act_now(&self, now: Duration) -> bool {
         self.can_act(now)
     }
@@ -457,6 +464,7 @@ impl ClientSync {
 
     fn can_move(&self, now: Duration) -> bool {
         self.can_act(now)
+            && self.budget.allows(now, 0)
             && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
             && self
                 .last_sample_step
@@ -465,6 +473,7 @@ impl ClientSync {
 
     pub(super) fn can_resync(&self, now: Duration) -> bool {
         matches!(self.status, ClientStatus::ResyncPending)
+            && self.budget.allows(now, 0)
             && self.outstanding_resync.is_none()
             && self.outstanding.len() < IN_FLIGHT_LIMIT
             && self
