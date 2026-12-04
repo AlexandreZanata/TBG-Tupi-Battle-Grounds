@@ -8,6 +8,8 @@ pub(crate) mod diagnostics;
 pub mod display;
 pub mod game;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod io_pool;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod launcher;
 pub mod menu_scene;
 pub mod photo;

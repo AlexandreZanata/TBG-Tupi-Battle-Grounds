@@ -217,12 +217,14 @@ K_HIGH = signal.tf2sos([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.990072250366
 
 def loudness(x: np.ndarray, window_ms: float = 400.0) -> float:
     """Maximum momentary K-weighted loudness (BS.1770 filters), suited to short events."""
-    weighted = signal.sosfilt(K_HIGH, signal.sosfilt(K_SHELF, x))
+    weighted = signal.sosfilt(K_HIGH, signal.sosfilt(K_SHELF, x, axis=0), axis=0)
     size = min(len(weighted), int(RATE * window_ms / 1000))
     if size == 0:
         return -120.0
     # Running mean by cumulative sum: linear time even for minute-long beds.
-    total = np.cumsum(np.concatenate(([0.0], weighted**2)))
+    squared = weighted**2
+    power_per_frame = squared if x.ndim == 1 else squared.sum(axis=1)
+    total = np.cumsum(np.concatenate(([0.0], power_per_frame)))
     power = (total[size:] - total[:-size]) / size
     return -0.691 + 10.0 * np.log10(max(float(power.max()), EPS))
 

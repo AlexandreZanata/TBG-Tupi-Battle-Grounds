@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Origins Audio Lab</title>
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/lab.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div>
+      <h1>Origins Audio Lab</h1>
+      <p id="totals" role="status">Loading candidate library…</p>
+    </div>
+    <button id="export" disabled>Export approved</button>
+  </header>
+  <p id="error" class="notice" role="alert" hidden></p>
+  <main class="workspace">
+    <aside class="library" aria-label="Candidate library">
+      <label for="search">Find a candidate</label>
+      <input id="search" type="search" placeholder="Species, effect, or method">
+      <div class="filters">
+        <label>Category<select id="category"></select></label>
+        <label>Species<select id="species"></select></label>
+        <label>Behavior<select id="behavior"></select></label>
+        <label>Review
+          <select id="status">
+            <option value="">All reviews</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="favorite">Favorites</option>
+          </select>
+        </label>
+      </div>
+      <nav id="candidates" aria-label="Candidates"></nav>
+      <p id="no-results" hidden>No candidates match those filters.</p>
+    </aside>
+    <p id="empty" class="empty">Select a candidate to listen and review.</p>
+    <article id="candidate" hidden>
+      <header class="cue-header">
+        <div>
+          <h2 id="title"></h2>
+          <p id="summary"></p>
+        </div>
+        <span id="cue-status" class="status"></span>
+      </header>
+      <section class="audition" aria-label="Audition">
+        <div>
+          <label for="current-audio">Candidate</label>
+          <audio id="current-audio" controls preload="none"></audio>
+        </div>
+        <div>
+          <label for="comparison">Compare with</label>
+          <select id="comparison"></select>
+          <audio id="comparison-audio" controls preload="none" hidden></audio>
+          <p id="no-comparison" hidden>No baseline or alternate take is available.</p>
+        </div>
+      </section>
+      <section aria-labelledby="analysis-title" class="sheet">
+        <div class="section-head">
+          <h3 id="analysis-title">Signal analysis</h3>
+          <span id="analysis-status" role="status"></span>
+        </div>
+        <figure>
+          <figcaption>Waveform <span>Normalized amplitude</span></figcaption>
+          <canvas id="waveform" width="880" height="134" aria-label="Candidate waveform"></canvas>
+        </figure>
+        <div class="charts">
+          <figure>
+            <figcaption>Spectrum <span>dBFS · Hz</span></figcaption>
+            <canvas id="spectrum" width="430" height="197" aria-label="Candidate frequency spectrum"></canvas>
+          </figure>
+          <figure>
+            <figcaption>Spectrogram <span>dBFS</span></figcaption>
+            <canvas id="spectrogram" width="430" height="197" aria-label="Candidate log-frequency spectrogram"></canvas>
+          </figure>
+        </div>
+      </section>
+      <section aria-labelledby="variation-title" class="sheet">
+        <div class="section-head"><h3 id="variation-title">New variation</h3></div>
+        <form id="variant-form" class="variation">
+          <label>Seed<input id="seed" type="number" min="0" max="4294967295" step="1" required></label>
+          <label>Synthesis method<select id="method"></select></label>
+          <button type="submit" id="render">Render variation</button>
+        </form>
+      </section>
+      <section aria-labelledby="review-title" class="sheet">
+        <div class="section-head"><h3 id="review-title">Listening review</h3></div>
+        <form id="review-form">
+          <label class="favorite"><input type="checkbox" id="favorite"> Favorite this candidate</label>
+          <div id="criteria" class="ratings"></div>
+          <label>Notes<textarea id="notes" maxlength="4000" rows="3" placeholder="Describe what you heard."></textarea></label>
+          <div class="review-actions">
+            <button type="submit" value="">Save review</button>
+            <button type="submit" value="rejected" class="reject">Reject</button>
+            <button type="submit" value="approved" class="approve">Approve</button>
+          </div>
+          <p id="review-message" role="status"></p>
+        </form>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

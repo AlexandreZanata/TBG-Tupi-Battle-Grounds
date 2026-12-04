@@ -232,6 +232,7 @@ pub(crate) fn run() -> ExitCode {
         Err(_) => eprintln!("The activated client could not start; opening the original package."),
         Ok(false) => {}
     }
+    tbg_world_client::io_pool::install();
     if args.is_empty() || args.as_slice() == ["--launcher"] {
         return match asset_root(None) {
             Ok(root) => match launcher::run(launcher::LauncherOptions::from_environment(root)) {
