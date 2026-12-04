@@ -77,7 +77,7 @@
       "heal_amount": 45,
       "visual_asset_id": "forest_grass_a",
       "placeholder_visual": true,
-      "name_pt": "Erva curativa",
+      "name_pt": "Erva medicinal",
       "description_en": "A forest herb chewed or pressed on a wound: heals the explorer a little.",
       "description_pt": "Erva da floresta mascada ou aplicada na ferida: cura um pouco o explorador.",
       "heal_target": "human"

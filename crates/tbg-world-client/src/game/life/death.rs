@@ -97,7 +97,8 @@ fn paint(ui: &mut Ui, root: Entity, death: &DeathSummary) {
     let title = format!(
         "{} {}) — {by}.",
         tr(l, "Você caiu (vida", "You fell (life"),
-        death.life
+        // The life that ended, counted from 1 as players do.
+        death.life.saturating_add(1)
     );
     ui.label(card, title, 17., BAD);
     let lost = if death.lost.is_empty() {

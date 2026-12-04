@@ -4,7 +4,7 @@ Decision: [ADR-0041](../decisions/ADR-0041-life-and-justice.md) §5. Values **Pr
 
 | Item | Name (pt-BR) | Heals | Target | Group | Source |
 |------|--------------|-------|--------|-------|--------|
-| `healing_herb` | Erva curativa | 45 | Explorer | `HumanHealing` | Farm, Botica |
+| `healing_herb` | Erva medicinal | 45 | Explorer | `HumanHealing` | Farm, Botica |
 | `stamina_tonic` | Tônico Restaurador | 80 | Explorer | `HumanHealing` | Botica (buy, prepare) |
 | `mount_healing_balm` | Bálsamo de montaria | 100 | Standing dinosaur | `MountHealing` | Botica (buy, prepare) |
 | `mount_restorative_tonic` | Tônico restaurador de montaria | 250 | Standing dinosaur | `MountHealing` | Botica (buy, prepare) |
