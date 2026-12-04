@@ -137,6 +137,8 @@ also has two paint variants at 1024 px.
 | Authority startup with the branch content (`serve --dev`) | loads; the workshop validator accepts the five alternative recipes (ECO03-A2) |
 | `python3 tools/assets/cli.py build <eleven ids>` | eleven built, validated and published |
 | Two clients on one authority, nine habitats | captures above |
+| After the captures: merge of the latest `phase/origins-env-overhaul` (ENV evidence, census fix) and `phase/origins-life-justice` (Botica icons, lives counted from one), release rebuild | client rebuilt (server unchanged); `serve --dev` reaches ready with the merged content manifest |
+| `packaging/linux/package.sh` and `install.sh` | `e9a78130` installed locally; 11 creature folders and the species portraits present |
 
 ## Pending (deferred, not run on this front)
 
