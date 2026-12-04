@@ -270,7 +270,7 @@ pub(super) fn update(
 
     for (plate, mut node, children) in &mut plates {
         let Some(candidate) = shown.get(plate.0) else {
-            node.display = Display::None;
+            hide(&mut node);
             continue;
         };
         let entity = candidate.entity;
@@ -278,43 +278,68 @@ pub(super) fn update(
         let top = bodies.shape(key_pair).map_or(1.2, |shape| shape.top);
         let at = Vec3::new(entity.draw_x_cm, 0.0, entity.draw_z_cm) * 0.01 + Vec3::Y * (top + 0.45);
         let Ok(screen) = camera.world_to_viewport(transform, at) else {
-            node.display = Display::None;
+            hide(&mut node);
             continue;
         };
-        node.display = Display::Flex;
-        node.left = px(screen.x - WIDTH_PX * 0.5);
-        node.top = px(screen.y - 24.0);
+        place(
+            &mut node,
+            px(screen.x - WIDTH_PX * 0.5),
+            px(screen.y - 24.0),
+        );
         for child in children.iter() {
             if let Ok((mut text, mut color)) = names.get_mut(child) {
                 if text.0 != candidate.label {
                     text.0 = candidate.label.clone();
                 }
-                color.0 = candidate.text_color;
+                color.set_if_neq(TextColor(candidate.text_color));
             }
             if let Ok((mut text, mut color, mut line)) = standings.get_mut(child) {
                 let (value, tint) = candidate
                     .standing
                     .clone()
                     .unwrap_or((String::new(), Color::WHITE));
-                line.display = if value.is_empty() {
+                let display = if value.is_empty() {
                     Display::None
                 } else {
                     Display::Flex
                 };
+                if line.display != display {
+                    line.display = display;
+                }
                 if text.0 != value {
                     text.0 = value;
                 }
-                color.0 = tint;
+                color.set_if_neq(TextColor(tint));
             }
             if let Ok(track) = tracks.get(child) {
                 for fill in track.iter() {
                     if let Ok((mut fill, mut fill_color)) = fills.get_mut(fill) {
                         let share = f32::from(entity.hp) / f32::from(entity.max_hp.max(1));
-                        fill.width = percent(share * 100.0);
-                        fill_color.0 = candidate.bar_color;
+                        let width = percent(share * 100.0);
+                        if fill.width != width {
+                            fill.width = width;
+                        }
+                        fill_color.set_if_neq(BackgroundColor(candidate.bar_color));
                     }
                 }
             }
         }
+    }
+}
+
+// Plates write only on a change: any write marks the component changed, and a changed
+// `Node` costs a UI layout pass even when the value is the same (unused slots were
+// rewritten every frame).
+fn hide(node: &mut Mut<Node>) {
+    if node.display != Display::None {
+        node.display = Display::None;
+    }
+}
+
+fn place(node: &mut Mut<Node>, left: Val, top: Val) {
+    if node.display != Display::Flex || node.left != left || node.top != top {
+        node.display = Display::Flex;
+        node.left = left;
+        node.top = top;
     }
 }
