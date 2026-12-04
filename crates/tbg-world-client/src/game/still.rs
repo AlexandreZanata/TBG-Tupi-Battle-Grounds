@@ -7,10 +7,12 @@
 //! and stays frozen until the profile exits.
 //!
 //! Every shot lands on the same TAA and noise phase of one frozen world, so shots of one
-//! process must match exactly: that proves the renderer deterministic and lets a runtime
-//! switch be compared within one world. Separate processes still differ, because the dev
-//! server rolls a new character and moves its wildlife on its own clock.
-// The browser build only uses the publishing run condition.
+//! process should match and a runtime switch can be compared within one world. Measured
+//! residual between settled shots: about 0.01% of pixels, at most 9 levels, a fixed set
+//! that does not decay (GPU-side instance order is the suspected source). Separate
+//! processes differ far more, because the dev server rolls a new character and moves its
+//! wildlife on its own clock.
+// The browser build only uses the network run conditions.
 #![cfg_attr(target_arch = "wasm32", allow(dead_code))]
 
 use std::{
