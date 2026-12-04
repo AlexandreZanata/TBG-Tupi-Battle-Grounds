@@ -484,7 +484,7 @@ Holding, aiming, firing and reloading the seven ranged weapons are corrected in 
 
 ### Mounted rest arms (rider rest fix, ART-015 0.2.0, Proposed)
 
-At mounted rest, the hand on the saddle horn is placed by the same anatomical arm solver as the weapon hands. That solver keeps the wrist in range and remembers the arm's configuration, and the elbow keeps the riding clip's bend, out to the side, so the arm no longer folds into the trunk. When a shot or a reload ends, or an aim starts, the support palm travels between the forend and the horn in 0.32 s instead of jumping in one frame. The hand on the horn is the one not carrying a weapon: beside a bow it is the right hand. A bow rests upright in the left hand, in front of the left thigh (the weapon profile's new `rest` carry), instead of lying across the lap. Long guns, the pistol and the crossbow rest where the riding clip holds them, as before. Damage, range, cadence, reload time and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-RIDER-REST-DIAGNOSIS.md` (*Fix*).
+At mounted rest, the hand on the saddle horn is placed by the same anatomical arm solver as the weapon hands. That solver keeps the wrist in range and remembers the arm's configuration, and the elbow keeps the riding clip's bend, out to the side, so the arm no longer folds into the trunk. When a shot or a reload ends, or an aim starts, the support palm travels between the forend and the horn in 0.32 s instead of jumping in one frame. The hand on the horn is the one not carrying a weapon: beside a bow it is the right hand. A bow rests upright in the left hand, in front of the left thigh (the weapon profile's new `rest` carry), instead of lying across the lap. Long guns, the pistol and the crossbow rest where the riding clip holds them, as before; *Rest poses and arm clearance* below now gives every weapon its own carry. Damage, range, cadence, reload time and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-RIDER-REST-DIAGNOSIS.md` (*Fix*).
 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
@@ -492,6 +492,18 @@ At mounted rest, the hand on the saddle horn is placed by the same anatomical ar
 | Shot or reload ending, aim starting (mounted) | The support palm travels between the forend and the horn in 0.32 s, at most 4 m/s, on a path bowed out in front of the chest; the fingers open on the way and close where the palm arrives. | Pose Lab fade frames before and after | Pending | Pending (web phase deferred) |
 | Bows (mounted) | Right hand on the horn; the bow upright in the left hand in front of the left thigh, clear of the leg and the mount; it eases out as an aim starts and back in after. | Same | Pending | Pending (web phase deferred) |
 | Remote riders | Same solve on their animation LOD cadence. | Not captured | Pending | Pending (web phase deferred) |
+
+### Rest poses and arm clearance (ART-015 0.2.0, Proposed)
+
+Every weapon has its own rest carry, standing and seated, from its presentation profile (`rest`): bows lowered at the left side, away from the trunk, limbs near upright; the crossbow and long guns in both hands on foot at a low port (muzzle across to the left and a little raised, so the stock drops under the carrying forearm); seated, the crossbow on the right thigh with the prod pointing out of the body, and long guns upright on the right thigh, clear of the face and the mount's neck; the pistol at the right side, muzzle to the ground, and seated on the right thigh. Each carry has idle, walk and run variants blended with the gait, a breath lift and a discreet stride sway. Both arms are guarded by capsule volumes (thorax, abdomen, hips, shoulders, neck, head, the other arm, and the mount's torso and neck): the upper arm and forearm, not only the hand, are kept out of them by the elbow swivel, a limited shoulder shrug and a small shift of the carry, with hysteresis and smoothing; hands may rest on the horn, the weapon and the thigh. Shots, reloads, aims, damage, range, cadence and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-REST-POSES-AND-ARM-CLEARANCE.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| On-foot rest, idle, walk and run, every weapon and unarmed | The weapon's standing carry; the support hand on the weapon for long guns and the crossbow, free beside a bow or the pistol. | Pose Lab `--play` captures and the mesh probe in the evidence document | Pending | Pending (web phase deferred) |
+| Mounted rest, idle, walk and run, every weapon and unarmed | The weapon's seated carry; the free hand on the saddle horn. | Pose Lab `--mount` captures and the mesh probe | Pending | Pending (web phase deferred) |
+| Return to rest after an aim (on foot and mounted) | The weapon eases from the aim into its carry; the support palm travels to its rest hold. | Pose Lab fade frames | Pending | Pending (web phase deferred) |
+| Arm clearance (both arms, every holder) | Elbows out of the trunk, forearms outside the body volume, shoulders shrug at most 0.12 rad and settle back once clear. | Pose Lab reports (`arm_clearance`, `shrug`) | Pending | Pending (web phase deferred) |
+| Remote riders and lower animation LODs | Same solve on their LOD cadence; no rest carry at the far LOD. | Not captured | Pending | Pending (web phase deferred) |
 
 ### Human diversity pass (human family)
 

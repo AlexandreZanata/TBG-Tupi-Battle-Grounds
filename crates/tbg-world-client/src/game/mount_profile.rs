@@ -32,6 +32,12 @@ pub(super) struct MountProfile {
     pub torso_capsule_a: Vec3,
     pub torso_capsule_b: Vec3,
     pub torso_capsule_radius: f32,
+    /// The neck's capsule `(p0, p1, radius_m)` in the same saddle frame, measured on the family's
+    /// bind pose (`neck_*` skin, radius between its 80th and 96th percentile): the rider's arms
+    /// and weapon clear it as they clear the torso.
+    pub neck_capsule_a: Vec3,
+    pub neck_capsule_b: Vec3,
+    pub neck_capsule_radius: f32,
     /// Outward/forward knee pole hint in mount-local space (X is mirrored by side sign).
     pub knee_pole_hint: Vec3,
     /// Stride-driven rider torso bob & lean scaling.
@@ -48,6 +54,9 @@ impl MountProfile {
         torso_capsule_a: Vec3::new(0.0, -0.34, -0.22),
         torso_capsule_b: Vec3::new(0.0, -0.30, 0.24),
         torso_capsule_radius: 0.345,
+        neck_capsule_a: Vec3::new(0.0, -0.19, 0.645),
+        neck_capsule_b: Vec3::new(0.0, 0.32, 0.918),
+        neck_capsule_radius: 0.15,
         knee_pole_hint: Vec3::new(0.84, 0.06, 0.56),
         bob_gain: 1.0,
         turn_lean_gain: 1.0,
@@ -61,6 +70,9 @@ impl MountProfile {
         torso_capsule_a: Vec3::new(0.0, -0.38, -0.26),
         torso_capsule_b: Vec3::new(0.0, -0.34, 0.28),
         torso_capsule_radius: 0.405,
+        neck_capsule_a: Vec3::new(0.0, -0.255, 0.753),
+        neck_capsule_b: Vec3::new(0.0, 0.455, 0.991),
+        neck_capsule_radius: 0.25,
         knee_pole_hint: Vec3::new(0.90, 0.06, 0.48),
         bob_gain: 1.15,
         turn_lean_gain: 0.88,
@@ -74,6 +86,9 @@ impl MountProfile {
         torso_capsule_a: Vec3::new(0.0, -0.26, -0.24),
         torso_capsule_b: Vec3::new(0.0, -0.24, 0.24),
         torso_capsule_radius: 0.475,
+        neck_capsule_a: Vec3::new(-0.2, -0.2, 0.8),
+        neck_capsule_b: Vec3::new(0.2, -0.2, 0.8),
+        neck_capsule_radius: 0.16,
         knee_pole_hint: Vec3::new(0.94, 0.10, 0.42),
         bob_gain: 0.72,
         turn_lean_gain: 0.62,

@@ -43,6 +43,8 @@ usage: tbg-world-client --asset-lab [options]
   --offhand play|none      Pose Lab seated: the support hand as in play, or off the horn (clip only)
   --volumes                Pose Lab: draw the clearance capsules, saddle horn and support goal
   --rest-after SECONDS     Pose Lab: let go of the --stroke after SECONDS, fading to rest
+  --play                   Pose Lab standing: arms and weapon as play drives them on foot (rest
+                           carry, support hand; walk or run from --animation)
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
 ";
 
@@ -101,6 +103,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
                 }
             }
             "--volumes" => options.show_volumes = true,
+            "--play" => options.play = true,
             "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),

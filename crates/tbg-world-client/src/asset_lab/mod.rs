@@ -65,6 +65,9 @@ pub struct LabOptions {
     pub show_volumes: bool,
     /// Pose Lab: let go of the frozen stroke after this many settled seconds (a fade to rest).
     pub rest_after: Option<f32>,
+    /// Pose Lab standing: drive the subject's arms and weapon as play does on foot (rest carry,
+    /// support hand, gait from `--animation`).
+    pub play: bool,
 }
 
 impl Default for LabOptions {
@@ -96,6 +99,7 @@ impl Default for LabOptions {
             bare_offhand: false,
             show_volumes: false,
             rest_after: None,
+            play: false,
         }
     }
 }
@@ -109,6 +113,7 @@ impl Plugin for AssetLabPlugin {
         if self.options.profile_grip
             || self.options.hand_pose.is_some()
             || self.options.mount.is_some()
+            || self.options.play
         {
             crate::game::lab_motion::install(app, &self.options);
         }

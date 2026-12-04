@@ -1,8 +1,9 @@
 //! Exercise the gameplay hand solvers and time the animation schedule in the offline Asset Lab,
 //! and hold Pose Lab strokes and hand poses for captures (ART-015 contact review).
 
-use super::ik::{self, MotionPerfStats, OffhandTarget, RiderIkState, WeaponStroke};
+use super::ik::{self, Gait, MotionPerfStats, OffhandTarget, RiderIkState, WeaponStroke};
 use super::presentation::hands::{HANDS, HandPose};
+use super::presentation::profile::{self as weapon_profile, RestSupport, Side};
 use super::secondary_motion::AnimLodTier;
 use bevy::app::AnimationSystems;
 use bevy::prelude::*;
@@ -80,6 +81,7 @@ pub(crate) fn install(app: &mut App, options: &crate::asset_lab::LabOptions) {
             end_animation,
             hold_stroke,
             super::lab_mount::hold_seat,
+            hold_play,
             super::presentation::drive_components,
             ik::solve_rider_ik,
             hold_hands,
@@ -154,21 +156,28 @@ fn snapshot(
             }))
         });
         let report = ik.report;
-        // Seated: the mount torso capsule the weapon is kept out of, in world space.
-        let mount = ik
-            .saddle_entity
-            .zip(ik.profile)
-            .and_then(|(saddle, profile)| {
-                let frame = globals.get(saddle).ok()?;
-                let point = |p: Vec3| frame.transform_point(p).to_array();
-                Some(serde_json::json!({
-                    "a": point(profile.torso_capsule_a),
-                    "b": point(profile.torso_capsule_b),
-                    "r": profile.torso_capsule_radius * frame.scale().x.abs().max(0.1),
-                    "saddle": affine(frame),
-                    "saddle_nodes": nodes(saddle, None, &children, &named),
-                }))
-            });
+        let volumes = mount_volumes(ik, &globals);
+        // Seated: the mount torso and neck capsules the weapon and arms are kept out of.
+        let mount =
+            ik.saddle_entity
+                .zip(volumes[0].zip(volumes[1]))
+                .and_then(|(saddle, (torso, neck))| {
+                    let frame = globals.get(saddle).ok()?;
+                    Some(serde_json::json!({
+                        "a": torso.a.to_array(),
+                        "b": torso.b.to_array(),
+                        "r": torso.r,
+                        "neck": {"a": neck.a.to_array(), "b": neck.b.to_array(), "r": neck.r},
+                        "saddle": affine(frame),
+                        "saddle_nodes": nodes(saddle, None, &children, &named),
+                    }))
+                });
+        let around = ik::arm_clearance::Surroundings {
+            body_id: asset.map_or("human_base", |a| a.id.as_str()),
+            mount: volumes,
+        };
+        let clearance = bones
+            .map(|b| [Side::Left, Side::Right].map(|side| arm_contact(b, &around, side, &globals)));
         list.push(serde_json::json!({
             "asset": asset.map(|a| a.id.as_str()),
             "stroke": format!("{:?}", ik.stroke),
@@ -181,6 +190,9 @@ fn snapshot(
                 .debug_support_pole
                 .map(|(elbow, pole)| [elbow.to_array(), pole.to_array()]),
             "mount": mount,
+            "arm_clearance": clearance,
+            "shrug": ik.shrugs(),
+            "gait": [ik.gait.moving, ik.gait.run, ik.gait.phase],
             "nodes": nodes(entity, ik.weapon_entity, &children, &named),
             "weapon": weapon,
             "bind": bones.map(|b| serde_json::json!({
@@ -202,10 +214,122 @@ fn snapshot(
                 "support_strain_rad": report.support_strain,
                 "wrist_primary_deg": report.wrists[0].map(f32::to_degrees),
                 "wrist_support_deg": report.wrists[1].map(f32::to_degrees),
+                "rest_miss_m": report.rest_miss,
+                "rest_turn_deg": report.rest_turn.to_degrees(),
             },
         }));
     }
     motion.pose = serde_json::Value::Array(list);
+}
+
+/// The mount's torso and neck capsules in world space while seated, as the IK places them.
+fn mount_volumes(
+    ik: &RiderIkState,
+    globals: &Query<&GlobalTransform>,
+) -> [Option<ik::volumes::Capsule>; 2] {
+    let (Some(saddle), Some(profile)) = (ik.saddle_entity, ik.profile) else {
+        return [None, None];
+    };
+    let Ok(frame) = globals.get(saddle) else {
+        return [None, None];
+    };
+    let scale = frame.scale().x.abs().max(0.1);
+    let capsule = |a: Vec3, b: Vec3, r: f32| {
+        Some(ik::volumes::Capsule {
+            a: frame.transform_point(a),
+            b: frame.transform_point(b),
+            r: r * scale,
+        })
+    };
+    [
+        capsule(
+            profile.torso_capsule_a,
+            profile.torso_capsule_b,
+            profile.torso_capsule_radius,
+        ),
+        capsule(
+            profile.neck_capsule_a,
+            profile.neck_capsule_b,
+            profile.neck_capsule_radius,
+        ),
+    ]
+}
+
+/// How one arm stands against its clearance volumes on the propagated pose (ART-015 V2).
+fn arm_contact(
+    bones: &crate::assets::AimBones,
+    around: &ik::arm_clearance::Surroundings,
+    side: Side,
+    globals: &Query<&GlobalTransform>,
+) -> Option<serde_json::Value> {
+    let guard =
+        ik::arm_clearance::ArmGuard::posed(bones, around, side, |e| globals.get(e).ok().copied())?;
+    let (upper, fore, hand) = match side {
+        Side::Left => (bones.upperarm_l, bones.forearm_l, bones.hand_l),
+        Side::Right => (bones.upperarm_r, bones.forearm_r, bones.hand_r),
+    };
+    let at = |e| globals.get(e).ok().map(GlobalTransform::translation);
+    let contact = guard.contact(at(upper)?, at(fore)?, at(hand)?);
+    Some(serde_json::json!({
+        "depth_mm": (contact.depth * 1000.0 * 10.0).round() / 10.0,
+        "region": format!("{:?}", contact.region),
+    }))
+}
+
+/// A standing subject the lab drives as play does on foot.
+#[derive(Component)]
+pub(crate) struct LabPlay;
+
+/// The gait a lab clip stands for: a walk or a run moves the rest carry as play's locomotion does.
+pub(super) fn lab_gait(animation: Option<&str>) -> Gait {
+    match animation {
+        Some("walk" | "ride_walk") => Gait {
+            moving: 1.0,
+            run: 0.0,
+            phase: 0.0,
+        },
+        Some("run" | "ride_run") => Gait {
+            moving: 1.0,
+            run: 1.0,
+            phase: 0.0,
+        },
+        _ => Gait::default(),
+    }
+}
+
+/// `--play`: the subject holds its weapon as play's on-foot rider does (`riders::pose`).
+pub(crate) fn enable_play(
+    commands: &mut Commands,
+    subject: Entity,
+    weapon: Entity,
+    weapon_asset: &crate::assets::AssetId,
+    animation: Option<&str>,
+) {
+    let mut state = RiderIkState::default();
+    state.lod = AnimLodTier::Local;
+    state.weapon_entity = Some(weapon);
+    state.weapon_id = weapon_id(weapon_asset);
+    state.gait = lab_gait(animation);
+    commands
+        .entity(subject)
+        .insert((state, LabPlay, super::riders::AimTracker::default()));
+}
+
+/// The standing support hand as `riders::pose` drives it: on the forend while a stroke runs or a
+/// two-handed rest holds it there, left to the clip otherwise.
+fn hold_play(mut subjects: Query<&mut RiderIkState, With<LabPlay>>) {
+    for mut ik in &mut subjects {
+        let two_handed = ik.stroke.is_none()
+            && weapon_profile::for_weapon(ik.weapon_id)
+                .rest
+                .mode(false)
+                .is_some_and(|m| m.support == RestSupport::Weapon);
+        (ik.offhand_target, ik.offhand_target_weight) = if ik.stroke.is_some() || two_handed {
+            (OffhandTarget::WeaponForend, 1.0)
+        } else {
+            (OffhandTarget::None, 0.0)
+        };
+    }
 }
 
 pub(crate) fn enable_grip(

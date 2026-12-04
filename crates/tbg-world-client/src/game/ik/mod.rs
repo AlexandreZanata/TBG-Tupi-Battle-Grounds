@@ -4,6 +4,7 @@
 
 mod anatomy;
 mod arm;
+pub(in crate::game) mod arm_clearance;
 mod hand_ik;
 mod rest_carry;
 mod stance;
@@ -68,6 +69,9 @@ pub(in crate::game) struct ContactReport {
     pub support_strain: f32,
     /// Wrists the palms asked for (flexion, radial deviation, twist; radians), primary first.
     pub wrists: [[f32; 3]; 2],
+    /// How far the rest carry's palm landed from its carry (meters) and turned from it (radians).
+    pub rest_miss: f32,
+    pub rest_turn: f32,
 }
 
 /// Which target drives the rider's support hand.
@@ -81,6 +85,24 @@ pub(in crate::game) enum OffhandTarget {
     SaddleHorn,
 }
 
+/// The holder's gait (its mount's, seated), for the rest carry's walk and run poses and its sway:
+/// how far it moves and runs (0..1, as the locomotion clips blend) and its stride phase (0..1).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(in crate::game) struct Gait {
+    pub moving: f32,
+    pub run: f32,
+    pub phase: f32,
+}
+
+impl Gait {
+    /// The weights of the rest, walk and run carries, summing to one.
+    pub(in crate::game) fn weights(self) -> [f32; 3] {
+        let moving = self.moving.clamp(0.0, 1.0);
+        let run = self.run.clamp(0.0, 1.0);
+        [1.0 - moving, moving * (1.0 - run), moving * run]
+    }
+}
+
 /// Per-rider IK inputs updated each frame by `riders::pose`.
 #[derive(Component, Default, Clone, Copy, Debug)]
 pub(in crate::game) struct RiderIkState {
@@ -92,6 +114,11 @@ pub(in crate::game) struct RiderIkState {
     pub weapon_id: u8,
     pub stroke: Option<WeaponStroke>,
     pub stowed: bool,
+    /// The holder's gait, for the rest carry.
+    pub gait: Gait,
+    /// Mounting or dismounting: the rest carry eases out, so it never swaps between its seated
+    /// and standing poses mid-climb.
+    pub transition: bool,
     adjusted_weapon: Option<Entity>,
     /// Target leg IK weight (1.0 when seated, 0.0 when dismounting/on foot).
     pub leg_target_weight: f32,
@@ -107,10 +134,12 @@ pub(in crate::game) struct RiderIkState {
     support_arm: arm::ArmMemory,
     /// The support palm's way between the weapon and the saddle horn.
     handover: hand_ik::Handover,
-    /// Weight of the unused weapon's mounted rest carry (`rest_carry`).
+    /// Weight of the unused weapon's rest carry (`rest_carry`).
     rest_weight: f32,
-    /// The carrying arm's last roll and swivel in the rest carry.
-    rest_arm: arm::ArmMemory,
+    /// The carrying arm's memory in the rest carry and how far the carry moved to clear it.
+    rest: rest_carry::RestMemory,
+    /// Seconds this body has been solved, for the rest carry's slow drift.
+    clock: f32,
     /// What the contact chain reached on its last solved frame.
     pub report: ContactReport,
     /// The socket-driven weapon whose arm deltas the cache holds.
@@ -146,16 +175,32 @@ impl RiderIkState {
         self.rest_weight
     }
 
-    /// Eases the rest carry in while a rider holds a weapon with one and does not use it, out
-    /// while it does or turns far; a weapon on the back takes it out at once.
+    /// How far each arm's shoulder is raised to clear the trunk (`arm::ArmMemory::shrug`): the
+    /// aiming carrying arm, the support arm and the resting carrying arm.
+    pub(in crate::game) fn shrugs(&self) -> [f32; 3] {
+        [
+            self.last_valid.primary_arm.shrug(),
+            self.support_arm.shrug(),
+            self.rest.arm.shrug(),
+        ]
+    }
+
+    /// Whether the holder sits on a mount: the rest carry takes its seated poses.
+    fn seated(&self) -> bool {
+        self.saddle_entity.is_some()
+    }
+
+    /// Eases the rest carry in while its holder has a weapon with a rest for how it is (seated or
+    /// standing) and does not use it, out while it does, mounts or dismounts, or turns far; a
+    /// weapon on the back takes it out at once.
     fn ease_rest(&mut self, profile: &Profile, blend: f32) {
-        if self.stowed || profile.rest.is_none() {
+        if self.stowed || profile.rest.mode(self.seated()).is_none() {
             self.rest_weight = 0.0;
             return;
         }
-        let resting = self.saddle_entity.is_some()
-            && self.weapon_entity.is_some()
+        let resting = self.weapon_entity.is_some()
             && self.stroke.is_none()
+            && !self.transition
             && self.lod != AnimLodTier::Far;
         let goal = if resting { 1.0 } else { 0.0 };
         self.rest_weight += (goal - self.rest_weight) * blend;
@@ -165,12 +210,12 @@ impl RiderIkState {
     }
 }
 
-/// Legs, the left and right arm chains with their wrists, then the spine, neck and head the
-/// stance turns.
-const JOINTS: usize = 15;
+/// Legs, the left and right arm chains from the clavicle (the arm clearance may raise it) to the
+/// wrist, then the spine, neck and head the stance turns.
+const JOINTS: usize = 17;
 /// Without a socket-driven weapon only the legs and the arms at rest move off the clip: the hand
-/// on the saddle horn (the right one beside a bow) and the arm carrying a weapon's rest carry.
-const UNPOSED_JOINTS: usize = 10;
+/// on the saddle horn or the resting weapon's support grip, and the arm carrying a rest carry.
+const UNPOSED_JOINTS: usize = 12;
 
 fn chain(bones: &AimBones) -> [Entity; JOINTS] {
     [
@@ -178,9 +223,11 @@ fn chain(bones: &AimBones) -> [Entity; JOINTS] {
         bones.shin_l,
         bones.thigh_r,
         bones.shin_r,
+        bones.clavicle_l,
         bones.upperarm_l,
         bones.forearm_l,
         bones.hand_l,
+        bones.clavicle_r,
         bones.upperarm_r,
         bones.forearm_r,
         bones.hand_r,
@@ -193,14 +240,20 @@ fn chain(bones: &AimBones) -> [Entity; JOINTS] {
 }
 
 /// The right arm's joints in `chain`.
-const RIGHT_ARM: std::ops::Range<usize> = 7..10;
+const RIGHT_ARM: std::ops::Range<usize> = 8..12;
 
-/// The arms (left, right) a rider at rest moves off the clip: the hand on the saddle horn and the
-/// arm carrying a rest carry.
+/// The arms (left, right) a body at rest moves off the clip: the hand on the saddle horn or on the
+/// resting weapon's support grip, and the arm carrying a rest carry.
 fn resting_arms(ik: &RiderIkState, profile: &Profile) -> [bool; 2] {
     let mut arms = [false; 2];
     if ik.offhand_target == OffhandTarget::SaddleHorn && ik.offhand_weight > 0.02 {
         arms[side_index(hand_ik::rest_side(ik, profile))] = true;
+    }
+    if ik.offhand_target == OffhandTarget::WeaponForend
+        && ik.stroke.is_none()
+        && ik.offhand_weight > 0.02
+    {
+        arms[side_index(weapon_pose::other(profile.primary))] = true;
     }
     if ik.rest_weight > 0.0 {
         arms[side_index(profile.primary)] = true;
@@ -251,6 +304,7 @@ pub(super) fn solve_rider_ik(
         &mut RiderIkState,
         &crate::game::riders::AimTracker,
         Option<&AssetInstance>,
+        Option<&crate::game::living::Living>,
     )>,
     instances: Query<&AssetInstance>,
     sockets_q: Query<&ResolvedSockets>,
@@ -270,7 +324,7 @@ pub(super) fn solve_rider_ik(
     perf.active_hand_ik = 0;
     perf.local_palm_error_mm = None;
 
-    for (rider_entity, bones, mut ik, aim, body_asset) in &mut riders {
+    for (rider_entity, bones, mut ik, aim, body_asset, living) in &mut riders {
         match ik.lod {
             AnimLodTier::Local => perf.lod_local += 1,
             AnimLodTier::Near => perf.lod_near += 1,
@@ -280,6 +334,7 @@ pub(super) fn solve_rider_ik(
         ik.leg_weight += (ik.leg_target_weight - ik.leg_weight) * blend;
         ik.offhand_weight += (ik.offhand_target_weight - ik.offhand_weight) * blend;
         ik.handover.tick(dt);
+        ik.clock += dt;
         ik.debug_stirrup_l = None;
         ik.debug_stirrup_r = None;
         ik.debug_grip_l = None;
@@ -335,7 +390,7 @@ pub(super) fn solve_rider_ik(
             // Another weapon (or none) brings other elbow poles: the arms choose afresh.
             ik.last_valid.primary_arm = arm::ArmMemory::default();
             ik.support_arm = arm::ArmMemory::default();
-            ik.rest_arm = arm::ArmMemory::default();
+            ik.rest = rest_carry::RestMemory::default();
         }
         let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
         ik.detail += (goal - ik.detail) * blend;
@@ -376,29 +431,43 @@ pub(super) fn solve_rider_ik(
         perf.active_leg_ik +=
             leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
         let sockets = sockets_q.get(rider_entity).ok();
+        let around = arm_clearance::Surroundings {
+            body_id: body_asset.map_or("human_base", |a| a.id.as_str()),
+            mount: mount_volumes(&ik, &parents, &transforms),
+        };
         let mut carry = Transform::IDENTITY;
-        if let (Some(rest), Some(weapon), Some(body)) =
-            (profile.rest.as_ref(), rest_weapon, sockets)
+        if let (Some(mode), Some(weapon), Some(body)) =
+            (profile.rest.mode(ik.seated()), rest_weapon, sockets)
         {
             let carrier = rest_carry::Carrier {
                 bones,
                 body,
                 weapon,
                 weapon_sockets: sockets_q.get(weapon).ok(),
+                weapon_asset: instances.get(weapon).map_or("", |a| a.id.as_str()),
+                around,
+            };
+            let motion = rest_carry::Motion {
+                gait: ik.gait,
+                breath: living.map_or(0.0, |l| l.breath()),
+                clock: ik.clock,
             };
             let weight = ik.rest_weight;
-            if let Some(local) = rest_carry::apply(
+            if let Some(carried) = rest_carry::apply(
                 &carrier,
                 profile,
-                rest,
+                mode,
+                motion,
                 weight,
-                &mut ik.rest_arm,
-                arm::CHOICE_RATE * dt,
+                &mut ik.rest,
+                dt,
                 &parents,
                 &mut transforms,
             ) {
-                carry = local;
+                carry = carried.local;
                 ik.adjusted_weapon = Some(weapon);
+                ik.report.rest_miss = carried.miss;
+                ik.report.rest_turn = carried.turn;
             }
         }
         let mut weapon_world = None;
@@ -412,12 +481,10 @@ pub(super) fn solve_rider_ik(
                 &parents,
                 &mut transforms,
             );
-            let mount = mount_volume(&ik, &parents, &transforms);
             let holder = weapon_pose::Holder {
                 bones,
                 sockets,
-                body_id: body_asset.map_or("human_base", |a| a.id.as_str()),
-                mount,
+                around,
                 aim,
                 eye,
                 step: arm::CHOICE_RATE * dt,
@@ -457,6 +524,7 @@ pub(super) fn solve_rider_ik(
         let support = hand_ik::solve_offhand(
             bones,
             sockets,
+            &around,
             &mut ik,
             profile,
             weapon_world,
@@ -496,17 +564,34 @@ pub(super) fn solve_rider_ik(
     perf.ik_us = start.elapsed().as_micros() as u32;
 }
 
-/// The mount's torso capsule in world space while the rider sits on it.
-fn mount_volume(
+/// The mount's torso and neck capsules in world space while the rider sits on it.
+fn mount_volumes(
     ik: &RiderIkState,
     parents: &Query<&ChildOf>,
     transforms: &Query<&mut Transform>,
-) -> Option<volumes::Capsule> {
-    let (saddle, profile) = (ik.saddle_entity?, ik.profile?);
-    let frame = compose_to_world(saddle, parents, transforms)?;
-    Some(volumes::Capsule {
-        a: frame.transform_point(profile.torso_capsule_a),
-        b: frame.transform_point(profile.torso_capsule_b),
-        r: profile.torso_capsule_radius * frame.scale().x.abs().max(0.1),
-    })
+) -> [Option<volumes::Capsule>; 2] {
+    let (Some(saddle), Some(profile)) = (ik.saddle_entity, ik.profile) else {
+        return [None, None];
+    };
+    let Some(frame) = compose_to_world(saddle, parents, transforms) else {
+        return [None, None];
+    };
+    let scale = frame.scale().x.abs().max(0.1);
+    let capsule = |a: Vec3, b: Vec3, r: f32| volumes::Capsule {
+        a: frame.transform_point(a),
+        b: frame.transform_point(b),
+        r: r * scale,
+    };
+    [
+        Some(capsule(
+            profile.torso_capsule_a,
+            profile.torso_capsule_b,
+            profile.torso_capsule_radius,
+        )),
+        Some(capsule(
+            profile.neck_capsule_a,
+            profile.neck_capsule_b,
+            profile.neck_capsule_radius,
+        )),
+    ]
 }

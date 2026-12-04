@@ -266,10 +266,20 @@ pub(super) fn respawn_subjects(
     if state.attach_probe
         && let Some((socket, probe)) = attachment(&options, &catalog, &id)
     {
-        if options.profile_grip {
+        if options.profile_grip || options.play {
             for &subject in &state.subjects {
                 let weapon = attach_equipment(&mut commands, subject, &socket, probe.clone());
-                crate::game::lab_motion::enable_grip(&mut commands, subject, weapon, &probe);
+                if options.play {
+                    crate::game::lab_motion::enable_play(
+                        &mut commands,
+                        subject,
+                        weapon,
+                        &probe,
+                        options.animation.as_deref(),
+                    );
+                } else {
+                    crate::game::lab_motion::enable_grip(&mut commands, subject, weapon, &probe);
+                }
             }
         } else {
             attach_equipment(&mut commands, state.subjects[0], &socket, probe);
@@ -291,6 +301,7 @@ fn seat_subjects(
         rider,
         weapon: options.attach.as_ref(),
         bare: options.bare_offhand,
+        animation: options.animation.as_deref(),
     };
     let side = (state.instances as f32).sqrt().ceil() as usize;
     // The seated chest sits about two meters up: orbit it rather than the ground.

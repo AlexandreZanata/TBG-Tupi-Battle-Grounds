@@ -168,8 +168,9 @@ pub(in crate::game) struct Profile {
     pub palm_primary: PalmFrame,
     pub palm_support: PalmFrame,
     pub stow: (Vec3, Vec3, f32),
-    /// Where the weapon rests in its carrying hand while its holder rides and does not use it.
-    pub rest: Option<RestCarry>,
+    /// Where the weapon rests in its carrying hand while its holder does not use it, seated and
+    /// standing.
+    pub rest: Rest,
     pub joints: Vec<(usize, JointMotion)>,
     pub aim_settle_s: f32,
     pub aim_components: Vec<(usize, f32)>,
@@ -182,14 +183,85 @@ pub(in crate::game) struct Profile {
     pub voice_reload_start: bool,
 }
 
-/// A mounted rest carry (rider rest fix): the weapon's primary palm at `offset` in the frame of
-/// the holder's `at` body socket, the weapon turned by `rotation` in that frame. Without one the
-/// weapon rests where the riding clip's hand holds it.
+/// A rest carry (rest poses): the weapon's primary palm at `offset` in the frame of the holder's
+/// `at` body socket (or `pelvis`: the pelvis joint in the chest's frame), the weapon turned by
+/// `rotation` in that frame.
 #[derive(Clone, Debug)]
 pub(in crate::game) struct RestCarry {
     pub at: String,
     pub offset: Vec3,
     pub rotation: Quat,
+}
+
+/// Where the hand that does not carry the weapon goes while it rests.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::game) enum RestSupport {
+    /// On the saddle horn (seated).
+    #[default]
+    Horn,
+    /// On the weapon's support grip: a two-handed carry.
+    Weapon,
+    /// Left to the clip.
+    Free,
+}
+
+/// The discreet motion a rest carry keeps (meters): the carrying hand lifts with each breath, and
+/// at a walk sways across, bobs and swings with the stride by `step` (lateral, vertical,
+/// forward); a run bobs more and swings less.
+#[derive(Clone, Copy, Debug)]
+pub(in crate::game) struct Sway {
+    pub breath: f32,
+    pub step: Vec3,
+}
+
+impl Default for Sway {
+    fn default() -> Self {
+        Self {
+            breath: 0.006,
+            step: Vec3::new(0.01, 0.008, 0.012),
+        }
+    }
+}
+
+/// One way of resting (seated or standing): where the other hand goes, the carry at rest, at a
+/// walk and at a run (each falling back to the slower one), its sway, and where the carrying and
+/// support elbows point (unit poles in the chest's frame: +X left, +Y up the spine, +Z forward;
+/// without one the carrying elbow keeps the clip's bend and the support elbow the aim's).
+#[derive(Clone, Debug)]
+pub(in crate::game) struct RestMode {
+    pub support: RestSupport,
+    pub idle: RestCarry,
+    pub walk: Option<RestCarry>,
+    pub run: Option<RestCarry>,
+    pub sway: Sway,
+    pub elbow: Option<Vec3>,
+    pub support_elbow: Option<Vec3>,
+}
+
+impl RestMode {
+    /// The carries for rest, walk and run, each slower one standing in for a missing faster one.
+    pub(in crate::game) fn carries(&self) -> [&RestCarry; 3] {
+        let walk = self.walk.as_ref().unwrap_or(&self.idle);
+        [&self.idle, walk, self.run.as_ref().unwrap_or(walk)]
+    }
+}
+
+/// A weapon's rest poses: seated on a mount and standing. Without one the weapon rests where the
+/// clip's hand holds it.
+#[derive(Clone, Debug, Default)]
+pub(in crate::game) struct Rest {
+    pub mounted: Option<RestMode>,
+    pub standing: Option<RestMode>,
+}
+
+impl Rest {
+    pub(in crate::game) fn mode(&self, mounted: bool) -> Option<&RestMode> {
+        if mounted {
+            self.mounted.as_ref()
+        } else {
+            self.standing.as_ref()
+        }
+    }
 }
 
 impl Profile {
@@ -254,12 +326,38 @@ struct RawStow {
 /// about it, as `stow` turns it on the back.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct RawRest {
+struct RawCarry {
     at: String,
     offset: [f32; 3],
     direction: [f32; 3],
     #[serde(default)]
     roll: f32,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawSway {
+    breath: f32,
+    step: [f32; 3],
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRestMode {
+    support: Option<String>,
+    idle: RawCarry,
+    walk: Option<RawCarry>,
+    run: Option<RawCarry>,
+    sway: Option<RawSway>,
+    elbow: Option<[f32; 3]>,
+    support_elbow: Option<[f32; 3]>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRest {
+    mounted: Option<RawRestMode>,
+    standing: Option<RawRestMode>,
 }
 
 #[derive(Deserialize)]
@@ -568,7 +666,7 @@ fn recoil(raw: RawRecoil) -> Recoil {
     }
 }
 
-fn rest(raw: &RawRest) -> Result<RestCarry, String> {
+fn carry(raw: &RawCarry) -> Result<RestCarry, String> {
     let direction = Vec3::from_array(raw.direction);
     if direction.length_squared() < 1e-6 {
         return Err("a rest carry needs a direction".to_owned());
@@ -578,6 +676,55 @@ fn rest(raw: &RawRest) -> Result<RestCarry, String> {
         offset: Vec3::from_array(raw.offset),
         rotation: Quat::from_rotation_arc(Vec3::Z, direction.normalize())
             * Quat::from_rotation_z(raw.roll.to_radians()),
+    })
+}
+
+fn rest_mode(raw: &RawRestMode, mounted: bool) -> Result<RestMode, String> {
+    let support = match raw.support.as_deref() {
+        None if mounted => RestSupport::Horn,
+        None => RestSupport::Free,
+        Some("horn") if mounted => RestSupport::Horn,
+        Some("weapon") => RestSupport::Weapon,
+        Some("free") => RestSupport::Free,
+        Some(other) => return Err(format!("unknown rest support {other}")),
+    };
+    let sway = raw.sway.as_ref().map_or_else(Sway::default, |s| Sway {
+        breath: s.breath.clamp(0.0, 0.02),
+        step: Vec3::from_array(s.step).clamp(Vec3::ZERO, Vec3::splat(0.04)),
+    });
+    Ok(RestMode {
+        support,
+        idle: carry(&raw.idle)?,
+        walk: raw.walk.as_ref().map(carry).transpose()?,
+        run: raw.run.as_ref().map(carry).transpose()?,
+        sway,
+        elbow: raw.elbow.map(pole).transpose()?,
+        support_elbow: raw.support_elbow.map(pole).transpose()?,
+    })
+}
+
+/// An elbow pole: any nonzero direction, kept as a unit vector.
+fn pole(raw: [f32; 3]) -> Result<Vec3, String> {
+    Vec3::from_array(raw)
+        .try_normalize()
+        .ok_or_else(|| "a rest elbow pole needs a direction".to_owned())
+}
+
+fn rest(raw: Option<&RawRest>) -> Result<Rest, String> {
+    let Some(raw) = raw else {
+        return Ok(Rest::default());
+    };
+    Ok(Rest {
+        mounted: raw
+            .mounted
+            .as_ref()
+            .map(|m| rest_mode(m, true))
+            .transpose()?,
+        standing: raw
+            .standing
+            .as_ref()
+            .map(|m| rest_mode(m, false))
+            .transpose()?,
     })
 }
 
@@ -646,12 +793,7 @@ fn resolve(key: &str, family: &RawFamily) -> Result<Profile, String> {
         palm_primary: frame(&family.palms.primary)?,
         palm_support: frame(&family.palms.support)?,
         stow: stow(family.stow),
-        rest: family
-            .rest
-            .as_ref()
-            .map(rest)
-            .transpose()
-            .map_err(|e| format!("{key}: {e}"))?,
+        rest: rest(family.rest.as_ref()).map_err(|e| format!("{key}: {e}"))?,
         joints,
         aim_settle_s: family.aim.settle_s.max(0.01),
         aim_components,
@@ -780,5 +922,94 @@ mod tests {
         let rotation = palm_rotation(Vec3::X, Vec3::new(0.0, -0.3, 0.95));
         assert!((rotation * Vec3::Y).abs_diff_eq(Vec3::X, 1e-5));
         assert!((rotation * Vec3::Z).dot(Vec3::new(0.0, -0.3, 0.95).normalize()) > 0.999);
+    }
+
+    /// The weapon's family as `weapons.json` names it.
+    fn family_of(key: &str) -> String {
+        let text = include_str!("../../../../../assets/presentation/weapons.json");
+        let raw: serde_json::Value = serde_json::from_str(text).unwrap();
+        raw["weapons"][key]["family"].as_str().unwrap().to_owned()
+    }
+
+    #[test]
+    fn every_weapon_rests_its_own_way_seated_and_standing() {
+        // Rest poses: each weapon has its own seated and standing rest, shaped by its family; no
+        // generic pose shared by every weapon. Carries in the `pelvis` frame (+X left, +Y up the
+        // spine, +Z forward) are checked against the explorer's head, ~0.6 m above the pelvis.
+        const HEAD: Vec3 = Vec3::new(0.0, 0.6, 0.03);
+        let bore = |carry: &RestCarry| carry.rotation * Vec3::Z;
+        // How far the bore's line, from the palm on, passes from the face.
+        let face_gap = |carry: &RestCarry| {
+            let along = (HEAD - carry.offset).dot(bore(carry)).clamp(0.0, 1.2);
+            (carry.offset + bore(carry) * along).distance(HEAD)
+        };
+        // A two-handed carry on foot is a low port: the muzzle across to the left, ahead and a
+        // little raised, so the stock drops under the carrying forearm instead of rising
+        // through it, and the muzzle line keeps clear of the face.
+        let low_port = |key: &str, mode: &RestMode| {
+            for carry in mode.carries() {
+                let b = bore(carry);
+                assert!(
+                    b.x > 0.5 && b.z > 0.3 && b.y > 0.05 && b.y < 0.45,
+                    "{key}: {b}"
+                );
+                assert!(face_gap(carry) > 0.3, "{key}: muzzle line near the face");
+            }
+        };
+        let mut standing_idles: Vec<(&str, Vec3, Vec3)> = Vec::new();
+        for profile in &WEAPONS.profiles {
+            let key = profile.key.as_str();
+            let seated = profile.rest.mode(true).expect("a seated rest");
+            let standing = profile.rest.mode(false).expect("a standing rest");
+            assert_eq!(seated.support, RestSupport::Horn, "{key}");
+            let (s, t) = (&seated.idle, &standing.idle);
+            assert!(
+                s.at != t.at
+                    || s.offset.distance(t.offset) > 0.1
+                    || bore(s).angle_between(bore(t)) > 0.5,
+                "{key}: seated and standing rests must differ"
+            );
+            for (other, offset, direction) in &standing_idles {
+                assert!(
+                    offset.distance(t.offset) > 0.01 || direction.angle_between(bore(t)) > 0.05,
+                    "{key} rests exactly as {other}"
+                );
+            }
+            standing_idles.push((key, t.offset, bore(t)));
+            match family_of(key).as_str() {
+                "bow" => {
+                    // Lowered beside the thigh, out from the trunk, limbs near upright.
+                    assert_eq!(standing.support, RestSupport::Free, "{key}");
+                    for carry in standing.carries() {
+                        assert!(carry.offset.y < 0.05 && carry.offset.x > 0.2, "{key}");
+                        assert!((carry.rotation * Vec3::Y).y > 0.75, "{key}");
+                    }
+                }
+                "crossbow" => {
+                    // Held by both hands standing at a low port; seated it rests on the right
+                    // thigh, prod pointing out of the body and down.
+                    assert_eq!(standing.support, RestSupport::Weapon, "{key}");
+                    low_port(key, standing);
+                    assert!(bore(s).x < -0.3 && bore(s).y < 0.0, "{key}");
+                }
+                "long" => {
+                    // Both hands standing at a low port; seated the muzzle stands up clear of
+                    // the face and the mount's neck (ahead and below).
+                    assert_eq!(standing.support, RestSupport::Weapon, "{key}");
+                    low_port(key, standing);
+                    for carry in seated.carries() {
+                        assert!(bore(carry).y > 0.75, "{key}");
+                        let gap = face_gap(carry);
+                        assert!(gap > 0.3, "{key}: muzzle line {gap} m from the face");
+                    }
+                }
+                "sidearm" => {
+                    // One hand at the side, muzzle to the ground.
+                    assert_eq!(standing.support, RestSupport::Free, "{key}");
+                    assert!(t.offset.x < -0.2 && bore(t).y < -0.4, "{key}");
+                }
+                other => panic!("{key}: unknown family {other}"),
+            }
+        }
     }
 }

@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use super::{
     OffhandTarget, RiderIkState,
     arm::{Arm, Grip, Reached, Recall, reach_palm},
+    arm_clearance::{ArmGuard, Surroundings},
     math::compose_to_world,
     weapon_pose::{arm, body_palm, chest_frame, other, weapon_palm, weapon_socket},
 };
@@ -460,6 +461,7 @@ impl Handover {
 pub(super) fn solve_offhand(
     bones: &AimBones,
     body: Option<&ResolvedSockets>,
+    around: &Surroundings,
     ik: &mut RiderIkState,
     profile: &Profile,
     weapon_world: Option<GlobalTransform>,
@@ -480,13 +482,18 @@ pub(super) fn solve_offhand(
         return Support::default();
     };
     ik.handover.begin(ik.offhand_target, side);
-    let forward = chest_frame(bones, parents, transforms).map_or(Vec3::ZERO, |c| c * Vec3::Z);
+    let frame = chest_frame(bones, parents, transforms);
+    let forward = frame.map_or(Vec3::ZERO, |c| c * Vec3::Z);
+    // Measured after the carrying arm moved: the support arm keeps out of it as it is now.
+    let guard = ArmGuard::around(bones, around, side, parents, transforms);
     let at = Reach {
         arm: arm(bones, side),
         body,
         chest,
+        frame,
         forward,
         step,
+        guard: guard.as_ref(),
     };
     let support = match ik.offhand_target {
         OffhandTarget::SaddleHorn => saddle_horn(bones, &at, ik, sockets_q, parents, transforms),
@@ -516,10 +523,14 @@ struct Reach<'a> {
     arm: Arm,
     body: &'a ResolvedSockets,
     chest: GlobalTransform,
+    /// The chest's frame (`chest_frame`), when the spine and shoulders resolve.
+    frame: Option<Quat>,
     /// The way the chest faces (`chest_frame`'s +Z).
     forward: Vec3,
     /// How far the arm's choice may move this frame (radians).
     step: f32,
+    /// The volumes the arm keeps out of.
+    guard: Option<&'a ArmGuard>,
 }
 
 /// One support solve: what it did, and the elbow pole it bent toward.
@@ -553,6 +564,7 @@ fn reach_support(
         Some(Recall {
             memory: &mut ik.support_arm,
             step: at.step,
+            guard: at.guard,
         }),
         parents,
         transforms,
@@ -592,7 +604,18 @@ fn forend(
         travel: &travel,
     };
     let goal = goal(profile, stroke, Role::Support, &frame, parents, transforms);
-    let pole = weapon_world.rotation() * profile.support_elbow;
+    let aim_pole = weapon_world.rotation() * profile.support_elbow;
+    // Resting two-handed, the support elbow turns toward the rest's own pole as the rest fades in.
+    let rest_pole = profile
+        .rest
+        .mode(ik.seated())
+        .and_then(|mode| mode.support_elbow)
+        .zip(at.frame)
+        .filter(|_| stroke.is_none())
+        .map(|(elbow, chest)| chest * elbow);
+    let pole = rest_pole.map_or(aim_pole, |rest| {
+        aim_pole.lerp(rest, ik.rest_weight).normalize_or(aim_pole)
+    });
     let grip = profile.palm_support.grip.filter(|_| goal.on_grip >= 1.0);
     let grip = goal.rotation.zip(grip).map(|(rotation, grip)| Grip {
         center: goal.at + rotation * Vec3::Y * grip.radius,
@@ -820,6 +843,7 @@ mod tests {
             short: 0.0,
             strain: 0.0,
             wrist: Default::default(),
+            contact: None,
         };
         // The forend's elbow points down under the weapon, the horn's out to the side.
         let (under, out) = (Vec3::NEG_Y, Vec3::X);

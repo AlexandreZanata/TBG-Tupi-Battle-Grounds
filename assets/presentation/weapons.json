@@ -27,6 +27,24 @@
     }
    },
    "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
+   "rest": {
+    "standing": {
+     "support": "weapon",
+     "elbow": [-0.35, -0.75, -0.55],
+     "support_elbow": [0.85, -0.45, -0.3],
+     "idle": {"at": "pelvis", "offset": [-0.15, 0.19, 0.18], "direction": [0.887, 0.208, 0.413], "roll": -30.0},
+     "walk": {"at": "pelvis", "offset": [-0.15, 0.2, 0.19], "direction": [0.871, 0.276, 0.406], "roll": -30.0},
+     "run": {"at": "pelvis", "offset": [-0.15, 0.23, 0.2], "direction": [0.803, 0.375, 0.464], "roll": -30.0},
+     "sway": {"breath": 0.005, "step": [0.008, 0.007, 0.01]}
+    },
+    "mounted": {
+     "support": "horn",
+     "elbow": [-0.45, -0.55, -0.7],
+     "idle": {"at": "pelvis", "offset": [-0.22, 0.08, 0.15], "direction": [-0.048, 0.94, 0.339], "roll": -60.0},
+     "run": {"at": "pelvis", "offset": [-0.22, 0.1, 0.13], "direction": [-0.027, 0.966, 0.257], "roll": -60.0},
+     "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.006]}
+    }
+   },
    "joints": {
     "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 28.0},
     "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": 62.0},
@@ -110,6 +128,22 @@
     }
    },
    "stow": {"offset": [-0.17, -0.14, -0.01], "direction": [0.48, 0.88, 0.0], "roll": 0.0},
+   "rest": {
+    "standing": {
+     "support": "free",
+     "elbow": [-0.25, -0.55, -0.8],
+     "idle": {"at": "pelvis", "offset": [-0.24, -0.06, 0.06], "direction": [-0.15, -0.85, 0.5], "roll": 0.0},
+     "walk": {"at": "pelvis", "offset": [-0.24, -0.05, 0.08], "direction": [-0.12, -0.8, 0.58], "roll": 0.0},
+     "run": {"at": "pelvis", "offset": [-0.22, 0.08, 0.14], "direction": [-0.1, -0.5, 0.86], "roll": 0.0},
+     "sway": {"breath": 0.004, "step": [0.01, 0.008, 0.016]}
+    },
+    "mounted": {
+     "support": "horn",
+     "elbow": [-0.8, -0.3, -0.5],
+     "idle": {"at": "pelvis", "offset": [-0.22, 0.04, 0.2], "direction": [-0.583, -0.423, 0.694], "roll": 45.0},
+     "sway": {"breath": 0.004, "step": [0.006, 0.006, 0.008]}
+    }
+   },
    "joints": {
     "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 28.0},
     "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": 62.0},
@@ -174,6 +208,23 @@
     }
    },
    "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
+   "rest": {
+    "standing": {
+     "support": "weapon",
+     "elbow": [-0.35, -0.75, -0.55],
+     "support_elbow": [0.95, -0.25, -0.2],
+     "idle": {"at": "pelvis", "offset": [-0.15, 0.22, 0.26], "direction": [0.84, 0.139, 0.525], "roll": -30.0},
+     "walk": {"at": "pelvis", "offset": [-0.15, 0.23, 0.26], "direction": [0.83, 0.208, 0.518], "roll": -30.0},
+     "run": {"at": "pelvis", "offset": [-0.15, 0.25, 0.26], "direction": [0.779, 0.309, 0.546], "roll": -30.0},
+     "sway": {"breath": 0.005, "step": [0.008, 0.007, 0.01]}
+    },
+    "mounted": {
+     "support": "horn",
+     "elbow": [-0.5, -0.5, -0.7],
+     "idle": {"at": "pelvis", "offset": [-0.24, 0.02, 0.18], "direction": [-0.58, -0.4, 0.71], "roll": 15.0},
+     "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.006]}
+    }
+   },
    "joints": {
     "crossbow_string": {"translate": [0.0, 0.0, 0.23]},
     "crossbow_bolt": {"hide": true}
@@ -236,7 +287,21 @@
     }
    },
    "stow": {"offset": [-0.2, -0.08, -0.1], "direction": [0.8, 0.1, 0.0], "roll": 0.7},
-   "rest": {"at": "hip", "offset": [0.12, -0.06, 0.26], "direction": [0.0, -0.34, 0.94], "roll": 20.0},
+   "rest": {
+    "mounted": {
+     "support": "horn",
+     "idle": {"at": "hip", "offset": [0.12, -0.06, 0.26], "direction": [0.0, -0.34, 0.94], "roll": 20.0},
+     "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.008]}
+    },
+    "standing": {
+     "support": "free",
+     "elbow": [0.25, -0.55, -0.8],
+     "idle": {"at": "pelvis", "offset": [0.27, -0.1, 0.08], "direction": [0.05, -0.42, 0.9], "roll": -8.0},
+     "walk": {"at": "pelvis", "offset": [0.27, -0.08, 0.1], "direction": [0.05, -0.48, 0.87], "roll": -8.0},
+     "run": {"at": "pelvis", "offset": [0.25, 0.02, 0.16], "direction": [0.05, -0.65, 0.76], "roll": -8.0},
+     "sway": {"breath": 0.005, "step": [0.01, 0.008, 0.014]}
+    }
+   },
    "joints": {
     "bow_string": {"translate": [0.0, 0.0, -0.5]},
     "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -22.88},
@@ -284,6 +349,17 @@
   "bacamarte-silex": {
    "family": "long",
    "overrides": {
+    "rest": {
+     "standing": {
+      "idle": {"offset": [-0.15, 0.19, 0.18], "direction": [0.847, 0.208, 0.489]},
+      "walk": {"offset": [-0.15, 0.2, 0.19], "direction": [0.832, 0.276, 0.481]},
+      "sway": {"breath": 0.004, "step": [0.007, 0.007, 0.009]}
+     },
+     "mounted": {
+      "idle": {"offset": [-0.22, 0.06, 0.17], "direction": [-0.082, 0.883, 0.462], "roll": -45.0},
+      "run": {"offset": [-0.22, 0.08, 0.15], "direction": [-0.057, 0.914, 0.403], "roll": -45.0}
+     }
+    },
     "joints": {
      "ramrod": {"translate": [0.0, 0.0, 0.245]}
     },
@@ -369,6 +445,16 @@
   "arco-longo-ipe": {
    "family": "bow",
    "overrides": {
+    "rest": {
+     "standing": {
+      "idle": {"offset": [0.27, -0.06, 0.08], "direction": [0.05, -0.3, 0.95], "roll": -6.0},
+      "walk": {"offset": [0.27, -0.05, 0.1], "direction": [0.05, -0.35, 0.93]},
+      "run": {"offset": [0.25, 0.04, 0.16], "direction": [0.05, -0.5, 0.86]}
+     },
+     "mounted": {
+      "idle": {"offset": [0.13, -0.04, 0.24], "direction": [0.0, -0.22, 0.97], "roll": 24.0}
+     }
+    },
     "joints": {
      "bow_string": {"translate": [0.0, 0.0, -0.5]},
      "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -25.36},
@@ -388,6 +474,18 @@
   "mosquete-cacador-alfa": {
    "family": "long",
    "overrides": {
+    "rest": {
+     "standing": {
+      "idle": {"offset": [-0.15, 0.2, 0.17], "direction": [0.907, 0.208, 0.366]},
+      "walk": {"offset": [-0.15, 0.21, 0.18], "direction": [0.891, 0.276, 0.36]},
+      "run": {"offset": [-0.15, 0.24, 0.19], "direction": [0.819, 0.375, 0.435]},
+      "sway": {"breath": 0.004, "step": [0.006, 0.006, 0.008]}
+     },
+     "mounted": {
+      "idle": {"offset": [-0.22, 0.06, 0.13], "direction": [-0.043, 0.951, 0.306]},
+      "run": {"offset": [-0.22, 0.08, 0.12], "direction": [-0.025, 0.97, 0.241]}
+     }
+    },
     "stow": {"offset": [-0.2, -0.32, -0.08], "direction": [0.54, 0.84, 0.02], "roll": 0.0},
     "joints": {
      "ramrod": {"translate": [0.0, 0.0, 0.69]}

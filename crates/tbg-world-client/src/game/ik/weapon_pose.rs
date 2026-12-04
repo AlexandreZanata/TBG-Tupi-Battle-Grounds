@@ -10,6 +10,7 @@
 //! choreography puts it, inside the support arm's reach, and that hand follows its keys.
 
 use super::arm::{Arm, ArmMemory, Grip, Reached, Recall, reach_palm};
+use super::arm_clearance::{ArmGuard, Surroundings};
 use super::clearance::push_out;
 use super::hand_ik::{self, ContactPhase, Role};
 use super::math::compose_to_world;
@@ -37,6 +38,7 @@ pub(super) fn arm(bones: &AimBones, side: Side) -> Arm {
     match side {
         Side::Left => Arm {
             side,
+            clavicle: bones.clavicle_l,
             upper: bones.upperarm_l,
             lower: bones.forearm_l,
             hand: bones.hand_l,
@@ -49,6 +51,7 @@ pub(super) fn arm(bones: &AimBones, side: Side) -> Arm {
         },
         Side::Right => Arm {
             side,
+            clavicle: bones.clavicle_r,
             upper: bones.upperarm_r,
             lower: bones.forearm_r,
             hand: bones.hand_r,
@@ -171,10 +174,8 @@ const REACH_SLACK: f32 = 0.02;
 pub(super) struct Holder<'a> {
     pub bones: &'a AimBones,
     pub sockets: &'a ResolvedSockets,
-    /// The human's asset id, for its measured volumes.
-    pub body_id: &'a str,
-    /// The mount's torso capsule in world space while seated.
-    pub mount: Option<Capsule>,
+    /// The human's measured volumes and the mount's torso and neck while seated.
+    pub around: Surroundings<'a>,
     pub aim: &'a AimTracker,
     pub eye: Option<&'a crate::game::camera_mode::Look>,
     /// Most the carrying arm's elbow swivel and grip roll may turn this frame (radians).
@@ -239,12 +240,12 @@ fn trunk_volumes(
         compose_to_world(bone.entity(holder.bones), parents, transforms)
     };
     let mut out: Vec<Capsule> = VOLUMES
-        .body(holder.body_id)
+        .body(holder.around.body_id)
         .iter()
         .filter(|c| c.part != Part::Arm)
         .filter_map(|c| place_body(c, world))
         .collect();
-    out.extend(holder.mount);
+    out.extend(holder.around.mount.into_iter().flatten());
     out
 }
 
@@ -259,7 +260,7 @@ fn head_depth(
         compose_to_world(bone.entity(holder.bones), parents, transforms)
     };
     let head: Vec<Capsule> = VOLUMES
-        .body(holder.body_id)
+        .body(holder.around.body_id)
         .iter()
         .filter(|c| c.name.starts_with("head"))
         .filter_map(|c| place_body(c, world))
@@ -462,6 +463,13 @@ pub(super) fn apply(
         parents,
         transforms,
     );
+    let guard = ArmGuard::around(
+        holder.bones,
+        &holder.around,
+        profile.primary,
+        parents,
+        transforms,
+    );
     if hold < 1.0 {
         let free = Free {
             holder,
@@ -477,6 +485,7 @@ pub(super) fn apply(
         let recall = Recall {
             memory: &mut last.primary_arm,
             step: holder.step,
+            guard: guard.as_ref(),
         };
         return free_hand(&free, profile, stroke, weight, recall, parents, transforms);
     }
@@ -491,6 +500,7 @@ pub(super) fn apply(
         Some(Recall {
             memory: &mut last.primary_arm,
             step: holder.step,
+            guard: guard.as_ref(),
         }),
         parents,
         transforms,

@@ -9,13 +9,17 @@
 use bevy::prelude::*;
 
 use super::anatomy::{FOREARM_TWIST_SHARE, WRIST, WRIST_PASSIVE, Wrist, fold, reach};
+use super::arm_clearance::{ArmGuard, Contact, penalty};
 use super::math::{compose_to_world, solve_two_bone_positions};
-use crate::game::presentation::profile::Side;
+use crate::game::presentation::{profile::Side, timeline::smooth};
 
 /// The bones and sockets of one arm, chosen by side.
 #[derive(Clone, Copy)]
 pub(super) struct Arm {
     pub side: Side,
+    /// The shoulder girdle the arm hangs from: raised a little when no elbow swivel clears the
+    /// trunk (`ArmMemory::shrug`).
+    pub clavicle: Entity,
     pub upper: Entity,
     pub lower: Entity,
     pub hand: Entity,
@@ -54,6 +58,8 @@ pub(super) struct Reached {
     pub strain: f32,
     /// The wrist the palm asked for at the chosen swivel and roll, before its range held it.
     pub wrist: Wrist,
+    /// How the solved arm stands against its guard's volumes, when it had one.
+    pub contact: Option<Contact>,
 }
 
 /// A grip in world space the hand may turn round: its axis through `center`, and how far.
@@ -101,10 +107,31 @@ pub(super) const CHOICE_RATE: f32 = 5.0;
 /// Hold-and-re-solve passes that bring a held wrist and the palm it carries together.
 const WRIST_PASSES: usize = 4;
 
-/// The grip roll and elbow swivel an arm held on its last solved frame (radians).
+/// What a meter of an arm's overlap with its holder's body or mount (past the region's
+/// allowance, `arm_clearance::penalty`) costs against wrist discomfort and swivel: two
+/// centimeters outweigh a full radian of elbow swivel or a wrist 0.2 rad past its range.
+const CLEAR_COST: f32 = 10.0;
+
+/// The shoulder girdle's way out when no swivel clears the trunk: at full shrug the clavicle
+/// lifts the shoulder by this angle and brings it forward by `SHRUG_FORWARD` (radians).
+const SHRUG_RAISE: f32 = 0.12;
+const SHRUG_FORWARD: f32 = 0.08;
+/// The shrug grows from an overlap this deep (meters) and is full at `SHRUG_FROM + SHRUG_SPAN`.
+const SHRUG_FROM: f32 = 0.005;
+const SHRUG_SPAN: f32 = 0.03;
+/// It lets go only once the arm clears its volumes by this much: hysteresis, so an arm at the
+/// edge of contact does not raise and drop its shoulder from frame to frame.
+const SHRUG_RELEASE: f32 = 0.01;
+/// How fast the shrug rises and falls (share of the full shrug per second).
+const SHRUG_RISE: f32 = 2.5;
+const SHRUG_FALL: f32 = 1.2;
+
+/// The grip roll and elbow swivel an arm held on its last solved frame (radians), and how far
+/// its shoulder is raised out of the way (0 to 1).
 #[derive(Clone, Copy, Debug, Default)]
 pub(in crate::game) struct ArmMemory {
     last: Option<(f32, f32)>,
+    shrug: f32,
 }
 
 impl ArmMemory {
@@ -117,19 +144,39 @@ impl ArmMemory {
         self.last = Some(next);
         next
     }
+
+    /// Moves the shrug toward what the arm's `contact` asks: up while it presses into a volume,
+    /// held near contact, down only once clear by `SHRUG_RELEASE`, over the frame's `dt`.
+    fn settle_shrug(&mut self, contact: Option<Contact>, dt: f32) {
+        let depth = contact.map_or(-1.0, |c| c.depth);
+        let need = smooth((depth - SHRUG_FROM) / SHRUG_SPAN);
+        if need > self.shrug {
+            self.shrug = (self.shrug + SHRUG_RISE * dt).min(need);
+        } else if depth < -SHRUG_RELEASE {
+            self.shrug = (self.shrug - SHRUG_FALL * dt).max(0.0);
+        }
+    }
+
+    pub(in crate::game) fn shrug(&self) -> f32 {
+        self.shrug
+    }
 }
 
-/// An arm's memory and how far its choice may move this frame.
+/// An arm's memory, how far its choice may move this frame and the volumes it stays out of.
 pub(super) struct Recall<'a> {
     pub memory: &'a mut ArmMemory,
     /// Radians: `CHOICE_RATE` times the frame's time step.
     pub step: f32,
+    pub guard: Option<&'a ArmGuard>,
 }
 
-/// The world rotations the upper arm and forearm take to put the wrist at `target`.
+/// The world rotations the upper arm and forearm take to put the wrist at `target`, and the
+/// elbow and wrist points they make.
 struct Chain {
     upper: Quat,
     lower: Quat,
+    elbow: Vec3,
+    wrist: Vec3,
 }
 
 struct Live {
@@ -207,6 +254,8 @@ fn chain(arm: &Arm, live: &Live, target: Vec3, pole: Vec3) -> (Chain, f32) {
             Chain {
                 upper: hinged(mid - live.root, bend, arm.poles[0]),
                 lower: hinged(tip - mid, bend, arm.poles[1]),
+                elbow: mid,
+                wrist: tip,
             },
             short,
         );
@@ -219,6 +268,8 @@ fn chain(arm: &Arm, live: &Live, target: Vec3, pole: Vec3) -> (Chain, f32) {
         Chain {
             upper: (turn_u * live.upper).normalize(),
             lower: (turn_l * turn_u * live.lower).normalize(),
+            elbow: mid,
+            wrist: tip,
         },
         short,
     )
@@ -256,52 +307,63 @@ fn aim_for(palm: &Transform, body_palm: Option<Transform>, offset: Vec3, fallbac
     }
 }
 
-/// The roll round the grip and the elbow swivel the arm takes: the best of a small grid, refined
-/// by a soft minimum over its grid neighbours only, so the choice moves continuously within one
-/// arm configuration and never blends two different ones. Deterministic and bounded.
-#[allow(clippy::too_many_arguments)]
-fn choose(
-    arm: &Arm,
-    live: &Live,
-    palm: &Transform,
-    grip: Option<&Grip>,
+/// What one arm solve aims for and how it may turn to get there.
+struct Ask<'a> {
+    palm: &'a Transform,
+    grip: Option<&'a Grip>,
     body_palm: Option<Transform>,
     offset: Vec3,
     current: Quat,
     pole: Vec3,
     last: Option<(f32, f32)>,
-) -> (f32, f32) {
-    let rolls = grip.map_or([0.0; ROLLS], Grip::rolls);
-    let rolls = if grip.is_some() {
+    guard: Option<&'a ArmGuard>,
+}
+
+/// The cost of every grid candidate, `f32::MAX` where it was not needed.
+type Grid = [[f32; SWIVELS.len()]; ROLLS];
+
+/// The roll round the grip and the elbow swivel the arm takes: the best of a small grid, refined
+/// by a soft minimum over its grid neighbours only, so the choice moves continuously within one
+/// arm configuration and never blends two different ones. With a guard, a candidate also pays
+/// for its upper arm and forearm pressing into the body or mount; since that only adds cost, the
+/// candidates are measured cheapest first and the search stops at the first one whose wrist cost
+/// alone cannot win. Deterministic and bounded.
+fn choose(arm: &Arm, live: &Live, ask: &Ask) -> (f32, f32) {
+    let rolls = ask.grip.map_or([0.0; ROLLS], Grip::rolls);
+    let rolls = if ask.grip.is_some() {
         &rolls[..]
     } else {
         &rolls[..1]
     };
-    let mut costs = [[f32::MAX; SWIVELS.len()]; ROLLS];
-    let mut best = (0, 0, f32::MAX);
+    let mut base: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
+    let mut joints = [[(Vec3::ZERO, Vec3::ZERO); SWIVELS.len()]; ROLLS];
     for (i, &roll) in rolls.iter().enumerate() {
-        let turned = grip.map_or(*palm, |g| g.turn(*palm, roll));
-        let aim = aim_for(&turned, body_palm, offset, current);
+        let turned = ask.grip.map_or(*ask.palm, |g| g.turn(*ask.palm, roll));
+        let aim = aim_for(&turned, ask.body_palm, ask.offset, ask.current);
         let axis = (aim.wrist_at - live.root).normalize_or(Vec3::NEG_Y);
         for (j, &swivel) in SWIVELS.iter().enumerate() {
             let (solved, _) = chain(
                 arm,
                 live,
                 aim.wrist_at,
-                Quat::from_axis_angle(axis, swivel) * pole,
+                Quat::from_axis_angle(axis, swivel) * ask.pole,
             );
-            let cost = discomfort(wrist(arm, solved.lower, aim.hand))
+            base[i][j] = discomfort(wrist(arm, solved.lower, aim.hand))
                 + SWIVEL_COST * swivel.abs()
                 + ROLL_COST * roll.abs()
-                + last.map_or(0.0, |(r, s)| {
+                + ask.last.map_or(0.0, |(r, s)| {
                     MEMORY_COST * ((roll - r).abs() + (swivel - s).abs())
                 });
-            costs[i][j] = cost;
-            if cost < best.2 {
-                best = (i, j, cost);
-            }
+            joints[i][j] = (solved.elbow, solved.wrist);
         }
     }
+    let clear = |i: usize, j: usize| {
+        let (elbow, wrist) = joints[i][j];
+        ask.guard.map_or(0.0, |guard| {
+            CLEAR_COST * penalty(guard.contact(live.root, elbow, wrist).depth)
+        })
+    };
+    let (costs, best) = cheapest(&base, rolls.len(), clear);
     let (mut total, mut roll, mut swivel) = (0.0, 0.0, 0.0);
     for i in best.0.saturating_sub(1)..(best.0 + 2).min(rolls.len()) {
         for j in best.1.saturating_sub(1)..(best.1 + 2).min(SWIVELS.len()) {
@@ -312,6 +374,79 @@ fn choose(
         }
     }
     (roll / total, swivel / total)
+}
+
+/// Every candidate's full cost where it can matter, and the best `(roll, swivel, cost)`: the
+/// extra cost `clear` is measured in order of the wrist cost and the search stops where that
+/// alone reaches the best full cost; the best one's grid neighbours are always measured, for the
+/// soft minimum.
+fn cheapest(
+    base: &Grid,
+    rolls: usize,
+    clear: impl Fn(usize, usize) -> f32,
+) -> (Grid, (usize, usize, f32)) {
+    let mut order = [(f32::MAX, 0_u8, 0_u8); ROLLS * SWIVELS.len()];
+    let mut count = 0;
+    for (i, row) in base.iter().enumerate().take(rolls) {
+        for (j, &cost) in row.iter().enumerate() {
+            order[count] = (cost, i as u8, j as u8);
+            count += 1;
+        }
+    }
+    let order = &mut order[..count];
+    order.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    let mut costs: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
+    let mut best = (0, 0, f32::MAX);
+    for &(cost, i, j) in order.iter() {
+        if cost >= best.2 {
+            break;
+        }
+        let (i, j) = (usize::from(i), usize::from(j));
+        costs[i][j] = cost + clear(i, j);
+        if costs[i][j] < best.2 {
+            best = (i, j, costs[i][j]);
+        }
+    }
+    for i in best.0.saturating_sub(1)..(best.0 + 2).min(rolls) {
+        for j in best.1.saturating_sub(1)..(best.1 + 2).min(SWIVELS.len()) {
+            if costs[i][j] == f32::MAX {
+                costs[i][j] = base[i][j] + clear(i, j);
+            }
+        }
+    }
+    (costs, best)
+}
+
+/// Turns the clavicle by the arm's shrug: the shoulder lifts and comes forward, so the upper arm
+/// leaves the trunk's side where no elbow swivel could clear it. Bone lengths are untouched.
+fn shrug(arm: &Arm, level: f32, parents: &Query<&ChildOf>, transforms: &mut Query<&mut Transform>) {
+    if level <= 1e-4 {
+        return;
+    }
+    let Some(parent) = parents.get(arm.clavicle).ok().map(ChildOf::parent) else {
+        return;
+    };
+    let (Some(girdle), Some(clavicle), Some(root)) = (
+        compose_to_world(parent, parents, transforms),
+        compose_to_world(arm.clavicle, parents, transforms),
+        compose_to_world(arm.upper, parents, transforms),
+    ) else {
+        return;
+    };
+    let lateral = (root.translation() - clavicle.translation()).normalize_or_zero();
+    // Bones run along their local Y: the chest's up is its spine.
+    let up = girdle.rotation() * Vec3::Y;
+    let mirror = match arm.side {
+        Side::Left => 1.0,
+        Side::Right => -1.0,
+    };
+    let forward = lateral.cross(up).normalize_or_zero() * mirror;
+    let toward = (lateral + up * (SHRUG_RAISE * level) + forward * (SHRUG_FORWARD * level))
+        .normalize_or(lateral);
+    let turn = Quat::from_rotation_arc(lateral, toward);
+    if let Ok(mut local) = transforms.get_mut(arm.clavicle) {
+        local.rotation = (girdle.rotation().inverse() * turn * clavicle.rotation()).normalize();
+    }
 }
 
 fn set_local(entity: Entity, local: Quat, weight: f32, transforms: &mut Query<&mut Transform>) {
@@ -341,16 +476,30 @@ pub(super) fn reach_palm(
     if weight < 0.01 {
         return None;
     }
+    if let Some(recall) = recall.as_ref() {
+        shrug(arm, recall.memory.shrug * weight, parents, transforms);
+    }
     let live = live(arm, parents, transforms)?;
     // A rig without palm sockets reaches with its wrist and keeps the clip's hand rotation.
     let current = compose_to_world(arm.hand, parents, transforms).map(|g| rotation(&g))?;
     let offset = body_palm.map_or(Vec3::ZERO, |l| l.translation * live.hand_scale);
 
-    let last = recall.as_ref().and_then(|r| r.memory.last);
-    let chosen = choose(
-        arm, &live, &palm, grip, body_palm, offset, current, pole, last,
-    );
-    let (roll, swivel) = recall.map_or(chosen, |r| r.memory.follow(chosen, r.step));
+    let guard = recall.as_ref().and_then(|r| r.guard);
+    let ask = Ask {
+        palm: &palm,
+        grip,
+        body_palm,
+        offset,
+        current,
+        pole,
+        last: recall.as_ref().and_then(|r| r.memory.last),
+        guard,
+    };
+    let chosen = choose(arm, &live, &ask);
+    let mut recall = recall;
+    let (roll, swivel) = recall
+        .as_mut()
+        .map_or(chosen, |r| r.memory.follow(chosen, r.step));
     let target = grip.map_or(palm, |g| g.turn(palm, roll));
     let goal = aim_for(&target, body_palm, offset, current);
     let pole = Quat::from_axis_angle(
@@ -376,6 +525,12 @@ pub(super) fn reach_palm(
     let (held, excess) = wrist(arm, solved.lower, hand).limited(&WRIST_PASSIVE);
     if excess > 1e-4 {
         hand = (solved.lower * held.rotation(arm.wrist_rest, arm.palmar())).normalize();
+    }
+    let contact = guard.map(|g| g.contact(live.root, solved.elbow, solved.wrist));
+    if let Some(recall) = recall {
+        recall
+            .memory
+            .settle_shrug(contact, recall.step / CHOICE_RATE);
     }
     // The forearm takes its share of the wrist's twist about its own long axis, which keeps the
     // wrist point where the chain put it.
@@ -405,6 +560,7 @@ pub(super) fn reach_palm(
         short,
         strain,
         wrist: asked,
+        contact,
     })
 }
 
@@ -425,6 +581,7 @@ mod tests {
         world.entity_mut(hand).insert(ChildOf(lower));
         Arm {
             side: Side::Right,
+            clavicle: shoulder,
             upper,
             lower,
             hand,
@@ -469,6 +626,183 @@ mod tests {
         let reached = solve(&mut world, arm, palm);
         assert!(reached.short == 0.0);
         assert!(reached.palm.translation().distance(palm.translation) < 2e-3);
+    }
+
+    /// The rig's arm solved onto `palm` (turning round `grip`, if any) bent toward `pole`,
+    /// guarded by `trunk` or not: what it reached, how deep the solved arm sits in `trunk`'s
+    /// volumes, and its bone lengths.
+    fn guarded(
+        trunk: &ArmGuard,
+        use_guard: bool,
+        palm: Transform,
+        grip: Option<Grip>,
+        pole: Vec3,
+    ) -> (Reached, f32, [f32; 2]) {
+        let mut world = World::new();
+        let arm = rig(&mut world);
+        let body_palm = Transform::from_xyz(0.0, 0.06, 0.02);
+        let measure = trunk.clone();
+        let guard = use_guard.then(|| trunk.clone());
+        world
+            .run_system_once(
+                move |parents: Query<&ChildOf>, mut transforms: Query<&mut Transform>| {
+                    let mut memory = ArmMemory::default();
+                    let reached = reach_palm(
+                        &arm,
+                        Some(body_palm),
+                        palm,
+                        grip.as_ref(),
+                        pole,
+                        1.0,
+                        Some(Recall {
+                            memory: &mut memory,
+                            step: 10.0,
+                            guard: guard.as_ref(),
+                        }),
+                        &parents,
+                        &mut transforms,
+                    )
+                    .expect("arm solved");
+                    let at = |e| {
+                        compose_to_world(e, &parents, &transforms)
+                            .expect("posed")
+                            .translation()
+                    };
+                    let (shoulder, elbow, wrist) = (at(arm.upper), at(arm.lower), at(arm.hand));
+                    let depth = measure.contact(shoulder, elbow, wrist).depth;
+                    (
+                        reached,
+                        depth,
+                        [shoulder.distance(elbow), elbow.distance(wrist)],
+                    )
+                },
+            )
+            .expect("system ran")
+    }
+
+    /// A trunk around the rig: a chest over a belly, each two side-by-side capsules.
+    fn trunk() -> ArmGuard {
+        use super::super::arm_clearance::{Obstacle, Region};
+        use super::super::volumes::Capsule;
+        let part = |x: f32, y: [f32; 2], r: f32, region| Obstacle {
+            capsule: Capsule {
+                a: Vec3::new(x, y[0], 0.0),
+                b: Vec3::new(x, y[1], 0.0),
+                r,
+            },
+            region,
+        };
+        ArmGuard::new(
+            &[
+                part(0.05, [1.15, 1.35], 0.10, Region::Thorax),
+                part(-0.05, [1.15, 1.35], 0.10, Region::Thorax),
+                part(0.045, [0.92, 1.14], 0.095, Region::Abdomen),
+                part(-0.045, [0.92, 1.14], 0.095, Region::Abdomen),
+            ],
+            0.075,
+            0.042,
+        )
+    }
+
+    #[test]
+    fn a_guarded_arm_swivels_its_elbow_out_of_the_trunk_and_keeps_its_palm() {
+        // ART-015 V2 arm clearance: the asked bend folds the elbow back into the chest. The guard
+        // makes the solver take a swivel that clears it; the palm still lands where it was asked
+        // and the bones keep their lengths.
+        let trunk = trunk();
+        // In front of the belly's right side; the pole bends the elbow back toward the midline.
+        let palm = Transform::from_xyz(-0.12, 1.12, 0.22)
+            .with_rotation(Quat::from_rotation_arc(Vec3::Y, Vec3::X));
+        let pole = Vec3::new(0.7, 0.0, -0.7);
+        let (free, inside, _) = guarded(&trunk, false, palm, None, pole);
+        assert!(free.palm.translation().distance(palm.translation) < 0.005);
+        assert!(
+            inside > 0.08,
+            "the asked bend is inside the trunk: {inside}"
+        );
+        let (reached, depth, lengths) = guarded(&trunk, true, palm, None, pole);
+        assert!(depth <= 0.01, "{depth}");
+        assert!(reached.palm.translation().distance(palm.translation) < 0.005);
+        assert!((lengths[0] - 0.29).abs() < 1e-3 && (lengths[1] - 0.26).abs() < 1e-3);
+    }
+
+    #[test]
+    fn every_right_handed_weapons_rest_carries_are_held_with_the_arm_out_of_the_trunk() {
+        // Rest poses and arm clearance: each weapon's own standing and seated carries (its palm
+        // frame and grip on the weapon, its rest elbow pole), reached by the guarded arm from the
+        // rig's shoulder 0.45 m above the pelvis: the hand holds the grip, the arm stays out of
+        // the trunk and the bones keep their lengths. (Bows are carried by the left arm.)
+        use super::super::weapon_pose::grip_world;
+        const PELVIS: Vec3 = Vec3::new(0.0, 0.97, 0.0);
+        let trunk = trunk();
+        let mut checked = 0;
+        for profile in &crate::game::presentation::profile::WEAPONS.profiles {
+            if profile.primary != Side::Right {
+                continue;
+            }
+            for seated in [false, true] {
+                let mode = profile.rest.mode(seated).expect("a rest");
+                for carry in mode.carries().into_iter().filter(|c| c.at == "pelvis") {
+                    let frame = profile.palm_primary;
+                    let on_weapon = Transform::from_translation(frame.at.unwrap_or(Vec3::ZERO))
+                        .with_rotation(frame.rotation);
+                    let palm = Transform::from_translation(PELVIS + carry.offset)
+                        .with_rotation(carry.rotation * frame.rotation);
+                    let weapon = GlobalTransform::from(
+                        Transform::from_translation(
+                            palm.translation - carry.rotation * on_weapon.translation,
+                        )
+                        .with_rotation(carry.rotation),
+                    );
+                    let grip = grip_world(&frame, &on_weapon, &weapon);
+                    let pole = mode.elbow.unwrap_or(Vec3::new(-0.6, -0.7, -0.3));
+                    let (reached, depth, lengths) = guarded(&trunk, true, palm, grip, pole);
+                    let key = &profile.key;
+                    assert!(reached.short < 1e-3, "{key} {seated}: out of reach");
+                    assert!(
+                        reached
+                            .palm
+                            .translation()
+                            .distance(reached.target.translation)
+                            < 0.005,
+                        "{key} {seated}: palm off its grip"
+                    );
+                    assert!(
+                        depth <= 0.01,
+                        "{key} {seated}: arm {depth} m into the trunk"
+                    );
+                    assert!((lengths[0] - 0.29).abs() < 1e-3 && (lengths[1] - 0.26).abs() < 1e-3);
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked >= 10, "{checked} carries checked");
+    }
+
+    #[test]
+    fn the_guarded_search_finds_the_same_best_as_measuring_every_candidate() {
+        // The branch-and-bound only skips candidates whose wrist cost alone cannot win.
+        let mut base: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
+        for (i, row) in base.iter_mut().enumerate() {
+            for (j, cost) in row.iter_mut().enumerate() {
+                *cost = 0.02 * ((i * 7 + j * 3) % 11) as f32;
+            }
+        }
+        let clear = |i: usize, j: usize| {
+            if (i + j) % 3 == 0 {
+                0.3
+            } else {
+                0.01 * j as f32
+            }
+        };
+        let (costs, best) = cheapest(&base, ROLLS, clear);
+        let brute = (0..ROLLS)
+            .flat_map(|i| (0..SWIVELS.len()).map(move |j| (i, j)))
+            .map(|(i, j)| (i, j, base[i][j] + clear(i, j)))
+            .min_by(|a, b| a.2.total_cmp(&b.2))
+            .expect("a grid");
+        assert!((best.2 - brute.2).abs() < 1e-6, "{best:?} vs {brute:?}");
+        assert!((costs[best.0][best.1] - brute.2).abs() < 1e-6);
     }
 
     #[test]
