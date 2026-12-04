@@ -175,7 +175,7 @@ pub(super) struct RenderEntity {
 pub(super) struct GameFrame {
     pub region_id: Option<RegionId>,
     pub epoch: u64,
-    pub climate: Option<sync::ClimateFrame>,
+    climate: Option<sync::ClimateFrame>,
     pub entities: Vec<RenderEntity>,
     pub status: ClientStatus,
     pub server_tick: Option<u64>,

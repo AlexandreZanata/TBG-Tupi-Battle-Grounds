@@ -1,9 +1,8 @@
 //! The cinematic sky dome (ENV04, ENV05): a camera-centred sphere drawn by `sky.wesl`.
 //!
 //! The dome replaces the old baked cubemap. Its gradient, haze, cloud colours and distant
-//! ridgelines come from the region's [`super::atmosphere`] profile; the sun disk and the light
-//! on the clouds read the scene's real directional light in the shader, so the visible sun,
-//! the shadows and the leaf back-lighting always agree. Clouds are two layers sampled from one
+//! ridgelines come from the region's [`super::atmosphere`] profile. The sun disk and directional
+//! light use the same celestial direction. Clouds are two layers sampled from one
 //! small tiling noise texture baked here (no ray marching): broken cumulus masses with sunlit
 //! tops and shaded bases, and thin high streaks. The quality tier decides whether they drift
 //! and how many samples shade them.
@@ -29,11 +28,12 @@ const NOISE_EDGE: u32 = 256;
 #[derive(Asset, Reflect, AsBindGroup, Clone, Debug)]
 pub(crate) struct SkyDome {
     /// 0 zenith rgb + brightness, 1 horizon rgb + sun-side warmth, 2 haze rgb + low mist,
-    /// 3 cloud lit rgb + cover, 4 cloud shade rgb + softness, 5 drift speed, cirrus opacity,
-    /// quality tier, cloud scale, 6 ridge tier heights (radians) + roughness,
-    /// 7 ridge tint rgb + ridge mist. Written by [`super::atmosphere`].
+    /// 3 cloud lit rgb + cover, 4 cloud shade rgb + softness, 5 cirrus opacity, quality and
+    /// scale, 6 ridge tier heights (radians) + roughness, 7 ridge tint rgb + ridge mist,
+    /// 8 solar direction + daylight, 9 lunar direction + horizon visibility,
+    /// 10–11 independently wrapped cloud offsets, 12 solar rgb + direct strength.
     #[uniform(100)]
-    pub(crate) params: [Vec4; 8],
+    pub(crate) params: [Vec4; 13],
     #[texture(101)]
     #[sampler(102)]
     pub(crate) noise: Handle<Image>,
@@ -61,7 +61,7 @@ pub(super) fn spawn(
             ..default()
         },
         extension: SkyDome {
-            params: [Vec4::ZERO; 8],
+            params: [Vec4::ZERO; 13],
             noise: images.add(noise_texture()),
         },
     });

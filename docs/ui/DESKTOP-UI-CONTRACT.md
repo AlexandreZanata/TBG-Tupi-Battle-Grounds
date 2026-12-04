@@ -441,6 +441,19 @@ camera*: woody parts (roots, trunk, structural branches) never fade any more.
 | Graphics profile selector (ENV16) | The settings selector reads "Gráficos · Baixo/Médio/Alto/Ultra" ("Graphics · Low/Medium/High/Ultra"); High stays the default. | [Settings](../evidence/media/origins-environment/settings.jpg) | Pending capture on hardware |
 | Outer Forest frame-rate pass (ENV16 follow-up) | Plants whose full-detail mesh has at most 1 000 triangles (grass, flowers, small ferns, reeds, most ground cover) draw that mesh out to the far end of their former LOD chain, with no crossfade between levels; heavier plants keep three LODs. Canopy under 0.6 m (after placement scale) never fades for the camera; taller plants fade as before. Low and Medium thin every kind of walk-through cover (plants that cast no shadow: grass, flowers, ferns, reeds, lily pads, micro-habitat ground plants) to one half and three quarters; shadow-casting plants are never thinned. The foliage material is bindless and the fade level travels in a per-mesh tag, so wind, leaf lighting, the fade hole and shadows draw exactly as before. | [Camera stills before/after](../evidence/media/origins-environment/forest-perf-camera-before-after.jpg) · [Measurements](../evidence/ORIGINS-ENVIRONMENT-OVERHAUL.md#frame-rate-pass) | Pending capture on hardware |
 
+## Living Skies (CLM04–06, ADR-0043)
+
+The native client uses the world time and regional weather established by
+the authority. First-person, third-person and F10 photo mode share the sky,
+light and fog. This advances the sky, light and atmosphere cases from ENV04–06.
+[Living Skies status and renderer evidence](../climate/STATUS.md)
+
+| Affected case | Shared presentation and motion | Linux reference | Windows | Desktop web |
+| --- | --- | --- | --- | --- |
+| Solar path and regional transitions | The sun moves east to west and shares its direction with the scene light. Smooth daily color and light curves wrap at midnight. The 2.4 s regional blend continues as the clock and weather advance. | Renderer check pending | Hardware capture pending | Deferred |
+| Moon and stars | The lunar orbit and phase follow virtual time. Stars fade at dawn and cloud cover lowers celestial visibility. A cool ambient floor keeps nearby forms readable. | Renderer check pending | Hardware capture pending | Deferred |
+| Clouds, fog and storm shading | Weather drives coverage, shading, wind drift and scene fog. Cloud layers keep texture phase as wind changes. Graphics tiers adjust cloud detail with the same fog and world time. | Renderer check pending | Hardware capture pending | Deferred |
+
 ## Prehistoric Wildlife (WILDLIFE01–03, ADR-0042)
 
 The native desktop milestone uses Linux as the reference for Windows; the web phase is deferred. Every case below is shared assets, shared JSON and shared client code. Positions, temperaments, attacks, contact frames, levels and loot come from the authority. No platform styling or asset differs. See the [species guide](../fauna/PREHISTORIC-WILDLIFE.md) and the [evidence](../evidence/ORIGINS-PREHISTORIC-WILDLIFE.md).
