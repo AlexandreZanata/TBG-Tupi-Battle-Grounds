@@ -139,6 +139,16 @@ territory. Residents must be mutual companions; exclusive territories hold
 one species. Visible strikes, windups and charges appear as the row action
 of C007 1.4.
 
+## ADR-0044 amendment (Dynamic Body Contact)
+
+With `contact.mode: dynamic`:
+
+- Fauna, the creature and farmers propose moves against static geometry only. One region pass resolves all body contacts before combat.
+- "Bodies never overlap" (ADR-0025) is measured on the catalog contact volumes, within the solver's 2 cm residual. The legacy mode keeps the oriented boxes and their 10 cm gap.
+- A fauna AI's "blocked" detection sees static geometry only, while the solver resolves bodies.
+- Farmers keep their schedule. A push may move one at most `tether.radius_cm` (60 cm) off its work path, and it recovers at `recovery_cm_per_tick` (2 cm).
+- Decorative fauna stays client-side and has no authoritative body.
+
 ## Acceptance and evidence
 
 P10 fixtures exercise equal-distance target ordering, boundary and

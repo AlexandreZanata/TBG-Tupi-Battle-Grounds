@@ -69,6 +69,13 @@ run outside the deterministic step. Region ownership never transfers
 through a client message alone. The region transfer contract governs when
 a destination becomes authoritative and how stale source work is rejected.
 
+Within a step, every living body first moves against static geometry. Then one
+deterministic contact pass ([ADR-0044](decisions/ADR-0044-dynamic-body-contact.md))
+resolves body-to-body contact with the catalog's anatomical capsules, a per-tick
+uniform grid and a bounded kinematic solver. That pass uses its own broad phase: the
+32 m spatial index that drives AOI and replication is only updated with the resolved
+positions. The client runs the same solver in local prediction.
+
 ## Persistence
 
 ```text
