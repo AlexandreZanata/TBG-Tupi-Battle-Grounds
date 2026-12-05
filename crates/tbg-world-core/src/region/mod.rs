@@ -46,6 +46,7 @@ pub use mount_gear::{
 pub(crate) use progression::Form;
 pub use riding::RideCommand;
 pub(crate) use riding::RiderRules;
+pub use view::ViewCandidates;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
