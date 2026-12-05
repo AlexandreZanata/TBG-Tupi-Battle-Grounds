@@ -100,7 +100,8 @@ pub(in crate::game) fn route(
     }
 }
 
-fn family_name(l: Locale, family: ExhibitFamily) -> &'static str {
+/// The family's display name, shared with the ranch counter's preview.
+pub(in crate::game) fn family_name(l: Locale, family: ExhibitFamily) -> &'static str {
     match family {
         ExhibitFamily::Raptor => "Raptor",
         ExhibitFamily::Carnotaurus => tr(l, "Carnotauro", "Carnotaurus"),

@@ -19,6 +19,7 @@ use super::{ClientStatus, GameCatalog, GameFrame, settings::quality::Detail};
 
 pub(super) use exhibits::update as exhibits;
 pub(super) use hands::update as hands;
+pub(in crate::game) use inspect::family_name;
 pub(super) use inspect::{paint as inspect_card, route as inspect, setup as inspect_setup};
 
 /// The ranch of the region the explorer stands in, rebuilt when the region changes.

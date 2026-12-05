@@ -53,11 +53,15 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
         ("frontier_forge", _) => items(l, &["animal_bone", "frontier_armor", "frontier_weapon"]),
         ("mount_artisan" | "mount_stable", "armor") => Vec::new(),
         ("mount_artisan" | "mount_stable", "accessories") => Vec::new(),
-        ("grand_ranch", "exhibits") => vec![
-            sample("ui/icons/raptor_forest.png", "Raptor"),
-            sample("ui/icons/carnotaurus_forest.png", "Carnotaurus"),
-            sample("ui/icons/ankylosaurus_moss.png", "Ankylosaurus"),
-        ],
+        ("grand_ranch", "exhibits") => {
+            use tbg_world_core::content::ExhibitFamily as F;
+            let name = |family| super::super::ranch::family_name(l, family);
+            vec![
+                sample("ui/icons/raptor_forest.png", name(F::Raptor)),
+                sample("ui/icons/carnotaurus_forest.png", name(F::Carnotaurus)),
+                sample("ui/icons/ankylosaurus_moss.png", name(F::Ankylosaurus)),
+            ]
+        }
         ("mount_artisan" | "mount_stable", "skins") => vec![
             sample(
                 "ui/icons/carnotaurus_crimson.png",
