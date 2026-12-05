@@ -12,6 +12,7 @@ Three methods, each where it reads best:
 
 Patches that are not body (boots, belt, hems, hidden fans) follow the nearest body or head vertices;
 hands move rigidly with their wrist.
+Below the head-neck seam the head's hidden skirt follows the neck (`skirt`).
 """
 
 import numpy as np
@@ -24,6 +25,8 @@ from generators.humanoid import _warp_point
 from generators.humanoid.skeleton import ARM, LEG, MIDLINE, Warp, bones as reference_bones, warped_bones
 from generators.humanoid.survivor import masses as survivor_masses
 from generators.sculpt import sdf
+
+from .skirt import Skirt
 
 TORSO_BONES = ("pelvis", "spine_01", "spine_02", "spine_03")
 SPINE_Y = 0.010
@@ -391,4 +394,5 @@ def compute(lod, model):
             targets[name] = (previous + delta, joints)
         else:
             targets[name] = (delta, None)
-    return {f"body.{name}": value for name, value in targets.items()}, matches
+    skirt = Skirt(lod.points, lod.normals, matches.head, matches.body)
+    return {f"body.{name}": (skirt.follow(delta), joints) for name, (delta, joints) in targets.items()}, matches

@@ -321,6 +321,65 @@ What remains under the sheet's low key light is a cast shadow. Behind the jaw an
 (radius 5.0 to 5.7 cm against 7.4 to 8.1 cm), and the ear shades that recess. Filling it would move
 vertices, which this fix does not do.
 
+## One skin across the patch tiles (creator polish, 2026-12-05)
+
+After the seam transfer the colours met, but the head still read as another skin set on the body: the
+head, hand and ear patches are painted tiles and the body is a Cycles bake, and the two surfaces
+differed in shine, grain and blotchiness. Measured on bare skin texels only (mask R above 0.98, no
+iris or lips), with a normalised blur so cloth and gaps never count:
+
+| | Body bake | Patch tiles before | Patch tiles after |
+| --- | --- | --- | --- |
+| Roughness (mean ± sd) | 0.659 (median) | 0.598 ± 0.033 | 0.659 ± 0.005 |
+| Luminance grain finer than 3 texels | 2.9 % | 5.5 % | 3.0 % |
+| Head occlusion, 1st percentile | | 0.875 | 0.937 |
+
+`identity/skin.py` (new) runs in `publish` right after the seam transfer, before the sidecar's
+reference colours are taken:
+
+- the patch tiles keep half of their luminance finer than a 2-texel blur (the stipple);
+- their skin roughness takes the body's median and keeps 40 % of the variation finer than an
+  8-texel blur;
+- the head tile's blotches between 10 mm and 60 mm on the chart keep 35 % beyond 45° to 80° from the
+  front, below the chin (1.535 to 1.555 m) and above the brows (1.695 to 1.715 m): scalp, temples,
+  nape and neck even out while the painted eyes, brows, lips and cheeks stay;
+- thin dark lines and specks in the head tile's occlusion close (a 2-texel grey closing).
+
+Every edit is weighted by the mask's bare-skin weight, so lips, iris, scalp hair and cloth keep their
+texels. Positions, UVs, normals, the index order and the layout hash are unchanged, so no hair or
+beard module rebuilds. The client fades the baked relief on soft bodies (see the
+[visual contract](../ui/DESKTOP-UI-CONTRACT.md)); this pass only evens the published atlas.
+
+## The head's skirt under body targets (creator polish, 2026-12-05)
+
+With the neck slider above about 75, and under the feminine frame, a jagged edge showed under the jaw
+and at the nape. The head patch's skirt runs on hidden inside the neck below the visible seam; `neck+`
+moves the head through the head model's `neck_incr` and the neck through MakeHuman's body target, and the
+head moved faster. `identity/skirt.py` (new) finds the seam per 10° round the neck (the highest head
+vertex inside the neck), and `body_targets.compute` gives every head vertex below it the neck's motion
+(inverse-distance mean of the six nearest neck vertices), blending back to the head's own motion over
+15 mm above it. Face targets are unchanged.
+
+Head vertices hidden inside the neck that a target brings out, and how far (LOD 0, measured along the
+nearest neck normal, offline on the published targets):
+
+| Target | Weight | Before | After |
+| --- | --- | --- | --- |
+| `neck+` | 0.6 / 1.0 / 1.3 | 18 (7.0 mm) / 68 (13.7 mm) / 72 (18.8 mm) | 0 / 1 (0.1 mm) / 1 (0.6 mm) |
+| `frame+` | 0.6 / 1.0 | 10 (4.6 mm) / 30 (9.9 mm) | 0 / 0 |
+| `neck-`, `fat±`, `muscle+` | 1.0 | 13 (4.3 mm), 1–8 (≤ 1.4 mm), 5 (0.4 mm) | 0 |
+
+Rebuilt with the fix, the published targets keep the skirt inside the neck at every body target up to
+1.3 times full weight (largest: one vertex, 0.6 mm, at `neck+` 1.3). The body's own top, hidden under
+the head, stays under it within 1 mm at full weight (`neck+` 1.0 mm, `neck-` 0.8 mm, `frame+` 0.5 mm).
+Offline, on the previous targets, making the body's top follow the head as well moved the problem
+elsewhere (`neck+` and `frame+` then pushed it out), so only the skirt follows.
+
+What remains at the seam is light, not geometry: at the nape, under a key light from above, the skull's
+shadow on the neck starts at the patch's edge, which is jagged. Albedo, occlusion and the normal map
+match across it (normal-map tilt under 3° on both sides, occlusion 0.97 to 0.99). Smoothing that edge
+would move canonical vertices and rebuild all 31 modules.
+
 ## Deviations
 
 - **Module paths.** ART-016 0.1.0 named `assets/characters/identity_modules/<module>/`. The registry
