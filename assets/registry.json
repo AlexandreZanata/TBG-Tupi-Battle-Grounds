@@ -3923,24 +3923,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 123724,
+          "bytes": 1763368,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_braided/lod0.glb",
-          "sha256": "2cc668bb9199e302a3cd66bdfae368787daf0077f4c0ae723f1637df360f2e59",
-          "triangles": 2720
+          "sha256": "1f8d604c5d903519f1c39bff1ed5613fd3d173e8bfbc21ca89fae13a1aa2ef88",
+          "triangles": 20096
         },
         "lod1": {
-          "bytes": 36980,
+          "bytes": 864508,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_braided/lod1.glb",
-          "sha256": "ace7c6a0fe5e6841cd275445c2a8ede33c0279fb729e3e33d015eb17f92de31a",
-          "triangles": 312
+          "sha256": "57572bfc7c55e4d0f85730ab4de2d5d15b89a1a05c7548b97e7931fd5ffc8bc9",
+          "triangles": 1112
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_braided/provenance.json",
-        "sha256": "30f05c031e998b00d76535304746744127580e75ce6a175020d3c51f5e7e7417"
+        "sha256": "b7b9c1b122df7a423ed9efb5f981554a3a3f7a0814ce35358ba016a7891f58db"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -3956,24 +3956,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 67732,
+          "bytes": 847300,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_chin_strap/lod0.glb",
-          "sha256": "61a32999d541a9ff30b8b5ec5b08a8b05e08dd60ff48a01caba2d5cec1808d8c",
-          "triangles": 1424
+          "sha256": "136e9ae95b002124226cdc10129058c7b288695ce128604a1b102e417709b99d",
+          "triangles": 9988
         },
         "lod1": {
-          "bytes": 26836,
+          "bytes": 421448,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_chin_strap/lod1.glb",
-          "sha256": "2b642c287083f293e454ea383cc7bbab6e518d1e6d269316c0934a92831c5bb4",
-          "triangles": 140
+          "sha256": "888583fcc1c1fb2c10f631eefa59eaa257a9658bb61e8b4dc33e34792a646f7e",
+          "triangles": 556
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_chin_strap/provenance.json",
-        "sha256": "016d4a1fb8bcd7115bc1ac84be0be090a71b27c6c79243a4f79258fbdf69480b"
+        "sha256": "b692a443e8147461e45800852707d30d3df05bc6241ca6c306b4ca29529ce72c"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -3989,24 +3989,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 124660,
+          "bytes": 1354304,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_full/lod0.glb",
-          "sha256": "201415ec71a6fa00f32a9e3a82e2d0781fe2ab940ff067bdd8856713827fc811",
-          "triangles": 2708
+          "sha256": "a2765e40b36e1ce6cff135b980af3b111e0a058353b19fc1f11f397d2879a118",
+          "triangles": 19844
         },
         "lod1": {
-          "bytes": 30384,
+          "bytes": 462676,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_full/lod1.glb",
-          "sha256": "1f60369549a8b9ac9c01a60eb34b8aa880552e76ff31f0ca1427dbc85ba27b36",
-          "triangles": 224
+          "sha256": "7ec11a909e65e433a71d44f5f9e1feda74e66327ac531d3cf0d6e3037edbb4b9",
+          "triangles": 1024
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_full/provenance.json",
-        "sha256": "078a30bde4a6e98b9cb9bfd3503572529bf5654b06e510aa49445b71ffca3bd7"
+        "sha256": "f946cb0a74360a6898c637834895585b424838ca9f700cf35ca7f2a35ebdbb8c"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4022,24 +4022,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 69356,
+          "bytes": 667980,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_goatee/lod0.glb",
-          "sha256": "74d7452dcd65791595f531887295a636973471ebb4dee759c31ab13b7dc8e738",
-          "triangles": 1328
+          "sha256": "6e672159ae8d0cb7293383f4034d148fcbfde7696c61cbe2ce9fe0be64977c6c",
+          "triangles": 6496
         },
         "lod1": {
-          "bytes": 21752,
+          "bytes": 403880,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_goatee/lod1.glb",
-          "sha256": "3894fa644c50ed74a11b10d29ca8a4ddc74dc7a5f6e08e41123d4741cb86903f",
-          "triangles": 36
+          "sha256": "810f50ef8925cf0a354519957fe423fe2d4ceb72d67ba73d22408dca431d7bf2",
+          "triangles": 144
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_goatee/provenance.json",
-        "sha256": "e35ddda81535995c714b530fca2b9ee0879804e7f38f153e018ceadeea17b165"
+        "sha256": "2605d9f2c3580023107411437b4973e41bf6c1842849f7610cacb1d0fde5588f"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4055,24 +4055,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 137224,
+          "bytes": 1816896,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_long/lod0.glb",
-          "sha256": "120de51a7a47ee08f70dbc24a425d980a952bcd6680e4ed0ef8a4af024a083f0",
-          "triangles": 2984
+          "sha256": "941e32983234ddb9a969f13234a4fb9d664862f18b5a126cfc51d423ee28bd05",
+          "triangles": 20924
         },
         "lod1": {
-          "bytes": 32916,
+          "bytes": 882060,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_long/lod1.glb",
-          "sha256": "75b6cc6698c588d2102e04d641c59b9e19f80663a2a8f45a4cc66c03dcc053e6",
-          "triangles": 284
+          "sha256": "cd6b974f51e11bffbbc7151a5b8bf0cea278e10547c21753146c3ce0f7d274d8",
+          "triangles": 1144
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_long/provenance.json",
-        "sha256": "1974e20f206d2d423f76187e00f2b25521a172021a2d245bc14d156ee324a433"
+        "sha256": "ffe54ebb1773844db837ed4bfbf2454407e79b56016fd6290f912f16ea0db65a"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4088,24 +4088,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 36612,
+          "bytes": 485956,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_mustache/lod0.glb",
-          "sha256": "f461ece897f04a071a0cacaf90de82d703ca8cf08931e1631cc21004ebf6249d",
-          "triangles": 444
+          "sha256": "3152677a9b50ce83c115e0f7f03d77a12a597f3567be90b8c1829f8ba8dcbedf",
+          "triangles": 2224
         },
         "lod1": {
-          "bytes": 22632,
+          "bytes": 404268,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_mustache/lod1.glb",
-          "sha256": "7c0b205648c0abd9497e59b3ecb9a4e5b1a0fc6b5028001ebef916cce51f5fb0",
-          "triangles": 8
+          "sha256": "c3b8c9b25f2c5b0ab9cc53b4dbfa5c08d02ef5bb62309d913a666f446168073f",
+          "triangles": 16
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_mustache/provenance.json",
-        "sha256": "69cb2a3e6a5a0c18741f57a6f55ed7049328f1b7f579e6e58cbbcb245b279869"
+        "sha256": "dfca1e47eb4620faacda9a93b80241496009d8703fd3a76cd00bd6bb5ce49dbf"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4121,24 +4121,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 64332,
+          "bytes": 580668,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_mustache_chin/lod0.glb",
-          "sha256": "04e86a75e29fdb08f6f370dd6f2155f7914ca230d6bea94a48ce08fc71de06ae",
-          "triangles": 1004
+          "sha256": "33730018709f0d1e9194a56a42c41b7279fe005cd3ceed3d272fc806ed7f4963",
+          "triangles": 4268
         },
         "lod1": {
-          "bytes": 25100,
+          "bytes": 404568,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_mustache_chin/lod1.glb",
-          "sha256": "057e47a7a83f725ff5b1a7c13375a5e43e1892a41b5d0337f1f0054b95041eb1",
-          "triangles": 16
+          "sha256": "96e638159c1f6761e7ac2b0ede2bf1e5e64af23a10a3789d75f985f75c90ade0",
+          "triangles": 64
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_mustache_chin/provenance.json",
-        "sha256": "434565193d626738db33705263f62fb9bb2d94b5f4df89293d5be789a835683e"
+        "sha256": "ea1bd8b87f3e38086e834863030961cc86b2055c0c7d288de37e46b3d8667454"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4154,24 +4154,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 116440,
+          "bytes": 1059504,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_short_boxed/lod0.glb",
-          "sha256": "c23157d3d6241b68c57363e475134eae9a2a6c937b6bea4cd1551d00d27e38fb",
-          "triangles": 2492
+          "sha256": "c5cba0f0554b7d0cf37c63c8f90682c4623a0647b12848234ef96bae62c5b088",
+          "triangles": 14300
         },
         "lod1": {
-          "bytes": 29464,
+          "bytes": 445868,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_short_boxed/lod1.glb",
-          "sha256": "3a3f9618245702f62c0865b195a46f9cc1a6803b7d6d717a65a1b51491974b53",
-          "triangles": 168
+          "sha256": "fd1f2032e1e3e525013bfa7d7d48581bd1e62fe9cc2085e43efaae5b08e3a9b1",
+          "triangles": 812
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_short_boxed/provenance.json",
-        "sha256": "c409ac011bcbe301f486cd69f4189c6bfaceed9b3c40a8484cffd26c4d8e4ea0"
+        "sha256": "d20fa8f7067803ffc3013baba333de026536edb1f4eb6f51dddb017b00cbab16"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4187,24 +4187,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 51548,
+          "bytes": 578008,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_sideburns/lod0.glb",
-          "sha256": "10d4425d98aca89bb64e24b29347953c080cfc4914dad385bb94fa87de858328",
-          "triangles": 876
+          "sha256": "df9e9791886d2034404c543af4919019928d556f66f8060ce7933b2f74ddbfc6",
+          "triangles": 4180
         },
         "lod1": {
-          "bytes": 24908,
+          "bytes": 405988,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_sideburns/lod1.glb",
-          "sha256": "0aab0078c4d4f7162bf50daaea918a445434ad9b89e2245b9e6bf901689f9049",
-          "triangles": 44
+          "sha256": "0792ee352182e287166e2d3efbaca024e066fb812cfc040d9251c4832b2ac984",
+          "triangles": 96
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_sideburns/provenance.json",
-        "sha256": "60a49fc10bdc9f1a232c7472f3e2d7f9283d5f0c883d2b859534bad6ed311546"
+        "sha256": "382a1e9025a9792bea26a5b67170bbb3931e3f696f9d354fb776ff3e41a7dea5"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4220,24 +4220,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 318916,
+          "bytes": 1688772,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_coily_crown/lod0.glb",
-          "sha256": "b8a9ac52396fdac0f32c936b93234e8607f10ac8b1b8eb0b89f7963cd88aba50",
-          "triangles": 5320
+          "sha256": "4bd0e148e7a54d1c3f99fa98c22e7dde24cc7f2803755a3e92a28df870ed800b",
+          "triangles": 15556
         },
         "lod1": {
-          "bytes": 56768,
+          "bytes": 434628,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_coily_crown/lod1.glb",
-          "sha256": "b137a628d4e0814ac4bb50b4495bdbc97aa60b39be82ac8833e670a812d46b3b",
-          "triangles": 562
+          "sha256": "852cd3f2c178ef1e7149815537a9ab7447ee60b6d1804d24c5cb875a28d9302c",
+          "triangles": 626
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_coily_crown/provenance.json",
-        "sha256": "73947b438b21b963736fa386e52ec7171fc7290c0b598e2220718ae7e42660a4"
+        "sha256": "1cf08cfb524f0dbb0d757a42e0b58ddb91c8bc314689573df57cb02876df934e"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4253,24 +4253,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 295568,
+          "bytes": 2091972,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_half_tied/lod0.glb",
-          "sha256": "48aba17a32659b6fb01e050c86f9290c1582803800a9e8fed6bba37eca683697",
-          "triangles": 5662
+          "sha256": "671f3541ca8eb880d859ac33caaebaa474d735c60528d3e6add93dd61f3e6eaa",
+          "triangles": 26300
         },
         "lod1": {
-          "bytes": 54812,
+          "bytes": 430728,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_half_tied/lod1.glb",
-          "sha256": "1eb61294215346e409eccdf2391992c0db3241a5d13fc012d24c085fc978b7a4",
-          "triangles": 552
+          "sha256": "e44e8cd7fa3e7bec2ad365db68ba47ddb8ae594deab4fdc82010131ac056b867",
+          "triangles": 616
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_half_tied/provenance.json",
-        "sha256": "b38dacfb0de8ab93202a8f9dc2b62e669c5b6f0b438e44d473a3568d9330f5a3"
+        "sha256": "89ccf7217db31211a082907e1d41577a5f91cb181f6484a11d64cd102974858f"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4286,24 +4286,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 190000,
+          "bytes": 1365456,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_leather_wrapped_tail/lod0.glb",
-          "sha256": "3aa95b542d84f77866d4ff754251646c2447862edf92928a2deb65b4bce6b643",
-          "triangles": 3416
+          "sha256": "03680b1bbef4be490f38d5c0e6c99d3b8f77d4e24a1cce74bfe176448322516f",
+          "triangles": 10872
         },
         "lod1": {
-          "bytes": 47692,
+          "bytes": 417932,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_leather_wrapped_tail/lod1.glb",
-          "sha256": "769960ae3dd5e16a06e904eeb0805af6d53a865964f3019c320e0cd7462efb34",
-          "triangles": 396
+          "sha256": "ea8a852824f0331b602a31e72daecb4ec0553f9f8e398eabc3730cc99f75bac0",
+          "triangles": 460
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_leather_wrapped_tail/provenance.json",
-        "sha256": "4b0756e3488d54f501f9ae6e4da7298506865252faa098715f6740185829f3d8"
+        "sha256": "6b88f82e522de399c830ab69635328d624f53e0bf67555e024cf91151365e72f"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4319,24 +4319,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 244704,
+          "bytes": 1490288,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_locs/lod0.glb",
-          "sha256": "3dc8be601ee09efe3ee0f41dd0f7db6d26974f0e4e407f258a07d39d3832572b",
-          "triangles": 5088
+          "sha256": "95b2fa3ca3244c2c54abbcda67ed6d3a0ac6e9c3f0b32ff4094d5bad884e1c1a",
+          "triangles": 13552
         },
         "lod1": {
-          "bytes": 56380,
+          "bytes": 445828,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_locs/lod1.glb",
-          "sha256": "c6aed4c4ce1a75dca235a70719cace409807e97b4a790415c216aaf236c95efa",
-          "triangles": 640
+          "sha256": "a9d01786d6764166b3b239dcfc8bf83d1405c00aed90a0bd271e8ea77e7c06ec",
+          "triangles": 704
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_locs/provenance.json",
-        "sha256": "739b077bef7f7c0fac15fec3ebdc34363daf1a1f5313448720e6f094ce9aa74b"
+        "sha256": "2ed246d4617257f8603603ccbe12700b8f559cca2c4e759df78f12283163e3fc"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4352,24 +4352,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 293064,
+          "bytes": 2301048,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_long_curls/lod0.glb",
-          "sha256": "ded9d2f0c608d13536db10b07c51b9e65b71f0767946d6b47981fd3f5434796d",
-          "triangles": 5768
+          "sha256": "48d97e784742baeabb76defa1af9a5dcbc78f0c475d056420aee597bfd162547",
+          "triangles": 31256
         },
         "lod1": {
-          "bytes": 51308,
+          "bytes": 435388,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_long_curls/lod1.glb",
-          "sha256": "39b85282e92031c01014eab91d474394276e24522c90672c19feb179b56c1f8b",
-          "triangles": 544
+          "sha256": "d47730eb04ef4572a4cd5d42e0e3959c7e545d69f404064b59b334e2ca3bbcbf",
+          "triangles": 608
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_long_curls/provenance.json",
-        "sha256": "a7bdeb1594b77b7167521b363e6f6990d2e5660db6f1358c27f3d523043a6de5"
+        "sha256": "60abae178541881285e744bb2c78dc8d2e123a144370d7df48e0e8290d2a4583"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4385,24 +4385,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 297748,
+          "bytes": 2345188,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_long_straight/lod0.glb",
-          "sha256": "e3a3395f1ccffcd3ae10ace2abf280b525320ea57a4c190a3f70505e9016680a",
-          "triangles": 5696
+          "sha256": "ad76c7a66f5e8ffff5afa1f6c44706fcba6bb29b6e83330618de9d58d2e76e00",
+          "triangles": 30976
         },
         "lod1": {
-          "bytes": 53096,
+          "bytes": 454532,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_long_straight/lod1.glb",
-          "sha256": "3717c8d6fe4a42f85c4b062dcc47b8f08776d5f092ad7653e4079a1c8964ecb3",
-          "triangles": 544
+          "sha256": "099ed20f6983b54fe7a46608e536654733119de47473417f4b8a83b12093c820",
+          "triangles": 608
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_long_straight/provenance.json",
-        "sha256": "385d8db0cdd599da2b26ebdc5292e0b3b09e8a04e5833ee4e5ccb60d4144387f"
+        "sha256": "3b78c124950331ad1405a284c6b362db3bd17cc331b090b9b5c9a1f28ce2891a"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4418,24 +4418,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 297004,
+          "bytes": 2910252,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_long_waves/lod0.glb",
-          "sha256": "ac86acef634393f4c651377bae877e1dd35c30d59b1d0c2a134bff65e6ccee8c",
-          "triangles": 5696
+          "sha256": "29e09dab60e0abfba5367c8f708b10369bf57b46c731f4dff7221a69b141ba12",
+          "triangles": 44868
         },
         "lod1": {
-          "bytes": 52352,
+          "bytes": 449296,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_long_waves/lod1.glb",
-          "sha256": "ac82501941dd543fe92dd6531fbf75ca97302c0ddb5f710beaa82fdb1938c10a",
-          "triangles": 544
+          "sha256": "dc298aad95a10de65cb5f358830bf42d0dc3192b9173dd3aa833fc51936f1a6c",
+          "triangles": 608
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_long_waves/provenance.json",
-        "sha256": "17eb157c0cbeda48749ea3ee298f2fab411b73de51ba12d8356fd5d7e4631b73"
+        "sha256": "f0a4dd67349f178335fdf5137ee3c6282f5fb910a5e81fdcfde9f13b57c06ed2"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4451,24 +4451,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 160296,
+          "bytes": 1335736,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_low_bun/lod0.glb",
-          "sha256": "258d41efa76d9bc5ee5aec4bd4aca745d3cd35328ec69fd168362283a7f4f1db",
-          "triangles": 2838
+          "sha256": "80294008877a6c2c11252077c10c5a57d613f6f56154e2a2acb4b58f01593dea",
+          "triangles": 10344
         },
         "lod1": {
-          "bytes": 46896,
+          "bytes": 414660,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_low_bun/lod1.glb",
-          "sha256": "18695cc92af5f59bf18d00031a9e7ef1518be373864d19a2dd36734f24226025",
-          "triangles": 398
+          "sha256": "bb1afecb461e22a4fda4a49a5b93c568cf1af001b056d54d85c49e0e74b7b3f0",
+          "triangles": 462
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_low_bun/provenance.json",
-        "sha256": "704395df94e3c532ec7785275be45aa2849979facb49eb4f20b356229c33dc19"
+        "sha256": "b6aefe0d44350c96cf6b6263949c3cc40e65ed4109e92b4688e3d76b62253632"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4484,24 +4484,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 181396,
+          "bytes": 1380116,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_ponytail/lod0.glb",
-          "sha256": "b57c9952822ac26b670b3d7430a973a3e23cdcb82c13b01f1a03d30ae8e28783",
-          "triangles": 3332
+          "sha256": "56f7ba083b675c30dee0f69627c34922f612960c7c1c633de60ed4bd05763d83",
+          "triangles": 10788
         },
         "lod1": {
-          "bytes": 40476,
+          "bytes": 440124,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_ponytail/lod1.glb",
-          "sha256": "76d4ebcc6e4d02998c875f582660d1b7177869e246249440476ee7c3851d557b",
-          "triangles": 336
+          "sha256": "c34733fabdbb14e9c4ba24ee3cb6c9d905ab3aa3dc3faad2df4de76ffd089fae",
+          "triangles": 400
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_ponytail/provenance.json",
-        "sha256": "738dad34f7afd29a430e4e405342722988b93f566c293ddd006f37ed074ac33c"
+        "sha256": "c22ba57a926269adcdbbc2f107d763dbab806ed3f823cbd3f49b7c0d118b4cfd"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4517,24 +4517,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 106752,
+          "bytes": 507620,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_row_braids/lod0.glb",
-          "sha256": "aa9406d37b7b882202a11f1c23c2edb239082e44e3f3326eb4d29a9f7f720bcf",
+          "sha256": "5db6159f0a451b6027adb39576924567f01d2c8093107e2e54c21bd583d251a3",
           "triangles": 2184
         },
         "lod1": {
-          "bytes": 47492,
+          "bytes": 448364,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_row_braids/lod1.glb",
-          "sha256": "51a44ec519d55c79483aeabc3f00d4615e49632723893cf9c574626d112cd1d9",
+          "sha256": "3a0b0eb8694bb0c8d70649f8c0f514e5ebc60f88a9dbdb71d9447ec53abba642",
           "triangles": 560
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_row_braids/provenance.json",
-        "sha256": "96ac6dcc11e889097072ff026fedd12d68f66786c1cd3ee13e98082376e80c1a"
+        "sha256": "d658da2e284bc96ed663a3b1836358c6363a8bf755f9757de60d41beee2cd0bd"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4550,24 +4550,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 62516,
+          "bytes": 447168,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_shaved_sides_braid/lod0.glb",
-          "sha256": "4bd3f09f2b3e12115e58e5f53a8934d52c0fed42f29c311d2030def8b39a2778",
+          "sha256": "5eccb077885c22a8adf4c94ae53261c5b0354d51679677766294ba1146a1552e",
           "triangles": 800
         },
         "lod1": {
-          "bytes": 37556,
+          "bytes": 422208,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_shaved_sides_braid/lod1.glb",
-          "sha256": "fa0689e98cbf6d0ad140dc54ff80c90fd9ba76d3024185fd2ebac49997d2a384",
+          "sha256": "d8803ae59f082754dd29551ab46fb1f866179d4e6ea1dbfff68b10789c9977ec",
           "triangles": 228
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_shaved_sides_braid/provenance.json",
-        "sha256": "d4695c9b680cb72ab7a5a859b35ab825f3e713411941df03b8c205a002fbfe7c"
+        "sha256": "094771e508549cc9884358994131a63424b4600690e2d1d195c329337b7395e5"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4583,24 +4583,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 347332,
+          "bytes": 1616084,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_short_coils/lod0.glb",
-          "sha256": "02bad2ec0d4c2f68ea21d0fcd06fb2cf076d7f52185b0ae724446e12c28c9a7f",
-          "triangles": 5770
+          "sha256": "2fd309eafb12d56b0a8a54d4ae5a168956a0cb4c4a835f7e1d2ec8adfc7d6c21",
+          "triangles": 14238
         },
         "lod1": {
-          "bytes": 61376,
+          "bytes": 452408,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_short_coils/lod1.glb",
-          "sha256": "f1dec8aeb18dfd67a9ebda22f5b6e6dd19ab64043e845b17d278550a86961732",
-          "triangles": 598
+          "sha256": "532b74f97c005b77ca74c4807d6b5b886275b62f931f9e7b173d2bdca7529879",
+          "triangles": 662
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_short_coils/provenance.json",
-        "sha256": "70e8b17bfbad125b3e7af165a0cc8937f3fbc9c195069e2914d97ba4d92320d5"
+        "sha256": "e080703eb549eef0572cf3f828efbb8d131e5bbd1fc1a7da4c7f37663fb86879"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4616,24 +4616,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 161516,
+          "bytes": 1415296,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_short_crop/lod0.glb",
-          "sha256": "e56f6837a4a8c12da66c183e1906e498374a975c4b7d3469bc9c1908205a7131",
-          "triangles": 2800
+          "sha256": "64dfeb6cdbb4ebdbe3aaf947d44f6cacdb2b8d3bcf13037eacd7f356f1c37d44",
+          "triangles": 11648
         },
         "lod1": {
-          "bytes": 38496,
+          "bytes": 417832,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_short_crop/lod1.glb",
-          "sha256": "6b39d6a4c6c549f25caa3fd1bc460b6f5443c5385467238e2af71d0723c826ce",
-          "triangles": 256
+          "sha256": "bc1db8db2225542eda07a08a54efa4be716fbcdc288cf5e810e3600f0b38bb0c",
+          "triangles": 320
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_short_crop/provenance.json",
-        "sha256": "36f42bac4357438415fa0bb5157c7103a2efba74756b6b7ce1e6ff206777f9ac"
+        "sha256": "11e5b169adb54da373e9a20e5bd457ee9a17c269a875ce979346d75f4d809160"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4649,24 +4649,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 285168,
+          "bytes": 1571384,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_short_curls/lod0.glb",
-          "sha256": "f85e576467cc940de25320d10072cad473f97599db1869a3da55282b5258a061",
-          "triangles": 4720
+          "sha256": "0f987d9a545f59330ec57dfa9108d5fc4cefa57f748752e7b14431bac75a04a0",
+          "triangles": 13524
         },
         "lod1": {
-          "bytes": 55524,
+          "bytes": 459988,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_short_curls/lod1.glb",
-          "sha256": "00c10c09e9b4012202cb24f3edea3ae0f16ccac2b516a458ba9b34295aaeaedf",
-          "triangles": 526
+          "sha256": "164bdf6acd3bafc16d60b1ae3c62e3b2b917d0bc04a008dfffd82ae203ba2221",
+          "triangles": 590
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_short_curls/provenance.json",
-        "sha256": "ccf93bf49b0570ec2ac64d66aef0f9608611c8289ae2df98885fc87c780fe247"
+        "sha256": "8bf16e2b8726c604dbcb2ffcf0b68bd2453b62e36a44ce8aca7deb4c52e7711e"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4682,24 +4682,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 298288,
+          "bytes": 2265808,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_shoulder_straight/lod0.glb",
-          "sha256": "268b0c64047510337317dd6e5aa5bf50bd811df67e63c8ee39f49f12fde79de0",
-          "triangles": 5696
+          "sha256": "74e2ced73f2f4910af28814c9d48d34253656a01b1a2265d4ebcc1af66569f09",
+          "triangles": 30256
         },
         "lod1": {
-          "bytes": 50400,
+          "bytes": 434464,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_shoulder_straight/lod1.glb",
-          "sha256": "901c6bfcb3e7a78738bef8142487cebb1b7d936d6627587cc6f284269c24c3f6",
-          "triangles": 472
+          "sha256": "348b9b1626d93abf0fe949b78460d62f9cfdbf3ff7d90bdb76f396045d82c22e",
+          "triangles": 536
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_shoulder_straight/provenance.json",
-        "sha256": "c7d892924d8d5d66d06a79f3674e4c5e8fee7f7fd12dbc010ef595a1c64b1f88"
+        "sha256": "8f26b40b757cf49a6d61b5cb1fd2c8ed1fd0242848473a72e2d4424fa313be50"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4715,24 +4715,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 165544,
+          "bytes": 1394776,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_side_part/lod0.glb",
-          "sha256": "88638cb609d99ea718f15ac44a20d59c9b16a947780e42b4811c6ebedbc47931",
-          "triangles": 2884
+          "sha256": "53cbdad0df2c9ed3e33361757ddff3e6775f91f3aa06b6e226b8c64c7a956141",
+          "triangles": 11804
         },
         "lod1": {
-          "bytes": 38272,
+          "bytes": 393912,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_side_part/lod1.glb",
-          "sha256": "f2677dc4a492808a35b74af55f7e57ee2b0ee2c5d8a94c58be3132f193a58741",
-          "triangles": 256
+          "sha256": "9261ec80f84598fb7b64ac0ad6aa8ba8438014ff21a8738a2cd6681d497f5051",
+          "triangles": 320
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_side_part/provenance.json",
-        "sha256": "4d0359aec512a98e3352cb05fe1d7bb37d5d62e65dd11d919fee19fc22a92614"
+        "sha256": "a9925383f3df3d1f64d0695bdadb2af6f705ae40ce83f22d8ed7df33e2162947"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4748,24 +4748,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 151920,
+          "bytes": 1317588,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_single_braid/lod0.glb",
-          "sha256": "403fd6ccfa12fb87699270d7cadaf14b5c899e1c41120a7233646b7796af0f6f",
-          "triangles": 2658
+          "sha256": "8603b9019c699fd396fb17826e4b118c37572794299298af1999b31c9570d809",
+          "triangles": 10164
         },
         "lod1": {
-          "bytes": 43680,
+          "bytes": 404736,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_single_braid/lod1.glb",
-          "sha256": "bf76171b3a15ddabcbebf1264e826050192c36ffef3b308c30b5e85b96282ef3",
-          "triangles": 368
+          "sha256": "b9e6eca6910a3a3caee3ea8857c5e756f58f18db541532981af0ed4fb3d76743",
+          "triangles": 432
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_single_braid/provenance.json",
-        "sha256": "aafb30b4a67ff3d3c9dedcb1459ff878c65e6fbc0b098dd83c315bb81d5ea6c9"
+        "sha256": "18162e621f2784dd6f11df9ac9c03ab8226e8e1a004334d801bbab00334ea5b4"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4781,24 +4781,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 184716,
+          "bytes": 1447868,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_swept_knot/lod0.glb",
-          "sha256": "eb27125ca8be818e0e6e86daec5fd6861c98e74a0409993f01480ceffa7d018f",
-          "triangles": 3328
+          "sha256": "846b2be9d44c04d313e7d8ccdd0fc34f2fad888ca130192aba26fef7d94d042d",
+          "triangles": 12228
         },
         "lod1": {
-          "bytes": 47572,
+          "bytes": 435704,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_swept_knot/lod1.glb",
-          "sha256": "b9b79ab716cb568c52faffc91fa7b2ed55ec5e0e4226ad87badc27556c383012",
-          "triangles": 398
+          "sha256": "de9463e8cd0479304d79cb8df879bf86572c413fe6c4cb5c2a40af1d4a351763",
+          "triangles": 462
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_swept_knot/provenance.json",
-        "sha256": "bc886344edd09e754888f981cfef71a6ea76638ac18b7a18f42d7de8ccd515ec"
+        "sha256": "5f3de9fe27f604bdb8dc82e7aab0deafe20fd6a806611d9cd81b737d2f164fc9"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4814,24 +4814,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 196320,
+          "bytes": 1453284,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_textured_short/lod0.glb",
-          "sha256": "d2722df38398e203b8188f07803035efd13399471912aa20a956321c9bc6affd",
-          "triangles": 3472
+          "sha256": "f9dc090d5c6d06758bf28393cb7104d4b3d8795288d62956640fa33c51b3afb0",
+          "triangles": 12312
         },
         "lod1": {
-          "bytes": 39308,
+          "bytes": 423936,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_textured_short/lod1.glb",
-          "sha256": "dea6b6e072de186eddf5492868d2d1a91c4ff06dd6cedca867cb4d5ee9085fba",
-          "triangles": 256
+          "sha256": "e9e7ca77a60f879d81872e5ff123a507734c057e680b1aea62278f4d1d6ffa39",
+          "triangles": 320
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_textured_short/provenance.json",
-        "sha256": "9adddad369ff7ac20106511925c44985ca8ffd17ca1851b2cc50c38897071fe4"
+        "sha256": "88bd31cd57120bda94be9e69793b10509f46952c10c65a7d438f1a60299f786d"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4847,24 +4847,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 158288,
+          "bytes": 1335104,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_top_knot/lod0.glb",
-          "sha256": "21463e7c8eb6ac3d01459d03a72656f3dc157029e837bc796ae92742d2a5d80b",
-          "triangles": 2796
+          "sha256": "8101abc9730da8168913613d73c6d81589201fb000305599b887f6b10695b462",
+          "triangles": 10344
         },
         "lod1": {
-          "bytes": 47012,
+          "bytes": 415852,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_top_knot/lod1.glb",
-          "sha256": "139989a1716a2100305517eb6c9eb8c7a4fe10f23afc7eed0b3bafc098f20b74",
-          "triangles": 398
+          "sha256": "8d6834daf3fc084a088148cd00a8a3716df24c3cb49c40044b556768666f3257",
+          "triangles": 462
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_top_knot/provenance.json",
-        "sha256": "6beaf2df2770b12a8a1db3b7625ccaf1e5ecddf085411ddcebc909173ddded1d"
+        "sha256": "f6495a6cf0c2177671e5de396c4b2b3a8b179968d9ad64fe77c585278b2b8049"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4880,24 +4880,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 276488,
+          "bytes": 2068856,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_tousled_waves/lod0.glb",
-          "sha256": "c95a41e868e22571aa06b380abd9b09f35c738087140ea3e7e483763b37c35a1",
-          "triangles": 5228
+          "sha256": "4410ec58d01d0a121e7501da1c983eff35ff01a1f0d8d3a60d0363f382e7c9fb",
+          "triangles": 25916
         },
         "lod1": {
-          "bytes": 49296,
+          "bytes": 444092,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_tousled_waves/lod1.glb",
-          "sha256": "dd213e3d963d9c4af3617fdeade0de1342855b6e6a5bd25a0d1da7363d161419",
-          "triangles": 472
+          "sha256": "fb54d84b78a034094404eb0a003600375fe4c6dd2fe24bbc3dab015cfdd4bc61",
+          "triangles": 536
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_tousled_waves/provenance.json",
-        "sha256": "28e95c432be65ab14b2b82b4f3decd2d73bf02d16c0221a3c76d09984810fbe3"
+        "sha256": "fd302d611da47917d501e08bf4ab9d19bb9e2e164aadb8f293e2660eab207ce1"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4913,24 +4913,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 175708,
+          "bytes": 1380200,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_twin_braids/lod0.glb",
-          "sha256": "6f4be23e75f8c8cbf388a8cc1c74a82ec1fd46e7eea9b99659df68407b3fba96",
-          "triangles": 3180
+          "sha256": "076de13559c44885b5b7ab044600bd0e4c80185b8c5bf989161832802ed6388b",
+          "triangles": 11488
         },
         "lod1": {
-          "bytes": 51012,
+          "bytes": 423100,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_hair_twin_braids/lod1.glb",
-          "sha256": "2e210ee86c461c20d0e9a64c934c69551e97bc933ff55c3cf1d256020f3d9b55",
-          "triangles": 496
+          "sha256": "a9867c026024458c8fcbe9ad4a1ba0b0f20514fdfbb9e9f79eba527d5cc91f3c",
+          "triangles": 560
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_hair_twin_braids/provenance.json",
-        "sha256": "dfce93f9020cf5aaf6f0ea248d506505bbbea1f23556ab9b96c1441adb72efec"
+        "sha256": "aca8f892ec04ba55851062a680460e64400e1abe6e8d81474abd5fbe6e4837bd"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4965,7 +4965,7 @@
           "bytes": 7616828,
           "media_type": "model/gltf-binary",
           "path": "characters/identity_human/lod0.glb",
-          "sha256": "3a7b7ca0fa7284b5100e9a1dc00092270013dbfc06aae2d8d812265b23587374",
+          "sha256": "2ae76354fd0ff98f8227ab350a787f90a7560fbc2c69725280aa4e3c95cc2448",
           "triangles": 21470
         },
         "lod1": {
@@ -4979,7 +4979,7 @@
       "placeholder": false,
       "provenance": {
         "path": "characters/identity_human/provenance.json",
-        "sha256": "632bbcc727bc210b8f21b67431f94ac4de3e02c6bb2615bcf0c093fa0efd4b59"
+        "sha256": "93d0f396c6e34391c49aae624131f0589c01fd9068c6853d5739482da33110e4"
       },
       "rig": "humanoid_v2",
       "sockets": {
@@ -6319,6 +6319,6 @@
     }
   },
   "retired": [],
-  "revision": 710,
+  "revision": 749,
   "schema_version": 1
 }
