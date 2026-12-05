@@ -1,5 +1,6 @@
 //! Pure loading and validation of the versioned Origins gameplay catalog.
 
+mod appearance;
 mod definition;
 mod farmers;
 mod fauna;
@@ -12,6 +13,7 @@ pub use settlement::{
 };
 mod loader;
 mod validate;
+mod validate_appearance;
 mod validate_fauna;
 mod validate_genetics;
 
@@ -19,6 +21,10 @@ use std::fmt;
 
 use serde::Deserialize;
 
+pub use appearance::{
+    AppearanceDefinition, AppearanceName, AppearanceOption, AppearancePreset, AppearanceSwatch,
+    FacePaint, FaceShape, HairStyle,
+};
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
     MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PlazaDefinition,
@@ -42,9 +48,10 @@ use validate::validate_definitions;
 
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
-/// Region files can include an entire settlement and its bilingual service catalogue.
+/// Region files can include an entire settlement and its bilingual service catalogue; the
+/// appearance catalog names every creator option in both locales (ADR-0044).
 pub fn definition_byte_limit(path: &str) -> usize {
-    if path.starts_with("regions/") {
+    if path.starts_with("regions/") || path.starts_with("appearance/") {
         64 * 1024
     } else {
         MAX_DEFINITION_BYTES
@@ -54,6 +61,8 @@ pub fn definition_byte_limit(path: &str) -> usize {
 pub const MANIFEST_PATH: &str = "catalog.json";
 /// The first catalog revision whose creatures and mounts are individuals (ADR-0035).
 pub const GENETICS_REVISION: u32 = 15;
+/// The first catalog revision with the character creator's appearance catalog (ADR-0044).
+pub const APPEARANCE_REVISION: u32 = 17;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -72,6 +81,8 @@ pub struct ContentFile<'a> {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
 pub enum DefinitionKind {
+    /// The character creator's options (ADR-0044); never public.
+    Appearance,
     Attack,
     Creature,
     /// Genetics, growth and level ladders (ADR-0035); never public.
@@ -163,6 +174,7 @@ pub struct Catalog {
     reward: RewardDefinition,
     genetics: Option<GeneticsDefinition>,
     onboarding: Option<OnboardingDefinition>,
+    appearance: Option<AppearanceDefinition>,
     public: Vec<(DefinitionKind, String)>,
 }
 
@@ -219,6 +231,7 @@ impl Catalog {
         let mut reward = None;
         let mut genetics = None;
         let mut onboarding = None;
+        let mut appearance = None;
 
         for (entry, bytes) in manifest.entries.iter().zip(verified) {
             match entry.kind {
@@ -252,6 +265,9 @@ impl Catalog {
                 DefinitionKind::Onboarding => {
                     onboarding = Some(read_definition::<OnboardingDefinition>(entry, bytes)?)
                 }
+                DefinitionKind::Appearance => {
+                    appearance = Some(read_definition::<AppearanceDefinition>(entry, bytes)?)
+                }
                 // The manifest check admits no rider entry; it lives in the mount.
                 DefinitionKind::Rider | DefinitionKind::Farmer => {
                     return Err(entry.error(CatalogErrorClass::InvalidTopology, "kind"));
@@ -280,6 +296,17 @@ impl Catalog {
                 ));
             }
         }
+        // Revision 17 introduced the appearance catalog; older catalogs still bind history.
+        match &appearance {
+            Some(appearance) => validate_appearance::validate_appearance(appearance)?,
+            None if manifest.revision < APPEARANCE_REVISION => {}
+            None => {
+                return Err(CatalogError::new(
+                    CatalogErrorClass::InvalidTopology,
+                    "appearance",
+                ));
+            }
+        }
         if manifest.revision >= 9
             && !regions
                 .iter()
@@ -302,6 +329,7 @@ impl Catalog {
             reward,
             genetics,
             onboarding,
+            appearance,
             public,
         })
     }
@@ -321,6 +349,11 @@ impl Catalog {
     /// Present from `GENETICS_REVISION` on.
     pub fn onboarding(&self) -> Option<&OnboardingDefinition> {
         self.onboarding.as_ref()
+    }
+
+    /// The character creator's options (ADR-0044); present from `APPEARANCE_REVISION` on.
+    pub fn appearance(&self) -> Option<&AppearanceDefinition> {
+        self.appearance.as_ref()
     }
     pub fn regions(&self) -> &[RegionDefinition] {
         &self.regions

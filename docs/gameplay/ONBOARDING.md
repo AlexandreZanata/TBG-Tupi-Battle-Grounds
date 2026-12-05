@@ -14,10 +14,11 @@ Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.
 
 | Action | Body | Answer |
 | --- | --- | --- |
-| `onboarding` | `session`, optional `character` | `{"state":"required"\|"completed","character":"…","receipt":…}` |
-| `onboard` | `session`, optional `character`, `appearance`, `identity`, `mount`, `weapon` | the same shape, always `completed` |
+| `onboarding` | `session`, optional `character` | `{"state":"required"\|"completed","character":"…","receipt":…,"identity":…,"identity_setup":…}` |
+| `onboard` | `session`, optional `character`, `appearance`, `mount`, `weapon`, optional `identity` | the same shape, always `completed` |
+| `identity` | `session`, optional `character`, `identity` | the same shape, always `completed` (ADR-0044) |
 
-`identity` is the ADR-0044 recipe: 48 bytes as 96 lowercase hex digits, validated against the appearance catalog. `appearance` still names a legacy roster human for older servers: the creator preset's `legacy_appearance`, or `human_base` for presets without one. The launcher builds both keys in one function (`launcher/onboarding/creator/request.rs`) while the server contract settles.
+`identity` is the ADR-0044 recipe: 48 bytes as 96 lowercase hex digits, validated against the appearance catalog (malformed → 400, refused by the catalog → 401). `appearance` still names a legacy roster human: the creator preset's `legacy_appearance`, or `human_base` for presets without one. The launcher builds both keys in one function (`launcher/onboarding/creator/request.rs`). Replies carry `identity` (`{"recipe":"<hex>","revision":n}` or null) and `identity_setup` (`required`, `available` or `done`).
 
 The server resolves the character from the session. A given `character` must match it. This way a session saved by an older launcher can still complete onboarding without signing in again.
 
@@ -32,6 +33,20 @@ The receipt holds:
 It never contains the seed.
 
 `onboard` runs as one transaction: permanent human, starter dinosaur with server-drawn genes and its saddle, starter weapon as the only carried and entitled weapon, then the receipt. Repeating the request returns the stored receipt and ignores new choices, so a lost reply, a retry, a reconnect or a reopened screen can never reroll.
+
+## Identity (ADR-0044)
+
+`identity` is the explorer's permanent custom look: a 48-byte `CharacterAppearance` recipe sent as exactly 96 lowercase hex digits. A text of any other shape answers 400; a recipe the shipped appearance catalog (`content/appearance/catalog.json`) refuses answers 401, like an unknown starter.
+
+Every onboarding-shaped answer adds:
+
+- `identity`: `{"recipe":"<96 hex>","revision":1}` once a look is recorded, else `null`;
+- `identity_setup`: `required` while onboarding is required (the look comes with `onboard`), `available` for an onboarded explorer without a look (one first customization), `done` once a look is recorded.
+
+- **New explorer.** `onboard` with `identity` records the look in the onboarding transaction, `origin = onboarding`, revision 1. An older launcher may omit it; the explorer then keeps its legacy human and its setup reads `available`. A retry returns the stored look and ignores a new one.
+- **Existing explorer.** `identity` records the look once, `origin = first_customization`, and writes nothing else: kit, genes, dinosaurs, inventory, experience, coins and the account stay as they are. It is refused (401) while onboarding is required. A retry, or a second request with another look, returns the stored look.
+- **Afterwards.** The look is permanent. The legacy `appearance` action answers 401 and the in-game `SelectAppearance` answers `RuleRejected`. Sign-in answers (`login`, `key_login`) carry `custom_look: true`, and the account portal shows the custom look instead of the preset picker.
+- **In the world.** A customized explorer's rows show appearance ordinal 3, and each client receives the recipe once per entity and revision in an appearance notice (wire 1.20, C006-I08). A look recorded while the explorer is online shows from its next admission.
 
 ## Choices
 

@@ -44,7 +44,7 @@ fn transfer_notice_keeps_stable_phase_bytes_and_postcard_field_order() {
     let fixtures: Vec<_> = current_fixtures().collect();
     assert_eq!(fixtures.len(), samples.len());
     for (expected, message) in fixtures.into_iter().zip(samples) {
-        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x13\x87\x00");
+        assert_eq!(&expected[..HEADER_LEN], b"TBGO\x01\x14\x87\x00");
         assert_eq!(encode_server(&message), Ok(expected.clone()));
         assert_eq!(decode_server(&expected), Ok(message));
     }

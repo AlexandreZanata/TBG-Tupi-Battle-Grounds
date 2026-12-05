@@ -288,3 +288,23 @@ version negotiation require a coherent wire revision.
 ### Version 1.13
 
 The private Outpost Vault response carries the owner's bag, stored items, wallet and weapon carriage. Forage includes the owner's current carried ordinals, occupied places and revision. Stable rows can represent owned mounts with zero experience. [Personal Outpost Vault](C016-outpost-vault.md) and [canonical 1.13 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_13.hex)
+
+### Version 1.20 (ADR-0044)
+
+`EntityRow.appearance` accepts ordinal `3 CUSTOM`, with or without the
+`0x80` local-preference bit; a higher ordinal is `InvalidOrdinal`. A
+custom row adds no byte to a snapshot: the look travels in server opcode
+`0x93 Appearance`, `entityId: u64`, `entityGeneration: u64`,
+`revision: u32`, then the 48 recipe bytes as fixed fields. Ids,
+generation and revision are nonzero and the recipe passes the structural
+check of the one `tbg-world-core` decoder (length, schema, frame,
+sliders, reserved bytes), or decoding fails with `InvalidIdentity` or
+`InvalidAppearance`. Catalog identifiers are checked by the receiver
+against its own catalog. The notice is a reliable control within the
+control frame limit; it belongs to the current region epoch, so a client
+drops its recipes with every `RegionBegin` and the server resends what
+the view still shows (C006). No client intention changes; the legacy
+`SelectAppearance` stays limited to ordinals 0 to 2. Every inherited
+layout matches 1.19 with the minor version byte set to 20.
+[Canonical 1.20 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_20.hex)
+pin the inherited bytes and the shortest and longest notices.
