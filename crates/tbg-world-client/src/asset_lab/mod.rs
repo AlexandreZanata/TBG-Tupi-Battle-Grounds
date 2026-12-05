@@ -78,6 +78,8 @@ pub struct LabOptions {
     pub look: Option<look::LabLook>,
     /// ADR-0048: the pieces they wear over it.
     pub wear: Option<wear::LabWear>,
+    /// The graphics profile whose texture filtering the lab applies (`--detail`).
+    pub(crate) detail: Option<crate::game::settings::quality::Detail>,
 }
 
 impl Default for LabOptions {
@@ -114,7 +116,24 @@ impl Default for LabOptions {
             timeline: None,
             look: None,
             wear: None,
+            detail: None,
         }
+    }
+}
+
+impl LabOptions {
+    /// `--detail low|medium|high|ultra`: the graphics profile the lab runs under. Only the
+    /// profile's texture filtering reaches a lab subject; world dressing and atmosphere do not.
+    pub fn set_detail(&mut self, text: &str) -> Result<(), String> {
+        use crate::game::settings::quality::Detail;
+        self.detail = Some(match text {
+            "low" => Detail::Low,
+            "medium" => Detail::Medium,
+            "high" => Detail::High,
+            "ultra" => Detail::Ultra,
+            _ => return Err("--detail expects low, medium, high or ultra".to_owned()),
+        });
+        Ok(())
     }
 }
 
@@ -133,6 +152,11 @@ impl Plugin for AssetLabPlugin {
         }
         if self.options.show_volumes {
             crate::game::lab_volumes::install(app);
+        }
+        if let Some(detail) = self.options.detail {
+            let mut settings = crate::game::settings::SettingsState::default();
+            settings.detail = detail;
+            app.insert_resource(settings);
         }
         app.insert_resource(self.options.clone())
             .insert_resource(subject::LabState::from_options(&self.options))

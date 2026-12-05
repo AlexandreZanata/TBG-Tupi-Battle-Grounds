@@ -53,6 +53,7 @@ usage: tbg-world-client --asset-lab [options]
                            preset:N, or varied:SEED for a distinct look per instance
   --wear W                 ADR-0048 pieces over the look: set:NAME[@DYE], items:A,B[@DYE],
                            or varied:SEED for a different set and dye per instance
+  --detail D               graphics profile: low, medium, high or ultra (texture filtering)
 ";
 
 struct Launch {
@@ -119,6 +120,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--wear" => {
                 options.wear = Some(tbg_world_client::asset_lab::wear::LabWear::parse(&value()?)?);
             }
+            "--detail" => options.set_detail(&value()?)?,
             "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),
