@@ -4,7 +4,7 @@
 
 A prehistoric frontier MMORPG. Ride out from Explorer City into living forests, raise dinosaurs with genes of their own, craft your gear and make your name on a frontier where every choice leaves a mark.
 
-[![A first-person view of the Fern Grove: ancestral conifers, misty ridges and a Gasparinisaura under a cloudy sky.](web/landing/media/v2/forest.webp)](https://tupibg.com/)
+[![A first-person view from the saddle: a Mussaurus herd grazing at the edge of the Outer Forest.](web/landing/media/v3/feature-hunt.webp)](https://tupibg.com/)
 
 ## The world
 
@@ -17,7 +17,7 @@ A prehistoric frontier MMORPG. Ride out from Explorer City into living forests, 
 - **Bodies with weight.** Explorers, mounts and wild animals push one another instead of passing through, and heavier bodies resist and push further.
 - **Hands and weapons.** Seven articulated ranged weapons held, aimed, fired and reloaded by anatomical hands, wrists and elbows, with a rest pose for each weapon in the saddle.
 
-![A first-person view of the Primordial Marsh with Bauruemys turtles among cattails and reeds.](web/landing/media/v2/frontier.webp)
+![Aiming a crossbow at a striped raptor in first person, in a clearing of the Outer Forest.](web/landing/media/v3/shot-1.webp)
 
 ## Getting started
 
