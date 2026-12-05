@@ -28,8 +28,9 @@ gameplay effect from looks.
    sparse vertex targets. The client bakes positions and normals once when a look appears, shares the
    result between everyone with the same look, and drops it when nobody shows it. Draws keep the plain
    skinned path; only the nine expression targets stay GPU morph targets, shared by every baked copy.
-   Full GPU morphing of ~60 targets was measured against this (see the evidence) and rejected for
-   crowds.
+   Full GPU morphing of ~60 targets was weighed against this and rejected for crowds: Bevy evaluates
+   every weighted target per vertex in each pass that draws the mesh (shadow, prepass and main), every
+   frame, while the bake runs once per look (cost recorded in the evidence).
 3. **Structure: the skeleton, not the vertices.** Height, leg length and limb girth change joint rest
    positions and add a per-joint scale to the inverse bind matrices (`IB'_j = S_j · (T(p_j) R_j)^-1`).
    Joint entities never carry scale, so children inherit nothing and clips stay valid. The clip's pelvis
@@ -120,7 +121,7 @@ artisan rule grants a narrow update path for groomable fields (hair, beard, pain
 
 - **A GLB per combination or per player.** Unbounded storage and download.
 - **GPU morph targets for every slider.** Correct, but every vertex of every pass loops over the
-  weights; at crowd scale it costs more than the whole character budget (evidence).
+  weights every frame, multiplied by every visible human, where a bake is paid once per look.
 - **Bone scale on joint entities.** Scale propagates to children, shears under animation and moves
   attached weapons.
 - **Uniform scale of the whole avatar for height.** Scales weapons, sockets and saddle fit.
