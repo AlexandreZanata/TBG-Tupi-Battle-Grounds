@@ -191,8 +191,9 @@ impl Owner {
         {
             return Err(AdmitError::InvalidLocation);
         }
-        // A new session receives the belt on its first tick.
+        // A new session receives the belt and the life view on its first tick.
         resident.armory.forget_sent();
+        resident.life.forget_sent();
         let character = stored.character;
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);

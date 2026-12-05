@@ -113,6 +113,12 @@ fn left(now: Instant, at: Option<Instant>) -> u32 {
 }
 
 impl LifeState {
+    /// A new session on a resident that never left has seen no view yet.
+    pub(super) fn forget_sent(&mut self) {
+        self.sent = None;
+        self.sent_at = None;
+    }
+
     /// The authority's answer: revision, cooldowns, fallen timers, loot and the last death.
     fn learn(&mut self, now: Instant, stored: &StoredLife) {
         self.revision = stored.revision;
