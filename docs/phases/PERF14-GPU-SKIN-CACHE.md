@@ -1,7 +1,7 @@
 # PERF14 — GPU skin cache: skin each vertex once per frame
 
-**State: proposed. This file is the spec only. No code is written until
-the owner approves the phase.** It follows up PR #157
+**State: approved by the owner on 2026-12-05; implementation pending.**
+It follows up PR #157
 (`perf/origins-graphics-tiers`) and its
 [crowd evidence](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md#proposals-that-need-the-owner).
 
@@ -52,7 +52,7 @@ proposal.
 
 ## Entry gate
 
-- The owner approved this spec.
+- The owner approved this spec (2026-12-05).
 - The base is this branch, `perf/origins-graphics-tiers` plus this spec. If
   PR #157 has merged by the time work starts, merge a fresh `origin/main` into
   this branch. Never rebase it.
