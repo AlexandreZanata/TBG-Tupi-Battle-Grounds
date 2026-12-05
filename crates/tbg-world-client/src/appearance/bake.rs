@@ -191,4 +191,65 @@ mod tests {
         // A layout mismatch never produces a torn mesh.
         assert!(bake_module(&triangle(), &displacement, &[0]).is_none());
     }
+
+    /// ADR-0044 §2 measurement: one look's bake at the family's scale. Run on demand with
+    /// `cargo test --release -p tbg-world-client --lib -- --ignored adr0044_bake_cost`.
+    #[test]
+    #[ignore = "measurement"]
+    fn adr0044_bake_cost_at_family_scale() {
+        const VERTICES: u32 = 24_000;
+        const TARGETS: usize = 62;
+        let positions: Vec<[f32; 3]> = (0..VERTICES)
+            .map(|i| [(i % 97) as f32 * 0.01, (i / 97) as f32 * 0.007, 0.0])
+            .collect();
+        let normals = vec![[0.0, 0.0, 1.0]; VERTICES as usize];
+        let tangents = vec![[1.0, 0.0, 0.0, 1.0]; VERTICES as usize];
+        let base = Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_TANGENT, tangents);
+        // Each target touches a fifth of the body, as regional body and face targets do.
+        let targets: Vec<(String, Vec<SparseDelta>)> = (0..TARGETS)
+            .map(|t| {
+                let deltas = (0..VERTICES / 5)
+                    .map(|k| SparseDelta {
+                        index: (k * 5 + t as u32) % VERTICES,
+                        position: Vec3::splat(0.001),
+                        normal: Vec3::splat(0.01),
+                    })
+                    .collect();
+                (format!("body.t{t}+"), deltas)
+            })
+            .collect();
+        let named: Vec<(&str, Vec<SparseDelta>)> = targets
+            .iter()
+            .map(|(n, d)| (n.as_str(), d.clone()))
+            .collect();
+        let sidecar = Sidecar::parse(&build(1, VERTICES, &named)).unwrap();
+        // A typical look moves about half the sliders off neutral.
+        let weights: Vec<Weight> = (0..TARGETS / 2)
+            .map(|t| Weight {
+                target: t * 2,
+                weight: 0.6,
+            })
+            .collect();
+        let runs = 20;
+        let start = std::time::Instant::now();
+        for _ in 0..runs {
+            let displacement = Displacement::new(&sidecar, &weights, 0);
+            std::hint::black_box(bake_body(&base, &displacement).unwrap());
+        }
+        let per_look = start.elapsed().as_secs_f64() * 1000.0 / f64::from(runs);
+        println!(
+            "bake: {per_look:.2} ms per look ({VERTICES} vertices, {} weighted targets)",
+            weights.len()
+        );
+        assert!(
+            per_look < 50.0,
+            "one look's bake must fit a loading hitch budget"
+        );
+    }
 }
