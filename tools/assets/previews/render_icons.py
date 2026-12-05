@@ -115,12 +115,15 @@ def _setup_studio(scene, use_gpu, size):
     return cam
 
 
-def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias):
+def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias, out_dir=OUT, keep=None):
     glb = ASSETS / rel_path
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(glb))
     added = [obj for obj in bpy.data.objects if obj not in before]
     bpy.context.view_layer.update()
+    if keep:
+        keep(added)
+        bpy.context.view_layer.update()
 
     meshes = [obj for obj in added if obj.type == "MESH" and obj.visible_get() and not obj.hide_render]
     corners = [obj.matrix_world @ Vector(corner) for obj in meshes for corner in obj.bound_box]
@@ -141,7 +144,7 @@ def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias):
     cam.data.ortho_scale = extent * (zoom / 1.80)
     cam.location = center + view_dir * max(extent * 4.0, 2.0)
     cam.rotation_euler = quat.to_euler()
-    scene.render.filepath = str(OUT / f"{name}.png")
+    scene.render.filepath = str(Path(out_dir) / f"{name}.png")
     bpy.ops.render.render(write_still=True)
 
     for obj in added:
@@ -170,4 +173,5 @@ def main():
     print(f"Rendered {len(icons)} UI icons into {OUT}")
 
 
-main()
+if __name__ == "__main__":
+    main()
