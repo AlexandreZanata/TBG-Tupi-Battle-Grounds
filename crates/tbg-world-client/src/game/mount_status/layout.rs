@@ -5,7 +5,7 @@ use tbg_world_core::content::ContentId;
 use tbg_world_protocol::{INSTANCE_ACTIVE, INSTANCE_SADDLED, MountInstanceRow};
 
 use super::MountStatusState;
-use crate::game::{GameCatalog, GameFrame, i18n, settings::SettingsState};
+use crate::game::{GameCatalog, GameFrame, body_weight, i18n, settings::SettingsState};
 
 const PANEL: Color = Color::srgba(0.07, 0.06, 0.05, 0.92);
 const BORDER: Color = Color::srgb(0.55, 0.43, 0.25);
@@ -29,7 +29,7 @@ pub(super) struct GeneBar(usize);
 #[derive(Component)]
 pub(super) struct GeneLabel(usize);
 
-const LINES: usize = 5;
+const LINES: usize = 6;
 
 pub(super) fn setup(mut commands: Commands) {
     let panel = commands
@@ -187,7 +187,27 @@ fn lines(
                 String::new()
             }
         ),
+        weight(catalog, pt, row),
     ]
+}
+
+/// "Peso 380 kg  ·  com explorador 460 kg": the form's mass and the ridden set's (ADR-0044).
+fn weight(catalog: &GameCatalog, pt: bool, row: &MountInstanceRow) -> String {
+    let locale = i18n_locale(pt);
+    let Some(own) = catalog
+        .0
+        .definition_id(row.mount_ref)
+        .and_then(|id| body_weight::profile_kg(&catalog.0, id.key))
+    else {
+        return String::new();
+    };
+    let set = own.saturating_add(body_weight::rider_kg(&catalog.0).unwrap_or(0));
+    format!(
+        "{}  ·  {} {}",
+        body_weight::labelled(locale, own),
+        i18n::tr(locale, i18n::TextKey::WeightWithRider),
+        body_weight::kg(locale, set)
+    )
 }
 
 fn i18n_locale(pt: bool) -> i18n::Locale {

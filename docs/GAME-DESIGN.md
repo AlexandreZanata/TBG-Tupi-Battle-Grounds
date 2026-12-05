@@ -99,6 +99,11 @@ Replaces MOTION08 circles between living bodies when `content/physics/bodies.jso
 - **Service NPCs** may be nudged up to 60 cm off their work path and recover 2 cm per tick.
 - **Chokepoints.** Explorers stay ghosts in passages, the stable yard and arrival pads, so nobody can block them.
 - **Reach is unchanged.** An attack also reaches a body pressed against its own contact volume when the gap between the volumes is within its range. A charge hits whatever its body runs into.
+- **Visible weight.** Stat panels show the same profile masses the contact pass uses, so a player can see who will push whom. Weight is display only and never feeds combat, Energy, the shop or rewards.
+  - The target plate shows a creature's weight. For a followed explorer, it shows the weight of the whole set.
+  - The dinosaur attributes panel (K) shows the form's weight and its weight with the rider.
+  - The crest shows the explorer's own 80 kg and, while riding, the weight of the set with the mount.
+  - Every individual of a form weighs the same; genes and rarity never change weight.
 
 ## Proposed — Dual Mounted Combat & Auto-Farm (ADR-0030)
 

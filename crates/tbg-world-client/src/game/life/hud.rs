@@ -1,17 +1,18 @@
 //! The crest's vitals block (ADR-0041 §1–§7): the explorer's own health bar, the selected
 //! dinosaur's (empty with its recovery timer when it fell), the reputation badge with its
-//! criminal time, the combat timer and the healing cooldowns. Every value is the life view's.
+//! criminal time, the combat timer, the explorer's weight and the healing cooldowns. Every
+//! value is the life view's, except the weight, which is the catalog's physics profile mass.
 
 use bevy::prelude::*;
-use tbg_world_core::Reputation;
+use tbg_world_core::{Reputation, content::Catalog};
 use tbg_world_protocol::{LifeView, MountLife};
 
 use super::{standing, text};
 use crate::game::{
-    GameFrame,
+    GameCatalog, GameFrame, body_weight,
     hud::{VitalsSlot, gauge, theme::TEXT_MUTED},
     hunter_bag::tr,
-    i18n::Locale,
+    i18n::{self, Locale, TextKey},
     settings::SettingsState,
 };
 
@@ -35,6 +36,7 @@ pub(super) enum Line {
     Mount,
     Badge,
     Combat,
+    Weight,
     Hints,
 }
 
@@ -137,6 +139,7 @@ pub(super) fn setup(mut commands: Commands, slot: Single<Entity, With<VitalsSlot
     for (line, parent, color) in [
         (Line::Badge, badge, standing::tint(Reputation::Citizen)),
         (Line::Combat, status, COMBAT),
+        (Line::Weight, status, TEXT_MUTED),
         (Line::Hints, status, TEXT_MUTED),
     ] {
         commands.spawn((
@@ -174,6 +177,29 @@ pub(super) fn mount_bar(l: Locale, mount: &MountLife) -> (f32, String, bool) {
     (0., caption, true)
 }
 
+/// The explorer's weight, "Peso 80 kg", and the set's while riding, "· com montaria 460 kg"
+/// (ADR-0044: the mass the authority pushes and resists with).
+pub(super) fn own_weight(l: Locale, catalog: &Catalog, frame: &GameFrame) -> String {
+    let Some(rider) = body_weight::rider_kg(catalog) else {
+        return String::new();
+    };
+    let own = body_weight::labelled(l, rider);
+    let set = frame
+        .entities
+        .iter()
+        .find(|entity| entity.local)
+        .and_then(|entity| body_weight::row_kg(catalog, entity.content_ref, entity.life))
+        .filter(|set| *set != rider);
+    match set {
+        Some(set) => format!(
+            "{own}  ·  {} {}",
+            i18n::tr(l, TextKey::WeightWithMount),
+            body_weight::kg(l, set)
+        ),
+        None => own,
+    }
+}
+
 /// The healing cooldowns, "Cura em 25s · Cura da montaria em 12s".
 pub(super) fn hints(l: Locale, view: &LifeView) -> String {
     let mut parts = Vec::new();
@@ -203,6 +229,7 @@ fn badge(l: Locale, view: &LifeView) -> (String, Reputation) {
 #[allow(clippy::type_complexity)]
 pub(super) fn update(
     frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
     settings: Res<SettingsState>,
     mut slot: Single<&mut Node, (With<VitalsSlot>, Without<Fill>, Without<Part>)>,
     mut parts: Query<
@@ -230,6 +257,7 @@ pub(super) fn update(
     let (mount_share, mount_caption, fallen) =
         mount.map_or((0., String::new(), false), |m| mount_bar(l, m));
     let (badge_caption, rep) = badge(l, view);
+    let weight = own_weight(l, &catalog.0, &frame);
     for (mut node, part, background, border) in &mut parts {
         match part {
             Part::MountRow => {
@@ -277,6 +305,7 @@ pub(super) fn update(
                 COMBAT,
             ),
             Line::Combat => (String::new(), COMBAT),
+            Line::Weight => (weight.clone(), TEXT_MUTED),
             Line::Hints => (hints(l, view), TEXT_MUTED),
         };
         if text.0 != value {

@@ -8,6 +8,7 @@ pub(crate) use audio::launcher_audio;
 mod autofarm;
 mod avatar;
 mod bodies;
+mod body_weight;
 mod camera_mode;
 pub(crate) mod catalog;
 mod city;

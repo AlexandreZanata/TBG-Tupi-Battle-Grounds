@@ -76,5 +76,8 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::OnFootTag => "On foot",
         TextKey::FollowingHint => "Following · WASD / Esc to stop",
         TextKey::NearbyPlayersSuffix => "online nearby",
+        TextKey::WeightLabel => "Weight",
+        TextKey::WeightWithRider => "with rider",
+        TextKey::WeightWithMount => "with mount",
     }
 }

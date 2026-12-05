@@ -568,3 +568,17 @@ Shared code: `crates/tbg-world-client/src/game/{contact_reaction,avatar,obstacle
 | First-person explorer bumped | No view or aim tilt; position glides | Same | Pending | Pending (web phase deferred) |
 | F8 lab with contact capsules | Cream capsules per body, purple Pilot cost band, contact gap readout | Same | Pending | Pending (web phase deferred) |
 | Legacy rollback (`contact.mode: legacy`) | MOTION08 circles and the previous F8 drawing; nothing is pushed, a tangential slide may show the same small lean | Unchanged | Pending | Pending (web phase deferred) |
+
+#### Body weight readouts (ADR-0044, Proposed)
+
+Stat panels show each body's physics profile mass from the shared catalog (`game/body_weight.rs`).
+- Thousands are grouped per locale: "7.000 kg" in pt-BR, "7,000 kg" in en-US.
+- A ridden mount includes its rider's weight.
+- Without a physics catalog entry, every weight readout is hidden.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Target plate on a creature or animal | A 10.5 px sub-line under the HP bar, "Peso 50 kg" / "Weight 50 kg", in the plate's light-blue info colour | Pending capture | Pending | Pending (web phase deferred) |
+| Target plate while following an explorer | Sub-line "{weapon} · Peso 460 kg", then the follow hint on its own line; the plate grows one line | Pending capture | Pending | Pending (web phase deferred) |
+| Dinosaur attributes panel (K) | Sixth line, after quality and rarity: "Peso 380 kg  ·  com explorador 460 kg" | Pending capture | Pending | Pending (web phase deferred) |
+| Crest vitals block | Muted status entry between the combat timer and the healing hints: "Peso 80 kg" on foot, "Peso 80 kg  ·  com montaria 460 kg" while riding; it wraps with the other status entries | Pending capture | Pending | Pending (web phase deferred) |
