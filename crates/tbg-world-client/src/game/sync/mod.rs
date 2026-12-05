@@ -15,6 +15,7 @@ mod types;
 
 #[cfg(test)]
 mod budget_tests;
+#[cfg(test)]
 mod climate_tests;
 #[cfg(test)]
 mod life_tests;

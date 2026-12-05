@@ -244,7 +244,11 @@ impl LivePlayer {
             | ServerMsg::Gear(_)
             | ServerMsg::Life(_)
             | ServerMsg::Wanted(_)
-            | ServerMsg::Appearance(_) => {}
+            | ServerMsg::Appearance(_)
+            | ServerMsg::RanchBoard(_)
+            | ServerMsg::Ranch(_)
+            | ServerMsg::PlayerIdentities(_)
+            | ServerMsg::ClimateSync(_) => {}
             ServerMsg::Vault(view) => self.vault = Some(view),
             ServerMsg::RewardNotice(notice) => {
                 if let RewardPhase::Committed(commit) = notice.phase {
