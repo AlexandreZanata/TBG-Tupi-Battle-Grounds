@@ -83,6 +83,8 @@ enum Choice {
     /// ADR-0035 onboarding: the index of an offered starter dinosaur or weapon.
     Mount(usize),
     Weapon(usize),
+    /// ADR-0044 character creator controls.
+    Creator(onboarding::creator::Action),
     Go(Page),
     Focus(Field),
 }
@@ -127,7 +129,13 @@ pub fn run(options: LauncherOptions) -> AppExit {
                 input::poll,
                 input::dropped,
                 input::controls,
+                (
+                    onboarding::creator::drag,
+                    onboarding::creator::keys,
+                    onboarding::creator::steer,
+                ),
                 view::rebuild,
+                (onboarding::creator::refresh, onboarding::creator::mirror),
                 account_view::field_text,
                 components::hover,
                 components::tooltip,

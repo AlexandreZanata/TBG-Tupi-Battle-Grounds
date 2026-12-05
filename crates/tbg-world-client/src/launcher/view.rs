@@ -7,7 +7,11 @@ use super::{
     api::Requests,
     components::*,
     form::{Form, LOOKS, Notice, Page},
-    labels, onboarding,
+    labels,
+    onboarding::{
+        self,
+        creator::{self, Tab},
+    },
 };
 use crate::{
     frontier_ui::{self, DEEP, SURFACE, TITLE_SIZE},
@@ -69,17 +73,20 @@ pub(super) fn rebuild(
     version: Res<Version>,
     old: Query<Entity, With<Root>>,
     old_body: Query<&ScrollPosition, With<PanelBody>>,
-    mut previous: Local<Option<(u64, Locale, bool, Page)>>,
+    mut previous: Local<Option<(u64, Locale, bool, Page, Tab)>>,
 ) {
     let l = settings.active_locale();
-    let state = (form.version, l, requests.busy(), form.page);
+    let tab = form.onboarding.creator.tab;
+    let state = (form.version, l, requests.busy(), form.page, tab);
     if *previous == Some(state) {
         return;
     }
     let entrance = previous.is_none_or(|p| p.3 != form.page || p.1 != l);
+    // A new creator tab starts at its top, without the panel's entrance motion.
+    let fresh = entrance || previous.is_some_and(|p| p.4 != tab);
     *previous = Some(state);
     let mut scroll = ScrollPosition::default();
-    if !entrance && let Ok(position) = old_body.single() {
+    if !fresh && let Ok(position) = old_body.single() {
         scroll.y = position.y;
     }
     for root in &old {
@@ -147,6 +154,10 @@ pub(super) fn rebuild(
     panel_heading(&mut c, panel, form.page, l, &font, &assets);
     divider(&mut c, panel);
     request_status(&mut c, panel, &form, l, requests.busy(), &font);
+    if form.page == Page::OnboardExplorer {
+        creator::view::tabs(&mut c, panel, &form, l, &font);
+        creator::view::toolbar(&mut c, root, &form, l, &font);
+    }
     let body = c
         .spawn((
             PanelBody,
@@ -396,7 +407,13 @@ fn footer(
         .iter()
         .find(|role| role.0 == selected)
         .unwrap_or(&LOOKS[0]);
-    label(c, footer, w(l, role.1, role.2), 16., INK, f);
+    // While onboarding, the portrait wears the creator's look, named by its starting preset.
+    let name = if form.page.onboarding() {
+        creator::preset_name(&form.onboarding.creator, l)
+    } else {
+        w(l, role.1, role.2)
+    };
+    label(c, footer, name, 16., INK, f);
     if form.page == Page::Home {
         let hint = label(c, footer, "", 13., GOLD, f);
         c.entity(hint).insert(Tooltip);

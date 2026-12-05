@@ -98,6 +98,7 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
             form.onboarding.weapon = i;
             form.changed();
         }
+        Choice::Creator(action) => onboarding::creator::act(form, action),
         Choice::Focus(f) => {
             form.focus = Some(f);
             form.changed();
@@ -113,7 +114,11 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
         Choice::Back => {
             let page = match form.page {
                 Page::Home => return false,
-                page if page.onboarding() => onboarding::flow::previous(page),
+                page if page.onboarding() => match onboarding::flow::back(form) {
+                    Some(page) => page,
+                    // The creator stepped back a tab and stays open.
+                    None => return true,
+                },
                 Page::Settings | Page::Session | Page::Login | Page::KeyLogin => Page::Home,
                 _ if form.mail == Some(false) => Page::KeyLogin,
                 _ => Page::Login,
@@ -386,8 +391,12 @@ fn shortcut(form: &Form, keys: &ButtonInput<KeyCode>) -> Option<Choice> {
     if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])
         || (form.focus.is_none() && keys.just_pressed(KeyCode::Space))
     {
+        // A focused slider track has no action of its own: Enter keeps the page's primary one.
         if let Some(choice) = form.keyboard
-            && !matches!(choice, Choice::Focus(_))
+            && !matches!(
+                choice,
+                Choice::Focus(_) | Choice::Creator(onboarding::creator::Action::Track(_))
+            )
         {
             return Some(choice);
         }

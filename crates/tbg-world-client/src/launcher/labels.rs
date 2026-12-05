@@ -17,7 +17,7 @@ pub(super) fn title(page: Page, l: Locale) -> &'static str {
         Page::Forgot => w(l, "Recover your account", "Recuperar conta"),
         Page::Reset => w(l, "Choose a new password", "Redefinir senha"),
         Page::Session => w(l, "Explorer account", "Conta do explorador"),
-        Page::OnboardExplorer => w(l, "Choose your explorer", "Escolha seu explorador"),
+        Page::OnboardExplorer => w(l, "Create your explorer", "Crie seu explorador"),
         Page::OnboardMount => w(l, "Your first dinosaur", "Seu primeiro dinossauro"),
         Page::OnboardWeapon => w(l, "Your first weapon", "Sua primeira arma"),
         Page::OnboardConfirm => w(l, "Confirm your explorer", "Confirme seu explorador"),
@@ -58,8 +58,8 @@ pub(super) fn hint(page: Page, l: Locale) -> &'static str {
         ),
         Page::OnboardExplorer => w(
             l,
-            "Before entering the world, choose who you will be.",
-            "Antes de entrar no mundo, escolha quem você será.",
+            "Shape who you will be. Looks never change your strength or speed.",
+            "Molde quem você será. A aparência nunca muda sua força ou velocidade.",
         ),
         Page::OnboardMount => w(
             l,

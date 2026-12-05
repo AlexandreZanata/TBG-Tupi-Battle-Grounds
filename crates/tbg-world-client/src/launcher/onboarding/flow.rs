@@ -1,6 +1,10 @@
 //! Onboarding step order, its two account requests and how their replies move the launcher.
 
-use super::{Receipt, Status, character, offer::offer};
+use super::{
+    Receipt, Status, character,
+    creator::{self, CreatorMode},
+    offer::offer,
+};
 use crate::{
     game::settings::{self, SettingsState},
     launcher::{
@@ -20,6 +24,20 @@ pub(in crate::launcher) fn previous(page: Page) -> Page {
         Page::OnboardReceipt => Page::Session,
         _ => Page::Home,
     }
+}
+
+/// Back inside the creator returns to its previous tab and keeps the page (`None`); from the
+/// creator's first tab and from every other page it leads to [`previous`].
+pub(in crate::launcher) fn back(form: &mut Form) -> Option<Page> {
+    let creator = &mut form.onboarding.creator;
+    if form.page == Page::OnboardExplorer
+        && let Some(tab) = creator.tab.previous()
+    {
+        creator.tab = tab;
+        form.changed();
+        return None;
+    }
+    Some(previous(form.page))
 }
 
 /// Ask whether the signed-in explorer must still choose before entering the world. The
@@ -56,7 +74,7 @@ pub(in crate::launcher) fn advance(
 ) {
     let offer = offer();
     match form.page {
-        Page::OnboardExplorer => form.open(Page::OnboardMount),
+        Page::OnboardExplorer => explorer(form),
         Page::OnboardMount if form.onboarding.mount < offer.mounts.len() => {
             form.open(Page::OnboardWeapon)
         }
@@ -80,10 +98,26 @@ fn fail(form: &mut Form, problem: Problem) {
     form.changed();
 }
 
+/// The creator's primary button walks its tabs; its last tab leads on to the starter dinosaur.
+fn explorer(form: &mut Form) {
+    let creator = &mut form.onboarding.creator;
+    if let Some(tab) = creator.tab.next() {
+        creator.tab = tab;
+        form.changed();
+        return;
+    }
+    match creator.mode {
+        CreatorMode::Onboarding => form.open(Page::OnboardMount),
+        // ponytail: the one-time customization of an existing explorer needs the account
+        // service's `identity` action and its `Job` in api.rs (ADR-0044); until both exist it
+        // cannot be confirmed from here.
+        CreatorMode::LegacyOnce => fail(form, Problem::Invalid),
+    }
+}
+
 fn confirmation(form: &Form, opts: &LauncherOptions) -> Result<Value, Problem> {
     let offer = offer();
     let token = account::read(&opts.token_file).ok_or(Problem::Storage)?;
-    let appearance = LOOKS.get(form.appearance).ok_or(Problem::Invalid)?.0;
     let mount = offer
         .mounts
         .get(form.onboarding.mount)
@@ -93,9 +127,12 @@ fn confirmation(form: &Form, opts: &LauncherOptions) -> Result<Value, Problem> {
         .get(form.onboarding.weapon)
         .ok_or(Problem::Invalid)?;
     let mut body = json!({
-        "action":"onboard","session":token,
-        "appearance":appearance,"mount":mount.key,"weapon":weapon.key
+        "action":"onboard","session":token,"mount":mount.key,"weapon":weapon.key
     });
+    let identity = creator::onboard_fields(&form.onboarding.creator).ok_or(Problem::Invalid)?;
+    for (key, value) in identity {
+        body[key] = Value::from(value);
+    }
     if let Some(character) = form.onboarding.character.as_deref() {
         body["character"] = Value::from(character);
     }
@@ -112,7 +149,8 @@ pub(in crate::launcher) fn reply(
     match (job, result) {
         (Job::Onboarding, Ok(Reply::Onboarding(Status::Required))) => {
             form.play_after = false;
-            form.onboarding.restart();
+            let look = LOOKS.get(form.appearance).unwrap_or(&LOOKS[0]).0;
+            form.onboarding.restart(look);
             form.open(Page::OnboardExplorer);
         }
         (Job::Onboarding, Ok(Reply::Onboarding(Status::Completed(_)))) => {
@@ -150,7 +188,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn onboarding_confirmation_sends_the_selected_starters_and_any_known_character() {
+    fn onboarding_confirmation_sends_the_identity_starters_and_any_known_character() {
         let dir = std::env::temp_dir().join(format!("tbg-onboarding-flow-{}", std::process::id()));
         let opts = LauncherOptions {
             endpoint: "invalid".into(),
@@ -159,7 +197,7 @@ mod tests {
         };
         account::save(&opts.token_file, &"c".repeat(64)).unwrap();
         let mut form = Form::new(true);
-        form.appearance = 1;
+        form.onboarding.restart("frontier_soldier");
         // A saved session without a known character still confirms: the server resolves it.
         let unnamed = confirmation(&form, &opts).unwrap();
         assert!(unnamed.get("character").is_none());
@@ -169,6 +207,40 @@ mod tests {
         assert_eq!(body["character"], "7");
         assert_eq!(body["mount"], "starter-mount");
         assert_eq!(body["weapon"], "arco-explorador");
+        // ADR-0044: the recipe travels as 96 lowercase hex digits and decodes to the draft.
+        let identity = body["identity"].as_str().unwrap();
+        let limits = crate::appearance::catalog::catalog().limits();
+        assert_eq!(
+            tbg_world_core::CharacterAppearance::from_hex(identity, &limits).as_ref(),
+            Ok(form.onboarding.creator.recipe())
+        );
+        // A preset without a baked roster human still names a legacy look for older servers.
+        form.onboarding.creator.choose_preset(3);
+        assert_eq!(
+            confirmation(&form, &opts).unwrap()["appearance"],
+            "human_base"
+        );
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn onboarding_creator_walks_its_tabs_before_the_starters_and_back() {
+        let mut form = Form::new(true);
+        form.onboarding.restart("human_base");
+        form.open(Page::OnboardExplorer);
+        for _ in 1..creator::Tab::ALL.len() {
+            explorer(&mut form);
+            assert!(form.page == Page::OnboardExplorer);
+        }
+        assert_eq!(form.onboarding.creator.tab, creator::Tab::Confirm);
+        explorer(&mut form);
+        assert!(form.page == Page::OnboardMount);
+        assert!(back(&mut form) == Some(Page::OnboardExplorer));
+        form.open(Page::OnboardExplorer);
+        // Back steps through the tabs, then leaves the creator for the main menu.
+        let steps = std::iter::from_fn(|| back(&mut form).is_none().then_some(())).count();
+        assert_eq!(steps, creator::Tab::ALL.len() - 1);
+        assert_eq!(form.onboarding.creator.tab, creator::Tab::Body);
+        assert!(back(&mut form) == Some(Page::Home));
     }
 }

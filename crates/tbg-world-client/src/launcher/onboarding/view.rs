@@ -1,6 +1,6 @@
-//! The onboarding choice pages: explorer, starter dinosaur, starter weapon and confirmation.
+//! The onboarding choice pages: explorer creator, starter dinosaur, starter weapon and confirmation.
 
-use super::{looks, offer::offer, text};
+use super::{creator, offer::offer, text};
 use crate::{
     frontier_ui,
     game::i18n::{Locale, UiFont},
@@ -8,7 +8,7 @@ use crate::{
         Choice,
         account::wording as w,
         components::*,
-        form::{Form, LOOKS, Page},
+        form::{Form, Page},
     },
 };
 use bevy::prelude::*;
@@ -23,7 +23,7 @@ pub(in crate::launcher) fn draw(
     assets: &AssetServer,
 ) {
     let next = match form.page {
-        Page::OnboardExplorer => explorer(c, body, form, l, f, assets),
+        Page::OnboardExplorer => creator::view::draw(c, body, form, l, f),
         Page::OnboardMount => mounts(c, body, form, l, f, assets),
         Page::OnboardWeapon => weapons(c, body, form, l, f, assets),
         Page::OnboardConfirm => confirm(c, body, form, l, f, busy),
@@ -54,8 +54,8 @@ fn permanent(c: &mut Commands, p: Entity, l: Locale, f: &UiFont) {
         p,
         w(
             l,
-            "This choice is permanent: your explorer cannot be changed later.",
-            "Esta escolha é permanente: seu explorador não poderá ser trocado depois.",
+            "Confirming creates your explorer once: body and face cannot be changed later.",
+            "Ao confirmar, seu explorador é criado uma única vez: corpo e rosto não poderão ser trocados depois.",
         ),
         14.,
         GOLD,
@@ -64,32 +64,6 @@ fn permanent(c: &mut Commands, p: Entity, l: Locale, f: &UiFont) {
 }
 fn continue_label(l: Locale) -> &'static str {
     w(l, "Continue", "Continuar")
-}
-
-fn explorer(
-    c: &mut Commands,
-    p: Entity,
-    form: &Form,
-    l: Locale,
-    f: &UiFont,
-    assets: &AssetServer,
-) -> &'static str {
-    for (i, look) in LOOKS.iter().enumerate() {
-        let selected = i == form.appearance;
-        let card = card(c, p, Choice::Look(i), selected);
-        let portrait = assets.load(format!("ui/roster/{}_portrait.png", look.0));
-        choice_contents(
-            c,
-            card,
-            selected,
-            w(l, look.1, look.2),
-            looks::description(look.0, l),
-            Some(portrait),
-            f,
-        );
-    }
-    permanent(c, p, l, f);
-    continue_label(l)
 }
 
 fn mounts(
@@ -245,14 +219,18 @@ fn confirm(
     busy: bool,
 ) -> &'static str {
     let offer = offer();
-    let look = LOOKS.get(form.appearance).unwrap_or(&LOOKS[0]);
+    let explorer = &form.onboarding.creator;
     let pick = |key: Option<&String>| key.map_or_else(|| "—".to_owned(), |k| text::name(k, l));
     let mount = offer.mounts.get(form.onboarding.mount).map(|m| &m.key);
     let weapon = offer.weapons.get(form.onboarding.weapon).map(|w| &w.key);
     for (caption, value) in [
         (
             w(l, "Explorer", "Explorador"),
-            w(l, look.1, look.2).to_owned(),
+            format!(
+                "{}  ·  {}",
+                creator::preset_name(explorer, l),
+                creator::height(explorer.recipe(), l)
+            ),
         ),
         (w(l, "Dinosaur", "Dinossauro"), pick(mount)),
         (w(l, "Weapon", "Arma"), pick(weapon)),
