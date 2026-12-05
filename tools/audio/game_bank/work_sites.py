@@ -2,7 +2,8 @@
 
 Every cue is synthesized from struck-mode resonators and seeded band noise: a pit saw and an
 axe at the Forest Sawmill, hammer and chisel at the Basalt Quarry, a pick and an ore cart at the
-Highland Mine, hide scraping at the Frontier Tannery and a loom at the Fiber Workshop. No
+Highland Mine, hide scraping at the Frontier Tannery and a loom at the Fiber Workshop; the Grand
+Frontier Ranch (ADR-0051) adds hay forking, a filled water bucket and a fence mallet. No
 recordings or models are involved. The client plays them as positioned spot ambience near each
 establishment; they never reflect authoritative production.
 """
@@ -146,6 +147,46 @@ def loom(time, rate, rng):
     return out + _strikes(time, rate, rng, (0.9,), treadle)
 
 
+def pitchfork(time, rate, rng):
+    """Two forkfuls of hay: the tines' rustling lift, a straw swish and a soft landing."""
+    out = np.zeros_like(time)
+    for start in (0.05, 1.0):
+        inside, local = _at(time, start + rng.uniform(-0.03, 0.03))
+        local = local[local < 0.7]
+        lift = np.sin(np.pi * local / 0.7) ** 2
+        idx = np.flatnonzero(inside)[:len(local)]
+        out[idx] += lift * (0.22 * _noise(rng, len(local), rate, 1800.0, 7500.0)
+                            + 0.10 * _noise(rng, len(local), rate, 400.0, 1600.0))
+        out += _grit(time, rate, rng, start + 0.45, 26, 0.04, 2000.0, 8000.0)
+        out += _strikes(time, rate, rng, (start + 0.62,),
+                        lambda t, rate, rng: 0.18 * _rub(t, rate, rng, 150.0, 900.0, 0.002, 0.06))
+    return out
+
+
+def bucket(time, rate, rng):
+    """A wooden bucket set on the trough's rim and poured: knock, gurgle and settling slosh."""
+    knock = _strikes(time, rate, rng, (0.08,),
+                     lambda t, rate, rng: 0.34 * _modes(t, 240.0, (1.0, 2.3, 3.9), 0.04, rate))
+    inside, local = _at(time, 0.35)
+    local = local[local < 1.6]
+    flow = np.sin(np.pi * local / 1.6) ** 0.6
+    gurgle = 0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(7.0 + 5.0 * flow) / rate) ** 2
+    pour = np.zeros_like(time)
+    idx = np.flatnonzero(inside)[:len(local)]
+    pour[idx] = flow * gurgle * (0.20 * _noise(rng, len(local), rate, 300.0, 2600.0)
+                                 + 0.06 * _noise(rng, len(local), rate, 2600.0, 6000.0))
+    return knock + pour
+
+
+def mallet(time, rate, rng):
+    """A wooden mallet driving a palisade stake: three dull blows and splinters settling."""
+    def blow(t, rate, rng):
+        return (0.45 * _modes(t, 165.0 * rng.uniform(0.95, 1.05), (1.0, 2.6, 4.1), 0.05, rate)
+                + 0.10 * _rub(t, rate, rng, 300.0, 3000.0, 0.001, 0.02))
+    out = _strikes(time, rate, rng, (0.1, 0.72, 1.34), blow)
+    return out + _grit(time, rate, rng, 0.12, 14, 0.12, 900.0, 4200.0)
+
+
 # Entity key, event, synthesis, seconds and variant count, in shipped order.
 CUES = (
     ("work-sawmill", "saw", saw, 2.6, 2),
@@ -155,6 +196,9 @@ CUES = (
     ("work-mine", "cart", cart, 2.8, 2),
     ("work-tannery", "scrape", scrape, 2.2, 2),
     ("work-fibers", "loom", loom, 2.4, 3),
+    ("work-ranch", "pitchfork", pitchfork, 2.0, 3),
+    ("work-ranch", "bucket", bucket, 2.2, 2),
+    ("work-ranch", "mallet", mallet, 2.0, 2),
 )
 
 
