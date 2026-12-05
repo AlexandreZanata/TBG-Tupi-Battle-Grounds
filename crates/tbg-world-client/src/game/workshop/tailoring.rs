@@ -113,13 +113,17 @@ fn forge_detail(
     }
     ui.label(parent, tr(l, "Ingredientes", "Ingredients"), 12., MUTED);
     armory::needs(ui, parent, view, &recipe.inputs);
-    let result = format!(
+    let mut result = format!(
         "{}: 1 × {}  ·  {}",
         tr(l, "Resultado", "Result"),
         item_title(l, product),
         armory::price(l, recipe.cost)
     );
-    ui.label(parent, result, 14., GOLD);
+    let short = u64::from(recipe.cost).saturating_sub(view.wallet);
+    if short > 0 {
+        result = format!("{result}  ·  {} {short} TC", tr(l, "faltam", "missing"));
+    }
+    ui.label(parent, result, 14., if short > 0 { BAD } else { GOLD });
     let ready = !pending && state.limit(view) > 0 && view.wallet >= u64::from(recipe.cost);
     let craft = ready.then_some(WorkshopButton::Confirm);
     ui.button(parent, tr(l, "Fabricar", "Craft"), craft, ready);
@@ -293,7 +297,16 @@ pub(super) fn body(
     (view, figure): (&CraftView, Option<Handle<Image>>),
     pending: bool,
 ) {
-    let row = ui.row(panel, 14.);
+    // Top-aligned: the preview figure must not push the list down.
+    let row = ui.node(
+        panel,
+        Node {
+            column_gap: px(14),
+            align_items: AlignItems::FlexStart,
+            ..default()
+        },
+        Color::NONE,
+    );
     let left = ui.col(row, 4., percent(50));
     let right = ui.col(row, 7., percent(50));
     match state.mode {
