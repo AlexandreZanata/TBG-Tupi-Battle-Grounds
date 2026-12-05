@@ -158,16 +158,22 @@ async fn individual_experience(
         .collect())
 }
 
-/// Each entry's experience: its own row, and for a coat's primary the coat value too.
+/// Each entry's experience: its own row, and for a coat's primary the coat value too. The
+/// primary is the coat's lowest individual that did not come from the ranch: the one that held
+/// the coat before ADR-0052. Ranch stock is numbered when it is bred, often before a new
+/// explorer's starter, so the lowest number alone would hand a bought raptor the starter's
+/// legacy experience and the starter's place at login.
 fn with_experience(
-    rows: Vec<(String, MountIndividual)>,
+    rows: Vec<(String, MountIndividual, bool)>,
     individual: &BTreeMap<i64, u32>,
     starter: (&str, u32),
     stabled: &[(String, u32)],
 ) -> Vec<RosterEntry> {
     let mut primaries = BTreeMap::new();
-    for (coat, mount) in &rows {
-        primaries.entry(coat.clone()).or_insert(mount.instance);
+    for (coat, mount, bought) in &rows {
+        if !bought {
+            primaries.entry(coat.clone()).or_insert(mount.instance);
+        }
     }
     let coat_value = |coat: &str| {
         if coat == starter.0 {
@@ -179,12 +185,13 @@ fn with_experience(
             .map_or(0, |(_, value)| *value)
     };
     rows.into_iter()
-        .map(|(coat, individual_row)| {
+        .map(|(coat, individual_row, _)| {
             let own = i64::try_from(individual_row.instance)
                 .ok()
                 .and_then(|id| individual.get(&id).copied())
                 .unwrap_or(0);
-            let experience = if primaries.get(&coat) == Some(&individual_row.instance) {
+            let primary = primaries.get(&coat) == Some(&individual_row.instance);
+            let experience = if primary {
                 own.max(coat_value(&coat))
             } else {
                 own
@@ -193,6 +200,7 @@ fn with_experience(
                 coat,
                 individual: individual_row,
                 experience,
+                primary,
             }
         })
         .collect()
@@ -248,7 +256,8 @@ pub(super) async fn load(
                     vitality, strength, resistance, agility,
                     saddle_item_id IS NOT NULL OR EXISTS (
                         SELECT 1 FROM tbg_origins.mount_equipment e
-                        WHERE e.mount_instance_id = m.instance_id AND e.slot = 'saddle')
+                        WHERE e.mount_instance_id = m.instance_id AND e.slot = 'saddle'),
+                    origin = 'ranch'
              FROM tbg_origins.mount_instances m
              WHERE world_id = $1 AND owner_character_id = $2
                AND ownership IN ('owned', 'stabled')
@@ -286,6 +295,7 @@ pub(super) async fn load(
                 generation_version,
                 saddled: row.try_get(7).map_err(statement)?,
             },
+            row.try_get::<_, bool>(8).map_err(statement)?,
         ));
     }
     let individual = individual_experience(client, world, id).await?;

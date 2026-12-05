@@ -25,6 +25,15 @@ fn entry(instance: u64, genes: u8, experience: u32) -> RosterEntry {
             saddled: false,
         },
         experience,
+        primary: false,
+    }
+}
+
+/// The coat's individual from before ADR-0052, as the server names it.
+fn primary(instance: u64, genes: u8, experience: u32) -> RosterEntry {
+    RosterEntry {
+        primary: true,
+        ..entry(instance, genes, experience)
     }
 }
 
@@ -92,8 +101,8 @@ impl Yard {
 
 #[test]
 fn adr0052_two_individuals_of_one_coat_keep_their_own_genes_and_experience() {
-    let mut yard = Yard::new(&[entry(7, 40, 120), entry(9, 90, 30)]);
-    // The lowest individual of the spawn coat is selected; both are listed.
+    let mut yard = Yard::new(&[primary(7, 40, 120), entry(9, 90, 30)]);
+    // The spawn coat's primary is selected; both are listed.
     assert_eq!(yard.roster(), vec![(7, 120, true), (9, 30, false)]);
 
     yard.choose(LoadoutCommand::SelectIndividual(9));
@@ -122,7 +131,7 @@ fn adr0052_two_individuals_of_one_coat_keep_their_own_genes_and_experience() {
     yard.choose(LoadoutCommand::SelectIndividual(8));
     assert_eq!(yard.roster(), vec![(7, 120, false), (9, 30, true)]);
 
-    // Checkpoints name individuals; the lowest of the coat is its primary.
+    // Checkpoints name individuals; only the coat's primary keeps the coat row.
     assert_eq!(
         yard.ledgers(),
         vec![
@@ -148,7 +157,7 @@ fn adr0052_two_individuals_of_one_coat_keep_their_own_genes_and_experience() {
 
 #[test]
 fn adr0052_an_acquired_individual_joins_the_live_roster_unselected() {
-    let mut yard = Yard::new(&[entry(7, 40, 120)]);
+    let mut yard = Yard::new(&[primary(7, 40, 120)]);
     yard.world
         .admit_individual(yard.handle, &entry(11, 70, 0))
         .unwrap();
@@ -163,4 +172,32 @@ fn adr0052_an_acquired_individual_joins_the_live_roster_unselected() {
 
     yard.choose(LoadoutCommand::SelectIndividual(11));
     assert_eq!(yard.roster(), vec![(7, 120, false), (11, 0, true)]);
+}
+
+#[test]
+fn adr0052_a_bought_raptor_numbered_below_the_starter_never_takes_its_place() {
+    // Ranch stock is numbered when bred, often before a new explorer's starter.
+    let yard = Yard::new(&[entry(3, 70, 60), primary(7, 40, 120)]);
+    assert_eq!(yard.roster(), vec![(3, 60, false), (7, 120, true)]);
+    assert_eq!(
+        yard.ledgers(),
+        vec![
+            (
+                MountLedger::Instance {
+                    id: 7,
+                    coat: STARTER.to_owned(),
+                    primary: true
+                },
+                120
+            ),
+            (
+                MountLedger::Instance {
+                    id: 3,
+                    coat: STARTER.to_owned(),
+                    primary: false
+                },
+                60
+            ),
+        ]
+    );
 }

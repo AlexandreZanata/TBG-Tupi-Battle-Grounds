@@ -167,6 +167,8 @@ pub(crate) struct FaunaMember {
 pub(crate) struct OwnedIndividual {
     pub(crate) coat: String,
     pub(crate) individual: crate::region::MountIndividual,
+    /// The coat's primary as the server named it (ADR-0052).
+    pub(crate) primary: bool,
 }
 
 /// Where the authority keeps one owned dinosaur's experience (ADR-0031, ADR-0052).
@@ -174,7 +176,8 @@ pub(crate) struct OwnedIndividual {
 pub enum MountLedger {
     /// A legacy character's coat row.
     Coat(String),
-    /// One individual. The primary (lowest instance of its coat) also keeps the coat row.
+    /// One individual. The coat's primary (the individual from before ADR-0052, never a
+    /// bought one) also keeps the coat row.
     Instance {
         id: u64,
         coat: String,
@@ -360,20 +363,14 @@ impl Character {
             .collect()
     }
 
-    /// Where one owned individual's experience is kept. The lowest instance of a coat is
-    /// its primary: it also keeps the coat's legacy row, as the only animal of that coat
-    /// before ADR-0052 did.
+    /// Where one owned individual's experience is kept. The coat's primary also keeps the
+    /// coat's legacy row, as the only animal of that coat before ADR-0052 did.
     fn ledger_of(&self, id: u64) -> Option<MountLedger> {
         let owned = self.individuals.get(&id)?;
-        let primary = self
-            .individuals
-            .iter()
-            .find(|(_, other)| other.coat == owned.coat)
-            .is_some_and(|(first, _)| *first == id);
         Some(MountLedger::Instance {
             id,
             coat: owned.coat.clone(),
-            primary,
+            primary: owned.primary,
         })
     }
 
@@ -398,17 +395,20 @@ impl Character {
     }
 
     /// The coat's individual to take when a choice names only a coat: the selected one if
-    /// it has that coat, else the lowest instance.
+    /// it has that coat, else the coat's primary, else its lowest instance. A raptor bought
+    /// from older stock never displaces the starter.
     pub(crate) fn individual_of_coat(&self, coat: &str) -> Option<u64> {
         if let Some(id) = self.mount_instance
             && self.individuals.get(&id).is_some_and(|o| o.coat == coat)
         {
             return Some(id);
         }
-        self.individuals
-            .iter()
-            .find(|(_, owned)| owned.coat == coat)
+        let mut of_coat = self.individuals.iter().filter(|(_, o)| o.coat == coat);
+        let lowest = of_coat.clone().next().map(|(id, _)| *id);
+        of_coat
+            .find(|(_, o)| o.primary)
             .map(|(id, _)| *id)
+            .or(lowest)
     }
 
     /// ADR-0052. Leave the selected individual's experience with it and take up what `id`

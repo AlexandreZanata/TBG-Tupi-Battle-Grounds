@@ -50,6 +50,7 @@ fn admit(
             coat: coat.clone(),
             individual: *individual,
             experience: if n == 0 { experience } else { 0 },
+            primary: true,
         })
         .collect();
     world

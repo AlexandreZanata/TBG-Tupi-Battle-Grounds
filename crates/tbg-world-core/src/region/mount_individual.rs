@@ -32,6 +32,9 @@ pub struct RosterEntry {
     pub coat: String,
     pub individual: MountIndividual,
     pub experience: u32,
+    /// The coat's primary, named by the server: the individual that held the coat before
+    /// ADR-0052 and keeps its legacy row. A bought animal never is, whatever its number.
+    pub primary: bool,
 }
 
 /// The authored base of one owned coat: a stable-mount entry, or the starter line whose
@@ -232,8 +235,9 @@ impl RegionState {
     }
 
     /// Admit the server's roster. An empty roster leaves the explorer on foot with no
-    /// dinosaur. The individual of the spawn coat (the starter line) is selected, else the
-    /// first animal; every individual brings its own experience (ADR-0052).
+    /// dinosaur. The spawn coat's primary (the starter itself) is selected, else that coat's
+    /// lowest individual, else the first animal; every individual brings its own experience
+    /// (ADR-0052).
     pub(crate) fn admit_roster(
         &mut self,
         handle: EntityHandle,
@@ -255,6 +259,7 @@ impl RegionState {
                 let owned = crate::entity::OwnedIndividual {
                     coat: entry.coat.clone(),
                     individual: entry.individual,
+                    primary: entry.primary,
                 };
                 (entry.individual.instance, owned)
             })
@@ -310,6 +315,7 @@ impl RegionState {
             crate::entity::OwnedIndividual {
                 coat: entry.coat.clone(),
                 individual: entry.individual,
+                primary: entry.primary,
             },
         );
         actor.instance_experience.insert(id, entry.experience);

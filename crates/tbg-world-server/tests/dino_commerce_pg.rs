@@ -14,7 +14,8 @@ use city_support::*;
 use std::time::Duration;
 use tbg_world_backend::{persistence::MIGRATION_1015_SQL, pg_store::monetary::reconcile};
 use tbg_world_protocol::{
-    IntentKind, RanchAction, RanchBoard, RanchOffer, RanchPayment, RanchResult, ResultCode,
+    INSTANCE_ACTIVE, IntentKind, RanchAction, RanchBoard, RanchOffer, RanchPayment, RanchResult,
+    ResultCode,
 };
 use tbg_world_server::{load_catalog, persistence::Database};
 
@@ -505,7 +506,11 @@ async fn adr0052_ranch_sells_each_stored_individual_once() {
     // it is chosen at Casa da Montaria like any owned mount.
     alice.drain(Duration::from_millis(300)).await;
     let rows = &alice.stable.as_ref().unwrap().individuals;
-    assert!(rows.iter().any(|r| r.instance_id == first.instance));
+    let bought_row = rows
+        .iter()
+        .find(|r| r.instance_id == first.instance)
+        .cloned()
+        .expect("the bought raptor in the live roster");
     let (code, _) = alice
         .request(IntentKind::SelectIndividual {
             instance_id: first.instance,
@@ -513,8 +518,29 @@ async fn adr0052_ranch_sells_each_stored_individual_once() {
         .await;
     assert_eq!(code, ResultCode::RuleRejected, "away from Casa da Montaria");
 
-    // A restart lists nothing new; the purchase survives a reconnect and rides.
+    // A restart lists nothing new; the purchase survives a reconnect and rides. Stock is
+    // numbered when bred, before this explorer's starter: the bought raptor neither takes the
+    // starter's place at login nor the starter coat's legacy experience.
     let listed = [stock(&fx, "raptor").await, stock(&fx, "carnotaurus").await];
+    let alice_starter: i64 = fx
+        .sql
+        .query_one(
+            "SELECT min(instance_id) FROM tbg_origins.mount_instances
+             WHERE owner_character_id = $1 AND origin <> 'ranch'
+               AND mount_content_id = 'starter-mount'",
+            &[&a],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert!(i64::try_from(first.instance).unwrap() < alice_starter);
+    fx.sql
+        .execute(
+            "UPDATE tbg_origins.character_progression SET xp = 5000 WHERE character_id = $1",
+            &[&a],
+        )
+        .await
+        .unwrap();
     drop((alice, bruno, carla));
     let stable = place(&catalog, "mount-stable");
     server = restart(server, &fx, &[(a, stable), (b, counter)]).await;
@@ -531,6 +557,15 @@ async fn adr0052_ranch_sells_each_stored_individual_once() {
         .find(|r| r.instance_id == first.instance)
         .expect("the bought raptor after a reconnect");
     assert_eq!(row.genes.map(i16::from), before.genes);
+    assert_eq!(
+        (row.level, row.earned),
+        (bought_row.level, bought_row.earned)
+    );
+    let active = rows.iter().find(|r| r.flags & INSTANCE_ACTIVE != 0);
+    assert_eq!(
+        active.map(|r| r.instance_id),
+        Some(u64::try_from(alice_starter).unwrap())
+    );
     let (code, _) = alice
         .request(IntentKind::SelectIndividual {
             instance_id: first.instance,

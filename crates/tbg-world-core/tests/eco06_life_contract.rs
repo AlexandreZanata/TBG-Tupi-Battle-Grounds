@@ -31,6 +31,7 @@ fn admit(world: &mut WorldState, id: u64, at: Position, instance: u64) -> Entity
             saddled: true,
         },
         experience: 0,
+        primary: true,
     }];
     let reservation = world
         .reserve_character(FOREST, CharacterId::new(id).unwrap())

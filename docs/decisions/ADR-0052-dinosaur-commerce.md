@@ -21,9 +21,11 @@ ADR-0035 already stored dinosaurs as individuals. But the simulation still selec
 
 1. **Individual identity.**
    - The simulation keys experience, selection and checkpoints by MountInstanceId: `MountLedger::Instance`, `LoadoutCommand::SelectIndividual`, `RosterEntry`.
-   - A coat-level choice keeps the selected individual of that coat, or its lowest.
+   - A coat-level choice keeps the selected individual of that coat, else the coat's primary, else its lowest.
    - Migration 1015 adds `mount_instance_experience` and backfills it from the coat rows (starter instances also take the starter line's experience).
-   - The lowest individual of a coat is its *primary*. Its experience is still mirrored to the coat row, so a rollback keeps every value.
+   - A coat's *primary* is its lowest individual that did not come from the ranch: the animal that held the coat before this decision. The server names it in `RosterEntry.primary`.
+     - Its experience is still mirrored to the coat row, so a rollback keeps every value. Login selects the spawn coat's primary, the starter.
+     - A bought animal is never a primary. Stock is numbered when bred, often before a new explorer's starter, so "lowest" alone would hand a bought raptor the starter's legacy experience and its place at login.
    - Only then is `mount_instances_one_per_coat` dropped.
    - Health and equipment were already per instance.
 2. **Custody.**

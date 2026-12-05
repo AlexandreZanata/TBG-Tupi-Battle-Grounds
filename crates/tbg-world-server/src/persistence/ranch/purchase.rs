@@ -276,6 +276,8 @@ async fn settle(
         coat: animal.coat,
         individual: animal.individual,
         experience: animal.experience,
+        // A bought animal never takes over its coat's legacy row (ADR-0052).
+        primary: false,
     }))
 }
 
