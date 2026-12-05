@@ -9,6 +9,8 @@ pub(super) fn name(key: &str, l: Locale) -> String {
     match key {
         "starter-mount" => "Raptor".to_owned(),
         "arco-explorador" => w(l, "Explorer's Bow", "Arco de Explorador").to_owned(),
+        "besta-aprendiz" => w(l, "Apprentice Crossbow", "Besta de Aprendiz").to_owned(),
+        "bacamarte-aprendiz" => w(l, "Apprentice Blunderbuss", "Bacamarte de Aprendiz").to_owned(),
         _ => key
             .split(['-', '_'])
             .filter(|part| !part.is_empty())
@@ -22,6 +24,81 @@ pub(super) fn name(key: &str, l: Locale) -> String {
             .collect::<Vec<_>>()
             .join(" "),
     }
+}
+
+/// A starter's epithet, specialty and one-line description on its onboarding card (ADR-0049).
+/// Descriptions name a play style only; no starter carries a hidden bonus.
+pub(super) fn path(key: &str, l: Locale) -> Option<(&'static str, &'static str, &'static str)> {
+    Some(match key {
+        "starter-mount" => (
+            w(l, "Forest Raptor", "Raptor da Floresta"),
+            w(l, "Agility", "Agilidade"),
+            w(
+                l,
+                "Quick natural strikes and the best mobility.",
+                "Ataques naturais rápidos e a melhor mobilidade.",
+            ),
+        ),
+        "parasaurolophus" => (
+            w(l, "Ancestral Crown", "Coroa Ancestral"),
+            w(l, "Exploration", "Exploração"),
+            w(
+                l,
+                "A versatile crested herbivore with balanced resistance.",
+                "Herbívoro versátil de crista ressonante e resistência equilibrada.",
+            ),
+        ),
+        "triceratops" => (
+            w(l, "Frontier Guardian", "Guardião da Fronteira"),
+            w(l, "Defense", "Defesa"),
+            w(
+                l,
+                "Three horns and a heavy frill: more defense, less speed.",
+                "Três chifres e franja robusta: mais defesa, menos velocidade.",
+            ),
+        ),
+        "arco-explorador" => (
+            "",
+            w(l, "Rate of fire", "Cadência"),
+            w(
+                l,
+                "Light and quiet; shoots often.",
+                "Leve e silencioso; dispara com frequência.",
+            ),
+        ),
+        "besta-aprendiz" => (
+            "",
+            w(l, "Precision", "Precisão"),
+            w(
+                l,
+                "Deliberate, accurate bolts and a slower reload.",
+                "Virotes deliberados e precisos, com recarga mais lenta.",
+            ),
+        ),
+        "bacamarte-aprendiz" => (
+            "",
+            w(l, "Impact", "Impacto"),
+            w(
+                l,
+                "Heavy impact up close, limited range.",
+                "Grande impacto de perto, alcance limitado.",
+            ),
+        ),
+        _ => return None,
+    })
+}
+
+/// The card portrait of a starter dinosaur or weapon.
+pub(super) fn portrait(key: &str) -> Option<&'static str> {
+    Some(match key {
+        "starter-mount" => "ui/icons/raptor_forest.png",
+        "parasaurolophus" => "ui/icons/parasaurolophus_young.png",
+        "triceratops" => "ui/icons/triceratops_young.png",
+        "arco-explorador" => "ui/icons/arco_explorador.png",
+        "besta-aprendiz" => "ui/icons/besta_aprendiz.png",
+        "bacamarte-aprendiz" => "ui/icons/bacamarte_aprendiz.png",
+        _ => return None,
+    })
 }
 
 pub(super) fn rarity(r: Rarity, l: Locale) -> &'static str {

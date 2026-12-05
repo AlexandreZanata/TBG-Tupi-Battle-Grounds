@@ -81,18 +81,24 @@ fn mounts(
     for (i, mount) in offer.mounts.iter().enumerate() {
         let selected = i == form.onboarding.mount;
         let card = card(c, p, Choice::Mount(i), selected);
-        let portrait =
-            (mount.key == "starter-mount").then(|| assets.load("ui/icons/raptor_forest.png"));
-        let details = mount.max_hp.map_or_else(String::new, |hp| {
-            format!("{}  {hp}", w(l, "Base HP", "Vida base"))
-        });
+        let stats = format!(
+            "{} {}  ·  {} {}  ·  {} {}  ·  {} m/s",
+            w(l, "HP", "Vida"),
+            mount.max_hp.unwrap_or(0),
+            w(l, "Damage", "Dano"),
+            mount.damage_hp,
+            w(l, "Defense", "Defesa"),
+            mount.defense,
+            text::hundredths(u32::try_from(mount.step_cm * 20).unwrap_or(0), l),
+        );
         choice_contents(
             c,
             card,
             selected,
             &text::name(&mount.key, l),
-            &details,
-            portrait,
+            &stats,
+            text::path(&mount.key, l),
+            text::portrait(&mount.key).map(|path| assets.load(path)),
             f,
         );
     }
@@ -101,14 +107,31 @@ fn mounts(
         p,
         w(
             l,
-            "Your dinosaur's genes are generated once by the server when you confirm.",
-            "Os genes do seu dinossauro são gerados uma única vez pelo servidor ao confirmar.",
+            "No genes or rarity yet: the server generates your dinosaur's genetics once, after you confirm.",
+            "Ainda sem genes nem raridade: o servidor gera a genética do seu dinossauro uma única vez, após a confirmação.",
         ),
         14.,
         GOLD,
         f,
     );
+    turn_hint(c, p, l, f);
     continue_label(l)
+}
+
+/// The stage beside the cards can be turned and zoomed (ADR-0049).
+fn turn_hint(c: &mut Commands, p: Entity, l: Locale, f: &UiFont) {
+    label(
+        c,
+        p,
+        w(
+            l,
+            "Drag the stage to turn it; the mouse wheel zooms.",
+            "Arraste o palco para girar; a roda do mouse aproxima.",
+        ),
+        13.,
+        MUTED,
+        f,
+    );
 }
 
 fn weapons(
@@ -126,15 +149,18 @@ fn weapons(
     for (i, weapon) in offer.weapons.iter().enumerate() {
         let selected = i == form.onboarding.weapon;
         let card = card(c, p, Choice::Weapon(i), selected);
-        let icon =
-            (weapon.key == "arco-explorador").then(|| assets.load("ui/icons/arco_explorador.png"));
-        let details = match (weapon.damage_hp, weapon.range_cm) {
-            (Some(damage), Some(range)) => {
+        let details = match (weapon.damage_hp, weapon.range_cm, weapon.cooldown_ticks) {
+            (Some(damage), Some(range), Some(cooldown)) => {
                 let range = text::hundredths(u32::try_from(range).unwrap_or(0), l);
+                // Ticks are 20 Hz: hundredths of a second are ticks × 5.
+                let seconds = text::hundredths(u32::from(cooldown) * 5, l);
+                let per_second =
+                    text::hundredths(u32::from(damage) * 2_000 / u32::from(cooldown.max(1)), l);
                 format!(
-                    "{} {damage}   ·   {} {range} m",
+                    "{} {damage}  ·  {} {range} m  ·  {seconds} s  ·  {per_second} {}",
                     w(l, "Damage", "Dano"),
-                    w(l, "Range", "Alcance")
+                    w(l, "Range", "Alcance"),
+                    w(l, "HP/s", "HP/s"),
                 )
             }
             _ => String::new(),
@@ -145,19 +171,23 @@ fn weapons(
             selected,
             &text::name(&weapon.key, l),
             &details,
-            icon,
+            text::path(&weapon.key, l),
+            text::portrait(&weapon.key).map(|path| assets.load(path)),
             f,
         );
     }
+    turn_hint(c, p, l, f);
     continue_label(l)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn choice_contents(
     c: &mut Commands,
     card: Entity,
     selected: bool,
     title: &str,
     detail: &str,
+    path: Option<(&str, &str, &str)>,
     portrait: Option<Handle<Image>>,
     f: &UiFont,
 ) {
@@ -165,8 +195,8 @@ fn choice_contents(
         c.spawn((
             ImageNode::new(portrait),
             Node {
-                width: px(54),
-                height: px(54),
+                width: px(64),
+                height: px(64),
                 border: UiRect::all(px(1)),
                 border_radius: frontier_ui::small_radius(),
                 flex_shrink: 0.,
@@ -189,16 +219,26 @@ fn choice_contents(
             ChildOf(card),
         ))
         .id();
+    let title = match path {
+        Some((epithet, specialty, _)) if !epithet.is_empty() => {
+            format!("{title} — {epithet}  ·  {specialty}")
+        }
+        Some((_, specialty, _)) => format!("{title}  ·  {specialty}"),
+        None => title.to_owned(),
+    };
     label(
         c,
         copy,
-        title,
+        &title,
         17.,
         if selected { GOLD_BRIGHT } else { INK },
         f,
     );
     if !detail.is_empty() {
-        label(c, copy, detail, 14., MUTED, f);
+        label(c, copy, detail, 14., if selected { INK } else { MUTED }, f);
+    }
+    if let Some((_, _, description)) = path {
+        label(c, copy, description, 13., MUTED, f);
     }
     if selected {
         let check = label(c, card, "●", 16., GOLD_BRIGHT, f);
