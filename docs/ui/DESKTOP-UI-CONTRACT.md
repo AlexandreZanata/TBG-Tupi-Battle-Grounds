@@ -522,3 +522,11 @@ Presentation is unchanged. A morphed instance whose current and previous weights
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
 | Human faces between blinks and expressions (vendored bevy_pbr storage-buffer morph path) | Same vertices, normals, tangents and motion vectors in the prepass, shadow and main passes; blinks and expressions animate as before | Stills on the RTX 4060 (Explorer City 10:00 and Outer Forest 11:00, High and Low): the patched build differs from the unpatched one in 0.7–5.9 % of pixels, as much as the unpatched build differs from itself on a second run (0.8–4.7 %): idle animation, foliage sway and HUD timing. Identical by construction. | Pending | Unaffected path (the WebGL2 uniform path counts targets from its texture and is unchanged); web phase deferred |
+
+## Ground: terrain layer means come from the material uniform (2026-12-05)
+
+The ground looks the same. Each surface layer's mean colour (the 1×1 mip that the contrast gain pivots on) is decoded once on the CPU and read from the terrain uniform, instead of being sampled from the albedo array on every pixel. The CPU decode is exact, and the sampler returned the same texel at its own filtering precision. So some ground pixels move by one 8-bit level, a few by two, with no bias in any channel. Evidence: [CROWDS-AND-SERVER-2026-12-05](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md#client-where-the-intel-main-pass-goes).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Every terrain layer (turf, forest soil, dirt path, wet soil) in every region, profile and weather | Same contrast gain around the same per-layer mean; ground colour within one 8-bit level of the previous build | Stills on the RTX 4060 and the Intel iGPU (Explorer City 10:00, Outer Forest 11:00, High and Low): 9–23 % of pixels differ, almost all by one level, mean signed difference under 0.05 level per channel. Differences of four or more levels stay at the same-build repeat floor (0.3–1.4 % of pixels). | Pending | Pending (same shader and uniform; web phase deferred) |

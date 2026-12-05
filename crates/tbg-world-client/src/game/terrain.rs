@@ -41,6 +41,9 @@ pub(super) const PROPOSALS: [&str; 3] = ["A", "B", "C"];
 pub(super) struct TerrainParams {
     tiling: Vec4,
     settings: Vec4,
+    /// Linear color of each surface layer's 1×1 mip (grass, forest soil, dirt path,
+    /// wet soil; alpha unused). Read once here instead of sampled for every pixel.
+    means: [Vec4; 4],
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
@@ -144,6 +147,7 @@ pub(super) fn prepare(
         warn!("terrain textures do not hold {LAYERS} square layers; keeping painted ground");
         return;
     };
+    let means = layer_means(&albedo);
     let extension = TerrainLayers {
         albedo: images.add(albedo),
         normal: images.add(normal),
@@ -151,6 +155,7 @@ pub(super) fn prepare(
         params: TerrainParams {
             tiling: TILING_M,
             settings: SETTINGS,
+            means,
         },
     };
     terrain.material = Some(materials.add(ExtendedMaterial {
@@ -240,6 +245,33 @@ fn layered(source: &Image, stone: &Image, channel: Channel) -> Option<Image> {
         ..default()
     });
     Some(image)
+}
+
+/// The linear color of each surface layer's last (1×1) mip. The fragment shader used
+/// to sample that one texel on every pixel; as a uniform it costs the integrated GPU
+/// about 0.9 ms less per frame. This decode is exact, while the sampler returned the
+/// texel at its own filtering precision, so a pixel may differ by one 8-bit level.
+fn layer_means(albedo: &Image) -> [Vec4; 4] {
+    let data = albedo.data.as_deref().unwrap_or_default();
+    let layer_bytes = data.len() / STORAGE_LAYERS as usize;
+    std::array::from_fn(|layer| {
+        let end = (layer + 1) * layer_bytes;
+        match data.get(end.saturating_sub(4)..end) {
+            Some(&[r, g, b, _]) => Vec4::new(decode_srgb(r), decode_srgb(g), decode_srgb(b), 1.0),
+            _ => Vec4::ONE,
+        }
+    })
+}
+
+/// The correctly rounded linear value of one 8-bit sRGB channel.
+fn decode_srgb(value: u8) -> f32 {
+    let encoded = f64::from(value) / 255.0;
+    let linear = if encoded <= 0.04045 {
+        encoded / 12.92
+    } else {
+        ((encoded + 0.055) / 1.055).powf(2.4)
+    };
+    linear as f32
 }
 
 fn to_rgba8(image: &Image) -> Option<Vec<u8>> {
@@ -362,5 +394,36 @@ mod tests {
         let data = array.data.unwrap();
         assert_eq!(data.len(), per_layer * STORAGE_LAYERS as usize);
         assert!(data[per_layer * LAYERS as usize..].iter().all(|&v| v == 0));
+    }
+
+    #[test]
+    fn layer_means_hold_each_surface_layers_last_mip() {
+        let width = 8;
+        // Every stacked layer is one flat color, so its 1×1 mip keeps that color.
+        let stacked = |layers: u32, first: u8| {
+            let data = (0..layers)
+                .flat_map(|layer| {
+                    let value = first + layer as u8 * 40;
+                    std::iter::repeat_n([value, value / 2, 255 - value, 255], 64).flatten()
+                })
+                .collect();
+            Image::new(
+                Extent3d {
+                    width,
+                    height: width * layers,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                data,
+                TextureFormat::Rgba8UnormSrgb,
+                RenderAssetUsages::RENDER_WORLD,
+            )
+        };
+        let array = layered(&stacked(4, 20), &stacked(2, 200), Channel::Srgb).unwrap();
+        for (layer, mean) in layer_means(&array).into_iter().enumerate() {
+            let value = 20 + layer as u8 * 40;
+            let decoded = [value, value / 2, 255 - value].map(decode_srgb);
+            assert_eq!(mean, Vec4::new(decoded[0], decoded[1], decoded[2], 1.0));
+        }
     }
 }
