@@ -2,7 +2,7 @@
 //! carrying hand's palm frame is solved onto the weapon's primary palm socket, and the weapon
 //! then follows the palm the arm actually reached, so it never floats out of the hand.
 
-use super::math::{apply_two_bone_chain, compose_to_world};
+use super::{bone_frames::BoneFrames, math::apply_two_bone_chain};
 use crate::{
     assets::{AimBones, ResolvedSockets},
     game::{
@@ -85,12 +85,11 @@ pub(super) fn weapon_socket(
     weapon: Entity,
     sockets: Option<&ResolvedSockets>,
     key: &str,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Transform> {
     let entity = *sockets?.entities.get(key)?;
-    let weapon_world = compose_to_world(weapon, parents, transforms)?;
-    let socket_world = compose_to_world(entity, parents, transforms)?;
+    let weapon_world = frames.world(weapon)?;
+    let socket_world = frames.world(entity)?;
     Some(socket_world.reparented_to(&weapon_world))
 }
 
@@ -100,13 +99,12 @@ pub(super) fn weapon_palm(
     sockets: Option<&ResolvedSockets>,
     key: &str,
     fallback: PalmFallback,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Transform {
-    if let Some(frame) = weapon_socket(weapon, sockets, key, parents, transforms) {
+    if let Some(frame) = weapon_socket(weapon, sockets, key, frames) {
         return frame;
     }
-    let socket = |key| weapon_socket(weapon, sockets, key, parents, transforms);
+    let mut socket = |key| weapon_socket(weapon, sockets, key, frames);
     let at = fallback
         .at
         .or_else(|| {
@@ -123,33 +121,22 @@ pub(super) fn weapon_palm(
 pub(super) fn body_palm(
     sockets: &ResolvedSockets,
     arm: &Arm,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &BoneFrames,
 ) -> Option<Transform> {
     let entity = *sockets.entities.get(arm.palm)?;
-    if parents.get(entity).ok()?.parent() != arm.hand {
+    if frames.parent(entity)? != arm.hand {
         return None;
     }
-    transforms.get(entity).ok().copied()
+    frames.local(entity)
 }
 
 /// Rotate `hand` so its world rotation becomes `world`, blended by `weight`.
-fn orient_hand(
-    hand: Entity,
-    world: Quat,
-    weight: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) {
-    let Some(parent) = parents
-        .get(hand)
-        .ok()
-        .and_then(|p| compose_to_world(p.parent(), parents, transforms))
-    else {
+fn orient_hand(hand: Entity, world: Quat, weight: f32, frames: &mut BoneFrames) {
+    let Some(parent) = frames.parent(hand).and_then(|parent| frames.world(parent)) else {
         return;
     };
     let local = (parent.rotation().inverse() * world).normalize();
-    if let Ok(mut tf) = transforms.get_mut(hand) {
+    if let Some(tf) = frames.local_mut(hand) {
         tf.rotation = tf.rotation.slerp(local, weight.clamp(0.0, 1.0)).normalize();
     }
 }
@@ -164,10 +151,9 @@ pub(super) fn reach_palm(
     palm: Transform,
     pole: Vec3,
     weight: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<GlobalTransform> {
-    let hand_scale = compose_to_world(arm.hand, parents, transforms)?.scale();
+    let hand_scale = frames.world(arm.hand)?.scale();
     // A rig without palm sockets reaches with its wrist and keeps the clip's hand rotation.
     let (wrist, hand_rotation) = match body_palm {
         Some(local) => {
@@ -189,13 +175,12 @@ pub(super) fn reach_palm(
         bones.upperarm_len,
         bones.forearm_len,
         None,
-        parents,
-        transforms,
+        frames,
     );
     if let Some(rotation) = hand_rotation {
-        orient_hand(arm.hand, rotation, weight, parents, transforms);
+        orient_hand(arm.hand, rotation, weight, frames);
     }
-    let hand = compose_to_world(arm.hand, parents, transforms)?;
+    let hand = frames.world(arm.hand)?;
     Some(hand * GlobalTransform::from(body_palm.unwrap_or_default()))
 }
 
@@ -240,15 +225,14 @@ pub(super) fn apply(
     eye: Option<&crate::game::camera_mode::Look>,
     sight: &mut SightBlend,
     aim: &AimTracker,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<GlobalTransform> {
     let arm = arm(bones, profile.primary);
     let attach = *sockets.entities.get(arm.attach)?;
-    if parents.get(weapon).ok()?.parent() != attach {
+    if frames.parent(weapon)? != attach {
         return None;
     }
-    let shoulder = compose_to_world(arm.upper, parents, transforms)?;
+    let shoulder = frames.world(arm.upper)?;
     let rotation = aim_rotation(eye, aim);
     let (offset, turn) = weapon_motion(profile, stroke);
     let turn = turn * (1.0 - sight.weight * (1.0 - FIRST_PERSON_TURN));
@@ -262,8 +246,7 @@ pub(super) fn apply(
         weapon_sockets,
         "hand_primary",
         profile.palm_primary,
-        parents,
-        transforms,
+        frames,
     );
     let target = ready + rotation * offset;
     // The frame is the sight line's, not the camera's: aiming with the camera they agree, and an
@@ -274,19 +257,19 @@ pub(super) fn apply(
     });
     let palm = Transform::from_translation(target)
         .with_rotation(weapon_rotation * palm_in_weapon.rotation);
+    let body_palm = body_palm(sockets, &arm, frames);
     let reached = reach_palm(
         bones,
         &arm,
-        body_palm(sockets, &arm, parents, transforms),
+        body_palm,
         palm,
         rotation * profile.primary_elbow,
         weight,
-        parents,
-        transforms,
+        frames,
     )?;
     // The weapon follows the palm the arm reached, keeping the aimed orientation.
     let origin = reached.translation() - weapon_rotation * palm_in_weapon.translation;
-    let parent = compose_to_world(attach, parents, transforms)?;
+    let parent = frames.world(attach)?;
     let world = GlobalTransform::from(
         Transform::from_translation(origin)
             .with_rotation(weapon_rotation)
@@ -299,8 +282,7 @@ pub(super) fn apply(
         rotation: Quat::IDENTITY.slerp(posed.rotation, weight),
         scale: Vec3::ONE.lerp(posed.scale, weight),
     };
-    let mut tf = transforms.get_mut(weapon).ok()?;
-    *tf = local;
+    *frames.local_mut(weapon)? = local;
     Some(parent * GlobalTransform::from(local))
 }
 

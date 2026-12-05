@@ -5,15 +5,17 @@
 mod hand_ik;
 mod weapon_pose;
 pub(in crate::game) use weapon_pose::WeaponStroke;
+mod bone_frames;
 mod clearance;
 mod leg_ik;
 mod math;
-pub(in crate::game) use math::{compose_to_world, solve_two_bone_positions};
+pub(in crate::game) use bone_frames::{BoneFrames, apply_writes};
+pub(in crate::game) use math::solve_two_bone_positions;
 
 #[cfg(test)]
 mod tests;
 
-use bevy::prelude::*;
+use bevy::{prelude::*, utils::Parallel};
 
 use super::{
     mount_profile::MountProfile,
@@ -142,12 +144,37 @@ fn hand_goals(
     goals
 }
 
+/// What one worker gathers while it solves its share of the riders.
+#[derive(Default)]
+pub(in crate::game) struct Tally {
+    /// Riders per LOD tier, in `AnimLodTier` order.
+    lod: [u16; 4],
+    legs: u16,
+    hands: u16,
+    palm_error_mm: Option<f32>,
+    writes: Vec<(Entity, Transform)>,
+}
+
+/// Per-frame inputs every rider's solve reads.
+struct Shared<'a, 'w, 's, 'd> {
+    dt: f32,
+    blend: f32,
+    frame: u64,
+    look: Option<&'a crate::game::camera_mode::Look>,
+    sockets: &'a Query<'w, 's, &'d ResolvedSockets>,
+}
+
 /// Runs in `PostUpdate` after `aim_upper_body` and before `TransformSystems::Propagate`.
+///
+/// Riders are solved on several threads. Each one writes only its own skeleton and weapon and
+/// reads its own bones and its mount's, which no rider IK writes, so every rider gets the same
+/// pose as in a serial loop. The writes are applied after all solves.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn solve_rider_ik(
     time: Res<Time>,
     look: Option<Res<crate::game::camera_mode::Look>>,
     mut frame_counter: Local<u64>,
+    mut tallies: Local<Parallel<Tally>>,
     mut perf: ResMut<MotionPerfStats>,
     mut riders: Query<(
         Entity,
@@ -162,7 +189,25 @@ pub(super) fn solve_rider_ik(
     let start = web_time::Instant::now();
     *frame_counter = frame_counter.wrapping_add(1);
     let dt = time.delta_secs().min(1.0 / 30.0);
-    let blend = 1.0 - (-dt * 14.0).exp();
+    let shared = Shared {
+        dt,
+        blend: 1.0 - (-dt * 14.0).exp(),
+        frame: *frame_counter,
+        look: look.as_deref(),
+        sockets: &sockets_q,
+    };
+    riders.par_iter_mut().for_each_init(
+        || {
+            (
+                tallies.borrow_local_mut(),
+                BoneFrames::new(&parents, &transforms),
+            )
+        },
+        |(tally, frames), (rider_entity, bones, mut ik, aim)| {
+            solve_rider(&shared, rider_entity, bones, &mut ik, aim, tally, frames);
+            frames.take_writes(&mut tally.writes);
+        },
+    );
 
     perf.lod_local = 0;
     perf.lod_near = 0;
@@ -171,146 +216,163 @@ pub(super) fn solve_rider_ik(
     perf.active_leg_ik = 0;
     perf.active_hand_ik = 0;
     perf.local_palm_error_mm = None;
-
-    for (rider_entity, bones, mut ik, aim) in &mut riders {
-        match ik.lod {
-            AnimLodTier::Local => perf.lod_local += 1,
-            AnimLodTier::Near => perf.lod_near += 1,
-            AnimLodTier::Mid => perf.lod_mid += 1,
-            AnimLodTier::Far => perf.lod_far += 1,
+    for tally in tallies.iter_mut() {
+        perf.lod_local += tally.lod[AnimLodTier::Local as usize];
+        perf.lod_near += tally.lod[AnimLodTier::Near as usize];
+        perf.lod_mid += tally.lod[AnimLodTier::Mid as usize];
+        perf.lod_far += tally.lod[AnimLodTier::Far as usize];
+        perf.active_leg_ik += tally.legs;
+        perf.active_hand_ik += tally.hands;
+        if let Some(error) = tally.palm_error_mm {
+            perf.local_palm_error_mm = Some(error);
         }
-        ik.leg_weight += (ik.leg_target_weight - ik.leg_weight) * blend;
-        ik.offhand_weight += (ik.offhand_target_weight - ik.offhand_weight) * blend;
-        ik.debug_stirrup_l = None;
-        ik.debug_stirrup_r = None;
-        ik.debug_grip_l = None;
-
-        let joints = chain(bones);
-        let profile = presentation::profile::for_weapon(ik.weapon_id);
-        let eye = look
-            .as_deref()
-            .filter(|v| v.first && v.human == Some(rider_entity));
-        let live = ik
-            .stroke
-            .filter(|_| !ik.stowed && (eye.is_some() || profile.third_person_pose));
-        // The weapon-led arm fades in and out instead of popping on aim start, stop or a view
-        // switch; while fading out it keeps the last stroke it had.
-        let goal = if live.is_some() { 1.0 } else { 0.0 };
-        ik.pose_weight += (goal - ik.pose_weight) * (1.0 - (-dt * 16.0).exp());
-        if live.is_some() {
-            ik.last_stroke = live;
-        } else if ik.pose_weight < 0.02 || ik.stowed {
-            ik.last_stroke = None;
-            ik.pose_weight = 0.0;
-        }
-        ik.sight.step(eye.is_some(), dt);
-        let pose = live.or(ik.last_stroke);
-        let posed_weapon = ik
-            .weapon_entity
-            .zip(pose)
-            .map(|(weapon, _)| (weapon, ik.weapon_id));
-        if posed_weapon != ik.cached_pose_weapon {
-            ik.cached_pose_weapon = None;
-        }
-        if let Some(adjusted) = ik.adjusted_weapon
-            && Some(adjusted) != posed_weapon.map(|(entity, _)| entity)
-        {
-            if !ik.stowed
-                && Some(adjusted) == ik.weapon_entity
-                && let Ok(mut transform) = transforms.get_mut(adjusted)
-            {
-                *transform = Transform::IDENTITY;
-            }
-            ik.adjusted_weapon = None;
-        }
-        let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
-        ik.detail += (goal - ik.detail) * blend;
-        if !ik.lod.run_procedural(*frame_counter) || ik.detail < 0.002 {
-            if let Some(cache) = ik.cached_changes
-                && ik.detail >= 0.002
-            {
-                let count = if ik.cached_pose_weapon.is_some() {
-                    JOINTS
-                } else {
-                    UNPOSED_JOINTS
-                };
-                for (&joint, delta) in joints[..count].iter().zip(cache) {
-                    if let Ok(mut tf) = transforms.get_mut(joint) {
-                        tf.rotation =
-                            (Quat::IDENTITY.slerp(delta, ik.detail) * tf.rotation).normalize();
-                    }
-                }
-            }
-            if ik.detail < 0.002 {
-                ik.hand_goal = [None, None];
-            }
-            continue;
-        }
-        // Original slots are authored in the clip. Only an active socket-driven stroke owns both arms.
-        let count = if posed_weapon.is_some() {
-            JOINTS
-        } else {
-            UNPOSED_JOINTS
+        apply_writes(&mut tally.writes, &mut transforms);
+        let writes = std::mem::take(&mut tally.writes);
+        *tally = Tally {
+            writes,
+            ..default()
         };
-        let joints = &joints[..count];
-        let mut original = [Quat::IDENTITY; JOINTS];
-        for (old, &joint) in original.iter_mut().zip(joints) {
-            *old = transforms
-                .get(joint)
-                .map_or(Quat::IDENTITY, |tf| tf.rotation);
-        }
-        perf.active_leg_ik +=
-            leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
-        let sockets = sockets_q.get(rider_entity).ok();
-        let mut weapon_world = None;
-        if let (Some((weapon, _)), Some(stroke), Some(sockets)) = (posed_weapon, pose, sockets) {
-            weapon_world = weapon_pose::apply(
-                bones,
-                sockets,
-                weapon,
-                sockets_q.get(weapon).ok(),
-                profile,
-                stroke,
-                ik.pose_weight,
-                eye,
-                &mut ik.sight,
-                aim,
-                &parents,
-                &mut transforms,
-            );
-            if weapon_world.is_some() {
-                ik.adjusted_weapon = Some(weapon);
-            }
-        }
-        let support = hand_ik::solve_offhand(
-            bones,
-            sockets,
-            &mut ik,
-            profile,
-            weapon_world,
-            &sockets_q,
-            &parents,
-            &mut transforms,
-        );
-        perf.active_hand_ik += support.chains;
-        ik.debug_grip_l = support.goal;
-        if ik.lod == AnimLodTier::Local
-            && ik.offhand_target == OffhandTarget::WeaponForend
-            && let (Some(goal), Some(reached)) = (support.goal, support.reached)
-        {
-            perf.local_palm_error_mm = Some(1000.0 * reached.distance(goal));
-        }
-        ik.hand_goal = hand_goals(&ik, profile, &support);
-        let mut changes = [Quat::IDENTITY; JOINTS];
-        for (i, &joint) in joints.iter().enumerate() {
-            if let Ok(mut tf) = transforms.get_mut(joint) {
-                changes[i] = (tf.rotation * original[i].inverse()).normalize();
-                tf.rotation = original[i].slerp(tf.rotation, ik.detail);
-            }
-        }
-        ik.cached_changes = Some(changes);
-        ik.cached_pose_weapon = posed_weapon;
     }
 
     perf.ik_us = start.elapsed().as_micros() as u32;
+}
+
+/// One rider's leg, weapon and support-hand solve, written into `frames`.
+fn solve_rider(
+    shared: &Shared,
+    rider_entity: Entity,
+    bones: &AimBones,
+    ik: &mut RiderIkState,
+    aim: &crate::game::riders::AimTracker,
+    tally: &mut Tally,
+    frames: &mut BoneFrames,
+) {
+    let (dt, blend) = (shared.dt, shared.blend);
+    tally.lod[ik.lod as usize] += 1;
+    ik.leg_weight += (ik.leg_target_weight - ik.leg_weight) * blend;
+    ik.offhand_weight += (ik.offhand_target_weight - ik.offhand_weight) * blend;
+    ik.debug_stirrup_l = None;
+    ik.debug_stirrup_r = None;
+    ik.debug_grip_l = None;
+
+    let joints = chain(bones);
+    let profile = presentation::profile::for_weapon(ik.weapon_id);
+    let eye = shared
+        .look
+        .filter(|v| v.first && v.human == Some(rider_entity));
+    let live = ik
+        .stroke
+        .filter(|_| !ik.stowed && (eye.is_some() || profile.third_person_pose));
+    // The weapon-led arm fades in and out instead of popping on aim start, stop or a view
+    // switch; while fading out it keeps the last stroke it had.
+    let goal = if live.is_some() { 1.0 } else { 0.0 };
+    ik.pose_weight += (goal - ik.pose_weight) * (1.0 - (-dt * 16.0).exp());
+    if live.is_some() {
+        ik.last_stroke = live;
+    } else if ik.pose_weight < 0.02 || ik.stowed {
+        ik.last_stroke = None;
+        ik.pose_weight = 0.0;
+    }
+    ik.sight.step(eye.is_some(), dt);
+    let pose = live.or(ik.last_stroke);
+    let posed_weapon = ik
+        .weapon_entity
+        .zip(pose)
+        .map(|(weapon, _)| (weapon, ik.weapon_id));
+    if posed_weapon != ik.cached_pose_weapon {
+        ik.cached_pose_weapon = None;
+    }
+    if let Some(adjusted) = ik.adjusted_weapon
+        && Some(adjusted) != posed_weapon.map(|(entity, _)| entity)
+    {
+        if !ik.stowed
+            && Some(adjusted) == ik.weapon_entity
+            && let Some(transform) = frames.local_mut(adjusted)
+        {
+            *transform = Transform::IDENTITY;
+        }
+        ik.adjusted_weapon = None;
+    }
+    let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
+    ik.detail += (goal - ik.detail) * blend;
+    if !ik.lod.run_procedural(shared.frame) || ik.detail < 0.002 {
+        if let Some(cache) = ik.cached_changes
+            && ik.detail >= 0.002
+        {
+            let count = if ik.cached_pose_weapon.is_some() {
+                JOINTS
+            } else {
+                UNPOSED_JOINTS
+            };
+            for (&joint, delta) in joints[..count].iter().zip(cache) {
+                if let Some(tf) = frames.local_mut(joint) {
+                    tf.rotation =
+                        (Quat::IDENTITY.slerp(delta, ik.detail) * tf.rotation).normalize();
+                }
+            }
+        }
+        if ik.detail < 0.002 {
+            ik.hand_goal = [None, None];
+        }
+        return;
+    }
+    // Original slots are authored in the clip. Only an active socket-driven stroke owns both arms.
+    let count = if posed_weapon.is_some() {
+        JOINTS
+    } else {
+        UNPOSED_JOINTS
+    };
+    let joints = &joints[..count];
+    let mut original = [Quat::IDENTITY; JOINTS];
+    for (old, &joint) in original.iter_mut().zip(joints) {
+        *old = frames.local(joint).map_or(Quat::IDENTITY, |tf| tf.rotation);
+    }
+    tally.legs += leg_ik::solve_legs(bones, ik, shared.sockets, frames);
+    let sockets = shared.sockets.get(rider_entity).ok();
+    let mut weapon_world = None;
+    if let (Some((weapon, _)), Some(stroke), Some(sockets)) = (posed_weapon, pose, sockets) {
+        weapon_world = weapon_pose::apply(
+            bones,
+            sockets,
+            weapon,
+            shared.sockets.get(weapon).ok(),
+            profile,
+            stroke,
+            ik.pose_weight,
+            eye,
+            &mut ik.sight,
+            aim,
+            frames,
+        );
+        if weapon_world.is_some() {
+            ik.adjusted_weapon = Some(weapon);
+        }
+    }
+    let support = hand_ik::solve_offhand(
+        bones,
+        sockets,
+        ik,
+        profile,
+        weapon_world,
+        shared.sockets,
+        frames,
+    );
+    tally.hands += support.chains;
+    ik.debug_grip_l = support.goal;
+    if ik.lod == AnimLodTier::Local
+        && ik.offhand_target == OffhandTarget::WeaponForend
+        && let (Some(goal), Some(reached)) = (support.goal, support.reached)
+    {
+        tally.palm_error_mm = Some(1000.0 * reached.distance(goal));
+    }
+    ik.hand_goal = hand_goals(ik, profile, &support);
+    let mut changes = [Quat::IDENTITY; JOINTS];
+    for (i, &joint) in joints.iter().enumerate() {
+        if let Some(tf) = frames.local_mut(joint) {
+            changes[i] = (tf.rotation * original[i].inverse()).normalize();
+            tf.rotation = original[i].slerp(tf.rotation, ik.detail);
+        }
+    }
+    ik.cached_changes = Some(changes);
+    ik.cached_pose_weapon = posed_weapon;
 }

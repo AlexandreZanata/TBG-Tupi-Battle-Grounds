@@ -5,7 +5,8 @@ use bevy::prelude::*;
 
 use super::{
     OffhandTarget, RiderIkState,
-    math::{apply_two_bone_chain, compose_to_world},
+    bone_frames::BoneFrames,
+    math::apply_two_bone_chain,
     weapon_pose::{Arm, arm, body_palm, reach_palm, weapon_palm, weapon_socket},
 };
 use crate::assets::{AimBones, ResolvedSockets};
@@ -33,16 +34,15 @@ fn anchor(
     weapon_sockets: Option<&ResolvedSockets>,
     body: &ResolvedSockets,
     resting: Vec3,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Vec3 {
     let at = if let Some(name) = key.at.strip_prefix("body.") {
         body.entities
             .get(name)
-            .and_then(|e| compose_to_world(*e, parents, transforms))
+            .and_then(|e| frames.world(*e))
             .map(|g| g.translation())
     } else {
-        weapon_socket(weapon, weapon_sockets, &key.at, parents, transforms)
+        weapon_socket(weapon, weapon_sockets, &key.at, frames)
             .map(|local| weapon_world.transform_point(local.translation))
             // The primary palm is the weapon's origin when the file has no palm socket.
             .or_else(|| (key.at == "hand_primary").then(|| weapon_world.translation()))
@@ -59,22 +59,19 @@ pub(super) fn solve_offhand(
     profile: &Profile,
     weapon_world: Option<GlobalTransform>,
     sockets_q: &Query<&ResolvedSockets>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Support {
     if ik.offhand_weight <= 0.02 {
         return Support::default();
     }
     match ik.offhand_target {
         OffhandTarget::None => Support::default(),
-        OffhandTarget::SaddleHorn => saddle_horn(bones, body, ik, sockets_q, parents, transforms),
+        OffhandTarget::SaddleHorn => saddle_horn(bones, body, ik, sockets_q, frames),
         OffhandTarget::WeaponForend => {
             let (Some(weapon), Some(body)) = (ik.weapon_entity, body) else {
                 return Support::default();
             };
-            let Some(weapon_world) =
-                weapon_world.or_else(|| compose_to_world(weapon, parents, transforms))
-            else {
+            let Some(weapon_world) = weapon_world.or_else(|| frames.world(weapon)) else {
                 return Support::default();
             };
             let weapon_sockets = sockets_q.get(weapon).ok();
@@ -88,8 +85,7 @@ pub(super) fn solve_offhand(
                 weapon_sockets,
                 "hand_support",
                 profile.palm_support,
-                parents,
-                transforms,
+                frames,
             );
             let resting_at = weapon_world.transform_point(resting.translation);
             let rotation = weapon_world.rotation() * resting.rotation;
@@ -101,7 +97,7 @@ pub(super) fn solve_offhand(
                 });
             let (goal, pose) = match keyed {
                 Some((from, to, s)) => {
-                    let place = |key| {
+                    let mut place = |key| {
                         anchor(
                             key,
                             weapon,
@@ -109,8 +105,7 @@ pub(super) fn solve_offhand(
                             weapon_sockets,
                             body,
                             resting_at,
-                            parents,
-                            transforms,
+                            frames,
                         )
                     };
                     (place(from).lerp(place(to), s), support_pose(from, to, s))
@@ -125,8 +120,7 @@ pub(super) fn solve_offhand(
                 Transform::from_translation(goal).with_rotation(rotation),
                 pole,
                 ik.offhand_weight,
-                parents,
-                transforms,
+                frames,
             );
             Support {
                 chains: u16::from(reached.is_some()),
@@ -146,11 +140,10 @@ fn place_support(
     palm: Transform,
     pole: Vec3,
     weight: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Vec3> {
-    let local = body_palm(body, arm, parents, transforms);
-    reach_palm(bones, arm, local, palm, pole, weight, parents, transforms).map(|g| g.translation())
+    let local = body_palm(body, arm, frames);
+    reach_palm(bones, arm, local, palm, pole, weight, frames).map(|g| g.translation())
 }
 
 /// Relaxed left hand resting on the saddle horn while riding.
@@ -159,16 +152,14 @@ fn saddle_horn(
     body: Option<&ResolvedSockets>,
     ik: &mut RiderIkState,
     sockets_q: &Query<&ResolvedSockets>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Support {
     let horn = ik
         .saddle_entity
         .and_then(|saddle| sockets_q.get(saddle).ok())
         .and_then(|sockets| sockets.entities.get("saddle_horn").copied())
-        .and_then(|horn| compose_to_world(horn, parents, transforms));
-    let (Some(horn), Some(chest)) = (horn, compose_to_world(bones.spine_03, parents, transforms))
-    else {
+        .and_then(|horn| frames.world(horn));
+    let (Some(horn), Some(chest)) = (horn, frames.world(bones.spine_03)) else {
         return Support::default();
     };
     // The authored grip is inside the palm, distal to the hand bone origin at the wrist.
@@ -186,13 +177,12 @@ fn saddle_horn(
         bones.upperarm_len,
         bones.forearm_len,
         None,
-        parents,
-        transforms,
+        frames,
     );
     Support {
         chains: u16::from(reached),
         goal: Some(target),
-        reached: compose_to_world(palm, parents, transforms).map(|g| g.translation()),
+        reached: frames.world(palm).map(|g| g.translation()),
         pose: Some((
             Side::Left,
             crate::game::presentation::hands::HANDS
