@@ -463,6 +463,10 @@ impl RegionState {
         if !next.clear_terrain(&self.definition) {
             return true;
         }
+        if self.dynamic_contact() {
+            // ADR-0044: bodies are resolved together after every proposal, by mass.
+            return false;
+        }
         let reach = (next.half_length + next.half_width) as i32
             + crate::content::MAX_TORSO_HALF_LENGTH_CM
             + 300

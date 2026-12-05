@@ -66,6 +66,38 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 - **Anti-blocking safeguards**: Passage triggers, arrival spawn pads, Casa da Montaria yard, and disconnected characters in disconnect grace never deadlock live player movement.
 - **Multi-ring dismount landing**: Evaluates 8 deterministic directions across two rings (`dismount_offset_cm` and `dismount_offset_cm + 55 cm`), requiring both static walkability and `point_clear_of_bodies` so a dismounting rider never lands inside another player, mount, creature, or obstacle.
 
+## Proposed — Dynamic Body Contact (MOTION11, ADR-0044)
+
+Replaces MOTION08 circles between living bodies when `content/physics/bodies.json` sets `contact.mode` to `dynamic`. `legacy` (or no physics entry) restores MOTION08–09 exactly. All values are experimental (**Proposed**).
+
+- **Contact volumes.** Every living body is one to three capsules along its facing, measured offline from its model. Examples:
+  - Explorer on foot: a 20 cm circle.
+  - Adult Raptor: torso r 29 cm plus head.
+  - Toxodon: torso r 57 cm, 156 cm long, plus head.
+  - Tyrannosaurus Rex: three capsules including the tail.
+- **Mass and mobility.** Mass in kg, mobility, resistance and friction in ‰, and a per-tick push cap. Examples:
+
+  | Body | Mass | Mobility / resistance / friction | Push cap |
+  |---|---|---|---|
+  | Explorer on foot | 80 kg | 1000 / 200 / 300 ‰ | 4 cm |
+  | Starter Raptor (young / adult / alpha) | 250 / 380 / 550 kg | 1000 / 300 / 250 ‰ | 6 cm |
+  | Capybara | 50 kg | | |
+  | Toxodon | 1,100 kg | | |
+  | Tyrannosaurus Rex | 7,000 kg | 500 / 700 / 400 ‰ | 3 cm |
+  | Ancestral Brontosaurus | 15,000 kg | | 2 cm |
+  | Service NPC | 75–85 kg | 300 ‰ mobility | |
+
+  A ridden mount adds the rider's 80 kg. A parked mount moves at 40 % of its mobility. Mass never decreases with Evolution, and genes never change any of these values.
+- **Solver.**
+  - Broad-phase cell 256 cm.
+  - 3 iterations with early exit, 2 cm skin.
+  - Push boost up to 3× by mass ratio.
+  - No bounce, sliding allowed, never through walls, never through bodies.
+- **Pushing is not combat.** A push never damages, never counts as an attack or a crime, never changes facing and never sends anyone through a passage.
+- **Service NPCs** may be nudged up to 60 cm off their work path and recover 2 cm per tick.
+- **Chokepoints.** Explorers stay ghosts in passages, the stable yard and arrival pads, so nobody can block them.
+- **Reach is unchanged.** An attack also reaches a body pressed against its own contact volume when the gap between the volumes is within its range. A charge hits whatever its body runs into.
+
 ## Proposed — Dual Mounted Combat & Auto-Farm (ADR-0030)
 
 - **Simultaneous Mounted Dual Attack (`EntityAction::DualAttack = 8`)**: When mounted and issuing an attack (`AttackKind::Ranged`) against a target inside melee bite reach (`attack.range_cm`) while both mount melee (`Vitals::next_melee`) and equipped ranged weapon (`Vitals::next_attack`) cooldowns are ready, the authoritative server executes both hits simultaneously (`melee.damage_hp + weapon.damage_hp`) and broadcasts `EntityAction::DualAttack` (`action_seq` incremented once). Independent cooldowns (`next_melee` vs `next_attack`) allow the mount to bite (`EntityAction::Strike`) inside melee reach while the ranged weapon is reloading, and fire `EntityAction::Shoot` outside melee reach or while dismounted. Explicit `AttackKind::Melee` (`KeyE`) remains melee-only.
