@@ -30,6 +30,7 @@ pub(crate) mod i18n;
 mod ik;
 pub(crate) mod input;
 mod input_orders;
+mod interfaces;
 pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;

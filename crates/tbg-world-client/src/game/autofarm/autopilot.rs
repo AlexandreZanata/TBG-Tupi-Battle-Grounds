@@ -89,6 +89,7 @@ pub(in crate::game) fn drive_autopilot(
     stable: Res<StableUiState>,
     settings: Res<SettingsState>,
     map: Res<crate::game::map::TacticalMap>,
+    interface: Res<crate::game::interfaces::InterfaceFocus>,
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
     mut state: ResMut<AutoFarmState>,
@@ -106,7 +107,9 @@ pub(in crate::game) fn drive_autopilot(
 
     let focused = !settings.open && window.single().is_ok_and(|w| w.focused);
     let manual_wasd = input::direction(&keys, focused) != (0, 0);
-    let manual_esc = focused && !map.captures_input() && keys.just_pressed(KeyCode::Escape);
+    // An Esc that closes an interface only closes it.
+    let manual_esc =
+        focused && !map.captures_input() && !interface.open && keys.just_pressed(KeyCode::Escape);
     let over_ui = panels
         .iter()
         .any(|(cursor, node)| node.display != Display::None && cursor.cursor_over());

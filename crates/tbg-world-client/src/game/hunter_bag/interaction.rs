@@ -123,7 +123,8 @@ pub(in crate::game) fn update(
         accept(action, &mut state, &previous.entries, &frame);
     }
     if accepts_input && ui.window.focused {
-        if ui.keys.just_pressed(KeyCode::KeyB) {
+        // B also closes settings; that press must not open the bag behind it.
+        if ui.keys.just_pressed(KeyCode::KeyB) && !ui.settings.open {
             state.open = !state.open;
         }
         if ui.keys.just_pressed(KeyCode::Escape) && state.open {

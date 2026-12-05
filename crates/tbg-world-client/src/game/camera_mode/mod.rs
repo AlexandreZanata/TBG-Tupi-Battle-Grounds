@@ -24,8 +24,14 @@ impl Plugin for CameraModePlugin {
         #[cfg(not(target_arch = "wasm32"))]
         trace::install(app);
         app.init_resource::<Look>()
+            .init_resource::<super::interfaces::InterfaceFocus>()
             .add_systems(Startup, controls::reticle)
-            .add_systems(PreUpdate, controls::sample.after(bevy::input::InputSystems))
+            .add_systems(
+                PreUpdate,
+                (super::interfaces::track, controls::sample)
+                    .chain()
+                    .after(bevy::input::InputSystems),
+            )
             .add_systems(Update, (preferences::update, tuning::update))
             .add_systems(
                 Update,
@@ -65,6 +71,10 @@ pub(in crate::game) struct Look {
     pub command: bool,
     /// Frames of mouse motion to ignore after capture (the cursor recentring is not a look).
     settle: u8,
+    /// The pointer yielded to an interface from first-person play and returns when none is open.
+    resume: bool,
+    /// The left button has stayed down since capture: holding it does not fire.
+    latched: bool,
     /// The body under the reticle this frame, and whether it is a creature.
     pub aimed: Option<((u64, u64), bool)>,
     /// A click that came during the reload fires once the weapon is ready.

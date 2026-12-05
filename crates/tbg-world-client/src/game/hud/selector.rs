@@ -88,6 +88,11 @@ pub(in crate::game) struct KeyboardFocus {
     captured: bool,
 }
 impl KeyboardFocus {
+    /// The Auto-Farm menu holds the keyboard and pointer (F6).
+    pub(in crate::game) fn farm_menu(&self) -> bool {
+        self.menu == Some(Menu::Farm)
+    }
+
     pub(in crate::game) fn settings_content(&self, choice: Choice) -> bool {
         self.menu == Some(Menu::Settings)
             && !matches!(choice, Choice::SettingsTab(_) | Choice::SettingsClose)

@@ -1,27 +1,29 @@
-//! Relative pointer capture and reticle selection through the existing combat intention path.
+//! Relative pointer capture, its automatic return after interfaces close, and reticle selection
+//! through the existing combat intention path.
 
 use super::{CameraMode, Look, scene};
 use crate::game::{
-    self, ClientStatus, GameCatalog, GameFrame, Link, Session, settings::SettingsState,
+    self, ClientStatus, GameCatalog, GameFrame, Link, Session, interfaces::InterfaceFocus,
+    settings::SettingsState,
 };
 use bevy::{
-    ecs::system::SystemParam,
     input::mouse::AccumulatedMouseMotion,
     prelude::*,
     ui::{FocusPolicy, RelativeCursorPosition},
     window::{CursorGrabMode, CursorOptions, PrimaryWindow},
 };
 
-#[derive(SystemParam)]
-pub(super) struct Panels<'w> {
-    bag: Res<'w, game::hunter_bag::HunterBagState>,
-    services: Res<'w, game::city::ServiceContext>,
-    stable: Res<'w, game::stable::StableUiState>,
-    roster: Res<'w, game::roster::RosterState>,
-    map: Res<'w, game::map::TacticalMap>,
-    trader: Res<'w, game::farmers::InteractionState>,
-    help: Res<'w, game::hud::ControlsHelpOpen>,
-}
+/// Keys that open an interface: the pointer yields on the press, before the interface appears.
+const MENU_KEYS: [KeyCode; 7] = [
+    KeyCode::KeyB,
+    KeyCode::KeyO,
+    KeyCode::KeyM,
+    KeyCode::KeyJ,
+    KeyCode::KeyH,
+    KeyCode::KeyG,
+    KeyCode::F6,
+];
+
 #[derive(PartialEq, Eq, Debug)]
 enum Pointer {
     Free,
@@ -39,6 +41,36 @@ fn pointer(captured: bool, blocked: bool, engage: bool) -> Pointer {
         Pointer::Free
     }
 }
+
+/// What the pointer gate sees this frame.
+#[derive(Clone, Copy, Default)]
+struct Moment {
+    /// The pointer is in first-person play right now.
+    captured: bool,
+    /// A blocking interface was open when this frame's input arrived.
+    panel: bool,
+    /// An interface key was pressed.
+    opening: bool,
+    /// Esc with nothing open: the player frees the pointer on purpose.
+    release: bool,
+    focused: bool,
+    /// First person in an active session.
+    playing: bool,
+}
+
+/// Whether the pointer returns to first-person play once nothing holds it. It does after the
+/// interfaces it yielded to close, but not after an explicit release, after leaving first
+/// person, or after losing focus with no interface open (Alt+Tab wants a click back).
+fn resume(owed: bool, now: Moment) -> bool {
+    if !now.playing || now.release {
+        false
+    } else if !now.focused {
+        owed && now.panel
+    } else {
+        owed || (now.captured && (now.panel || now.opening))
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn sample(
     time: Res<Time>,
@@ -46,7 +78,7 @@ pub(super) fn sample(
     mouse: Res<ButtonInput<MouseButton>>,
     motion: Res<AccumulatedMouseMotion>,
     frame: Res<GameFrame>,
-    panels: Panels,
+    interface: Res<InterfaceFocus>,
     mut prefs: ResMut<SettingsState>,
     mut window: Single<(&mut Window, &mut CursorOptions), With<PrimaryWindow>>,
     mut look: ResMut<Look>,
@@ -54,14 +86,7 @@ pub(super) fn sample(
     mut orders: ResMut<game::orders::Orders>,
 ) {
     let (window, cursor) = &mut *window;
-    let panel = prefs.open
-        || panels.services.open
-        || panels.bag.open
-        || panels.stable.open
-        || panels.roster.open
-        || panels.map.open
-        || panels.trader.open
-        || panels.help.0;
+    let panel = interface.open;
     let toggle = keys.just_pressed(KeyCode::KeyV)
         && !panel
         && window.focused
@@ -86,16 +111,15 @@ pub(super) fn sample(
         orders.cancel();
     }
     look.first = first;
-    let opening = keys.any_just_pressed([
-        KeyCode::KeyB,
-        KeyCode::KeyO,
-        KeyCode::KeyM,
-        KeyCode::KeyJ,
-        KeyCode::KeyH,
-        KeyCode::KeyG,
-        KeyCode::F6,
-        KeyCode::Escape,
-    ]);
+    let now = Moment {
+        captured: look.captured && cursor.grab_mode != CursorGrabMode::None,
+        panel,
+        opening: keys.any_just_pressed(MENU_KEYS),
+        release: keys.just_pressed(KeyCode::Escape) && !panel,
+        focused: window.focused,
+        playing: first && frame.status == ClientStatus::Active,
+    };
+    look.resume = resume(look.resume, now);
     let pressed = mouse.just_pressed(MouseButton::Left);
     let commanded = mouse.just_pressed(MouseButton::Right);
     let over = pressed
@@ -104,9 +128,9 @@ pub(super) fn sample(
             .iter()
             .any(|(c, n, v)| !n.is_empty() && v.get() && c.cursor_over());
     let state = pointer(
-        look.captured && cursor.grab_mode != CursorGrabMode::None,
-        !first || panel || opening || !window.focused || frame.status != ClientStatus::Active,
-        (pressed && !over) || toggle,
+        now.captured,
+        !now.playing || panel || now.opening || now.release || !now.focused,
+        (pressed && !over) || toggle || look.resume,
     );
     look.fire = false;
     look.space = false;
@@ -123,12 +147,16 @@ pub(super) fn sample(
             }
         }
         Pointer::Acquire => {
+            // The view keeps the yaw and pitch it had; only the cursor is recentred and hidden.
             let mid = Vec2::new(window.width(), window.height()) * 0.5;
             window.set_cursor_position(Some(mid));
             cursor.grab_mode = CursorGrabMode::Locked;
             cursor.visible = false;
             look.captured = true;
+            look.resume = false;
             look.settle = SETTLE_FRAMES;
+            // A button still held from the click that closed a menu or took the pointer never fires.
+            look.latched = true;
         }
         Pointer::Captured => {
             let tune = prefs.camera;
@@ -152,9 +180,12 @@ pub(super) fn sample(
             };
             look.yaw += (look.desired_yaw - look.yaw) * gain;
             look.pitch += (look.desired_pitch - look.pitch) * gain;
+            if !mouse.pressed(MouseButton::Left) {
+                look.latched = false;
+            }
             look.space = keys.just_pressed(KeyCode::Space);
             look.fire = pressed || look.space;
-            look.trigger = mouse.pressed(MouseButton::Left);
+            look.trigger = mouse.pressed(MouseButton::Left) && !look.latched;
             look.command = commanded;
         }
     }
@@ -344,6 +375,7 @@ pub(super) fn show_reticle(
         };
     }
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -353,5 +385,75 @@ mod tests {
         assert_eq!(pointer(true, true, true), Pointer::Free);
         assert_eq!(pointer(false, false, false), Pointer::Free);
         assert_eq!(pointer(true, false, true), Pointer::Captured);
+    }
+
+    #[test]
+    fn closing_the_last_interface_gives_the_pointer_back_but_alt_tab_and_esc_do_not() {
+        let play = Moment {
+            captured: true,
+            focused: true,
+            playing: true,
+            ..default()
+        };
+        // G near a counter: the pointer yields on the press and is owed back.
+        let owed = resume(
+            false,
+            Moment {
+                opening: true,
+                ..play
+            },
+        );
+        assert!(owed);
+        // While the counter is open the pointer is free but still owed, even across Alt+Tab.
+        let open = Moment {
+            captured: false,
+            panel: true,
+            ..play
+        };
+        assert!(resume(owed, open));
+        assert!(resume(
+            owed,
+            Moment {
+                focused: false,
+                ..open
+            }
+        ));
+        // Once nothing is open, it comes back.
+        let closed = Moment {
+            captured: false,
+            ..play
+        };
+        assert!(resume(owed, closed));
+        assert_eq!(
+            pointer(false, false, resume(owed, closed)),
+            Pointer::Acquire
+        );
+        // Never while another interface is still open.
+        assert_eq!(pointer(false, true, resume(owed, open)), Pointer::Free);
+        // Esc with nothing open frees it on purpose; Alt+Tab during play wants a click back.
+        assert!(!resume(
+            false,
+            Moment {
+                release: true,
+                ..play
+            }
+        ));
+        assert!(!resume(
+            true,
+            Moment {
+                focused: false,
+                ..closed
+            }
+        ));
+        // A menu opened with the pointer already free leaves it free.
+        assert!(!resume(false, open));
+        // Leaving first person drops the claim.
+        assert!(!resume(
+            true,
+            Moment {
+                playing: false,
+                ..closed
+            }
+        ));
     }
 }

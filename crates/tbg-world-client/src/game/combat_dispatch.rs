@@ -79,6 +79,7 @@ pub(super) fn auto_strike(
 pub(super) fn combat_input(
     keys: Res<ButtonInput<KeyCode>>,
     look: Res<super::camera_mode::Look>,
+    interface: Res<super::interfaces::InterfaceFocus>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
@@ -101,7 +102,8 @@ pub(super) fn combat_input(
             orders.give(orders::Order::Engage(key));
         }
     }
-    if keys.just_pressed(KeyCode::Escape) {
+    // An Esc that closes an interface only closes it.
+    if keys.just_pressed(KeyCode::Escape) && !interface.open {
         orders.cancel();
         session.sync.clear_target();
     }
