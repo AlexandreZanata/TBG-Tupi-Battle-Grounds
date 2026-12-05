@@ -528,6 +528,53 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "bacamarte_aprendiz": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3888552,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/bacamarte_aprendiz/lod0.glb",
+          "sha256": "31ca9e21a061215903bdb977fce5aa40c514afcc6cfc64f37cf9048e946efa9c",
+          "triangles": 4896
+        },
+        "lod1": {
+          "bytes": 319964,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/bacamarte_aprendiz/lod1.glb",
+          "sha256": "505fdcea6e76c90f9ed7e7e61dc3e3c8b22f6e5729bd9d53509a2b811017585c",
+          "triangles": 684
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/bacamarte_aprendiz/provenance.json",
+        "sha256": "3ca5b6121541fe7049f98fb9440c945af1d41ae9c2411504ebe039a8112f97bb"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "reload_hammer": "socket_reload_hammer",
+        "reload_muzzle": "socket_reload_muzzle",
+        "reload_pan": "socket_reload_pan",
+        "reload_ramrod": "socket_reload_ramrod",
+        "sight": "socket_sight"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "bacamarte_silex": {
       "attach": {
         "mode": "socket",
@@ -681,6 +728,52 @@
       },
       "rig": "paleo_bauruemys_v1",
       "type": "creature",
+      "visual_review": "pending"
+    },
+    "besta_aprendiz": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3826052,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/besta_aprendiz/lod0.glb",
+          "sha256": "eae57a89e423f775c19ddddd37848e5e9749b0058927c2e2584189161535b171",
+          "triangles": 3656
+        },
+        "lod1": {
+          "bytes": 304136,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/besta_aprendiz/lod1.glb",
+          "sha256": "55f850d46534836b90ea7630bd8c8ce8c7df9749d01a8235801ad1c26fc39b98",
+          "triangles": 732
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/besta_aprendiz/provenance.json",
+        "sha256": "afd6ee8a1d3c951a8381597df7cf607d11d96d0b3d471115e0322548ad6d42aa"
+      },
+      "sockets": {
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "hand_primary": "socket_hand_primary",
+        "hand_support": "socket_hand_support",
+        "projectile_origin": "socket_projectile_origin",
+        "reload_groove": "socket_reload_groove",
+        "reload_latch": "socket_reload_latch",
+        "reload_string": "socket_reload_string",
+        "sight": "socket_sight"
+      },
+      "type": "equipment",
       "visual_review": "pending"
     },
     "besta_tupi": {
@@ -6319,6 +6412,6 @@
     }
   },
   "retired": [],
-  "revision": 531,
+  "revision": 535,
   "schema_version": 1
 }

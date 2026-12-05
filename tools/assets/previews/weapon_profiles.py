@@ -1,8 +1,9 @@
 """Render two-slot equipment profiles from the actual production GLBs in Blender.
 
-Run blender -b -t 2 --python-exit-code 1 -P tools/assets/previews/weapon_profiles.py.
+Run blender -b -t 2 --python-exit-code 1 -P tools/assets/previews/weapon_profiles.py [-- --only ID ...].
 """
 
+import sys
 from pathlib import Path
 from math import atan2
 
@@ -21,6 +22,8 @@ VIEWS = {
     'arco_longo_ipe': (.85, -.45, .23),
     'arco_explorador': (.85, -.45, .23),
     'mosquete_cacador_alfa': (.91, -.14, .38),
+    'besta_aprendiz': (.53, -.35, .85),
+    'bacamarte_aprendiz': (.95, -.20, .28),
 }
 
 
@@ -77,5 +80,11 @@ def render(name, direction):
 
 
 OUT.mkdir(parents=True, exist_ok=True)
+# `-- --only ID ...` re-renders just those profiles, leaving the other PNGs untouched.
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+ONLY = set(ARGS[ARGS.index('--only') + 1:]) if '--only' in ARGS else set()
+if ONLY - set(VIEWS):
+    raise ValueError(f'unknown weapon profile: {sorted(ONLY - set(VIEWS))}')
 for item, angle in VIEWS.items():
-    render(item, angle)
+    if not ONLY or item in ONLY:
+        render(item, angle)

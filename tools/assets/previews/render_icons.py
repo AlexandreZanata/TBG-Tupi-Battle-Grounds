@@ -22,6 +22,9 @@ ICONS = [
     ("bag_explorer_pack", "equipment/bag_explorer_pack/lod0.glb", (0.58, -1.0, 0.26), 2.15, 0.02),
     ("besta_tupi", "equipment/besta_tupi/lod0.glb", (-0.82, -0.42, 0.36), 1.95, 0.0),
     ("bacamarte_silex", "equipment/bacamarte_silex/lod0.glb", (-0.88, -0.34, 0.24), 1.88, 0.0),
+    # Starter-path apprentice recolours share their originals' geometry and framing.
+    ("besta_aprendiz", "equipment/besta_aprendiz/lod0.glb", (-0.82, -0.42, 0.36), 1.95, 0.0),
+    ("bacamarte_aprendiz", "equipment/bacamarte_aprendiz/lod0.glb", (-0.88, -0.34, 0.24), 1.88, 0.0),
     ("carabina_explorador", "equipment/carabina_explorador/lod0.glb", (-0.90, -0.30, 0.22), 1.80, 0.0),
     ("pistola_silex_dupla", "equipment/pistola_silex_dupla/lod0.glb", (-0.78, -0.52, 0.32), 1.86, 0.0),
     ("arco_longo_ipe", "equipment/arco_longo_ipe/lod0.glb", (-0.84, -0.44, 0.16), 1.88, 0.0),

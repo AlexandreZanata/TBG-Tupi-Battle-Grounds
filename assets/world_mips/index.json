@@ -9766,6 +9766,60 @@
    }
   ]
  },
+ "equipment/bacamarte_aprendiz/lod0.glb": {
+  "file": "163e91c56b1321ed31ca5b38.png",
+  "recipe": "ad24bfdc4ccab673eecd5d3e88ddbf37f92deb1ea25c05a35d25d0f9a3e63c88",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4029424138,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3438645721,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3089621188,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/bacamarte_aprendiz/lod1.glb": {
+  "file": "60237ac0fc1c578ff4561fb4.png",
+  "recipe": "567e51973dad5dac540b4b99e0f12ea3605cc90ea68be6acf4b6b39ce80337ac",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2202750236,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3815024905,
+    "width": 128
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4158126497,
+    "width": 512
+   }
+  ]
+ },
  "equipment/bacamarte_silex/lod0.glb": {
   "file": "21faa13e914877cb9b204141.png",
   "recipe": "ab03bdc99d5bc179db25e79f207c2b3556d57b0615ca448532b9e11ecfdf354c",
@@ -9870,6 +9924,60 @@
     "index": 2,
     "role": "albedo",
     "stamp": 2272893083,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/besta_aprendiz/lod0.glb": {
+  "file": "b7f338765fd22052cdc85020.png",
+  "recipe": "afe4bc2277b58c6727eafa356079d29973fc10adbc583d6a5779e6672a05a5fe",
+  "textures": [
+   {
+    "height": 2048,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2815804898,
+    "width": 2048
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1728559361,
+    "width": 512
+   },
+   {
+    "height": 2048,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2279286966,
+    "width": 2048
+   }
+  ]
+ },
+ "equipment/besta_aprendiz/lod1.glb": {
+  "file": "c76ea4419866bdbdcd335e03.png",
+  "recipe": "83523af26562e2fc54a932b6d51fdf64bfaa13c28164c6334569aa19f4b703e7",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1307982228,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4162813024,
+    "width": 128
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4099650765,
     "width": 512
    }
   ]
