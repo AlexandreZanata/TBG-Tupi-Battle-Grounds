@@ -3,8 +3,11 @@
 The authoritative collider is a circle around the model origin; this prints how far the
 published mesh actually reaches from that origin in the `Idle` pose (frame 0, armature
 deformed): half-width (|x|), front (+z, glTF forward) and back (-z), for the whole body and
-for a torso band at 25-80 % of the height. Scales follow `presentation_scale` in the client:
-evolution forms and juveniles use their footprint ratio, everything else 1.0. Run:
+for a torso band at 25-80 % of the height, plus the half-width in 10 cm slices along the
+body axis for the torso band (`slices`) and the whole body (`full_slices`), which
+`fit_body_capsules.py` turns into contact capsules. Scales
+follow `presentation_scale` in the client: evolution forms and juveniles use their footprint
+ratio, everything else 1.0. Run:
 
 blender --background --factory-startup --python tools/assets/previews/body_extents.py -- \
     assets mesh_extents.json
@@ -44,7 +47,19 @@ TARGETS = (
     ("ancestral_brontosaurus", "creatures/ancestral_brontosaurus/lod0.glb", 1.0),
     ("buitreraptor", "creatures/buitreraptor/lod0.glb", 1.0),
     ("austroraptor", "creatures/austroraptor/lod0.glb", 1.0),
+    ("aucasaurus", "creatures/aucasaurus/lod0.glb", 1.0),
+    ("aucasaurus_alpha", "creatures/aucasaurus_alpha/lod0.glb", 1.0),
+    ("bauruemys", "creatures/bauruemys/lod0.glb", 1.0),
+    ("campinasuchus", "creatures/campinasuchus/lod0.glb", 1.0),
+    ("gasparinisaura", "creatures/gasparinisaura/lod0.glb", 1.0),
+    ("jakapil", "creatures/jakapil/lod0.glb", 1.0),
+    ("mussaurus", "creatures/mussaurus/lod0.glb", 1.0),
+    ("secernosaurus", "creatures/secernosaurus/lod0.glb", 1.0),
+    ("stegouros", "creatures/stegouros/lod0.glb", 1.0),
+    ("forest_creature", "creatures/placeholder_forest_creature/lod0.glb", 1.0),
 )
+
+SLICE_CM = 10
 
 
 def idle_action():
@@ -90,6 +105,15 @@ def extents(points):
     }
 
 
+def slices(points):
+    """Half-width per 10 cm slice along +z, keyed by the slice's low edge in cm."""
+    widths = {}
+    for x, _, z in points:
+        key = int((z * 100) // SLICE_CM) * SLICE_CM
+        widths[key] = max(widths.get(key, 0.0), abs(x) * 100)
+    return {str(key): round(widths[key], 1) for key in sorted(widths)}
+
+
 def measure(path, scale):
     points = model_points(path, scale)
     low = min(p[1] for p in points)
@@ -101,6 +125,8 @@ def measure(path, scale):
         "height_cm": round(height * 100, 1),
         "full": extents(points),
         "torso_band": extents(torso),
+        "slices": slices(torso),
+        "full_slices": slices(points),
     }
 
 
