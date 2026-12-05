@@ -560,6 +560,12 @@ impl Owner {
             if let Some((_, timing)) = self.health.region_timings.get_mut(index) {
                 timing.record(due, started, Instant::now());
             }
+            if let (Some(totals), Some(state)) = (
+                self.health.region_contacts.get_mut(index),
+                self.world.region(region),
+            ) {
+                totals.record(state.contact_stats());
+            }
         }
         self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
         self.collect_passages(passages);
