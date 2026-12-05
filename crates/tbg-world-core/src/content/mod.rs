@@ -480,10 +480,16 @@ fn public_definitions(
     public.extend(farm.into_iter().map(|(_, row)| row));
     // ADR-0030: Casa da Montaria unlocked dinosaur mounts append after all
     // earlier ordinals (1..=10) so existing public ordinals never shift.
+    let (released_mounts, starter_lines): (Vec<_>, Vec<_>) =
+        mount.stable_mounts().iter().partition(|entry| {
+            matches!(
+                entry.key().split('-').next(),
+                Some("carnotaurus" | "ankylosaurus")
+            )
+        });
     public.extend(
-        mount
-            .stable_mounts()
-            .iter()
+        released_mounts
+            .into_iter()
             .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
     );
     let (roost, frontier): (Vec<_>, Vec<_>) = later
@@ -511,6 +517,12 @@ fn public_definitions(
             .chain(wildlife)
             .map(|(_, row)| row),
     );
+    // Revision 18 starter lines (ADR-0049) append last, each base followed by its forms.
+    public.extend(starter_lines.into_iter().flat_map(|entry| {
+        std::iter::once(entry.key())
+            .chain(entry.evolution().iter().map(|stage| stage.key()))
+            .map(|key| (DefinitionKind::Mount, key.to_owned()))
+    }));
     public
 }
 

@@ -6,6 +6,9 @@ use crate::{EntityHandle, NO_WEAPON, WorldError, entity::Character};
 
 /// Most weapon instances a character carries in the Hunter's Bag belt.
 pub const MAX_ARMED: usize = 2;
+/// The armed position of an explorer who holds no weapon and fights with the dinosaur's own
+/// attack (the claw slot). A weapon that breaks leaves the hand for it (ADR-0049).
+pub const UNARMED: u8 = u8::MAX;
 
 /// One carried weapon instance as persistence last confirmed it, worn by live shots.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -60,14 +63,42 @@ impl Arsenal {
     }
 }
 
+impl Arsenal {
+    /// The position to hold after a belt change: no weapon when the explorer chose none, the
+    /// weapon held before while it still works (none once it broke), else the first working one.
+    fn holding(previous: Option<&Arsenal>, weapons: &[ArmedWeapon]) -> u8 {
+        let working = |i: &usize| weapons.get(*i).is_some_and(|w| w.durability > 0);
+        if previous.is_some_and(|p| p.armed == UNARMED) {
+            return UNARMED;
+        }
+        let kept = previous
+            .and_then(Arsenal::armed)
+            .and_then(|held| weapons.iter().position(|w| w.instance == held.instance));
+        let position = match kept {
+            Some(i) => Some(i).filter(working),
+            None => (0..weapons.len()).find(working),
+        };
+        position
+            .and_then(|i| u8::try_from(i).ok())
+            .unwrap_or(UNARMED)
+    }
+}
+
 impl Character {
     /// One authoritative shot wears the armed instance by one point, however many
-    /// projectiles the client draws for it.
+    /// projectiles the client draws for it. The shot that breaks it puts it away.
     pub(crate) fn wear_armed(&mut self) {
-        if let Some(arsenal) = self.arsenal.as_mut()
-            && let Some(weapon) = arsenal.weapons.get_mut(usize::from(arsenal.armed))
-        {
-            weapon.durability = weapon.durability.saturating_sub(1);
+        let Some(arsenal) = self.arsenal.as_mut() else {
+            return;
+        };
+        let Some(weapon) = arsenal.weapons.get_mut(usize::from(arsenal.armed)) else {
+            return;
+        };
+        weapon.durability = weapon.durability.saturating_sub(1);
+        if weapon.durability == 0 {
+            arsenal.armed = UNARMED;
+            self.weapon_id = NO_WEAPON;
+            self.shot = None;
         }
     }
 }
@@ -129,9 +160,7 @@ impl RegionState {
             return Err(WorldError::InvalidContent);
         }
         let actor = self.entity_mut(handle)?.character_mut()?;
-        let mut armed_instance = None;
         if let Some(previous) = &actor.arsenal {
-            armed_instance = previous.armed().map(|w| w.instance);
             for weapon in &mut weapons {
                 if let Some(live) = previous
                     .weapons
@@ -142,25 +171,23 @@ impl RegionState {
                 }
             }
         }
-        let armed = armed_instance
-            .and_then(|i| weapons.iter().position(|w| w.instance == i))
-            .unwrap_or(0);
+        let armed = Arsenal::holding(actor.arsenal.as_ref(), &weapons);
         let mask = weapons.iter().fold(0u16, |m, w| m | (1 << w.weapon_id));
-        let ordinal = weapons.get(armed).map_or(NO_WEAPON, |w| w.weapon_id);
+        let ordinal = weapons
+            .get(usize::from(armed))
+            .map_or(NO_WEAPON, |w| w.weapon_id);
         if actor.weapon_id != ordinal {
             actor.shot = None;
         }
         actor.weapon_id = ordinal;
         actor.carried_weapons = mask;
         actor.entitled_weapons = mask;
-        actor.arsenal = Some(Arsenal {
-            weapons,
-            armed: u8::try_from(armed).unwrap_or(0),
-        });
+        actor.arsenal = Some(Arsenal { weapons, armed });
         Ok(())
     }
 
-    /// Arm the carried instance at `slot` of the belt. A broken weapon can be armed but not fired.
+    /// Arm the carried instance at `slot` of the belt, or `UNARMED` to fight with the dinosaur
+    /// alone. A broken weapon stays in the bag until it is repaired (ADR-0049).
     pub(super) fn arm_weapon(&mut self, handle: EntityHandle, slot: u8) -> Result<(), WorldError> {
         let entity = self.entity_mut(handle)?;
         if entity.vitals.hp == 0 {
@@ -171,15 +198,21 @@ impl RegionState {
             return Err(WorldError::TransferPending);
         }
         let arsenal = actor.arsenal.as_mut().ok_or(WorldError::InvalidContent)?;
-        let weapon = *arsenal
-            .weapons
-            .get(usize::from(slot))
-            .ok_or(WorldError::InvalidContent)?;
+        let held = if slot == UNARMED {
+            NO_WEAPON
+        } else {
+            arsenal
+                .weapons
+                .get(usize::from(slot))
+                .filter(|weapon| weapon.durability > 0)
+                .ok_or(WorldError::InvalidContent)?
+                .weapon_id
+        };
         arsenal.armed = slot;
-        if actor.weapon_id != weapon.weapon_id {
+        if actor.weapon_id != held {
             actor.shot = None;
         }
-        actor.weapon_id = weapon.weapon_id;
+        actor.weapon_id = held;
         Ok(())
     }
 
@@ -198,8 +231,10 @@ impl RegionState {
         else {
             return Ok(false);
         };
-        let slot = slot.ok_or(WorldError::InvalidContent)?;
-        self.arm_weapon(handle, u8::try_from(slot).unwrap_or(u8::MAX))?;
+        let slot = slot
+            .and_then(|slot| u8::try_from(slot).ok())
+            .ok_or(WorldError::InvalidContent)?;
+        self.arm_weapon(handle, slot)?;
         Ok(true)
     }
 }

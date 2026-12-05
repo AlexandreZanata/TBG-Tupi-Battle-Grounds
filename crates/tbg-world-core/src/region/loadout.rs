@@ -1,15 +1,15 @@
 //! Authoritative weapon switching (Hunter's Bag) and mount swapping (Casa da Montaria, ADR-0030).
 
-use crate::{EntityHandle, MoveProfile, WorldError, entity::Riding};
+use crate::{EntityHandle, WorldError, entity::Riding};
 
-use super::RegionState;
+use super::{RegionState, progression::Form};
 
 /// Authoritative mount stats selectable at Casa da Montaria.
 #[derive(Clone, Debug)]
 pub(crate) struct StableMountRule {
     pub(crate) key: String,
-    pub(crate) profile: MoveProfile,
-    pub(crate) max_hp: u16,
+    /// The species line: its base form first, then any Evolution forms (ADR-0049).
+    pub(crate) forms: Vec<Form>,
 }
 
 /// Ordered loadout change queued on the region stream alongside movement/ride commands.
@@ -130,26 +130,12 @@ impl RegionState {
             return Err(WorldError::InvalidRide);
         }
 
-        // Resolve target form: either the starter Raptor line (at current Evolution)
-        // or one of the unlocked Casa da Montaria dinosaur mounts.
-        let (new_key, new_profile, new_max_hp) =
-            if self.forms.first().is_some_and(|base| base.key == mount_key) {
-                let form = self
-                    .forms
-                    .iter()
-                    .rev()
-                    .find(|form| form.experience <= experience)
-                    .ok_or(WorldError::InvalidContent)?;
-                (form.key.clone(), form.profile, form.max_hp)
-            } else if let Some(entry) = self
-                .stable_mounts
-                .iter()
-                .find(|entry| entry.key == mount_key)
-            {
-                (entry.key.clone(), entry.profile, entry.max_hp)
-            } else {
-                return Err(WorldError::InvalidContent);
-            };
+        // Resolve the target form: the starter Raptor line or a Casa da Montaria species,
+        // each at the Evolution its own experience reached.
+        let (new_key, new_profile, new_max_hp) = self
+            .line_form(mount_key, experience)
+            .map(|form| (form.key.clone(), form.profile, form.max_hp))
+            .ok_or(WorldError::InvalidContent)?;
 
         if !self
             .definition

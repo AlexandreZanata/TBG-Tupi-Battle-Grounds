@@ -3,25 +3,35 @@
 use std::collections::BTreeSet;
 
 use super::super::definition::{
-    AttackDefinition, CreatureDefinition, MountDefinition, RewardDefinition,
+    AttackDefinition, CreatureDefinition, EvolutionStage, MountDefinition, RewardDefinition,
 };
 use super::super::{CatalogError, CatalogErrorClass as Error, valid_key};
 use super::{invalid, tuning};
 
 /// ADR-0024: each form is reached later and is at least as large as the one before.
 pub(super) fn validate_evolution(mount: &MountDefinition) -> Result<(), CatalogError> {
-    let (mut experience, mut extent) = (0, mount.footprint_half_extent_cm);
-    for stage in &mount.evolution {
+    validate_stages(
+        mount.key(),
+        mount.step_cm,
+        mount.footprint_half_extent_cm,
+        &mount.evolution,
+    )
+}
+
+/// The forms of one line (the starter or a stable species, ADR-0049) in increasing order.
+fn validate_stages(
+    line: &str,
+    step_cm: i32,
+    base_extent_cm: i32,
+    stages: &[EvolutionStage],
+) -> Result<(), CatalogError> {
+    let (mut experience, mut extent) = (0, base_extent_cm);
+    for stage in stages {
         let key = stage.key();
         if !valid_key(key) {
-            return Err(invalid(Error::InvalidKey, mount.key(), "evolution.id"));
+            return Err(invalid(Error::InvalidKey, line, "evolution.id"));
         }
-        validate_movement(
-            key,
-            mount.step_cm,
-            stage.footprint_half_extent_cm,
-            stage.max_hp,
-        )?;
+        validate_movement(key, step_cm, stage.footprint_half_extent_cm, stage.max_hp)?;
         tuning(
             key,
             "evolution.experience",
@@ -135,6 +145,24 @@ pub(super) fn validate_stable_mounts(mount: &MountDefinition) -> Result<(), Cata
             stable.step_cm,
             stable.footprint_half_extent_cm,
             stable.max_hp,
+        )?;
+        tuning(
+            key,
+            "stable_mounts.natural_damage_hp",
+            stable
+                .natural_damage_hp
+                .is_none_or(|damage| (1..=10_000).contains(&damage)),
+        )?;
+        tuning(
+            key,
+            "stable_mounts.defense",
+            stable.defense.is_none_or(|defense| defense <= 1_000),
+        )?;
+        validate_stages(
+            key,
+            stable.step_cm,
+            stable.footprint_half_extent_cm,
+            &stable.evolution,
         )?;
     }
     Ok(())

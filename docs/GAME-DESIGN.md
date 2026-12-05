@@ -26,6 +26,10 @@ Inside the `capital` Explorer Outpost `stable` zone (`[920..2180, -1520..-860] c
 | `2..4` | `starter-mount` (+ Evolution forms) | Raptor | 15 (3.0 m/s) | 40 / 46 / 52 | 100 / 130 / 160 |
 | `11..13` | `carnotaurus-{forest,crimson,obsidian}` | Carnotaurus | 14 (2.8 m/s) | 48 | 145 |
 | `14..16` | `ankylosaurus-{moss,iron,ember}` | Ankylosaurus | 11 (2.2 m/s) | 54 | 185 |
+| `39..41` | `parasaurolophus` (+ Evolution forms) | Parasaurolophus | 14 (2.8 m/s) | 44 / 50 / 56 | 108 / 140 / 173 |
+| `42..44` | `triceratops` (+ Evolution forms) | Triceratops | 13 (2.6 m/s) | 48 / 54 / 60 | 115 / 150 / 184 |
+
+**Proposed (ADR-0049):** the Parasaurolophus (natural damage 10, defense 5) and the Triceratops (natural damage 9, defense 6) evolve along their own lines at 100 and 300 experience; the other species keep the shared natural attack (10) and defense (4).
 
 ## Proposed — Experience of each mount (ADR-0031)
 
@@ -34,7 +38,7 @@ Owner rule of 2026-12-02: experience belongs to the dinosaur that earned it. It 
 - Every mount a character can select at Casa da Montaria has its own experience, starting at **0**. Defeating a creature adds its experience to the **selected** mount only.
 - Experience earned on foot goes to the mount the rider climbed down from: the selected mount keeps earning while it waits parked.
 - Swapping at Casa da Montaria leaves the previous mount's experience with that mount and takes up what the chosen mount earned before. Choosing the mount already selected changes nothing.
-- The starter Raptor's Evolution form follows the starter's own experience. Experience earned on a Carnotaurus or an Ankylosaurus never evolves the Raptor, and those mounts have no Evolution forms yet.
+- The starter Raptor's Evolution form follows the starter's own experience. Experience earned on a Carnotaurus or an Ankylosaurus never evolves the Raptor, and those mounts have no Evolution forms yet. **Proposed (ADR-0049):** the Parasaurolophus and the Triceratops follow their own forms with their own experience.
 - The experience a character held before this rule belongs to its `starter-mount`.
 - The player sees the selected mount's experience in the unit frame (`Snapshot::self_experience`). A login starts on the starter mount; the other mounts keep their experience at the stable.
 - **Proposed (ADR-0032, wire 1.12):** Casa da Montaria shows every own mount's experience on its card, and the starter card also names the Evolution form that experience has reached. The values come from a private stable ledger the server sends to the owner only; other players never receive it.
@@ -53,7 +57,22 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 
 ## Proposed — Onboarding, permanent explorer and owned dinosaurs (ADR-0035)
 
-- **Onboarding.** A new account creates its explorer once: one of the three humans (Explorador, Soldado, Aventureira), a starter dinosaur from `content/onboarding/onboarding.json` (today only the Raptor) and a starter weapon (today the Arco de Explorador: 8 HP, 11.5 m, 24-tick cooldown and 16-tick reload, weaker than the Ipê warbow). Confirming grants the dinosaur at level 1 with genes drawn once by the server, its Raptor saddle, the bow as the only owned weapon and the default 30-slot bag. No money is granted. As a backend item the Explorer's Bow (`arco_explorador`) is bound on pickup, so it can never be traded, with 120 durability and a reference value of 40 TC (**Proposed**).
+- **Onboarding.** A new account creates its explorer once: one of the three humans (Explorador, Soldado, Aventureira), a starter dinosaur from `content/onboarding/onboarding.json` and a starter weapon. Confirming grants the dinosaur at level 1 with genes drawn once by the server, the saddle fitted to its species, the weapon as the only owned weapon and the default 30-slot bag. No money is granted.
+- **Three Paths of the Frontier (ADR-0049, Proposed).** Three species and three weapons make nine combinations with no classes or hidden bonuses:
+
+  | Starter dinosaur | HP | Natural damage | Defense | Speed |
+  |---|---:|---:|---:|---|
+  | Raptor | 100 | 10 | 4 | 3.0 m/s (15 cm/tick) |
+  | Parasaurolophus | 108 | 10 | 5 | 2.8 m/s (14 cm/tick) |
+  | Triceratops | 115 | 9 | 6 | 2.6 m/s (13 cm/tick) |
+
+  | Starter weapon | Damage | Range | Cooldown | Reload |
+  |---|---:|---:|---:|---:|
+  | Arco de Explorador | 8 | 11.5 m | 24 ticks (1.2 s) | 16 ticks |
+  | Besta de Aprendiz | 10 | 11.0 m | 30 ticks (1.5 s) | 20 ticks |
+  | Bacamarte de Aprendiz | 12 per shot | 7.5 m | 36 ticks (1.8 s) | 26 ticks |
+
+  All three deal 6.67 HP/s, are bound on pickup with 1,200 durability and a free basic repair. The apprentice crossbow is 1 m shorter than the Besta Tupi and the apprentice blunderbuss is weaker than the Bacamarte de Sílex, so the craftable weapons stay worth making.
 - **Permanence.** The human is permanent once onboarding completes. The three humans have no combat differences.
 - **Identity.** Each owned dinosaur is an individual with a permanent registry number. Evolution, coats, saddles and future owners never change its genes or identity.
 - **Without a dinosaur.** An explorer who owns no dinosaur plays on foot: it walks, uses passages and fights with ranged weapons, and its defeats grant no animal experience. The server never replaces a missing dinosaur.
@@ -144,7 +163,7 @@ Replaces MOTION08 circles between living bodies when `content/physics/bodies.jso
   All cost 0 TC. Metallurgy waits for an ore source: 3 iron ore → 1 ingot; 1 ingot → 2 metal fittings; 2 ingots → 1 metal plate. Refined `base_value` equals its inputs (8, 21, 30, 18, 12, 48; ore 6, ingot 18, fittings 9, plate 36).
   Davi buys and sells treated wood 5/12, treated leather 14/30, bone plate 12/26 and fiber rope 7/17 TC, with no opening stock and maxima of 40–60. All values are experimental (**Proposed**).
 - **Individual weapons and the Weaponsmith Workshop (ECO04, ADR-0039).** Every weapon is one owned instance:
-  - **Belt and wear.** At most two are carried, and the armed one is chosen by belt position. Each applied shot costs it 1 durability point. At 0 it can't fire, but it stays owned and repairable.
+  - **Belt and wear.** At most two are carried, and the armed one is chosen by belt position. Each applied shot costs it 1 durability point. At 0 it can't fire, but it stays owned and repairable. **Proposed (ADR-0049):** the shot that breaks it puts it away and the explorer fights with the dinosaur alone until it is repaired; the claw slot holds no weapon on purpose. Weapons have ten times their former durability (bow and Besta 1,200, Bacamarte 1,400, others 1,500–1,600).
   - **Crafting.** Gael crafts one weapon per operation, into the belt or, when it is full, the bank vault:
     - Besta Tupi: 3 treated wood, 2 fiber rope, 2 bone plates, 0 TC.
     - Arco Longo de Ipê: 4 treated wood, 2 fiber rope, 3 terror bird feathers, 10 TC.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 17,
+  "revision": 18,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -30,19 +30,19 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "534430ec9d63e7cd15894320ad04041ddcfddecd1865c6363bd270e1e3d024af"
+      "sha256": "dd9ec7ebe652703a3c8def9da756231c32680d35dd2d3620505738148a905962"
     },
     {
       "path": "onboarding/onboarding.json",
       "kind": "onboarding",
       "id": "onboarding",
-      "sha256": "39221435540bfaae03fa99e4d938644073863a37bab2b96db31df0165414b566"
+      "sha256": "03a3e445b130fb17df6dc160cf43883510d9685413cb89de2e34b3a3d2d87000"
     },
     {
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "6b228c3289e3655abab45673cbe8eae7017c9fca2da7d424973f07d40980ac84"
+      "sha256": "79d5cb9be5656396461fb2557f50d179e31bf778f952e5262443fc8b949645fa"
     },
     {
       "path": "regions/ancient-highlands.json",

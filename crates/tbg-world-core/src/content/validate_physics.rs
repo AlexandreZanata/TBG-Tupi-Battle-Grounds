@@ -20,7 +20,10 @@ fn living_keys<'a>(
 ) -> BTreeSet<&'a str> {
     let mut keys = BTreeSet::from([mount.key(), mount.rider().key(), creature.key()]);
     keys.extend(mount.evolution().iter().map(|stage| stage.key()));
-    keys.extend(mount.stable_mounts().iter().map(|stable| stable.key()));
+    for stable in mount.stable_mounts() {
+        keys.insert(stable.key());
+        keys.extend(stable.evolution().iter().map(|stage| stage.key()));
+    }
     for region in regions {
         for species in region.species() {
             keys.insert(species.key());
@@ -117,20 +120,29 @@ fn validate_entry(entry: &BodyEntry, service: bool) -> Result<(), CatalogError> 
     Ok(())
 }
 
-/// Mass follows size: each Evolution form and each elite is at least as heavy as before.
+/// Mass follows size: each Evolution form of every line and each elite is at least as heavy
+/// as before.
 fn validate_size_order(
     physics: &PhysicsDefinition,
     mount: &MountDefinition,
     regions: &[RegionDefinition],
 ) -> Result<(), CatalogError> {
     let mass = |key: &str| physics.profile(key).map_or(0, |profile| profile.mass_kg);
-    let mut previous = mass(mount.key());
-    for stage in mount.evolution() {
-        let current = mass(stage.key());
-        if current < previous {
-            return Err(fail(Error::InvalidTuning, "bodies.mass_kg", stage.key()));
+    let lines = std::iter::once((mount.key(), mount.evolution())).chain(
+        mount
+            .stable_mounts()
+            .iter()
+            .map(|stable| (stable.key(), stable.evolution())),
+    );
+    for (base, stages) in lines {
+        let mut previous = mass(base);
+        for stage in stages {
+            let current = mass(stage.key());
+            if current < previous {
+                return Err(fail(Error::InvalidTuning, "bodies.mass_kg", stage.key()));
+            }
+            previous = current;
         }
-        previous = current;
     }
     for species in regions.iter().flat_map(|region| region.species()) {
         if let Some(elite) = species.elite()

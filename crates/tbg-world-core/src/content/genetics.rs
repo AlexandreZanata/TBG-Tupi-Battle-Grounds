@@ -135,6 +135,9 @@ impl GeneticsDefinition {
 pub struct StarterMount {
     pub(super) mount: String,
     pub(super) enabled: bool,
+    /// The backend saddle installed on this species at birth (ADR-0049).
+    #[serde(default)]
+    pub(super) saddle: Option<String>,
 }
 
 impl StarterMount {
@@ -143,6 +146,9 @@ impl StarterMount {
     }
     pub fn enabled(&self) -> bool {
         self.enabled
+    }
+    pub fn saddle(&self) -> Option<&str> {
+        self.saddle.as_deref()
     }
 }
 

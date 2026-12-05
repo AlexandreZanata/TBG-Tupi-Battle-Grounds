@@ -175,7 +175,7 @@ fn validate_onboarding(
         && onboarding
             .starter_mounts
             .iter()
-            .all(|s| mounts.contains(s.mount()))
+            .all(|s| mounts.contains(s.mount()) && s.saddle().is_none_or(valid_item_id))
         && onboarding.starter_weapons().count() >= 1
         && onboarding
             .starter_weapons

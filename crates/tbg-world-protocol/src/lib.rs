@@ -7,8 +7,8 @@ mod client;
 mod forage;
 mod gear;
 pub use armory::{
-    ArsenalView, MAX_ARMED_WEAPONS, MAX_MAKER_NAME, MAX_WEAPON_CARDS, ServiceQuote, WEAPON_IN_BAG,
-    WEAPON_IN_VAULT, WeaponCard, WeaponOffer, WeaponStats,
+    ArsenalView, MAX_ARMED_WEAPONS, MAX_MAKER_NAME, MAX_WEAPON_CARDS, ServiceQuote, UNARMED_SLOT,
+    WEAPON_IN_BAG, WEAPON_IN_VAULT, WeaponCard, WeaponOffer, WeaponStats,
 };
 pub use gear::{
     GEAR_ARMOR_SHIFT, GEAR_IN_BAG, GEAR_IN_VAULT, GEAR_INSTALLED, GEAR_SADDLE_SHIFT, GearAction,

@@ -28,8 +28,9 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
     let summary = catalog
         .validate_against_world_and_assets(&world_dir, Some(&registry_json))
         .unwrap();
-    // ADR-0035 adds the Explorer's Bow as the seventh world weapon.
-    assert_eq!(summary.world_weapons_verified, 7);
+    // ADR-0035 adds the Explorer's Bow as the seventh world weapon; ADR-0049 the two
+    // apprentice weapons.
+    assert_eq!(summary.world_weapons_verified, 9);
 
     // 2. Besta Tupi is aligned to ADR-0028.
     let besta = catalog.items.get("besta_tupi").expect("besta_tupi");
@@ -37,7 +38,7 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
     assert_eq!(besta.range_cm, 1_200);
     assert_eq!(besta.cooldown_ticks, 28);
     assert_eq!(besta.reload_ticks, 18);
-    assert_eq!(besta.max_durability, 120);
+    assert_eq!(besta.max_durability, 1_200);
     assert_eq!(besta.visual_asset_id, "besta_tupi");
     assert!(!besta.placeholder_visual);
 

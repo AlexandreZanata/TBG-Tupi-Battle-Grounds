@@ -249,11 +249,34 @@ fn stable_mount_rules(catalog: &Catalog) -> Result<Vec<StableMountRule>, WorldEr
         .stable_mounts()
         .iter()
         .map(|entry| {
+            let stages = entry.evolution().iter().map(|stage| {
+                (
+                    stage.key(),
+                    stage.experience(),
+                    stage.footprint_half_extent_cm(),
+                    stage.max_hp(),
+                )
+            });
+            let line = std::iter::once((
+                entry.key(),
+                0,
+                entry.footprint_half_extent_cm(),
+                entry.max_hp(),
+            ))
+            .chain(stages);
             Ok(StableMountRule {
                 key: entry.key().to_owned(),
-                profile: MoveProfile::new(entry.step_cm(), entry.footprint_half_extent_cm())
-                    .ok_or(WorldError::InvalidContent)?,
-                max_hp: entry.max_hp(),
+                forms: line
+                    .map(|(key, experience, extent, max_hp)| {
+                        Ok(Form {
+                            key: key.to_owned(),
+                            experience,
+                            profile: MoveProfile::new(entry.step_cm(), extent)
+                                .ok_or(WorldError::InvalidContent)?,
+                            max_hp,
+                        })
+                    })
+                    .collect::<Result<_, WorldError>>()?,
             })
         })
         .collect()

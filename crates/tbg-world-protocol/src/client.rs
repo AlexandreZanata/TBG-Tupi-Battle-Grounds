@@ -140,7 +140,8 @@ pub enum IntentKind {
     SelectWeapon {
         weapon_id: u8,
     },
-    /// ECO04: arm the carried weapon instance at belt position `slot` (0 or 1).
+    /// ECO04: arm the carried weapon instance at belt position `slot` (0 or 1), or hold no
+    /// weapon and fight with the dinosaur alone with `UNARMED_SLOT` (1.22, ADR-0049).
     ArmWeapon {
         slot: u8,
     },
@@ -284,7 +285,8 @@ impl Intent {
                     Err(WireError::InvalidOrdinal)
                 }
             }
-            IntentKind::ArmWeapon { slot } => (usize::from(slot) < crate::MAX_ARMED_WEAPONS)
+            IntentKind::ArmWeapon { slot } => (usize::from(slot) < crate::MAX_ARMED_WEAPONS
+                || slot == crate::UNARMED_SLOT)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectMount { mount_ordinal } => {

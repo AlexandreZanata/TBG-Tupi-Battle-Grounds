@@ -38,21 +38,30 @@ pub(in crate::persistence) struct CatalogBinding {
 /// The starters a new explorer may choose, resolved against the catalog.
 pub(in crate::persistence) struct OnboardingBinding {
     pub(in crate::persistence) version: i16,
-    pub(in crate::persistence) mounts: Vec<String>,
+    /// Enabled starter species with the saddle each is born wearing (ADR-0049).
+    pub(in crate::persistence) mounts: Vec<(String, Option<String>)>,
     /// Enabled starter weapons with their catalog ordinal (the carried-weapon bit).
     pub(in crate::persistence) weapons: Vec<(String, u8)>,
-    pub(in crate::persistence) saddle: Option<String>,
 }
 
 impl OnboardingBinding {
     fn new(catalog: &Catalog) -> Option<Self> {
         let onboarding = catalog.onboarding()?;
         let weapons = catalog.mount().weapons();
+        // Catalogues before revision 18 name one saddle among the starter items for every species.
+        let shared_saddle = onboarding
+            .starter_items()
+            .iter()
+            .map(|item| item.item())
+            .find(|item| item.ends_with("_saddle"));
         Some(Self {
             version: i16::try_from(onboarding.version()).ok()?,
             mounts: onboarding
                 .starter_mounts()
-                .map(|starter| starter.mount().to_owned())
+                .map(|starter| {
+                    let saddle = starter.saddle().or(shared_saddle).map(str::to_owned);
+                    (starter.mount().to_owned(), saddle)
+                })
                 .collect(),
             weapons: onboarding
                 .starter_weapons()
@@ -61,12 +70,6 @@ impl OnboardingBinding {
                     Some((starter.weapon().to_owned(), u8::try_from(ordinal).ok()?))
                 })
                 .collect(),
-            saddle: onboarding
-                .starter_items()
-                .iter()
-                .map(|item| item.item())
-                .find(|item| item.ends_with("_saddle"))
-                .map(str::to_owned),
         })
     }
 }

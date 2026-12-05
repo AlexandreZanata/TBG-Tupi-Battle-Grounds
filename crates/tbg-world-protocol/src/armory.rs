@@ -9,6 +9,8 @@ use crate::{
 
 /// Most weapons carried on the belt (the Hunter's Bag limit).
 pub const MAX_ARMED_WEAPONS: usize = 2;
+/// The armed position of an explorer holding no weapon: the dinosaur's claw (1.22, ADR-0049).
+pub const UNARMED_SLOT: u8 = u8::MAX;
 /// Most weapon cards in one bank or workshop view.
 /// ponytail: a bank view details the first 16 weapons by slot so the largest view still fits one
 /// frame; more stored weapons show as plain slots. Page the cards if hoards grow.
@@ -71,7 +73,7 @@ pub struct WeaponOffer {
 /// The recipient's belt with live durability, pushed whenever it changes.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct ArsenalView {
-    /// The armed belt position.
+    /// The armed belt position, or `UNARMED_SLOT` while the explorer holds no weapon.
     pub armed: u8,
     pub weapons: Vec<WeaponCard>,
 }
@@ -227,7 +229,9 @@ impl ArsenalView {
         let valid = self.weapons.len() <= MAX_ARMED_WEAPONS
             && cards_ok(&self.weapons)
             && self.weapons.iter().all(|c| c.place == WEAPON_IN_BAG)
-            && (self.weapons.is_empty() || usize::from(self.armed) < self.weapons.len());
+            && (self.weapons.is_empty()
+                || self.armed == UNARMED_SLOT
+                || usize::from(self.armed) < self.weapons.len());
         valid.then_some(()).ok_or(WireError::InvalidEconomy)
     }
 
