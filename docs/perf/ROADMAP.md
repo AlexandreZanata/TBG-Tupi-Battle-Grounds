@@ -18,6 +18,76 @@ with `--token-file FILE --connect wss://api.tupibg.com/ws --fullscreen
 --profile 25 [--profile-walk] --profile-report FILE`. Xvfb runs measure correctness and GPU timings only:
 its software presentation adds about 15–20 ms per frame.
 
+## Cheap machines and full worlds (goal set 2026-12-05)
+
+The owner asked for a lighter, faster game on every machine without losing
+quality, and for multiplayer that keeps hundreds of players well served.
+The targets below come from comparable online survival games. Palworld's
+published minimum is a discrete GTX 1050, with low settings near 60 FPS.
+Valheim's minimum is a GTX 500-series card. Albion Online subscribes each
+player to a 10 m grid with inner and outer radii, the same design as this
+server's AOI (C006, 32 m cells, 48 m enter and 56 m exit).
+
+- **Cheap machine.** Intel UHD (Raptor Lake-P, no dedicated GPU), 1080p,
+  automatic profile: **at least 60 FPS on average in all four regions, and
+  in Explorer City with 25 other players in view.** Baseline (ADR-0044
+  tiers): 58.9 (city), 65.9 (forest), 60.7 (river basin), 59.8 (highlands)
+  FPS; main's High ran 17–22 FPS there.
+  **Regions alone, met (2026-12-05):** 64.7, 70.1, 69.3 and 70.7 FPS on
+  average, and no run below 62.9 FPS. **25 players, not met:** 41.4 FPS,
+  up from 37.4. The next lossless steps are a GPU skin cache and a leaner
+  Low lighting path; each needs its own phase
+  ([evidence](evidence/CROWDS-AND-SERVER-2026-12-05.md#goal-check-on-the-igpu)).
+- **Full world on one server.** All four regions full (256 players, 64 per
+  region), every region crowded into one plaza: **owner tick p99 at most
+  8.75 ms, a quarter of C024's 35 ms**, so one core can carry four times
+  this world. Downstream stays within C024's 32 KiB/s per client.
+  Baseline: p95 10.2 ms, p99 15.6 ms, 13.5 KiB/s.
+  **Met (2026-12-05):** owner thread p99 3.84 ms, full tick with encoding
+  p99 6.23 ms, the same 13.5 KiB/s, byte-identical views
+  ([evidence](evidence/CROWDS-AND-SERVER-2026-12-05.md#server-one-projection-pass-per-tick)).
+- **Quality.** No profile loses detail it had. Changes that claim no
+  visual change prove it with identical encoded views (server) or the
+  same stills (client).
+- **Strong machine.** High keeps its look; the 120 FPS target above stays
+  the High goal. The RTX 4060 was power and thermally capped during this
+  round, so its frame rate is reported, not judged.
+
+### Rules that keep the base solid as features grow
+
+These follow from the measurements above. Check a new feature against them
+before it lands.
+
+1. **Once per tick, not once per viewer.** On the server, work that does
+   not depend on the recipient is built once per projection pass
+   (`ProjectionPass`: AOI candidates per cell range, public rows per
+   entity) and copied into each view. A new row field computes inside
+   `public_row`, never per recipient. Per-view work stays linear in that
+   view's rows, with no tree or map built per view.
+2. **Capacity is a test, not a hope.** Run the capacity bench after any
+   change to step, projection or rows:
+   `cargo test --release -p tbg-world-server --lib capacity -- --ignored --nocapture`.
+   The crowded owner p99 must stay at or below 8.75 ms. The bench also
+   proves that the shared and the reference projection encode identical
+   bytes.
+3. **Every character counts three times on Low.** On the iGPU, each skinned
+   mesh is skinned in the depth prepass, the shadow pass and the main pass,
+   and the main pass is bound by per-pixel shading. A new piece of worn gear
+   or mount equipment adds a skinned draw to every visible player.
+   Measure it with `--crowd 25` on the Intel automatic profile.
+4. **Lossless first, and proven.** A change that claims no visual change
+   shows identical stills or identical encoded views. A reformulation of
+   the same math that only moves rounding says so in its commit and
+   contract entry, with the measured spread: one or two 8-bit levels, no
+   bias in any channel, and larger differences at the same-build floor.
+   Anything else is a proposal for the owner, measured and switched off.
+5. **Shader cost is per pixel on cheap machines.** On the Intel iGPU the
+   ground covers most of the screen, and its shader already spills
+   registers at SIMD8. A new term in `terrain.wesl` or in shared lighting
+   is measured on the Intel automatic profile before it lands. Prefer a
+   uniform or a vertex attribute to a per-pixel texture read of a constant,
+   and prefer straight-line code to branches that skip cheap math.
+
 ## Phases
 
 Each phase reuses the owning module named below; none duplicates P, AF or SR work.
