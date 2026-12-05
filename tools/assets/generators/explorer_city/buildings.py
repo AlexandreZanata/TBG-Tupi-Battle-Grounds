@@ -5,7 +5,7 @@ from math import radians
 import bmesh
 import bpy
 
-from . import commerce, crafts, gathering, industry, landmarks, surfaces
+from . import commerce, crafts, gathering, industry, landmarks, ranch, ranch_hall, ranch_pens, ranch_yards, surfaces
 from .catalog import BUILDINGS, EXTRAS
 from .joinery import Workshop
 
@@ -31,6 +31,18 @@ MODELS = {
     "highland_mine": industry.highland_mine,
     "frontier_tannery": industry.frontier_tannery,
     "fiber_workshop": industry.fiber_workshop,
+    "ranch_gate": ranch.ranch_gate,
+    "ranch_palisade": ranch.ranch_palisade,
+    "grand_ranch_hall": ranch_hall.grand_ranch_hall,
+    "ranch_pen_raptor": ranch_pens.ranch_pen_raptor,
+    "ranch_pen_carnotaurus": ranch_pens.ranch_pen_carnotaurus,
+    "ranch_pen_ankylosaurus": ranch_pens.ranch_pen_ankylosaurus,
+    "ranch_pen_parasaurolophus": ranch_pens.ranch_pen_parasaurolophus,
+    "ranch_pen_triceratops": ranch_pens.ranch_pen_triceratops,
+    "ranch_nursery": ranch_yards.ranch_nursery,
+    "ranch_recovery": ranch_yards.ranch_recovery,
+    "ranch_training_ring": ranch_yards.ranch_training_ring,
+    "ranch_plaque": ranch.ranch_plaque,
 }
 
 

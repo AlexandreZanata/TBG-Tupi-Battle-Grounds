@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_ranch_palisade_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7122,
+  "shape": {
+    "design": 22
+  },
+  "placeholder": false
+}
