@@ -1,0 +1,36 @@
+{
+  "shops": [
+    {
+      "id": "farm_steward",
+      "name": "Zélia, Farm Steward",
+      "region_id": "capital",
+      "price_revision": 1,
+      "merchant": {
+        "service_id": "resource_farm",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 2000,
+        "trades": [
+          { "id": "trade_plant_fiber", "item_id": "plant_fiber", "merchant_buy_price": 1, "merchant_sell_price": 5, "initial_stock": 60, "maximum_stock": 600, "production": { "per_hour": 80, "capacity": 400 } },
+          { "id": "trade_healing_herb", "item_id": "healing_herb", "merchant_buy_price": 5, "merchant_sell_price": 15, "initial_stock": 20, "maximum_stock": 200, "production": { "per_hour": 12, "capacity": 80 } },
+          { "id": "trade_seeds", "item_id": "seeds", "merchant_buy_price": 1, "merchant_sell_price": 3, "initial_stock": 40, "maximum_stock": 300, "production": { "per_hour": 30, "capacity": 160 } },
+          { "id": "trade_animal_feed", "item_id": "animal_feed", "merchant_buy_price": 2, "merchant_sell_price": 6, "initial_stock": 30, "maximum_stock": 300, "production": { "per_hour": 25, "capacity": 150 } },
+          { "id": "trade_animal_bone", "item_id": "animal_bone", "merchant_buy_price": 3, "initial_stock": 0, "maximum_stock": 200, "production": { "per_hour": -10 } }
+        ],
+        "barters": [
+          { "id": "seeds_for_herb", "inputs": [{ "item_id": "seeds", "qty": 6 }], "outputs": [{ "item_id": "healing_herb", "qty": 1 }] },
+          { "id": "fiber_for_feed", "inputs": [{ "item_id": "plant_fiber", "qty": 2 }], "outputs": [{ "item_id": "animal_feed", "qty": 1 }] },
+          { "id": "bone_for_feed", "inputs": [{ "item_id": "animal_bone", "qty": 1 }], "outputs": [{ "item_id": "animal_feed", "qty": 1 }] }
+        ],
+        "orders": [
+          { "id": "farm_compost_bark", "request": { "item_id": "tree_bark", "qty": 6 }, "reward_coins": 3, "reward_items": [{ "item_id": "seeds", "qty": 4 }], "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 },
+          { "id": "farm_fence_timber", "request": { "item_id": "wood", "qty": 4 }, "reward_coins": 6, "reward_items": [{ "item_id": "animal_feed", "qty": 2 }], "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 },
+          { "id": "farm_lime_soil", "request": { "item_id": "limestone", "qty": 4 }, "reward_coins": 3, "reward_items": [{ "item_id": "healing_herb", "qty": 1 }], "lots_per_cycle": 15, "lots_per_character": 5, "cycle_hours": 24 }
+        ]
+      }
+    }
+  ]
+}

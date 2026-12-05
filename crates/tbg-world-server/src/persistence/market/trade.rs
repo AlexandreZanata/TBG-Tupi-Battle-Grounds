@@ -1,7 +1,8 @@
 //! Settle one deal inside the caller's savepoint. Lock order, shared by every commerce writer:
-//! the character's progression and bag rows, the merchant's stock rows in item order, the
-//! character's wallet, the merchant treasury, then the receipt.
-use super::{deal::Deal, goods, receipts, stock};
+//! the character's progression and bag rows, the merchant's stock rows in item order, an
+//! ECO07 supply order's cycle row, the character's wallet, the merchant treasury, then the
+//! receipt.
+use super::{deal::Deal, goods, orders, receipts, stock};
 use crate::persistence::{StorageError, uuid_text};
 use sha2::{Digest, Sha256};
 use tbg_world_backend::{
@@ -78,13 +79,20 @@ pub(super) async fn apply(
     if !goods::apply(tx, who, &deal.goods).await? {
         return Ok(MarketResult::InventoryFull);
     }
-    if let Err(result) = stock::shift(tx, merchant, &deal.goods).await? {
+    if let Err(result) = stock::shift(tx, merchant, &deal.stocked).await? {
         return Ok(result);
     }
+    let cycle = match deal.order {
+        Some(order) => match orders::claim(tx, who, merchant, order, deal.quantity).await? {
+            Ok(cycle) => Some(cycle),
+            Err(result) => return Ok(result),
+        },
+        None => None,
+    };
     let tx_id = match settle_coins(tx, who, merchant, deal, revision).await? {
         Ok(tx_id) => tx_id,
         Err(result) => return Ok(result),
     };
-    receipts::insert(tx, who, revision, merchant, deal, tx_id.as_deref()).await?;
+    receipts::insert(tx, who, revision, merchant, deal, tx_id.as_deref(), cycle).await?;
     Ok(MarketResult::Applied)
 }

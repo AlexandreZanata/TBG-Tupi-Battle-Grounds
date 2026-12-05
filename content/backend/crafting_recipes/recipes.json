@@ -7,8 +7,7 @@
       "x_cm": 1200,
       "z_cm": 800,
       "interaction_radius_cm": 600
-    }
-,
+    },
     {
       "id": "capital_forge",
       "name": "Frontier Forge",
@@ -34,8 +33,7 @@
       "max_batch": 1,
       "max_upgrade": 3,
       "fee_sink": "system_fee"
-    }
-,
+    },
     {
       "id": "capital_apothecary",
       "name": "Frontier Apothecary",
@@ -52,9 +50,18 @@
       "required_level": 1,
       "station_id": "capital_workbench",
       "inputs": [
-        { "item_id": "wood", "qty": 4 },
-        { "item_id": "animal_bone", "qty": 3 },
-        { "item_id": "toxodon_hide", "qty": 2 }
+        {
+          "item_id": "wood",
+          "qty": 4
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 3
+        },
+        {
+          "item_id": "toxodon_hide",
+          "qty": 2
+        }
       ],
       "cost_tokens": 20,
       "output_item_id": "frontier_weapon",
@@ -67,8 +74,14 @@
       "required_level": 1,
       "station_id": null,
       "inputs": [
-        { "item_id": "healing_herb", "qty": 2 },
-        { "item_id": "plant_fiber", "qty": 2 }
+        {
+          "item_id": "healing_herb",
+          "qty": 2
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        }
       ],
       "cost_tokens": 5,
       "output_item_id": "stamina_tonic",
@@ -81,9 +94,18 @@
       "required_level": 2,
       "station_id": "capital_workbench",
       "inputs": [
-        { "item_id": "toxodon_hide", "qty": 3 },
-        { "item_id": "plant_fiber", "qty": 4 },
-        { "item_id": "animal_bone", "qty": 2 }
+        {
+          "item_id": "toxodon_hide",
+          "qty": 3
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 4
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 2
+        }
       ],
       "cost_tokens": 35,
       "output_item_id": "reinforced_saddle",
@@ -96,8 +118,14 @@
       "required_level": 2,
       "station_id": "capital_workbench",
       "inputs": [
-        { "item_id": "animal_bone", "qty": 2 },
-        { "item_id": "rare_fossil", "qty": 1 }
+        {
+          "item_id": "animal_bone",
+          "qty": 2
+        },
+        {
+          "item_id": "rare_fossil",
+          "qty": 1
+        }
       ],
       "cost_tokens": 30,
       "output_item_id": "frontier_weapon",
@@ -110,10 +138,22 @@
       "required_level": 3,
       "station_id": "capital_workbench",
       "inputs": [
-        { "item_id": "wood", "qty": 5 },
-        { "item_id": "animal_bone", "qty": 4 },
-        { "item_id": "toxodon_hide", "qty": 2 },
-        { "item_id": "capybara_pelt", "qty": 2 }
+        {
+          "item_id": "wood",
+          "qty": 5
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 4
+        },
+        {
+          "item_id": "toxodon_hide",
+          "qty": 2
+        },
+        {
+          "item_id": "capybara_pelt",
+          "qty": 2
+        }
       ],
       "cost_tokens": 45,
       "output_item_id": "bacamarte_silex",
@@ -126,10 +166,22 @@
       "required_level": 4,
       "station_id": "capital_workbench",
       "inputs": [
-        { "item_id": "wood", "qty": 6 },
-        { "item_id": "terror_bird_feather", "qty": 3 },
-        { "item_id": "terror_bird_talon", "qty": 2 },
-        { "item_id": "rare_fossil", "qty": 1 }
+        {
+          "item_id": "wood",
+          "qty": 6
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 3
+        },
+        {
+          "item_id": "terror_bird_talon",
+          "qty": 2
+        },
+        {
+          "item_id": "rare_fossil",
+          "qty": 1
+        }
       ],
       "cost_tokens": 60,
       "output_item_id": "carabina_explorador",
@@ -218,9 +270,18 @@
       "required_level": 4,
       "station_id": "capital_workbench",
       "inputs": [
-        { "item_id": "toxodon_hide", "qty": 4 },
-        { "item_id": "animal_bone", "qty": 4 },
-        { "item_id": "plant_fiber", "qty": 5 }
+        {
+          "item_id": "toxodon_hide",
+          "qty": 4
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 4
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 5
+        }
       ],
       "cost_tokens": 55,
       "output_item_id": "carnotaurus_saddle",
@@ -233,10 +294,22 @@
       "required_level": 5,
       "station_id": "capital_workbench",
       "inputs": [
-        { "item_id": "toxodon_hide", "qty": 5 },
-        { "item_id": "animal_bone", "qty": 5 },
-        { "item_id": "plant_fiber", "qty": 6 },
-        { "item_id": "rare_fossil", "qty": 2 }
+        {
+          "item_id": "toxodon_hide",
+          "qty": 5
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 5
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 6
+        },
+        {
+          "item_id": "rare_fossil",
+          "qty": 2
+        }
       ],
       "cost_tokens": 75,
       "output_item_id": "ankylosaurus_saddle",
@@ -299,7 +372,10 @@
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "wood", "qty": 2 }
+        {
+          "item_id": "wood",
+          "qty": 2
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "treated_wood",
@@ -314,7 +390,10 @@
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "capybara_pelt", "qty": 3 }
+        {
+          "item_id": "capybara_pelt",
+          "qty": 3
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "treated_leather",
@@ -329,7 +408,10 @@
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "toxodon_hide", "qty": 2 }
+        {
+          "item_id": "toxodon_hide",
+          "qty": 2
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "reinforced_leather",
@@ -344,7 +426,10 @@
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "animal_bone", "qty": 3 }
+        {
+          "item_id": "animal_bone",
+          "qty": 3
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "bone_plate",
@@ -359,7 +444,10 @@
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "plant_fiber", "qty": 4 }
+        {
+          "item_id": "plant_fiber",
+          "qty": 4
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "fiber_rope",
@@ -370,11 +458,14 @@
       "id": "refine_iron_ingot",
       "name": "Smelt Iron Ingot",
       "category": "refinement",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "iron_ore", "qty": 3 }
+        {
+          "item_id": "iron_ore",
+          "qty": 3
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "iron_ingot",
@@ -389,8 +480,14 @@
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "bone_plate", "qty": 2 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "reinforced_bone_plate",
@@ -401,11 +498,14 @@
       "id": "component_metal_fittings",
       "name": "Forge Metal Fittings",
       "category": "components",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "iron_ingot", "qty": 1 }
+        {
+          "item_id": "iron_ingot",
+          "qty": 1
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "metal_fittings",
@@ -416,11 +516,14 @@
       "id": "component_metal_plate",
       "name": "Hammer Metal Plate",
       "category": "components",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
-        { "item_id": "iron_ingot", "qty": 2 }
+        {
+          "item_id": "iron_ingot",
+          "qty": 2
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "metal_plate",
@@ -435,9 +538,18 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_wood", "qty": 3 },
-        { "item_id": "fiber_rope", "qty": 2 },
-        { "item_id": "bone_plate", "qty": 2 }
+        {
+          "item_id": "treated_wood",
+          "qty": 3
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "besta_tupi",
@@ -452,9 +564,18 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_wood", "qty": 4 },
-        { "item_id": "fiber_rope", "qty": 2 },
-        { "item_id": "terror_bird_feather", "qty": 3 }
+        {
+          "item_id": "treated_wood",
+          "qty": 4
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 3
+        }
       ],
       "cost_tokens": 10,
       "output_item_id": "arco_longo_ipe",
@@ -465,13 +586,26 @@
       "id": "weapon_bacamarte_silex",
       "name": "Craft Bacamarte de Sílex",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_wood", "qty": 3 },
-        { "item_id": "treated_leather", "qty": 2 },
-        { "item_id": "metal_fittings", "qty": 2 }
+        {
+          "item_id": "treated_wood",
+          "qty": 3
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 2
+        },
+        {
+          "item_id": "flint",
+          "qty": 2
+        }
       ],
       "cost_tokens": 15,
       "output_item_id": "bacamarte_silex",
@@ -482,13 +616,26 @@
       "id": "weapon_pistola_silex_dupla",
       "name": "Craft Twin-Barrel Flintlock",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_wood", "qty": 2 },
-        { "item_id": "metal_fittings", "qty": 2 },
-        { "item_id": "treated_leather", "qty": 1 }
+        {
+          "item_id": "treated_wood",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "flint",
+          "qty": 2
+        }
       ],
       "cost_tokens": 15,
       "output_item_id": "pistola_silex_dupla",
@@ -499,13 +646,26 @@
       "id": "weapon_carabina_explorador",
       "name": "Craft Explorer's Carbine",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_wood", "qty": 3 },
-        { "item_id": "metal_plate", "qty": 2 },
-        { "item_id": "reinforced_bone_plate", "qty": 1 }
+        {
+          "item_id": "treated_wood",
+          "qty": 3
+        },
+        {
+          "item_id": "metal_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "crystal_shard",
+          "qty": 1
+        }
       ],
       "cost_tokens": 20,
       "output_item_id": "carabina_explorador",
@@ -516,14 +676,26 @@
       "id": "weapon_mosquete_cacador_alfa",
       "name": "Craft Alpha Hunter Musket",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "reinforced_bone_plate", "qty": 2 },
-        { "item_id": "reinforced_leather", "qty": 2 },
-        { "item_id": "metal_plate", "qty": 2 },
-        { "item_id": "rare_fossil", "qty": 1 }
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "rare_fossil",
+          "qty": 1
+        }
       ],
       "cost_tokens": 30,
       "output_item_id": "mosquete_cacador_alfa",
@@ -538,8 +710,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "bone_plate", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 2,
       "output_item_id": "arco_explorador",
@@ -554,8 +732,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "bone_plate", "qty": 2 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 5,
       "output_item_id": "besta_tupi",
@@ -570,8 +754,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "reinforced_bone_plate", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 5,
       "output_item_id": "arco_longo_ipe",
@@ -586,8 +776,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "reinforced_bone_plate", "qty": 1 },
-        { "item_id": "treated_leather", "qty": 1 }
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
       ],
       "cost_tokens": 8,
       "output_item_id": "bacamarte_silex",
@@ -602,8 +798,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "reinforced_bone_plate", "qty": 1 },
-        { "item_id": "treated_leather", "qty": 1 }
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
       ],
       "cost_tokens": 8,
       "output_item_id": "pistola_silex_dupla",
@@ -618,8 +820,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "reinforced_bone_plate", "qty": 1 },
-        { "item_id": "treated_wood", "qty": 2 }
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 2
+        }
       ],
       "cost_tokens": 10,
       "output_item_id": "carabina_explorador",
@@ -634,8 +842,18 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "reinforced_bone_plate", "qty": 2 },
-        { "item_id": "reinforced_leather", "qty": 1 }
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "rare_minerals",
+          "qty": 1
+        }
       ],
       "cost_tokens": 12,
       "output_item_id": "mosquete_cacador_alfa",
@@ -663,8 +881,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_wood", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "besta_tupi",
@@ -679,8 +903,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_wood", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "arco_longo_ipe",
@@ -695,8 +925,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_leather", "qty": 1 },
-        { "item_id": "treated_wood", "qty": 1 }
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "bacamarte_silex",
@@ -711,8 +947,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "treated_leather", "qty": 1 },
-        { "item_id": "treated_wood", "qty": 1 }
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "pistola_silex_dupla",
@@ -727,8 +969,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "bone_plate", "qty": 1 },
-        { "item_id": "treated_wood", "qty": 1 }
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "carabina_explorador",
@@ -743,8 +991,14 @@
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 1 },
-        { "item_id": "treated_wood", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "mosquete_cacador_alfa",
@@ -759,9 +1013,18 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "treated_leather", "qty": 2 },
-        { "item_id": "fiber_rope", "qty": 2 },
-        { "item_id": "treated_wood", "qty": 2 }
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 2
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "raptor_saddle",
@@ -776,9 +1039,18 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 2 },
-        { "item_id": "bone_plate", "qty": 2 },
-        { "item_id": "fiber_rope", "qty": 2 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        }
       ],
       "cost_tokens": 10,
       "output_item_id": "reinforced_saddle",
@@ -793,9 +1065,18 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 3 },
-        { "item_id": "treated_wood", "qty": 2 },
-        { "item_id": "reinforced_bone_plate", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 3
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        }
       ],
       "cost_tokens": 15,
       "output_item_id": "carnotaurus_saddle",
@@ -806,13 +1087,22 @@
       "id": "gear_ankylosaurus_saddle",
       "name": "Craft Ankylosaurus Fortress Saddle",
       "category": "saddles",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 3 },
-        { "item_id": "metal_plate", "qty": 2 },
-        { "item_id": "metal_fittings", "qty": 2 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 3
+        },
+        {
+          "item_id": "metal_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 2
+        }
       ],
       "cost_tokens": 20,
       "output_item_id": "ankylosaurus_saddle",
@@ -827,9 +1117,18 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 2 },
-        { "item_id": "reinforced_bone_plate", "qty": 2 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 10,
       "output_item_id": "raptor_bone_barding",
@@ -844,8 +1143,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "bone_plate", "qty": 2 },
-        { "item_id": "treated_leather", "qty": 1 }
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
       ],
       "cost_tokens": 5,
       "output_item_id": "raptor_head_guard",
@@ -860,9 +1165,18 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "treated_leather", "qty": 2 },
-        { "item_id": "fiber_rope", "qty": 1 },
-        { "item_id": "reinforced_bone_plate", "qty": 1 }
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        }
       ],
       "cost_tokens": 5,
       "output_item_id": "raptor_leg_wraps",
@@ -877,8 +1191,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "treated_leather", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 3,
       "output_item_id": "raptor_saddle",
@@ -893,8 +1213,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 1 },
-        { "item_id": "bone_plate", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        }
       ],
       "cost_tokens": 5,
       "output_item_id": "reinforced_saddle",
@@ -909,8 +1235,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 1 },
-        { "item_id": "reinforced_bone_plate", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        }
       ],
       "cost_tokens": 6,
       "output_item_id": "carnotaurus_saddle",
@@ -925,8 +1257,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 1 },
-        { "item_id": "reinforced_bone_plate", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        }
       ],
       "cost_tokens": 8,
       "output_item_id": "ankylosaurus_saddle",
@@ -941,8 +1279,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_bone_plate", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 6,
       "output_item_id": "raptor_bone_barding",
@@ -957,7 +1301,10 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 0,
       "output_item_id": "raptor_saddle",
@@ -972,8 +1319,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "reinforced_saddle",
@@ -988,8 +1341,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 1 },
-        { "item_id": "treated_wood", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "carnotaurus_saddle",
@@ -1004,8 +1363,14 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "reinforced_leather", "qty": 1 },
-        { "item_id": "bone_plate", "qty": 1 }
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "ankylosaurus_saddle",
@@ -1020,15 +1385,20 @@
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
-        { "item_id": "bone_plate", "qty": 1 },
-        { "item_id": "fiber_rope", "qty": 1 }
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
       ],
       "cost_tokens": 1,
       "output_item_id": "raptor_bone_barding",
       "output_qty": 1,
       "upgrade_target_item_id": "raptor_bone_barding"
-    }
-,
+    },
     {
       "id": "apothecary_restorative_tonic",
       "name": "Brew Restorative Tonic",
@@ -1050,8 +1420,7 @@
       "output_item_id": "stamina_tonic",
       "output_qty": 1,
       "upgrade_target_item_id": null
-    }
-,
+    },
     {
       "id": "apothecary_mount_balm",
       "name": "Prepare Mount Healing Balm",
@@ -1073,8 +1442,7 @@
       "output_item_id": "mount_healing_balm",
       "output_qty": 1,
       "upgrade_target_item_id": null
-    }
-,
+    },
     {
       "id": "apothecary_mount_tonic",
       "name": "Brew Mount Restorative Tonic",
@@ -1364,6 +1732,76 @@
       "output_item_id": "triceratops_saddle",
       "output_qty": 1,
       "upgrade_target_item_id": "triceratops_saddle"
+    },
+    {
+      "id": "component_copper_fittings",
+      "name": "Forge Copper Fittings",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "copper_ore",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "metal_fittings",
+      "output_qty": 2,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_raptor_saddle_fine",
+      "name": "Craft Trail Raptor Saddle (fine leather)",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "fine_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fine_cloth",
+          "qty": 1
+        },
+        {
+          "item_id": "leather_components",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "raptor_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_arco_longo_ipe_hardwood",
+      "name": "Craft Ipê Warbow (hardwood limbs)",
+      "category": "weapons",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        {
+          "item_id": "hardwood",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
     }
   ]
 }

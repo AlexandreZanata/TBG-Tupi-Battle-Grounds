@@ -10,7 +10,8 @@ use tbg_world_core::genetics::CreatureGenetics;
 use tbg_world_core::{
     ArmedWeapon, AttackCandidate, AttackKind, AttackOutcome, CharacterId, CharacterRevision,
     ClientSeq, CombatAction, ControlLease, EntityHandle, EntityLife, LoadoutCommand,
-    MountIndividual, Position, RegionId, Tick, UNARMED, WorldState, mounted_shot_in_arc,
+    MountIndividual, Position, RegionId, RosterEntry, Tick, UNARMED, WorldState,
+    mounted_shot_in_arc,
 };
 
 const CAPITAL: RegionId = RegionId::FIRST;
@@ -139,8 +140,13 @@ fn adr0049_each_species_evolves_along_its_own_line() {
                     .spawn_pad_position(pads[usize::try_from(id).unwrap() % pads.len()])
                     .unwrap(),
                 0,
-                &[(key.to_owned(), experience)],
-                &[(key.to_owned(), individual(id))],
+                &[],
+                &[RosterEntry {
+                    coat: key.to_owned(),
+                    individual: individual(id),
+                    experience,
+                    primary: true,
+                }],
             )
             .unwrap();
         let region = world.region(CAPITAL).unwrap();

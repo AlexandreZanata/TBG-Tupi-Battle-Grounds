@@ -1,0 +1,82 @@
+{
+  "ranches": [
+    {
+      "id": "grand_ranch",
+      "name": "Tainá, Grand Frontier Ranch",
+      "region_id": "capital",
+      "price_revision": 1,
+      "rarity_bps": [10000, 14000, 20000, 30000, 40000],
+      "level_step_bps": 1000,
+      "roster_capacity": 16,
+      "bundle": [
+        { "item_id": "wood", "quantity": 4, "value": 2 },
+        { "item_id": "capybara_pelt", "quantity": 4, "value": 4 },
+        { "item_id": "animal_bone", "quantity": 2, "value": 3 }
+      ],
+      "families": [
+        {
+          "family": "raptor",
+          "status": "open",
+          "coats": ["starter-mount"],
+          "base_price": 300,
+          "capacity": 6,
+          "initial": 4,
+          "restock_seconds": 2700,
+          "levels": [[1, 60], [2, 25], [3, 15]],
+          "saddle_included": false
+        },
+        {
+          "family": "carnotaurus",
+          "status": "open",
+          "coats": ["carnotaurus-forest", "carnotaurus-crimson", "carnotaurus-obsidian"],
+          "base_price": 550,
+          "capacity": 4,
+          "initial": 2,
+          "restock_seconds": 5400,
+          "levels": [[1, 50], [2, 30], [3, 20]],
+          "saddle_included": false
+        },
+        {
+          "family": "ankylosaurus",
+          "status": "open",
+          "coats": ["ankylosaurus-moss", "ankylosaurus-iron", "ankylosaurus-ember"],
+          "base_price": 650,
+          "capacity": 4,
+          "initial": 2,
+          "restock_seconds": 7200,
+          "levels": [[1, 50], [2, 30], [3, 20]],
+          "saddle_included": false
+        },
+        {
+          "family": "parasaurolophus",
+          "status": "prepared",
+          "coats": [],
+          "base_price": 300,
+          "capacity": 0,
+          "initial": 0,
+          "restock_seconds": 0,
+          "levels": [[1, 1]],
+          "saddle_included": false
+        },
+        {
+          "family": "triceratops",
+          "status": "prepared",
+          "coats": [],
+          "base_price": 300,
+          "capacity": 0,
+          "initial": 0,
+          "restock_seconds": 0,
+          "levels": [[1, 1]],
+          "saddle_included": false
+        }
+      ],
+      "buyback": {
+        "enabled": false,
+        "daily_capacity": 0,
+        "treasury_floor": 0,
+        "price_bps": 5000,
+        "equipment": "return_to_owner"
+      }
+    }
+  ]
+}

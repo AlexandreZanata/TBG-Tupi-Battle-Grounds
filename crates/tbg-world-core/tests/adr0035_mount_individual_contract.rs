@@ -8,7 +8,7 @@ use tbg_world_core::content::{Catalog, DefinitionKind};
 use tbg_world_core::genetics::CreatureGenetics;
 use tbg_world_core::{
     CharacterId, CharacterRevision, ClientSeq, Direction, EntityHandle, MountIndividual, Position,
-    RegionId, RideCommand, Tick, WorldState,
+    RegionId, RideCommand, RosterEntry, Tick, WorldState,
 };
 
 const CAPITAL: RegionId = RegionId::FIRST;
@@ -42,6 +42,17 @@ fn admit(
         .unwrap();
     let character = CharacterId::new(id).unwrap();
     let reservation = world.reserve_character(CAPITAL, character).unwrap();
+    // ADR-0052: each individual brings its own experience; the first one's is `experience`.
+    let entries: Vec<RosterEntry> = roster
+        .iter()
+        .enumerate()
+        .map(|(n, (coat, individual))| RosterEntry {
+            coat: coat.clone(),
+            individual: *individual,
+            experience: if n == 0 { experience } else { 0 },
+            primary: true,
+        })
+        .collect();
     world
         .spawn_reserved_with_roster(
             reservation,
@@ -49,7 +60,7 @@ fn admit(
             pad,
             experience,
             &[],
-            roster,
+            &entries,
         )
         .expect("the explorer is admitted with the server's roster")
 }

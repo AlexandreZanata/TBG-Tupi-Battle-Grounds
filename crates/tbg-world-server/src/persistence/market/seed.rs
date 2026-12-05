@@ -1,13 +1,15 @@
 //! Bind catalog merchants to the world at `migrate`, and the operator's explicit restock and
 //! treasury funding. Each seed, restock and funding is idempotent by its key; nothing refills
 //! on a restart, and a lowered maximum never destroys goods silently.
+use super::production;
 use crate::persistence::{StorageError, ground::rules::Hunting, statement_failure};
 use sha2::{Digest, Sha256};
 use tbg_world_backend::{
-    content::{MerchantDef, NpcShopDef},
+    content::{MerchantDef, NpcShopDef, TradeOfferDef},
     ids::Uuid128,
     monetary::TUPI_COINS,
     pg_store::monetary::{self, Coins, Funded, Funding},
+    production::Rate,
 };
 use tbg_world_core::content::{Catalog, ServiceAvailability};
 use tokio_postgres::Transaction;
@@ -22,9 +24,27 @@ fn operation_id(domain: &str) -> Result<Uuid128, StorageError> {
         .map_err(|_| StorageError::Incompatible)
 }
 
-/// Every available buy, sell or barter capability must have exactly one bound merchant.
+/// Every available buy, sell, barter or orders capability must have exactly one bound
+/// merchant, and every merchant must stand at a counter of its own region (ECO07: counters
+/// exist outside the capital, so a mistyped region would fund an unreachable treasury).
 pub(crate) fn check_bindings(catalog: &Catalog, hunting: &Hunting) -> Result<(), StorageError> {
-    let commerce = ["buy", "sell", "barter"];
+    for shop in hunting.catalog.shops.values() {
+        let Some(merchant) = &shop.merchant else {
+            continue;
+        };
+        let placed = catalog.regions().iter().any(|region| {
+            region.key() == shop.region_id
+                && region
+                    .settlement_services()
+                    .iter()
+                    .any(|service| service.id == merchant.service_id)
+        });
+        if !placed {
+            tracing::error!(merchant = %shop.id, "a merchant has no counter in its region");
+            return Err(StorageError::Incompatible);
+        }
+    }
+    let commerce = ["buy", "sell", "barter", "orders"];
     for region in catalog.regions() {
         for service in region.settlement_services() {
             let open = service.capabilities.iter().any(|c| {
@@ -55,10 +75,11 @@ async fn bind(
         i32::try_from(shop.price_revision).map_err(|_| StorageError::Incompatible)?;
     tx.execute(
         "INSERT INTO tbg_origins.merchants (world_id, merchant_id, service_id, owner_type,
-             owner_id, currency_key, pricing_mode, stock_mode, price_revision)
-         VALUES (1, $1, $2, $3, $4, $5, 'catalog', 'shared', $6)
+             owner_id, currency_key, pricing_mode, stock_mode, price_revision, region_id)
+         VALUES (1, $1, $2, $3, $4, $5, 'catalog', 'shared', $6, $7)
          ON CONFLICT (world_id, merchant_id) DO UPDATE
-         SET service_id = excluded.service_id, price_revision = excluded.price_revision",
+         SET service_id = excluded.service_id, price_revision = excluded.price_revision,
+             region_id = excluded.region_id",
         &[
             &shop.id,
             &m.service_id,
@@ -66,6 +87,7 @@ async fn bind(
             &m.owner_id,
             &m.currency_key,
             &price_revision,
+            &shop.region_id,
         ],
     )
     .await
@@ -112,7 +134,52 @@ async fn bind(
             tracing::error!(merchant = %shop.id, item = %trade.item_id, "stock above new maximum");
             return Err(StorageError::Incompatible);
         }
+        bind_production(tx, &shop.id, trade).await?;
     }
+    Ok(())
+}
+
+/// Settle the production a row earned under its stored rate up to now, then store the
+/// catalog's rate from now on. A changed rate never rewrites production already earned.
+async fn bind_production(
+    tx: &Transaction<'_>,
+    merchant: &str,
+    trade: &TradeOfferDef,
+) -> Result<(), StorageError> {
+    let stock = production::lock(tx, merchant, &trade.item_id).await?;
+    let advanced = stock.projected();
+    production::store(
+        tx,
+        merchant,
+        &trade.item_id,
+        &stock,
+        advanced,
+        advanced.level.remaining,
+    )
+    .await?;
+    let rate = trade.production.map_or(Rate::NONE, |p| Rate {
+        per_hour: p.per_hour,
+        capacity: i32::try_from(p.capacity).unwrap_or(i32::MAX),
+        enabled: p.enabled,
+    });
+    tx.execute(
+        "UPDATE tbg_origins.npc_shop_stock
+         SET production_per_hour = $3, production_capacity = $4, production_enabled = $5,
+             produced_at = CASE WHEN $3 = 0 THEN produced_at
+                                ELSE GREATEST(COALESCE(produced_at, clock_timestamp()),
+                                              clock_timestamp()) END,
+             production_remainder = CASE WHEN $3 = 0 THEN 0 ELSE production_remainder END
+         WHERE world_id = 1 AND shop_id = $1 AND item_id = $2",
+        &[
+            &merchant,
+            &trade.item_id,
+            &rate.per_hour,
+            &rate.capacity,
+            &rate.enabled,
+        ],
+    )
+    .await
+    .map_err(statement_failure)?;
     Ok(())
 }
 

@@ -1,0 +1,41 @@
+{
+  "shops": [
+    {
+      "id": "highland_miner",
+      "name": "Tobias, Mine Foreman",
+      "region_id": "ancient-highlands",
+      "price_revision": 1,
+      "merchant": {
+        "service_id": "highland_mine",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 4000,
+        "trades": [
+          { "id": "trade_iron_ore", "item_id": "iron_ore", "merchant_buy_price": 3, "merchant_sell_price": 8, "initial_stock": 60, "maximum_stock": 600, "production": { "per_hour": 60, "capacity": 300 } },
+          { "id": "trade_copper_ore", "item_id": "copper_ore", "merchant_buy_price": 4, "merchant_sell_price": 11, "initial_stock": 30, "maximum_stock": 300, "production": { "per_hour": 30, "capacity": 150 } },
+          { "id": "trade_mineral_fragments", "item_id": "mineral_fragments", "merchant_buy_price": 2, "merchant_sell_price": 7, "initial_stock": 30, "maximum_stock": 250, "production": { "per_hour": 25, "capacity": 120 } },
+          { "id": "trade_rare_minerals", "item_id": "rare_minerals", "merchant_buy_price": 18, "merchant_sell_price": 52, "initial_stock": 2, "maximum_stock": 30, "production": { "per_hour": 2, "capacity": 12 } },
+          { "id": "trade_crystal_shard", "item_id": "crystal_shard", "merchant_buy_price": 25, "merchant_sell_price": 72, "initial_stock": 1, "maximum_stock": 20, "production": { "per_hour": 1, "capacity": 6 } },
+          { "id": "trade_hardwood", "item_id": "hardwood", "merchant_buy_price": 7, "initial_stock": 0, "maximum_stock": 60, "production": { "per_hour": -6 } },
+          { "id": "trade_charcoal", "item_id": "charcoal", "merchant_buy_price": 2, "initial_stock": 0, "maximum_stock": 150, "production": { "per_hour": -12 } },
+          { "id": "trade_dinosaur_hide", "item_id": "dinosaur_hide", "merchant_buy_price": 6, "initial_stock": 0, "maximum_stock": 100, "production": { "per_hour": -8 } }
+        ],
+        "barters": [
+          { "id": "hide_for_ore", "inputs": [{ "item_id": "dinosaur_hide", "qty": 1 }], "outputs": [{ "item_id": "iron_ore", "qty": 2 }] },
+          { "id": "hardwood_for_ores", "inputs": [{ "item_id": "hardwood", "qty": 1 }], "outputs": [{ "item_id": "iron_ore", "qty": 1 }, { "item_id": "copper_ore", "qty": 1 }] },
+          { "id": "charcoal_for_copper", "inputs": [{ "item_id": "charcoal", "qty": 2 }], "outputs": [{ "item_id": "copper_ore", "qty": 1 }] },
+          { "id": "fragments_for_crystal", "inputs": [{ "item_id": "mineral_fragments", "qty": 12 }], "outputs": [{ "item_id": "crystal_shard", "qty": 1 }] },
+          { "id": "rare_for_crystal", "inputs": [{ "item_id": "rare_minerals", "qty": 2 }], "outputs": [{ "item_id": "crystal_shard", "qty": 1 }] }
+        ],
+        "orders": [
+          { "id": "mine_shoring_timber", "request": { "item_id": "treated_wood", "qty": 4 }, "reward_coins": 12, "reward_items": [{ "item_id": "iron_ore", "qty": 3 }], "lots_per_cycle": 30, "lots_per_character": 8, "cycle_hours": 24 },
+          { "id": "mine_lamp_resin", "request": { "item_id": "plant_resin", "qty": 3 }, "reward_coins": 6, "reward_items": [{ "item_id": "copper_ore", "qty": 1 }], "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 },
+          { "id": "mine_hauling_rope", "request": { "item_id": "fiber_rope", "qty": 2 }, "reward_coins": 22, "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 }
+        ]
+      }
+    }
+  ]
+}

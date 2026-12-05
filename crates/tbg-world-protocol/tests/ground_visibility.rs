@@ -8,7 +8,7 @@ mod fixtures;
 
 #[test]
 fn empty_ground_and_bag_match_the_initial_epoch_frame() {
-    let bytes = fixtures::section(include_str!("fixtures/v1_22.hex"), "forage_min");
+    let bytes = fixtures::section(include_str!("fixtures/v1_24.hex"), "forage_min");
     let message = ServerMsg::Forage(ForageView {
         epoch: 1,
         inventory: InventoryView {

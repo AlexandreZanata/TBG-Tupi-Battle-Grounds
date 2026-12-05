@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use tbg_world_backend::pg_store::monetary;
 use tokio_postgres::GenericClient;
 
-/// Stock rows that disagree with their seed, restock and trade history.
+/// Stock rows that disagree with their seed, restock, production (ECO07) and trade history.
 const STOCK_VS_HISTORY: &str = "
     WITH events AS (
         SELECT merchant_id, item_id, SUM(delta)::bigint AS d FROM tbg_origins.merchant_stock_events
@@ -18,12 +18,12 @@ const STOCK_VS_HISTORY: &str = "
         FROM tbg_origins.merchant_receipts r, unnest(r.items, r.item_deltas) AS u(item, delta)
         WHERE r.world_id = 1 GROUP BY r.merchant_id, u.item)
     SELECT s.shop_id || ':' || s.item_id, s.remaining_stock::bigint,
-           (COALESCE(e.d, 0) + COALESCE(t.d, 0))::bigint
+           (COALESCE(e.d, 0) + COALESCE(t.d, 0) + s.produced_total)::bigint
     FROM tbg_origins.npc_shop_stock s
     LEFT JOIN events e ON e.merchant_id = s.shop_id AND e.item_id = s.item_id
     LEFT JOIN trades t ON t.merchant_id = s.shop_id AND t.item_id = s.item_id
     WHERE s.world_id = 1 AND s.maximum_stock IS NOT NULL
-      AND s.remaining_stock <> COALESCE(e.d, 0) + COALESCE(t.d, 0)";
+      AND s.remaining_stock <> COALESCE(e.d, 0) + COALESCE(t.d, 0) + s.produced_total";
 
 /// `(stock row, actual, expected from history)` for every disagreement.
 async fn stock_divergences(
@@ -57,22 +57,31 @@ async fn merchant(
 ) -> Result<Value, StorageError> {
     let head = client
         .query_one(
-            "SELECT service_id, owner_type, treasury, price_revision FROM tbg_origins.merchants
-             WHERE world_id = 1 AND merchant_id = $1",
+            "SELECT service_id, owner_type, treasury, price_revision, region_id
+             FROM tbg_origins.merchants WHERE world_id = 1 AND merchant_id = $1",
             &[&id],
         )
         .await
         .map_err(statement_failure)?;
     let stock: Vec<Value> = client
         .query(
-            "SELECT item_id, remaining_stock, maximum_stock FROM tbg_origins.npc_shop_stock
+            "SELECT item_id, remaining_stock, maximum_stock, production_per_hour,
+                    production_capacity, production_enabled, produced_total, produced_at::text
+             FROM tbg_origins.npc_shop_stock
              WHERE world_id = 1 AND shop_id = $1 AND maximum_stock IS NOT NULL ORDER BY item_id",
             &[&id],
         )
         .await
         .map_err(statement_failure)?
         .iter()
-        .map(|r| json!({"item": r.get::<_, String>(0), "stock": r.get::<_, i32>(1), "maximum": r.get::<_, i32>(2)}))
+        .map(|r| {
+            json!({
+                "item": r.get::<_, String>(0), "stock": r.get::<_, i32>(1),
+                "maximum": r.get::<_, i32>(2), "per_hour": r.get::<_, i32>(3),
+                "capacity": r.get::<_, i32>(4), "enabled": r.get::<_, bool>(5),
+                "produced_total": r.get::<_, i64>(6), "produced_at": r.get::<_, Option<String>>(7),
+            })
+        })
         .collect();
     // Quantities from the merchant's side: bought from players, sold to players.
     let flows: Vec<Value> = rows(client,

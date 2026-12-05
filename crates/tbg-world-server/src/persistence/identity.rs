@@ -39,7 +39,7 @@ pub struct AuthenticatedCharacter {
     pub carriage_revision: u64,
     pub stabled: Vec<(String, u32)>,
     /// ADR-0035: the owned dinosaurs as individuals; `None` for a pre-genetics catalog.
-    pub roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
+    pub roster: Option<Vec<tbg_world_core::RosterEntry>>,
     /// ADR-0035: the weapons this character may carry or store, by catalog ordinal bit.
     pub entitled_weapons: u16,
     /// ECO04: the carried weapon instances, without their profile (the authority fills it);

@@ -110,10 +110,12 @@ They have no individual instances. `bind_policy: None` keeps them tradable.
 | `bone_plate` | refined | 3 `animal_bone` → 1 | available |
 | `fiber_rope` | refined | 4 `plant_fiber` → 1 | available |
 | `reinforced_bone_plate` | component | 2 `bone_plate` + 1 `fiber_rope` → 1 | available |
-| `iron_ore` | raw (mining) | no source in the world yet | — |
-| `iron_ingot` | refined | 3 `iron_ore` → 1 | awaiting a source |
-| `metal_fittings` | component | 1 `iron_ingot` → 2 | awaiting a source |
-| `metal_plate` | component | 2 `iron_ingot` → 1 | awaiting a source |
+| `iron_ore` | raw (mining) | the Highland Mine (ECO07) | — |
+| `iron_ingot` | refined | 3 `iron_ore` → 1 | available |
+| `metal_fittings` | component | 1 `iron_ingot` → 2, or 3 `copper_ore` → 2 | available |
+| `metal_plate` | component | 2 `iron_ingot` → 1 | available |
+
+ECO07 (ADR-0050) adds twenty regional materials sold by the productive establishments. Each is consumed by a recipe, a barter or a supply order (flint and crystal shard by firearms, rare minerals by the Mosquete upgrade, hardwood by the hardwood Ipê Warbow, fine leather and fine cloth by the fine raptor saddle). [Regional production](NPC-COMMERCE.md#regional-production-eco07).
 
 Each item's `base_value` equals the value of its inputs: `bone_plate` 18 = 3 × 6. Icons are rendered by `tools/ui/forge_icons.py` (Blender).
 

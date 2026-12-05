@@ -76,6 +76,11 @@ pub(super) fn structures(b: &mut Builder<'_>) {
                     fence_rects.push(Rect::from_center_half_size(at, half));
                 }
             }
+            StructureKind::Enclosure => {
+                if let Some(footprint) = structure.footprint() {
+                    b.layout.enclosures.push(rect(footprint));
+                }
+            }
             StructureKind::Gate | StructureKind::Prop => {}
         }
     }

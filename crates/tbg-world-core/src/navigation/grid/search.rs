@@ -4,7 +4,7 @@ use std::{cmp::Reverse, collections::BinaryHeap};
 
 use crate::Position;
 
-use super::NavGrid;
+use super::{CELL_CM, NavGrid};
 
 /// Bounded search: the Outer Forest has about 300,000 cells; a failed or
 /// partial search must not stall a frame.
@@ -91,7 +91,9 @@ impl NavGrid {
     /// The cell to search toward: `to`'s own cell when open, else among the
     /// open cells nearest it (within one cell of the nearest), the one
     /// closest to `start`: a click in the middle of a pond ends on the near
-    /// shore, not across it.
+    /// shore, not across it. Distances run from the click itself, not from
+    /// its cell: counted in whole cells, the half-cell offsets let the far
+    /// side of a pen pass as "one cell" from its near side (N2).
     pub(in crate::navigation) fn goal_cell(
         &self,
         to: Position,
@@ -103,9 +105,12 @@ impl NavGrid {
         }
         let center = self.clamped_cell(to);
         let nearest = self.nearest_open(center, blocked)?;
-        let reach = |cell: (i32, i32)| (cell.0 - center.0).pow(2) + (cell.1 - center.1).pow(2);
-        let limit = (reach(nearest).isqrt() + 1).pow(2);
-        let rings = limit.isqrt() + 1;
+        let reach = |cell: (i32, i32)| {
+            let at = self.center(cell);
+            i64::from(at.x_cm - to.x_cm).pow(2) + i64::from(at.z_cm - to.z_cm).pow(2)
+        };
+        let limit = (reach(nearest).isqrt() + i64::from(CELL_CM)).pow(2);
+        let rings = i32::try_from(limit.isqrt() / i64::from(CELL_CM)).unwrap_or(SNAP_CELLS) + 2;
         self.open_near(center, rings, blocked)
             .into_iter()
             .filter(|cell| reach(*cell) <= limit)

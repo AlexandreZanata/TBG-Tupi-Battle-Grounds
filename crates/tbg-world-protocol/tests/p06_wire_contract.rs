@@ -22,7 +22,7 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_22.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_24.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");

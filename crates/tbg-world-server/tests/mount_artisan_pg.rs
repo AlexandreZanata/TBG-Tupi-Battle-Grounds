@@ -237,10 +237,13 @@ async fn eco05_mount_gear_is_crafted_installed_seen_serviced_and_kept() {
     // ADR-0049 adds the Parasaurolophus and Triceratops saddles to the same saddlery.
     assert_eq!(
         available,
+        // ADR-0050 opens the ankylosaurus saddle and adds a fine raptor saddle.
         [
+            "ankylosaurus_saddle",
             "carnotaurus_saddle",
             "parasaurolophus_saddle",
             "raptor_bone_barding",
+            "raptor_saddle",
             "raptor_saddle",
             "reinforced_saddle",
             "triceratops_saddle"

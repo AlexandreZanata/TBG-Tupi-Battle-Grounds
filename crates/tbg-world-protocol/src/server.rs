@@ -34,6 +34,9 @@ pub(crate) const LIFE: u8 = 0x91;
 pub(crate) const WANTED: u8 = 0x92;
 /// ADR-0047 wire 1.20: one entity's appearance recipe at a revision.
 pub(crate) const APPEARANCE: u8 = 0x93;
+/// ADR-0052 wire 1.24: the public ranch stock board and the buyer's private result.
+pub(crate) const RANCH_BOARD: u8 = 0x95;
+pub(crate) const RANCH: u8 = 0x96;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -63,6 +66,9 @@ pub enum ServerMsg {
     Wanted(crate::WantedView),
     /// A custom-look entity's recipe (1.20, ADR-0047); never part of a snapshot.
     Appearance(AppearanceNotice),
+    /// The ranch's public stock (1.24, ADR-0052).
+    RanchBoard(crate::RanchBoard),
+    Ranch(crate::RanchView),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -357,6 +363,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::Appearance(_) => (APPEARANCE, MAX_CONTROL_FRAME),
+        ServerMsg::RanchBoard(_) => (RANCH_BOARD, crate::MAX_SERVER_FRAME),
+        ServerMsg::Ranch(_) => (RANCH, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -385,6 +393,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
         ServerMsg::Appearance(notice) => notice.encode(&mut writer)?,
+        ServerMsg::RanchBoard(board) => board.encode(&mut writer)?,
+        ServerMsg::Ranch(view) => view.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -447,6 +457,8 @@ pub(crate) fn decode_frame(
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
         APPEARANCE => ServerMsg::Appearance(AppearanceNotice::decode(&mut reader)?),
+        RANCH_BOARD => ServerMsg::RanchBoard(crate::RanchBoard::decode(&mut reader)?),
+        RANCH => ServerMsg::Ranch(crate::RanchView::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -465,6 +477,8 @@ impl ServerMsg {
             }
             Self::RewardNotice(notice) => notice.validate(),
             Self::Appearance(notice) => notice.validate(),
+            Self::RanchBoard(board) => board.validate(),
+            Self::Ranch(view) => view.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),

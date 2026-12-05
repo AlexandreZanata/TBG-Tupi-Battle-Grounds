@@ -120,7 +120,73 @@ pub(super) async fn load(
 
 /// ADR-0031: a monotonic write of one mount's experience. The starter mount's
 /// value is also kept where readers found it before this rule.
+/// ADR-0052: an individual's experience lands on its own row; the primary individual of a
+/// coat (its lowest) also mirrors the coat row, so a rollback keeps every value. Before
+/// migration 1015 there is no individual row and every individual is its coat's primary.
 pub(super) async fn record_experience(
+    client: &Client,
+    starter: &str,
+    world: i64,
+    character: i64,
+    mount: &tbg_world_core::MountLedger,
+    experience: i64,
+) -> Result<(), StorageError> {
+    use tbg_world_core::MountLedger;
+    let coat = match mount {
+        MountLedger::Coat(coat) => coat.as_str(),
+        MountLedger::Instance { id, coat, primary } => {
+            let individual = i64::try_from(*id).map_err(|_| StorageError::Incompatible)?;
+            let stored =
+                record_individual(client, world, character, individual, experience).await?;
+            if stored && !primary {
+                return Ok(());
+            }
+            coat.as_str()
+        }
+    };
+    record_coat_experience(client, starter, world, character, coat, experience).await
+}
+
+/// False on a schema without individual experience rows.
+async fn record_individual(
+    client: &Client,
+    world: i64,
+    character: i64,
+    individual: i64,
+    experience: i64,
+) -> Result<bool, StorageError> {
+    let present: bool = client
+        .query_one(
+            "SELECT to_regclass('tbg_origins.mount_instance_experience') IS NOT NULL",
+            &[],
+        )
+        .await
+        .map_err(statement_failure)?
+        .try_get(0)
+        .map_err(|_| StorageError::Incompatible)?;
+    if !present {
+        return Ok(false);
+    }
+    // Only an individual this character owns; a sold or foreign id writes nothing.
+    let saved = client
+        .execute(
+            "INSERT INTO tbg_origins.mount_instance_experience (instance_id, world_id, experience)
+             SELECT m.instance_id, m.world_id, $4 FROM tbg_origins.mount_instances m
+             WHERE m.instance_id = $3 AND m.world_id = $1 AND m.owner_character_id = $2
+             ON CONFLICT (instance_id) DO UPDATE
+               SET experience = GREATEST(tbg_origins.mount_instance_experience.experience,
+                                         EXCLUDED.experience)",
+            &[&world, &character, &individual, &experience],
+        )
+        .await
+        .map_err(statement_failure)?;
+    if saved != 1 {
+        return Err(StorageError::Conflict);
+    }
+    Ok(true)
+}
+
+async fn record_coat_experience(
     client: &Client,
     starter: &str,
     world: i64,

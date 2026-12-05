@@ -3,6 +3,8 @@
 
 mod layout;
 
+pub(in crate::game) use layout::{rarity_color, rarity_name};
+
 use bevy::prelude::*;
 
 use super::{map, stable::StableUiState};

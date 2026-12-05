@@ -61966,5 +61966,1405 @@
         "ultrasonic_power_fraction": 0.0
       }
     }
+  },
+  "sfx_work_sawmill_saw_01": {
+    "id": "sfx_work_sawmill_saw_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 1183457080,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "7b3b38b202ba9933d1df7bdc517b67b912a90d72ee903a2015c9ba9bf789ab73",
+    "master_sha256": "f4f0350d2bf435cd0b993f77e37fe82d299ee8cbf2a82cb3ec5fb890e710a239",
+    "ogg_bytes": 73595,
+    "duration_s": 2.6,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 35.4,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 124800,
+        "channels": 1,
+        "rms_dbfs": -37.941,
+        "peak_dbfs": -16.338,
+        "true_peak_dbtp_4x": -16.267,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.04709,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3527.1,
+        "ultrasonic_power_fraction": 1e-08
+      },
+      "decode": {
+        "frames": 124800,
+        "channels": 1,
+        "rms_dbfs": -37.91,
+        "peak_dbfs": -16.333,
+        "true_peak_dbtp_4x": -16.257,
+        "lufs_m_max": -30.962,
+        "max_dc": 3e-07,
+        "max_step": 0.047337,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3527.2,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_sawmill_saw_02": {
+    "id": "sfx_work_sawmill_saw_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 2599589087,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "ca3a5c59ce0dbf5825df21501b916d26656eee99106fd8e5a108d1268ed997bc",
+    "master_sha256": "2abca4d835918846eb6075201427a3cb8876ebca7a1f661b562c6a3e56763b77",
+    "ogg_bytes": 72165,
+    "duration_s": 2.6,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 34.92,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 124800,
+        "channels": 1,
+        "rms_dbfs": -37.673,
+        "peak_dbfs": -16.653,
+        "true_peak_dbtp_4x": -16.647,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0505136,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3565.7,
+        "ultrasonic_power_fraction": 1e-08
+      },
+      "decode": {
+        "frames": 124800,
+        "channels": 1,
+        "rms_dbfs": -37.646,
+        "peak_dbfs": -16.585,
+        "true_peak_dbtp_4x": -16.58,
+        "lufs_m_max": -30.972,
+        "max_dc": 1e-07,
+        "max_step": 0.0506841,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3565.4,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_sawmill_chop_01": {
+    "id": "sfx_work_sawmill_chop_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 2176469780,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "76ac095e897a98297689e304efba3db668699333f047c25cdfa367524e619b96",
+    "master_sha256": "b3a0fad88f5cbb0a05ff4c2f4be0175607275a975495d23abc0fe505021513b0",
+    "ogg_bytes": 13115,
+    "duration_s": 1.7,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 33.49,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 81600,
+        "channels": 1,
+        "rms_dbfs": -33.092,
+        "peak_dbfs": -11.625,
+        "true_peak_dbtp_4x": -11.619,
+        "lufs_m_max": -31.0,
+        "max_dc": 1e-07,
+        "max_step": 0.0322896,
+        "loop_jump": null,
+        "spectral_centroid_hz": 341.9,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 81600,
+        "channels": 1,
+        "rms_dbfs": -33.029,
+        "peak_dbfs": -11.579,
+        "true_peak_dbtp_4x": -11.563,
+        "lufs_m_max": -30.947,
+        "max_dc": 8.9e-06,
+        "max_step": 0.0320333,
+        "loop_jump": null,
+        "spectral_centroid_hz": 337.2,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_sawmill_chop_02": {
+    "id": "sfx_work_sawmill_chop_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 4228335668,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "98f673c78623bce13599e7c4b5003a1a6fc232c8de40170f95451a43c1342d6c",
+    "master_sha256": "82d98d1daa9a67a28e702aa0f26bd49ca343f59f56ca7479d2d7db14cedca641",
+    "ogg_bytes": 12598,
+    "duration_s": 1.7,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 33.17,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 81600,
+        "channels": 1,
+        "rms_dbfs": -33.111,
+        "peak_dbfs": -10.809,
+        "true_peak_dbtp_4x": -10.748,
+        "lufs_m_max": -31.0,
+        "max_dc": 1e-07,
+        "max_step": 0.0318195,
+        "loop_jump": null,
+        "spectral_centroid_hz": 330.3,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 81600,
+        "channels": 1,
+        "rms_dbfs": -33.053,
+        "peak_dbfs": -10.748,
+        "true_peak_dbtp_4x": -10.684,
+        "lufs_m_max": -30.949,
+        "max_dc": 1.86e-05,
+        "max_step": 0.0311026,
+        "loop_jump": null,
+        "spectral_centroid_hz": 323.6,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_sawmill_chop_03": {
+    "id": "sfx_work_sawmill_chop_03",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 144402646,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "5d8f8d9b52ec90423f99d2bcd1bbeece88a277d497cb3bcadc06b52e2d11192e",
+    "master_sha256": "eac627b3e7a5f5bef3e3fc15dbd2c9da771640e2dfe5b206c4cc7c4b7a831403",
+    "ogg_bytes": 12228,
+    "duration_s": 1.7,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 33.72,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 81600,
+        "channels": 1,
+        "rms_dbfs": -33.038,
+        "peak_dbfs": -11.008,
+        "true_peak_dbtp_4x": -10.984,
+        "lufs_m_max": -31.0,
+        "max_dc": 1e-07,
+        "max_step": 0.0308652,
+        "loop_jump": null,
+        "spectral_centroid_hz": 323.0,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 81600,
+        "channels": 1,
+        "rms_dbfs": -32.984,
+        "peak_dbfs": -11.058,
+        "true_peak_dbtp_4x": -11.032,
+        "lufs_m_max": -30.956,
+        "max_dc": 5.8e-06,
+        "max_step": 0.0303932,
+        "loop_jump": null,
+        "spectral_centroid_hz": 317.5,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_quarry_chisel_01": {
+    "id": "sfx_work_quarry_chisel_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 741041633,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "061e514fefaab4b5b89f3b385ddce7ed76465110f21419d9a2d037ff4c63011c",
+    "master_sha256": "0a2462b016f2bdea482ae9dc58fda6fef7e4c0da3cbb5fa616333ef756bd7d82",
+    "ogg_bytes": 17744,
+    "duration_s": 2.4,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 29.05,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -36.151,
+        "peak_dbfs": -12.054,
+        "true_peak_dbtp_4x": -11.915,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0671528,
+        "loop_jump": null,
+        "spectral_centroid_hz": 2281.6,
+        "ultrasonic_power_fraction": 1e-08
+      },
+      "decode": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -36.136,
+        "peak_dbfs": -12.095,
+        "true_peak_dbtp_4x": -11.965,
+        "lufs_m_max": -31.004,
+        "max_dc": 1.4e-06,
+        "max_step": 0.0663445,
+        "loop_jump": null,
+        "spectral_centroid_hz": 2260.6,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_quarry_chisel_02": {
+    "id": "sfx_work_quarry_chisel_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 3003792174,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "02e59ad7684b4c0fce20650b676c2ca45dd84cacb956ca45d486470d3ef96447",
+    "master_sha256": "5c4c52e1461ea68907661dd8c9191e64836fe4464587b600f696dd7af4e47395",
+    "ogg_bytes": 17142,
+    "duration_s": 2.4,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 29.45,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -36.188,
+        "peak_dbfs": -10.672,
+        "true_peak_dbtp_4x": -10.664,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0657784,
+        "loop_jump": null,
+        "spectral_centroid_hz": 2253.0,
+        "ultrasonic_power_fraction": 1e-08
+      },
+      "decode": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -36.169,
+        "peak_dbfs": -10.649,
+        "true_peak_dbtp_4x": -10.642,
+        "lufs_m_max": -30.988,
+        "max_dc": 3e-06,
+        "max_step": 0.0652244,
+        "loop_jump": null,
+        "spectral_centroid_hz": 2238.7,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_quarry_chisel_03": {
+    "id": "sfx_work_quarry_chisel_03",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 3442801670,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "53d025612c38434a95825ad1fb51dc94b6c477f2fa6975e2a0d4c7e7f9319db0",
+    "master_sha256": "05946109ea78a8f88531e57ed5ef890b3a14122b3ec08548ba91cedb905cc7b8",
+    "ogg_bytes": 17542,
+    "duration_s": 2.4,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 29.32,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -36.133,
+        "peak_dbfs": -10.225,
+        "true_peak_dbtp_4x": -10.214,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0655752,
+        "loop_jump": null,
+        "spectral_centroid_hz": 2277.6,
+        "ultrasonic_power_fraction": 1e-08
+      },
+      "decode": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -36.119,
+        "peak_dbfs": -10.185,
+        "true_peak_dbtp_4x": -10.162,
+        "lufs_m_max": -30.981,
+        "max_dc": 3e-06,
+        "max_step": 0.0657709,
+        "loop_jump": null,
+        "spectral_centroid_hz": 2258.4,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_mine_pick_01": {
+    "id": "sfx_work_mine_pick_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 1463558041,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "becf84f5fbe4fc5aa7178feb8676643d1ace375264bde405e3f61904e7ceec93",
+    "master_sha256": "67199e08d18257df959895bc92a3edcd9d2e26344b2f8ed2fdf30e03871498c2",
+    "ogg_bytes": 17612,
+    "duration_s": 2.1,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 31.82,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 100800,
+        "channels": 1,
+        "rms_dbfs": -34.379,
+        "peak_dbfs": -11.101,
+        "true_peak_dbtp_4x": -11.096,
+        "lufs_m_max": -31.0,
+        "max_dc": 1e-07,
+        "max_step": 0.0442674,
+        "loop_jump": null,
+        "spectral_centroid_hz": 540.7,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 100800,
+        "channels": 1,
+        "rms_dbfs": -34.322,
+        "peak_dbfs": -11.04,
+        "true_peak_dbtp_4x": -11.034,
+        "lufs_m_max": -30.964,
+        "max_dc": 1.88e-05,
+        "max_step": 0.0441835,
+        "loop_jump": null,
+        "spectral_centroid_hz": 525.3,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_mine_pick_02": {
+    "id": "sfx_work_mine_pick_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 2250619025,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "2b51f88043312012b283bd0f71d3bf55874c92a872d35154bbecafbb759353e4",
+    "master_sha256": "018135c0cce5497aeefd02c5a07cac3f96d0474947d495b082866d7d2cf386c2",
+    "ogg_bytes": 15949,
+    "duration_s": 2.1,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 32.34,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 100800,
+        "channels": 1,
+        "rms_dbfs": -34.23,
+        "peak_dbfs": -10.064,
+        "true_peak_dbtp_4x": -10.058,
+        "lufs_m_max": -31.0,
+        "max_dc": 1e-07,
+        "max_step": 0.0451788,
+        "loop_jump": null,
+        "spectral_centroid_hz": 529.8,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 100800,
+        "channels": 1,
+        "rms_dbfs": -34.209,
+        "peak_dbfs": -10.067,
+        "true_peak_dbtp_4x": -10.062,
+        "lufs_m_max": -30.985,
+        "max_dc": 2e-07,
+        "max_step": 0.0445587,
+        "loop_jump": null,
+        "spectral_centroid_hz": 520.2,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_mine_pick_03": {
+    "id": "sfx_work_mine_pick_03",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 2245620009,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "a92b735796cc4adc502e34f5ef0d1695fa5f7cd70d94a69a23dbc167d3f9c83f",
+    "master_sha256": "e2bab267634f890f5e89444fcc508fe8a4375b14ed8a0c34e53aa8ab5f147a20",
+    "ogg_bytes": 17787,
+    "duration_s": 2.1,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 32.12,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 100800,
+        "channels": 1,
+        "rms_dbfs": -34.265,
+        "peak_dbfs": -11.428,
+        "true_peak_dbtp_4x": -11.383,
+        "lufs_m_max": -31.0,
+        "max_dc": 1e-07,
+        "max_step": 0.0435707,
+        "loop_jump": null,
+        "spectral_centroid_hz": 508.0,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 100800,
+        "channels": 1,
+        "rms_dbfs": -34.244,
+        "peak_dbfs": -11.636,
+        "true_peak_dbtp_4x": -11.532,
+        "lufs_m_max": -31.006,
+        "max_dc": 1.47e-05,
+        "max_step": 0.0434554,
+        "loop_jump": null,
+        "spectral_centroid_hz": 498.0,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_mine_cart_01": {
+    "id": "sfx_work_mine_cart_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 982105595,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "f14283b4ba2406a796f38620bd83b09c4385d429d07d4335ed64c6951cd93e8c",
+    "master_sha256": "6ec22756784446bf75e4babb83aca574474e48f918ccd9fd7f161f88e91ba0b3",
+    "ogg_bytes": 36879,
+    "duration_s": 2.8,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 28.61,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 134400,
+        "channels": 1,
+        "rms_dbfs": -31.997,
+        "peak_dbfs": -13.676,
+        "true_peak_dbtp_4x": -13.67,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0092915,
+        "loop_jump": null,
+        "spectral_centroid_hz": 390.4,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 134400,
+        "channels": 1,
+        "rms_dbfs": -32.002,
+        "peak_dbfs": -13.668,
+        "true_peak_dbtp_4x": -13.663,
+        "lufs_m_max": -31.01,
+        "max_dc": 8e-07,
+        "max_step": 0.0093101,
+        "loop_jump": null,
+        "spectral_centroid_hz": 390.8,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_mine_cart_02": {
+    "id": "sfx_work_mine_cart_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 879562747,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "60075c132aac8f88a31c1f085790c7398b0546675421c396e8148b9c063ac1ea",
+    "master_sha256": "7f820675792e88667c93b33ac112d63f158f39c9ba1cf8c6a1b5b3e93a848497",
+    "ogg_bytes": 36745,
+    "duration_s": 2.8,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 28.25,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 134400,
+        "channels": 1,
+        "rms_dbfs": -32.136,
+        "peak_dbfs": -13.459,
+        "true_peak_dbtp_4x": -13.454,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0096212,
+        "loop_jump": null,
+        "spectral_centroid_hz": 361.4,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 134400,
+        "channels": 1,
+        "rms_dbfs": -32.142,
+        "peak_dbfs": -13.506,
+        "true_peak_dbtp_4x": -13.5,
+        "lufs_m_max": -31.026,
+        "max_dc": 1.2e-05,
+        "max_step": 0.0096162,
+        "loop_jump": null,
+        "spectral_centroid_hz": 361.1,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_tannery_scrape_01": {
+    "id": "sfx_work_tannery_scrape_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 2177769640,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "3065987973186d8ade17adddb1a909fd0e82a8d994aec666beadac6410b40515",
+    "master_sha256": "c9d7be8314ea63d8f71c4ca1b484bfff69a937222606371f5f98f2320da3e4e7",
+    "ogg_bytes": 58362,
+    "duration_s": 2.2,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 35.29,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -36.476,
+        "peak_dbfs": -15.675,
+        "true_peak_dbtp_4x": -15.272,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.061546,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3978.9,
+        "ultrasonic_power_fraction": 3e-08
+      },
+      "decode": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -36.448,
+        "peak_dbfs": -15.672,
+        "true_peak_dbtp_4x": -15.27,
+        "lufs_m_max": -30.972,
+        "max_dc": 2e-06,
+        "max_step": 0.061816,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3979.2,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_tannery_scrape_02": {
+    "id": "sfx_work_tannery_scrape_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 2550802829,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "0cd863c3acc0ce32b05fb4a1b3047d4737af4ce651a7f096a3c6004b5d4f252e",
+    "master_sha256": "025bea44f0c005867f717eea80b97cd59df0541391de86b0ab56a7c5d93ff23c",
+    "ogg_bytes": 58316,
+    "duration_s": 2.2,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 35.36,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -36.415,
+        "peak_dbfs": -15.748,
+        "true_peak_dbtp_4x": -15.547,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0623878,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3950.5,
+        "ultrasonic_power_fraction": 3e-08
+      },
+      "decode": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -36.385,
+        "peak_dbfs": -15.721,
+        "true_peak_dbtp_4x": -15.52,
+        "lufs_m_max": -30.973,
+        "max_dc": 1.8e-06,
+        "max_step": 0.0626757,
+        "loop_jump": null,
+        "spectral_centroid_hz": 3949.3,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_fibers_loom_01": {
+    "id": "sfx_work_fibers_loom_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 1095527562,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "811d1abcdc852cc2ef2bae875b8dc427fc2ea198535a9adf2cbcbdec38c09583",
+    "master_sha256": "bce5ff31b8a4604880dfb670d7940263d98bf1ff9836b14ae84135c1694b5c07",
+    "ogg_bytes": 17611,
+    "duration_s": 2.4,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 23.95,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -35.216,
+        "peak_dbfs": -11.613,
+        "true_peak_dbtp_4x": -11.571,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0343509,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1213.0,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -35.215,
+        "peak_dbfs": -11.517,
+        "true_peak_dbtp_4x": -11.47,
+        "lufs_m_max": -30.934,
+        "max_dc": 6.6e-06,
+        "max_step": 0.03281,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1153.9,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_fibers_loom_02": {
+    "id": "sfx_work_fibers_loom_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 3855697741,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "df98e8e05eab6f811fbaf8521fd8e4e54fc12db1f475305350f2a68a69c3575a",
+    "master_sha256": "c88c1d9498f78e98ffc56dbc451ce89e737e363ced27dd937b46b99e45e7320c",
+    "ogg_bytes": 17782,
+    "duration_s": 2.4,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 23.97,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -35.216,
+        "peak_dbfs": -11.295,
+        "true_peak_dbtp_4x": -11.289,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0348968,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1248.1,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -35.201,
+        "peak_dbfs": -11.263,
+        "true_peak_dbtp_4x": -11.258,
+        "lufs_m_max": -30.931,
+        "max_dc": 2.9e-06,
+        "max_step": 0.0337334,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1191.0,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_fibers_loom_03": {
+    "id": "sfx_work_fibers_loom_03",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 3675491932,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "61c63ff45094f3a1348fbf38313e1fd4f3a81fdfb5d68194f4ec26c4b6728b79",
+    "master_sha256": "a80cabcc9a89905ef6ee0f83d8ebe7b3a718fac2901c675d6fa3b0553673901d",
+    "ogg_bytes": 18119,
+    "duration_s": 2.4,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 23.97,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -35.145,
+        "peak_dbfs": -12.127,
+        "true_peak_dbtp_4x": -12.115,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0348573,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1222.3,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 115200,
+        "channels": 1,
+        "rms_dbfs": -35.142,
+        "peak_dbfs": -12.087,
+        "true_peak_dbtp_4x": -12.076,
+        "lufs_m_max": -30.942,
+        "max_dc": 8.5e-06,
+        "max_step": 0.0333011,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1171.8,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_ranch_pitchfork_01": {
+    "id": "sfx_work_ranch_pitchfork_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 2166763859,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "de7e2b71db83ebe85dc62869bfb981df66ca5db39a26db949f1bab132c0ebd42",
+    "master_sha256": "59b9b899bb4bb2b5f65b7636bcbbe27f434610c551665fa6b66e305f2abb84de",
+    "ogg_bytes": 35156,
+    "duration_s": 2.0,
+    "processing": {
+      "vorbis_quality": 9.0,
+      "codec_snr_db": 20.75,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -37.904,
+        "peak_dbfs": -21.376,
+        "true_peak_dbtp_4x": -21.268,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0457652,
+        "loop_jump": null,
+        "spectral_centroid_hz": 4903.1,
+        "ultrasonic_power_fraction": 4e-08
+      },
+      "decode": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -38.077,
+        "peak_dbfs": -21.312,
+        "true_peak_dbtp_4x": -21.307,
+        "lufs_m_max": -31.179,
+        "max_dc": 4e-07,
+        "max_step": 0.0442562,
+        "loop_jump": null,
+        "spectral_centroid_hz": 4851.5,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_ranch_pitchfork_02": {
+    "id": "sfx_work_ranch_pitchfork_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 4251833723,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "2060b08f5ae9fcb991d3e625f9b48ab585618fe7d638c1e790e5c9a654929785",
+    "master_sha256": "8a7c81dd97210511f6b413fa0bbfd0ed772f5b564368f6de2766c5dbc882d85e",
+    "ogg_bytes": 36459,
+    "duration_s": 2.0,
+    "processing": {
+      "vorbis_quality": 9.0,
+      "codec_snr_db": 20.77,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -37.885,
+        "peak_dbfs": -20.577,
+        "true_peak_dbtp_4x": -20.34,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0458995,
+        "loop_jump": null,
+        "spectral_centroid_hz": 4934.5,
+        "ultrasonic_power_fraction": 5e-08
+      },
+      "decode": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -38.073,
+        "peak_dbfs": -21.021,
+        "true_peak_dbtp_4x": -20.797,
+        "lufs_m_max": -31.192,
+        "max_dc": 2e-07,
+        "max_step": 0.0447598,
+        "loop_jump": null,
+        "spectral_centroid_hz": 4896.0,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_ranch_pitchfork_03": {
+    "id": "sfx_work_ranch_pitchfork_03",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 1330141039,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "93607e2e787dae4628f196339ed4f65eadc4b27988c83b42aa7a7000b1a04fa8",
+    "master_sha256": "33225e7e7d91c9171c0ee565fa7dba5ec90b1bb4dda8a0eaa9320a848616401a",
+    "ogg_bytes": 35656,
+    "duration_s": 2.0,
+    "processing": {
+      "vorbis_quality": 9.0,
+      "codec_snr_db": 20.74,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -37.934,
+        "peak_dbfs": -20.54,
+        "true_peak_dbtp_4x": -20.446,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0457596,
+        "loop_jump": null,
+        "spectral_centroid_hz": 4917.2,
+        "ultrasonic_power_fraction": 4e-08
+      },
+      "decode": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -38.113,
+        "peak_dbfs": -21.004,
+        "true_peak_dbtp_4x": -20.929,
+        "lufs_m_max": -31.173,
+        "max_dc": 2e-07,
+        "max_step": 0.0443303,
+        "loop_jump": null,
+        "spectral_centroid_hz": 4881.0,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_ranch_bucket_01": {
+    "id": "sfx_work_ranch_bucket_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 536593920,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "2fbe9c6948debc6d2ffce6acaaa329112262bc2886d1e1903118fa2b19d86ee9",
+    "master_sha256": "21916c88886c862c95f9786d1b600194d98a1ac48d47ba7887c61fa6bee465f0",
+    "ogg_bytes": 27306,
+    "duration_s": 2.2,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 19.73,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -34.96,
+        "peak_dbfs": -13.388,
+        "true_peak_dbtp_4x": -13.383,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0241007,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1589.5,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -35.11,
+        "peak_dbfs": -13.459,
+        "true_peak_dbtp_4x": -13.454,
+        "lufs_m_max": -31.276,
+        "max_dc": 1.2e-06,
+        "max_step": 0.0231974,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1537.5,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_ranch_bucket_02": {
+    "id": "sfx_work_ranch_bucket_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 1285613727,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "fb3706b7aa5a81b728b2c9e60687f1c45103095c2250d12fbed618370f87497f",
+    "master_sha256": "8bab6274a30eda90ec65d24569eaf8920e1d08d837ab7dd59716d70e79aa8597",
+    "ogg_bytes": 27010,
+    "duration_s": 2.2,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 19.81,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -34.926,
+        "peak_dbfs": -13.425,
+        "true_peak_dbtp_4x": -13.419,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0237141,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1569.1,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 105600,
+        "channels": 1,
+        "rms_dbfs": -35.066,
+        "peak_dbfs": -13.401,
+        "true_peak_dbtp_4x": -13.396,
+        "lufs_m_max": -31.287,
+        "max_dc": 2.4e-06,
+        "max_step": 0.0228909,
+        "loop_jump": null,
+        "spectral_centroid_hz": 1520.3,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_ranch_mallet_01": {
+    "id": "sfx_work_ranch_mallet_01",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 537197291,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "c7f67cc69b9b2d08a75e58b38393c7a9fa08079334de015a59373b9ad0c63183",
+    "master_sha256": "382e6ee327c792f43dea1cbb1efda84cbbb34d9d478bd789c1a9f72689ed8f05",
+    "ogg_bytes": 17253,
+    "duration_s": 2.0,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 37.47,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -32.245,
+        "peak_dbfs": -10.97,
+        "true_peak_dbtp_4x": -10.965,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0100375,
+        "loop_jump": null,
+        "spectral_centroid_hz": 233.8,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -32.183,
+        "peak_dbfs": -11.009,
+        "true_peak_dbtp_4x": -11.003,
+        "lufs_m_max": -30.933,
+        "max_dc": 2.8e-06,
+        "max_step": 0.0100476,
+        "loop_jump": null,
+        "spectral_centroid_hz": 233.5,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
+  },
+  "sfx_work_ranch_mallet_02": {
+    "id": "sfx_work_ranch_mallet_02",
+    "origin": "procedural_synthesis",
+    "generator": "work-sites",
+    "recipe_version": 1,
+    "source_hashes": {
+      "tools/audio/game_bank/work_sites.py": "3fa21f91188df647888800f04cf2ac3c6f49e9bebff47ce4899b0e5cd3cb2f4c"
+    },
+    "dependencies": {
+      "Python": "3.12.2",
+      "NumPy": "2.4.6",
+      "SciPy": "1.18.0",
+      "FFmpeg": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+      "platform": "Linux x86_64"
+    },
+    "seed": 1751812407,
+    "sources": [],
+    "external_samples": [],
+    "ai_models": [],
+    "sha256": "878439bd22b6f3eb2148ed0c7d2e06a92ff254f5ee86cc508c78c6f5ab2f6e90",
+    "master_sha256": "e7e60db7e9824746010c89b1ea4e237a3f4225693a1e09cfc160d6f369acdde2",
+    "ogg_bytes": 16376,
+    "duration_s": 2.0,
+    "processing": {
+      "vorbis_quality": 8.0,
+      "codec_snr_db": 37.4,
+      "channels": 1,
+      "sample_rate": 48000,
+      "metrics": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -32.211,
+        "peak_dbfs": -10.373,
+        "true_peak_dbtp_4x": -10.367,
+        "lufs_m_max": -31.0,
+        "max_dc": 0.0,
+        "max_step": 0.0095335,
+        "loop_jump": null,
+        "spectral_centroid_hz": 223.0,
+        "ultrasonic_power_fraction": 0.0
+      },
+      "decode": {
+        "frames": 96000,
+        "channels": 1,
+        "rms_dbfs": -32.135,
+        "peak_dbfs": -10.365,
+        "true_peak_dbtp_4x": -10.359,
+        "lufs_m_max": -30.925,
+        "max_dc": 5e-06,
+        "max_step": 0.0095086,
+        "loop_jump": null,
+        "spectral_centroid_hz": 222.3,
+        "ultrasonic_power_fraction": 0.0
+      }
+    }
   }
 }

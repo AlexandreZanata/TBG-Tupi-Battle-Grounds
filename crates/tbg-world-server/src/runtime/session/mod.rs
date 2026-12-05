@@ -174,6 +174,11 @@ pub(crate) enum Operation {
         prices: u32,
         action: tbg_world_protocol::MarketAction,
     },
+    /// ADR-0052: a ranch view or purchase at the ranch counter in reach.
+    Ranch {
+        revision: u64,
+        action: tbg_world_protocol::RanchAction,
+    },
     /// ECO03: a crafting request; receipts and history are readable anywhere.
     Craft {
         revision: u64,

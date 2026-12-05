@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "wild_forest_sawmill_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7116,
+  "shape": {
+    "design": 16
+  },
+  "placeholder": false
+}

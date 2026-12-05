@@ -234,8 +234,9 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         (view.station.as_str(), view.max_batch, view.max_upgrade),
         ("capital_armory", 1, 3)
     );
-    // ADR-0042 adds the theropod-fletched Ipê Warbow next to the six weapon recipes.
-    assert_eq!(view.recipes.len(), 7);
+    // ADR-0042 adds the theropod-fletched Ipê Warbow next to the six weapon recipes; ADR-0050
+    // adds the hardwood Ipê Warbow and opens the firearms with mined iron.
+    assert_eq!(view.recipes.len(), 8);
     assert!(
         view.recipes
             .iter()
@@ -249,7 +250,16 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         .collect();
     assert_eq!(
         available,
-        ["arco_longo_ipe", "arco_longo_ipe", "besta_tupi"]
+        [
+            "arco_longo_ipe",
+            "arco_longo_ipe",
+            "arco_longo_ipe",
+            "bacamarte_silex",
+            "besta_tupi",
+            "carabina_explorador",
+            "mosquete_cacador_alfa",
+            "pistola_silex_dupla"
+        ]
     );
     let besta = carried(&view, "besta_tupi").clone();
     assert_eq!(
@@ -277,9 +287,10 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         recipe: recipe(&view, "bacamarte_silex"),
         batch: 1,
     };
+    // Open since ADR-0050, but this bag holds no fittings or flint.
     assert_eq!(
         alice.craft(1, cat, musket).await.result,
-        CraftResult::Unavailable
+        CraftResult::MissingItems
     );
     let make_bow = CraftAction::Craft {
         recipe: bow,

@@ -50,7 +50,8 @@ pub(in crate::game) fn text(l: Locale, v: &LocalizedText) -> &str {
 fn heading(l: Locale, p: &MapPlace) -> &str {
     localized(l, &p.pt_br, &p.en_us)
 }
-fn portrait(key: &str) -> String {
+/// The attendant portrait for an NPC model.
+pub(in crate::game) fn portrait(key: &str) -> String {
     if key.starts_with("farmer_") {
         format!("ui/settlement/{key}.png")
     } else {
@@ -252,6 +253,9 @@ impl Ui<'_, '_, '_> {
         let status = match cap.availability {
             ServiceAvailability::Available if s.id == "resource_farm" && cap.id == "farmer" => {
                 localized(self.l, "Atendimento no campo", "Service in the fields")
+            }
+            ServiceAvailability::Available if s.id == "grand_ranch" && cap.id == "exhibits" => {
+                localized(self.l, "Nos currais", "In the pens")
             }
             ServiceAvailability::TemporarilyUnavailable => localized(
                 self.l,

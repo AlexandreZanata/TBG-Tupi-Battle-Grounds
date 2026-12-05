@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_fiber_workshop_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7120,
+  "shape": {
+    "design": 20
+  },
+  "placeholder": false
+}

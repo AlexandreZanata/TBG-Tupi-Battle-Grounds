@@ -10,7 +10,9 @@
     "max_x_cm": 9000,
     "max_z_cm": 7000
   },
-  "safe_zones": [],
+  "safe_zones": [
+    {"min_x_cm": -4100, "min_z_cm": 1300, "max_x_cm": -2700, "max_z_cm": 2900}
+  ],
   "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
   "map_places": [
     {"id": "capybara-meadow", "icon": "lagoon", "pt_br": "Lagoa das Capivaras", "en_us": "Capybara Lagoon", "x_cm": 1200, "z_cm": -2400, "radius_cm": 800, "ink": [127, 217, 195]},
@@ -74,7 +76,8 @@
         150,
         96
       ]
-    }
+    },
+    {"id": "forest-sawmill", "icon": "forest_sawmill", "pt_br": "Serraria da Floresta", "en_us": "Forest Sawmill", "x_cm": -3400, "z_cm": 1700, "radius_cm": 300, "ink": [214, 170, 112]}
   ],
   "default_spawn_pad": "forest-arrival",
   "obstacles": [
@@ -149,6 +152,12 @@
       "min_z_cm": 5800,
       "max_x_cm": 1000,
       "max_z_cm": 6500
+    },
+    {
+      "min_x_cm": -3850,
+      "min_z_cm": 2000,
+      "max_x_cm": -2950,
+      "max_z_cm": 2600
     }
   ],
   "spawn_pads": [
@@ -756,6 +765,25 @@
           "count": 2,
           "respawn_ticks": 620
         }
+      ]
+    }
+  ],
+  "structures": [
+    {"id": "forest-sawmill", "asset_id": "wild_forest_sawmill_a", "kind": "building", "x_cm": -3400, "z_cm": 2300, "yaw_deg": 180, "footprint": {"min_x_cm": -3850, "min_z_cm": 2000, "max_x_cm": -2950, "max_z_cm": 2600}}
+  ],
+  "settlement_services": [
+    {
+      "id": "forest_sawmill",
+      "structure_id": "forest-sawmill",
+      "marker_id": "forest-sawmill",
+      "sector": "industry",
+      "description": {"pt_br": "Caetano serra toras, madeira nobre, resina, casca e carvão para toda a fronteira.", "en_us": "Caetano saws logs, hardwood, resin, bark and charcoal for the whole frontier."},
+      "npc": {"id": "resident-forest-sawmill", "name": "Caetano", "role": {"pt_br": "Mestre serrador", "en_us": "Master sawyer"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": -3300, "z_cm": 1860, "yaw_deg": 180},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
+        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
       ]
     }
   ]

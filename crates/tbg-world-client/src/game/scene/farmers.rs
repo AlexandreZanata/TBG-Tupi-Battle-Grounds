@@ -5,8 +5,8 @@ use bevy::prelude::*;
 use crate::assets::{AimBones, AssetInstance};
 use crate::game::avatar::AvatarTarget;
 
-#[derive(Clone, Copy)]
-pub(super) enum Role {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::game) enum Role {
     Grower,
     Storekeeper,
     Carter,
@@ -50,6 +50,11 @@ impl Role {
     }
 }
 
+/// A decorative ranch worker's current chore (ADR-0051): the station gesture it borrows, or
+/// none while it walks or watches. It replaces the authoritative work action farmers use.
+#[derive(Component, Default)]
+pub(in crate::game) struct Chores(pub(in crate::game) Option<Role>);
+
 #[derive(Component)]
 pub(in crate::game) struct WorkPose {
     role: Role,
@@ -60,15 +65,16 @@ pub(in crate::game) struct WorkPose {
 
 pub(in crate::game) fn bind(
     mut commands: Commands,
-    rigs: Query<(Entity, &AssetInstance, &AimBones), Changed<AimBones>>,
+    rigs: Query<(Entity, &AssetInstance, &AimBones, Has<Chores>), Changed<AimBones>>,
     children: Query<&Children>,
     names: Query<&Name>,
 ) {
-    for (root, instance, bones) in &rigs {
-        let Some(role) = [Role::Grower, Role::Storekeeper, Role::Carter]
+    for (root, instance, bones, chores) in &rigs {
+        let role = [Role::Grower, Role::Storekeeper, Role::Carter]
             .into_iter()
-            .find(|role| role.asset() == instance.id.as_str())
-        else {
+            .find(|role| role.asset() == instance.id.as_str());
+        // Ranch workers of any outfit borrow the station gestures; their chore picks one.
+        let Some(role) = role.or(chores.then_some(Role::Storekeeper)) else {
             continue;
         };
         let bone = |key| {
@@ -96,11 +102,20 @@ pub(in crate::game) fn bind(
 
 pub(in crate::game) fn work(
     time: Res<Time>,
-    mut workers: Query<(&AvatarTarget, &mut WorkPose)>,
+    mut workers: Query<(
+        Entity,
+        Option<&AvatarTarget>,
+        Option<&Chores>,
+        &mut WorkPose,
+    )>,
     mut transforms: Query<&mut Transform>,
 ) {
-    for (target, mut pose) in &mut workers {
-        let working = target.action == 9;
+    for (entity, target, chores, mut pose) in &mut workers {
+        let chore = chores.and_then(|c| c.0);
+        let working = target.is_some_and(|t| t.action == 9) || chore.is_some();
+        if let Some(role) = chore {
+            pose.role = role;
+        }
         if !working && pose.weight == 0.0 {
             continue;
         }
@@ -110,9 +125,8 @@ pub(in crate::game) fn work(
         } else {
             (pose.weight - step).max(0.0)
         };
-        let angles = pose
-            .role
-            .angles(time.elapsed_secs() + (target.key.0 % 7) as f32);
+        let seed = target.map_or(u64::from(entity.index_u32()), |t| t.key.0);
+        let angles = pose.role.angles(time.elapsed_secs() + (seed % 7) as f32);
         for (i, a) in angles.into_iter().enumerate() {
             let Ok(mut bone) = transforms.get_mut(pose.joints[i]) else {
                 continue;

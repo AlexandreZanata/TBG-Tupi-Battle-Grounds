@@ -136,6 +136,9 @@ impl ClientSync {
         if self.last_gear == Some(result.client_seq) {
             self.gear_result = Some(result.result_code);
         }
+        if self.last_ranch == Some(result.client_seq) {
+            self.ranch_result = Some(result.result_code);
+        }
         if self.last_life == Some(result.client_seq) {
             self.life_result = Some(result.result_code);
         }

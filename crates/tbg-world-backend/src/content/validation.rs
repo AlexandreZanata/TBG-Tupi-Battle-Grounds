@@ -14,6 +14,7 @@ impl BackendCatalog {
         self.validate_abilities_and_loot()?;
         self.validate_shops_recipes_quests()?;
         self.validate_progression()?;
+        self.validate_ranches()?;
         Ok(())
     }
 

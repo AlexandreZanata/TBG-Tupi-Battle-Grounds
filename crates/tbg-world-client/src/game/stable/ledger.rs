@@ -1,120 +1,96 @@
-//! Each Mount Stable card's own experience, read from the private stable ledger (ADR-0031).
+//! Each Casa da Montaria card's own lines, read from the individual the authority sent
+//! (ADR-0031, ADR-0035, ADR-0052): two animals of one coat never share a level, experience or
+//! saddle on screen.
 
-use tbg_world_core::content::{ContentId, DefinitionKind};
+use tbg_world_protocol::{INSTANCE_SADDLED, MountInstanceRow};
 
-use crate::game::{GameCatalog, GameFrame, i18n};
+use crate::game::{GameCatalog, i18n, ranch::stock};
 
-/// What the ledger holds for one mount key. A mount that has earned nothing is absent.
-fn experience(frame: &GameFrame, catalog: &GameCatalog, key: &str) -> u32 {
-    let Some(mount_ref) = catalog.0.content_ref(ContentId {
-        kind: DefinitionKind::Mount,
-        key,
-    }) else {
-        return 0;
+/// The coat key of the row's public ordinal.
+pub(super) fn coat<'a>(catalog: &'a GameCatalog, row: &MountInstanceRow) -> Option<&'a str> {
+    catalog.0.definition_id(row.mount_ref).map(|id| id.key)
+}
+
+/// Name, registry and rarity, level and experience, health and speed, and the saddle.
+pub(super) fn lines(
+    catalog: &GameCatalog,
+    locale: i18n::Locale,
+    row: &MountInstanceRow,
+) -> [String; 5] {
+    let pt = locale == i18n::Locale::PtBr;
+    let name = coat(catalog, row).map_or_else(String::new, |key| stock::coat_name(locale, key));
+    let speed = f32::from(row.step_cm) * 20.0 / 100.0;
+    let (level, health, saddled, bare) = if pt {
+        ("Nv.", "Vida", "Sela equipada", "Sem sela")
+    } else {
+        ("Lv.", "Health", "Saddle fitted", "No saddle")
     };
-    frame
-        .mount_experience
-        .iter()
-        .find(|row| row.mount_ref == mount_ref)
-        .map_or(0, |row| row.experience)
-}
-
-/// ADR-0035: the individual's level, when the authority sent one for this coat.
-fn level(frame: &GameFrame, catalog: &GameCatalog, key: &str) -> Option<u16> {
-    let mount_ref = catalog.0.content_ref(ContentId {
-        kind: DefinitionKind::Mount,
-        key,
-    })?;
-    frame
-        .mount_individuals
-        .iter()
-        .find(|row| row.mount_ref == mount_ref)
-        .map(|row| row.level)
-}
-
-/// The card line: the individual's level first, then its experience; a line with Evolution
-/// forms (the Raptor, ADR-0049 starters) also names the form its own experience has reached.
-pub(super) fn caption(
-    frame: &GameFrame,
-    catalog: &GameCatalog,
-    locale: i18n::Locale,
-    key: &str,
-) -> String {
-    let line = experience_caption(frame, catalog, locale, key);
-    match level(frame, catalog, key) {
-        Some(level) if locale == i18n::Locale::PtBr => format!("Nv. {level}  ·  {line}"),
-        Some(level) => format!("Lv. {level}  ·  {line}"),
-        None => line,
-    }
-}
-
-fn experience_caption(
-    frame: &GameFrame,
-    catalog: &GameCatalog,
-    locale: i18n::Locale,
-    key: &str,
-) -> String {
-    let earned = experience(frame, catalog, key);
-    let stages = crate::game::catalog::line_forms(&catalog.0, key);
-    if stages.is_empty() {
-        return format!("XP {earned}");
-    }
-    let form = stages
-        .iter()
-        .take_while(|stage| stage.experience() <= earned)
-        .count();
-    format!("XP {earned}  ·  {}", i18n::form_name(locale, form))
+    [
+        name,
+        format!(
+            "Nº {}  ·  {}",
+            row.instance_id,
+            stock::rarity(locale, row.rarity)
+        ),
+        format!(
+            "{level} {}  ·  XP {}/{}",
+            row.level, row.earned, row.to_next
+        ),
+        format!("{health} {}  ·  {speed:.1} m/s", row.max_hp),
+        if row.flags & INSTANCE_SADDLED != 0 {
+            saddled.to_owned()
+        } else {
+            bare.to_owned()
+        },
+    ]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tbg_world_protocol::MountExperience;
+    use tbg_world_core::content::{ContentId, DefinitionKind};
 
-    fn mount_ref(catalog: &GameCatalog, key: &str) -> u16 {
-        catalog
-            .0
-            .content_ref(ContentId {
-                kind: DefinitionKind::Mount,
-                key,
-            })
-            .unwrap()
+    fn row(catalog: &GameCatalog, instance_id: u64, level: u16, earned: u32) -> MountInstanceRow {
+        MountInstanceRow {
+            instance_id,
+            mount_ref: catalog
+                .0
+                .content_ref(ContentId {
+                    kind: DefinitionKind::Mount,
+                    key: "starter-mount",
+                })
+                .unwrap(),
+            level,
+            earned,
+            to_next: 400,
+            genes: [50; 4],
+            quality_bps: 5000,
+            rarity: 0,
+            max_hp: 120,
+            damage: 10,
+            defense: 2,
+            step_cm: 15,
+            flags: 0,
+        }
     }
 
     #[test]
-    fn adr0031_each_card_reads_its_own_mount_from_the_ledger() {
+    fn adr0052_two_raptors_of_one_coat_each_show_their_own_individual() {
         let catalog = GameCatalog(std::sync::Arc::new(crate::game::catalog::load().unwrap()));
-        let adult = catalog.0.mount().evolution()[0].experience();
-        let frame = GameFrame {
-            // The unit frame's value is the selected mount's and never leaks into other cards.
-            experience: 45,
-            mount_experience: vec![
-                MountExperience {
-                    mount_ref: mount_ref(&catalog, "starter-mount"),
-                    experience: adult + 20,
-                },
-                MountExperience {
-                    mount_ref: mount_ref(&catalog, "carnotaurus-forest"),
-                    experience: 45,
-                },
-            ],
-            ..Default::default()
+        let starter = row(&catalog, 7, 4, 120);
+        let bought = MountInstanceRow {
+            flags: INSTANCE_SADDLED,
+            ..row(&catalog, 31, 2, 15)
         };
+        let a = lines(&catalog, i18n::Locale::PtBr, &starter);
+        let b = lines(&catalog, i18n::Locale::PtBr, &bought);
+        assert_eq!(a[0], b[0], "one coat, one name");
+        assert_eq!(a[1], "Nº 7  ·  Comum");
+        assert_eq!(a[2], "Nv. 4  ·  XP 120/400");
+        assert_eq!(b[2], "Nv. 2  ·  XP 15/400");
         assert_eq!(
-            caption(&frame, &catalog, i18n::Locale::EnUs, "starter-mount"),
-            format!("XP {}  ·  Adult", adult + 20)
-        );
-        assert_eq!(
-            caption(&frame, &catalog, i18n::Locale::PtBr, "starter-mount"),
-            format!("XP {}  ·  Adulto", adult + 20)
-        );
-        assert_eq!(
-            caption(&frame, &catalog, i18n::Locale::PtBr, "carnotaurus-forest"),
-            "XP 45"
-        );
-        assert_eq!(
-            caption(&frame, &catalog, i18n::Locale::PtBr, "ankylosaurus-moss"),
-            "XP 0"
+            (a[4].as_str(), b[4].as_str()),
+            ("Sem sela", "Sela equipada")
         );
     }
 }

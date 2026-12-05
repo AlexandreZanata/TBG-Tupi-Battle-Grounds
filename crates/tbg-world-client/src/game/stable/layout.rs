@@ -1,27 +1,16 @@
-//! UI node tree construction for the owned-mount cards at Casa da Montaria.
+//! UI node tree for Casa da Montaria: the modal frame at startup, and one card per owned
+//! individual rebuilt whenever the authority's roster, the page or the language changes.
 
 use crate::frontier_ui as theme;
 use bevy::{prelude::*, ui::RelativeCursorPosition};
+use tbg_world_protocol::{INSTANCE_ACTIVE, MountInstanceRow};
 
-use super::super::{i18n, mount_profile::STABLE_MOUNTS, settings::SettingsState};
+use super::super::{GameCatalog, GameFrame, i18n, ranch::stock, settings::SettingsState};
 use super::{
-    BORDER_BRASS, CARD_BG, StableCloseButton, StableLabel, StableModal, StableMountButton,
-    StableUiState, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED,
+    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, PAGE, StableCloseButton, StableGrid, StableLabel,
+    StableModal, StableMountButton, StablePageButton, StableUiState, TEXT_GOLD, TEXT_IVORY,
+    TEXT_MUTED, ledger,
 };
-
-pub(super) fn family_index(catalog_key: &str) -> u8 {
-    if catalog_key == "starter-mount" {
-        0
-    } else if catalog_key.starts_with("carnotaurus") {
-        1
-    } else if catalog_key.starts_with("parasaurolophus") {
-        3
-    } else if catalog_key.starts_with("triceratops") {
-        4
-    } else {
-        2
-    }
-}
 
 pub(in crate::game) fn setup(
     mut commands: Commands,
@@ -32,7 +21,6 @@ pub(in crate::game) fn setup(
     commands.init_resource::<StableUiState>();
     let locale = settings.active_locale();
 
-    // Only cards included in the private ownership view become visible.
     let modal = commands
         .spawn((
             StableModal,
@@ -116,101 +104,151 @@ pub(in crate::game) fn setup(
         ChildOf(close_btn),
     ));
 
-    // One visible card per owned species.
-    let grid = commands
-        .spawn((
+    commands.spawn((
+        StableGrid,
+        Node {
+            width: percent(100),
+            flex_wrap: FlexWrap::Wrap,
+            column_gap: px(8),
+            row_gap: px(8),
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+        ChildOf(modal),
+    ));
+}
+
+fn text(parent: &mut ChildSpawnerCommands, value: String, font: TextFont, color: Color) {
+    parent.spawn((
+        Text::new(value),
+        font,
+        TextColor(color),
+        TextLayout::default().with_no_wrap(),
+    ));
+}
+
+fn card(
+    grid: &mut ChildSpawnerCommands,
+    (catalog, locale): (&GameCatalog, i18n::Locale),
+    (font, assets): (&i18n::UiFont, &AssetServer),
+    (index, row): (usize, &MountInstanceRow),
+) {
+    let active = row.flags & INSTANCE_ACTIVE != 0;
+    let icon = ledger::coat(catalog, row).map_or("ui/icons/raptor_forest.png", stock::coat_icon);
+    let [name, registry, progress, stats, saddle] = ledger::lines(catalog, locale, row);
+    grid.spawn((
+        StableMountButton(row.instance_id),
+        crate::game::hud::selector::Choice::Mount(index),
+        RelativeCursorPosition::default(),
+        Node {
+            width: px(170),
+            height: px(204),
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::SpaceBetween,
+            padding: UiRect::all(px(8)),
+            border: UiRect::all(px(1.)),
+            border_radius: theme::small_radius(),
+            ..default()
+        },
+        BackgroundColor(if active { theme::SELECTED } else { CARD_BG }),
+        BorderColor::all(if active { BORDER_ACTIVE } else { BORDER_BRASS }),
+    ))
+    .with_children(|card| {
+        card.spawn((
+            ImageNode::new(assets.load(icon)),
             Node {
-                width: percent(100),
-                flex_wrap: FlexWrap::Wrap,
-                column_gap: px(8),
-                row_gap: px(8),
-                justify_content: JustifyContent::Center,
+                width: px(78),
+                height: px(78),
                 ..default()
             },
-            ChildOf(modal),
-        ))
-        .id();
+        ));
+        let title = TextFont::from_font_size(15.).with_font(theme::title_font(assets));
+        text(card, name, title, TEXT_IVORY);
+        let small = i18n::ui_text_font(font, 12.);
+        text(card, registry, small.clone(), TEXT_MUTED);
+        text(card, progress, small.clone(), TEXT_IVORY);
+        text(card, stats, small.clone(), TEXT_IVORY);
+        text(card, saddle, small, TEXT_GOLD);
+    });
+}
 
-    for (index, mount) in STABLE_MOUNTS.iter().enumerate() {
-        let icon: Handle<Image> = asset_server.load(mount.icon_path);
-        let card = commands
-            .spawn((
-                StableMountButton(mount.catalog_key),
-                crate::game::hud::selector::Choice::Mount(index),
+fn pager(grid: &mut ChildSpawnerCommands, font: &i18n::UiFont, page: usize, pages: usize) {
+    grid.spawn(Node {
+        width: percent(100),
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        column_gap: px(12),
+        ..default()
+    })
+    .with_children(|row| {
+        for (step, caption) in [(-1, "<"), (1, ">")] {
+            row.spawn((
+                StablePageButton(step),
                 RelativeCursorPosition::default(),
                 Node {
-                    display: Display::None,
-                    width: px(164),
-                    height: px(194),
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::Center,
-                    justify_content: JustifyContent::SpaceBetween,
-                    padding: UiRect::all(px(8)),
+                    padding: UiRect::axes(px(12), px(4)),
                     border: UiRect::all(px(1.)),
                     border_radius: theme::small_radius(),
                     ..default()
                 },
                 BackgroundColor(CARD_BG),
                 BorderColor::all(BORDER_BRASS),
-                ChildOf(grid),
             ))
-            .id();
+            .with_child((
+                Text::new(caption),
+                i18n::ui_text_font(font, 13.),
+                TextColor(TEXT_IVORY),
+            ));
+            if step < 0 {
+                row.spawn((
+                    Text::new(format!("{}/{pages}", page + 1)),
+                    i18n::ui_text_font(font, 13.),
+                    TextColor(TEXT_MUTED),
+                ));
+            }
+        }
+    });
+}
 
-        commands.spawn((
-            ImageNode::new(icon),
-            Node {
-                width: px(84),
-                height: px(84),
-                ..default()
-            },
-            ChildOf(card),
-        ));
-        commands.spawn((
-            StableLabel::MountName(mount.catalog_key),
-            Text::new(if mount.catalog_key == "starter-mount" {
-                match locale {
-                    i18n::Locale::PtBr => "Raptor da Floresta".to_owned(),
-                    i18n::Locale::EnUs => "Forest Raptor".to_owned(),
-                }
-            } else {
-                i18n::display_name(locale, mount.catalog_key)
-            }),
-            TextFont::from_font_size(16.).with_font(theme::title_font(&asset_server)),
-            TextColor(TEXT_IVORY),
-            ChildOf(card),
-        ));
-        commands.spawn((
-            Text::new(mount.hp_label),
-            i18n::ui_text_font(&font, 12.),
-            TextColor(TEXT_IVORY),
-            ChildOf(card),
-        ));
-        let fam = family_index(mount.catalog_key);
-        commands.spawn((
-            StableLabel::MountRole(fam),
-            Text::new(i18n::stable_role(locale, fam)),
-            i18n::ui_text_font(&font, 12.),
-            TextColor(TEXT_MUTED),
-            ChildOf(card),
-        ));
-        commands.spawn((
-            StableLabel::MountExperience(mount.catalog_key),
-            Text::new("XP 0"),
-            i18n::ui_text_font(&font, 12.),
-            TextColor(TEXT_IVORY),
-            TextLayout::default().with_no_wrap(),
-            ChildOf(card),
-        ));
-        commands.spawn((
-            StableLabel::MountSpeed(mount.speed_label),
-            Text::new(
-                mount
-                    .speed_label
-                    .replace("Vel.", i18n::tr(locale, i18n::TextKey::StableSpeedPrefix)),
-            ),
-            i18n::ui_text_font(&font, 12.),
-            TextColor(TEXT_GOLD),
-            ChildOf(card),
-        ));
+/// Rebuild the cards when the roster, the page or the language changes.
+#[allow(clippy::too_many_arguments)]
+pub(in crate::game) fn cards(
+    mut commands: Commands,
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    settings: Res<SettingsState>,
+    assets: Res<AssetServer>,
+    font: Res<i18n::UiFont>,
+    mut state: ResMut<StableUiState>,
+    grid: Single<Entity, With<StableGrid>>,
+    mut painted: Local<Option<(Vec<MountInstanceRow>, i18n::Locale, usize)>>,
+) {
+    let locale = settings.active_locale();
+    let rows = &frame.mount_individuals;
+    let pages = rows.len().div_ceil(PAGE).max(1);
+    let page = state.page.min(pages - 1);
+    if painted
+        .as_ref()
+        .is_some_and(|(r, l, p)| r == rows && *l == locale && *p == page)
+    {
+        return;
     }
+    *painted = Some((rows.clone(), locale, page));
+    state.page = page;
+    state.cards = rows
+        .iter()
+        .skip(page * PAGE)
+        .take(PAGE)
+        .map(|r| r.instance_id)
+        .collect();
+    commands.entity(*grid).despawn_related::<Children>();
+    commands.entity(*grid).with_children(|grid| {
+        for (index, row) in rows.iter().skip(page * PAGE).take(PAGE).enumerate() {
+            card(grid, (&catalog, locale), (&font, &assets), (index, row));
+        }
+        if pages > 1 {
+            pager(grid, &font, page, pages);
+        }
+    });
 }

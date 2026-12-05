@@ -1,7 +1,7 @@
 //! Turn a request into the authority's terms: catalog price, quantities and the player's side
 //! of every good and coin. A quote that no longer matches the catalog is refused, never adjusted.
 use super::Request;
-use tbg_world_backend::content::{MerchantDef, NpcShopDef};
+use tbg_world_backend::content::{ItemQty, MerchantDef, NpcShopDef, OrderDef};
 use tbg_world_protocol::{MarketAction, MarketResult};
 
 pub(super) struct Deal<'a> {
@@ -18,6 +18,17 @@ pub(super) struct Deal<'a> {
     pub goods: Vec<(&'a str, i32)>,
     /// The player's coins: received (+) or paid (-).
     pub coins: i64,
+    /// The goods that move the merchant's shelf: every good, except an order's request,
+    /// which the establishment consumes (ECO07).
+    pub stocked: Vec<(&'a str, i32)>,
+    /// The supply order a delivery fills (ECO07).
+    pub order: Option<&'a OrderDef>,
+}
+
+fn side<'a>(parts: &'a [ItemQty], sign: i32, times: i32) -> impl Iterator<Item = (&'a str, i32)> {
+    parts
+        .iter()
+        .map(move |p| (p.item_id.as_str(), sign * times * p.qty as i32))
 }
 
 pub(super) fn resolve<'a>(
@@ -61,6 +72,8 @@ pub(super) fn resolve<'a>(
                 coins: price
                     .checked_mul(-i64::from(quantity))
                     .ok_or(MarketResult::Unavailable)?,
+                stocked: vec![(&trade.item_id, quantity)],
+                order: None,
             })
         }
         MarketAction::Sell {
@@ -92,6 +105,8 @@ pub(super) fn resolve<'a>(
                 coins: price
                     .checked_mul(i64::from(quantity))
                     .ok_or(MarketResult::Unavailable)?,
+                stocked: vec![(&trade.item_id, -quantity)],
+                order: None,
             })
         }
         MarketAction::Barter { offer, times } => {
@@ -103,13 +118,8 @@ pub(super) fn resolve<'a>(
                 .get(usize::from(offer))
                 .ok_or(MarketResult::OfferChanged)?;
             let times = i32::from(times);
-            let side = |parts: &'a [tbg_world_backend::content::ItemQty], sign: i32| {
-                parts
-                    .iter()
-                    .map(move |p| (p.item_id.as_str(), sign * times * p.qty as i32))
-            };
-            let goods = side(&barter.inputs, -1)
-                .chain(side(&barter.outputs, 1))
+            let goods: Vec<_> = side(&barter.inputs, -1, times)
+                .chain(side(&barter.outputs, 1, times))
                 .collect();
             Ok(Deal {
                 kind: "barter",
@@ -119,10 +129,54 @@ pub(super) fn resolve<'a>(
                 unit_price: 0,
                 price_revision,
                 item: barter.outputs.first().map_or("", |o| o.item_id.as_str()),
+                stocked: goods.clone(),
                 goods,
                 coins: 0,
+                order: None,
             })
+        }
+        MarketAction::Deliver { order, lots } => {
+            deliver(req, merchant, price_revision, order, lots)
         }
         MarketAction::Inspect | MarketAction::History { .. } => Err(MarketResult::Ready),
     }
+}
+
+/// ECO07: a delivery gives the request and receives the reward per lot, both from the catalog.
+fn deliver<'a>(
+    req: &Request,
+    merchant: &'a MerchantDef,
+    price_revision: i32,
+    index: u8,
+    lots: u16,
+) -> Result<Deal<'a>, MarketResult> {
+    if !req.counter.orders {
+        return Err(MarketResult::Unavailable);
+    }
+    let order = merchant
+        .orders
+        .get(usize::from(index))
+        .ok_or(MarketResult::OfferChanged)?;
+    let lots = i32::from(lots);
+    let request = (
+        order.request.item_id.as_str(),
+        -lots * order.request.qty as i32,
+    );
+    let rewards: Vec<_> = side(&order.reward_items, 1, lots).collect();
+    Ok(Deal {
+        kind: "order",
+        offer_id: &order.id,
+        offer_index: index,
+        quantity: lots,
+        unit_price: order.reward_coins,
+        price_revision,
+        item: &order.request.item_id,
+        goods: std::iter::once(request).chain(rewards.clone()).collect(),
+        coins: order
+            .reward_coins
+            .checked_mul(i64::from(lots))
+            .ok_or(MarketResult::Unavailable)?,
+        stocked: rewards,
+        order: Some(order),
+    })
 }

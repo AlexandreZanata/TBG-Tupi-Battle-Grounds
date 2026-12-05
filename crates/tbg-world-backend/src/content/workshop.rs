@@ -41,6 +41,11 @@ pub enum ItemOrigin {
     Mining,
     /// Made at a workshop as an individual instance (ECO04).
     Workshop,
+    /// ECO07 productive establishments outside the forge.
+    Forestry,
+    Quarrying,
+    Tanning,
+    Weaving,
 }
 
 /// The dinosaur slot a mount gear piece occupies (ECO05). Each mount has one of each.

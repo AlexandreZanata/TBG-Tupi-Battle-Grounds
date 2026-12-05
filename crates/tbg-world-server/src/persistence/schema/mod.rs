@@ -112,6 +112,25 @@ impl CatalogBinding {
             .is_some_and(|growth| growth.owns_coat(key))
     }
 
+    /// ADR-0052: the open exhibit slots of `family` at the ranch counter `service`, in
+    /// catalog order. A listed animal takes the first free one.
+    pub(in crate::persistence) fn exhibit_slots(&self, service: &str, family: &str) -> Vec<String> {
+        use tbg_world_core::content::{PenPurpose, PenStatus};
+        self.regions
+            .iter()
+            .filter_map(RegionDefinition::ranch)
+            .filter(|ranch| ranch.service_key() == service)
+            .flat_map(|ranch| ranch.pens())
+            .filter(|pen| {
+                pen.family().is_some_and(|f| f.key() == family)
+                    && pen.purpose() == PenPurpose::Exhibit
+                    && pen.status() == PenStatus::Open
+            })
+            .flat_map(|pen| pen.slots())
+            .map(|slot| slot.key().to_owned())
+            .collect()
+    }
+
     pub(in crate::persistence) fn growth(&self) -> Option<&tbg_world_core::MountGrowth> {
         self.growth.as_ref()
     }

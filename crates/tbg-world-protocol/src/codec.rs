@@ -27,7 +27,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.21 adds snapshots written as a delta from the previous one on the stream (ADR-0048).
 /// 1.22 adds the unarmed belt position (the dinosaur's claw) to arming and the belt view, and
 /// the rows of the revision 18 starter lines (ADR-0049).
-pub const VERSION_MINOR: u8 = 22;
+/// 1.23 adds production rates and supply orders to the market view (ECO07, ADR-0050); 1.24 the
+/// ranch (individual selection, ranch intent, public board and buyer view, ADR-0052).
+pub const VERSION_MINOR: u8 = 24;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -171,11 +173,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::delta::SNAPSHOT_DELTA) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::RANCH) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::delta::SNAPSHOT_DELTA) => {
-            Err(WireError::WrongDirection)
-        }
+        | (_, crate::server::WELCOME..=crate::server::RANCH) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }
