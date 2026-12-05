@@ -10,6 +10,8 @@ from math import cos, sin, tau
 import numpy as np
 from mathutils import Vector
 
+from .texture import SOLID_FROM_V
+
 CARD_U = (0.0, 0.5)
 SOLID_U = (0.5, 1.0)
 
@@ -30,16 +32,21 @@ class ModuleMesh:
     def triangles(self):
         return sum(len(face) - 2 for face in self.faces)
 
-    def grid(self, rings, u_span, v_span=(0.0, 1.0), wrap=True, reverse=False):
-        """Quads between consecutive rings; UVs run across (u) and along (v) inside the given spans."""
+    def grid(self, rings, u_span, v_span=(0.0, 1.0), wrap=True, reverse=False, repeat=1):
+        """Quads between consecutive rings; UVs run across (u) and along (v) inside the given spans.
+
+        With `repeat`, u runs over its span about that many times across the rings (whole quads per period),
+        so a shell round the whole head samples the texture at a strand's width instead of a lock's."""
         n = len(rings[0])
         across = n if wrap else n - 1
         u0, u1 = u_span
         v0, v1 = v_span
+        period = min((p for p in range(1, across + 1) if across % p == 0), key=lambda p: abs(across / p - repeat))
         for j, (a, b) in enumerate(zip(rings, rings[1:])):
             for i in range(across):
                 k = (i + 1) % n
-                us = (u0 + (u1 - u0) * i / across, u0 + (u1 - u0) * (i + 1) / across)
+                local = i % period
+                us = (u0 + (u1 - u0) * local / period, u0 + (u1 - u0) * (local + 1) / period)
                 vs = (v0 + (v1 - v0) * j / (len(rings) - 1), v0 + (v1 - v0) * (j + 1) / (len(rings) - 1))
                 ids = [a[i], a[k], b[k], b[i]]
                 coords = [(us[0], vs[0]), (us[1], vs[0]), (us[1], vs[1]), (us[0], vs[1])]
@@ -57,7 +64,7 @@ class ModuleMesh:
             ids = [a, b, middle] if not flip else [b, a, middle]
             self.face(ids, [(u, v), (u, v), (u, v)])
 
-    def tube(self, stations, sides, u_span=None, axis=(1.0, 0.0, 0.0), card=False, v_span=(0.0, 0.9)):
+    def tube(self, stations, sides, u_span=None, axis=(1.0, 0.0, 0.0), card=False, v_span=(SOLID_FROM_V, 0.9)):
         """Sweep elliptical sections (centre, width, depth, skin) and cap both ends with fans.
 
         A card tube maps the strand half of the texture with its roots (v = 1) at the first station."""

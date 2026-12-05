@@ -3,7 +3,8 @@
 Each texel learns the reference-space point it shows and, on the head and neck, its face coordinate:
 the survivor head's source frame (hm08 decimetres: `X` toward the body's left, `H` up, `D` forward),
 exact on the head patch and inverted from the closed-form fit (`survivor.head.fit`) on the neck below
-it. Gaps between charts take their nearest texel so filtering never reads an undefined attribute.
+it. Gaps between charts take their nearest texel so filtering never reads an undefined attribute; where
+charts overlap (the mouth's inside under the cheek, the head's skirt inside the neck) the outermost surface wins.
 """
 
 import numpy as np
@@ -12,6 +13,8 @@ from .. import overlay_uv
 
 SIZE = overlay_uv.LAYER_SIZE
 EYE_H, EYE_Z = 7.28415, 1.656
+# Depth of the body's vertical axis (reference metres): overlapping texels keep the point farthest from it.
+AXIS_Y = 0.01
 
 
 def face_coordinates(points):
@@ -21,7 +24,12 @@ def face_coordinates(points):
     return np.stack((x / 0.094, h, 0.37 - y / 0.091), axis=1)
 
 
-def _triangle(uv, values, out, filled):
+def _outer(points):
+    """How far out a surface point lies: its distance from the body's vertical axis."""
+    return np.hypot(points[..., 0], points[..., 1] - AXIS_Y)
+
+
+def _triangle(uv, values, out, filled, depth):
     low = np.maximum(np.floor(uv.min(axis=0) - 0.5).astype(int), 0)
     high = np.minimum(np.ceil(uv.max(axis=0) + 0.5).astype(int), SIZE - 1)
     if np.any(high < low):
@@ -39,7 +47,14 @@ def _triangle(uv, values, out, filled):
         return
     rows, cols = (ys[inside] - 0.5).astype(int), (xs[inside] - 0.5).astype(int)
     weights = np.stack((w0[inside], w1[inside], w2[inside]), axis=1)
-    out[rows, cols] = weights @ values
+    texels = weights @ values
+    # Hidden parts share chart space with the skin over them (the mouth's inside with the cheek, the head's
+    # skirt with the neck): the visible, outermost surface keeps the texel whatever the drawing order.
+    outer = _outer(texels)
+    keep = ~filled[rows, cols] | (outer >= depth[rows, cols])
+    rows, cols = rows[keep], cols[keep]
+    out[rows, cols] = texels[keep]
+    depth[rows, cols] = outer[keep]
     filled[rows, cols] = True
 
 
@@ -68,12 +83,13 @@ class Surface:
         attributes = np.hstack((lod.points, face))
         values = np.zeros((SIZE, SIZE, 6))
         filled = np.zeros((SIZE, SIZE), dtype=bool)
+        depth = np.zeros((SIZE, SIZE))
         dead = np.array(overlay_uv.DEAD) * SIZE
         for triangle in lod.triangles:
             corners = uv[triangle]
             if np.abs(corners - dead).max() < 1.0:
                 continue
-            _triangle(corners, attributes[triangle], values, filled)
+            _triangle(corners, attributes[triangle], values, filled, depth)
         self.covered = filled
         values = _dilate(values, filled)
         self.point = values[..., :3]

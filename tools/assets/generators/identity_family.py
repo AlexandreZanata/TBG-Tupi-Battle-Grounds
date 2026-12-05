@@ -35,7 +35,7 @@ LAYER_ONLY_HAIR = ("shaved", "buzz")
 LAYER_ONLY_BEARD = ("none", "light_stubble", "heavy_stubble")
 # Proposed module budgets (ART-016 evidence): LOD 1 also meets the ART-010 equipment ceiling of 800.
 HAIR_TRIANGLES = 6000
-BEARD_TRIANGLES = 2500
+BEARD_TRIANGLES = 3200
 MODULE_LOD1_TRIANGLES = 800
 
 

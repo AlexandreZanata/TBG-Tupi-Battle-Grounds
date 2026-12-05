@@ -32,9 +32,9 @@ Registry entries: `identity_human` (type `character`) and one entry per module (
 under `equipment/` because the registry path rule is `<type dir>/<id>/lod<N>.glb` and the client loads
 `module.asset` through the registry. Provenance follows ART-014.
 
-Module budgets (Proposed): hair ≤ 6000 triangles at LOD 0, beards ≤ 2500, every module ≤ 800 at LOD 1
-(the ART-010 equipment ceiling). Layer-only styles: hair `shaved` and `buzz`; beards `none`,
-`light_stubble` and `heavy_stubble`.
+Module budgets (Proposed): hair ≤ 6000 triangles at LOD 0, beards ≤ 3200 (2500 before the beard
+contour cut of 2026-12-05), every module ≤ 800 at LOD 1 (the ART-010 equipment ceiling). Layer-only
+styles: hair `shaved` and `buzz`; beards `none`, `light_stubble` and `heavy_stubble`.
 
 ## Canonical body
 

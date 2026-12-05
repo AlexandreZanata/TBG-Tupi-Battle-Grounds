@@ -1,10 +1,12 @@
 """Hair modules: a closed scalp shell plus each style's locks, braids, buns, coils and tails (ART-016).
 
 Every style starts from the scalp shell fitted to the canonical head by ray casts and stops at the same
-hairline and ear opening as the `scalp.*` overlay layer under it. Locks are 3-sided strand-card tubes,
-alpha-clipped, at LOD 0; LOD 1 keeps the shell and the solid parts and turns hanging locks into a few
-solid masses. Hanging hair is draped from the scalp under gravity and pushed out of the canonical body
-(`Canonical.drape`), so long hair clears the shoulders and the back.
+hairline (`identity.hairline`: down the nape, a sideburn, a tight arc over the ear) as the `scalp.*` overlay
+layer under it; the shell's edge samples the texture's strand tips, so it breaks up into hair. Locks are
+3-sided strand-card tubes, alpha-clipped, at LOD 0; LOD 1 keeps the shell and the solid parts and turns
+hanging locks into a few solid masses. Hanging hair is draped from the scalp under gravity and pushed out of
+the canonical body (`Canonical.drape`), so long hair clears the shoulders and the back; long styles add a
+sheet behind the shoulders under their locks, and tied tails and braids lie on the nape and the back.
 """
 
 from math import cos, pi, sin, tau
@@ -20,8 +22,22 @@ from .texture import TIE_V
 
 # The shell's inner surface sits this far inside the scalp so no skin shows at its edge.
 INSET_M = 0.0015
-EDGE_M = 0.0014
+EDGE_M = 0.0010
 TIE = (TIE_V[0] + 0.01, TIE_V[1] - 0.01)
+# Shells run the solid texture this many times round the head, so its strand tips break the hairline.
+SHELL_REPEAT = 8
+# The rim under a shell's edge samples the bare bottom of the fringe: the edge shows strand tips, not a wall.
+RIM_V = (0.0, 0.002)
+# A tied tail or braid rests on the hair and the nape: this far beyond its own radius, settling a share of the
+# way back toward that distance at each step of its drape.
+TAIL_CLEARANCE_M = 0.005
+TAIL_HUG = 0.35
+# Head angle (radians from the front) where the long-hair curtain starts on either side: behind the ears, so
+# the sheet falls down the back and not over the shoulders like a cape.
+CURTAIN_FRONT = 1.75
+# Share of its full length the curtain keeps at its sides: its hem curves up from the spine like hair parting
+# over the shoulder blades instead of ending in a level cut.
+CURTAIN_SIDE_LENGTH = 0.70
 
 
 def horizontal(angle):
@@ -45,12 +61,13 @@ def shell(m, ctx, lift, columns, rings, clear_ears=True):
         o_ring, i_ring = [], []
         for angle in angles:
             base, normal = ctx.scalp(angle, t, 0.0, clear_ears)
-            o_ring.append(m.point(base + normal * lift(angle, t), "head"))
-            i_ring.append(m.point(base - normal * INSET_M, "head"))
+            skin = ctx.skin_at(base)
+            o_ring.append(m.point(base + normal * lift(angle, t), skin))
+            i_ring.append(m.point(base - normal * INSET_M, skin))
         outer.append(o_ring)
         inner.append(i_ring)
-    m.grid(outer, (0.5, 1.0), (0.0, 0.88))
-    m.grid(inner, (0.5, 1.0), (0.0, 0.88), reverse=True)
+    m.grid(outer, (0.5, 1.0), (0.0, 0.88), repeat=SHELL_REPEAT)
+    m.grid(inner, (0.5, 1.0), (0.0, 0.88), reverse=True, repeat=SHELL_REPEAT)
     _rim(m, inner[0], outer[0], True)
     top, normal = ctx.cast((0.0, 0.0, 1.0))
     m.fan(outer[-1], top + normal * lift(0.0, 1.0), "head", (0.5, 1.0), 0.88, False)
@@ -63,7 +80,8 @@ def _rim(m, low, high, wrap):
     n = len(low)
     for i in range(n if wrap else n - 1):
         k = (i + 1) % n
-        m.face([low[i], low[k], high[k], high[i]], [(0.6, 0.02), (0.62, 0.02), (0.62, 0.04), (0.6, 0.04)])
+        m.face([low[i], low[k], high[k], high[i]],
+               [(0.6, RIM_V[0]), (0.62, RIM_V[0]), (0.62, RIM_V[1]), (0.6, RIM_V[1])])
 
 
 def even(thickness):
@@ -72,12 +90,13 @@ def even(thickness):
 
 def dome(side, top):
     """Thickness rising from `side` at the hairline to `top` over the crown; at the front the hair builds
-    up over a longer run so the hairline reads as growth, not a ledge."""
+    up over a longer run so the hairline reads as growth, not a ledge, and at the hairline itself the shell is
+    only a millimetre or so thick."""
     def lift(angle, t):
         run = 0.12 + 0.30 * max(0.0, cos(angle))
         ramp = min(1.0, t / run)
         # A constant floor keeps the thin front edge above the faceted scalp between its ray casts.
-        return EDGE_M + (0.2 + 0.8 * ramp * ramp * (3 - 2 * ramp)) * (side + (top - side) * t ** 0.8)
+        return EDGE_M + (0.1 + 0.9 * ramp * ramp * (3 - 2 * ramp)) * (side + (top - side) * t ** 0.8)
     return lift
 
 
@@ -155,6 +174,52 @@ def hanging_locks(m, ctx, lift, count, length, lod, rng, front=0.85, width=0.016
         path = hanging_path(ctx, lift, angle, start_t, reach, wave, curl, count=stations)
         widths = _taper(len(path), width * 0.6, width, width * 0.35)
         _lock(m, path, widths, 0.0022, horizontal(angle), lod)
+
+
+def _inward(point):
+    """Horizontal unit vector from `point` toward the head's vertical axis."""
+    toward = Vector((-point.x, 0.016 - point.y, 0.0))
+    return toward.normalized() if toward.length > 1e-6 else Vector((0.0, 0.0, 0.0))
+
+
+def _spread(row, gap=0.0015):
+    """Move a sheet row's point off its neighbour where clearing the body pushed both onto one spot (in the
+    hollow between neck and shoulder), which would weld into a zero-area triangle."""
+    for i in range(1, len(row)):
+        if (row[i] - row[i - 1]).length >= gap:
+            continue
+        ahead = row[i + 1] if i + 1 < len(row) else row[i - 1] + (row[i - 1] - row[i - 2])
+        row[i].xyz = row[i - 1].lerp(ahead, 0.5)
+
+
+def curtain(m, ctx, lift, length, lod, front=0.85, wave=0.0, columns=19, rows=9, thickness=0.004):
+    """LOD 0: a closed sheet of hair under the hanging locks round the sides and back, so long hair reads as
+    a mass instead of strings over skin; its bottom samples the strand tips, so it ends ragged."""
+    if lod:
+        return
+    # Behind the shoulders only: hair over the front of a shoulder is the hanging locks' job, a sheet there
+    # lies on it like a collar.
+    front = max(front, CURTAIN_FRONT)
+    span = tau - 2 * front
+    # From the right side round the back to the left, so the outer sheet faces away from the head.
+    angles = [((front + span * (columns - 1 - i) / (columns - 1)) + pi) % tau - pi for i in range(columns)]
+    paths = []
+    for angle in angles:
+        back = max(0.0, -cos(angle))
+        reach = length * 0.88 * (CURTAIN_SIDE_LENGTH + (1.0 - CURTAIN_SIDE_LENGTH) * back)
+        # Clear of the shoulder blades, which move with the arms and would poke through a closer sheet.
+        paths.append(hanging_path(ctx, lift, angle, 0.30, reach, wave, 0.0, margin=0.012, count=rows))
+    for j in range(rows):
+        _spread([path[j] for path in paths])
+    outer = [[m.point(path[j], carried(path[j].z)) for path in paths] for j in range(rows)]
+    inner = [[m.point(path[j] + _inward(path[j]) * thickness, carried(path[j].z)) for path in paths]
+             for j in range(rows)]
+    m.grid(outer, (0.5, 1.0), (0.88, 0.0), wrap=False, repeat=3)
+    m.grid(inner, (0.5, 1.0), (0.88, 0.0), wrap=False, reverse=True, repeat=3)
+    _rim(m, inner[0], outer[0], False)
+    _rim(m, outer[-1], inner[-1], False)
+    _rim(m, [row[0] for row in outer], [row[0] for row in inner], False)
+    _rim(m, [row[-1] for row in inner], [row[-1] for row in outer], False)
 
 
 def masses(m, ctx, lift, length, lod, sectors=3, front=0.85, wave=0.0):
@@ -274,10 +339,13 @@ def strip(m, ctx, lift, rows, columns, elevations, half_width):
     return outer
 
 
-def tail(m, ctx, root, length, width, lod, wraps=(), wave=0.0):
-    """A gathered tail from `root` at the back of the head, hanging clear of the neck and back."""
+def tail(m, ctx, root, length, width, lod, wraps=(), wave=0.0, sheath=10):
+    """A gathered tail from `root` at the back of the head, lying on the occiput and the nape (`hug`) instead
+    of hanging clear of them; at LOD 0 strand cards round it break its outline and split its end into tips."""
     start = Vector(root)
-    path = resample(ctx.drape(start, Vector((0.0, 0.6, -1.0)), length, 0.012 + width * 0.6), 6 if lod else 14)
+    margin = width * 0.8 + TAIL_CLEARANCE_M
+    path = resample(ctx.drape(start, Vector((0.0, 0.6, -1.0)), length, margin, hug=TAIL_HUG, spine=True),
+                    6 if lod else 14)
     count = len(path)
     stations = []
     for j, point in enumerate(path):
@@ -294,7 +362,32 @@ def tail(m, ctx, root, length, width, lod, wraps=(), wave=0.0):
         w = stations[j][1] * 1.08
         m.tube([(a - ahead * 0.004, w, w * 0.82, stations[j][3]), (a + ahead * 0.007, w, w * 0.82, stations[j][3])],
                5 if lod else 7, v_span=TIE)
+    if not lod:
+        _sheath(m, stations, sheath)
     return path
+
+
+def _sheath(m, stations, count):
+    """Strand-card locks running along a tail's surface from just below its tie, past its end into tips."""
+    frames = []
+    for j, (centre, width, depth, skin) in enumerate(stations):
+        centre = Vector(centre)
+        ahead = Vector(stations[min(j + 1, len(stations) - 1)][0]) - Vector(stations[max(j - 1, 0)][0])
+        tangent = ahead.normalized()
+        broad = Vector((1.0, 0.0, 0.0)) - tangent * tangent.x
+        broad = broad.normalized() if broad.length > 1e-6 else tangent.orthogonal().normalized()
+        frames.append((centre, tangent, broad, tangent.cross(broad).normalized(), width, depth, skin))
+    for k in range(count):
+        angle = tau * (k + 0.5) / count
+        path, skins = [], []
+        for centre, tangent, broad, normal, width, depth, skin in frames[1:]:
+            path.append(centre + broad * (width * 0.92 * cos(angle)) + normal * (depth * 0.92 * sin(angle)))
+            skins.append(skin)
+        tangent = frames[-1][1]
+        path.append(path[-1] + tangent * (0.018 + 0.012 * ((k * 7) % 5) / 4))
+        widths = _taper(len(path), 0.006, 0.009, 0.004)
+        stations = [(point, w, 0.0016, skins[min(j, len(skins) - 1)]) for j, (point, w) in enumerate(zip(path, widths))]
+        m.tube(stations, 3, axis=tuple(frames[0][2]), card=True)
 
 
 def back_point(ctx, t, lift, offset=0.003):
