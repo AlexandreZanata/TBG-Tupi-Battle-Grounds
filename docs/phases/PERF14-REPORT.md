@@ -7,7 +7,8 @@ feito no portão de entrada.
 **Estado** — **Parada no portão do SC00 (2026-12-05).** O probe recuperou
 **1,14 ms** nas três passagens com 25 jogadores. A regra exige pelo menos
 2,0 ms. Nenhum código entrou na branch, então não há nada a reverter. Os
-passos SC01 a SC08 não foram executados.
+passos SC01 a SC08 não foram executados. O [handoff para agentes](PERF14-HANDOFF.md)
+registra o que não repetir e onde estão os rascunhos.
 
 ## Nível de validação
 
@@ -154,5 +155,6 @@ aprovação visual pendente.
 4. **Rascunhos fora do Git.** Enquanto a trava de GPU estava ocupada,
    rascunhei o SC01 ao SC03 (matemática compartilhada, chave
    `TBG_SKIN_CACHE`, blocos, ciclo de vida, tabelas e kernel). Eles nunca
-   foram compilados nem commitados. Guardei tudo em
-   `$W/runs/skin/draft-sc01-sc03/` e limpei a worktree.
+   foram compilados. Guardei tudo em `$W/runs/skin/draft-sc01-sc03/` e,
+   como patch único, em
+   [`docs/perf/drafts/PERF14-skin-cache-draft.patch`](../perf/drafts/PERF14-skin-cache-draft.patch).

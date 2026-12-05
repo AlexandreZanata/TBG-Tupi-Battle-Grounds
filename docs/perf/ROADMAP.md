@@ -109,7 +109,7 @@ Each phase reuses the owning module named below; none duplicates P, AF or SR wor
 | PERF11 | VPS preparation | ADR-0023 | Done |
 | PERF12 | Classic retirement and Origins publication | ADR-0023 | Done (protected preview) |
 | PERF13 | Consolidation and report | Reviewer | After a crowd profile and Windows/web |
-| PERF14 | GPU skin cache: skin each vertex once per frame | Vendored `third_party/bevy_pbr` | Stopped at the SC00 gate 2026-12-05: a no-skinning probe recovered 1.1 ms of the 2.0 ms required at 25 players ([spec](../phases/PERF14-GPU-SKIN-CACHE.md), [report](../phases/PERF14-REPORT.md)) |
+| PERF14 | GPU skin cache: skin each vertex once per frame | Vendored `third_party/bevy_pbr` | Stopped at the SC00 gate 2026-12-05: a no-skinning probe recovered 1.1 ms of the 2.0 ms required at 25 players ([spec](../phases/PERF14-GPU-SKIN-CACHE.md), [report](../phases/PERF14-REPORT.md), [handoff](../phases/PERF14-HANDOFF.md)) |
 
 Optimizations land only with before/after measurements of the same scene,
 resolution, build and machine.

@@ -1,6 +1,8 @@
 # PERF14 — GPU skin cache: skin each vertex once per frame
 
-**State: approved by the owner on 2026-12-05; implementation pending.**
+**State: approved by the owner on 2026-12-05; stopped at the SC00 gate
+the same day (1.14 ms recovered of the 2.0 ms required).** See the
+[report](PERF14-REPORT.md) and the [agent handoff](PERF14-HANDOFF.md).
 It follows up PR #157
 (`perf/origins-graphics-tiers`) and its
 [crowd evidence](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md#proposals-that-need-the-owner).
