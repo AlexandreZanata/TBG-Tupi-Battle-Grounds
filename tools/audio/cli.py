@@ -197,6 +197,13 @@ def creature_bank(args) -> int:
     return 0
 
 
+def work_bank(args) -> int:
+    from game_bank import work_sites
+
+    print(f"{work_sites.install(args.out)} establishment work cues installed")
+    return 0
+
+
 def _seed(text: str) -> int:
     value = int(text)
     if not 0 <= value < 2**32:
@@ -261,6 +268,10 @@ def main() -> int:
     cmd.add_argument("--out", type=Path, required=True, help="staging directory outside shipped assets")
     cmd.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
     cmd.set_defaults(run=creature_bank)
+    cmd = commands.add_parser("work-bank", help="render and install the ECO07 work-site cues")
+    cmd.add_argument("action", choices=("install",))
+    cmd.add_argument("--out", type=Path, required=True, help="staging directory outside shipped assets")
+    cmd.set_defaults(run=work_bank)
     args = parser.parse_args()
     try:
         return args.run(args)
