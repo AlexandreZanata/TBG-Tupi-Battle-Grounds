@@ -514,3 +514,11 @@ measurements: [GRAPHICS-PROFILES-2026-12-04](../perf/evidence/GRAPHICS-PROFILES-
 | High world image | Unchanged: native resolution, TAA, contact shade Medium, 2048 sun shadow map, light shadows as authored. | Same passes and per-pass costs as before within the noise; stills | Pending | Pending |
 | Ultra world image | High plus contact shade High and a 4096 sun shadow map, on top of the ENV16 Ultra world budget. | Stills of explorer-city and outer-forest | Pending | Pending |
 | Cursor, nameplates, markers and photo mode below native resolution | The offscreen world keeps the window's logical size, so cursor rays, nameplates and markers land where they do at full resolution. Photo mode hides the interface and keeps the world image. | By construction (logical size equal to the window's); live check pending | Pending | Pending |
+
+## Crowd rendering: faces at rest skip their morph loop (2026-12-05)
+
+Presentation is unchanged. A morphed instance whose current and previous weights are all exactly zero is told it has no targets, so the vertex shaders leave the loop before reading any weight. They add nothing for a zero weight, so every vertex and motion vector is the same. Evidence: [CROWDS-AND-SERVER-2026-12-05](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Human faces between blinks and expressions (vendored bevy_pbr storage-buffer morph path) | Same vertices, normals, tangents and motion vectors in the prepass, shadow and main passes; blinks and expressions animate as before | Stills on the RTX 4060 (Explorer City 10:00 and Outer Forest 11:00, High and Low): the patched build differs from the unpatched one in 0.7–5.9 % of pixels, as much as the unpatched build differs from itself on a second run (0.8–4.7 %): idle animation, foliage sway and HUD timing. Identical by construction. | Pending | Unaffected path (the WebGL2 uniform path counts targets from its texture and is unchanged); web phase deferred |
